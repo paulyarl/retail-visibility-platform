@@ -123,13 +123,12 @@ export default function DirectoryMap({
 
       try {
         const L = (await import('leaflet')).default;
-        
+        const { MarkerClusterGroup } = await import('leaflet.markercluster');
+
         // Import CSS files using require() to bypass TypeScript module checking
         if (typeof window !== 'undefined') {
           require('leaflet/dist/leaflet.css');
-          require('leaflet.markercluster/dist/MarkerCluster.css');
           require('leaflet.markercluster/dist/MarkerCluster.Default.css');
-          await import('leaflet.markercluster');
         }
 
         // Initialize map only once
@@ -143,7 +142,7 @@ export default function DirectoryMap({
           }).addTo(mapRef.current);
 
           // Initialize marker cluster group
-          markersRef.current = L.markerClusterGroup({
+          markersRef.current = new MarkerClusterGroup({
             chunkedLoading: true,
             spiderfyOnMaxZoom: true,
             showCoverageOnHover: false,
