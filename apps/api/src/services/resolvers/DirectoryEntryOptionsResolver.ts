@@ -20,12 +20,13 @@ export function resolveDirectoryEntryOptions(
   const disabled = !!features.directory_entry_disabled;
   const flexible = !!features.directory_entry_flexible;
 
-  // Check if any individual directory_entry feature is enabled (implicit enable)
+  // Check if any individual directory_entry feature is enabled (implicit enable).
+  // *_disabled keys are vetoes, not grants — they must not implicit-enable.
   const hasAnyDirectoryEntryFeature = Object.keys(features).some(
     k => k.startsWith('directory_entry_') &&
     k !== 'directory_entry_enabled' &&
-    k !== 'directory_entry_disabled' &&
     k !== 'directory_entry_flexible' &&
+    !k.endsWith('_disabled') &&
     features[k]
   );
   const enabled = !disabled && (!!features.directory_entry_enabled || hasAnyDirectoryEntryFeature);
@@ -59,11 +60,13 @@ export function resolveDirectoryEntryOptions(
   const attributesBadgeEnabled = mainOn && (!!features.directory_visibility_attributes || flexible);
   const attributesVisible = attributesBadgeEnabled && (merchantPrefs?.attributes_display !== false);
 
-  // WhatsApp CTA — EXPLICIT KEY ONLY (spec §15 / decision D5):
-  // directory_entry_flexible does NOT unlock this flag, unlike every other
-  // section — it is a channel-facing action, not a display section.
-  const whatsappTierAllowed = mainOn &&
-    (!!features.directory_entry_whatsapp_on || !!features.directory_entry_whatsapp_enabled);
+  // WhatsApp CTA — CONSENT-GATED (spec §15 / decision D5, revised 2026-12-08):
+  // allowed wherever the entry is on; the real gate is the owner's opted-in
+  // whatsapp_number (resolveWhatsAppCtaNumber returns null without one).
+  // directory_entry_whatsapp_disabled remains the tier veto lever if a tier
+  // family must be excluded — granted via tier_features_list like any
+  // {key}_disabled veto, dormant until assigned.
+  const whatsappTierAllowed = mainOn && !features.directory_entry_whatsapp_disabled;
   const whatsappVisible = whatsappTierAllowed && (merchantPrefs?.whatsapp_display !== false);
 
   const prefs = {

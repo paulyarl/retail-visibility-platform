@@ -523,7 +523,7 @@ Spec: `docs/LocalBiz/WHATSAPP_CHANNEL_INTEGRATION_SPEC.md`
 - Meta webhooks mount in `bootstrap.ts` §6 pre-middleware (path-scoped `express.json({verify})` raw-body capture); `routeRegistry`'s `preMiddleware` flag is NOT a true pre-parser mount. Signature verification fails closed on missing secret/signature/rawBody.
 - WhatsApp session ids are `wa-{phone_number_id}-{wa_id}`; multiple rows per session are intentional (archive + recreate). Do NOT add a unique index on `bot_conversations.session_id`.
 - `OAUTH_ENCRYPTION_KEY` assertion is WhatsApp-scoped (`services/whatsapp/crypto.ts`) — Meta/Google OAuth consumers keep the existing random-fallback behavior. Do not globalize.
-- `directory_entry_whatsapp_on` is an explicit-key exception to flexible-grants: `directory_entry_flexible` does NOT unlock it (decision D5). CTA number provenance: merchant `whatsapp_number` pref → active channel `display_phone_number`; never the NAP phone; never a Meta test number.
+- WhatsApp CTA gating is consent-based (D5 revised 2026-12-08): `can_show_whatsapp = mainOn && !directory_entry_whatsapp_disabled` — the grant keys (`whatsapp_on`/`_enabled`, still in the `directory_presence` gateway allowlist) no longer gate; the owner's opted-in `whatsapp_number` pref is the real gate (`resolveWhatsAppCtaNumber` → null without it → no CTA renders; unclaimed seeds have null prefs → no CTA). `381_directory_entry_whatsapp_veto.sql` seeds the dormant veto key `directory_entry_whatsapp_disabled` — grant it to a tier via `tier_features_list` to suppress the CTA for that family, no deploy needed. CTA number provenance: merchant `whatsapp_number` pref → active channel `display_phone_number`; never the NAP phone; never a Meta test number.
 
 ## Architecture
 

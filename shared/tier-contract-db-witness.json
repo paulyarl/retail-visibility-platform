@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-12T12:13:34.873Z",
+  "generated_at": "2026-12-07T12:52:14.140Z",
   "env": "prd",
   "tiers": [
     {
@@ -19589,6 +19589,7 @@
       "directory_entry_seo_on",
       "directory_entry_social_enabled",
       "directory_entry_social_on",
+      "directory_entry_whatsapp_disabled",
       "directory_entry_whatsapp_enabled",
       "directory_entry_whatsapp_on",
       "directory_visibility_attributes",

@@ -945,6 +945,18 @@ Resolved during sprint planning; retained here for traceability:
   `can_show_whatsapp`; the CTA requires `directory_entry_whatsapp_on` (or `_enabled` alias)
   explicitly. Open sub-item: which tiers receive the grant — default proposal is the tiers that
   already carry `directory_entry_contact_on`; confirm at seed time.
+  - **REVISED 2026-12-08 — consent-as-gate.** The CTA is allowed wherever the directory entry
+    itself is on (`mainOn`); `directory_entry_whatsapp_on`/`_enabled` remain granted but no
+    longer gate. The real gate is owner consent — `resolveWhatsAppCtaNumber` returns null
+    without an opted-in `whatsapp_number` pref or channel display number, so no CTA can render
+    (unclaimed seeds: `merchantPrefs` is null → no number → no CTA, unchanged). Restriction
+    lever: `directory_entry_whatsapp_disabled` (migration 381) — a dormant `{key}_disabled`
+    veto; grant it to a tier via `tier_features_list` to suppress the CTA for that tier family
+    with no code deploy. No tier is granted it at seed time.
+  - Rationale: the explicit-key model was effectively universal anyway — `whatsapp_on` sits in
+    the `directory_presence` gateway allowlist and every tier's inheritance closure includes
+    `directory_presence` (own-tier `is_enabled=false` rows are ignored by the merge, not a
+    deny). The gate provided no real segmentation; consent is the honest boundary.
 - **D6 — RESOLVED (verified) + DECIDED.** `capabilities.directory_entry.features` is data-driven
   (`features_list` + `capability_features_list` + `tier_features_list` in
   `EffectiveCapabilityResolver`) — the new key needs DB seed rows, not just a code edit. Unclaimed
