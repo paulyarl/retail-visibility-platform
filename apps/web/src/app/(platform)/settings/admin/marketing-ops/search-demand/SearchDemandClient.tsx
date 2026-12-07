@@ -27,6 +27,11 @@ const ROUTE_LABELS: Record<string, string> = {
   category: 'Category',
   market: 'Market',
   brand: 'Brand',
+  product_signal: 'Product demand',
+  b2b_signal: 'Retailer sourcing',
+  chain_signal: 'Chain research',
+  content_signal: 'Content signal',
+  noise_signal: 'Noise',
 };
 
 const ROUTE_COLORS: Record<string, string> = {
@@ -36,17 +41,22 @@ const ROUTE_COLORS: Record<string, string> = {
   in_queue: 'bg-blue-100 text-blue-800',
   claimed_client: 'bg-teal-100 text-teal-800',
   seek_batch: 'bg-indigo-100 text-indigo-800',
+  product_signal: 'bg-purple-100 text-purple-800',
+  b2b_signal: 'bg-cyan-100 text-cyan-800',
+  chain_signal: 'bg-slate-100 text-slate-800',
+  content_signal: 'bg-amber-100 text-amber-800',
+  noise_signal: 'bg-gray-200 text-gray-700',
 };
 
-const INTENTS = ['store', 'category_market', 'category', 'market', 'brand', 'other'];
+const INTENTS = ['store', 'category_market', 'category', 'market', 'product', 'supplier', 'chain', 'informational', 'noise', 'brand', 'other'];
 const REVIEW_STATUSES = ['open', 'confirmed', 'rejected', 'queued'];
 const SEED_STATUSES = ['none', 'any', 'draft', 'published', 'invited', 'suppressed'];
 const CAMPAIGN_STAGES = ['none', 'seek', 'seed', 'closed'];
 const PAGE_SIZES = ['25', '50', '100'];
 
-const DEFAULT_SORT: Record<Tab, string> = { signals: 'priority', gaps: 'gap_score', markets: 'impressions' };
+const DEFAULT_SORT: Record<Tab, string> = { signals: 'priority', gaps: 'gap_score', markets: 'opportunity' };
 
-const QUEUEABLE_ROUTES = new Set(['seed_signal', 'audit_triage', 'pitch_now', 'in_queue']);
+const QUEUEABLE_ROUTES = new Set(['seed_signal']);
 
 const fmtPos = (p: number | null | undefined) => (p == null ? '—' : Number(p).toFixed(1));
 const pathOf = (url: string | null) => {
@@ -105,6 +115,7 @@ export default function SearchDemandClient() {
     const p: Record<string, string> = {};
     searchParams.forEach((v, k) => { if (k !== 'tab' && v) p[k] = v; });
     if (!p.sort) p.sort = DEFAULT_SORT[tab];
+    if (tab === 'gaps' && !p.marketOnly) p.marketOnly = 'true';
     return p;
   }, [searchParams, tab]);
 
@@ -185,9 +196,10 @@ export default function SearchDemandClient() {
   const review = (s: SeoQuerySignal, status: 'confirmed' | 'rejected' | 'open') =>
     run(`r:${s.query_norm}`, async () => { await seoDemandAdminService.reviewSignal(s.query_norm, status); });
 
-  const seekHref = (category: string, city: string | null) => {
+  const seekHref = (category: string, city: string | null, state?: string | null) => {
     const qs = new URLSearchParams({ category });
     if (city) qs.set('city', city);
+    if (state) qs.set('state', state);
     return `/settings/admin/directory/batches?${qs.toString()}`;
   };
 
@@ -289,14 +301,14 @@ export default function SearchDemandClient() {
           disabled={busy === `q:${s.query_norm}`}
           onClick={() => queue(s)}
           className="rounded bg-blue-600 px-2 py-1 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-          title={s.route === 'seed_signal' ? 'Queue a seed signal (search_batch)' : 'Queue for audit → triage (search_batch)'}
+          title="Queue a seed signal as a search_batch prospect"
         >
-          {busy === `q:${s.query_norm}` ? '…' : s.route === 'seed_signal' ? 'Queue seed' : 'Queue audit'}
+          {busy === `q:${s.query_norm}` ? '…' : 'Queue seed'}
         </button>
       )}
       {(s.route === 'seek_batch' || s.route === 'category') && s.category && (
-        <Link href={seekHref(s.category, s.city)} className="rounded bg-indigo-600 px-2 py-1 text-xs font-medium text-white hover:bg-indigo-700">
-          Start seek batch
+        <Link href={seekHref(s.category, s.city, s.state)} className="rounded bg-indigo-600 px-2 py-1 text-xs font-medium text-white hover:bg-indigo-700">
+          {s.city ? 'Start seek batch' : 'Choose market'}
         </Link>
       )}
       {s.review_status === 'open' && s.match_kind && s.match_kind !== 'unmatched' && (
@@ -336,10 +348,23 @@ export default function SearchDemandClient() {
             >
               <div className="text-xs text-gray-500">{ROUTE_LABELS[r.route]}</div>
               <div className="font-semibold">{r.open} open <span className="font-normal text-gray-500">/ {r.queries}</span></div>
+              <div className="text-xs font-normal text-gray-500">{r.impressions_28d} impr. 28d</div>
             </button>
           ))}
           <div className="ml-auto flex items-center gap-2 text-xs text-gray-500">
             Data through {summary.ingest?.last_date ? String(summary.ingest.last_date).slice(0, 10) : '—'}
+            <button
+              type="button"
+              className="inline-flex items-center gap-1 rounded border border-gray-300 px-2 py-1 text-gray-700 hover:bg-gray-50"
+              disabled={busy === 'classify'}
+              onClick={() => run('classify', async () => {
+                const r = await seoDemandAdminService.classify();
+                return `Reclassified ${r.classified} open signals.`;
+              })}
+            >
+              {busy === 'classify' ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
+              Reclassify
+            </button>
             <button
               type="button"
               className="inline-flex items-center gap-1 rounded border border-gray-300 px-2 py-1 text-gray-700 hover:bg-gray-50"
@@ -385,7 +410,18 @@ export default function SearchDemandClient() {
             onChange={(e) => setQInput(e.target.value)}
           />
         </label>
-        {select('window', 'Window', ['7', '28', '90'], { '7': '7 days', '28': '28 days', '90': '90 days' })}
+        <label className="flex flex-col text-xs text-gray-600">
+          Window
+          <select
+            className="mt-1 rounded border border-gray-300 px-2 py-1 text-sm text-gray-900"
+            value={param('window', '28')}
+            onChange={(e) => setParams({ window: e.target.value })}
+          >
+            <option value="7">7 days</option>
+            <option value="28">28 days</option>
+            <option value="90">90 days</option>
+          </select>
+        </label>
         {text('minImpressions', 'Min impressions', '0', 'w-24')}
         {tab !== 'markets' && facetSelect('Category', categoryInput, setCategoryInput, facets?.categories ?? [], undefined, 'Filter by category')}
         {tab !== 'markets' && facetSelect('City', cityInput, setCityInput, cityFilter.options, cityFilter.labels, 'Filter by city')}
@@ -401,14 +437,24 @@ export default function SearchDemandClient() {
           </>
         )}
         {tab === 'gaps' && (
-          <label className="flex items-center gap-1 pb-1 text-sm text-gray-700">
-            <input
-              type="checkbox"
-              checked={param('gapOnly') === 'true'}
-              onChange={(e) => setParams({ gapOnly: e.target.checked ? 'true' : null })}
-            />
-            Gaps only (≤ 2 live seeds)
-          </label>
+          <>
+            <label className="flex items-center gap-1 pb-1 text-sm text-gray-700">
+              <input
+                type="checkbox"
+                checked={param('gapOnly') === 'true'}
+                onChange={(e) => setParams({ gapOnly: e.target.checked ? 'true' : null })}
+              />
+              Gaps only (≤ 2 live seeds)
+            </label>
+            <label className="flex items-center gap-1 pb-1 text-sm text-gray-700">
+              <input
+                type="checkbox"
+                checked={param('marketOnly', 'true') === 'true'}
+                onChange={(e) => setParams({ marketOnly: e.target.checked ? 'true' : 'false' })}
+              />
+              Known markets only
+            </label>
+          </>
         )}
         <button type="button" className="pb-1 text-xs text-blue-600 hover:underline" onClick={() => router.replace(`${pathname}?tab=${tab}`)}>
           Clear filters
@@ -431,8 +477,8 @@ export default function SearchDemandClient() {
                   <Th k="category">Category</Th>
                   <Th k="city">Market</Th>
                   <Th k="impressions">Impr.</Th>
-                  <Th k="clicks">Clicks</Th>
-                  <Th k="position">Pos.</Th>
+                  <Th k="clicks">Clicks 28d</Th>
+                  <Th k="position">Pos. 28d</Th>
                   <Th>Top page</Th>
                   <Th>Seed / campaign</Th>
                   <Th k="last_seen">Last seen</Th>
@@ -488,8 +534,8 @@ export default function SearchDemandClient() {
                   <Th k="city">Market</Th>
                   <Th k="impressions">Impr.</Th>
                   <Th k="queries">Queries</Th>
-                  <Th k="store_signals">Store queries</Th>
-                  <Th k="position">Pos.</Th>
+                  <Th k="category_impressions">Demand mix</Th>
+                  <Th k="position">Pos. 28d</Th>
                   <Th k="seeds">Seeds</Th>
                   <Th k="published">Live seeds</Th>
                   <Th k="gap_score">Gap score</Th>
@@ -504,7 +550,13 @@ export default function SearchDemandClient() {
                     <td className="px-3 py-2 text-gray-700 whitespace-nowrap">{g.city ? `${g.city}, ${g.state}` : <span className="text-gray-400">No market in query</span>}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{g.impressions}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{g.queries}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{g.store_signals}</td>
+                    <td className="max-w-[13rem] px-3 py-2 text-xs text-gray-600" title={`${g.store_signals} store queries total`}>
+                      <div>{g.category_impressions} cat. impr.</div>
+                      <div>{g.unseeded_store_impressions} unseeded store impr. ({g.unseeded_store_signals}q)</div>
+                      {!!g.supplier_impressions && <div>{g.supplier_impressions} retailer sourcing impr.</div>}
+                      {!!g.product_impressions && <div>{g.product_impressions} product impr.</div>}
+                      {!!g.research_impressions && <div>{g.research_impressions} research/noise impr.</div>}
+                    </td>
                     <td className="px-3 py-2 text-right tabular-nums">{fmtPos(g.position)}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{g.seeds}</td>
                     <td className={`px-3 py-2 text-right tabular-nums ${g.published <= 2 ? 'font-semibold text-orange-700' : ''}`}>{g.published}</td>
@@ -513,8 +565,8 @@ export default function SearchDemandClient() {
                       {(g.top_queries || []).join(', ')}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      <Link href={seekHref(g.category, g.city)} className="rounded bg-indigo-600 px-2 py-1 text-xs font-medium text-white hover:bg-indigo-700">
-                        Start seek batch
+                      <Link href={seekHref(g.category, g.city, g.state)} className="rounded bg-indigo-600 px-2 py-1 text-xs font-medium text-white hover:bg-indigo-700">
+                        {g.city ? 'Start seek batch' : 'Choose market'}
                       </Link>
                     </td>
                   </tr>
@@ -529,12 +581,13 @@ export default function SearchDemandClient() {
                 <tr>
                   <Th k="city">Market</Th>
                   <Th k="impressions">Impr.</Th>
-                  <Th k="clicks">Clicks</Th>
-                  <Th k="position">Pos.</Th>
+                  <Th k="clicks">Clicks 28d</Th>
+                  <Th k="position">Pos. 28d</Th>
                   <Th k="queries">Queries</Th>
                   <Th k="store_signals">Store queries</Th>
                   <Th k="seed_signals">Unseeded stores</Th>
                   <Th k="categories">Categories</Th>
+                  <Th k="opportunity">Opportunity</Th>
                   <Th k="seeds">Seeds</Th>
                   <Th k="published">Live seeds</Th>
                   <Th>Drill in</Th>
@@ -551,6 +604,7 @@ export default function SearchDemandClient() {
                     <td className="px-3 py-2 text-right tabular-nums">{m.store_signals}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{m.seed_signals}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{m.categories}</td>
+                    <td className={`px-3 py-2 text-right tabular-nums ${m.published <= 2 && m.opportunity_score > 0 ? 'font-semibold text-orange-700' : ''}`} title={`${m.category_impressions} category impressions + ${m.unseeded_store_impressions} unseeded-store impressions, discounted by live coverage`}>{m.opportunity_score}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{m.seeds}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{m.published}</td>
                     <td className="px-3 py-2 text-xs whitespace-nowrap">

@@ -9,7 +9,8 @@ const BASE_URL = '/api/admin/seo-demand';
 
 export type SeoDemandRoute =
   | 'pitch_now' | 'audit_triage' | 'seed_signal' | 'in_queue' | 'claimed_client'
-  | 'seek_batch' | 'category' | 'market' | 'brand';
+  | 'seek_batch' | 'category' | 'market' | 'brand'
+  | 'product_signal' | 'b2b_signal' | 'chain_signal' | 'content_signal' | 'noise_signal';
 
 export interface SeoQuerySignal {
   query_norm: string;
@@ -47,6 +48,12 @@ export interface SeoDemandGap {
   impressions: number;
   queries: number;
   store_signals: number;
+  unseeded_store_signals: number;
+  category_impressions: number;
+  unseeded_store_impressions: number;
+  product_impressions: number;
+  supplier_impressions: number;
+  research_impressions: number;
   position: number | null;
   top_queries: string[];
   seeds: number;
@@ -62,10 +69,13 @@ export interface SeoDemandMarket {
   queries: number;
   store_signals: number;
   seed_signals: number;
+  category_impressions: number;
+  unseeded_store_impressions: number;
   categories: number;
   position: number | null;
   seeds: number;
   published: number;
+  opportunity_score: number;
 }
 
 export interface SeoDemandFacets {

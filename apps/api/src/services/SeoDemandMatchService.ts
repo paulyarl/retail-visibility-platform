@@ -18,7 +18,7 @@
 import { getDirectPool } from '../utils/db-pool';
 import { logger } from '../logger';
 
-const BRAND_RE = /\bvisible\s*shelf\b/;
+const BRAND_RE = /\b(visible\s*shelf|visishelf|invisibleseller)\b/;
 
 // Words that describe a kind of store rather than a specific business.
 const GENERIC = new Set([
@@ -26,7 +26,8 @@ const GENERIC = new Set([
   'llc', 'inc', 'co', 'corp', 'company', 'ltd',
   'store', 'stores', 'market', 'markets', 'grocery', 'groceries', 'grocer', 'mart', 'shop', 'shops', 'food', 'foods',
   'supermarket', 'mall', 'general', 'local', 'business', 'businesses', 'restaurant', 'restaurants', 'takeout', 'deli',
-  'butcher', 'meat', 'meats', 'halal', 'international', 'african', 'ethiopian', 'eritrean', 'habesha', 'somali',
+  'grocers', 'marketplace', 'feed', 'supply', 'import', 'imports', 'convenience', 'shopping', 'center', 'toko', 'aswaq', 'superette',
+  'butcher', 'meat', 'meats', 'halal', 'international', 'african', 'ethiopian', 'ethio', 'eritrean', 'habesha', 'somali',
   'asian', 'caribbean', 'jamaican', 'indian', 'pakistani', 'middle', 'eastern', 'mediterranean', 'arab', 'latin',
   'mexican', 'hispanic', 'world', 'ethnic', 'goods', 'products', 'items', 'hours', 'address', 'phone',
 ]);
@@ -35,16 +36,50 @@ const GENERIC = new Set([
 const CATEGORY_RULES: Array<{ re: RegExp; category: string }> = [
   { re: /\bhalal\s+(meat|butcher)/, category: 'Halal Meat Market' },
   { re: /\bhalal\b/, category: 'Halal Grocery Store' },
-  { re: /\b(ethiopian|eritrean|habesha)\b/, category: 'Ethiopian Grocery Store' },
-  { re: /\b(african|somali|nigerian|ghanaian|kenyan|congolese)\b/, category: 'African Grocery Store' },
-  { re: /\b(caribbean|jamaican|haitian|trinidad)/, category: 'Caribbean Grocery Store' },
-  { re: /\b(indian|pakistani|desi|bangladeshi|nepali)\b/, category: 'Indian Grocery Store' },
-  { re: /\b(middle eastern|arab|arabic|mediterranean|persian|turkish|lebanese)\b/, category: 'Middle Eastern Grocery Store' },
-  { re: /\b(asian|chinese|korean|vietnamese|filipino|thai|japanese)\b/, category: 'Asian Grocery Store' },
-  { re: /\b(international|world|ethnic|global)\s+(food|foods|grocery|groceries|market|store|stores)\b/, category: 'International Grocery Store' },
+  { re: /\b(ethiopian|ethio|eritrean|habesha)\b/, category: 'Ethiopian Grocery Store' },
+  { re: /\b(caribbean|west\s+indian|west\s+indies|jamaican|haitian|trinidad)/, category: 'Caribbean Grocery Store' },
+  { re: /\bblack[-\s]?owned\b/, category: 'Black Owned Grocery Store' },
+  { re: /\b(african|somali|nigerian|ghanaian|kenyan|congolese|sudanese|south\s+african)\b/, category: 'African Grocery Store' },
+  { re: /\b(south\s+asian|indian|pakistani|desi|bangladeshi|nepali|sri\s+lankan|srilankan|kirana|indo\s+pak)\b/, category: 'Indian Grocery Store' },
+  { re: /\b(middle eastern|arab|arabi|arabic|arabischer|mediterranean|persian|turkish|lebanese|iraqi|moroccan|yemeni|palestinian|iranian|afghan)\b/, category: 'Middle Eastern Grocery Store' },
+  { re: /\b(asian|chinese|korean|vietnamese|filipino|thai|japanese|hmong|oriental|burmese|myanmar)\b/, category: 'Asian Grocery Store' },
+  { re: /\b(mexican)\b/, category: 'Mexican Grocery Store' },
+  { re: /\b(latin|latina|hispanic|hispana|tienda|supermercado|brazilian)\b/, category: 'Hispanic Grocery Store' },
+  { re: /\b(polish|russian|ukrainian|eastern\s+european|sklep)\b/, category: 'Eastern European Grocery Store' },
+  { re: /\b(german|dutch|european|lebensmittel|lebensmittelgeschäft|lebensmittelgeschaft|sklepy|spożywcze|spozywcze)\b/, category: 'European Grocery Store' },
+  { re: /\b(amish|mennonite|salvage|country\s+store|general\s+store|mercantile|specialty)\b/, category: 'Specialty Food Store' },
+  { re: /\b(international|world|ethnic|global|foreign)\s+(food|foods|grocery|groceries|market|store|stores)\b/, category: 'International Grocery Store' },
   { re: /\b(grocery|groceries|supermarket)\b/, category: 'Grocery Store' },
-  { re: /\bgeneral store\b/, category: 'Store' },
 ];
+
+const SUPPLIER_RE = /retailsupply|\b(wholesale|distributors?|suppliers?|cash\s*(?:&|and)\s*carry|brands?\s+to\s+carry|retailers?\s+carry|independent\s+(?:grocery|food)\s+retailers?|grocery\s+supplier|supply\s+warehouse|store\s+supply|retail\s*supply|find\s+retailers?|authorized\s+retailers?|unfi|awg|affiliated\s+foods)\b/;
+const PRODUCT_RE = /\b(where\s+to\s+buy|in\s+stores?|product\s+locator|cheese|jerky|pickles?|dried\s+(?:fish|seafood)|stonewall\s+kitchen|ice\s+cream|biscuits?|coffee|tea|soup|seeds?\s+location|essential\s+everyday|taharka|huel|shelving)\b/;
+const CHAIN_RE = /\b(misfits?\s+market|whole\s+foods|earth\s+fare|iceland|swiss\s+colony|grocery\s+outlet|bi[-\s]?lo|no\s+frills|rural\s+king|flash\s?foods?|imperfect\s+foods|bulk\s+nation|h\s+mart)\b/;
+const LOCATION_RESEARCH_RE = /\b(locations?|store\s+locator|what\s+states\s+have)\b/;
+const INFORMATIONAL_RE = /\b(list\s+of|stores\s+like|usually\s+discover|how\s+do|what\s+specialty)\b/;
+const NOISE_RE = /paw\s*world|firefly\s*store\s*solutions|shelfzone|shelvspace|vistify|4imprint|retail\s+visibility|store\s+visibility|local\s+store\s+pages|directory\s+store|mystore411|viewarea|\b(petco|petsmart|pet\s+store|veterinary|veterinarian)\b/;
+const LEGAL_SUFFIX_RE = /\b(llc|inc|corp|corporation|ltd|co)\b/;
+
+const CATEGORY_TERMS = new Set([
+  'african', 'ethiopian', 'ethio', 'eritrean', 'habesha', 'somali', 'nigerian', 'ghanaian', 'kenyan', 'congolese', 'sudanese',
+  'caribbean', 'west', 'indian', 'indies', 'jamaican', 'haitian', 'trinidad', 'black', 'owned',
+  'south', 'asian', 'pakistani', 'desi', 'bangladeshi', 'nepali', 'sri', 'lankan', 'srilankan', 'kirana', 'indo', 'pak',
+  'middle', 'eastern', 'arab', 'arabi', 'arabic', 'arabischer', 'mediterranean', 'persian', 'turkish', 'lebanese', 'iraqi', 'moroccan', 'yemeni', 'palestinian', 'iranian', 'afghan',
+  'chinese', 'korean', 'vietnamese', 'filipino', 'thai', 'japanese', 'hmong', 'oriental', 'burmese', 'myanmar',
+  'latin', 'latina', 'hispanic', 'hispana', 'mexican', 'tienda', 'supermercado', 'brazilian',
+  'polish', 'sklepy', 'spożywcze', 'spozywcze', 'german', 'dutch', 'russian', 'ukrainian', 'european', 'lebensmittel', 'lebensmittelgeschaft', 'sklep',
+  'halal', 'international', 'world', 'ethnic', 'global', 'foreign', 'amish', 'mennonite', 'salvage',
+  'usa', 'us', 'america', 'united', 'states', 'north', 'east', 'specialty', 'sweet', 'sweets', 'convenience',
+]);
+
+const QUERY_MODIFIER_TERMS = new Set(['near', 'me', 'my', 'nearby', 'best', 'open', 'now']);
+
+const STORE_TYPE_TERMS = new Set([
+  'store', 'stores', 'market', 'markets', 'grocery', 'groceries', 'grocer', 'mart', 'shop', 'shops',
+  'food', 'foods', 'supermarket', 'mall', 'general', 'business', 'businesses', 'restaurant', 'restaurants',
+  'takeout', 'deli', 'butcher', 'meat', 'meats', 'tienda', 'supermercado', 'mercantile', 'bazaar',
+  'grocers', 'marketplace', 'feed', 'supply', 'import', 'imports', 'convenience', 'shopping', 'center', 'toko', 'aswaq', 'superette',
+]);
 
 interface StoreEntity {
   kind: 'listing' | 'campaign' | 'prospect';
@@ -82,6 +117,8 @@ export interface Classification {
 
 export function tokenize(s: string): string[] {
   return s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/['’]s\b/g, '')
     .replace(/[^a-z0-9\s]/g, ' ')
@@ -89,7 +126,7 @@ export function tokenize(s: string): string[] {
     .filter(Boolean);
 }
 
-const distinctive = (tokens: string[]) => tokens.filter((t) => !GENERIC.has(t) && t.length > 1);
+const distinctive = (tokens: string[]) => tokens.filter((t) => !GENERIC.has(t));
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -105,9 +142,9 @@ function pageSlug(page: string | null, prefix: RegExp): string | null {
   }
 }
 
-async function loadEntities(): Promise<{ stores: StoreEntity[]; markets: Market[] }> {
+export async function loadEntities(): Promise<{ stores: StoreEntity[]; markets: Market[] }> {
   const pool = getDirectPool();
-  const [listings, campaigns, prospects] = await Promise.all([
+  const [listings, campaigns, prospects, profileMarkets, geographyGrids] = await Promise.all([
     pool.query(
       `SELECT l.id, l.business_name AS name, l.slug, l.city, l.state, l.primary_category AS category,
               l.listing_origin, s.id AS seed_id, s.status AS seed_status, s.claimed_at, s.name_variants,
@@ -135,6 +172,18 @@ async function loadEntities(): Promise<{ stores: StoreEntity[]; markets: Market[
       `SELECT id, business_name AS name, city, state, category, seed_id, processed_campaign_id
        FROM mkt_prospect_queue
        WHERE business_name IS NOT NULL AND coalesce(status, '') <> 'dismissed'`,
+    ),
+    pool.query(
+      `SELECT DISTINCT reference_city AS city, reference_state AS state
+       FROM mkt_intelligence_profiles
+       WHERE reference_city IS NOT NULL AND btrim(reference_city) <> ''
+         AND reference_state IS NOT NULL AND btrim(reference_state) <> ''`,
+    ),
+    pool.query(
+      `SELECT DISTINCT city, state
+       FROM mkt_geography_grids
+       WHERE city IS NOT NULL AND btrim(city) <> ''
+         AND state IS NOT NULL AND btrim(state) <> ''`,
     ),
   ]);
 
@@ -164,12 +213,21 @@ async function loadEntities(): Promise<{ stores: StoreEntity[]; markets: Market[
   }
 
   const marketCounts = new Map<string, { city: string; state: string; weight: number }>();
-  for (const s of stores) {
-    if (!s.city || !s.state || s.kind !== 'listing') continue;
-    const key = `${s.city.toLowerCase()}|${s.state.toUpperCase()}`;
-    const m = marketCounts.get(key) || { city: s.city, state: s.state.toUpperCase(), weight: 0 };
-    m.weight += 1;
+  const addMarket = (city: string | null | undefined, state: string | null | undefined, weight: number) => {
+    if (!city || !state) return;
+    const key = `${city.toLowerCase()}|${state.toUpperCase()}`;
+    const m = marketCounts.get(key) || { city, state: state.toUpperCase(), weight: 0 };
+    m.weight += weight;
     marketCounts.set(key, m);
+  };
+  for (const s of stores) {
+    addMarket(s.city, s.state, s.kind === 'listing' ? 3 : s.kind === 'campaign' ? 2 : 1);
+  }
+  for (const r of profileMarkets.rows) {
+    addMarket(r.city, r.state, 1);
+  }
+  for (const r of geographyGrids.rows) {
+    addMarket(r.city, r.state, 2);
   }
   const markets: Market[] = Array.from(marketCounts.values())
     .filter((m) => m.city.length > 2)
@@ -195,8 +253,30 @@ function matchMarket(query: string, topPage: string | null, markets: Market[]): 
 }
 
 function scoreStore(qTokens: string[], qDistinct: string[], topSlug: string | null, s: StoreEntity): number {
+  const qCoreCompact = qTokens.filter((t) => !QUERY_MODIFIER_TERMS.has(t)).join('');
+  const nameCompact = s.tokens.filter((t) => !QUERY_MODIFIER_TERMS.has(t)).join('');
+  const topSlugMatches = !!(topSlug && s.slug && topSlug === s.slug);
+  const queryIsPureCategoryLanguage = qDistinct.every((t) => CATEGORY_TERMS.has(t));
+  const hasLegalToken = qTokens.some((t) => ['llc', 'inc', 'corp', 'corporation', 'ltd', 'co'].includes(t));
+  if (qCoreCompact && qCoreCompact === nameCompact) {
+    if (topSlugMatches || hasLegalToken || !queryIsPureCategoryLanguage) return 1;
+    return 0.55;
+  }
+  const legalTokens = new Set(['llc', 'inc', 'corp', 'corporation', 'ltd', 'co']);
+  const nameWithoutLegalCompact = s.tokens.filter((t) => !QUERY_MODIFIER_TERMS.has(t) && !legalTokens.has(t)).join('');
+  if (topSlugMatches && qCoreCompact && qCoreCompact === nameWithoutLegalCompact) return 1;
+
   const nameDistinct = distinctive(s.tokens);
+  const nameDistinctCompact = nameDistinct.join('');
+  if (
+    nameDistinctCompact && qDistinct.length && qDistinct.join('') === nameDistinctCompact
+    && !queryIsPureCategoryLanguage
+  ) {
+    return topSlugMatches ? 1 : 0.9;
+  }
+
   if (!nameDistinct.length || !qDistinct.length) return 0;
+  if (queryIsPureCategoryLanguage && !hasLegalToken) return 0;
   const qSet = new Set(qTokens);
   const nameHits = nameDistinct.filter((t) => qSet.has(t)).length;
   if (!nameHits) return 0;
@@ -207,7 +287,7 @@ function scoreStore(qTokens: string[], qDistinct: string[], topSlug: string | nu
   let score = 0.55 * nameCoverage + 0.3 * queryCoverage + 0.15 * genericOverlap;
   // A single distinctive word ("royal") is weaker evidence than a full name.
   if (nameDistinct.length === 1 && !genericOverlap) score *= 0.8;
-  if (topSlug && s.slug && topSlug === s.slug) score = Math.min(1, score + 0.25);
+  if (topSlugMatches) score = Math.min(1, score + 0.25);
   return score;
 }
 
@@ -222,6 +302,28 @@ function routeForStore(s: StoreEntity): string {
 }
 
 const KIND_RANK: Record<StoreEntity['kind'], number> = { listing: 0, campaign: 1, prospect: 2 };
+
+function demandTypeOverride(q: string): { intent: string; route: string } | null {
+  if (NOISE_RE.test(q)) return { intent: 'noise', route: 'noise_signal' };
+  if (SUPPLIER_RE.test(q)) return { intent: 'supplier', route: 'b2b_signal' };
+  if (PRODUCT_RE.test(q)) return { intent: 'product', route: 'product_signal' };
+  if (CHAIN_RE.test(q) || LOCATION_RESEARCH_RE.test(q)) return { intent: 'chain', route: 'chain_signal' };
+  if (INFORMATIONAL_RE.test(q)) return { intent: 'informational', route: 'content_signal' };
+  return null;
+}
+
+const titleCaseWords = (s: string) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
+
+export function businessNameFromQuery(sampleQuery: string, city?: string | null, state?: string | null): string {
+  let q = sampleQuery.toLowerCase().replace(/[?.!,]+/g, ' ').replace(/\s+/g, ' ').trim();
+  q = q.replace(/(?:\s+(?:near me|nearby|open now))+$/i, '').trim();
+  if (city) {
+    const cityRe = escapeRe(city.toLowerCase());
+    const stateRe = state ? `(?:\\s+${escapeRe(state.toLowerCase())})?` : '';
+    q = q.replace(new RegExp(`\\s+${cityRe}${stateRe}$`, 'i'), '').trim();
+  }
+  return titleCaseWords(q || sampleQuery.trim());
+}
 
 export function classifyQuery(
   row: SignalRow,
@@ -244,24 +346,52 @@ export function classifyQuery(
   const marketTokens = new Set(market ? tokenize(`${market.city} ${market.state}`) : []);
   const qDistinct = distinctive(qTokens).filter((t) => !marketTokens.has(t));
   const topSlug = pageSlug(row.top_page, /^\/place\/(?!city\/|category\/|search|about|claim)([^/?#]+)/);
+  const demandOverride = demandTypeOverride(q);
 
   let best: { s: StoreEntity; score: number } | null = null;
-  if (qDistinct.length) {
-    for (const s of stores) {
-      let score = scoreStore(qTokens, qDistinct, topSlug, s);
-      if (!score) continue;
-      if (market && s.city && s.city.toLowerCase() !== market.city.toLowerCase()) score *= 0.85;
-      if (
-        !best || score > best.score + 1e-6
-        || (Math.abs(score - best.score) <= 1e-6 && KIND_RANK[s.kind] < KIND_RANK[best.s.kind])
-      ) {
-        best = { s, score };
-      }
+  for (const s of stores) {
+    let score = scoreStore(qTokens, qDistinct, topSlug, s);
+    if (!score) continue;
+    if (market && s.city && s.city.toLowerCase() !== market.city.toLowerCase()) score *= 0.85;
+    if (
+      !best || score > best.score + 1e-6
+      || (Math.abs(score - best.score) <= 1e-6 && KIND_RANK[s.kind] < KIND_RANK[best.s.kind])
+    ) {
+      best = { s, score };
     }
   }
 
-  if (best && best.score >= STORE_MATCH_MIN) {
-    const s = best.s;
+  const matched = best && best.score >= STORE_MATCH_MIN ? best : null;
+  const withStoreMatch = (classification: Classification): Classification => {
+    if (!matched) return classification;
+    const s = matched.s;
+    return {
+      ...classification,
+      match_kind: s.kind,
+      match_id: s.id,
+      match_name: s.name,
+      match_confidence: Math.round(matched.score * 1000) / 1000,
+      seed_id: s.seedId,
+      campaign_id: s.campaignId,
+      category: s.category || classification.category,
+      city: s.city || classification.city,
+      state: s.state || classification.state,
+    };
+  };
+
+  if (demandOverride) {
+    return withStoreMatch({
+      ...base,
+      intent: demandOverride.intent,
+      route: demandOverride.route,
+      category,
+      city: market?.city ?? null,
+      state: market?.state ?? null,
+    });
+  }
+
+  if (matched) {
+    const s = matched.s;
     return {
       ...base,
       intent: 'store',
@@ -269,7 +399,7 @@ export function classifyQuery(
       match_kind: s.kind,
       match_id: s.id,
       match_name: s.name,
-      match_confidence: Math.round(best.score * 1000) / 1000,
+      match_confidence: Math.round(matched.score * 1000) / 1000,
       seed_id: s.seedId,
       campaign_id: s.campaignId,
       category: s.category || category,
@@ -278,10 +408,27 @@ export function classifyQuery(
     };
   }
 
+  const pureCategoryQuery = !!category && qDistinct.every((t) => CATEGORY_TERMS.has(t));
+  if (pureCategoryQuery) {
+    return {
+      ...base,
+      intent: market ? 'category_market' : 'category',
+      route: market ? 'seek_batch' : 'category',
+      category,
+      city: market?.city ?? null,
+      state: market?.state ?? null,
+    };
+  }
+
   // Distinctive words plus a store-type word ("gomez african grocery",
   // "arsema store") read as a specific business we have not seeded.
-  const hasStoreWord = qTokens.some((t) => GENERIC.has(t) && !['near', 'me', 'the', 'and', 'of', 'in', 'best', 'open', 'now'].includes(t));
-  if (qDistinct.length && hasStoreWord) {
+  const hasStoreWord = qTokens.some((t) => STORE_TYPE_TERMS.has(t));
+  const hasNearMeModifier = qTokens.includes('near') && qTokens.includes('me');
+  const hasPossessive = /['’]s\b/.test(q);
+  const categoryPlaceQuery = ['grocery', 'groceries', 'supermarket'].includes(qTokens[0])
+    && qTokens.length <= 4
+    && !LEGAL_SUFFIX_RE.test(q);
+  if (qDistinct.length && (hasStoreWord || hasNearMeModifier || hasPossessive) && !categoryPlaceQuery) {
     return {
       ...base,
       intent: 'store',

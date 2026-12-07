@@ -182,10 +182,11 @@ export default function BatchOperationsDashboard() {
   useEffect(() => {
     const category = searchParams.get('category');
     const city = searchParams.get('city');
+    const stateParam = searchParams.get('state');
     if (category || city) {
       setShowLauncher(true);
       if (category) setNicheCategory(category);
-      if (city) setSelectedCity(city);
+      if (city) setSelectedCity(stateParam ? `${city}|${stateParam}` : city);
     }
   }, [searchParams]);
 
@@ -286,9 +287,11 @@ export default function BatchOperationsDashboard() {
   useEffect(() => {
     if (!showLauncher || profiles.length === 0 || !selectedCity) return;
     if (availableScopeOptions.some((o) => o.value === selectedCity)) return;
-    const match = availableScopeOptions.find(
-      (o) => o.city.toLowerCase() === selectedCity.toLowerCase(),
-    );
+    const [rawCity, rawState] = selectedCity.split('|');
+    const match = availableScopeOptions.find((o) => {
+      if (o.city.toLowerCase() !== rawCity.toLowerCase()) return false;
+      return !rawState || (o.state || '').toLowerCase() === rawState.toLowerCase();
+    });
     if (match) {
       setSelectedCity(match.value);
     }

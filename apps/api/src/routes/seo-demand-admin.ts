@@ -18,7 +18,7 @@ import { Router, Request, Response } from 'express';
 import { getDirectPool } from '../utils/db-pool';
 import { logger } from '../logger';
 import MarketingProspectQueueService from '../services/MarketingProspectQueueService';
-import { classifyQuerySignals } from '../services/SeoDemandMatchService';
+import { businessNameFromQuery, classifyQuerySignals } from '../services/SeoDemandMatchService';
 import { ingestSearchConsole } from '../services/GscSearchDemandService';
 
 const router = Router();
@@ -73,8 +73,9 @@ function whereBuilder() {
 // Lower number = act first. Used for the default "priority" sort.
 const ROUTE_PRIORITY_SQL = `CASE s.route
   WHEN 'pitch_now' THEN 1 WHEN 'audit_triage' THEN 2 WHEN 'seed_signal' THEN 3 WHEN 'seek_batch' THEN 4
-  WHEN 'in_queue' THEN 5 WHEN 'category' THEN 6 WHEN 'market' THEN 7 WHEN 'claimed_client' THEN 8
-  WHEN 'brand' THEN 9 ELSE 10 END`;
+  WHEN 'b2b_signal' THEN 5 WHEN 'product_signal' THEN 6 WHEN 'content_signal' THEN 7 WHEN 'chain_signal' THEN 8
+  WHEN 'in_queue' THEN 9 WHEN 'category' THEN 10 WHEN 'market' THEN 11 WHEN 'claimed_client' THEN 12
+  WHEN 'brand' THEN 13 WHEN 'noise_signal' THEN 14 ELSE 15 END`;
 
 /** GET /summary */
 router.get('/summary', requirePlatformAdmin, async (_req: Request, res: Response) => {
@@ -209,6 +210,7 @@ router.get('/signals', requirePlatformAdmin, async (req: Request, res: Response)
 const GAP_SORTS: Record<string, string> = {
   gap_score: 'gap_score', impressions: 'impressions', queries: 'queries', seeds: 'seeds',
   published: 'published', category: 'category', city: 'city', position: 'position', store_signals: 'store_signals',
+  category_impressions: 'category_impressions', unseeded_store_impressions: 'unseeded_store_impressions',
 };
 
 /** GET /gaps — category × market demand against seeding coverage. */
@@ -236,7 +238,7 @@ router.get('/gaps', requirePlatformAdmin, async (req: Request, res: Response) =>
       params.push(minImpr);
       outerSql = `WHERE impressions >= $${params.length}`;
     }
-    if (str(req.query.gapOnly) === 'true') outerSql += `${outerSql ? ' AND' : 'WHERE'} published <= 2`;
+    if (str(req.query.gapOnly) === 'true') outerSql += `${outerSql ? ' AND' : 'WHERE'} published <= 2 AND gap_score > 0`;
 
     const sortCol = GAP_SORTS[str(req.query.sort) || 'gap_score'] || 'gap_score';
     const sql = `WITH g AS (
@@ -244,6 +246,12 @@ router.get('/gaps', requirePlatformAdmin, async (req: Request, res: Response) =>
                sum(s.${impr})::int AS impressions,
                count(*)::int AS queries,
                count(*) FILTER (WHERE s.intent = 'store')::int AS store_signals,
+               count(*) FILTER (WHERE s.intent = 'store' AND s.seed_id IS NULL AND coalesce(s.route, '') <> 'claimed_client')::int AS unseeded_store_signals,
+               coalesce(sum(s.${impr}) FILTER (WHERE s.intent IN ('category', 'category_market')), 0)::int AS category_impressions,
+               coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'store' AND s.seed_id IS NULL AND coalesce(s.route, '') <> 'claimed_client'), 0)::int AS unseeded_store_impressions,
+               coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'product'), 0)::int AS product_impressions,
+               coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'supplier'), 0)::int AS supplier_impressions,
+               coalesce(sum(s.${impr}) FILTER (WHERE s.intent IN ('chain', 'informational', 'noise')), 0)::int AS research_impressions,
                sum(coalesce(s.position_28d, 0) * s.impressions_28d) / nullif(sum(s.impressions_28d), 0) AS position,
                (array_agg(s.sample_query ORDER BY s.${impr} DESC))[1:5] AS top_queries
         FROM seo_query_signals s ${inner.sql}
@@ -252,7 +260,7 @@ router.get('/gaps', requirePlatformAdmin, async (req: Request, res: Response) =>
         SELECT g.*,
                coalesce(cov.seeds, 0)::int AS seeds,
                coalesce(cov.published, 0)::int AS published,
-               round(g.impressions::numeric / (1 + coalesce(cov.published, 0)), 2)::float AS gap_score
+               round((g.category_impressions + (0.25 * g.unseeded_store_impressions))::numeric / (1 + coalesce(cov.published, 0)), 2)::float AS gap_score
         FROM g
         LEFT JOIN LATERAL (
           SELECT count(*) FILTER (WHERE d.status <> 'suppressed') AS seeds,
@@ -281,6 +289,7 @@ router.get('/gaps', requirePlatformAdmin, async (req: Request, res: Response) =>
 const MARKET_SORTS: Record<string, string> = {
   impressions: 'impressions', queries: 'queries', store_signals: 'store_signals', seed_signals: 'seed_signals',
   categories: 'categories', seeds: 'seeds', published: 'published', city: 'city', clicks: 'clicks', position: 'position',
+  opportunity: 'opportunity_score', category_impressions: 'category_impressions', unseeded_store_impressions: 'unseeded_store_impressions',
 };
 
 /** GET /markets — demand per city against seeding coverage. */
@@ -301,20 +310,23 @@ router.get('/markets', requirePlatformAdmin, async (req: Request, res: Response)
       params.push(minImpr);
       outerSql = `WHERE impressions >= $${params.length}`;
     }
-    const sortCol = MARKET_SORTS[str(req.query.sort) || 'impressions'] || 'impressions';
+    const sortCol = MARKET_SORTS[str(req.query.sort) || 'opportunity'] || 'opportunity_score';
     const sql = `WITH m AS (
         SELECT s.city, s.state,
                sum(s.${impr})::int AS impressions,
                sum(s.clicks_28d)::int AS clicks,
                count(*)::int AS queries,
                count(*) FILTER (WHERE s.intent = 'store')::int AS store_signals,
-               count(*) FILTER (WHERE s.route = 'seed_signal')::int AS seed_signals,
+               count(*) FILTER (WHERE s.intent = 'store' AND s.seed_id IS NULL AND coalesce(s.route, '') <> 'claimed_client')::int AS seed_signals,
+               coalesce(sum(s.${impr}) FILTER (WHERE s.intent IN ('category', 'category_market')), 0)::int AS category_impressions,
+               coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'store' AND s.seed_id IS NULL AND coalesce(s.route, '') <> 'claimed_client'), 0)::int AS unseeded_store_impressions,
                count(DISTINCT s.category)::int AS categories,
                sum(coalesce(s.position_28d, 0) * s.impressions_28d) / nullif(sum(s.impressions_28d), 0) AS position
         FROM seo_query_signals s ${w.sql}
         GROUP BY s.city, s.state
       ), j AS (
-        SELECT m.*, coalesce(cov.seeds, 0)::int AS seeds, coalesce(cov.published, 0)::int AS published
+        SELECT m.*, coalesce(cov.seeds, 0)::int AS seeds, coalesce(cov.published, 0)::int AS published,
+               round((m.category_impressions + (0.25 * m.unseeded_store_impressions))::numeric / (1 + coalesce(cov.published, 0)), 2)::float AS opportunity_score
         FROM m LEFT JOIN LATERAL (
           SELECT count(*) FILTER (WHERE d.status <> 'suppressed') AS seeds,
                  count(*) FILTER (WHERE d.status IN ('published', 'invited')) AS published
@@ -358,7 +370,6 @@ router.post('/signals/review', requirePlatformAdmin, async (req: Request, res: R
   }
 });
 
-const titleCase = (s: string) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
 
 /** POST /signals/queue { queryNorm, businessName?, city?, state?, category? } — click to queue. */
 router.post('/signals/queue', requirePlatformAdmin, async (req: Request, res: Response) => {
@@ -377,7 +388,7 @@ router.post('/signals/queue', requirePlatformAdmin, async (req: Request, res: Re
     }
 
     const matched = s.match_kind && s.match_kind !== 'unmatched';
-    const businessName = str(req.body?.businessName) || (matched ? s.match_name : titleCase(s.sample_query));
+    const businessName = str(req.body?.businessName) || (matched ? s.match_name : businessNameFromQuery(s.sample_query, s.city, s.state));
     const evidence = {
       source: 'search_batch',
       query: s.sample_query,
