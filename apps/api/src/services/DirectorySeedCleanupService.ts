@@ -803,9 +803,16 @@ class DirectorySeedCleanupService {
 
     for (const seedId of seedIds) {
       const rows = await prisma.$queryRaw<any[]>`
-        SELECT id, status, listing_id, tenant_id
-        FROM directory_presence_seeds
-        WHERE id = ${seedId}
+        SELECT dps.id, dps.status, dps.listing_id, dps.tenant_id,
+               dl.business_name, dl.city,
+               (
+                 SELECT json_agg(dscl.campaign_id ORDER BY (dscl.link_role = 'primary') DESC, dscl.created_at)
+                 FROM directory_seed_campaign_links dscl
+                 WHERE dscl.seed_id = dps.id
+               ) AS linked_campaign_ids
+        FROM directory_presence_seeds dps
+        JOIN directory_listings_list dl ON dl.id = dps.listing_id
+        WHERE dps.id = ${seedId}
         LIMIT 1
       `;
       const seed = rows[0];
@@ -841,7 +848,18 @@ class DirectorySeedCleanupService {
           if (typeof u === 'string' && /^https?:\/\//i.test(u.trim())) snapshotSameAs.push(u.trim());
         }
       }
-      const sameAsValue = [...new Set([...packet.sameAs, ...snapshotSameAs])];
+      // Scan-candidate profile URLs too — an overwrite that ignored the
+      // discovery audit would drop the links backfill just wrote.
+      const campaignSameAs: string[] = [];
+      for (const campaignId of Array.isArray(seed.linked_campaign_ids) ? seed.linked_campaign_ids : []) {
+        campaignSameAs.push(
+          ...(await DirectorySeedCampaignLinkService.resolveCampaignSameAs(
+            campaignId,
+            { businessName: seed.business_name, city: seed.city },
+          )),
+        );
+      }
+      const sameAsValue = [...new Set([...packet.sameAs, ...campaignSameAs, ...snapshotSameAs])];
 
       await prisma.$executeRaw`
         UPDATE directory_listings_list
@@ -1274,9 +1292,30 @@ class DirectorySeedCleanupService {
             if (typeof u === 'string' && /^https?:\/\//i.test(u.trim())) snapshotSameAs.push(u.trim());
           }
         }
-        const sameAsValue = [...new Set([...packet.sameAs, ...snapshotSameAs])];
+        // Scan-candidate profile URLs — the discovery audit records where
+        // each business was found (discovery_provenance[].url + gbp_url),
+        // per business, so campaign-level composition never sees them.
+        // Same name-matched resolution as the hours lane above; only dug
+        // when the flag can actually be filled (fill-missing).
+        const campaignSameAs: string[] = [];
+        if (!hasSameAs) {
+          for (const link of Array.isArray(s.linked_campaigns) ? s.linked_campaigns.filter(Boolean) : []) {
+            if (!link?.campaign_id) continue;
+            campaignSameAs.push(
+              ...(await DirectorySeedCampaignLinkService.resolveCampaignSameAs(
+                link.campaign_id,
+                { businessName: s.business_name, city: s.city },
+              )),
+            );
+          }
+        }
+        const sameAsValue = [...new Set([...packet.sameAs, ...campaignSameAs, ...snapshotSameAs])];
         const sameAsSource =
-          packet.sameAs.length > 0 || snapshotSameAs.length === 0 ? seoSource : 'prospect_queue';
+          packet.sameAs.length > 0
+            ? seoSource
+            : campaignSameAs.length > 0 || snapshotSameAs.length === 0
+              ? 'linked_campaign'
+              : 'prospect_queue';
 
         if (!hasDesc || !hasKw || !hasSameAs) {
           await prisma.$executeRaw`

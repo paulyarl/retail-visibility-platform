@@ -53,6 +53,10 @@ vi.mock('../directory/listingAttributes', () => ({
 vi.mock('../directory/SeedSeoComposer', () => ({
   buildSeoEnrichmentJson: vi.fn(() => ({})),
   DISCLOSURE_SENTENCE: ' Listed on VisibleShelf from public information (address, phone).',
+  discoveryProvenanceSameAsUrls: vi.fn((prov: any[]) =>
+    Array.isArray(prov)
+      ? prov.map((p: any) => p?.url).filter((u: any) => typeof u === 'string' && /^https?:\/\//i.test(u))
+      : []),
 }));
 
 import DirectorySeedCleanupService from '../DirectorySeedCleanupService';
@@ -185,6 +189,72 @@ describe('backfillEnrichment — hours from the linked campaign audit', () => {
     );
     expect(descProv).toBeTruthy();
     expect(descProv!.slice(1)).toContain('campaign_audit');
+  });
+
+  it('fills same_as from the scan candidate provenance URLs', async () => {
+    mockQueryRaw
+      .mockResolvedValueOnce([{ ...SEED_ROW, same_as: [] }])
+      .mockResolvedValueOnce([]) // queue snapshots
+      .mockResolvedValueOnce([]); // existing provenance
+    mockFindAudits.mockImplementation(async ({ where }: any) =>
+      where?.platform === 'intelligence_discovery'
+        ? [
+            {
+              audit_data: {
+                discovered_businesses: [
+                  {
+                    business_name: 'Adom African Market',
+                    city: 'Milwaukee',
+                    discovery_provenance: [
+                      { url: 'https://o2osell.com/shops/adom', role: 'mainstream_directory' },
+                      { url: 'https://linkedin.com/in/their-accountant', role: 'identity_corroboration' },
+                    ],
+                    gbp_url: 'https://maps.google.com/?cid=adom',
+                  },
+                ],
+              },
+            },
+          ]
+        : [],
+    );
+
+    await DirectorySeedCleanupService.backfillEnrichment({ seedIds: ['seed-1'] });
+
+    const dlUpdate = mockExecuteRaw.mock.calls.find(
+      (c) => sqlText(c[0]).includes('UPDATE directory_listings_list') && sqlText(c[0]).includes('same_as'),
+    );
+    const sameAsParam = dlUpdate!
+      .slice(1)
+      .find((v: any) => Array.isArray(v) && v.includes('https://o2osell.com/shops/adom'));
+    expect(sameAsParam).toBeTruthy();
+    expect(sameAsParam).toContain('https://maps.google.com/?cid=adom');
+    // Person records are not sameAs links (mock extractor passes all URLs
+    // through — the real filter's coverage lives in SeedSeoComposer.test).
+    const prov = mockExecuteRaw.mock.calls.find(
+      (c) => sqlText(c[0]).includes('directory_field_provenance') && c.slice(1).includes('same_as'),
+    );
+    expect(prov).toBeTruthy();
+    expect(prov!.slice(1)).toContain('linked_campaign');
+  });
+
+  it('skips the campaign dig when the listing already has same_as links', async () => {
+    // Same_as populated + snapshot hours → neither fill-missing lane should
+    // touch the audit table (snapshot hours short-circuit the campaign dig).
+    mockQueryRaw
+      .mockResolvedValueOnce([{ ...SEED_ROW, business_hours: CANDIDATE_HOURS }])
+      .mockResolvedValueOnce([
+        { seed_id: 'seed-1', business_snapshot: { hours: CANDIDATE_HOURS } },
+      ])
+      .mockResolvedValueOnce([]);
+
+    await DirectorySeedCleanupService.backfillEnrichment({ seedIds: ['seed-1'] });
+
+    expect(mockFindAudits).not.toHaveBeenCalled();
+    expect(
+      mockExecuteRaw.mock.calls.every(
+        (c) => !c.slice(1).some((v: any) => Array.isArray(v) && v.includes('https://o2osell.com')),
+      ),
+    ).toBe(true);
   });
 
   it('prefers the queue snapshot when it carries verified hours', async () => {
