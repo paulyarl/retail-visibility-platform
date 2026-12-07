@@ -35,6 +35,7 @@ import { GeographyGridService } from './intelligence/GeographyGridService';
 import { formatEstablishmentMarketContext, formatDiscoveryMarketContext, formatCategoryIdentificationMarketContext, formatKnownCategoryVocabulary, formatEnrichmentCategoryVocabulary, formatDiscoveryCategoryVocabulary } from './intelligence/MarketContextBindingFormatters';
 import { CategoryVocabularyService } from './CategoryVocabularyService';
 import { resolveOutputSchema } from '../validators/market-analysis.schema';
+import { BUSINESS_ANALYSIS_SCHEMA_NAME, normalizeBusinessAnalysisPayload } from '../validators/business-analysis.schema';
 import { WEBSITE_POSITIONING_SCHEMA_NAME } from '../validators/website-positioning.schema';
 import { ENGAGEMENT_BRIEF_SCHEMA_NAME } from '../validators/engagement-brief.schema';
 import { discoveryContextSchema, type DiscoveryContext } from '../validators/intelligence-discovery.schema';
@@ -382,7 +383,10 @@ export class MarketingExecutionService extends BaseService {
     let parsedJson: any | null = null;
     for (const candidate of extractJsonCandidates(input.rawOutput)) {
       try {
-        const candidateJson = JSON.parse(stripLlmJsonArtifacts(candidate));
+        let candidateJson = JSON.parse(stripLlmJsonArtifacts(candidate));
+        if (input.schemaName === BUSINESS_ANALYSIS_SCHEMA_NAME) {
+          candidateJson = normalizeBusinessAnalysisPayload(candidateJson);
+        }
         if (resolved.validator.safeParse(candidateJson).success) {
           parsedJson = candidateJson;
           break;

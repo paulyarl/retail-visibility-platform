@@ -237,6 +237,35 @@ describe('analyst hook round-trip — external import → audit → {{analyst_ho
     expect(auditData.import_metadata.provider).toBe('claude');
   });
 
+  it('flattens structured website.issues objects before persisting the audit', { timeout: 20000 }, async () => {
+    const payload = {
+      ...AUDIT_PAYLOAD,
+      website: {
+        ...AUDIT_PAYLOAD.website,
+        issues: [{
+          initial_url: null,
+          final_url: null,
+          content_loaded: false,
+          access_barrier: 'none',
+          business_content_observable: false,
+          errors: [],
+        }],
+      },
+    };
+
+    await promptService.importExternalResult({
+      campaignId: CAMPAIGN.id,
+      templateId: BA_TEMPLATE.id,
+      rawOutput: JSON.stringify(payload),
+    });
+
+    const auditData = mockTx.mkt_audits_list.create.mock.calls[0][0].data;
+    expect(auditData.audit_data.website.issues).toEqual([
+      'initial_url=null; final_url=null; content_loaded=false; ' +
+      'access_barrier=none; business_content_observable=false; errors=[]',
+    ]);
+  });
+
   it('resolves {{analyst_hook}} from the persisted audit row (tier-3 fallback)', async () => {
     const result = await promptService.importExternalResult({
       campaignId: CAMPAIGN.id,

@@ -377,6 +377,9 @@ Record the following in \`website.issues\`:
 * whether the business website content was observable
 * any HTTP, TLS, redirect, or browser errors that are publicly observable
 
+\`website.issues\` is an array of STRINGS — never objects. Serialize each verification attempt into one string entry, for example:
+\`"initial_url=https://example.com; final_url=https://example.com/home; content_loaded=false; access_barrier=bot_defense; business_content_observable=false; errors=[]"\`
+
 Do not grant notification permissions, bypass bot defenses, solve access controls, or perform intrusive testing.
 
 Distinguish four states and record them honestly:
@@ -1976,7 +1979,7 @@ function transformBusinessAuditV1(body: string): string {
 //     canonical_city/state/zip)
 // The .md asset is the source of truth — edit it and bump
 // DEFAULT_AUDIT_MARKER when the canonical body changes.
-const DEFAULT_AUDIT_MARKER = '<!-- seed-version: business-audit-default-2026-10-23-hours-any-provenance-1 -->';
+const DEFAULT_AUDIT_MARKER = '<!-- seed-version: business-audit-default-2026-12-05-website-issues-strings-1 -->';
 
 function transformSeedBusinessAudit(): string {
   const body = readFileSync(

@@ -526,8 +526,13 @@ class DirectoryPresenceSeedService {
    *     intelligence_profile)
    *   - the listing carries a description with no provenance row at all
    *   - the stored copy is still literal template shape ("<name> is a|an …"
-   *     + the disclosure suffix) even though an audit lane stamped it —
-   *     a real audit without a public_narrative leaves template text behind
+   *     + the disclosure suffix, single-sentence body) even though an audit
+   *     lane stamped it — a real audit without a public_narrative leaves
+   *     template text behind. The body must be sentence-free: a
+   *     multi-sentence narrative that merely OPENS "X is a|an" is analyst
+   *     copy, not the template (observed 2026-12-07 — a cat-id narrative
+   *     starting "Kaura International Food Market is an African goods
+   *     store…" was swept in).
    *
    * Operator overrides (provenance override_by) and owner/retired seeds
    * (claimed/suppressed — the resharpen skips them anyway) are excluded.
@@ -558,6 +563,9 @@ class DirectoryPresenceSeedService {
             OR lower(left(dl.description, length(dl.business_name) + 7)) = lower(dl.business_name) || ' is an '
           )
           AND right(dl.description, $1::int) = $2
+          AND position('. ' in left(dl.description, length(dl.description) - $1::int)) = 0
+          AND position('! ' in left(dl.description, length(dl.description) - $1::int)) = 0
+          AND position('? ' in left(dl.description, length(dl.description) - $1::int)) = 0
         )
       )`,
     ];
@@ -3221,6 +3229,18 @@ class DirectoryPresenceSeedService {
             ...this.toSeedProvenance(entry.discovery_provenance),
             ...this.toHoursProvenance(seedBusinessHours, snapshot, entry.discovery_provenance),
             ...this.toSecondaryCategoriesProvenance(seedSecondaryCategories),
+            // The scan-written description earns its own provenance row —
+            // without one the templated-descriptions worklist reads a live
+            // narrative as 'no provenance' template copy.
+            ...(typeof snapshot.description === 'string' && snapshot.description.trim()
+              ? [{
+                  fieldKey: 'description',
+                  value: String(snapshot.description).trim(),
+                  sourceName: 'discovery_scan',
+                  confidence: 'medium' as const,
+                  showOnPublic: true,
+                }]
+              : []),
           ],
         };
 
@@ -3399,6 +3419,18 @@ class DirectoryPresenceSeedService {
             ...this.toSeedProvenance(entry.discovery_provenance),
             ...this.toHoursProvenance(seedBusinessHours, snapshot, entry.discovery_provenance),
             ...this.toSecondaryCategoriesProvenance(seedSecondaryCategories),
+            // Same description provenance row as createSeedsFromBatch —
+            // scan-written copy must not read as 'no provenance' template
+            // text on the templated-descriptions worklist.
+            ...(typeof snapshot.description === 'string' && snapshot.description.trim()
+              ? [{
+                  fieldKey: 'description',
+                  value: String(snapshot.description).trim(),
+                  sourceName: 'discovery_scan',
+                  confidence: 'medium' as const,
+                  showOnPublic: true,
+                }]
+              : []),
           ],
         };
 
@@ -5636,12 +5668,31 @@ class DirectoryPresenceSeedService {
         (audit ?? stubAudit)?.id ?? '',
         resolvedNap.name || campaign.business_name || 'Business',
       );
+      // Same narrative override seed birth applies — without it the
+      // resharpen rewrites a narrative-bearing seed with the composed
+      // packet (clamped shorter) and stamps 'linked_campaign' over real
+      // analyst copy, which also sweeps the seed into the
+      // templated-descriptions worklist.
+      const resolvedNarrative = await this.resolveDiscoveryDescription(
+        campId,
+        resolvedNap.name || campaign.business_name || 'Business',
+      );
+      if (resolvedNarrative) {
+        const narrativeText = resolvedNarrative.narrative;
+        composed.packet.description = narrativeText.endsWith(DISCLOSURE_SENTENCE)
+          ? narrativeText
+          : narrativeText + DISCLOSURE_SENTENCE;
+      }
       const entry = {
         packet: composed.packet,
         enrichmentJson: composed.enrichmentJson,
-        // Cite the lane honestly — a real audit for the full lane, the
-        // linked campaign for the partial/discovery lanes.
-        sourceName: audit ? 'business_analysis_audit' : 'linked_campaign',
+        // Cite the lane honestly — the narrative's own source when one
+        // resolved (category_identification / business_analysis /
+        // discovery_scan), else a real audit for the full lane, the
+        // linked campaign for the partial lanes.
+        sourceName:
+          resolvedNarrative?.source ??
+          (audit ? 'business_analysis_audit' : 'linked_campaign'),
       };
       packetByCampaign.set(campId, entry);
       return entry;

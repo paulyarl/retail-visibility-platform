@@ -15,7 +15,7 @@ import { createHash } from 'crypto';
 import { generatePromptTemplateId, generatePromptExecutionId, generateFilterFlagId, generateMarketingAuditId } from '../lib/id-generator';
 import { isStubBusinessAnalysisAudit } from '../lib/marketing-audits';
 import { resolveOutputSchema } from '../validators/market-analysis.schema';
-import { applyRenderControlCoverageGate, BUSINESS_ANALYSIS_SCHEMA_NAME } from '../validators/business-analysis.schema';
+import { applyRenderControlCoverageGate, BUSINESS_ANALYSIS_SCHEMA_NAME, normalizeBusinessAnalysisPayload } from '../validators/business-analysis.schema';
 import { ENGAGEMENT_BRIEF_SCHEMA_NAME } from '../validators/engagement-brief.schema';
 import { normalizeIntelligenceDiscoveryPayload, applyDiscoveryScanContractGate, INTELLIGENCE_DISCOVERY_SCHEMA_NAME } from '../validators/intelligence-discovery.schema';
 import { collectProfileSubstrateViolations } from '../validators/intelligence-profile.schema';
@@ -774,6 +774,14 @@ export class MarketingPromptService extends BaseService {
         // so the schema accepts the payload without forcing operators to re-run.
         if (schemaName === INTELLIGENCE_DISCOVERY_SCHEMA_NAME) {
           candidateJson = normalizeIntelligenceDiscoveryPayload(candidateJson);
+        }
+
+        // Normalize business_analysis payloads before validation: agents
+        // sometimes emit structured objects in website.issues even though the
+        // contract is a string array. Flatten them so the import succeeds and
+        // the persisted audit keeps the shape downstream consumers expect.
+        if (schemaName === BUSINESS_ANALYSIS_SCHEMA_NAME) {
+          candidateJson = normalizeBusinessAnalysisPayload(candidateJson);
         }
 
         const candidateResult = resolved.validator.safeParse(candidateJson);
