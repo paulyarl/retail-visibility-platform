@@ -188,3 +188,26 @@ describe('getCleanupReport batch options', () => {
     });
   });
 });
+
+describe('getCleanupReport completeness', () => {
+  it('excludes suppressed seeds — they enter the read set only as dup-group history', async () => {
+    mockQueryRaw.mockImplementation(async (strings: any) => {
+      const sql = sqlText(strings);
+      if (sql.includes('GROUP BY seed_batch')) return [];
+      if (sql.includes('FROM directory_presence_seeds')) {
+        return [
+          { ...SEED_ROW, id: 'seed-live' },
+          { ...SEED_ROW, id: 'seed-dead', status: 'suppressed', business_name: 'Merged Away Llc' },
+        ];
+      }
+      return [];
+    });
+
+    const report = await DirectorySeedCleanupService.getCleanupReport(
+      'pg-mcamp-fv4svcsx-20261028',
+    );
+
+    expect(report.completeness.thinSeeds.map((t) => t.seedId)).toEqual(['seed-live']);
+    expect(report.completeness.summary.attributes).toBe(1); // only the live seed bumps counts
+  });
+});

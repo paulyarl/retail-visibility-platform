@@ -427,6 +427,9 @@ class DirectorySeedCleanupService {
     };
 
     for (const s of scopedSeeds) {
+      // Suppressed seeds only enter the read set as verdicted-group member
+      // history — they are retired and unactionable, not thin.
+      if (s.status === 'suppressed') continue;
       const prov = provenanceBySeed.get(s.id) ?? new Set<string>();
       const missing: string[] = [];
 
