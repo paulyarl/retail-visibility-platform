@@ -46,6 +46,11 @@ function resolveTsc() {
   ].filter(Boolean);
 
   for (const dir of candidates) {
+    // typescript@7's exports map doesn't expose ./bin/tsc to
+    // require.resolve — the binary still ships at the same path, so look
+    // it up directly before falling back to module resolution.
+    const direct = path.join(dir, 'node_modules', 'typescript', 'bin', 'tsc');
+    if (fs.existsSync(direct)) return direct;
     try {
       return require.resolve('typescript/bin/tsc', { paths: [dir] });
     } catch {

@@ -49,7 +49,11 @@ import DirectoryPresenceSeedService from './DirectoryPresenceSeedService';
 import DirectorySeedCampaignLinkService from './DirectorySeedCampaignLinkService';
 import ProvingGroundDedupService from './ProvingGroundDedupService';
 import DirectoryChainService, { computeChainSignals } from './DirectoryChainService';
-import { normalizeAttributeEntry } from './directory/listingAttributes';
+import {
+  ATTRIBUTE_AUDIT_PLATFORMS,
+  extractAttributesFromAudits,
+  normalizeAttributeEntry,
+} from './directory/listingAttributes';
 import { buildSeoEnrichmentJson, DISCLOSURE_SENTENCE, type SeedSeoPacket } from './directory/SeedSeoComposer';
 
 type SeedAuditCtx = {
@@ -782,6 +786,18 @@ class DirectorySeedCleanupService {
     const results: Array<{ seedId: string; descriptionSource?: string }> = [];
     const skipped: Array<{ seedId: string; reason: string }> = [];
 
+    // Queue snapshots — profile URLs captured on the verification call or
+    // emitted by the scan ride business_snapshot.social_profiles/
+    // .directory_profiles. same_as is a set: the overwrite must merge them
+    // with the packet's campaign/audit URLs, not drop captured links the
+    // compose lanes can't see.
+    const queueRows = await prisma.$queryRaw<any[]>`
+      SELECT seed_id, business_snapshot
+      FROM mkt_prospect_queue
+      WHERE seed_id = ANY(${seedIds}::varchar[])
+    `;
+    const snapshotBySeed = new Map(queueRows.map((q) => [q.seed_id, q.business_snapshot]));
+
     for (const seedId of seedIds) {
       const rows = await prisma.$queryRaw<any[]>`
         SELECT id, status, listing_id, tenant_id
@@ -814,11 +830,21 @@ class DirectorySeedCleanupService {
           ? composed.sourceName
           : 'market_enrichment';
 
+      const snapshot = snapshotBySeed.get(seedId);
+      const snapshotSameAs: string[] = [];
+      for (const list of [snapshot?.social_profiles, snapshot?.directory_profiles]) {
+        for (const p of Array.isArray(list) ? list : []) {
+          const u = typeof p === 'string' ? p : p?.url;
+          if (typeof u === 'string' && /^https?:\/\//i.test(u.trim())) snapshotSameAs.push(u.trim());
+        }
+      }
+      const sameAsValue = [...new Set([...packet.sameAs, ...snapshotSameAs])];
+
       await prisma.$executeRaw`
         UPDATE directory_listings_list
         SET description = ${packet.description},
             keywords = ${packet.keywords}::text[],
-            same_as = ${packet.sameAs}::text[],
+            same_as = ${sameAsValue}::text[],
             updated_at = now()
         WHERE id = ${seed.listing_id}
       `;
@@ -832,7 +858,7 @@ class DirectorySeedCleanupService {
       const provRows: Array<[string, string]> = [
         ['description', packet.description],
         ['keywords', packet.keywords.join(', ')],
-        ['same_as', packet.sameAs.join(', ')],
+        ['same_as', sameAsValue.join(', ')],
       ];
       for (const [fieldKey, value] of provRows) {
         if (!value) continue;
@@ -929,6 +955,36 @@ class DirectorySeedCleanupService {
       provBySeed.set(p.seed_id, set);
     }
 
+    // Attribute corpus per seed — audits on the seed's linked campaigns,
+    // the same corpus createFromCampaign mines at birth. Fetched once for
+    // every linked campaign; grouping by campaign keeps each cohort
+    // newest-first for the extractor's first-occurrence-wins dedupe.
+    const campaignIdsBySeed = new Map<string, string[]>();
+    const allCampaignIds = new Set<string>();
+    for (const s of seeds) {
+      const ids = (Array.isArray(s.linked_campaigns) ? s.linked_campaigns : [])
+        .map((c: any) => String(c?.campaign_id ?? ''))
+        .filter(Boolean);
+      campaignIdsBySeed.set(s.id, ids);
+      for (const id of ids) allCampaignIds.add(id);
+    }
+    const auditRows = allCampaignIds.size
+      ? ((await prisma.$queryRaw<any[]>`
+          SELECT campaign_id, platform, audit_data, created_at
+          FROM mkt_audits_list
+          WHERE campaign_id = ANY(${[...allCampaignIds]}::varchar[])
+            AND platform = ANY(${[...ATTRIBUTE_AUDIT_PLATFORMS]}::varchar[])
+          ORDER BY created_at DESC
+          LIMIT 500
+        `) ?? [])
+      : [];
+    const auditsByCampaign = new Map<string, any[]>();
+    for (const a of auditRows) {
+      const list = auditsByCampaign.get(a.campaign_id) ?? [];
+      list.push(a);
+      auditsByCampaign.set(a.campaign_id, list);
+    }
+
     const results: Array<any> = [];
 
     for (const seedId of seedIds) {
@@ -991,20 +1047,37 @@ class DirectorySeedCleanupService {
         provenanceWritten += wrote;
       }
 
-      // Sourced attributes — queue-snapshot carry-over (same normalize
-      // pipeline as every attribute surface). Only when the listing has
-      // none: never overwrite operator-curated chips.
+      // Sourced attributes — queue-snapshot carry-over first (same normalize
+      // pipeline as every attribute surface), then the linked campaigns'
+      // audit corpus (the same extraction createFromCampaign runs at birth)
+      // for seeds with no queue snapshot — e.g. campaign-born seeds whose
+      // attribute-bearing audits landed after birth. Only when the listing
+      // has none: never overwrite or append to operator-curated chips.
       let attributesWritten = 0;
       const snapshotAttrs = Array.isArray(snapshot?.attributes) ? snapshot.attributes : [];
       const listingAttrs = Array.isArray(s.attributes) ? s.attributes : [];
-      if (listingAttrs.length === 0 && snapshotAttrs.length > 0) {
-        const normalized = snapshotAttrs
-          .map((a: any) => normalizeAttributeEntry(a, 'prospect_queue'))
-          .filter(Boolean);
-        if (normalized.length > 0) {
+      if (listingAttrs.length === 0) {
+        const mined = snapshotAttrs.length > 0
+          ? snapshotAttrs
+              .map((a: any) => normalizeAttributeEntry(a, 'prospect_queue'))
+              .filter(Boolean)
+          : extractAttributesFromAudits(
+              (campaignIdsBySeed.get(seedId) ?? [])
+                .flatMap((cid) => auditsByCampaign.get(cid) ?? [])
+                .map((a: any) => ({
+                  platform: String(a.platform),
+                  audit_data: a.audit_data,
+                  created_at: a.created_at,
+                })),
+              { cap: 40 },
+            );
+        if (mined.length > 0) {
+          const attrsSource = snapshotAttrs.length > 0
+            ? 'prospect_queue'
+            : String(mined[0].sourcePlatform || sourceName);
           await prisma.$executeRaw`
             UPDATE directory_listings_list
-            SET attributes = ${JSON.stringify(normalized)}::jsonb, updated_at = now()
+            SET attributes = ${JSON.stringify(mined)}::jsonb, updated_at = now()
             WHERE id = ${s.listing_id}
           `;
           await prisma.$executeRaw`
@@ -1018,7 +1091,7 @@ class DirectorySeedCleanupService {
               ${s.tenant_id},
               'attributes',
               'sourced',
-              'prospect_queue',
+              ${attrsSource},
               now(),
               ${confidence},
               true,
@@ -1026,7 +1099,7 @@ class DirectorySeedCleanupService {
             )
             ON CONFLICT (seed_id, field_key) DO NOTHING
           `;
-          attributesWritten = normalized.length;
+          attributesWritten = mined.length;
         }
       }
 
@@ -1187,12 +1260,27 @@ class DirectorySeedCleanupService {
         const hasSameAs = Array.isArray(s.same_as) && s.same_as.length > 0;
         const hasSeoJson = s.seo_enrichment != null;
 
+        // Snapshot profile URLs — verification-call captures and
+        // scan-emitted social/directory profiles the composed packet can't
+        // see (unlinked seeds' market lane has no profile URLs at all).
+        // same_as is a set: merge with the packet's campaign/audit URLs.
+        const snapshotSameAs: string[] = [];
+        for (const list of [snapshot?.social_profiles, snapshot?.directory_profiles]) {
+          for (const p of Array.isArray(list) ? list : []) {
+            const u = typeof p === 'string' ? p : p?.url;
+            if (typeof u === 'string' && /^https?:\/\//i.test(u.trim())) snapshotSameAs.push(u.trim());
+          }
+        }
+        const sameAsValue = [...new Set([...packet.sameAs, ...snapshotSameAs])];
+        const sameAsSource =
+          packet.sameAs.length > 0 || snapshotSameAs.length === 0 ? seoSource : 'prospect_queue';
+
         if (!hasDesc || !hasKw || !hasSameAs) {
           await prisma.$executeRaw`
             UPDATE directory_listings_list
             SET description = CASE WHEN ${hasDesc} THEN description ELSE ${descriptionValue} END,
                 keywords = CASE WHEN ${hasKw} THEN keywords ELSE ${packet.keywords}::text[] END,
-                same_as = CASE WHEN ${hasSameAs} THEN same_as ELSE ${packet.sameAs}::text[] END,
+                same_as = CASE WHEN ${hasSameAs} THEN same_as ELSE ${sameAsValue}::text[] END,
                 updated_at = now()
             WHERE id = ${s.listing_id}
           `;
@@ -1209,7 +1297,7 @@ class DirectorySeedCleanupService {
         const seoProvRows: Array<[string, string, string]> = [];
         if (!hasDesc) seoProvRows.push(['description', descriptionValue, descriptionSource]);
         if (!hasKw) seoProvRows.push(['keywords', packet.keywords.join(', '), seoSource]);
-        if (!hasSameAs && packet.sameAs.length > 0) seoProvRows.push(['same_as', packet.sameAs.join(', '), seoSource]);
+        if (!hasSameAs && sameAsValue.length > 0) seoProvRows.push(['same_as', sameAsValue.join(', '), sameAsSource]);
         for (const [fieldKey, value, rowSource] of seoProvRows) {
           await prisma.$executeRaw`
             INSERT INTO directory_field_provenance (

@@ -47,6 +47,8 @@ vi.mock('../DirectoryChainService', () => ({
 }));
 vi.mock('../directory/listingAttributes', () => ({
   normalizeAttributeEntry: vi.fn((a: any) => a),
+  extractAttributesFromAudits: vi.fn(() => []),
+  ATTRIBUTE_AUDIT_PLATFORMS: ['gold_standard_scan', 'business_analysis', 'intelligence_discovery', 'city_analysis'],
 }));
 vi.mock('../directory/SeedSeoComposer', () => ({
   buildSeoEnrichmentJson: vi.fn(() => ({})),
