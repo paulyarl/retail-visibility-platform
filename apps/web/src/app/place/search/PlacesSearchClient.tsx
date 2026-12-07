@@ -22,6 +22,8 @@ interface PlaceResult {
   iconEmoji: string | null;
   logoUrl: string | null;
   description: string | null;
+  attributes?: Array<{ key?: string; label?: string; ownerConfirmed?: boolean; sourcePlatform?: string }>;
+  productMatch?: boolean;
 }
 
 interface SearchResponse {
@@ -81,6 +83,17 @@ class PlacesSearchService extends PublicApiSingleton {
 }
 
 const searchService = PlacesSearchService.getInstance();
+
+function ownerConfirmedProductLines(place: PlaceResult): string[] {
+  return (Array.isArray(place.attributes) ? place.attributes : [])
+    .filter((attr) =>
+      typeof attr?.key === 'string'
+      && attr.key.startsWith('carries_')
+      && (attr.ownerConfirmed === true || ['owner_confirmed', 'owner_intake', 'owner_claim'].includes(String(attr.sourcePlatform || '')))
+      && typeof attr.label === 'string',
+    )
+    .map((attr) => attr.label as string);
+}
 
 export default function PlacesSearchClient() {
   const searchParams = useSearchParams();
@@ -147,7 +160,7 @@ export default function PlacesSearchClient() {
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search by business name, city, or category..."
+              placeholder="Search by business, city, category, or product..."
               aria-label="Search places"
               className="flex-1 px-4 py-3 border border-neutral-300 rounded-lg text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent"
             />
@@ -249,6 +262,15 @@ export default function PlacesSearchClient() {
                         <h3 className="font-semibold text-neutral-900 truncate">{p.businessName}</h3>
                         <p className="text-sm text-neutral-500">{p.category}</p>
                         <p className="text-sm text-neutral-600 mt-1">{p.city}, {p.state}</p>
+                        {ownerConfirmedProductLines(p).slice(0, 2).map((label) => (
+                          <span
+                            key={label}
+                            className="inline-block mt-2 mr-1 text-xs bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full"
+                            title="Owner-confirmed carried-product line — not live inventory"
+                          >
+                            Carries {label}
+                          </span>
+                        ))}
                         {p.snapEbtReported && (
                           <span className="inline-block mt-2 text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">
                             SNAP/EBT

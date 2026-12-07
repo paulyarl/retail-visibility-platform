@@ -246,9 +246,9 @@ router.get('/gaps', requirePlatformAdmin, async (req: Request, res: Response) =>
                sum(s.${impr})::int AS impressions,
                count(*)::int AS queries,
                count(*) FILTER (WHERE s.intent = 'store')::int AS store_signals,
-               count(*) FILTER (WHERE s.intent = 'store' AND s.seed_id IS NULL AND coalesce(s.route, '') <> 'claimed_client')::int AS unseeded_store_signals,
+               count(*) FILTER (WHERE s.intent = 'store' AND s.route = 'seed_signal')::int AS unseeded_store_signals,
                coalesce(sum(s.${impr}) FILTER (WHERE s.intent IN ('category', 'category_market')), 0)::int AS category_impressions,
-               coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'store' AND s.seed_id IS NULL AND coalesce(s.route, '') <> 'claimed_client'), 0)::int AS unseeded_store_impressions,
+               coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'store' AND s.route = 'seed_signal'), 0)::int AS unseeded_store_impressions,
                coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'product'), 0)::int AS product_impressions,
                coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'supplier'), 0)::int AS supplier_impressions,
                coalesce(sum(s.${impr}) FILTER (WHERE s.intent IN ('chain', 'informational', 'noise')), 0)::int AS research_impressions,
@@ -317,9 +317,9 @@ router.get('/markets', requirePlatformAdmin, async (req: Request, res: Response)
                sum(s.clicks_28d)::int AS clicks,
                count(*)::int AS queries,
                count(*) FILTER (WHERE s.intent = 'store')::int AS store_signals,
-               count(*) FILTER (WHERE s.intent = 'store' AND s.seed_id IS NULL AND coalesce(s.route, '') <> 'claimed_client')::int AS seed_signals,
+               count(*) FILTER (WHERE s.intent = 'store' AND s.route = 'seed_signal')::int AS seed_signals,
                coalesce(sum(s.${impr}) FILTER (WHERE s.intent IN ('category', 'category_market')), 0)::int AS category_impressions,
-               coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'store' AND s.seed_id IS NULL AND coalesce(s.route, '') <> 'claimed_client'), 0)::int AS unseeded_store_impressions,
+               coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'store' AND s.route = 'seed_signal'), 0)::int AS unseeded_store_impressions,
                count(DISTINCT s.category)::int AS categories,
                sum(coalesce(s.position_28d, 0) * s.impressions_28d) / nullif(sum(s.impressions_28d), 0) AS position
         FROM seo_query_signals s ${w.sql}
@@ -370,6 +370,51 @@ router.post('/signals/review', requirePlatformAdmin, async (req: Request, res: R
   }
 });
 
+
+const MANUAL_RECLASSIFY_ROUTES = new Set([
+  'seed_signal', 'seek_batch', 'category', 'market', 'brand',
+  'product_signal', 'b2b_signal', 'chain_signal', 'content_signal', 'noise_signal',
+]);
+
+function intentForManualRoute(route: string, hasMarket: boolean): string {
+  if (route === 'seed_signal') return 'store';
+  if (route === 'seek_batch') return hasMarket ? 'category_market' : 'category';
+  if (route === 'product_signal') return 'product';
+  if (route === 'b2b_signal') return 'supplier';
+  if (route === 'chain_signal') return 'chain';
+  if (route === 'content_signal') return 'informational';
+  if (route === 'noise_signal') return 'noise';
+  return route;
+}
+
+/** POST /signals/reclassify { queryNorm, route } — operator demand-type override.
+ *  Marks the row confirmed so the bulk classifier does not immediately undo the
+ *  human decision. Entity-state routes (pitch_now/audit_triage/in_queue/etc.)
+ *  stay derived from matches and are not manual choices. */
+router.post('/signals/reclassify', requirePlatformAdmin, async (req: Request, res: Response) => {
+  try {
+    const queryNorm = str(req.body?.queryNorm);
+    const route = str(req.body?.route);
+    if (!queryNorm || !route || !MANUAL_RECLASSIFY_ROUTES.has(route)) {
+      return res.status(400).json({ error: 'queryNorm and a supported manual route required' });
+    }
+    const pool = getDirectPool();
+    const existing = await pool.query(`SELECT city FROM seo_query_signals WHERE query_norm = $1`, [queryNorm]);
+    if (!existing.rows.length) return res.status(404).json({ error: 'not_found' });
+    const intent = intentForManualRoute(route, !!existing.rows[0].city);
+    const { rows } = await pool.query(
+      `UPDATE seo_query_signals
+       SET route = $2, intent = $3, review_status = 'confirmed', reviewed_by = $4,
+           reviewed_at = now(), updated_at = now()
+       WHERE query_norm = $1
+       RETURNING query_norm, intent, route, review_status`,
+      [queryNorm, route, intent, (req as any).user?.id ?? null],
+    );
+    res.json({ success: true, signal: rows[0] });
+  } catch (error) {
+    fail('POST /api/admin/seo-demand/signals/reclassify', res, error);
+  }
+});
 
 /** POST /signals/queue { queryNorm, businessName?, city?, state?, category? } — click to queue. */
 router.post('/signals/queue', requirePlatformAdmin, async (req: Request, res: Response) => {

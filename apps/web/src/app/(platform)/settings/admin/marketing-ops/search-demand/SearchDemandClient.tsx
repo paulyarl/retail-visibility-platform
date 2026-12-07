@@ -57,6 +57,10 @@ const PAGE_SIZES = ['25', '50', '100'];
 const DEFAULT_SORT: Record<Tab, string> = { signals: 'priority', gaps: 'gap_score', markets: 'opportunity' };
 
 const QUEUEABLE_ROUTES = new Set(['seed_signal']);
+const MANUAL_RECLASSIFY_ROUTES = [
+  'seed_signal', 'seek_batch', 'category', 'market', 'brand',
+  'product_signal', 'b2b_signal', 'chain_signal', 'content_signal', 'noise_signal',
+] as const;
 
 const fmtPos = (p: number | null | undefined) => (p == null ? '—' : Number(p).toFixed(1));
 const pathOf = (url: string | null) => {
@@ -196,6 +200,12 @@ export default function SearchDemandClient() {
   const review = (s: SeoQuerySignal, status: 'confirmed' | 'rejected' | 'open') =>
     run(`r:${s.query_norm}`, async () => { await seoDemandAdminService.reviewSignal(s.query_norm, status); });
 
+  const reclassify = (s: SeoQuerySignal, route: (typeof MANUAL_RECLASSIFY_ROUTES)[number]) =>
+    run(`rc:${s.query_norm}`, async () => {
+      await seoDemandAdminService.reclassifySignal(s.query_norm, route);
+      return `Reclassified "${s.sample_query}" as ${ROUTE_LABELS[route] || route}.`;
+    });
+
   const seekHref = (category: string, city: string | null, state?: string | null) => {
     const qs = new URLSearchParams({ category });
     if (city) qs.set('city', city);
@@ -311,6 +321,21 @@ export default function SearchDemandClient() {
           {s.city ? 'Start seek batch' : 'Choose market'}
         </Link>
       )}
+      <select
+        value=""
+        disabled={busy === `rc:${s.query_norm}`}
+        onChange={(e) => {
+          const route = e.target.value as (typeof MANUAL_RECLASSIFY_ROUTES)[number] | '';
+          if (route) reclassify(s, route);
+        }}
+        className="max-w-[8.5rem] rounded border border-gray-300 px-1 py-1 text-xs text-gray-700 disabled:opacity-50"
+        title="Manually reclassify this demand type; marks the row confirmed so bulk reclassification will not undo it"
+      >
+        <option value="" disabled>Reclassify…</option>
+        {MANUAL_RECLASSIFY_ROUTES.filter((r) => r !== s.route).map((r) => (
+          <option key={r} value={r}>{ROUTE_LABELS[r] || r}</option>
+        ))}
+      </select>
       {s.review_status === 'open' && s.match_kind && s.match_kind !== 'unmatched' && (
         <button type="button" title="Confirm match" onClick={() => review(s, 'confirmed')} className="rounded border border-gray-300 p-1 text-green-700 hover:bg-green-50">
           <Check className="h-3 w-3" />

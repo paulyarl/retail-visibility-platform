@@ -57,11 +57,24 @@ describe('classifyQuery demand types', () => {
       'taharka ice cream where to buy',
       'no mans land jerky near me',
       'row 7 seeds location',
-      'c store shelving near me',
+      'where to buy soursop',
+      'dried seafood market',
     ]) {
       const c = classifyQuery({ query_norm: query, top_page: null }, [], noMarkets);
       expect(c.intent, query).toBe('product');
       expect(c.route, query).toBe('product_signal');
+    }
+  });
+
+  it('keeps retail equipment sourcing out of consumer product demand', () => {
+    for (const query of [
+      'c store shelving near me',
+      'convenience store shelving near me',
+      'gondola shelving for grocery store',
+    ]) {
+      const c = classifyQuery({ query_norm: query, top_page: null }, [], noMarkets);
+      expect(c.intent, query).toBe('supplier');
+      expect(c.route, query).toBe('b2b_signal');
     }
   });
 
@@ -104,6 +117,9 @@ describe('classifyQuery categories and entities', () => {
       ['polish store near me', 'Eastern European Grocery Store'],
       ['mexican grocery store near me', 'Mexican Grocery Store'],
       ['somali store near me', 'African Grocery Store'],
+      ['burma grocery store', 'Asian Grocery Store'],
+      ['muslim grocery store', 'Halal Grocery Store'],
+      ['ethiopia supermarket', 'Ethiopian Grocery Store'],
     ];
     for (const [query, category] of cases) {
       const c = classifyQuery({ query_norm: query, top_page: null }, [], noMarkets);

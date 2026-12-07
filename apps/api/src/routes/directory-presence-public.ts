@@ -933,6 +933,27 @@ router.get('/places', async (req: Request, res: Response) => {
   }
 });
 
+const PRODUCT_QUERY_STOP_WORDS = new Set([
+  'a', 'an', 'and', 'at', 'buy', 'for', 'in', 'location', 'locator', 'market', 'me',
+  'near', 'nearby', 'of', 'product', 'store', 'stores', 'the', 'to', 'where',
+]);
+
+/**
+ * Reduce a shopper product-availability query to the product evidence terms.
+ * “dried fish near me” → “dried fish”; “where to buy taharka ice cream” →
+ * “taharka ice cream”. Used only for carried-product attribution matching —
+ * never as an inventory/stock predicate.
+ */
+function productAttributionTerms(q: string): string {
+  return q
+    .toLowerCase()
+    .replace(/[?.!,]+/g, ' ')
+    .split(/\s+/)
+    .filter((t) => t && !PRODUCT_QUERY_STOP_WORDS.has(t))
+    .join(' ')
+    .trim();
+}
+
 /** GET /api/public/directory/places/search — full-text search across presence listings
  *  NOTE: registered BEFORE /places/:categorySlug — a static sibling must precede a
  *  param route or the param route shadows it (route-lint catchall ordering). */
@@ -958,14 +979,33 @@ router.get('/places/search', async (req: Request, res: Response) => {
     const params: any[] = [];
     let paramIdx = 1;
 
+    let productMatchExpr = 'false';
     if (q) {
+      const productTerms = productAttributionTerms(q);
+      const productParamIdx = paramIdx + 1;
+      productMatchExpr = `EXISTS (
+        SELECT 1
+        FROM jsonb_array_elements(
+          CASE WHEN jsonb_typeof(dll.attributes) = 'array' THEN dll.attributes ELSE '[]'::jsonb END
+        ) attr
+        WHERE COALESCE(attr->>'key', '') LIKE 'carries\\_%'
+          AND (
+            COALESCE((attr->>'ownerConfirmed')::boolean, false) = true
+            OR attr->>'sourcePlatform' IN ('owner_confirmed', 'owner_intake', 'owner_claim')
+          )
+          AND to_tsvector(
+            'english',
+            coalesce(attr->>'label', '') || ' ' || replace(coalesce(attr->>'key', ''), '_', ' ')
+          ) @@ plainto_tsquery('english', $${productParamIdx})
+      )`;
       whereClause += ` AND (
         to_tsvector('english', coalesce(dll.business_name,'') || ' ' || coalesce(dll.city,'') || ' ' || coalesce(dll.state,'') || ' ' || coalesce(dll.slug,'')) @@ plainto_tsquery('english', $${paramIdx})
         OR dll.business_name ILIKE '%' || $${paramIdx} || '%'
         OR similarity(dll.business_name, $${paramIdx}) > 0.3
+        OR ($${productParamIdx} <> '' AND ${productMatchExpr})
       )`;
-      params.push(q);
-      paramIdx++;
+      params.push(q, productTerms);
+      paramIdx += 2;
     }
     if (category) {
       whereClause += ` AND (
@@ -993,7 +1033,7 @@ router.get('/places/search', async (req: Request, res: Response) => {
       whereClause += ` AND dll.pickup_offered = true`;
     }
 
-    let orderBy = 'dll.business_name ASC';
+    let orderBy = q ? 'product_match DESC, dll.business_name ASC' : 'dll.business_name ASC';
     if (sort === 'city') orderBy = 'dll.city ASC, dll.business_name ASC';
     if (sort === 'recent') orderBy = 'dps.published_at DESC';
     if (sort === 'snap') orderBy = 'dll.snap_ebt_reported DESC, dll.business_name ASC';
@@ -1013,6 +1053,7 @@ router.get('/places/search', async (req: Request, res: Response) => {
         dll.logo_url, dll.description, dll.snap_ebt_reported, dll.snap_ebt_source,
         dll.delivery_offered, dll.pickup_offered,
         dll.attributes, dll.public_disclaimer,
+        ${productMatchExpr} AS product_match,
         dps.category, dps.city as seed_city, dps.state as seed_state,
         pc.slug AS category_slug, pc.icon_emoji
       FROM directory_presence_seeds dps
@@ -1044,6 +1085,7 @@ router.get('/places/search', async (req: Request, res: Response) => {
       deliveryOffered: row.delivery_offered === true,
       pickupOffered: row.pickup_offered === true,
       attributes: Array.isArray(row.attributes) ? row.attributes : [],
+      productMatch: row.product_match === true,
       publicDisclaimer: row.public_disclaimer,
       category: row.category,
       categorySlug: row.category_slug || (row.category || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-'),

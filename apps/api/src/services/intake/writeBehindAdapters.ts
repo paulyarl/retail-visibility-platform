@@ -675,7 +675,7 @@ const adapters: Record<string, WriteBehindAdapter> = {
         if (key.includes('snap') || key.includes('ebt')) continue;
         const rec = recByKey.get(key);
         const label = String(rec?.label ?? defByKey.get(key) ?? key.replace(/_/g, ' '));
-        merged.push({ key, label, sourcePlatform: source, asOf: today });
+        merged.push({ key, label, sourcePlatform: source, asOf: today, ownerConfirmed: true });
         existingKeys.add(key);
         added++;
       }

@@ -111,9 +111,11 @@ export default function PlaceAboutClient() {
           </p>
 
           <p className="text-base text-violet-200/90 leading-relaxed max-w-3xl mb-10">
-            Claim your free store listing in 60 seconds, then connect your inventory — approve the
-            Clover or Square connection, send your NRS pricebook, or add your items by hand. Your
-            products reach local shoppers and turn online product searches into walk-in foot traffic.
+            Claim your free store listing in 60 seconds and confirm the products or staples you carry —
+            no catalog required. When you are ready, connect your inventory: approve the Clover or Square
+            connection, send your NRS pricebook, or add your items by hand. Carried-product confirmation
+            helps shoppers find you now; real inventory can later power richer Google product visibility,
+            including local inventory/SWIS surfaces where eligible.
             <strong> Zero delivery logistics, zero commissions.</strong>
           </p>
 
@@ -164,7 +166,8 @@ export default function PlaceAboutClient() {
               </div>
               <h3 className="text-base font-bold mb-2">Claim your page</h3>
               <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                Two minutes, no credit card. Your hours, phone, photos and a web address you control.
+                Two minutes, no credit card. Your hours, phone, photos, product-line confirmations,
+                and a web address you control — before you ever manage inventory.
               </p>
             </div>
 
@@ -300,7 +303,7 @@ export default function PlaceAboutClient() {
                 <div className="flex items-start gap-3">
                   <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <span className="text-sm text-neutral-700 dark:text-neutral-300">
-                    <strong>One path is enough:</strong> after you claim, connect on whichever you have — Clover, Square, NRS pricebook or manual entry (item wizard, or your own CSV) — and your first 5 slots are free.
+                    <strong>Start before inventory:</strong> claiming lets you confirm the product lines you carry without a catalog; then connect on whichever you have — Clover, Square, NRS pricebook or manual entry (item wizard, or your own CSV) — and your first 5 slots are free.
                   </span>
                 </div>
                 <div className="flex items-start gap-3">

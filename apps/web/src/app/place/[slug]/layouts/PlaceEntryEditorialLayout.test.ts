@@ -159,3 +159,25 @@ describe('PlaceEntryEditorialLayout — shelf referrer context', () => {
     expect(html).toContain('Halal Meat Market');
   });
 });
+
+describe('PlaceEntryEditorialLayout — carried-product attribution', () => {
+  it('renders only owner-confirmed carries_* attributes with non-inventory framing', () => {
+    const html = renderWith({
+      listing: {
+        ...seedListing,
+        attributes: [
+          { key: 'carries_dried_fish_seafood', label: 'Dried fish & seafood', ownerConfirmed: true },
+          { key: 'carries_huel', label: 'Huel', sourcePlatform: 'owner_intake' },
+          { key: 'carries_stonewall_kitchen', label: 'Stonewall Kitchen products', sourcePlatform: 'google' },
+          { key: 'accepts_cash', label: 'Cash', ownerConfirmed: true },
+        ],
+      },
+    });
+    expect(html).toContain('Known to carry');
+    expect(html).toContain('not a live inventory or stock-status claim');
+    expect(html).toContain('Dried fish &amp; seafood');
+    expect(html).toContain('Huel');
+    expect(html).not.toContain('Stonewall Kitchen products');
+    expect(html).not.toContain('>Cash</span>');
+  });
+});

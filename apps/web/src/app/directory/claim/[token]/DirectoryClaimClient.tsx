@@ -864,8 +864,10 @@ export default function DirectoryClaimClient() {
                     <Text size="xs" c="dimmed">
                       Add up to 5 signature products to your storefront — free with your claimed
                       listing. Products on the free listing are display-only (no checkout).
-                      It&apos;s enough to showcase your best offerings before upgrading to
-                      Discovery (75 products) or Storefront (200 products).{' '}
+                      Confirmed product lines help shoppers find you before you manage inventory;
+                      real products you add can later power richer Google product visibility,
+                      including local inventory/SWIS surfaces where eligible. Upgrade to
+                      Discovery (75 products) or Storefront (200 products) when you need more room.{' '}
                       <Link href="/place/about" style={{ color: 'inherit', textDecoration: 'underline' }}>
                         Learn more
                       </Link>
@@ -1019,9 +1021,10 @@ export default function DirectoryClaimClient() {
           <Alert color="blue" variant="light" icon={<IconAlertCircle size={16} />}>
             You&apos;re already listed on the {summary?.city} {summary?.category} directory from public
             information (address, phone, and SNAP where reported). Claim the listing to fix hours or
-            phone, add a photo, and manage the categories it appears under — your listing can show up
-            on every matching category shelf. Your shelves can also be browsed online, so customers can see
-            what you carry before they visit.
+            phone, add a photo, manage the categories it appears under, and confirm the products or
+            staples shoppers search for. That carried-product confirmation is not live inventory — it
+            helps nearby shoppers find you now, and it becomes the bridge toward richer Google product
+            visibility, including local inventory/SWIS surfaces, when you add real products later.
           </Alert>
 
           {/* Public web address — the prospect picks their slug up front
@@ -1095,8 +1098,8 @@ export default function DirectoryClaimClient() {
                 keep correcting your listing details while you wait.
               </List.Item>
               <List.Item>
-                Once approved, the listing is yours — manage hours, photos, and categories
-                from your dashboard.
+                Once approved, the listing is yours — manage hours, photos, categories, and
+                carried-product information from your dashboard.
               </List.Item>
               <List.Item>
                 Your listing is free forever — 5 free product slots to put your top

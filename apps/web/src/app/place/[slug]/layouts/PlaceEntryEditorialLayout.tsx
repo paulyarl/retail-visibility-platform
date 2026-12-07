@@ -18,6 +18,7 @@ import LastViewed from '@/components/directory/LastViewed';
 import SuggestBusinessCta from '@/components/directory/SuggestBusinessCta';
 import UnclaimedDirectoryBanner from '@/components/directory/UnclaimedDirectoryBanner';
 import AddBusinessCta from '@/components/directory/AddBusinessCta';
+import AttributeChips from '@/components/directory/AttributeChips';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 import FlyerSection from '@/components/storefront/FlyerSection';
@@ -156,6 +157,13 @@ export default function PlaceEntryEditorialLayout({
   // the shopper arrived from a place-category shelf (the card they clicked
   // showed that shelf name); the primary category is the fallback.
   const displayCategory = referrerShelf?.categoryLabel || listing.primaryCategory;
+  const carriedProductAttributes = Array.isArray(listing.attributes)
+    ? listing.attributes.filter((attr: any) =>
+        typeof attr?.key === 'string'
+        && attr.key.startsWith('carries_')
+        && (attr.ownerConfirmed === true || ['owner_confirmed', 'owner_intake', 'owner_claim'].includes(String(attr.sourcePlatform || ''))),
+      )
+    : [];
 
   return (
     <>
@@ -439,6 +447,21 @@ export default function PlaceEntryEditorialLayout({
             </div>
           </section>
         </div>
+
+        {/* Owner-confirmed carried-product attribution — evidence of product
+            lines, deliberately not inventory or stock-status language. */}
+        {carriedProductAttributes.length > 0 && (
+          <div className="max-w-6xl mx-auto px-6 mb-6">
+            <section className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm">
+              <h2 className="text-xl font-bold text-neutral-900 mb-2">Known to carry</h2>
+              <p className="text-sm text-neutral-600 mb-3">
+                Product lines confirmed by the business owner. This is carried-product
+                attribution, not a live inventory or stock-status claim.
+              </p>
+              <AttributeChips attributes={carriedProductAttributes} />
+            </section>
+          </div>
+        )}
 
         {/* Product slot teaser — shows what claiming unlocks (E4) */}
         <div className="max-w-6xl mx-auto px-6 mb-6">

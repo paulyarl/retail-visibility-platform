@@ -35,14 +35,14 @@ const GENERIC = new Set([
 // Ordered most-specific first; first hit wins.
 const CATEGORY_RULES: Array<{ re: RegExp; category: string }> = [
   { re: /\bhalal\s+(meat|butcher)/, category: 'Halal Meat Market' },
-  { re: /\bhalal\b/, category: 'Halal Grocery Store' },
-  { re: /\b(ethiopian|ethio|eritrean|habesha)\b/, category: 'Ethiopian Grocery Store' },
+  { re: /\b(halal|muslim|islamic)\b/, category: 'Halal Grocery Store' },
+  { re: /\b(ethiopian|ethiopia|ethio|eritrean|habesha)\b/, category: 'Ethiopian Grocery Store' },
   { re: /\b(caribbean|west\s+indian|west\s+indies|jamaican|haitian|trinidad)/, category: 'Caribbean Grocery Store' },
   { re: /\bblack[-\s]?owned\b/, category: 'Black Owned Grocery Store' },
   { re: /\b(african|somali|nigerian|ghanaian|kenyan|congolese|sudanese|south\s+african)\b/, category: 'African Grocery Store' },
   { re: /\b(south\s+asian|indian|pakistani|desi|bangladeshi|nepali|sri\s+lankan|srilankan|kirana|indo\s+pak)\b/, category: 'Indian Grocery Store' },
   { re: /\b(middle eastern|arab|arabi|arabic|arabischer|mediterranean|persian|turkish|lebanese|iraqi|moroccan|yemeni|palestinian|iranian|afghan)\b/, category: 'Middle Eastern Grocery Store' },
-  { re: /\b(asian|chinese|korean|vietnamese|filipino|thai|japanese|hmong|oriental|burmese|myanmar)\b/, category: 'Asian Grocery Store' },
+  { re: /\b(asian|chinese|korean|vietnamese|filipino|thai|japanese|hmong|oriental|burma|burmese|myanmar)\b/, category: 'Asian Grocery Store' },
   { re: /\b(mexican)\b/, category: 'Mexican Grocery Store' },
   { re: /\b(latin|latina|hispanic|hispana|tienda|supermercado|brazilian)\b/, category: 'Hispanic Grocery Store' },
   { re: /\b(polish|russian|ukrainian|eastern\s+european|sklep)\b/, category: 'Eastern European Grocery Store' },
@@ -53,7 +53,10 @@ const CATEGORY_RULES: Array<{ re: RegExp; category: string }> = [
 ];
 
 const SUPPLIER_RE = /retailsupply|\b(wholesale|distributors?|suppliers?|cash\s*(?:&|and)\s*carry|brands?\s+to\s+carry|retailers?\s+carry|independent\s+(?:grocery|food)\s+retailers?|grocery\s+supplier|supply\s+warehouse|store\s+supply|retail\s*supply|find\s+retailers?|authorized\s+retailers?|unfi|awg|affiliated\s+foods)\b/;
-const PRODUCT_RE = /\b(where\s+to\s+buy|in\s+stores?|product\s+locator|cheese|jerky|pickles?|dried\s+(?:fish|seafood)|stonewall\s+kitchen|ice\s+cream|biscuits?|coffee|tea|soup|seeds?\s+location|essential\s+everyday|taharka|huel|shelving)\b/;
+// Shelving/fixtures are retailer sourcing demand, not consumer product
+// availability. Keep them out of the carried-product vocabulary lane.
+const RETAIL_EQUIPMENT_RE = /\b(shelving|store\s+fixtures?|display\s+racks?|gondola\s+shelving)\b/;
+const PRODUCT_RE = /\b(where\s+to\s+buy|in\s+stores?|product\s+locator|cheese|jerky|pickles?|dried\s+(?:fish|seafood)|soursop|stonewall\s+kitchen|ice\s+cream|biscuits?|coffee|tea|soup|seeds?\s+location|essential\s+everyday|taharka|huel)\b/;
 const CHAIN_RE = /\b(misfits?\s+market|whole\s+foods|earth\s+fare|iceland|swiss\s+colony|grocery\s+outlet|bi[-\s]?lo|no\s+frills|rural\s+king|flash\s?foods?|imperfect\s+foods|bulk\s+nation|h\s+mart)\b/;
 const LOCATION_RESEARCH_RE = /\b(locations?|store\s+locator|what\s+states\s+have)\b/;
 const INFORMATIONAL_RE = /\b(list\s+of|stores\s+like|usually\s+discover|how\s+do|what\s+specialty)\b/;
@@ -61,14 +64,14 @@ const NOISE_RE = /paw\s*world|firefly\s*store\s*solutions|shelfzone|shelvspace|v
 const LEGAL_SUFFIX_RE = /\b(llc|inc|corp|corporation|ltd|co)\b/;
 
 const CATEGORY_TERMS = new Set([
-  'african', 'ethiopian', 'ethio', 'eritrean', 'habesha', 'somali', 'nigerian', 'ghanaian', 'kenyan', 'congolese', 'sudanese',
+  'african', 'ethiopian', 'ethiopia', 'ethio', 'eritrean', 'habesha', 'somali', 'nigerian', 'ghanaian', 'kenyan', 'congolese', 'sudanese',
   'caribbean', 'west', 'indian', 'indies', 'jamaican', 'haitian', 'trinidad', 'black', 'owned',
   'south', 'asian', 'pakistani', 'desi', 'bangladeshi', 'nepali', 'sri', 'lankan', 'srilankan', 'kirana', 'indo', 'pak',
   'middle', 'eastern', 'arab', 'arabi', 'arabic', 'arabischer', 'mediterranean', 'persian', 'turkish', 'lebanese', 'iraqi', 'moroccan', 'yemeni', 'palestinian', 'iranian', 'afghan',
-  'chinese', 'korean', 'vietnamese', 'filipino', 'thai', 'japanese', 'hmong', 'oriental', 'burmese', 'myanmar',
+  'chinese', 'korean', 'vietnamese', 'filipino', 'thai', 'japanese', 'hmong', 'oriental', 'burma', 'burmese', 'myanmar',
   'latin', 'latina', 'hispanic', 'hispana', 'mexican', 'tienda', 'supermercado', 'brazilian',
   'polish', 'sklepy', 'spożywcze', 'spozywcze', 'german', 'dutch', 'russian', 'ukrainian', 'european', 'lebensmittel', 'lebensmittelgeschaft', 'sklep',
-  'halal', 'international', 'world', 'ethnic', 'global', 'foreign', 'amish', 'mennonite', 'salvage',
+  'halal', 'muslim', 'islamic', 'international', 'world', 'ethnic', 'global', 'foreign', 'amish', 'mennonite', 'salvage',
   'usa', 'us', 'america', 'united', 'states', 'north', 'east', 'specialty', 'sweet', 'sweets', 'convenience',
 ]);
 
@@ -305,7 +308,7 @@ const KIND_RANK: Record<StoreEntity['kind'], number> = { listing: 0, campaign: 1
 
 function demandTypeOverride(q: string): { intent: string; route: string } | null {
   if (NOISE_RE.test(q)) return { intent: 'noise', route: 'noise_signal' };
-  if (SUPPLIER_RE.test(q)) return { intent: 'supplier', route: 'b2b_signal' };
+  if (SUPPLIER_RE.test(q) || RETAIL_EQUIPMENT_RE.test(q)) return { intent: 'supplier', route: 'b2b_signal' };
   if (PRODUCT_RE.test(q)) return { intent: 'product', route: 'product_signal' };
   if (CHAIN_RE.test(q) || LOCATION_RESEARCH_RE.test(q)) return { intent: 'chain', route: 'chain_signal' };
   if (INFORMATIONAL_RE.test(q)) return { intent: 'informational', route: 'content_signal' };

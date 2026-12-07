@@ -11,6 +11,8 @@ import { profileScopeLabel } from '@/lib/intelligence-profile-scope';
 import { seedBatchDisplayLabel } from '@/lib/seed-batch-label';
 import { campaignMatchesPgDomain } from '@/lib/pg-attach-filter';
 
+const CUSTOM_SCOPE_VALUE = '__custom_market__';
+
 export default function BatchOperationsDashboard() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -109,6 +111,8 @@ export default function BatchOperationsDashboard() {
   const [nicheCategory, setNicheCategory] = useState('');
   const [focus, setFocus] = useState<IntelligenceFocus | ''>('');
   const [selectedCity, setSelectedCity] = useState('');
+  const [customScopeCity, setCustomScopeCity] = useState('');
+  const [customScopeState, setCustomScopeState] = useState('');
   const [state, setState] = useState('');
   // PG awareness (select PG > select profile > add to queue): an entry bonded
   // to a proving ground adopts that PG's attached discovery campaign at launch
@@ -274,11 +278,20 @@ export default function BatchOperationsDashboard() {
 
   // Decode the selected scope value into (city, state) for filtering + queue.
   const selectedScope = useMemo(() => {
+    if (selectedCity === CUSTOM_SCOPE_VALUE) {
+      return {
+        city: customScopeCity.trim().toLowerCase(),
+        state: customScopeState.trim().toUpperCase(),
+      };
+    }
     const opt = availableScopeOptions.find((o) => o.value === selectedCity);
     if (opt) return { city: opt.city, state: opt.state };
     // Fallback: raw city name (legacy URL param or unencoded value)
     return { city: selectedCity, state: '' };
-  }, [availableScopeOptions, selectedCity]);
+  }, [availableScopeOptions, selectedCity, customScopeCity, customScopeState]);
+
+  const customScopeComplete = Boolean(customScopeCity.trim() && /^[A-Z]{2}$/.test(customScopeState.trim()));
+  const scopeReady = selectedCity === CUSTOM_SCOPE_VALUE ? customScopeComplete : Boolean(selectedCity);
 
   // Resolve a raw city name from URL params to a scope option once profiles
   // load. The URL passes a plain city name (e.g. "atlanta") but the scope
@@ -286,6 +299,7 @@ export default function BatchOperationsDashboard() {
   // matching scope option and updates selectedCity to the encoded value.
   useEffect(() => {
     if (!showLauncher || profiles.length === 0 || !selectedCity) return;
+    if (selectedCity === CUSTOM_SCOPE_VALUE) return;
     if (availableScopeOptions.some((o) => o.value === selectedCity)) return;
     const [rawCity, rawState] = selectedCity.split('|');
     const match = availableScopeOptions.find((o) => {
@@ -294,6 +308,13 @@ export default function BatchOperationsDashboard() {
     });
     if (match) {
       setSelectedCity(match.value);
+    } else {
+      // Demand may name a market that has no intelligence-profile scope yet.
+      // Keep that market, but move it into the explicit custom-market inputs
+      // instead of silently carrying an unlabeled raw select value.
+      setCustomScopeCity(rawCity);
+      setCustomScopeState((rawState || '').toUpperCase());
+      setSelectedCity(CUSTOM_SCOPE_VALUE);
     }
   }, [showLauncher, profiles, selectedCity, availableScopeOptions]);
 
@@ -326,7 +347,11 @@ export default function BatchOperationsDashboard() {
 
   // When category changes, reset scope + profile if they no longer match
   useEffect(() => {
-    if (selectedCity && !availableScopeOptions.some((o) => o.value === selectedCity)) {
+    if (
+      selectedCity
+      && selectedCity !== CUSTOM_SCOPE_VALUE
+      && !availableScopeOptions.some((o) => o.value === selectedCity)
+    ) {
       setSelectedCity('');
       setProfileId('');
     }
@@ -374,14 +399,14 @@ export default function BatchOperationsDashboard() {
   }, [showLauncher, provingGrounds.length]);
 
   const matchingProvingGrounds = useMemo(() => {
-    if (!nicheCategory.trim() || !selectedCity.trim()) return [];
+    if (!nicheCategory.trim() || !scopeReady) return [];
     return provingGrounds.filter((pg) =>
       campaignMatchesPgDomain(
         { category: pg.category, city: pg.city, state: pg.state },
-        { categories: [nicheCategory], geos: [{ city: selectedCity, state: (state || '').trim() || null }] },
+        { categories: [nicheCategory], geos: [{ city: selectedScope.city, state: (selectedScope.state || state || '').trim() || null }] },
       ),
     );
-  }, [provingGrounds, nicheCategory, selectedCity, state]);
+  }, [provingGrounds, nicheCategory, scopeReady, selectedScope, state]);
 
   // Check if current (category, scope, profile) is already in the queue.
   // Duplicate = same category + same geographic scope + same lens — the
@@ -396,7 +421,7 @@ export default function BatchOperationsDashboard() {
   );
 
   const canAddToQueue = Boolean(
-    nicheCategory.trim() && selectedCity.trim() && profileId && !isDuplicateEntry,
+    nicheCategory.trim() && scopeReady && profileId && !isDuplicateEntry,
   );
 
   const handleAddToQueue = () => {
@@ -611,7 +636,17 @@ export default function BatchOperationsDashboard() {
                 </label>
                 <select
                   value={selectedCity}
-                  onChange={(e) => setSelectedCity(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setSelectedCity(value);
+                    setProfileId('');
+                    setFocus('');
+                    setState('');
+                    if (value !== CUSTOM_SCOPE_VALUE) {
+                      setCustomScopeCity('');
+                      setCustomScopeState('');
+                    }
+                  }}
                   disabled={!nicheCategory}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm disabled:bg-gray-50 disabled:text-gray-400"
                 >
@@ -623,9 +658,41 @@ export default function BatchOperationsDashboard() {
                       {opt.label}
                     </option>
                   ))}
+                  <option value={CUSTOM_SCOPE_VALUE}>+ New market…</option>
                 </select>
+                {selectedCity === CUSTOM_SCOPE_VALUE && (
+                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_6rem]">
+                    <input
+                      type="text"
+                      value={customScopeCity}
+                      onChange={(e) => {
+                        setCustomScopeCity(e.target.value);
+                        setProfileId('');
+                        setFocus('');
+                        setState('');
+                      }}
+                      placeholder="New market city"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                    />
+                    <input
+                      type="text"
+                      value={customScopeState}
+                      onChange={(e) => {
+                        setCustomScopeState(e.target.value.toUpperCase().slice(0, 2));
+                        setProfileId('');
+                        setFocus('');
+                        setState('');
+                      }}
+                      placeholder="ST"
+                      maxLength={2}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm uppercase"
+                    />
+                  </div>
+                )}
                 <p className="text-xs text-gray-400 mt-1">
                   City, state, or nationwide scopes with a matching profile for the selected category.
+                  Use <span className="font-medium">+ New market…</span> when demand names a city that has no scope yet;
+                  statewide or nationwide profiles can drive the first sweep.
                 </p>
                 {nicheCategory && availableScopeOptions.length === 0 && (
                   <p className="text-xs text-amber-600 mt-1">
@@ -642,11 +709,11 @@ export default function BatchOperationsDashboard() {
                 <select
                   value={provingGroundId}
                   onChange={(e) => setProvingGroundId(e.target.value)}
-                  disabled={!selectedCity || matchingProvingGrounds.length === 0}
+                  disabled={!scopeReady || matchingProvingGrounds.length === 0}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm disabled:bg-gray-50 disabled:text-gray-400"
                 >
                   <option value="">
-                    {!selectedCity
+                    {!scopeReady
                       ? 'Select a scope first'
                       : matchingProvingGrounds.length === 0
                       ? 'No proving ground for this market'
@@ -683,11 +750,11 @@ export default function BatchOperationsDashboard() {
                   <select
                     value={profileId}
                     onChange={(e) => handleProfileSelect(e.target.value)}
-                    disabled={!selectedCity}
+                    disabled={!scopeReady}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm disabled:bg-gray-50 disabled:text-gray-400"
                   >
                     <option value="">
-                      {selectedCity ? 'Select a profile...' : 'Select a scope first'}
+                      {scopeReady ? 'Select a profile...' : 'Select a scope first'}
                     </option>
                     {availableProfiles.map((p) => {
                       const focusLabel = p.intelligence_focus

@@ -316,6 +316,7 @@ class DirectoryService {
       createdAt: listing.created_at,
       updatedAt: listing.updated_at,
       keywords: listing.keywords,
+      attributes: Array.isArray(listing.attributes) ? listing.attributes : [],
       categories,
       shelfItems,
     };

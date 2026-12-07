@@ -126,6 +126,17 @@ export default function ClaimVerificationPanel({
     () => suggestions.filter((d) => !attrs.some((a) => a.key === d.attributeKey)),
     [suggestions, attrs],
   );
+  const isProductLineKey = (key: string) => key.startsWith('carries_');
+  const productAttrs = useMemo(() => attrs.filter((a) => isProductLineKey(a.key)), [attrs]);
+  const generalAttrs = useMemo(() => attrs.filter((a) => !isProductLineKey(a.key)), [attrs]);
+  const productSuggestions = useMemo(
+    () => unselectedSuggestions.filter((d) => d.groupKey === 'product_lines' || isProductLineKey(d.attributeKey)),
+    [unselectedSuggestions],
+  );
+  const generalSuggestions = useMemo(
+    () => unselectedSuggestions.filter((d) => !(d.groupKey === 'product_lines' || isProductLineKey(d.attributeKey))),
+    [unselectedSuggestions],
+  );
 
   useEffect(() => {
     if (!consent || !primary.trim()) {
@@ -152,6 +163,41 @@ export default function ClaimVerificationPanel({
     setAttrs((prev) => [...prev, { key, label, on: true, ownerAdded: true }]);
     setCustomAttr('');
   };
+
+  const renderAttrToggle = (a: AttrRow) => (
+    <Badge
+      key={a.key}
+      size="lg"
+      variant={a.on ? 'filled' : 'outline'}
+      color={a.on ? 'blue' : 'gray'}
+      style={{ cursor: 'pointer', textTransform: 'none' }}
+      rightSection={a.on ? <IconCheck size={12} /> : <IconX size={12} />}
+      onClick={() =>
+        setAttrs((prev) => prev.map((p) => (p.key === a.key ? { ...p, on: !p.on } : p)))
+      }
+    >
+      {a.label}
+    </Badge>
+  );
+
+  const renderSuggestion = (d: { attributeKey: string; label: string }) => (
+    <Badge
+      key={d.attributeKey}
+      size="lg"
+      variant="light"
+      color="gray"
+      style={{ cursor: 'pointer', textTransform: 'none' }}
+      leftSection={<IconPlus size={12} />}
+      onClick={() =>
+        setAttrs((prev) => [
+          ...prev,
+          { key: d.attributeKey, label: d.label, on: true, ownerAdded: true },
+        ])
+      }
+    >
+      {d.label}
+    </Badge>
+  );
 
   return (
     <Card withBorder shadow="xs" padding="lg" radius="md">
@@ -219,6 +265,35 @@ export default function ClaimVerificationPanel({
 
         <Divider />
 
+        {/* Product lines — controlled carried-product vocabulary. These are
+            attribution chips, not inventory/status claims. */}
+        {(productAttrs.length > 0 || productSuggestions.length > 0) && (
+          <>
+            <Stack gap="xs">
+              <Text size="sm" fw={500}>Products &amp; staples</Text>
+              <Text size="xs" c="dimmed">
+                Confirm product lines shoppers search for. This is not live inventory or a
+                stock-status claim — it tells shoppers what your store is known to carry.
+              </Text>
+              {productAttrs.length > 0 && (
+                <Group gap="xs">
+                  {productAttrs.map(renderAttrToggle)}
+                </Group>
+              )}
+              {productSuggestions.length > 0 && (
+                <Stack gap={4}>
+                  <Text size="xs" c="dimmed">Product suggestions — tap to add:</Text>
+                  <Group gap="xs">
+                    {productSuggestions.map(renderSuggestion)}
+                  </Group>
+                </Stack>
+              )}
+            </Stack>
+
+            <Divider />
+          </>
+        )}
+
         {/* Attributes */}
         <Stack gap="xs">
           <Text size="sm" fw={500}>Attributes</Text>
@@ -226,49 +301,18 @@ export default function ClaimVerificationPanel({
             These details were found on public listings. Keep the ones that are true —
             turn off anything that doesn&apos;t apply, and add anything we missed.
           </Text>
-          {attrs.length === 0 && unselectedSuggestions.length === 0 ? (
-            <Text size="sm" c="dimmed">No attributes on file yet — add anything that applies.</Text>
+          {generalAttrs.length === 0 && generalSuggestions.length === 0 ? (
+            <Text size="sm" c="dimmed">No general attributes on file yet — add anything that applies.</Text>
           ) : (
             <Group gap="xs">
-              {attrs.map((a) => (
-                <Badge
-                  key={a.key}
-                  size="lg"
-                  variant={a.on ? 'filled' : 'outline'}
-                  color={a.on ? 'blue' : 'gray'}
-                  style={{ cursor: 'pointer', textTransform: 'none' }}
-                  rightSection={a.on ? <IconCheck size={12} /> : <IconX size={12} />}
-                  onClick={() =>
-                    setAttrs((prev) => prev.map((p) => (p.key === a.key ? { ...p, on: !p.on } : p)))
-                  }
-                >
-                  {a.label}
-                </Badge>
-              ))}
+              {generalAttrs.map(renderAttrToggle)}
             </Group>
           )}
-          {unselectedSuggestions.length > 0 && (
+          {generalSuggestions.length > 0 && (
             <Stack gap={4}>
               <Text size="xs" c="dimmed">Suggestions — tap to add:</Text>
               <Group gap="xs">
-                {unselectedSuggestions.map((d) => (
-                  <Badge
-                    key={d.attributeKey}
-                    size="lg"
-                    variant="light"
-                    color="gray"
-                    style={{ cursor: 'pointer', textTransform: 'none' }}
-                    leftSection={<IconPlus size={12} />}
-                    onClick={() =>
-                      setAttrs((prev) => [
-                        ...prev,
-                        { key: d.attributeKey, label: d.label, on: true, ownerAdded: true },
-                      ])
-                    }
-                  >
-                    {d.label}
-                  </Badge>
-                ))}
+                {generalSuggestions.map(renderSuggestion)}
               </Group>
             </Stack>
           )}

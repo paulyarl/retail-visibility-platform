@@ -122,6 +122,9 @@ class SeoDemandAdminService extends AdminApiSingleton {
   reviewSignal(queryNorm: string, status: 'confirmed' | 'rejected' | 'open') {
     return this.post<any>('/signals/review', { queryNorm, status });
   }
+  reclassifySignal(queryNorm: string, route: SeoDemandRoute) {
+    return this.post<any>('/signals/reclassify', { queryNorm, route });
+  }
   queueSignal(queryNorm: string) { return this.post<QueueSignalResult>('/signals/queue', { queryNorm }); }
   classify() { return this.post<{ classified: number }>('/classify', {}); }
   ingest() { return this.post<any>('/ingest', {}); }
