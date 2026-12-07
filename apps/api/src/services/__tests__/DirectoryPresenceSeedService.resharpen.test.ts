@@ -117,6 +117,24 @@ describe('resharpenSeedsForCampaign', () => {
     );
   });
 
+  it('stamps description provenance with the resolved narrative source', async () => {
+    wireQueryRaw(LIVE_SEEDS, false);
+
+    await DirectoryPresenceSeedService.resharpenSeedsForCampaign('camp-1');
+
+    // The narrative override names the lane the copy actually came from
+    // ('business_analysis' here) — not the blanket 'business_analysis_audit'
+    // / 'linked_campaign' stamp that sweeps enriched seeds into the
+    // templated-descriptions worklist.
+    const provCalls = callsMatching('INSERT INTO directory_field_provenance');
+    expect(
+      provCalls.some(
+        (c) => c.includes('description') && c.includes('business_analysis'),
+      ),
+    ).toBe(true);
+    expect(provCalls.some((c) => c.includes('linked_campaign'))).toBe(false);
+  });
+
   it('skips a seed whose rewritten fields carry an operator override', async () => {
     wireQueryRaw(LIVE_SEEDS, true);
 

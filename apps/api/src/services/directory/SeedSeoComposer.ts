@@ -351,6 +351,12 @@ function composeDescription(
   catIdAudit: CatIdSeoFields | null | undefined,
 ): string {
   const disclosure = DISCLOSURE_SENTENCE;
+  // Truncate the body OUTSIDE the disclosure window, then append — clipping
+  // the combined string can silently drop the disclosure sentence entirely
+  // (observed 2026-12-07: a 441-char cat-id narrative resharpened to a
+  // mid-list "—…" ending with no disclosure). The -1 keeps
+  // body+'…'+disclosure ≤ DESCRIPTION_MAX.
+  const bodyMax = DESCRIPTION_MAX - disclosure.length - 1;
 
   // Prefer the analyst-composed public narrative when present (Phase 1.2).
   // Cat surfaces get the cat-id narrative as PRIMARY — the analyst that
@@ -359,7 +365,7 @@ function composeDescription(
   const narrative =
     catIdAudit?.publicNarrative?.trim() || audit?.publicNarrative?.trim() || null;
   if (narrative) {
-    return truncateAtWordBoundary(narrative + disclosure, DESCRIPTION_MAX);
+    return truncateAtWordBoundary(narrative, bodyMax) + disclosure;
   }
 
   // Fall back to the deterministic template
@@ -369,9 +375,9 @@ function composeDescription(
   const stateClause = campaign.addressState ? `, ${campaign.addressState}` : '';
 
   const article = /^[aeiou]/i.test(categoryLabel.trim()) ? 'an' : 'a';
-  const template = `${campaign.businessName} is ${article} ${categoryLabel}${cityClause}${stateClause}.${disclosure}`;
+  const template = `${campaign.businessName} is ${article} ${categoryLabel}${cityClause}${stateClause}.`;
 
-  return truncateAtWordBoundary(template, DESCRIPTION_MAX);
+  return truncateAtWordBoundary(template, bodyMax) + disclosure;
 }
 
 function composeKeywords(

@@ -9,7 +9,10 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { businessAnalysisSchema } from '../../validators/business-analysis.schema';
+import {
+  businessAnalysisSchema,
+  normalizeBusinessAnalysisPayload,
+} from '../../validators/business-analysis.schema';
 
 // ─── Minimal valid audit (passes schema) ─────────────────────────────────
 
@@ -239,6 +242,58 @@ describe('website.status vocabulary drift — "working"/"broken" synonyms', () =
       expect(result.data.website?.call_to_action_present).toBe(true);
       expect(result.data.website?.service_information_present).toBe(true);
     }
+  });
+});
+
+describe('website.issues — structured object entries', () => {
+  const structuredIssue = {
+    initial_url: null,
+    final_url: null,
+    content_loaded: false,
+    access_barrier: 'none',
+    business_content_observable: false,
+    errors: [],
+  };
+  const serializedIssue =
+    'initial_url=null; final_url=null; content_loaded=false; ' +
+    'access_barrier=none; business_content_observable=false; errors=[]';
+
+  it('flattens object entries into strings before validation', () => {
+    const audit = baseAudit();
+    audit.website.issues = [structuredIssue];
+    const normalized = normalizeBusinessAnalysisPayload(audit);
+
+    expect(normalized.website.issues).toEqual([serializedIssue]);
+    expect(businessAnalysisSchema.safeParse(normalized).success).toBe(true);
+  });
+
+  it('preserves string entries and flattens only object entries', () => {
+    const audit = baseAudit();
+    audit.website.issues = ['No website URL listed on Google', structuredIssue];
+    const normalized = normalizeBusinessAnalysisPayload(audit);
+
+    expect(normalized.website.issues).toEqual([
+      'No website URL listed on Google',
+      serializedIssue,
+    ]);
+    expect(businessAnalysisSchema.safeParse(normalized).success).toBe(true);
+  });
+
+  it('leaves non-string, non-object entries for Zod to reject', () => {
+    const audit = baseAudit();
+    audit.website.issues = [123];
+    const normalized = normalizeBusinessAnalysisPayload(audit);
+
+    expect(normalized.website.issues).toEqual([123]);
+    expect(businessAnalysisSchema.safeParse(normalized).success).toBe(false);
+  });
+
+  it('is a no-op when website.issues is absent or not an array', () => {
+    const audit = baseAudit();
+    expect(normalizeBusinessAnalysisPayload(audit)).toBe(audit);
+
+    audit.website.issues = 'not-an-array';
+    expect(normalizeBusinessAnalysisPayload(audit)).toBe(audit);
   });
 });
 

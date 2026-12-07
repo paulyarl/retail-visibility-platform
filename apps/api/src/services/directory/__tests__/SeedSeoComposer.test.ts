@@ -309,6 +309,32 @@ describe('SeedSeoComposer', () => {
       expect(packet.description).toContain('Listed on VisibleShelf from public information');
     });
 
+    it('keeps the disclosure sentence when a long narrative is truncated', () => {
+      // 441-char narrative — previously narrative+disclosure was clipped at
+      // 300 and the disclosure was silently dropped ("—…" endings on live
+      // listings). The body is now truncated outside the disclosure window.
+      const narrative =
+        'Kaura International Food Market is an African goods store on Lafayette Road in ' +
+        "Indianapolis' International Marketplace district. The shop stocks West African and " +
+        'Caribbean pantry staples — plantains, fufu flour, suya spice, dried fish, egusi, ' +
+        'palm cream, and fresh meats including goat and lamb — alongside African cosmetics, ' +
+        'health products, and household goods. It also offers phone top-ups, money transfer, ' +
+        'and a customer loyalty program.';
+      const packet = buildSeedSeoPacket({
+        campaign: fullCampaign,
+        audit: { ...fullAudit, publicNarrative: narrative },
+        intelligenceProfile: null,
+        goldStandard: null,
+      });
+
+      expect(packet.description.length).toBeLessThanOrEqual(300);
+      expect(
+        packet.description.endsWith(
+          ' Listed on VisibleShelf from public information (address, phone).',
+        ),
+      ).toBe(true);
+    });
+
     it('falls back to deterministic template when public_narrative is absent', () => {
       const packet = buildSeedSeoPacket({
         campaign: fullCampaign,

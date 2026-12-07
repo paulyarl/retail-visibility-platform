@@ -412,6 +412,49 @@ const combinedReviewMetricsSchema = z.object({
   counts_complete: z.boolean().optional(),
 }).passthrough();
 
+/**
+ * Agents sometimes treat `website.issues` as a structured accessibility
+ * report and emit objects like
+ * `{ initial_url, final_url, content_loaded, access_barrier, errors }`.
+ * The persisted field is a string array (downstream joins it with "; "), so
+ * flatten each object into one `key=value; ...` string before validation.
+ */
+function stringifyIssueValue(value: unknown): string {
+  if (value === null || value === undefined) return 'null';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  try {
+    return JSON.stringify(value) ?? String(value);
+  } catch {
+    return String(value);
+  }
+}
+
+function serializeWebsiteIssue(issue: unknown): unknown {
+  if (!issue || typeof issue !== 'object' || Array.isArray(issue)) return issue;
+  const entries = Object.entries(issue as Record<string, unknown>);
+  return entries.length === 0
+    ? JSON.stringify(issue)
+    : entries.map(([key, value]) => `${key}=${stringifyIssueValue(value)}`).join('; ');
+}
+
+/**
+ * Normalize a parsed business_analysis payload before validation and
+ * persistence. The import paths persist the raw parsed JSON rather than the
+ * Zod output, so this must run on the payload itself.
+ */
+export function normalizeBusinessAnalysisPayload(parsed: any): any {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return parsed;
+  const website = parsed.website;
+  if (!website || typeof website !== 'object' || Array.isArray(website) || !Array.isArray(website.issues)) {
+    return parsed;
+  }
+
+  const issues = website.issues.map(serializeWebsiteIssue);
+  if (issues.every((issue: unknown, i: number) => issue === website.issues[i])) return parsed;
+  return { ...parsed, website: { ...website, issues } };
+}
+
 const websiteSchema = z.object({
   url: z.string().nullable().optional(),
   status: websiteStatusEnum,
