@@ -67,6 +67,38 @@ const LIVE_SEEDS = [
   { seed_id: 'seed-2', campaign_id: 'camp-1', listing_id: 'list-2', tenant_id: 'ten-2' },
 ];
 
+// Attribute-bearing audit — the gold_standard_scan shape the shared
+// extractor mines (candidates[].platform_evaluations[].platform_config.
+// attributes).
+const ATTR_AUDIT = {
+  id: 'attr-1',
+  platform: 'gold_standard_scan',
+  audit_data: {
+    scan_metadata: { scan_date: '2026-10-01' },
+    candidates: [
+      {
+        platform_evaluations: [
+          {
+            platform: 'google',
+            profile_url: 'https://maps.google.com/?cid=zabiha',
+            platform_config: {
+              attributes: ['Halal certified', { key: 'women_owned', label: 'Women-owned' }],
+            },
+          },
+        ],
+      },
+    ],
+  },
+};
+
+/** BA packet query uses a string platform filter; the attribute corpus
+ *  uses a `{ in: [...] }` filter — dispatch the mock on that. */
+function wireAttributeAudits() {
+  mockAuditsList.findMany.mockImplementation(async ({ where }: any) =>
+    typeof where.platform === 'string' ? [BA_AUDIT] : [ATTR_AUDIT],
+  );
+}
+
 const sqlText = (a: any) => (Array.isArray(a) ? a.join('') : String(a));
 
 /** Dispatcher: dscl query → seed rows; provenance EXISTS → per-test flag. */
@@ -143,6 +175,60 @@ describe('resharpenSeedsForCampaign', () => {
     expect(res.sharpened).toEqual([]);
     expect(res.skipped).toEqual(['seed-1', 'seed-2']);
     expect(callsMatching('UPDATE directory_listings_list')).toHaveLength(0);
+  });
+
+  it('fills missing attributes from the campaign audit corpus', async () => {
+    wireQueryRaw(LIVE_SEEDS, false);
+    wireAttributeAudits();
+
+    await DirectoryPresenceSeedService.resharpenSeedsForCampaign('camp-1');
+
+    // Both seeds' listings carry the mined chips (halal_certified slug).
+    const attrUpdates = callsMatching('UPDATE directory_listings_list').filter((c) =>
+      c.slice(1).some((v) => String(v).includes('halal_certified')),
+    );
+    expect(attrUpdates).toHaveLength(2);
+    // Provenance row: field_key 'attributes', value 'sourced', the chip's
+    // own source platform.
+    const provCalls = callsMatching('INSERT INTO directory_field_provenance');
+    const attrProv = provCalls.filter((c) => sqlText(c[0]).includes("'attributes'"));
+    expect(attrProv).toHaveLength(2);
+    expect(attrProv[0].includes('google')).toBe(true);
+  });
+
+  it('never overwrites a listing that already has attributes', async () => {
+    const withAttrs = LIVE_SEEDS.map((s) => ({
+      ...s,
+      attributes: [{ key: 'halal', label: 'Halal' }],
+    }));
+    wireQueryRaw(withAttrs, false);
+    wireAttributeAudits();
+
+    await DirectoryPresenceSeedService.resharpenSeedsForCampaign('camp-1');
+
+    const attrUpdates = callsMatching('UPDATE directory_listings_list').filter((c) =>
+      c.slice(1).some((v) => String(v).includes('halal_certified')),
+    );
+    expect(attrUpdates).toHaveLength(0);
+    expect(
+      callsMatching('INSERT INTO directory_field_provenance').filter((c) =>
+        sqlText(c[0]).includes("'attributes'"),
+      ),
+    ).toHaveLength(0);
+  });
+
+  it('still fills attributes when the SEO fields are operator-overridden', async () => {
+    wireQueryRaw([LIVE_SEEDS[0]], true);
+    wireAttributeAudits();
+
+    const res = await DirectoryPresenceSeedService.resharpenSeedsForCampaign('camp-1');
+
+    // SEO writes are gated, attributes are not — the only listing write is
+    // the chips update.
+    expect(res.skipped).toEqual(['seed-1']);
+    const dlUpdates = callsMatching('UPDATE directory_listings_list');
+    expect(dlUpdates).toHaveLength(1);
+    expect(dlUpdates[0].slice(1).some((v) => String(v).includes('halal_certified'))).toBe(true);
   });
 
   it('no-ops when the campaign has no live primary-linked seeds', async () => {

@@ -155,7 +155,7 @@ export function extractAttributesFromAudits(
   for (const audit of Array.isArray(audits) ? audits : []) {
     const data = audit.audit_data;
     if (!data || typeof data !== 'object') continue;
-    for (const a of extractAttributesFromAuditData(data, String(audit.platform))) {
+    for (const a of extractAttributesFromAuditData(String(audit.platform), data)) {
       const key = String(a?.key ?? '').trim().toLowerCase();
       if (!key || seen.has(key) || exclude.has(key)) continue;
       seen.add(key);

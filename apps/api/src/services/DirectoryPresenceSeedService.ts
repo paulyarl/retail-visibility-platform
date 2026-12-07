@@ -59,8 +59,10 @@ import {
 } from './intelligence/auditPublicNarrative';
 import { resolveCatIdPublicNarrative } from './intelligence/auditPublicNarrative';
 import {
+  ATTRIBUTE_AUDIT_PLATFORMS,
   extractAttributesFromAuditData,
   extractAttributesFromAudits,
+  normalizeAttributeEntry,
   type DirectoryListingAttribute,
 } from './directory/listingAttributes';
 import {
@@ -365,6 +367,87 @@ class DirectoryPresenceSeedService {
       fieldKey: 'secondary_categories',
       value: categories.join(', '),
       sourceName: 'discovery_scan',
+      confidence: 'medium' as const,
+      showOnPublic: true,
+    }];
+  }
+
+  /**
+   * Sourced attribute chips captured on the queue snapshot — the same
+   * normalize pipeline every attribute surface runs (listingAttributes.ts),
+   * key-deduped per seed. Chips carry their own platform/URL/as-of
+   * evidence; 'prospect_queue' is stamped only when the entry didn't
+   * record a platform of its own.
+   */
+  private toSnapshotAttributes(snapshot: any): DirectoryListingAttribute[] {
+    const raw = Array.isArray(snapshot?.attributes) ? snapshot.attributes : [];
+    const seen = new Set<string>();
+    const out: DirectoryListingAttribute[] = [];
+    for (const entry of raw) {
+      const a = normalizeAttributeEntry(
+        entry,
+        typeof entry === 'object' && entry ? String(entry.platform ?? '') || 'prospect_queue' : 'prospect_queue',
+      );
+      if (!a) continue;
+      const key = a.key.toLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      out.push(a);
+    }
+    return out;
+  }
+
+  /**
+   * Field-level provenance for snapshot-carried attributes — cites the
+   * queue snapshot lane (the same stamp cleanup backfill uses for
+   * snapshot-mined chips).
+   */
+  private toAttributesProvenance(
+    attributes: DirectoryListingAttribute[],
+  ): NonNullable<CreateSeedInput['provenance']> {
+    if (attributes.length === 0) return [];
+    return [{
+      fieldKey: 'attributes',
+      value: 'sourced',
+      sourceName: 'prospect_queue',
+      confidence: 'medium' as const,
+      showOnPublic: true,
+    }];
+  }
+
+  /**
+   * sameAs links captured on the queue snapshot — verification-call
+   * captures and scan-emitted profile URLs ride business_snapshot
+   * .social_profiles/.directory_profiles (entries are {platform,url}
+   * objects or bare URL strings). http/https only, deduped — the same
+   * bar composeSameAs applies to campaign/audit URLs.
+   */
+  private toSnapshotSameAs(snapshot: any): string[] {
+    const urls: string[] = [];
+    const push = (u: unknown) => {
+      if (typeof u === 'string' && /^https?:\/\//i.test(u.trim())) urls.push(u.trim());
+    };
+    for (const p of Array.isArray(snapshot?.social_profiles) ? snapshot.social_profiles : []) {
+      push(typeof p === 'string' ? p : p?.url);
+    }
+    for (const p of Array.isArray(snapshot?.directory_profiles) ? snapshot.directory_profiles : []) {
+      push(typeof p === 'string' ? p : p?.url);
+    }
+    return [...new Set(urls)];
+  }
+
+  /**
+   * Field-level provenance for snapshot-carried sameAs links — cites the
+   * queue snapshot lane (same stamp as attributes/hours carry-overs).
+   */
+  private toSameAsProvenance(
+    urls: string[],
+  ): NonNullable<CreateSeedInput['provenance']> {
+    if (urls.length === 0) return [];
+    return [{
+      fieldKey: 'same_as',
+      value: urls.join(', '),
+      sourceName: 'prospect_queue',
       confidence: 'medium' as const,
       showOnPublic: true,
     }];
@@ -3199,6 +3282,14 @@ class DirectoryPresenceSeedService {
         // categories) — the listing's secondary_categories, minus the
         // resolved primary.
         const seedSecondaryCategories = this.toSnapshotSecondaryCategories(snapshot, primaryCategory);
+        // Sourced attribute chips observed on the scan's snapshot — same
+        // carry-over as hours/secondary shelves. Seeds are born with chips +
+        // provenance instead of waiting for the cleanup backfill.
+        const seedSourcedAttributes = this.toSnapshotAttributes(snapshot);
+        // Profile URLs captured on the call / emitted by the scan — the
+        // queue lane's sameAs carry-over (campaign/audit URLs compose in
+        // later via backfill/resharpen).
+        const seedSameAs = this.toSnapshotSameAs(snapshot);
         const seedInput: CreateSeedInput = {
           businessName: entry.business_name || entry.title || 'Unknown Business',
           address: snapshot.address || 'Address not available',
@@ -3225,10 +3316,14 @@ class DirectoryPresenceSeedService {
           // (trims + appends the disclosure sentence when absent).
           description: (snapshot.description as string) || undefined,
           businessHours: seedBusinessHours,
+          attributes: seedSourcedAttributes.length > 0 ? seedSourcedAttributes : undefined,
+          sameAs: seedSameAs.length > 0 ? seedSameAs : undefined,
           provenance: [
             ...this.toSeedProvenance(entry.discovery_provenance),
             ...this.toHoursProvenance(seedBusinessHours, snapshot, entry.discovery_provenance),
             ...this.toSecondaryCategoriesProvenance(seedSecondaryCategories),
+            ...this.toAttributesProvenance(seedSourcedAttributes),
+            ...this.toSameAsProvenance(seedSameAs),
             // The scan-written description earns its own provenance row —
             // without one the templated-descriptions worklist reads a live
             // narrative as 'no provenance' template copy.
@@ -3391,6 +3486,12 @@ class DirectoryPresenceSeedService {
         // Suggested shelf labels the scan emitted (snapshot.secondary_
         // categories) — same snapshot handoff as createSeedsFromBatch.
         const seedSecondaryCategories = this.toSnapshotSecondaryCategories(snapshot, primaryCategory);
+        // Sourced attribute chips — same snapshot handoff as
+        // createSeedsFromBatch (born with chips + provenance, not deferred
+        // to the cleanup backfill).
+        const seedSourcedAttributes = this.toSnapshotAttributes(snapshot);
+        // Profile URLs — same snapshot handoff as createSeedsFromBatch.
+        const seedSameAs = this.toSnapshotSameAs(snapshot);
         const seedInput: CreateSeedInput = {
           businessName: entry.business_name || entry.title || 'Unknown Business',
           address: snapshot.address || 'Address not available',
@@ -3415,10 +3516,14 @@ class DirectoryPresenceSeedService {
           // same snapshot handoff as createSeedsFromBatch.
           description: (snapshot.description as string) || undefined,
           businessHours: seedBusinessHours,
+          attributes: seedSourcedAttributes.length > 0 ? seedSourcedAttributes : undefined,
+          sameAs: seedSameAs.length > 0 ? seedSameAs : undefined,
           provenance: [
             ...this.toSeedProvenance(entry.discovery_provenance),
             ...this.toHoursProvenance(seedBusinessHours, snapshot, entry.discovery_provenance),
             ...this.toSecondaryCategoriesProvenance(seedSecondaryCategories),
+            ...this.toAttributesProvenance(seedSourcedAttributes),
+            ...this.toSameAsProvenance(seedSameAs),
             // Same description provenance row as createSeedsFromBatch —
             // scan-written copy must not read as 'no provenance' template
             // text on the templated-descriptions worklist.
@@ -5620,11 +5725,18 @@ class DirectoryPresenceSeedService {
     ctx?: SeedAuditCtx,
   ): Promise<{ sharpened: string[]; skipped: string[] }> {
     const seeds = await prisma.$queryRaw<
-      { seed_id: string; campaign_id: string; listing_id: string; tenant_id: string }[]
+      {
+        seed_id: string;
+        campaign_id: string;
+        listing_id: string;
+        tenant_id: string;
+        attributes: any;
+      }[]
     >`
-      SELECT dscl.seed_id, dscl.campaign_id, dps.listing_id, dps.tenant_id
+      SELECT dscl.seed_id, dscl.campaign_id, dps.listing_id, dps.tenant_id, dl.attributes
       FROM directory_seed_campaign_links dscl
       JOIN directory_presence_seeds dps ON dps.id = dscl.seed_id
+      JOIN directory_listings_list dl ON dl.id = dps.listing_id
       WHERE dscl.link_role = 'primary'
         AND dps.status IS DISTINCT FROM 'claimed'
         AND dps.status IS DISTINCT FROM 'suppressed'
@@ -5636,10 +5748,16 @@ class DirectoryPresenceSeedService {
     if (seeds.length === 0) return { sharpened: [], skipped: [] };
 
     // Compose the packet ONCE per linked campaign — several seeds may share
-    // the same parent (successor children post-swap).
+    // the same parent (successor children post-swap). The attribute corpus
+    // rides the same cache: mined per campaign, filled per seed.
     const packetByCampaign = new Map<
       string,
-      { packet: SeedSeoPacket; enrichmentJson: any; sourceName: string }
+      {
+        packet: SeedSeoPacket;
+        enrichmentJson: any;
+        sourceName: string;
+        minedAttributes: DirectoryListingAttribute[];
+      }
     >();
     const campaignsFor = async (campId: string) => {
       const cached = packetByCampaign.get(campId);
@@ -5683,6 +5801,25 @@ class DirectoryPresenceSeedService {
           ? narrativeText
           : narrativeText + DISCLOSURE_SENTENCE;
       }
+      // Sourced-attribute corpus — the same audit set createFromCampaign
+      // mines at birth, refreshed here so seeds born before the audit
+      // landed pick up the chips without waiting for a cleanup backfill.
+      const attributeAudits = await prisma.mkt_audits_list.findMany({
+        where: {
+          campaign_id: campId,
+          platform: { in: [...ATTRIBUTE_AUDIT_PLATFORMS] },
+        },
+        orderBy: { created_at: 'desc' },
+        take: 20,
+      });
+      const minedAttributes = extractAttributesFromAudits(
+        (Array.isArray(attributeAudits) ? attributeAudits : []).map((a: any) => ({
+          platform: String(a.platform),
+          audit_data: a.audit_data,
+          created_at: a.created_at,
+        })),
+        { cap: 40 },
+      );
       const entry = {
         packet: composed.packet,
         enrichmentJson: composed.enrichmentJson,
@@ -5693,6 +5830,7 @@ class DirectoryPresenceSeedService {
         sourceName:
           resolvedNarrative?.source ??
           (audit ? 'business_analysis_audit' : 'linked_campaign'),
+        minedAttributes,
       };
       packetByCampaign.set(campId, entry);
       return entry;
@@ -5710,35 +5848,78 @@ class DirectoryPresenceSeedService {
             AND override_by IS NOT NULL
         ) AS overridden
       `;
-      const composed = overridden[0]?.overridden ? null : await campaignsFor(s.campaign_id);
+      // campaignsFor runs even for override-stamped seeds — the attribute
+      // corpus is cached per campaign and chips fill independently of the
+      // SEO gate (a hand-edited description doesn't mint attributes).
+      const composed = await campaignsFor(s.campaign_id);
       if (!composed) {
         skipped.push(s.seed_id);
         continue;
       }
-      const { packet, enrichmentJson, sourceName } = composed;
+      const { packet, enrichmentJson, sourceName, minedAttributes } = composed;
+      const seoOverridden = overridden[0]?.overridden === true;
 
-      await prisma.$executeRaw`
-        UPDATE directory_listings_list
-        SET description = ${packet.description},
-            keywords = ${packet.keywords}::text[],
-            same_as = ${packet.sameAs}::text[],
-            updated_at = now()
-        WHERE id = ${s.listing_id}
-      `;
-      await prisma.$executeRaw`
-        UPDATE directory_presence_seeds
-        SET seo_enrichment = ${enrichmentJson}::jsonb,
-            updated_at = now()
-        WHERE id = ${s.seed_id}
-      `;
+      if (!seoOverridden) {
+        await prisma.$executeRaw`
+          UPDATE directory_listings_list
+          SET description = ${packet.description},
+              keywords = ${packet.keywords}::text[],
+              same_as = ${packet.sameAs}::text[],
+              updated_at = now()
+          WHERE id = ${s.listing_id}
+        `;
+        await prisma.$executeRaw`
+          UPDATE directory_presence_seeds
+          SET seo_enrichment = ${enrichmentJson}::jsonb,
+              updated_at = now()
+          WHERE id = ${s.seed_id}
+        `;
 
-      // Provenance — update value/source on conflict but never clear an
-      // override stamp that raced in between the check and the write.
-      for (const [fieldKey, value] of [
-        ['description', packet.description],
-        ['keywords', packet.keywords.join(', ')],
-        ['same_as', packet.sameAs.join(', ')],
-      ] as Array<[string, string]>) {
+        // Provenance — update value/source on conflict but never clear an
+        // override stamp that raced in between the check and the write.
+        for (const [fieldKey, value] of [
+          ['description', packet.description],
+          ['keywords', packet.keywords.join(', ')],
+          ['same_as', packet.sameAs.join(', ')],
+        ] as Array<[string, string]>) {
+          await prisma.$executeRaw`
+            INSERT INTO directory_field_provenance (
+              id, seed_id, tenant_id, field_key, value,
+              source_name, accessed_at, confidence, show_on_public,
+              created_at, updated_at
+            ) VALUES (
+              ${generateDirectoryFieldProvenanceId(s.tenant_id)},
+              ${s.seed_id},
+              ${s.tenant_id},
+              ${fieldKey},
+              ${value},
+              ${sourceName},
+              ${now},
+              'high',
+              true,
+              now(), now()
+            )
+            ON CONFLICT (seed_id, field_key) DO UPDATE SET
+              value = EXCLUDED.value,
+              source_name = EXCLUDED.source_name,
+              accessed_at = EXCLUDED.accessed_at,
+              confidence = EXCLUDED.confidence,
+              show_on_public = EXCLUDED.show_on_public,
+              updated_at = now()
+          `;
+        }
+      }
+
+      // Sourced attributes — fill-missing only: never overwrite or append
+      // to an operator-curated list.
+      const listingAttrs = Array.isArray(s.attributes) ? s.attributes : [];
+      if (listingAttrs.length === 0 && minedAttributes.length > 0) {
+        await prisma.$executeRaw`
+          UPDATE directory_listings_list
+          SET attributes = ${JSON.stringify(minedAttributes)}::jsonb,
+              updated_at = now()
+          WHERE id = ${s.listing_id}
+        `;
         await prisma.$executeRaw`
           INSERT INTO directory_field_provenance (
             id, seed_id, tenant_id, field_key, value,
@@ -5748,24 +5929,19 @@ class DirectoryPresenceSeedService {
             ${generateDirectoryFieldProvenanceId(s.tenant_id)},
             ${s.seed_id},
             ${s.tenant_id},
-            ${fieldKey},
-            ${value},
-            ${sourceName},
+            'attributes',
+            'sourced',
+            ${minedAttributes[0].sourcePlatform || sourceName},
             ${now},
-            'high',
+            'medium',
             true,
             now(), now()
           )
-          ON CONFLICT (seed_id, field_key) DO UPDATE SET
-            value = EXCLUDED.value,
-            source_name = EXCLUDED.source_name,
-            accessed_at = EXCLUDED.accessed_at,
-            confidence = EXCLUDED.confidence,
-            show_on_public = EXCLUDED.show_on_public,
-            updated_at = now()
+          ON CONFLICT (seed_id, field_key) DO NOTHING
         `;
       }
-      sharpened.push(s.seed_id);
+
+      (seoOverridden ? skipped : sharpened).push(s.seed_id);
     }
 
     logger.info('DirectoryPresenceSeedService.resharpenSeedsForCampaign', undefined, {
