@@ -16,6 +16,7 @@ allowBuilds:
   esbuild: false
   koffi: true
   onnxruntime-node: true
+  pnpm: true
   prisma: false
   protobufjs: false
   sharp: false
