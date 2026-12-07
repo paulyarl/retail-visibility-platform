@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { MapPin, Store } from 'lucide-react';
 import type { LocationEnrichmentResponse } from '@/services/PlacesBrowsePublicService';
+import type { PlaceCoverageSummary } from './place-coverage';
 import { getPlaceCityShelfUrl } from '@/utils/slug';
 
 /**
@@ -9,23 +10,14 @@ import { getPlaceCityShelfUrl } from '@/utils/slug';
  * measured coverage stats, and the top covered markets linking into the seed
  * city shelves. Renders nothing when no national packet exists.
  */
-export interface NationalLiveCoverage {
-  totalPlaces: number;
-  totalCities: number;
-  totalStates: number;
-  /** Live listing counts per market — key `${city}|${state}`, lowercased. */
-  cityCounts: Record<string, number>;
-}
-
 export default function PlaceNationalPanel({
   enrichment,
   liveCoverage,
 }: {
   enrichment: LocationEnrichmentResponse;
-  /** Live coverage computed from the shelf index — overrides the packet's
-   *  baked-in stats (stale the moment a seed publishes). Falls back to the
-   *  packet counts when absent. */
-  liveCoverage?: NationalLiveCoverage | null;
+  /** Live coverage computed from unique place listings — overrides the
+   *  packet's stale copy, stats, and market ordering when available. */
+  liveCoverage?: PlaceCoverageSummary | null;
 }) {
   const coverage = enrichment.context?.national_coverage as
     | {
@@ -35,24 +27,19 @@ export default function PlaceNationalPanel({
         topCities?: { city: string; state: string; listingCount: number }[];
       }
     | undefined;
-  const intro = enrichment.bodyCopy || enrichment.effective?.description || null;
-
-  // Live shelf-index counts win; the packet's baked counts are the fallback.
-  // A market with no live count drops off the chip list entirely — an empty
-  // shelf link is a dead end for a shopper.
-  const liveCountFor = (c: { city: string; state: string; listingCount?: number }): number => {
-    if (!liveCoverage) return c.listingCount ?? 0;
-    return (
-      liveCoverage.cityCounts[
-        `${c.city.trim().toLowerCase()}|${(c.state ?? '').trim().toLowerCase()}`
-      ] ?? 0
-    );
-  };
-  const topCities = (coverage?.topCities ?? [])
-    .map((c) => ({ ...c, count: liveCountFor(c) }))
-    .filter((c) => (c.count ?? 0) > 0)
-    .sort((a, b) => (b.count ?? 0) - (a.count ?? 0) || a.city.localeCompare(b.city))
-    .slice(0, 8);
+  const intro = liveCoverage?.panelIntro || enrichment.bodyCopy || enrichment.effective?.description || null;
+  const heading = liveCoverage?.panelHeading || 'National coverage';
+  const topCities = liveCoverage
+    ? liveCoverage.markets.slice(0, 8).map((market) => ({
+        city: market.city,
+        state: market.state,
+        count: market.count,
+      }))
+    : (coverage?.topCities ?? [])
+        .map((c) => ({ ...c, count: c.listingCount ?? 0 }))
+        .filter((c) => c.count > 0)
+        .sort((a, b) => b.count - a.count || a.city.localeCompare(b.city))
+        .slice(0, 8);
 
   const totalListings = liveCoverage?.totalPlaces ?? coverage?.totalListings;
   const totalCities = liveCoverage?.totalCities ?? coverage?.totalCities;
@@ -64,7 +51,7 @@ export default function PlaceNationalPanel({
     <div className="bg-white dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <p className="text-xs font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-400 mb-2">
-          National coverage
+          {heading}
         </p>
         {intro && (
           <p className="text-neutral-700 dark:text-neutral-300 max-w-3xl leading-relaxed">
@@ -77,17 +64,17 @@ export default function PlaceNationalPanel({
             {!!totalListings && (
               <span className="inline-flex items-center gap-1.5">
                 <Store className="w-4 h-4" />
-                {totalListings} places listed
+                {totalListings} {totalListings === 1 ? 'place' : 'places'} listed
               </span>
             )}
             {!!totalCities && (
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="w-4 h-4" />
-                {totalCities} markets
+                {totalCities} {totalCities === 1 ? 'market' : 'markets'}
               </span>
             )}
             {!!totalStates && (
-              <span>{totalStates} states covered</span>
+              <span>{totalStates} {totalStates === 1 ? 'state' : 'states'} covered</span>
             )}
           </div>
         )}

@@ -16,7 +16,7 @@ vi.mock('@/services/PlacesBrowsePublicService', async (importOriginal) => {
       getLocationEnrichment: vi.fn(),
       getNationalCategoryRoster: vi.fn(),
       getCategories: vi.fn(),
-      getAllPlaces: vi.fn(),
+      getAllPlacesResult: vi.fn(),
     },
   };
 });
@@ -57,9 +57,12 @@ beforeEach(() => {
   vi.mocked(placesBrowsePublicService.getLocationEnrichment).mockResolvedValue(nationalPacket);
   vi.mocked(placesBrowsePublicService.getNationalCategoryRoster).mockResolvedValue([]);
   vi.mocked(placesBrowsePublicService.getCategories).mockResolvedValue(shelf);
-  vi.mocked(placesBrowsePublicService.getAllPlaces).mockResolvedValue([
-    { id: 'place-1', businessName: 'Baraka', slug: 'baraka' },
-  ] as any);
+  vi.mocked(placesBrowsePublicService.getAllPlacesResult).mockResolvedValue({
+    places: [
+      { id: 'place-1', businessName: 'Baraka', slug: 'baraka', city: 'Indianapolis', state: 'IN' },
+    ] as any,
+    total: 1,
+  });
 });
 
 describe('/place home band order', () => {
@@ -71,12 +74,14 @@ describe('/place home band order', () => {
     expect(types.indexOf(PlaceNationalPanel)).toBeGreaterThan(types.indexOf(PlacesIndexHero));
   });
 
-  it('feeds the server-read shelf counts into the header', async () => {
+  it('feeds unique listing coverage, not category-association counts, into the header', async () => {
     const children = await pageChildren();
     const hero = children.find((child) => child.type === PlacesIndexHero);
 
-    expect(hero?.props.totalPlaces).toBe(10);
+    expect(hero?.props.totalPlaces).toBe(1);
     expect(hero?.props.categoryCount).toBe(1);
+    expect(hero?.props.title).toBe('Local Businesses in Indianapolis, IN');
+    expect(hero?.props.description).toContain('1 local business in Indianapolis, IN');
   });
 
   it('passes the shelf to the grid so it renders without a client fetch', async () => {

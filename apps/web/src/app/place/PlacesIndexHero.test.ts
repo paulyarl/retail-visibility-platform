@@ -27,6 +27,18 @@ describe('PlacesIndexHero', () => {
     expect(html).toContain('to-indigo-800');
   });
 
+  it('renders live coverage copy when supplied', () => {
+    const html = renderToStaticMarkup(
+      createElement(PlacesIndexHero, {
+        title: 'Local Businesses in Indianapolis, IN',
+        description: 'Browse 128 local businesses in Indianapolis and nearby communities.',
+      }),
+    );
+
+    expect(html).toContain('Local Businesses in Indianapolis, IN');
+    expect(html).toContain('Browse 128 local businesses');
+  });
+
   it('carries the shelf counts when the server read the categories', () => {
     const html = renderToStaticMarkup(
       createElement(PlacesIndexHero, { totalPlaces: 10, categoryCount: 7 }),

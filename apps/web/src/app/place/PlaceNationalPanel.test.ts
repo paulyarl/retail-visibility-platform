@@ -8,6 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import PlaceNationalPanel from './PlaceNationalPanel';
+import { summarizePlaceCoverage } from './place-coverage';
 
 const nationalEnrichment = {
   market: { city: '__all__', state: '__all__', locationName: 'United States' },
@@ -54,7 +55,7 @@ describe('PlaceNationalPanel', () => {
     expect(html).toContain('/place/city/columbus-oh');
   });
 
-  it('overrides packet stats and chip counts with live coverage, re-sorts and drops empty markets', () => {
+  it('overrides packet copy, stats, and market ordering with live coverage', () => {
     const enrichment = {
       ...nationalEnrichment,
       context: {
@@ -70,29 +71,57 @@ describe('PlaceNationalPanel', () => {
         },
       },
     } as any;
-    const liveCoverage = {
-      totalPlaces: 144,
-      totalCities: 11,
-      totalStates: 2,
-      cityCounts: {
-        'indianapolis|in': 46,
-        'columbus|oh': 1,
-        // ghostburg absent → live count 0 → chip dropped
+    const liveCoverage = summarizePlaceCoverage([
+      ...Array.from({ length: 46 }, (_, index) => ({
+        id: `indy-${index}`,
+        businessName: `Indy ${index}`,
+        slug: `indy-${index}`,
+        city: 'Indianapolis',
+        state: 'IN',
+      })),
+      {
+        id: 'columbus-1',
+        businessName: 'Columbus',
+        slug: 'columbus-1',
+        city: 'Columbus',
+        state: 'OH',
       },
-    };
+    ] as any, 2);
     const html = renderToStaticMarkup(
       createElement(PlaceNationalPanel, { enrichment, liveCoverage }),
     );
 
-    expect(html).toContain('144 places listed');
-    expect(html).toContain('11 markets');
+    expect(html).toContain('47 places listed');
+    expect(html).toContain('2 markets');
     expect(html).toContain('2 states covered');
+    expect(html).toContain('47 local businesses across 2 markets in 2 states');
+    expect(html).not.toContain('VisibleShelf tracks local businesses across the country.');
     // Indianapolis sorts first on the live count, not the stale packet order.
     expect(html.indexOf('/place/city/indianapolis-in')).toBeLessThan(
       html.indexOf('/place/city/columbus-oh'),
     );
     expect(html).toContain('46');
     expect(html).not.toContain('Ghostburg');
+  });
+
+  it('uses live single-market copy and singular coverage labels', () => {
+    const liveCoverage = summarizePlaceCoverage([
+      {
+        id: 'indy-1',
+        businessName: 'Indy',
+        slug: 'indy-1',
+        city: 'Indianapolis',
+        state: 'IN',
+      },
+    ] as any, 1);
+    const html = renderToStaticMarkup(
+      createElement(PlaceNationalPanel, { enrichment: nationalEnrichment, liveCoverage }),
+    );
+
+    expect(html).toContain('Indiana coverage');
+    expect(html).toContain('1 place listed');
+    expect(html).toContain('1 market');
+    expect(html).toContain('1 state covered');
   });
 
   it('falls back to effective.description when bodyCopy is absent', () => {

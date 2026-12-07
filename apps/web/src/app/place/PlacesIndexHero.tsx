@@ -13,9 +13,13 @@ import { MapPin, Search, Store } from 'lucide-react';
 export default function PlacesIndexHero({
   totalPlaces = 0,
   categoryCount = 0,
+  title = 'Places Directory',
+  description = 'Local businesses listed from public information. Browse by category to find places near you. Is this your business? Claim it free — fix your details and showcase 5 top sellers.',
 }: {
   totalPlaces?: number;
   categoryCount?: number;
+  title?: string;
+  description?: string;
 }) {
   const hasCounts = totalPlaces > 0 || categoryCount > 0;
 
@@ -41,12 +45,10 @@ export default function PlacesIndexHero({
 
         <div className="max-w-3xl mx-auto text-center">
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-3">
-            Places Directory
+            {title}
           </h1>
           <p className="text-lg text-white/80 mb-8">
-            Local businesses listed from public information. Browse by category to find
-            places near you. Is this your business? Claim it free — fix your details
-            and showcase 5 top sellers.
+            {description}
           </p>
 
           {/* Search entry point */}

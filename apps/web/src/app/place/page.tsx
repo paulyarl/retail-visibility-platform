@@ -8,6 +8,7 @@ import PlacesIndexDirectory, { type PlacesIndexCityLink } from './PlacesIndexDir
 import { PoweredByFooter } from '@/components/PoweredByFooter';
 import { getPlaceCityShelfUrl } from '@/utils/slug';
 import { platformOrigin } from '@/lib/storefront-routing';
+import { summarizePlaceCoverage } from './place-coverage';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,14 +17,17 @@ const FALLBACK_DESCRIPTION =
   'Browse local businesses listed on VisibleShelf from public information. Find places by category and city. Claim your listing to take control.';
 
 export async function generateMetadata(): Promise<Metadata> {
-  // National location packet (city='__all__' row) drives the home meta when it
-  // exists; falls back to the static copy otherwise.
-  const national = await placesBrowsePublicService.getLocationEnrichment(
-    '__all__',
-    '__all__',
+  const [categories, allPlaces] = await Promise.all([
+    placesBrowsePublicService.getCategories(),
+    placesBrowsePublicService.getAllPlacesResult(),
+  ]);
+  const coverage = summarizePlaceCoverage(
+    allPlaces.places,
+    categories?.categories.length ?? 0,
+    allPlaces.total,
   );
-  const title = national?.effective?.metaTitle || FALLBACK_TITLE;
-  const description = national?.effective?.description || FALLBACK_DESCRIPTION;
+  const title = coverage?.title || FALLBACK_TITLE;
+  const description = coverage?.description || FALLBACK_DESCRIPTION;
   return {
     title,
     description,
@@ -47,58 +51,48 @@ export default async function PlacesIndexPage() {
     placesBrowsePublicService.getCategories(),
     // Server-rendered A–Z crawl index (§4.4.2). [] on failure — the page
     // degrades to the category grid rather than erroring.
-    placesBrowsePublicService.getAllPlaces(),
+    placesBrowsePublicService.getAllPlacesResult(),
   ]);
+  const coverage = summarizePlaceCoverage(
+    allPlaces.places,
+    categories?.categories.length ?? 0,
+    allPlaces.total,
+  );
 
-  // One link per market, deduped by href (a city appears under every shelf it
-  // has listings on). getPlaceCityShelfUrl normalizes full state names to
-  // postal codes so these match the canonical shelf slug — no redirects.
-  const cityLinks: PlacesIndexCityLink[] = [];
-  {
-    const seen = new Set<string>();
-    for (const category of categories?.categories ?? []) {
-      for (const city of category.cities ?? []) {
-        const href = getPlaceCityShelfUrl(city.city, city.state);
-        if (seen.has(href)) continue;
-        seen.add(href);
-        cityLinks.push({ label: `${city.city}, ${city.state}`, href });
-      }
-    }
-    cityLinks.sort((a, b) => a.label.localeCompare(b.label));
-  }
-
-  // Live coverage for the national panel — the packet's baked-in stats and
-  // top-market counts go stale the moment a seed publishes. Summed per market
-  // from the shelf index; null when the index read failed (packet fallback).
-  const liveCoverage = categories?.categories
-    ? (() => {
-        const cityCounts: Record<string, number> = {};
-        const states = new Set<string>();
-        for (const cat of categories.categories) {
-          for (const c of cat.cities ?? []) {
-            const key = `${c.city.trim().toLowerCase()}|${(c.state ?? '').trim().toLowerCase()}`;
-            cityCounts[key] = (cityCounts[key] ?? 0) + (c.placeCount ?? 0);
-            if (c.state) states.add(c.state.trim().toUpperCase());
+  // One link per unique market from the listing set. Category city counts can
+  // repeat the same business once per category, so they are only the fallback.
+  const cityLinks: PlacesIndexCityLink[] = coverage
+    ? coverage.markets
+        .map((market) => ({
+          label: `${market.city}${market.state ? `, ${market.state}` : ''}`,
+          href: getPlaceCityShelfUrl(market.city, market.state),
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label))
+    : (() => {
+        const links: PlacesIndexCityLink[] = [];
+        const seen = new Set<string>();
+        for (const category of categories?.categories ?? []) {
+          for (const city of category.cities ?? []) {
+            const href = getPlaceCityShelfUrl(city.city, city.state);
+            if (seen.has(href)) continue;
+            seen.add(href);
+            links.push({ label: `${city.city}, ${city.state}`, href });
           }
         }
-        return {
-          totalPlaces: categories.totalPlaces ?? 0,
-          totalCities: Object.keys(cityCounts).length,
-          totalStates: states.size,
-          cityCounts,
-        };
-      })()
-    : null;
+        return links.sort((a, b) => a.label.localeCompare(b.label));
+      })();
 
   return (
     <>
       {/* Header leads the page — the national coverage band below reads as page
           copy under the title, not as a band above it. */}
       <PlacesIndexHero
-        totalPlaces={categories?.totalPlaces ?? 0}
+        totalPlaces={allPlaces.total}
         categoryCount={categories?.categories.length ?? 0}
+        title={coverage?.heroTitle}
+        description={coverage?.heroDescription}
       />
-      {national && <PlaceNationalPanel enrichment={national} liveCoverage={liveCoverage} />}
+      {national && <PlaceNationalPanel enrichment={national} liveCoverage={coverage} />}
       <Suspense
         fallback={
           <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center">
@@ -116,7 +110,7 @@ export default async function PlacesIndexPage() {
       </Suspense>
       {/* Crawl index — server-rendered so every listing and city has an
           inbound link in the first HTML response. */}
-      <PlacesIndexDirectory cities={cityLinks} places={allPlaces} />
+      <PlacesIndexDirectory cities={cityLinks} places={allPlaces.places} />
       {/* Footer closes the page — it lives here, not inside PlacesIndexClient,
           because the client renders above the crawl index (a footer inside it
           would land mid-page). */}

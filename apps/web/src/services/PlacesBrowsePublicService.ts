@@ -375,10 +375,11 @@ class PlacesBrowsePublicService extends PublicApiSingleton {
    * Pages at the API's 48 cap and hard-stops at `max` so a runaway dataset
    * can't stall a server render. Feeds the `/place` crawl index (§4.4.2).
    */
-  async getAllPlaces(max = 500): Promise<PlaceListing[]> {
+  async getAllPlacesResult(max = 500): Promise<{ places: PlaceListing[]; total: number }> {
     const perPage = 48;
     const pageCount = Math.max(1, Math.ceil(max / perPage));
     const all: PlaceListing[] = [];
+    let total = 0;
 
     for (let page = 1; page <= pageCount; page += 1) {
       try {
@@ -391,6 +392,7 @@ class PlacesBrowsePublicService extends PublicApiSingleton {
         if (!result.success) break;
         const data = result.data?.data ?? result.data;
         const places: PlaceListing[] = Array.isArray(data?.places) ? data.places : [];
+        total = Math.max(total, Number(data?.total) || 0);
         all.push(...places);
         if (places.length < perPage || all.length >= max) break;
       } catch {
@@ -398,7 +400,13 @@ class PlacesBrowsePublicService extends PublicApiSingleton {
       }
     }
 
-    return all.slice(0, max);
+    const places = all.slice(0, max);
+    return { places, total: Math.max(total, places.length) };
+  }
+
+  async getAllPlaces(max = 500): Promise<PlaceListing[]> {
+    const result = await this.getAllPlacesResult(max);
+    return result.places;
   }
 
   /**
