@@ -56,6 +56,7 @@ vi.mock('../directory/listingAttributes', () => ({
 vi.mock('../directory/SeedSeoComposer', () => ({
   buildSeoEnrichmentJson: vi.fn(() => ({})),
   DISCLOSURE_SENTENCE: '',
+  discoveryProvenanceSameAsUrls: vi.fn(() => []),
 }));
 
 import DirectorySeedCleanupService from '../DirectorySeedCleanupService';

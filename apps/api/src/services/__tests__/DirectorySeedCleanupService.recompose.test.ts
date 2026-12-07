@@ -9,17 +9,18 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { mockQueryRaw, mockExecuteRaw, mockComposed } = vi.hoisted(() => ({
+const { mockQueryRaw, mockExecuteRaw, mockComposed, mockFindAudits } = vi.hoisted(() => ({
   mockQueryRaw: vi.fn(),
   mockExecuteRaw: vi.fn(),
   mockComposed: vi.fn(),
+  mockFindAudits: vi.fn(),
 }));
 
 vi.mock('../../prisma', () => ({
   prisma: {
     $queryRaw: mockQueryRaw,
     $executeRaw: mockExecuteRaw,
-    mkt_audits_list: { findMany: vi.fn() },
+    mkt_audits_list: { findMany: mockFindAudits },
   },
 }));
 
@@ -50,6 +51,10 @@ vi.mock('../directory/listingAttributes', () => ({
 vi.mock('../directory/SeedSeoComposer', () => ({
   buildSeoEnrichmentJson: vi.fn(() => ({})),
   DISCLOSURE_SENTENCE: '',
+  discoveryProvenanceSameAsUrls: vi.fn((prov: any[]) =>
+    Array.isArray(prov)
+      ? prov.map((p: any) => p?.url).filter((u: any) => typeof u === 'string' && /^https?:\/\//i.test(u))
+      : []),
 }));
 
 import DirectorySeedCleanupService from '../DirectorySeedCleanupService';
@@ -66,6 +71,7 @@ const SEED_ROW = {
 beforeEach(() => {
   vi.clearAllMocks();
   mockExecuteRaw.mockResolvedValue(1);
+  mockFindAudits.mockResolvedValue([]);
   mockComposed.mockResolvedValue({
     packet: {
       description: 'desc',
@@ -127,6 +133,55 @@ describe('recomposeEnrichment', () => {
       .slice(1)
       .find((v) => Array.isArray(v) && v.some((u) => String(u).includes('maps.google.com')));
     expect(sameAsParam).toEqual(['https://maps.google.com/?cid=adom']);
+  });
+
+  it('merges scan-candidate profile URLs into the recomposed same_as', async () => {
+    mockQueryRaw
+      .mockResolvedValueOnce([]) // no queue snapshot
+      .mockResolvedValueOnce([
+        {
+          ...SEED_ROW,
+          business_name: 'Adom African Market',
+          city: 'Milwaukee',
+          linked_campaign_ids: ['mcamp-scan'],
+        },
+      ]);
+    mockFindAudits.mockImplementation(async ({ where }: any) =>
+      where?.platform === 'intelligence_discovery'
+        ? [
+            {
+              audit_data: {
+                discovered_businesses: [
+                  {
+                    business_name: 'Adom African Market',
+                    city: 'Milwaukee',
+                    discovery_provenance: [
+                      { url: 'https://o2osell.com/shops/adom', role: 'mainstream_directory' },
+                    ],
+                    gbp_url: 'https://maps.google.com/?cid=adom-scan',
+                  },
+                ],
+              },
+            },
+          ]
+        : [],
+    );
+
+    await DirectorySeedCleanupService.recomposeEnrichment({ seedIds: ['seed-1'] });
+
+    const dlUpdate = mockExecuteRaw.mock.calls.find((c) =>
+      sqlText(c[0]).includes('UPDATE directory_listings_list'),
+    );
+    const sameAsParam = dlUpdate!
+      .slice(1)
+      .find((v) => Array.isArray(v) && v.some((u) => String(u).includes('o2osell')));
+    // Packet first, then the candidate lane — an overwrite that ignored the
+    // discovery audit would drop the links the backfill lane writes.
+    expect(sameAsParam).toEqual([
+      'https://maps.google.com/?cid=adom',
+      'https://o2osell.com/shops/adom',
+      'https://maps.google.com/?cid=adom-scan',
+    ]);
   });
 
   it('skips seeds outside draft/published', async () => {

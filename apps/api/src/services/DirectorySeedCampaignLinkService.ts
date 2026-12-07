@@ -29,6 +29,7 @@ import {
 import {
   buildSeedSeoPacket,
   buildSeoEnrichmentJson,
+  discoveryProvenanceSameAsUrls,
 } from './directory/SeedSeoComposer';
 import IntelligenceProfileService from './intelligence/IntelligenceProfileService';
 
@@ -1518,6 +1519,54 @@ class DirectorySeedCampaignLinkService {
       return (sameCity ?? named[0]).hours;
     }
     return null;
+  }
+
+  /**
+   * Resolve sameAs links a scan campaign can project onto a seed.
+   *
+   * The campaign packet's composeSameAs only sees campaign-level fields and
+   * BA/cat-id audits — a discovery scan records each candidate's profile
+   * URLs inside its own audit row
+   * (`audit_data.discovered_businesses[].discovery_provenance[].url` +
+   * `gbp_url`), keyed per business, so campaign-level composition can never
+   * reach them. Matched the same way as resolveCampaignHours: normalized
+   * name, city-preferred when the name repeats across markets.
+   *
+   * discoveryProvenanceSameAsUrls applies the entity filter — articles and
+   * person records are not sameAs links.
+   */
+  async resolveCampaignSameAs(
+    campaignId: string,
+    seed: { businessName?: string | null; city?: string | null },
+  ): Promise<string[]> {
+    const seedName = this.norm(seed.businessName);
+    if (!seedName) return [];
+    const scanRows = await (prisma as any).mkt_audits_list.findMany({
+      where: { campaign_id: campaignId, platform: 'intelligence_discovery' },
+      orderBy: { created_at: 'desc' },
+      take: 5,
+      select: { audit_data: true },
+    }).catch(() => null);
+    if (!Array.isArray(scanRows)) return [];
+
+    const seedCity = this.norm(seed.city);
+    const urls: string[] = [];
+    for (const row of scanRows) {
+      const data = (row as any)?.audit_data ?? {};
+      const candidates = [
+        ...(Array.isArray(data.discovered_businesses) ? data.discovered_businesses : []),
+        ...(Array.isArray(data.qualifying_businesses) ? data.qualifying_businesses : []),
+      ];
+      const named = candidates.filter(
+        (c: any) => this.norm(c?.business_name) === seedName,
+      );
+      if (named.length === 0) continue;
+      const matched = seedCity ? (named.find((c: any) => this.norm(c?.city) === seedCity) ?? named[0]) : named[0];
+      urls.push(...discoveryProvenanceSameAsUrls(matched?.discovery_provenance));
+      const gbp = typeof matched?.gbp_url === 'string' ? matched.gbp_url.trim() : '';
+      if (/^https?:\/\//i.test(gbp)) urls.push(gbp);
+    }
+    return [...new Set(urls)];
   }
 
   /**

@@ -45,6 +45,7 @@ import {
   buildSeedSeoPacket,
   buildSeoEnrichmentJson,
   extractCatIdSeoFields,
+  discoveryProvenanceSameAsUrls,
   DISCLOSURE_SENTENCE,
   type SeedSeoPacket,
 } from './directory/SeedSeoComposer';
@@ -437,17 +438,19 @@ class DirectoryPresenceSeedService {
   }
 
   /**
-   * Field-level provenance for snapshot-carried sameAs links — cites the
-   * queue snapshot lane (same stamp as attributes/hours carry-overs).
+   * Field-level provenance for snapshot/scan-carried sameAs links — cites
+   * the lane that produced them (queue snapshot for verification-captured
+   * profiles, discovery scan for per-candidate provenance URLs).
    */
   private toSameAsProvenance(
     urls: string[],
+    sourceName = 'prospect_queue',
   ): NonNullable<CreateSeedInput['provenance']> {
     if (urls.length === 0) return [];
     return [{
       fieldKey: 'same_as',
       value: urls.join(', '),
-      sourceName: 'prospect_queue',
+      sourceName,
       confidence: 'medium' as const,
       showOnPublic: true,
     }];
@@ -3287,9 +3290,14 @@ class DirectoryPresenceSeedService {
         // provenance instead of waiting for the cleanup backfill.
         const seedSourcedAttributes = this.toSnapshotAttributes(snapshot);
         // Profile URLs captured on the call / emitted by the scan — the
-        // queue lane's sameAs carry-over (campaign/audit URLs compose in
-        // later via backfill/resharpen).
-        const seedSameAs = this.toSnapshotSameAs(snapshot);
+        // queue lane's sameAs carry-over. Two sources merge: snapshot
+        // social/directory profiles (verification captures, scan emissions)
+        // and the queue entry's own discovery_provenance URLs — the scan
+        // records where each business was found, which is exactly what
+        // sameAs asserts.
+        const snapshotSameAs = this.toSnapshotSameAs(snapshot);
+        const scanSameAs = discoveryProvenanceSameAsUrls(entry.discovery_provenance);
+        const seedSameAs = [...new Set([...scanSameAs, ...snapshotSameAs])];
         const seedInput: CreateSeedInput = {
           businessName: entry.business_name || entry.title || 'Unknown Business',
           address: snapshot.address || 'Address not available',
@@ -3323,7 +3331,10 @@ class DirectoryPresenceSeedService {
             ...this.toHoursProvenance(seedBusinessHours, snapshot, entry.discovery_provenance),
             ...this.toSecondaryCategoriesProvenance(seedSecondaryCategories),
             ...this.toAttributesProvenance(seedSourcedAttributes),
-            ...this.toSameAsProvenance(seedSameAs),
+            ...this.toSameAsProvenance(
+              seedSameAs,
+              snapshotSameAs.length > 0 ? 'prospect_queue' : 'discovery_scan',
+            ),
             // The scan-written description earns its own provenance row —
             // without one the templated-descriptions worklist reads a live
             // narrative as 'no provenance' template copy.
@@ -3490,8 +3501,11 @@ class DirectoryPresenceSeedService {
         // createSeedsFromBatch (born with chips + provenance, not deferred
         // to the cleanup backfill).
         const seedSourcedAttributes = this.toSnapshotAttributes(snapshot);
-        // Profile URLs — same snapshot handoff as createSeedsFromBatch.
-        const seedSameAs = this.toSnapshotSameAs(snapshot);
+        // Profile URLs — same two-source merge as createSeedsFromBatch
+        // (snapshot profiles + the entry's discovery_provenance URLs).
+        const snapshotSameAs = this.toSnapshotSameAs(snapshot);
+        const scanSameAs = discoveryProvenanceSameAsUrls(entry.discovery_provenance);
+        const seedSameAs = [...new Set([...scanSameAs, ...snapshotSameAs])];
         const seedInput: CreateSeedInput = {
           businessName: entry.business_name || entry.title || 'Unknown Business',
           address: snapshot.address || 'Address not available',
@@ -3523,7 +3537,10 @@ class DirectoryPresenceSeedService {
             ...this.toHoursProvenance(seedBusinessHours, snapshot, entry.discovery_provenance),
             ...this.toSecondaryCategoriesProvenance(seedSecondaryCategories),
             ...this.toAttributesProvenance(seedSourcedAttributes),
-            ...this.toSameAsProvenance(seedSameAs),
+            ...this.toSameAsProvenance(
+              seedSameAs,
+              snapshotSameAs.length > 0 ? 'prospect_queue' : 'discovery_scan',
+            ),
             // Same description provenance row as createSeedsFromBatch —
             // scan-written copy must not read as 'no provenance' template
             // text on the templated-descriptions worklist.
@@ -5731,9 +5748,12 @@ class DirectoryPresenceSeedService {
         listing_id: string;
         tenant_id: string;
         attributes: any;
+        business_name: string | null;
+        city: string | null;
       }[]
     >`
-      SELECT dscl.seed_id, dscl.campaign_id, dps.listing_id, dps.tenant_id, dl.attributes
+      SELECT dscl.seed_id, dscl.campaign_id, dps.listing_id, dps.tenant_id,
+             dl.attributes, dl.business_name, dl.city
       FROM directory_seed_campaign_links dscl
       JOIN directory_presence_seeds dps ON dps.id = dscl.seed_id
       JOIN directory_listings_list dl ON dl.id = dps.listing_id
@@ -5860,11 +5880,19 @@ class DirectoryPresenceSeedService {
       const seoOverridden = overridden[0]?.overridden === true;
 
       if (!seoOverridden) {
+        // Scan-candidate profile URLs ride the per-business record in the
+        // discovery audit — campaign-level packet composition can't reach
+        // them (same resolution the cleanup backfill applies).
+        const campaignSameAs = await DirectorySeedCampaignLinkService.resolveCampaignSameAs(
+          s.campaign_id,
+          { businessName: s.business_name, city: s.city },
+        );
+        const sameAsValue = [...new Set([...packet.sameAs, ...campaignSameAs])];
         await prisma.$executeRaw`
           UPDATE directory_listings_list
           SET description = ${packet.description},
               keywords = ${packet.keywords}::text[],
-              same_as = ${packet.sameAs}::text[],
+              same_as = ${sameAsValue}::text[],
               updated_at = now()
           WHERE id = ${s.listing_id}
         `;
@@ -5877,11 +5905,14 @@ class DirectoryPresenceSeedService {
 
         // Provenance — update value/source on conflict but never clear an
         // override stamp that raced in between the check and the write.
-        for (const [fieldKey, value] of [
-          ['description', packet.description],
-          ['keywords', packet.keywords.join(', ')],
-          ['same_as', packet.sameAs.join(', ')],
-        ] as Array<[string, string]>) {
+        for (const [fieldKey, value, fieldSource] of [
+          ['description', packet.description, undefined],
+          ['keywords', packet.keywords.join(', '), undefined],
+          // Scan-candidate URLs carry the linked-campaign stamp when the
+          // packet itself contributed no sameAs links.
+          ['same_as', sameAsValue.join(', '),
+            packet.sameAs.length === 0 && campaignSameAs.length > 0 ? 'linked_campaign' : undefined],
+        ] as Array<[string, string, string | undefined]>) {
           await prisma.$executeRaw`
             INSERT INTO directory_field_provenance (
               id, seed_id, tenant_id, field_key, value,
@@ -5893,7 +5924,7 @@ class DirectoryPresenceSeedService {
               ${s.tenant_id},
               ${fieldKey},
               ${value},
-              ${sourceName},
+              ${fieldSource ?? sourceName},
               ${now},
               'high',
               true,

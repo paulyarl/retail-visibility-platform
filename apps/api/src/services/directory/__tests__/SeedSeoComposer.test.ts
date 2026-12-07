@@ -13,6 +13,7 @@ import {
   buildSeedSeoPacket,
   buildSeoEnrichmentJson,
   extractCatIdSeoFields,
+  discoveryProvenanceSameAsUrls,
   type SeedSeoInput,
   type CampaignSeoFields,
   type AuditSeoFields,
@@ -749,6 +750,53 @@ describe('SeedSeoComposer', () => {
       });
 
       expect(packet.sameAs.some((u) => u.includes('unclaimed'))).toBe(false);
+    });
+  });
+
+  describe('discoveryProvenanceSameAsUrls — entity filter + sanitization', () => {
+    it('keeps directory, social, and registry pages about the business', () => {
+      const urls = discoveryProvenanceSameAsUrls([
+        { url: 'https://o2osell.com/shops/victory', role: 'mainstream_directory' },
+        { url: 'https://registry.africanbiz.org/row/1', role: 'vertical_directory' },
+        { url: 'https://facebook.com/victorysuper', role: 'social_profile' },
+        { url: 'https://chamber.example.org/members/victory' }, // role absent — still a business page
+      ]);
+
+      expect(urls).toEqual([
+        'https://o2osell.com/shops/victory',
+        'https://registry.africanbiz.org/row/1',
+        'https://facebook.com/victorysuper',
+        'https://chamber.example.org/members/victory',
+      ]);
+    });
+
+    it('drops person records, articles, non-http URLs, and our own domain', () => {
+      const urls = discoveryProvenanceSameAsUrls([
+        { url: 'https://linkedin.com/in/the-accountant', role: 'identity_corroboration' },
+        { url: 'https://chamber.example.org/past-service', role: 'service_history' },
+        { url: 'https://news.example.com/story/victory', role: 'news_article' },
+        { url: 'https://press.example.com/victory-opens', role: 'local_press' },
+        { url: 'ftp://bad.example.com/listing', role: 'mainstream_directory' },
+        { url: 'not-a-url', role: 'mainstream_directory' },
+        { url: 'https://visibleshelf.com/b/victory', role: 'mainstream_directory' },
+        { url: '  https://keep.example.com/victory  ', role: 'mainstream_directory' },
+      ]);
+
+      expect(urls).toEqual(['https://keep.example.com/victory']);
+    });
+
+    it('dedupes and tolerates non-array input', () => {
+      expect(discoveryProvenanceSameAsUrls(null)).toEqual([]);
+      expect(discoveryProvenanceSameAsUrls(undefined)).toEqual([]);
+      expect(discoveryProvenanceSameAsUrls('x' as any)).toEqual([]);
+      expect(
+        discoveryProvenanceSameAsUrls([
+          { url: 'https://a.example.com/1', role: 'mainstream_directory' },
+          { url: 'https://a.example.com/1', role: 'vertical_directory' },
+          null,
+          'oops',
+        ] as any),
+      ).toEqual(['https://a.example.com/1']);
     });
   });
 

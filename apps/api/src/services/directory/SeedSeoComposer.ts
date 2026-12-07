@@ -548,6 +548,44 @@ function composeSameAs(
   return [...new Set(urls)];
 }
 
+/**
+ * Roles in discovery_provenance that point at a page about someone or
+ * something OTHER than the business — person records (an accountant's
+ * LinkedIn) and articles (news/press coverage). Everything else with a URL
+ * is a page about the business itself: directory listings, social pages,
+ * registry rows, alternate listings — legitimate sameAs links. The role
+ * field is free-text, so this is a blocklist, not an allowlist.
+ */
+const NON_ENTITY_PROV_ROLE =
+  /identity corroboration|service history|\b(news|press|media|coverage|report|reporting|article|journal)\b/i;
+
+// Roles arrive as free-text slugs — underscores/dashes defeat \b, so the
+// blocklist test runs on a separator-normalized copy.
+const normalizeProvRole = (role: unknown): string =>
+  String(role ?? '').replace(/[_\-/.]+/g, ' ');
+
+/**
+ * sameAs links mined from a scan candidate's discovery_provenance — WHERE
+ * the business was found. Every sourced URL is a live page about the
+ * business (its directory listing, social profile, registry record), which
+ * is exactly what sameAs asserts; the blocklist above drops person records
+ * and articles. http/https only, deduped, our own domain excluded.
+ */
+export function discoveryProvenanceSameAsUrls(
+  discoveryProvenance: any[] | null | undefined,
+): string[] {
+  if (!Array.isArray(discoveryProvenance)) return [];
+  const urls: string[] = [];
+  for (const p of discoveryProvenance) {
+    if (!p || typeof p !== 'object') continue;
+    const url = typeof p.url === 'string' ? p.url.trim() : '';
+    if (!isHttpOrHttps(url) || /visibleshelf\.(com|app|dev|net)/i.test(url)) continue;
+    if (NON_ENTITY_PROV_ROLE.test(normalizeProvRole(p.role))) continue;
+    urls.push(url);
+  }
+  return [...new Set(urls)];
+}
+
 function composeSchemaTypeHint(
   campaign: CampaignSeoFields,
   audit: AuditSeoFields | null,

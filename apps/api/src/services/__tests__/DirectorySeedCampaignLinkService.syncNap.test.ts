@@ -340,3 +340,117 @@ describe('hours fallback — campaign audits when the campaign column is empty',
     );
   });
 });
+
+// The scan records WHERE each business was found inside its own audit row
+// (discovered_businesses[].discovery_provenance[].url + gbp_url) — keyed per
+// business, so campaign-level sameAs composition can never reach them. The
+// resolver digs the seed's own candidate record the same way the hours
+// fallback does: normalized name match, city-preferred.
+describe('resolveCampaignSameAs — scan candidate profile URLs', () => {
+  it('collects provenance URLs + gbp_url from the city-matched candidate', async () => {
+    mockFindAudits.mockImplementation(async ({ where }: any) =>
+      where?.platform === 'intelligence_discovery'
+        ? [
+            {
+              audit_data: {
+                discovered_businesses: [
+                  {
+                    business_name: 'Old Name',
+                    city: 'Milwaukee',
+                    discovery_provenance: [
+                      { url: 'https://mke.example.com/listing/old-name', role: 'mainstream_directory' },
+                    ],
+                  },
+                  {
+                    business_name: 'Old Name',
+                    city: 'Kansas City',
+                    discovery_provenance: [
+                      { url: 'https://o2osell.com/shops/old-name', role: 'mainstream_directory' },
+                      { url: 'https://news.example.com/story/old-name', role: 'news_article' },
+                      { url: 'https://linkedin.com/in/their-accountant', role: 'identity_corroboration' },
+                    ],
+                    gbp_url: 'https://maps.google.com/?cid=old-name',
+                  },
+                  {
+                    business_name: 'Different Store',
+                    city: 'Kansas City',
+                    discovery_provenance: [
+                      { url: 'https://o2osell.com/shops/different', role: 'mainstream_directory' },
+                    ],
+                  },
+                ],
+              },
+            },
+          ]
+        : [],
+    );
+
+    const urls = await DirectorySeedCampaignLinkService.resolveCampaignSameAs('camp-1', {
+      businessName: 'Old Name',
+      city: 'Kansas City',
+    });
+
+    expect(urls).toContain('https://o2osell.com/shops/old-name');
+    expect(urls).toContain('https://maps.google.com/?cid=old-name');
+    // City preference — the Milwaukee namesake's URL must not leak in.
+    expect(urls).not.toContain('https://mke.example.com/listing/old-name');
+    // Entity filter — articles and person records are not sameAs links.
+    expect(urls).not.toContain('https://news.example.com/story/old-name');
+    expect(urls).not.toContain('https://linkedin.com/in/their-accountant');
+    expect(urls).not.toContain('https://o2osell.com/shops/different');
+  });
+
+  it('reads qualifying_businesses and falls back to the first name match', async () => {
+    mockFindAudits.mockImplementation(async ({ where }: any) =>
+      where?.platform === 'intelligence_discovery'
+        ? [
+            {
+              audit_data: {
+                qualifying_businesses: [
+                  {
+                    business_name: 'Old Name',
+                    discovery_provenance: [
+                      { url: 'https://vertical.example.org/old-name', role: 'vertical_directory' },
+                    ],
+                  },
+                ],
+              },
+            },
+          ]
+        : [],
+    );
+
+    const urls = await DirectorySeedCampaignLinkService.resolveCampaignSameAs('camp-1', {
+      businessName: 'old name ',
+      city: 'Nowhere',
+    });
+
+    expect(urls).toEqual(['https://vertical.example.org/old-name']);
+  });
+
+  it('returns [] when no candidate matches the seed name', async () => {
+    mockFindAudits.mockImplementation(async ({ where }: any) =>
+      where?.platform === 'intelligence_discovery'
+        ? [
+            {
+              audit_data: {
+                discovered_businesses: [
+                  {
+                    business_name: 'Someone Else',
+                    discovery_provenance: [{ url: 'https://x.example.com', role: 'mainstream_directory' }],
+                  },
+                ],
+              },
+            },
+          ]
+        : [],
+    );
+
+    const urls = await DirectorySeedCampaignLinkService.resolveCampaignSameAs('camp-1', {
+      businessName: 'Old Name',
+      city: 'Kansas City',
+    });
+
+    expect(urls).toEqual([]);
+  });
+});
