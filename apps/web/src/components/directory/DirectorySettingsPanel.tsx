@@ -1373,6 +1373,10 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
                 const def = productLineDefs.find((d) => d.attributeKey === key);
                 return def?.label || key.replace(/^carries_(custom_)?/, '').replace(/_/g, ' ');
               })}
+              featureLabels={featureKeys.map((key) => {
+                const def = featureDefs.find((d) => d.attributeKey === key);
+                return def?.label || key.replace(/_/g, ' ');
+              })}
             />
           </div>
 

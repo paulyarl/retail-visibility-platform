@@ -6,13 +6,15 @@ import DirectoryStatusBadge from './DirectoryStatusBadge';
 interface DirectoryListingPreviewProps {
   listing: DirectoryListing;
   carriedProductLineLabels?: string[];
+  /** Owner-confirmed store-feature labels (payments, accessibility, …). */
+  featureLabels?: string[];
   primaryCategory?: string;
   secondaryCategories?: string[];
   /** Effective About description as the public page would show it. */
   effectiveDescription?: string;
 }
 
-export default function DirectoryListingPreview({ listing, carriedProductLineLabels, primaryCategory, secondaryCategories, effectiveDescription }: DirectoryListingPreviewProps) {
+export default function DirectoryListingPreview({ listing, carriedProductLineLabels, featureLabels, primaryCategory, secondaryCategories, effectiveDescription }: DirectoryListingPreviewProps) {
   const displayPrimaryCategory = primaryCategory ?? listing.primaryCategory;
   const displaySecondaryCategories = secondaryCategories ?? listing.secondaryCategories;
   const displayDescription = effectiveDescription ?? listing.seoDescription;
@@ -97,6 +99,28 @@ export default function DirectoryListingPreview({ listing, carriedProductLineLab
             </div>
             <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">
               Product lines, not live inventory.
+            </p>
+          </div>
+        )}
+
+        {/* Store features — owner-confirmed non-product attributes */}
+        {featureLabels && featureLabels.length > 0 && (
+          <div className="mb-4">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+              Store features:
+            </p>
+            <div className="flex flex-wrap gap-1">
+              {featureLabels.map((label, index) => (
+                <span
+                  key={index}
+                  className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300"
+                >
+                  {label}
+                </span>
+              ))}
+            </div>
+            <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">
+              Confirmed by the owner.
             </p>
           </div>
         )}
