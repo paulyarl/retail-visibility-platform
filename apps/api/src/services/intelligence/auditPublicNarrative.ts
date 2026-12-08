@@ -21,6 +21,8 @@
  * (`createCampaignFromQueue`) — so a one-hop parent walk resolves it.
  */
 
+import { isStubBusinessAnalysisAudit } from '../../lib/marketing-audits';
+
 export type NarrativeAuditPlatform = 'business_analysis' | 'category_identification';
 
 export interface ResolvedAudit {
@@ -197,13 +199,29 @@ export async function resolveSeedListingNarrative(
   const catNarrative = readAnyNarrative(catId?.auditData);
   if (catNarrative) return { narrative: catNarrative, source: 'category_identification' };
 
-  // 2. business_analysis on the linked campaign itself.
+  // 2. business_analysis on the linked campaign itself. Stub audits are
+  // skipped — a stub carries no public narrative, but its `summary` IS
+  // machine diagnostic text ("Discovery scan verdict (partial) — N signals
+  // translated from discovery evidence.") which readAnyNarrative's summary
+  // fallback would otherwise promote straight onto the live listing
+  // (observed 2026-12-08 on dps-WA6W-1qt8shlx: the stub's verdict summary
+  // published as the place description).
   const businessAudits = await prisma.mkt_audits_list.findMany({
     where: { campaign_id: campaignId, platform: 'business_analysis' },
     orderBy: { created_at: 'desc' },
     take: 10,
   });
   for (const audit of Array.isArray(businessAudits) ? businessAudits : []) {
+    // Platform passed explicitly — the query already scoped it, and a lean
+    // select elsewhere must never make a stub read as non-stub.
+    if (
+      isStubBusinessAnalysisAudit({
+        platform: 'business_analysis',
+        audit_data: (audit as any)?.audit_data,
+      })
+    ) {
+      continue;
+    }
     const narrative = readAnyNarrative((audit as any)?.audit_data);
     if (narrative) return { narrative, source: 'business_analysis' };
   }

@@ -189,6 +189,80 @@ describe('resolveSeedListingNarrative', () => {
     expect(out).toEqual({ narrative: 'Ampersand match.', source: 'discovery_scan' });
   });
 
+  it('skips stub business analyses — their summary is machine diagnostic text, not copy', async () => {
+    // The 2026-12-08 leak: a stub audit carries no public_narrative, but its
+    // `summary` is "Discovery scan verdict (partial) — N signals…" and the
+    // readAnyNarrative summary fallback published it as the listing copy.
+    prisma.mkt_campaigns_list.findUnique.mockResolvedValue({ parent_campaign_id: PARENT });
+    prisma.mkt_audits_list.findFirst.mockResolvedValue(null);
+    prisma.mkt_audits_list.findMany.mockImplementation(async ({ where }: any) => {
+      if (where?.platform === 'business_analysis') {
+        return [
+          {
+            id: 'audit-stub',
+            audit_data: {
+              audit_metadata: { source: 'discovery_scan' },
+              summary: 'Discovery scan verdict (partial) — 1 signal translated from discovery evidence.',
+            },
+          },
+        ];
+      }
+      if (where?.platform === 'intelligence_discovery') {
+        return [
+          {
+            id: 'audit-scan',
+            audit_data: { discovered_businesses: [{ business_name: BUSINESS, description: 'Scan copy.' }] },
+          },
+        ];
+      }
+      return [];
+    });
+
+    const out = await resolveSeedListingNarrative(prisma, {
+      campaignId: CAMPAIGN,
+      businessName: BUSINESS,
+    });
+
+    // The stub is skipped entirely — the resolver falls through to the scan
+    // rather than publishing the verdict diagnostic.
+    expect(out).toEqual({ narrative: 'Scan copy.', source: 'discovery_scan' });
+  });
+
+  it('a real business analysis after a stub still wins the lane', async () => {
+    prisma.mkt_campaigns_list.findUnique.mockResolvedValue({ parent_campaign_id: PARENT });
+    prisma.mkt_audits_list.findFirst.mockResolvedValue(null);
+    prisma.mkt_audits_list.findMany.mockImplementation(async ({ where }: any) => {
+      if (where?.platform === 'business_analysis') {
+        // Latest first: the stub is NEWER than the real audit — recency must
+        // not matter, the stub is invisible either way.
+        return [
+          {
+            id: 'audit-stub',
+            audit_data: {
+              audit_metadata: { source: 'queue_promotion' },
+              summary: 'Discovery scan verdict (partial) — 3 signals translated.',
+            },
+          },
+          {
+            id: 'audit-real',
+            audit_data: {
+              audit_metadata: { identity_status: 'confirmed' },
+              public_narrative: 'Confirmed analyst narrative.',
+            },
+          },
+        ];
+      }
+      return [];
+    });
+
+    const out = await resolveSeedListingNarrative(prisma, {
+      campaignId: CAMPAIGN,
+      businessName: BUSINESS,
+    });
+
+    expect(out).toEqual({ narrative: 'Confirmed analyst narrative.', source: 'business_analysis' });
+  });
+
   it('returns null when no lane has a narrative (caller composes)', async () => {
     wire(prisma, { parent: null, catId: null, business: [], scans: [] });
 
