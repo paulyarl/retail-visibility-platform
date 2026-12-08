@@ -96,10 +96,16 @@ export class TenantDirectoryManagementService extends TenantApiSingleton {
   async getProductLineDefinitions(
     tenantId: string,
     categories: string[],
-  ): Promise<Array<{ attributeKey: string; label: string; sortOrder?: number }>> {
-    if (!tenantId) return [];
+  ): Promise<{
+    definitions: Array<{ attributeKey: string; label: string; sortOrder?: number }>;
+    featureDefinitions: Array<{ attributeKey: string; label: string; groupKey: string; sortOrder?: number }>;
+  }> {
+    if (!tenantId) return { definitions: [], featureDefinitions: [] };
     const qs = encodeURIComponent(categories.filter(Boolean).join(','));
-    const result = await this.makeDefaultRequest<{ definitions: Array<{ attributeKey: string; label: string; sortOrder?: number }> }>(
+    const result = await this.makeDefaultRequest<{
+      definitions: Array<{ attributeKey: string; label: string; sortOrder?: number }>;
+      featureDefinitions: Array<{ attributeKey: string; label: string; groupKey: string; sortOrder?: number }>;
+    }>(
       `/api/tenants/${tenantId}/directory/product-line-definitions?categories=${qs}`,
       { method: 'GET' },
     );
@@ -113,7 +119,10 @@ export class TenantDirectoryManagementService extends TenantApiSingleton {
         : result.error?.message || 'failed_to_get_product_line_definitions';
       throw new Error(message);
     }
-    return result.data?.definitions || [];
+    return {
+      definitions: result.data?.definitions || [],
+      featureDefinitions: result.data?.featureDefinitions || [],
+    };
   }
 
   /**

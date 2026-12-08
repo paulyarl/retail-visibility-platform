@@ -48,6 +48,8 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
   const [secondaryCategories, setSecondaryCategories] = useState<string[]>([]);
   const [productLineKeys, setProductLineKeys] = useState<string[]>([]);
   const [productLineDefs, setProductLineDefs] = useState<Array<{ attributeKey: string; label: string; sortOrder?: number }>>([]);
+  const [featureKeys, setFeatureKeys] = useState<string[]>([]);
+  const [featureDefs, setFeatureDefs] = useState<Array<{ attributeKey: string; label: string; groupKey: string; sortOrder?: number }>>([]);
   const [customProductLines, setCustomProductLines] = useState<Array<{ key: string; label: string }>>([]);
   const [customProductInput, setCustomProductInput] = useState('');
   const [keywordInput, setKeywordInput] = useState('');
@@ -81,6 +83,17 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
         .filter((a) => String(a.key || '').startsWith('carries_custom_') && typeof a.label === 'string')
         .map((a) => ({ key: a.key as string, label: a.label as string })));
       setProductLineDefs(listing.productLineDefinitions || []);
+      // Feature keys = owner-confirmed non-product attributes that are in the
+      // controlled feature vocabulary. Unknown sourced keys are preserved
+      // server-side but not editable here.
+      const featureDefKeys = new Set((listing.featureDefinitions || []).map((d) => d.attributeKey));
+      setFeatureKeys((listing.attributes || [])
+        .filter((a) => typeof a.key === 'string'
+          && !a.key.startsWith('carries_')
+          && featureDefKeys.has(a.key)
+          && (a.ownerConfirmed === true || ['owner_confirmed', 'owner_intake', 'owner_claim'].includes(String(a.sourcePlatform || ''))))
+        .map((a) => a.key as string));
+      setFeatureDefs(listing.featureDefinitions || []);
     }
   }, [listing]);
 
@@ -92,11 +105,16 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
     const categories = [primaryCategory, ...secondaryCategories].filter(Boolean);
     if (!categories.length) {
       setProductLineDefs([]);
+      setFeatureDefs([]);
       return;
     }
     let cancelled = false;
     tenantDirectoryManagementService.getProductLineDefinitions(tenantId, categories)
-      .then((defs) => { if (!cancelled) setProductLineDefs(defs); })
+      .then((result) => {
+        if (cancelled) return;
+        setProductLineDefs(result.definitions);
+        setFeatureDefs(result.featureDefinitions);
+      })
       .catch(() => { /* keep existing suggestions on failure */ });
     return () => { cancelled = true; };
   }, [tenantId, primaryCategory, secondaryCategories]);
@@ -142,6 +160,7 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
         secondaryCategories,
         productLineKeys,
         productLineCustom: customProductLines,
+        featureKeys,
       });
       
       setSaveMessage('Settings saved successfully!');
@@ -545,6 +564,73 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
                       </p>
                     </div>
 
+                    <p className="mt-3 text-xs text-gray-500">
+                      Save Settings below to apply these selections to your public listing.
+                    </p>
+                  </AccordionContent>
+                </AccordionItem>
+
+                {/* Section: Store features — owner-confirmed non-product
+                    attributes (payments, accessibility, …) from the controlled
+                    vocabulary, rendered publicly in the key-facts column. */}
+                <AccordionItem value="store-features" className="border-b">
+                  <AccordionTrigger className="px-6 hover:no-underline">
+                    <div className="flex items-center gap-3">
+                      <ToggleRight className="h-5 w-5 text-indigo-600" />
+                      <span className="font-medium text-neutral-900">Store Features</span>
+                      <SectionBadge>{featureKeys.length} selected</SectionBadge>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="px-6">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                      Confirm the features your store offers — payment methods, accessibility,
+                      services. These appear on your public listing as confirmed by you.
+                    </p>
+                    {featureDefs.length ? (
+                      <div className="space-y-4">
+                        {[
+                          { key: 'payments', label: 'Payments accepted' },
+                          { key: 'accessibility', label: 'Accessibility' },
+                          { key: 'ownership', label: 'Ownership' },
+                          { key: 'service_options', label: 'Service options' },
+                          { key: 'certifications', label: 'Certifications' },
+                          { key: 'other', label: 'Other' },
+                        ].map((group) => {
+                          const defs = featureDefs.filter((d) => d.groupKey === group.key);
+                          if (!defs.length) return null;
+                          return (
+                            <div key={group.key}>
+                              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1.5">
+                                {group.label}
+                              </p>
+                              <div className="flex flex-wrap gap-2">
+                                {defs.map((def) => {
+                                  const active = featureKeys.includes(def.attributeKey);
+                                  return (
+                                    <button
+                                      key={def.attributeKey}
+                                      type="button"
+                                      onClick={() => setFeatureKeys((prev) => active
+                                        ? prev.filter((k) => k !== def.attributeKey)
+                                        : [...prev, def.attributeKey])}
+                                      className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
+                                        active
+                                          ? 'bg-indigo-50 border-indigo-500 text-indigo-700'
+                                          : 'bg-white border-gray-300 text-gray-600 hover:border-gray-400'
+                                      }`}
+                                    >
+                                      {def.label}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-500">No feature suggestions are available yet.</p>
+                    )}
                     <p className="mt-3 text-xs text-gray-500">
                       Save Settings below to apply these selections to your public listing.
                     </p>

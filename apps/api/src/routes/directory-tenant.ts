@@ -58,6 +58,47 @@ async function resolveProductLineDefinitions(pool: any, categoryNames: string[])
   }));
 }
 
+// Non-product controlled vocabulary (payments, accessibility, ownership,
+// service options, certifications, other) — the same category-union scoping as
+// product lines, grouped for the merchant-facing Store Features editor.
+async function resolveFeatureDefinitions(pool: any, categoryNames: string[]) {
+  const catNames = Array.from(new Set(
+    categoryNames.map((c) => String(c || '').trim().toLowerCase()).filter(Boolean),
+  ));
+  const catKeys = catNames.length ? await (async () => {
+    const catRows = await pool.query(
+      'SELECT slug FROM platform_categories WHERE LOWER(name) = ANY($1::text[])',
+      [catNames],
+    );
+    const catSlugs = catRows.rows.map((r: any) => r.slug).filter(Boolean);
+    return Array.from(new Set([...catNames, ...catSlugs]));
+  })() : [];
+  // Universal definitions (NULL scope) are the bulk of these groups; when no
+  // category is set yet, only universal ones resolve.
+  const rows = catKeys.length
+    ? await pool.query(
+        `SELECT attribute_key, label, group_key, sort_order
+         FROM directory_attribute_definitions
+         WHERE is_active = true AND group_key <> 'product_lines'
+           AND (applies_to_categories IS NULL OR applies_to_categories && $1::text[])
+         ORDER BY sort_order ASC, label ASC`,
+        [catKeys],
+      )
+    : await pool.query(
+        `SELECT attribute_key, label, group_key, sort_order
+         FROM directory_attribute_definitions
+         WHERE is_active = true AND group_key <> 'product_lines'
+           AND applies_to_categories IS NULL
+         ORDER BY sort_order ASC, label ASC`,
+      );
+  return rows.rows.map((r: any) => ({
+    attributeKey: r.attribute_key,
+    label: r.label,
+    groupKey: r.group_key,
+    sortOrder: r.sort_order,
+  }));
+}
+
 // Validation schemas
 const updateListingSchema = z.object({
   seo_description: z.string().max(2000).optional(),
@@ -65,6 +106,7 @@ const updateListingSchema = z.object({
   primary_category: z.string().optional(),
   secondary_categories: z.array(z.string()).max(5).optional(),
   description_source: z.enum(['auto', 'owner']).optional(),
+  feature_attributes: z.array(z.string().max(64)).max(100).optional(),
   product_lines: z.array(z.string().max(64)).max(60).optional(),
   product_line_custom: z.array(z.object({
     key: z.string().max(64),
@@ -187,10 +229,12 @@ router.get('/:id/directory/listing', authenticateToken, checkTenantAccess, async
     // Definitions are scoped by the union of primary + secondary categories:
     // a Burmese grocery that is also a general grocery store should see the
     // vocabulary of both.
-    const productLineDefinitions = await resolveProductLineDefinitions(pool, [
+    const defCategories = [
       settings.primary_category,
       ...((settings.secondary_categories as string[] | null) || []),
-    ].filter((c): c is string => typeof c === 'string' && !!c));
+    ].filter((c): c is string => typeof c === 'string' && !!c);
+    const productLineDefinitions = await resolveProductLineDefinitions(pool, defCategories);
+    const featureDefinitions = await resolveFeatureDefinitions(pool, defCategories);
 
     // Transform snake_case to camelCase for frontend
     return res.json({
@@ -219,6 +263,7 @@ router.get('/:id/directory/listing', authenticateToken, checkTenantAccess, async
       automatedDescription: await resolveAutomatedNarrative(actualSlug),
       attributes: Array.isArray(listingRows.rows[0]?.attributes) ? listingRows.rows[0].attributes : [],
       productLineDefinitions,
+      featureDefinitions,
       businessProfile: businessProfile ? {
         businessName: businessProfile.business_name,
         city: businessProfile.city,
@@ -244,7 +289,8 @@ router.get('/:id/directory/product-line-definitions', authenticateToken, checkTe
     const categories = raw.split(',').map((c) => c.trim()).filter(Boolean).slice(0, 10);
     const pool = getDirectPool();
     const definitions = await resolveProductLineDefinitions(pool, categories);
-    return res.json({ definitions });
+    const featureDefinitions = await resolveFeatureDefinitions(pool, categories);
+    return res.json({ definitions, featureDefinitions });
   } catch (error: any) {
     logger.error('[GET /tenants/:id/directory/product-line-definitions] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
     return res.status(500).json({ error: 'failed_to_get_product_line_definitions' });
@@ -319,10 +365,14 @@ router.patch('/:id/directory/listing', authenticateToken, checkTenantAccess, asy
     
     const pool = getDirectPool();
 
-    // Owner-controlled carried-product attribution. The submitted keys are the
-    // complete owner-selected carries_* set: unchecked product lines are removed,
-    // while non-product sourced attributes are preserved untouched.
-    if (parsed.data.product_lines !== undefined || parsed.data.product_line_custom !== undefined) {
+    // Owner-controlled attribute writeback. The submitted keys are the complete
+    // owner-selected sets: carries_* product lines plus controlled feature
+    // attributes (payments, accessibility, …). Unchecked controlled keys are
+    // removed — the merchant is the authority on their own listing — while
+    // anything outside the controlled universe (sourced evidence with unknown
+    // keys) is preserved untouched.
+    if (parsed.data.product_lines !== undefined || parsed.data.product_line_custom !== undefined
+        || parsed.data.feature_attributes !== undefined) {
       const requested = Array.from(new Set(
         (parsed.data.product_lines || [])
           .map((k) => String(k).trim().toLowerCase())
@@ -350,13 +400,58 @@ router.patch('/:id/directory/listing', authenticateToken, checkTenantAccess, asy
       if (defs.rows.length !== requested.length) {
         return res.status(400).json({ error: 'invalid_product_line' });
       }
+      // Feature attributes (non-product controlled keys). Only validated when
+      // the field is submitted; when the merchant editor isn't using it, the
+      // existing feature attributes ride through untouched via the preserve
+      // filter below.
+      const featureRequested = Array.from(new Set(
+        (parsed.data.feature_attributes || [])
+          .map((k) => String(k).trim().toLowerCase())
+          .filter((k) => k && !k.startsWith('carries_')),
+      ));
+      const featureDefs = featureRequested.length
+        ? await pool.query(
+            `SELECT attribute_key, label FROM directory_attribute_definitions
+             WHERE is_active = true AND group_key <> 'product_lines' AND attribute_key = ANY($1::text[])`,
+            [featureRequested],
+          )
+        : { rows: [] };
+      if (featureDefs.rows.length !== featureRequested.length) {
+        return res.status(400).json({ error: 'invalid_feature_attribute' });
+      }
+
       const current = await pool.query(
         'SELECT attributes FROM directory_listings_list WHERE tenant_id = $1 LIMIT 1',
         [tenantId],
       );
       const currentAttrs = Array.isArray(current.rows[0]?.attributes) ? current.rows[0].attributes : [];
-      const nonProductAttrs = currentAttrs.filter((a: any) => !String(a?.key || '').startsWith('carries_'));
+      // The controlled feature universe: any active non-product definition key.
+      // These are the keys the merchant owns; everything else is preserved.
+      const featureUniverseRows = await pool.query(
+        `SELECT attribute_key FROM directory_attribute_definitions
+         WHERE is_active = true AND group_key <> 'product_lines'`,
+      );
+      const featureUniverse = new Set(featureUniverseRows.rows.map((r: any) => r.attribute_key));
+      const productFieldsSubmitted = parsed.data.product_lines !== undefined
+        || parsed.data.product_line_custom !== undefined;
+      const preservedAttrs = currentAttrs.filter((a: any) => {
+        const key = String(a?.key || '');
+        // Product-line keys are only owner-controlled when the editor submits
+        // the product fields; otherwise they ride through untouched.
+        if (key.startsWith('carries_')) return !productFieldsSubmitted;
+        // Feature keys are only owner-controlled when the editor submits the
+        // field; otherwise they ride through untouched.
+        if (parsed.data.feature_attributes !== undefined && featureUniverse.has(key)) return false;
+        return true;
+      });
       const today = new Date().toISOString().slice(0, 10);
+      const featureAttrs = featureDefs.rows.map((d: any) => ({
+        key: d.attribute_key,
+        label: d.label,
+        sourcePlatform: 'owner_confirmed',
+        asOf: today,
+        ownerConfirmed: true,
+      }));
       const controlledAttrs = defs.rows.map((d: any) => ({
         key: d.attribute_key,
         label: d.label,
@@ -375,7 +470,7 @@ router.patch('/:id/directory/listing', authenticateToken, checkTenantAccess, asy
         `UPDATE directory_listings_list
          SET attributes = $2::jsonb, updated_at = NOW()
          WHERE tenant_id = $1`,
-        [tenantId, JSON.stringify([...nonProductAttrs, ...controlledAttrs, ...customAttrs])],
+        [tenantId, JSON.stringify([...preservedAttrs, ...featureAttrs, ...controlledAttrs, ...customAttrs])],
       );
     }
 
