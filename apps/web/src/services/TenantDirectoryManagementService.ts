@@ -89,6 +89,25 @@ export class TenantDirectoryManagementService extends TenantApiSingleton {
   }
 
   /**
+   * Get controlled product-line vocabulary for an arbitrary category set.
+   * Used by the settings panel to refresh suggestions live as the merchant
+   * edits primary/secondary categories before saving.
+   */
+  async getProductLineDefinitions(
+    tenantId: string,
+    categories: string[],
+  ): Promise<Array<{ attributeKey: string; label: string; sortOrder?: number }>> {
+    if (!tenantId) return [];
+    const qs = encodeURIComponent(categories.filter(Boolean).join(','));
+    const result = await this.makeDefaultRequest<{ definitions: Array<{ attributeKey: string; label: string; sortOrder?: number }> }>(
+      `/api/tenants/${tenantId}/directory/product-line-definitions?categories=${qs}`,
+      { method: 'GET' },
+    );
+    if (!result.success) return [];
+    return result.data?.definitions || [];
+  }
+
+  /**
    * Create or update directory listing for the current tenant
    */
   async updateDirectoryListing(tenantId: string, listingData: any): Promise<DirectoryListing | null> {

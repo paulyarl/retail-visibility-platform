@@ -24,6 +24,7 @@ export interface DirectoryListing {
   attributes?: Array<{ key?: string; label?: string; ownerConfirmed?: boolean; sourcePlatform?: string }>;
   productLineDefinitions?: Array<{ attributeKey: string; label: string; sortOrder?: number }>;
   productLineKeys?: string[];
+  productLineCustom?: Array<{ key: string; label: string }>;
   listingOrigin?: string | null;
   publicDisclaimer?: string | null;
   businessProfile?: {
@@ -129,6 +130,7 @@ export function useDirectoryListing(tenantId: string): DirectoryListingHook {
         primary_category: updates.primaryCategory || undefined,
         secondary_categories: updates.secondaryCategories,
         product_lines: updates.productLineKeys,
+        product_line_custom: updates.productLineCustom,
       };
       
       await tenantDirectoryManagementService.updateDirectoryListing(tenantId, requestData);

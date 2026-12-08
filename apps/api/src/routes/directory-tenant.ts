@@ -16,6 +16,34 @@ import { resolveDirectorySeo } from '../services/SeedSeoFallbackService';
 
 const router = Router();
 
+// Resolves the controlled product-line vocabulary for a set of category display
+// names, matching on either the lowercased name or the platform_categories slug.
+async function resolveProductLineDefinitions(pool: any, categoryNames: string[]) {
+  const catNames = Array.from(new Set(
+    categoryNames.map((c) => String(c || '').trim().toLowerCase()).filter(Boolean),
+  ));
+  if (!catNames.length) return [];
+  const catRows = await pool.query(
+    'SELECT slug FROM platform_categories WHERE LOWER(name) = ANY($1::text[])',
+    [catNames],
+  );
+  const catSlugs = catRows.rows.map((r: any) => r.slug).filter(Boolean);
+  const catKeys = Array.from(new Set([...catNames, ...catSlugs]));
+  const rows = await pool.query(
+    `SELECT attribute_key, label, sort_order
+     FROM directory_attribute_definitions
+     WHERE is_active = true AND group_key = 'product_lines'
+       AND (applies_to_categories IS NULL OR applies_to_categories && $1::text[])
+     ORDER BY sort_order ASC, label ASC`,
+    [catKeys],
+  );
+  return rows.rows.map((r: any) => ({
+    attributeKey: r.attribute_key,
+    label: r.label,
+    sortOrder: r.sort_order,
+  }));
+}
+
 // Validation schemas
 const updateListingSchema = z.object({
   seo_description: z.string().max(500).optional(),
@@ -23,6 +51,10 @@ const updateListingSchema = z.object({
   primary_category: z.string().optional(),
   secondary_categories: z.array(z.string()).max(5).optional(),
   product_lines: z.array(z.string().max(64)).max(60).optional(),
+  product_line_custom: z.array(z.object({
+    key: z.string().max(64),
+    label: z.string().min(1).max(100),
+  })).max(60).optional(),
   is_featured: z.boolean().optional(),
   featured_until: z.string().datetime().optional(),
 });
@@ -137,25 +169,13 @@ router.get('/:id/directory/listing', authenticateToken, checkTenantAccess, async
       'SELECT attributes FROM directory_listings_list WHERE tenant_id = $1 LIMIT 1',
       [tenantId],
     );
-    const catName = String(settings.primary_category || '').trim().toLowerCase();
-    let catSlug = '';
-    if (catName) {
-      const catRows = await pool.query(
-        'SELECT slug FROM platform_categories WHERE LOWER(name) = $1 LIMIT 1',
-        [catName],
-      );
-      catSlug = catRows.rows[0]?.slug || '';
-    }
-    const productDefRows = catName
-      ? await pool.query(
-          `SELECT attribute_key, label, sort_order
-           FROM directory_attribute_definitions
-           WHERE is_active = true AND group_key = 'product_lines'
-             AND (applies_to_categories IS NULL OR $1 = ANY(applies_to_categories) OR $2 = ANY(applies_to_categories))
-           ORDER BY sort_order ASC, label ASC`,
-          [catName, catSlug],
-        )
-      : { rows: [] };
+    // Definitions are scoped by the union of primary + secondary categories:
+    // a Burmese grocery that is also a general grocery store should see the
+    // vocabulary of both.
+    const productLineDefinitions = await resolveProductLineDefinitions(pool, [
+      settings.primary_category,
+      ...((settings.secondary_categories as string[] | null) || []),
+    ].filter((c): c is string => typeof c === 'string' && !!c));
 
     // Transform snake_case to camelCase for frontend
     return res.json({
@@ -177,11 +197,7 @@ router.get('/:id/directory/listing', authenticateToken, checkTenantAccess, async
       publicDisclaimer,
       subscriptionTier: tenantTier?.subscription_tier ?? null,
       attributes: Array.isArray(listingRows.rows[0]?.attributes) ? listingRows.rows[0].attributes : [],
-      productLineDefinitions: productDefRows.rows.map((r: any) => ({
-        attributeKey: r.attribute_key,
-        label: r.label,
-        sortOrder: r.sort_order,
-      })),
+      productLineDefinitions,
       businessProfile: businessProfile ? {
         businessName: businessProfile.business_name,
         city: businessProfile.city,
@@ -192,6 +208,25 @@ router.get('/:id/directory/listing', authenticateToken, checkTenantAccess, async
   } catch (error: any) {
     logger.error('[GET /tenants/:id/directory/listing] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
     return res.status(500).json({ error: 'failed_to_get_listing' });
+  }
+});
+
+/**
+ * GET /api/tenants/:id/directory/product-line-definitions?categories=a,b,c
+ * Controlled product-line vocabulary for an arbitrary category set — used by the
+ * settings panel to refresh suggestions live as the merchant edits categories
+ * before saving.
+ */
+router.get('/:id/directory/product-line-definitions', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
+  try {
+    const raw = String(req.query.categories || '');
+    const categories = raw.split(',').map((c) => c.trim()).filter(Boolean).slice(0, 10);
+    const pool = getDirectPool();
+    const definitions = await resolveProductLineDefinitions(pool, categories);
+    return res.json({ definitions });
+  } catch (error: any) {
+    logger.error('[GET /tenants/:id/directory/product-line-definitions] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+    return res.status(500).json({ error: 'failed_to_get_product_line_definitions' });
   }
 });
 
@@ -220,6 +255,7 @@ router.patch('/:id/directory/listing', authenticateToken, checkTenantAccess, asy
       primary_category: req.body.primary_category,
       secondary_categories: req.body.secondary_categories,
       product_lines: req.body.product_lines,
+      product_line_custom: req.body.product_line_custom,
       is_featured: req.body.is_featured,
       featured_until: req.body.featured_until,
     };
@@ -261,10 +297,24 @@ router.patch('/:id/directory/listing', authenticateToken, checkTenantAccess, asy
     // Owner-controlled carried-product attribution. The submitted keys are the
     // complete owner-selected carries_* set: unchecked product lines are removed,
     // while non-product sourced attributes are preserved untouched.
-    if (parsed.data.product_lines !== undefined) {
+    if (parsed.data.product_lines !== undefined || parsed.data.product_line_custom !== undefined) {
       const requested = Array.from(new Set(
-        parsed.data.product_lines.map((k) => String(k).trim().toLowerCase()).filter((k) => k.startsWith('carries_')),
+        (parsed.data.product_lines || [])
+          .map((k) => String(k).trim().toLowerCase())
+          .filter((k) => k.startsWith('carries_') && !k.startsWith('carries_custom_')),
       ));
+      const customByKey = new Map<string, { key: string; label: string }>();
+      for (const raw of parsed.data.product_line_custom || []) {
+        const key = String(raw.key || '').trim().toLowerCase();
+        const label = String(raw.label || '').trim().replace(/\s+/g, ' ').slice(0, 100);
+        if (!label || !/^carries_custom_[a-z0-9_]+$/.test(key)) {
+          return res.status(400).json({ error: 'invalid_custom_product_line' });
+        }
+        customByKey.set(key, { key, label });
+      }
+      if (requested.length + customByKey.size > 60) {
+        return res.status(400).json({ error: 'too_many_product_lines' });
+      }
       const defs = requested.length
         ? await pool.query(
             `SELECT attribute_key, label FROM directory_attribute_definitions
@@ -282,8 +332,15 @@ router.patch('/:id/directory/listing', authenticateToken, checkTenantAccess, asy
       const currentAttrs = Array.isArray(current.rows[0]?.attributes) ? current.rows[0].attributes : [];
       const nonProductAttrs = currentAttrs.filter((a: any) => !String(a?.key || '').startsWith('carries_'));
       const today = new Date().toISOString().slice(0, 10);
-      const productAttrs = defs.rows.map((d: any) => ({
+      const controlledAttrs = defs.rows.map((d: any) => ({
         key: d.attribute_key,
+        label: d.label,
+        sourcePlatform: 'owner_confirmed',
+        asOf: today,
+        ownerConfirmed: true,
+      }));
+      const customAttrs = Array.from(customByKey.values()).map((d) => ({
+        key: d.key,
         label: d.label,
         sourcePlatform: 'owner_confirmed',
         asOf: today,
@@ -293,7 +350,7 @@ router.patch('/:id/directory/listing', authenticateToken, checkTenantAccess, asy
         `UPDATE directory_listings_list
          SET attributes = $2::jsonb, updated_at = NOW()
          WHERE tenant_id = $1`,
-        [tenantId, JSON.stringify([...nonProductAttrs, ...productAttrs])],
+        [tenantId, JSON.stringify([...nonProductAttrs, ...controlledAttrs, ...customAttrs])],
       );
     }
 

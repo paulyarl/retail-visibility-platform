@@ -5,9 +5,14 @@ import DirectoryStatusBadge from './DirectoryStatusBadge';
 
 interface DirectoryListingPreviewProps {
   listing: DirectoryListing;
+  carriedProductLineLabels?: string[];
+  primaryCategory?: string;
+  secondaryCategories?: string[];
 }
 
-export default function DirectoryListingPreview({ listing }: DirectoryListingPreviewProps) {
+export default function DirectoryListingPreview({ listing, carriedProductLineLabels, primaryCategory, secondaryCategories }: DirectoryListingPreviewProps) {
+  const displayPrimaryCategory = primaryCategory ?? listing.primaryCategory;
+  const displaySecondaryCategories = secondaryCategories ?? listing.secondaryCategories;
   const businessName = listing.businessProfile?.businessName || 'Your Business';
   const location = listing.businessProfile?.city && listing.businessProfile?.state
     ? `${listing.businessProfile.city}, ${listing.businessProfile.state}`
@@ -44,13 +49,13 @@ export default function DirectoryListingPreview({ listing }: DirectoryListingPre
         </div>
 
         {/* Categories */}
-        {listing.primaryCategory && (
+        {displayPrimaryCategory && (
           <div className="mb-4">
             <div className="flex flex-wrap gap-2">
               <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                {listing.primaryCategory}
+                {displayPrimaryCategory}
               </span>
-              {listing.secondaryCategories?.map((cat) => (
+              {displaySecondaryCategories?.map((cat) => (
                 <span
                   key={cat}
                   className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
@@ -67,6 +72,28 @@ export default function DirectoryListingPreview({ listing }: DirectoryListingPre
           <div className="mb-4">
             <p className="text-sm text-gray-600 dark:text-gray-300 line-clamp-3">
               {listing.seoDescription}
+            </p>
+          </div>
+        )}
+
+        {/* Products & staples */}
+        {carriedProductLineLabels && carriedProductLineLabels.length > 0 && (
+          <div className="mb-4">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+              Known to carry:
+            </p>
+            <div className="flex flex-wrap gap-1">
+              {carriedProductLineLabels.map((label, index) => (
+                <span
+                  key={index}
+                  className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-teal-50 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300"
+                >
+                  {label}
+                </span>
+              ))}
+            </div>
+            <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">
+              Product lines, not live inventory.
             </p>
           </div>
         )}

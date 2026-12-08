@@ -46,6 +46,9 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
   const [primaryCategory, setPrimaryCategory] = useState('');
   const [secondaryCategories, setSecondaryCategories] = useState<string[]>([]);
   const [productLineKeys, setProductLineKeys] = useState<string[]>([]);
+  const [productLineDefs, setProductLineDefs] = useState<Array<{ attributeKey: string; label: string; sortOrder?: number }>>([]);
+  const [customProductLines, setCustomProductLines] = useState<Array<{ key: string; label: string }>>([]);
+  const [customProductInput, setCustomProductInput] = useState('');
   const [keywordInput, setKeywordInput] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
@@ -69,11 +72,32 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
       });
       setPrimaryCategory(listing.primaryCategory || '');
       setSecondaryCategories(listing.secondaryCategories || []);
-      setProductLineKeys((listing.attributes || [])
-        .filter((a) => typeof a.key === 'string' && a.key.startsWith('carries_'))
-        .map((a) => a.key as string));
+      const carried = (listing.attributes || [])
+        .filter((a) => typeof a.key === 'string' && a.key.startsWith('carries_'));
+      setProductLineKeys(carried.map((a) => a.key as string));
+      setCustomProductLines(carried
+        .filter((a) => String(a.key || '').startsWith('carries_custom_') && typeof a.label === 'string')
+        .map((a) => ({ key: a.key as string, label: a.label as string })));
+      setProductLineDefs(listing.productLineDefinitions || []);
     }
   }, [listing]);
+
+  // Refresh controlled product-line suggestions live as the merchant edits
+  // categories — the vocabulary is scoped to the union of primary + secondary,
+  // not just the saved primary.
+  useEffect(() => {
+    if (!tenantId) return;
+    const categories = [primaryCategory, ...secondaryCategories].filter(Boolean);
+    if (!categories.length) {
+      setProductLineDefs([]);
+      return;
+    }
+    let cancelled = false;
+    tenantDirectoryManagementService.getProductLineDefinitions(tenantId, categories)
+      .then((defs) => { if (!cancelled) setProductLineDefs(defs); })
+      .catch(() => { /* keep existing suggestions on failure */ });
+    return () => { cancelled = true; };
+  }, [tenantId, primaryCategory, secondaryCategories]);
 
   // Fetch directory entry options for layout gating
   useEffect(() => {
@@ -114,6 +138,7 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
         primaryCategory,
         secondaryCategories,
         productLineKeys,
+        productLineCustom: customProductLines,
       });
       
       setSaveMessage('Settings saved successfully!');
@@ -221,6 +246,44 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
       setSeoKeywords([...seoKeywords, keyword]);
       setKeywordInput('');
     }
+  };
+
+  const customProductKey = (label: string) => {
+    const slug = label
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 45);
+    return slug ? `carries_custom_${slug}` : '';
+  };
+
+  const handleAddCustomProductLine = () => {
+    const label = customProductInput.trim().replace(/\s+/g, ' ');
+    if (!label) return;
+    // If the typed label matches a controlled suggestion, toggle that chip
+    // instead of creating a duplicate merchant-specific line.
+    const controlledMatch = productLineDefs.find(
+      (d) => d.label.trim().toLowerCase() === label.toLowerCase(),
+    );
+    if (controlledMatch) {
+      setProductLineKeys((prev) => prev.includes(controlledMatch.attributeKey)
+        ? prev
+        : [...prev, controlledMatch.attributeKey]);
+      setCustomProductInput('');
+      return;
+    }
+    const key = customProductKey(label);
+    if (!key) return;
+    if (!productLineKeys.includes(key)) {
+      setProductLineKeys((prev) => [...prev, key]);
+      setCustomProductLines((prev) => [...prev.filter((p) => p.key !== key), { key, label }]);
+    }
+    setCustomProductInput('');
+  };
+
+  const handleRemoveCustomProductLine = (key: string) => {
+    setProductLineKeys((prev) => prev.filter((k) => k !== key));
+    setCustomProductLines((prev) => prev.filter((p) => p.key !== key));
   };
 
   const handleRemoveKeyword = (keyword: string) => {
@@ -398,9 +461,9 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
                       Confirm product lines your store is known to carry. This helps shoppers find you;
                       it is not a live inventory or stock-status claim.
                     </p>
-                    {listing.productLineDefinitions?.length ? (
+                    {productLineDefs.length ? (
                       <div className="flex flex-wrap gap-2">
-                        {listing.productLineDefinitions.map((def) => {
+                        {productLineDefs.map((def) => {
                           const active = productLineKeys.includes(def.attributeKey);
                           return (
                             <button
@@ -423,6 +486,62 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
                     ) : (
                       <p className="text-sm text-gray-500">No controlled product-line suggestions are available for this category yet.</p>
                     )}
+
+                    <div className="mt-4">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        Add your own product lines
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={customProductInput}
+                          onChange={(e) => setCustomProductInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleAddCustomProductLine();
+                            }
+                          }}
+                          placeholder="e.g. berbere spice, fresh injera, halal goat meat"
+                          maxLength={80}
+                          className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleAddCustomProductLine}
+                          disabled={!customProductInput.trim()}
+                        >
+                          Add
+                        </Button>
+                      </div>
+                      {customProductLines.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {customProductLines.map((line) => (
+                            <span
+                              key={line.key}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-sm border bg-teal-50 border-teal-500 text-teal-700"
+                            >
+                              {line.label}
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveCustomProductLine(line.key)}
+                                className="ml-1 text-teal-500 hover:text-teal-800"
+                                aria-label={`Remove ${line.label}`}
+                              >
+                                ×
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      <p className="mt-1 text-xs text-gray-500">
+                        Lines you add are unique to your listing. Frequently added lines may later become
+                        part of the shared category vocabulary.
+                      </p>
+                    </div>
+
                     <p className="mt-3 text-xs text-gray-500">
                       Save Settings below to apply these selections to your public listing.
                     </p>
@@ -1084,7 +1203,17 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
               Preview
             </h3>
-            <DirectoryListingPreview listing={listing} />
+            <DirectoryListingPreview
+              listing={listing}
+              primaryCategory={primaryCategory}
+              secondaryCategories={secondaryCategories}
+              carriedProductLineLabels={productLineKeys.map((key) => {
+                const custom = customProductLines.find((c) => c.key === key);
+                if (custom) return custom.label;
+                const def = productLineDefs.find((d) => d.attributeKey === key);
+                return def?.label || key.replace(/^carries_(custom_)?/, '').replace(/_/g, ' ');
+              })}
+            />
           </div>
 
           {/* Public Link */}
