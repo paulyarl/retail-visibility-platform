@@ -315,17 +315,11 @@ router.patch('/:id/directory/listing', authenticateToken, checkTenantAccess, asy
   try {
     const { id: tenantId } = req.params;
     
-    // Extract only the snake_case fields we need (ignore camelCase duplicates)
-    const cleanBody = {
-      seo_description: req.body.seo_description,
-      seo_keywords: req.body.seo_keywords,
-      primary_category: req.body.primary_category,
-      secondary_categories: req.body.secondary_categories,
-      product_lines: req.body.product_lines,
-      product_line_custom: req.body.product_line_custom,
-      is_featured: req.body.is_featured,
-      featured_until: req.body.featured_until,
-    };
+    // Extract only the snake_case fields we need (ignore camelCase duplicates).
+    // Keys are derived from the schema so new fields can't drift out of the whitelist.
+    const cleanBody = Object.fromEntries(
+      Object.keys(updateListingSchema.shape).map((key) => [key, req.body[key]])
+    );
     
     const parsed = updateListingSchema.safeParse(cleanBody);
 
