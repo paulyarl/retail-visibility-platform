@@ -157,13 +157,17 @@ export default function PlaceEntryEditorialLayout({
   // the shopper arrived from a place-category shelf (the card they clicked
   // showed that shelf name); the primary category is the fallback.
   const displayCategory = referrerShelf?.categoryLabel || listing.primaryCategory;
-  const carriedProductAttributes = Array.isArray(listing.attributes)
+  const ownerConfirmedAttributes = Array.isArray(listing.attributes)
     ? listing.attributes.filter((attr: any) =>
         typeof attr?.key === 'string'
-        && attr.key.startsWith('carries_')
         && (attr.ownerConfirmed === true || ['owner_confirmed', 'owner_intake', 'owner_claim'].includes(String(attr.sourcePlatform || ''))),
       )
     : [];
+  const carriedProductAttributes = ownerConfirmedAttributes.filter((attr: any) => attr.key.startsWith('carries_'));
+  // Non-product owner-confirmed attributes (payments, accessibility, service
+  // options, …) — confirmed in the claim flow or seed editor. They share the
+  // key-facts scan path with product lines.
+  const otherConfirmedAttributes = ownerConfirmedAttributes.filter((attr: any) => !attr.key.startsWith('carries_'));
 
   return (
     <>
@@ -364,12 +368,35 @@ export default function PlaceEntryEditorialLayout({
               )}
             </div>
 
-            {/* Right — Hours standalone */}
+            {/* Right — Hours plus the owner-confirmed key facts. Carried
+                product lines and confirmed store features are shopper-decision
+                content, so they live in the scan path with hours rather than
+                down with the owner-oriented conversion blocks. */}
             <div className="lg:col-span-5 space-y-8">
               {showsHours && businessHours && (
                 <div className="bg-neutral-50 rounded-xl p-6">
                   <h3 className="text-lg font-semibold text-neutral-900 mb-4">Hours</h3>
                   <BusinessHoursCollapsible businessHours={businessHours} isRetailStore={true} compact />
+                </div>
+              )}
+
+              {carriedProductAttributes.length > 0 && (
+                <div className="bg-neutral-50 rounded-xl p-6">
+                  <h3 className="text-lg font-semibold text-neutral-900 mb-1">Known to carry</h3>
+                  <p className="text-xs text-neutral-500">
+                    Product lines confirmed by the owner — not live inventory or stock status.
+                  </p>
+                  <AttributeChips attributes={carriedProductAttributes} />
+                </div>
+              )}
+
+              {otherConfirmedAttributes.length > 0 && (
+                <div className="bg-neutral-50 rounded-xl p-6">
+                  <h3 className="text-lg font-semibold text-neutral-900 mb-1">Store features</h3>
+                  <p className="text-xs text-neutral-500">
+                    Confirmed by the business owner.
+                  </p>
+                  <AttributeChips attributes={otherConfirmedAttributes} />
                 </div>
               )}
             </div>
@@ -447,21 +474,6 @@ export default function PlaceEntryEditorialLayout({
             </div>
           </section>
         </div>
-
-        {/* Owner-confirmed carried-product attribution — evidence of product
-            lines, deliberately not inventory or stock-status language. */}
-        {carriedProductAttributes.length > 0 && (
-          <div className="max-w-6xl mx-auto px-6 mb-6">
-            <section className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm">
-              <h2 className="text-xl font-bold text-neutral-900 mb-2">Known to carry</h2>
-              <p className="text-sm text-neutral-600 mb-3">
-                Product lines confirmed by the business owner. This is carried-product
-                attribution, not a live inventory or stock-status claim.
-              </p>
-              <AttributeChips attributes={carriedProductAttributes} />
-            </section>
-          </div>
-        )}
 
         {/* Product slot teaser — shows what claiming unlocks (E4) */}
         <div className="max-w-6xl mx-auto px-6 mb-6">

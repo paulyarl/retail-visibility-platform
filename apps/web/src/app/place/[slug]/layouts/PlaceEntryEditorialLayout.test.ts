@@ -174,10 +174,12 @@ describe('PlaceEntryEditorialLayout — carried-product attribution', () => {
       },
     });
     expect(html).toContain('Known to carry');
-    expect(html).toContain('not a live inventory or stock-status claim');
+    expect(html).toContain('not live inventory or stock status');
     expect(html).toContain('Dried fish &amp; seafood');
     expect(html).toContain('Huel');
     expect(html).not.toContain('Stonewall Kitchen products');
-    expect(html).not.toContain('>Cash</span>');
+    // Non-product owner-confirmed attributes render in their own group.
+    expect(html).toContain('Store features');
+    expect(html).toContain('>Cash</span>');
   });
 });

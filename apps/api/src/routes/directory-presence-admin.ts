@@ -1313,7 +1313,7 @@ router.get('/attribute-definitions', requirePlatformStaff, async (req: Request, 
 const attributeDefinitionCreateSchema = z.object({
   attributeKey: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/, 'lowercase letters, numbers, underscores only'),
   label: z.string().min(1).max(100),
-  groupKey: z.enum(['payments', 'accessibility', 'ownership', 'service_options', 'certifications', 'other']),
+  groupKey: z.enum(['payments', 'accessibility', 'ownership', 'service_options', 'certifications', 'product_lines', 'other']),
   appliesToCategories: z.array(z.string().min(1).max(100)).max(50).nullable().optional(),
   defaultSourcePlatform: z.string().max(32).nullable().optional(),
   sortOrder: z.number().int().min(0).max(9999).optional(),
@@ -1321,7 +1321,7 @@ const attributeDefinitionCreateSchema = z.object({
 
 const attributeDefinitionUpdateSchema = z.object({
   label: z.string().min(1).max(100).optional(),
-  groupKey: z.enum(['payments', 'accessibility', 'ownership', 'service_options', 'certifications', 'other']).optional(),
+  groupKey: z.enum(['payments', 'accessibility', 'ownership', 'service_options', 'certifications', 'product_lines', 'other']).optional(),
   appliesToCategories: z.array(z.string().min(1).max(100)).max(50).nullable().optional(),
   defaultSourcePlatform: z.string().max(32).nullable().optional(),
   sortOrder: z.number().int().min(0).max(10000).optional(),
@@ -1334,6 +1334,16 @@ router.post('/attribute-definitions', requirePlatformAdmin, async (req: Request,
     const validation = attributeDefinitionCreateSchema.safeParse(req.body);
     if (!validation.success) {
       return res.status(400).json({ error: 'validation_error', details: validation.error.issues });
+    }
+    // Product-line vocabulary contract: everything downstream (tenant settings
+    // writeback, search relevance, place-page rendering) identifies carried
+    // product lines by the carries_ prefix.
+    if (validation.data.groupKey === 'product_lines'
+        && !validation.data.attributeKey.startsWith('carries_')) {
+      return res.status(400).json({
+        error: 'validation_error',
+        details: [{ message: 'product_lines keys must start with carries_' }],
+      });
     }
     const definition = await DirectoryPresenceSeedService.createAttributeDefinition(validation.data);
     res.json({ success: true, definition: definition });

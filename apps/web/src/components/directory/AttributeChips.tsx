@@ -26,8 +26,14 @@ export default function AttributeChips({
   return (
     <div className={`flex flex-wrap items-center gap-2 mt-2 ${className}`.trim()}>
       {attrs.map((attr: any, idx: number) => {
+        const sourceLabel = attr.sourcePlatform
+          && ['owner_confirmed', 'owner_intake', 'owner_claim'].includes(String(attr.sourcePlatform))
+          ? 'the owner'
+          : attr.sourcePlatform
+            ? String(attr.sourcePlatform).replace(/_/g, ' ')
+            : null;
         const evidence = [
-          attr.sourcePlatform ? `Reported by ${String(attr.sourcePlatform).replace(/_/g, ' ')}` : null,
+          sourceLabel ? `Reported by ${sourceLabel}` : null,
           attr.asOf ? `as of ${attr.asOf}` : null,
         ].filter(Boolean).join(' · ');
         return (

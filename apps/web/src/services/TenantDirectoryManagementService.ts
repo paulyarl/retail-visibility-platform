@@ -103,7 +103,16 @@ export class TenantDirectoryManagementService extends TenantApiSingleton {
       `/api/tenants/${tenantId}/directory/product-line-definitions?categories=${qs}`,
       { method: 'GET' },
     );
-    if (!result.success) return [];
+    // Throw rather than resolving empty: callers treat a rejected promise as
+    // "keep the current suggestions", while a resolved empty array means the
+    // categories genuinely have no vocabulary. Swallowing the error here would
+    // blank the merchant's chips whenever the endpoint is unreachable.
+    if (!result.success) {
+      const message = typeof result.error === 'string'
+        ? result.error
+        : result.error?.message || 'failed_to_get_product_line_definitions';
+      throw new Error(message);
+    }
     return result.data?.definitions || [];
   }
 

@@ -15,6 +15,7 @@ const GROUPS: Array<{ key: string; label: string }> = [
   { key: 'ownership', label: 'Ownership' },
   { key: 'service_options', label: 'Service options' },
   { key: 'certifications', label: 'Certifications' },
+  { key: 'product_lines', label: 'Products & staples' },
   { key: 'other', label: 'Other' },
 ];
 
@@ -161,7 +162,7 @@ export default function AttributeDefinitionsPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <PageHeader
         title="Attribute Presets"
-        description="Predefined attribute chips offered on presence seeds. Category scoping matches the seed's primary category name or slug; empty scope = universal."
+        description="Predefined attribute chips offered on presence seeds and — for the Products & staples group — on the merchant directory settings page. Category scoping matches the primary or secondary category name or slug; empty scope = universal. Product-line keys must use the carries_ prefix."
         actions={
           <button
             type="button"
