@@ -8,11 +8,14 @@ interface DirectoryListingPreviewProps {
   carriedProductLineLabels?: string[];
   primaryCategory?: string;
   secondaryCategories?: string[];
+  /** Effective About description as the public page would show it. */
+  effectiveDescription?: string;
 }
 
-export default function DirectoryListingPreview({ listing, carriedProductLineLabels, primaryCategory, secondaryCategories }: DirectoryListingPreviewProps) {
+export default function DirectoryListingPreview({ listing, carriedProductLineLabels, primaryCategory, secondaryCategories, effectiveDescription }: DirectoryListingPreviewProps) {
   const displayPrimaryCategory = primaryCategory ?? listing.primaryCategory;
   const displaySecondaryCategories = secondaryCategories ?? listing.secondaryCategories;
+  const displayDescription = effectiveDescription ?? listing.seoDescription;
   const businessName = listing.businessProfile?.businessName || 'Your Business';
   const location = listing.businessProfile?.city && listing.businessProfile?.state
     ? `${listing.businessProfile.city}, ${listing.businessProfile.state}`
@@ -68,10 +71,10 @@ export default function DirectoryListingPreview({ listing, carriedProductLineLab
         )}
 
         {/* Description */}
-        {listing.seoDescription && (
+        {displayDescription && (
           <div className="mb-4">
             <p className="text-sm text-gray-600 dark:text-gray-300 line-clamp-3">
-              {listing.seoDescription}
+              {displayDescription}
             </p>
           </div>
         )}

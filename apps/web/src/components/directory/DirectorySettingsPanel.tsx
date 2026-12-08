@@ -36,6 +36,7 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
   const { listing, loading, error, publish, unpublish, updateSettings, syncProfile } = useDirectoryListing(tenantId);
   
   const [seoDescription, setSeoDescription] = useState('');
+  const [descriptionMode, setDescriptionMode] = useState<'auto' | 'owner'>('auto');
   const [seoKeywords, setSeoKeywords] = useState<string[]>([]);
   // Where the prefilled description/keywords came from — `directory_seed` means
   // they were composed for this business's public listing, not typed by the owner.
@@ -65,6 +66,7 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
   useEffect(() => {
     if (listing) {
       setSeoDescription(listing.seoDescription || '');
+      setDescriptionMode(listing.descriptionSource === 'owner' ? 'owner' : 'auto');
       setSeoKeywords(listing.seoKeywords || []);
       setSeoSource({
         description: listing.seoDescriptionSource === 'directory_seed' ? 'directory_seed' : 'settings',
@@ -135,6 +137,7 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
       await updateSettings({
         seoDescription,
         seoKeywords,
+        descriptionSource: descriptionMode,
         primaryCategory,
         secondaryCategories,
         productLineKeys,
@@ -649,7 +652,7 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
                     <div className="flex items-center gap-3">
                       <FileText className="h-5 w-5 text-green-600" />
                       <span className="font-medium text-neutral-900">Description & Keywords</span>
-                      <SectionBadge>{seoDescription.length}/500 · {seoKeywords.length}/10</SectionBadge>
+                      <SectionBadge>{seoDescription.length}/2000 · {seoKeywords.length}/10</SectionBadge>
                     </div>
                   </AccordionTrigger>
                   <AccordionContent className="px-6">
@@ -669,16 +672,82 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
                         </div>
                       )}
                       <div>
+                        {/* Narrative source (migration 383): the audit-composed
+                            narrative is usually richer, but the merchant's own
+                            words win when they choose owner mode. The automated
+                            text can be adopted as an editable template. */}
+                        <div className="space-y-2 mb-3">
+                          <label className="flex items-start gap-2 cursor-pointer">
+                            <input
+                              type="radio"
+                              name="description-source"
+                              checked={descriptionMode === 'auto'}
+                              onChange={() => setDescriptionMode('auto')}
+                              className="mt-1"
+                            />
+                            <span>
+                              <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                Automated narrative
+                              </span>
+                              <span className="block text-xs text-gray-500 dark:text-gray-400">
+                                Written from your business audit — usually richer and more detailed.
+                                Shown on your public page.
+                              </span>
+                            </span>
+                          </label>
+                          {descriptionMode === 'auto' && listing.automatedDescription && (
+                            <div className="ml-6 rounded-md border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 p-3">
+                              <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">
+                                {listing.automatedDescription}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSeoDescription(listing.automatedDescription || '');
+                                  setDescriptionMode('owner');
+                                }}
+                                className="mt-2 text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                              >
+                                Use as template — edit in your own voice →
+                              </button>
+                            </div>
+                          )}
+                          {descriptionMode === 'auto' && !listing.automatedDescription && (
+                            <p className="ml-6 text-xs text-gray-500">
+                              No automated narrative is available yet — your own description below will be used.
+                            </p>
+                          )}
+                          <label className="flex items-start gap-2 cursor-pointer">
+                            <input
+                              type="radio"
+                              name="description-source"
+                              checked={descriptionMode === 'owner'}
+                              onChange={() => setDescriptionMode('owner')}
+                              className="mt-1"
+                            />
+                            <span>
+                              <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                My own description
+                              </span>
+                              <span className="block text-xs text-gray-500 dark:text-gray-400">
+                                Your words below appear on the public page instead of the automated narrative.
+                              </span>
+                            </span>
+                          </label>
+                        </div>
                         <textarea
                           value={seoDescription}
                           onChange={(e) => setSeoDescription(e.target.value)}
                           rows={6}
-                          maxLength={500}
+                          maxLength={2000}
                           placeholder="Describe your business, products, and services..."
-                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                          className={`w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white ${
+                            descriptionMode === 'auto' ? 'opacity-70' : ''
+                          }`}
                         />
                         <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                          {seoDescription.length}/500 characters • Helps customers find you in search
+                          {seoDescription.length}/2000 characters • Helps customers find you in search
+                          {descriptionMode === 'auto' && ' • Shown in search, but the automated narrative leads your public page'}
                         </p>
                       </div>
                       <div>
@@ -1207,6 +1276,11 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
               listing={listing}
               primaryCategory={primaryCategory}
               secondaryCategories={secondaryCategories}
+              effectiveDescription={
+                descriptionMode === 'owner' && seoDescription.trim()
+                  ? seoDescription
+                  : listing.automatedDescription || seoDescription || undefined
+              }
               carriedProductLineLabels={productLineKeys.map((key) => {
                 const custom = customProductLines.find((c) => c.key === key);
                 if (custom) return custom.label;

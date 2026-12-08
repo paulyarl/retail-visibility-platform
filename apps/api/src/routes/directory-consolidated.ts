@@ -91,6 +91,8 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
           dll.listing_origin,
           dll.public_disclaimer,
           dll.attributes,
+          dsl.description_source AS description_source,
+          dsl.seo_description AS owner_seo_description,
           dps.id AS seed_id,
           dps.status AS seed_status,
           CASE WHEN ${seedPublishableSql('dll', 'dps')} THEN true ELSE false END AS seed_publishable,
@@ -110,6 +112,7 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
           tsqs.qr_logo, tsqs.qr_logo_shape
          FROM directory_listings_list dll
          LEFT JOIN tenants t ON t.id = dll.tenant_id
+         LEFT JOIN directory_settings_list dsl ON dsl.tenant_id = dll.tenant_id
          LEFT JOIN mv_tenant_effective_capabilities mec ON mec.tenant_id = dll.tenant_id AND mec.feature_key = 'directory_entry_external_link'
          LEFT JOIN directory_presence_seeds dps ON dps.listing_id = dll.id
          LEFT JOIN tenant_storefront_qr_settings tsqs ON tsqs.tenant_id = dll.tenant_id
@@ -418,6 +421,9 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
       secondaryCategories: listing.secondary_categories,
       logoUrl: listing.logo_url,
       description: listing.description,
+      // Merchant's About-section preference (migration 383): 'owner' means
+      // their seo_description wins over the audit-composed public narrative.
+      descriptionSource: (listing as any).description_source === 'owner' ? 'owner' : 'auto',
       businessHours: listing.business_hours,
       ratingAvg: listing.rating_avg,
       ratingCount: listing.rating_count,

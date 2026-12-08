@@ -1956,6 +1956,7 @@ model directory_settings_list {
   is_published         Boolean   @default(false)
   seo_description      String?
   seo_keywords         String[]
+  description_source   String    @default("auto")
   primary_category     String?
   secondary_categories String[]
   is_featured          Boolean   @default(false)

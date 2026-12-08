@@ -13,6 +13,10 @@ export interface DirectoryListing {
   /** `directory_seed` when the description/keywords were inherited from the listing. */
   seoDescriptionSource?: 'settings' | 'directory_seed';
   seoKeywordsSource?: 'settings' | 'directory_seed';
+  /** About-section narrative control: `owner` = merchant text wins on the public page. */
+  descriptionSource?: 'auto' | 'owner';
+  /** The audit/seed-composed narrative shown in auto mode — usable as a template. */
+  automatedDescription?: string | null;
   primaryCategory?: string;
   secondaryCategories?: string[];
   isFeatured: boolean;
@@ -127,6 +131,7 @@ export function useDirectoryListing(tenantId: string): DirectoryListingHook {
       const requestData = {
         seo_description: updates.seoDescription,
         seo_keywords: updates.seoKeywords,
+        description_source: updates.descriptionSource,
         primary_category: updates.primaryCategory || undefined,
         secondary_categories: updates.secondaryCategories,
         product_lines: updates.productLineKeys,

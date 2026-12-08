@@ -409,21 +409,31 @@ export default function PlaceEntryEditorialLayout({
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
               <div className="lg:col-span-2">
                 <h2 className="text-2xl font-bold text-neutral-900 mb-3">About this listing</h2>
-                {publicNarrative && (
-                  <p className="text-neutral-700 leading-relaxed whitespace-pre-line">
-                    {publicNarrative}
-                  </p>
-                )}
-                {!publicNarrative && listing.description && (
-                  <p className="text-neutral-700 leading-relaxed">
-                    {listing.description}
-                  </p>
-                )}
-                {!publicNarrative && !listing.description && !listing.isClaimed && (
-                  <p className="text-neutral-600 leading-relaxed">
-                    {disclaimer}
-                  </p>
-                )}
+                {/* Narrative source resolution (migration 383): when the owner
+                    explicitly chooses their own description, it outranks the
+                    audit-composed narrative. Default 'auto' keeps the richer
+                    audit narrative first, falling back to the listing text. */}
+                {(() => {
+                  const ownerWins = listing.descriptionSource === 'owner' && !!listing.description;
+                  const narrative = ownerWins
+                    ? listing.description
+                    : publicNarrative || listing.description || null;
+                  if (narrative) {
+                    return (
+                      <p className="text-neutral-700 leading-relaxed whitespace-pre-line">
+                        {narrative}
+                      </p>
+                    );
+                  }
+                  if (!listing.isClaimed) {
+                    return (
+                      <p className="text-neutral-600 leading-relaxed">
+                        {disclaimer}
+                      </p>
+                    );
+                  }
+                  return null;
+                })()}
                 {!listing.isClaimed && (
                   <p className="text-neutral-500 leading-relaxed mt-3">
                     Free to claim — verify your details, update hours, add a photo,

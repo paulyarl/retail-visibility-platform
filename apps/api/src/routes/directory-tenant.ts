@@ -16,6 +16,20 @@ import { resolveDirectorySeo } from '../services/SeedSeoFallbackService';
 
 const router = Router();
 
+// The audit/seed-composed About narrative for a listing slug — the same text
+// the public place page shows in auto mode. Best-effort: null when no audit or
+// category narrative exists, never throws.
+async function resolveAutomatedNarrative(slug: string | null | undefined): Promise<string | null> {
+  if (!slug) return null;
+  try {
+    const { MarketIntelService } = await import('../services/MarketIntelService');
+    const summary = await MarketIntelService.getInstance().getTeaserSummary(slug);
+    return summary?.publicNarrative || null;
+  } catch {
+    return null;
+  }
+}
+
 // Resolves the controlled product-line vocabulary for a set of category display
 // names, matching on either the lowercased name or the platform_categories slug.
 async function resolveProductLineDefinitions(pool: any, categoryNames: string[]) {
@@ -46,10 +60,11 @@ async function resolveProductLineDefinitions(pool: any, categoryNames: string[])
 
 // Validation schemas
 const updateListingSchema = z.object({
-  seo_description: z.string().max(500).optional(),
+  seo_description: z.string().max(2000).optional(),
   seo_keywords: z.array(z.string()).max(10).optional(),
   primary_category: z.string().optional(),
   secondary_categories: z.array(z.string()).max(5).optional(),
+  description_source: z.enum(['auto', 'owner']).optional(),
   product_lines: z.array(z.string().max(64)).max(60).optional(),
   product_line_custom: z.array(z.object({
     key: z.string().max(64),
@@ -196,6 +211,12 @@ router.get('/:id/directory/listing', authenticateToken, checkTenantAccess, async
       listingOrigin,
       publicDisclaimer,
       subscriptionTier: tenantTier?.subscription_tier ?? null,
+      // About-section narrative control (migration 383). `automatedDescription`
+      // is the audit/seed-composed narrative the public page shows in auto
+      // mode — exposed here so the merchant can adopt it as an editable
+      // template for their own voice.
+      descriptionSource: (settings as any).description_source === 'owner' ? 'owner' : 'auto',
+      automatedDescription: await resolveAutomatedNarrative(actualSlug),
       attributes: Array.isArray(listingRows.rows[0]?.attributes) ? listingRows.rows[0].attributes : [],
       productLineDefinitions,
       businessProfile: businessProfile ? {
@@ -277,6 +298,9 @@ router.patch('/:id/directory/listing', authenticateToken, checkTenantAccess, asy
         seo_keywords: parsed.data.seo_keywords,
         primary_category: parsed.data.primary_category,
         secondary_categories: parsed.data.secondary_categories,
+        ...(parsed.data.description_source !== undefined
+          ? { description_source: parsed.data.description_source }
+          : {}),
         updated_at: new Date(),
       },
       create: {
@@ -286,6 +310,7 @@ router.patch('/:id/directory/listing', authenticateToken, checkTenantAccess, asy
         seo_keywords: parsed.data.seo_keywords,
         primary_category: parsed.data.primary_category,
         secondary_categories: parsed.data.secondary_categories,
+        description_source: parsed.data.description_source || 'auto',
         updated_at: new Date(),
       },
     });
