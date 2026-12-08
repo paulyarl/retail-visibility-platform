@@ -31,7 +31,7 @@ export default function TermsPage() {
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <h1 className="text-4xl font-bold text-neutral-900 mb-4">Terms of Service</h1>
             <p className="text-neutral-600 mb-8 text-sm">
-              Last updated: November 2026
+              Last updated: December 2026
             </p>
 
             <p className="text-neutral-700 mb-6">
@@ -112,7 +112,19 @@ export default function TermsPage() {
               connection.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">6. Disclaimers and Limitation of Liability</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">6. Authorized Agencies and Representatives</h2>
+            <p className="text-neutral-700 mb-4">
+              If you are a marketing agency, consultant, or representative onboarding or managing
+              a storefront on behalf of a merchant client, you represent and warrant that you hold
+              valid authorization from that merchant to claim its listing, publish content, and
+              connect third-party accounts (such as Google, Meta, or POS providers). You remain
+              responsible for ensuring that all managed activity complies with these Terms and the
+              applicable third-party terms. The underlying merchant retains ownership of its
+              catalog, content, branding, and third-party credentials, and may revoke agency access
+              or assume direct control of its account at any time.
+            </p>
+
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">7. Disclaimers and Limitation of Liability</h2>
             <p className="text-neutral-700 mb-4">
               To the maximum extent permitted by law, {platformName} is not liable for indirect,
               incidental, or consequential damages arising out of your use of the platform, including
@@ -122,7 +134,7 @@ export default function TermsPage() {
               law.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">7. Termination</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">8. Termination</h2>
             <p className="text-neutral-700 mb-4">
               You may stop using the platform at any time. We may suspend or terminate your access
               if you materially breach these Terms or use the platform in a way that risks harm to
@@ -132,7 +144,7 @@ export default function TermsPage() {
               retention practices and legal obligations.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">8. Changes to These Terms</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">9. Changes to These Terms</h2>
             <p className="text-neutral-700 mb-4">
               We may update these Terms to reflect changes in the service or applicable law. When we
               make material changes, we will post an updated version and, where appropriate, notify
@@ -143,7 +155,7 @@ export default function TermsPage() {
               contract.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">9. Contact</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">10. Contact</h2>
             <p className="text-neutral-700 mb-6">
               If you have questions about these Terms, you can reach us from the in-product Contact
               page or via the Contact link in the footer.
