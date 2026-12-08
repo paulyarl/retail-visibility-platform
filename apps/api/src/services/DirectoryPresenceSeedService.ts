@@ -4329,7 +4329,7 @@ class DirectoryPresenceSeedService {
     const campaignAudits = await (prisma as any).mkt_audits_list.findMany({
       where: {
         campaign_id: campaignId,
-        platform: { in: ['gold_standard_scan', 'business_analysis', 'intelligence_discovery', 'city_analysis'] },
+        platform: { in: [...ATTRIBUTE_AUDIT_PLATFORMS] },
       },
       orderBy: { created_at: 'desc' },
       take: 20,
@@ -6353,7 +6353,7 @@ class DirectoryPresenceSeedService {
     const auditRows = await prisma.$queryRaw<any[]>`
       SELECT a.id, a.campaign_id, a.platform, a.audit_data, a.created_at
       FROM mkt_audits_list a
-      WHERE a.platform IN ('gold_standard_scan', 'business_analysis', 'intelligence_discovery', 'city_analysis')
+      WHERE a.platform IN (SELECT unnest(${ATTRIBUTE_AUDIT_PLATFORMS}::text[]))
         AND (
           a.campaign_id IN (SELECT campaign_id FROM directory_seed_campaign_links WHERE seed_id = ${seedId})
           OR EXISTS (

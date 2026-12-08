@@ -78,7 +78,7 @@ const CANDIDATE_EVALUATION_SECTION = `Evaluate each candidate per platform:
 - quality_rationale: why this score
 - is_gold_standard: true for the TOP candidates per platform (up to 4), relative to the candidate pool. The best available candidate on a platform qualifies even if they don't pass every quality gate — the quality_score and quality_gates_passed/failed capture the absolute quality signal so operators can see how strong the benchmark actually is. Only independent/small_group businesses operating physical retail storefronts can qualify.
 - branding_artifacts: what the candidate has (logo, cover photo, photo count, photo types)
-- platform_config: categories, attributes, description quality
+- platform_config: categories, attributes, description quality. Attributes are evidence, not inference — record each one only when the candidate's profile itself displays it, as { key, label, source_url, as_of }; never infer from category or likelihood. These prospects feed the proving-ground pipeline, so the evidence captured here is what their seed listings will carry.
 - quality_gates_passed/failed: which gates this candidate passed/failed (informational — does NOT filter is_gold_standard)
 - ownership_type, location_count_estimate, independence_rationale: recorded per candidate (see ELIGIBILITY)`;
 

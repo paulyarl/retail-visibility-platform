@@ -47,6 +47,17 @@ const evidenceSourceSchema = z.object({
   finding: z.string(),
 }).passthrough();
 
+// ---- Observed attribute evidence — the analyst already consults each
+// platform to identify the category; the attribute chips those profiles
+// display are evidence captured in the same pass, feeding seed listings.
+const observedAttributeEntrySchema = z.object({
+  platform: z.string(),
+  key: z.string(),
+  label: z.string(),
+  source_url: z.string().nullable().optional(),
+  as_of: z.string().nullable().optional(),
+}).passthrough();
+
 const candidateCategorySchema = z.object({
   category: z.string().min(1),
   confidence: confidenceEnum,
@@ -156,6 +167,9 @@ export const categoryIdentificationSchema = z.object({
   // existed still validate.
   nap: napSchema.nullable().optional(),
   evidence_sources: z.array(evidenceSourceSchema).optional(),
+  // Attribute chips observed on the business's profiles during category
+  // evidence collection — structured evidence per ATTRIBUTE_EVIDENCE_CONTRACT.
+  observed_attributes: z.array(observedAttributeEntrySchema).optional(),
   data_quality: dataQualitySchema.optional(),
 }).passthrough();
 
@@ -243,6 +257,9 @@ Return your response as JSON matching this exact schema:
   "evidence_sources": [
     { "source": "<platform name>", "url": "<string|null>", "finding": "<what was found>" }
   ],
+  "observed_attributes": [
+    { "platform": "<where observed>", "key": "<snake_case>", "label": "<display label>", "source_url": "<url|null>", "as_of": "<ISO date|null>" }
+  ],
   "data_quality": {
     "sources_consulted": <number>,
     "limitations": ["<string>"],
@@ -251,5 +268,7 @@ Return your response as JSON matching this exact schema:
 }
 
 Category labels are public display text: every category value — candidate_categories[].category and primary_category — is a directory shelf name rendered verbatim on public shelf pages, store cards, and breadcrumbs. Emit the plain category name only — never a qualifier, verdict, or parenthetical marker such as "(unverified)", "(probable)", or "(candidate)". Confidence belongs ONLY in the confidence fields.
+
+observed_attributes — while consulting platforms for category evidence you are already standing on the profiles: capture the attribute chips they display in the same pass. ATTRIBUTE EVIDENCE — every attribute is evidence, not inference: record an attribute only when the source itself displays it (attribute chips, amenity/payment/accessibility sections, service pages); NEVER infer from the business's category, name, or neighborhood. Omit the field entirely when no attribute chips are observed — do not fabricate an inventory.
 
 Return ONLY the JSON object, no markdown fences, no commentary.`;

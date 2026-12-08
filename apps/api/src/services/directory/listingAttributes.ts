@@ -29,6 +29,7 @@ export interface DirectoryListingAttribute {
   'business_analysis',
   'intelligence_discovery',
   'city_analysis',
+  'category_identification',
 ] as const;
 
 export function slugifyAttributeKey(label: string): string {
@@ -115,6 +116,13 @@ export function extractAttributesFromAuditData(
     // Manual-queue audits stamp snapshot attributes at the top level.
     for (const raw of Array.isArray(data.attributes) ? data.attributes : []) {
       push(raw, 'queue_snapshot', null, auditDate ?? null);
+    }
+  } else if (origin === 'category_identification') {
+    // Category identification — observed_attributes captured during category
+    // evidence collection; same entry shape as intelligence_discovery.
+    const auditDate = data.audit_metadata?.audit_date ?? null;
+    for (const raw of Array.isArray(data.observed_attributes) ? data.observed_attributes : []) {
+      push(raw, String(raw?.platform ?? ''), raw?.source_url ?? null, raw?.as_of ?? auditDate);
     }
   } else if (origin === 'intelligence_discovery') {
     const businesses = [

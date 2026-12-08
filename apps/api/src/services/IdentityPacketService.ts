@@ -757,7 +757,7 @@ class IdentityPacketService {
       const scanRows = await (prisma as any).mkt_audits_list.findMany({
         where: {
           campaign_id: campaignId,
-          platform: { in: ['gold_standard_scan', 'intelligence_discovery', 'city_analysis'] },
+          platform: { in: [...(await import('./directory/listingAttributes')).ATTRIBUTE_AUDIT_PLATFORMS] },
         },
         orderBy: { created_at: 'desc' },
         take: 10,

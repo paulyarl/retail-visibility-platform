@@ -130,6 +130,12 @@ Rules:
   - low: inferred or uncertain (e.g., partial address, outdated listing)
 * provenance: a short note on the primary source of the NAP (e.g., "GBP + official website cross-verified").
 
+=== OBSERVED ATTRIBUTES (evidence captured in passing) ===
+While consulting each platform for category evidence you are already standing on the business's profiles — capture the attribute chips they display in the SAME pass, in the top-level observed_attributes array:
+* One entry per attribute: platform (where observed), key (snake_case, e.g. "accepts_apple_pay", "wheelchair_accessible"), label (display text), source_url (the profile/page where observed or null), as_of (ISO date observed or null).
+* Record an attribute only when the source itself displays it (attribute chips, amenity/payment/accessibility sections, service pages) — NEVER infer from the business's category, name, or neighborhood.
+* Omit the field entirely when no attribute chips are observed — do not fabricate an inventory.
+
 === OUTPUT ===
 Return JSON matching the category_identification schema. The candidate_categories array must contain at least one entry — typically 3-8 entries, maximum 10 (1 primary + 9 secondary slots). The primary_category must match the highest-confidence candidate. business_summary, public_narrative, digital_footprint, and nap are required.`,
   // known_categories is metadata-only: the render path appends the KNOWN
