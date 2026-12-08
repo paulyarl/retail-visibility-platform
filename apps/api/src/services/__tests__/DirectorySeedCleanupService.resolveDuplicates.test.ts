@@ -127,6 +127,67 @@ describe('resolveDuplicates suppression coupling', () => {
     expect(keys).toEqual(['address_city', 'phone']);
   });
 
+  it('re-homes the loser campaign links onto the keeper inside the transaction', async () => {
+    mockQueryRaw.mockResolvedValueOnce([KEEP, LOSER]);
+
+    const result = await DirectorySeedCleanupService.resolveDuplicates({
+      keepSeedId: 'seed-keep',
+      suppressSeedIds: ['seed-lose'],
+      matchKey: 'phone',
+    });
+
+    const sql = calls();
+    // Loser's primary demotes when the keeper already carries one.
+    expect(
+      sql.some(
+        (s) =>
+          s.includes('UPDATE directory_seed_campaign_links') &&
+          s.includes("link_role = 'sibling'") &&
+          s.includes("link_role = 'primary'"),
+      ),
+    ).toBe(true);
+    // Links the keeper lacks are re-homed …
+    expect(
+      sql.some(
+        (s) =>
+          s.includes('UPDATE directory_seed_campaign_links') &&
+          s.includes('SET seed_id ='),
+      ),
+    ).toBe(true);
+    // … and the remainder (already-linked campaigns) is dropped.
+    expect(sql.some((s) => s.includes('DELETE FROM directory_seed_campaign_links'))).toBe(true);
+    // The re-home writes are parameterized with both seed ids.
+    const rehome = mockExecuteRaw.mock.calls.find((c) => sqlText(c[0]).includes('SET seed_id ='));
+    expect(rehome.slice(1)).toContain('seed-keep');
+    expect(rehome.slice(1)).toContain('seed-lose');
+    // Result reports the migration count.
+    expect(typeof result.linksMigrated).toBe('number');
+  });
+
+  it('migrates links for already-suppressed members too (idempotent repair)', async () => {
+    mockQueryRaw.mockResolvedValueOnce([KEEP, { ...LOSER, status: 'suppressed' }]);
+
+    await DirectorySeedCleanupService.resolveDuplicates({
+      keepSeedId: 'seed-keep',
+      suppressSeedIds: ['seed-lose'],
+      matchKey: 'phone',
+    });
+
+    const sql = calls();
+    // No fresh suppression write for the loser …
+    expect(
+      sql.filter((s) => s.includes("SET status = 'suppressed'")),
+    ).toHaveLength(0);
+    // … but the link re-home still runs.
+    expect(
+      sql.some(
+        (s) =>
+          s.includes('UPDATE directory_seed_campaign_links') &&
+          s.includes('SET seed_id ='),
+      ),
+    ).toBe(true);
+  });
+
   it('refuses to suppress a claimed seed before any write', async () => {
     mockQueryRaw.mockResolvedValueOnce([KEEP, { ...LOSER, status: 'claimed' }]);
 

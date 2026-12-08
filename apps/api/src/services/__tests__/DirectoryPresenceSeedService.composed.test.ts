@@ -129,6 +129,38 @@ describe('getComposedEnrichment', () => {
     expect(res.packet.inputs.auditId).toBe('ba-1');
   });
 
+  it('composes through the campaign packet for a SIBLING-only linked seed', async () => {
+    // The prospect-family reality: a seed whose only link is a sibling must
+    // still compose from that campaign's audit state — the primary-only read
+    // was the root of sibling seeds resetting to the market template even
+    // with a fresh analyst narrative on the campaign.
+    wireQueryRaw(SEED_ROW, [{ campaign_id: 'camp-1', link_role: 'sibling' }]);
+
+    const res = await DirectoryPresenceSeedService.getComposedEnrichment('seed-1');
+
+    expect(res.packet.description).toContain('certified halal grocer');
+    expect(res.packet.inputs.auditId).toBe('ba-1');
+  });
+
+  it('resolves lineage narratives processed-campaign-first for unlinked seeds', async () => {
+    // Queue lineage: the business campaign that worked the row carries the
+    // BA/cat-id audits; the scan campaign (source) must not shadow it.
+    mockQueryRaw.mockImplementation(async (strings: any) => {
+      const q = sqlText(strings);
+      if (q.includes('directory_seed_campaign_links')) return [];
+      if (q.includes('mkt_prospect_queue')) {
+        return [{ source_campaign_id: 'camp-scan', processed_campaign_id: 'camp-1' }];
+      }
+      if (q.includes('directory_presence_seeds')) return [SEED_ROW];
+      return [];
+    });
+
+    const res = await DirectoryPresenceSeedService.getComposedEnrichment('seed-1');
+
+    expect(res.packet.description).toContain('certified halal grocer');
+    expect(res.sourceName).toBe('business_analysis');
+  });
+
   it('falls back to the market template for an unlinked seed', async () => {
     wireQueryRaw(SEED_ROW, []);
 

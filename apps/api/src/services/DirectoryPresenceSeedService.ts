@@ -5445,9 +5445,18 @@ class DirectoryPresenceSeedService {
     // market packet below would strip analyst narratives from linked seeds.
     let packet: SeedSeoPacket | null = null;
     let sourceName = 'none';
+    // Role-preference ordering (primary → sibling → recovery), the same
+    // precedent resolveSeedIdForCampaign and the cleanup recompose lane
+    // follow: a seed whose only link is a sibling still composes from that
+    // campaign's audit state. The primary-only read was the root of sibling
+    // seeds falling back to the audit:null market template even when the
+    // linked campaign carried a fresh analyst narrative.
     const link = await prisma.$queryRaw<{ campaign_id: string }[]>`
       SELECT campaign_id FROM directory_seed_campaign_links
-      WHERE seed_id = ${seedId} AND link_role = 'primary'
+      WHERE seed_id = ${seedId}
+      ORDER BY
+        CASE link_role WHEN 'primary' THEN 0 WHEN 'sibling' THEN 1 ELSE 2 END,
+        created_at
       LIMIT 1
     `;
     const linkedCampaignId = link[0]?.campaign_id ?? null;
@@ -5456,7 +5465,7 @@ class DirectoryPresenceSeedService {
     // source campaign (and PG) the seed was promoted from. Resolve that
     // lineage so the narrative lanes stay reachable without a campaign link —
     // the draft-first promote path parks seeds before any link is written.
-    let lineageCampaignId: string | null = null;
+    let lineageCampaignIds: string[] = [];
     if (!linkedCampaignId) {
       try {
         const lineage = await prisma.$queryRaw<any[]>`
@@ -5465,8 +5474,17 @@ class DirectoryPresenceSeedService {
            WHERE seed_id = ${seedId}
            LIMIT 1
         `;
-        lineageCampaignId =
-          lineage[0]?.source_campaign_id ?? lineage[0]?.processed_campaign_id ?? null;
+        // processed_campaign_id FIRST: the business campaign that worked the
+        // row is where BA/cat-id audits (and their narratives) land. The scan
+        // campaign (source) is the fallback — and is usually reachable anyway
+        // through the processed campaign's parent climb.
+        lineageCampaignIds = [
+          lineage[0]?.processed_campaign_id,
+          lineage[0]?.source_campaign_id,
+        ].filter(
+          (id, i, arr): id is string =>
+            typeof id === 'string' && id.length > 0 && arr.indexOf(id) === i,
+        );
       } catch (lineageErr) {
         logger.warn('getComposedEnrichment: queue lineage lookup failed (non-fatal)', undefined, {
           seedId,
@@ -5474,7 +5492,7 @@ class DirectoryPresenceSeedService {
         });
       }
     }
-    const narrativeCampaignId = linkedCampaignId ?? lineageCampaignId;
+    const narrativeCampaignIds = linkedCampaignId ? [linkedCampaignId] : lineageCampaignIds;
     if (linkedCampaignId) {
       const linkedCampaign = await prisma.mkt_campaigns_list.findUnique({
         where: { id: linkedCampaignId },
@@ -5554,21 +5572,26 @@ class DirectoryPresenceSeedService {
 
     // Discovery narrative outranks the composed packet here too, so the
     // preview panel, "Reset to composed" and the backfill all resolve to the
-    // same copy — the scan's, not boilerplate.
-    if (packet && narrativeCampaignId) {
-      const resolvedNarrative = await this.resolveDiscoveryDescription(
-        narrativeCampaignId,
-        row.business_name || '',
-      );
-      if (resolvedNarrative) {
-        const narrativeText = resolvedNarrative.narrative;
-        packet = {
-          ...packet,
-          description: narrativeText.endsWith(DISCLOSURE_SENTENCE)
-            ? narrativeText
-            : narrativeText + DISCLOSURE_SENTENCE,
-        };
-        sourceName = resolvedNarrative.source;
+    // same copy — the scan's, not boilerplate. Candidates are tried in order
+    // (linked campaign, else processed-then-source lineage) — the first lane
+    // carrying a narrative wins.
+    if (packet && narrativeCampaignIds.length > 0) {
+      for (const narrativeCampaignId of narrativeCampaignIds) {
+        const resolvedNarrative = await this.resolveDiscoveryDescription(
+          narrativeCampaignId,
+          row.business_name || '',
+        );
+        if (resolvedNarrative) {
+          const narrativeText = resolvedNarrative.narrative;
+          packet = {
+            ...packet,
+            description: narrativeText.endsWith(DISCLOSURE_SENTENCE)
+              ? narrativeText
+              : narrativeText + DISCLOSURE_SENTENCE,
+          };
+          sourceName = resolvedNarrative.source;
+          break;
+        }
       }
     }
 
@@ -5762,12 +5785,22 @@ class DirectoryPresenceSeedService {
       FROM directory_seed_campaign_links dscl
       JOIN directory_presence_seeds dps ON dps.id = dscl.seed_id
       JOIN directory_listings_list dl ON dl.id = dps.listing_id
-      WHERE dscl.link_role = 'primary'
-        AND dps.status IS DISTINCT FROM 'claimed'
+      WHERE dps.status IS DISTINCT FROM 'claimed'
         AND dps.status IS DISTINCT FROM 'suppressed'
         AND dscl.campaign_id IN (
           SELECT c.id FROM mkt_campaigns_list c
           WHERE c.id = ${campaignId} OR c.parent_campaign_id = ${campaignId}
+        )
+        AND (
+          dscl.link_role = 'primary'
+          -- Sibling-linked seeds ride too, but only when no primary link owns
+          -- the seed — a primary's audit copy must never be overwritten by a
+          -- sibling's audit, yet a seed whose ONLY links are siblings (the
+          -- one-seed-per-sibling chain family) would otherwise never sharpen.
+          OR NOT EXISTS (
+            SELECT 1 FROM directory_seed_campaign_links p
+            WHERE p.seed_id = dscl.seed_id AND p.link_role = 'primary'
+          )
         )
     `;
     if (seeds.length === 0) return { sharpened: [], skipped: [] };
@@ -6026,12 +6059,20 @@ class DirectoryPresenceSeedService {
       FROM directory_seed_campaign_links dscl
       JOIN directory_presence_seeds dps ON dps.id = dscl.seed_id
       JOIN directory_listings_list dl ON dl.id = dps.listing_id
-      WHERE dscl.link_role = 'primary'
-        AND dps.status IS DISTINCT FROM 'claimed'
+      WHERE dps.status IS DISTINCT FROM 'claimed'
         AND dps.status IS DISTINCT FROM 'suppressed'
         AND dscl.campaign_id IN (
           SELECT c.id FROM mkt_campaigns_list c
           WHERE c.id = ${campaignId} OR c.parent_campaign_id = ${campaignId}
+        )
+        AND (
+          dscl.link_role = 'primary'
+          -- Same sibling posture as resharpenSeedsForCampaign: siblings count
+          -- only when the seed has no primary owner.
+          OR NOT EXISTS (
+            SELECT 1 FROM directory_seed_campaign_links p
+            WHERE p.seed_id = dscl.seed_id AND p.link_role = 'primary'
+          )
         )
     `;
     if (seeds.length === 0) return { synced: [], skipped: [] };

@@ -531,6 +531,7 @@ class DirectorySeedCleanupService {
     tokensRevoked: number;
     verdictRecorded: boolean;
     revived: boolean;
+    linksMigrated: number;
   }> {
     const { keepSeedId, matchKey, rationale } = input;
     const suppressSeedIds = [...new Set(input.suppressSeedIds)].filter((id) => id !== keepSeedId);
@@ -568,8 +569,49 @@ class DirectorySeedCleanupService {
     const alreadySuppressed = suppressSeedIds.filter((id) => byId.get(id)?.status === 'suppressed');
 
     const actorTag = ctx?.actorId ? `dup-resolve:${ctx.actorId}` : 'dup-resolve';
+    let linksMigrated = 0;
     const tokensRevoked = await prisma.$transaction(async (tx) => {
       let revoked = 0;
+
+      // Re-home a loser's campaign links onto the keeper. Without this the
+      // suppression silently orphans the survivor: the loser's primary link
+      // dies with it and the keeper is left sibling-only (or linkless),
+      // which used to blind every compose/resharpen lane that read
+      // link_role='primary' (observed 2026-12-08 — Reset-to-composed rewrote
+      // market boilerplate over a fresh audit narrative).
+      const migrateSeedLinks = async (loserId: string): Promise<void> => {
+        // 1. The loser's primary demotes when the keeper already carries one
+        //    (partial unique index: one primary per seed). Sequential
+        //    per-loser processing means the first migrated primary fills the
+        //    keeper's slot and later losers demote automatically.
+        await tx.$executeRaw`
+          UPDATE directory_seed_campaign_links
+          SET link_role = 'sibling', updated_at = now()
+          WHERE seed_id = ${loserId} AND link_role = 'primary'
+            AND EXISTS (
+              SELECT 1 FROM directory_seed_campaign_links k
+              WHERE k.seed_id = ${keepSeedId} AND k.link_role = 'primary'
+            )
+        `;
+        // 2. Move links the keeper doesn't already have. The stored NAP
+        //    verdicts describe the loser, but the group was resolved as the
+        //    same entity — the match is approximately valid, and the next
+        //    sync recomputes anything that matters.
+        linksMigrated += await tx.$executeRaw`
+          UPDATE directory_seed_campaign_links
+          SET seed_id = ${keepSeedId}, updated_at = now()
+          WHERE seed_id = ${loserId}
+            AND campaign_id NOT IN (
+              SELECT campaign_id FROM directory_seed_campaign_links
+              WHERE seed_id = ${keepSeedId}
+            )
+        `;
+        // 3. Drop the remainder — campaigns the keeper was already linked to.
+        await tx.$executeRaw`
+          DELETE FROM directory_seed_campaign_links WHERE seed_id = ${loserId}
+        `;
+      };
+
       if (reviveKeep) {
         await tx.$executeRaw`
           UPDATE directory_presence_seeds
@@ -603,6 +645,14 @@ class DirectorySeedCleanupService {
               consumed_by = ${`platform:revoked:${actorTag}`}
           WHERE seed_id = ${loserId} AND consumed_at IS NULL
         `;
+
+        await migrateSeedLinks(loserId);
+      }
+      // Already-suppressed members migrate their links too — a loser retired
+      // before this migration existed still holds links the keeper needs.
+      // Idempotent: a second run finds nothing to move and deletes nothing.
+      for (const loserId of alreadySuppressed) {
+        await migrateSeedLinks(loserId);
       }
       return revoked;
     });
@@ -675,6 +725,7 @@ class DirectorySeedCleanupService {
         suppressed: toSuppress,
         alreadySuppressed,
         tokensRevoked,
+        linksMigrated,
         matchKey,
         verdictRecorded,
         revived: reviveKeep,
@@ -685,10 +736,11 @@ class DirectorySeedCleanupService {
       suppressed: toSuppress.length,
       alreadySuppressed: alreadySuppressed.length,
       tokensRevoked,
+      linksMigrated,
       verdictRecorded,
     });
 
-    return { suppressed: toSuppress, alreadySuppressed, tokensRevoked, verdictRecorded, revived: reviveKeep };
+    return { suppressed: toSuppress, alreadySuppressed, tokensRevoked, verdictRecorded, revived: reviveKeep, linksMigrated };
   }
 
   /**
