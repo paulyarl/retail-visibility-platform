@@ -42,10 +42,25 @@ export interface ListingAttributeLike {
  */
 const ATTRIBUTE_KEY_ALIASES: Record<string, string> = {
   snap_ebt: 'accepts_ebt',
+  accepts_snap_ebt: 'accepts_ebt',
+  snap_ebt_authorized: 'accepts_ebt',
+  credit_cards: 'accepts_credit_cards',
+  credit_cards_accepted: 'accepts_credit_cards',
+  debit_cards: 'accepts_debit_cards',
   wheelchair_accessible_entrance: 'accessible_entrance',
   wheelchair_accessible_parking_lot: 'accessible_parking',
+  wheelchair_accessible_parking: 'accessible_parking',
+  wheelchair_accessible_car_park: 'accessible_parking',
   wheelchair_accessible_restroom: 'accessible_restroom',
   nfc_mobile_payments: 'accepts_contactless',
+  // Halal meat cluster — zabiha is the slaughter method, the rest are the
+  // same shopper fact phrased by different sources. Dedupe identity only.
+  zabiha_halal: 'halal_meat',
+  halal_kosher_meat: 'halal_meat',
+  daily_fresh_halal_meat: 'halal_meat',
+  halal_meat_arrivals: 'halal_meat',
+  // Google attribute phrasing variants of each other (no controlled key yet)
+  on_site_services: 'onsite_services',
 };
 
 /**
@@ -56,13 +71,26 @@ const ATTRIBUTE_KEY_ALIASES: Record<string, string> = {
 const NON_EVIDENCE_PROVENANCE = new Set(['audit_recommendation', 'unknown', '']);
 
 /**
+ * Keys that are not shopper facts at all — internal listing status, platform
+ * artifacts, and contact/hours details that other surfaces own. They never
+ * render regardless of provenance.
+ */
+const NON_ATTRIBUTE_KEYS = new Set([
+  'unclaimed_listing',
+  'hosted_storefront',
+  'daily_hours',
+  'owner_response',
+  'whatsapp_contact',
+]);
+
+/**
  * Category echoes — Google business categories that mining swept into the
  * attributes array. They duplicate the listing's category chips and are not
  * features. Suffix-matched, with explicit exemptions for genuine attributes
  * that happen to end in a category-ish suffix (an in-house restaurant is a
  * service fact, not a category).
  */
-const CATEGORY_ECHO_SUFFIX = /_(store|restaurant|supermarket|market|shop|supplier|wholesaler|takeaway)$/;
+const CATEGORY_ECHO_SUFFIX = /(^|_)(store|restaurant|supermarket|market|shop|supplier|wholesaler|takeaway)$/;
 const CATEGORY_ECHO_EXACT = new Set(['food_court', 'bakery', 'dairy']);
 const CATEGORY_ECHO_EXEMPTIONS = new Set(['in_house_restaurant']);
 
@@ -99,6 +127,7 @@ export function partitionListingAttributes(attributes: unknown): {
   for (const attr of attrs) {
     if (isOwnerConfirmed(attr)) continue;
     if (NON_EVIDENCE_PROVENANCE.has(String(attr.sourcePlatform || ''))) continue;
+    if (NON_ATTRIBUTE_KEYS.has(attr.key)) continue;
     if (isCategoryEcho(attr.key)) continue;
     const canonical = canonicalKey(attr.key);
     if (confirmedCanonical.has(canonical)) continue;

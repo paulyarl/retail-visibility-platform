@@ -74,10 +74,51 @@ describe('partitionListingAttributes — reported evidence', () => {
       { key: 'japanese_restaurant', label: 'Japanese restaurant', sourcePlatform: 'google' },
       { key: 'butcher_shop', label: 'Butcher shop', sourcePlatform: 'google' },
       { key: 'food_court', label: 'Food court', sourcePlatform: 'google' },
+      { key: 'supermarket', label: 'Supermarket', sourcePlatform: 'google' },
+      { key: 'wholesaler', label: 'Wholesaler', sourcePlatform: 'google' },
       { key: 'in_house_restaurant', label: 'Ready-to-eat meals', sourcePlatform: 'google' },
       { key: 'halal_meat', label: 'Halal meat', sourcePlatform: 'zabihah' },
     ]);
     expect(reportedFeatures.map((a) => a.key).sort()).toEqual(['halal_meat', 'in_house_restaurant']);
+  });
+
+  it('never renders internal status or platform artifacts regardless of provenance', () => {
+    const { reportedFeatures } = partitionListingAttributes([
+      { key: 'unclaimed_listing', label: 'Unclaimed listing', sourcePlatform: 'google' },
+      { key: 'hosted_storefront', label: 'Hosted storefront', sourcePlatform: 'website' },
+      { key: 'daily_hours', label: 'Daily hours', sourcePlatform: 'website' },
+      { key: 'owner_response', label: 'Owner response', sourcePlatform: 'google' },
+      { key: 'whatsapp_contact', label: 'WhatsApp', sourcePlatform: 'website' },
+      { key: 'delivery', label: 'Delivery', sourcePlatform: 'google' },
+    ]);
+    expect(reportedFeatures.map((a) => a.key)).toEqual(['delivery']);
+  });
+
+  it('collapses the halal evidence cluster to a single chip per listing', () => {
+    const { reportedFeatures } = partitionListingAttributes([
+      { key: 'halal_meat', label: 'Halal meat', sourcePlatform: 'zabihah' },
+      { key: 'zabiha_halal', label: 'Zabiha halal', sourcePlatform: 'website' },
+      { key: 'daily_fresh_halal_meat', label: 'Fresh halal meat daily', sourcePlatform: 'own_site' },
+      { key: 'halal_meat_arrivals', label: 'Halal meat arrivals', sourcePlatform: 'website' },
+    ]);
+    expect(reportedFeatures).toHaveLength(1);
+  });
+
+  it('collapses ebt phrasing variants to a single chip', () => {
+    const { reportedFeatures } = partitionListingAttributes([
+      { key: 'snap_ebt_authorized', label: 'SNAP/EBT authorized', sourcePlatform: 'snap_registry' },
+      { key: 'accepts_snap_ebt', label: 'Accepts SNAP EBT', sourcePlatform: 'google' },
+      { key: 'snap_ebt', label: 'SNAP/EBT accepted', sourcePlatform: 'apple_maps' },
+    ]);
+    expect(reportedFeatures).toHaveLength(1);
+  });
+
+  it('collapses wheelchair parking phrasing variants to a single chip', () => {
+    const { reportedFeatures } = partitionListingAttributes([
+      { key: 'wheelchair_accessible_parking_lot', label: 'Accessible parking lot', sourcePlatform: 'google' },
+      { key: 'wheelchair_accessible_car_park', label: 'Accessible car park', sourcePlatform: 'apple_maps' },
+    ]);
+    expect(reportedFeatures).toHaveLength(1);
   });
 
   it('keeps unmapped genuine attributes visible in reported', () => {
