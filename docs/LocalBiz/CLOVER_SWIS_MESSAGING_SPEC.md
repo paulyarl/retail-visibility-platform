@@ -86,8 +86,19 @@ Every claim in public copy, App Market listings, and outreach must match the imp
 **Outreach script (Email / DM / Call Opener):**
 > *"I saw your Clover Online Ordering page (`clover.com/online-ordering/<slug>`) — your catalog is already set up nicely. The one gap with Clover Online Ordering is that it's store-driven: customers only find it if they already know your link. VisibleShelf connects to your Clover POS with read-only OAuth (zero re-entry) and puts your live products on Google Maps and Google Search ('See What's In Store'), so nearby shoppers searching for what you carry get sent straight to your store and online ordering page."*
 
+**Social DM / Messenger script (for active Facebook/Instagram pages with `clover.com` in Links + seed claim link):**
+> *"Hey [Store Name] — saw your Clover Online Ordering link on your page, your catalog is already nicely set up. One quick observation: Clover's ordering link is store-driven (great for regulars who already know your URL), but when someone nearby searches Google Maps for a specific item on your shelf, Clover doesn't push your live inventory into Google Maps. We built VisibleShelf to bridge that gap — read-only connection to your Clover POS (zero re-entry, never touches your register) so your in-stock products show up on Google Maps and bring new local shoppers to your store and Clover ordering page. Your store is already listed in our local directory here if you want to take a look or claim it free: [seed claim / directory URL]."*
+
 **Retail Growth upsell angle (for Clover Retail merchants *without* Online Ordering):**
 - Clover's Retail Growth plan ($84.95/mo) excludes no-fee online ordering and treats building an online store as a paid add-on. VisibleShelf gives them **product-driven Google Maps visibility ($29/mo)** and a **full storefront ($59/mo)** synced directly from their existing Clover POS — for less than adding another Clover module, with Google discovery built in.
+
+### Pre-Dressed Seed Demo Playbook (Social Login-Wall + Flyer + 5 Free Slots)
+When a Clover merchant is actively posting promo flyers on Facebook/Instagram (e.g., weekend specials / pre-order packs), those flyers are **locked behind the social platform's login wall** for anyone arriving from Google or without an account.
+
+**Before sending the DM (high-intent founding-merchant motion):**
+1. **Temporarily enable / dress the merchant's existing seed** with their public promo flyer(s) so they immediately see their own store live on the open web (no login wall).
+2. **Demonstrate instant flyer ordering** directly from the directory flyer.
+3. **Pitch the 5 free product slots** included when they claim their seed — plus 1-click read-only Clover POS sync when they're ready to put their full shelf on Google Maps.
 
 ### Objection Handling
 
