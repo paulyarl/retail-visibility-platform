@@ -18,7 +18,7 @@ import LastViewed from '@/components/directory/LastViewed';
 import SuggestBusinessCta from '@/components/directory/SuggestBusinessCta';
 import UnclaimedDirectoryBanner from '@/components/directory/UnclaimedDirectoryBanner';
 import AddBusinessCta from '@/components/directory/AddBusinessCta';
-import AttributeChips from '@/components/directory/AttributeChips';
+import ListingAttributeSections from '@/components/directory/ListingAttributeSections';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 import FlyerSection from '@/components/storefront/FlyerSection';
@@ -157,18 +157,6 @@ export default function PlaceEntryEditorialLayout({
   // the shopper arrived from a place-category shelf (the card they clicked
   // showed that shelf name); the primary category is the fallback.
   const displayCategory = referrerShelf?.categoryLabel || listing.primaryCategory;
-  const ownerConfirmedAttributes = Array.isArray(listing.attributes)
-    ? listing.attributes.filter((attr: any) =>
-        typeof attr?.key === 'string'
-        && (attr.ownerConfirmed === true || ['owner_confirmed', 'owner_intake', 'owner_claim'].includes(String(attr.sourcePlatform || ''))),
-      )
-    : [];
-  const carriedProductAttributes = ownerConfirmedAttributes.filter((attr: any) => attr.key.startsWith('carries_'));
-  // Non-product owner-confirmed attributes (payments, accessibility, service
-  // options, …) — confirmed in the claim flow or seed editor. They share the
-  // key-facts scan path with product lines.
-  const otherConfirmedAttributes = ownerConfirmedAttributes.filter((attr: any) => !attr.key.startsWith('carries_'));
-
   return (
     <>
       <LocalBusinessStructuredData
@@ -380,25 +368,10 @@ export default function PlaceEntryEditorialLayout({
                 </div>
               )}
 
-              {carriedProductAttributes.length > 0 && (
-                <div className="bg-neutral-50 rounded-xl p-6">
-                  <h3 className="text-lg font-semibold text-neutral-900 mb-1">Known to carry</h3>
-                  <p className="text-xs text-neutral-500">
-                    Product lines confirmed by the owner — not live inventory or stock status.
-                  </p>
-                  <AttributeChips attributes={carriedProductAttributes} />
-                </div>
-              )}
-
-              {otherConfirmedAttributes.length > 0 && (
-                <div className="bg-neutral-50 rounded-xl p-6">
-                  <h3 className="text-lg font-semibold text-neutral-900 mb-1">Store features</h3>
-                  <p className="text-xs text-neutral-500">
-                    Confirmed by the business owner.
-                  </p>
-                  <AttributeChips attributes={otherConfirmedAttributes} />
-                </div>
-              )}
+              {/* Owner-confirmed key facts + reported evidence, one partition
+                  shared with the directory entry layouts. The claim URL turns
+                  the evidence display into the correction hook. */}
+              <ListingAttributeSections attributes={listing.attributes} tone="editorial" claimUrl={claimHref} />
             </div>
           </div>
         </div>

@@ -1,15 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import { partitionListingAttributes } from './ListingAttributeSections';
 
-describe('partitionListingAttributes', () => {
+const EMPTY = { carried: [], features: [], reportedCarried: [], reportedFeatures: [] };
+
+describe('partitionListingAttributes — owner-confirmed split', () => {
   it('splits owner-confirmed carries keys from owner-confirmed feature keys', () => {
-    const { carried, features, reported } = partitionListingAttributes([
+    const { carried, features, reportedFeatures } = partitionListingAttributes([
       { key: 'carries_soursop', label: 'Soursop', ownerConfirmed: true },
       { key: 'accepts_ebt', label: 'EBT', ownerConfirmed: true },
     ]);
     expect(carried.map((a) => a.key)).toEqual(['carries_soursop']);
     expect(features.map((a) => a.key)).toEqual(['accepts_ebt']);
-    expect(reported).toEqual([]);
+    expect(reportedFeatures).toEqual([]);
   });
 
   it('treats owner-provenance source platforms as confirmed even without the flag', () => {
@@ -20,29 +22,69 @@ describe('partitionListingAttributes', () => {
     expect(features.map((a) => a.key).sort()).toEqual(['accepts_credit_cards', 'family_owned']);
   });
 
-  it('routes analyst-sourced unconfirmed evidence to reported', () => {
-    const { carried, features, reported } = partitionListingAttributes([
-      { key: 'accepts_ebt', label: 'EBT', sourcePlatform: 'google', asOf: '2026-01-01' },
+  it('handles missing, non-array, and malformed input', () => {
+    expect(partitionListingAttributes(undefined)).toEqual(EMPTY);
+    expect(partitionListingAttributes(null)).toEqual(EMPTY);
+    expect(partitionListingAttributes('junk')).toEqual(EMPTY);
+    expect(partitionListingAttributes([{ noKey: true }, null, 42])).toEqual(EMPTY);
+  });
+});
+
+describe('partitionListingAttributes — reported evidence', () => {
+  it('routes externally-sourced unconfirmed evidence to reported partitions', () => {
+    const { reportedCarried, reportedFeatures } = partitionListingAttributes([
+      { key: 'accepts_ebt', label: 'EBT', sourcePlatform: 'snap_registry' },
       { key: 'carries_akawi', label: 'Akawi', sourcePlatform: 'review_mining' },
     ]);
-    expect(carried).toEqual([]);
-    expect(features).toEqual([]);
-    expect(reported.map((a) => a.key).sort()).toEqual(['accepts_ebt', 'carries_akawi']);
+    expect(reportedCarried.map((a) => a.key)).toEqual(['carries_akawi']);
+    expect(reportedFeatures.map((a) => a.key)).toEqual(['accepts_ebt']);
   });
 
-  it('never double-counts an attribute across partitions', () => {
-    const attrs = [
-      { key: 'accepts_ebt', label: 'EBT', ownerConfirmed: true, sourcePlatform: 'google' },
-    ];
-    const { features, reported } = partitionListingAttributes(attrs);
-    expect(features).toHaveLength(1);
-    expect(reported).toHaveLength(0);
+  it('never renders audit_recommendation or unknown provenance', () => {
+    const { reportedFeatures } = partitionListingAttributes([
+      { key: 'halal_meat', label: 'Halal meat', sourcePlatform: 'audit_recommendation' },
+      { key: 'accepts_cash', label: 'Cash', sourcePlatform: 'unknown' },
+      { key: 'delivery', label: 'Delivery' },
+    ]);
+    expect(reportedFeatures).toEqual([]);
   });
 
-  it('handles missing, non-array, and malformed input', () => {
-    expect(partitionListingAttributes(undefined)).toEqual({ carried: [], features: [], reported: [] });
-    expect(partitionListingAttributes(null)).toEqual({ carried: [], features: [], reported: [] });
-    expect(partitionListingAttributes('junk')).toEqual({ carried: [], features: [], reported: [] });
-    expect(partitionListingAttributes([{ noKey: true }, null, 42])).toEqual({ carried: [], features: [], reported: [] });
+  it('suppresses reported aliases when the owner confirmed the canonical key', () => {
+    const { features, reportedFeatures } = partitionListingAttributes([
+      { key: 'accepts_ebt', label: 'EBT', ownerConfirmed: true },
+      { key: 'snap_ebt', label: 'SNAP/EBT accepted', sourcePlatform: 'snap_registry' },
+    ]);
+    expect(features.map((a) => a.key)).toEqual(['accepts_ebt']);
+    expect(reportedFeatures).toEqual([]);
+  });
+
+  it('dedupes multiple reported aliases collapsing to the same canonical key', () => {
+    const { reportedFeatures } = partitionListingAttributes([
+      { key: 'snap_ebt', label: 'SNAP/EBT accepted', sourcePlatform: 'snap_registry' },
+      { key: 'accepts_ebt', label: 'EBT', sourcePlatform: 'google' },
+    ]);
+    // Both canonicalize to accepts_ebt — first occurrence wins, one chip total
+    expect(reportedFeatures).toHaveLength(1);
+    expect(reportedFeatures[0].key).toBe('snap_ebt');
+  });
+
+  it('excludes category echoes but keeps genuine features with category-ish suffixes', () => {
+    const { reportedFeatures } = partitionListingAttributes([
+      { key: 'grocery_store', label: 'Grocery store', sourcePlatform: 'google' },
+      { key: 'japanese_restaurant', label: 'Japanese restaurant', sourcePlatform: 'google' },
+      { key: 'butcher_shop', label: 'Butcher shop', sourcePlatform: 'google' },
+      { key: 'food_court', label: 'Food court', sourcePlatform: 'google' },
+      { key: 'in_house_restaurant', label: 'Ready-to-eat meals', sourcePlatform: 'google' },
+      { key: 'halal_meat', label: 'Halal meat', sourcePlatform: 'zabihah' },
+    ]);
+    expect(reportedFeatures.map((a) => a.key).sort()).toEqual(['halal_meat', 'in_house_restaurant']);
+  });
+
+  it('keeps unmapped genuine attributes visible in reported', () => {
+    const { reportedFeatures } = partitionListingAttributes([
+      { key: 'moneygram_service', label: 'MoneyGram / phone cards', sourcePlatform: 'website' },
+      { key: 'same_day_delivery', label: 'Same-day delivery', sourcePlatform: 'google' },
+    ]);
+    expect(reportedFeatures).toHaveLength(2);
   });
 });

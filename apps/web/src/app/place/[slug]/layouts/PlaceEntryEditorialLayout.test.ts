@@ -161,7 +161,7 @@ describe('PlaceEntryEditorialLayout — shelf referrer context', () => {
 });
 
 describe('PlaceEntryEditorialLayout — carried-product attribution', () => {
-  it('renders only owner-confirmed carries_* attributes with non-inventory framing', () => {
+  it('renders owner-confirmed attributes as confirmed and sourced evidence as reported', () => {
     const html = renderWith({
       listing: {
         ...seedListing,
@@ -177,9 +177,15 @@ describe('PlaceEntryEditorialLayout — carried-product attribution', () => {
     expect(html).toContain('not live inventory or stock status');
     expect(html).toContain('Dried fish &amp; seafood');
     expect(html).toContain('Huel');
-    expect(html).not.toContain('Stonewall Kitchen products');
     // Non-product owner-confirmed attributes render in their own group.
     expect(html).toContain('Store features');
     expect(html).toContain('>Cash</span>');
+    // Sourced-but-unconfirmed evidence is no longer hidden — it renders in the
+    // weaker reported sections with honest framing, never under owner voice.
+    expect(html).toContain('Reported to carry');
+    expect(html).toContain('Stonewall Kitchen products');
+    expect(html).toContain('not yet confirmed by the owner');
+    // The reported section closes with the claim-and-correct hook.
+    expect(html).toContain('Confirm or correct what');
   });
 });

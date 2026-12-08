@@ -34,27 +34,84 @@ export interface ListingAttributeLike {
   [k: string]: any;
 }
 
+/**
+ * Mined keys that are synonymous with a controlled-vocabulary key. Used for
+ * dedupe identity only — a chip keeps the label its evidence carried. Only
+ * unambiguous synonyms belong here; near-misses (halal_meat, same_day_delivery)
+ * stay distinct because the controlled key asserts something narrower.
+ */
+const ATTRIBUTE_KEY_ALIASES: Record<string, string> = {
+  snap_ebt: 'accepts_ebt',
+  wheelchair_accessible_entrance: 'accessible_entrance',
+  wheelchair_accessible_parking_lot: 'accessible_parking',
+  wheelchair_accessible_restroom: 'accessible_restroom',
+  nfc_mobile_payments: 'accepts_contactless',
+};
+
+/**
+ * Provenance that must never render as public fact: audit_recommendation is
+ * the platform's own suggestion (not evidence), unknown/empty has nothing to
+ * say for itself.
+ */
+const NON_EVIDENCE_PROVENANCE = new Set(['audit_recommendation', 'unknown', '']);
+
+/**
+ * Category echoes — Google business categories that mining swept into the
+ * attributes array. They duplicate the listing's category chips and are not
+ * features. Suffix-matched, with explicit exemptions for genuine attributes
+ * that happen to end in a category-ish suffix (an in-house restaurant is a
+ * service fact, not a category).
+ */
+const CATEGORY_ECHO_SUFFIX = /_(store|restaurant|supermarket|market|shop|supplier|wholesaler|takeaway)$/;
+const CATEGORY_ECHO_EXACT = new Set(['food_court', 'bakery', 'dairy']);
+const CATEGORY_ECHO_EXEMPTIONS = new Set(['in_house_restaurant']);
+
+function isCategoryEcho(key: string): boolean {
+  if (CATEGORY_ECHO_EXEMPTIONS.has(key)) return false;
+  return CATEGORY_ECHO_SUFFIX.test(key) || CATEGORY_ECHO_EXACT.has(key);
+}
+
+const canonicalKey = (key: string): string => ATTRIBUTE_KEY_ALIASES[key] || key;
+
 export function partitionListingAttributes(attributes: unknown): {
   carried: ListingAttributeLike[];
   features: ListingAttributeLike[];
-  reported: ListingAttributeLike[];
+  reportedCarried: ListingAttributeLike[];
+  reportedFeatures: ListingAttributeLike[];
 } {
   const attrs = (Array.isArray(attributes) ? attributes : []).filter(
     (attr: any) => typeof attr?.key === 'string',
   );
-  const ownerConfirmed = attrs.filter(
-    (attr: any) =>
-      attr.ownerConfirmed === true
-      || OWNER_PROVENANCE.includes(String(attr.sourcePlatform || '')),
-  );
-  const reported = attrs.filter(
-    (attr: any) =>
-      !(attr.ownerConfirmed === true || OWNER_PROVENANCE.includes(String(attr.sourcePlatform || ''))),
-  );
+  const isOwnerConfirmed = (attr: any) =>
+    attr.ownerConfirmed === true
+    || OWNER_PROVENANCE.includes(String(attr.sourcePlatform || ''));
+
+  const ownerConfirmed = attrs.filter(isOwnerConfirmed);
+  const confirmedCanonical = new Set(ownerConfirmed.map((attr: any) => canonicalKey(attr.key)));
+
+  // Reported candidates: externally-sourced evidence only. Category echoes are
+  // noise; non-evidence provenance never renders; anything the owner already
+  // confirmed (directly or via an alias) is suppressed so a fact never appears
+  // in both voices at once. Aliases collapsing to the same canonical key dedupe
+  // to their first occurrence.
+  const seenReported = new Set<string>();
+  const reported: ListingAttributeLike[] = [];
+  for (const attr of attrs) {
+    if (isOwnerConfirmed(attr)) continue;
+    if (NON_EVIDENCE_PROVENANCE.has(String(attr.sourcePlatform || ''))) continue;
+    if (isCategoryEcho(attr.key)) continue;
+    const canonical = canonicalKey(attr.key);
+    if (confirmedCanonical.has(canonical)) continue;
+    if (seenReported.has(canonical)) continue;
+    seenReported.add(canonical);
+    reported.push(attr);
+  }
+
   return {
     carried: ownerConfirmed.filter((attr: any) => attr.key.startsWith('carries_')),
     features: ownerConfirmed.filter((attr: any) => !attr.key.startsWith('carries_')),
-    reported,
+    reportedCarried: reported.filter((attr: any) => attr.key.startsWith('carries_')),
+    reportedFeatures: reported.filter((attr: any) => !attr.key.startsWith('carries_')),
   };
 }
 
@@ -86,12 +143,17 @@ const TONE_STYLES: Record<Tone, { card: string; heading: string; copy: string }>
 export default function ListingAttributeSections({
   attributes,
   tone = 'classic',
+  claimUrl,
 }: {
   attributes: unknown;
   tone?: Tone;
+  /** When provided (unclaimed seed surfaces), reported sections close with a
+   *  claim-and-correct call to action — the evidence display is the hook. */
+  claimUrl?: string | null;
 }) {
-  const { carried, features, reported } = partitionListingAttributes(attributes);
-  if (carried.length === 0 && features.length === 0 && reported.length === 0) return null;
+  const { carried, features, reportedCarried, reportedFeatures } = partitionListingAttributes(attributes);
+  const hasReported = reportedCarried.length > 0 || reportedFeatures.length > 0;
+  if (carried.length === 0 && features.length === 0 && !hasReported) return null;
 
   const styles = TONE_STYLES[tone];
 
@@ -115,14 +177,33 @@ export default function ListingAttributeSections({
         </div>
       )}
 
-      {reported.length > 0 && (
+      {reportedCarried.length > 0 && (
         <div className={styles.card}>
-          <h3 className={`${styles.heading} mb-1`}>Also reported</h3>
+          <h3 className={`${styles.heading} mb-1`}>Reported to carry</h3>
           <p className={styles.copy}>
-            From public sources — not yet confirmed by the owner.
+            Product lines spotted in public sources — not yet confirmed by the owner.
           </p>
-          <AttributeChips attributes={reported} size="xs" />
+          <AttributeChips attributes={reportedCarried} size="xs" />
         </div>
+      )}
+
+      {reportedFeatures.length > 0 && (
+        <div className={styles.card}>
+          <h3 className={`${styles.heading} mb-1`}>Reported features</h3>
+          <p className={styles.copy}>
+            Spotted in public sources — not yet confirmed by the owner.
+          </p>
+          <AttributeChips attributes={reportedFeatures} size="xs" />
+        </div>
+      )}
+
+      {hasReported && claimUrl && (
+        <p className={`${styles.copy} px-1`}>
+          Own this business?{' '}
+          <a href={claimUrl} className="text-blue-600 hover:text-blue-700 font-medium">
+            Confirm or correct what&rsquo;s listed &rarr;
+          </a>
+        </p>
       )}
     </>
   );
