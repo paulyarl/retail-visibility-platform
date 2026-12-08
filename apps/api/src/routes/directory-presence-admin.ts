@@ -2305,9 +2305,54 @@ router.patch('/presence-seeds/:id/outreach', requirePlatformAdmin, async (req: R
       return res.status(statusMap[result.error || ''] || 400).json({ error: result.error });
     }
 
+    // Owner-invite automation — firing point 2 (operator contact hunting).
+    // Fire-and-forget: the evaluator gates on published status + email and
+    // is idempotent per (seed, email).
+    if (validation.data.ownerEmail) {
+      import('../services/SeedOwnerInviteService')
+        .then((m) => m.seedOwnerInviteService.maybeFireOwnerInvite(id, { actorType: 'user', actorId: (req as any).user?.id }))
+        .catch(() => undefined);
+    }
     res.json({ success: true });
   } catch (error: any) {
     logger.error('[PATCH /api/admin/directory/presence-seeds/:id/outreach] Error:', undefined, {
+      error: { name: error?.name || 'Error', message: error?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
+/** POST /api/admin/directory/presence-seeds/:id/send-owner-invite — evaluate + fire the automated owner invite for one seed */
+router.post('/presence-seeds/:id/send-owner-invite', requirePlatformAdmin, async (req: Request, res: Response) => {
+  try {
+    const { seedOwnerInviteService } = await import('../services/SeedOwnerInviteService');
+    const result = await seedOwnerInviteService.maybeFireOwnerInvite(req.params.id, {
+      actorType: 'user',
+      actorId: (req as any).user?.id,
+    });
+    res.json(result);
+  } catch (error: any) {
+    logger.error('[POST /api/admin/directory/presence-seeds/:id/send-owner-invite] Error:', undefined, {
+      error: { name: error?.name || 'Error', message: error?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
+/** POST /api/admin/directory/presence-seeds/owner-invite-sweep — scoped sweep: { batchId?, campaignId? } or full backfill when empty */
+router.post('/presence-seeds/owner-invite-sweep', requirePlatformAdmin, async (req: Request, res: Response) => {
+  try {
+    const scope = {
+      batchId: typeof req.body?.batchId === 'string' ? req.body.batchId : undefined,
+      campaignId: typeof req.body?.campaignId === 'string' ? req.body.campaignId : undefined,
+    };
+    const limit = Math.min(Number(req.body?.limit) || 200, 500);
+    const { seedOwnerInviteService } = await import('../services/SeedOwnerInviteService');
+    const result = await seedOwnerInviteService.sweepScope(scope, limit);
+    logger.info('owner-invite sweep completed', undefined, { scope, evaluated: result.evaluated, fired: result.fired });
+    res.json(result);
+  } catch (error: any) {
+    logger.error('[POST /api/admin/directory/presence-seeds/owner-invite-sweep] Error:', undefined, {
       error: { name: error?.name || 'Error', message: error?.message || String(error) },
     });
     res.status(500).json({ error: 'internal_error' });
@@ -2781,7 +2826,16 @@ router.post('/presence-seeds/:id/campaign-links', requirePlatformAdmin, async (r
         error: { name: error?.name || 'Error', message: error?.message || String(error) },
       });
     }
-    res.status(status).json({ error: error?.message || 'internal_error' });
+    const errorMessages: Record<string, string> = {
+      non_primary_sibling:
+        'This campaign is a non-primary sibling and cannot be linked as primary. Link it with role "sibling" instead, or link the primary sibling campaign.',
+      primary_link_already_exists:
+        'This seed already has a primary business-scope campaign linked. Link this campaign as "sibling" or "recovery", or unlink the existing primary first.',
+    };
+    res.status(status).json({
+      error: error?.message || 'internal_error',
+      ...(errorMessages[error?.message] ? { message: errorMessages[error.message] } : {}),
+    });
   }
 });
 

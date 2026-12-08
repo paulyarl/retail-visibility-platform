@@ -1347,6 +1347,8 @@ class DirectorySeedCampaignLinkService {
     playbookCode: string | null;
     playbookName: string | null;
     playbookArchetype: string | null;
+    businessProspectId: string | null;
+    isPrimarySibling: boolean | null;
     alreadyLinked: boolean;
   }>> {
     const seedRow = await prisma.$queryRaw<any[]>`
@@ -1369,6 +1371,7 @@ class DirectorySeedCampaignLinkService {
       SELECT
         mc.id, mc.display_id, mc.business_name, mc.category, mc.city,
         mc.state, mc.stage, mc.campaign_category, mc.playbook_code,
+        mc.business_prospect_id, mc.is_primary_sibling,
         pc.name AS playbook_name, pc.archetype AS playbook_archetype,
         EXISTS (
           SELECT 1 FROM directory_seed_campaign_links dscl
@@ -1414,6 +1417,8 @@ class DirectorySeedCampaignLinkService {
       playbookCode: r.playbook_code ?? null,
       playbookName: r.playbook_name ?? null,
       playbookArchetype: r.playbook_archetype ?? null,
+      businessProspectId: r.business_prospect_id ?? null,
+      isPrimarySibling: r.is_primary_sibling ?? null,
       alreadyLinked: !!r.already_linked,
     }));
   }

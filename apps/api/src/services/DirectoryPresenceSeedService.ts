@@ -1249,6 +1249,11 @@ class DirectoryPresenceSeedService {
     }
     await this.resolveIntakeTickets(seedId);
     await this.notifyOwnerSeedPublished(seedId, ctx);
+    // Owner-invite automation — firing point 1 (publish). Fire-and-forget:
+    // the evaluator gates on published status + owner email and is idempotent.
+    import('./SeedOwnerInviteService')
+      .then((m) => m.seedOwnerInviteService.maybeFireOwnerInvite(seedId, { actorType: 'system' }))
+      .catch(() => undefined);
     logger.info('DirectoryPresenceSeedService.publishSeed', undefined, { seedId });
   }
 

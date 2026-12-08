@@ -20,6 +20,15 @@ export interface SendEmailParams {
   html: string;
   text?: string;
   templateData?: Record<string, any>;
+  /** Inline CID attachments (e.g. embedded QR images). Providers that don't
+   *  support attachments omit them — the email must still make sense without. */
+  attachments?: Array<{
+    filename: string;
+    content: Buffer | string;
+    contentType: string;
+    /** CID referenced from the HTML as <img src="cid:..."> for inline disposition. */
+    contentId?: string;
+  }>;
 }
 
 export interface EmailResult {

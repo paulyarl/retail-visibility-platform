@@ -2984,18 +2984,28 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
       undefined,
       0,
     );
+    if (!result.success) {
+      const err = result.error as any;
+      const message = typeof err === 'string' ? err : err?.message || err?.error;
+      throw new Error(message || 'Failed to link campaign');
+    }
     const data = result.data?.data ?? result.data;
     return data;
   }
 
   /** DELETE /api/admin/directory-presence/presence-seeds/:id/campaign-links/:campaignId */
   async unlinkCampaign(seedId: string, campaignId: string): Promise<void> {
-    await this.makeDefaultRequest<any>(
+    const result = await this.makeDefaultRequest<any>(
       `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(seedId)}/campaign-links/${encodeURIComponent(campaignId)}`,
       { method: 'DELETE' },
       undefined,
       0,
     );
+    if (!result.success) {
+      const err = result.error as any;
+      const message = typeof err === 'string' ? err : err?.message || err?.error;
+      throw new Error(message || 'Failed to unlink campaign');
+    }
   }
 
   /** POST /api/admin/directory-presence/presence-seeds/:id/campaign-links/:campaignId/sync */
@@ -3010,6 +3020,11 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
       undefined,
       0,
     );
+    if (!result.success) {
+      const err = result.error as any;
+      const message = typeof err === 'string' ? err : err?.message || err?.error;
+      throw new Error(message || 'Failed to sync from campaign');
+    }
     const data = result.data?.data ?? result.data;
     return data;
   }
@@ -3545,6 +3560,8 @@ export interface DirectoryCampaignCandidate {
   playbookCode: string | null;
   playbookName: string | null;
   playbookArchetype: string | null;
+  businessProspectId?: string | null;
+  isPrimarySibling?: boolean | null;
   alreadyLinked: boolean;
 }
 

@@ -161,12 +161,13 @@ export default function LinkedCampaignsPanel({ seedId, canEdit, seedCategory, se
     fetchCandidates(q);
   };
 
-  const handleLink = async (campaignId: string) => {
+  const handleLink = async (campaignId: string, roleOverride?: 'primary' | 'sibling' | 'recovery') => {
     setActionError(null);
     setActionSuccess(null);
+    const role = roleOverride ?? linkRole;
     try {
       setLinkingCampaignId(campaignId);
-      const result = await directoryPresenceAdminService.linkCampaign(seedId, campaignId, linkRole);
+      const result = await directoryPresenceAdminService.linkCampaign(seedId, campaignId, role);
       setActionSuccess(
         result.autoProjected
           ? `Linked and auto-projected campaign signals (NAP confidence: ${result.napMatch?.confidence}).`
@@ -429,33 +430,49 @@ export default function LinkedCampaignsPanel({ seedId, canEdit, seedCategory, se
           {suggestionsLoading ? (
             <p className="text-xs text-amber-700">Checking for linkable campaigns…</p>
           ) : (
-            suggestions.map((c) => (
-              <div
-                key={c.id}
-                className="flex items-center justify-between gap-3 bg-white border border-gray-200 rounded-lg p-3"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">
-                    {c.businessName || c.id}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {c.category} · {c.city}
-                    {c.state ? `, ${c.state}` : ''} · stage: {c.stage}
-                    {c.playbookCode ? ` · ${c.playbookCode}` : ''}
-                    {c.playbookName ? ` — ${c.playbookName}` : ''}
-                  </p>
-                </div>
-                <button
-                  onClick={() => handleLink(c.id)}
-                  disabled={linkingCampaignId === c.id}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-800 px-2 py-1 rounded border border-blue-200 hover:bg-blue-50 disabled:opacity-50 shrink-0"
-                  title={`Link as ${linkRole} — high-confidence NAP auto-projects signals`}
+            suggestions.map((c) => {
+              const isNonPrimarySibling = Boolean(c.businessProspectId && c.isPrimarySibling === false);
+              const effectiveRole: 'primary' | 'sibling' | 'recovery' =
+                isNonPrimarySibling && linkRole === 'primary' ? 'sibling' : linkRole;
+              return (
+                <div
+                  key={c.id}
+                  className="flex items-center justify-between gap-3 bg-white border border-gray-200 rounded-lg p-3"
                 >
-                  <Link2 className="w-3 h-3" />
-                  {linkingCampaignId === c.id ? 'Linking…' : `Link as ${linkRole}`}
-                </button>
-              </div>
-            ))
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-medium text-gray-900 truncate">
+                        {c.businessName || c.id}
+                      </p>
+                      {isNonPrimarySibling && (
+                        <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium border bg-gray-50 text-gray-700 border-gray-200 shrink-0">
+                          sibling
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-500">
+                      {c.category} · {c.city}
+                      {c.state ? `, ${c.state}` : ''} · stage: {c.stage}
+                      {c.playbookCode ? ` · ${c.playbookCode}` : ''}
+                      {c.playbookName ? ` — ${c.playbookName}` : ''}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => handleLink(c.id, effectiveRole)}
+                    disabled={linkingCampaignId === c.id}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-800 px-2 py-1 rounded border border-blue-200 hover:bg-blue-50 disabled:opacity-50 shrink-0"
+                    title={
+                      isNonPrimarySibling && linkRole === 'primary'
+                        ? 'Non-primary sibling — links as sibling instead of primary'
+                        : `Link as ${effectiveRole} — high-confidence NAP auto-projects signals`
+                    }
+                  >
+                    <Link2 className="w-3 h-3" />
+                    {linkingCampaignId === c.id ? 'Linking…' : `Link as ${effectiveRole}`}
+                  </button>
+                </div>
+              );
+            })
           )}
         </div>
       )}
@@ -509,37 +526,53 @@ export default function LinkedCampaignsPanel({ seedId, canEdit, seedCategory, se
                   No candidate campaigns found. Try a different search.
                 </p>
               ) : (
-                candidates.map((c) => (
-                  <div
-                    key={c.id}
-                    className="border border-gray-200 rounded-lg p-3 flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">
-                        {c.businessName || c.id}
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        {c.category} · {c.city}
-                        {c.state ? `, ${c.state}` : ''} · stage: {c.stage}
-                        {c.displayId ? ` · ${c.displayId}` : ''}
-                        {c.playbookCode ? ` · ${c.playbookCode}` : ''}
-                        {c.playbookName ? ` — ${c.playbookName}` : ''}
-                      </p>
+                candidates.map((c) => {
+                  const isNonPrimarySibling = Boolean(c.businessProspectId && c.isPrimarySibling === false);
+                  const blockedPrimary = isNonPrimarySibling && linkRole === 'primary';
+                  return (
+                    <div
+                      key={c.id}
+                      className="border border-gray-200 rounded-lg p-3 flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-medium text-gray-900 truncate">
+                            {c.businessName || c.id}
+                          </p>
+                          {isNonPrimarySibling && (
+                            <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium border bg-gray-50 text-gray-700 border-gray-200 shrink-0">
+                              sibling
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-gray-500">
+                          {c.category} · {c.city}
+                          {c.state ? `, ${c.state}` : ''} · stage: {c.stage}
+                          {c.displayId ? ` · ${c.displayId}` : ''}
+                          {c.playbookCode ? ` · ${c.playbookCode}` : ''}
+                          {c.playbookName ? ` — ${c.playbookName}` : ''}
+                        </p>
+                      </div>
+                      {c.alreadyLinked ? (
+                        <span className="text-xs text-gray-400 shrink-0">Already linked</span>
+                      ) : (
+                        <button
+                          onClick={() => handleLink(c.id)}
+                          disabled={linkingCampaignId === c.id || blockedPrimary}
+                          title={
+                            blockedPrimary
+                              ? "Non-primary sibling campaigns cannot be linked as primary. Switch role to 'sibling' above."
+                              : undefined
+                          }
+                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 disabled:opacity-50 shrink-0"
+                        >
+                          <Link2 className="w-3 h-3" />
+                          {linkingCampaignId === c.id ? 'Linking...' : 'Link'}
+                        </button>
+                      )}
                     </div>
-                    {c.alreadyLinked ? (
-                      <span className="text-xs text-gray-400 shrink-0">Already linked</span>
-                    ) : (
-                      <button
-                        onClick={() => handleLink(c.id)}
-                        disabled={linkingCampaignId === c.id}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 disabled:opacity-50 shrink-0"
-                      >
-                        <Link2 className="w-3 h-3" />
-                        {linkingCampaignId === c.id ? 'Linking...' : 'Link'}
-                      </button>
-                    )}
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>

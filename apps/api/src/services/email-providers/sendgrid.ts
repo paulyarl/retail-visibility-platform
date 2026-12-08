@@ -30,6 +30,17 @@ export class SendGridEmailProvider implements EmailProvider {
         subject: params.subject,
         html: params.html,
         text: params.text || this.stripHtml(params.html),
+        ...(params.attachments?.length
+          ? {
+              attachments: params.attachments.map((a) => ({
+                content: Buffer.isBuffer(a.content) ? a.content.toString('base64') : a.content,
+                filename: a.filename,
+                type: a.contentType,
+                disposition: a.contentId ? 'inline' : 'attachment',
+                ...(a.contentId ? { content_id: a.contentId } : {}),
+              })),
+            }
+          : {}),
       };
 
       const [response] = await sgMail.send(message);
