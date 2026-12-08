@@ -4420,7 +4420,14 @@ class DirectoryPresenceSeedService {
 
     const seed = await this.createSeed(seedInput, ctx);
 
-    await DirectorySeedCampaignLinkService.linkCampaign(seed.id, campaignId, 'primary', ctx);
+    // Successor births overlap deliberately — the new shelf's seed links
+    // primary while the superseded child is still live (the caller suppresses
+    // it right after), so the one-seed-per-business-campaign guard is opted
+    // out here. The steady state is still exactly one live primary seed per
+    // campaign; the overlap is transient by design.
+    await DirectorySeedCampaignLinkService.linkCampaign(seed.id, campaignId, 'primary', ctx, {
+      allowMultiSeedPrimary: true,
+    });
 
     // By default the seed is parked in 'draft' so the operator can QC the
     // mined data (hours, attributes, categories, SEO, NAP) on the seed detail

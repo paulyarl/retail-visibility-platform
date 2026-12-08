@@ -287,6 +287,13 @@ class DirectorySeedCampaignLinkService {
     campaignId: string,
     role: LinkRole,
     ctx?: LinkAuditCtx,
+    opts?: {
+      // Successor-seed births intentionally overlap: the new shelf's seed
+      // links primary while the superseded child is still live (suppressed
+      // right after). Those callers pass this flag; operator-driven manual
+      // linking never does.
+      allowMultiSeedPrimary?: boolean;
+    },
   ): Promise<{ link: LinkRow; autoProjected: boolean; napMatch: NapMatchResult }> {
     // Validate seed + campaign exist and load tenant
     const seedRow = await prisma.$queryRaw<any[]>`
@@ -336,6 +343,34 @@ class DirectorySeedCampaignLinkService {
       // sibling, and this campaign attaches to it with 'sibling' instead.
       if (campRow[0].business_prospect_id && campRow[0].is_primary_sibling === false) {
         throw new Error('non_primary_sibling');
+      }
+
+      // One seed per BUSINESS campaign: a business-scope campaign already
+      // primary on another live seed can't take primary here too — both
+      // seeds would recompose identical copy on every audit sharpen, and
+      // campaign-side surfaces (resolveSeedIdForCampaign picks ONE) go
+      // ambiguous. Intelligence/market scan campaigns are exempt: discovery
+      // provenance legitimately spans every seed the scan birthed (prod
+      // 2026-12-08: 109 business campaigns hold exactly 109 primary links —
+      // this codifies an invariant that already holds). Legacy NULL scope
+      // reads as 'business' — same convention as the supersede rule above.
+      // Suppressed seeds don't count: they're terminal, and the dedup
+      // migration re-homes their links explicitly.
+      const ownershipScope = (campRow[0].scope as string | null) ?? 'business';
+      if (ownershipScope === 'business' && !opts?.allowMultiSeedPrimary) {
+        const otherPrimary = await prisma.$queryRaw<{ seed_id: string }[]>`
+          SELECT l.seed_id
+          FROM directory_seed_campaign_links l
+          JOIN directory_presence_seeds dps ON dps.id = l.seed_id
+          WHERE l.campaign_id = ${campaignId}
+            AND l.link_role = 'primary'
+            AND l.seed_id <> ${seedId}
+            AND dps.status IS DISTINCT FROM 'suppressed'
+          LIMIT 1
+        `;
+        if (otherPrimary[0]) {
+          throw new Error('campaign_primary_elsewhere');
+        }
       }
     }
 

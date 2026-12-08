@@ -2852,6 +2852,7 @@ router.post('/presence-seeds/:id/campaign-links', requirePlatformAdmin, async (r
       campaign_not_found: 404,
       primary_link_already_exists: 409,
       non_primary_sibling: 409,
+      campaign_primary_elsewhere: 409,
     };
     const status = statusMap[error?.message] || 500;
     if (status === 500) {
@@ -2864,6 +2865,8 @@ router.post('/presence-seeds/:id/campaign-links', requirePlatformAdmin, async (r
         'This campaign is a non-primary sibling and cannot be linked as primary. Link it with role "sibling" instead, or link the primary sibling campaign.',
       primary_link_already_exists:
         'This seed already has a primary business-scope campaign linked. Link this campaign as "sibling" or "recovery", or unlink the existing primary first.',
+      campaign_primary_elsewhere:
+        'This campaign is already the primary link on another live seed. Unlink it there or suppress that seed first — or link this campaign as "sibling".',
     };
     res.status(status).json({
       error: error?.message || 'internal_error',

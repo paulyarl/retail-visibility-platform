@@ -75,7 +75,7 @@ function linkRow(campaignId: string, role: string) {
   };
 }
 
-function setupDb(opts: { campaign: any; existingPrimary?: any[]; linkedRole?: string }) {
+function setupDb(opts: { campaign: any; existingPrimary?: any[]; linkedRole?: string; otherSeedPrimary?: any[] }) {
   mockQueryRaw.mockImplementation(async (strings: any) => {
     const q = sqlText(strings);
     // computeNapMatch — seed NAP ⨯ campaign NAP. No row → 'none' confidence,
@@ -86,6 +86,11 @@ function setupDb(opts: { campaign: any; existingPrimary?: any[]; linkedRole?: st
     // listLinks result — returns the just-written link.
     if (q.includes('directory_seed_campaign_links dscl')) {
       return [linkRow(opts.campaign.id, opts.linkedRole ?? 'primary')];
+    }
+    // Cross-seed ownership guard — the campaign's primary links on OTHER
+    // live seeds (joins directory_presence_seeds for the status filter).
+    if (q.includes('JOIN directory_presence_seeds dps')) {
+      return opts.otherSeedPrimary ?? [];
     }
     // Existing-primary check (role='primary' only).
     if (q.includes('directory_seed_campaign_links')) {
@@ -193,5 +198,74 @@ describe('linkCampaign — primary link guard', () => {
     ).rejects.toThrow('primary_link_already_exists');
 
     expect(mockExecuteRaw).not.toHaveBeenCalled();
+  });
+
+  it('refuses primary when the business campaign is already primary on another live seed', async () => {
+    // One seed per business campaign — otherwise both seeds recompose
+    // identical copy on every audit sharpen and campaign-side surfaces go
+    // ambiguous (resolveSeedIdForCampaign picks one).
+    setupDb({
+      campaign: LEGACY_CAMPAIGN,
+      otherSeedPrimary: [{ seed_id: 'seed-other' }],
+    });
+
+    await expect(
+      DirectorySeedCampaignLinkService.linkCampaign('seed-1', 'camp-legacy', 'primary'),
+    ).rejects.toThrow('campaign_primary_elsewhere');
+
+    expect(mockExecuteRaw).not.toHaveBeenCalled();
+  });
+
+  it('allows the cross-seed primary with the successor-birth opt-out', async () => {
+    setupDb({
+      campaign: LEGACY_CAMPAIGN,
+      otherSeedPrimary: [{ seed_id: 'seed-other' }],
+    });
+
+    const res = await DirectorySeedCampaignLinkService.linkCampaign(
+      'seed-1',
+      'camp-legacy',
+      'primary',
+      undefined,
+      { allowMultiSeedPrimary: true },
+    );
+
+    expect(mockExecuteRaw).toHaveBeenCalled();
+    expect(res.link.campaignId).toBe('camp-legacy');
+  });
+
+  it('exempts non-business-scope campaigns from the cross-seed guard', async () => {
+    // Intelligence/market scan campaigns legitimately hold primary on every
+    // seed they birthed — discovery provenance spans the whole cohort.
+    setupDb({
+      campaign: { ...LEGACY_CAMPAIGN, scope: 'intelligence' },
+      otherSeedPrimary: [{ seed_id: 'seed-other' }],
+    });
+
+    const res = await DirectorySeedCampaignLinkService.linkCampaign(
+      'seed-1',
+      'camp-legacy',
+      'primary',
+    );
+
+    expect(mockExecuteRaw).toHaveBeenCalled();
+    expect(res.link.campaignId).toBe('camp-legacy');
+  });
+
+  it('sibling role never trips the cross-seed guard', async () => {
+    setupDb({
+      campaign: LEGACY_CAMPAIGN,
+      linkedRole: 'sibling',
+      otherSeedPrimary: [{ seed_id: 'seed-other' }],
+    });
+
+    const res = await DirectorySeedCampaignLinkService.linkCampaign(
+      'seed-1',
+      'camp-legacy',
+      'sibling',
+    );
+
+    expect(mockExecuteRaw).toHaveBeenCalled();
+    expect(res.link.campaignId).toBe('camp-legacy');
   });
 });
