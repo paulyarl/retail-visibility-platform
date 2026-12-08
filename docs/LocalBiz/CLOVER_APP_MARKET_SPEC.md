@@ -1,9 +1,16 @@
 # Clover App Market Listing — Spec for Team Review
 
-Status: **v8** · engineering pass landed 2026-11-11 · most §7 blockers shipped — see per-item status markers
+Status: **v9** · engineering pass landed 2026-11-11 · Clover Online Ordering positioning sharpened 2026-12-08 · most §7 blockers shipped — see per-item status markers
 Scope: polish + submission of the VISIBLE SHELF connector listing on the Clover App Market (web/REST app — no APK, no device targets).
 
 ## 0. Changelog
+
+### v8 → v9 — store-driven vs. product-driven (Clover Online Ordering framing)
+
+Sharpens §2, §3, §3.9, and §8 Step 10 around the distinction between **Clover Online Ordering** and **VisibleShelf**:
+- **Clover Online Ordering is store-driven** — it only works when customers already know the store and its online ordering URL.
+- **VisibleShelf is product-driven** — products on Google Maps and Google Search drive new local shoppers *to* the store (and its online ordering storefront).
+- See `docs/LocalBiz/CLOVER_SWIS_MESSAGING_SPEC.md` for the full messaging & objection-handling spec.
 
 ### v7 → v8 — engineering pass landed
 
@@ -189,7 +196,11 @@ Other listings checked: QuickSync / SKU IQ / Kosmos / Ecwid bridge Clover → e-
 
 **Positioning rule:** we do not argue against the free app — we complete it. Name
 the gap (barcode-locked, no curation, no merchant control) rather than claiming
-generic "sync," which reviewers will see as redundant.
+generic "sync," which reviewers will see as redundant. Likewise, we complement
+**Clover Online Ordering**: Clover Online Ordering is **store-driven** (only
+works when a shopper already knows your store and has your ordering URL), whereas
+VisibleShelf is **product-driven** — your products on Google Maps and Search
+bring new local shoppers *to* your store and online ordering storefront.
 
 **Copy rule:** "SWIS" is an internal lane name. Merchant-facing copy says
 **Google Maps** / **local inventory**, never SWIS.
@@ -287,8 +298,12 @@ free incumbent also makes.
 
 > **What it does**
 > VisibleShelf connects your Clover register to Google Maps and your own online
-> storefront. What you stock and what it costs stay current automatically, so
-> shoppers checking nearby see your real shelf, not last month's.
+> storefront. Clover Online Ordering is store-driven — it works when shoppers
+> already know your store and your ordering URL. VisibleShelf is product-driven:
+> your live shelf on Google Maps and Search brings new local shoppers to your
+> store and online ordering storefront. What you stock and what it costs stay
+> current automatically, so shoppers checking nearby see your real shelf, not
+> last month's.
 >
 > **Why it exists**
 > Clover items carry no photos, and Google's own inventory app only surfaces
@@ -403,7 +418,7 @@ entirely, and the field truncates past ~2.5-3K chars so this compressed
 variant (≈1.8K, PRICING placed early enough to survive truncation) is what to
 paste — exactly this):
 ```
-WHAT IT DOES — VisibleShelf syncs your Clover inventory to Google Merchant Center, so your local inventory can appear on Google Search, Maps, and See What's In Store — plus your own online storefront. Stock and prices stay current automatically, so shoppers nearby see your real shelf.
+WHAT IT DOES — VisibleShelf syncs your Clover inventory to Google Merchant Center, so your local inventory can appear on Google Search, Maps, and See What's In Store — plus your own online storefront. Clover Online Ordering is store-driven and needs shoppers to know your URL; VisibleShelf is product-driven, using your live shelf on Google Maps to bring new shoppers to your store and online ordering storefront. Stock and prices stay current automatically.
 
 WHY IT EXISTS — Clover items carry no photos, and the Google inventory app only surfaces products with manufacturer barcodes. House brands, bulk goods, anything without a UPC — they never appear. When a barcode does match, the published record belongs to the manufacturer: their name, their image, their description.
 
@@ -746,7 +761,7 @@ to them, or the claim becomes tier-dependent.
 7. Re-create app in the **production** dashboard → §8.2 cutover checklist
 8. ✅ ~~§7.3 refresh + §7.4 revocation + §7.5 failure states~~ — **done**
 9. Prod test-merchant install (fresh merchant, not a pre-bound one) → submit listing
-10. **Pitch Clover for an App Market Spotlight** and POS-partner co-marketing — Pointy's distribution came from there, not from the listing alone
+10. **Pitch Clover for an App Market Spotlight** and POS-partner co-marketing — Pointy's distribution came from there, not from the listing alone. Angle: *"Product-driven Google Maps discovery for Clover Online Ordering merchants — turning live POS inventory into top-of-funnel traffic back to the merchant's store and Clover ordering link."*
 11. Approval review → published listing
 
 ### 8.2 Production cutover checklist

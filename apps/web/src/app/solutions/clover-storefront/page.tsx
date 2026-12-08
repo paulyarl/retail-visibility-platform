@@ -124,8 +124,10 @@ export default function CloverStorefrontPage() {
             Already using Clover Online Ordering? Keep it.
           </h2>
           <p className="text-sm text-white/60 mb-6 max-w-2xl">
-            Clover Online Ordering serves customers who already have your link. VisibleShelf fills
-            the missing piece: surfacing your live Clover inventory on Google Maps and Google Search.
+            Clover Online Ordering is store-driven — it works when shoppers already know your
+            store and your online ordering URL. VisibleShelf is product-driven: your live shelf on
+            Google Maps and Search brings new local shoppers to your store and online ordering
+            storefront.
           </p>
           <div className="overflow-x-auto rounded-xl border border-white/10 bg-white/5">
             <table className="w-full text-left border-collapse text-sm">

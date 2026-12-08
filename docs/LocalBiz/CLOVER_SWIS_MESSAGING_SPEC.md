@@ -27,12 +27,12 @@ VisibleShelf is the missing bridge between **Clover POS** and **Google Maps / SW
 
 ---
 
-## 2. Positioning: Complementary, Not Replacement
+## 2. Positioning: Store-Driven vs. Product-Driven (Complementary, Not Replacement)
 
-Never pitch VisibleShelf as replacing Clover or Clover Online Ordering. Pitch it as **unlocking the discovery channel Clover doesn't have**:
+Never pitch VisibleShelf as replacing Clover or Clover Online Ordering. Pitch it as **the product-driven discovery engine that feeds customers to their store**:
 
-> **Clover Online Ordering** serves shoppers who *already have your link*.  
-> **VisibleShelf + Google SWIS** brings in nearby shoppers who are *searching Google Maps for what's on your shelf right now*.
+> **Clover Online Ordering is store-driven** — it only works when a customer already knows your store and has your online ordering URL.  
+> **VisibleShelf is product-driven** — your products on Google Maps and Google Search bring new local shoppers *to* your store and online ordering storefront.
 
 ### Comparison Matrix (Clover Online Ordering vs. VisibleShelf)
 
@@ -76,6 +76,18 @@ Every claim in public copy, App Market listings, and outreach must match the imp
 
 ### Short Pitch (Outreach / Discovery Calls / SMS)
 - *"We noticed you're already using Clover — including Clover Online Ordering. Clover gives your regulars a link, but it doesn't push your live inventory into Google Maps 'See What's In Store.' VisibleShelf connects to your Clover POS in one click so local shoppers searching Google Maps see what's actually on your shelf today."*
+
+### Direct Pitch: Merchants with an Active `clover.com/online-ordering/*` Link
+**Why this cohort is tier-1:**
+- **POS confirmed:** Live `clover.com/online-ordering/<slug>` proves they run Clover POS and already entered their catalog.
+- **Intent confirmed:** They are already paying for Clover's Restaurant Growth plan ($89.95/mo software) or a Retail online-store add-on because they want online orders.
+- **Clear bottleneck:** Clover Online Ordering is **store-driven** — it only converts shoppers who already know the store's URL. VisibleShelf is **product-driven**, turning their existing Clover catalog into Google Maps & Google Search product listings that send *new* nearby shoppers back to their store and online ordering link.
+
+**Outreach script (Email / DM / Call Opener):**
+> *"I saw your Clover Online Ordering page (`clover.com/online-ordering/<slug>`) — your catalog is already set up nicely. The one gap with Clover Online Ordering is that it's store-driven: customers only find it if they already know your link. VisibleShelf connects to your Clover POS with read-only OAuth (zero re-entry) and puts your live products on Google Maps and Google Search ('See What's In Store'), so nearby shoppers searching for what you carry get sent straight to your store and online ordering page."*
+
+**Retail Growth upsell angle (for Clover Retail merchants *without* Online Ordering):**
+- Clover's Retail Growth plan ($84.95/mo) excludes no-fee online ordering and treats building an online store as a paid add-on. VisibleShelf gives them **product-driven Google Maps visibility ($29/mo)** and a **full storefront ($59/mo)** synced directly from their existing Clover POS — for less than adding another Clover module, with Google discovery built in.
 
 ### Objection Handling
 
