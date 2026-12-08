@@ -89,6 +89,14 @@ Every claim in public copy, App Market listings, and outreach must match the imp
 **Social DM / Messenger script (for active Facebook/Instagram pages with `clover.com` in Links + seed claim link):**
 > *"Hey [Store Name] — saw your Clover Online Ordering link on your page, your catalog is already nicely set up. One quick observation: Clover's ordering link is store-driven (great for regulars who already know your URL), but when someone nearby searches Google Maps for a specific item on your shelf, Clover doesn't push your live inventory into Google Maps. We built VisibleShelf to bridge that gap — read-only connection to your Clover POS (zero re-entry, never touches your register) so your in-stock products show up on Google Maps and bring new local shoppers to your store and Clover ordering page. Your store is already listed in our local directory here if you want to take a look or claim it free: [seed claim / directory URL]."*
 
+**Multi-Gap 3-Bullet Teaser (when a merchant has multiple visible gaps — lets them self-select before unpacking details):**
+> *"Hey [Store Name] — noticed 3 quick things while looking at your store today:*
+> - *Your [latest flyer / special] is locked behind Facebook's login wall*
+> - *Your Clover Online Ordering link isn't feeding your products into Google Maps*
+> - *Shoppers can't pre-order straight from your flyers on the open web*
+>
+> *We already put a public preview page up for your store here: [seed claim / directory URL]. Happy to share details on whichever one matters most to you."*
+
 **Retail Growth upsell angle (for Clover Retail merchants *without* Online Ordering):**
 - Clover's Retail Growth plan ($84.95/mo) excludes no-fee online ordering and treats building an online store as a paid add-on. VisibleShelf gives them **product-driven Google Maps visibility ($29/mo)** and a **full storefront ($59/mo)** synced directly from their existing Clover POS — for less than adding another Clover module, with Google discovery built in.
 
