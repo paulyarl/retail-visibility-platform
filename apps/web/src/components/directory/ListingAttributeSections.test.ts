@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { partitionListingAttributes } from './ListingAttributeSections';
+import { partitionListingAttributes, attributeSources } from './ListingAttributeSections';
 
 const EMPTY = { carried: [], features: [], reportedCarried: [], reportedFeatures: [] };
 
@@ -127,5 +127,33 @@ describe('partitionListingAttributes — reported evidence', () => {
       { key: 'same_day_delivery', label: 'Same-day delivery', sourcePlatform: 'google' },
     ]);
     expect(reportedFeatures).toHaveLength(2);
+  });
+});
+
+describe('attributeSources', () => {
+  it('humanizes and dedupes provenance in order of first appearance', () => {
+    const out = attributeSources([
+      { key: 'a', sourcePlatform: 'snap_registry' },
+      { key: 'b', sourcePlatform: 'google' },
+      { key: 'c', sourcePlatform: 'snap_registry' },
+    ]);
+    expect(out).toBe('snap registry, google');
+  });
+
+  it('excludes non-evidence provenance and caps with a remainder count', () => {
+    const out = attributeSources([
+      { key: 'a', sourcePlatform: 'audit_recommendation' },
+      { key: 'b', sourcePlatform: 'google' },
+      { key: 'c', sourcePlatform: 'apple_maps' },
+      { key: 'd', sourcePlatform: 'website' },
+      { key: 'e', sourcePlatform: 'zabihah' },
+      { key: 'f', sourcePlatform: 'wheree' },
+    ]);
+    expect(out).toBe('google, apple maps, website, zabihah +1 more');
+  });
+
+  it('returns empty string when nothing attributable', () => {
+    expect(attributeSources([{ key: 'a' }])).toBe('');
+    expect(attributeSources([])).toBe('');
   });
 });

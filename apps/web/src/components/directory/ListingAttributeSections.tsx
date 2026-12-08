@@ -101,6 +101,22 @@ function isCategoryEcho(key: string): boolean {
 
 const canonicalKey = (key: string): string => ATTRIBUTE_KEY_ALIASES[key] || key;
 
+/** Distinct provenance sources for a chip set, humanized, in order of first
+ * appearance. Mobile has no hover — the tooltip narrative needs a visible
+ * counterpart or the evidence is unattributed for most shoppers. */
+export function attributeSources(attrs: ListingAttributeLike[], max = 4): string {
+  const seen: string[] = [];
+  for (const attr of attrs) {
+    const raw = String(attr.sourcePlatform || '');
+    if (!raw || NON_EVIDENCE_PROVENANCE.has(raw)) continue;
+    const human = raw.replace(/_/g, ' ');
+    if (!seen.includes(human)) seen.push(human);
+  }
+  if (seen.length === 0) return '';
+  const shown = seen.slice(0, max).join(', ');
+  return seen.length > max ? `${shown} +${seen.length - max} more` : shown;
+}
+
 export function partitionListingAttributes(attributes: unknown): {
   carried: ListingAttributeLike[];
   features: ListingAttributeLike[];
@@ -213,6 +229,11 @@ export default function ListingAttributeSections({
             Product lines spotted in public sources — not yet confirmed by the owner.
           </p>
           <AttributeChips attributes={reportedCarried} size="xs" />
+          {attributeSources(reportedCarried) && (
+            <p className={`${styles.copy} mt-2 opacity-80`}>
+              Sources: {attributeSources(reportedCarried)}
+            </p>
+          )}
         </div>
       )}
 
@@ -223,6 +244,11 @@ export default function ListingAttributeSections({
             Spotted in public sources — not yet confirmed by the owner.
           </p>
           <AttributeChips attributes={reportedFeatures} size="xs" />
+          {attributeSources(reportedFeatures) && (
+            <p className={`${styles.copy} mt-2 opacity-80`}>
+              Sources: {attributeSources(reportedFeatures)}
+            </p>
+          )}
         </div>
       )}
 
