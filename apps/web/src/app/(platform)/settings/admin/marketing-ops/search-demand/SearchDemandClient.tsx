@@ -336,8 +336,13 @@ export default function SearchDemandClient() {
           <option key={r} value={r}>{ROUTE_LABELS[r] || r}</option>
         ))}
       </select>
-      {s.review_status === 'open' && s.match_kind && s.match_kind !== 'unmatched' && (
-        <button type="button" title="Confirm match" onClick={() => review(s, 'confirmed')} className="rounded border border-gray-300 p-1 text-green-700 hover:bg-green-50">
+      {s.review_status === 'open' && (
+        <button
+          type="button"
+          title={s.match_kind && s.match_kind !== 'unmatched' ? 'Confirm current route and match' : 'Confirm current route'}
+          onClick={() => review(s, 'confirmed')}
+          className="rounded border border-gray-300 p-1 text-green-700 hover:bg-green-50"
+        >
           <Check className="h-3 w-3" />
         </button>
       )}
