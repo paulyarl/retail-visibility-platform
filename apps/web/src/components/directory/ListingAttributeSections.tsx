@@ -53,6 +53,8 @@ const ATTRIBUTE_KEY_ALIASES: Record<string, string> = {
   wheelchair_accessible_car_park: 'accessible_parking',
   wheelchair_accessible_restroom: 'accessible_restroom',
   nfc_mobile_payments: 'accepts_contactless',
+  accepts_nfc_payments: 'accepts_contactless',
+  nfc_payments: 'accepts_contactless',
   // Halal meat cluster — zabiha is the slaughter method, the rest are the
   // same shopper fact phrased by different sources. Dedupe identity only.
   zabiha_halal: 'halal_meat',
