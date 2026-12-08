@@ -45,6 +45,7 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
   });
   const [primaryCategory, setPrimaryCategory] = useState('');
   const [secondaryCategories, setSecondaryCategories] = useState<string[]>([]);
+  const [productLineKeys, setProductLineKeys] = useState<string[]>([]);
   const [keywordInput, setKeywordInput] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
@@ -68,6 +69,9 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
       });
       setPrimaryCategory(listing.primaryCategory || '');
       setSecondaryCategories(listing.secondaryCategories || []);
+      setProductLineKeys((listing.attributes || [])
+        .filter((a) => typeof a.key === 'string' && a.key.startsWith('carries_'))
+        .map((a) => a.key as string));
     }
   }, [listing]);
 
@@ -109,6 +113,7 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
         seoKeywords,
         primaryCategory,
         secondaryCategories,
+        productLineKeys,
       });
       
       setSaveMessage('Settings saved successfully!');
@@ -375,6 +380,52 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
                       onPrimaryChange={setPrimaryCategory}
                       onSecondaryChange={setSecondaryCategories}
                     />
+                  </AccordionContent>
+                </AccordionItem>
+
+                {/* Section: Products & staples — owner-controlled carried-product
+                    attribution, deliberately distinct from live inventory. */}
+                <AccordionItem value="product-lines" className="border-b">
+                  <AccordionTrigger className="px-6 hover:no-underline">
+                    <div className="flex items-center gap-3">
+                      <Tag className="h-5 w-5 text-teal-600" />
+                      <span className="font-medium text-neutral-900">Products & Staples</span>
+                      <SectionBadge>{productLineKeys.length} selected</SectionBadge>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="px-6">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                      Confirm product lines your store is known to carry. This helps shoppers find you;
+                      it is not a live inventory or stock-status claim.
+                    </p>
+                    {listing.productLineDefinitions?.length ? (
+                      <div className="flex flex-wrap gap-2">
+                        {listing.productLineDefinitions.map((def) => {
+                          const active = productLineKeys.includes(def.attributeKey);
+                          return (
+                            <button
+                              key={def.attributeKey}
+                              type="button"
+                              onClick={() => setProductLineKeys((prev) => active
+                                ? prev.filter((k) => k !== def.attributeKey)
+                                : [...prev, def.attributeKey])}
+                              className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
+                                active
+                                  ? 'bg-teal-50 border-teal-500 text-teal-700'
+                                  : 'bg-white border-gray-300 text-gray-600 hover:border-gray-400'
+                              }`}
+                            >
+                              {def.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-500">No controlled product-line suggestions are available for this category yet.</p>
+                    )}
+                    <p className="mt-3 text-xs text-gray-500">
+                      Save Settings below to apply these selections to your public listing.
+                    </p>
                   </AccordionContent>
                 </AccordionItem>
 

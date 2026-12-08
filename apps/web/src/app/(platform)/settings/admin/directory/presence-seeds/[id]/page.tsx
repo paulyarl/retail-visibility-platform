@@ -120,6 +120,7 @@ function platformFromUrl(url: string): string {
 // Display order for attribute picker groups (migration 268). Definitions with
 // a group_key outside this list fall into 'other'.
 const ATTRIBUTE_GROUPS: Array<{ key: string; label: string }> = [
+  { key: 'product_lines', label: 'Products & staples' },
   { key: 'payments', label: 'Payments accepted' },
   { key: 'accessibility', label: 'Accessibility' },
   { key: 'ownership', label: 'Ownership' },
@@ -1698,6 +1699,7 @@ function PresenceSeedDetailClient() {
           sourcePlatform: (a.sourcePlatform || '').trim() || undefined,
           sourceUrl: (a.sourceUrl || '').trim() || undefined,
           asOf: (a.asOf || '').trim() || undefined,
+          ownerConfirmed: a.ownerConfirmed === true ? true : undefined,
         }))
         .filter((a) => a.key || a.label);
       for (const a of cleanedAttributes) {

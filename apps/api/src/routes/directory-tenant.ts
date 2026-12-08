@@ -22,6 +22,7 @@ const updateListingSchema = z.object({
   seo_keywords: z.array(z.string()).max(10).optional(),
   primary_category: z.string().optional(),
   secondary_categories: z.array(z.string()).max(5).optional(),
+  product_lines: z.array(z.string().max(64)).max(60).optional(),
   is_featured: z.boolean().optional(),
   featured_until: z.string().datetime().optional(),
 });
@@ -128,6 +129,34 @@ router.get('/:id/directory/listing', authenticateToken, checkTenantAccess, async
       keywords: settings.seo_keywords as string[] | null,
     });
 
+    // Carried-product attribution lives on the actual listing, not directory
+    // settings. Expose the current owner selections plus the controlled
+    // category-scoped vocabulary the merchant is allowed to choose from.
+    const pool = getDirectPool();
+    const listingRows = await pool.query(
+      'SELECT attributes FROM directory_listings_list WHERE tenant_id = $1 LIMIT 1',
+      [tenantId],
+    );
+    const catName = String(settings.primary_category || '').trim().toLowerCase();
+    let catSlug = '';
+    if (catName) {
+      const catRows = await pool.query(
+        'SELECT slug FROM platform_categories WHERE LOWER(name) = $1 LIMIT 1',
+        [catName],
+      );
+      catSlug = catRows.rows[0]?.slug || '';
+    }
+    const productDefRows = catName
+      ? await pool.query(
+          `SELECT attribute_key, label, sort_order
+           FROM directory_attribute_definitions
+           WHERE is_active = true AND group_key = 'product_lines'
+             AND (applies_to_categories IS NULL OR $1 = ANY(applies_to_categories) OR $2 = ANY(applies_to_categories))
+           ORDER BY sort_order ASC, label ASC`,
+          [catName, catSlug],
+        )
+      : { rows: [] };
+
     // Transform snake_case to camelCase for frontend
     return res.json({
       id: settings.id,
@@ -147,6 +176,12 @@ router.get('/:id/directory/listing', authenticateToken, checkTenantAccess, async
       listingOrigin,
       publicDisclaimer,
       subscriptionTier: tenantTier?.subscription_tier ?? null,
+      attributes: Array.isArray(listingRows.rows[0]?.attributes) ? listingRows.rows[0].attributes : [],
+      productLineDefinitions: productDefRows.rows.map((r: any) => ({
+        attributeKey: r.attribute_key,
+        label: r.label,
+        sortOrder: r.sort_order,
+      })),
       businessProfile: businessProfile ? {
         businessName: businessProfile.business_name,
         city: businessProfile.city,
@@ -184,6 +219,7 @@ router.patch('/:id/directory/listing', authenticateToken, checkTenantAccess, asy
       seo_keywords: req.body.seo_keywords,
       primary_category: req.body.primary_category,
       secondary_categories: req.body.secondary_categories,
+      product_lines: req.body.product_lines,
       is_featured: req.body.is_featured,
       featured_until: req.body.featured_until,
     };
@@ -221,7 +257,46 @@ router.patch('/:id/directory/listing', authenticateToken, checkTenantAccess, asy
     console.log('[PATCH /tenants/:id/directory/listing] Upsert completed successfully. Updated record:', JSON.stringify(updated, null, 2));
     
     const pool = getDirectPool();
-    
+
+    // Owner-controlled carried-product attribution. The submitted keys are the
+    // complete owner-selected carries_* set: unchecked product lines are removed,
+    // while non-product sourced attributes are preserved untouched.
+    if (parsed.data.product_lines !== undefined) {
+      const requested = Array.from(new Set(
+        parsed.data.product_lines.map((k) => String(k).trim().toLowerCase()).filter((k) => k.startsWith('carries_')),
+      ));
+      const defs = requested.length
+        ? await pool.query(
+            `SELECT attribute_key, label FROM directory_attribute_definitions
+             WHERE is_active = true AND group_key = 'product_lines' AND attribute_key = ANY($1::text[])`,
+            [requested],
+          )
+        : { rows: [] };
+      if (defs.rows.length !== requested.length) {
+        return res.status(400).json({ error: 'invalid_product_line' });
+      }
+      const current = await pool.query(
+        'SELECT attributes FROM directory_listings_list WHERE tenant_id = $1 LIMIT 1',
+        [tenantId],
+      );
+      const currentAttrs = Array.isArray(current.rows[0]?.attributes) ? current.rows[0].attributes : [];
+      const nonProductAttrs = currentAttrs.filter((a: any) => !String(a?.key || '').startsWith('carries_'));
+      const today = new Date().toISOString().slice(0, 10);
+      const productAttrs = defs.rows.map((d: any) => ({
+        key: d.attribute_key,
+        label: d.label,
+        sourcePlatform: 'owner_confirmed',
+        asOf: today,
+        ownerConfirmed: true,
+      }));
+      await pool.query(
+        `UPDATE directory_listings_list
+         SET attributes = $2::jsonb, updated_at = NOW()
+         WHERE tenant_id = $1`,
+        [tenantId, JSON.stringify([...nonProductAttrs, ...productAttrs])],
+      );
+    }
+
     // Sync categories to directory_listing_categories table for materialized view
     if (parsed.data.primary_category || parsed.data.secondary_categories) {
       

@@ -508,6 +508,7 @@ export interface DirectoryListingAttribute {
   sourcePlatform?: string;
   sourceUrl?: string;
   asOf?: string;
+  ownerConfirmed?: boolean;
 }
 
 /** SEO packet composed from a campaign's audits (SeedSeoComposer) —
