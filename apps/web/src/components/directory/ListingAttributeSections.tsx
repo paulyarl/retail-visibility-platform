@@ -71,6 +71,28 @@ const ATTRIBUTE_KEY_ALIASES: Record<string, string> = {
 const NON_EVIDENCE_PROVENANCE = new Set(['audit_recommendation', 'unknown', '']);
 
 /**
+ * Internal pipeline artifacts that recorded evidence during intake. The
+ * evidence itself is real — but "prospect queue" means nothing to a shopper.
+ * When the entry carries a checkable sourceUrl, the display platform is
+ * derived from that URL (the observable source); without one, the entry is
+ * an unverifiable internal note and never renders publicly.
+ */
+const INTERNAL_PROVENANCE = new Set(['prospect_queue', 'queue_snapshot']);
+
+/** Registrable-domain core of a URL — the humanizable source name.
+ *  maps.google.com → google, kb-international-inc.wheree.com → wheree. */
+export function platformFromUrl(url: string): string | null {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, '');
+    const parts = host.split('.').filter(Boolean);
+    if (parts.length < 2) return null;
+    return parts[parts.length - 2] || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Keys that are not shopper facts at all — internal listing status, platform
  * artifacts, and contact/hours details that other surfaces own. They never
  * render regardless of provenance.
@@ -148,8 +170,16 @@ export function partitionListingAttributes(attributes: unknown): {
     const canonical = canonicalKey(attr.key);
     if (confirmedCanonical.has(canonical)) continue;
     if (seenReported.has(canonical)) continue;
+    // Internal pipeline labels never render as-is: relabel from the evidence
+    // URL when one exists, hide the entry when nothing checkable stands behind it.
+    let display = attr;
+    if (INTERNAL_PROVENANCE.has(String(attr.sourcePlatform || ''))) {
+      const derived = typeof attr.sourceUrl === 'string' ? platformFromUrl(attr.sourceUrl) : null;
+      if (!derived) continue;
+      display = { ...attr, sourcePlatform: derived };
+    }
     seenReported.add(canonical);
-    reported.push(attr);
+    reported.push(display);
   }
 
   return {

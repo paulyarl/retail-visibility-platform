@@ -40,6 +40,35 @@ export function slugifyAttributeKey(label: string): string {
  * Normalize one attribute entry — analysts may emit a bare string (label
  * only) or a structured object ({ key, label, source_url, as_of }).
  */
+/**
+ * Pipeline lanes, not observable sources. When one of these is the stamped
+ * platform but the evidence carries a checkable URL, the honest public source
+ * is the URL's domain — the lane only *recorded* the evidence, it didn't
+ * publish it. Entries with no URL keep the lane stamp (operators still see
+ * the audit trail; public display drops them as unverifiable).
+ */
+const INTERNAL_PROVENANCE_LANES = new Set(['prospect_queue', 'queue_snapshot']);
+
+/** Registrable-domain core of a URL — maps.google.com → google,
+ *  kb-international-inc.wheree.com → wheree. Mirrors the display-side
+ *  derivation in the web ListingAttributeSections component. */
+export function platformFromEvidenceUrl(url: string): string | null {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, '');
+    const parts = host.split('.').filter(Boolean);
+    if (parts.length < 2) return null;
+    return parts[parts.length - 2] || null;
+  } catch {
+    return null;
+  }
+}
+
+function resolveEvidencePlatform(stamped: string, url: string | undefined): string {
+  if (!INTERNAL_PROVENANCE_LANES.has(stamped)) return stamped;
+  if (!url) return stamped;
+  return platformFromEvidenceUrl(url) ?? stamped;
+}
+
 export function normalizeAttributeEntry(
   raw: any,
   platform: string,
@@ -52,7 +81,7 @@ export function normalizeAttributeEntry(
       ? {
           key: slugifyAttributeKey(label),
           label,
-          sourcePlatform: platform,
+          sourcePlatform: resolveEvidencePlatform(platform, fallbackUrl ?? undefined),
           sourceUrl: fallbackUrl ?? undefined,
           asOf: fallbackAsOf ?? undefined,
         }
@@ -62,11 +91,12 @@ export function normalizeAttributeEntry(
     const label = String(raw.label ?? raw.value ?? '').trim();
     if (!label) return null;
     const key = String(raw.key ?? '').trim() || slugifyAttributeKey(label);
+    const url = String(raw.source_url ?? fallbackUrl ?? '') || undefined;
     return {
       key: key.toLowerCase(),
       label,
-      sourcePlatform: platform,
-      sourceUrl: String(raw.source_url ?? fallbackUrl ?? '') || undefined,
+      sourcePlatform: resolveEvidencePlatform(platform, url),
+      sourceUrl: url,
       asOf: String(raw.as_of ?? fallbackAsOf ?? '') || undefined,
     };
   }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { partitionListingAttributes, attributeSources } from './ListingAttributeSections';
+import { partitionListingAttributes, attributeSources, platformFromUrl } from './ListingAttributeSections';
 
 const EMPTY = { carried: [], features: [], reportedCarried: [], reportedFeatures: [] };
 
@@ -155,5 +155,37 @@ describe('attributeSources', () => {
   it('returns empty string when nothing attributable', () => {
     expect(attributeSources([{ key: 'a' }])).toBe('');
     expect(attributeSources([])).toBe('');
+  });
+});
+
+describe('internal pipeline provenance', () => {
+  it('relabels prospect_queue evidence from its source URL domain', () => {
+    const result = partitionListingAttributes([
+      { key: 'nigerian_ghanaian_items', label: 'Nigerian and Ghanaian items', sourcePlatform: 'prospect_queue', sourceUrl: 'https://kb-international-inc.wheree.com/' },
+    ]);
+    expect(result.reportedFeatures).toHaveLength(1);
+    expect(result.reportedFeatures[0].sourcePlatform).toBe('wheree');
+  });
+
+  it('hides prospect_queue entries with no checkable URL', () => {
+    const result = partitionListingAttributes([
+      { key: 'accepts_ebt', label: 'EBT', sourcePlatform: 'prospect_queue' },
+      { key: 'halal_meat', label: 'Halal meat', sourcePlatform: 'queue_snapshot', sourceUrl: null },
+    ]);
+    expect(result.reportedFeatures).toHaveLength(0);
+  });
+
+  it('derives registrable domain through subdomains', () => {
+    expect(platformFromUrl('https://maps.google.com/x')).toBe('google');
+    expect(platformFromUrl('https://www.facebook.com/p')).toBe('facebook');
+    expect(platformFromUrl('not-a-url')).toBeNull();
+  });
+
+  it('sources line narrates the derived platform, not the pipeline artifact', () => {
+    const sources = attributeSources([
+      { sourcePlatform: 'wheree' },
+    ]);
+    expect(sources).toBe('wheree');
+    expect(sources).not.toContain('prospect');
   });
 });
