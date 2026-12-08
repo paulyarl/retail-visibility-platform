@@ -401,8 +401,6 @@ export function buildExpiredCapabilitiesResponse(tenant: {
         can_show_about: false,
         can_show_external_link: false,
         external_link_enabled: false,
-        snap_ebt_badge_enabled: false,
-        snap_ebt_visible: false,
         attributes_badge_enabled: false,
         attributes_visible: false,
         can_show_whatsapp: false,

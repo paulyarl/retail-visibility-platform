@@ -11,7 +11,7 @@ import StoreRatingsSection from '@/components/directory/StoreRatingsSection';
 import GoogleMapEmbed from '@/components/shared/GoogleMapEmbed';
 import StoreViewTracker from '@/components/tracking/StoreViewTracker';
 import BusinessHoursCollapsible from '@/components/storefront/BusinessHoursCollapsible';
-import AttributeChips from '@/components/directory/AttributeChips';
+import ListingAttributeSections from '@/components/directory/ListingAttributeSections';
 import ContactInformationCollapsible from '@/components/directory/ContactInformationCollapsible';
 import WhatsAppCtaButton from '@/components/directory/WhatsAppCtaButton';
 import DirectoryPhotoGalleryDisplay from '@/components/directory/DirectoryPhotoGalleryDisplay';
@@ -77,12 +77,9 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
     ? (directoryEntryOptions?.whatsappCtaNumber ?? null)
     : null;
 
-  // Sourced attribute chips — tier-gated + merchant-gated; each attribute carries
-  // its own evidence (source platform + URL + as_of date). SNAP/EBT keeps its own
-  // dedicated badge and is not duplicated here.
+  // Attribute sections — tier-gated + merchant-gated; the owner-confirmed /
+  // reported split lives in the shared component so layouts can't drift.
   const attributesVisible = directoryEntryOptions?.attributesVisible ?? false;
-  const sourcedAttributes: Array<{ key: string; label: string; sourcePlatform?: string; sourceUrl?: string; asOf?: string }> =
-    Array.isArray(listing?.attributes) ? listing.attributes : [];
 
   // Claimed seeds carry the same composed description on the listing and the
   // business profile — render the profile copy only when it adds something.
@@ -210,9 +207,6 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
                           ))}
                         </div>
                       )}
-                      {attributesVisible && (
-                        <AttributeChips attributes={sourcedAttributes} />
-                      )}
                     </div>
                   </div>
                   {!showStatusPanel && (showsHours || isStorefrontEnabled) && (
@@ -298,6 +292,11 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
                   <BusinessHoursCollapsible businessHours={businessHours} isRetailStore={true} />
                   <div id="hours-section" className="flex w-full h-0.5 bg-gradient-to-r from-transparent via-blue-500 to-transparent" />
                 </>
+              )}
+
+              {/* Owner-confirmed key facts + reported evidence — scan path with hours */}
+              {!showStatusPanel && attributesVisible && (
+                <ListingAttributeSections attributes={listing?.attributes} tone="classic" />
               )}
 
               {/* Map */}

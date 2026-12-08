@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Wifi, Accessibility, CreditCard, Car, Heart, PawPrint, Truck, ShoppingBag, Store,
-  Save, RefreshCw, AlertCircle, CheckCircle, Loader2, BadgeDollarSign,
+  Save, RefreshCw, AlertCircle, CheckCircle, Loader2,
 } from 'lucide-react';
 import { platformHomeService } from '@/services/PlatformHomeSingletonService';
 import { tenantDirectoryManagementService } from '@/services/TenantDirectoryManagementService';
@@ -73,7 +73,7 @@ interface GbpAttributesTabProps {
  * Three groups:
  *  1. Retailer fulfillment / payment quick toggles → POST attributes/common
  *  2. Google's full category-driven attribute list → PATCH attributes
- *  3. Your own storefront attributes (SNAP/EBT display, delivery/pickup)
+ *  3. Your own storefront attributes (delivery/pickup)
  *     which live on the platform listing, not Google.
  */
 export function GbpAttributesTab({ tenantId, canUseAttributes }: GbpAttributesTabProps) {
@@ -87,7 +87,6 @@ export function GbpAttributesTab({ tenantId, canUseAttributes }: GbpAttributesTa
   const [saved, setSaved] = useState(false);
 
   // Storefront (platform) attributes
-  const [snapEbtDisplay, setSnapEbtDisplay] = useState(false);
   const [deliveryOffered, setDeliveryOffered] = useState(false);
   const [pickupOffered, setPickupOffered] = useState(false);
   const [savingStorefront, setSavingStorefront] = useState(false);
@@ -140,11 +139,7 @@ export function GbpAttributesTab({ tenantId, canUseAttributes }: GbpAttributesTa
 
   const loadStorefront = useCallback(async () => {
     try {
-      const [entry, fulfillment] = await Promise.all([
-        tenantDirectoryManagementService.getDirectoryEntryOptions(tenantId).catch(() => null),
-        platformHomeService.getTenantFulfillmentSettings(tenantId).catch(() => null),
-      ]);
-      if (entry) setSnapEbtDisplay(!!(entry as any).snap_ebt_display);
+      const fulfillment = await platformHomeService.getTenantFulfillmentSettings(tenantId).catch(() => null);
       if (fulfillment) {
         setDeliveryOffered(!!fulfillment.delivery_enabled);
         setPickupOffered(!!fulfillment.pickup_enabled);
@@ -211,14 +206,11 @@ export function GbpAttributesTab({ tenantId, canUseAttributes }: GbpAttributesTa
     try {
       setSavingStorefront(true);
       setError(null);
-      await Promise.all([
-        tenantDirectoryManagementService.updateDirectoryEntryOptions(tenantId, { snap_ebt_display: snapEbtDisplay } as any),
-        platformHomeService.updateTenantFulfillmentSettings(tenantId, {
-          ...(await platformHomeService.getTenantFulfillmentSettings(tenantId)),
-          delivery_enabled: deliveryOffered,
-          pickup_enabled: pickupOffered,
-        } as any),
-      ]);
+      await platformHomeService.updateTenantFulfillmentSettings(tenantId, {
+        ...(await platformHomeService.getTenantFulfillmentSettings(tenantId)),
+        delivery_enabled: deliveryOffered,
+        pickup_enabled: pickupOffered,
+      } as any);
     } catch (err) {
       clientLogger.error('Failed to save storefront attributes:', { detail: err });
       setError('Failed to save storefront attributes.');
@@ -395,12 +387,6 @@ export function GbpAttributesTab({ tenantId, canUseAttributes }: GbpAttributesTa
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <AttributeToggle
-            label="SNAP/EBT accepted"
-            icon={BadgeDollarSign}
-            checked={snapEbtDisplay}
-            onChange={setSnapEbtDisplay}
-          />
           <AttributeToggle label="Offers delivery" icon={Truck} checked={deliveryOffered} onChange={setDeliveryOffered} />
           <AttributeToggle label="Offers pickup" icon={ShoppingBag} checked={pickupOffered} onChange={setPickupOffered} />
         </div>

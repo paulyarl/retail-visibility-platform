@@ -46,13 +46,6 @@ export function resolveDirectoryEntryOptions(
 
   const externalLinkTierAllowed = mainOn && (flexible || !!features.directory_entry_external_link);
 
-  // SNAP/EBT visibility badge — tier-gated by directory_visibility_snap_ebt feature.
-  // This is a VISIBILITY BADGE only, not a payment capability.
-  // snap_ebt_badge_enabled = tier allows the badge to show at all.
-  // snap_ebt_visible = tier allows AND merchant has not suppressed (snap_ebt_display !== false).
-  const snapEbtBadgeEnabled = mainOn && (!!features.directory_visibility_snap_ebt || flexible);
-  const snapEbtVisible = snapEbtBadgeEnabled && (merchantPrefs?.snap_ebt_display !== false);
-
   // Sourced attributes display — tier-gated by directory_visibility_attributes feature.
   // Each attribute carries its own evidence (source platform + URL + as_of date);
   // the resolver only gates WHETHER attributes may display — evidence lives in
@@ -115,9 +108,6 @@ export function resolveDirectoryEntryOptions(
     // External link — tier feature OR flexible grants availability; merchant pref gates effective state
     can_show_external_link: externalLinkTierAllowed,
     external_link_enabled: externalLinkTierAllowed && (merchantPrefs?.external_link_enabled === true),
-    // SNAP/EBT visibility badge — tier-gated availability + merchant-gated effective state
-    snap_ebt_badge_enabled: snapEbtBadgeEnabled,
-    snap_ebt_visible: snapEbtVisible,
     // Sourced attributes display — tier-gated availability + merchant-gated effective state
     attributes_badge_enabled: attributesBadgeEnabled,
     attributes_visible: attributesVisible,

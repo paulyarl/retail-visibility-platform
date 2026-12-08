@@ -23,7 +23,6 @@ export interface DirectoryEntrySettings {
   enhanced_seo?: boolean;
   external_link_enabled?: boolean;
   gallery_display_mode?: 'carousel' | 'magazine';
-  snap_ebt_display?: boolean | null;
   attributes_display?: boolean | null;
   whatsapp_display?: boolean | null;
   whatsapp_number?: string | null;

@@ -386,9 +386,6 @@ export interface DirectoryEntryOptionsState {
   // External link — tier-gated availability + effective state
   canShowExternalLink: boolean;
   externalLinkEnabled: boolean;
-  // SNAP/EBT visibility badge — tier-gated availability + merchant-gated effective state
-  snapEbtBadgeEnabled: boolean;
-  snapEbtVisible: boolean;
   // Sourced attributes display — tier-gated availability + merchant-gated effective state
   attributesBadgeEnabled: boolean;
   attributesVisible: boolean;
@@ -400,7 +397,6 @@ export interface DirectoryEntryOptionsState {
     directory_entry_opt_enabled: boolean;
     directory_entry_layout: DirectoryEntryLayoutKey;
     external_link_enabled?: boolean;
-    snap_ebt_display?: boolean | null;
     attributes_display?: boolean | null;
     whatsapp_display?: boolean | null;
     whatsapp_number?: string | null;

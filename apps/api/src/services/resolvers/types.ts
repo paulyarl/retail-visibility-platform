@@ -255,7 +255,6 @@ export interface DirectoryEntryMerchantSettings {
   enhanced_seo?: boolean | null;
   external_link_enabled?: boolean | null;
   gallery_display_mode?: string | null;
-  snap_ebt_display?: boolean | null;
   attributes_display?: boolean | null;
   whatsapp_display?: boolean | null;
   whatsapp_number?: string | null;
@@ -565,10 +564,6 @@ export interface EffectiveDirectoryEntryOptions {
   // External link — tier-gated availability + effective state (tier AND merchant)
   can_show_external_link: boolean;
   external_link_enabled: boolean;
-  // SNAP/EBT visibility badge — tier-gated availability + merchant-gated effective state
-  // This is a VISIBILITY BADGE only, not a payment capability.
-  snap_ebt_badge_enabled: boolean;
-  snap_ebt_visible: boolean;
   // Sourced attributes display — tier-gated availability + merchant-gated effective state.
   // Each attribute carries its own evidence (source platform + URL + as_of date).
   attributes_badge_enabled: boolean;

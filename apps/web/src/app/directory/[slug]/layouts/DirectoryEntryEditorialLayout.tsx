@@ -10,6 +10,7 @@ import GoogleMapEmbed from '@/components/shared/GoogleMapEmbed';
 import StoreViewTracker from '@/components/tracking/StoreViewTracker';
 import BusinessHoursCollapsible from '@/components/storefront/BusinessHoursCollapsible';
 import ContactInformationCollapsible from '@/components/directory/ContactInformationCollapsible';
+import ListingAttributeSections from '@/components/directory/ListingAttributeSections';
 import WhatsAppCtaButton from '@/components/directory/WhatsAppCtaButton';
 import DirectoryPhotoGalleryDisplay from '@/components/directory/DirectoryPhotoGalleryDisplay';
 import { showsListingPhotoGallery } from '@/lib/place-photo-gallery';
@@ -49,6 +50,7 @@ export default function DirectoryEntryEditorialLayout(props: DirectoryEntryLayou
   const canShowGallery = showsListingPhotoGallery(listing, directoryEntryOptions);
   const canShowQr = directoryEntryOptions?.qrEnabled ?? true;
   const canShowContact = directoryEntryOptions?.contactEnabled ?? true;
+  const attributesVisible = directoryEntryOptions?.attributesVisible ?? false;
   const whatsappCtaNumber = (directoryEntryOptions?.canShowWhatsapp ?? false)
     ? (directoryEntryOptions?.whatsappCtaNumber ?? null)
     : null;
@@ -333,6 +335,11 @@ export default function DirectoryEntryEditorialLayout(props: DirectoryEntryLayou
                   <h3 className="text-lg font-semibold text-neutral-900 mb-4">Hours</h3>
                   <BusinessHoursCollapsible businessHours={businessHours} isRetailStore={true} />
                 </div>
+              )}
+
+              {/* Owner-confirmed key facts + reported evidence — scan path with hours */}
+              {!showStatusPanel && attributesVisible && (
+                <ListingAttributeSections attributes={listing?.attributes} tone="editorial" />
               )}
 
               {/* Map */}

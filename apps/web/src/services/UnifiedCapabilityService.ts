@@ -463,7 +463,6 @@ interface BackendEffectiveDirectoryEntryMerchantPrefs {
   directory_entry_opt_enabled: boolean;
   directory_entry_layout: string;
   external_link_enabled?: boolean;
-  snap_ebt_display?: boolean | null;
   attributes_display?: boolean | null;
   whatsapp_display?: boolean | null;
   whatsapp_number?: string | null;
@@ -499,8 +498,6 @@ interface BackendEffectiveDirectoryEntry {
   can_show_about?: boolean;
   can_show_external_link: boolean;
   external_link_enabled: boolean;
-  snap_ebt_badge_enabled: boolean;
-  snap_ebt_visible: boolean;
   attributes_badge_enabled: boolean;
   attributes_visible: boolean;
   can_show_whatsapp?: boolean;
@@ -948,8 +945,6 @@ function mapDirectoryEntry(b: BackendEffectiveDirectoryEntry): DirectoryEntryOpt
     canShowAbout: b.can_show_about ?? false,
     canShowExternalLink: b.can_show_external_link,
     externalLinkEnabled: b.external_link_enabled,
-    snapEbtBadgeEnabled: b.snap_ebt_badge_enabled ?? false,
-    snapEbtVisible: b.snap_ebt_visible ?? false,
     attributesBadgeEnabled: b.attributes_badge_enabled ?? false,
     attributesVisible: b.attributes_visible ?? false,
     canShowWhatsapp: b.can_show_whatsapp ?? false,
@@ -959,7 +954,6 @@ function mapDirectoryEntry(b: BackendEffectiveDirectoryEntry): DirectoryEntryOpt
       directory_entry_opt_enabled: b.merchant_preferences.directory_entry_opt_enabled,
       directory_entry_layout: (b.merchant_preferences.directory_entry_layout as DirectoryEntryLayoutKey) || 'classic',
       external_link_enabled: b.merchant_preferences.external_link_enabled,
-      snap_ebt_display: b.merchant_preferences.snap_ebt_display,
       attributes_display: b.merchant_preferences.attributes_display,
       whatsapp_display: b.merchant_preferences.whatsapp_display,
       whatsapp_number: b.merchant_preferences.whatsapp_number,
