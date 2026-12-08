@@ -10,6 +10,8 @@ import type { IntelligenceProfile, IntelligenceFocus } from '@/services/Marketin
 import { profileScopeLabel } from '@/lib/intelligence-profile-scope';
 import { seedBatchDisplayLabel } from '@/lib/seed-batch-label';
 import { campaignMatchesPgDomain } from '@/lib/pg-attach-filter';
+import CategorySearchSelect from '@/components/directory/CategorySearchSelect';
+import { US_STATES } from '@/lib/usStates';
 
 const CUSTOM_SCOPE_VALUE = '__custom_market__';
 
@@ -611,21 +613,24 @@ export default function BatchOperationsDashboard() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   1. Niche Category <span className="text-red-500">*</span>
                 </label>
-                <select
+                <CategorySearchSelect
                   value={nicheCategory}
-                  onChange={(e) => setNicheCategory(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                >
-                  <option value="">Select a category...</option>
-                  {availableCategories.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(cat) => {
+                    setNicheCategory(cat);
+                    setSelectedCity('');
+                    setProfileId('');
+                    setFocus('');
+                    setState('');
+                  }}
+                  extraOptions={availableCategories}
+                  allowCreateNew
+                  placeholder="Search or select a category…"
+                />
                 <p className="text-xs text-gray-400 mt-1">
-                  Start with the niche. City and profile options narrow to profiles
-                  that have this category.
+                  Start with the niche — the full category vocabulary is searchable,
+                  including categories with no profile yet (a statewide or nationwide
+                  profile can drive the first sweep of a brand-new market). City and
+                  profile options narrow to what the category has.
                 </p>
               </div>
 
@@ -674,19 +679,21 @@ export default function BatchOperationsDashboard() {
                       placeholder="New market city"
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
                     />
-                    <input
-                      type="text"
+                    <select
                       value={customScopeState}
                       onChange={(e) => {
-                        setCustomScopeState(e.target.value.toUpperCase().slice(0, 2));
+                        setCustomScopeState(e.target.value);
                         setProfileId('');
                         setFocus('');
                         setState('');
                       }}
-                      placeholder="ST"
-                      maxLength={2}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm uppercase"
-                    />
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                    >
+                      <option value="">ST</option>
+                      {US_STATES.map((st) => (
+                        <option key={st} value={st}>{st}</option>
+                      ))}
+                    </select>
                   </div>
                 )}
                 <p className="text-xs text-gray-400 mt-1">

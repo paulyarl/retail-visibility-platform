@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useRef, useEffect } from 'react';
-import { useDirectoryCategories } from '@/hooks/directory/useDirectoryCategories';
+import { useMergedCategoryVocab } from '@/hooks/directory/useMergedCategoryVocab';
 import { X, ChevronDown } from 'lucide-react';
 
 interface CategoryScopePickerProps {
@@ -25,49 +25,11 @@ export default function CategoryScopePicker({
   disabled = false,
   placeholder = 'Search categories…',
 }: CategoryScopePickerProps) {
-  const { categories: platformCategories, loading } = useDirectoryCategories();
+  // Full vocabulary: platform_categories + registered labels — see hook.
+  const { categories, loading } = useMergedCategoryVocab();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
-
-  // The full category vocabulary is platform_categories + registered labels
-  // in mkt_service_categories_list (the merchant-facing selector merges both
-  // the same way — e.g. "Burmese Grocery Store" is registered-only). The
-  // admin service-categories endpoint is authed; fall back to the public
-  // vocab read so the picker still works wherever it renders.
-  const [vocabLabels, setVocabLabels] = useState<string[]>([]);
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const m = await import('@/services/MarketingOpsService');
-        const rows = await m.default.getServiceCategories();
-        if (!cancelled) setVocabLabels((rows ?? []).map((r: any) => r.label).filter(Boolean));
-        return;
-      } catch { /* admin endpoint unreachable — fall through */ }
-      try {
-        const m = await import('@/services/PlacesBrowsePublicService');
-        const rows = await m.default.getCategoryVocab();
-        if (!cancelled) setVocabLabels((rows ?? []).map((r) => r.label).filter(Boolean));
-      } catch { /* no vocab available */ }
-    };
-    load();
-    return () => { cancelled = true; };
-  }, []);
-
-  // Merge both sources, deduped by normalized name — mirrors
-  // DirectoryCategorySelectorAdapter.
-  const categories = useMemo(() => {
-    const merged = platformCategories.map((c) => ({ name: c.name, slug: c.slug }));
-    const seen = new Set(merged.map((c) => c.name.trim().toLowerCase()));
-    for (const label of vocabLabels) {
-      const name = label.trim();
-      if (!name || seen.has(name.toLowerCase())) continue;
-      seen.add(name.toLowerCase());
-      merged.push({ name, slug: name });
-    }
-    return merged.sort((a, b) => a.name.localeCompare(b.name));
-  }, [platformCategories, vocabLabels]);
 
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
