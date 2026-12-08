@@ -37,6 +37,7 @@
  */
 
 import { Router, Request, Response } from 'express';
+import { prisma } from '../prisma';
 import { z } from 'zod';
 import DirectoryPresenceSeedService from '../services/DirectoryPresenceSeedService';
 import DirectoryClaimService from '../services/DirectoryClaimService';
@@ -2318,6 +2319,38 @@ router.patch('/presence-seeds/:id/outreach', requirePlatformAdmin, async (req: R
     logger.error('[PATCH /api/admin/directory/presence-seeds/:id/outreach] Error:', undefined, {
       error: { name: error?.name || 'Error', message: error?.message || String(error) },
     });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
+/** GET /api/admin/directory/presence-seeds/owner-invite-status?seedId=&batchId=&campaignId= — invite-email tracking for the shared operator modal */
+router.get('/presence-seeds/owner-invite-status', requirePlatformAdmin, async (req: Request, res: Response) => {
+  try {
+    const { seedId, batchId, campaignId } = req.query as any;
+    let where = '1=1';
+    const params: any[] = [];
+    if (seedId) { params.push(seedId); where = `dps.id = $${params.length}`; }
+    else if (batchId) { params.push(batchId); where = `dps.seed_batch = $${params.length}`; }
+    else if (campaignId) { params.push(campaignId); where = `dps.id IN (SELECT seed_id FROM directory_seed_campaign_links WHERE campaign_id = $${params.length})`; }
+    const rows = await prisma.$queryRawUnsafe<any[]>(`
+      SELECT dps.id, dl.business_name, dl.slug, dps.status, dps.owner_email, dps.claimed_at,
+             dps.invite_email_sent_at, dps.invite_email_sent_to,
+             EXISTS (SELECT 1 FROM directory_claim_tokens dct WHERE dct.seed_id = dps.id AND dct.consumed_at IS NULL AND dct.expires_at > now()) AS has_live_token
+      FROM directory_presence_seeds dps
+      LEFT JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      WHERE ${where} AND dps.status IN ('published','invited')
+      ORDER BY dps.invite_email_sent_at DESC NULLS LAST LIMIT 200
+    `, ...params);
+    const summary = {
+      total: rows.length,
+      sent: rows.filter((r) => r.invite_email_sent_at).length,
+      claimable: rows.filter((r) => r.owner_email && !r.claimed_at && !r.invite_email_sent_at).length,
+      noEmail: rows.filter((r) => !r.owner_email && !r.claimed_at).length,
+      claimed: rows.filter((r) => r.claimed_at).length,
+    };
+    res.json({ summary, rows });
+  } catch (error: any) {
+    logger.error('[GET owner-invite-status] Error:', undefined, { error: { message: error?.message || String(error) } });
     res.status(500).json({ error: 'internal_error' });
   }
 });

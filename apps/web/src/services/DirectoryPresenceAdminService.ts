@@ -1294,6 +1294,34 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     return (data as any)?.seeds ?? [];
   }
 
+  async sendOwnerInvite(seedId: string): Promise<{ fired: boolean; reason: string } | null> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(seedId)}/send-owner-invite`,
+      { method: 'POST', body: JSON.stringify({}) },
+      undefined, 0,
+    );
+    return result.success ? ((result.data?.data ?? result.data) as any) : null;
+  }
+
+  async sweepOwnerInvites(scope: { batchId?: string; campaignId?: string }, limit = 200): Promise<{ evaluated: number; fired: number; results: Array<{ seedId: string; fired: boolean; reason: string }> } | null> {
+    const result = await this.makeDefaultRequest<any>(
+      '/api/admin/directory-presence/presence-seeds/owner-invite-sweep',
+      { method: 'POST', body: JSON.stringify({ ...scope, limit }) },
+      undefined, 0,
+    );
+    return result.success ? ((result.data?.data ?? result.data) as any) : null;
+  }
+
+  async getOwnerInviteStatus(scope: { seedId?: string; batchId?: string; campaignId?: string }): Promise<{ summary: any; rows: any[] } | null> {
+    const qs = new URLSearchParams(Object.entries(scope).filter(([, v]) => v) as [string, string][]).toString();
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/presence-seeds/owner-invite-status?${qs}`,
+      { method: 'GET' },
+      undefined, 0,
+    );
+    return result.success ? ((result.data?.data ?? result.data) as any) : null;
+  }
+
   async getSeed(id: string): Promise<DirectoryPresenceSeedDetail | null> {
     const result = await this.makeDefaultRequest<any>(
       `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(id)}`,
