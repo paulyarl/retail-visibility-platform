@@ -44,4 +44,22 @@ describe('/place/about connect ladder', () => {
   it('keeps page-live and Google-live as two moments', () => {
     expect(html).toContain('Products on your page in minutes. On Google in days to weeks');
   });
+
+  it('surfaces merchant-controlled claim benefits before inventory', () => {
+    expect(html).toContain('Claiming unlocks control before inventory');
+    expect(html).toContain('Products &amp; staples — the merchant-managed middle layer');
+    expect(html).toContain('Store features and non-product attributes');
+    expect(html).toContain('Owner-optimized directory/place description');
+    expect(html).toContain('Multiple-category management');
+  });
+
+  it('frames product-line confirmation as the middle layer, not inventory', () => {
+    expect(html).toContain('middle layer between a bare listing and live inventory');
+    expect(html).toContain('no stock-status claim');
+  });
+
+  it('carries the category-shelf claim incentive', () => {
+    expect(html).toContain('every matching category shelf');
+    expect(html).toContain('primary and secondary categories');
+  });
 });

@@ -18,6 +18,9 @@ import {
   Building2,
   Users,
   Check,
+  FileText,
+  Tag,
+  ToggleRight,
 } from 'lucide-react';
 import { TIER_DISPLAY_NAMES, TIER_PRICING } from '@/lib/tiers/tier-features';
 import { CONNECT_CONNECTIVE_LINE, PRESENCE_ADDONS } from '@/lib/presence-modes';
@@ -84,6 +87,33 @@ const ENTRY_PRESENCE_MODES = [
       'Up to 200 inventory items',
       'Checkout, custom domain, and fulfillment as add-ons',
     ],
+  },
+];
+
+const CLAIM_CONTROL_BENEFITS = [
+  {
+    icon: Package,
+    title: 'Products & staples — the merchant-managed middle layer',
+    description:
+      'Confirm the product lines and staples your store is known to carry, and add custom lines when the preset list misses one. This is the middle layer between a bare listing and live inventory: better discovery now, with no stock-status claim.',
+  },
+  {
+    icon: ToggleRight,
+    title: 'Store features and non-product attributes',
+    description:
+      'Confirm payment methods, accessibility, ownership, service options, and certifications — the non-product attributes shoppers use to decide whether your store fits. They render as facts you confirmed.',
+  },
+  {
+    icon: FileText,
+    title: 'Owner-optimized directory/place description',
+    description:
+      'Choose the platform-written narrative, adopt it as an editable template, or write your own description so the public page sounds like your business.',
+  },
+  {
+    icon: Tag,
+    title: 'Multiple-category management',
+    description:
+      'Manage your primary and secondary categories. Claiming activates multi-shelf placement, so the listing can appear on every matching category shelf instead of staying pinned to one label.',
   },
 ];
 
@@ -166,8 +196,9 @@ export default function PlaceAboutClient() {
               </div>
               <h3 className="text-base font-bold mb-2">Claim your page</h3>
               <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                Two minutes, no credit card. Your hours, phone, photos, product-line confirmations,
-                and a web address you control — before you ever manage inventory.
+                Two minutes, no credit card. Your hours, phone, photos, categories, product-line and
+                store-feature confirmations, description, and a web address you control — before you
+                ever manage inventory.
               </p>
             </div>
 
@@ -195,6 +226,46 @@ export default function PlaceAboutClient() {
               </p>
             </div>
           </div>
+        </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto px-6 py-16">
+        <div className="text-center max-w-3xl mx-auto mb-10">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs font-semibold uppercase tracking-wider mb-3">
+            Included with a free claim
+          </div>
+          <h2 className="text-3xl font-bold tracking-tight mb-3">
+            Claiming unlocks control before inventory
+          </h2>
+          <p className="text-neutral-600 dark:text-neutral-400 text-base leading-relaxed">
+            The free claim is not just a verification badge. It puts the pre-inventory layer in your
+            hands — what you carry, how your store operates, how you describe it, and which category
+            shelves it belongs on.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {CLAIM_CONTROL_BENEFITS.map((benefit) => {
+            const Icon = benefit.icon;
+            return (
+              <div
+                key={benefit.title}
+                className="bg-white dark:bg-neutral-900 rounded-2xl p-6 border border-neutral-200 dark:border-neutral-800 shadow-sm"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold mb-2">{benefit.title}</h3>
+                    <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                      {benefit.description}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
