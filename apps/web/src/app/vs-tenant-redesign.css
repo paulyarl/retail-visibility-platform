@@ -276,7 +276,7 @@
 
 /* Plan summary card: flat ruled panel instead of a blue gradient band. */
 .vs-tenant-dashboard [class*="from-blue-50"][class*="to-indigo-50"],
-.vs-tenant-dashboard .bg-gradient-to-br {
+.vs-tenant-dashboard .bg-gradient-to-br:not(.text-white) {
   background: var(--vs-t-panel) !important;
   background-image: none !important;
   border-color: var(--vs-t-rule-strong) !important;
@@ -321,16 +321,16 @@
 /* Decorative gradient fills on panels/cards flatten to white; brand moments
    (the customer-facing assistant preview) are scoped inside their own widgets
    and intentionally untouched. */
-.vs-tenant-shell main .bg-gradient-to-br,
-.vs-tenant-shell main .bg-gradient-to-r,
-.vs-tenant-shell main .bg-gradient-to-l,
-.vs-tenant-shell main .bg-gradient-to-t {
+.vs-tenant-shell main .bg-gradient-to-br:not([class*="via-"]):not(.text-white),
+.vs-tenant-shell main .bg-gradient-to-r:not([class*="via-"]):not(.text-white),
+.vs-tenant-shell main .bg-gradient-to-l:not(.text-white),
+.vs-tenant-shell main .bg-gradient-to-t:not(.text-white) {
   background-image: none !important;
 }
 
 /* Tabular figures for numeric emphasis across tenant surfaces. */
-.vs-tenant-shell main .text-2xl.font-bold,
-.vs-tenant-shell main .text-3xl.font-bold {
+.vs-tenant-shell main :not(h1):not(h2):not(h3):not(h4).text-2xl.font-bold,
+.vs-tenant-shell main :not(h1):not(h2):not(h3):not(h4).text-3xl.font-bold {
   font-family: var(--vs-t-font-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
