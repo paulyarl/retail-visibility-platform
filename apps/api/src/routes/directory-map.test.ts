@@ -10,6 +10,11 @@ describe('buildDirectoryMapQuery', () => {
     expect(params).toEqual([100]);
   });
 
+  it('restricts projection to published directory listings', () => {
+    const { sql } = buildDirectoryMapQuery({});
+    expect(sql).toContain('dll.is_published = true');
+  });
+
   it('allows opting out of products projection', () => {
     const { sql } = buildDirectoryMapQuery({ includeProducts: false });
     expect(sql).not.toContain('as "products"');
@@ -39,6 +44,12 @@ describe('buildDirectoryProductsQuery', () => {
     expect(built.page).toBe(1);
     expect(built.limit).toBe(24);
     expect(built.params).toEqual([24, 0]);
+  });
+
+  it('restricts projection to published directory listings', () => {
+    const built = buildDirectoryProductsQuery({});
+    expect(built.sql).toContain('dll.is_published = true');
+    expect(built.countSql).toContain('dll.is_published = true');
   });
 
   it('applies search, category, city, inStock, and price_asc sort', () => {

@@ -475,9 +475,22 @@ export default function DirectoryClient() {
             <h1 className="text-3xl md:text-4xl font-bold text-neutral-900 dark:text-white mb-3">
               Find nearby stores and services
             </h1>
-            <p className="text-lg text-neutral-600 dark:text-neutral-400 mb-6">
+            <p className="text-lg text-neutral-600 dark:text-neutral-400 mb-5">
               Search local businesses, browse what they offer, and choose the right place before you go.
             </p>
+
+            {/* Primary Directory Surface Switcher */}
+            <div className="inline-flex items-center rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-900 p-1 mb-6">
+              <span className="px-4 py-1.5 rounded-lg bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-sm font-semibold shadow-xs">
+                Stores
+              </span>
+              <Link
+                href="/directory/products"
+                className="px-4 py-1.5 rounded-lg text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white text-sm font-medium transition-colors"
+              >
+                Products on the Map
+              </Link>
+            </div>
 
             {/* Search Bar */}
             <div className="max-w-2xl mx-auto mb-4">

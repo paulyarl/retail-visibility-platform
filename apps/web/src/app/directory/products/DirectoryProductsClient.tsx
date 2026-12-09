@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Search, MapPin, Grid3x3, Map as MapIcon, Package, Store, ArrowLeft } from 'lucide-react';
+import { Search, MapPin, Grid3x3, Map as MapIcon, Package, Store } from 'lucide-react';
 import { directorySingletonService } from '@/services/DirectorySingletonService';
 import { PoweredByFooter } from '@/components/PoweredByFooter';
 import type { DirectoryProductItem } from './seo';
@@ -63,6 +63,8 @@ export default function DirectoryProductsClient({
   const [products, setProducts] = useState<DirectoryProductItem[]>(initialProducts);
   const [pagination, setPagination] = useState<PaginationState>(initialPagination);
   const [loading, setLoading] = useState(false);
+  const queryKey = `${qParam}|${categoryParam}|${cityParam}|${inStockParam}|${sortParam}|${pageParam}`;
+  const initialQueryKeyRef = useRef<string | null>(initialProducts.length > 0 ? queryKey : null);
 
   useEffect(() => {
     setSearchInput(qParam);
@@ -71,6 +73,10 @@ export default function DirectoryProductsClient({
   }, [qParam, cityParam, categoryParam]);
 
   useEffect(() => {
+    if (initialQueryKeyRef.current === queryKey) {
+      initialQueryKeyRef.current = null;
+      return;
+    }
     let cancelled = false;
     async function load() {
       setLoading(true);
@@ -96,7 +102,7 @@ export default function DirectoryProductsClient({
     return () => {
       cancelled = true;
     };
-  }, [qParam, categoryParam, cityParam, inStockParam, sortParam, pageParam]);
+  }, [queryKey, qParam, categoryParam, cityParam, inStockParam, sortParam, pageParam]);
 
   const updateParams = (updates: Record<string, string | null>, resetPage = true) => {
     const sp = new URLSearchParams(searchParams.toString());
@@ -124,13 +130,17 @@ export default function DirectoryProductsClient({
       <header className="bg-white border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-            <Link
-              href="/directory"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-900"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Store Directory
-            </Link>
+            <div className="inline-flex items-center rounded-xl border border-neutral-200 bg-neutral-100 p-1">
+              <Link
+                href="/directory"
+                className="px-4 py-1.5 rounded-lg text-neutral-600 hover:text-neutral-900 text-sm font-medium transition-colors"
+              >
+                Stores
+              </Link>
+              <span className="px-4 py-1.5 rounded-lg bg-white text-neutral-900 text-sm font-semibold shadow-xs">
+                Products on the Map
+              </span>
+            </div>
             <div className="flex items-center gap-2">
               <Link
                 href="/place/about"

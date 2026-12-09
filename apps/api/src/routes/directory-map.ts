@@ -97,7 +97,8 @@ export function buildDirectoryMapQuery(input: DirectoryMapQueryInput): {
     paramIndex++;
   }
 
-  // Only include stores with coordinates
+  // Product projection follows the store's directory publication status.
+  conditions.push('dll.is_published = true');
   conditions.push('dll.latitude IS NOT NULL');
   conditions.push('dll.longitude IS NOT NULL');
 
@@ -273,6 +274,7 @@ export function buildDirectoryProductsQuery(input: DirectoryProductsQueryInput):
   const conditions: string[] = [
     "ii.item_status = 'active'",
     "ii.visibility = 'public'",
+    'dll.is_published = true',
   ];
   const params: any[] = [];
   let paramIndex = 1;

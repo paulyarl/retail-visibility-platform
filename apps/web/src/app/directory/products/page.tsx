@@ -7,6 +7,8 @@ import {
   type DirectoryProductsFilterParams,
 } from './seo';
 
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata({
   searchParams,
 }: {
@@ -53,7 +55,7 @@ async function fetchInitialProducts(sp: DirectoryProductsFilterParams): Promise<
 
   try {
     const res = await fetch(`${base.replace(/\/+$/, '')}/api/directory/products?${qs.toString()}`, {
-      next: { revalidate: 120 },
+      cache: 'no-store',
     });
     if (!res.ok) {
       return { products: [], pagination: { page: 1, limit: 24, totalItems: 0, totalPages: 1 } };

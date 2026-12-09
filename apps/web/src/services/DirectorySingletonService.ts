@@ -571,8 +571,8 @@ class DirectorySingletonService extends PublicApiSingleton {
     const response = await super.makeDefaultRequest<any>(
       `/api/directory/products?${params.toString()}`,
       {},
-      `directory-products-${params.toString()}`,
-      this.CACHE_TTL_MEDIUM
+      undefined,
+      0
     );
 
     if (!response.success) {
