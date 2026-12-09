@@ -73,11 +73,11 @@ export default function OrgGrowthTipCard({
   const categoryLabel = CATEGORY_LABELS[tip.category] ?? "Growth Tip";
 
   return (
-    <div className={`bg-gradient-to-br ${tip.gradient} rounded-2xl p-5 text-white shadow-sm transition-all duration-500`}>
+    <div className="bg-white border border-neutral-200 rounded-lg p-5 transition-colors duration-500">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <Icon className="w-5 h-5 text-white/90" />
-          <span className="text-xs font-semibold uppercase tracking-wide text-white/70">
+          <Icon className="w-5 h-5 text-neutral-700" />
+          <span className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
             {categoryLabel}
           </span>
         </div>
@@ -89,8 +89,8 @@ export default function OrgGrowthTipCard({
                 onClick={() => setCurrentIndex(i)}
                 className={`w-1.5 h-1.5 rounded-full transition-all ${
                   i === currentIndex % tips.length
-                    ? "bg-white w-4"
-                    : "bg-white/40 hover:bg-white/60"
+                    ? "bg-neutral-900 w-4"
+                    : "bg-neutral-300 hover:bg-neutral-400"
                 }`}
                 aria-label={`Tip ${i + 1}`}
               />
@@ -99,20 +99,20 @@ export default function OrgGrowthTipCard({
         )}
       </div>
 
-      <h3 className="font-semibold text-base mb-2 leading-snug">{tip.title}</h3>
-      <p className="text-sm text-white/80 mb-4 leading-relaxed">{tip.body}</p>
+      <h3 className="font-semibold text-base mb-2 leading-snug text-neutral-900">{tip.title}</h3>
+      <p className="text-sm text-neutral-600 mb-4 leading-relaxed">{tip.body}</p>
 
       <div className="flex items-center justify-between">
         <Link
           href={tip.ctaLink}
-          className="inline-flex items-center text-sm font-medium text-white hover:underline"
+          className="inline-flex items-center text-sm font-medium text-blue-600 hover:underline"
         >
           {tip.cta} <ArrowRight className="w-3.5 h-3.5 ml-1" />
         </Link>
         {tips.length > 1 && (
           <button
             onClick={() => setCurrentIndex((prev) => (prev + 1) % tips.length)}
-            className="inline-flex items-center text-xs text-white/60 hover:text-white transition-colors"
+            className="inline-flex items-center text-xs text-neutral-500 hover:text-neutral-900 transition-colors"
           >
             Next tip <ChevronRight className="w-3 h-3 ml-0.5" />
           </button>
