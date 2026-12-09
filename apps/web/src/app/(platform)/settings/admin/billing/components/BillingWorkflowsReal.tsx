@@ -292,12 +292,12 @@ export function BillingWorkflowsReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconAutomation size="1.2rem" color="blue" />
-                <Text size="xs" c="dimmed">Active Workflows</Text>
+                <Text size="xs" c="gray.7">Active Workflows</Text>
               </Group>
               <Text size="xl" fw={600}>
                 {activeWorkflows}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 of {totalWorkflows} total
               </Text>
             </Stack>
@@ -309,12 +309,12 @@ export function BillingWorkflowsReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconChartBar size="1.2rem" color="green" />
-                <Text size="xs" c="dimmed">Success Rate</Text>
+                <Text size="xs" c="gray.7">Success Rate</Text>
               </Group>
-              <Text size="xl" fw={600} c="green">
+              <Text size="xl" fw={600} c="green.8">
                 {averageSuccessRate}%
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 Average across all workflows
               </Text>
             </Stack>
@@ -326,12 +326,12 @@ export function BillingWorkflowsReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconAlertTriangle size="1.2rem" color="red" />
-                <Text size="xs" c="dimmed">Error Workflows</Text>
+                <Text size="xs" c="gray.7">Error Workflows</Text>
               </Group>
               <Text size="xl" fw={600} c="red">
                 {errorWorkflows}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 Require attention
               </Text>
             </Stack>
@@ -343,12 +343,12 @@ export function BillingWorkflowsReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconRefresh size="1.2rem" color="orange" />
-                <Text size="xs" c="dimmed">Total Runs</Text>
+                <Text size="xs" c="gray.7">Total Runs</Text>
               </Group>
               <Text size="xl" fw={600}>
                 {workflows.reduce((sum: number, rule: any) => sum + (rule.executionCount || 0), 0)}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 All time executions
               </Text>
             </Stack>
@@ -385,7 +385,7 @@ export function BillingWorkflowsReal({
                 <Table.Td>
                   <Stack gap="xs">
                     <Text size="sm" fw={500}>{rule.name}</Text>
-                    <Text size="xs" c="dimmed">{rule.description}</Text>
+                    <Text size="xs" c="gray.7">{rule.description}</Text>
                   </Stack>
                 </Table.Td>
                 <Table.Td>
@@ -466,7 +466,7 @@ export function BillingWorkflowsReal({
                     {activity.details}
                   </Text>
                 </Group>
-                <Text size="xs" c="dimmed">
+                <Text size="xs" c="gray.7">
                   {formatDate(activity.timestamp)}
                 </Text>
               </Stack>
@@ -525,7 +525,7 @@ export function BillingWorkflowsReal({
           <Text size="sm" fw={500}>
             {errorWorkflows} workflows have errors and need attention
           </Text>
-          <Text size="xs" c="dimmed" mt={2}>
+          <Text size="xs" c="gray.7" mt={2}>
             Review workflow configurations and retry failed executions
           </Text>
         </Alert>
@@ -553,18 +553,18 @@ export function BillingWorkflowsReal({
             
             <Stack gap="xs">
               <Text size="sm" fw={500}>Configuration</Text>
-              <Text size="xs" c="dimmed">Trigger: {selectedRule.trigger}</Text>
-              <Text size="xs" c="dimmed">Action: {selectedRule.action}</Text>
+              <Text size="xs" c="gray.7">Trigger: {selectedRule.trigger}</Text>
+              <Text size="xs" c="gray.7">Action: {selectedRule.action}</Text>
             </Stack>
             
             <Divider />
             
             <Stack gap="xs">
               <Text size="sm" fw={500}>Performance</Text>
-              <Text size="xs" c="dimmed">Success Rate: {selectedRule.successRate}%</Text>
-              <Text size="xs" c="dimmed">Total Runs: {selectedRule.totalRuns}</Text>
-              <Text size="xs" c="dimmed">Last Run: {selectedRule.lastRun ? formatDate(selectedRule.lastRun) : 'Never'}</Text>
-              <Text size="xs" c="dimmed">Next Run: {selectedRule.nextRun ? formatDate(selectedRule.nextRun) : 'Not scheduled'}</Text>
+              <Text size="xs" c="gray.7">Success Rate: {selectedRule.successRate}%</Text>
+              <Text size="xs" c="gray.7">Total Runs: {selectedRule.totalRuns}</Text>
+              <Text size="xs" c="gray.7">Last Run: {selectedRule.lastRun ? formatDate(selectedRule.lastRun) : 'Never'}</Text>
+              <Text size="xs" c="gray.7">Next Run: {selectedRule.nextRun ? formatDate(selectedRule.nextRun) : 'Not scheduled'}</Text>
             </Stack>
             
             <Group justify="flex-end" mt="md">

@@ -164,12 +164,12 @@ export function TenantRiskAssessment({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconShield size="1.2rem" color="red" />
-                <Text size="xs" c="dimmed">Critical Risk</Text>
+                <Text size="xs" c="gray.7">Critical Risk</Text>
               </Group>
               <Text size="xl" fw={600} c="red">
                 {riskStats?.critical || 0}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 {totalTenants > 0 ? Math.round(((riskStats?.critical || 0) / totalTenants) * 100) : 0}% of tenants
               </Text>
             </Stack>
@@ -181,12 +181,12 @@ export function TenantRiskAssessment({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconAlertTriangle size="1.2rem" color="orange" />
-                <Text size="xs" c="dimmed">High Risk</Text>
+                <Text size="xs" c="gray.7">High Risk</Text>
               </Group>
-              <Text size="xl" fw={600} c="orange">
+              <Text size="xl" fw={600} c="orange.8">
                 {riskStats?.high || 0}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 {totalTenants > 0 ? Math.round(((riskStats?.high || 0) / totalTenants) * 100) : 0}% of tenants
               </Text>
             </Stack>
@@ -198,12 +198,12 @@ export function TenantRiskAssessment({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconClock size="1.2rem" color="yellow" />
-                <Text size="xs" c="dimmed">Trial Expiring</Text>
+                <Text size="xs" c="gray.7">Trial Expiring</Text>
               </Group>
               <Text size="xl" fw={600} c="yellow">
                 {trialTenants}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 {totalTenants > 0 ? Math.round((trialTenants / totalTenants) * 100) : 0}% in trial
               </Text>
             </Stack>
@@ -215,12 +215,12 @@ export function TenantRiskAssessment({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconExclamationMark size="1.2rem" color="purple" />
-                <Text size="xs" c="dimmed">Manual Control</Text>
+                <Text size="xs" c="gray.7">Manual Control</Text>
               </Group>
               <Text size="xl" fw={600} c="purple">
                 {manualControlTenants}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 {totalTenants > 0 ? Math.round((manualControlTenants / totalTenants) * 100) : 0}% manual
               </Text>
             </Stack>
@@ -307,7 +307,7 @@ export function TenantRiskAssessment({
                       <Stack gap="xs">
                         <Text size="sm" fw={500}>{tenant.name}</Text>
                         {tenant.organization && (
-                          <Text size="xs" c="dimmed">{tenant.organization.name}</Text>
+                          <Text size="xs" c="gray.7">{tenant.organization.name}</Text>
                         )}
                       </Stack>
                     </Table.Td>
@@ -353,7 +353,7 @@ export function TenantRiskAssessment({
                           </Group>
                         ))}
                         {risks.length > 2 && (
-                          <Text size="xs" c="dimmed">
+                          <Text size="xs" c="gray.7">
                             +{risks.length - 2} more
                           </Text>
                         )}
@@ -378,7 +378,7 @@ export function TenantRiskAssessment({
             </Table.Tbody>
           </Table>
         ) : (
-          <Text size="sm" c="dimmed" ta="center" py="xl">
+          <Text size="sm" c="gray.7" ta="center" py="xl">
             No high-risk tenants found
           </Text>
         )}
@@ -390,7 +390,7 @@ export function TenantRiskAssessment({
           <Text size="sm" fw={500}>
             {riskStats?.critical || 0} critical risk tenants require immediate attention
           </Text>
-          <Text size="xs" c="dimmed" mt={2}>
+          <Text size="xs" c="gray.7" mt={2}>
             Review expired subscriptions and manual control tenants
           </Text>
         </Alert>
@@ -401,7 +401,7 @@ export function TenantRiskAssessment({
           <Text size="sm" fw={500}>
             {riskStats?.high || 0} high-risk tenants need monitoring
           </Text>
-          <Text size="xs" c="dimmed" mt={2}>
+          <Text size="xs" c="gray.7" mt={2}>
             Trial expirations and manual subscription controls
           </Text>
         </Alert>
@@ -417,7 +417,7 @@ export function TenantRiskAssessment({
                 <IconCheck size="1rem" color="green" />
                 <Text size="sm">Active</Text>
               </Group>
-              <Text size="lg" fw={600} c="green">{activeTenants}</Text>
+              <Text size="lg" fw={600} c="green.8">{activeTenants}</Text>
               <Progress value={totalTenants > 0 ? (activeTenants / totalTenants) * 100 : 0} color="green" />
             </Stack>
           </Grid.Col>

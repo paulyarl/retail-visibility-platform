@@ -155,7 +155,7 @@ export default function AllInvoicesTab() {
         {paginatedInvoices.length === 0 ? (
           <div className="text-center p-8">
             <IconReceipt size={48} color="gray" className="mx-auto mb-4" />
-            <Text size="lg" c="dimmed">
+            <Text size="lg" c="gray.7">
               {searchQuery ? 'No invoices found matching your search' : 'No invoices found'}
             </Text>
           </div>
@@ -244,31 +244,31 @@ export default function AllInvoicesTab() {
         {selectedInvoice && (
           <Stack gap="md">
             <Group>
-              <Text size="sm" c="dimmed">Invoice ID:</Text>
+              <Text size="sm" c="gray.7">Invoice ID:</Text>
               <Text size="sm" fw={500}>{selectedInvoice.id}</Text>
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Type:</Text>
+              <Text size="sm" c="gray.7">Type:</Text>
               {getTypeBadge(selectedInvoice.isManual)}
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Tenant:</Text>
+              <Text size="sm" c="gray.7">Tenant:</Text>
               <Text size="sm" fw={500}>{selectedInvoice.tenantName}</Text>
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Tier:</Text>
+              <Text size="sm" c="gray.7">Tier:</Text>
               <Text size="sm">{selectedInvoice.tier}</Text>
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Amount:</Text>
+              <Text size="sm" c="gray.7">Amount:</Text>
               <Text size="sm" fw={500}>${(selectedInvoice.amountCents / 100).toFixed(2)}</Text>
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Status:</Text>
+              <Text size="sm" c="gray.7">Status:</Text>
               {getStatusBadge(selectedInvoice.status)}
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Billing Period:</Text>
+              <Text size="sm" c="gray.7">Billing Period:</Text>
               <Text size="sm">
                 {new Date(selectedInvoice.billingPeriodStart).toLocaleDateString()} - {' '}
                 {new Date(selectedInvoice.billingPeriodEnd).toLocaleDateString()}
@@ -276,29 +276,29 @@ export default function AllInvoicesTab() {
             </Group>
             {selectedInvoice.dueDate && (
               <Group>
-                <Text size="sm" c="dimmed">Due Date:</Text>
+                <Text size="sm" c="gray.7">Due Date:</Text>
                 <Text size="sm">{new Date(selectedInvoice.dueDate).toLocaleDateString()}</Text>
               </Group>
             )}
             {selectedInvoice.paidAt && (
               <Group>
-                <Text size="sm" c="dimmed">Paid At:</Text>
+                <Text size="sm" c="gray.7">Paid At:</Text>
                 <Text size="sm">{new Date(selectedInvoice.paidAt).toLocaleString()}</Text>
               </Group>
             )}
             {selectedInvoice.paymentInstructions && (
               <div>
-                <Text size="sm" c="dimmed">Payment Instructions:</Text>
+                <Text size="sm" c="gray.7">Payment Instructions:</Text>
                 <Text size="sm">{selectedInvoice.paymentInstructions}</Text>
               </div>
             )}
             <Group>
-              <Text size="sm" c="dimmed">Created:</Text>
+              <Text size="sm" c="gray.7">Created:</Text>
               <Text size="sm">{new Date(selectedInvoice.createdAt).toLocaleString()}</Text>
             </Group>
             {selectedInvoice.updatedAt && (
               <Group>
-                <Text size="sm" c="dimmed">Updated:</Text>
+                <Text size="sm" c="gray.7">Updated:</Text>
                 <Text size="sm">{new Date(selectedInvoice.updatedAt).toLocaleString()}</Text>
               </Group>
             )}
@@ -318,7 +318,7 @@ export default function AllInvoicesTab() {
                       <Group gap="xs">
                         {getStatusBadge(payment.status)}
                         {payment.transactionId && (
-                          <Text size="xs" c="dimmed">
+                          <Text size="xs" c="gray.7">
                             ID: {payment.transactionId}
                           </Text>
                         )}

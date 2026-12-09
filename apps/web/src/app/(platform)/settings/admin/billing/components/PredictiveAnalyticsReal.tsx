@@ -240,12 +240,12 @@ export function PredictiveAnalyticsReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconBrain size="1.2rem" color="blue" />
-                <Text size="xs" c="dimmed">Active Predictions</Text>
+                <Text size="xs" c="gray.7">Active Predictions</Text>
               </Group>
               <Text size="xl" fw={600}>
                 {predictions.length}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 AI-generated insights
               </Text>
             </Stack>
@@ -257,12 +257,12 @@ export function PredictiveAnalyticsReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconTarget size="1.2rem" color="green" />
-                <Text size="xs" c="dimmed">Avg Confidence</Text>
+                <Text size="xs" c="gray.7">Avg Confidence</Text>
               </Group>
-              <Text size="xl" fw={600} c="green">
+              <Text size="xl" fw={600} c="green.8">
                 {Math.round(predictions.reduce((sum, p) => sum + p.confidence, 0) / predictions.length)}%
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 Model accuracy
               </Text>
             </Stack>
@@ -274,12 +274,12 @@ export function PredictiveAnalyticsReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconTrendingUp size="1.2rem" color="orange" />
-                <Text size="xs" c="dimmed">Revenue Forecast</Text>
+                <Text size="xs" c="gray.7">Revenue Forecast</Text>
               </Group>
-              <Text size="xl" fw={600} c="orange">
+              <Text size="xl" fw={600} c="orange.8">
                 {formatCurrency(45770)}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 Next 30 days
               </Text>
             </Stack>
@@ -291,12 +291,12 @@ export function PredictiveAnalyticsReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconAlertTriangle size="1.2rem" color="red" />
-                <Text size="xs" c="dimmed">High Impact</Text>
+                <Text size="xs" c="gray.7">High Impact</Text>
               </Group>
               <Text size="xl" fw={600} c="red">
                 {predictions.filter(p => p.impact === 'high').length}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 Require attention
               </Text>
             </Stack>
@@ -345,7 +345,7 @@ export function PredictiveAnalyticsReal({
                 <Table.Td>
                   <Stack gap="xs">
                     <Text size="sm" fw={500}>{prediction.title}</Text>
-                    <Text size="xs" c="dimmed">{prediction.description}</Text>
+                    <Text size="xs" c="gray.7">{prediction.description}</Text>
                   </Stack>
                 </Table.Td>
                 <Table.Td>
@@ -422,26 +422,26 @@ export function PredictiveAnalyticsReal({
                   </Group>
                   <Group justify="space-between">
                     <Stack gap="xs">
-                      <Text size="xs" c="dimmed">Current</Text>
+                      <Text size="xs" c="gray.7">Current</Text>
                       <Text size="lg" fw={600}>
                         {metric.name.includes('Revenue') ? formatCurrency(metric.current) : metric.current}
                       </Text>
                     </Stack>
                     <Stack gap="xs" align="center">
                       <IconTrendingUp size="1rem" color="green" />
-                      <Text size="sm" c="green" fw={600}>
+                      <Text size="sm" c="green.8" fw={600}>
                         {formatPercent(metric.change)}
                       </Text>
                     </Stack>
                     <Stack gap="xs" align="flex-end">
-                      <Text size="xs" c="dimmed">Predicted</Text>
+                      <Text size="xs" c="gray.7">Predicted</Text>
                       <Text size="lg" fw={600} c="blue">
                         {metric.name.includes('Revenue') ? formatCurrency(metric.predicted) : metric.predicted}
                       </Text>
                     </Stack>
                   </Group>
                   <Group justify="space-between">
-                    <Text size="xs" c="dimmed">Accuracy: {metric.accuracy}%</Text>
+                    <Text size="xs" c="gray.7">Accuracy: {metric.accuracy}%</Text>
                     <Progress value={metric.accuracy} size="xs" w={60} />
                   </Group>
                 </Stack>
@@ -456,7 +456,7 @@ export function PredictiveAnalyticsReal({
         <Text size="lg" fw={500} mb="md">Revenue Trend Analysis</Text>
         <Stack gap="md">
           <Group justify="space-between">
-            <Text size="sm" c="dimmed">Historical vs. Predicted Revenue</Text>
+            <Text size="sm" c="gray.7">Historical vs. Predicted Revenue</Text>
             <Group gap="xs">
               <Badge size="sm" color="blue" variant="light">Actual</Badge>
               <Badge size="sm" color="green" variant="light">Predicted</Badge>
@@ -488,7 +488,7 @@ export function PredictiveAnalyticsReal({
         <Text size="lg" fw={500} mb="md">Tenant Growth Projection</Text>
         <Stack gap="md">
           <Group justify="space-between">
-            <Text size="sm" c="dimmed">Subscription Status Forecast</Text>
+            <Text size="sm" c="gray.7">Subscription Status Forecast</Text>
             <Group gap="xs">
               <Badge size="sm" color="green" variant="light">Active</Badge>
               <Badge size="sm" color="yellow" variant="light">Trial</Badge>
@@ -529,21 +529,21 @@ export function PredictiveAnalyticsReal({
         <Stack gap="md">
           <Alert color="blue" icon={<IconInfoCircle size="1rem" />}>
             <Text size="sm" fw={500}>Revenue Growth Opportunity</Text>
-            <Text size="xs" c="dimmed" mt={2}>
+            <Text size="xs" c="gray.7" mt={2}>
               Focus on converting 2 trial tenants to professional tier for projected $398 monthly increase
             </Text>
           </Alert>
 
           <Alert color="orange" icon={<IconAlertTriangle size="1rem" />}>
             <Text size="sm" fw={500}>Churn Risk Mitigation</Text>
-            <Text size="xs" c="dimmed" mt={2}>
+            <Text size="xs" c="gray.7" mt={2}>
               3 expired subscriptions show high churn risk - proactive outreach recommended
             </Text>
           </Alert>
 
           <Alert color="green" icon={<IconTrendingUp size="1rem" />}>
             <Text size="sm" fw={500}>Payment Health Improving</Text>
-            <Text size="xs" c="dimmed" mt={2}>
+            <Text size="xs" c="gray.7" mt={2}>
               Payment success rate predicted to improve from 88% to 91% with updated payment methods
             </Text>
           </Alert>
@@ -572,10 +572,10 @@ export function PredictiveAnalyticsReal({
             
             <Stack gap="xs">
               <Text size="sm" fw={500}>Prediction Details</Text>
-              <Text size="xs" c="dimmed">Type: {selectedPrediction.type.replace('_', ' ')}</Text>
-              <Text size="xs" c="dimmed">Confidence: {selectedPrediction.confidence}%</Text>
-              <Text size="xs" c="dimmed">Timeframe: {selectedPrediction.timeframe}</Text>
-              <Text size="xs" c="dimmed">Trend: {selectedPrediction.trend}</Text>
+              <Text size="xs" c="gray.7">Type: {selectedPrediction.type.replace('_', ' ')}</Text>
+              <Text size="xs" c="gray.7">Confidence: {selectedPrediction.confidence}%</Text>
+              <Text size="xs" c="gray.7">Timeframe: {selectedPrediction.timeframe}</Text>
+              <Text size="xs" c="gray.7">Trend: {selectedPrediction.trend}</Text>
             </Stack>
             
             <Divider />

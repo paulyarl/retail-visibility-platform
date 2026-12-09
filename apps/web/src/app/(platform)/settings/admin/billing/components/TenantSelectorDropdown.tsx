@@ -86,7 +86,7 @@ export function TenantSelectorDropdown({
             {tenant.name}
           </Text>
           <Group gap={4} wrap="nowrap">
-            <Text size="xs" c="dimmed">
+            <Text size="xs" c="gray.7">
               {tenant.id}
             </Text>
             <Badge size="xs" color={statusColor} variant="light">
@@ -121,19 +121,19 @@ export function TenantSelectorDropdown({
           <Group justify="space-between" align="center">
             <Group gap="lg">
               <div>
-                <Text size="xs" c="dimmed">Total Tenants</Text>
+                <Text size="xs" c="gray.7">Total Tenants</Text>
                 <Text size="lg" fw={600}>{platformStats.totalTenants}</Text>
               </div>
               <div>
-                <Text size="xs" c="dimmed">Active</Text>
-                <Text size="lg" fw={600} c="green">{platformStats.activeTenants}</Text>
+                <Text size="xs" c="gray.7">Active</Text>
+                <Text size="lg" fw={600} c="green.8">{platformStats.activeTenants}</Text>
               </div>
               <div>
-                <Text size="xs" c="dimmed">Platform MRR</Text>
+                <Text size="xs" c="gray.7">Platform MRR</Text>
                 <Text size="lg" fw={600} c="blue">${platformStats.totalMRR.toLocaleString()}</Text>
               </div>
               <div>
-                <Text size="xs" c="dimmed">Avg Health</Text>
+                <Text size="xs" c="gray.7">Avg Health</Text>
                 <Text size="lg" fw={600} c={platformStats.avgHealthScore >= 80 ? 'green' : platformStats.avgHealthScore >= 60 ? 'yellow' : 'red'}>
                   {platformStats.avgHealthScore}%
                 </Text>
@@ -194,12 +194,12 @@ export function TenantSelectorDropdown({
               <Text size="lg" fw={600}>
                 {selectedTenantData.name}
               </Text>
-              <Text size="sm" c="dimmed" mb="sm">
+              <Text size="sm" c="gray.7" mb="sm">
                 {selectedTenantData.id}
               </Text>
               <Group gap="md" wrap="wrap">
                 <Group gap={4}>
-                  <Text size="xs" c="dimmed">Status:</Text>
+                  <Text size="xs" c="gray.7">Status:</Text>
                   <Badge 
                     size="xs" 
                     color={selectedTenantData.subscriptionStatus === 'active' ? 'green' : 
@@ -211,17 +211,17 @@ export function TenantSelectorDropdown({
                   </Badge>
                 </Group>
                 <Group gap={4}>
-                  <Text size="xs" c="dimmed">Tier:</Text>
+                  <Text size="xs" c="gray.7">Tier:</Text>
                   <Badge size="xs" color="blue" variant="light">
                     {selectedTenantData.subscriptionTier || 'discovery'}
                   </Badge>
                 </Group>
                 <Group gap={4}>
-                  <Text size="xs" c="dimmed">Users:</Text>
+                  <Text size="xs" c="gray.7">Users:</Text>
                   <Text size="xs" fw={500}>{selectedTenantData._count?.user_tenants || 0}</Text>
                 </Group>
                 <Group gap={4}>
-                  <Text size="xs" c="dimmed">Products:</Text>
+                  <Text size="xs" c="gray.7">Products:</Text>
                   <Text size="xs" fw={500}>{selectedTenantData._count?.inventory_items || 0}</Text>
                 </Group>
               </Group>

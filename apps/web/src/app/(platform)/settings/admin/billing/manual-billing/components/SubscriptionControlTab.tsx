@@ -486,7 +486,7 @@ export default function SubscriptionControlTab() {
         {paginatedTenants.length === 0 ? (
           <div className="text-center p-8">
             <IconSettings size={48} color="gray" className="mx-auto mb-4" />
-            <Text size="lg" c="dimmed">
+            <Text size="lg" c="gray.7">
               {searchQuery ? 'No tenants found matching your search' : 'No tenants found'}
             </Text>
           </div>
@@ -509,7 +509,7 @@ export default function SubscriptionControlTab() {
                   <Table.Td>
                     <div>
                       <Text size="sm" fw={500}>{tenant.name}</Text>
-                      <Text size="xs" c="dimmed">{tenant.id}</Text>
+                      <Text size="xs" c="gray.7">{tenant.id}</Text>
                     </div>
                   </Table.Td>
                   <Table.Td>
@@ -526,7 +526,7 @@ export default function SubscriptionControlTab() {
                       }
                     </Text>
                     {tenant.effectiveExpiresAt && (
-                      <Text size="xs" c="dimmed" mt={2}>
+                      <Text size="xs" c="gray.7" mt={2}>
                         {getTimeRemaining(tenant.effectiveExpiresAt)}
                         {tenant.effectiveExpiresType === 'manual' && (
                           <Text span c="blue" ml={4}>
@@ -552,7 +552,7 @@ export default function SubscriptionControlTab() {
                       }
                     </Text>
                     {tenant.manualSubscriptionExpiresAt && (
-                      <Text size="xs" c="dimmed" mt={2}>
+                      <Text size="xs" c="gray.7" mt={2}>
                         {getTimeRemaining(tenant.manualSubscriptionExpiresAt)}
                       </Text>
                     )}
@@ -594,17 +594,17 @@ export default function SubscriptionControlTab() {
           <form onSubmit={controlForm.onSubmit(handleUpdateControl)}>
             <Stack gap="md">
               <Group>
-                <Text size="sm" c="dimmed">Tenant:</Text>
+                <Text size="sm" c="gray.7">Tenant:</Text>
                 <Text size="sm" fw={500}>{selectedTenant.name}</Text>
               </Group>
               
               <Group>
-                <Text size="sm" c="dimmed">Current Status:</Text>
+                <Text size="sm" c="gray.7">Current Status:</Text>
                 {getStatusBadge((selectedTenant as any).subscriptionStatus || 'unknown')}
               </Group>
               
               <Group>
-                <Text size="sm" c="dimmed">Current Tier:</Text>
+                <Text size="sm" c="gray.7">Current Tier:</Text>
                 <Text size="sm">{(selectedTenant as any).subscriptionTier || 'unknown'}</Text>
               </Group>
 
@@ -684,7 +684,7 @@ export default function SubscriptionControlTab() {
                             }}
                           />
                         </Group>
-                        <Text size="xs" c="dimmed" mt={4}>
+                        <Text size="xs" c="gray.7" mt={4}>
                           Selected: {controlForm.values.expiresAt ? new Date(controlForm.values.expiresAt).toLocaleDateString() : 'No date selected'}
                         </Text>
                       </>
@@ -822,7 +822,7 @@ export default function SubscriptionControlTab() {
                             }}
                           />
                         </Group>
-                        <Text size="xs" c="dimmed" mt={4}>
+                        <Text size="xs" c="gray.7" mt={4}>
                           Selected: {addControlForm.values.expiresAt.toLocaleDateString()}
                         </Text>
                       </>
@@ -873,7 +873,7 @@ export default function SubscriptionControlTab() {
 
           <Card padding="md" withBorder>
             <Group justify="space-between">
-              <Text size="sm" c="dimmed">Legacy Tenants Found:</Text>
+              <Text size="sm" c="gray.7">Legacy Tenants Found:</Text>
               <Badge size="lg" color="yellow">
                 {tenants.filter(tenant => 
                   tenant.subscriptionStatus === 'active' && 

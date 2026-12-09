@@ -611,34 +611,34 @@ export default function ManualInvoicesTab() {
         {selectedInvoice && (
           <Stack gap="md">
             <Group>
-              <Text size="sm" c="dimmed">Invoice ID:</Text>
+              <Text size="sm" c="gray.7">Invoice ID:</Text>
               <Text size="sm" fw={500}>{selectedInvoice.id}</Text>
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Tenant:</Text>
+              <Text size="sm" c="gray.7">Tenant:</Text>
               <Text size="sm" fw={500}>{selectedInvoice.tenantName}</Text>
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Amount:</Text>
+              <Text size="sm" c="gray.7">Amount:</Text>
               <Text size="sm" fw={500}>${(selectedInvoice.amountCents / 100).toFixed(2)}</Text>
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Status:</Text>
+              <Text size="sm" c="gray.7">Status:</Text>
               {getStatusBadge(selectedInvoice.status)}
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Created:</Text>
+              <Text size="sm" c="gray.7">Created:</Text>
               <Text size="sm">{new Date(selectedInvoice.createdAt).toLocaleString()}</Text>
             </Group>
             {selectedInvoice.paidAt && (
               <Group>
-                <Text size="sm" c="dimmed">Paid At:</Text>
+                <Text size="sm" c="gray.7">Paid At:</Text>
                 <Text size="sm">{new Date(selectedInvoice.paidAt).toLocaleString()}</Text>
               </Group>
             )}
             {selectedInvoice.paymentInstructions && (
               <div>
-                <Text size="sm" c="dimmed">Payment Instructions:</Text>
+                <Text size="sm" c="gray.7">Payment Instructions:</Text>
                 <Text size="sm">{selectedInvoice.paymentInstructions}</Text>
               </div>
             )}

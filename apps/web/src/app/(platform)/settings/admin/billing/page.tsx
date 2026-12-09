@@ -252,7 +252,7 @@ export default function AdminBillingPage() {
               <Group justify="space-between" mb="md">
                 <div>
                   <Text fw={600} size="lg">Tenant Capacity</Text>
-                  <Text c="dimmed" size="sm">Platform utilization</Text>
+                  <Text c="gray.7" size="sm">Platform utilization</Text>
                 </div>
                 <MantineBadge color={stats.totalTenants > 800 ? 'red' : stats.totalTenants > 500 ? 'orange' : 'green'} variant="light">
                   {stats.totalTenants > 800 ? "High" : stats.totalTenants > 500 ? "Medium" : "Healthy"}
@@ -261,7 +261,7 @@ export default function AdminBillingPage() {
               <Group align="flex-end" mb="md">
                 <div>
                   <Text size="xl" fw={700} c="primary">{stats.totalTenants}</Text>
-                  <Text c="dimmed" size="sm">of 1,000 capacity</Text>
+                  <Text c="gray.7" size="sm">of 1,000 capacity</Text>
                 </div>
                 <RingProgress size={60} thickness={8}
                   sections={[{ value: Math.min((stats.totalTenants / 1000) * 100, 100), color: stats.totalTenants > 800 ? 'red' : stats.totalTenants > 500 ? 'orange' : 'green' }]}
@@ -269,8 +269,8 @@ export default function AdminBillingPage() {
                 />
               </Group>
               <Group justify="space-between">
-                <Text size="xs" c="dimmed">{1000 - stats.totalTenants} slots available</Text>
-                <Text size="xs" c="dimmed">{stats.totalTenants} active</Text>
+                <Text size="xs" c="gray.7">{1000 - stats.totalTenants} slots available</Text>
+                <Text size="xs" c="gray.7">{stats.totalTenants} active</Text>
               </Group>
             </Card.Section>
           </Card>
@@ -280,14 +280,14 @@ export default function AdminBillingPage() {
               <Group justify="space-between" mb="md">
                 <div>
                   <Text fw={600} size="lg">Search Results</Text>
-                  <Text c="dimmed" size="sm">Filter effectiveness</Text>
+                  <Text c="gray.7" size="sm">Filter effectiveness</Text>
                 </div>
                 <MantineBadge color={searchQuery ? 'blue' : 'gray'} variant="light">{searchQuery ? "Filtered" : "All"}</MantineBadge>
               </Group>
               <Group align="flex-end" mb="md">
                 <div>
                   <Text size="xl" fw={700} c="primary">{stats.filteredCount}</Text>
-                  <Text c="dimmed" size="sm">of {stats.totalTenants} total</Text>
+                  <Text c="gray.7" size="sm">of {stats.totalTenants} total</Text>
                 </div>
                 <RingProgress size={60} thickness={8}
                   sections={[{ value: stats.totalTenants > 0 ? (stats.filteredCount / stats.totalTenants) * 100 : 0, color: 'blue' }]}
@@ -295,8 +295,8 @@ export default function AdminBillingPage() {
                 />
               </Group>
               <Group justify="space-between">
-                <Text size="xs" c="dimmed">{searchQuery ? 'Active search' : 'No filters'}</Text>
-                <Text size="xs" c="dimmed">{stats.totalTenants - stats.filteredCount} hidden</Text>
+                <Text size="xs" c="gray.7">{searchQuery ? 'Active search' : 'No filters'}</Text>
+                <Text size="xs" c="gray.7">{stats.totalTenants - stats.filteredCount} hidden</Text>
               </Group>
             </Card.Section>
           </Card>
@@ -306,22 +306,22 @@ export default function AdminBillingPage() {
               <Group justify="space-between" mb="md">
                 <div>
                   <Text fw={600} size="lg">Tier Overview</Text>
-                  <Text c="dimmed" size="sm">Subscription tiers</Text>
+                  <Text c="gray.7" size="sm">Subscription tiers</Text>
                 </div>
                 <MantineBadge color="green" variant="light">All Active</MantineBadge>
               </Group>
               <Group align="flex-end" mb="md">
                 <div>
                   <Text size="xl" fw={700} c="primary">{tiers.length}</Text>
-                  <Text c="dimmed" size="sm">configured tiers</Text>
+                  <Text c="gray.7" size="sm">configured tiers</Text>
                 </div>
                 <RingProgress size={60} thickness={8} sections={[{ value: 100, color: 'green' }]}
                   label={<Text ta="center" fz="xs" fw={600}>100%</Text>}
                 />
               </Group>
               <Group justify="space-between">
-                <Text size="xs" c="dimmed">Platform ready</Text>
-                <Text size="xs" c="dimmed">{tiers.length} tiers</Text>
+                <Text size="xs" c="gray.7">Platform ready</Text>
+                <Text size="xs" c="gray.7">{tiers.length} tiers</Text>
               </Group>
             </Card.Section>
           </Card>

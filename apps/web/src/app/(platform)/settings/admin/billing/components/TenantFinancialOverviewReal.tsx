@@ -245,13 +245,13 @@ export function TenantFinancialOverviewReal({
               <Stack gap="xs">
                 <Group gap="xs">
                   <IconCoin size="1rem" color="blue" />
-                  <Text size="xs" c="dimmed">Total Revenue</Text>
+                  <Text size="xs" c="gray.7">Total Revenue</Text>
                 </Group>
                 <Text size="xl" fw={600}>{formatCurrency(metrics.totalRevenue)}</Text>
                 {metrics.revenueGrowth > 0 && (
                   <Group gap="xs">
                     {getTrendIcon('up')}
-                    <Text size="xs" c="green">{formatPercent(metrics.revenueGrowth)}</Text>
+                    <Text size="xs" c="green.8">{formatPercent(metrics.revenueGrowth)}</Text>
                   </Group>
                 )}
               </Stack>
@@ -262,10 +262,10 @@ export function TenantFinancialOverviewReal({
               <Stack gap="xs">
                 <Group gap="xs">
                   <IconUsers size="1rem" color="green" />
-                  <Text size="xs" c="dimmed">Active Users</Text>
+                  <Text size="xs" c="gray.7">Active Users</Text>
                 </Group>
                 <Text size="xl" fw={600}>{metrics.activeUsers}</Text>
-                <Text size="xs" c="dimmed">
+                <Text size="xs" c="gray.7">
                   of {metrics.totalUsers} total users
                 </Text>
               </Stack>
@@ -280,14 +280,14 @@ export function TenantFinancialOverviewReal({
               <Stack gap="md">
                 <Group justify="space-between">
                   <Text size="sm" fw={600}>Usage</Text>
-                  <Text size="xs" c="dimmed">{formatPercent(metrics.usagePercentage)}</Text>
+                  <Text size="xs" c="gray.7">{formatPercent(metrics.usagePercentage)}</Text>
                 </Group>
                 <Progress 
                   value={metrics.usagePercentage} 
                   color={metrics.usagePercentage > 80 ? 'orange' : metrics.usagePercentage > 60 ? 'yellow' : 'green'}
                   size="md"
                 />
-                <Text size="xs" c="dimmed">
+                <Text size="xs" c="gray.7">
                   {metrics.activeUsers} of {metrics.tierLimit?.users || 3} users used
                 </Text>
               </Stack>
@@ -298,14 +298,14 @@ export function TenantFinancialOverviewReal({
               <Stack gap="md">
                 <Group justify="space-between">
                   <Text size="sm" fw={600}>Payment Success Rate</Text>
-                  <Text size="xs" c="dimmed">{formatPercent(metrics.successRate)}</Text>
+                  <Text size="xs" c="gray.7">{formatPercent(metrics.successRate)}</Text>
                 </Group>
                 <Progress 
                   value={metrics.successRate} 
                   color={metrics.successRate >= 90 ? 'green' : metrics.successRate >= 70 ? 'yellow' : 'red'}
                   size="md"
                 />
-                <Text size="xs" c="dimmed">
+                <Text size="xs" c="gray.7">
                   {tenantInvoices.filter(i => i.status === 'paid').length} of {tenantInvoices.length} invoices paid
                 </Text>
               </Stack>
@@ -345,7 +345,7 @@ export function TenantFinancialOverviewReal({
                         </Badge>
                       </Group>
                       <Text size="sm" fw={500}>{transaction.description}</Text>
-                      <Text size="xs" c="dimmed">{transaction.date}</Text>
+                      <Text size="xs" c="gray.7">{transaction.date}</Text>
                     </div>
                     <Text size="lg" fw={600} c={transaction.type === 'payment' ? 'green' : 'blue'}>
                       {transaction.type === 'payment' ? '+' : '-'}{formatCurrency(transaction.amount)}
@@ -353,7 +353,7 @@ export function TenantFinancialOverviewReal({
                   </Group>
                 </Card>
               )) : (
-                <Text size="sm" c="dimmed" ta="center" py="xl">
+                <Text size="sm" c="gray.7" ta="center" py="xl">
                   No recent transactions found
                 </Text>
               )}

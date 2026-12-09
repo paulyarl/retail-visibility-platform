@@ -202,7 +202,7 @@ export function AccountHealthCardWorking({
         <Group justify="space-between" align="center">
           <div>
             <Text size="md" fw={600}>Account Health</Text>
-            <Text size="sm" c="dimmed">{tenantName}</Text>
+            <Text size="sm" c="gray.7">{tenantName}</Text>
           </div>
           <Group gap="sm">
             <ActionIcon 
@@ -231,7 +231,7 @@ export function AccountHealthCardWorking({
             <Text size="xl" fw={600} c={getHealthColor(healthMetrics.overallScore)}>
               {healthMetrics.overallScore}
             </Text>
-            <Text size="xs" c="dimmed">Health Score</Text>
+            <Text size="xs" c="gray.7">Health Score</Text>
           </div>
         </Group>
 
@@ -262,7 +262,7 @@ export function AccountHealthCardWorking({
                 color={getHealthColor(healthMetrics.paymentHealth.score)}
                 size="xs"
               />
-              <Text size="xs" c="dimmed" mt="xs">
+              <Text size="xs" c="gray.7" mt="xs">
                 {healthMetrics.paymentHealth.successRate}% success rate • {healthMetrics.paymentHealth.failedPayments} failed payments
               </Text>
             </div>
@@ -283,7 +283,7 @@ export function AccountHealthCardWorking({
                 color={getHealthColor(healthMetrics.subscriptionHealth.score)}
                 size="xs"
               />
-              <Text size="xs" c="dimmed" mt="xs">
+              <Text size="xs" c="gray.7" mt="xs">
                 {healthMetrics.subscriptionHealth.tier} tier • {healthMetrics.subscriptionHealth.daysUntilExpiry} days until expiry
               </Text>
             </div>
@@ -304,7 +304,7 @@ export function AccountHealthCardWorking({
                 color={getHealthColor(healthMetrics.usageHealth.score)}
                 size="xs"
               />
-              <Text size="xs" c="dimmed" mt="xs">
+              <Text size="xs" c="gray.7" mt="xs">
                 {healthMetrics.usageHealth.utilizationRate}% utilization • {formatStorage(healthMetrics.usageHealth.storageUsed)} of {formatStorage(healthMetrics.usageHealth.storageLimit)} used
               </Text>
             </div>
@@ -325,7 +325,7 @@ export function AccountHealthCardWorking({
                 color={getHealthColor(healthMetrics.engagementHealth.score)}
                 size="xs"
               />
-              <Text size="xs" c="dimmed" mt="xs">
+              <Text size="xs" c="gray.7" mt="xs">
                 {healthMetrics.engagementHealth.featureAdoption}% feature adoption • {healthMetrics.engagementHealth.supportTickets} support tickets
               </Text>
             </div>
@@ -348,7 +348,7 @@ export function AccountHealthCardWorking({
                           {factor.severity}
                         </Badge>
                       </Group>
-                      <Text size="xs" c="dimmed" mt="xs">{factor.description}</Text>
+                      <Text size="xs" c="gray.7" mt="xs">{factor.description}</Text>
                       <Text size="xs" c="blue" mt="xs">
                         <strong>Recommendation:</strong> {factor.recommendation}
                       </Text>

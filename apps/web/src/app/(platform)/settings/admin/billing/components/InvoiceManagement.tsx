@@ -276,7 +276,7 @@ export function InvoiceManagement({
         <Group justify="space-between" align="center">
           <div>
             <Text size="lg" fw={"600"}>Invoice Management</Text>
-            <Text size="sm" c="dimmed">Manage and monitor all platform invoices</Text>
+            <Text size="sm" c="gray.7">Manage and monitor all platform invoices</Text>
           </div>
           <Group gap="sm">
             <Button
@@ -304,7 +304,7 @@ export function InvoiceManagement({
         <Grid.Col span={{ base: 12, md: 2 }}>
           <Card withBorder padding="lg" radius="md">
             <Stack gap="xs">
-              <Text size="xs" c="dimmed">Total Invoices</Text>
+              <Text size="xs" c="gray.7">Total Invoices</Text>
               <Text size="xl" fw={"600"}>{stats.totalInvoices}</Text>
             </Stack>
           </Card>
@@ -312,7 +312,7 @@ export function InvoiceManagement({
         <Grid.Col span={{ base: 12, md: 2 }}>
           <Card withBorder padding="lg" radius="md">
             <Stack gap="xs">
-              <Text size="xs" c="dimmed">Total Amount</Text>
+              <Text size="xs" c="gray.7">Total Amount</Text>
               <Text size="xl" fw={"600"}>{formatCurrency(stats.totalAmount)}</Text>
             </Stack>
           </Card>
@@ -320,15 +320,15 @@ export function InvoiceManagement({
         <Grid.Col span={{ base: 12, md: 2 }}>
           <Card withBorder padding="lg" radius="md">
             <Stack gap="xs">
-              <Text size="xs" c="dimmed">Paid Amount</Text>
-              <Text size="xl" fw={"600"} c="green">{formatCurrency(stats.paidAmount)}</Text>
+              <Text size="xs" c="gray.7">Paid Amount</Text>
+              <Text size="xl" fw={"600"} c="green.8">{formatCurrency(stats.paidAmount)}</Text>
             </Stack>
           </Card>
         </Grid.Col>
         <Grid.Col span={{ base: 12, md: 2 }}>
           <Card withBorder padding="lg" radius="md">
             <Stack gap="xs">
-              <Text size="xs" c="dimmed">Pending Amount</Text>
+              <Text size="xs" c="gray.7">Pending Amount</Text>
               <Text size="xl" fw={"600"} c="blue">{formatCurrency(stats.pendingAmount)}</Text>
             </Stack>
           </Card>
@@ -336,7 +336,7 @@ export function InvoiceManagement({
         <Grid.Col span={{ base: 12, md: 2 }}>
           <Card withBorder padding="lg" radius="md">
             <Stack gap="xs">
-              <Text size="xs" c="dimmed">Failed Amount</Text>
+              <Text size="xs" c="gray.7">Failed Amount</Text>
               <Text size="xl" fw={"600"} c="red">{formatCurrency(stats.failedAmount)}</Text>
             </Stack>
           </Card>
@@ -344,8 +344,8 @@ export function InvoiceManagement({
         <Grid.Col span={{ base: 12, md: 2 }}>
           <Card withBorder padding="lg" radius="md">
             <Stack gap="xs">
-              <Text size="xs" c="dimmed">Overdue</Text>
-              <Text size="xl" fw={"600"} c="orange">{stats.overdueCount}</Text>
+              <Text size="xs" c="gray.7">Overdue</Text>
+              <Text size="xl" fw={"600"} c="orange.8">{stats.overdueCount}</Text>
             </Stack>
           </Card>
         </Grid.Col>
@@ -357,15 +357,15 @@ export function InvoiceManagement({
           <Text size="md" fw={"600"}>Revenue Performance</Text>
           <Group justify="space-between">
             <div>
-              <Text size="sm" c="dimmed">This Month</Text>
+              <Text size="sm" c="gray.7">This Month</Text>
               <Text size="lg" fw={"600"}>{formatCurrency(stats.thisMonthRevenue)}</Text>
             </div>
             <div>
-              <Text size="sm" c="dimmed">Last Month</Text>
+              <Text size="sm" c="gray.7">Last Month</Text>
               <Text size="lg" fw={"600"}>{formatCurrency(stats.lastMonthRevenue)}</Text>
             </div>
             <div>
-              <Text size="sm" c="dimmed">Growth</Text>
+              <Text size="sm" c="gray.7">Growth</Text>
               <Text size="lg" fw={"600"} c={revenueGrowth >= 0 ? 'green' : 'red'}>
                 {revenueGrowth >= 0 ? '+' : ''}{revenueGrowth.toFixed(1)}%
               </Text>
@@ -494,7 +494,7 @@ export function InvoiceManagement({
                 <Table.Td>
                   <Stack gap={0}>
                     <Text size="sm" fw={"500"}>{invoice.invoiceNumber || invoice.id}</Text>
-                  <Text size="xs" c="dimmed">
+                  <Text size="xs" c="gray.7">
                     Created {new Date(invoice.createdAt || invoice.created_at || '').toLocaleDateString()}
                   </Text>
                 </Stack>
@@ -577,11 +577,11 @@ export function InvoiceManagement({
           <Stack gap="md">
             <Group justify="space-between">
               <div>
-                <Text size="sm" c="dimmed">Tenant</Text>
+                <Text size="sm" c="gray.7">Tenant</Text>
                 <Text size="md" fw={"500"}>{selectedInvoice.tenantName}</Text>
               </div>
               <div>
-                <Text size="sm" c="dimmed">Amount</Text>
+                <Text size="sm" c="gray.7">Amount</Text>
                 <Text size="md" fw={"600"}>{formatCurrency((selectedInvoice.amountCents || selectedInvoice.totalAmount || 0) / 100)}</Text>
               </div>
             </Group>
@@ -590,7 +590,7 @@ export function InvoiceManagement({
             
             <Stack gap="sm">
               <Group justify="space-between">
-                <Text size="sm" c="dimmed">Status</Text>
+                <Text size="sm" c="gray.7">Status</Text>
                 <Badge 
                   size="sm" 
                   color={getStatusColor(selectedInvoice.status)}
@@ -601,7 +601,7 @@ export function InvoiceManagement({
               </Group>
               
               <Group justify="space-between">
-                <Text size="sm" c="dimmed">Type</Text>
+                <Text size="sm" c="gray.7">Type</Text>
                 <Badge 
                   size="sm" 
                   color="blue"
@@ -612,18 +612,18 @@ export function InvoiceManagement({
               </Group>
               
               <Group justify="space-between">
-                <Text size="sm" c="dimmed">Created</Text>
+                <Text size="sm" c="gray.7">Created</Text>
                 <Text size="sm">{new Date(selectedInvoice.createdAt).toLocaleDateString()}</Text>
               </Group>
               
               <Group justify="space-between">
-                <Text size="sm" c="dimmed">Due Date</Text>
+                <Text size="sm" c="gray.7">Due Date</Text>
                 <Text size="sm">{new Date(selectedInvoice.dueDate).toLocaleDateString()}</Text>
               </Group>
               
               {selectedInvoice.paidAt && (
                 <Group justify="space-between">
-                  <Text size="sm" c="dimmed">Paid Date</Text>
+                  <Text size="sm" c="gray.7">Paid Date</Text>
                   <Text size="sm">{new Date(selectedInvoice.paidAt).toLocaleDateString()}</Text>
                 </Group>
               )}
@@ -633,7 +633,7 @@ export function InvoiceManagement({
             <Divider />
             
             <div>
-              <Text size="sm" c="dimmed" mb="xs">Fees Breakdown</Text>
+              <Text size="sm" c="gray.7" mb="xs">Fees Breakdown</Text>
               <Stack gap="xs">
                 <Group justify="space-between">
                   <Text size="xs">Platform Fees</Text>

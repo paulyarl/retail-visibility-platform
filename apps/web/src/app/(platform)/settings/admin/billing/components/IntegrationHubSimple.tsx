@@ -190,7 +190,7 @@ export function IntegrationHubSimple({ refreshInterval = 60000 }: IntegrationHub
         <Group justify="space-between" align="center">
           <div>
             <Text size="lg" fw={"600"}>Integration Hub</Text>
-            <Text size="sm" c="dimmed" component="span">Manage third-party integrations and data synchronization</Text>
+            <Text size="sm" c="gray.7" component="span">Manage third-party integrations and data synchronization</Text>
           </div>
           <Group gap="sm">
             <Button
@@ -221,7 +221,7 @@ export function IntegrationHubSimple({ refreshInterval = 60000 }: IntegrationHub
             <Stack gap="xs">
               <Group gap="xs">
                 <IconPlug size="1rem" color="blue" />
-                <Text size="xs" c="dimmed">Connected Integrations</Text>
+                <Text size="xs" c="gray.7">Connected Integrations</Text>
               </Group>
               <Text size="xl" fw={600}>{connectedIntegrations}</Text>
             </Stack>
@@ -232,7 +232,7 @@ export function IntegrationHubSimple({ refreshInterval = 60000 }: IntegrationHub
             <Stack gap="xs">
               <Group gap="xs">
                 <IconTestPipe size="1rem" color="purple" />
-                <Text size="xs" c="dimmed">Active Webhooks</Text>
+                <Text size="xs" c="gray.7">Active Webhooks</Text>
               </Group>
               <Text size="xl" fw={"600"}>12</Text>
             </Stack>
@@ -243,7 +243,7 @@ export function IntegrationHubSimple({ refreshInterval = 60000 }: IntegrationHub
             <Stack gap="xs">
               <Group gap="xs">
                 <IconRefresh size="1rem" color="green" />
-                <Text size="xs" c="dimmed">Active Syncs</Text>
+                <Text size="xs" c="gray.7">Active Syncs</Text>
               </Group>
               <Text size="xl" fw={"600"}>8</Text>
             </Stack>
@@ -254,7 +254,7 @@ export function IntegrationHubSimple({ refreshInterval = 60000 }: IntegrationHub
             <Stack gap="xs">
               <Group gap="xs">
                 <IconChartBar size="1rem" color="orange" />
-                <Text size="xs" c="dimmed">Data Points Synced</Text>
+                <Text size="xs" c="gray.7">Data Points Synced</Text>
               </Group>
               <Text size="xl" fw={"600"}>456.7K</Text>
             </Stack>
@@ -286,7 +286,7 @@ export function IntegrationHubSimple({ refreshInterval = 60000 }: IntegrationHub
                         {getTypeIcon(integration.type)}
                         <div>
                           <Text size="md" fw={600}>{integration.name}</Text>
-                          <Text size="sm" c="dimmed" component="span">{integration.description}</Text>
+                          <Text size="sm" c="gray.7" component="span">{integration.description}</Text>
                           <Group gap="sm">
                             <Badge 
                               size="sm" 
@@ -314,7 +314,7 @@ export function IntegrationHubSimple({ refreshInterval = 60000 }: IntegrationHub
                     </div>
                     
                     <div>
-                      <Text size="xs" c="dimmed" component="span">Data Flow: 
+                      <Text size="xs" c="gray.7" component="span">Data Flow: 
                         <Text size="xs" c="blue" component="span">
                           {getDataFlowIcon(integration.dataFlow)}
                           {integration.dataFlow}
@@ -324,7 +324,7 @@ export function IntegrationHubSimple({ refreshInterval = 60000 }: IntegrationHub
                     
                     <Grid>
                       <Grid.Col span={6}>
-                        <Text size="xs" c="dimmed">Last Sync</Text>
+                        <Text size="xs" c="gray.7">Last Sync</Text>
                         <Text size="sm">
                           {integration.lastSync ? 
                             new Date(integration.lastSync).toLocaleString() : 
@@ -333,24 +333,24 @@ export function IntegrationHubSimple({ refreshInterval = 60000 }: IntegrationHub
                         </Text>
                       </Grid.Col>
                       <Grid.Col span={6}>
-                        <Text size="xs" c="dimmed">Frequency</Text>
+                        <Text size="xs" c="gray.7">Frequency</Text>
                         <Text size="sm">{integration.syncFrequency}</Text>
                       </Grid.Col>
                     </Grid>
                     
                     <Grid>
                       <Grid.Col span={4}>
-                        <Text size="xs" c="dimmed">Total Syncs</Text>
+                        <Text size="xs" c="gray.7">Total Syncs</Text>
                         <Text size="sm">{integration.totalSyncs}</Text>
                       </Grid.Col>
                       <Grid.Col span={4}>
-                        <Text size="xs" c="dimmed">Success Rate</Text>
+                        <Text size="xs" c="gray.7">Success Rate</Text>
                         <Text size="sm" c={integration.successRate >= 95 ? 'green' : 'orange'}>
                           {integration.successRate.toFixed(1)}%
                         </Text>
                       </Grid.Col>
                       <Grid.Col span={4}>
-                        <Text size="xs" c="dimmed">Actions</Text>
+                        <Text size="xs" c="gray.7">Actions</Text>
                         <Group gap="sm">
                           <ActionIcon 
                             size="sm" 
@@ -386,7 +386,7 @@ export function IntegrationHubSimple({ refreshInterval = 60000 }: IntegrationHub
         <Card withBorder padding="lg" radius="md">
           <Stack gap="md">
             <Text size="md" fw={"600"}>Webhooks</Text>
-            <Text size="sm" c="dimmed" ta="center" py="xl">
+            <Text size="sm" c="gray.7" ta="center" py="xl">
               Webhook management coming soon...
             </Text>
           </Stack>
@@ -398,7 +398,7 @@ export function IntegrationHubSimple({ refreshInterval = 60000 }: IntegrationHub
         <Card withBorder padding="lg" radius="md">
           <Stack gap="md">
             <Text size="md" fw={"600"}>Data Synchronization</Text>
-            <Text size="sm" c="dimmed" ta="center" py="xl">
+            <Text size="sm" c="gray.7" ta="center" py="xl">
               Data sync management coming soon...
             </Text>
           </Stack>

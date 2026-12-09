@@ -252,7 +252,7 @@ export function BillingWorkflowsFixed({ refreshInterval = 60000 }: BillingWorkfl
         <Group justify="space-between" align="center">
           <div>
             <Text size="lg" fw={600}>Billing Workflows</Text>
-            <Text size="sm" c="dimmed">Manage automated billing workflows and execution monitoring</Text>
+            <Text size="sm" c="gray.7">Manage automated billing workflows and execution monitoring</Text>
           </div>
           <Group gap="sm">
             <Button
@@ -283,7 +283,7 @@ export function BillingWorkflowsFixed({ refreshInterval = 60000 }: BillingWorkfl
             <Stack gap="xs">
               <Group gap="xs">
                 <IconBolt size="1rem" color="blue" />
-                <Text size="xs" c="dimmed">Active Workflows</Text>
+                <Text size="xs" c="gray.7">Active Workflows</Text>
               </Group>
               <Text size="xl" fw={600}>{activeWorkflows}</Text>
             </Stack>
@@ -294,7 +294,7 @@ export function BillingWorkflowsFixed({ refreshInterval = 60000 }: BillingWorkfl
             <Stack gap="xs">
               <Group gap="xs">
                 <IconPlayerPlay size="1rem" color="green" />
-                <Text size="xs" c="dimmed">Total Executions</Text>
+                <Text size="xs" c="gray.7">Total Executions</Text>
               </Group>
               <Text size="xl" fw={600}>{totalExecutions}</Text>
             </Stack>
@@ -305,9 +305,9 @@ export function BillingWorkflowsFixed({ refreshInterval = 60000 }: BillingWorkfl
             <Stack gap="xs">
               <Group gap="xs">
                 <IconCheck size="1rem" color="green" />
-                <Text size="xs" c="dimmed">Success Rate</Text>
+                <Text size="xs" c="gray.7">Success Rate</Text>
               </Group>
-              <Text size="xl" fw={600} c="green">{successRate}%</Text>
+              <Text size="xl" fw={600} c="green.8">{successRate}%</Text>
             </Stack>
           </Card>
         </Grid.Col>
@@ -316,7 +316,7 @@ export function BillingWorkflowsFixed({ refreshInterval = 60000 }: BillingWorkfl
             <Stack gap="xs">
               <Group gap="xs">
                 <IconAlertTriangle size="1rem" color="red" />
-                <Text size="xs" c="dimmed">Failed Executions</Text>
+                <Text size="xs" c="gray.7">Failed Executions</Text>
               </Group>
               <Text size="xl" fw={600} c="red">
                 {executions.filter(e => e.status === 'failed').length}
@@ -341,7 +341,7 @@ export function BillingWorkflowsFixed({ refreshInterval = 60000 }: BillingWorkfl
                         {getTypeIcon(workflow.type)}
                         <div>
                           <Text size="md" fw={600}>{workflow.name}</Text>
-                          <Text size="sm" c="dimmed">{workflow.description}</Text>
+                          <Text size="sm" c="gray.7">{workflow.description}</Text>
                           <Group gap="sm">
                             <Badge size="sm" color={getStatusColor(workflow.status)} variant="light">
                               {workflow.status}
@@ -363,23 +363,23 @@ export function BillingWorkflowsFixed({ refreshInterval = 60000 }: BillingWorkfl
                     </div>
                     
                     <div>
-                      <Text size="xs" c="dimmed">Trigger: {workflow.trigger}</Text>
-                      <Text size="xs" c="dimmed">Frequency: {workflow.frequency}</Text>
+                      <Text size="xs" c="gray.7">Trigger: {workflow.trigger}</Text>
+                      <Text size="xs" c="gray.7">Frequency: {workflow.frequency}</Text>
                     </div>
                     
                     <Grid>
                       <Grid.Col span={4}>
-                        <Text size="xs" c="dimmed">Total Runs</Text>
+                        <Text size="xs" c="gray.7">Total Runs</Text>
                         <Text size="sm">{workflow.totalRuns}</Text>
                       </Grid.Col>
                       <Grid.Col span={4}>
-                        <Text size="xs" c="dimmed">Success Rate</Text>
+                        <Text size="xs" c="gray.7">Success Rate</Text>
                         <Text size="sm" c={workflow.successRate >= 95 ? 'green' : 'orange'}>
                           {workflow.successRate.toFixed(1)}%
                         </Text>
                       </Grid.Col>
                       <Grid.Col span={4}>
-                        <Text size="xs" c="dimmed">Failed Runs</Text>
+                        <Text size="xs" c="gray.7">Failed Runs</Text>
                         <Text size="sm" c="red">{workflow.failedRuns}</Text>
                       </Grid.Col>
                     </Grid>
@@ -387,11 +387,11 @@ export function BillingWorkflowsFixed({ refreshInterval = 60000 }: BillingWorkfl
                     <Group justify="space-between" align="center">
                       <Group gap="sm">
                         {workflow.lastRun && (
-                          <Text size="xs" c="dimmed">
+                          <Text size="xs" c="gray.7">
                             Last run: {new Date(workflow.lastRun).toLocaleString()}
                           </Text>
                         )}
-                        <Text size="xs" c="dimmed">
+                        <Text size="xs" c="gray.7">
                           Max retries: {workflow.configuration.maxRetries}
                         </Text>
                       </Group>
@@ -438,16 +438,16 @@ export function BillingWorkflowsFixed({ refreshInterval = 60000 }: BillingWorkfl
                       <Badge size="sm" color={getExecutionStatusColor(execution.status)} variant="light">
                         {execution.status}
                       </Badge>
-                      <Text size="sm" c="dimmed">
+                      <Text size="sm" c="gray.7">
                         {new Date(execution.startedAt).toLocaleString()}
                       </Text>
                     </Group>
                     
                     <Group gap="sm">
-                      <Text size="xs" c="dimmed">
+                      <Text size="xs" c="gray.7">
                         Duration: {execution.duration ? `${execution.duration}s` : 'Running...'}
                       </Text>
-                      <Text size="xs" c="dimmed">
+                      <Text size="xs" c="gray.7">
                         Entities: {execution.affectedEntities}
                       </Text>
                     </Group>
@@ -455,15 +455,15 @@ export function BillingWorkflowsFixed({ refreshInterval = 60000 }: BillingWorkfl
                   
                   <Grid>
                     <Grid.Col span={4}>
-                      <Text size="xs" c="dimmed">Success</Text>
-                      <Text size="sm" c="green">{execution.results.success}</Text>
+                      <Text size="xs" c="gray.7">Success</Text>
+                      <Text size="sm" c="green.8">{execution.results.success}</Text>
                     </Grid.Col>
                     <Grid.Col span={4}>
-                      <Text size="xs" c="dimmed">Failed</Text>
+                      <Text size="xs" c="gray.7">Failed</Text>
                       <Text size="sm" c="red">{execution.results.failed}</Text>
                     </Grid.Col>
                     <Grid.Col span={4}>
-                      <Text size="xs" c="dimmed">Skipped</Text>
+                      <Text size="xs" c="gray.7">Skipped</Text>
                       <Text size="sm" c="gray">{execution.results.skipped}</Text>
                     </Grid.Col>
                   </Grid>

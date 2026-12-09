@@ -195,7 +195,7 @@ export function PredictiveAnalyticsFixed({ refreshInterval = 60000 }: Predictive
         <Group justify="space-between" align="center">
           <div>
             <Text size="lg" fw={600}>Predictive Analytics</Text>
-            <Text size="sm" c="dimmed">AI-powered insights and forecasts for revenue and tenant behavior</Text>
+            <Text size="sm" c="gray.7">AI-powered insights and forecasts for revenue and tenant behavior</Text>
           </div>
           <Group gap="sm">
             <Select
@@ -243,21 +243,21 @@ export function PredictiveAnalyticsFixed({ refreshInterval = 60000 }: Predictive
                         {prediction.status}
                       </Badge>
                     </Group>
-                    <Text size="xs" c="dimmed" mb="sm">{prediction.description}</Text>
+                    <Text size="xs" c="gray.7" mb="sm">{prediction.description}</Text>
                     <Group gap="md">
                       <Group gap="xs">
-                        <Text size="xs" c="dimmed">Confidence:</Text>
+                        <Text size="xs" c="gray.7">Confidence:</Text>
                         <Badge size="xs" color={getConfidenceColor(prediction.confidence)}>
                           {formatPercentage(prediction.confidence)}
                         </Badge>
                       </Group>
                       <Group gap="xs">
-                        <Text size="xs" c="dimmed">Impact:</Text>
+                        <Text size="xs" c="gray.7">Impact:</Text>
                         <Badge size="xs" color={getImpactColor(prediction.impact)}>
                           {prediction.impact}
                         </Badge>
                       </Group>
-                      <Text size="xs" c="dimmed">{prediction.timeframe}</Text>
+                      <Text size="xs" c="gray.7">{prediction.timeframe}</Text>
                     </Group>
                   </div>
                 </Group>
@@ -280,7 +280,7 @@ export function PredictiveAnalyticsFixed({ refreshInterval = 60000 }: Predictive
               <Group key={forecast.month} justify="space-between" align="center">
                 <div>
                   <Text size="sm" fw={600}>{forecast.month}</Text>
-                  <Text size="xs" c="dimmed">Confidence: {formatPercentage(forecast.confidence)}</Text>
+                  <Text size="xs" c="gray.7">Confidence: {formatPercentage(forecast.confidence)}</Text>
                 </div>
                 
                 <div style={{ textAlign: 'right' }}>
@@ -318,7 +318,7 @@ export function PredictiveAnalyticsFixed({ refreshInterval = 60000 }: Predictive
                       </Badge>
                     </Group>
                     <Stack gap="xs" mb="sm">
-                      <Text size="xs" c="dimmed">Risk Score: {risk.score}/100</Text>
+                      <Text size="xs" c="gray.7">Risk Score: {risk.score}/100</Text>
                       <Progress 
                         value={risk.score} 
                         color={getRiskColor(risk.risk)}
@@ -329,13 +329,13 @@ export function PredictiveAnalyticsFixed({ refreshInterval = 60000 }: Predictive
                       <Text size="xs" fw={600} mb="xs">Risk Factors:</Text>
                       <Stack gap="xs">
                         {risk.reasons.map((reason, index) => (
-                          <Text key={index} size="xs" c="dimmed">• {reason}</Text>
+                          <Text key={index} size="xs" c="gray.7">• {reason}</Text>
                         ))}
                       </Stack>
                     </div>
                     <div style={{ marginTop: '0.5rem' }}>
                       <Text size="xs" fw={600} c="blue">Recommended Action:</Text>
-                      <Text size="xs" c="dimmed">{risk.recommendedAction}</Text>
+                      <Text size="xs" c="gray.7">{risk.recommendedAction}</Text>
                     </div>
                   </div>
                 </Group>

@@ -158,7 +158,7 @@ export function PlatformRevenueDashboardFixed({
         <Group justify="space-between" align="center">
           <div>
             <Text size="lg" fw={600}>Platform Revenue Dashboard</Text>
-            <Text size="sm" c="dimmed">Monitor overall platform revenue and tenant performance</Text>
+            <Text size="sm" c="gray.7">Monitor overall platform revenue and tenant performance</Text>
           </div>
           <Group gap="sm">
             <Select
@@ -193,7 +193,7 @@ export function PlatformRevenueDashboardFixed({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconCoin size="1rem" color="blue" />
-                <Text size="xs" c="dimmed">Total Revenue</Text>
+                <Text size="xs" c="gray.7">Total Revenue</Text>
               </Group>
               <Text size="xl" fw={600}>{formatCurrency(metrics.totalRevenue)}</Text>
               <Group gap="xs">
@@ -210,10 +210,10 @@ export function PlatformRevenueDashboardFixed({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconUsers size="1rem" color="green" />
-                <Text size="xs" c="dimmed">Active Tenants</Text>
+                <Text size="xs" c="gray.7">Active Tenants</Text>
               </Group>
               <Text size="xl" fw={600}>{metrics.activeTenants.toLocaleString()}</Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 of {metrics.totalTenants.toLocaleString()} total
               </Text>
             </Stack>
@@ -224,10 +224,10 @@ export function PlatformRevenueDashboardFixed({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconCreditCard size="1rem" color="purple" />
-                <Text size="xs" c="dimmed">Transactions</Text>
+                <Text size="xs" c="gray.7">Transactions</Text>
               </Group>
               <Text size="xl" fw={600}>{metrics.totalTransactions.toLocaleString()}</Text>
-              <Text size="xs" c="dimmed">This period</Text>
+              <Text size="xs" c="gray.7">This period</Text>
             </Stack>
           </Card>
         </Grid.Col>
@@ -236,12 +236,12 @@ export function PlatformRevenueDashboardFixed({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconChartBar size="1rem" color="orange" />
-                <Text size="xs" c="dimmed">Avg Revenue/Tenant</Text>
+                <Text size="xs" c="gray.7">Avg Revenue/Tenant</Text>
               </Group>
               <Text size="xl" fw={600}>{formatCurrency(metrics.averageRevenuePerTenant)}</Text>
               <Group gap="xs">
                 {getTrendIcon(5.2)}
-                <Text size="xs" c="green">+5.2%</Text>
+                <Text size="xs" c="green.8">+5.2%</Text>
               </Group>
             </Stack>
           </Card>
@@ -254,15 +254,15 @@ export function PlatformRevenueDashboardFixed({
           <Text size="md" fw={600}>Revenue Performance</Text>
           <Group justify="space-between">
             <div>
-              <Text size="sm" c="dimmed">Current Month</Text>
+              <Text size="sm" c="gray.7">Current Month</Text>
               <Text size="lg" fw={600}>{formatCurrency(metrics.currentMonthRevenue)}</Text>
             </div>
             <div>
-              <Text size="sm" c="dimmed">Previous Month</Text>
+              <Text size="sm" c="gray.7">Previous Month</Text>
               <Text size="lg" fw={600}>{formatCurrency(metrics.previousMonthRevenue)}</Text>
             </div>
             <div>
-              <Text size="sm" c="dimmed">Growth</Text>
+              <Text size="sm" c="gray.7">Growth</Text>
               <Group gap="xs">
                 {getTrendIcon(metrics.revenueGrowth)}
                 <Text size="lg" fw={600} c={getGrowthColor(metrics.revenueGrowth)}>
@@ -289,7 +289,7 @@ export function PlatformRevenueDashboardFixed({
                       <Badge size="sm" color={getStatusColor(tenant.status)}>
                         {tenant.status}
                       </Badge>
-                      <Text size="xs" c="dimmed">
+                      <Text size="xs" c="gray.7">
                         {tenant.growth > 0 ? '+' : ''}{formatPercentage(tenant.growth)}
                       </Text>
                     </Group>
@@ -321,12 +321,12 @@ export function PlatformRevenueDashboardFixed({
               <Group key={`${trend.month}-${index}`} justify="space-between" align="center">
                 <div>
                   <Text size="sm" fw={600}>{trend.month}</Text>
-                  <Text size="xs" c="dimmed">{trend.tenants} tenants</Text>
+                  <Text size="xs" c="gray.7">{trend.tenants} tenants</Text>
                 </div>
                 
                 <div style={{ textAlign: 'right' }}>
                   <Text size="sm" fw={600}>{formatCurrency(trend.revenue)}</Text>
-                  <Text size="xs" c="dimmed">{trend.transactions} transactions</Text>
+                  <Text size="xs" c="gray.7">{trend.transactions} transactions</Text>
                 </div>
               </Group>
             ))}

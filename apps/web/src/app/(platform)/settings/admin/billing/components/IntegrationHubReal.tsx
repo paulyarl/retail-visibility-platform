@@ -340,12 +340,12 @@ export function IntegrationHubReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconPlug size="1.2rem" color="blue" />
-                <Text size="xs" c="dimmed">Active Integrations</Text>
+                <Text size="xs" c="gray.7">Active Integrations</Text>
               </Group>
               <Text size="xl" fw={600}>
                 {activeIntegrations}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 of {integrations.length} total
               </Text>
             </Stack>
@@ -357,12 +357,12 @@ export function IntegrationHubReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconDatabase size="1.2rem" color="green" />
-                <Text size="xs" c="dimmed">Data Points Synced</Text>
+                <Text size="xs" c="gray.7">Data Points Synced</Text>
               </Group>
-              <Text size="xl" fw={600} c="green">
+              <Text size="xl" fw={600} c="green.8">
                 {totalDataPoints.toLocaleString()}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 Across all integrations
               </Text>
             </Stack>
@@ -374,12 +374,12 @@ export function IntegrationHubReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconActivity size="1.2rem" color="orange" />
-                <Text size="xs" c="dimmed">Success Rate</Text>
+                <Text size="xs" c="gray.7">Success Rate</Text>
               </Group>
-              <Text size="xl" fw={600} c="orange">
+              <Text size="xl" fw={600} c="orange.8">
                 {averageSuccessRate}%
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 Average performance
               </Text>
             </Stack>
@@ -391,12 +391,12 @@ export function IntegrationHubReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconTerminal size="1.2rem" color="purple" />
-                <Text size="xs" c="dimmed">API Calls (1h)</Text>
+                <Text size="xs" c="gray.7">API Calls (1h)</Text>
               </Group>
               <Text size="xl" fw={600} c="purple">
                 {recentApiCalls}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 Last hour activity
               </Text>
             </Stack>
@@ -439,7 +439,7 @@ export function IntegrationHubReal({
                               {getTypeIcon(type)}
                               <Text size="xs" className="capitalize">{type}</Text>
                             </Group>
-                            <Text size="xs" c="dimmed">{active}/{count} active</Text>
+                            <Text size="xs" c="gray.7">{active}/{count} active</Text>
                           </Group>
                         );
                       })}
@@ -452,19 +452,19 @@ export function IntegrationHubReal({
                     <Stack gap="xs">
                       <Group justify="space-between">
                         <Text size="xs">API Response Time</Text>
-                        <Text size="xs" c="green">Good (245ms avg)</Text>
+                        <Text size="xs" c="green.8">Good (245ms avg)</Text>
                       </Group>
                       <Group justify="space-between">
                         <Text size="xs">Error Rate</Text>
-                        <Text size="xs" c="orange">2.3%</Text>
+                        <Text size="xs" c="orange.8">2.3%</Text>
                       </Group>
                       <Group justify="space-between">
                         <Text size="xs">Data Sync Status</Text>
-                        <Text size="xs" c="green">Up to date</Text>
+                        <Text size="xs" c="green.8">Up to date</Text>
                       </Group>
                       <Group justify="space-between">
                         <Text size="xs">Webhook Delivery</Text>
-                        <Text size="xs" c="orange">85% success</Text>
+                        <Text size="xs" c="orange.8">85% success</Text>
                       </Group>
                     </Stack>
                   </Card>
@@ -473,7 +473,7 @@ export function IntegrationHubReal({
 
               <Alert color="blue" icon={<IconInfoCircle size="1rem" />}>
                 <Text size="sm" fw={500}>Integration Hub Status</Text>
-                <Text size="xs" c="dimmed" mt={2}>
+                <Text size="xs" c="gray.7" mt={2}>
                   All critical integrations are operational. {activeIntegrations} of {integrations.length} integrations actively syncing data.
                 </Text>
               </Alert>
@@ -500,7 +500,7 @@ export function IntegrationHubReal({
                     <Table.Td>
                       <Stack gap="xs">
                         <Text size="sm" fw={500}>{integration.name}</Text>
-                        <Text size="xs" c="dimmed">{integration.description}</Text>
+                        <Text size="xs" c="gray.7">{integration.description}</Text>
                       </Stack>
                     </Table.Td>
                     <Table.Td>
@@ -614,7 +614,7 @@ export function IntegrationHubReal({
                       <Text size="sm">{call.integration}</Text>
                     </Table.Td>
                     <Table.Td>
-                      <Text size="xs" c="dimmed">
+                      <Text size="xs" c="gray.7">
                         {formatTimeAgo(call.timestamp)}
                       </Text>
                     </Table.Td>
@@ -655,19 +655,19 @@ export function IntegrationHubReal({
                     <Stack gap="xs">
                       <Group justify="space-between">
                         <Text size="xs">Revenue Data</Text>
-                        <Text size="xs" c="green">Synced</Text>
+                        <Text size="xs" c="green.8">Synced</Text>
                       </Group>
                       <Group justify="space-between">
                         <Text size="xs">Manual Billing</Text>
-                        <Text size="xs" c="green">Synced</Text>
+                        <Text size="xs" c="green.8">Synced</Text>
                       </Group>
                       <Group justify="space-between">
                         <Text size="xs">Tenant Data</Text>
-                        <Text size="xs" c="green">Synced</Text>
+                        <Text size="xs" c="green.8">Synced</Text>
                       </Group>
                       <Group justify="space-between">
                         <Text size="xs">Service Charges</Text>
-                        <Text size="xs" c="green">Synced</Text>
+                        <Text size="xs" c="green.8">Synced</Text>
                       </Group>
                     </Stack>
                   </Card>
@@ -676,7 +676,7 @@ export function IntegrationHubReal({
 
               <Alert color="green" icon={<IconCheck size="1rem" />}>
                 <Text size="sm" fw={500}>All Systems Operational</Text>
-                <Text size="xs" c="dimmed" mt={2}>
+                <Text size="xs" c="gray.7" mt={2}>
                   All integrations are functioning normally with 92.5% overall success rate.
                 </Text>
               </Alert>
@@ -707,9 +707,9 @@ export function IntegrationHubReal({
             
             <Stack gap="xs">
               <Text size="sm" fw={500}>Configuration</Text>
-              <Text size="xs" c="dimmed">Type: {selectedIntegration.type}</Text>
-              <Text size="xs" c="dimmed">Version: {selectedIntegration.version}</Text>
-              <Text size="xs" c="dimmed">Endpoint: {selectedIntegration.endpoint}</Text>
+              <Text size="xs" c="gray.7">Type: {selectedIntegration.type}</Text>
+              <Text size="xs" c="gray.7">Version: {selectedIntegration.version}</Text>
+              <Text size="xs" c="gray.7">Endpoint: {selectedIntegration.endpoint}</Text>
               {selectedIntegration.config && (
                 <Stack gap="xs" mt="xs">
                   <Text size="xs" fw={600}>Settings:</Text>
@@ -724,9 +724,9 @@ export function IntegrationHubReal({
             
             <Stack gap="xs">
               <Text size="sm" fw={500}>Performance</Text>
-              <Text size="xs" c="dimmed">Success Rate: {selectedIntegration.successRate}%</Text>
-              <Text size="xs" c="dimmed">Data Points: {selectedIntegration.dataPoints.toLocaleString()}</Text>
-              <Text size="xs" c="dimmed">Last Sync: {selectedIntegration.lastSync ? formatTimeAgo(selectedIntegration.lastSync) : 'Never'}</Text>
+              <Text size="xs" c="gray.7">Success Rate: {selectedIntegration.successRate}%</Text>
+              <Text size="xs" c="gray.7">Data Points: {selectedIntegration.dataPoints.toLocaleString()}</Text>
+              <Text size="xs" c="gray.7">Last Sync: {selectedIntegration.lastSync ? formatTimeAgo(selectedIntegration.lastSync) : 'Never'}</Text>
             </Stack>
             
             <Group justify="flex-end" mt="md">

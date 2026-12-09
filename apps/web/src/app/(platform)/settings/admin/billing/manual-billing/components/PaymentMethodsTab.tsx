@@ -385,7 +385,7 @@ export default function PaymentMethodsTab() {
                     </Text>
                   </Table.Td>
                   <Table.Td>
-                    <Text size="sm" c="dimmed">
+                    <Text size="sm" c="gray.7">
                       {(method as any).updatedAt
                         ? new Date((method as any).updatedAt).toLocaleDateString()
                         : 'N/A'
@@ -527,44 +527,44 @@ export default function PaymentMethodsTab() {
         {selectedPaymentMethod && (
           <Stack gap="md">
             <Group>
-              <Text size="sm" c="dimmed">Method ID:</Text>
+              <Text size="sm" c="gray.7">Method ID:</Text>
               <Text size="sm" fw={500}>{selectedPaymentMethod.id}</Text>
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Tenant:</Text>
+              <Text size="sm" c="gray.7">Tenant:</Text>
               <Text size="sm" fw={500}>{selectedPaymentMethod.tenantName}</Text>
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Type:</Text>
+              <Text size="sm" c="gray.7">Type:</Text>
               {getGatewayBadge(selectedPaymentMethod.gatewayType)}
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Reference:</Text>
+              <Text size="sm" c="gray.7">Reference:</Text>
               <Text size="sm" fw={500}>{selectedPaymentMethod.paymentReference}</Text>
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Default:</Text>
+              <Text size="sm" c="gray.7">Default:</Text>
               <Badge color={selectedPaymentMethod.isDefault ? 'green' : 'gray'} variant="light">
                 {selectedPaymentMethod.isDefault ? 'Yes' : 'No'}
               </Badge>
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Verification:</Text>
+              <Text size="sm" c="gray.7">Verification:</Text>
               {getVerificationBadge(!!selectedPaymentMethod.verifiedBy, selectedPaymentMethod.verifiedAt)}
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Created:</Text>
+              <Text size="sm" c="gray.7">Created:</Text>
               <Text size="sm">{new Date(selectedPaymentMethod.createdAt).toLocaleString()}</Text>
             </Group>
             {(selectedPaymentMethod as any).updatedAt && (
               <Group>
-                <Text size="sm" c="dimmed">Updated:</Text>
+                <Text size="sm" c="gray.7">Updated:</Text>
                 <Text size="sm">{new Date((selectedPaymentMethod as any).updatedAt).toLocaleString()}</Text>
               </Group>
             )}
             {selectedPaymentMethod.adminNotes && (
               <div>
-                <Text size="sm" c="dimmed">Admin Notes:</Text>
+                <Text size="sm" c="gray.7">Admin Notes:</Text>
                 <Text size="sm">{selectedPaymentMethod.adminNotes}</Text>
               </div>
             )}

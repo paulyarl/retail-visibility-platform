@@ -189,7 +189,7 @@ export function TenantFinancialOverviewFixed({
         <Group justify="space-between" align="center">
           <div>
             <Text size="lg" fw={600}>{tenantName} - Financial Overview</Text>
-            <Text size="sm" c="dimmed">Tenant ID: {tenantId}</Text>
+            <Text size="sm" c="gray.7">Tenant ID: {tenantId}</Text>
           </div>
           <Group gap="sm">
             <ActionIcon 
@@ -211,7 +211,7 @@ export function TenantFinancialOverviewFixed({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconCurrencyDollar size="1rem" color="green" />
-                <Text size="xs" c="dimmed">MRR</Text>
+                <Text size="xs" c="gray.7">MRR</Text>
               </Group>
               <Text size="xl" fw={600}>{formatCurrency(metrics.mrr)}</Text>
             </Stack>
@@ -222,7 +222,7 @@ export function TenantFinancialOverviewFixed({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconTrendingUp size="1rem" color="blue" />
-                <Text size="xs" c="dimmed">ARR</Text>
+                <Text size="xs" c="gray.7">ARR</Text>
               </Group>
               <Text size="xl" fw={600}>{formatCurrency(metrics.arr)}</Text>
             </Stack>
@@ -233,7 +233,7 @@ export function TenantFinancialOverviewFixed({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconReceipt size="1rem" color="orange" />
-                <Text size="xs" c="dimmed">Success Rate</Text>
+                <Text size="xs" c="gray.7">Success Rate</Text>
               </Group>
               <Text size="xl" fw={600}>{formatPercentage(metrics.successRate)}</Text>
             </Stack>
@@ -244,7 +244,7 @@ export function TenantFinancialOverviewFixed({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconUsers size="1rem" color="purple" />
-                <Text size="xs" c="dimmed">Active Users</Text>
+                <Text size="xs" c="gray.7">Active Users</Text>
               </Group>
               <Text size="xl" fw={600}>{metrics.activeUsers}/{metrics.totalUsers}</Text>
             </Stack>
@@ -258,15 +258,15 @@ export function TenantFinancialOverviewFixed({
           <Text size="md" fw={600}>Revenue Performance</Text>
           <Group justify="space-between">
             <div>
-              <Text size="sm" c="dimmed">Current Month</Text>
+              <Text size="sm" c="gray.7">Current Month</Text>
               <Text size="lg" fw={600}>{formatCurrency(metrics.currentMonthRevenue)}</Text>
             </div>
             <div>
-              <Text size="sm" c="dimmed">Previous Month</Text>
+              <Text size="sm" c="gray.7">Previous Month</Text>
               <Text size="lg" fw={600}>{formatCurrency(metrics.previousMonthRevenue)}</Text>
             </div>
             <div>
-              <Text size="sm" c="dimmed">Growth</Text>
+              <Text size="sm" c="gray.7">Growth</Text>
               <Group gap="xs">
                 {metrics.revenueGrowth >= 0 ? (
                   <IconTrendingUp size="1rem" color="green" />
@@ -295,7 +295,7 @@ export function TenantFinancialOverviewFixed({
                     {getTrendIcon(metric.trend)}
                     <Text size="sm" fw={600}>{metric.metric}</Text>
                   </Group>
-                  <Text size="xs" c="dimmed">
+                  <Text size="xs" c="gray.7">
                     {metric.current.toLocaleString()} / {metric.limit.toLocaleString()}
                   </Text>
                 </div>
@@ -338,7 +338,7 @@ export function TenantFinancialOverviewFixed({
                       </Badge>
                     </Group>
                     <Text size="sm" fw={600}>{transaction.description}</Text>
-                    <Text size="xs" c="dimmed">
+                    <Text size="xs" c="gray.7">
                       {new Date(transaction.date).toLocaleDateString()}
                     </Text>
                   </div>

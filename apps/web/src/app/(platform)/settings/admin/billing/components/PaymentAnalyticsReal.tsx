@@ -81,13 +81,13 @@ export function PaymentAnalyticsReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconCurrencyDollar size="1.2rem" color="blue" />
-                <Text size="xs" c="dimmed">Gross Volume</Text>
+                <Text size="xs" c="gray.7">Gross Volume</Text>
               </Group>
               <Text size="xl" fw={600}>
                 {revenueSummary ? formatCurrency(revenueSummary.gross_volume_cents) : '$0.00'}
               </Text>
               {revenueSummary && (
-                <Text size="xs" c="dimmed">
+                <Text size="xs" c="gray.7">
                   {revenueSummary.total_transactions} transactions
                 </Text>
               )}
@@ -100,13 +100,13 @@ export function PaymentAnalyticsReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconTrendingUp size="1.2rem" color="green" />
-                <Text size="xs" c="dimmed">Platform Revenue</Text>
+                <Text size="xs" c="gray.7">Platform Revenue</Text>
               </Group>
-              <Text size="xl" fw={600} c="green">
+              <Text size="xl" fw={600} c="green.8">
                 {revenueSummary ? formatCurrency(revenueSummary.platform_revenue_cents) : '$0.00'}
               </Text>
               {revenueSummary && (
-                <Text size="xs" c="dimmed">
+                <Text size="xs" c="gray.7">
                   {((revenueSummary.platform_revenue_cents / revenueSummary.gross_volume_cents) * 100).toFixed(1)}% of gross
                 </Text>
               )}
@@ -119,13 +119,13 @@ export function PaymentAnalyticsReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconCreditCard size="1.2rem" color="orange" />
-                <Text size="xs" c="dimmed">Gateway Fees</Text>
+                <Text size="xs" c="gray.7">Gateway Fees</Text>
               </Group>
-              <Text size="xl" fw={600} c="orange">
+              <Text size="xl" fw={600} c="orange.8">
                 {revenueSummary ? formatCurrency(revenueSummary.gateway_fees_cents) : '$0.00'}
               </Text>
               {revenueSummary && (
-                <Text size="xs" c="dimmed">
+                <Text size="xs" c="gray.7">
                   {((revenueSummary.gateway_fees_cents / revenueSummary.gross_volume_cents) * 100).toFixed(1)}% of gross
                 </Text>
               )}
@@ -138,13 +138,13 @@ export function PaymentAnalyticsReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconReceipt size="1.2rem" color="blue" />
-                <Text size="xs" c="dimmed">Net to Merchants</Text>
+                <Text size="xs" c="gray.7">Net to Merchants</Text>
               </Group>
               <Text size="xl" fw={600} c="blue">
                 {revenueSummary ? formatCurrency(revenueSummary.net_to_merchants_cents) : '$0.00'}
               </Text>
               {revenueSummary && (
-                <Text size="xs" c="dimmed">
+                <Text size="xs" c="gray.7">
                   {((revenueSummary.net_to_merchants_cents / revenueSummary.gross_volume_cents) * 100).toFixed(1)}% of gross
                 </Text>
               )}
@@ -241,12 +241,12 @@ export function PaymentAnalyticsReal({
                     </Text>
                   </Table.Td>
                   <Table.Td>
-                    <Text size="sm" c="green">
+                    <Text size="sm" c="green.8">
                       {formatCurrency(transaction.platform_fee_cents)}
                     </Text>
                   </Table.Td>
                   <Table.Td>
-                    <Text size="sm" c="orange">
+                    <Text size="sm" c="orange.8">
                       {formatCurrency(transaction.gateway_fee_cents)}
                     </Text>
                   </Table.Td>
@@ -272,7 +272,7 @@ export function PaymentAnalyticsReal({
             </Table.Tbody>
           </Table>
         ) : (
-          <Text size="sm" c="dimmed" ta="center" py="xl">
+          <Text size="sm" c="gray.7" ta="center" py="xl">
             No transactions found
           </Text>
         )}

@@ -738,41 +738,41 @@ export default function ServiceChargesTab() {
         {selectedCharge && (
           <Stack gap="md">
             <Group>
-              <Text size="sm" c="dimmed">Charge ID:</Text>
+              <Text size="sm" c="gray.7">Charge ID:</Text>
               <Text size="sm" fw={500}>{selectedCharge.id}</Text>
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Tenant:</Text>
+              <Text size="sm" c="gray.7">Tenant:</Text>
               <Text size="sm" fw={500}>{selectedCharge.tenantName}</Text>
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Type:</Text>
+              <Text size="sm" c="gray.7">Type:</Text>
               {getChargeTypeBadge(selectedCharge.chargeType)}
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Amount:</Text>
+              <Text size="sm" c="gray.7">Amount:</Text>
               <Text size="sm" fw={500}>${(selectedCharge.amountCents / 100).toFixed(2)}</Text>
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Description:</Text>
+              <Text size="sm" c="gray.7">Description:</Text>
               <Text size="sm">{selectedCharge.description}</Text>
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Status:</Text>
+              <Text size="sm" c="gray.7">Status:</Text>
               {getInvoiceStatusBadge(selectedCharge.invoiceId)}
             </Group>
             <Group>
-              <Text size="sm" c="dimmed">Applied:</Text>
+              <Text size="sm" c="gray.7">Applied:</Text>
               <Text size="sm">{new Date(selectedCharge.appliedAt).toLocaleString()}</Text>
             </Group>
             {(selectedCharge as any).updatedAt && (
               <Group>
-                <Text size="sm" c="dimmed">Updated:</Text>
+                <Text size="sm" c="gray.7">Updated:</Text>
                 <Text size="sm">{new Date((selectedCharge as any).updatedAt).toLocaleString()}</Text>
               </Group>
             )}
             <Group>
-              <Text size="sm" c="dimmed">Created:</Text>
+              <Text size="sm" c="gray.7">Created:</Text>
               <Text size="sm">{new Date(selectedCharge.createdAt).toLocaleString()}</Text>
             </Group>
           </Stack>

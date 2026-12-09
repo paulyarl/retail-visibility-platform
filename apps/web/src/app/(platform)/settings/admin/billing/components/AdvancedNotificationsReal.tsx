@@ -353,12 +353,12 @@ export function AdvancedNotificationsReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconBellRinging size="1.2rem" color="blue" />
-                <Text size="xs" c="dimmed">Active Rules</Text>
+                <Text size="xs" c="gray.7">Active Rules</Text>
               </Group>
               <Text size="xl" fw={600}>
                 {activeRules}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 of {totalRules} total
               </Text>
             </Stack>
@@ -370,12 +370,12 @@ export function AdvancedNotificationsReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconChartBar size="1.2rem" color="green" />
-                <Text size="xs" c="dimmed">Success Rate</Text>
+                <Text size="xs" c="gray.7">Success Rate</Text>
               </Group>
-              <Text size="xl" fw={600} c="green">
+              <Text size="xl" fw={600} c="green.8">
                 {averageSuccessRate}%
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 Average delivery rate
               </Text>
             </Stack>
@@ -387,12 +387,12 @@ export function AdvancedNotificationsReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconNotification size="1.2rem" color="orange" />
-                <Text size="xs" c="dimmed">24h Notifications</Text>
+                <Text size="xs" c="gray.7">24h Notifications</Text>
               </Group>
               <Text size="xl" fw={600}>
                 {recentNotifications}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 Last 24 hours
               </Text>
             </Stack>
@@ -404,12 +404,12 @@ export function AdvancedNotificationsReal({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconAlertTriangle size="1.2rem" color="red" />
-                <Text size="xs" c="dimmed">Failed</Text>
+                <Text size="xs" c="gray.7">Failed</Text>
               </Group>
               <Text size="xl" fw={600} c="red">
                 {failedNotifications}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 Require attention
               </Text>
             </Stack>
@@ -446,7 +446,7 @@ export function AdvancedNotificationsReal({
                 <Table.Td>
                   <Stack gap="xs">
                     <Text size="sm" fw={500}>{rule.name}</Text>
-                    <Text size="xs" c="dimmed">{rule.description}</Text>
+                    <Text size="xs" c="gray.7">{rule.description}</Text>
                   </Stack>
                 </Table.Td>
                 <Table.Td>
@@ -541,11 +541,11 @@ export function AdvancedNotificationsReal({
                     <Badge size="sm" color={getTypeColor(event.channel)} variant="light">
                       {event.channel}
                     </Badge>
-                    <Text size="xs" c="dimmed">{formatTimeAgo(event.timestamp)}</Text>
+                    <Text size="xs" c="gray.7">{formatTimeAgo(event.timestamp)}</Text>
                   </Group>
                 </Group>
                 <Text size="sm">{event.message}</Text>
-                <Text size="xs" c="dimmed">To: {event.recipient}</Text>
+                <Text size="xs" c="gray.7">To: {event.recipient}</Text>
               </Stack>
             </Timeline.Item>
           ))}
@@ -573,7 +573,7 @@ export function AdvancedNotificationsReal({
                       </Group>
                       <Group gap="xs">
                         <Text size="xs" fw={600}>{successRate}%</Text>
-                        <Text size="xs" c="dimmed">({successCount}/{channelEvents.length})</Text>
+                        <Text size="xs" c="gray.7">({successCount}/{channelEvents.length})</Text>
                       </Group>
                     </Group>
                   );
@@ -613,7 +613,7 @@ export function AdvancedNotificationsReal({
           <Text size="sm" fw={500}>
             {failedNotifications} notifications failed to deliver
           </Text>
-          <Text size="xs" c="dimmed" mt={2}>
+          <Text size="xs" c="gray.7" mt={2}>
             Check notification rules and recipient configurations
           </Text>
         </Alert>
@@ -643,19 +643,19 @@ export function AdvancedNotificationsReal({
             
             <Stack gap="xs">
               <Text size="sm" fw={500}>Configuration</Text>
-              <Text size="xs" c="dimmed">Type: {selectedRule.type}</Text>
-              <Text size="xs" c="dimmed">Trigger: {selectedRule.trigger}</Text>
-              <Text size="xs" c="dimmed">Condition: {selectedRule.condition}</Text>
-              <Text size="xs" c="dimmed">Recipients: {(selectedRule.recipients || []).join(', ') || 'None'}</Text>
+              <Text size="xs" c="gray.7">Type: {selectedRule.type}</Text>
+              <Text size="xs" c="gray.7">Trigger: {selectedRule.trigger}</Text>
+              <Text size="xs" c="gray.7">Condition: {selectedRule.condition}</Text>
+              <Text size="xs" c="gray.7">Recipients: {(selectedRule.recipients || []).join(', ') || 'None'}</Text>
             </Stack>
             
             <Divider />
             
             <Stack gap="xs">
               <Text size="sm" fw={500}>Performance</Text>
-              <Text size="xs" c="dimmed">Success Rate: {selectedRule.successRate}%</Text>
-              <Text size="xs" c="dimmed">Trigger Count: {selectedRule.triggerCount}</Text>
-              <Text size="xs" c="dimmed">Last Triggered: {selectedRule.lastTriggered ? formatDate(selectedRule.lastTriggered) : 'Never'}</Text>
+              <Text size="xs" c="gray.7">Success Rate: {selectedRule.successRate}%</Text>
+              <Text size="xs" c="gray.7">Trigger Count: {selectedRule.triggerCount}</Text>
+              <Text size="xs" c="gray.7">Last Triggered: {selectedRule.lastTriggered ? formatDate(selectedRule.lastTriggered) : 'Never'}</Text>
             </Stack>
             
             <Group justify="flex-end" mt="md">

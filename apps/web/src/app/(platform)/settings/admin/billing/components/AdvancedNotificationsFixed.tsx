@@ -86,7 +86,7 @@ export function AdvancedNotificationsFixed({ refreshInterval = 60000 }: Advanced
         <Group justify="space-between" align="center">
           <div>
             <Text size="lg" fw={600}>Advanced Notifications</Text>
-            <Text size="sm" c="dimmed">Manage notification templates and automation rules</Text>
+            <Text size="sm" c="gray.7">Manage notification templates and automation rules</Text>
           </div>
           <Group gap="sm">
             <Button
@@ -116,7 +116,7 @@ export function AdvancedNotificationsFixed({ refreshInterval = 60000 }: Advanced
             <Stack gap="xs">
               <Group gap="xs">
                 <IconBell size="1rem" color="blue" />
-                <Text size="xs" c="dimmed">Total Templates</Text>
+                <Text size="xs" c="gray.7">Total Templates</Text>
               </Group>
               <Text size="xl" fw={600}>{totalTemplates}</Text>
             </Stack>
@@ -127,9 +127,9 @@ export function AdvancedNotificationsFixed({ refreshInterval = 60000 }: Advanced
             <Stack gap="xs">
               <Group gap="xs">
                 <IconUsers size="1rem" color="green" />
-                <Text size="xs" c="dimmed">Active Templates</Text>
+                <Text size="xs" c="gray.7">Active Templates</Text>
               </Group>
-              <Text size="xl" fw={600} c="green">{activeTemplates}</Text>
+              <Text size="xl" fw={600} c="green.8">{activeTemplates}</Text>
             </Stack>
           </Card>
         </Grid.Col>
@@ -138,9 +138,9 @@ export function AdvancedNotificationsFixed({ refreshInterval = 60000 }: Advanced
             <Stack gap="xs">
               <Group gap="xs">
                 <IconSettings size="1rem" color="orange" />
-                <Text size="xs" c="dimmed">Active Rules</Text>
+                <Text size="xs" c="gray.7">Active Rules</Text>
               </Group>
-              <Text size="xl" fw={600} c="orange">5</Text>
+              <Text size="xl" fw={600} c="orange.8">5</Text>
             </Stack>
           </Card>
         </Grid.Col>
@@ -149,7 +149,7 @@ export function AdvancedNotificationsFixed({ refreshInterval = 60000 }: Advanced
             <Stack gap="xs">
               <Group gap="xs">
                 <IconChartBar size="1rem" color="purple" />
-                <Text size="xs" c="dimmed">Total Campaigns</Text>
+                <Text size="xs" c="gray.7">Total Campaigns</Text>
               </Group>
               <Text size="xl" fw={600} c="purple">12</Text>
             </Stack>
@@ -171,7 +171,7 @@ export function AdvancedNotificationsFixed({ refreshInterval = 60000 }: Advanced
                       {getCategoryIcon(template.category)}
                       <div>
                         <Text size="md" fw={600}>{template.name}</Text>
-                        <Text size="sm" c="dimmed">{template.description}</Text>
+                        <Text size="sm" c="gray.7">{template.description}</Text>
                         <Group gap="sm" mt="xs">
                           <Badge size="sm" variant="outline">
                             {template.category}
@@ -181,9 +181,9 @@ export function AdvancedNotificationsFixed({ refreshInterval = 60000 }: Advanced
                     </Group>
                     
                     <Group gap="sm">
-                      <Text size="xs" c="dimmed">Delivery Rate: {template.deliveryRate.toFixed(1)}%</Text>
-                      <Text size="xs" c="dimmed">Sent: {template.totalSent}</Text>
-                      <Text size="xs" c="dimmed">Failed: {template.totalFailed}</Text>
+                      <Text size="xs" c="gray.7">Delivery Rate: {template.deliveryRate.toFixed(1)}%</Text>
+                      <Text size="xs" c="gray.7">Sent: {template.totalSent}</Text>
+                      <Text size="xs" c="gray.7">Failed: {template.totalFailed}</Text>
                     </Group>
                   </Group>
                 </Stack>

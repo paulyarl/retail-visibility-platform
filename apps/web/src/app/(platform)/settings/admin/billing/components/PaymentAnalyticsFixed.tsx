@@ -119,7 +119,7 @@ export function PaymentAnalyticsFixed({ refreshInterval = 60000 }: PaymentAnalyt
         <Group justify="space-between" align="center">
           <div>
             <Text size="lg" fw={600}>Payment Analytics</Text>
-            <Text size="sm" c="dimmed">Monitor payment performance and transaction trends</Text>
+            <Text size="sm" c="gray.7">Monitor payment performance and transaction trends</Text>
           </div>
           <Group gap="sm">
             <Select
@@ -153,12 +153,12 @@ export function PaymentAnalyticsFixed({ refreshInterval = 60000 }: PaymentAnalyt
             <Stack gap="xs">
               <Group gap="xs">
                 <IconCoin size="1rem" color="blue" />
-                <Text size="xs" c="dimmed">Total Revenue</Text>
+                <Text size="xs" c="gray.7">Total Revenue</Text>
               </Group>
               <Text size="xl" fw={600}>{formatCurrency(metrics.totalRevenue)}</Text>
               <Group gap="xs">
                 {getTrendIcon('up')}
-                <Text size="xs" c="green">+12.3%</Text>
+                <Text size="xs" c="green.8">+12.3%</Text>
               </Group>
             </Stack>
           </Card>
@@ -168,12 +168,12 @@ export function PaymentAnalyticsFixed({ refreshInterval = 60000 }: PaymentAnalyt
             <Stack gap="xs">
               <Group gap="xs">
                 <IconCreditCard size="1rem" color="green" />
-                <Text size="xs" c="dimmed">Transactions</Text>
+                <Text size="xs" c="gray.7">Transactions</Text>
               </Group>
               <Text size="xl" fw={600}>{metrics.totalTransactions.toLocaleString()}</Text>
               <Group gap="xs">
                 {getTrendIcon('up')}
-                <Text size="xs" c="green">+8.7%</Text>
+                <Text size="xs" c="green.8">+8.7%</Text>
               </Group>
             </Stack>
           </Card>
@@ -183,7 +183,7 @@ export function PaymentAnalyticsFixed({ refreshInterval = 60000 }: PaymentAnalyt
             <Stack gap="xs">
               <Group gap="xs">
                 <IconChartBar size="1rem" color="purple" />
-                <Text size="xs" c="dimmed">Success Rate</Text>
+                <Text size="xs" c="gray.7">Success Rate</Text>
               </Group>
               <Text size="xl" fw={600} c={getSuccessRateColor(metrics.successRate)}>
                 {formatPercentage(metrics.successRate)}
@@ -201,12 +201,12 @@ export function PaymentAnalyticsFixed({ refreshInterval = 60000 }: PaymentAnalyt
             <Stack gap="xs">
               <Group gap="xs">
                 <IconClock size="1rem" color="orange" />
-                <Text size="xs" c="dimmed">Avg Order Value</Text>
+                <Text size="xs" c="gray.7">Avg Order Value</Text>
               </Group>
               <Text size="xl" fw={600}>{formatCurrency(metrics.averageOrderValue)}</Text>
               <Group gap="xs">
                 {getTrendIcon('up')}
-                <Text size="xs" c="green">+3.2%</Text>
+                <Text size="xs" c="green.8">+3.2%</Text>
               </Group>
             </Stack>
           </Card>
@@ -224,7 +224,7 @@ export function PaymentAnalyticsFixed({ refreshInterval = 60000 }: PaymentAnalyt
                 <Group justify="space-between" align="center">
                   <div style={{ flex: 1 }}>
                     <Text size="md" fw={600}>{method.type}</Text>
-                    <Text size="sm" c="dimmed">{method.count} transactions</Text>
+                    <Text size="sm" c="gray.7">{method.count} transactions</Text>
                   </div>
                   
                   <div style={{ textAlign: 'right' }}>
@@ -257,7 +257,7 @@ export function PaymentAnalyticsFixed({ refreshInterval = 60000 }: PaymentAnalyt
               <Group key={trend.date} justify="space-between" align="center">
                 <div>
                   <Text size="sm" fw={600}>{new Date(trend.date).toLocaleDateString()}</Text>
-                  <Text size="xs" c="dimmed">{trend.transactions} transactions</Text>
+                  <Text size="xs" c="gray.7">{trend.transactions} transactions</Text>
                 </div>
                 
                 <div style={{ textAlign: 'right' }}>

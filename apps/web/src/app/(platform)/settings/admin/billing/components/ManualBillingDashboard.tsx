@@ -172,12 +172,12 @@ export function ManualBillingDashboard({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconFileInvoice size="1.2rem" color="blue" />
-                <Text size="xs" c="dimmed">Total Invoices</Text>
+                <Text size="xs" c="gray.7">Total Invoices</Text>
               </Group>
               <Text size="xl" fw={600}>
                 {totalInvoices}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 {paidInvoices} paid, {pendingInvoices} pending
               </Text>
             </Stack>
@@ -189,12 +189,12 @@ export function ManualBillingDashboard({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconCurrencyDollar size="1.2rem" color="green" />
-                <Text size="xs" c="dimmed">Total Amount</Text>
+                <Text size="xs" c="gray.7">Total Amount</Text>
               </Group>
-              <Text size="xl" fw={600} c="green">
+              <Text size="xl" fw={600} c="green.8">
                 {formatCurrency(totalAmount)}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 {formatCurrency(paidAmount)} collected
               </Text>
             </Stack>
@@ -206,12 +206,12 @@ export function ManualBillingDashboard({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconClock size="1.2rem" color="yellow" />
-                <Text size="xs" c="dimmed">Pending Amount</Text>
+                <Text size="xs" c="gray.7">Pending Amount</Text>
               </Group>
               <Text size="xl" fw={600} c="yellow">
                 {formatCurrency(pendingAmount)}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 {pendingInvoices} invoices
               </Text>
             </Stack>
@@ -223,12 +223,12 @@ export function ManualBillingDashboard({
             <Stack gap="xs">
               <Group gap="xs">
                 <IconAlertTriangle size="1.2rem" color="orange" />
-                <Text size="xs" c="dimmed">Service Charges</Text>
+                <Text size="xs" c="gray.7">Service Charges</Text>
               </Group>
-              <Text size="xl" fw={600} c="orange">
+              <Text size="xl" fw={600} c="orange.8">
                 {serviceCharges?.length || 0}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="gray.7">
                 {formatCurrency(serviceCharges?.reduce((sum, charge) => sum + charge.amountCents, 0) || 0)}
               </Text>
             </Stack>
@@ -350,7 +350,7 @@ export function ManualBillingDashboard({
             </Table.Tbody>
           </Table>
         ) : (
-          <Text size="sm" c="dimmed" ta="center" py="md">
+          <Text size="sm" c="gray.7" ta="center" py="md">
             No manual invoices found
           </Text>
         )}

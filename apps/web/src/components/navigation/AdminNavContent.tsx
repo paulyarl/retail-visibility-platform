@@ -626,7 +626,7 @@ function SidebarContent({
       <div className="px-2 py-3 border-t border-neutral-100 dark:border-neutral-800">
         <SidebarAuthButton collapsed={collapsed} />
         {!collapsed && (
-          <p className="text-xs text-neutral-400 mt-2 px-3">Platform Administration</p>
+          <p className="text-xs text-neutral-500 mt-2 px-3">Platform Administration</p>
         )}
       </div>
     </div>
