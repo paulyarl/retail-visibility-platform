@@ -47,12 +47,14 @@ section[aria-label="VisibleShelf landing hero"] > div:nth-child(2) {
 section[aria-label="VisibleShelf landing hero"] nav {
   position: absolute !important;
   top: 1rem !important;
-  left: 50% !important;
+  left: 0 !important;
+  right: 0 !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
   transform: none !important;
-  translate: -50% 0 !important;
-  width: 100% !important;
+  translate: none !important;
+  width: calc(100% - 2rem) !important;
   max-width: 80rem !important;
-  margin: 0 auto;
   padding: 1rem 1.5rem 0;
 }
 section[aria-label="VisibleShelf landing hero"] nav > div {

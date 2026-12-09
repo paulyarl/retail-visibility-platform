@@ -121,7 +121,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
 
       {/* Rounded transparent navbar */}
       <nav
-        className="absolute top-4 left-1/2 -translate-x-1/2 z-20"
+        className="absolute top-4 z-20"
         style={{ width: "calc(100% - 2rem)", maxWidth: "900px" }}
       >
         <div
