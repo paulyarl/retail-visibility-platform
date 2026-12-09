@@ -51,7 +51,7 @@ export default function KpiCard({
               </span>
             </>
           )}
-          {trendLabel && <span className="text-xs text-gray-400 ml-1">{trendLabel}</span>}
+          {trendLabel && <span className="text-xs text-gray-500 ml-1">{trendLabel}</span>}
         </div>
         {sparklineData && (
           <Sparkline data={sparklineData} color={isUp ? "#10b981" : "#f43f5e"} />

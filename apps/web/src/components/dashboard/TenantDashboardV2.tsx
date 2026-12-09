@@ -461,7 +461,7 @@ export default function TenantDashboardV2({ tenantId }: TenantDashboardV2Props) 
                       <div className="mt-4">
                         <div className="flex items-center gap-2 mb-2">
                           <span className="text-xs font-medium text-gray-500">Live preview</span>
-                          <span className="text-xs text-gray-400">Test the exact experience your customers see</span>
+                          <span className="text-xs text-gray-500">Test the exact experience your customers see</span>
                         </div>
                         <PublicBotWidget tenantId={tenantId} pageContext="dashboard" inline />
                       </div>
@@ -469,7 +469,7 @@ export default function TenantDashboardV2({ tenantId }: TenantDashboardV2Props) 
 
                     {/* Bot footer */}
                     <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
-                      <span className="text-xs text-gray-400">{botConfig?.botName || 'Assistant'}</span>
+                      <span className="text-xs text-gray-500">{botConfig?.botName || 'Assistant'}</span>
                       <Link href={`/t/${tenantId}/bot/conversations`} className="text-xs font-medium text-indigo-600 hover:text-indigo-700 transition-colors">
                         View conversations
                       </Link>

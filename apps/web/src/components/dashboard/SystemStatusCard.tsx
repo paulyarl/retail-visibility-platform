@@ -43,7 +43,7 @@ function StatusRow({ item }: { item: SystemStatusItem }) {
         </span>
       </div>
       {item.detail && (
-        <span className="text-xs text-gray-400 truncate">{item.detail}</span>
+        <span className="text-xs text-gray-500 truncate">{item.detail}</span>
       )}
     </div>
   );
@@ -133,7 +133,7 @@ export default function SystemStatusCard({ tenantId }: SystemStatusCardProps) {
             <StatusRow key={item.key} item={item} />
           ))
         ) : (
-          <p className="text-sm text-gray-400">No status data available.</p>
+          <p className="text-sm text-gray-500">No status data available.</p>
         )}
       </div>
       {hasMore && (
