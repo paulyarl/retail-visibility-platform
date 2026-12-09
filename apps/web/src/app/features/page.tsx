@@ -1120,6 +1120,7 @@ export default function FeaturesPage() {
       </section>
 
       {/* Quick Start Comparison */}
+      <details className="group border-y border-neutral-200 bg-white"><summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between text-lg font-semibold text-neutral-900 hover:text-blue-700">Ways to get your inventory in — compared<span className="text-sm font-normal text-blue-600 ml-4">Show detail</span></summary>
       <section className="py-16 bg-blue-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
@@ -1231,8 +1232,10 @@ export default function FeaturesPage() {
           </div>
         </div>
       </section>
+      </details>
 
       {/* SKU Scanning Comparison - Product Intelligence */}
+      <details className="group border-y border-neutral-200 bg-white"><summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between text-lg font-semibold text-neutral-900 hover:text-blue-700">How scanning compares — product intelligence in detail<span className="text-sm font-normal text-blue-600 ml-4">Show detail</span></summary>
       <section className="py-16 bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
@@ -1441,6 +1444,7 @@ export default function FeaturesPage() {
           </div>
         </div>
       </section>
+      </details>
 
       {/* Chain Management - 8 Propagation Types */}
       <ChainPropagationCallout />
@@ -2495,6 +2499,7 @@ export default function FeaturesPage() {
       </section>
 
       {/* Competitive Positioning & Market Moat Section */}
+      <details className="group border-y border-neutral-200 bg-white"><summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between text-lg font-semibold text-neutral-900 hover:text-blue-700">Why this position is hard to copy — the market analysis<span className="text-sm font-normal text-blue-600 ml-4">Show detail</span></summary>
       <section className="py-20 bg-neutral-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
@@ -2811,8 +2816,10 @@ export default function FeaturesPage() {
           </div>
         </div>
       </section>
+      </details>
 
       {/* Platform North Star Section */}
+      <details className="group border-y border-neutral-200 bg-white"><summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between text-lg font-semibold text-neutral-900 hover:text-blue-700">The platform north star<span className="text-sm font-normal text-blue-600 ml-4">Show detail</span></summary>
       <section className="py-20 bg-gradient-to-br from-neutral-900 to-neutral-800 text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl font-bold mb-6">
@@ -2877,6 +2884,7 @@ export default function FeaturesPage() {
           </div>
         </div>
       </section>
+      </details>
 
       {/* Comprehensive Capability Matrix */}
       <section className="py-20 bg-white">
