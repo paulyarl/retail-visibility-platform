@@ -1,0 +1,22 @@
+[
+ {
+  "ratio": 1.15,
+  "text": "Claim your free listing",
+  "fg": "rgb(26, 115, 232)",
+  "bg": "rgb(37,99,235)",
+  "bgOn": "SECTION.py-20.bg-primary-600",
+  "cls": "",
+  "tag": "A",
+  "y": 21140
+ },
+ {
+  "ratio": 1.15,
+  "text": "Contact Sales",
+  "fg": "rgb(26, 115, 232)",
+  "bg": "rgb(37,99,235)",
+  "bgOn": "SECTION.py-20.bg-primary-600",
+  "cls": "",
+  "tag": "A",
+  "y": 21140
+ }
+]

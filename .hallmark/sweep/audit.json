@@ -1,0 +1,212 @@
+[
+ {
+  "ratio": 2.93,
+  "text": "A 50-product starter catalog in minutes",
+  "fg": "rgb(38, 38, 38)",
+  "bg": "rgb(37,99,235)",
+  "bgOn": "DIV.bg-blue-600.rounded-xl.p-6",
+  "cls": "font-medium",
+  "tag": "SPAN",
+  "y": 5475
+ },
+ {
+  "ratio": 2.93,
+  "text": "No special equipment needed",
+  "fg": "rgb(38, 38, 38)",
+  "bg": "rgb(37,99,235)",
+  "bgOn": "DIV.bg-blue-600.rounded-xl.p-6",
+  "cls": "font-medium",
+  "tag": "SPAN",
+  "y": 5504
+ },
+ {
+  "ratio": 2.93,
+  "text": "No spreadsheets required",
+  "fg": "rgb(38, 38, 38)",
+  "bg": "rgb(37,99,235)",
+  "bgOn": "DIV.bg-blue-600.rounded-xl.p-6",
+  "cls": "font-medium",
+  "tag": "SPAN",
+  "y": 5533
+ },
+ {
+  "ratio": 2.93,
+  "text": "Dramatically faster than manual entry",
+  "fg": "rgb(38, 38, 38)",
+  "bg": "rgb(37,99,235)",
+  "bgOn": "DIV.bg-blue-600.rounded-xl.p-6",
+  "cls": "font-medium",
+  "tag": "SPAN",
+  "y": 5563
+ },
+ {
+  "ratio": 2.52,
+  "text": "That's it. Just name and price.",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.p-3.rounded",
+  "cls": "text-xs mt-2 text-neutral-400",
+  "tag": "P",
+  "y": 6043
+ },
+ {
+  "ratio": 2.93,
+  "text": "Analytics Dashboard",
+  "fg": "rgb(38, 38, 38)",
+  "bg": "rgb(37,99,235)",
+  "bgOn": "DIV.mt-8.bg-blue-600.rounded-xl",
+  "cls": "font-semibold",
+  "tag": "P",
+  "y": 6353
+ },
+ {
+  "ratio": 2.93,
+  "text": "Data Quality",
+  "fg": "rgb(38, 38, 38)",
+  "bg": "rgb(37,99,235)",
+  "bgOn": "DIV.mt-8.bg-blue-600.rounded-xl",
+  "cls": "font-semibold",
+  "tag": "P",
+  "y": 6353
+ },
+ {
+  "ratio": 2.93,
+  "text": "Preview Tool",
+  "fg": "rgb(38, 38, 38)",
+  "bg": "rgb(37,99,235)",
+  "bgOn": "DIV.mt-8.bg-blue-600.rounded-xl",
+  "cls": "font-semibold",
+  "tag": "P",
+  "y": 6353
+ },
+ {
+  "ratio": 2.93,
+  "text": "Cost Savings",
+  "fg": "rgb(38, 38, 38)",
+  "bg": "rgb(37,99,235)",
+  "bgOn": "DIV.mt-8.bg-blue-600.rounded-xl",
+  "cls": "font-semibold",
+  "tag": "P",
+  "y": 6353
+ },
+ {
+  "ratio": 1,
+  "text": "BEST VALUE",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "SPAN.inline-flex.items-center.px-2.5",
+  "cls": "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-neutral-100 text-neutral-800 dark:b",
+  "tag": "SPAN",
+  "y": 13059
+ },
+ {
+  "ratio": 1,
+  "text": "ENTERPRISE",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "SPAN.bg-purple-500.text-white.px-4",
+  "cls": "bg-purple-500 text-white px-4 py-1 rounded-full text-sm font-bold",
+  "tag": "SPAN",
+  "y": 15328
+ },
+ {
+  "ratio": 1,
+  "text": "ORG",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.w-20.h-20.bg-purple-500",
+  "cls": "w-20 h-20 bg-purple-500 rounded-lg flex items-center justify-center text-white font-bold mb-2",
+  "tag": "DIV",
+  "y": 16234
+ },
+ {
+  "ratio": 1.21,
+  "text": "VisibleShelf meets retailers where they are — and shows them where the",
+  "fg": "rgb(229, 229, 229)",
+  "bg": "rgb(250,250,250)",
+  "bgOn": "SECTION.py-20.bg-gradient-to-br.from-neutral-900",
+  "cls": "text-neutral-200",
+  "tag": "P",
+  "y": 17624
+ },
+ {
+  "ratio": 1.42,
+  "text": "Every tier is powered by the same Clover integration and the same plat",
+  "fg": "rgb(212, 212, 212)",
+  "bg": "rgb(250,250,250)",
+  "bgOn": "SECTION.py-20.bg-gradient-to-br.from-neutral-900",
+  "cls": "text-neutral-300",
+  "tag": "P",
+  "y": 17696
+ },
+ {
+  "ratio": 1.21,
+  "text": "Product visibility that helps neighbors choose your store — without an",
+  "fg": "rgb(229, 229, 229)",
+  "bg": "rgb(250,250,250)",
+  "bgOn": "SECTION.py-20.bg-gradient-to-br.from-neutral-900",
+  "cls": "text-lg text-neutral-200 mb-6",
+  "tag": "P",
+  "y": 17883
+ },
+ {
+  "ratio": 1.42,
+  "text": "One Clover connection powers everything from Google visibility to e-co",
+  "fg": "rgb(212, 212, 212)",
+  "bg": "rgb(250,250,250)",
+  "bgOn": "SECTION.py-20.bg-gradient-to-br.from-neutral-900",
+  "cls": "text-neutral-300",
+  "tag": "P",
+  "y": 18055
+ },
+ {
+  "ratio": 1.42,
+  "text": "Start with visibility, grow to full e-commerce at your own pace",
+  "fg": "rgb(212, 212, 212)",
+  "bg": "rgb(250,250,250)",
+  "bgOn": "SECTION.py-20.bg-gradient-to-br.from-neutral-900",
+  "cls": "text-neutral-300",
+  "tag": "P",
+  "y": 18055
+ },
+ {
+  "ratio": 1.42,
+  "text": "From Google indexing to deposit-backed visits, every tier delivers val",
+  "fg": "rgb(212, 212, 212)",
+  "bg": "rgb(250,250,250)",
+  "bgOn": "SECTION.py-20.bg-gradient-to-br.from-neutral-900",
+  "cls": "text-neutral-300",
+  "tag": "P",
+  "y": 18055
+ },
+ {
+  "ratio": 1.42,
+  "text": "Start with a free listing. Connect your inventory. Turn on commerce wh",
+  "fg": "rgb(212, 212, 212)",
+  "bg": "rgb(250,250,250)",
+  "bgOn": "SECTION.py-20.bg-gradient-to-br.from-neutral-900",
+  "cls": "text-lg text-neutral-300 mb-6",
+  "tag": "P",
+  "y": 18186
+ },
+ {
+  "ratio": 1.15,
+  "text": "Claim your free listing",
+  "fg": "rgb(26, 115, 232)",
+  "bg": "rgb(37,99,235)",
+  "bgOn": "SECTION.py-20.bg-primary-600",
+  "cls": "",
+  "tag": "A",
+  "y": 21140
+ },
+ {
+  "ratio": 1.15,
+  "text": "Contact Sales",
+  "fg": "rgb(26, 115, 232)",
+  "bg": "rgb(37,99,235)",
+  "bgOn": "SECTION.py-20.bg-primary-600",
+  "cls": "",
+  "tag": "A",
+  "y": 21140
+ }
+]
