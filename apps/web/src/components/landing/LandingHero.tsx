@@ -4,6 +4,8 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { ShelfShader } from "./ShelfShader";
+import { usePlatformSettings } from "@/contexts/PlatformSettingsContext";
+import Image from "next/image";
 
 // The H1 sets the subject — products. Every beat below is a predicate on that
 // same subject, carried by pronouns ("they", "them"), so the rotation reads as
@@ -22,6 +24,8 @@ const CAPABILITIES = [
 const BASE_TEXT = "Make your products visible.";
 
 export function LandingHero({ businessCount }: { businessCount?: number }) {
+  const { settings } = usePlatformSettings();
+  const logoUrl = settings?.logoUrl || null;
   const [animatedSuffix, setAnimatedSuffix] = useState<string>("");
   const typingStateRef = useRef({
     suggestionIndex: 0,
@@ -136,6 +140,11 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
         >
           {/* Brand */}
           <Link href="/" className="flex items-center gap-2 flex-shrink-0">
+            {logoUrl ? (
+              <span className="w-8 h-8 bg-white border-2 border-neutral-900 flex items-center justify-center overflow-hidden flex-shrink-0">
+                <Image src={logoUrl} alt="VisibleShelf" width={22} height={22} className="h-5 w-auto object-contain" priority />
+              </span>
+            ) : null}
             <span className="text-white font-bold text-base sm:text-lg tracking-tight">
               VisibleShelf
             </span>

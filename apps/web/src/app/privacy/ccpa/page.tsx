@@ -1,5 +1,6 @@
 'use client';
 
+import PublicChromeHeader from '@/components/PublicChromeHeader';
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePlatformSettings } from '@/contexts/PlatformSettingsContext';
@@ -40,17 +41,7 @@ export default function CcpaPage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
-      {/* Header */}
-      <header className="bg-white border-b border-neutral-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-          <Link href="/" className="text-2xl font-bold text-neutral-900 hover:text-primary-600 transition-colors">
-            {platformName}
-          </Link>
-          <a href="/auth/login" className="text-sm font-medium text-neutral-600 hover:text-neutral-900">
-            Sign In
-          </a>
-        </div>
-      </header>
+      <PublicChromeHeader />
 
       {/* Content */}
       <main className="flex-1">
