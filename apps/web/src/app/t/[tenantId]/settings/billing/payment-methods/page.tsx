@@ -180,7 +180,7 @@ export default function PaymentMethodsPage({ params }: { params: Promise<{ tenan
       // Stripe card
       return (
         <>
-          <div className="w-10 h-6 bg-gradient-to-r from-blue-600 to-blue-400 rounded flex items-center justify-center text-white text-xs font-bold">
+          <div className="w-10 h-6 bg-blue-700 rounded flex items-center justify-center text-white text-xs font-bold">
             {method.cardBrand?.toUpperCase() || 'CARD'}
           </div>
           <div>

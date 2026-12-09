@@ -1,0 +1,32 @@
+[
+ {
+  "ratio": 1,
+  "text": "Enable Demo Mode",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.dark:bg-neutral-800.rounded-lg",
+  "cls": "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors foc",
+  "tag": "BUTTON",
+  "y": 411
+ },
+ {
+  "ratio": 1,
+  "text": "Connect with Clover",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.dark:bg-neutral-800.rounded-lg",
+  "cls": "mantine-focus-auto mantine-active bg-green-600 hover:bg-green-700 m_77c9d27d mantine-Button-root m_87cf2631 ma",
+  "tag": "BUTTON",
+  "y": 565
+ },
+ {
+  "ratio": 1,
+  "text": "Connect with Square",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.dark:bg-neutral-800.rounded-lg",
+  "cls": "mantine-focus-auto mantine-active bg-blue-600 hover:bg-blue-700 m_77c9d27d mantine-Button-root m_87cf2631 mant",
+  "tag": "BUTTON",
+  "y": 391
+ }
+]

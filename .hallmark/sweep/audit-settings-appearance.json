@@ -1,0 +1,32 @@
+[
+ {
+  "ratio": 1.43,
+  "text": "Secondary Button",
+  "fg": "rgb(111, 213, 138)",
+  "bg": "rgb(209,231,255)",
+  "bgOn": "BUTTON.mantine-focus-auto.mantine-active.m_77c9d27d",
+  "cls": "mantine-focus-auto mantine-active m_77c9d27d mantine-Button-root m_87cf2631 mantine-UnstyledButton-root",
+  "tag": "BUTTON",
+  "y": 1314
+ },
+ {
+  "ratio": 1.35,
+  "text": "Outline Button",
+  "fg": "rgb(255, 221, 7)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.p-6.bg-white.dark:bg-neutral-800",
+  "cls": "mantine-focus-auto mantine-active m_77c9d27d mantine-Button-root m_87cf2631 mantine-UnstyledButton-root",
+  "tag": "BUTTON",
+  "y": 1314
+ },
+ {
+  "ratio": 1.43,
+  "text": "Secondary Badge",
+  "fg": "rgb(111, 213, 138)",
+  "bg": "rgb(209,231,255)",
+  "bgOn": "DIV.m_347db0ec.mantine-Badge-root",
+  "cls": "m_347db0ec mantine-Badge-root",
+  "tag": "DIV",
+  "y": 1366
+ }
+]

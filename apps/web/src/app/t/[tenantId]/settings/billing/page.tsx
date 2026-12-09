@@ -294,7 +294,7 @@ const BillingActionItems = ({ actions, riskLevel }: { actions: BillingAction[], 
       <Card>
         <Group>
           <IconCheck className="w-5 h-5 text-green-500" />
-          <Text c="green">All billing tasks are up to date!</Text>
+          <Text c="green.8">All billing tasks are up to date!</Text>
         </Group>
       </Card>
     );

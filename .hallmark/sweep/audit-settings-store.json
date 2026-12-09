@@ -1,0 +1,22 @@
+[
+ {
+  "ratio": 1.15,
+  "text": "VISA",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(232,240,254)",
+  "bgOn": "DIV.flex.items-center.justify-between",
+  "cls": "w-10 h-6 bg-gradient-to-r from-blue-600 to-blue-400 rounded flex items-center justify-center text-white text-x",
+  "tag": "DIV",
+  "y": 7766
+ },
+ {
+  "ratio": 2.89,
+  "text": "Current",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(12,175,80)",
+  "bgOn": "DIV.absolute.-top-2.left-4",
+  "cls": "absolute -top-2 left-4 m_347db0ec mantine-Badge-root",
+  "tag": "DIV",
+  "y": 8393
+ }
+]

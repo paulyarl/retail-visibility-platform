@@ -1,0 +1,12 @@
+[
+ {
+  "ratio": 1,
+  "text": "Baraka International Market inc.",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.rounded-lg.bg-white.border",
+  "cls": "text-white font-bold text-lg drop-shadow-lg",
+  "tag": "SPAN",
+  "y": 1446
+ }
+]

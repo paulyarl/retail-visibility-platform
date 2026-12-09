@@ -340,3 +340,18 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Mantine variant="gradient" buttons ship inline color:white but their gradient
+   background does not survive the flatten — render them as the one solid action color. */
+.vs-tenant-shell .mantine-Button-root[data-variant="gradient"],
+.vs-tenant-shell button[data-variant="gradient"] {
+  background: var(--vs-t-blue) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+.vs-tenant-shell .mantine-Button-root[data-variant="gradient"] .mantine-Button-label,
+.vs-tenant-shell .mantine-Button-root[data-variant="gradient"] svg,
+.vs-tenant-shell button[data-variant="gradient"] *,
+.vs-tenant-shell button[data-variant="gradient"] {
+  color: #ffffff !important;
+}

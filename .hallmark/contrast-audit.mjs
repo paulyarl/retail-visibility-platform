@@ -41,10 +41,22 @@ await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.
 await new Promise(r => setTimeout(r, 2500));
 
 const report = await page.evaluate(() => {
+  // normalize any CSS color (rgb, lab, oklch, lch...) to rgb()/hex via canvas re-serialization
+  const normCanvas = document.createElement('canvas');
+  normCanvas.width = normCanvas.height = 1;
+  const normCtx = normCanvas.getContext('2d');
+  function normalizeColor(s) {
+    normCtx.fillStyle = '#000';
+    normCtx.fillStyle = s;
+    return normCtx.fillStyle; // rgb()/rgba()/hex serialization, or '#000000' if invalid
+  }
   function parseRGB(s) {
-    const m = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
-    if (!m) return null;
-    return { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] };
+    const n = normalizeColor(s);
+    let m = n.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+    if (m) return { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] };
+    m = n.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})?$/i);
+    if (m) return { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16), a: m[4] ? parseInt(m[4], 16) / 255 : 1 };
+    return null;
   }
   function lum({ r, g, b }) {
     const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
@@ -60,6 +72,9 @@ const report = await page.evaluate(() => {
       const cs = getComputedStyle(node);
       const bg = parseRGB(cs.backgroundColor);
       if (bg && bg.a > 0.9) return { color: bg, cls: (node.className || '').toString().slice(0, 90), tag: node.tagName };
+      if (cs.backgroundImage && cs.backgroundImage.includes('gradient')) {
+        return { color: null, cls: (node.className || '').toString().slice(0, 90), tag: node.tagName, gradient: true };
+      }
       node = node.parentElement;
     }
     return { color: { r: 255, g: 255, b: 255 }, cls: 'body-default', tag: 'BODY' };
@@ -77,6 +92,7 @@ const report = await page.evaluate(() => {
     const fg = parseRGB(cs.color);
     if (!fg) return;
     const bg = effectiveBg(el);
+    if (!bg.color) return; // on a gradient — unmeasurable, treated as exempt
     const ratio = contrast(lum(fg), lum(bg.color));
     const key = txt.slice(0, 40) + '|' + Math.round(ratio * 10);
     if (ratio < 3.0 && !seen.has(key)) {
