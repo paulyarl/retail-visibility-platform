@@ -181,3 +181,23 @@
 
 /* filled badges keep their solid block; light badges gain the chip edge from
    currentColor automatically, which follows each semantic color */
+
+/* ── compact-card chip variants (green/red tints at the 700 text weight) ── */
+
+.vs-classic [class*="bg-green-100"][class*="text-green-7"] {
+  background: var(--vs-cl-tint-green) !important;
+  border: 1px solid var(--vs-cl-green) !important;
+  color: var(--vs-cl-green) !important;
+}
+.vs-classic [class*="bg-red-100"][class*="text-red-7"] {
+  background: var(--vs-cl-tint-red) !important;
+  border: 1px solid var(--vs-cl-red) !important;
+  color: var(--vs-cl-red) !important;
+}
+
+/* product-name and meta links: one deep accent, never light blue */
+.vs-classic a [class*="text-blue-600"],
+.vs-classic a[class*="text-blue-600"],
+.vs-classic [class*="text-blue-500"] {
+  color: var(--vs-cl-blue-dark) !important;
+}

@@ -202,32 +202,32 @@ const getStorefrontBadgeStyle = (typeId: string): string => {
   switch (typeId) {
     // Merchant-controlled types
     case 'store_selection':
-      return 'bg-gradient-to-r from-amber-500 to-yellow-500 text-white border-amber-600';
+      return 'bg-amber-400 text-neutral-900 border-neutral-900';
     case 'new_arrival':
-      return 'bg-gradient-to-r from-green-500 to-emerald-500 text-white border-green-600';
+      return 'bg-green-700 text-white border-neutral-900';
     case 'seasonal':
-      return 'bg-gradient-to-r from-orange-500 to-red-500 text-white border-orange-600';
+      return 'bg-orange-700 text-white border-neutral-900';
     case 'sale':
-      return 'bg-gradient-to-r from-red-500 to-pink-500 text-white border-red-600';
+      return 'bg-red-700 text-white border-neutral-900';
     case 'staff_pick':
-      return 'bg-gradient-to-r from-purple-500 to-indigo-500 text-white border-purple-600';
+      return 'bg-purple-700 text-white border-neutral-900';
     case 'clearance':
-      return 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white border-yellow-600';
+      return 'bg-yellow-400 text-neutral-900 border-neutral-900';
     case 'featured':
-      return 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white border-indigo-600';
+      return 'bg-indigo-700 text-white border-neutral-900';
       
     // Platform-controlled types (algorithmic)
     case 'trending':
-      return 'bg-gradient-to-r from-pink-500 to-rose-500 text-white border-pink-600';
+      return 'bg-pink-700 text-white border-neutral-900';
     case 'recommended':
-      return 'bg-gradient-to-r from-teal-500 to-cyan-500 text-white border-teal-600';
+      return 'bg-teal-700 text-white border-neutral-900';
     case 'bestseller':
-      return 'bg-gradient-to-r from-amber-500 to-yellow-500 text-white border-amber-600';
+      return 'bg-amber-400 text-neutral-900 border-neutral-900';
     case 'random_featured':
-      return 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white border-cyan-600';
+      return 'bg-cyan-700 text-white border-neutral-900';
       
     default:
-      return 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white border-blue-600';
+      return 'bg-blue-700 text-white border-neutral-900';
   }
 };
 
@@ -235,32 +235,32 @@ const getStorefrontBadgeIcon = (typeId: string) => {
   switch (typeId) {
     // Merchant-controlled types
     case 'store_selection':
-      return <Star className="w-3.5 h-3.5 fill-white" />;
+      return <Star className="w-3.5 h-3.5 fill-current" />;
     case 'new_arrival':
-      return <Sparkles className="w-3.5 h-3.5 fill-white" />;
+      return <Sparkles className="w-3.5 h-3.5 fill-current" />;
     case 'seasonal':
-      return <Calendar className="w-3.5 h-3.5 fill-white" />;
+      return <Calendar className="w-3.5 h-3.5 fill-current" />;
     case 'sale':
-      return <Tag className="w-3.5 h-3.5 fill-white" />;
+      return <Tag className="w-3.5 h-3.5 fill-current" />;
     case 'staff_pick':
-      return <Award className="w-3.5 h-3.5 fill-white" />;
+      return <Award className="w-3.5 h-3.5 fill-current" />;
     case 'clearance':
-      return <Tag className="w-3.5 h-3.5 fill-white" />;
+      return <Tag className="w-3.5 h-3.5 fill-current" />;
     case 'featured':
-      return <Award className="w-3.5 h-3.5 fill-white" />;
+      return <Award className="w-3.5 h-3.5 fill-current" />;
       
     // Platform-controlled types (algorithmic)
     case 'trending':
-      return <Sparkles className="w-3.5 h-3.5 fill-white" />;
+      return <Sparkles className="w-3.5 h-3.5 fill-current" />;
     case 'recommended':
-      return <Award className="w-3.5 h-3.5 fill-white" />;
+      return <Award className="w-3.5 h-3.5 fill-current" />;
     case 'bestseller':
-      return <Award className="w-3.5 h-3.5 fill-white" />;
+      return <Award className="w-3.5 h-3.5 fill-current" />;
     case 'random_featured':
-      return <Sparkles className="w-3.5 h-3.5 fill-white" />;
+      return <Sparkles className="w-3.5 h-3.5 fill-current" />;
       
     default:
-      return <Star className="w-3.5 h-3.5 fill-white" />;
+      return <Star className="w-3.5 h-3.5 fill-current" />;
   }
 };
 

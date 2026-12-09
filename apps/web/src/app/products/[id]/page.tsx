@@ -903,6 +903,9 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           </div>
         )}
         {/* Business Description - Merchant Branding - Full Width */}
+        {/* Hallmark classic variant: the shared full-width sections inherit the
+            boxy color-forward language only when the classic layout is active. */}
+        <div className={productLayout === 'classic' ? 'vs-classic' : undefined}>
         <ProductPageStatusWrapper tenantInfo={tenantInfoForStatus}>
 
           {/* Featured Type Products - Full Width */}
@@ -961,6 +964,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           />
 
         </ProductPageStatusWrapper>
+        </div>
 
         {/* Recently Viewed Products */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
