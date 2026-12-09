@@ -10,30 +10,33 @@ import directoryPresenceAdminService, {
 import AnnounceQueueTable from './AnnounceQueueTable';
 import ProspectTouchLogModal from '@/components/marketing-ops/ProspectTouchLogModal';
 import SendAnnounceEmailModal from '@/components/marketing-ops/SendAnnounceEmailModal';
+import SeedOutreachHistoryModal from '@/components/marketing-ops/SeedOutreachHistoryModal';
 import { ArrowLeft, Clock, List, RefreshCw } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
 function AnnounceQueueContent() {
   const [rows, setRows] = useState<DirectoryAnnounceQueueRow[]>([]);
+  const [queueState, setQueueState] = useState<'pending' | 'announced' | 'all'>('pending');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [busySeedId, setBusySeedId] = useState<string | null>(null);
   const [logRow, setLogRow] = useState<DirectoryAnnounceQueueRow | null>(null);
   const [emailRow, setEmailRow] = useState<DirectoryAnnounceQueueRow | null>(null);
+  const [historyRow, setHistoryRow] = useState<DirectoryAnnounceQueueRow | null>(null);
 
   const fetchQueue = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      setRows(await directoryPresenceAdminService.listAnnounceQueue());
+      setRows(await directoryPresenceAdminService.listAnnounceQueue({ state: queueState }));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load the announce queue');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [queueState]);
 
   useEffect(() => {
     fetchQueue();
@@ -94,11 +97,43 @@ function AnnounceQueueContent() {
         </div>
       )}
 
-      <div className="flex items-center justify-between">
-        <p className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-          <List className="w-4 h-4" />
-          {loading ? 'Loading…' : `${rows.length} awaiting announce`}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex rounded-lg border border-gray-200 bg-gray-100 p-0.5 text-xs font-medium dark:border-neutral-700 dark:bg-neutral-800">
+            {(
+              [
+                { id: 'pending', label: 'Awaiting announce' },
+                { id: 'announced', label: 'Announced' },
+                { id: 'all', label: 'All' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setQueueState(tab.id)}
+                className={`rounded-md px-3 py-1.5 transition-colors ${
+                  queueState === tab.id
+                    ? 'bg-white text-gray-900 shadow-sm dark:bg-neutral-900 dark:text-white'
+                    : 'text-gray-600 hover:text-gray-900 dark:text-gray-300'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          <p className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+            <List className="w-4 h-4" />
+            {loading
+              ? 'Loading…'
+              : `${rows.length} ${
+                  queueState === 'pending'
+                    ? 'awaiting announce'
+                    : queueState === 'announced'
+                      ? 'announced'
+                      : 'total'
+                }`}
+          </p>
+        </div>
         <button
           type="button"
           onClick={fetchQueue}
@@ -121,6 +156,22 @@ function AnnounceQueueContent() {
           onMarkAnnounced={handleMarkAnnounced}
           onLogAnnounce={(row) => setLogRow(row)}
           onSendEmail={(row) => setEmailRow(row)}
+          onViewHistory={(row) => setHistoryRow(row)}
+        />
+      )}
+
+      {historyRow && (
+        <SeedOutreachHistoryModal
+          row={historyRow}
+          onClose={() => setHistoryRow(null)}
+          onFollowUpEmail={(r) => {
+            setHistoryRow(null);
+            setEmailRow(r);
+          }}
+          onLogTouch={(r) => {
+            setHistoryRow(null);
+            setLogRow(r);
+          }}
         />
       )}
 

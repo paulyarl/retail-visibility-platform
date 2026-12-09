@@ -98,11 +98,13 @@ export default function SendAnnounceEmailModal({
     setTestSentMessage(null);
     try {
       const isTest = mode === 'test';
+      const isFollowUp = Boolean(row.announceDeliveredAt);
       await directoryPresenceAdminService.sendAnnounceEmail(row.seedId, {
         to: activeTo.trim(),
         subject: subject.trim(),
         body: body.trim(),
         test: isTest,
+        followUp: !isTest && isFollowUp,
       });
       if (isTest) {
         setTestSentMessage(
@@ -126,7 +128,8 @@ export default function SendAnnounceEmailModal({
             <Mail className="h-5 w-5 text-blue-600" />
             <div>
               <h3 className="text-base font-semibold text-gray-900 dark:text-white">
-                Send announce email — {row.businessName || 'Untitled seed'}
+                {row.announceDeliveredAt ? 'Send follow-up email' : 'Send announce email'} —{' '}
+                {row.businessName || 'Untitled seed'}
               </h3>
               <p className="text-xs text-gray-500 dark:text-gray-400">
                 {row.category} · {row.city}, {row.state}
@@ -222,8 +225,10 @@ export default function SendAnnounceEmailModal({
                 </div>
                 <span className="text-xs text-gray-500 dark:text-gray-400">
                   {mode === 'test'
-                    ? 'Sends [TEST] copy without marking announced'
-                    : 'Sends to merchant & marks announced'}
+                    ? 'Sends [TEST] copy without logging delivery'
+                    : row.announceDeliveredAt
+                      ? 'Sends follow-up & logs outreach touch'
+                      : 'Sends to merchant & marks announced'}
                 </span>
               </div>
 
@@ -292,7 +297,9 @@ export default function SendAnnounceEmailModal({
                 ? 'Sending…'
                 : mode === 'test'
                   ? 'Send test email'
-                  : 'Send email & mark announced'}
+                  : row.announceDeliveredAt
+                    ? 'Send follow-up email'
+                    : 'Send email & mark announced'}
             </button>
           </div>
         </form>

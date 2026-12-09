@@ -134,6 +134,9 @@ export interface DirectoryAnnounceQueueRow {
   publishedAt: string | null;
   ageDays: number | null;
   announceScheduledAt: string | null;
+  announceDeliveredAt?: string | null;
+  touchCount?: number;
+  lastTouchOutcome?: string | null;
   channel: string | null;
   claimUrl: string | null;
   placeUrl: string | null;
@@ -1473,10 +1476,15 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
   /** GET /api/admin/directory-presence/presence-seeds/announce-queue
    *  Four-Act cascade: published/invited seeds with a scheduled announce and
    *  no delivered marker, oldest-first. */
-  async listAnnounceQueue(options?: { limit?: number; offset?: number }): Promise<DirectoryAnnounceQueueRow[]> {
+  async listAnnounceQueue(options?: {
+    limit?: number;
+    offset?: number;
+    state?: 'pending' | 'announced' | 'all';
+  }): Promise<DirectoryAnnounceQueueRow[]> {
     const params = new URLSearchParams();
     if (options?.limit != null) params.set('limit', String(options.limit));
     if (options?.offset != null) params.set('offset', String(options.offset));
+    if (options?.state) params.set('state', options.state);
     const qs = params.toString();
     const result = await this.makeDefaultRequest<any>(
       `/api/admin/directory-presence/presence-seeds/announce-queue${qs ? `?${qs}` : ''}`,
@@ -1552,8 +1560,8 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
   /** POST /api/admin/directory-presence/presence-seeds/:id/announce-email */
   async sendAnnounceEmail(
     id: string,
-    input: { to: string; subject: string; body: string; test?: boolean },
-  ): Promise<{ sent: boolean; delivered: boolean; test?: boolean; to?: string }> {
+    input: { to: string; subject: string; body: string; test?: boolean; followUp?: boolean },
+  ): Promise<{ sent: boolean; delivered: boolean; test?: boolean; followUp?: boolean; to?: string }> {
     const result = await this.makeDefaultRequest<any>(
       `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(id)}/announce-email`,
       { method: 'POST', body: JSON.stringify(input) },

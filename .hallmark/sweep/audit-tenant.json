@@ -1,0 +1,72 @@
+[
+ {
+  "ratio": 1,
+  "text": "New Ticket",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from",
+  "tag": "BUTTON",
+  "y": -348
+ },
+ {
+  "ratio": 2.52,
+  "text": "Paul Yarl · 6/19/2026",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-[10px] text-neutral-400 mt-0.5",
+  "tag": "P",
+  "y": -250
+ },
+ {
+  "ratio": 2.52,
+  "text": "Paul Yarl · 6/13/2026",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-[10px] text-neutral-400 mt-0.5",
+  "tag": "P",
+  "y": -148
+ },
+ {
+  "ratio": 1.04,
+  "text": "Action Needed",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(250,250,250)",
+  "bgOn": "MAIN.flex-1.overflow-y-auto",
+  "cls": "flex items-center justify-between mb-3",
+  "tag": "DIV",
+  "y": 861
+ },
+ {
+  "ratio": 1.04,
+  "text": "Your store isn't visible yet — activate your location",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(250,250,250)",
+  "bgOn": "MAIN.flex-1.overflow-y-auto",
+  "cls": "font-semibold text-base mb-2 leading-snug",
+  "tag": "H3",
+  "y": 893
+ },
+ {
+  "ratio": 1.04,
+  "text": "Activate store Next tip",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(250,250,250)",
+  "bgOn": "MAIN.flex-1.overflow-y-auto",
+  "cls": "flex items-center justify-between",
+  "tag": "DIV",
+  "y": 1048
+ },
+ {
+  "ratio": 1.04,
+  "text": "Activate store",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(250,250,250)",
+  "bgOn": "MAIN.flex-1.overflow-y-auto",
+  "cls": "inline-flex items-center text-sm font-medium text-white hover:underline",
+  "tag": "A",
+  "y": 1050
+ }
+]

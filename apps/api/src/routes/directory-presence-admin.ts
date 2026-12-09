@@ -1162,7 +1162,10 @@ router.get('/presence-seeds/announce-queue', requirePlatformStaff, async (req: R
   try {
     const limit = parseInt(String(req.query.limit ?? ''), 10) || 100;
     const offset = parseInt(String(req.query.offset ?? ''), 10) || 0;
-    const queue = await SeedAnnounceService.listQueue({ limit, offset });
+    const rawState = String(req.query.state ?? 'pending');
+    const state =
+      rawState === 'announced' || rawState === 'all' ? rawState : 'pending';
+    const queue = await SeedAnnounceService.listQueue({ limit, offset, state });
     res.json({ success: true, queue });
   } catch (error) {
     logger.error('[GET /api/admin/directory/presence-seeds/announce-queue] Error:', undefined, {
@@ -1248,6 +1251,7 @@ const sendAnnounceEmailSchema = z.object({
   subject: z.string().trim().min(1).max(300),
   body: z.string().trim().min(1).max(10000),
   test: z.boolean().optional(),
+  followUp: z.boolean().optional(),
 });
 
 /**

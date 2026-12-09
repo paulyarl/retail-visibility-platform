@@ -39,6 +39,7 @@ const render = (rows: DirectoryAnnounceQueueRow[]) =>
       onMarkAnnounced: () => {},
       onLogAnnounce: () => {},
       onSendEmail: () => {},
+      onViewHistory: () => {},
     }),
   );
 
@@ -53,9 +54,25 @@ describe('AnnounceQueueTable', () => {
     expect(html).toContain('call');
     expect(html).toContain('href="https://example.com/place/claim/TOKEN"');
     expect(html).toContain('href="https://example.com/place/marias-market"');
+    expect(html).toContain('History');
     expect(html).toContain('Send email');
     expect(html).toContain('Log announce');
     expect(html).toContain('Mark announced');
+  });
+
+  it('renders follow-up actions and logged touch status for already-announced rows', () => {
+    const html = render([
+      row({
+        announceDeliveredAt: '2026-10-05T00:00:00.000Z',
+        touchCount: 2,
+        lastTouchOutcome: 'no_reply',
+      }),
+    ]);
+    expect(html).toContain('announced');
+    expect(html).toContain('2 logged · no reply');
+    expect(html).toContain('Follow-up email');
+    expect(html).toContain('Log touch');
+    expect(html).not.toContain('Mark announced');
   });
 
   it('renders the empty state', () => {

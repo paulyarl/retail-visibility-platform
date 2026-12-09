@@ -30,6 +30,7 @@ export interface AnnounceQueueTableProps {
   onMarkAnnounced: (row: DirectoryAnnounceQueueRow) => void;
   onLogAnnounce: (row: DirectoryAnnounceQueueRow) => void;
   onSendEmail?: (row: DirectoryAnnounceQueueRow) => void;
+  onViewHistory?: (row: DirectoryAnnounceQueueRow) => void;
 }
 
 export default function AnnounceQueueTable({
@@ -38,6 +39,7 @@ export default function AnnounceQueueTable({
   onMarkAnnounced,
   onLogAnnounce,
   onSendEmail,
+  onViewHistory,
 }: AnnounceQueueTableProps) {
   if (rows.length === 0) {
     return (
@@ -75,9 +77,21 @@ export default function AnnounceQueueTable({
                 </div>
               </td>
               <td className="px-4 py-3">
-                <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[row.status] ?? 'bg-gray-100 text-gray-700'}`}>
-                  {row.status}
-                </span>
+                <div className="flex flex-col items-start gap-1">
+                  <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[row.status] ?? 'bg-gray-100 text-gray-700'}`}>
+                    {row.status}
+                  </span>
+                  {row.announceDeliveredAt && (
+                    <span className="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+                      announced
+                    </span>
+                  )}
+                  {(row.touchCount ?? 0) > 0 && (
+                    <span className="inline-flex rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-medium text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
+                      {row.touchCount} logged{row.lastTouchOutcome ? ` · ${row.lastTouchOutcome.replace(/_/g, ' ')}` : ''}
+                    </span>
+                  )}
+                </div>
               </td>
               <td className={`px-4 py-3 text-xs ${ageTone(row.ageDays)}`}>
                 {row.ageDays == null ? '—' : `${row.ageDays}d`}
@@ -118,14 +132,23 @@ export default function AnnounceQueueTable({
                 </div>
               </td>
               <td className="px-4 py-3 text-right">
-                <div className="flex items-center justify-end gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  {onViewHistory && (
+                    <button
+                      type="button"
+                      onClick={() => onViewHistory(row)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:bg-neutral-800 dark:text-gray-200 dark:hover:bg-neutral-700"
+                    >
+                      History
+                    </button>
+                  )}
                   {onSendEmail && (
                     <button
                       type="button"
                       onClick={() => onSendEmail(row)}
                       className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
                     >
-                      Send email
+                      {row.announceDeliveredAt ? 'Follow-up email' : 'Send email'}
                     </button>
                   )}
                   <button
@@ -133,16 +156,18 @@ export default function AnnounceQueueTable({
                     onClick={() => onLogAnnounce(row)}
                     className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:bg-neutral-800 dark:text-gray-200 dark:hover:bg-neutral-700"
                   >
-                    Log announce
+                    {row.announceDeliveredAt ? 'Log touch' : 'Log announce'}
                   </button>
-                  <button
-                    type="button"
-                    disabled={busySeedId === row.seedId}
-                    onClick={() => onMarkAnnounced(row)}
-                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {busySeedId === row.seedId ? 'Saving…' : 'Mark announced'}
-                  </button>
+                  {!row.announceDeliveredAt && (
+                    <button
+                      type="button"
+                      disabled={busySeedId === row.seedId}
+                      onClick={() => onMarkAnnounced(row)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {busySeedId === row.seedId ? 'Saving…' : 'Mark announced'}
+                    </button>
+                  )}
                 </div>
               </td>
             </tr>

@@ -44,6 +44,9 @@ export interface AnnounceQueueRow {
   publishedAt: string | null;
   ageDays: number | null;
   announceScheduledAt: string | null;
+  announceDeliveredAt?: string | null;
+  touchCount?: number;
+  lastTouchOutcome?: string | null;
   channel: string | null;
   claimUrl: string | null;
   placeUrl: string | null;
@@ -91,6 +94,7 @@ export interface SendAnnounceEmailResult {
   sent: boolean;
   delivered: boolean;
   test?: boolean;
+  followUp?: boolean;
   reason?: 'seed_not_found' | 'already_delivered';
   to?: string;
 }
@@ -369,12 +373,17 @@ export class SeedAnnounceService extends BaseService {
   }
 
   /**
-   * The announce queue: published/invited seeds with a scheduled marker and
-   * no delivered marker, oldest first by published_at.
+   * The announce queue:
+   *   - `pending` (default): published/invited with no delivered marker, oldest-first
+   *   - `announced`: published/invited with `announce_delivered`, newest-delivered-first
+   *   - `all`: both pending and announced
    */
-  async listQueue(options: { limit?: number; offset?: number } = {}): Promise<AnnounceQueueRow[]> {
+  async listQueue(
+    options: { limit?: number; offset?: number; state?: 'pending' | 'announced' | 'all' } = {},
+  ): Promise<AnnounceQueueRow[]> {
     const limit = Math.min(Math.max(options.limit ?? 100, 1), 500);
     const offset = Math.max(options.offset ?? 0, 0);
+    const state = options.state ?? 'pending';
 
     const rows = await prisma.$queryRaw<any[]>`
       SELECT
@@ -391,7 +400,11 @@ export class SeedAnnounceService extends BaseService {
         dl.phone AS listing_phone,
         dl.email AS listing_email,
         sched.occurred_at AS announce_scheduled_at,
+        deliv.occurred_at AS announce_delivered_at,
+        COALESCE(touches_agg.touch_count, 0)::int AS touch_count,
+        touches_agg.last_outcome AS last_touch_outcome,
         COALESCE(
+          deliv.metadata->>'channel',
           sched.metadata->>'channel',
           CASE
             WHEN dps.owner_phone IS NOT NULL OR dl.phone IS NOT NULL THEN 'call'
@@ -410,12 +423,30 @@ export class SeedAnnounceService extends BaseService {
         ORDER BY occurred_at DESC
         LIMIT 1
       ) sched ON true
+      LEFT JOIN LATERAL (
+        SELECT occurred_at, metadata
+        FROM directory_seed_outreach_touches
+        WHERE seed_id = dps.id AND outcome = 'announce_delivered'
+        ORDER BY occurred_at DESC
+        LIMIT 1
+      ) deliv ON true
+      LEFT JOIN LATERAL (
+        SELECT
+          COUNT(*)::int AS touch_count,
+          (ARRAY_AGG(COALESCE(outcome, channel) ORDER BY occurred_at DESC))[1] AS last_outcome
+        FROM directory_seed_outreach_touches
+        WHERE seed_id = dps.id
+          AND (outcome IS NULL OR outcome NOT IN ('announce_scheduled', 'announce_delivered'))
+      ) touches_agg ON true
       WHERE dps.status IN ('published', 'invited')
-        AND NOT EXISTS (
-          SELECT 1 FROM directory_seed_outreach_touches d
-          WHERE d.seed_id = dps.id AND d.outcome = 'announce_delivered'
+        AND (
+          ${state} = 'all'
+          OR (${state} = 'pending' AND deliv.occurred_at IS NULL)
+          OR (${state} = 'announced' AND deliv.occurred_at IS NOT NULL)
         )
-      ORDER BY dps.published_at ASC NULLS LAST
+      ORDER BY
+        CASE WHEN ${state} = 'announced' THEN deliv.occurred_at END DESC NULLS LAST,
+        dps.published_at ASC NULLS LAST
       LIMIT ${limit} OFFSET ${offset}
     `;
 
@@ -437,6 +468,11 @@ export class SeedAnnounceService extends BaseService {
         announceScheduledAt: r.announce_scheduled_at
           ? new Date(r.announce_scheduled_at).toISOString()
           : null,
+        announceDeliveredAt: r.announce_delivered_at
+          ? new Date(r.announce_delivered_at).toISOString()
+          : null,
+        touchCount: Number(r.touch_count ?? 0),
+        lastTouchOutcome: r.last_touch_outcome ?? null,
         channel: r.channel ?? null,
         claimUrl: r.claim_url ?? null,
         placeUrl: r.place_url ?? null,
@@ -571,10 +607,11 @@ export class SeedAnnounceService extends BaseService {
    */
   async sendAnnounceEmail(
     seedId: string,
-    input: { to: string; subject: string; body: string; test?: boolean },
+    input: { to: string; subject: string; body: string; test?: boolean; followUp?: boolean },
     ctx?: SeedAnnounceCtx,
   ): Promise<SendAnnounceEmailResult> {
     const isTest = Boolean(input.test);
+    const isFollowUp = Boolean(input.followUp);
     const existing = await prisma.$queryRaw<any[]>`
       SELECT
         dps.id,
@@ -588,7 +625,7 @@ export class SeedAnnounceService extends BaseService {
     `;
     const row = existing[0];
     if (!row) return { sent: false, delivered: false, reason: 'seed_not_found' };
-    if (!isTest && row.already_delivered) {
+    if (!isTest && !isFollowUp && row.already_delivered) {
       return { sent: false, delivered: false, reason: 'already_delivered' };
     }
 
@@ -626,6 +663,20 @@ export class SeedAnnounceService extends BaseService {
 
     if (isTest) {
       return { sent: true, delivered: false, test: true, to: input.to };
+    }
+
+    if (row.already_delivered || isFollowUp) {
+      const { default: seedService } = await import('./DirectoryPresenceSeedService.js');
+      await seedService.addOutreachTouch(
+        seedId,
+        {
+          channel: 'email',
+          notes: `Follow-up email sent to ${input.to}: ${subject}`,
+          metadata: { to: input.to, subject, trigger_source: 'announce_queue_follow_up' },
+        },
+        ctx,
+      );
+      return { sent: true, delivered: true, followUp: true, to: input.to };
     }
 
     await this.markDelivered(
