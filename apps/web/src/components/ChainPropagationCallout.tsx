@@ -128,7 +128,7 @@ export default function ChainPropagationCallout() {
           <p className="text-xl text-neutral-600 max-w-3xl mx-auto mb-2">
             Manage your entire franchise or multi-location chain from <strong className="text-neutral-900">one centralized dashboard</strong>
           </p>
-          <p className="text-lg text-emerald-200 max-w-3xl mx-auto">
+          <p className="text-lg text-neutral-600 max-w-3xl mx-auto">
             Test on 1 location before rolling out to all. This is what enterprise retailers pay <strong className="text-neutral-900">$50K+/year</strong> for.
           </p>
         </motion.div>
