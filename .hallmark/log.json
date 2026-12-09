@@ -1,5 +1,31 @@
 [
  {
+  "shape": "Catalog / Storefront",
+  "theme": "terrazzo",
+  "axes": "platform-color-adapted",
+  "hero": "none",
+  "nav": "top utility + hairline dividers",
+  "footer": "PoweredByFooter",
+  "imagery": "real store & product photos",
+  "photos": [],
+  "entry": "apps/web/src/app/vs-commerce-redesign.css",
+  "fingerprint": "customer-storefronts-and-products",
+  "sections": [
+   "shops",
+   "shops/featured",
+   "shops/trending",
+   "shops/[slug]",
+   "products/[id]"
+  ],
+  "signature": "Terrazzo square ruled storefront & product cards with tabular mono figures",
+  "waived": [
+   "39b"
+  ],
+  "prompt": "customer facing pages for the ecommerce capability (storefronts & products)",
+  "date": "2026-12-09",
+  "mode": "build"
+ },
+ {
   "shape": "App / Commerce Workbench",
   "theme": "terrazzo",
   "axes": "platform-color-adapted",
