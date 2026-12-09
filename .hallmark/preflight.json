@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-09",
+  "surface": "VisibleShelf platform",
+  "genre": "modern-minimal",
+  "audience": "independent and local retailers",
+  "job": "claim a free listing, connect inventory, or sign up",
+  "theme": {
+    "picked": "terrazzo",
+    "colourway": "platform-color-adapted",
+    "dealt": "1/3"
+  },
+  "copy": "verbatim",
+  "grouped_spec": ".devin/skills/hallmark-platform-redesign/PLATFORM_REDESIGN_SPEC.md",
+  "groups": [
+    "public-facing pages",
+    "tenant-facing pages",
+    "admin-facing pages"
+  ],
+  "image_policy": "real material first; no stock photos by default; AI-generated placeholders only where imagery is missing"
+}
