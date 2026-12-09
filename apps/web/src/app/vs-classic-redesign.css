@@ -168,3 +168,16 @@
   background-image: none !important;
   height: 2px !important;
 }
+
+/* ── Mantine badges inside classic surfaces -> square chips with colored edges ── */
+
+.vs-classic .mantine-Badge-root {
+  border-radius: 0 !important;
+  border: 1px solid currentColor !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* filled badges keep their solid block; light badges gain the chip edge from
+   currentColor automatically, which follows each semantic color */
