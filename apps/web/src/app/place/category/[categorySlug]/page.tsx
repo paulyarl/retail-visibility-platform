@@ -4,8 +4,42 @@ import PlaceCategoryClient from './PlaceCategoryClient';
 import placesBrowsePublicService from '@/services/PlacesBrowsePublicService';
 import marketIntelSurfaceService from '@/services/MarketIntelSurfaceService';
 import { platformOrigin } from '@/lib/storefront-routing';
+import type { DirectoryProductItem } from '@/app/directory/products/seo';
 
 export const dynamic = 'force-dynamic';
+
+function formatCategoryName(slug: string): string {
+  return decodeURIComponent(slug)
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+async function fetchCategoryProofProducts(
+  categoryName: string,
+  city?: string,
+): Promise<DirectoryProductItem[]> {
+  const base =
+    process.env.NEXT_PUBLIC_API_BASE_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    process.env.API_BASE_URL ||
+    process.env.API_URL;
+  if (!base) return [];
+
+  const qs = new URLSearchParams({ category: categoryName, inStock: 'true', limit: '8' });
+  if (city) qs.set('city', city);
+
+  try {
+    const res = await fetch(`${base.replace(/\/+$/, '')}/api/directory/products?${qs.toString()}`, {
+      cache: 'no-store',
+    });
+    if (!res.ok) return [];
+    const json = await res.json();
+    return json?.data?.products || [];
+  } catch {
+    return [];
+  }
+}
 
 interface PageProps {
   params: Promise<{ categorySlug: string }>;
@@ -78,7 +112,7 @@ export default async function PlaceCategoryPage({ params, searchParams }: PagePr
   // Server-render the market intel teaser for SEO (§11.5).
   const city = resolvedSearchParams.city ?? '__all__';
   const state = resolvedSearchParams.state ?? null;
-  const [marketIntelTeaser, placesResult] = await Promise.all([
+  const [marketIntelTeaser, placesResult, proofProducts] = await Promise.all([
     marketIntelSurfaceService
       .getCategoryTeaser(resolvedParams.categorySlug, city, state)
       .catch(() => null),
@@ -86,6 +120,11 @@ export default async function PlaceCategoryPage({ params, searchParams }: PagePr
     placesBrowsePublicService
       .getPlacesByCategory(resolvedParams.categorySlug, resolvedSearchParams.city)
       .catch(() => null),
+    // Category-scoped projection proof — [] on failure, the strip renders nothing.
+    fetchCategoryProofProducts(
+      formatCategoryName(resolvedParams.categorySlug),
+      resolvedSearchParams.city,
+    ),
   ]);
   const initialPlaces = placesResult?.places ?? null;
 
@@ -106,6 +145,7 @@ export default async function PlaceCategoryPage({ params, searchParams }: PagePr
         state={resolvedSearchParams.state}
         marketIntelTeaser={marketIntelTeaser}
         initialPlaces={initialPlaces}
+        proofProducts={proofProducts}
       />
     </Suspense>
   );

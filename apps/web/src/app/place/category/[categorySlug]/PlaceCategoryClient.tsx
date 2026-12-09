@@ -26,6 +26,8 @@ import { MarketIntelSurfaceSidebar } from '@/components/place/MarketIntelSurface
 import { MarketIntelBanner } from '@/components/place/MarketIntelBanner';
 import type { CategoryMarketIntelTeaser } from '@/services/MarketIntelSurfaceService';
 import { reportShelfListingClick } from '@/services/DirectoryPresencePublicService';
+import PlaceProductsProofStrip from '@/app/place/PlaceProductsProofStrip';
+import type { DirectoryProductItem } from '@/app/directory/products/seo';
 import { resolveShelfForLabel, shelfHrefFor } from '@/lib/place-shelves';
 import { getPlaceCityShelfUrl } from '@/utils/slug';
 
@@ -36,6 +38,8 @@ interface PlaceCategoryClientProps {
   marketIntelTeaser?: CategoryMarketIntelTeaser | null;
   /** Server-rendered first page of the shelf — spec §4.4.1. */
   initialPlaces?: PlaceListing[] | null;
+  /** Category-scoped live product projection proof — server-fetched. */
+  proofProducts?: DirectoryProductItem[];
 }
 
 function formatCategoryName(slug: string): string {
@@ -51,6 +55,7 @@ export default function PlaceCategoryClient({
   state,
   marketIntelTeaser,
   initialPlaces,
+  proofProducts,
 }: PlaceCategoryClientProps) {
   const [places, setPlaces] = useState<PlaceListing[]>(initialPlaces ?? []);
   const [enrichment, setEnrichment] = useState<CategoryEnrichmentResponse | null>(null);
@@ -267,6 +272,16 @@ export default function PlaceCategoryClient({
           )}
         </div>
       </div>
+
+      {/* Category-scoped projection proof — real products from stores in this
+          category, so prospective merchants see what claiming unlocks. */}
+      {proofProducts && proofProducts.length > 0 && (
+        <PlaceProductsProofStrip
+          products={proofProducts}
+          categoryName={categoryName}
+          browseHref={`/directory/products?category=${encodeURIComponent(categoryName)}${city ? `&city=${encodeURIComponent(city)}` : ''}`}
+        />
+      )}
 
       {/* Places list */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">

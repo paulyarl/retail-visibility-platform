@@ -23,10 +23,35 @@ function formatPrice(cents: number, currency = 'USD'): string {
  */
 export default function PlaceProductsProofStrip({
   products,
+  categoryName,
+  locationName,
+  browseHref = '/directory/products',
 }: {
   products: DirectoryProductItem[];
+  /** When set, the strip reads as the category-scoped variant. */
+  categoryName?: string;
+  /** When set, the strip reads as the market-scoped (city) variant. */
+  locationName?: string;
+  /** Where the strip-level "browse all" action lands. */
+  browseHref?: string;
 }) {
   if (!products || products.length === 0) return null;
+
+  const heading = categoryName
+    ? `Real ${categoryName} inventory, already projecting`
+    : locationName
+      ? `Real inventory on ${locationName} shelves, already projecting`
+      : 'Real shelf inventory, already projecting';
+  const subcopy = categoryName
+    ? `These ${categoryName.toLowerCase()} products are live on VisibleShelf's public directory map right now, synced from the stores' POS and catalogs. Claim your listing and connect your inventory to put yours here — and on Google Maps through SWIS.`
+    : locationName
+      ? `These products from ${locationName} stores are live on VisibleShelf's public directory map right now, synced from the stores' POS and catalogs. Claim your listing and connect your inventory to put yours here — and on Google Maps through SWIS.`
+      : "These products are live on VisibleShelf's public directory map right now, synced from the stores' POS and catalogs. Claim your listing and connect your inventory to put yours here — and on Google Maps through SWIS.";
+  const browseLabel = categoryName
+    ? `Browse all ${categoryName.toLowerCase()} products`
+    : locationName
+      ? `Browse all products in ${locationName}`
+      : 'Browse all products';
 
   return (
     <section
@@ -41,19 +66,17 @@ export default function PlaceProductsProofStrip({
               Products on the map — literally
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-neutral-100">
-              Real shelf inventory, already projecting
+              {heading}
             </h2>
             <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1 max-w-2xl">
-              These products are live on VisibleShelf's public directory map right now, synced
-              from the stores' POS and catalogs. Claim your listing and connect your inventory
-              to put yours here — and on Google Maps through SWIS.
+              {subcopy}
             </p>
           </div>
           <Link
-            href="/directory/products"
+            href={browseHref}
             className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-violet-600 hover:text-violet-700 dark:text-violet-400 dark:hover:text-violet-300 whitespace-nowrap"
           >
-            Browse all products
+            {browseLabel}
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -126,10 +149,10 @@ export default function PlaceProductsProofStrip({
 
         <div className="mt-5 sm:hidden">
           <Link
-            href="/directory/products"
+            href={browseHref}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-violet-600 hover:text-violet-700 dark:text-violet-400"
           >
-            Browse all products
+            {browseLabel}
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

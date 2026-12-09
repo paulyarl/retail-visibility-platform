@@ -12,6 +12,39 @@ import { PoweredByFooter } from '@/components/PoweredByFooter';
 import { stripStaleBusinessCount } from '@/lib/strip-stale-business-count';
 import { parsePlaceCitySlug } from '@/utils/slug';
 import { platformOrigin } from '@/lib/storefront-routing';
+import PlaceProductsProofStrip from '@/app/place/PlaceProductsProofStrip';
+import type { DirectoryProductItem } from '@/app/directory/products/seo';
+
+/** Market-scoped projection proof — broader than the category strip (no
+ *  category filter), and randomized: fetch a deep pool of the market's
+ *  in-stock projected products and shuffle down to 8 per render. */
+async function fetchCityProofProducts(city: string, state?: string): Promise<DirectoryProductItem[]> {
+  const base =
+    process.env.NEXT_PUBLIC_API_BASE_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    process.env.API_BASE_URL ||
+    process.env.API_URL;
+  if (!base) return [];
+
+  const qs = new URLSearchParams({ city, inStock: 'true', limit: '48' });
+  if (state) qs.set('state', state);
+
+  try {
+    const res = await fetch(`${base.replace(/\/+$/, '')}/api/directory/products?${qs.toString()}`, {
+      cache: 'no-store',
+    });
+    if (!res.ok) return [];
+    const json = await res.json();
+    const pool: DirectoryProductItem[] = json?.data?.products || [];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, 8);
+  } catch {
+    return [];
+  }
+}
 
 /** Slug-derived display name — the DB spelling wins whenever it's available.
  *  Strips the trailing state segment so 'indianapolis-in' reads 'Indianapolis'. */
@@ -98,6 +131,9 @@ export default async function PlaceCityPage({ params }: { params: Promise<{ city
   const cityName = summary?.city || cityNameFromSlug(citySlug);
   const state = summary?.state ?? undefined;
 
+  // Randomized market-wide projection proof — [] on failure, strip renders nothing.
+  const proofProducts = await fetchCityProofProducts(cityName, state);
+
   return (
     <>
       {/* Hero is server-rendered so the packet narrative + top categories are
@@ -109,6 +145,13 @@ export default async function PlaceCityPage({ params }: { params: Promise<{ city
         total={summary?.total ?? 0}
         enrichment={summary?.enrichment ?? null}
         shelfIndex={shelfIndex?.categories ?? []}
+      />
+      {/* Market-wide projection proof — randomized real products from this
+          city's stores, so prospective merchants see what claiming unlocks. */}
+      <PlaceProductsProofStrip
+        products={proofProducts}
+        locationName={cityName}
+        browseHref={`/directory/products?city=${encodeURIComponent(cityName)}${state ? `&state=${encodeURIComponent(state)}` : ''}`}
       />
       <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><p className="text-gray-500">Loading...</p></div>}>
         <PlaceCityClient
