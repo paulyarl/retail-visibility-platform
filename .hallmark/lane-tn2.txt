@@ -1,0 +1,9 @@
+/t/tid-m8ijkrnk/items tn-items
+/t/tid-m8ijkrnk/orders tn-orders
+/t/tid-m8ijkrnk/scan tn-scan
+/t/tid-m8ijkrnk/reviews tn-reviews
+/t/tid-m8ijkrnk/support tn-support
+/t/tid-m8ijkrnk/users tn-users
+/t/tid-m8ijkrnk/categories tn-categories
+/t/tid-m8ijkrnk/content tn-content
+/t/tid-m8ijkrnk/faq tn-faq

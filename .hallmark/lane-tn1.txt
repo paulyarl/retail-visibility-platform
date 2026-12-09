@@ -1,0 +1,9 @@
+/t/tid-m8ijkrnk/settings/featured-store verify-featured-store
+/t/tid-m8ijkrnk/settings/organization verify-organization
+/t/tid-m8ijkrnk/settings/offerings verify-offerings
+/t/tid-m8ijkrnk/quick-start verify-quick-start
+/t/tid-m8ijkrnk/settings/storefront-qr verify-storefront-qr
+/t/tid-m8ijkrnk/settings/social-commerce verify-social-commerce
+/t/tid-m8ijkrnk/settings/gbp-category verify-gbp-category
+/t/tid-m8ijkrnk/settings/featured-products verify-featured-products
+/t/tid-m8ijkrnk/settings/billing/statements verify-statements

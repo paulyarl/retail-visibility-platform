@@ -1,0 +1,8 @@
+/ pub-home
+/features pub-features
+/directory pub-directory
+/shops pub-shops
+/shops/featured pub-shops-featured
+/shops/trending pub-shops-trending
+/support pub-support
+/pricing pub-pricing

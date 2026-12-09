@@ -1,0 +1,9 @@
+/t/tid-m8ijkrnk/abandoned-carts tn-abandoned-carts
+/t/tid-m8ijkrnk/feed-validation tn-feed-validation
+/t/tid-m8ijkrnk/inventory-transfers tn-inventory-transfers
+/t/tid-m8ijkrnk/items-preview tn-items-preview
+/t/tid-m8ijkrnk/profile-completeness tn-profile-completeness
+/t/tid-m8ijkrnk/returns tn-returns
+/t/tid-m8ijkrnk/trash tn-trash
+/t/tid-m8ijkrnk/dashboard tn-dashboard
+/t/tid-m8ijkrnk/onboarding verify-onboarding
