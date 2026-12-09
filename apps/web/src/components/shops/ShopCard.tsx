@@ -242,7 +242,7 @@ export function ShopCard({ shop, variant = 'default', showUrls = false, classNam
               </div>
 
               {/* Category */}
-              <div className="bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold text-xs px-3 py-1 rounded">
+              <div className="bg-purple-700 text-white border border-neutral-900 font-semibold text-xs px-3 py-1 rounded">
                 {shop.primary_category || shop.category || 'General'}
               </div>
 
@@ -398,7 +398,7 @@ export function ShopCard({ shop, variant = 'default', showUrls = false, classNam
               <div className="text-gray-600">
                 {formatProductCount(shop.productCount)} products
               </div>
-              <div className="bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold text-xs px-3 py-1 rounded">
+              <div className="bg-purple-700 text-white border border-neutral-900 font-semibold text-xs px-3 py-1 rounded">
                 {shop.primary_category || shop.category || 'General'}
               </div>
             </div>
@@ -457,7 +457,7 @@ export function ShopCard({ shop, variant = 'default', showUrls = false, classNam
                 #{trendingRank}
               </Badge>
             )}
-            <Badge variant="default" className="bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold text-xs px-3 py-1">
+            <Badge variant="default" className="bg-purple-700 text-white border border-neutral-900 font-semibold text-xs px-3 py-1">
               {shop.primary_category || shop.category}
             </Badge>
             {shop.isVerified && (

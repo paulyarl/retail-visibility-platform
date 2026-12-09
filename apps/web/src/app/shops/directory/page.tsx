@@ -158,7 +158,7 @@ export default function ShopDirectoryPage({ searchParams }: ShopDirectoryPagePro
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="vs-classic container mx-auto px-4 py-8">
       {/* Track directory page view */}
       <ShopViewTracker 
         tenantId="directory" 
@@ -209,11 +209,11 @@ export default function ShopDirectoryPage({ searchParams }: ShopDirectoryPagePro
       </div>
       
       {/* Page Header */}
-      <div className="bg-gradient-to-r from-blue-100 via-indigo-50 to-purple-50 dark:from-gray-800 dark:via-gray-850 dark:to-gray-900 rounded-xl p-8 mb-8 border border-gray-200 dark:border-gray-700">
+      <div className="bg-white dark:bg-gray-900 rounded-xl p-8 mb-8 border border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           {/* Column 1: Platform Branding */}
           <div className="flex items-center gap-4">
-            <div className="flex items-center justify-center w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg overflow-hidden">
+            <div className="flex items-center justify-center w-14 h-14 rounded-xl bg-blue-700 text-white shadow-lg overflow-hidden">
               {platformBranding?.logoUrl ? (
                 <img 
                   src={platformBranding.logoUrl} 
@@ -380,7 +380,7 @@ export default function ShopDirectoryPage({ searchParams }: ShopDirectoryPagePro
       <div className="relative mb-6 pb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg">
+            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-700 text-white shadow-lg">
               <Store className="w-5 h-5" />
             </div>
             <div>
@@ -454,7 +454,7 @@ export default function ShopDirectoryPage({ searchParams }: ShopDirectoryPagePro
           </div>
         </div>
         {/* Gradient border line */}
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-700" />
       </div>
 
       {/* Loading State */}
@@ -524,7 +524,7 @@ export default function ShopDirectoryPage({ searchParams }: ShopDirectoryPagePro
           <div className="relative mb-6 pb-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 text-white shadow-lg">
+                <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-purple-700 text-white shadow-lg">
                   <Layers className="w-5 h-5" />
                 </div>
                 <div>
@@ -560,7 +560,7 @@ export default function ShopDirectoryPage({ searchParams }: ShopDirectoryPagePro
               </div>
             </div>
             {/* Gradient border line */}
-            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-purple-700" />
           </div>
 
           {/* Transform shops to StoreData format */}
