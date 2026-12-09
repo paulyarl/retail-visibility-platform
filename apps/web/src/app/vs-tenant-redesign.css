@@ -92,10 +92,6 @@
 
 /* ─── Dashboard ────────────────────────────────────────────────────────── */
 
-.vs-tenant-dashboard {
-  background: var(--vs-t-canvas);
-}
-
 /* KPI figures use tabular mono so digits align across cards. */
 .vs-tenant-dashboard .text-2xl.font-bold,
 .vs-tenant-dashboard [class*="text-2xl"][class*="font-bold"] {
