@@ -359,7 +359,7 @@ export default function CommerceSettingsClient({ tenantId }: CommerceSettingsCli
                             key={preset.value}
                             onClick={() => setSettings({ ...settings, deposit_percentage: preset.value })}
                             className={`px-3 py-1 rounded text-sm ${settings.deposit_percentage === preset.value
-                                ? 'bg-blue-500 text-white'
+                                ? 'bg-blue-600 text-white'
                                 : 'bg-white border border-neutral-300'
                               }`}
                           >

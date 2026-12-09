@@ -45,18 +45,23 @@ const report = await page.evaluate(() => {
   const normCanvas = document.createElement('canvas');
   normCanvas.width = normCanvas.height = 1;
   const normCtx = normCanvas.getContext('2d');
-  function normalizeColor(s) {
-    normCtx.fillStyle = '#000';
-    normCtx.fillStyle = s;
-    return normCtx.fillStyle; // rgb()/rgba()/hex serialization, or '#000000' if invalid
-  }
   function parseRGB(s) {
-    const n = normalizeColor(s);
-    let m = n.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
-    if (m) return { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] };
-    m = n.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})?$/i);
-    if (m) return { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16), a: m[4] ? parseInt(m[4], 16) / 255 : 1 };
-    return null;
+    // rasterize one pixel — color-space independent, handles rgb/lab/oklch/lch uniformly
+    try {
+      normCtx.clearRect(0, 0, 1, 1);
+      normCtx.fillStyle = '#00000000';
+      normCtx.fillStyle = s;
+      normCtx.fillRect(0, 0, 1, 1);
+      const d = normCtx.getImageData(0, 0, 1, 1).data;
+      if (d[3] === 0 && !/rgba?\([^)]*,\s*0\s*\)|transparent/.test(s)) {
+        // unparsable color rendered nothing — but a genuinely transparent input would too;
+        // treat as invalid unless the input literally declares zero alpha
+        if (!/rgba|transparent/.test(s)) return { r: 0, g: 0, b: 0, a: 0 };
+      }
+      return { r: d[0], g: d[1], b: d[2], a: +(d[3] / 255).toFixed(3) };
+    } catch {
+      return null;
+    }
   }
   function lum({ r, g, b }) {
     const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
