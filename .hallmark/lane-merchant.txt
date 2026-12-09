@@ -1,0 +1,9 @@
+/t/tid-m8ijkrnk/settings/subscription merchant-subscription
+/t/tid-m8ijkrnk/settings/subscription/upgrade merchant-sub-upgrade
+/t/tid-m8ijkrnk/settings/billing merchant-billing
+/t/tid-m8ijkrnk/settings/billing/analytics merchant-bill-analytics
+/t/tid-m8ijkrnk/settings/billing/invoices merchant-bill-invoices
+/t/tid-m8ijkrnk/settings/billing/notifications merchant-bill-notifications
+/t/tid-m8ijkrnk/settings/billing/payment-methods merchant-bill-payment
+/t/tid-m8ijkrnk/settings/billing/preferences merchant-bill-preferences
+/t/tid-m8ijkrnk/settings/billing/statements merchant-bill-statements

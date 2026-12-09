@@ -1,0 +1,252 @@
+[
+ {
+  "ratio": 2.52,
+  "text": "Platform Administration",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "ASIDE.hidden.md:flex.flex-col",
+  "cls": "text-xs text-neutral-400 mt-2 px-3",
+  "tag": "P",
+  "y": 987
+ },
+ {
+  "ratio": 2.95,
+  "text": "Total Tenants",
+  "fg": "rgb(134, 142, 150)",
+  "bg": "rgb(231,243,255)",
+  "bgOn": "DIV.",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 347
+ },
+ {
+  "ratio": 2.95,
+  "text": "Active",
+  "fg": "rgb(134, 142, 150)",
+  "bg": "rgb(231,243,255)",
+  "bgOn": "DIV.",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 347
+ },
+ {
+  "ratio": 2.95,
+  "text": "Platform MRR",
+  "fg": "rgb(134, 142, 150)",
+  "bg": "rgb(231,243,255)",
+  "bgOn": "DIV.",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 347
+ },
+ {
+  "ratio": 2.95,
+  "text": "Avg Health",
+  "fg": "rgb(134, 142, 150)",
+  "bg": "rgb(231,243,255)",
+  "bgOn": "DIV.",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 347
+ },
+ {
+  "ratio": 2.89,
+  "text": "$0.00",
+  "fg": "rgb(12, 175, 80)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 651
+ },
+ {
+  "ratio": 2.89,
+  "text": "+0.0%",
+  "fg": "rgb(12, 175, 80)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 811
+ },
+ {
+  "ratio": 2.23,
+  "text": "$0.00",
+  "fg": "rgb(255, 146, 43)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 1148
+ },
+ {
+  "ratio": 1.35,
+  "text": "$0.00",
+  "fg": "rgb(255, 221, 7)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 1475
+ },
+ {
+  "ratio": 2.89,
+  "text": "82%",
+  "fg": "rgb(12, 175, 80)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 5514
+ },
+ {
+  "ratio": 2.23,
+  "text": "$457.70",
+  "fg": "rgb(255, 146, 43)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 5514
+ },
+ {
+  "ratio": 2.89,
+  "text": "15.0%",
+  "fg": "rgb(12, 175, 80)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 6122
+ },
+ {
+  "ratio": 2.89,
+  "text": "66.7%",
+  "fg": "rgb(12, 175, 80)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 6122
+ },
+ {
+  "ratio": 2.89,
+  "text": "30.0%",
+  "fg": "rgb(12, 175, 80)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 6267
+ },
+ {
+  "ratio": 2.89,
+  "text": "3.4%",
+  "fg": "rgb(12, 175, 80)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 6267
+ },
+ {
+  "ratio": 2.62,
+  "text": "Focus on converting 2 trial tenants to professional tier for projected",
+  "fg": "rgb(134, 142, 150)",
+  "bg": "rgb(209,231,255)",
+  "bgOn": "DIV.m_66836ed3.mantine-Alert-root",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 7381
+ },
+ {
+  "ratio": 2.79,
+  "text": "3 expired subscriptions show high churn risk - proactive outreach reco",
+  "fg": "rgb(134, 142, 150)",
+  "bg": "rgb(255,232,204)",
+  "bgOn": "DIV.m_66836ed3.mantine-Alert-root",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 7470
+ },
+ {
+  "ratio": 2.77,
+  "text": "Payment success rate predicted to improve from 88% to 91% with updated",
+  "fg": "rgb(134, 142, 150)",
+  "bg": "rgb(209,242,224)",
+  "bgOn": "DIV.m_66836ed3.mantine-Alert-root",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 7560
+ },
+ {
+  "ratio": 2.89,
+  "text": "222",
+  "fg": "rgb(12, 175, 80)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 7691
+ },
+ {
+  "ratio": 2.23,
+  "text": "76%",
+  "fg": "rgb(255, 146, 43)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 7691
+ },
+ {
+  "ratio": 2.89,
+  "text": "Good (245ms avg)",
+  "fg": "rgb(12, 175, 80)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 7906
+ },
+ {
+  "ratio": 2.23,
+  "text": "2.3%",
+  "fg": "rgb(255, 146, 43)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 7926
+ },
+ {
+  "ratio": 2.89,
+  "text": "Up to date",
+  "fg": "rgb(12, 175, 80)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 7947
+ },
+ {
+  "ratio": 2.23,
+  "text": "85% success",
+  "fg": "rgb(255, 146, 43)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 7968
+ },
+ {
+  "ratio": 2.62,
+  "text": "All critical integrations are operational. 5 of 6 integrations activel",
+  "fg": "rgb(134, 142, 150)",
+  "bg": "rgb(209,231,255)",
+  "bgOn": "DIV.m_66836ed3.mantine-Alert-root",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 8057
+ }
+]

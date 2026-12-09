@@ -1,0 +1,3 @@
+/settings/subscription admin-subscription
+/settings/billing admin-billing
+/settings/admin/billing admin-admin-billing

@@ -1,0 +1,22 @@
+[
+ {
+  "ratio": 2.89,
+  "text": "$0.00",
+  "fg": "rgb(12, 175, 80)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 503
+ },
+ {
+  "ratio": 2.76,
+  "text": "$0.00",
+  "fg": "rgb(12, 175, 80)",
+  "bg": "rgb(240,253,244)",
+  "bgOn": "DIV.text-center.p-4.bg-green-50",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 922
+ }
+]

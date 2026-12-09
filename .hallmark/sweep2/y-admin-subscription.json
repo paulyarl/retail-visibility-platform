@@ -1,0 +1,12 @@
+[
+ {
+  "ratio": 2.52,
+  "text": "Account Settings",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "ASIDE.hidden.md:flex.flex-col",
+  "cls": "text-xs text-neutral-400 mt-2 px-3",
+  "tag": "P",
+  "y": 987
+ }
+]
