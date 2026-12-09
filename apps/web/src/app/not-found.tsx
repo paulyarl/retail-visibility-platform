@@ -26,7 +26,7 @@ export default function NotFound() {
           </Link>
 
           <Link
-            href="/contact"
+            href="/support"
             className="inline-flex items-center justify-center w-full px-4 py-2 bg-white border border-neutral-300 text-neutral-700 font-medium rounded-lg hover:bg-neutral-50 transition-colors"
           >
             Contact Support

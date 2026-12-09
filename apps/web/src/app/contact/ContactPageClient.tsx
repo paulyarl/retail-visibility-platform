@@ -73,8 +73,8 @@ export default function ContactPage() {
     <div className="vs-contact-page min-h-screen bg-neutral-50 dark:bg-neutral-900">
       <PublicChromeHeader />
       <PageHeader
-        title="Contact us"
-        description="Questions about listings, partnerships, or the platform? Send us a note."
+        title="POS integration inquiries"
+        description="Connecting Clover, Square, or another POS — or getting your inventory syncing? This is the right form."
         icon={Icons.Settings}
         backLink={{ href: '/', label: 'Back to Home' }}
       />
@@ -133,6 +133,21 @@ export default function ContactPage() {
                     </p>
                   </div>
                 </div>
+
+                {/* Help desk */}
+                <div className="flex items-start gap-3">
+                  <div className="flex-shrink-0 w-10 h-10 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
+                    <svg aria-hidden="true" className="w-5 h-5 text-primary-600 dark:text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-neutral-900 dark:text-white">Something else?</p>
+                    <a href="/support" className="text-sm text-primary-600 hover:text-primary-700 dark:text-primary-400">
+                      Account, technical, billing, or storefront issues — visit the help desk
+                    </a>
+                  </div>
+                </div>
               </div>
             </Card>
           </motion.div>
@@ -149,7 +164,7 @@ export default function ContactPage() {
                   <div className="h-3 w-3 rounded-full bg-blue-500"></div>
                   <div className="flex-1">
                     <h3 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Send us a message</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Tell us a little about your business and how we can help</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Tell us about your store and your POS setup — we'll take it from there</p>
                   </div>
                 </div>
                 </div>

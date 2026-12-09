@@ -103,7 +103,7 @@ export default function PublicFooter() {
               </li>
               <li>
                 <Link 
-                  href="/contact" 
+                  href="/support" 
                   className="text-neutral-600 hover:text-neutral-900 text-sm transition-colors"
                 >
                   Contact

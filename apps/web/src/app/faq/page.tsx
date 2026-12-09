@@ -308,7 +308,7 @@ export default function FAQPage() {
             Tell us what you are trying to solve, and we will help you find the right next step.
           </p>
           <div className="flex items-center justify-center gap-4">
-            <Link href="/contact">
+            <Link href="/support">
               <button className="bg-white text-primary-600 px-8 py-3 rounded-lg font-semibold hover:bg-neutral-100 transition-colors">
                 Contact support
               </button>

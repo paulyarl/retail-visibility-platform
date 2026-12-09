@@ -900,7 +900,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     </a>
                     <div className="pt-3 sm:pt-4 border-t border-neutral-200">
                       <p className="text-xs sm:text-sm text-neutral-600 mb-2">Questions?</p>
-                      <Link href="/contact" className="text-xs sm:text-sm text-primary-600 hover:underline">
+                      <Link href="/support" className="text-xs sm:text-sm text-primary-600 hover:underline">
                         Contact our team
                       </Link>
                     </div>
