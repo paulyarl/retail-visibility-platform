@@ -3123,7 +3123,7 @@ export default function FeaturesPage() {
                 Claim your free listing
               </Button>
             </a>
-            <Link href="/settings/contact">
+            <Link href="/contact">
               <Button size="lg" variant="ghost" className="bg-transparent text-white border border-white hover:bg-white hover:text-primary-600">
                 Contact Sales
               </Button>

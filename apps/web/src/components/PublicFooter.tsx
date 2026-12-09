@@ -3,11 +3,9 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePlatformSettings } from '@/contexts/PlatformSettingsContext';
-import { useAuth } from '@/contexts/AuthContext';
 
 export default function PublicFooter() {
   const { settings } = usePlatformSettings();
-  const { isAuthenticated } = useAuth();
   const currentYear = new Date().getFullYear();
 
   return (
@@ -105,7 +103,7 @@ export default function PublicFooter() {
               </li>
               <li>
                 <Link 
-                  href={isAuthenticated ? "/settings/contact" : "/contact"} 
+                  href="/contact" 
                   className="text-neutral-600 hover:text-neutral-900 text-sm transition-colors"
                 >
                   Contact
