@@ -98,7 +98,7 @@ export default function DashboardThemeSelector({ theme, onChange }: DashboardThe
         title="Dashboard theme"
       >
         <Palette className="w-3 h-3" />
-        Theme
+        {DASHBOARD_THEMES.find((t) => t.key === theme)?.label ?? "Theme"}
       </button>
 
       {open && (
