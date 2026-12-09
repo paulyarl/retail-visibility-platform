@@ -3,13 +3,16 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import HelpDeskForm from '@/components/crm/HelpDeskForm';
+import PublicChromeHeader from '@/components/PublicChromeHeader';
 import { LifeBuoy, Search, Wrench } from 'lucide-react';
 
 export default function SupportPage() {
   const [activeTab, setActiveTab] = useState<'help-desk' | 'directory'>('help-desk');
 
   return (
-    <div className="vs-support-page max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="vs-support-page min-h-screen">
+      <PublicChromeHeader />
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
       <div className="mb-8 text-center">
         <div className="w-16 h-16 rounded-2xl bg-blue-600 flex items-center justify-center mx-auto mb-4">
@@ -76,5 +79,6 @@ export default function SupportPage() {
         </div>
       )}
     </div>
+      </div>
   );
 }
