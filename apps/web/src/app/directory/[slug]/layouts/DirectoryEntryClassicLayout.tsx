@@ -119,7 +119,7 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
       />
       <StoreViewTracker tenantId={tenantId} storeName={listing.businessName} categories={listing.categories} listingOrigin="claimed" surface="directory" />
 
-      <div className="min-h-screen bg-gray-50">
+      <div className="vs-classic min-h-screen bg-gray-50">
         <div className="bg-white border-b">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <Link href="/directory" className="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 mb-4">
@@ -130,28 +130,28 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
               <div className="mt-4"><StorefrontStatusPanel tenantInfo={tenantInfo} /></div>
             ) : (
               <div
-                className={`mt-4 border-2 rounded-xl shadow-sm overflow-hidden ${primaryColor ? '' : 'bg-blue-50 border-blue-200'}`}
-                style={primaryColor ? { background: `linear-gradient(135deg, ${primaryColor}22 0%, ${primaryColor}11 50%, ${primaryColor}08 100%)`, borderColor: `${primaryColor}44` } : undefined}
+                className="mt-4 overflow-hidden border-2 border-neutral-900"
+                style={{ backgroundColor: primaryColor || '#1d4ed8', boxShadow: '6px 6px 0 #d4d4d4' }}
               >
                 {isStorefrontEnabled ? (
                   <div className="px-6 py-8 sm:px-8 sm:py-10 text-center">
-                    <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">Shop {listing.businessName}</h2>
+                    <h2 className="text-2xl sm:text-3xl font-bold text-white mb-3">Shop {listing.businessName}</h2>
                     {(actualProductCount > 0 ? actualProductCount : (listing.productCount ?? 0)) > 0 && (
-                      <p className="text-gray-700 mb-6 text-sm sm:text-base max-w-2xl mx-auto">
+                      <p className="text-white/90 mb-6 text-sm sm:text-base max-w-2xl mx-auto">
                         Browse {actualProductCount > 0 ? actualProductCount : (listing.productCount ?? 0)} products and shop directly from their online storefront
                       </p>
                     )}
                     <Link href={`${slugForRelated ? `/tenant/${slugForRelated}` : `/tenant/${listing.tenantId}`}`}
                       onClick={trackStorefrontClick}
-                      className="inline-flex items-center gap-2 px-8 py-3 text-white rounded-lg transition-colors font-semibold text-lg shadow-md"
-                      style={primaryColor ? { backgroundColor: primaryColor } : { backgroundColor: '#2563eb' }}
+                      className="inline-flex items-center gap-2 px-8 py-3 bg-white font-semibold text-lg border-2 border-neutral-900 transition-transform active:translate-x-0.5 active:translate-y-0.5"
+                      style={{ color: primaryColor || '#1d4ed8', boxShadow: '4px 4px 0 #171717' }}
                     >
                       <Globe className="w-5 h-5" /> Visit Storefront
                     </Link>
                     {storefrontCategories.categories.length > 0 && (
                       <div className="mt-4">
-                        <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-50 text-green-700 border border-green-200">
-                          <svg aria-hidden="true" className="w-4 h-4 mr-1.5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <span className="inline-flex items-center px-3 py-1 text-sm font-semibold bg-white/95 text-green-800 border border-neutral-900">
+                          <svg aria-hidden="true" className="w-4 h-4 mr-1.5 text-green-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                           </svg>
                           {actualProductCount > 0 ? actualProductCount : (listing.productCount || 0)} products available

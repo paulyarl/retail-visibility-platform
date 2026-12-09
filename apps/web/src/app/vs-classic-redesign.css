@@ -1,0 +1,170 @@
+/* Hallmark · classic-storefront-variant · boxy structure, contrasty color roles · copy: verbatim · v1.0.0 */
+/* The color-forward variant of the platform Terrazzo theme: same square ruled plates and hard
+   offsets, but semantic color at full strength — solid blocks with white or ink text that always
+   passes contrast, never pastel-on-pastel. Scoped to .vs-classic on the surface root. */
+
+:root {
+  --vs-cl-paper: #fafafa;
+  --vs-cl-plate: #ffffff;
+  --vs-cl-ink: #171717;
+  --vs-cl-ink-2: #404040;
+  --vs-cl-muted: #525252;
+  --vs-cl-rule: #d4d4d4;
+  /* semantic color roles — shades chosen so white text passes 4.5:1 on the solid */
+  --vs-cl-blue: #1d4ed8;
+  --vs-cl-blue-dark: #1e40af;
+  --vs-cl-green: #15803d;
+  --vs-cl-red: #b91c1c;
+  --vs-cl-amber: #fbbf24;   /* ink text, never white */
+  --vs-cl-purple: #6d28d9;
+  --vs-cl-tint-blue: #dbeafe;
+  --vs-cl-tint-green: #dcfce7;
+  --vs-cl-tint-amber: #fef3c7;
+  --vs-cl-tint-red: #fee2e2;
+  --vs-cl-tint-purple: #ede9fe;
+}
+
+.vs-classic {
+  background: var(--vs-cl-paper);
+  color: var(--vs-cl-ink);
+}
+
+/* ── structure: square plates, ruled edges, hard offsets ─────────────── */
+
+.vs-classic [class*="rounded-lg"],
+.vs-classic [class*="rounded-xl"],
+.vs-classic [class*="rounded-2xl"],
+.vs-classic [class*="rounded-3xl"] {
+  border-radius: 0 !important;
+}
+
+/* white content cards -> ruled square plates with hard offset */
+.vs-classic [class*="rounded-lg"][class*="shadow"],
+.vs-classic [class*="rounded-xl"][class*="shadow"],
+.vs-classic .bg-white.rounded-lg,
+.vs-classic div.bg-white[class*="shadow-sm"] {
+  border: 2px solid var(--vs-cl-ink) !important;
+  box-shadow: 5px 5px 0 var(--vs-cl-rule) !important;
+}
+
+/* soft shadows everywhere else become small hard offsets */
+.vs-classic [class*="shadow-md"]:not(button):not(a),
+.vs-classic [class*="shadow-lg"]:not(button):not(a) {
+  box-shadow: 5px 5px 0 var(--vs-cl-rule) !important;
+}
+
+/* ── type: figures in mono, quiet labels ─────────────────────────────── */
+
+.vs-classic [class*="text-xs"][class*="SKU"],
+.vs-classic p[class*="SKU"] {
+  font-family: var(--vs-font-mono, 'JetBrains Mono', monospace) !important;
+  color: var(--vs-cl-muted) !important;
+}
+
+/* contrast floor for faint copy */
+.vs-classic .text-gray-400,
+.vs-classic .text-neutral-400 { color: #737373 !important; }
+
+/* ── CTAs: solid color blocks, never ghost-blue ──────────────────────── */
+
+/* filled blue buttons -> deep blue plate, ink edge, hard shadow */
+.vs-classic a[class*="bg-blue-600"],
+.vs-classic button[class*="bg-blue-600"],
+.vs-classic a[class*="bg-primary-600"],
+.vs-classic button[class*="bg-primary-600"] {
+  background: var(--vs-cl-blue) !important;
+  color: #ffffff !important;
+  border: 2px solid var(--vs-cl-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 var(--vs-cl-ink) !important;
+  font-weight: 600 !important;
+}
+.vs-classic a[class*="bg-blue-600"]:hover,
+.vs-classic button[class*="bg-blue-600"]:hover,
+.vs-classic a[class*="bg-primary-600"]:hover,
+.vs-classic button[class*="bg-primary-600"]:hover {
+  background: var(--vs-cl-blue-dark) !important;
+}
+.vs-classic a[class*="bg-blue-600"]:active,
+.vs-classic button[class*="bg-blue-600"]:active {
+  box-shadow: 1px 1px 0 var(--vs-cl-ink) !important;
+  transform: translate(3px, 3px) !important;
+}
+
+/* ── status + tag chips: solid or strong-tinted squares ──────────────── */
+
+/* pill rounding off everything inside scope */
+.vs-classic [class*="rounded-full"] {
+  border-radius: 0 !important;
+}
+
+/* in-stock / available greens -> solid green block */
+.vs-classic [class*="bg-green-100"][class*="text-green-8"],
+.vs-classic [class*="bg-green-50"][class*="text-green-7"] {
+  background: var(--vs-cl-tint-green) !important;
+  border: 1px solid var(--vs-cl-green) !important;
+  color: var(--vs-cl-green) !important;
+  font-weight: 600 !important;
+}
+
+/* sale / out-of-stock reds -> solid red block, white text */
+.vs-classic [class*="bg-red-600"][class*="text-white"],
+.vs-classic [class*="bg-red-500"][class*="text-white"] {
+  background: var(--vs-cl-red) !important;
+  border: 2px solid var(--vs-cl-ink) !important;
+  color: #ffffff !important;
+}
+
+/* category/tag blues -> strong tint, colored edge */
+.vs-classic [class*="bg-blue-50"][class*="text-blue-7"],
+.vs-classic [class*="bg-blue-100"][class*="text-blue-7"],
+.vs-classic [class*="bg-blue-100"][class*="text-blue-8"] {
+  background: var(--vs-cl-tint-blue) !important;
+  border: 1px solid var(--vs-cl-blue) !important;
+  color: var(--vs-cl-blue-dark) !important;
+}
+
+/* featured purples / ambers -> strong tints, colored edges */
+.vs-classic [class*="bg-purple-100"][class*="text-purple-7"],
+.vs-classic [class*="bg-purple-100"][class*="text-purple-8"] {
+  background: var(--vs-cl-tint-purple) !important;
+  border: 1px solid var(--vs-cl-purple) !important;
+  color: var(--vs-cl-purple) !important;
+}
+.vs-classic [class*="bg-amber-100"][class*="text-amber-8"] {
+  background: var(--vs-cl-tint-amber) !important;
+  border: 1px solid #b45309 !important;
+  color: #92400e !important;
+}
+
+/* ── pastel action pills (product header icon row) -> ink-ruled squares ── */
+
+.vs-classic [class*="rounded-full"][class*="border"],
+.vs-classic button[class*="rounded-full"],
+.vs-classic a[class*="rounded-full"] {
+  border-radius: 0 !important;
+  border: 1px solid var(--vs-cl-ink) !important;
+  background: var(--vs-cl-plate) !important;
+  box-shadow: none !important;
+}
+
+/* ── links: one accent, no social rainbow ────────────────────────────── */
+
+.vs-classic a[class*="text-pink-600"],
+.vs-classic a[class*="text-blue-400"],
+.vs-classic a[class*="text-red-600"][class*="hover"],
+.vs-classic a[class*="text-blue-700"][class*="hover"],
+.vs-classic a[class*="text-blue-600"][class*="hover"] {
+  color: var(--vs-cl-blue) !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── decorative gradients -> solid rules ─────────────────────────────── */
+
+.vs-classic [class*="bg-gradient-to-r"][class*="via-orange-500"],
+.vs-classic [class*="bg-gradient-to-r"][class*="from-transparent"] {
+  background: var(--vs-cl-rule) !important;
+  background-image: none !important;
+  height: 2px !important;
+}

@@ -4,6 +4,7 @@
 @import "./vs-home-redesign.css";
 @import "./vs-tenant-redesign.css";
 @import "./vs-commerce-redesign.css";
+@import "./vs-classic-redesign.css";
 
 @plugin "tailwindcss-animate";
 

@@ -787,7 +787,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           </div>
         ) : (
           /* ── Layout A: Classic (default, unchanged) ── */
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="vs-classic w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col lg:flex-row gap-6">
               {/* Desktop Category Sidebar */}
               <div className="hidden lg:block lg:w-64 flex-shrink-0">

@@ -418,7 +418,7 @@ export default function StorefrontClientWrapper({
 
   return (
 
-    <>
+    <div className="vs-classic">
       {/* Header */}
       <StorefrontHeader
         tenantId={tenantId}
@@ -760,7 +760,7 @@ export default function StorefrontClientWrapper({
           )}
         </div>
       </footer>
-    </>
+    </div>
   );
 }
 
