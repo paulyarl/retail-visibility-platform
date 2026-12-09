@@ -114,7 +114,7 @@ export function TrendingShops({ limit = 10, region, timeframe = 'weekly', classN
 
   if (loading) {
     return (
-      <Card className={cn('bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200', className)}>
+      <Card className={cn('bg-white border-purple-300', className)}>
         <CardContent className="p-6">
           <div className="animate-pulse">
             <div className="h-8 bg-gray-200 rounded w-48 mb-6"></div>
@@ -134,7 +134,7 @@ export function TrendingShops({ limit = 10, region, timeframe = 'weekly', classN
   }
 
   return (
-    <Card className={cn('bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200', className)}>
+    <Card className={cn('bg-white border-purple-300', className)}>
       <CardContent className="p-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
@@ -301,7 +301,7 @@ function TrendingShopCard({ shop, isActive, position, timeframe }: TrendingShopC
       )}>
         {/* Trending Badge */}
         <div className="absolute top-2 right-2 z-10 flex items-center gap-1">
-          <Badge variant="default" className="bg-gradient-to-r from-purple-600 to-pink-600 text-white">
+          <Badge variant="default" className="bg-purple-700 text-white border border-neutral-900">
             #{position}
           </Badge>
           {rankChange && (
@@ -334,7 +334,7 @@ function TrendingShopCard({ shop, isActive, position, timeframe }: TrendingShopC
               onError={handleImageError}
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center">
+            <div className="w-full h-full bg-neutral-100 flex items-center justify-center">
               <span className="text-3xl">🏪</span>
             </div>
           )}
