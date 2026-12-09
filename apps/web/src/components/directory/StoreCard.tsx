@@ -123,8 +123,8 @@ export default function StoreCard({ listing, index, contextCategory }: StoreCard
             {listing.isPromoted && (
               <div className="absolute top-2 left-2">
                 <Badge variant="warning" className={`text-xs font-semibold ${
-                  listing.promotionTier === 'featured' ? 'bg-purple-500 text-white' :
-                  listing.promotionTier === 'premium' ? 'bg-blue-500 text-white' :
+                  listing.promotionTier === 'featured' ? 'bg-purple-100 text-purple-800 border border-purple-300' :
+                  listing.promotionTier === 'premium' ? 'bg-blue-100 text-blue-800 border border-blue-300' :
                   ''
                 }`}>
                   <Star className="w-3 h-3 fill-current" aria-hidden="true" /> Sponsored

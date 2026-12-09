@@ -937,12 +937,12 @@ export default function ReviewManagementDashboard({ tenantId }: ReviewManagement
                               📦 Product
                             </Badge>
                           ) : (
-                            <Badge variant="outline" size="sm" color="green">
+                            <Badge variant="outline" size="sm" color="green.8">
                               🏪 Store
                             </Badge>
                           )}
                           {review.verified_purchase && (
-                            <Badge variant="outline" size="sm" color="green">
+                            <Badge variant="outline" size="sm" color="green.8">
                               Verified Purchase
                             </Badge>
                           )}
