@@ -284,7 +284,7 @@ export function TenantFinancialOverviewReal({
                 </Group>
                 <Progress 
                   value={metrics.usagePercentage} 
-                  color={metrics.usagePercentage > 80 ? 'orange.8' : metrics.usagePercentage > 60 ? 'yellow.8' : 'green.8'}
+                  color={metrics.usagePercentage > 80 ? 'orange' : metrics.usagePercentage > 60 ? 'yellow' : 'green'}
                   size="md"
                 />
                 <Text size="xs" c="gray.7">
@@ -302,7 +302,7 @@ export function TenantFinancialOverviewReal({
                 </Group>
                 <Progress 
                   value={metrics.successRate} 
-                  color={metrics.successRate >= 90 ? 'green.8' : metrics.successRate >= 70 ? 'yellow.8' : 'red'}
+                  color={metrics.successRate >= 90 ? 'green' : metrics.successRate >= 70 ? 'yellow' : 'red'}
                   size="md"
                 />
                 <Text size="xs" c="gray.7">
@@ -331,14 +331,14 @@ export function TenantFinancialOverviewReal({
                       <Group gap="xs" mb="xs">
                         <Badge 
                           size="xs" 
-                          color={transaction.type === 'payment' ? 'green.8' : 'blue'}
+                          color={transaction.type === 'payment' ? 'green' : 'blue'}
                           variant="light"
                         >
                           {transaction.type}
                         </Badge>
                         <Badge 
                           size="xs" 
-                          color={transaction.status === 'completed' ? 'green.8' : transaction.status === 'failed' ? 'red' : 'yellow.8'}
+                          color={transaction.status === 'completed' ? 'green' : transaction.status === 'failed' ? 'red' : 'yellow'}
                           variant="light"
                         >
                           {transaction.status}

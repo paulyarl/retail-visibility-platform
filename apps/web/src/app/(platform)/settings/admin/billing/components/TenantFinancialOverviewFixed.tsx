@@ -304,7 +304,7 @@ export function TenantFinancialOverviewFixed({
                   <Text size="sm" fw={600}>{formatPercentage(metric.percentage)}</Text>
                   <Progress 
                     value={metric.percentage} 
-                    color={metric.percentage >= 80 ? 'orange.8' : metric.percentage >= 60 ? 'yellow.8' : 'green.8'}
+                    color={metric.percentage >= 80 ? 'orange' : metric.percentage >= 60 ? 'yellow' : 'green'}
                     size="xs"
                   />
                 </div>

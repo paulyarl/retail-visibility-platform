@@ -202,7 +202,7 @@ export function TenantSelectorDropdown({
                   <Text size="xs" c="gray.7">Status:</Text>
                   <Badge 
                     size="xs" 
-                    color={selectedTenantData.subscriptionStatus === 'active' ? 'green.8' : 
+                    color={selectedTenantData.subscriptionStatus === 'active' ? 'green' : 
                            selectedTenantData.subscriptionStatus === 'trial' ? 'blue' : 
                            selectedTenantData.subscriptionStatus === 'past_due' ? 'red' : 'gray'}
                     variant="light"

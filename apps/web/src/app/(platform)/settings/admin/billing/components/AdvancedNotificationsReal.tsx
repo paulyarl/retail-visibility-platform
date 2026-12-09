@@ -464,7 +464,7 @@ export function AdvancedNotificationsReal({
                 <Table.Td>
                   <Group gap="xs">
                     <Text size="xs" fw={600}>{Math.round(rule.successRate)}%</Text>
-                    <Progress size="xs" value={rule.successRate} color={rule.successRate >= 90 ? 'green.8' : rule.successRate >= 70 ? 'yellow.8' : 'red'} />
+                    <Progress size="xs" value={rule.successRate} color={rule.successRate >= 90 ? 'green' : rule.successRate >= 70 ? 'yellow' : 'red'} />
                   </Group>
                 </Table.Td>
                 <Table.Td>

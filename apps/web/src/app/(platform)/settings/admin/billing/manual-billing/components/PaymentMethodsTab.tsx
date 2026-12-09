@@ -544,7 +544,7 @@ export default function PaymentMethodsTab() {
             </Group>
             <Group>
               <Text size="sm" c="gray.7">Default:</Text>
-              <Badge color={selectedPaymentMethod.isDefault ? 'green.8' : 'gray'} variant="light">
+              <Badge color={selectedPaymentMethod.isDefault ? 'green' : 'gray'} variant="light">
                 {selectedPaymentMethod.isDefault ? 'Yes' : 'No'}
               </Badge>
             </Group>

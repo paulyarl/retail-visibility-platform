@@ -452,7 +452,7 @@ export default function BillingStatementsPage({ params }: { params: Promise<{ te
               <Text size="sm">Statement is ready for download and payment</Text>
             </div>
             <div className="p-3 bg-gray-50 rounded-lg">
-              <Text fw={500} c="gray" mb="1">Draft</Text>
+              <Text fw={500} c="gray.7" mb="1">Draft</Text>
               <Text size="sm">Statement is being prepared</Text>
             </div>
             <div className="p-3 bg-green-50 rounded-lg">

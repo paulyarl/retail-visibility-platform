@@ -262,7 +262,7 @@ export function InvoiceManagement({
       <Alert
         icon={alertMessage.type === 'success' ? <IconCheck size="1rem" /> : <IconAlertTriangle size="1rem" />}
         title={alertMessage.type === 'success' ? 'Success' : 'Error'}
-        color={alertMessage.type === 'success' ? 'green.8' : 'red'}
+        color={alertMessage.type === 'success' ? 'green' : 'red'}
         withCloseButton
         onClose={() => setAlertMessage(null)}
         mb="md"
