@@ -25,7 +25,7 @@ export default function TaskChecklist({ tenantId }: TaskChecklistProps) {
       <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
         <h3 className="font-semibold text-gray-900 mb-1">Next Steps</h3>
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
+          <Loader2 className="w-5 h-5 animate-spin text-gray-500" />
         </div>
       </div>
     );
@@ -84,7 +84,7 @@ export default function TaskChecklist({ tenantId }: TaskChecklistProps) {
             </div>
             <span
               className={`text-sm transition-colors ${task.done
-                ? "text-gray-400 line-through"
+                ? "text-gray-500 line-through"
                 : "text-gray-700 group-hover:text-blue-600"
                 }`}
             >

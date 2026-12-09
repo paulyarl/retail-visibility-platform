@@ -27,7 +27,7 @@ export default function OrgSelectionScreen({
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
             Select Organization
           </h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-1">
+          <p className="text-gray-500 dark:text-gray-500 mt-1">
             Choose an organization to manage
           </p>
         </div>
@@ -38,7 +38,7 @@ export default function OrgSelectionScreen({
           </div>
         ) : isPlatformAdmin ? (
           <div>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
+            <p className="text-gray-600 dark:text-gray-500 mb-6">
               As a Platform Admin, you can manage any organization in the system.
             </p>
             {availableOrganizations.length > 0 ? (
@@ -63,11 +63,11 @@ export default function OrgSelectionScreen({
                         <h3 className="font-semibold text-gray-900 dark:text-white">
                           {org.name}
                         </h3>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                        <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
                           {org.description || "No description"}
                         </p>
                         {org.tenants && (
-                          <p className="text-xs text-gray-400 mt-2">
+                          <p className="text-xs text-gray-500 mt-2">
                             {org.tenants.length} location{org.tenants.length !== 1 ? "s" : ""}
                           </p>
                         )}
@@ -82,7 +82,7 @@ export default function OrgSelectionScreen({
               </div>
             ) : (
               <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-12 text-center shadow-sm">
-                <p className="text-gray-500 dark:text-gray-400">
+                <p className="text-gray-500 dark:text-gray-500">
                   No organizations found in the system.
                 </p>
               </div>

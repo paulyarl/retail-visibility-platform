@@ -32,7 +32,7 @@ export default function ContentChannelCardView({ card, tenantId, onToggleLever, 
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-semibold text-gray-900 truncate">{card.label}</h3>
-          <p className="text-xs text-gray-400 truncate mt-0.5">
+          <p className="text-xs text-gray-500 truncate mt-0.5">
             {card.rendersOn.join(' · ')}
           </p>
         </div>
@@ -44,10 +44,10 @@ export default function ContentChannelCardView({ card, tenantId, onToggleLever, 
 
       <div className="text-sm text-gray-600">
         {metricSummary(card)}
-        {card.detail ? <span className="text-gray-400"> — {card.detail}</span> : null}
+        {card.detail ? <span className="text-gray-500"> — {card.detail}</span> : null}
       </div>
       {card.freshness ? (
-        <div className="text-xs text-gray-400 -mt-1">
+        <div className="text-xs text-gray-500 -mt-1">
           Last published {new Date(card.freshness).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
         </div>
       ) : null}
@@ -79,7 +79,7 @@ export default function ContentChannelCardView({ card, tenantId, onToggleLever, 
 
       <div className="mt-auto pt-1">
         {locked ? (
-          <span className="text-xs text-gray-400">
+          <span className="text-xs text-gray-500">
             {card.state === 'dark' ? 'In pilot' : 'Upgrade to unlock'}
           </span>
         ) : (

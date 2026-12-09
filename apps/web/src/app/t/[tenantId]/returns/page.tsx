@@ -126,7 +126,7 @@ export default function ReturnsPortalPage() {
       {summary && (
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg p-4">
-            <div className="flex items-center gap-2 text-amber-500 mb-1">
+            <div className="flex items-center gap-2 text-amber-700 mb-1">
               <Clock className="w-4 h-4" />
               <span className="text-xs font-medium">Pending</span>
             </div>
@@ -147,7 +147,7 @@ export default function ReturnsPortalPage() {
             <div className="text-2xl font-bold">{summary.rejected}</div>
           </div>
           <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg p-4">
-            <div className="flex items-center gap-2 text-green-500 mb-1">
+            <div className="flex items-center gap-2 text-green-700 mb-1">
               <Package className="w-4 h-4" />
               <span className="text-xs font-medium">Completed</span>
             </div>

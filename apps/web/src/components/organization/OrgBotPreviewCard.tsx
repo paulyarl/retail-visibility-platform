@@ -142,7 +142,7 @@ export default function OrgBotPreviewCard({
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-5 text-center">
           <Bot className="w-7 h-7 text-gray-300 dark:text-gray-700 mx-auto mb-2" />
-          <p className="text-sm text-gray-500 dark:text-gray-400">No locations in this organization.</p>
+          <p className="text-sm text-gray-500 dark:text-gray-500">No locations in this organization.</p>
         </div>
       </motion.div>
     );
@@ -198,7 +198,7 @@ export default function OrgBotPreviewCard({
                   Manage
                 </Link>
               </div>
-              <div className="flex items-center gap-3 ml-4 text-xs text-gray-500 dark:text-gray-400">
+              <div className="flex items-center gap-3 ml-4 text-xs text-gray-500 dark:text-gray-500">
                 <span className="inline-flex items-center gap-1">
                   <MessageSquare className="w-3 h-3" />
                   {loc.conversationCount} conv.
@@ -216,7 +216,7 @@ export default function OrgBotPreviewCard({
           ))}
           {data.locations.length > 4 && (
             <div className="px-5 py-2 text-center">
-              <span className="text-xs text-gray-400">+{data.locations.length - 4} more locations</span>
+              <span className="text-xs text-gray-500">+{data.locations.length - 4} more locations</span>
             </div>
           )}
         </div>
@@ -245,7 +245,7 @@ export default function OrgBotPreviewCard({
                   </span>
                   <button
                     onClick={() => setIsOpen(false)}
-                    className="ml-auto text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                    className="ml-auto text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -263,7 +263,7 @@ export default function OrgBotPreviewCard({
                           msg.role === "user"
                             ? "rounded-br-sm"
                             : msg.responseType === "fallback"
-                              ? "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-bl-sm"
+                              ? "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-500 rounded-bl-sm"
                               : "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-bl-sm"
                         }`}
                         style={
@@ -280,7 +280,7 @@ export default function OrgBotPreviewCard({
                   {sending && (
                     <div className="flex justify-start">
                       <div className="rounded-xl bg-gray-100 dark:bg-gray-800 px-3 py-2">
-                        <Loader2 className="w-4 h-4 animate-spin text-gray-500 dark:text-gray-400" />
+                        <Loader2 className="w-4 h-4 animate-spin text-gray-500 dark:text-gray-500" />
                       </div>
                     </div>
                   )}
@@ -304,7 +304,7 @@ export default function OrgBotPreviewCard({
                       <button
                         key={prompt}
                         onClick={() => sendMessage(prompt)}
-                        className="rounded-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-1 text-xs text-gray-600 dark:text-gray-400 hover:border-indigo-300 dark:hover:border-indigo-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                        className="rounded-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-1 text-xs text-gray-600 dark:text-gray-500 hover:border-indigo-300 dark:hover:border-indigo-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                       >
                         {prompt}
                       </button>
@@ -340,7 +340,7 @@ export default function OrgBotPreviewCard({
 
         {/* Read-only fallback */}
         {!canChat && data.totalActive > 0 && (
-          <div className="border-t border-gray-100 dark:border-gray-800 px-5 py-3 flex items-center gap-2 text-gray-400">
+          <div className="border-t border-gray-100 dark:border-gray-800 px-5 py-3 flex items-center gap-2 text-gray-500">
             <Lock className="w-3.5 h-3.5" />
             <span className="text-xs">Chat preview available to org admins</span>
           </div>
