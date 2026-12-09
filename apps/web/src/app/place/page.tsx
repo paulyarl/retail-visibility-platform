@@ -118,9 +118,6 @@ export default async function PlacesIndexPage() {
         description={coverage?.heroDescription}
       />
       {national && <PlaceNationalPanel enrichment={national} liveCoverage={coverage} />}
-      {/* Live projection proof — real products on the map, so prospective
-          merchants see the capability working before they claim. */}
-      <PlaceProductsProofStrip products={proofProducts} />
       <Suspense
         fallback={
           <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center">
@@ -136,6 +133,9 @@ export default async function PlacesIndexPage() {
           initialCategories={categories?.categories ?? null}
         />
       </Suspense>
+      {/* Live projection proof — a supplement for prospective merchants,
+          ordered after the consumer-facing store/category shelves. */}
+      <PlaceProductsProofStrip products={proofProducts} />
       {/* Crawl index — server-rendered so every listing and city has an
           inbound link in the first HTML response. */}
       <PlacesIndexDirectory cities={cityLinks} places={allPlaces.places} />

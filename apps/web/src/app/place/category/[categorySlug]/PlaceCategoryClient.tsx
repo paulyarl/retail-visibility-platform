@@ -273,16 +273,6 @@ export default function PlaceCategoryClient({
         </div>
       </div>
 
-      {/* Category-scoped projection proof — real products from stores in this
-          category, so prospective merchants see what claiming unlocks. */}
-      {proofProducts && proofProducts.length > 0 && (
-        <PlaceProductsProofStrip
-          products={proofProducts}
-          categoryName={categoryName}
-          browseHref={`/directory/products?category=${encodeURIComponent(categoryName)}${city ? `&city=${encodeURIComponent(city)}` : ''}`}
-        />
-      )}
-
       {/* Places list */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {places.length === 0 ? (
@@ -324,6 +314,18 @@ export default function PlaceCategoryClient({
               variant="square"
               surfaceType="category"
               teaser={marketIntelTeaser}
+            />
+          </div>
+        )}
+
+        {/* Category-scoped projection proof — a supplement for prospective
+            merchants, ordered after the consumer-facing place cards. */}
+        {proofProducts && proofProducts.length > 0 && (
+          <div className="mt-10">
+            <PlaceProductsProofStrip
+              products={proofProducts}
+              categoryName={categoryName}
+              browseHref={`/directory/products?category=${encodeURIComponent(categoryName)}${city ? `&city=${encodeURIComponent(city)}` : ''}`}
             />
           </div>
         )}

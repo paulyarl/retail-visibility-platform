@@ -146,13 +146,6 @@ export default async function PlaceCityPage({ params }: { params: Promise<{ city
         enrichment={summary?.enrichment ?? null}
         shelfIndex={shelfIndex?.categories ?? []}
       />
-      {/* Market-wide projection proof — randomized real products from this
-          city's stores, so prospective merchants see what claiming unlocks. */}
-      <PlaceProductsProofStrip
-        products={proofProducts}
-        locationName={cityName}
-        browseHref={`/directory/products?city=${encodeURIComponent(cityName)}${state ? `&state=${encodeURIComponent(state)}` : ''}`}
-      />
       <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><p className="text-gray-500">Loading...</p></div>}>
         <PlaceCityClient
           citySlug={citySlug}
@@ -161,6 +154,13 @@ export default async function PlaceCityPage({ params }: { params: Promise<{ city
           initialData={initialCityData}
         />
       </Suspense>
+      {/* Market-wide projection proof — a randomized supplement for
+          prospective merchants, ordered after the consumer-facing listings. */}
+      <PlaceProductsProofStrip
+        products={proofProducts}
+        locationName={cityName}
+        browseHref={`/directory/products?city=${encodeURIComponent(cityName)}${state ? `&state=${encodeURIComponent(state)}` : ''}`}
+      />
       {summary?.enrichment && (
         <PlaceCityEnrichmentContent
           enrichment={summary.enrichment}
