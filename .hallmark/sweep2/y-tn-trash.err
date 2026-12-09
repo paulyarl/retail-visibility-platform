@@ -1,0 +1,12 @@
+file:///C:/Users/pauly/AppData/Roaming/npm/node_modules/puppeteer-core/lib/puppeteer/cdp/Frame.js:194
+                        ? new Error(`${response.errorText} at ${url}`)
+                          ^
+
+Error: net::ERR_NAME_NOT_RESOLVED at https://visibleshelf.store-m8ijkrnk/trash
+    at navigate (file:///C:/Users/pauly/AppData/Roaming/npm/node_modules/puppeteer-core/lib/puppeteer/cdp/Frame.js:194:27)
+    at async Deferred.race (file:///C:/Users/pauly/AppData/Roaming/npm/node_modules/puppeteer-core/lib/puppeteer/util/Deferred.js:33:20)
+    at async CdpFrame.goto (file:///C:/Users/pauly/AppData/Roaming/npm/node_modules/puppeteer-core/lib/puppeteer/cdp/Frame.js:157:29)
+    at async CdpPage.goto (file:///C:/Users/pauly/AppData/Roaming/npm/node_modules/puppeteer-core/lib/puppeteer/api/Page.js:559:16)
+    at async file:///C:/Users/pauly/Documents/RVP/retail-visibility-platform/.hallmark/contrast-audit.mjs:38:1
+
+Node.js v26.13.1

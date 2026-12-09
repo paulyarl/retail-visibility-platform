@@ -1,0 +1,8 @@
+/t/tid-m8ijkrnk/settings/featured-store fin-featured-store
+/t/tid-m8ijkrnk/settings/offerings fin-offerings
+/t/tid-m8ijkrnk/quick-start fin-quick-start
+/t/tid-m8ijkrnk/settings/billing/statements fin-statements
+/t/tid-m8ijkrnk/reviews fin-reviews
+/t/tid-m8ijkrnk/dashboard fin-dashboard
+/directory fin-directory
+/features fin-features

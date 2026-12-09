@@ -1,0 +1,2 @@
+/tenant/tid-25we5qgj store-home
+/tenant/tid-25we5qgj/items store-items

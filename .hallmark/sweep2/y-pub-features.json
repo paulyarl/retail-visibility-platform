@@ -1,0 +1,52 @@
+[
+ {
+  "ratio": 2.62,
+  "text": "Quick Start Wizard + Product Scanning",
+  "fg": "rgb(23, 23, 23)",
+  "bg": "rgb(20,71,230)",
+  "bgOn": "SECTION.py-16.bg-blue-700",
+  "cls": "text-4xl md:text-5xl font-bold text-white mb-4",
+  "tag": "H2",
+  "y": 3451
+ },
+ {
+  "ratio": 2.13,
+  "text": "A quicker way to a full catalog",
+  "fg": "lab(72.7183 31.8672 97.9407)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-blue-600.rounded-xl.p-6",
+  "cls": "text-amber-500 font-semibold text-sm mt-1",
+  "tag": "DIV",
+  "y": 5457
+ },
+ {
+  "ratio": 2.13,
+  "text": "Big-chain data, small-retailer simple",
+  "fg": "lab(72.7183 31.8672 97.9407)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-gradient-to-br.from-green-500.to-emerald-600",
+  "cls": "text-amber-500 font-semibold text-sm mt-1",
+  "tag": "DIV",
+  "y": 6246
+ },
+ {
+  "ratio": 1.15,
+  "text": "Claim your free listing",
+  "fg": "rgb(26, 115, 232)",
+  "bg": "rgb(37,99,235)",
+  "bgOn": "SECTION.py-20.bg-primary-600",
+  "cls": "",
+  "tag": "A",
+  "y": 26336
+ },
+ {
+  "ratio": 1.15,
+  "text": "Contact Sales",
+  "fg": "rgb(26, 115, 232)",
+  "bg": "rgb(37,99,235)",
+  "bgOn": "SECTION.py-20.bg-primary-600",
+  "cls": "",
+  "tag": "A",
+  "y": 26336
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "ratio": 2.07,
+  "text": "Filter by date range",
+  "fg": "rgb(173, 181, 189)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "BUTTON.m_6fa5e2aa.m_8fb7ebe7.mantine-Input-input",
+  "cls": "m_88bacfd0 mantine-InputPlaceholder-placeholder mantine-DatePickerInput-placeholder",
+  "tag": "SPAN",
+  "y": 481
+ },
+ {
+  "ratio": 2.89,
+  "text": "Verified Purchase",
+  "fg": "rgb(12, 175, 80)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "m_347db0ec mantine-Badge-root",
+  "tag": "DIV",
+  "y": 743
+ },
+ {
+  "ratio": 2.89,
+  "text": "🏪 Store",
+  "fg": "rgb(12, 175, 80)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "m_347db0ec mantine-Badge-root",
+  "tag": "DIV",
+  "y": 922
+ }
+]

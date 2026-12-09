@@ -1,0 +1,22 @@
+[
+ {
+  "ratio": 2.05,
+  "text": "Pending",
+  "fg": "lab(72.7183 31.8672 97.9407)",
+  "bg": "rgb(250,250,250)",
+  "bgOn": "MAIN.flex-1.overflow-y-auto",
+  "cls": "flex items-center gap-2 text-amber-500 mb-1",
+  "tag": "DIV",
+  "y": 183
+ },
+ {
+  "ratio": 2.12,
+  "text": "Completed",
+  "fg": "lab(70.5521 -66.5147 45.8073)",
+  "bg": "rgb(250,250,250)",
+  "bgOn": "MAIN.flex-1.overflow-y-auto",
+  "cls": "flex items-center gap-2 text-green-500 mb-1",
+  "tag": "DIV",
+  "y": 183
+ }
+]

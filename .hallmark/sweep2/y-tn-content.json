@@ -1,0 +1,122 @@
+[
+ {
+  "ratio": 2.6,
+  "text": "/directory/baraka-international-market-inc",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-xs text-gray-400 truncate mt-0.5",
+  "tag": "P",
+  "y": 279
+ },
+ {
+  "ratio": 2.6,
+  "text": "— immersive layout",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-gray-400",
+  "tag": "SPAN",
+  "y": 307
+ },
+ {
+  "ratio": 2.6,
+  "text": "storefront",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-xs text-gray-400 truncate mt-0.5",
+  "tag": "P",
+  "y": 279
+ },
+ {
+  "ratio": 2.6,
+  "text": "directory listing · storefront",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-xs text-gray-400 truncate mt-0.5",
+  "tag": "P",
+  "y": 521
+ },
+ {
+  "ratio": 2.6,
+  "text": "Google Business Profile · Meta · Directory listing",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-xs text-gray-400 truncate mt-0.5",
+  "tag": "P",
+  "y": 521
+ },
+ {
+  "ratio": 2.6,
+  "text": "Google Business Profile",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-xs text-gray-400 truncate mt-0.5",
+  "tag": "P",
+  "y": 521
+ },
+ {
+  "ratio": 2.6,
+  "text": "Upgrade to unlock",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-xs text-gray-400",
+  "tag": "SPAN",
+  "y": 618
+ },
+ {
+  "ratio": 2.6,
+  "text": "Facebook · Instagram · Threads",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-xs text-gray-400 truncate mt-0.5",
+  "tag": "P",
+  "y": 717
+ },
+ {
+  "ratio": 2.6,
+  "text": "LinkedIn company page",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-xs text-gray-400 truncate mt-0.5",
+  "tag": "P",
+  "y": 717
+ },
+ {
+  "ratio": 2.6,
+  "text": "The narrative on your public listing — the one block of copy that's fu",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-xs text-gray-400 mt-0.5",
+  "tag": "P",
+  "y": 866
+ },
+ {
+  "ratio": 2.6,
+  "text": "0/2000",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-xs text-gray-400",
+  "tag": "SPAN",
+  "y": 1036
+ },
+ {
+  "ratio": 1.47,
+  "text": "Save About",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(209,213,220)",
+  "bgOn": "BUTTON.bg-blue-600.hover:bg-blue-700.disabled:bg-gray-300",
+  "cls": "bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white text-sm font-medium rounded-xl px-4 py-1.5",
+  "tag": "BUTTON",
+  "y": 1026
+ }
+]

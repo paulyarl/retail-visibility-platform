@@ -1,0 +1,132 @@
+[
+ {
+  "ratio": 2.6,
+  "text": "Upload your store logo",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-sm transition-colors text-gray-400 line-through",
+  "tag": "SPAN",
+  "y": -811
+ },
+ {
+  "ratio": 2.6,
+  "text": "Add your shop URL slug",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-sm transition-colors text-gray-400 line-through",
+  "tag": "SPAN",
+  "y": -779
+ },
+ {
+  "ratio": 2.6,
+  "text": "Add your store location",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-sm transition-colors text-gray-400 line-through",
+  "tag": "SPAN",
+  "y": -747
+ },
+ {
+  "ratio": 2.6,
+  "text": "Add your store category",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-sm transition-colors text-gray-400 line-through",
+  "tag": "SPAN",
+  "y": -715
+ },
+ {
+  "ratio": 2.6,
+  "text": "Add your business hours",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-sm transition-colors text-gray-400 line-through",
+  "tag": "SPAN",
+  "y": -683
+ },
+ {
+  "ratio": 2.6,
+  "text": "Add your first product",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-sm transition-colors text-gray-400 line-through",
+  "tag": "SPAN",
+  "y": -651
+ },
+ {
+  "ratio": 2.6,
+  "text": "Test the exact experience your customers see",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-xs text-gray-400",
+  "tag": "SPAN",
+  "y": 134
+ },
+ {
+  "ratio": 2.6,
+  "text": "Store Assistant",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-xs text-gray-400",
+  "tag": "SPAN",
+  "y": 547
+ },
+ {
+  "ratio": 2.6,
+  "text": "Not published",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "SPAN",
+  "y": 551
+ },
+ {
+  "ratio": 2.6,
+  "text": "Retail storefront",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "SPAN",
+  "y": 585
+ },
+ {
+  "ratio": 2.6,
+  "text": "Physical, Digital, Hybrid, Service",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "SPAN",
+  "y": 619
+ },
+ {
+  "ratio": 2.6,
+  "text": "Checkout available",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "SPAN",
+  "y": 653
+ },
+ {
+  "ratio": 2.6,
+  "text": "Stripe, Paypal, Square, Clover",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-2xl.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "SPAN",
+  "y": 687
+ }
+]
