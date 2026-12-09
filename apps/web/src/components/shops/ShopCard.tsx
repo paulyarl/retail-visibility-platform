@@ -457,9 +457,7 @@ export function ShopCard({ shop, variant = 'default', showUrls = false, classNam
                 #{trendingRank}
               </Badge>
             )}
-            <Badge variant="default" className="bg-purple-700 text-white border border-neutral-900 font-semibold text-xs px-3 py-1">
-              {shop.primary_category || shop.category}
-            </Badge>
+            <span className="inline-flex items-center bg-purple-700 text-white border border-neutral-900 font-semibold text-xs px-3 py-1 font-semibold text-xs px-3 py-1">{shop.primary_category || shop.category}</span>
             {shop.isVerified && (
               <CheckCircle className="w-4 h-4 text-green-500" />
             )}
