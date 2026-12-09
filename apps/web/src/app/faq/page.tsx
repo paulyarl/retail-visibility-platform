@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Card } from '@mantine/core';
 import { Button } from '@mantine/core';
 import PublicFooter from '@/components/PublicFooter';
+import PublicChromeHeader, { chromeActionGhost, chromeActionShadow } from '@/components/PublicChromeHeader';
 import { usePlatformSettings } from '@/contexts/PlatformSettingsContext';
 import Image from 'next/image';
 
@@ -230,42 +231,12 @@ export default function FAQPage() {
 
   return (
     <div className="vs-faq-page min-h-screen bg-white flex flex-col">
-      {/* Header */}
-      <header className="bg-white border-b border-neutral-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            {settings?.logoUrl ? (
-              <Link href="/">
-                <Image
-                  src={settings.logoUrl}
-                  alt={settings.platformName || 'Platform Logo'}
-                  width={150}
-                  height={40}
-                  className="h-10 w-auto object-contain cursor-pointer"
-                />
-              </Link>
-            ) : (
-              <Link href="/">
-                <div className="text-2xl font-bold text-neutral-900 cursor-pointer hover:text-primary-600 transition-colors">
-                  {settings?.platformName || 'VisibleShelf'}
-                </div>
-              </Link>
-            )}
-            <div className="flex items-center gap-3">
-              <Link href="/features">
-                <button className="text-neutral-600 hover:text-neutral-900 text-sm font-medium">
-                  Features
-                </button>
-              </Link>
-              <a href="/auth/login">
-                <button className="text-neutral-600 hover:text-neutral-900 text-sm font-medium">
-                  Sign In
-                </button>
-              </a>
-            </div>
-          </div>
+      <PublicChromeHeader actions={
+        <div className="flex items-center gap-3">
+          <Link href="/features" className={chromeActionGhost} style={chromeActionShadow}>Features</Link>
+          <a href="/auth/login" className={chromeActionGhost} style={chromeActionShadow}>Sign In</a>
         </div>
-      </header>
+      } />
 
       {/* Hero Section */}
       <section className="py-16 bg-gradient-to-br from-primary-50 via-white to-neutral-50">

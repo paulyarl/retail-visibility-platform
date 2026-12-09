@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Store } from 'lucide-react';
@@ -10,7 +11,13 @@ import { usePlatformSettings } from '@/contexts/PlatformSettingsContext';
  * offset) + ink wordmark + boxy action. One header for the static public
  * surfaces (terms/privacy/legal/faq/...) so branding stops drifting.
  */
-export default function PublicChromeHeader() {
+export const chromeActionGhost =
+  'px-4 py-2 text-sm font-semibold text-neutral-900 bg-white border-2 border-neutral-900 hover:bg-neutral-100 transition-colors inline-block';
+export const chromeActionPrimary =
+  'px-4 py-2 text-sm font-semibold text-white bg-blue-700 border-2 border-neutral-900 hover:bg-blue-800 transition-colors inline-block';
+export const chromeActionShadow = { boxShadow: '3px 3px 0 #171717' } as const;
+
+export default function PublicChromeHeader({ actions }: { actions?: ReactNode }) {
   const { settings } = usePlatformSettings();
   const platformName = settings?.platformName || 'VisibleShelf';
 
@@ -39,13 +46,11 @@ export default function PublicChromeHeader() {
             {platformName}
           </span>
         </Link>
-        <a
-          href="/auth/login"
-          className="px-4 py-2 text-sm font-semibold text-neutral-900 bg-white border-2 border-neutral-900 hover:bg-neutral-100 transition-colors"
-          style={{ boxShadow: '3px 3px 0 #171717' }}
-        >
-          Sign In
-        </a>
+        {actions ?? (
+          <a href="/auth/login" className={chromeActionGhost} style={chromeActionShadow}>
+            Sign In
+          </a>
+        )}
       </div>
     </header>
   );

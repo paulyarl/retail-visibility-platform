@@ -7,6 +7,7 @@ import directoryEnrichmentPublicService from '@/services/DirectoryEnrichmentPubl
 import { Input, Alert } from '@/components/ui';
 import { Card, Button } from '@mantine/core';
 import PageHeader, { Icons } from '@/components/PageHeader';
+import PublicChromeHeader from '@/components/PublicChromeHeader';
 import { motion } from 'framer-motion';
 
 
@@ -70,6 +71,7 @@ export default function ContactPage() {
 
   return (
     <div className="vs-contact-page min-h-screen bg-neutral-50 dark:bg-neutral-900">
+      <PublicChromeHeader />
       <PageHeader
         title="Contact us"
         description="Questions about listings, partnerships, or the platform? Send us a note."
