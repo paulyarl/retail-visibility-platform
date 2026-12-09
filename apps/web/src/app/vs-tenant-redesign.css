@@ -300,7 +300,7 @@
    quiet canvas, flattened panels, squared radii, no decorative gradients.
    Page-specific surfaces refine further inside their own hooks. */
 
-.vs-tenant-shell main {
+.vs-tenant-shell main:not([class*="max-w-"]) {
   background: var(--vs-t-canvas);
 }
 
