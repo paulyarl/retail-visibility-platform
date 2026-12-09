@@ -818,7 +818,7 @@ export default async function TenantStorefrontPage({ params, searchParams }: Pag
   // Resolve storefront layout from decoupled storefront_layouts domain + preview param
   const storefrontLayout: StorefrontLayoutKey = resolveStorefrontLayout(
     storefrontLayoutState?.effectiveLayout ?? storefrontOptionFlags?.storefrontLayout,
-    view === 'editorial' ? 'editorial' : view === 'immersive' ? 'immersive' : undefined,
+    view === 'editorial' ? 'editorial' : view === 'immersive' ? 'immersive' : view === 'classic' ? 'classic' : undefined,
   );
 
   // console.log(`TenantStorefrontPage: storefrontLayout ${JSON.stringify(storefrontLayout)}`);
