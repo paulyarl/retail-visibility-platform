@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import directoryEnrichmentPublicService from '@/services/DirectoryEnrichmentPublicService';
@@ -10,6 +10,13 @@ import PageHeader, { Icons } from '@/components/PageHeader';
 import PublicChromeHeader from '@/components/PublicChromeHeader';
 import { motion } from 'framer-motion';
 
+
+
+function generateCaptcha(): { num1: number; num2: number; seed: string; answer: number } {
+  const num1 = Math.floor(Math.random() * 10) + 1;
+  const num2 = Math.floor(Math.random() * 10) + 1;
+  return { num1, num2, seed: `${num1},${num2}`, answer: num1 + num2 };
+}
 
 export default function ContactPage() {
   const searchParams = useSearchParams();
@@ -25,12 +32,24 @@ export default function ContactPage() {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [captchaInput, setCaptchaInput] = useState('');
+  const [hpField, setHpField] = useState('');
+  const initialCaptcha = useMemo(() => generateCaptcha(), []);
+  const [captcha, setCaptcha] = useState(initialCaptcha);
+  const refreshCaptcha = () => { setCaptcha(generateCaptcha()); setCaptchaInput(''); };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
     setError(null);
     setSuccess(false);
+
+    if (Number(captchaInput) !== captcha.answer) {
+      setError('CAPTCHA answer is incorrect. Please try again.');
+      refreshCaptcha();
+      return;
+    }
+
+    setSubmitting(true);
 
     const utmCampaign = searchParams?.get('utm_campaign');
     const utmSource = searchParams?.get('utm_source');
@@ -49,9 +68,17 @@ export default function ContactPage() {
         phone: formData.phone,
         posSystem: formData.posSystem || undefined,
         note: noteLines.join('\n'),
+        captcha_answer: captchaInput,
+        captcha_seed: captcha.seed,
+        website_hp: hpField,
       });
       if (!result.success) {
-        setError('Failed to send message. Please try again.');
+        if (result.error && String(result.error).includes('captcha')) {
+          setError('CAPTCHA verification failed. Please try again.');
+          refreshCaptcha();
+        } else {
+          setError('Failed to send message. Please try again.');
+        }
         return;
       }
       if (typeof window !== 'undefined' && (window as any).gtag) {
@@ -62,6 +89,8 @@ export default function ContactPage() {
       }
       setSuccess(true);
       setFormData({ name: '', businessName: '', email: '', phone: '', posSystem: '', subject: '', message: '' });
+      setCaptchaInput('');
+      refreshCaptcha();
     } catch (err) {
       setError('Failed to send message. Please try again.');
     } finally {
@@ -188,6 +217,18 @@ export default function ContactPage() {
 
                 {!success && (
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  {/* Honeypot: invisible to humans; bots that fill it are silently dropped */}
+                  <div className="absolute opacity-0 h-0 w-0 overflow-hidden" aria-hidden="true" tabIndex={-1}>
+                    <label htmlFor="website_hp_contact">Website</label>
+                    <input
+                      id="website_hp_contact"
+                      name="website"
+                      type="text"
+                      value={hpField}
+                      onChange={(e) => setHpField(e.target.value)}
+                      autoComplete="off"
+                    />
+                  </div>
                   <Input
                     label="Name"
                     placeholder="Your name"
@@ -258,6 +299,28 @@ export default function ContactPage() {
                       required
                       className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                     />
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-neutral-500 whitespace-nowrap">
+                      What is {captcha.num1} + {captcha.num2}?
+                    </span>
+                    <input
+                      type="number"
+                      value={captchaInput}
+                      onChange={(e) => setCaptchaInput(e.target.value)}
+                      placeholder="Answer"
+                      required
+                      className="w-20 px-2 py-1.5 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-sm text-center focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={refreshCaptcha}
+                      className="text-xs text-neutral-400 hover:text-neutral-600"
+                      title="New question"
+                    >
+                      ↻
+                    </button>
                   </div>
 
                   <Button variant='gradient' style={{ color: 'white' }}

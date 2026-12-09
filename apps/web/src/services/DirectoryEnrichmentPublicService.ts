@@ -117,6 +117,9 @@ export class DirectoryEnrichmentPublicService extends PublicApiSingleton {
     posSystem?: string;
     email?: string;
     note?: string;
+    captcha_answer?: string;
+    captcha_seed?: string;
+    website_hp?: string;
   }): Promise<{ success: boolean; error?: string }> {
     try {
       const result = await this.makeDefaultRequest<any>(

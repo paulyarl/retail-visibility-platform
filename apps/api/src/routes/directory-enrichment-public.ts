@@ -292,7 +292,27 @@ router.get('/enrich/:token/options', async (req: Request, res: Response) => {
  */
 router.post('/lead-gen', async (req: Request, res: Response) => {
   try {
-    const { businessName, name, category, city, state, phone, posSystem, email, note } = req.body || {};
+    const { businessName, name, category, city, state, phone, posSystem, email, note, captcha_answer, captcha_seed, website_hp } = req.body || {};
+
+    // Honeypot — bots that fill the invisible 'website' field are silently
+    // dropped with a fake success so they don't adapt (same pattern as the
+    // help-desk intake).
+    if (website_hp !== undefined && website_hp !== '') {
+      return res.json({ success: true, message: 'prospect_queued' });
+    }
+
+    // Math CAPTCHA — same verification as the help-desk intake. Required:
+    // this endpoint is unauthenticated and sends emails, so it must not be
+    // an open relay.
+    try {
+      const [a, b] = String(captcha_seed || '').split(',').map(Number);
+      if (isNaN(a) || isNaN(b) || Number(captcha_answer) !== a + b) {
+        return res.status(400).json({ error: 'captcha_failed', message: 'CAPTCHA verification failed. Please try again.' });
+      }
+    } catch {
+      return res.status(400).json({ error: 'captcha_failed', message: 'CAPTCHA verification failed. Please try again.' });
+    }
+
     if (!businessName || typeof businessName !== 'string') {
       return res.status(400).json({ error: 'business_name_required' });
     }

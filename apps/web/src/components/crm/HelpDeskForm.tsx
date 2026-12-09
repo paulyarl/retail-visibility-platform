@@ -82,6 +82,7 @@ export default function HelpDeskForm() {
         sender_phone: senderPhone.trim() || undefined,
         captcha_answer: captchaInput,
         captcha_seed: currentCaptcha.seed,
+        website_hp: hpField,
       });
       setSubmitted(true);
     } catch (err: any) {

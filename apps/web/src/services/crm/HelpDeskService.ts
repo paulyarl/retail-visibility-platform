@@ -14,6 +14,7 @@ export interface HelpDeskInput {
   sender_phone?: string;
   captcha_answer: string;
   captcha_seed: string;
+  website_hp?: string;
 }
 
 class HelpDeskService extends PublicApiSingleton {
