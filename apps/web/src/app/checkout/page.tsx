@@ -547,7 +547,7 @@ function CheckoutPageContent() {
 
   if (!tenantId || !cart) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <ShoppingCart className="mx-auto h-12 w-12 text-gray-400 mb-4" />
           <p className="text-gray-600">Redirecting...</p>
@@ -655,7 +655,7 @@ function CheckoutPageContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="vs-commerce-shell min-h-screen bg-gray-50 py-8">
       <div className="container mx-auto px-4 max-w-7xl">
         {/* Header */}
         <div className="mb-6">
@@ -884,7 +884,7 @@ function CheckoutPageContent() {
                               <button
                                 onClick={() => setPaymentMethod('square')}
                                 aria-pressed={paymentMethod === 'square'}
-                                className={`w-full p-4 rounded-lg border-2 transition-all ${paymentMethod === 'square'
+                                className={`w-full p-4 rounded-lg border-2 transition-colors ${paymentMethod === 'square'
                                     ? 'border-primary-600 bg-primary-50 dark:bg-primary-900/20'
                                     : 'border-neutral-200 dark:border-neutral-700 hover:border-neutral-300'
                                   }`}
@@ -901,7 +901,7 @@ function CheckoutPageContent() {
                                   </div>
                                   {paymentMethod === 'square' && (
                                     <div className="w-5 h-5 rounded-full bg-primary-600 flex items-center justify-center">
-                                      <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                      <svg aria-hidden="true" className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                       </svg>
                                     </div>
@@ -915,13 +915,13 @@ function CheckoutPageContent() {
                               <button
                                 onClick={() => setPaymentMethod('paypal')}
                                 aria-pressed={paymentMethod === 'paypal'}
-                                className={`w-full p-4 rounded-lg border-2 transition-all ${paymentMethod === 'paypal'
+                                className={`w-full p-4 rounded-lg border-2 transition-colors ${paymentMethod === 'paypal'
                                     ? 'border-primary-600 bg-primary-50 dark:bg-primary-900/20'
                                     : 'border-neutral-200 dark:border-neutral-700 hover:border-neutral-300'
                                   }`}
                               >
                                 <div className="flex items-center gap-3">
-                                  <Wallet className="h-6 w-6 text-[#0070BA]" />
+                                  <Wallet className="h-6 w-6 text-blue-600" />
                                   <div className="text-left flex-1">
                                     <div className="font-medium text-neutral-900 dark:text-white">
                                       PayPal
@@ -932,7 +932,7 @@ function CheckoutPageContent() {
                                   </div>
                                   {paymentMethod === 'paypal' && (
                                     <div className="w-5 h-5 rounded-full bg-primary-600 flex items-center justify-center">
-                                      <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                      <svg aria-hidden="true" className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                       </svg>
                                     </div>
@@ -945,7 +945,7 @@ function CheckoutPageContent() {
                               <button
                                 onClick={() => setPaymentMethod('stripe')}
                                 aria-pressed={paymentMethod === 'stripe'}
-                                className={`w-full p-4 rounded-lg border-2 transition-all ${paymentMethod === 'stripe'
+                                className={`w-full p-4 rounded-lg border-2 transition-colors ${paymentMethod === 'stripe'
                                     ? 'border-primary-600 bg-primary-50 dark:bg-primary-900/20'
                                     : 'border-neutral-200 dark:border-neutral-700 hover:border-neutral-300'
                                   }`}
@@ -962,7 +962,7 @@ function CheckoutPageContent() {
                                   </div>
                                   {paymentMethod === 'stripe' && (
                                     <div className="w-5 h-5 rounded-full bg-primary-600 flex items-center justify-center">
-                                      <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                      <svg aria-hidden="true" className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                       </svg>
                                     </div>
@@ -1100,9 +1100,9 @@ function CheckoutPageContent() {
 export default function CheckoutPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
+          <div className="animate-spin motion-reduce:animate-none rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
           <p className="text-gray-600">Loading checkout...</p>
         </div>
       </div>

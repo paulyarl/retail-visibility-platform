@@ -122,7 +122,7 @@ export function CustomerSidebar() {
   };
 
   return (
-    <div className="w-64 bg-white border-r border-gray-200 min-h-screen relative">
+    <div className="vs-account-sidebar w-64 bg-white border-r border-gray-200 min-h-screen relative">
       {/* Customer Info */}
       <div className="p-6 border-b border-gray-200">
         <div className="flex items-center gap-3">
@@ -147,7 +147,7 @@ export function CustomerSidebar() {
         {contexts?.storefront && (
           <>
             <div className="pt-4 pb-1 px-3">
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Shopping</p>
+              <p className="vs-sidebar-group-label text-xs font-semibold text-gray-500">Shopping</p>
             </div>
             {storefrontNavItems.map(renderNavItem)}
           </>
@@ -157,7 +157,7 @@ export function CustomerSidebar() {
         {contexts?.platform && (
           <>
             <div className="pt-4 pb-1 px-3">
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">My Services</p>
+              <p className="vs-sidebar-group-label text-xs font-semibold text-gray-500">My Services</p>
             </div>
             {platformNavItems.map(renderNavItem)}
           </>
@@ -170,7 +170,7 @@ export function CustomerSidebar() {
         {tenantId && (
           <>
             <div className="pt-4 pb-1 px-3">
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">My Business</p>
+              <p className="vs-sidebar-group-label text-xs font-semibold text-gray-500">My Business</p>
             </div>
             {renderNavItem({ href: `/t/${tenantId}/dashboard`, label: 'Business Dashboard', icon: Store })}
           </>
@@ -180,7 +180,7 @@ export function CustomerSidebar() {
         {contexts?.platform && (
           <>
             <div className="pt-4 pb-1 px-3">
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Google Business</p>
+              <p className="vs-sidebar-group-label text-xs font-semibold text-gray-500">Google Business</p>
             </div>
             {gbpNavItems.map(renderNavItem)}
           </>
@@ -188,7 +188,7 @@ export function CustomerSidebar() {
 
         {/* Shared items — context-agnostic (§7.8) */}
         <div className="pt-4 pb-1 px-3">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Account</p>
+          <p className="vs-sidebar-group-label text-xs font-semibold text-gray-500">Account</p>
         </div>
         {sharedNavItems.map((item) =>
           renderNavItem({

@@ -1,0 +1,282 @@
+/* Hallmark · customer-ecommerce · redesign: group-1-commerce-and-account · genre: modern-minimal · theme: Terrazzo platform-adapted · copy: verbatim · v2.0.0 */
+/* Critique: commerce flows & buyer account portal migrated to Terrazzo square ruled surfaces, tabular mono figures, 4.5:1+ ink contrast, full 8-state controls, and reduced-motion fallbacks while preserving verbatim copy and all wiring. */
+/* waive 39b: compact inline quantity steppers (-/+) and icon-only table row actions intentionally sit at 32-36px inside dense cart/order rows */
+
+/* VisibleShelf customer-facing ecommerce & buyer account redesign — Terrazzo composition, documented platform colors. */
+:root {
+  --vs-c-paper: #fafafa;
+  --vs-c-plate: #ffffff;
+  --vs-c-ink: #171717;
+  --vs-c-ink-2: #404040;
+  --vs-c-muted: #525252;
+  --vs-c-rule: #d4d4d4;
+  --vs-c-rule-soft: #e5e5e5;
+  --vs-c-shadow: #e5e5e5;
+  --vs-c-panel-shadow: rgba(23, 23, 23, 0.04);
+  --vs-c-blue: #2563eb;
+  --vs-c-blue-dark: #1d4ed8;
+  --vs-c-blue-50: #eff6ff;
+  --vs-c-blue-100: #dbeafe;
+  --vs-c-green: #15803d;
+  --vs-c-green-50: #ecfdf5;
+  --vs-c-green-border: #bbf7d0;
+  --vs-c-amber: #b45309;
+  --vs-c-amber-50: #fffbeb;
+  --vs-c-amber-border: #fde68a;
+  --vs-c-red: #b91c1c;
+  --vs-c-red-50: #fef2f2;
+  --vs-c-red-border: #fecaca;
+}
+
+/* ─── Public Commerce Shell (.vs-commerce-shell) ───────────────────────── */
+
+.vs-commerce-shell {
+  background: var(--vs-c-paper);
+  color: var(--vs-c-ink);
+  font-family: var(--vs-font-body);
+  overflow-x: clip;
+}
+
+.vs-commerce-shell h1,
+.vs-commerce-shell h2 {
+  font-family: var(--vs-font-display);
+  color: var(--vs-c-ink);
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  min-width: 0;
+}
+
+.vs-commerce-shell h3 {
+  font-family: var(--vs-font-body);
+  color: var(--vs-c-ink);
+  font-weight: 700;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+/* Contrast floor: raise faint grays on light surfaces to >= 4.5:1 */
+.vs-commerce-shell .text-gray-400,
+.vs-commerce-shell .text-gray-500,
+.vs-commerce-shell .text-gray-600 {
+  color: var(--vs-c-muted);
+}
+
+/* Square ruled Terrazzo cards with hard paper offset */
+.vs-commerce-shell [class*="rounded-lg"][class*="border"],
+.vs-commerce-shell [class*="rounded-xl"][class*="border"],
+.vs-commerce-shell [class*="rounded-2xl"][class*="border"],
+.vs-commerce-shell .bg-white.border,
+.vs-commerce-shell [data-slot="card"] {
+  border-radius: 0 !important;
+  border: 2px solid var(--vs-c-ink) !important;
+  background: var(--vs-c-plate) !important;
+  box-shadow: 8px 8px 0 var(--vs-c-shadow) !important;
+}
+
+/* Nested boxes inside cards stay flat ruled cells (no card-inside-card shadow) */
+.vs-commerce-shell [data-slot="card"] [class*="rounded-lg"][class*="border"]:not(input):not(select):not(textarea),
+.vs-commerce-shell [data-slot="card"] [class*="rounded-xl"][class*="border"]:not(input):not(select):not(textarea),
+.vs-commerce-shell .bg-white.border [class*="rounded-lg"][class*="border"]:not(input):not(select):not(textarea) {
+  box-shadow: none !important;
+  border: 1px solid var(--vs-c-rule) !important;
+}
+
+/* Strip decorative purple/blue gradients */
+.vs-commerce-shell [class*="bg-gradient-to-"] {
+  background-image: none !important;
+  background-color: var(--vs-c-plate) !important;
+}
+
+/* Summary / highlight band */
+.vs-commerce-shell .vs-commerce-summary {
+  background: var(--vs-c-plate) !important;
+  border: 2px solid var(--vs-c-ink) !important;
+  box-shadow: 8px 8px 0 var(--vs-c-shadow) !important;
+}
+
+/* Tabular mono for prices, totals, order numbers, counts, SKUs */
+.vs-commerce-shell .vs-mono,
+.vs-commerce-shell .font-mono {
+  font-family: var(--vs-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Controls: square, 44px minimum height for primary/secondary, 8-state discipline */
+.vs-commerce-shell button,
+.vs-commerce-shell a[role="button"],
+.vs-commerce-shell input,
+.vs-commerce-shell select,
+.vs-commerce-shell textarea {
+  border-radius: 0 !important;
+}
+
+.vs-commerce-shell button,
+.vs-commerce-shell a {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: 140ms;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.vs-commerce-shell button:focus-visible,
+.vs-commerce-shell a:focus-visible,
+.vs-commerce-shell input:focus-visible,
+.vs-commerce-shell select:focus-visible,
+.vs-commerce-shell textarea:focus-visible {
+  outline: 2px solid var(--vs-c-blue) !important;
+  outline-offset: 2px !important;
+}
+
+.vs-commerce-shell button:active:not(:disabled),
+.vs-commerce-shell a:active {
+  transform: translateY(1px);
+}
+
+.vs-commerce-shell button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Primary & outline buttons inside commerce shell */
+.vs-commerce-shell button[class*="bg-blue-600"],
+.vs-commerce-shell button[class*="bg-primary"] {
+  background-color: var(--vs-c-blue) !important;
+  color: var(--vs-c-plate) !important;
+  border: 2px solid var(--vs-c-ink) !important;
+  min-height: 44px;
+}
+
+.vs-commerce-shell button[class*="bg-blue-600"]:hover:not(:disabled),
+.vs-commerce-shell button[class*="bg-primary"]:hover:not(:disabled) {
+  background-color: var(--vs-c-blue-dark) !important;
+}
+
+/* Auth / tab switcher buttons never wrap on 320px */
+.vs-commerce-shell .vs-tab-btn {
+  white-space: nowrap;
+  min-height: 44px;
+}
+
+/* Inputs: crisp 1px ink border on plate */
+.vs-commerce-shell input:not([type="checkbox"]):not([type="radio"]),
+.vs-commerce-shell select,
+.vs-commerce-shell textarea {
+  background-color: var(--vs-c-plate) !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: var(--vs-c-ink-2) !important;
+  color: var(--vs-c-ink) !important;
+  min-height: 44px;
+}
+
+.vs-commerce-shell button.text-blue-600 {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.vs-commerce-shell footer a,
+.vs-commerce-shell a.text-xs {
+  white-space: nowrap;
+}
+
+/* Links: readable blue with underline on hover */
+.vs-commerce-shell a.text-blue-600,
+.vs-commerce-shell a[class*="text-blue-"] {
+  color: var(--vs-c-blue-dark) !important;
+}
+
+.vs-commerce-shell a.text-blue-600:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ─── Buyer Account Portal Shell (.vs-account-shell) ───────────────────── */
+
+.vs-account-shell {
+  background: var(--vs-c-paper);
+  color: var(--vs-c-ink);
+  font-family: var(--vs-font-body);
+  overflow-x: clip;
+}
+
+.vs-account-shell h1 {
+  font-family: var(--vs-font-display);
+  color: var(--vs-c-ink);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  min-width: 0;
+}
+
+.vs-account-shell .text-gray-400,
+.vs-account-shell .text-gray-500 {
+  color: var(--vs-c-muted);
+}
+
+/* Sidebar index rail */
+.vs-account-sidebar {
+  background: var(--vs-c-plate) !important;
+  border-right: 1px solid var(--vs-c-rule) !important;
+}
+
+.vs-account-sidebar .vs-sidebar-group-label {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--vs-c-muted) !important;
+  font-weight: 600;
+}
+
+.vs-account-sidebar a[class*="bg-blue-50"] {
+  background: var(--vs-c-blue-50) !important;
+  color: var(--vs-c-blue-dark) !important;
+  border-radius: 0 !important;
+  box-shadow: inset 2px 0 0 var(--vs-c-blue) !important;
+}
+
+/* Ruled panels in account portal */
+.vs-account-shell [data-slot="card"],
+.vs-account-shell .bg-white.rounded-lg.border,
+.vs-account-shell .bg-white.rounded-xl.border {
+  border-radius: 0 !important;
+  border: 1px solid var(--vs-c-rule) !important;
+  background: var(--vs-c-plate) !important;
+  box-shadow: 0 1px 2px var(--vs-c-panel-shadow) !important;
+}
+
+.vs-account-shell button,
+.vs-account-shell a {
+  transition-property: color, background-color, border-color, transform;
+  transition-duration: 140ms;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.vs-account-shell button:focus-visible,
+.vs-account-shell a:focus-visible,
+.vs-account-shell input:focus-visible,
+.vs-account-shell select:focus-visible,
+.vs-account-shell textarea:focus-visible {
+  outline: 2px solid var(--vs-c-blue) !important;
+  outline-offset: 2px !important;
+}
+
+.vs-account-shell button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.vs-account-shell button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Reduced motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  .vs-commerce-shell *,
+  .vs-account-shell * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -210,7 +210,7 @@ function SuccessPageContent() {
 
   if (showDigitalConfirmation && order) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-lg shadow-xl max-w-lg w-full p-6 space-y-6 text-center">
           <CheckCircle className="w-16 h-16 text-green-500 mx-auto" />
           <h1 className="text-2xl font-bold text-gray-900">Your digital order is confirmed</h1>
@@ -232,7 +232,7 @@ function SuccessPageContent() {
           <p className="text-sm text-gray-600">Check your email for download and access instructions.</p>
           <button
             onClick={() => router.push('/my-orders')}
-            className="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 w-full"
+            className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 w-full"
           >
             View My Orders
           </button>
@@ -243,7 +243,7 @@ function SuccessPageContent() {
 
   if (showGuestPrompt) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6 space-y-4">
           <h3 className="text-lg font-semibold text-gray-900">Save Your Payment Method?</h3>
           <p className="text-sm text-gray-600">
@@ -305,7 +305,7 @@ function SuccessPageContent() {
                 <Button onClick={handleCreateAccount} disabled={isCreating} className="flex-1">
                   {isCreating ? (
                     <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin motion-reduce:animate-none" />
                       Creating...
                     </>
                   ) : (
@@ -325,14 +325,14 @@ function SuccessPageContent() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 flex items-center justify-center p-4">
         <div className="text-center">
           <XCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Payment Error</h1>
           <p className="text-gray-600 mb-6">{error}</p>
           <button 
             onClick={() => router.push('/carts')} 
-            className="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+            className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             Return to Cart
           </button>
@@ -342,9 +342,9 @@ function SuccessPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+    <div className="vs-commerce-shell min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="text-center">
-        <Loader2 className="w-12 h-12 animate-spin text-purple-600 mx-auto mb-4" />
+        <Loader2 className="w-12 h-12 animate-spin motion-reduce:animate-none text-blue-600 mx-auto mb-4" />
         <p className="text-gray-600">Confirming your payment...</p>
       </div>
     </div>
@@ -354,8 +354,8 @@ function SuccessPageContent() {
 export default function CheckoutSuccessPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Loader2 className="w-12 h-12 animate-spin text-purple-600" />
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 flex items-center justify-center">
+        <Loader2 className="w-12 h-12 animate-spin motion-reduce:animate-none text-blue-600" />
       </div>
     }>
       <SuccessPageContent />

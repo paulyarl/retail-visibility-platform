@@ -3,6 +3,7 @@
 @import '@mantine/core/styles.css';
 @import "./vs-home-redesign.css";
 @import "./vs-tenant-redesign.css";
+@import "./vs-commerce-redesign.css";
 
 @plugin "tailwindcss-animate";
 

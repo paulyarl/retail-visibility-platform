@@ -90,14 +90,14 @@ export default function CustomerLoginPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      <div className="vs-commerce-shell min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="animate-spin motion-reduce:animate-none rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
+    <div className="vs-commerce-shell min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
@@ -112,7 +112,7 @@ export default function CustomerLoginPage() {
             <div className="flex border-b border-gray-200">
               <button
                 onClick={() => { setIsLogin(true); setError(null); }}
-                className={`flex-1 py-3 text-sm font-medium text-center transition-colors ${
+                className={`vs-tab-btn flex-1 py-3 px-2 text-sm font-medium text-center transition-colors whitespace-nowrap ${
                   isLogin
                     ? 'text-blue-600 border-b-2 border-blue-600'
                     : 'text-gray-500 hover:text-gray-700'
@@ -123,7 +123,7 @@ export default function CustomerLoginPage() {
               </button>
               <button
                 onClick={() => { setIsLogin(false); setError(null); }}
-                className={`flex-1 py-3 text-sm font-medium text-center transition-colors ${
+                className={`vs-tab-btn flex-1 py-3 px-2 text-sm font-medium text-center transition-colors whitespace-nowrap ${
                   !isLogin
                     ? 'text-blue-600 border-b-2 border-blue-600'
                     : 'text-gray-500 hover:text-gray-700'

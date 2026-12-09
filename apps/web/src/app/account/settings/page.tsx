@@ -216,7 +216,7 @@ export default function SettingsPage() {
               >
                 {isSaving ? (
                   <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin motion-reduce:animate-none" />
                     Saving...
                   </>
                 ) : (
@@ -289,7 +289,7 @@ export default function SettingsPage() {
               <Button type="submit" disabled={isSaving}>
                 {isSaving ? (
                   <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin motion-reduce:animate-none" />
                     Updating...
                   </>
                 ) : (

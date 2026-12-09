@@ -162,7 +162,7 @@ export default function MultiCartPage() {
 
   if (carts.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 py-8">
         <div className="container mx-auto px-4 max-w-4xl">
           <Card>
             <CardContent className="py-12">
@@ -194,24 +194,24 @@ export default function MultiCartPage() {
   // console.log(`All carts: ${JSON.stringify(carts)}`);
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="vs-commerce-shell min-h-screen bg-gray-50 py-8">
       <div className="container mx-auto px-4 max-w-6xl">
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">My Shopping Carts</h1>
-          <p className="text-gray-600">
+          <p className="text-gray-600 vs-mono">
             {carts.length} {carts.length === 1 ? 'cart' : 'carts'} • {totalItems} items
           </p>
         </div>
 
         {/* Summary Card */}
-        <Card className="mb-6 bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
+        <Card className="vs-commerce-summary mb-6 border-gray-900">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600 mb-1">Total across all carts</p>
-                <p className="text-3xl font-bold text-gray-900">{formatCurrency(totalAcrossAllCarts)}</p>
-                <p className="text-sm text-gray-600 mt-1">
+                <p className="text-3xl font-bold text-gray-900 vs-mono">{formatCurrency(totalAcrossAllCarts)}</p>
+                <p className="text-sm text-gray-600 mt-1 vs-mono">
                   {carts.length} {carts.length === 1 ? 'cart' : 'carts'} • {totalItems} items
                 </p>
               </div>

@@ -165,7 +165,7 @@ export default function FunnelStepClient({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 flex items-center justify-center">
         <LoadingSpinner size="lg" />
       </div>
     );
@@ -173,7 +173,7 @@ export default function FunnelStepClient({
 
   if (error || !step) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 flex items-center justify-center px-4">
         <Card className="max-w-md w-full">
           <CardContent className="p-8 text-center">
             <p className="text-gray-600 mb-4">{error || 'Offer not available'}</p>
@@ -194,7 +194,7 @@ export default function FunnelStepClient({
   const seconds = countdown % 60;
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-8">
+    <div className="vs-commerce-shell min-h-screen bg-gray-50 flex items-center justify-center px-4 py-8">
       <div className="max-w-lg w-full">
         {/* Badge */}
         <div className="text-center mb-4">

@@ -213,9 +213,9 @@ export default function OrderDetailsPage({ params }: { params: Promise<{ id: str
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <div className="animate-spin motion-reduce:animate-none rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-gray-600">Loading order details...</p>
         </div>
       </div>
@@ -224,7 +224,7 @@ export default function OrderDetailsPage({ params }: { params: Promise<{ id: str
 
   if (!order) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <Package className="mx-auto h-12 w-12 text-gray-400 mb-4" />
           <h3 className="text-lg font-semibold text-gray-900 mb-2">Order not found</h3>
@@ -237,7 +237,7 @@ export default function OrderDetailsPage({ params }: { params: Promise<{ id: str
   const StatusIcon = statusIcons[order.status] || AlertCircle;
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="vs-commerce-shell min-h-screen bg-gray-50 py-8">
       <div className="container mx-auto px-4 max-w-7xl">
         {/* Header */}
         <div className="mb-6">

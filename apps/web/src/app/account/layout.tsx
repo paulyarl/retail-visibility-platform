@@ -23,8 +23,8 @@ export default function AccountLayout({
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      <div className="vs-account-shell flex items-center justify-center min-h-screen">
+        <Loader2 className="w-8 h-8 animate-spin motion-reduce:animate-none text-blue-600" />
       </div>
     );
   }
@@ -34,10 +34,10 @@ export default function AccountLayout({
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="vs-account-shell flex min-h-screen bg-gray-50">
       <CrmCustomerAlertToastWatcher />
       <CustomerSidebar />
-      <main className="flex-1 p-8">
+      <main className="flex-1 min-w-0 p-4 sm:p-8">
         {children}
       </main>
     </div>

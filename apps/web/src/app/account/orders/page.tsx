@@ -373,7 +373,7 @@ export default function OrdersPage() {
                   >
                     {confirmingPickup ? (
                       <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                        <div className="animate-spin motion-reduce:animate-none rounded-full h-4 w-4 border-b-2 border-white"></div>
                         Confirming...
                       </>
                     ) : (
@@ -396,7 +396,7 @@ export default function OrdersPage() {
                   >
                     {cancellingOrder ? (
                       <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-600"></div>
+                        <div className="animate-spin motion-reduce:animate-none rounded-full h-4 w-4 border-b-2 border-gray-600"></div>
                         Cancelling...
                       </>
                     ) : (
@@ -473,7 +473,7 @@ export default function OrdersPage() {
         <CardContent className="p-6">
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+              <Loader2 className="w-6 h-6 animate-spin motion-reduce:animate-none text-gray-400" />
             </div>
           ) : orders.length === 0 ? (
             <div className="text-center py-12">

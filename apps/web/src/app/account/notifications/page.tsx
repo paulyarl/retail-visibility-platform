@@ -80,7 +80,7 @@ export default function NotificationsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+        <Loader2 className="w-6 h-6 animate-spin motion-reduce:animate-none text-gray-400" />
       </div>
     );
   }
@@ -338,7 +338,7 @@ export default function NotificationsPage() {
         <Button onClick={handleSave} disabled={isSaving}>
           {isSaving ? (
             <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              <Loader2 className="w-4 h-4 mr-2 animate-spin motion-reduce:animate-none" />
               Saving...
             </>
           ) : (

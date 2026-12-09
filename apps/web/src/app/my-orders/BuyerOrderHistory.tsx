@@ -389,7 +389,7 @@ export default function BuyerOrderHistory() {
       selectedOrder.fulfillmentStatus !== 'cancelled';
 
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50">
         {/* Navigation Header */}
         <div className="bg-white border-b border-gray-200">
           <div className="container mx-auto px-4 max-w-4xl py-4">
@@ -428,7 +428,7 @@ export default function BuyerOrderHistory() {
                 >
                   {confirmingPickup ? (
                     <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                      <div className="animate-spin motion-reduce:animate-none rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
                       Confirming...
                     </>
                   ) : (
@@ -559,7 +559,7 @@ export default function BuyerOrderHistory() {
                     >
                       {cancellingOrder ? (
                         <>
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                          <div className="animate-spin motion-reduce:animate-none rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
                           Cancelling...
                         </>
                       ) : (
@@ -602,13 +602,15 @@ export default function BuyerOrderHistory() {
                         <p className="text-gray-900 font-mono text-sm">{selectedOrder.trackingNumber}</p>
                       )}
                       {!selectedOrder.trackingUrl && (
-                        <p className="text-xs text-blue-600 mt-2">
-                          📦 Use this tracking number on the carrier's website to track your shipment
+                        <p className="text-xs text-blue-600 mt-2 flex items-center gap-1">
+                          <Package className="w-3.5 h-3.5 shrink-0" />
+                          Use this tracking number on the carrier's website to track your shipment
                         </p>
                       )}
                       {selectedOrder.trackingUrl && (
-                        <p className="text-xs text-blue-600 mt-2">
-                          📦 Click the tracking number above to track your shipment
+                        <p className="text-xs text-blue-600 mt-2 flex items-center gap-1">
+                          <Package className="w-3.5 h-3.5 shrink-0" />
+                          Click the tracking number above to track your shipment
                         </p>
                       )}
                     </div>
@@ -750,7 +752,7 @@ export default function BuyerOrderHistory() {
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
                 <div
-                  className="bg-blue-600 h-2 rounded-full transition-all duration-300 ease-out"
+                  className="bg-blue-600 h-2 rounded-full transition-opacity duration-300 ease-out"
                   style={{ width: `${downloadProgress}%` }}
                 />
               </div>
@@ -813,8 +815,9 @@ export default function BuyerOrderHistory() {
                       )}
                       
                       {refund.status === 'processing' && (
-                        <p className="text-xs text-blue-600 mt-2">
-                          ⏳ Refund is being processed. Funds typically arrive in 5-10 business days.
+                        <p className="text-xs text-blue-600 mt-2 flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5 shrink-0" />
+                          Refund is being processed. Funds typically arrive in 5-10 business days.
                         </p>
                       )}
                       
@@ -878,7 +881,7 @@ export default function BuyerOrderHistory() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="vs-commerce-shell min-h-screen bg-gray-50">
       {/* Navigation Header */}
       <div className="bg-white border-b border-gray-200">
         <div className="container mx-auto px-4 max-w-6xl py-4">
@@ -954,7 +957,7 @@ export default function BuyerOrderHistory() {
               >
                 {loading ? (
                   <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    <div className="animate-spin motion-reduce:animate-none rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
                     Searching...
                   </>
                 ) : (
@@ -973,7 +976,7 @@ export default function BuyerOrderHistory() {
           <>
             {loading ? (
               <div className="text-center py-12">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
+                <div className="animate-spin motion-reduce:animate-none rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
                 <p className="text-gray-600">Loading your orders...</p>
               </div>
             ) : orders.length === 0 ? (

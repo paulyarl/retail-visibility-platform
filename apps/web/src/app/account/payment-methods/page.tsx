@@ -156,7 +156,7 @@ export default function PaymentMethodsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 animate-spin motion-reduce:animate-none text-blue-600" />
       </div>
     );
   }

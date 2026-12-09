@@ -142,7 +142,7 @@ export default function AddressesPage() {
         <CardContent className="p-6">
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+              <Loader2 className="w-6 h-6 animate-spin motion-reduce:animate-none text-gray-400" />
             </div>
           ) : addresses.length === 0 ? (
             <div className="text-center py-12">
