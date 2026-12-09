@@ -656,6 +656,8 @@ section[aria-labelledby="platform-summary-title"] .grid p {
 }
 .vs-features-page section > div {
   max-width: 80rem !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
 }
 .vs-features-page h1,
 .vs-features-page h2 {
