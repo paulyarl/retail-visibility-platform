@@ -43,6 +43,7 @@ export function ProductInquirySection({
             sourceLabel="Product"
             productId={productId}
             productName={productName}
+            intentOptions={['Availability & stock', 'Price or bulk order', 'Pickup & timing', 'Delivery', 'Other']}
           />
         </div>
       </div>

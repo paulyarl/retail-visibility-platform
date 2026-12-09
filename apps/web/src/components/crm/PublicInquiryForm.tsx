@@ -41,9 +41,13 @@ interface PublicInquiryFormProps {
   /** Product context — when set, product info is appended to the inquiry body */
   productId?: string;
   productName?: string;
+  /** Surface-context intent options merged ahead of the merchant's FAQ
+   *  categories in the "What is this about?" dropdown — e.g. product pages
+   *  offer "Availability & stock". Values submit as plain labels. */
+  intentOptions?: string[];
 }
 
-export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, sourceTag, listingId, previewSlug, defaultSubject, collapsedTitle, collapsedSubtitle, requestFields, onSuccess, showFaqs = true, productId, productName }: PublicInquiryFormProps) {
+export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, sourceTag, listingId, previewSlug, defaultSubject, collapsedTitle, collapsedSubtitle, requestFields, onSuccess, showFaqs = true, productId, productName, intentOptions }: PublicInquiryFormProps) {
   const [expanded, setExpanded] = useState(false);
   const [subject, setSubject] = useState(defaultSubject ?? '');
   const [body, setBody] = useState('');
@@ -134,7 +138,9 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
     if (productName) contextParts.push(`Product: ${productName}`);
     if (productId) contextParts.push(`Product ID: ${productId}`);
     if (selectedCategory) {
-      const catName = sortedCategories.find(c => c.id === selectedCategory)?.name;
+      const catName = selectedCategory.startsWith('intent:')
+        ? selectedCategory.slice('intent:'.length)
+        : sortedCategories.find(c => c.id === selectedCategory)?.name;
       if (catName) contextParts.push(`Category: ${catName}`);
     }
     if (contextParts.length > 0) {
@@ -366,19 +372,49 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
               </div>
             )}
 
-            {/* FAQ Category dropdown (when categories exist) */}
-            {sortedCategories.length > 0 && (
+            {/* Topic dropdown — surface-context intents merged ahead of the
+                merchant's FAQ categories */}
+            {(sortedCategories.length > 0 || (intentOptions && intentOptions.length > 0)) && (
               <select
                 value={selectedCategory}
                 onChange={e => setSelectedCategory(e.target.value)}
                 className="w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-2 text-sm text-neutral-600"
               >
                 <option value="">What is this about? (optional)</option>
-                {sortedCategories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))}
+                {intentOptions && intentOptions.length > 0 && (
+                  sortedCategories.length > 0 ? (
+                    <optgroup label="Common topics">
+                      {intentOptions.map((intent) => (
+                        <option key={intent} value={`intent:${intent}`}>
+                          {intent}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : (
+                    intentOptions.map((intent) => (
+                      <option key={intent} value={`intent:${intent}`}>
+                        {intent}
+                      </option>
+                    ))
+                  )
+                )}
+                {sortedCategories.length > 0 && (
+                  intentOptions && intentOptions.length > 0 ? (
+                    <optgroup label={`More from ${tenantName || 'the store'}`}>
+                      {sortedCategories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : (
+                    sortedCategories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))
+                  )
+                )}
               </select>
             )}
 

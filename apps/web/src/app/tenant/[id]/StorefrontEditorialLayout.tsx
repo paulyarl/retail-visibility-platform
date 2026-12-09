@@ -1199,7 +1199,7 @@ export default function StorefrontEditorialLayout({
                     </p>
                   </div>
                 </div>
-                <PublicInquiryForm tenantId={tenantId} tenantName={businessName} sourceLabel="Storefront" />
+                <PublicInquiryForm tenantId={tenantId} tenantName={businessName} sourceLabel="Storefront" intentOptions={['Products & availability', 'Orders & pickup', 'Hours & directions', 'Wholesale & bulk orders', 'Other']} />
               </div>
             </div>
           </div>

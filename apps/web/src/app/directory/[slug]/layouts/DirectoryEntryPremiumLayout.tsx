@@ -363,7 +363,7 @@ export default function DirectoryEntryPremiumLayout(props: DirectoryEntryLayoutP
               {crmFlags?.crm_enabled && crmFlags?.crm_inquiry_directory_enabled && !showStatusPanel && tenantId && (
                 <div className="bg-white rounded-xl p-6 border border-stone-200">
                   <h3 className="text-lg font-semibold text-stone-900 mb-4">Inquiry</h3>
-                  <PublicInquiryForm tenantId={tenantId} tenantName={listing.businessName || listing.name} sourceLabel="Directory" />
+                  <PublicInquiryForm tenantId={tenantId} tenantName={listing.businessName || listing.name} sourceLabel="Directory" intentOptions={['Products & availability', 'Hours & directions', 'Ordering & pickup', 'Claim or correct this listing', 'Other']} />
                 </div>
               )}
             </div>

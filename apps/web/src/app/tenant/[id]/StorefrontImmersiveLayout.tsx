@@ -734,7 +734,7 @@ export default function StorefrontImmersiveLayout({
                 <div className="lg:border-l lg:border-neutral-200 lg:dark:border-neutral-800 lg:pl-8">
                   <h3 className="text-lg font-semibold text-neutral-900 dark:text-white mb-4">Contact Us</h3>
                   <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-4">Have a question? Send us a message and we will get back to you.</p>
-                  <PublicInquiryForm tenantId={tenantId} tenantName={businessName} sourceLabel="Storefront" />
+                  <PublicInquiryForm tenantId={tenantId} tenantName={businessName} sourceLabel="Storefront" intentOptions={['Products & availability', 'Orders & pickup', 'Hours & directions', 'Wholesale & bulk orders', 'Other']} />
                 </div>
               )}
             </div>
