@@ -288,8 +288,8 @@ export function MarketIntelBanner({
               {ctaLabel} →
             </span>
           ) : (
-            <span className="inline-flex items-center text-sm text-neutral-400">
-              {ctaLabel} → <span className="ml-1 italic">(Coming soon)</span>
+            <span className="inline-flex items-center text-sm text-neutral-500">
+              {ctaLabel} → <span className="ml-1 italic text-neutral-500">(Coming soon)</span>
             </span>
           )}
         </div>

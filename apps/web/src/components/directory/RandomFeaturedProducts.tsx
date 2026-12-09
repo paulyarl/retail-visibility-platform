@@ -108,7 +108,7 @@ export default function RandomFeaturedProducts() {
             <p className="text-gray-500">
               {error || 'No featured products are available right now.'}
             </p>
-            <p className="text-sm text-gray-400 mt-2">
+            <p className="text-sm text-gray-500 mt-2">
               {error ? 'Please try again later.' : 'Check back soon as more local stores add products.'}
             </p>
             {error && (

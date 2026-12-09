@@ -195,7 +195,10 @@ section[aria-labelledby="platform-summary-title"] .grid > div > div:first-child 
 /* Inside genuine dark bands, headings stay light — the ink rule is for light sections. */
 .vs-home-redesign main .text-white h2,
 .vs-home-redesign main .text-white h3,
-.vs-home-redesign main .text-white h4 { color: #ffffff !important; }
+.vs-home-redesign main .text-white h4,
+.vs-home-redesign main h2.text-white,
+.vs-home-redesign main h3.text-white,
+.vs-home-redesign main h4.text-white { color: #ffffff !important; }
 .vs-home-redesign main [class*="bg-gradient-to-br"]:not(.text-white) {
   background-image: none !important;
   background-color: var(--vs-plate) !important;

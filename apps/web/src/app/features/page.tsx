@@ -1192,7 +1192,7 @@ export default function FeaturesPage() {
               <div className="text-center mb-4">
                 <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-white">Quick Start Wizard</h3>
-                <div className="text-amber-500 font-semibold text-sm mt-1">A quicker way to a full catalog</div>
+                <div className="text-amber-700 font-semibold text-sm mt-1">A quicker way to a full catalog</div>
               </div>
               <ul className="space-y-2 text-sm text-white">
                 <li className="flex items-start gap-2">
@@ -1314,7 +1314,7 @@ export default function FeaturesPage() {
               <div className="text-center mb-4">
                 <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-white">VisibleShelf</h3>
-                <div className="text-amber-500 font-semibold text-sm mt-1">Big-chain data, small-retailer simple</div>
+                <div className="text-amber-700 font-semibold text-sm mt-1">Big-chain data, small-retailer simple</div>
               </div>
               <ul className="space-y-2 text-sm text-white">
                 <li className="flex items-start gap-2">
