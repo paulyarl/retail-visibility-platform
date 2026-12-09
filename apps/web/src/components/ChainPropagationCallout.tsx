@@ -122,14 +122,14 @@ export default function ChainPropagationCallout() {
           <div className="inline-block bg-yellow-400 text-emerald-900 text-sm px-4 py-2 rounded-full font-bold mb-4">
             🏢 ENTERPRISE CHAIN MANAGEMENT
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+          <h2 className="text-4xl md:text-5xl font-bold text-neutral-900 mb-4">
             8 Propagation Types - Complete Chain Control
           </h2>
-          <p className="text-xl text-emerald-100 max-w-3xl mx-auto mb-2">
-            Manage your entire franchise or multi-location chain from <strong className="text-yellow-300">one centralized dashboard</strong>
+          <p className="text-xl text-neutral-600 max-w-3xl mx-auto mb-2">
+            Manage your entire franchise or multi-location chain from <strong className="text-neutral-900">one centralized dashboard</strong>
           </p>
           <p className="text-lg text-emerald-200 max-w-3xl mx-auto">
-            Test on 1 location before rolling out to all. This is what enterprise retailers pay <strong className="text-yellow-300">$50K+/year</strong> for.
+            Test on 1 location before rolling out to all. This is what enterprise retailers pay <strong className="text-neutral-900">$50K+/year</strong> for.
           </p>
         </motion.div>
 
@@ -176,24 +176,24 @@ export default function ChainPropagationCallout() {
           viewport={{ once: true }}
           className="bg-white/10 backdrop-blur-sm rounded-xl p-8 text-center"
         >
-          <h3 className="text-2xl font-bold text-white mb-4">
+          <h3 className="text-2xl font-bold text-neutral-900 mb-4">
             💰 This is What Enterprise Retailers Pay $50K+/Year For
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             <div>
-              <div className="text-4xl font-bold text-yellow-300 mb-2">400+</div>
-              <div className="text-emerald-100">Hours Saved Per Rollout</div>
+              <div className="text-4xl font-bold text-neutral-900 mb-2">400+</div>
+              <div className="text-neutral-600">Hours Saved Per Rollout</div>
             </div>
             <div>
-              <div className="text-4xl font-bold text-yellow-300 mb-2">8</div>
-              <div className="text-emerald-100">Propagation Types</div>
+              <div className="text-4xl font-bold text-neutral-900 mb-2">8</div>
+              <div className="text-neutral-600">Propagation Types</div>
             </div>
             <div>
-              <div className="text-4xl font-bold text-yellow-300 mb-2">1-Click</div>
-              <div className="text-emerald-100">Chain-Wide Distribution</div>
+              <div className="text-4xl font-bold text-neutral-900 mb-2">1-Click</div>
+              <div className="text-neutral-600">Chain-Wide Distribution</div>
             </div>
           </div>
-          <p className="text-emerald-100 max-w-2xl mx-auto">
+          <p className="text-neutral-600 max-w-2xl mx-auto">
             Perfect consistency across all locations. Test on one location before rolling out to 50+. 
             This level of control is what separates successful chains from inconsistent ones.
           </p>
