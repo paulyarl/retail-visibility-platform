@@ -1,14 +1,9 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState } from 'react';
 import { helpDeskService } from '@/services/crm/HelpDeskService';
+import AltchaWidget from '@/components/AltchaWidget';
 import { LifeBuoy, ChevronDown, ChevronUp, Send } from 'lucide-react';
-
-function generateCaptcha(): { num1: number; num2: number; seed: string; answer: number } {
-  const num1 = Math.floor(Math.random() * 10) + 1;
-  const num2 = Math.floor(Math.random() * 10) + 1;
-  return { num1, num2, seed: `${num1},${num2}`, answer: num1 + num2 };
-}
 
 const HELP_DESK_CATEGORIES = [
   'General Inquiry',
@@ -33,15 +28,12 @@ export default function HelpDeskForm() {
   const [senderName, setSenderName] = useState('');
   const [senderEmail, setSenderEmail] = useState('');
   const [senderPhone, setSenderPhone] = useState('');
-  const [captchaInput, setCaptchaInput] = useState('');
+  const [altchaPayload, setAltchaPayload] = useState<string | null>(null);
   const [hpField, setHpField] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
 
-  const captcha = useMemo(() => generateCaptcha(), []);
-  const [currentCaptcha, setCurrentCaptcha] = useState(captcha);
-  const refreshCaptcha = useCallback(() => setCurrentCaptcha(generateCaptcha()), []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -52,10 +44,8 @@ export default function HelpDeskForm() {
       return;
     }
 
-    if (Number(captchaInput) !== currentCaptcha.answer) {
-      setError('CAPTCHA answer is incorrect. Please try again.');
-      refreshCaptcha();
-      setCaptchaInput('');
+    if (!altchaPayload) {
+      setError('Please complete the verification first.');
       return;
     }
 
@@ -80,17 +70,15 @@ export default function HelpDeskForm() {
         sender_name: senderName.trim() || undefined,
         sender_email: senderEmail.trim() || undefined,
         sender_phone: senderPhone.trim() || undefined,
-        captcha_answer: captchaInput,
-        captcha_seed: currentCaptcha.seed,
+        altcha: altchaPayload,
         website_hp: hpField,
       });
       setSubmitted(true);
     } catch (err: any) {
       const msg = err?.message || 'Failed to submit. Please try again.';
       if (msg.includes('captcha')) {
-        setError('CAPTCHA verification failed. Please try again.');
-        refreshCaptcha();
-        setCaptchaInput('');
+        setError('Verification failed or expired — please verify again.');
+        setAltchaPayload(null);
       } else {
         setError(msg);
       }
@@ -120,8 +108,7 @@ export default function HelpDeskForm() {
             setSenderName('');
             setSenderEmail('');
             setSenderPhone('');
-            setCaptchaInput('');
-            refreshCaptcha();
+            setAltchaPayload(null);
           }}
           className="mt-4 text-sm text-amber-600 hover:text-amber-700 font-medium"
         >
@@ -242,28 +229,7 @@ export default function HelpDeskForm() {
               className="w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-2 text-sm"
             />
 
-            {/* Math CAPTCHA */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-neutral-500 whitespace-nowrap">
-                What is {currentCaptcha.num1} + {currentCaptcha.num2}?
-              </span>
-              <input
-                type="number"
-                value={captchaInput}
-                onChange={e => setCaptchaInput(e.target.value)}
-                placeholder="Answer"
-                required
-                className="w-20 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-2 py-1.5 text-sm text-center"
-              />
-              <button
-                type="button"
-                onClick={() => { refreshCaptcha(); setCaptchaInput(''); }}
-                className="text-xs text-neutral-400 hover:text-neutral-600"
-                title="New question"
-              >
-                ↻
-              </button>
-            </div>
+            <AltchaWidget onVerify={setAltchaPayload} />
 
             {error && (
               <p className="text-xs text-red-600">{error}</p>
@@ -279,7 +245,7 @@ export default function HelpDeskForm() {
               </button>
               <button
                 type="submit"
-                disabled={submitting || !subject.trim() || !captchaInput}
+                disabled={submitting || !subject.trim() || !altchaPayload}
                 className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 transition-colors"
               >
                 {submitting ? 'Sending...' : (

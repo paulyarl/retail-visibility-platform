@@ -117,6 +117,7 @@ export class DirectoryEnrichmentPublicService extends PublicApiSingleton {
     posSystem?: string;
     email?: string;
     note?: string;
+    altcha?: string;
     captcha_answer?: string;
     captcha_seed?: string;
     website_hp?: string;

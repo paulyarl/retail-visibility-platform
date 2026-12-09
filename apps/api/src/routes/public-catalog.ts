@@ -3829,9 +3829,11 @@ const PublicInquirySchema = z.object({
   // Asserted business social profile (handle or URL) — compared against the
   // listing's same_as links as a credibility signal.
   sender_social: z.string().max(200).optional(),
-  // CAPTCHA fields
-  captcha_answer: z.string().min(1, 'CAPTCHA verification required'),
-  captcha_seed: z.string().min(1, 'CAPTCHA seed required'),
+  // Challenge fields — altcha proof-of-work payload preferred; math CAPTCHA
+  // accepted during the transition window (see AltchaService)
+  altcha: z.string().max(4000).optional(),
+  captcha_answer: z.string().optional(),
+  captcha_seed: z.string().optional(),
   // Honeypot — must be empty (bot fills hidden fields)
   website_hp: z.string().max(0).optional(),
 });
@@ -3864,22 +3866,14 @@ router.post('/inquiries', async (req, res) => {
       return res.json({ success: true, data: { id: 'hp-rejected' } });
     }
 
-    // Verify math CAPTCHA: seed encodes two numbers and the answer must match
-    // Format: seed = "num1,num2" → answer must equal num1 + num2
-    try {
-      const [a, b] = captcha_seed.split(',').map(Number);
-      if (isNaN(a) || isNaN(b) || Number(captcha_answer) !== a + b) {
-        return res.status(400).json({
-          success: false,
-          error: 'captcha_failed',
-          message: 'CAPTCHA verification failed. Please try again.',
-        });
-      }
-    } catch {
+    // Verify intake challenge — ALTCHA proof-of-work (math CAPTCHA accepted
+    // during the transition window; see AltchaService)
+    const { verifyIntakeChallenge } = await import('../services/AltchaService');
+    if (!(await verifyIntakeChallenge(req.body))) {
       return res.status(400).json({
         success: false,
         error: 'captcha_failed',
-        message: 'CAPTCHA verification failed. Please try again.',
+        message: 'Verification failed. Please try again.',
       });
     }
 
@@ -4103,8 +4097,9 @@ const HelpDeskSchema = z.object({
   sender_name: z.string().max(100).optional(),
   sender_email: z.string().email().optional(),
   sender_phone: z.string().max(50).optional(),
-  captcha_answer: z.string().min(1, 'CAPTCHA verification required'),
-  captcha_seed: z.string().min(1, 'CAPTCHA seed required'),
+  altcha: z.string().max(4000).optional(),
+  captcha_answer: z.string().optional(),
+  captcha_seed: z.string().optional(),
   website_hp: z.string().max(0).optional(),
 });
 
@@ -4116,6 +4111,23 @@ const PLATFORM_TENANT_ID = 'platform';
  * Protected by client-side math CAPTCHA + honeypot (same as tenant inquiries).
  * Creates a crm_inquiries record with tenant_id = 'platform' and source = 'help_desk_support'.
  */
+/**
+ * GET /api/public/altcha/challenge
+ * Issue an ALTCHA proof-of-work challenge for public intake forms.
+ */
+router.get('/altcha/challenge', async (_req, res) => {
+  try {
+    const { default: altchaService } = await import('../services/AltchaService');
+    const challenge = await altchaService.createChallenge();
+    res.json(challenge);
+  } catch (error) {
+    logger.error('[GET /api/public/altcha/challenge] Error:', undefined, {
+      error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
 router.post('/help-desk', async (req, res) => {
   const { optionalCustomerAuth } = await import('../middleware/auth');
   await optionalCustomerAuth(req, res, () => {});
@@ -4137,21 +4149,14 @@ router.post('/help-desk', async (req, res) => {
       return res.json({ success: true, data: { id: 'hp-rejected' } });
     }
 
-    // Verify math CAPTCHA
-    try {
-      const [a, b] = captcha_seed.split(',').map(Number);
-      if (isNaN(a) || isNaN(b) || Number(captcha_answer) !== a + b) {
-        return res.status(400).json({
-          success: false,
-          error: 'captcha_failed',
-          message: 'CAPTCHA verification failed. Please try again.',
-        });
-      }
-    } catch {
+    // Verify intake challenge — ALTCHA proof-of-work (math CAPTCHA accepted
+    // during the transition window; see AltchaService)
+    const { verifyIntakeChallenge } = await import('../services/AltchaService');
+    if (!(await verifyIntakeChallenge(req.body))) {
       return res.status(400).json({
         success: false,
         error: 'captcha_failed',
-        message: 'CAPTCHA verification failed. Please try again.',
+        message: 'Verification failed. Please try again.',
       });
     }
 

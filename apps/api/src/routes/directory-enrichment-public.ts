@@ -301,16 +301,12 @@ router.post('/lead-gen', async (req: Request, res: Response) => {
       return res.json({ success: true, message: 'prospect_queued' });
     }
 
-    // Math CAPTCHA — same verification as the help-desk intake. Required:
-    // this endpoint is unauthenticated and sends emails, so it must not be
-    // an open relay.
-    try {
-      const [a, b] = String(captcha_seed || '').split(',').map(Number);
-      if (isNaN(a) || isNaN(b) || Number(captcha_answer) !== a + b) {
-        return res.status(400).json({ error: 'captcha_failed', message: 'CAPTCHA verification failed. Please try again.' });
-      }
-    } catch {
-      return res.status(400).json({ error: 'captcha_failed', message: 'CAPTCHA verification failed. Please try again.' });
+    // Intake challenge — ALTCHA proof-of-work preferred, math CAPTCHA during
+    // the transition window (see AltchaService). Required: this endpoint is
+    // unauthenticated and sends emails, so it must not be an open relay.
+    const { verifyIntakeChallenge } = await import('../services/AltchaService');
+    if (!(await verifyIntakeChallenge(req.body))) {
+      return res.status(400).json({ error: 'captcha_failed', message: 'Verification failed. Please try again.' });
     }
 
     if (!businessName || typeof businessName !== 'string') {

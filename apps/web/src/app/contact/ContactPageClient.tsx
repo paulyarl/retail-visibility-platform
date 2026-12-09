@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import directoryEnrichmentPublicService from '@/services/DirectoryEnrichmentPublicService';
@@ -8,15 +8,10 @@ import { Input, Alert } from '@/components/ui';
 import { Card, Button } from '@mantine/core';
 import PageHeader, { Icons } from '@/components/PageHeader';
 import PublicChromeHeader from '@/components/PublicChromeHeader';
+import AltchaWidget from '@/components/AltchaWidget';
 import { motion } from 'framer-motion';
 
 
-
-function generateCaptcha(): { num1: number; num2: number; seed: string; answer: number } {
-  const num1 = Math.floor(Math.random() * 10) + 1;
-  const num2 = Math.floor(Math.random() * 10) + 1;
-  return { num1, num2, seed: `${num1},${num2}`, answer: num1 + num2 };
-}
 
 export default function ContactPage() {
   const searchParams = useSearchParams();
@@ -32,20 +27,16 @@ export default function ContactPage() {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [captchaInput, setCaptchaInput] = useState('');
+  const [altchaPayload, setAltchaPayload] = useState<string | null>(null);
   const [hpField, setHpField] = useState('');
-  const initialCaptcha = useMemo(() => generateCaptcha(), []);
-  const [captcha, setCaptcha] = useState(initialCaptcha);
-  const refreshCaptcha = () => { setCaptcha(generateCaptcha()); setCaptchaInput(''); };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccess(false);
 
-    if (Number(captchaInput) !== captcha.answer) {
-      setError('CAPTCHA answer is incorrect. Please try again.');
-      refreshCaptcha();
+    if (!altchaPayload) {
+      setError('Please complete the verification first.');
       return;
     }
 
@@ -68,14 +59,13 @@ export default function ContactPage() {
         phone: formData.phone,
         posSystem: formData.posSystem || undefined,
         note: noteLines.join('\n'),
-        captcha_answer: captchaInput,
-        captcha_seed: captcha.seed,
+        altcha: altchaPayload,
         website_hp: hpField,
       });
       if (!result.success) {
         if (result.error && String(result.error).includes('captcha')) {
-          setError('CAPTCHA verification failed. Please try again.');
-          refreshCaptcha();
+          setError('Verification failed or expired — please verify again.');
+          setAltchaPayload(null);
         } else {
           setError('Failed to send message. Please try again.');
         }
@@ -89,8 +79,7 @@ export default function ContactPage() {
       }
       setSuccess(true);
       setFormData({ name: '', businessName: '', email: '', phone: '', posSystem: '', subject: '', message: '' });
-      setCaptchaInput('');
-      refreshCaptcha();
+      setAltchaPayload(null);
     } catch (err) {
       setError('Failed to send message. Please try again.');
     } finally {
@@ -301,27 +290,7 @@ export default function ContactPage() {
                     />
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-neutral-500 whitespace-nowrap">
-                      What is {captcha.num1} + {captcha.num2}?
-                    </span>
-                    <input
-                      type="number"
-                      value={captchaInput}
-                      onChange={(e) => setCaptchaInput(e.target.value)}
-                      placeholder="Answer"
-                      required
-                      className="w-20 px-2 py-1.5 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white text-sm text-center focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    />
-                    <button
-                      type="button"
-                      onClick={refreshCaptcha}
-                      className="text-xs text-neutral-400 hover:text-neutral-600"
-                      title="New question"
-                    >
-                      ↻
-                    </button>
-                  </div>
+                  <AltchaWidget onVerify={setAltchaPayload} />
 
                   <Button variant='gradient' style={{ color: 'white' }}
                   type="submit" disabled={submitting} loading={submitting} className="w-full">

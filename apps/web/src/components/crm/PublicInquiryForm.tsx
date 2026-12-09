@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { crmPublicInquiryService } from '@/services/crm/CrmPublicInquiryService';
+import AltchaWidget from '@/components/AltchaWidget';
 import { publicFaqService, PublicFaq, PublicFaqCategory } from '@/services/PublicFaqService';
 import {
   Accordion,
@@ -42,12 +43,6 @@ interface PublicInquiryFormProps {
   productName?: string;
 }
 
-function generateCaptcha(): { num1: number; num2: number; seed: string; answer: number } {
-  const num1 = Math.floor(Math.random() * 10) + 1;
-  const num2 = Math.floor(Math.random() * 10) + 1;
-  return { num1, num2, seed: `${num1},${num2}`, answer: num1 + num2 };
-}
-
 export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, sourceTag, listingId, previewSlug, defaultSubject, collapsedTitle, collapsedSubtitle, requestFields, onSuccess, showFaqs = true, productId, productName }: PublicInquiryFormProps) {
   const [expanded, setExpanded] = useState(false);
   const [subject, setSubject] = useState(defaultSubject ?? '');
@@ -56,7 +51,7 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
   const [senderEmail, setSenderEmail] = useState('');
   const [senderPhone, setSenderPhone] = useState('');
   const [senderSocial, setSenderSocial] = useState('');
-  const [captchaInput, setCaptchaInput] = useState('');
+  const [altchaPayload, setAltchaPayload] = useState<string | null>(null);
   const [hpField, setHpField] = useState(''); // honeypot
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -69,9 +64,6 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
   const [requesterRole, setRequesterRole] = useState<'owner' | 'manager' | 'employee' | 'other'>('owner');
   const [requestIntent, setRequestIntent] = useState<'claim' | 'remove' | 'question'>('claim');
 
-  const captcha = useMemo(() => generateCaptcha(), []);
-  const [currentCaptcha, setCurrentCaptcha] = useState(captcha);
-  const refreshCaptcha = useCallback(() => setCurrentCaptcha(generateCaptcha()), []);
 
   const isCustomer = crmPublicInquiryService.isCustomerAuthenticated();
 
@@ -131,10 +123,8 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
       return;
     }
 
-    if (Number(captchaInput) !== currentCaptcha.answer) {
-      setError('CAPTCHA answer is incorrect. Please try again.');
-      refreshCaptcha();
-      setCaptchaInput('');
+    if (!altchaPayload) {
+      setError('Please complete the verification first.');
       return;
     }
 
@@ -167,8 +157,7 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
         preview_slug: previewSlug,
         request_intent: requestFields ? requestIntent : undefined,
         requester_role: requestFields ? requesterRole : undefined,
-        captcha_answer: captchaInput,
-        captcha_seed: currentCaptcha.seed,
+        altcha: altchaPayload,
         website_hp: hpField,
       });
       setSubmitted(true);
@@ -176,9 +165,8 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
     } catch (err: any) {
       const msg = err?.message || 'Failed to submit inquiry. Please try again.';
       if (msg.includes('captcha')) {
-        setError('CAPTCHA verification failed. Please try again.');
-        refreshCaptcha();
-        setCaptchaInput('');
+        setError('Verification failed or expired — please verify again.');
+        setAltchaPayload(null);
       } else {
         setError(msg);
       }
@@ -206,8 +194,7 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
             setSenderEmail('');
             setSenderPhone('');
             setSenderSocial('');
-            setCaptchaInput('');
-            refreshCaptcha();
+            setAltchaPayload(null);
           }}
           className="mt-3 text-xs text-amber-600 hover:text-amber-700 font-medium"
         >
@@ -412,28 +399,7 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
               className="w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-2 text-sm"
             />
 
-            {/* Math CAPTCHA */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-neutral-500 whitespace-nowrap">
-                What is {currentCaptcha.num1} + {currentCaptcha.num2}?
-              </span>
-              <input
-                type="number"
-                value={captchaInput}
-                onChange={e => setCaptchaInput(e.target.value)}
-                placeholder="Answer"
-                required
-                className="w-20 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-2 py-1.5 text-sm text-center"
-              />
-              <button
-                type="button"
-                onClick={() => { refreshCaptcha(); setCaptchaInput(''); }}
-                className="text-xs text-neutral-400 hover:text-neutral-600"
-                title="New question"
-              >
-                ↻
-              </button>
-            </div>
+            <AltchaWidget onVerify={setAltchaPayload} />
 
             {error && (
               <p className="text-xs text-red-600">{error}</p>
@@ -449,7 +415,7 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
               </button>
               <button
                 type="submit"
-                disabled={submitting || !subject.trim() || !captchaInput}
+                disabled={submitting || !subject.trim() || !altchaPayload}
                 className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 disabled:opacity-50 transition-all"
               >
                 {submitting ? 'Sending...' : `Send Inquiry${sourceLabel ? ` (${sourceLabel})` : ''}`}

@@ -12,8 +12,9 @@ export interface HelpDeskInput {
   sender_name?: string;
   sender_email?: string;
   sender_phone?: string;
-  captcha_answer: string;
-  captcha_seed: string;
+  altcha?: string;
+  captcha_answer?: string;
+  captcha_seed?: string;
   website_hp?: string;
 }
 

@@ -33,8 +33,9 @@ interface PublicInquiryInput {
    *  alongside server-computed credibility signals. */
   request_intent?: 'claim' | 'remove' | 'question';
   requester_role?: 'owner' | 'manager' | 'employee' | 'other';
-  captcha_answer: string;
-  captcha_seed: string;
+  captcha_answer?: string;
+  altcha?: string;
+  captcha_seed?: string;
   website_hp?: string;
 }
 

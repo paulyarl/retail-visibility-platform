@@ -93,6 +93,8 @@
     "@supabase/supabase-js": "^2.118.0",
     "@types/ioredis": "^5.0.0",
     "@types/speakeasy": "^2.0.10",
+    "altcha": "^2.3.0",
+    "altcha-lib": "^2.10.0",
     "auth0": "^5.14.1",
     "aws-sdk": "^1.18.0",
     "bcryptjs": "^3.0.3",
