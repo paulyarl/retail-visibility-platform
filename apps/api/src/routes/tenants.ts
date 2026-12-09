@@ -6,6 +6,7 @@
 
 import { Router, Request, Response } from 'express';
 import { Prisma } from '@prisma/client';
+import { invalidateAllTenantCaches } from '../utils/tenant-cache-invalidation';
 import { prisma } from '../prisma';
 import { authenticateToken, checkTenantAccess, requirePlatformAdmin } from '../middleware/auth';
 import { assignSubdomain, checkSubdomainAvailability, clearSubdomain, type SubdomainFailureCode } from '../lib/subdomain';
@@ -1198,37 +1199,71 @@ router.patch('/:id/status', authenticateToken, checkTenantAccess, async (req: Re
 });
 
 /**
- * Invalidate all tenant-related caches when location status changes
- * This ensures immediate propagation across all three cache layers
+ * GET /api/tenants/:id/presence
+ * Combined presence state for the single-action toggle.
  */
-async function invalidateAllTenantCaches(tenantId: string) {
+router.get('/:id/presence', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
   try {
-    console.log(`[Cache Invalidation] Starting cache invalidation for tenant ${tenantId}`);
-    
-    const { getCacheService } = await import('../services/OverrideCacheService');
-    const cacheService = getCacheService();
-    
-    // Get tenant info for additional cache keys
-    const tenant = await prisma.tenants.findUnique({
-      where: { id: tenantId },
-      select: { slug: true }
-    });
-
-    // Use the built-in tenant invalidation which handles all cache patterns
-    await cacheService.invalidateTenant(tenantId);
-    
-    // Also invalidate slug-based caches if slug exists
-    if (tenant?.slug) {
-      await cacheService.invalidateTenant(tenant.slug);
+    const { id } = req.params;
+    const { PresenceToggleService } = await import('../services/PresenceToggleService');
+    const state = await PresenceToggleService.getState(id);
+    if (!state) {
+      return res.status(404).json({ success: false, error: 'tenant_not_found' });
     }
-    
-    console.log(`[Cache Invalidation] Cleared cache keys for tenant ${tenantId}`);
-    console.log(`[Cache Invalidation] Invalidated keys for slug: ${tenant?.slug || 'no-slug'}`);
-    
-  } catch (error) {
-    logger.error(`[Cache Invalidation] Error invalidating caches for tenant ${tenantId}:`, undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
-    // Don't throw - cache invalidation failure shouldn't break the status update
+    return res.json({ success: true, data: state });
+  } catch (error: any) {
+    logger.error('[GET /tenants/:id/presence] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+    return res.status(500).json({ success: false, error: 'internal_server_error' });
   }
-}
+});
+
+/**
+ * POST /api/tenants/:id/presence/pause
+ * Single action — unpublish the directory listing AND set location inactive.
+ * The seed "silenced" counterpart for tenants: presence legs flip together.
+ */
+router.post('/:id/presence/pause', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const changedBy = (req as any).user?.id ?? (req as any).userId ?? null;
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason : undefined;
+
+    const { PresenceToggleService } = await import('../services/PresenceToggleService');
+    const result = await PresenceToggleService.pause(id, changedBy, reason);
+
+    if (!result.success) {
+      const status = result.error === 'tenant_not_found' ? 404 : 500;
+      return res.status(status).json({ success: false, error: result.error });
+    }
+    return res.json({ success: true, data: result.state });
+  } catch (error: any) {
+    logger.error('[POST /tenants/:id/presence/pause] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+    return res.status(500).json({ success: false, error: 'internal_server_error' });
+  }
+});
+
+/**
+ * POST /api/tenants/:id/presence/resume
+ * Single action — reactivate the location AND restore the directory
+ * publication state exactly as pause() found it.
+ */
+router.post('/:id/presence/resume', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const changedBy = (req as any).user?.id ?? (req as any).userId ?? null;
+
+    const { PresenceToggleService } = await import('../services/PresenceToggleService');
+    const result = await PresenceToggleService.resume(id, changedBy);
+
+    if (!result.success) {
+      const status = result.error === 'tenant_not_found' ? 404 : 500;
+      return res.status(status).json({ success: false, error: result.error });
+    }
+    return res.json({ success: true, data: result.state, publishWarning: result.publishWarning ?? null });
+  } catch (error: any) {
+    logger.error('[POST /tenants/:id/presence/resume] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+    return res.status(500).json({ success: false, error: 'internal_server_error' });
+  }
+});
 
 export default router;

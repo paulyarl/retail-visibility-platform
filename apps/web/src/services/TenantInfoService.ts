@@ -2681,6 +2681,82 @@ class TenantInfoService extends TenantApiSingleton {
     }
   }
 
+  /**
+   * Combined presence state for the single-action presence toggle.
+   */
+  async getPresenceState(tenantId: string): Promise<{
+    locationStatus: string;
+    directoryPublished: boolean;
+    paused: boolean;
+    pausedAt?: string | null;
+  } | null> {
+    try {
+      if (!tenantId) return null;
+      const result = await this.makeDefaultRequest<any>(
+        `/api/tenants/${tenantId}/presence`,
+        {},
+        undefined,
+        0,
+        { context: AppContext.TENANT, isolation: CacheIsolation.TENANT, requestType: RequestType.AUTHENTICATED }
+      );
+      if (!result.success) return null;
+      return result.data?.data ?? null;
+    } catch (error) {
+      clientLogger.error('[TenantInfoService] Failed to get presence state:', { detail: error });
+      return null;
+    }
+  }
+
+  /**
+   * Single action — pause public presence: unpublish the directory listing
+   * and set the location inactive in one call.
+   */
+  async pausePresence(tenantId: string, reason?: string): Promise<{ success: boolean; error?: string }> {
+    try {
+      if (!tenantId) return { success: false, error: 'tenantId is required' };
+      const result = await this.makeDefaultRequest<any>(
+        `/api/tenants/${tenantId}/presence/pause`,
+        { method: 'POST', body: JSON.stringify(reason ? { reason } : {}) },
+        undefined,
+        0,
+        { context: AppContext.TENANT, isolation: CacheIsolation.TENANT, requestType: RequestType.AUTHENTICATED }
+      );
+      if (!result.success) {
+        const errorMessage = typeof result.error === 'string' ? result.error : result.error?.message || 'Failed to pause presence';
+        return { success: false, error: errorMessage };
+      }
+      return { success: true };
+    } catch (error) {
+      clientLogger.error('[TenantInfoService] Failed to pause presence:', { detail: error });
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to pause presence' };
+    }
+  }
+
+  /**
+   * Single action — resume public presence: reactivate the location and
+   * restore the directory publication state as it was before pausing.
+   */
+  async resumePresence(tenantId: string): Promise<{ success: boolean; error?: string; publishWarning?: string | null }> {
+    try {
+      if (!tenantId) return { success: false, error: 'tenantId is required' };
+      const result = await this.makeDefaultRequest<any>(
+        `/api/tenants/${tenantId}/presence/resume`,
+        { method: 'POST', body: JSON.stringify({}) },
+        undefined,
+        0,
+        { context: AppContext.TENANT, isolation: CacheIsolation.TENANT, requestType: RequestType.AUTHENTICATED }
+      );
+      if (!result.success) {
+        const errorMessage = typeof result.error === 'string' ? result.error : result.error?.message || 'Failed to resume presence';
+        return { success: false, error: errorMessage };
+      }
+      return { success: true, publishWarning: result.data?.publishWarning ?? null };
+    } catch (error) {
+      clientLogger.error('[TenantInfoService] Failed to resume presence:', { detail: error });
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to resume presence' };
+    }
+  }
+
   async getStatusHistory(tenantId: string, limit: number = 50): Promise<any[] | null> {
     try {
       if (!tenantId) return null;

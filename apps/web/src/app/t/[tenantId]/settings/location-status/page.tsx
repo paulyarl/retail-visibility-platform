@@ -39,6 +39,14 @@ export default function LocationStatusPage() {
   const [history, setHistory] = useState<StatusHistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [presence, setPresence] = useState<{
+    locationStatus: string;
+    directoryPublished: boolean;
+    paused: boolean;
+    pausedAt?: string | null;
+  } | null>(null);
+  const [presenceBusy, setPresenceBusy] = useState(false);
+  const [presenceMessage, setPresenceMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (tenantId) {
@@ -60,6 +68,12 @@ export default function LocationStatusPage() {
       if (historyData) {
         setHistory(historyData);
       }
+
+      // Fetch combined presence state for the single-action toggle
+      const presenceData = await tenantInfoService.getPresenceState(tenantId);
+      if (presenceData) {
+        setPresence(presenceData);
+      }
     } catch (error) {
       clientLogger.error('Failed to fetch location status data:', { detail: error });
     } finally {
@@ -70,6 +84,36 @@ export default function LocationStatusPage() {
   const handleStatusChanged = () => {
     setShowModal(false);
     fetchData(); // Refresh data
+  };
+
+  const handlePresenceToggle = async () => {
+    if (!presence || presenceBusy) return;
+    const pausing = !presence.paused;
+    if (pausing && !window.confirm(
+      'Pause public presence? Your directory listing will be unpublished and your location set to inactive — your products will come off the map. You can resume anytime.'
+    )) {
+      return;
+    }
+    setPresenceBusy(true);
+    setPresenceMessage(null);
+    try {
+      if (pausing) {
+        const result = await tenantInfoService.pausePresence(tenantId);
+        if (!result.success) {
+          setPresenceMessage(result.error || 'Failed to pause presence.');
+        }
+      } else {
+        const result = await tenantInfoService.resumePresence(tenantId);
+        if (!result.success) {
+          setPresenceMessage(result.error || 'Failed to resume presence.');
+        } else if (result.publishWarning) {
+          setPresenceMessage(result.publishWarning);
+        }
+      }
+      await fetchData();
+    } finally {
+      setPresenceBusy(false);
+    }
   };
 
   if (loading) {
@@ -139,6 +183,61 @@ export default function LocationStatusPage() {
           title="Location Status"
           description="Manage your location's operational status and view change history"
         />
+
+        {/* Public Presence — the single-action toggle: flips the directory
+            publication state and the location status together. */}
+        {presence && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Public Presence</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className={`flex items-center justify-between p-4 rounded-lg border ${
+                presence.paused
+                  ? 'bg-neutral-100 dark:bg-neutral-800 border-neutral-300 dark:border-neutral-600 text-neutral-800 dark:text-neutral-200'
+                  : 'bg-green-100 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-900 dark:text-green-100'
+              }`}>
+                <div className="flex items-center gap-3">
+                  <span className="text-3xl">{presence.paused ? '⏸️' : '🌐'}</span>
+                  <div>
+                    <p className="font-semibold text-lg">
+                      {presence.paused ? 'Presence paused' : 'Presence live'}
+                    </p>
+                    <p className="text-sm opacity-90">
+                      {presence.paused
+                        ? 'Your listing is unpublished and your products are off the map.'
+                        : `Directory ${presence.directoryPublished ? 'published' : 'not published'} — location ${presence.locationStatus}.`}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={handlePresenceToggle}
+                  disabled={presenceBusy}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors border ${
+                    presence.paused
+                      ? 'bg-green-600 hover:bg-green-700 text-white border-green-600'
+                      : 'bg-white dark:bg-neutral-800 border-neutral-300 dark:border-neutral-600 hover:bg-neutral-50 dark:hover:bg-neutral-700'
+                  } disabled:opacity-50 disabled:cursor-not-allowed`}
+                >
+                  {presenceBusy ? 'Working…' : presence.paused ? 'Resume Presence' : 'Pause Presence'}
+                </button>
+              </div>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                One action flips both legs of your public presence: your directory publication
+                status and your location status. Pausing takes your products off the directory
+                map and product shelves; resuming restores exactly what was live before.
+                {presence.paused && presence.pausedAt && (
+                  <> Paused {new Date(presence.pausedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}.</>
+                )}
+              </p>
+              {presenceMessage && (
+                <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+                  <p className="text-sm text-amber-900 dark:text-amber-100">{presenceMessage}</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Current Status Card */}
         <Card>

@@ -658,109 +658,23 @@ router.post('/:id/directory/publish', authenticateToken, checkTenantAccess, asyn
   try {
     const { id: tenantId } = req.params;
 
-    // Check tier access (google_only doesn't get directory)
-    const tenant = await prisma.tenants.findUnique({ where: { id: tenantId } });
-    if (!tenant) {
-      return res.status(404).json({ error: 'tenant_not_found' });
+    const { DirectoryPublicationService } = await import('../services/DirectoryPublicationService');
+    const result = await DirectoryPublicationService.publish(tenantId);
+
+    if (!result.success) {
+      if (result.error === 'tenant_not_found') {
+        return res.status(404).json({ error: 'tenant_not_found' });
+      }
+      if (result.error === 'incomplete_profile') {
+        return res.status(400).json({
+          error: 'incomplete_profile',
+          message: `Missing required fields: ${(result.missingFields || []).join(', ')}. Please update your business profile.`
+        });
+      }
+      return res.status(500).json({ error: 'failed_to_publish' });
     }
 
-    // if (tenant.subscription_tier === 'google_only') {
-    //   return res.status(403).json({ error: 'directory_not_available_for_tier' });
-    // }
-
-    // Verify business profile is complete enough
-    const profile = await prisma.tenant_business_profiles_list.findUnique({ where: { tenant_id: tenantId } });
-    
-    // Check required fields and provide specific error messages
-    const missingFields = [];
-    if (!profile?.business_name) missingFields.push('business name');
-    if (!profile?.city) missingFields.push('city');
-    if (!profile?.state) missingFields.push('state');
-    
-    if (missingFields.length > 0) {
-      return res.status(400).json({ 
-        error: 'incomplete_profile',
-        message: `Missing required fields: ${missingFields.join(', ')}. Please update your business profile.`
-      });
-    }
-
-    // Update directory settings
-    const updated = await prisma.directory_settings_list.upsert({
-      where: { tenant_id: tenantId },
-      update: { is_published: true, updated_at: new Date() },
-      create: { 
-        id: tenantId,
-        tenant_id: tenantId, 
-        is_published: true,
-        updated_at: new Date(),
-      },
-    });
-
-    // Also create/update the directory listing record
-    // This is what actually shows up in the directory search
-    await getDirectPool().query(`
-      INSERT INTO directory_listings_list (
-        id, tenant_id, business_name, slug, address, city, state, zip_code,
-        phone, email, website, latitude, longitude, primary_category,
-        secondary_categories, logo_url, description, keywords, is_published,
-        subscription_tier, product_count, rating_avg, rating_count,
-        business_hours, created_at, updated_at
-      )
-      SELECT 
-        t.id,
-        t.id as tenant_id,
-        COALESCE(bp.business_name, t.name) as business_name,
-        COALESCE(ds.slug, t.slug) as slug,
-        bp.address_line1 as address,
-        bp.city,
-        bp.state,
-        bp.postal_code as zip_code,
-        bp.phone_number as phone,
-        bp.email,
-        bp.website,
-        bp.latitude,
-        bp.longitude,
-        -- Use Platform Directory Categories from directory settings instead of GBP categories
-        ds.primary_category as primary_category,
-        ds.secondary_categories as secondary_categories,
-        bp.logo_url,
-        ds.seo_description as description,
-        ds.seo_keywords as keywords,
-        true as is_published,
-        t.subscription_tier,
-        COALESCE((SELECT COUNT(*) FROM inventory_items WHERE tenant_id = t.id AND item_status = 'active'), 0) as product_count,
-        0.0 as rating_avg,
-        0 as rating_count,
-        bp.hours as business_hours,
-        NOW() as created_at,
-        NOW() as updated_at
-      FROM tenants t
-      LEFT JOIN tenant_business_profiles_list bp ON bp.tenant_id = t.id
-      LEFT JOIN directory_settings_list ds ON ds.tenant_id = t.id
-      WHERE t.id = $1
-      ON CONFLICT (id) DO UPDATE SET
-        business_name = EXCLUDED.business_name,
-        slug = EXCLUDED.slug,
-        address = EXCLUDED.address,
-        city = EXCLUDED.city,
-        state = EXCLUDED.state,
-        zip_code = EXCLUDED.zip_code,
-        phone = EXCLUDED.phone,
-        email = EXCLUDED.email,
-        website = EXCLUDED.website,
-        latitude = EXCLUDED.latitude,
-        longitude = EXCLUDED.longitude,
-        primary_category = EXCLUDED.primary_category,
-        secondary_categories = EXCLUDED.secondary_categories,
-        logo_url = EXCLUDED.logo_url,
-        description = EXCLUDED.description,
-        keywords = EXCLUDED.keywords,
-        business_hours = EXCLUDED.business_hours,
-        is_published = true,
-        subscription_tier = EXCLUDED.subscription_tier,
-        updated_at = NOW()
-    `, [tenantId]);
-
+    const updated = await prisma.directory_settings_list.findUnique({ where: { tenant_id: tenantId } });
     return res.json({ success: true, listing: updated });
   } catch (error: any) {
     logger.error('[POST /tenants/:id/directory/publish] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
@@ -873,20 +787,10 @@ router.post('/:id/directory/unpublish', authenticateToken, checkTenantAccess, as
   try {
     const { id: tenantId } = req.params;
 
-    // Update directory settings
-    const updated = await prisma.directory_settings_list.update({
-      where: { tenant_id: tenantId },
-      data: { is_published: false, updated_at: new Date() },
-    });
+    const { DirectoryPublicationService } = await import('../services/DirectoryPublicationService');
+    await DirectoryPublicationService.unpublish(tenantId);
 
-    // Also update the directory listing to unpublish it
-    await getDirectPool().query(
-      `UPDATE directory_listings_list
-       SET is_published = false, updated_at = NOW()
-       WHERE tenant_id = $1`,
-      [tenantId]
-    );
-
+    const updated = await prisma.directory_settings_list.findUnique({ where: { tenant_id: tenantId } });
     return res.json({ success: true, listing: updated });
   } catch (error: any) {
     logger.error('[POST /tenants/:id/directory/unpublish] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
