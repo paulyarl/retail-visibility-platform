@@ -725,6 +725,56 @@ section[aria-labelledby="platform-summary-title"] .grid p {
 .vs-features-page [class*="rounded-2xl"] {
   border-radius: 0 !important;
 }
+
+/* Bright solid cards/chips flatten to plate like the gradient ones did;
+   their light copy inks so nothing survives white-on-white or ink-on-blue. */
+.vs-features-page div[class*="bg-blue-600"],
+.vs-features-page div[class*="bg-blue-700"],
+.vs-features-page div[class*="bg-indigo-600"],
+.vs-features-page div[class*="bg-purple-600"],
+.vs-features-page div[class*="bg-emerald-500"],
+.vs-features-page div[class*="bg-emerald-600"],
+.vs-features-page div[class*="bg-green-500"],
+.vs-features-page div[class*="bg-green-600"],
+.vs-features-page div[class*="bg-teal-600"] {
+  background-image: none !important;
+  background-color: var(--vs-plate) !important;
+}
+.vs-features-page div[class*="bg-blue-600"] [class*="text-white"],
+.vs-features-page div[class*="bg-blue-700"] [class*="text-white"],
+.vs-features-page div[class*="bg-indigo-600"] [class*="text-white"],
+.vs-features-page div[class*="bg-purple-600"] [class*="text-white"],
+.vs-features-page div[class*="bg-emerald-500"] [class*="text-white"],
+.vs-features-page div[class*="bg-emerald-600"] [class*="text-white"],
+.vs-features-page div[class*="bg-green-500"] [class*="text-white"],
+.vs-features-page div[class*="bg-green-600"] [class*="text-white"],
+.vs-features-page div[class*="bg-teal-600"] [class*="text-white"],
+.vs-features-page div[class*="bg-blue-600"][class*="text-white"],
+.vs-features-page div[class*="bg-blue-700"][class*="text-white"],
+.vs-features-page div[class*="bg-emerald-500"][class*="text-white"],
+.vs-features-page div[class*="bg-green-500"][class*="text-white"] {
+  color: var(--vs-ink) !important;
+}
+/* Saturated chips caught by the tint substring rules (-50 matches -500) flatten too;
+   ink any white copy they carry so badges never render white-on-white. */
+.vs-features-page [class*="bg-purple-5"][class*="text-white"],
+.vs-features-page [class*="bg-purple-5"] [class*="text-white"],
+.vs-features-page [class*="bg-green-5"][class*="text-white"],
+.vs-features-page [class*="bg-green-5"] [class*="text-white"],
+.vs-features-page [class*="bg-red-5"][class*="text-white"],
+.vs-features-page [class*="bg-red-5"] [class*="text-white"],
+.vs-features-page [class*="bg-amber-5"][class*="text-white"],
+.vs-features-page [class*="bg-amber-5"] [class*="text-white"],
+.vs-features-page [class*="bg-teal-5"][class*="text-white"],
+.vs-features-page [class*="bg-teal-5"] [class*="text-white"],
+.vs-features-page [class*="bg-cyan-5"][class*="text-white"],
+.vs-features-page [class*="bg-cyan-5"] [class*="text-white"],
+.vs-features-page [class*="bg-emerald-5"][class*="text-white"],
+.vs-features-page [class*="bg-emerald-5"] [class*="text-white"],
+.vs-features-page [class*="bg-indigo-5"][class*="text-white"],
+.vs-features-page [class*="bg-indigo-5"] [class*="text-white"] {
+  color: var(--vs-ink) !important;
+}
 .vs-features-page [class*="border-2"] {
   border-color: var(--vs-ink) !important;
 }

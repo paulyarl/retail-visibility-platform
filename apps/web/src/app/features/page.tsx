@@ -940,23 +940,23 @@ export default function FeaturesPage() {
                 <h3 className="text-xl font-bold text-white mb-2">
                   Complete Products
                 </h3>
-                <p className="text-sm text-green-100 font-semibold">Ready in 55 minutes</p>
+                <p className="text-sm text-neutral-600 font-semibold">Ready in 55 minutes</p>
               </div>
               <ul className="space-y-2 text-sm text-white">
                 <li className="flex items-start gap-2">
-                  <StarMark className="text-yellow-300" />
+                  <StarMark className="text-amber-500" />
                   <span><strong>100 fully enriched products</strong></span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <StarMark className="text-yellow-300" />
+                  <StarMark className="text-amber-500" />
                   <span>Professional images & descriptions</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <StarMark className="text-yellow-300" />
+                  <StarMark className="text-amber-500" />
                   <span>Complete specifications</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <StarMark className="text-yellow-300" />
+                  <StarMark className="text-amber-500" />
                   <span>Ready for Google Shopping</span>
                 </li>
               </ul>
@@ -1192,23 +1192,23 @@ export default function FeaturesPage() {
               <div className="text-center mb-4">
                 <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-white">Quick Start Wizard</h3>
-                <div className="text-yellow-300 font-semibold text-sm mt-1">A quicker way to a full catalog</div>
+                <div className="text-amber-500 font-semibold text-sm mt-1">A quicker way to a full catalog</div>
               </div>
               <ul className="space-y-2 text-sm text-white">
                 <li className="flex items-start gap-2">
-                  <CheckMark className="text-green-300" />
+                  <CheckMark className="text-green-600" />
                   <span className="font-medium">A 50-product starter catalog in minutes</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckMark className="text-green-300" />
+                  <CheckMark className="text-green-600" />
                   <span className="font-medium">No special equipment needed</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckMark className="text-green-300" />
+                  <CheckMark className="text-green-600" />
                   <span className="font-medium">No spreadsheets required</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckMark className="text-green-300" />
+                  <CheckMark className="text-green-600" />
                   <span className="font-medium">Dramatically faster than manual entry</span>
                 </li>
               </ul>
@@ -1314,27 +1314,27 @@ export default function FeaturesPage() {
               <div className="text-center mb-4">
                 <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-white">VisibleShelf</h3>
-                <div className="text-yellow-300 font-semibold text-sm mt-1">Big-chain data, small-retailer simple</div>
+                <div className="text-amber-500 font-semibold text-sm mt-1">Big-chain data, small-retailer simple</div>
               </div>
               <ul className="space-y-2 text-sm text-white">
                 <li className="flex items-start gap-2">
-                  <CheckMark className="text-green-300" />
+                  <CheckMark className="text-green-600" />
                   <span className="font-medium">Complete nutrition facts</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckMark className="text-green-300" />
+                  <CheckMark className="text-green-600" />
                   <span className="font-medium">Allergen warnings & dietary info</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckMark className="text-green-300" />
+                  <CheckMark className="text-green-600" />
                   <span className="font-medium">Environmental impact data</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckMark className="text-green-300" />
+                  <CheckMark className="text-green-600" />
                   <span className="font-medium">Product specifications</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckMark className="text-green-300" />
+                  <CheckMark className="text-green-600" />
                   <span className="font-medium">Built for local retailers</span>
                 </li>
               </ul>
@@ -1355,7 +1355,7 @@ export default function FeaturesPage() {
                     <div className="bg-white p-3 rounded border border-red-200">
                       <p className="font-semibold">Coca-Cola 12oz</p>
                       <p className="text-xs text-neutral-500">$1.99</p>
-                      <p className="text-xs mt-2 text-neutral-400">That's it. Just name and price.</p>
+                      <p className="text-xs mt-2 text-neutral-600">That's it. Just name and price.</p>
                     </div>
                   </div>
                 </div>
@@ -1651,7 +1651,7 @@ export default function FeaturesPage() {
                       }`}
                     >
                       {tier.popular && (
-                        <Badge className="mb-4">Most Popular</Badge>
+                        <Badge variant="outline" className="mb-4 border-2 border-neutral-900 text-neutral-900 font-bold tracking-wide uppercase">Most Popular</Badge>
                       )}
                       <h3 className="text-2xl font-bold text-neutral-900 mb-2">{tier.name}</h3>
                       <p className="text-neutral-600 mb-4">{tier.description}</p>
@@ -1796,7 +1796,7 @@ export default function FeaturesPage() {
               {/* Chain Professional */}
               <div className="bg-white border-2 border-primary-500 rounded-xl p-6 shadow-lg relative">
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <Badge className="bg-green-500 text-white">BEST VALUE</Badge>
+                  <Badge className="border-2 border-neutral-900 bg-white text-neutral-900 font-bold tracking-wide">BEST VALUE</Badge>
                 </div>
                 <div className="flex items-center justify-between mb-3">
                   <h4 className="text-xl font-bold text-neutral-900">Chain Professional</h4>
@@ -2190,7 +2190,7 @@ export default function FeaturesPage() {
             {/* Organization Account */}
             <div className="bg-white border-2 border-purple-500 rounded-xl p-6 shadow-lg relative">
               <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                <span className="bg-purple-500 text-white px-4 py-1 rounded-full text-sm font-bold">
+                <span className="border-2 border-neutral-900 bg-white text-neutral-900 px-4 py-1 rounded-full text-sm font-bold tracking-wide">
                   ENTERPRISE
                 </span>
               </div>
@@ -2306,7 +2306,7 @@ export default function FeaturesPage() {
               </div>
               <div className="flex flex-col lg:flex-row items-center justify-center gap-4">
                 <div className="text-center">
-                  <div className="w-20 h-20 bg-purple-500 rounded-lg flex items-center justify-center text-white font-bold mb-2">
+                  <div className="w-20 h-20 bg-neutral-100 border border-neutral-200 rounded-lg flex items-center justify-center text-neutral-700 font-bold mb-2">
                     ORG
                   </div>
                   <p className="text-xs font-semibold">Storefront Tier</p>
@@ -2826,10 +2826,10 @@ export default function FeaturesPage() {
             What guides the platform
           </h2>
           <div className="text-xl mb-8 space-y-4">
-            <p className="text-neutral-200">
+            <p className="text-neutral-700">
               <strong>VisibleShelf meets retailers where they are — and shows them where they could be.</strong>
             </p>
-            <p className="text-neutral-300">
+            <p className="text-neutral-600">
               Every tier is powered by the same Clover integration and the same platform infrastructure.
               Retailers move up as their ambition grows — without ever changing systems.
             </p>
@@ -2837,7 +2837,7 @@ export default function FeaturesPage() {
 
           <div className="bg-white/10 border border-white/20 rounded-xl p-8 mb-8">
             <h3 className="text-2xl font-bold mb-4">One mission across every tier</h3>
-            <p className="text-lg text-neutral-200 mb-6">
+            <p className="text-lg text-neutral-700 mb-6">
               Product visibility that helps neighbors choose your store — without an IT team.
             </p>
 
@@ -2847,7 +2847,7 @@ export default function FeaturesPage() {
                   <span className="text-white font-bold">1</span>
                 </div>
                 <h4 className="font-semibold mb-2">Single Integration</h4>
-                <p className="text-neutral-300">
+                <p className="text-neutral-600">
                   One Clover connection powers everything from Google visibility to e-commerce
                 </p>
               </div>
@@ -2856,7 +2856,7 @@ export default function FeaturesPage() {
                   <span className="text-white font-bold">2</span>
                 </div>
                 <h4 className="font-semibold mb-2">Progressive Growth</h4>
-                <p className="text-neutral-300">
+                <p className="text-neutral-600">
                   Start with visibility, grow to full e-commerce at your own pace
                 </p>
               </div>
@@ -2865,7 +2865,7 @@ export default function FeaturesPage() {
                   <span className="text-white font-bold">3</span>
                 </div>
                 <h4 className="font-semibold mb-2">Built to Deliver</h4>
-                <p className="text-neutral-300">
+                <p className="text-neutral-600">
                   From Google indexing to deposit-backed visits, every tier delivers value
                 </p>
               </div>
@@ -2873,7 +2873,7 @@ export default function FeaturesPage() {
           </div>
 
           <div className="text-center">
-            <p className="text-lg text-neutral-300 mb-6">
+            <p className="text-lg text-neutral-600 mb-6">
               Start with a free listing. Connect your inventory. Turn on commerce when it pays.
             </p>
             <a href={withUTM('/directory/add-business')}>
