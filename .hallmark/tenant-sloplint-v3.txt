@@ -1,0 +1,69 @@
+apps\web\src\components\dashboard\PlanSummaryWidget.tsx
+  FAIL 2a :126 purple-to-blue gradient (from-blue-50 to-indigo-50) on <Card class="border-blue-200 bg-gradient-to-…"> | fix: One anchor hue, solid ink
+  FAIL 2a :162 purple-to-blue gradient (from-blue-50 to-indigo-50) on <Card class="bg-gradient-to-br from-blue-50 …">
+  FAIL 30a :27 emoji passed as an icon: 💰 | fix: One icon library, a custom SVG, or the word alone
+  FAIL 30a :28 emoji passed as an icon: 💳
+  FAIL 30a :29 emoji passed as an icon: 🏪
+  FAIL 30a :30 emoji passed as an icon: 📱
+  FAIL 30a :31 emoji passed as an icon: 📦
+  FAIL 30a :32 emoji passed as an icon: 📦
+  FAIL 30a :33 emoji passed as an icon: 🏷️
+  FAIL 30a :34 emoji passed as an icon: ⭐
+  WARN 74 :126 default palette instead of theme tokens: 8 distinct palette classes (bg-blue-100 text-neutral-500 border-blue-200 from-… | fix: Extend the Tailwind theme with the Hallmark tokens and use those names
+apps\web\src\app\vs-tenant-redesign.css
+  FAIL 10a :38 transitioning width on .vs-tenant-shell aside | fix: Animate transform or opacity instead
+  FAIL 48 :87 colour literal rgba(23,23,23,0.04) outside tokens (box-shadow on .vs-tenant-dashboard .bg-whit…) | fix: Lift the value into the token block
+  FAIL 48 :142 colour literal #fff outside tokens (color on .vs-tenant-dashboard button[c…)
+  FAIL 48 :193 colour literal #fff outside tokens (color on .vs-tenant-items button[class…)
+  FAIL 48 :206 colour literal #fff outside tokens (color on .vs-tenant-items [class*="fro…)
+  FAIL 48 :257 colour literal #2563eb outside tokens (--primary on .vs-tenant-shell, .vs-tenant-…)
+  FAIL 48 :258 colour literal #ffffff outside tokens (--primary-foreground on .vs-tenant-shell, .vs-tenant-…)
+  WARN F3 :229 no text-wrap: balance on any display head (1 head rule(s), e.g. .vs-tenant-items [class*="borde…) | fix: Add text-wrap: balance to h1/h2-level heads
+apps\web\src\components\items\ItemsList.tsx
+  FAIL 10a :82 transition-all on <Card class="group hover:shadow-lg transitio…"> | fix: Name the properties: transition-colors, transition-opacity or transition-transform
+  FAIL 33 :66 <svg> without aria-hidden or aria-label | fix: Add aria-hidden or an aria-label
+  WARN 74 :92 default palette instead of theme tokens: 44 distinct palette classes (text-neutral-400 text-neutral-900 text-neutral-60…
+apps\web\src\components\navigation\DynamicTenantSidebar.tsx
+  FAIL 10a :559 transition-[width] on <aside class="hidden md:flex flex-col flex-sh…">
+  FAIL 33 :103 <svg> without aria-hidden or aria-label
+  FAIL 33 :118 <svg> without aria-hidden or aria-label
+  FAIL 33 :123 <svg> without aria-hidden or aria-label
+  FAIL 33 :128 <svg> without aria-hidden or aria-label
+  FAIL 33 :134 <svg> without aria-hidden or aria-label
+  FAIL 33 :139 <svg> without aria-hidden or aria-label
+  WARN 29 :484 glass: backdrop-blur-sm over bg-black/40 on <div class="fixed inset-0 z-40 bg-black/40 …"> | fix: Solid or grained surface; elevation by lightness, shadows with offset and blur
+  WARN 74 :139 default palette instead of theme tokens: 18 distinct palette classes (text-amber-500 text-blue-500 text-gray-500 text-p…
+apps\web\src\components\items\ItemsPageClient.tsx
+  FAIL 33 :549 <svg> without aria-hidden or aria-label
+  FAIL 33 :593 <svg> without aria-hidden or aria-label
+  FAIL 33 :613 <svg> without aria-hidden or aria-label
+  FAIL 33 :647 <svg> without aria-hidden or aria-label
+  FAIL 33 :660 <svg> without aria-hidden or aria-label
+  FAIL 33 :707 <svg> without aria-hidden or aria-label
+  FAIL 33 :742 <svg> without aria-hidden or aria-label
+  FAIL 33 :756 <svg> without aria-hidden or aria-label
+  FAIL 33 :760 <svg> without aria-hidden or aria-label
+  FAIL 33 :832 <svg> without aria-hidden or aria-label
+  FAIL 33 :837 <svg> without aria-hidden or aria-label
+  FAIL 33 :853 <svg> without aria-hidden or aria-label
+  FAIL 33 :868 <svg> without aria-hidden or aria-label
+  FAIL 33 :909 <svg> without aria-hidden or aria-label
+  FAIL 33 :954 <svg> without aria-hidden or aria-label
+  FAIL 33 :978 <svg> without aria-hidden or aria-label
+  FAIL 33 :1008 <svg> without aria-hidden or aria-label
+  FAIL 33 :1038 <svg> without aria-hidden or aria-label
+  WARN 74 :566 default palette instead of theme tokens: 41 distinct palette classes (bg-neutral-50 bg-neutral-800 text-neutral-500 bg-…
+  WARN F24 :598 a hairline border under a wide soft shadow (border with shadow-xl or shadow-2xl) | fix: Commit to one: a defined edge, or elevation by shadow
+apps\web\src\components\items\StoreInventoryHeader.tsx
+  FAIL 33 :233 <svg> without aria-hidden or aria-label
+  FAIL 33 :248 <svg> without aria-hidden or aria-label
+  FAIL 33 :265 <svg> without aria-hidden or aria-label
+  FAIL 33 :280 <svg> without aria-hidden or aria-label
+  WARN 74 :165 default palette instead of theme tokens: 16 distinct palette classes (bg-neutral-200 border-neutral-200 text-neutral-90…
+  WARN F1 :166 straight quote in prose x1 (first: Manage what's on your shel) | fix: Use typographic quotes: “ ” ’
+apps\web\src\components\dashboard\TenantDashboardV2.tsx
+  FAIL 63 :473 arrow glued to the label "View conversations →" (<Link>) | fix: A verb as the label; the link already says it goes somewhere
+  FAIL 63 :482 arrow glued to the label "Upgrade plan →" (<Link>)
+  REFLEX 26b :1 no :active styling anywhere | fix: All eight states; guard: not a form control, no aria-disabled anywhere
+  WARN 74 :264 default palette instead of theme tokens: 23 distinct palette classes (bg-gray-50 border-gray-100 text-rose-600 text-gra…
+sloplint: 50 FAIL, 1 REFLEX, 10 WARN across 7 file(s).

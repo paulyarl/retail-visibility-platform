@@ -17,43 +17,42 @@ type CapabilityStatusColor = 'green' | 'red' | 'orange' | 'blue' | 'purple';
 interface CapabilityTypeEntry {
   key: string;
   label: string;
-  icon: string;
   enabled: boolean;
   color: CapabilityStatusColor;
   settingsPath?: string;
 }
 
-const CAPABILITY_META: Array<{ key: string; label: string; icon: string; prefix: string; settingsPath: string }> = [
-  { key: 'commerce_types', label: 'Commerce', icon: '💰', prefix: 'commerce_', settingsPath: '/settings/commerce' },
-  { key: 'payment_gateway_options', label: 'Payment Gateway', icon: '💳', prefix: 'payment_gateway_', settingsPath: '/settings/payment-gateways' },
-  { key: 'storefront_types', label: 'Storefront', icon: '🏪', prefix: 'storefront_', settingsPath: '/settings/storefront-type-options' },
-  { key: 'barcode_scan_options', label: 'Barcode Scanning', icon: '📱', prefix: 'barcode_', settingsPath: '/settings/barcode-scan-options' },
-  { key: 'fulfillment_options', label: 'Fulfillment', icon: '📦', prefix: 'fulfillment_', settingsPath: '/settings/fulfillment' },
-  { key: 'product_types', label: 'Product Types', icon: '📦', prefix: 'product_types_', settingsPath: '/settings/product-types' },
-  { key: 'product_options', label: 'Product Options', icon: '🏷️', prefix: 'product_options_', settingsPath: '/settings/product-options' },
-  { key: 'featured_options', label: 'Featured Options', icon: '⭐', prefix: 'featured_', settingsPath: '/settings/featured-options' },
-  { key: 'integration_options', label: 'Integrations', icon: '🔗', prefix: 'integration_', settingsPath: '/settings/integration-options' },
-  { key: 'quickstart_options', label: 'Quickstart', icon: '🚀', prefix: 'quickstart_', settingsPath: '/settings/quickstart-options' },
-  { key: 'storefront_options', label: 'Storefront Options', icon: '🎨', prefix: 'storefront_opt_', settingsPath: '/settings/storefront-options' },
-  { key: 'storefront_qr', label: 'QR Codes', icon: '📱', prefix: 'storefront_qr_', settingsPath: '/settings/storefront-qr' },
-  { key: 'storefront_gallery', label: 'Image Gallery', icon: '🖼️', prefix: 'storefront_gallery_', settingsPath: '/settings/storefront-gallery' },
-  { key: 'storefront_hours', label: 'Business Hours', icon: '🕐', prefix: 'storefront_hours_', settingsPath: '/settings/storefront-hours' },
-  { key: 'storefront_layouts', label: 'Storefront Layout', icon: '📐', prefix: 'storefront_layouts_', settingsPath: '/settings/storefront-layouts' },
-  { key: 'storefront_maps', label: 'Storefront Maps', icon: '🗺️', prefix: 'storefront_maps_', settingsPath: '/settings/storefront-maps' },
-  { key: 'faq_options', label: 'FAQ Options', icon: '❓', prefix: 'faq_', settingsPath: '/faq/options' },
-  { key: 'crm_options', label: 'CRM', icon: '🤝', prefix: 'crm_', settingsPath: '/settings/crm-options' },
-  { key: 'directory_entry', label: 'Directory Entry', icon: '📍', prefix: 'directory_entry_', settingsPath: '/settings/directory' },
-  { key: 'chatbot_options', label: 'Chatbot', icon: '🤖', prefix: 'chatbot_', settingsPath: '/bot/options' },
-  { key: 'social_commerce_options', label: 'Social Commerce', icon: '🛍️', prefix: 'social_commerce_', settingsPath: '/settings/social-commerce' },
-  { key: 'directory_promotion', label: 'Directory Promotion', icon: '✨', prefix: 'directory_promotion_', settingsPath: '/settings/promotion' },
-  { key: 'organization_options', label: 'Organization', icon: '🏢', prefix: 'org_', settingsPath: '/settings/organization' },
-  { key: 'wholesale_matching_options', label: 'Wholesale Matching', icon: '🔗', prefix: 'wholesale_', settingsPath: '/settings/wholesale' },
-  { key: 'platform_services', label: 'Platform Services', icon: '🔧', prefix: 'platform_service_', settingsPath: '/settings/feature-store' },
-  { key: 'funnel_options', label: 'Sales Funnels', icon: '⚡', prefix: 'funnel_options_', settingsPath: '/settings/funnels' },
-  { key: 'coupon_options', label: 'Coupons', icon: '🏷️', prefix: 'coupon_', settingsPath: '/settings/coupon-options' },
-  { key: 'marketing_ops', label: 'Marketing Ops', icon: '📣', prefix: 'marketing_ops_', settingsPath: '/settings/admin/marketing-ops' },
-  { key: 'gbp_management', label: 'GBP Management', icon: '📍', prefix: 'gbp_', settingsPath: '/settings/integration-options' },
-  { key: 'flyer', label: 'Specials Flyer', icon: '📄', prefix: 'flyer_', settingsPath: '/settings/flyers' },
+const CAPABILITY_META: Array<{ key: string; label: string; prefix: string; settingsPath: string }> = [
+  { key: 'commerce_types', label: 'Commerce', prefix: 'commerce_', settingsPath: '/settings/commerce' },
+  { key: 'payment_gateway_options', label: 'Payment Gateway', prefix: 'payment_gateway_', settingsPath: '/settings/payment-gateways' },
+  { key: 'storefront_types', label: 'Storefront', prefix: 'storefront_', settingsPath: '/settings/storefront-type-options' },
+  { key: 'barcode_scan_options', label: 'Barcode Scanning', prefix: 'barcode_', settingsPath: '/settings/barcode-scan-options' },
+  { key: 'fulfillment_options', label: 'Fulfillment', prefix: 'fulfillment_', settingsPath: '/settings/fulfillment' },
+  { key: 'product_types', label: 'Product Types', prefix: 'product_types_', settingsPath: '/settings/product-types' },
+  { key: 'product_options', label: 'Product Options', prefix: 'product_options_', settingsPath: '/settings/product-options' },
+  { key: 'featured_options', label: 'Featured Options', prefix: 'featured_', settingsPath: '/settings/featured-options' },
+  { key: 'integration_options', label: 'Integrations', prefix: 'integration_', settingsPath: '/settings/integration-options' },
+  { key: 'quickstart_options', label: 'Quickstart', prefix: 'quickstart_', settingsPath: '/settings/quickstart-options' },
+  { key: 'storefront_options', label: 'Storefront Options', prefix: 'storefront_opt_', settingsPath: '/settings/storefront-options' },
+  { key: 'storefront_qr', label: 'QR Codes', prefix: 'storefront_qr_', settingsPath: '/settings/storefront-qr' },
+  { key: 'storefront_gallery', label: 'Image Gallery', prefix: 'storefront_gallery_', settingsPath: '/settings/storefront-gallery' },
+  { key: 'storefront_hours', label: 'Business Hours', prefix: 'storefront_hours_', settingsPath: '/settings/storefront-hours' },
+  { key: 'storefront_layouts', label: 'Storefront Layout', prefix: 'storefront_layouts_', settingsPath: '/settings/storefront-layouts' },
+  { key: 'storefront_maps', label: 'Storefront Maps', prefix: 'storefront_maps_', settingsPath: '/settings/storefront-maps' },
+  { key: 'faq_options', label: 'FAQ Options', prefix: 'faq_', settingsPath: '/faq/options' },
+  { key: 'crm_options', label: 'CRM', prefix: 'crm_', settingsPath: '/settings/crm-options' },
+  { key: 'directory_entry', label: 'Directory Entry', prefix: 'directory_entry_', settingsPath: '/settings/directory' },
+  { key: 'chatbot_options', label: 'Chatbot', prefix: 'chatbot_', settingsPath: '/bot/options' },
+  { key: 'social_commerce_options', label: 'Social Commerce', prefix: 'social_commerce_', settingsPath: '/settings/social-commerce' },
+  { key: 'directory_promotion', label: 'Directory Promotion', prefix: 'directory_promotion_', settingsPath: '/settings/promotion' },
+  { key: 'organization_options', label: 'Organization', prefix: 'org_', settingsPath: '/settings/organization' },
+  { key: 'wholesale_matching_options', label: 'Wholesale Matching', prefix: 'wholesale_', settingsPath: '/settings/wholesale' },
+  { key: 'platform_services', label: 'Platform Services', prefix: 'platform_service_', settingsPath: '/settings/feature-store' },
+  { key: 'funnel_options', label: 'Sales Funnels', prefix: 'funnel_options_', settingsPath: '/settings/funnels' },
+  { key: 'coupon_options', label: 'Coupons', prefix: 'coupon_', settingsPath: '/settings/coupon-options' },
+  { key: 'marketing_ops', label: 'Marketing Ops', prefix: 'marketing_ops_', settingsPath: '/settings/admin/marketing-ops' },
+  { key: 'gbp_management', label: 'GBP Management', prefix: 'gbp_', settingsPath: '/settings/integration-options' },
+  { key: 'flyer', label: 'Specials Flyer', prefix: 'flyer_', settingsPath: '/settings/flyers' },
 ];
 
 const COLOR_CLASSES: Record<CapabilityStatusColor, { text: string; dot: string; hover: string }> = {
@@ -123,7 +122,7 @@ function getCapabilityEnabled(caps: AllCapabilitiesState, capKey: string): boole
 export default function PlanSummaryWidget({ capabilities, loading, tenantId, merchantGates }: PlanSummaryWidgetProps) {
   if (loading || !capabilities) {
     return (
-      <Card className="border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50">
+      <Card className="border-blue-200 ">
         <CardContent className="p-5">
           <div className="h-20 animate-pulse bg-blue-100 rounded" />
         </CardContent>
@@ -140,7 +139,6 @@ export default function PlanSummaryWidget({ capabilities, loading, tenantId, mer
     return {
       key: meta.key,
       label: meta.label,
-      icon: meta.icon,
       enabled,
       color,
       settingsPath: meta.settingsPath,
@@ -159,7 +157,7 @@ export default function PlanSummaryWidget({ capabilities, loading, tenantId, mer
   const totalCount = allEntries.length;
 
   return (
-    <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200">
+    <Card className="border-blue-200">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center justify-between text-sm">
           <span className="flex items-center gap-2">
@@ -184,7 +182,6 @@ export default function PlanSummaryWidget({ capabilities, loading, tenantId, mer
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${colors.text} ${colors.hover} border border-transparent hover:border-current/20`}
                 >
                   <span className={`h-2 w-2 rounded-full ${colors.dot}`} />
-                  <span>{entry.icon}</span>
                   <span>{entry.label}</span>
                 </Link>
               );

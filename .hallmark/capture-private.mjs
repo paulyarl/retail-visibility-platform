@@ -92,7 +92,12 @@ try {
     for (const size of sizes) {
       const [w, h, mobile] = SIZES[size] || SIZES.desktop;
       const p = await browser.newPage();
-      await p.setCookie({ name: 'auth0_email', value: 'redesign-verify@example.com', domain: 'localhost', path: '/' });
+      await p.setCookie({ name: 'auth0_email', value: process.env.CAPTURE_EMAIL || 'owner@demo.local', domain: 'localhost', path: '/' });
+      try {
+        const { readFileSync } = await import('node:fs');
+        const sessionCookie = readFileSync('.hallmark/session-cookie.txt', 'utf8').trim();
+        if (sessionCookie) await p.setCookie({ name: '__session', value: sessionCookie, domain: 'localhost', path: '/' });
+      } catch {}
       if (has('dark')) await p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
       await p.setViewport({ width: w, height: h, deviceScaleFactor: scale, isMobile: mobile, hasTouch: mobile });
       const to = urlFor(route);

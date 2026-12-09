@@ -1,0 +1,22 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+const puppeteer=(await import(pathToFileURL('C:/Users/pauly/AppData/Roaming/npm/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js').href)).default;
+const chrome='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const session=readFileSync('.hallmark/session-cookie.txt','utf8').trim();
+const route=process.argv[2]||'/t/demo-tenant/dashboard';
+const browser=await puppeteer.launch({executablePath:chrome,headless:true});
+const p=await browser.newPage();
+const logs=[];
+p.on('console',m=>logs.push(['console',m.type(),m.text().slice(0,300)]));
+p.on('pageerror',e=>logs.push(['pageerror','error',e.message.slice(0,300)]));
+p.on('response',r=>{ if(r.status()>=400) logs.push(['response','error',r.status()+' '+r.url().slice(0,150)]); });
+await p.setCookie({name:'auth0_email',value:'owner@demo.local',domain:'localhost',path:'/'});
+await p.setCookie({name:'__session',value:session,domain:'localhost',path:'/'});
+await p.setViewport({width:1440,height:900,deviceScaleFactor:1});
+await p.goto('http://localhost:3000'+route,{waitUntil:'networkidle2',timeout:90000}).catch(e=>logs.push(['goto','error',e.message]));
+await new Promise(r=>setTimeout(r,6000));
+for(const x of logs) console.log(x.join(' | '));
+const seen=new Set();
+console.log('--- unique errors:');
+for(const x of logs.filter(l=>l[1]==='error')){const k=x[2].slice(0,120);if(!seen.has(k)){seen.add(k);console.log(x[0],'::',x[2]);}}
+await browser.close();

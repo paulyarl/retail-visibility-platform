@@ -1,0 +1,309 @@
+/* Hallmark · tenant-control-room · redesign: group-2-tenant-slice · genre: modern-minimal · theme: Terrazzo app-scope, platform colors · copy: warm/helpful · v2.0.0 */
+
+/* VisibleShelf tenant work surfaces — control-room scope.
+   One action color, semantic status language, ruled panels, tabular figures.
+   Hooks: .vs-tenant-shell (sidebar root), .vs-tenant-dashboard, .vs-tenant-items. */
+
+:root {
+  --vs-t-canvas: #fafafa;
+  --vs-t-panel: #ffffff;
+  --vs-t-ink: #171717;
+  --vs-t-ink-2: #404040;
+  --vs-t-muted: #525252;
+  --vs-t-faint: #a3a3a3;
+  --vs-t-rule: #e5e5e5;
+  --vs-t-rule-strong: #d4d4d4;
+  --vs-t-blue: #2563eb;
+  --vs-t-blue-dark: #1d4ed8;
+  --vs-t-blue-50: #eff6ff;
+  --vs-t-blue-100: #dbeafe;
+  --vs-t-green: #059669;
+  --vs-t-green-50: #ecfdf5;
+  --vs-t-amber: #d97706;
+  --vs-t-amber-50: #fffbeb;
+  --vs-t-red: #dc2626;
+  --vs-t-red-50: #fef2f2;
+  --vs-t-action: #2563eb;
+  --vs-t-action-ink: #ffffff;
+  --vs-t-row-hover: var(--vs-t-row-hover);
+}
+
+/* ─── Shell: sidebar and frame ─────────────────────────────────────────── */
+
+.vs-tenant-shell {
+  background: var(--vs-t-canvas);
+}
+
+/* Sidebar reads as a quiet index rail, not a marketing nav. */
+.vs-tenant-shell aside {
+  background: var(--vs-t-panel) !important;
+  border-color: var(--vs-t-rule-strong) !important;
+  transition-property: transform !important;
+}
+
+/* Avatar: solid brand blue instead of a decorative gradient. */
+.vs-tenant-shell aside [class*="from-primary-500"],
+.vs-tenant-shell aside [class*="bg-gradient-to-br"] {
+  background: var(--vs-t-blue) !important;
+  background-image: none !important;
+}
+
+/* Nav rows: calm ink with a single blue active state. */
+.vs-tenant-shell aside a,
+.vs-tenant-shell aside button {
+  transition-property: color, background-color, border-color !important;
+}
+.vs-tenant-shell aside a:focus-visible,
+.vs-tenant-shell aside button:focus-visible,
+.vs-tenant-shell a:focus-visible,
+.vs-tenant-shell button:focus-visible,
+.vs-tenant-dashboard a:focus-visible,
+.vs-tenant-dashboard button:focus-visible,
+.vs-tenant-items a:focus-visible,
+.vs-tenant-items button:focus-visible,
+.vs-tenant-items input:focus-visible,
+.vs-tenant-items select:focus-visible {
+  outline: 2px solid var(--vs-t-blue) !important;
+  outline-offset: 2px !important;
+}
+
+/* Active nav item: blue ink on blue-50 with a ruled edge, never a pill shadow. */
+.vs-tenant-shell aside [class*="bg-primary-50"],
+.vs-tenant-shell aside [class*="bg-blue-50"][class*="text-blue"],
+.vs-tenant-shell aside a[class*="bg-blue-100"] {
+  background: var(--vs-t-blue-50) !important;
+  color: var(--vs-t-blue-dark) !important;
+  box-shadow: inset 2px 0 0 var(--vs-t-blue) !important;
+}
+
+/* Decorative backdrop-blur overlay becomes a plain dim. */
+.vs-tenant-shell [class*="backdrop-blur-sm"] {
+  backdrop-filter: none !important;
+}
+
+/* ─── Shared panel language ────────────────────────────────────────────── */
+
+.vs-tenant-dashboard .bg-white.rounded-2xl,
+.vs-tenant-dashboard [class*="rounded-2xl"][class*="shadow-sm"],
+.vs-tenant-items [class*="rounded-2xl"][class*="shadow-sm"] {
+  border-color: var(--vs-t-rule-strong) !important;
+  box-shadow: 0 1px 2px var(--vs-t-row-hover) !important;
+}
+
+/* ─── Dashboard ────────────────────────────────────────────────────────── */
+
+.vs-tenant-dashboard {
+  background: var(--vs-t-canvas);
+}
+
+/* KPI figures use tabular mono so digits align across cards. */
+.vs-tenant-dashboard .text-2xl.font-bold,
+.vs-tenant-dashboard [class*="text-2xl"][class*="font-bold"] {
+  font-family: var(--vs-font-mono) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em;
+}
+
+/* Floating colored icon chips become quiet neutral tiles with ink icons. */
+.vs-tenant-dashboard [class*="bg-blue-50"][class*="rounded-xl"],
+.vs-tenant-dashboard [class*="bg-violet-50"],
+.vs-tenant-dashboard .bg-blue-50.rounded-xl,
+.vs-tenant-dashboard .bg-violet-50 {
+  background: var(--vs-t-canvas) !important;
+}
+.vs-tenant-dashboard [class*="bg-violet-50"] svg,
+.vs-tenant-dashboard .text-violet-600,
+.vs-tenant-dashboard .text-purple-600 {
+  color: var(--vs-t-ink-2) !important;
+}
+
+/* Stat tiles inside support/bot cards: ruled white cells, mono counts. */
+.vs-tenant-dashboard .rounded-xl.bg-gray-50 {
+  background: var(--vs-t-panel) !important;
+  border: 1px solid var(--vs-t-rule) !important;
+}
+.vs-tenant-dashboard .rounded-xl.bg-gray-50 .text-2xl {
+  font-family: var(--vs-font-mono) !important;
+}
+
+/* Indigo/purple accent links and icons converge on the one action blue. */
+.vs-tenant-dashboard .text-indigo-600,
+.vs-tenant-dashboard .text-indigo-700,
+.vs-tenant-dashboard a[class*="text-indigo"] {
+  color: var(--vs-t-blue) !important;
+}
+.vs-tenant-dashboard .text-indigo-600:hover,
+.vs-tenant-dashboard a[class*="text-indigo"]:hover {
+  color: var(--vs-t-blue-dark) !important;
+}
+
+/* The off-palette orange ticket action becomes the single primary blue. */
+.vs-tenant-dashboard button[class*="bg-orange"],
+.vs-tenant-dashboard button[class*="bg-amber-500"],
+.vs-tenant-dashboard a[class*="bg-orange"] {
+  background: var(--vs-t-blue) !important;
+  color: var(--vs-t-action-ink) !important;
+}
+.vs-tenant-dashboard button[class*="bg-orange"]:hover,
+.vs-tenant-dashboard a[class*="bg-orange"]:hover {
+  background: var(--vs-t-blue-dark) !important;
+}
+
+/* Amber quick links stay semantic amber only where they mean attention. */
+.vs-tenant-dashboard a[class*="text-amber-600"] {
+  color: var(--vs-t-blue) !important;
+}
+.vs-tenant-dashboard a[class*="text-amber-600"]:hover {
+  color: var(--vs-t-blue-dark) !important;
+}
+
+/* Status dots are decorative when color-only; keep shape but pair with text
+   already present. Bot status pill flattens to ruled chip. */
+.vs-tenant-dashboard [class*="bg-emerald-50"][class*="rounded-full"] {
+  background: var(--vs-t-green-50) !important;
+  border: 1px solid color-mix(in srgb, var(--vs-t-green) 25%, transparent) !important;
+}
+
+/* ─── Items workbench ──────────────────────────────────────────────────── */
+
+.vs-tenant-items {
+  background: var(--vs-t-canvas);
+}
+
+/* Stat card icon chips flatten. */
+.vs-tenant-items [class*="bg-blue-100"],
+.vs-tenant-items [class*="bg-green-100"],
+.vs-tenant-items [class*="bg-gray-100"][class*="rounded"],
+.vs-tenant-items [class*="bg-indigo-100"] {
+  background: var(--vs-t-canvas) !important;
+}
+.vs-tenant-items [class*="bg-blue-100"] svg,
+.vs-tenant-items [class*="bg-green-100"] svg,
+.vs-tenant-items [class*="bg-indigo-100"] svg {
+  color: var(--vs-t-ink-2) !important;
+}
+
+/* Figures in stat cards go tabular. */
+.vs-tenant-items [class*="text-2xl"][class*="font-bold"],
+.vs-tenant-items [class*="text-xl"][class*="font-bold"] {
+  font-family: var(--vs-font-mono) !important;
+}
+
+/* Black filter pills become ruled chips; active is blue ink, not black. */
+.vs-tenant-items button[class*="bg-neutral-900"],
+.vs-tenant-items button[class*="bg-black"] {
+  background: var(--vs-t-blue) !important;
+  color: var(--vs-t-action-ink) !important;
+  border-radius: 6px !important;
+}
+.vs-tenant-items button[class*="hover:bg-neutral-100"],
+.vs-tenant-items button[class*="hover:bg-neutral-200"]:not([class*="bg-neutral-900"]) {
+  border-radius: 6px !important;
+}
+
+/* Purple/indigo gradient actions become solid primary blue. */
+.vs-tenant-items [class*="from-indigo-600"],
+.vs-tenant-items [class*="from-purple-600"] {
+  background: var(--vs-t-blue) !important;
+  background-image: none !important;
+  color: var(--vs-t-action-ink) !important;
+}
+.vs-tenant-items [class*="from-indigo-600"]:hover,
+.vs-tenant-items [class*="from-purple-600"]:hover {
+  background: var(--vs-t-blue-dark) !important;
+  background-image: none !important;
+}
+
+/* Empty state: calm ruled paper instead of a dashed blue billboard. */
+.vs-tenant-items [class*="border-dashed"][class*="border-blue"],
+.vs-tenant-items [class*="border-dashed"] {
+  border-color: var(--vs-t-rule-strong) !important;
+  background: var(--vs-t-panel) !important;
+}
+.vs-tenant-items [class*="border-dashed"] [class*="bg-blue-600"],
+.vs-tenant-items [class*="border-dashed"] .bg-blue-600 {
+  background: var(--vs-t-canvas) !important;
+  box-shadow: none !important;
+}
+.vs-tenant-items [class*="border-dashed"] [class*="bg-blue-600"] svg {
+  color: var(--vs-t-muted) !important;
+}
+.vs-tenant-items [class*="border-dashed"] h2,
+.vs-tenant-items [class*="border-dashed"] h3 {
+  color: var(--vs-t-ink) !important;
+}
+
+/* SKU/mono fragments already use font-mono; keep them ink-2. */
+.vs-tenant-items .font-mono {
+  color: var(--vs-t-ink-2);
+}
+
+/* Service badges converge on neutral with ink text. */
+.vs-tenant-items [class*="bg-indigo-100"][class*="text-indigo-700"] {
+  background: var(--vs-t-canvas) !important;
+  color: var(--vs-t-ink-2) !important;
+  border: 1px solid var(--vs-t-rule-strong) !important;
+}
+
+/* Table-ish list rows: hairline separators, squared media. */
+.vs-tenant-items img[class*="rounded-lg"],
+.vs-tenant-items [class*="rounded-lg"][class*="bg-neutral-100"] {
+  border-radius: 4px !important;
+}
+
+/* ─── Scoped shadcn primary: one action blue inside tenant surfaces ────────
+   The global shadcn --primary is near-black; inside tenant work surfaces the
+   documented platform blue is the single primary action color. */
+.vs-tenant-shell,
+.vs-tenant-dashboard,
+.vs-tenant-items {
+  --primary: var(--vs-t-action);
+  --primary-foreground: var(--vs-t-action-ink);
+}
+
+/* Items stat tiles: solid colored chips become quiet neutral tiles with ink icons. */
+.vs-tenant-items .h-12.w-12.bg-success,
+.vs-tenant-items .h-12.w-12.bg-info,
+.vs-tenant-items .h-12.w-12.bg-primary-100,
+.vs-tenant-items .h-12.w-12.bg-neutral-200,
+.vs-tenant-items .h-12.w-12.bg-neutral-400 {
+  background: var(--vs-t-canvas) !important;
+  border: 1px solid var(--vs-t-rule) !important;
+}
+.vs-tenant-items .h-12.w-12 svg {
+  color: var(--vs-t-ink-2) !important;
+}
+
+/* Plan summary card: flat ruled panel instead of a blue gradient band. */
+.vs-tenant-dashboard [class*="from-blue-50"][class*="to-indigo-50"],
+.vs-tenant-dashboard .bg-gradient-to-br {
+  background: var(--vs-t-panel) !important;
+  background-image: none !important;
+  border-color: var(--vs-t-rule-strong) !important;
+}
+
+/* Capability chips: square-ish ruled chips, neutral ink, state carried by the dot. */
+.vs-tenant-dashboard a[class*="rounded-full"][class*="text-green-700"],
+.vs-tenant-dashboard a[class*="rounded-full"][class*="text-red-700"],
+.vs-tenant-dashboard a[class*="rounded-full"][class*="text-orange-700"],
+.vs-tenant-dashboard a[class*="rounded-full"][class*="text-blue-700"],
+.vs-tenant-dashboard a[class*="rounded-full"][class*="text-purple-700"] {
+  border-radius: 6px !important;
+  border: 1px solid var(--vs-t-rule) !important;
+  color: var(--vs-t-ink-2) !important;
+  background: var(--vs-t-panel) !important;
+}
+
+/* Loading skeleton tint inside plan card normalizes. */
+.vs-tenant-dashboard .bg-blue-100.rounded {
+  background: var(--vs-t-canvas) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-tenant-shell *,
+  .vs-tenant-dashboard *,
+  .vs-tenant-items * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

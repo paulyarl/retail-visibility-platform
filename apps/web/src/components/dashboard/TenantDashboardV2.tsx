@@ -243,7 +243,7 @@ export default function TenantDashboardV2({ tenantId }: TenantDashboardV2Props) 
   };
 
   return (
-    <div className={`min-h-screen ${themeClasses}`}>
+    <div className={`vs-tenant-dashboard min-h-screen ${themeClasses}`}>
       {/* ── Page Header ── */}
       <header className="bg-white border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
@@ -369,6 +369,10 @@ export default function TenantDashboardV2({ tenantId }: TenantDashboardV2Props) 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left (2/3) — Support & Help Desk, Plan Summary, Task Checklist */}
           <div className="lg:col-span-2 space-y-6">
+            {/* Task Checklist */}
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.36 }}>
+              <TaskChecklist tenantId={tenantId} />
+            </motion.div>
             {/* Support & Help Desk — combined card */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
               <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
@@ -467,7 +471,7 @@ export default function TenantDashboardV2({ tenantId }: TenantDashboardV2Props) 
                     <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
                       <span className="text-xs text-gray-400">{botConfig?.botName || 'Assistant'}</span>
                       <Link href={`/t/${tenantId}/bot/conversations`} className="text-xs font-medium text-indigo-600 hover:text-indigo-700 transition-colors">
-                        View conversations →
+                        View conversations
                       </Link>
                     </div>
                   </>
@@ -476,7 +480,7 @@ export default function TenantDashboardV2({ tenantId }: TenantDashboardV2Props) 
                     <Lock className="w-5 h-5 text-gray-400 mb-2" />
                     <p className="text-sm text-gray-500 text-center">Chatbot is unavailable with your current subscription plan.</p>
                     <Link href={`/t/${tenantId}/settings/subscription`} className="text-xs font-medium text-indigo-600 hover:text-indigo-700 mt-2">
-                      Upgrade plan →
+                      Upgrade plan
                     </Link>
                   </div>
                 )}
@@ -493,10 +497,6 @@ export default function TenantDashboardV2({ tenantId }: TenantDashboardV2Props) 
               />
             </motion.div>
 
-            {/* Task Checklist */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.36 }}>
-              <TaskChecklist tenantId={tenantId} />
-            </motion.div>
           </div>
 
           {/* Right (1/3) — Quick Links, Capabilities, System Status, Growth, Hours */}

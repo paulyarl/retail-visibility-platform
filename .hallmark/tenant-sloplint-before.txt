@@ -1,0 +1,99 @@
+apps\web\src\components\items\ItemsList.tsx
+  FAIL 2a :306 purple-to-blue gradient (from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700) on <Button class="bg-… | fix: One anchor hue, solid ink
+  FAIL 2a :346 purple-to-pink gradient (from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700) on <Button class="bg-grad…
+  FAIL 10a :82 transition-all on <Card class="group hover:shadow-lg transitio…"> | fix: Name the properties: transition-colors, transition-opacity or transition-transform
+  FAIL 33 :66 <svg> without aria-hidden or aria-label | fix: Add aria-hidden or an aria-label
+  FAIL 33 :134 <svg> without aria-hidden or aria-label
+  FAIL 33 :210 <svg> without aria-hidden or aria-label
+  FAIL 33 :300 <svg> without aria-hidden or aria-label
+  FAIL 33 :313 <svg> without aria-hidden or aria-label
+  FAIL 33 :326 <svg> without aria-hidden or aria-label
+  FAIL 33 :338 <svg> without aria-hidden or aria-label
+  FAIL 33 :353 <svg> without aria-hidden or aria-label
+  FAIL 33 :365 <svg> without aria-hidden or aria-label
+  FAIL 33 :389 <svg> without aria-hidden or aria-label
+  FAIL 33 :409 <svg> without aria-hidden or aria-label
+  FAIL 33 :428 <svg> without aria-hidden or aria-label
+  FAIL 33 :436 <svg> without aria-hidden or aria-label
+  FAIL 33 :451 <svg> without aria-hidden or aria-label
+  FAIL 33 :465 <svg> without aria-hidden or aria-label
+  FAIL 33 :479 <svg> without aria-hidden or aria-label
+  WARN 74 :92 default palette instead of theme tokens: 51 distinct palette classes (text-neutral-400 text-neutral-900 text-neutral-60… | fix: Extend the Tailwind theme with the Hallmark tokens and use those names
+apps\web\src\components\navigation\DynamicTenantSidebar.tsx
+  FAIL 10a :559 transition-all on <aside class="hidden md:flex flex-col flex-sh…">
+  FAIL 26a :1 no :focus-visible styling anywhere | fix: A focus ring at 3:1 or better, instant
+  FAIL 27 :103 motion utilities (a transition on a transform) with no motion-reduce: or motion-safe: variant anywhere | fix: Add motion-reduce: fallbacks, or put the motion behind motion-safe:
+  FAIL 33 :46 <svg> without aria-hidden or aria-label
+  FAIL 33 :51 <svg> without aria-hidden or aria-label
+  FAIL 33 :56 <svg> without aria-hidden or aria-label
+  FAIL 33 :61 <svg> without aria-hidden or aria-label
+  FAIL 33 :67 <svg> without aria-hidden or aria-label
+  FAIL 33 :72 <svg> without aria-hidden or aria-label
+  FAIL 33 :78 <svg> without aria-hidden or aria-label
+  FAIL 33 :83 <svg> without aria-hidden or aria-label
+  FAIL 33 :88 <svg> without aria-hidden or aria-label
+  FAIL 33 :93 <svg> without aria-hidden or aria-label
+  FAIL 33 :98 <svg> without aria-hidden or aria-label
+  FAIL 33 :103 <svg> without aria-hidden or aria-label
+  FAIL 33 :108 <svg> without aria-hidden or aria-label
+  FAIL 33 :113 <svg> without aria-hidden or aria-label
+  FAIL 33 :118 <svg> without aria-hidden or aria-label
+  FAIL 33 :123 <svg> without aria-hidden or aria-label
+  FAIL 33 :128 <svg> without aria-hidden or aria-label
+  FAIL 33 :134 <svg> without aria-hidden or aria-label
+  FAIL 33 :139 <svg> without aria-hidden or aria-label
+  FAIL 33 :144 <svg> without aria-hidden or aria-label
+  FAIL 33 :149 <svg> without aria-hidden or aria-label
+  FAIL 33 :154 <svg> without aria-hidden or aria-label
+  FAIL 33 :159 <svg> without aria-hidden or aria-label
+  FAIL 33 :164 <svg> without aria-hidden or aria-label
+  FAIL 33 :169 <svg> without aria-hidden or aria-label
+  FAIL 33 :174 <svg> without aria-hidden or aria-label
+  FAIL 33 :180 <svg> without aria-hidden or aria-label
+  FAIL 33 :185 <svg> without aria-hidden or aria-label
+  FAIL 33 :190 <svg> without aria-hidden or aria-label
+  REFLEX 26b :1 no :active styling anywhere | fix: All eight states; guard: not a form control, no aria-disabled anywhere
+  REFLEX 26b :1 no :disabled styling anywhere
+  WARN 29 :484 glass: backdrop-blur-sm over bg-black/40 on <div class="fixed inset-0 z-40 bg-black/40 …"> | fix: Solid or grained surface; elevation by lightness, shadows with offset and blur
+  WARN 74 :139 default palette instead of theme tokens: 18 distinct palette classes (text-amber-500 text-blue-500 text-gray-500 text-p…
+apps\web\src\components\dashboard\TenantDashboardV2.tsx
+  FAIL 26a :1 no :focus-visible styling anywhere
+  FAIL 27 :337 motion utilities (animate-spin) with no motion-reduce: or motion-safe: variant anywhere
+  FAIL 63 :469 arrow glued to the label "View conversations →" (<Link>) | fix: A verb as the label; the link already says it goes somewhere
+  FAIL 63 :478 arrow glued to the label "Upgrade plan →" (<Link>)
+  REFLEX 26b :1 no :active styling anywhere
+  WARN 74 :264 default palette instead of theme tokens: 23 distinct palette classes (bg-gray-50 border-gray-100 text-rose-600 text-gra…
+apps\web\src\components\items\ItemsPageClient.tsx
+  FAIL 26a :1 no :focus-visible styling anywhere
+  FAIL 27 :549 motion utilities (animate-spin) with no motion-reduce: or motion-safe: variant anywhere
+  FAIL 33 :549 <svg> without aria-hidden or aria-label
+  FAIL 33 :593 <svg> without aria-hidden or aria-label
+  FAIL 33 :613 <svg> without aria-hidden or aria-label
+  FAIL 33 :647 <svg> without aria-hidden or aria-label
+  FAIL 33 :660 <svg> without aria-hidden or aria-label
+  FAIL 33 :707 <svg> without aria-hidden or aria-label
+  FAIL 33 :742 <svg> without aria-hidden or aria-label
+  FAIL 33 :756 <svg> without aria-hidden or aria-label
+  FAIL 33 :760 <svg> without aria-hidden or aria-label
+  FAIL 33 :832 <svg> without aria-hidden or aria-label
+  FAIL 33 :837 <svg> without aria-hidden or aria-label
+  FAIL 33 :853 <svg> without aria-hidden or aria-label
+  FAIL 33 :868 <svg> without aria-hidden or aria-label
+  FAIL 33 :909 <svg> without aria-hidden or aria-label
+  FAIL 33 :954 <svg> without aria-hidden or aria-label
+  FAIL 33 :978 <svg> without aria-hidden or aria-label
+  FAIL 33 :1008 <svg> without aria-hidden or aria-label
+  FAIL 33 :1038 <svg> without aria-hidden or aria-label
+  REFLEX 26b :1 no :active styling anywhere
+  WARN 74 :566 default palette instead of theme tokens: 41 distinct palette classes (bg-neutral-50 bg-neutral-800 text-neutral-500 bg-…
+  WARN F24 :598 a hairline border under a wide soft shadow (border with shadow-xl or shadow-2xl) | fix: Commit to one: a defined edge, or elevation by shadow
+apps\web\src\components\items\ItemsGrid.tsx
+  FAIL 33 :55 <svg> without aria-hidden or aria-label
+apps\web\src\components\items\StoreInventoryHeader.tsx
+  FAIL 33 :233 <svg> without aria-hidden or aria-label
+  FAIL 33 :248 <svg> without aria-hidden or aria-label
+  FAIL 33 :265 <svg> without aria-hidden or aria-label
+  FAIL 33 :280 <svg> without aria-hidden or aria-label
+  WARN 74 :165 default palette instead of theme tokens: 16 distinct palette classes (bg-neutral-200 border-neutral-200 text-neutral-90…
+  WARN F1 :166 straight quote in prose x1 (first: Manage what's on your shel) | fix: Use typographic quotes: “ ” ’
+sloplint: 80 FAIL, 4 REFLEX, 8 WARN across 6 file(s).

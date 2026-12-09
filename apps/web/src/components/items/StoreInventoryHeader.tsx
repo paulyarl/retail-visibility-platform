@@ -43,7 +43,7 @@ export default function StoreInventoryHeader({
 }: StoreInventoryHeaderProps) {
   const [tenantInfo, setTenantInfo] = useState<TenantInfo | null>(null);
   const [loading, setLoading] = useState(true);
-  
+
   // Check tier AND role access for features
   const { canAccess, getFeatureBadgeWithPermission } = useTenantTier(tenantId);
   const hasStorefront = canAccess('storefront', 'canView');
@@ -54,10 +54,10 @@ export default function StoreInventoryHeader({
     const fetchTenantInfo = async () => {
       try {
         const singleton = TenantSettingsSingleton.getInstance(tenantId);
-        
+
         // Fetch both info and profile via singleton (cached)
         const { info, profile } = await singleton.fetchAllSettings();
-        
+
         if (info) {
           setTenantInfo({
             name: info.name,
@@ -110,7 +110,7 @@ export default function StoreInventoryHeader({
 
   const handleGoogleSync = async () => {
     if (!tenantId || syncingToGoogle) return;
-    
+
     setSyncingToGoogle(true);
     try {
       await googleIntegrationService.syncBusinessProfile(tenantId);
@@ -152,7 +152,7 @@ export default function StoreInventoryHeader({
             </span>
           </div>
         )}
-        
+
         <div className="flex-1">
           <h1 className="text-3xl font-bold text-neutral-900 dark:text-white flex items-center gap-3">
             {tenantInfo?.name || 'Store'} Inventory
@@ -189,7 +189,7 @@ export default function StoreInventoryHeader({
         >
           Product Wizard
         </Button>
-        
+
         <Button
           onClick={onBulkUploadClick}
           variant="outline"
@@ -230,7 +230,7 @@ export default function StoreInventoryHeader({
               <p className="text-2xl font-bold text-neutral-900">{stats.total}</p>
             </div>
             <div className="h-12 w-12 bg-primary-100 rounded-lg flex items-center justify-center">
-              <svg className="h-6 w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg aria-hidden="true" className="h-6 w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
               </svg>
             </div>
@@ -245,7 +245,7 @@ export default function StoreInventoryHeader({
               <p className="text-2xl font-bold text-neutral-900">{stats.active}</p>
             </div>
             <div className="h-12 w-12 bg-success rounded-lg flex items-center justify-center">
-              <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg aria-hidden="true" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
@@ -262,7 +262,7 @@ export default function StoreInventoryHeader({
               </p>
             </div>
             <div className={`h-12 w-12 rounded-lg flex items-center justify-center ${stats.inactive > 0 ? 'bg-neutral-400' : 'bg-neutral-200'}`}>
-              <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg aria-hidden="true" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
@@ -277,7 +277,7 @@ export default function StoreInventoryHeader({
               <p className="text-2xl font-bold text-neutral-900">{stats.public}</p>
             </div>
             <div className="h-12 w-12 bg-info rounded-lg flex items-center justify-center">
-              <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg aria-hidden="true" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
               </svg>
