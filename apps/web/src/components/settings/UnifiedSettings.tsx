@@ -220,7 +220,7 @@ export default function UnifiedSettings({ config }: UnifiedSettingsProps) {
                           )}
 
                           <Group justify="space-between" align="flex-start" gap="md">
-                            <div className={`${card.color} p-3 rounded-lg text-white flex-shrink-0 shadow-sm ${isLocked ? 'opacity-50' : ''}`}>
+                            <div className={`bg-neutral-50 border border-neutral-200 p-3 rounded-lg text-neutral-600 flex-shrink-0 ${isLocked ? 'opacity-50' : ''}`}>
                               {card.icon}
                             </div>
                             {capStatus === 'tier-gated' ? (
