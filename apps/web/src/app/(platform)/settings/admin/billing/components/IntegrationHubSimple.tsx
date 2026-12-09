@@ -345,7 +345,7 @@ export function IntegrationHubSimple({ refreshInterval = 60000 }: IntegrationHub
                       </Grid.Col>
                       <Grid.Col span={4}>
                         <Text size="xs" c="gray.7">Success Rate</Text>
-                        <Text size="sm" c={integration.successRate >= 95 ? 'green' : 'orange'}>
+                        <Text size="sm" c={integration.successRate >= 95 ? 'green.8' : 'orange.8'}>
                           {integration.successRate.toFixed(1)}%
                         </Text>
                       </Grid.Col>

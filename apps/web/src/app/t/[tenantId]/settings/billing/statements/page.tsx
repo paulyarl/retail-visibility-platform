@@ -92,10 +92,10 @@ export default function BillingStatementsPage({ params }: { params: Promise<{ te
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'available': return 'green.8';
-      case 'draft': return 'gray.7';
-      case 'paid': return 'blue.8';
-      default: return 'gray.7';
+      case 'available': return 'green';
+      case 'draft': return 'gray';
+      case 'paid': return 'blue';
+      default: return 'gray';
     }
   };
 

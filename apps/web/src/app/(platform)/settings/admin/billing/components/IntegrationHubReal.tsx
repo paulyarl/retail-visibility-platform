@@ -528,7 +528,7 @@ export function IntegrationHubReal({
                         <Text size="sm" fw={600}>{integration.successRate}%</Text>
                         <Progress 
                           value={integration.successRate} 
-                          color={integration.successRate >= 90 ? 'green' : integration.successRate >= 80 ? 'yellow' : 'red'}
+                          color={integration.successRate >= 90 ? 'green.8' : integration.successRate >= 80 ? 'yellow.8' : 'red'}
                           size="sm"
                           w={50}
                         />
@@ -598,7 +598,7 @@ export function IntegrationHubReal({
                     <Table.Td>
                       <Badge 
                         size="sm" 
-                        color={call.status === 'success' ? 'green' : call.status === 'error' ? 'red' : 'yellow'}
+                        color={call.status === 'success' ? 'green.8' : call.status === 'error' ? 'red' : 'yellow.8'}
                         variant="light"
                       >
                         {call.status}

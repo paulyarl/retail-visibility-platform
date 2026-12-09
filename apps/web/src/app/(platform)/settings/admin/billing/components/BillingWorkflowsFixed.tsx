@@ -374,7 +374,7 @@ export function BillingWorkflowsFixed({ refreshInterval = 60000 }: BillingWorkfl
                       </Grid.Col>
                       <Grid.Col span={4}>
                         <Text size="xs" c="gray.7">Success Rate</Text>
-                        <Text size="sm" c={workflow.successRate >= 95 ? 'green' : 'orange'}>
+                        <Text size="sm" c={workflow.successRate >= 95 ? 'green.8' : 'orange.8'}>
                           {workflow.successRate.toFixed(1)}%
                         </Text>
                       </Grid.Col>

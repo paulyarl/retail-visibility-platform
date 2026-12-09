@@ -156,7 +156,7 @@ export function ManualBillingDashboard({
       {/* Alert Messages */}
       {alertMessage && (
         <Alert 
-          color={alertMessage.type === 'success' ? 'green' : 'red'}
+          color={alertMessage.type === 'success' ? 'green.8' : 'red'}
           title={alertMessage.type === 'success' ? 'Success' : 'Error'}
           withCloseButton
           onClose={() => setAlertMessage(null)}

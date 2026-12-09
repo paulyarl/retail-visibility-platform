@@ -262,7 +262,7 @@ export function InvoiceManagement({
       <Alert
         icon={alertMessage.type === 'success' ? <IconCheck size="1rem" /> : <IconAlertTriangle size="1rem" />}
         title={alertMessage.type === 'success' ? 'Success' : 'Error'}
-        color={alertMessage.type === 'success' ? 'green' : 'red'}
+        color={alertMessage.type === 'success' ? 'green.8' : 'red'}
         withCloseButton
         onClose={() => setAlertMessage(null)}
         mb="md"
@@ -366,7 +366,7 @@ export function InvoiceManagement({
             </div>
             <div>
               <Text size="sm" c="gray.7">Growth</Text>
-              <Text size="lg" fw={"600"} c={revenueGrowth >= 0 ? 'green' : 'red'}>
+              <Text size="lg" fw={"600"} c={revenueGrowth >= 0 ? 'green.8' : 'red'}>
                 {revenueGrowth >= 0 ? '+' : ''}{revenueGrowth.toFixed(1)}%
               </Text>
             </div>

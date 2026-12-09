@@ -284,7 +284,7 @@ export function TenantFinancialOverviewReal({
                 </Group>
                 <Progress 
                   value={metrics.usagePercentage} 
-                  color={metrics.usagePercentage > 80 ? 'orange' : metrics.usagePercentage > 60 ? 'yellow' : 'green'}
+                  color={metrics.usagePercentage > 80 ? 'orange.8' : metrics.usagePercentage > 60 ? 'yellow.8' : 'green.8'}
                   size="md"
                 />
                 <Text size="xs" c="gray.7">
@@ -302,7 +302,7 @@ export function TenantFinancialOverviewReal({
                 </Group>
                 <Progress 
                   value={metrics.successRate} 
-                  color={metrics.successRate >= 90 ? 'green' : metrics.successRate >= 70 ? 'yellow' : 'red'}
+                  color={metrics.successRate >= 90 ? 'green.8' : metrics.successRate >= 70 ? 'yellow.8' : 'red'}
                   size="md"
                 />
                 <Text size="xs" c="gray.7">
@@ -331,14 +331,14 @@ export function TenantFinancialOverviewReal({
                       <Group gap="xs" mb="xs">
                         <Badge 
                           size="xs" 
-                          color={transaction.type === 'payment' ? 'green' : 'blue'}
+                          color={transaction.type === 'payment' ? 'green.8' : 'blue'}
                           variant="light"
                         >
                           {transaction.type}
                         </Badge>
                         <Badge 
                           size="xs" 
-                          color={transaction.status === 'completed' ? 'green' : transaction.status === 'failed' ? 'red' : 'yellow'}
+                          color={transaction.status === 'completed' ? 'green.8' : transaction.status === 'failed' ? 'red' : 'yellow.8'}
                           variant="light"
                         >
                           {transaction.status}
@@ -347,7 +347,7 @@ export function TenantFinancialOverviewReal({
                       <Text size="sm" fw={500}>{transaction.description}</Text>
                       <Text size="xs" c="gray.7">{transaction.date}</Text>
                     </div>
-                    <Text size="lg" fw={600} c={transaction.type === 'payment' ? 'green' : 'blue'}>
+                    <Text size="lg" fw={600} c={transaction.type === 'payment' ? 'green.8' : 'blue'}>
                       {transaction.type === 'payment' ? '+' : '-'}{formatCurrency(transaction.amount)}
                     </Text>
                   </Group>

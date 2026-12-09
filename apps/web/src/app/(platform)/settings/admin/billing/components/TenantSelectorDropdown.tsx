@@ -134,7 +134,7 @@ export function TenantSelectorDropdown({
               </div>
               <div>
                 <Text size="xs" c="gray.7">Avg Health</Text>
-                <Text size="lg" fw={600} c={platformStats.avgHealthScore >= 80 ? 'green' : platformStats.avgHealthScore >= 60 ? 'yellow' : 'red'}>
+                <Text size="lg" fw={600} c={platformStats.avgHealthScore >= 80 ? 'green.8' : platformStats.avgHealthScore >= 60 ? 'yellow.8' : 'red'}>
                   {platformStats.avgHealthScore}%
                 </Text>
               </div>
@@ -202,7 +202,7 @@ export function TenantSelectorDropdown({
                   <Text size="xs" c="gray.7">Status:</Text>
                   <Badge 
                     size="xs" 
-                    color={selectedTenantData.subscriptionStatus === 'active' ? 'green' : 
+                    color={selectedTenantData.subscriptionStatus === 'active' ? 'green.8' : 
                            selectedTenantData.subscriptionStatus === 'trial' ? 'blue' : 
                            selectedTenantData.subscriptionStatus === 'past_due' ? 'red' : 'gray'}
                     variant="light"

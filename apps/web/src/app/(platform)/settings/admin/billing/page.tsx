@@ -254,7 +254,7 @@ export default function AdminBillingPage() {
                   <Text fw={600} size="lg">Tenant Capacity</Text>
                   <Text c="gray.7" size="sm">Platform utilization</Text>
                 </div>
-                <MantineBadge color={stats.totalTenants > 800 ? 'red' : stats.totalTenants > 500 ? 'orange' : 'green'} variant="light">
+                <MantineBadge color={stats.totalTenants > 800 ? 'red' : stats.totalTenants > 500 ? 'orange.8' : 'green.8'} variant="light">
                   {stats.totalTenants > 800 ? "High" : stats.totalTenants > 500 ? "Medium" : "Healthy"}
                 </MantineBadge>
               </Group>

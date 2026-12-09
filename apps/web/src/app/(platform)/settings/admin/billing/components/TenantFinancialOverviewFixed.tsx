@@ -273,7 +273,7 @@ export function TenantFinancialOverviewFixed({
                 ) : (
                   <IconTrendingDown size="1rem" color="red" />
                 )}
-                <Text size="lg" fw={600} c={metrics.revenueGrowth >= 0 ? 'green' : 'red'}>
+                <Text size="lg" fw={600} c={metrics.revenueGrowth >= 0 ? 'green.8' : 'red'}>
                   {formatPercentage(metrics.revenueGrowth)}
                 </Text>
               </Group>
@@ -304,7 +304,7 @@ export function TenantFinancialOverviewFixed({
                   <Text size="sm" fw={600}>{formatPercentage(metric.percentage)}</Text>
                   <Progress 
                     value={metric.percentage} 
-                    color={metric.percentage >= 80 ? 'orange' : metric.percentage >= 60 ? 'yellow' : 'green'}
+                    color={metric.percentage >= 80 ? 'orange.8' : metric.percentage >= 60 ? 'yellow.8' : 'green.8'}
                     size="xs"
                   />
                 </div>
@@ -344,7 +344,7 @@ export function TenantFinancialOverviewFixed({
                   </div>
                   
                   <div style={{ textAlign: 'right' }}>
-                    <Text size="md" fw={600} c={transaction.type === 'refund' ? 'red' : 'green'}>
+                    <Text size="md" fw={600} c={transaction.type === 'refund' ? 'red' : 'green.8'}>
                       {transaction.type === 'refund' ? '-' : '+'}{formatCurrency(transaction.amount)}
                     </Text>
                   </div>
