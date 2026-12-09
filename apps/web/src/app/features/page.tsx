@@ -49,7 +49,7 @@ const featureCategories = [
   {
     name: 'Google Visibility',
     icon: '',
-    description: 'Get discovered on Search, Shopping & Maps',
+    description: 'Put your products on the map — Search, Shopping & Maps (SWIS)',
     color: 'from-green-500 to-emerald-600'
   },
   {
@@ -172,7 +172,7 @@ const features = [
       </svg>
     ),
     title: 'Google Maps & SWIS (See What\'s In Store)',
-    description: 'Live inventory shown on Google Maps mobile. Shoppers see product availability in real-time.',
+    description: 'Put your products on the map. Live inventory synced from your POS to Google Maps mobile so shoppers see availability in real time.',
     benefits: [
       'Live inventory on Google Maps',
       'SWIS integration',
@@ -695,7 +695,7 @@ export default function FeaturesPage() {
               <span className="text-primary-600">From first listing to full local commerce.</span>
             </h1>
             <p className="text-xl text-neutral-600 mb-8 max-w-3xl mx-auto">
-              When nearby shoppers search for what you carry, they should find your store — not just a supermarket. Start with a free listing, connect your inventory when you are ready, and make your shelves easier to browse online before pickup at your counter.
+              When nearby shoppers search for what you carry, they should find your store — not just a supermarket. Start with a free listing, connect your Clover POS or catalog to Google SWIS, and put your products on the map before pickup at your counter.
             </p>
             <div className="flex items-center justify-center gap-4">
               <a href={withUTM('/directory/add-business')}>
@@ -776,7 +776,7 @@ export default function FeaturesPage() {
               <ul className="space-y-3 text-neutral-700">
                 <li className="flex items-start gap-2">
                   <span className="text-green-600 mt-1">•</span>
-                  <span><strong>Physical shelves indexed for local search</strong></span>
+                  <span><strong>Put your products on the map — Clover POS to Google SWIS &amp; Maps</strong></span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-600 mt-1">•</span>
@@ -3140,7 +3140,7 @@ export default function FeaturesPage() {
             Ready to bring your physical shelves online?
           </h2>
           <p className="text-xl text-primary-100 mb-8 max-w-2xl mx-auto">
-            Your store may already be listed in our directory. Claim it free in a few minutes, connect your inventory, and help nearby shoppers find what is already on your shelves.
+            Your store may already be listed in our directory. Claim it free in a few minutes, connect your inventory—from Clover POS to Google SWIS—and put your products on the map for nearby shoppers.
           </p>
           <div className="flex items-center justify-center gap-4 flex-wrap">
             <a href={withUTM('/directory/add-business')}>

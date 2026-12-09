@@ -1,0 +1,12 @@
+[
+ {
+  "ratio": 2.89,
+  "text": "Verified Purchase",
+  "fg": "rgb(12, 175, 80)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.rounded-lg.bg-white.border",
+  "cls": "m_347db0ec mantine-Badge-root",
+  "tag": "DIV",
+  "y": 659
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "ratio": 1.3,
+  "text": "💳PAID",
+  "fg": "rgb(0, 34, 51)",
+  "bg": "rgb(0,51,102)",
+  "bgOn": "DIV.m_347db0ec.mantine-Badge-root",
+  "cls": "m_347db0ec mantine-Badge-root",
+  "tag": "DIV",
+  "y": 507
+ },
+ {
+  "ratio": 1.3,
+  "text": "PAID",
+  "fg": "rgb(0, 34, 51)",
+  "bg": "rgb(0,51,102)",
+  "bgOn": "DIV.m_347db0ec.mantine-Badge-root",
+  "cls": "m_5add502a mantine-Badge-label",
+  "tag": "SPAN",
+  "y": 508
+ },
+ {
+  "ratio": 1.99,
+  "text": "Draft",
+  "fg": "rgb(173, 181, 189)",
+  "bg": "rgb(249,250,251)",
+  "bgOn": "DIV.p-3.bg-gray-50.rounded-lg",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 810
+ }
+]

@@ -817,7 +817,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-neutral-900 text-sm sm:text-base">Connect your inventory</p>
-                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Sync from your register, upload a pricebook, or add twenty items by hand — your real shelves, not a placeholder</p>
+                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Sync from Clover POS, upload a pricebook, or add twenty items by hand — your real shelves, not a placeholder</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-3">
@@ -827,8 +827,8 @@ function Home({ introRendered }: { introRendered: boolean }) {
                         </svg>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-neutral-900 text-sm sm:text-base">Every surface shoppers check</p>
-                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Your products show up in our directory, on Google Search, Shopping &amp; Maps, and on your own storefront</p>
+                        <p className="font-medium text-neutral-900 text-sm sm:text-base">Put your products on the map</p>
+                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Your products show up on Google Search, Shopping &amp; Maps (via Google SWIS), in our directory, and on your own storefront</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-3">

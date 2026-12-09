@@ -1,0 +1,32 @@
+[
+ {
+  "ratio": 2.07,
+  "text": "shipped",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(173,181,189)",
+  "bgOn": "DIV.m_347db0ec.mantine-Badge-root",
+  "cls": "m_347db0ec mantine-Badge-root",
+  "tag": "DIV",
+  "y": 656
+ },
+ {
+  "ratio": 2.23,
+  "text": "pending",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(255,146,43)",
+  "bgOn": "DIV.m_347db0ec.mantine-Badge-root",
+  "cls": "m_347db0ec mantine-Badge-root",
+  "tag": "DIV",
+  "y": 750
+ },
+ {
+  "ratio": 2.07,
+  "text": "received",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(173,181,189)",
+  "bgOn": "DIV.m_347db0ec.mantine-Badge-root",
+  "cls": "m_347db0ec mantine-Badge-root",
+  "tag": "DIV",
+  "y": 891
+ }
+]

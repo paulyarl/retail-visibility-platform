@@ -63,7 +63,7 @@ const ENTRY_PRESENCE_MODES = [
     icon: Search,
     title: 'Put your products on Google',
     description:
-      'Stop losing customers who search for specific products like "cassava flour", "halal ribeye", or specialty imports. Your in-stock inventory gets indexed so searchers see you have it today.',
+      'Put your products on the map—literally. Connect Clover POS or your catalog to Google SWIS so shoppers searching for specific items like "cassava flour", "halal ribeye", or specialty imports see your in-stock inventory on Google Maps.',
     features: [
       'Up to 200 products indexed for local search',
       'Item-level "In-Stock Nearby" discovery',
@@ -136,8 +136,8 @@ export default function PlaceAboutClient() {
 
           <p className="text-lg sm:text-xl text-violet-100 leading-relaxed max-w-3xl mb-8 font-normal">
             Google knows your address, but not what is inside your door. When neighbors search
-            for specialty items, big-box chains and delivery apps often win because your shelves
-            are invisible online.
+            for specialty items, big-box chains and delivery apps often win because your products
+            aren&apos;t on the map yet.
           </p>
 
           <p className="text-base text-violet-200/90 leading-relaxed max-w-3xl mb-10">
@@ -320,7 +320,7 @@ export default function PlaceAboutClient() {
               </div>
               <h3 className="text-lg font-semibold mb-2">3. The Visible Shelf</h3>
               <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                By claiming your listing and putting your products online, your physical shelves become searchable web pages. Local searchers see your in-stock items and drive to your store to buy.
+                By claiming your listing and putting your products on the map—from Clover POS to Google SWIS—your physical shelves become searchable on Google Maps and across the web. Local searchers see your in-stock items and drive to your store to buy.
               </p>
             </div>
             <div className="mt-4 pt-4 border-t border-neutral-100 dark:border-neutral-800 text-xs text-emerald-600 dark:text-emerald-400 font-medium">

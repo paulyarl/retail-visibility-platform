@@ -1,0 +1,132 @@
+[
+ {
+  "ratio": 2.52,
+  "text": "Enter any URL to generate a styled QR code",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.p-4.rounded-lg.border",
+  "cls": "text-xs text-neutral-400 mt-2",
+  "tag": "P",
+  "y": 332
+ },
+ {
+  "ratio": 2.41,
+  "text": "Standard merchant QR style",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(249,250,251)",
+  "bgOn": "DIV.space-y-4.p-4.rounded-lg",
+  "cls": "text-neutral-400",
+  "tag": "DIV",
+  "y": 341
+ },
+ {
+  "ratio": 2.41,
+  "text": "General marketing",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(249,250,251)",
+  "bgOn": "DIV.space-y-4.p-4.rounded-lg",
+  "cls": "text-neutral-400",
+  "tag": "DIV",
+  "y": 341
+ },
+ {
+  "ratio": 2.41,
+  "text": "Flash sales, limited-time",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(249,250,251)",
+  "bgOn": "DIV.space-y-4.p-4.rounded-lg",
+  "cls": "text-neutral-400",
+  "tag": "DIV",
+  "y": 407
+ },
+ {
+  "ratio": 2.41,
+  "text": "Bundle discount campaigns",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(249,250,251)",
+  "bgOn": "DIV.space-y-4.p-4.rounded-lg",
+  "cls": "text-neutral-400",
+  "tag": "DIV",
+  "y": 407
+ },
+ {
+  "ratio": 2.41,
+  "text": "Merchant coupon promotion",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(249,250,251)",
+  "bgOn": "DIV.space-y-4.p-4.rounded-lg",
+  "cls": "text-neutral-400",
+  "tag": "DIV",
+  "y": 473
+ },
+ {
+  "ratio": 2.41,
+  "text": "Flash sale coupon",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(249,250,251)",
+  "bgOn": "DIV.space-y-4.p-4.rounded-lg",
+  "cls": "text-neutral-400",
+  "tag": "DIV",
+  "y": 473
+ },
+ {
+  "ratio": 2.41,
+  "text": "Free shipping offer",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(249,250,251)",
+  "bgOn": "DIV.space-y-4.p-4.rounded-lg",
+  "cls": "text-neutral-400",
+  "tag": "DIV",
+  "y": 539
+ },
+ {
+  "ratio": 2.41,
+  "text": "Buy one get one offer",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(249,250,251)",
+  "bgOn": "DIV.space-y-4.p-4.rounded-lg",
+  "cls": "text-neutral-400",
+  "tag": "DIV",
+  "y": 539
+ },
+ {
+  "ratio": 2.41,
+  "text": "Enterprise deals, trade shows",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(249,250,251)",
+  "bgOn": "DIV.space-y-4.p-4.rounded-lg",
+  "cls": "text-neutral-400",
+  "tag": "DIV",
+  "y": 605
+ },
+ {
+  "ratio": 2.41,
+  "text": "Business report links & banners",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(249,250,251)",
+  "bgOn": "DIV.space-y-4.p-4.rounded-lg",
+  "cls": "text-neutral-400",
+  "tag": "DIV",
+  "y": 605
+ },
+ {
+  "ratio": 2.41,
+  "text": "Business claim links & cards",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(249,250,251)",
+  "bgOn": "DIV.space-y-4.p-4.rounded-lg",
+  "cls": "text-neutral-400",
+  "tag": "DIV",
+  "y": 671
+ },
+ {
+  "ratio": 2.41,
+  "text": "Click a template to apply, then customize below",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(249,250,251)",
+  "bgOn": "DIV.space-y-4.p-4.rounded-lg",
+  "cls": "text-xs text-neutral-400 mt-2",
+  "tag": "P",
+  "y": 708
+ }
+]

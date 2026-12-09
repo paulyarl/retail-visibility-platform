@@ -1,0 +1,12 @@
+[
+ {
+  "ratio": 2.6,
+  "text": "(on-demand)",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "TBODY.divide-y.divide-gray-200.bg-white",
+  "cls": "ml-1 text-xs text-gray-400",
+  "tag": "SPAN",
+  "y": 302
+ }
+]

@@ -1,0 +1,52 @@
+[
+ {
+  "ratio": 1.35,
+  "text": "$29.99",
+  "fg": "rgb(255, 221, 7)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 4175
+ },
+ {
+  "ratio": 2.12,
+  "text": "No active users",
+  "fg": "rgb(255, 146, 43)",
+  "bg": "rgb(248,249,250)",
+  "bgOn": "TR.m_4e7aa4fd.mantine-Table-tr",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 5620
+ },
+ {
+  "ratio": 1.28,
+  "text": "No inventory items",
+  "fg": "rgb(255, 221, 7)",
+  "bg": "rgb(248,249,250)",
+  "bgOn": "TR.m_4e7aa4fd.mantine-Table-tr",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 5641
+ },
+ {
+  "ratio": 2.23,
+  "text": "No active users",
+  "fg": "rgb(255, 146, 43)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 5673
+ },
+ {
+  "ratio": 1.48,
+  "text": "Healthy",
+  "fg": "rgb(3, 57, 20)",
+  "bg": "rgb(5,86,38)",
+  "bgOn": "DIV.m_347db0ec.mantine-Badge-root",
+  "cls": "m_347db0ec mantine-Badge-root",
+  "tag": "DIV",
+  "y": 11962
+ }
+]

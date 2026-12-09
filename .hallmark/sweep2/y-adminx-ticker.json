@@ -1,0 +1,12 @@
+[
+ {
+  "ratio": 2.07,
+  "text": "Auto-rotate messages",
+  "fg": "rgb(173, 181, 189)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "m_8ee546b8 mantine-Switch-label",
+  "tag": "SPAN",
+  "y": 584
+ }
+]

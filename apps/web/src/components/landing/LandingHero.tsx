@@ -14,6 +14,7 @@ const CAPABILITIES = [
   "Find the page that shows them.",
   "Claim it, and they're yours.",
   "Connect them in minutes.",
+  "Put them on the map.",
   "On your own website.",
   "On Google.",
 ];
@@ -211,8 +212,8 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
             <span className="inline-block w-[3px] h-[0.9em] ml-1 align-middle bg-white/70 animate-pulse" />
           </div>
           <p className="text-gray-300/90 mt-4 sm:mt-6 text-sm sm:text-base md:text-lg max-w-xl mx-auto">
-            Claim your free listing, connect your inventory, and help nearby shoppers find
-            what is already on your shelves.
+            Claim your free listing, connect your inventory, and put your products on the map—so
+            nearby shoppers find what is already on your shelves.
           </p>
 
           {/* CTA buttons — claim is the primary top-of-funnel action */}

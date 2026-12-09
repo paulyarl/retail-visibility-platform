@@ -1,0 +1,22 @@
+[
+ {
+  "ratio": 2.64,
+  "text": "Loading...",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(80,162,255)",
+  "bgOn": "BUTTON.px-4.py-2.bg-blue-600",
+  "cls": "px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:bg-blue-400",
+  "tag": "BUTTON",
+  "y": 367
+ },
+ {
+  "ratio": 2.49,
+  "text": "Show Debug",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(250,250,250)",
+  "bgOn": "DIV.min-h-screen.bg-neutral-50",
+  "cls": "text-xs text-gray-400 hover:text-gray-600 underline",
+  "tag": "BUTTON",
+  "y": 496
+ }
+]

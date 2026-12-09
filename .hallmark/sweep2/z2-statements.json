@@ -1,0 +1,12 @@
+[
+ {
+  "ratio": 1.99,
+  "text": "Draft",
+  "fg": "rgb(173, 181, 189)",
+  "bg": "rgb(249,250,251)",
+  "bgOn": "DIV.p-3.bg-gray-50.rounded-lg",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 810
+ }
+]

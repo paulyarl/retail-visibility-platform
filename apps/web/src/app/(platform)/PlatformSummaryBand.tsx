@@ -33,9 +33,10 @@ export default function PlatformSummaryBand() {
           already be in the directory.
         </p>
         <p className="text-base sm:text-lg text-neutral-600 mb-6 sm:mb-8 leading-relaxed">
-          Claim it, connect your inventory, and your catalog can appear on your storefront,
-          in the directory, and on Google — all pointing back to pickup or purchase at your
-          counter. No developer, no enterprise budget, no months of setup.
+          Claim it, connect your inventory—from Clover POS to Google SWIS—and put your products
+          on the map: on Google Maps, in the directory, and on your storefront, all pointing back
+          to pickup or purchase at your counter. No developer, no enterprise budget, no months of
+          setup.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mt-6 sm:mt-8">
           <motion.div
@@ -53,7 +54,7 @@ export default function PlatformSummaryBand() {
             </div>
             <h3 className="font-bold text-neutral-900 mb-1 sm:mb-2 text-base sm:text-lg">Why we exist</h3>
             <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-              Put every local business on the map with discovery and selling tools that used to be reserved for big chains.
+              Put your products—not just your business—on the map with discovery and selling tools that used to be reserved for big chains.
             </p>
           </motion.div>
           <motion.div
