@@ -648,7 +648,7 @@ export default function OfferingsPage() {
             {/* Commitment ($79) - POPULAR */}
             <Card className="border-2 border-green-500 shadow-lg relative" withBorder padding="lg" radius="md">
               <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                <Badge color="green" variant="filled" size="xs">POPULAR</Badge>
+                <Badge color="dark" variant="outline" size="xs">POPULAR</Badge>
               </div>
               <div className="p-4">
                 <div className="flex items-center justify-between mb-2">
@@ -863,7 +863,7 @@ export default function OfferingsPage() {
             {Object.values(MANAGED_SERVICES).filter(s => s.id !== 'self_service').map((service) => (
               <Card key={service.id} className={`border-2 ${service.popular ? 'border-primary-500 shadow-lg' : 'border-neutral-200'}`} withBorder padding="lg" radius="md">
                 {service.popular && (
-                  <div className="bg-primary-500 text-white text-center py-1 text-xs font-semibold">
+                  <div className="bg-neutral-900 text-white text-center py-1 text-xs font-semibold tracking-wide">
                     MOST POPULAR
                   </div>
                 )}

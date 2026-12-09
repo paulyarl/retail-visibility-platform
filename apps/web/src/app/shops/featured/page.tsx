@@ -121,70 +121,70 @@ const FEATURED_BUCKETS = [
     type: 'bestseller',
     title: 'Bestsellers',
     description: 'Top-selling products across all shops',
-    icon: '🏆',
+    icon: '',
     gradient: 'from-yellow-500 to-amber-500'
   },
   {
     type: 'clearance',
     title: 'Clearance',
     description: 'Final markdowns and closeout deals',
-    icon: '💨',
+    icon: '',
     gradient: 'from-gray-500 to-slate-500'
   },
   {
     type: 'featured',
     title: 'Featured',
     description: 'Highlighted products from our marketplace',
-    icon: '⭐',
+    icon: '',
     gradient: 'from-blue-500 to-indigo-500'
   },
   {
     type: 'new_arrival',
     title: 'New Arrivals',
     description: 'Fresh products in the marketplace',
-    icon: '✨',
+    icon: '',
     gradient: 'from-green-500 to-emerald-500'
   },
   {
     type: 'recommended',
     title: 'Recommended',
     description: 'Curated picks just for you',
-    icon: '👍',
+    icon: '',
     gradient: 'from-teal-500 to-cyan-500'
   },
   {
     type: 'sale',
     title: 'Sale Items',
     description: 'Great deals and discounts',
-    icon: '🏷️',
+    icon: '',
     gradient: 'from-purple-500 to-pink-500'
   },
   {
     type: 'seasonal',
     title: 'Seasonal Picks',
     description: 'Perfect for the current season',
-    icon: '🍂',
+    icon: '',
     gradient: 'from-orange-500 to-red-500'
   },
   {
     type: 'staff_pick',
     title: 'Staff Picks',
     description: 'Editor\'s choice favorites',
-    icon: '🔥',
+    icon: '',
     gradient: 'from-yellow-500 to-orange-500'
   },
   {
     type: 'store_selection',
     title: 'Staff Selections',
     description: 'Hand-picked by our team',
-    icon: '🎯',
+    icon: '',
     gradient: 'from-blue-500 to-cyan-500'
   },
   {
     type: 'trending',
     title: 'Trending Now',
     description: 'What\'s hot and popular right now',
-    icon: '📈',
+    icon: '',
     gradient: 'from-rose-500 to-pink-500'
   }
 ];
@@ -390,7 +390,7 @@ export default function FeaturedProductsPage() {
               Directory
             </Link>
             <span className="h-4 w-px bg-gray-300" aria-hidden="true" />
-            <span className="inline-flex items-center gap-1 text-sm text-amber-600 dark:text-amber-400 font-medium">
+            <span className="inline-flex items-center gap-1 text-sm text-amber-800 dark:text-amber-400 font-medium">
               <Sparkles className="h-4 w-4" />
               Featured
             </span>

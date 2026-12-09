@@ -189,11 +189,11 @@ export default function OrgUsersPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {!organizationId ? (
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
-            <Building2 className="w-16 h-16 mx-auto text-gray-400 dark:text-gray-600 mb-4" />
+            <Building2 className="w-16 h-16 mx-auto text-gray-500 dark:text-gray-600 mb-4" />
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
               No Organization
             </h3>
-            <p className="text-sm text-gray-600 dark:text-gray-400 max-w-md mx-auto">
+            <p className="text-sm text-gray-600 dark:text-gray-500 max-w-md mx-auto">
               This location is not part of an organization. Create or join an organization to manage team members across multiple locations.
             </p>
             <Link href={`/t/${tenantId}/settings/organization`} className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 transition-colors mt-4">
@@ -210,7 +210,7 @@ export default function OrgUsersPage() {
               <Building2 className="w-6 h-6 text-amber-500" />
               Organization Members
             </h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+            <p className="text-sm text-gray-600 dark:text-gray-500 mt-1">
               {users.length} member{users.length !== 1 ? 's' : ''}
               {invitations.length > 0 && ` \u2022 ${invitations.length} pending invitation${invitations.length !== 1 ? 's' : ''}`}
             </p>
@@ -232,8 +232,8 @@ export default function OrgUsersPage() {
             </div>
           ) : users.length === 0 ? (
             <div className="text-center py-12">
-              <Users className="w-16 h-16 mx-auto text-gray-400 dark:text-gray-600 mb-4" />
-              <p className="text-gray-600 dark:text-gray-400">No organization members yet</p>
+              <Users className="w-16 h-16 mx-auto text-gray-500 dark:text-gray-600 mb-4" />
+              <p className="text-gray-600 dark:text-gray-500">No organization members yet</p>
               <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
                 Invite your first team member to get started
               </p>
@@ -243,19 +243,19 @@ export default function OrgUsersPage() {
               <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                 <thead className="bg-gray-50 dark:bg-gray-900">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wider">
                       User
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wider">
                       Org Role
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wider">
                       Location Memberships
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wider">
                       Last Login
                     </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
@@ -277,7 +277,7 @@ export default function OrgUsersPage() {
                                 <Crown className="w-3.5 h-3.5 text-amber-500" />
                               )}
                             </div>
-                            <div className="text-sm text-gray-500 dark:text-gray-400">
+                            <div className="text-sm text-gray-500 dark:text-gray-500">
                               {user.email}
                             </div>
                           </div>
@@ -307,7 +307,7 @@ export default function OrgUsersPage() {
                             <button
                               onClick={() => { setEditingUserId(null); setEditRole(''); }}
                               disabled={savingRole}
-                              className="text-gray-400 hover:text-gray-600"
+                              className="text-gray-500 hover:text-gray-600"
                               title="Cancel"
                             >
                               <X className="w-4 h-4" />
@@ -333,10 +333,10 @@ export default function OrgUsersPage() {
                             ))}
                           </div>
                         ) : (
-                          <span className="text-xs text-gray-400">No location memberships</span>
+                          <span className="text-xs text-gray-500">No location memberships</span>
                         )}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-500">
                         {user.lastLogin
                           ? new Date(user.lastLogin).toLocaleDateString()
                           : 'Never'}
@@ -387,13 +387,13 @@ export default function OrgUsersPage() {
               <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                 <thead className="bg-gray-50 dark:bg-gray-900">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wider">
                       Email
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wider">
                       Role
                     </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
@@ -458,14 +458,14 @@ export default function OrgUsersPage() {
                   <h2 className="text-xl font-bold text-gray-900 dark:text-white">
                     Invite to Organization
                   </h2>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                  <p className="text-sm text-gray-600 dark:text-gray-500">
                     Send an invitation email
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setInviteModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-500 hover:text-gray-600"
               >
                 <X className="w-5 h-5" />
               </button>

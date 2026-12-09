@@ -477,7 +477,7 @@ export default function QuickStartPage() {
 
           {/* Option 2: SKU Scanning */}
           <div className={`bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 border-2 ${hasBarcodeScanning ? 'border-green-500 dark:border-green-600' : 'border-gray-300 dark:border-gray-600'} relative ${!hasBarcodeScanning ? 'opacity-60' : ''}`}>
-            <div className="absolute -top-3 right-4 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+            <div className="absolute -top-3 right-4 bg-white border-2 border-neutral-900 text-neutral-900 text-xs font-bold px-3 py-1 rounded-full">
               RECOMMENDED
             </div>
             {!hasBarcodeScanning && (

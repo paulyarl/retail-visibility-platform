@@ -228,11 +228,11 @@ export default function OrgLocationsClient({ organizationId: propOrgId }: { orga
 
         {!organizationId ? (
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
-            <Building2 className="w-16 h-16 mx-auto text-gray-400 dark:text-gray-600 mb-4" />
+            <Building2 className="w-16 h-16 mx-auto text-gray-500 dark:text-gray-600 mb-4" />
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
               No Organization
             </h3>
-            <p className="text-sm text-gray-600 dark:text-gray-400 max-w-md mx-auto">
+            <p className="text-sm text-gray-600 dark:text-gray-500 max-w-md mx-auto">
               This location is not part of an organization. Create or join an organization to manage multiple locations from one place.
             </p>
             <Link href={`/t/${tenantId}/settings/organization`} className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 transition-colors mt-4">
@@ -249,7 +249,7 @@ export default function OrgLocationsClient({ organizationId: propOrgId }: { orga
               <Building2 className="w-6 h-6 text-amber-500" />
               {orgName}
             </h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+            <p className="text-sm text-gray-600 dark:text-gray-500 mt-1">
               {currentCount} of {maxLocations || '∞'} locations
               {isAtCapacity && ' (at capacity)'}
             </p>
@@ -268,7 +268,7 @@ export default function OrgLocationsClient({ organizationId: propOrgId }: { orga
         {/* Capacity Bar */}
         {maxLocations > 0 && (
           <div className="mb-6">
-            <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
+            <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-500 mb-1">
               <span>Capacity Utilization</span>
               <span>{utilizationPercent}%</span>
             </div>
@@ -313,8 +313,8 @@ export default function OrgLocationsClient({ organizationId: propOrgId }: { orga
             </div>
           ) : orgTenants.length === 0 ? (
             <div className="text-center py-12">
-              <Store className="w-16 h-16 mx-auto text-gray-400 dark:text-gray-600 mb-4" />
-              <p className="text-gray-600 dark:text-gray-400">No locations in this organization yet</p>
+              <Store className="w-16 h-16 mx-auto text-gray-500 dark:text-gray-600 mb-4" />
+              <p className="text-gray-600 dark:text-gray-500">No locations in this organization yet</p>
               <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
                 Use "Add Location" to attach your existing stores
               </p>
@@ -324,22 +324,22 @@ export default function OrgLocationsClient({ organizationId: propOrgId }: { orga
               <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                 <thead className="bg-gray-50 dark:bg-gray-900">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wider">
                       Location
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wider">
                       Status
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wider">
                       Subscription
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wider">
                       Standing
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wider">
                       Items
                     </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
@@ -387,12 +387,12 @@ export default function OrgLocationsClient({ organizationId: propOrgId }: { orga
                                   </span>
                                 )}
                                 {t.directory_visible === false && (
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400">
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-500">
                                     Hidden
                                   </span>
                                 )}
                               </div>
-                              <div className="text-xs text-gray-500 dark:text-gray-400 font-mono">
+                              <div className="text-xs text-gray-500 dark:text-gray-500 font-mono">
                                 {t.id}
                               </div>
                             </div>
@@ -418,7 +418,7 @@ export default function OrgLocationsClient({ organizationId: propOrgId }: { orga
                               </select>
                             )}
                             {statusLoading === t.id && (
-                              <Loader2 className="w-3 h-3 animate-spin text-gray-400" />
+                              <Loader2 className="w-3 h-3 animate-spin text-gray-500" />
                             )}
                           </div>
                         </td>
@@ -431,7 +431,7 @@ export default function OrgLocationsClient({ organizationId: propOrgId }: { orga
                               subStatus === 'active' ? 'text-green-600 dark:text-green-400' :
                               subStatus === 'trialing' || subStatus === 'trial' ? 'text-blue-600 dark:text-blue-400' :
                               subStatus === 'past_due' || subStatus === 'canceled' ? 'text-red-600 dark:text-red-400' :
-                              'text-gray-500 dark:text-gray-400'
+                              'text-gray-500 dark:text-gray-500'
                             }`}>
                               {subStatus}
                             </span>
@@ -468,7 +468,7 @@ export default function OrgLocationsClient({ organizationId: propOrgId }: { orga
                             )}
                           </div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-500">
                           {t._count?.inventory_items ?? 0} items
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -489,7 +489,7 @@ export default function OrgLocationsClient({ organizationId: propOrgId }: { orga
                             )}
                             <Link
                               href={`/t/${t.id}/settings`}
-                              className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                              className="text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200"
                               title="Location settings"
                             >
                               <SettingsIcon className="w-4 h-4" />
@@ -562,14 +562,14 @@ export default function OrgLocationsClient({ organizationId: propOrgId }: { orga
                   <h2 className="text-xl font-bold text-gray-900 dark:text-white">
                     Add Location
                   </h2>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                  <p className="text-sm text-gray-600 dark:text-gray-500">
                     Select a store to attach to {orgName}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => { setShowAddModal(false); setSelectedTenantId(''); }}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-500 hover:text-gray-600"
               >
                 <span className="text-xl">&times;</span>
               </button>
@@ -578,8 +578,8 @@ export default function OrgLocationsClient({ organizationId: propOrgId }: { orga
             <div className="p-6 space-y-4">
               {availableTenants.length === 0 ? (
                 <div className="text-center py-8">
-                  <Store className="w-12 h-12 mx-auto text-gray-400 dark:text-gray-600 mb-3" />
-                  <p className="text-gray-600 dark:text-gray-400">
+                  <Store className="w-12 h-12 mx-auto text-gray-500 dark:text-gray-600 mb-3" />
+                  <p className="text-gray-600 dark:text-gray-500">
                     No available locations to add.
                   </p>
                   <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
@@ -617,7 +617,7 @@ export default function OrgLocationsClient({ organizationId: propOrgId }: { orga
                             <div className="text-sm font-medium text-gray-900 dark:text-white truncate">
                               {t.name}
                             </div>
-                            <div className="text-xs text-gray-500 dark:text-gray-400">
+                            <div className="text-xs text-gray-500 dark:text-gray-500">
                               {t._count?.inventory_items ?? 0} items
                               {t.subscription_tier && ` • ${t.subscription_tier}`}
                             </div>

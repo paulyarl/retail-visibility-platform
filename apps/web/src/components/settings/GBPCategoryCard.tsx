@@ -258,8 +258,7 @@ export default function GBPCategoryCard({
           <Button
             onClick={handleSave}
             disabled={saving || !primary}
-            variant="filled" 
-            style={{ color: 'white' }}
+            variant="filled"
             loading={saving}
           >
             Save & Sync to Directory

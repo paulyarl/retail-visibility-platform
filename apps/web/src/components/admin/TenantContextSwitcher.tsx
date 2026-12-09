@@ -205,7 +205,7 @@ export function TenantContextSwitcher({
         {!switching && currentTenant && (
           <Group gap="xs">
             <IconCheck size={16} color="green" />
-            <Text size="xs" c="green">
+            <Text size="xs" c="green.8">
               Context set to: {getCurrentTenantName()}
             </Text>
           </Group>

@@ -75,11 +75,12 @@ const report = await page.evaluate(() => {
     let node = el;
     while (node && node !== document.body) {
       const cs = getComputedStyle(node);
-      const bg = parseRGB(cs.backgroundColor);
-      if (bg && bg.a > 0.9) return { color: bg, cls: (node.className || '').toString().slice(0, 90), tag: node.tagName };
+      // a gradient paints OVER the flat background color — check it first
       if (cs.backgroundImage && cs.backgroundImage.includes('gradient')) {
         return { color: null, cls: (node.className || '').toString().slice(0, 90), tag: node.tagName, gradient: true };
       }
+      const bg = parseRGB(cs.backgroundColor);
+      if (bg && bg.a > 0.9) return { color: bg, cls: (node.className || '').toString().slice(0, 90), tag: node.tagName };
       node = node.parentElement;
     }
     return { color: { r: 255, g: 255, b: 255 }, cls: 'body-default', tag: 'BODY' };

@@ -318,7 +318,7 @@ export default function StorefrontQrSettingsClient({ tenantId }: StorefrontQrSet
                         </div>
                         <p className="text-sm text-neutral-600">Custom dot styles, corner styles, colors, and gradient effects</p>
                       </div>
-                      {!tierStyledEnabled && <Lock className="h-4 w-4 text-neutral-400" />}
+                      {!tierStyledEnabled && <Lock className="h-4 w-4 text-neutral-500" />}
                       <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
                         settings.qr_styled_enabled && tierStyledEnabled ? 'border-purple-500 bg-purple-500' : 'border-gray-300'
                       }`}>
@@ -599,7 +599,7 @@ export default function StorefrontQrSettingsClient({ tenantId }: StorefrontQrSet
                         />
                         <span className="text-sm text-neutral-700">Embed Logo in QR</span>
                       </div>
-                      {!(isTierFlexible || tierQrContentTypes.includes('qr_logo')) && <Lock className="h-3 w-3 text-neutral-400" />}
+                      {!(isTierFlexible || tierQrContentTypes.includes('qr_logo')) && <Lock className="h-3 w-3 text-neutral-500" />}
                     </div>
                     {settings.qr_logo && (
                       <div className="space-y-2 mt-3">
@@ -675,7 +675,7 @@ export default function StorefrontQrSettingsClient({ tenantId }: StorefrontQrSet
                               />
                               <span className="text-sm text-neutral-700">{res.label}</span>
                             </div>
-                            {!tierAllowed && <Lock className="h-3 w-3 text-neutral-400" />}
+                            {!tierAllowed && <Lock className="h-3 w-3 text-neutral-500" />}
                           </label>
                         );
                       })}
@@ -724,7 +724,7 @@ export default function StorefrontQrSettingsClient({ tenantId }: StorefrontQrSet
                               />
                               <span className="text-sm text-neutral-700">{item.label}</span>
                             </div>
-                            {!tierAllowed && <Lock className="h-3 w-3 text-neutral-400" />}
+                            {!tierAllowed && <Lock className="h-3 w-3 text-neutral-500" />}
                           </div>
                         );
                       })}
@@ -740,7 +740,7 @@ export default function StorefrontQrSettingsClient({ tenantId }: StorefrontQrSet
                     <BarChart3 className="h-5 w-5 text-indigo-600" />
                     <span className="font-medium text-neutral-900">Analytics</span>
                     <SectionBadge>{settings.qr_analytics_enabled ? 'On' : 'Off'}</SectionBadge>
-                    {!canUseQrAnalytics && <Lock className="h-3 w-3 text-neutral-400" />}
+                    {!canUseQrAnalytics && <Lock className="h-3 w-3 text-neutral-500" />}
                   </div>
                 </AccordionTrigger>
                 <AccordionContent className="px-6">
@@ -756,7 +756,7 @@ export default function StorefrontQrSettingsClient({ tenantId }: StorefrontQrSet
                         <span className="text-sm text-neutral-700">Enable QR Scan Tracking</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        {!canUseQrAnalytics && <Lock className="h-3 w-3 text-neutral-400" />}
+                        {!canUseQrAnalytics && <Lock className="h-3 w-3 text-neutral-500" />}
                         {canUseQrAnalytics && settings.qr_analytics_enabled && (
                           <Link
                             href={`/t/${tenantId}/settings/storefront-qr/analytics`}

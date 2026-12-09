@@ -30,7 +30,7 @@ export function ChainPricingSection({ compact = false }: ChainPricingSectionProp
     <div className={`space-y-8 ${compact ? 'max-w-6xl' : 'max-w-full'} mx-auto`}>
       {/* Header */}
       <div className="text-center">
-        <Badge className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white mb-4">
+        <Badge className="border-2 border-neutral-900 bg-white text-neutral-900 font-bold tracking-wide mb-4">
           🚀 ENTERPRISE CHAIN MANAGEMENT
         </Badge>
         <h2 className={`font-bold ${compact ? 'text-3xl' : 'text-4xl'} text-neutral-900 mb-3`}>
@@ -135,7 +135,7 @@ export function ChainPricingSection({ compact = false }: ChainPricingSectionProp
                   <div className="space-y-1">
                     <Badge 
                       variant={tier.popular ? "success" : "default"}
-                      className={tier.popular ? "bg-green-500 text-white" : "bg-neutral-100 text-neutral-700"}
+                      className={tier.popular ? "bg-white border-2 border-neutral-900 text-neutral-900" : "bg-neutral-100 text-neutral-700"}
                     >
                       {tier.badge}
                     </Badge>

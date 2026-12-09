@@ -260,7 +260,7 @@ export default function QrAnalyticsClient({ tenantId }: QrAnalyticsClientProps) 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 <div className="bg-white border border-gray-200 rounded-xl p-5">
                   <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                    <Globe className="w-5 h-5 text-gray-400" />
+                    <Globe className="w-5 h-5 text-gray-500" />
                     Top Locations
                   </h2>
                   <div className="space-y-2">
@@ -283,7 +283,7 @@ export default function QrAnalyticsClient({ tenantId }: QrAnalyticsClientProps) 
 
                 <div className="bg-white border border-gray-200 rounded-xl p-5">
                   <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                    <Smartphone className="w-5 h-5 text-gray-400" />
+                    <Smartphone className="w-5 h-5 text-gray-500" />
                     Device Breakdown
                   </h2>
                   <div className="space-y-3">
@@ -336,7 +336,7 @@ function SurfaceRow({
   surface, isSelected, onClick,
 }: { surface: QrAnalyticsSummary; isSelected: boolean; onClick: () => void }) {
   const TrendIcon = surface.trend === 'up' ? TrendingUp : surface.trend === 'down' ? TrendingDown : Minus;
-  const trendColor = surface.trend === 'up' ? 'text-green-600' : surface.trend === 'down' ? 'text-red-600' : 'text-gray-400';
+  const trendColor = surface.trend === 'up' ? 'text-green-600' : surface.trend === 'down' ? 'text-red-600' : 'text-gray-500';
 
   return (
     <tr
@@ -345,7 +345,7 @@ function SurfaceRow({
     >
       <td className="px-4 py-3">
         <span className="inline-flex items-center gap-2">
-          <QrCode className="w-4 h-4 text-gray-400" />
+          <QrCode className="w-4 h-4 text-gray-500" />
           <span className="font-medium text-gray-900">{surface.surfaceLabel}</span>
         </span>
       </td>
@@ -417,7 +417,7 @@ function QrTimeSeriesChart({ data }: { data: QrTimeSeriesPoint[] }) {
         </div>
         <div className="flex gap-1 mt-1">
           {data.map((point, i) => (
-            <div key={i} className="flex-1 text-center text-[10px] text-gray-400 truncate">
+            <div key={i} className="flex-1 text-center text-[10px] text-gray-500 truncate">
               {new Date(point.periodStart).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
             </div>
           ))}

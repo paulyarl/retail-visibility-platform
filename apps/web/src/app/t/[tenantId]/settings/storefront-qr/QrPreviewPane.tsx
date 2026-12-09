@@ -149,7 +149,7 @@ export default function QrPreviewPane({ tenantId, settings, previewUrl }: QrPrev
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-col items-center justify-center py-12 text-neutral-400">
+          <div className="flex flex-col items-center justify-center py-12 text-neutral-500">
             <QrCode className="h-12 w-12 mb-3 opacity-40" />
             <p className="text-sm">QR codes are disabled</p>
             <p className="text-xs mt-1">Enable QR codes to see a preview</p>
@@ -186,7 +186,7 @@ export default function QrPreviewPane({ tenantId, settings, previewUrl }: QrPrev
             />
           ) : (
             <div
-              className="bg-neutral-100 rounded-lg flex items-center justify-center text-neutral-400 border border-neutral-200"
+              className="bg-neutral-100 rounded-lg flex items-center justify-center text-neutral-500 border border-neutral-200"
               style={{ width: previewSize, height: previewSize }}
             >
               No QR Code
@@ -203,7 +203,7 @@ export default function QrPreviewPane({ tenantId, settings, previewUrl }: QrPrev
                 <QrCode className="h-3 w-3" /> Classic
               </span>
             )}
-            <span className="text-xs text-neutral-400">
+            <span className="text-xs text-neutral-500">
               {settings.default_qr_resolution}px export
             </span>
           </div>

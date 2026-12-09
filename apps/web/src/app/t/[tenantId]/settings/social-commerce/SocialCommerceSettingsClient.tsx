@@ -528,7 +528,7 @@ export default function SocialCommerceSettingsClient({ tenantId }: SocialCommerc
                         Connect for Commerce
                       </Link>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-xs text-neutral-400 font-medium">
+                      <span className="inline-flex items-center gap-1 text-xs text-neutral-500 font-medium">
                         <Lock className="w-3.5 h-3.5" />
                         Upgrade to connect
                       </span>
@@ -579,7 +579,7 @@ export default function SocialCommerceSettingsClient({ tenantId }: SocialCommerc
                         Connect for Commerce
                       </Link>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-xs text-neutral-400 font-medium">
+                      <span className="inline-flex items-center gap-1 text-xs text-neutral-500 font-medium">
                         <Lock className="w-3.5 h-3.5" />
                         Upgrade to connect
                       </span>

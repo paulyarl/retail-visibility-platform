@@ -192,9 +192,10 @@
   white-space: nowrap;
 }
 
-/* Links: readable blue with underline on hover */
+/* Links & active text: readable blue-dark (>= 6.7:1 on white) */
 .vs-commerce-shell a.text-blue-600,
-.vs-commerce-shell a[class*="text-blue-"] {
+.vs-commerce-shell a[class*="text-blue-"],
+.vs-commerce-shell span.text-blue-600 {
   color: var(--vs-c-blue-dark) !important;
 }
 

@@ -272,7 +272,7 @@ export default function FeaturedStoreClient({ tenantId }: { tenantId: string }) 
                           {svc.formatStatus(purchase.status)}
                         </p>
                         {isActive && (
-                          <p className="text-xs text-gray-400">{formatExpiry(purchase.expiresAt)}</p>
+                          <p className="text-xs text-gray-500">{formatExpiry(purchase.expiresAt)}</p>
                         )}
                       </div>
                       {isActive && (
@@ -331,7 +331,7 @@ export default function FeaturedStoreClient({ tenantId }: { tenantId: string }) 
                 </div>
                 <div className="p-4 border-b border-gray-200">
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
                     <input
                       type="text"
                       value={searchQuery}
@@ -365,13 +365,13 @@ export default function FeaturedStoreClient({ tenantId }: { tenantId: string }) 
                               {itemImage ? (
                                 <img src={itemImage} alt={item.name} className="w-full h-full object-cover" />
                               ) : (
-                                <Package className="w-5 h-5 text-gray-400 m-auto mt-2.5" />
+                                <Package className="w-5 h-5 text-gray-500 m-auto mt-2.5" />
                               )}
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-medium text-gray-900 truncate">{item.name}</p>
                               {item.product_slug && (
-                                <p className="text-xs text-gray-400 truncate">{item.product_slug}</p>
+                                <p className="text-xs text-gray-500 truncate">{item.product_slug}</p>
                               )}
                             </div>
                             {activePurchase && (
@@ -383,7 +383,7 @@ export default function FeaturedStoreClient({ tenantId }: { tenantId: string }) 
                                 {svc.formatStatus(activePurchase.status)}
                               </span>
                             )}
-                            <ArrowLeft className="w-4 h-4 text-gray-400 rotate-180" />
+                            <ArrowLeft className="w-4 h-4 text-gray-500 rotate-180" />
                           </button>
                         );
                       })}
@@ -401,7 +401,7 @@ export default function FeaturedStoreClient({ tenantId }: { tenantId: string }) 
                     {selectedItem.images?.[0] || selectedItem.metadata?.images?.[0] ? (
                       <img src={selectedItem.images?.[0] || selectedItem.metadata?.images?.[0]} alt={selectedItem.name} className="w-full h-full object-cover" />
                     ) : (
-                      <Package className="w-5 h-5 text-gray-400 m-auto mt-2.5" />
+                      <Package className="w-5 h-5 text-gray-500 m-auto mt-2.5" />
                     )}
                   </div>
                   <div className="flex-1">
@@ -434,7 +434,7 @@ export default function FeaturedStoreClient({ tenantId }: { tenantId: string }) 
                         <span className="text-2xl font-bold text-gray-900">{formatPrice(plan.priceCents, plan.currency || 'USD')}</span>
                       </div>
                       <div className="flex items-center gap-2 text-sm text-gray-600 mb-4">
-                        <Clock className="w-4 h-4 text-gray-400" />
+                        <Clock className="w-4 h-4 text-gray-500" />
                         {formatDuration(plan.durationDays)}
                       </div>
                       <div className="flex items-center gap-2 text-sm text-blue-600 font-medium">
@@ -494,7 +494,7 @@ export default function FeaturedStoreClient({ tenantId }: { tenantId: string }) 
                       <div className="space-y-2">
                         {paymentMethods.map(method => (
                           <div key={method.id} className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg">
-                            <CreditCard className="w-5 h-5 text-gray-400" />
+                            <CreditCard className="w-5 h-5 text-gray-500" />
                             <span className="text-sm text-gray-700">
                               {method.cardBrand ? `${method.cardBrand} •••• ${method.cardLast4}` : method.paypalEmail || 'Payment method'}
                             </span>
@@ -503,7 +503,7 @@ export default function FeaturedStoreClient({ tenantId }: { tenantId: string }) 
                             )}
                           </div>
                         ))}
-                        <p className="text-xs text-gray-400 mt-2">
+                        <p className="text-xs text-gray-500 mt-2">
                           You'll be redirected to Stripe to complete payment securely.
                         </p>
                       </div>
