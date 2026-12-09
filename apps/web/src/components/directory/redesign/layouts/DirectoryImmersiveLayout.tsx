@@ -13,7 +13,8 @@
 
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Map as MapIcon, List as ListIcon, SlidersHorizontal } from 'lucide-react';
+import Link from 'next/link';
+import { Map as MapIcon, List as ListIcon, SlidersHorizontal, Package } from 'lucide-react';
 import { Drawer } from '@mantine/core';
 import dynamic from 'next/dynamic';
 import DirectorySearchBar from '../DirectorySearchBar';
@@ -82,6 +83,17 @@ export default function DirectoryImmersiveLayout({ data }: DirectoryLayoutProps)
                 {totalItems.toLocaleString()} stores
               </span>
             )}
+
+            {/* Product projection surface — the immersive bar has no hero,
+                so the switcher lives here as a compact pill. */}
+            <Link
+              href="/directory/products"
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors"
+            >
+              <Package className="w-4 h-4" />
+              <span className="hidden sm:inline">Products on the Map</span>
+              <span className="sm:hidden">Products</span>
+            </Link>
 
             {/* Mobile map toggle */}
             <button

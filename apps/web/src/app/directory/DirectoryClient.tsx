@@ -1,5 +1,21 @@
 'use client';
 
+/**
+ * @deprecated SERIOUSLY DEPRECATED — do not edit or extend.
+ *
+ * This legacy directory home is no longer served at /directory. The live
+ * page renders through the redesign tree instead:
+ *
+ *   src/app/directory/page.tsx
+ *     -> src/components/directory/redesign/layouts/DirectoryShell.tsx
+ *        -> DirectoryDiscoveryLayout / DirectoryEditorialLayout / DirectoryImmersiveLayout
+ *
+ * Any change made here will NOT reach production visitors. Edit the redesign
+ * components. This file is retained only until remaining references are
+ * migrated or the file is deleted. A visible banner is rendered at the top
+ * of the page as a runtime reminder.
+ */
+
 import { useEffect, useState, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -468,6 +484,18 @@ export default function DirectoryClient() {
 
   return (
     <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900">
+      {/* DEPRECATION WARNING — this legacy surface is not the live /directory. */}
+      <div className="bg-red-600 text-white">
+        <div className="container mx-auto px-4 py-3 text-center">
+          <p className="text-sm font-semibold tracking-wide uppercase">
+            Deprecated surface
+          </p>
+          <p className="text-sm text-red-100 mt-0.5">
+            This is the legacy directory home. The live directory renders through
+            the redesign layouts (components/directory/redesign). Do not edit or extend this page.
+          </p>
+        </div>
+      </div>
       {/* Page Title Section */}
       <div className="bg-white dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700">
         <div className="container mx-auto px-4 py-8">

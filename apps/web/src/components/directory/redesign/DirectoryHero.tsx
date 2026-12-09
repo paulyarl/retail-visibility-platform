@@ -9,6 +9,7 @@
  */
 
 import { Store, Tag, Clock } from 'lucide-react';
+import Link from 'next/link';
 import DirectorySearchBar from './DirectorySearchBar';
 import type { DirectoryLayoutKey } from './types';
 
@@ -49,9 +50,23 @@ export default function DirectoryHero({
           >
             Find nearby stores and services
           </h1>
-          <p className="text-lg text-white/80 mb-8">
+          <p className="text-lg text-white/80 mb-5">
             Search local businesses, see what they offer, and choose the right place before you go.
           </p>
+
+          {/* Primary surface switcher — stores browse vs. the live product
+              projection shelf (/directory/products). */}
+          <div className="inline-flex items-center rounded-xl border border-white/25 bg-white/10 p-1 mb-8 backdrop-blur-sm">
+            <span className="px-4 py-1.5 rounded-lg bg-white text-blue-700 text-sm font-semibold shadow-xs">
+              Stores
+            </span>
+            <Link
+              href="/directory/products"
+              className="px-4 py-1.5 rounded-lg text-white/85 hover:text-white hover:bg-white/10 text-sm font-medium transition-colors"
+            >
+              Products on the Map
+            </Link>
+          </div>
 
           {/* Unified search bar */}
           <div className="max-w-2xl mx-auto mb-6">
