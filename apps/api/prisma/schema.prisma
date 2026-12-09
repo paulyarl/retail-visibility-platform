@@ -1883,6 +1883,8 @@ model directory_presence_seeds {
   observed_assets                   Json?
   report_qr_style                   Json?
   claim_qr_style                    Json?
+  invite_email_sent_at              DateTime?                           @db.Timestamptz(6)
+  invite_email_sent_to              String?
   directory_chain_group_members     directory_chain_group_members[]
   directory_claim_requests          directory_claim_requests[]
   directory_claim_tokens            directory_claim_tokens[]
@@ -1956,7 +1958,6 @@ model directory_settings_list {
   is_published         Boolean   @default(false)
   seo_description      String?
   seo_keywords         String[]
-  description_source   String    @default("auto")
   primary_category     String?
   secondary_categories String[]
   is_featured          Boolean   @default(false)
@@ -1964,6 +1965,7 @@ model directory_settings_list {
   slug                 String?   @unique
   created_at           DateTime  @default(now())
   updated_at           DateTime
+  description_source   String    @default("auto")
   tenants              tenants   @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
 }
 
@@ -6291,8 +6293,6 @@ model subscription_tiers_list {
   price_monthly            Decimal                    @db.Decimal(10, 2)
   max_skus                 Int?
   max_locations            Int?
-  pos_ingress_max_skus     Int?
-  gmc_egress_max_skus      Int?
   tier_type                String                     @default("individual")
   is_active                Boolean                    @default(true)
   sort_order               Int                        @default(0)
@@ -6313,6 +6313,8 @@ model subscription_tiers_list {
   featured_recommended     Int                        @default(0)
   max_users                Int?
   billing_type             String                     @default("subscription") @db.VarChar(20)
+  pos_ingress_max_skus     Int?
+  gmc_egress_max_skus      Int?
   capability_type_list     capability_type_list[]
   tier_catalog_permissions tier_catalog_permissions[]
   tier_features_list       tier_features_list[]
@@ -8863,6 +8865,17 @@ model pos_dirty_items {
   flushed_at     DateTime? @db.Timestamptz(6)
 
   @@index([queued_at], map: "idx_pos_dirty_items_queued_at")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model tier_inheritance_edges {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  child_tier_key  String   @db.VarChar(64)
+  parent_tier_key String   @db.VarChar(64)
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([child_tier_key, parent_tier_key], map: "tier_inheritance_edges_unique")
+  @@index([child_tier_key], map: "idx_tier_inheritance_child")
 }
 
 enum action {
