@@ -20,6 +20,7 @@ export interface SuggestionInput {
   contactConsent?: boolean;
   sourcePage?: string;
   honeyPot?: string;
+  altcha?: string;
 }
 
 export interface SuggestionResult {

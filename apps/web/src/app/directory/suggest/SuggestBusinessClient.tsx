@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Lightbulb, ArrowLeft, Send, CheckCircle, AlertCircle } from 'lucide-react';
 import { Button, Checkbox, TextInput, Textarea } from '@mantine/core';
 import DirectorySuggestionPublicService from '@/services/DirectorySuggestionPublicService';
+import AltchaWidget from '@/components/AltchaWidget';
 
 interface SuggestBusinessClientProps {
   defaultCategory?: string;
@@ -35,6 +36,7 @@ export default function SuggestBusinessClient({
   });
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
+  const [altchaPayload, setAltchaPayload] = useState<string | null>(null);
   const [existing, setExisting] = useState<{ slug: string | null; businessName: string } | null>(null);
 
   useEffect(() => {
@@ -54,11 +56,17 @@ export default function SuggestBusinessClient({
       return;
     }
 
+    if (!altchaPayload) {
+      setError('Please complete the verification first.');
+      setStatus('error');
+      return;
+    }
+
     setStatus('submitting');
     setError(null);
     setExisting(null);
 
-    const result = await DirectorySuggestionPublicService.submitSuggestion(form);
+    const result = await DirectorySuggestionPublicService.submitSuggestion({ ...form, altcha: altchaPayload });
 
     if (result.success) {
       setStatus('success');
@@ -76,6 +84,7 @@ export default function SuggestBusinessClient({
         sourcePage: typeof window !== 'undefined' ? window.location.pathname : '',
         honeyPot: '',
       });
+      setAltchaPayload(null);
       return;
     }
 
@@ -93,6 +102,8 @@ export default function SuggestBusinessClient({
         ? 'Lots of suggestions at once — give it an hour and try again.'
         : result.error === 'suspected_bot'
         ? 'Submission rejected.'
+        : result.error === 'captcha_failed'
+        ? 'Verification failed or expired — please verify again.'
         : 'Something went wrong. Please try again.'
     );
     setStatus('error');
@@ -242,6 +253,8 @@ export default function SuggestBusinessClient({
                   autoComplete="off"
                 />
               </div>
+
+              <AltchaWidget onVerify={setAltchaPayload} />
 
               <Button
                 type="submit"

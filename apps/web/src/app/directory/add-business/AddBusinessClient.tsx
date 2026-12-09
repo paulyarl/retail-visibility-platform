@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Store, ArrowLeft, Send, CheckCircle, AlertCircle, Building2, Mail } from 'lucide-react';
 import { Button, Checkbox, TextInput, Textarea } from '@mantine/core';
 import DirectorySubmissionPublicService from '@/services/DirectorySubmissionPublicService';
+import AltchaWidget from '@/components/AltchaWidget';
 
 interface AddBusinessClientProps {
   defaultCategory?: string;
@@ -38,6 +39,7 @@ export default function AddBusinessClient({
   });
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'pending' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
+  const [altchaPayload, setAltchaPayload] = useState<string | null>(null);
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [existing, setExisting] = useState<{ slug: string | null; businessName: string; city: string | null; state: string | null } | null>(null);
 
@@ -58,11 +60,17 @@ export default function AddBusinessClient({
       return;
     }
 
+    if (!altchaPayload) {
+      setError('Please complete the verification first.');
+      setStatus('error');
+      return;
+    }
+
     setStatus('submitting');
     setError(null);
     setExisting(null);
 
-    const result = await DirectorySubmissionPublicService.submitBusiness(form);
+    const result = await DirectorySubmissionPublicService.submitBusiness({ ...form, altcha: altchaPayload });
 
     if (result.success && result.pending) {
       setStatus('pending');
@@ -89,6 +97,7 @@ export default function AddBusinessClient({
         sourcePage: typeof window !== 'undefined' ? window.location.pathname : '',
         honeyPot: '',
       });
+      setAltchaPayload(null);
       return;
     }
 
@@ -106,6 +115,8 @@ export default function AddBusinessClient({
         ? 'Looks like this one is already listed.'
         : result.error === 'invalid_input'
         ? 'Please check the form and try again.'
+        : result.error === 'captcha_failed'
+        ? 'Verification failed or expired — please verify again.'
         : 'Something went wrong. Please try again.'
     );
     setStatus('error');
@@ -299,6 +310,8 @@ export default function AddBusinessClient({
                   autoComplete="off"
                 />
               </div>
+
+              <AltchaWidget onVerify={setAltchaPayload} />
 
               <Button
                 type="submit"

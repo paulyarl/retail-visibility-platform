@@ -24,6 +24,7 @@ export interface SubmissionInput {
   submitterComment?: string;
   sourcePage?: string;
   honeyPot?: string;
+  altcha?: string;
 }
 
 export interface SubmissionResult {

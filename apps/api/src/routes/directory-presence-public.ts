@@ -418,6 +418,13 @@ router.post('/suggestions', async (req: Request, res: Response) => {
       });
     }
 
+    // Intake challenge — ALTCHA proof-of-work (math accepted during the
+    // transition window). Additive to the service-layer honeypot + rate limiting.
+    const { verifyIntakeChallenge } = await import('../services/AltchaService');
+    if (!(await verifyIntakeChallenge(req.body))) {
+      return res.status(400).json({ error: 'captcha_failed', message: 'Verification failed. Please try again.' });
+    }
+
     const forwarded = req.headers['x-forwarded-for'] as string | undefined;
     const submitterIp = forwarded || req.socket?.remoteAddress || (req as any).ip;
 
@@ -463,6 +470,14 @@ router.post('/submissions', optionalCustomerAuth, async (req: Request, res: Resp
         error: 'invalid_input',
         issues: parse.error.flatten().fieldErrors,
       });
+    }
+
+    // Intake challenge — ALTCHA proof-of-work (math accepted during the
+    // transition window). Additive to the service-layer honeypot + rate
+    // limiting; required because the pending path sends verification emails.
+    const { verifyIntakeChallenge } = await import('../services/AltchaService');
+    if (!(await verifyIntakeChallenge(req.body))) {
+      return res.status(400).json({ error: 'captcha_failed', message: 'Verification failed. Please try again.' });
     }
 
     const customer = (req as any).customer;
