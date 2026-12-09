@@ -92,10 +92,10 @@ export default function BillingStatementsPage({ params }: { params: Promise<{ te
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'available': return 'green';
-      case 'draft': return 'gray';
-      case 'paid': return 'blue';
-      default: return 'gray';
+      case 'available': return 'green.8';
+      case 'draft': return 'gray.7';
+      case 'paid': return 'blue.8';
+      default: return 'gray.7';
     }
   };
 
@@ -244,7 +244,7 @@ export default function BillingStatementsPage({ params }: { params: Promise<{ te
         <Card>
           <div className="text-center">
             <Text size="xs" c="dimmed">Available</Text>
-            <Text size="lg" fw={500} c="green">
+            <Text size="lg" fw={500} c="green.8">
               {statements.filter(s => s.status === 'available').length}
             </Text>
           </div>
@@ -456,7 +456,7 @@ export default function BillingStatementsPage({ params }: { params: Promise<{ te
               <Text size="sm">Statement is being prepared</Text>
             </div>
             <div className="p-3 bg-green-50 rounded-lg">
-              <Text fw={500} c="green" mb="1">Paid</Text>
+              <Text fw={500} c="green.8" mb="1">Paid</Text>
               <Text size="sm">Statement has been paid</Text>
             </div>
           </div>
