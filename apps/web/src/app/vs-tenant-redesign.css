@@ -93,8 +93,8 @@
 /* ─── Dashboard ────────────────────────────────────────────────────────── */
 
 /* KPI figures use tabular mono so digits align across cards. */
-.vs-tenant-dashboard .text-2xl.font-bold,
-.vs-tenant-dashboard [class*="text-2xl"][class*="font-bold"] {
+.vs-tenant-dashboard .text-2xl.font-bold:not(h1):not(h2):not(h3):not(h4):not(h5),
+.vs-tenant-dashboard [class*="text-2xl"][class*="font-bold"]:not(h1):not(h2):not(h3):not(h4):not(h5) {
   font-family: var(--vs-font-mono) !important;
   font-weight: 700 !important;
   letter-spacing: -0.02em;
@@ -180,8 +180,8 @@
 }
 
 /* Figures in stat cards go tabular. */
-.vs-tenant-items [class*="text-2xl"][class*="font-bold"],
-.vs-tenant-items [class*="text-xl"][class*="font-bold"] {
+.vs-tenant-items [class*="text-2xl"][class*="font-bold"]:not(h1):not(h2):not(h3):not(h4):not(h5),
+.vs-tenant-items [class*="text-xl"][class*="font-bold"]:not(h1):not(h2):not(h3):not(h4):not(h5) {
   font-family: var(--vs-font-mono) !important;
 }
 

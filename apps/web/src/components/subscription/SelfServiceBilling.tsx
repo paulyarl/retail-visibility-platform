@@ -670,7 +670,7 @@ export function SelfServiceBilling({
                   {isCurrent && (
                     <Badge 
                       color="green" 
-                      variant="filled" 
+                      variant="light" 
                       className="absolute -top-2 left-4"
                     >
                       Current
@@ -680,7 +680,7 @@ export function SelfServiceBilling({
                   {/* Click indicator for non-current tiers */}
                   {!isCurrent && !isDisabled && (
                     <div className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center shadow-lg">
+                      <div className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center shadow-lg">
                         <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                         </svg>
@@ -786,7 +786,7 @@ export function SelfServiceBilling({
                   {isCurrent && (
                     <Badge 
                       color="green" 
-                      variant="filled" 
+                      variant="light" 
                       className="absolute -top-2 left-4"
                     >
                       Current
@@ -796,7 +796,7 @@ export function SelfServiceBilling({
                   {/* Click indicator for non-current tiers */}
                   {!isCurrent && (
                     <div className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center shadow-lg">
+                      <div className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center shadow-lg">
                         <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                         </svg>
@@ -875,7 +875,7 @@ export function SelfServiceBilling({
                   {isCurrent && (
                     <Badge 
                       color="green" 
-                      variant="filled" 
+                      variant="light" 
                       className="absolute -top-2 left-4"
                     >
                       Current
@@ -885,7 +885,7 @@ export function SelfServiceBilling({
                   {/* Click indicator for non-current tiers */}
                   {!isCurrent && (
                     <div className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center shadow-lg">
+                      <div className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center shadow-lg">
                         <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                         </svg>
