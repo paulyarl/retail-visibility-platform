@@ -4,7 +4,9 @@ import placesBrowsePublicService from '@/services/PlacesBrowsePublicService';
 import PlacesIndexClient from './PlacesIndexClient';
 import PlacesIndexHero from './PlacesIndexHero';
 import PlaceNationalPanel from './PlaceNationalPanel';
+import PlaceProductsProofStrip from './PlaceProductsProofStrip';
 import PlacesIndexDirectory, { type PlacesIndexCityLink } from './PlacesIndexDirectory';
+import type { DirectoryProductItem } from '@/app/directory/products/seo';
 import { PoweredByFooter } from '@/components/PoweredByFooter';
 import { getPlaceCityShelfUrl } from '@/utils/slug';
 import { platformOrigin } from '@/lib/storefront-routing';
@@ -40,18 +42,41 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+async function fetchProofStripProducts(): Promise<DirectoryProductItem[]> {
+  const base =
+    process.env.NEXT_PUBLIC_API_BASE_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    process.env.API_BASE_URL ||
+    process.env.API_URL;
+  if (!base) return [];
+
+  try {
+    const res = await fetch(
+      `${base.replace(/\/+$/, '')}/api/directory/products?inStock=true&limit=8`,
+      { cache: 'no-store' },
+    );
+    if (!res.ok) return [];
+    const json = await res.json();
+    return json?.data?.products || [];
+  } catch {
+    return [];
+  }
+}
+
 export default async function PlacesIndexPage() {
   // National narratives: the location packet (coverage story) plus the roster
   // of national category packets (per-category framing for the cards below).
   // The category shelf is read here too — the header carries its counts and the
   // grid renders from it without waiting on a client fetch.
-  const [national, roster, categories, allPlaces] = await Promise.all([
+  const [national, roster, categories, allPlaces, proofProducts] = await Promise.all([
     placesBrowsePublicService.getLocationEnrichment('__all__', '__all__'),
     placesBrowsePublicService.getNationalCategoryRoster(),
     placesBrowsePublicService.getCategories(),
     // Server-rendered A–Z crawl index (§4.4.2). [] on failure — the page
     // degrades to the category grid rather than erroring.
     placesBrowsePublicService.getAllPlacesResult(),
+    // Live product projection proof — [] on failure, the strip renders nothing.
+    fetchProofStripProducts(),
   ]);
   const coverage = summarizePlaceCoverage(
     allPlaces.places,
@@ -93,6 +118,9 @@ export default async function PlacesIndexPage() {
         description={coverage?.heroDescription}
       />
       {national && <PlaceNationalPanel enrichment={national} liveCoverage={coverage} />}
+      {/* Live projection proof — real products on the map, so prospective
+          merchants see the capability working before they claim. */}
+      <PlaceProductsProofStrip products={proofProducts} />
       <Suspense
         fallback={
           <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center">

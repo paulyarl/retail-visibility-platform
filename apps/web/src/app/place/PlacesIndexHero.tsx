@@ -14,7 +14,7 @@ export default function PlacesIndexHero({
   totalPlaces = 0,
   categoryCount = 0,
   title = 'Places Directory',
-  description = 'Local businesses listed from public information. Browse by category to find places near you. If this is your business, you can claim the listing for free and correct the details in a few minutes.',
+  description = 'Local businesses listed from public information. Browse by category to find places near you. If this is your business, you can claim the listing for free, correct the details in a few minutes, and put your products on the map — on VisibleShelf’s directory and Google Maps.',
 }: {
   totalPlaces?: number;
   categoryCount?: number;

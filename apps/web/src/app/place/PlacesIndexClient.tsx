@@ -186,6 +186,20 @@ export default function PlacesIndexClient({
                 If you own one of these businesses, you can claim the listing for free and
                 correct the details from your dashboard.
               </p>
+              <p className="text-sm text-violet-700 dark:text-violet-300 mt-2">
+                Claiming does more than correct the details: connect your inventory — from
+                Clover POS or your catalog — and your products go on the map, literally.
+                They project onto VisibleShelf's public directory map and product shelves,
+                and onto Google Maps through Google SWIS, so nearby shoppers see what's
+                actually on your shelves.{' '}
+                <Link
+                  href="/directory/products"
+                  className="font-medium text-violet-800 dark:text-violet-200 underline underline-offset-2 hover:text-violet-900 dark:hover:text-violet-100"
+                >
+                  See products already on the map
+                </Link>
+                .
+              </p>
             </div>
           </div>
         </div>
