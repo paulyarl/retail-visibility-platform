@@ -374,7 +374,9 @@ export default function LastViewed({
 
               return (products.length > 0) && (
                 <div>
+                  {entityType === 'all' && (
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Recently Viewed Products</h3>
+                )}
                   <div className="space-y-6">
                     {productTypeOrder.map(pt => {
                       const group = grouped[pt];
@@ -586,7 +588,9 @@ export default function LastViewed({
               const stores = items.filter(item => item.type === 'store');
               return stores.length > 0 && (
                 <div>
+                  {entityType === 'all' && (
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Recently Viewed Stores</h3>
+                )}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {stores.map((item, index) => {
                       const storeData = item.data as LastViewedStore;

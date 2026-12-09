@@ -967,7 +967,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
         </div>
 
         {/* Recently Viewed Products */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${productLayout === 'classic' ? 'vs-classic' : ''}`}>
           {productOptFlags?.showsRecentlyViewed !== false && (
             <LastViewed
               title="Recently Viewed Products"
