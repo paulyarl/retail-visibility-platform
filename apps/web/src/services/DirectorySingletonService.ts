@@ -543,6 +543,54 @@ class DirectorySingletonService extends PublicApiSingleton {
   }
 
   /**
+   * Get paginated, filterable, searchable public product projections
+   */
+  async getDirectoryProducts(filters: {
+    q?: string;
+    category?: string;
+    city?: string;
+    state?: string;
+    inStock?: boolean;
+    sort?: 'featured' | 'price_asc' | 'price_desc' | 'newest';
+    page?: number;
+    limit?: number;
+  } = {}): Promise<{
+    products: any[];
+    pagination: { page: number; limit: number; totalItems: number; totalPages: number };
+  }> {
+    const params = new URLSearchParams();
+    if (filters.q) params.append('q', filters.q);
+    if (filters.category) params.append('category', filters.category);
+    if (filters.city) params.append('city', filters.city);
+    if (filters.state) params.append('state', filters.state);
+    if (filters.inStock) params.append('inStock', 'true');
+    if (filters.sort) params.append('sort', filters.sort);
+    if (filters.page) params.append('page', String(filters.page));
+    params.append('limit', String(filters.limit || 24));
+
+    const response = await super.makeDefaultRequest<any>(
+      `/api/directory/products?${params.toString()}`,
+      {},
+      `directory-products-${params.toString()}`,
+      this.CACHE_TTL_MEDIUM
+    );
+
+    if (!response.success) {
+      clientLogger.error('[DirectorySingletonService] Failed to get directory products:', { detail: response.error });
+      return {
+        products: [],
+        pagination: { page: 1, limit: filters.limit || 24, totalItems: 0, totalPages: 1 },
+      };
+    }
+
+    const payload = response.data?.data ?? response.data ?? {};
+    return {
+      products: payload.products || [],
+      pagination: payload.pagination || { page: 1, limit: filters.limit || 24, totalItems: 0, totalPages: 1 },
+    };
+  }
+
+  /**
    * Get all available locations
    * Now tenant-aware to prevent cross-tenant contamination
    */

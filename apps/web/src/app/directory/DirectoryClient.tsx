@@ -592,6 +592,13 @@ export default function DirectoryClient() {
               </div>
 
               {/* View Toggle */}
+              <div className="flex items-center gap-3">
+                <Link
+                  href="/directory/products"
+                  className="text-sm font-medium text-blue-600 hover:underline whitespace-nowrap"
+                >
+                  Browse Products
+                </Link>
               <div className="flex items-center gap-2 bg-white dark:bg-neutral-800 rounded-lg p-1 border border-neutral-200 dark:border-neutral-700">
                 <button
                   onClick={() => handleViewModeChange('grid')}
@@ -623,6 +630,7 @@ export default function DirectoryClient() {
                   <Map className="w-4 h-4" />
                   <span className="hidden sm:inline">Map</span>
                 </button>
+              </div>
               </div>
             </div>
           )}

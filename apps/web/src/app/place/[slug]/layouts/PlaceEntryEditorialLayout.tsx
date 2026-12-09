@@ -319,6 +319,15 @@ export default function PlaceEntryEditorialLayout({
                 <div className="bg-neutral-50 rounded-xl p-6">
                   <h3 className="text-lg font-semibold text-neutral-900 mb-4">Location</h3>
                   <GoogleMapEmbed address={listing.address} />
+                  {listing.listingOrigin === 'directory_seed' && (
+                    <p className="mt-3 text-xs text-neutral-600 leading-relaxed">
+                      Today this map pin only shows your address. Claim your listing and connect Clover POS or your catalog to put your products on the map—on{' '}
+                      <Link href="/directory?view=map" className="text-blue-600 hover:underline font-medium">
+                        VisibleShelf&apos;s directory map
+                      </Link>{' '}
+                      and Google Maps (SWIS).
+                    </p>
+                  )}
                 </div>
               )}
 

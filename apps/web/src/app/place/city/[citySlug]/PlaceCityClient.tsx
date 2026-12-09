@@ -2,9 +2,12 @@
 
 import { Fragment, useEffect, useMemo, useState, useCallback } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import {
   MapPin,
+  Map,
+  List,
   Phone,
   ArrowLeft,
   ArrowRight,
@@ -83,6 +86,11 @@ class PlacesCityService extends PublicApiSingleton {
   }
 }
 
+const DirectoryMapGoogle = dynamic(() => import('@/components/directory/DirectoryMapGoogle'), {
+  ssr: false,
+  loading: () => <div className="w-full h-[500px] bg-neutral-100 rounded-xl flex items-center justify-center text-sm text-neutral-500">Loading map...</div>,
+});
+
 const cityService = PlacesCityService.getInstance();
 
 interface PlaceCityClientProps {
@@ -101,6 +109,7 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
 
   const sort = searchParams.get('sort') || 'name';
   const page = parseInt(searchParams.get('page') || '1');
+  const viewMode = searchParams.get('view') === 'map' ? 'map' : 'list';
 
   const [data, setData] = useState<CityResponse | null>(initialData ?? null);
   const [loading, setLoading] = useState(!initialData);
@@ -196,19 +205,70 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
           </div>
         ) : (
           <>
-            {/* Sort */}
-            <div className="flex items-center gap-3 mb-6">
-              <span className="text-sm text-neutral-500">Sort:</span>
-              <select
-                value={sort}
-                onChange={(e) => updateParam('sort', e.target.value)}
-                className="px-3 py-2 border border-neutral-300 rounded-lg text-sm bg-white"
-              >
-                <option value="name">Name (A-Z)</option>
-                <option value="recent">Recently Added</option>
-                <option value="snap">SNAP/EBT First</option>
-              </select>
+            {/* Sort & View Toggle */}
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-neutral-500">Sort:</span>
+                <select
+                  value={sort}
+                  onChange={(e) => updateParam('sort', e.target.value)}
+                  className="px-3 py-2 border border-neutral-300 rounded-lg text-sm bg-white"
+                >
+                  <option value="name">Name (A-Z)</option>
+                  <option value="recent">Recently Added</option>
+                  <option value="snap">SNAP/EBT First</option>
+                </select>
+              </div>
+              <div className="inline-flex rounded-lg border border-neutral-300 bg-white p-0.5">
+                <button
+                  type="button"
+                  onClick={() => updateParam('view', '')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                    viewMode === 'list'
+                      ? 'bg-neutral-900 text-white'
+                      : 'text-neutral-600 hover:text-neutral-900'
+                  }`}
+                >
+                  <List className="w-4 h-4" />
+                  Shelves
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateParam('view', 'map')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                    viewMode === 'map'
+                      ? 'bg-neutral-900 text-white'
+                      : 'text-neutral-600 hover:text-neutral-900'
+                  }`}
+                >
+                  <Map className="w-4 h-4" />
+                  Product Map
+                </button>
+              </div>
             </div>
+
+            {viewMode === 'map' ? (
+              <div className="mb-10 space-y-4">
+                <div className="rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-950 flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    Connected stores in {data.city} project live products directly on this map. Claim your listing and connect Clover POS or your catalog to project yours.
+                  </span>
+                  <Link href="/place/about" className="font-semibold text-violet-700 hover:underline whitespace-nowrap">
+                    See how it works
+                  </Link>
+                </div>
+                <DirectoryMapGoogle
+                  listings={[]}
+                  useMapEndpoint={true}
+                  shelfRef={`place/city/${citySlug}`}
+                  filters={{
+                    city: data.city,
+                    state: data.state || undefined,
+                  }}
+                />
+              </div>
+            ) : (
+              <>
 
             {/* Shelf quick-nav — collapsed by default. The shelf list grows
                 with the directory's category vocabulary (a city can carry
@@ -345,6 +405,8 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
                   </button>
                 )}
               </div>
+            )}
+              </>
             )}
           </>
         )}

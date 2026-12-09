@@ -47,7 +47,19 @@ declare global {
   }
 }
 
-interface DirectoryListing {
+export interface MapProductPreview {
+  id: string;
+  name: string;
+  priceCents: number;
+  salePriceCents?: number | null;
+  currency?: string;
+  imageUrl?: string | null;
+  inStock?: boolean;
+  brand?: string | null;
+  productSlug?: string | null;
+}
+
+export interface DirectoryMapListing {
   id: string;
   businessName: string;
   slug: string;
@@ -64,7 +76,129 @@ interface DirectoryListing {
   isPromoted?: boolean;
   promotionTier?: string;
   subscriptionTier?: string;
+  products?: MapProductPreview[];
+  isUnclaimedSeed?: boolean;
+  claimUrl?: string;
 }
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatMapPrice(priceCents: number, currency = 'USD'): string {
+  const amount = (priceCents || 0) / 100;
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: currency.trim() || 'USD',
+    }).format(amount);
+  } catch {
+    return `$${amount.toFixed(2)}`;
+  }
+}
+
+export function buildMapInfoWindowHtml(listing: DirectoryMapListing, entryHref: string): string {
+  const isPromoted = Boolean(listing.isPromoted && listing.promotionTier);
+  const products = Array.isArray(listing.products) ? listing.products.slice(0, 3) : [];
+  const safeName = escapeHtml(listing.businessName);
+  const safeHref = escapeHtml(entryHref);
+  const cityState = [listing.city, listing.state].filter(Boolean).join(', ');
+
+  const productsHtml = products.length > 0
+    ? `
+      <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid #e5e7eb;">
+        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #059669; margin-bottom: 6px;">
+          On the shelf
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          ${products.map((product) => {
+            const effectiveCents = product.salePriceCents != null && product.salePriceCents > 0
+              ? product.salePriceCents
+              : product.priceCents;
+            const priceLabel = formatMapPrice(effectiveCents, product.currency || 'USD');
+            const safeProductName = escapeHtml(product.name);
+            const safeImage = product.imageUrl ? escapeHtml(product.imageUrl) : '';
+            return `
+              <div style="display: flex; align-items: center; gap: 8px; padding: 4px 6px; background: #f9fafb; border-radius: 6px; border: 1px solid #f3f4f6;">
+                ${safeImage ? `<img src="${safeImage}" alt="${safeProductName}" style="width: 32px; height: 32px; object-fit: cover; border-radius: 4px; flex-shrink: 0;" />` : ''}
+                <div style="min-width: 0; flex: 1;">
+                  <div style="font-size: 12px; font-weight: 600; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    ${safeProductName}
+                  </div>
+                  <div style="font-size: 11px; color: #4b5563;">
+                    <span style="font-weight: 600; color: #111827;">${escapeHtml(priceLabel)}</span>
+                    ${product.inStock ? ' · <span style="color: #059669;">In stock</span>' : ''}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `
+    : listing.isUnclaimedSeed
+      ? `
+        <div style="margin-top: 8px; padding: 8px; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 6px; font-size: 12px; color: #4c1d95;">
+          Unclaimed listing — connect Clover POS or catalog to project products here.
+        </div>
+      `
+      : '';
+
+  const ctaLabel = listing.isUnclaimedSeed ? 'View Listing' : 'View Store';
+  const claimLinkHtml = listing.isUnclaimedSeed && listing.claimUrl
+    ? `<a href="${escapeHtml(listing.claimUrl)}" style="display: inline-block; margin-top: 8px; margin-left: 6px; padding: 6px 10px; background: #7c3aed; color: white; text-decoration: none; border-radius: 6px; font-size: 13px; font-weight: 500;">Claim</a>`
+    : '';
+
+  return `
+    <div style="padding: 12px; max-width: 280px; ${isPromoted ? 'border-left: 4px solid #f59e0b;' : ''}">
+      ${isPromoted ? `
+        <div style="display: inline-block; padding: 2px 8px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; font-size: 11px; font-weight: 700; border-radius: 12px; margin-bottom: 8px;">
+          Sponsored
+        </div>
+      ` : ''}
+      <h3 style="margin: 0 0 6px 0; font-size: 15px; font-weight: 600; color: #111;">
+        ${safeName}
+      </h3>
+      ${listing.address ? `
+        <p style="margin: 2px 0; font-size: 13px; color: #666;">
+          ${escapeHtml(listing.address)}
+        </p>
+      ` : ''}
+      ${cityState ? `
+        <p style="margin: 2px 0; font-size: 13px; color: #666;">
+          ${escapeHtml(cityState)}
+        </p>
+      ` : ''}
+      ${listing.ratingAvg > 0 ? `
+        <p style="margin: 6px 0 2px 0; font-size: 13px; color: #666;">
+          ${listing.ratingAvg.toFixed(1)} rating
+        </p>
+      ` : ''}
+      ${Number(listing.productCount) > 0 ? `
+        <p style="margin: 4px 0 0 0; font-size: 12px; color: #4b5563;">
+          ${escapeHtml(String(listing.productCount))} products listed
+        </p>
+      ` : ''}
+      ${productsHtml}
+      <div>
+        <a 
+          href="${safeHref}" 
+          style="display: inline-block; margin-top: 8px; padding: 6px 12px; background: #2563eb; color: white; text-decoration: none; border-radius: 6px; font-size: 13px; font-weight: 500;"
+        >
+          ${ctaLabel}
+        </a>
+        ${claimLinkHtml}
+      </div>
+    </div>
+  `;
+}
+
+type DirectoryListing = DirectoryMapListing;
 
 interface DirectoryMapGoogleProps {
   listings: DirectoryListing[];
@@ -330,44 +464,7 @@ export default function DirectoryMapGoogle({
       const entryHref = shelfRef
         ? `${listingUrl}${listingUrl.includes('?') ? '&' : '?'}shelf=${encodeURIComponent(shelfRef)}`
         : listingUrl;
-      const infoContent = `
-        <div style="padding: 12px; max-width: 250px; ${isPromoted ? 'border-left: 4px solid #f59e0b;' : ''}">
-          ${isPromoted ? `
-            <div style="display: inline-block; padding: 2px 8px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; font-size: 11px; font-weight: 700; border-radius: 12px; margin-bottom: 8px;">
-              Sponsored
-            </div>
-          ` : ''}
-          <h3 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 600; color: #111;">
-            ${listing.businessName}
-          </h3>
-          ${listing.address ? `
-            <p style="margin: 4px 0; font-size: 14px; color: #666;">
-              ${listing.address}
-            </p>
-          ` : ''}
-          ${listing.city || listing.state ? `
-            <p style="margin: 4px 0; font-size: 14px; color: #666;">
-              ${[listing.city, listing.state].filter(Boolean).join(', ')}
-            </p>
-          ` : ''}
-          ${listing.ratingAvg > 0 ? `
-            <p style="margin: 8px 0 4px 0; font-size: 14px; color: #666;">
-              ${listing.ratingAvg.toFixed(1)} rating
-            </p>
-          ` : ''}
-          ${Number(listing.productCount) > 0 ? `
-            <p style="margin: 4px 0; font-size: 14px; color: #666;">
-              ${listing.productCount} products
-            </p>
-          ` : ''}
-          <a 
-            href="${entryHref}" 
-            style="display: inline-block; margin-top: 8px; padding: 6px 12px; background: #2563eb; color: white; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: 500;"
-          >
-            View Store
-          </a>
-        </div>
-      `;
+      const infoContent = buildMapInfoWindowHtml(listing, entryHref);
 
       // Add click listener to show info window
       marker.addListener('click', () => {

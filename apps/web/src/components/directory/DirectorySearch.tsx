@@ -43,7 +43,7 @@ export default function DirectorySearch() {
           type="text"
           value={searchValue}
           onChange={(e) => setSearchValue(e.target.value)}
-          placeholder="Search stores, categories, locations..."
+          placeholder="Search stores, products, categories, locations..."
           className="w-full pl-12 pr-24 py-3 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base"
         />
         <svg
