@@ -1,0 +1,22 @@
+[
+ {
+  "ratio": 1.19,
+  "text": "Save & Sync to Directory",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(233,236,239)",
+  "bgOn": "BUTTON.mantine-focus-auto.m_77c9d27d.mantine-Button-root",
+  "cls": "mantine-focus-auto m_77c9d27d mantine-Button-root m_87cf2631 mantine-UnstyledButton-root",
+  "tag": "BUTTON",
+  "y": 761
+ },
+ {
+  "ratio": 2.95,
+  "text": "• Pharmacy• Beauty supply store• Cosmetics store",
+  "fg": "rgb(134, 142, 150)",
+  "bg": "rgb(231,243,255)",
+  "bgOn": "DIV.m_e615b15f.mantine-Card-root.m_1b7284a3",
+  "cls": "mantine-focus-auto m_b6d8b162 mantine-Text-root",
+  "tag": "P",
+  "y": 1335
+ }
+]

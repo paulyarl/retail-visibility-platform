@@ -1,0 +1,32 @@
+[
+ {
+  "ratio": 2.89,
+  "text": "POPULAR",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(12,175,80)",
+  "bgOn": "DIV.m_347db0ec.mantine-Badge-root",
+  "cls": "m_347db0ec mantine-Badge-root",
+  "tag": "DIV",
+  "y": 2810
+ },
+ {
+  "ratio": 1.09,
+  "text": "🚀 ENTERPRISE CHAIN MANAGEMENT",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(245,245,245)",
+  "bgOn": "SPAN.inline-flex.items-center.px-2.5",
+  "cls": "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-neutral-100 text-neutral-800 dark:b",
+  "tag": "SPAN",
+  "y": 10305
+ },
+ {
+  "ratio": 2.22,
+  "text": "CHAIN POPULAR",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(0,201,80)",
+  "bgOn": "SPAN.inline-flex.items-center.px-2.5",
+  "cls": "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-gr",
+  "tag": "SPAN",
+  "y": 10878
+ }
+]

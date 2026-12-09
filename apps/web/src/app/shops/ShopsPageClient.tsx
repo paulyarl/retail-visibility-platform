@@ -201,7 +201,7 @@ const TroubleshootingToggle: React.FC<TroubleshootingToggleProps> = ({ tenantId 
 const StatsCard: React.FC<StatsCardProps> = ({ icon, label, value, trend }) => (
   <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
     <div className="flex items-start gap-3">
-      <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-sm flex-shrink-0">
+      <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-600 text-white shadow-sm flex-shrink-0">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
@@ -373,9 +373,8 @@ const ShopCard: React.FC<ShopCardProps> = ({ shop, onShopClick }) => {
                       color="green"
                       variant="light"
                       size="xs"
-                      className="animate-pulse"
                     >
-                      🟢 Open
+                      Open
                     </MantineBadge>
                   );
                 case 'closed':
@@ -384,10 +383,9 @@ const ShopCard: React.FC<ShopCardProps> = ({ shop, onShopClick }) => {
                       color="red"
                       variant="light"
                       size="xs"
-                      className="animate-bounce"
                       title={hoursStatus?.label || 'Closed'}
                     >
-                      🔴 Closed
+                      Closed
                     </MantineBadge>
                   );
                 case 'opening-soon':
@@ -396,10 +394,9 @@ const ShopCard: React.FC<ShopCardProps> = ({ shop, onShopClick }) => {
                       color="blue"
                       variant="filled"
                       size="xs"
-                      className="animate-ping"
                       title={hoursStatus?.label || 'Opening soon'}
                     >
-                      🟡 Opening
+                      Opening
                     </MantineBadge>
                   );
                 case 'closing-soon':
@@ -408,10 +405,9 @@ const ShopCard: React.FC<ShopCardProps> = ({ shop, onShopClick }) => {
                       color="orange"
                       variant="filled"
                       size="xs"
-                      className="animate-ping"
                       title={hoursStatus?.label || 'Closing soon'}
                     >
-                      🟡 Closing
+                      Closing
                     </MantineBadge>
                   );
                 default:
@@ -797,9 +793,9 @@ export default function ShopsPageClient({ id, searchParams }: { id: string; sear
 
   if (tenantLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
+          <div className="animate-spin motion-reduce:animate-none rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
           <p className="text-gray-600 dark:text-gray-400">Loading shop...</p>
         </div>
       </div>
@@ -809,7 +805,7 @@ export default function ShopsPageClient({ id, searchParams }: { id: string; sear
   // Only show "Shop Not Found" if we have an id but no tenant data
   if (id && (tenantError || !tenantData)) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Shop Not Found</h1>
           <p className="text-gray-600 dark:text-gray-400 mb-6">
@@ -833,7 +829,7 @@ export default function ShopsPageClient({ id, searchParams }: { id: string; sear
   const stats = tenantData?.stats || { totalProducts: 0, totalCategories: 0, totalReviews: 0, averageRating: 0, featuredCount: 0 };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="vs-commerce-shell min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Track shops landing page view */}
       <ShopViewTracker 
         tenantId="shops_landing" 
@@ -853,7 +849,7 @@ export default function ShopsPageClient({ id, searchParams }: { id: string; sear
                   <Store className="h-4 w-4" />
                   Shops
                 </span>
-                <span className="text-gray-400">•</span>
+                <span className="h-4 w-px bg-gray-300" aria-hidden="true" />
                 <Link 
                   href="/shops/directory"
                   className="inline-flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -861,7 +857,7 @@ export default function ShopsPageClient({ id, searchParams }: { id: string; sear
                   <Grid className="h-4 w-4" />
                   Directory
                 </Link>
-                <span className="text-gray-400">•</span>
+                <span className="h-4 w-px bg-gray-300" aria-hidden="true" />
                 <Link 
                   href="/shops/featured"
                   className="inline-flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -869,7 +865,7 @@ export default function ShopsPageClient({ id, searchParams }: { id: string; sear
                   <Sparkles className="h-4 w-4" />
                   Featured
                 </Link>
-                <span className="text-gray-400">•</span>
+                <span className="h-4 w-px bg-gray-300" aria-hidden="true" />
                 <Link 
                   href="/shops/trending"
                   className="inline-flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -959,11 +955,11 @@ export default function ShopsPageClient({ id, searchParams }: { id: string; sear
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Page Header - only show on main shops landing page */}
         {!id && (
-          <div className="bg-gradient-to-r from-blue-100 via-indigo-50 to-purple-50 dark:from-gray-800 dark:via-gray-850 dark:to-gray-900 rounded-xl p-8 mb-8 border border-gray-200 dark:border-gray-700">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-8 mb-8 border border-gray-200 dark:border-gray-700">
             <div className="flex items-center justify-between">
               {/* Column 1: Platform Branding */}
               <div className="flex items-center gap-4">
-                <div className="flex items-center justify-center w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg overflow-hidden">
+                <div className="flex items-center justify-center w-14 h-14 rounded-xl bg-blue-600 text-white shadow-lg overflow-hidden">
                   {platformBranding?.logoUrl ? (
                     <img 
                       src={platformBranding.logoUrl} 
@@ -1185,7 +1181,7 @@ export default function ShopsPageClient({ id, searchParams }: { id: string; sear
           <div className="relative mb-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg">
+                <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-600 text-white shadow-lg">
                   <Store className="w-5 h-5" />
                 </div>
                 
@@ -1230,7 +1226,7 @@ export default function ShopsPageClient({ id, searchParams }: { id: string; sear
               </div>
               
             {/* Gradient border line */}
-            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-900" />
           </div>
 
           <StoreList
@@ -1276,7 +1272,7 @@ export default function ShopsPageClient({ id, searchParams }: { id: string; sear
                 >
                   {loadingMore ? (
                     <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary-600 mr-2"></div>
+                      <div className="animate-spin motion-reduce:animate-none rounded-full h-4 w-4 border-b-2 border-primary-600 mr-2"></div>
                       Loading more...
                     </>
                   ) : (

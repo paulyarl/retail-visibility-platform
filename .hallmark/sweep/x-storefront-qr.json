@@ -1,0 +1,12 @@
+[
+ {
+  "ratio": 2.52,
+  "text": "1024px export",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.rounded-lg.bg-white.border",
+  "cls": "text-xs text-neutral-400",
+  "tag": "SPAN",
+  "y": 733
+ }
+]

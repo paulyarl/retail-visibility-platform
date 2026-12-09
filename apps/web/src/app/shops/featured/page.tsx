@@ -322,9 +322,9 @@ export default function FeaturedProductsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <div className="animate-spin motion-reduce:animate-none rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-gray-600 dark:text-gray-400">Loading featured products...</p>
         </div>
       </div>
@@ -332,9 +332,9 @@ export default function FeaturedProductsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="vs-commerce-shell min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Page Header with horizontal gradient background */}
-      <div className="bg-gradient-to-r from-blue-100 via-indigo-50 to-purple-50 dark:from-gray-800 dark:via-gray-850 dark:to-gray-900 border-b border-gray-200 dark:border-gray-700">
+      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Mobile: Stacked layout, Desktop: Side by side */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
@@ -381,7 +381,7 @@ export default function FeaturedProductsPage() {
               <Store className="h-4 w-4" />
               Shops
             </Link>
-            <span className="text-gray-400">•</span>
+            <span className="h-4 w-px bg-gray-300" aria-hidden="true" />
             <Link 
               href="/shops/directory"
               className="inline-flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -389,12 +389,12 @@ export default function FeaturedProductsPage() {
               <Grid className="h-4 w-4" />
               Directory
             </Link>
-            <span className="text-gray-400">•</span>
+            <span className="h-4 w-px bg-gray-300" aria-hidden="true" />
             <span className="inline-flex items-center gap-1 text-sm text-amber-600 dark:text-amber-400 font-medium">
               <Sparkles className="h-4 w-4" />
               Featured
             </span>
-            <span className="text-gray-400">•</span>
+            <span className="h-4 w-px bg-gray-300" aria-hidden="true" />
             <Link 
               href="/shops/trending"
               className="inline-flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -501,7 +501,6 @@ export default function FeaturedProductsPage() {
                     }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border border-yellow-300 dark:border-yellow-600 hover:bg-yellow-200 dark:hover:bg-yellow-900/50 transition-colors whitespace-nowrap"
                   >
-                    <span>🏆</span>
                     <span>Bestsellers ({data.bucketCounts.bestseller})</span>
                   </button>
                 )}
@@ -515,7 +514,6 @@ export default function FeaturedProductsPage() {
                     }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:bg-gray-200 dark:hover:bg-gray-900/50 transition-colors whitespace-nowrap"
                   >
-                    <span>💨</span>
                     <span>Clearance ({data.bucketCounts.clearance})</span>
                   </button>
                 )}
@@ -529,7 +527,6 @@ export default function FeaturedProductsPage() {
                     }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-600 hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors whitespace-nowrap"
                   >
-                    <span>⭐</span>
                     <span>Featured ({data.bucketCounts.featured})</span>
                   </button>
                 )}
@@ -543,7 +540,6 @@ export default function FeaturedProductsPage() {
                     }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border border-green-300 dark:border-green-600 hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors whitespace-nowrap"
                   >
-                    <span>✨</span>
                     <span>New Arrivals ({data.bucketCounts.new_arrival})</span>
                   </button>
                 )}
@@ -557,7 +553,6 @@ export default function FeaturedProductsPage() {
                     }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 border border-teal-300 dark:border-teal-600 hover:bg-teal-200 dark:hover:bg-teal-900/50 transition-colors whitespace-nowrap"
                   >
-                    <span>👍</span>
                     <span>Recommended ({data.bucketCounts.recommended})</span>
                   </button>
                 )}
@@ -571,7 +566,6 @@ export default function FeaturedProductsPage() {
                     }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 border border-red-300 dark:border-red-600 hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors whitespace-nowrap"
                   >
-                    <span>🏷️</span>
                     <span>Sale Items ({data.bucketCounts.sale})</span>
                   </button>
                 )}
@@ -585,7 +579,6 @@ export default function FeaturedProductsPage() {
                     }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 border border-orange-300 dark:border-orange-600 hover:bg-orange-200 dark:hover:bg-orange-900/50 transition-colors whitespace-nowrap"
                   >
-                    <span>🍂</span>
                     <span>Seasonal ({data.bucketCounts.seasonal})</span>
                   </button>
                 )}
@@ -599,7 +592,6 @@ export default function FeaturedProductsPage() {
                     }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-600 hover:bg-amber-200 dark:hover:bg-amber-900/50 transition-colors whitespace-nowrap"
                   >
-                    <span>🔥</span>
                     <span>Staff Picks ({data.bucketCounts.staff_pick})</span>
                   </button>
                 )}
@@ -613,7 +605,6 @@ export default function FeaturedProductsPage() {
                     }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 border border-cyan-300 dark:border-cyan-600 hover:bg-cyan-200 dark:hover:bg-cyan-900/50 transition-colors whitespace-nowrap"
                   >
-                    <span>🎯</span>
                     <span>Staff Selections ({data.bucketCounts.store_selection})</span>
                   </button>
                 )}
@@ -627,7 +618,6 @@ export default function FeaturedProductsPage() {
                     }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-600 hover:bg-rose-200 dark:hover:bg-rose-900/50 transition-colors whitespace-nowrap"
                   >
-                    <span>📈</span>
                     <span>Trending ({data.bucketCounts.trending})</span>
                   </button>
                 )}
@@ -927,7 +917,7 @@ export default function FeaturedProductsPage() {
           })
         ) : (
           <div className="text-center py-12">
-            <div className="text-6xl mb-4">🔍</div>
+            <Search className="w-12 h-12 text-gray-400 mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
               Loading featured products...
             </h3>
@@ -940,7 +930,7 @@ export default function FeaturedProductsPage() {
         {/* No Results */}
         {data && data.totalCount === 0 && (
           <div className="text-center py-12">
-            <div className="text-6xl mb-4">🔍</div>
+            <Search className="w-12 h-12 text-gray-400 mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
               No featured products found
             </h3>

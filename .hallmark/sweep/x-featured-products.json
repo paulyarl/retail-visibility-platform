@@ -1,0 +1,12 @@
+[
+ {
+  "ratio": 2.89,
+  "text": "PAUSED",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(255,105,0)",
+  "bgOn": "SPAN.inline-flex.items-center.gap-1",
+  "cls": "inline-flex items-center gap-1 px-2 py-1 bg-orange-500 text-white text-xs font-bold rounded-full",
+  "tag": "SPAN",
+  "y": 915
+ }
+]

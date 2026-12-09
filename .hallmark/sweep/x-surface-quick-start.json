@@ -1,0 +1,12 @@
+[
+ {
+  "ratio": 2.22,
+  "text": "RECOMMENDED",
+  "fg": "rgb(255, 255, 255)",
+  "bg": "rgb(0,201,80)",
+  "bgOn": "DIV.absolute.-top-3.right-4",
+  "cls": "absolute -top-3 right-4 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full",
+  "tag": "DIV",
+  "y": 322
+ }
+]

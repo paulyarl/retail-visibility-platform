@@ -1,0 +1,252 @@
+[
+ {
+  "ratio": 2.6,
+  "text": "lpc_ULCW-PHYS-SHIP-PUBL-AHUQ_clothing_pid-ULCW-79au4s1v_ec424367",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 402
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_ULCW-PHYS-SHIP-PUBL-UMR2_flour_pid-ULCW-fu17jui0_610f3bcc",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 467
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_ULCW-PHYS-SHIP-PUBL-D5BN_flour_pid-ULCW-7dk8i0un_53a6d11a",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 532
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_ULCW-PHYS-SHIP-PUBL-KXXW_flour_pid-ULCW-0yq50c0e_b2fc0f93",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 597
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1767098488111_clothing_sid-jw2g3ftw_2c5aeeae",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 662
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1767098488110_mens-shirts_sid-qiazuxmt_43b41177",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 727
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1767098488109_dresses_sid-oivzdbsv_38973090",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 792
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1767098488108_womens-bottoms_sid-6u6x0h4d_3dc185c8",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 857
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1767098488107_clothing_sid-drlxx2i3_55d7650d",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 922
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1767073877368_electrical_sid-fu5vgmp4_e6a94193",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 987
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1767073877367_paint-supplies_sid-m2iyofss_5ffd42cd",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 1052
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1767073877366_fasteners-hardware_sid-glqiaxzy_f9cbd4e1",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 1117
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1767073877365_power-tools_sid-67u8q4qb_bf8b93bd",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 1182
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1767073877364_juggling_sid-0f9yej5n_48f79ca6",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 1247
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1766440209121_kids-crafts_sid-071div8t_d9d0fa25",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 1312
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1766440209120_cameras-and-optics_sid-ytgf3vv5_fb0710e9",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 1377
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1766440209119_sewing-fabric_sid-dqnqesl8_73dc063a",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 1442
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1766440209118_sewing-fabric_sid-9e1blp8r_08d0e5e9",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 1507
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1766440209117_skincare_sid-4nl3dsk5_078e99dd",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 1572
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1766440209116_craft-supplies_sid-sv5spaa6_33e62510",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 1637
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1766440209115_live-animals_sid-5xpfo6fd_1d114bc7",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 1702
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1766440209114_drawing-painting_sid-c48mz81p_a66aa4e6",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 1767
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1766440209113_cameras-and-optics_sid-pp2p91fy_5de236a8",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 1832
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1766440209112_drawing-painting_sid-1ekcngy9_e7680bc1",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 1897
+ },
+ {
+  "ratio": 2.6,
+  "text": "lpc_qsid-1766439434279_mens-grooming_sid-8yzxnkh8_42072d98",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.rounded-lg.border",
+  "cls": "text-xs text-gray-400 truncate",
+  "tag": "P",
+  "y": 1962
+ }
+]

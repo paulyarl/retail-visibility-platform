@@ -199,7 +199,7 @@ function ShopProfileHeader({ shop, shopData, businessHours, optFlags }: {
   // Check if shop data exists and is valid
   if (!shop || !shop.success || !shopData || !shopData.id) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <Store className="h-16 w-16 text-gray-400 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Shop Not Found</h1>
@@ -216,9 +216,9 @@ function ShopProfileHeader({ shop, shopData, businessHours, optFlags }: {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="vs-commerce-shell min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Page Header with horizontal gradient background */}
-      <div className="bg-gradient-to-r from-blue-100 via-indigo-50 to-purple-50 dark:from-gray-800 dark:via-gray-850 dark:to-gray-900 border-b border-gray-200 dark:border-gray-700">
+      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div className="container mx-auto px-4 py-6">
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
             {/* Column 1: Shop Logo and Details */}
@@ -593,7 +593,7 @@ export default function ShopProfileClient({
   // Check if shop data exists and is valid
   if (!shop || !shop.success || !shopData || !shopData.id) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <Store className="h-16 w-16 text-gray-400 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Shop Not Found</h1>
@@ -612,7 +612,7 @@ export default function ShopProfileClient({
   const { status: hoursStatus } = useStoreStatus(shopData.id, true); // Public scope
   
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="vs-commerce-shell min-h-screen bg-gray-50">
       {/* Track shop page view */}
       <ShopViewTracker 
         tenantId={shopData.id} 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
 import { MarketingOpsNavShell } from '@/components/marketing-ops/MarketingOpsPageShell';
@@ -18,6 +18,8 @@ export const dynamic = 'force-dynamic';
 function AnnounceQueueContent() {
   const [rows, setRows] = useState<DirectoryAnnounceQueueRow[]>([]);
   const [queueState, setQueueState] = useState<'pending' | 'announced' | 'all'>('pending');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [marketFilter, setMarketFilter] = useState<string>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -41,6 +43,39 @@ function AnnounceQueueContent() {
   useEffect(() => {
     fetchQueue();
   }, [fetchQueue]);
+
+  const categories = useMemo(
+    () =>
+      Array.from(new Set(rows.map((r) => r.category).filter(Boolean))).sort((a, b) =>
+        a.localeCompare(b),
+      ),
+    [rows],
+  );
+
+  const markets = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          rows
+            .map((r) => (r.city && r.state ? `${r.city}, ${r.state}` : r.city || r.state || ''))
+            .filter(Boolean),
+        ),
+      ).sort((a, b) => a.localeCompare(b)),
+    [rows],
+  );
+
+  const filteredRows = useMemo(
+    () =>
+      rows.filter((r) => {
+        if (categoryFilter !== 'all' && r.category !== categoryFilter) return false;
+        const market = r.city && r.state ? `${r.city}, ${r.state}` : r.city || r.state || '';
+        if (marketFilter !== 'all' && market !== marketFilter) return false;
+        return true;
+      }),
+    [rows, categoryFilter, marketFilter],
+  );
+
+  const isFiltered = categoryFilter !== 'all' || marketFilter !== 'all';
 
   const handleMarkAnnounced = async (row: DirectoryAnnounceQueueRow) => {
     setBusySeedId(row.seedId);
@@ -121,11 +156,49 @@ function AnnounceQueueContent() {
               </button>
             ))}
           </div>
+          <select
+            aria-label="Filter by category"
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200"
+          >
+            <option value="all">All categories</option>
+            {categories.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter by market"
+            value={marketFilter}
+            onChange={(e) => setMarketFilter(e.target.value)}
+            className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200"
+          >
+            <option value="all">All markets</option>
+            {markets.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+          {isFiltered && (
+            <button
+              type="button"
+              onClick={() => {
+                setCategoryFilter('all');
+                setMarketFilter('all');
+              }}
+              className="text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+            >
+              Clear filters
+            </button>
+          )}
           <p className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
             <List className="w-4 h-4" />
             {loading
               ? 'Loading…'
-              : `${rows.length} ${
+              : `${filteredRows.length}${isFiltered ? ` of ${rows.length}` : ''} ${
                   queueState === 'pending'
                     ? 'awaiting announce'
                     : queueState === 'announced'
@@ -151,7 +224,7 @@ function AnnounceQueueContent() {
         </div>
       ) : (
         <AnnounceQueueTable
-          rows={rows}
+          rows={filteredRows}
           busySeedId={busySeedId}
           onMarkAnnounced={handleMarkAnnounced}
           onLogAnnounce={(row) => setLogRow(row)}

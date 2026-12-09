@@ -1,0 +1,22 @@
+[
+ {
+  "ratio": 1.29,
+  "text": "Yours",
+  "fg": "lab(37.4616 -36.7971 22.9692)",
+  "bg": "rgb(152,16,250)",
+  "bgOn": "SPAN.inline-flex.items-center.px-2.5",
+  "cls": "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-gr",
+  "tag": "SPAN",
+  "y": 1373
+ },
+ {
+  "ratio": 2.16,
+  "text": "Available",
+  "fg": "lab(37.4616 -36.7971 22.9692)",
+  "bg": "rgb(22,163,74)",
+  "bgOn": "SPAN.inline-flex.items-center.px-2.5",
+  "cls": "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-gr",
+  "tag": "SPAN",
+  "y": 1461
+ }
+]

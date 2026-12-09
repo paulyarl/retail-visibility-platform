@@ -170,6 +170,17 @@
   min-height: 44px;
 }
 
+.vs-commerce-shell *:focus-visible {
+  outline: 2px solid var(--vs-c-blue) !important;
+  outline-offset: 2px !important;
+}
+
+.vs-commerce-shell a.inline-flex,
+.vs-commerce-shell button.text-sm {
+  white-space: nowrap;
+  min-height: 36px;
+}
+
 .vs-commerce-shell button.text-blue-600 {
   min-height: 36px;
   display: inline-flex;

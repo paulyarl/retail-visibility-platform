@@ -1,0 +1,22 @@
+[
+ {
+  "ratio": 2.6,
+  "text": "0 locations",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.dark:bg-gray-900.rounded-2xl",
+  "cls": "text-xs text-gray-400 mt-2",
+  "tag": "P",
+  "y": 363
+ },
+ {
+  "ratio": 2.6,
+  "text": "3 locations",
+  "fg": "lab(65.9269 -0.832707 -8.17473)",
+  "bg": "rgb(255,255,255)",
+  "bgOn": "DIV.bg-white.dark:bg-gray-900.rounded-2xl",
+  "cls": "text-xs text-gray-400 mt-2",
+  "tag": "P",
+  "y": 363
+ }
+]

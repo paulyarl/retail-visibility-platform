@@ -107,7 +107,7 @@ function TrendingShopsPageContent() {
 
   if (loading && !shops) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 flex items-center justify-center">
         <LoadingSpinner size="lg" />
       </div>
     );
@@ -115,7 +115,7 @@ function TrendingShopsPageContent() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 flex items-center justify-center">
         <ErrorMessage 
           title="Error Loading Trending Shops"
           message="We couldn't load the trending shops. Please try again later."
@@ -126,7 +126,7 @@ function TrendingShopsPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="vs-commerce-shell min-h-screen bg-gray-50">
       <ShopViewTracker 
         tenantId="trending-page"
         shopName="Trending Shops"
@@ -134,7 +134,7 @@ function TrendingShopsPageContent() {
         pageType="shop_directory"
       />
 {/* Page Header with horizontal gradient background */}
-      <div className="bg-gradient-to-r from-blue-100 via-indigo-50 to-purple-50 dark:from-gray-800 dark:via-gray-850 dark:to-gray-900 border-b border-gray-200 dark:border-gray-700">
+      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Mobile: Stacked layout, Desktop: Side by side */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
@@ -165,7 +165,7 @@ function TrendingShopsPageContent() {
             <div className="text-right">
                <div className="flex items-end space-x-2">
               <h1 className="text-2xl font-bold text-gray-900">Trending Shops</h1>
-              <Badge variant="filled" color="red" size="lg">
+              <Badge variant="filled" color="red" size="lg" className="!bg-red-700 !text-white">
                 Hot
               </Badge>
             </div>
@@ -187,7 +187,7 @@ function TrendingShopsPageContent() {
               className="inline-flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
             >
               <Store className="h-4 w-4" />
-              Shops<span className="text-gray-400">•</span>
+              Shops<span className="h-4 w-px bg-gray-300" aria-hidden="true" />
             </Link>
             
             <Link 
@@ -195,7 +195,7 @@ function TrendingShopsPageContent() {
               className="inline-flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
             >
               <Grid className="h-4 w-4" />
-              Directory<span className="text-gray-400">•</span>
+              Directory<span className="h-4 w-px bg-gray-300" aria-hidden="true" />
             </Link>
             
             <Link 
@@ -203,7 +203,7 @@ function TrendingShopsPageContent() {
               className="inline-flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
             >
               <Sparkles className="h-4 w-4" />
-              Featured<span className="text-gray-400">•</span>
+              Featured<span className="h-4 w-px bg-gray-300" aria-hidden="true" />
             </Link>
             
             <span className="inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 font-medium">
@@ -345,7 +345,7 @@ function TrendingShopsPageContent() {
 export default function TrendingShopsPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="vs-commerce-shell min-h-screen bg-gray-50 flex items-center justify-center">
         <LoadingSpinner size="lg" />
       </div>
     }>
