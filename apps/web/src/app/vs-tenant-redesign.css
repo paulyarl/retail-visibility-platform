@@ -299,6 +299,43 @@
   background: var(--vs-t-canvas) !important;
 }
 
+/* ─── Broad tenant content conversion ──────────────────────────────────────
+   Every page inside the tenant shell inherits the control-room treatment:
+   quiet canvas, flattened panels, squared radii, no decorative gradients.
+   Page-specific surfaces refine further inside their own hooks. */
+
+.vs-tenant-shell main {
+  background: var(--vs-t-canvas);
+}
+
+/* Panels: consistent app radius, hairline-first edges, calmer shadows. */
+.vs-tenant-shell main .rounded-2xl,
+.vs-tenant-shell main .rounded-xl {
+  border-radius: var(--vs-t-radius) !important;
+}
+.vs-tenant-shell main .shadow-xl,
+.vs-tenant-shell main .shadow-2xl {
+  box-shadow: 0 1px 2px var(--vs-t-row-hover) !important;
+}
+
+/* Decorative gradient fills on panels/cards flatten to white; brand moments
+   (the customer-facing assistant preview) are scoped inside their own widgets
+   and intentionally untouched. */
+.vs-tenant-shell main .bg-gradient-to-br,
+.vs-tenant-shell main .bg-gradient-to-r,
+.vs-tenant-shell main .bg-gradient-to-l,
+.vs-tenant-shell main .bg-gradient-to-t {
+  background-image: none !important;
+}
+
+/* Tabular figures for numeric emphasis across tenant surfaces. */
+.vs-tenant-shell main .text-2xl.font-bold,
+.vs-tenant-shell main .text-3xl.font-bold {
+  font-family: var(--vs-t-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vs-tenant-shell *,
   .vs-tenant-dashboard *,
