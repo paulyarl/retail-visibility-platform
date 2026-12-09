@@ -268,19 +268,19 @@ export default function SlugPatternSelector({
                       </code>
                       
                       {isRecommended && (
-                        <Badge variant="default" className="text-xs bg-blue-600">
+                        <Badge variant="default" className="text-xs bg-blue-100 text-blue-900">
                           <Sparkles className="h-3 w-3 mr-1" />
                           Recommended
                         </Badge>
                       )}
                       
                       {isOwnSlug ? (
-                        <Badge variant="success" className="text-xs bg-purple-600">
+                        <Badge variant="success" className="text-xs bg-purple-100 text-purple-800">
                           <Check className="h-3 w-3 mr-1" />
                           Yours
                         </Badge>
                       ) : pattern.isAvailable ? (
-                        <Badge variant="success" className="text-xs bg-green-600">
+                        <Badge variant="success" className="text-xs bg-green-100 text-green-800">
                           <Check className="h-3 w-3 mr-1" />
                           Available
                         </Badge>
@@ -337,12 +337,12 @@ export default function SlugPatternSelector({
                 )}
                 {customStatus.state === 'available' && (
                   customStatus.own ? (
-                    <Badge variant="success" className="text-xs bg-purple-600">
+                    <Badge variant="success" className="text-xs bg-purple-100 text-purple-800">
                       <Check className="h-3 w-3 mr-1" />
                       Yours
                     </Badge>
                   ) : (
-                    <Badge variant="success" className="text-xs bg-green-600">
+                    <Badge variant="success" className="text-xs bg-green-100 text-green-800">
                       <Check className="h-3 w-3 mr-1" />
                       Available
                     </Badge>
