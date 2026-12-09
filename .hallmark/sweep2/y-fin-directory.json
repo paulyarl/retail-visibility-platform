@@ -1,0 +1,12 @@
+[
+ {
+  "ratio": 2.35,
+  "text": "Sponsored",
+  "fg": "rgb(163, 163, 163)",
+  "bg": "rgb(244,247,251)",
+  "bgOn": "DIV.vs-directory-page.min-h-screen.bg-neutral-50",
+  "cls": "mb-1 text-[10px] font-medium uppercase tracking-wide text-neutral-400",
+  "tag": "SPAN",
+  "y": 2236
+ }
+]
