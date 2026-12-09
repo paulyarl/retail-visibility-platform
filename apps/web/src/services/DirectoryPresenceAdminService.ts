@@ -1552,8 +1552,8 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
   /** POST /api/admin/directory-presence/presence-seeds/:id/announce-email */
   async sendAnnounceEmail(
     id: string,
-    input: { to: string; subject: string; body: string },
-  ): Promise<{ sent: boolean; delivered: boolean; to?: string }> {
+    input: { to: string; subject: string; body: string; test?: boolean },
+  ): Promise<{ sent: boolean; delivered: boolean; test?: boolean; to?: string }> {
     const result = await this.makeDefaultRequest<any>(
       `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(id)}/announce-email`,
       { method: 'POST', body: JSON.stringify(input) },
@@ -1565,7 +1565,12 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
         typeof result.error === 'string' ? result.error : 'Failed to send announce email',
       );
     }
-    return (result.data?.data ?? result.data) as { sent: boolean; delivered: boolean; to?: string };
+    return (result.data?.data ?? result.data) as {
+      sent: boolean;
+      delivered: boolean;
+      test?: boolean;
+      to?: string;
+    };
   }
 
   /** GET /api/admin/directory-presence/presence-seeds/:id/cascade

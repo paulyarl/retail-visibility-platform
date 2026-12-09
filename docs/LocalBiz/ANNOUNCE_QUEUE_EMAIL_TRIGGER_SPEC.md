@@ -37,9 +37,9 @@ Add a **Send email** action to every row in `AnnounceQueueTable` that opens `Sen
    - **To:** `owner_email || listing_email || snapshot_email || ''` (editable by operator so they can type or paste an email if missing).
    - **Subject:** e.g. `Your [Business Name] listing is live on [Platform Name]`
    - **Body:** Editable plain-text announcement including the public listing link (`placeUrl`) and free claim link (`claimUrl`).
-4. **Dispatches & records delivery atomically:**
-   - Submitting calls `POST /api/admin/directory-presence/presence-seeds/:id/announce-email` with `{ to, subject, body }`.
-   - Backend sends via `emailService.sendEmail(...)` using `unifiedConfig.emailReplyTo` and platform branding, then calls `SeedAnnounceService.markDelivered(seedId, { channel: 'email', notes: ... }, ctx)` so the seed exits the queue cleanly.
+4. **Live / Test mode toggle:**
+   - **Live send** (default): sends to the merchant email and calls `POST /api/admin/directory-presence/presence-seeds/:id/announce-email` (`test: false`), which dispatches via `emailService.sendEmail(...)` and calls `SeedAnnounceService.markDelivered(seedId, { channel: 'email', ... }, ctx)` so the seed exits the queue cleanly.
+   - **Test send**: preserves the merchant's `To` address separately while letting the operator enter a test recipient email, sends a `[TEST]`-prefixed copy (`test: true`), and **does not** mark `announce_delivered` so the seed remains in the queue.
 
 ---
 

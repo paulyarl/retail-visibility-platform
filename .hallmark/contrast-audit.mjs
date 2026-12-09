@@ -21,6 +21,8 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: true,
 const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 900 });
 await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 });
+// open all <details> so collapsed content is painted and auditable
+await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
 await new Promise(r => setTimeout(r, 2500));
 
 const report = await page.evaluate(() => {

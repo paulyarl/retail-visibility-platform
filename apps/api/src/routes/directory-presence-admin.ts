@@ -1247,6 +1247,7 @@ const sendAnnounceEmailSchema = z.object({
   to: z.string().trim().email(),
   subject: z.string().trim().min(1).max(300),
   body: z.string().trim().min(1).max(10000),
+  test: z.boolean().optional(),
 });
 
 /**

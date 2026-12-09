@@ -22,7 +22,10 @@ export default function SendAnnounceEmailModal({
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [to, setTo] = useState(row.ownerEmail || row.listingEmail || '');
+  const [testSentMessage, setTestSentMessage] = useState<string | null>(null);
+  const [mode, setMode] = useState<'live' | 'test'>('live');
+  const [liveTo, setLiveTo] = useState(row.ownerEmail || row.listingEmail || '');
+  const [testTo, setTestTo] = useState('');
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [claimUrl, setClaimUrl] = useState<string | null>(row.claimUrl ?? null);
@@ -46,7 +49,7 @@ export default function SendAnnounceEmailModal({
       .getAnnounceEmailDraft(row.seedId)
       .then((draft) => {
         if (!active) return;
-        setTo(draft.to || '');
+        setLiveTo(draft.to || '');
         setSubject(draft.subject || '');
         setBody(draft.body || '');
         setClaimUrl(draft.claimUrl ?? null);
@@ -75,21 +78,39 @@ export default function SendAnnounceEmailModal({
     };
   }, [row.seedId]);
 
+  const activeTo = mode === 'test' ? testTo : liveTo;
+  const setActiveTo = (val: string) => {
+    if (mode === 'test') {
+      setTestTo(val);
+    } else {
+      setLiveTo(val);
+    }
+  };
+
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!to.trim() || !subject.trim() || !body.trim()) {
+    if (!activeTo.trim() || !subject.trim() || !body.trim()) {
       setError('Recipient email, subject, and message body are required.');
       return;
     }
     setSending(true);
     setError(null);
+    setTestSentMessage(null);
     try {
+      const isTest = mode === 'test';
       await directoryPresenceAdminService.sendAnnounceEmail(row.seedId, {
-        to: to.trim(),
+        to: activeTo.trim(),
         subject: subject.trim(),
         body: body.trim(),
+        test: isTest,
       });
-      await onSent(to.trim());
+      if (isTest) {
+        setTestSentMessage(
+          `Test email sent to ${activeTo.trim()}. Seed remains queued until you send live.`,
+        );
+      } else {
+        await onSent(activeTo.trim());
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to send announce email');
     } finally {
@@ -155,6 +176,12 @@ export default function SendAnnounceEmailModal({
             </div>
           )}
 
+          {testSentMessage && (
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300">
+              {testSentMessage}
+            </div>
+          )}
+
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-8 text-sm text-gray-500">
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -162,15 +189,53 @@ export default function SendAnnounceEmailModal({
             </div>
           ) : (
             <>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-800">
+                <div className="inline-flex rounded-lg bg-gray-200 p-0.5 text-xs font-medium dark:bg-neutral-700">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('live');
+                      setError(null);
+                    }}
+                    className={`rounded-md px-3 py-1 transition-colors ${
+                      mode === 'live'
+                        ? 'bg-white text-gray-900 shadow-sm dark:bg-neutral-900 dark:text-white'
+                        : 'text-gray-600 hover:text-gray-900 dark:text-gray-300'
+                    }`}
+                  >
+                    Live send
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('test');
+                      setError(null);
+                    }}
+                    className={`rounded-md px-3 py-1 transition-colors ${
+                      mode === 'test'
+                        ? 'bg-amber-500 text-white shadow-sm'
+                        : 'text-gray-600 hover:text-gray-900 dark:text-gray-300'
+                    }`}
+                  >
+                    Test send
+                  </button>
+                </div>
+                <span className="text-xs text-gray-500 dark:text-gray-400">
+                  {mode === 'test'
+                    ? 'Sends [TEST] copy without marking announced'
+                    : 'Sends to merchant & marks announced'}
+                </span>
+              </div>
+
               <div>
                 <label className="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">
-                  To
+                  {mode === 'test' ? 'Test recipient email' : 'To'}
                 </label>
                 <input
                   type="email"
-                  value={to}
-                  onChange={(e) => setTo(e.target.value)}
-                  placeholder="owner@store.com"
+                  value={activeTo}
+                  onChange={(e) => setActiveTo(e.target.value)}
+                  placeholder={mode === 'test' ? 'you@visibleshelf.com' : 'owner@store.com'}
                   required
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
                 />
@@ -216,10 +281,18 @@ export default function SendAnnounceEmailModal({
             <button
               type="submit"
               disabled={loading || sending}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-50 ${
+                mode === 'test'
+                  ? 'bg-amber-600 hover:bg-amber-700'
+                  : 'bg-blue-600 hover:bg-blue-700'
+              }`}
             >
               {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
-              {sending ? 'Sending…' : 'Send email & mark announced'}
+              {sending
+                ? 'Sending…'
+                : mode === 'test'
+                  ? 'Send test email'
+                  : 'Send email & mark announced'}
             </button>
           </div>
         </form>

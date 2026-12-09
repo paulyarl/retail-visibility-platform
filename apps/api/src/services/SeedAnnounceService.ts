@@ -90,6 +90,7 @@ export interface AnnounceEmailDraft {
 export interface SendAnnounceEmailResult {
   sent: boolean;
   delivered: boolean;
+  test?: boolean;
   reason?: 'seed_not_found' | 'already_delivered';
   to?: string;
 }
@@ -566,12 +567,14 @@ export class SeedAnnounceService extends BaseService {
   /**
    * Operator-triggered announce email dispatch: sends via emailService and
    * records `announce_delivered` (channel: 'email') so the seed exits the queue.
+   * When `test: true`, sends a `[TEST]` email without marking delivered.
    */
   async sendAnnounceEmail(
     seedId: string,
-    input: { to: string; subject: string; body: string },
+    input: { to: string; subject: string; body: string; test?: boolean },
     ctx?: SeedAnnounceCtx,
   ): Promise<SendAnnounceEmailResult> {
+    const isTest = Boolean(input.test);
     const existing = await prisma.$queryRaw<any[]>`
       SELECT
         dps.id,
@@ -585,7 +588,9 @@ export class SeedAnnounceService extends BaseService {
     `;
     const row = existing[0];
     if (!row) return { sent: false, delivered: false, reason: 'seed_not_found' };
-    if (row.already_delivered) return { sent: false, delivered: false, reason: 'already_delivered' };
+    if (!isTest && row.already_delivered) {
+      return { sent: false, delivered: false, reason: 'already_delivered' };
+    }
 
     const branding = await loadAnnounceBranding().catch(() => ({
       platformName: 'VisibleShelf',
@@ -595,6 +600,10 @@ export class SeedAnnounceService extends BaseService {
       missingRequired: [],
     }));
     const platformName = branding.platformName || 'VisibleShelf';
+    const subject =
+      isTest && !input.subject.startsWith('[TEST]')
+        ? `[TEST] ${input.subject}`
+        : input.subject;
     const escaped = input.body
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -610,16 +619,20 @@ export class SeedAnnounceService extends BaseService {
       from: unifiedConfig.emailReplyTo,
       fromName: platformName,
       replyTo: unifiedConfig.emailReplyTo,
-      subject: input.subject,
+      subject,
       html,
       text: input.body,
     });
+
+    if (isTest) {
+      return { sent: true, delivered: false, test: true, to: input.to };
+    }
 
     await this.markDelivered(
       seedId,
       {
         channel: 'email',
-        notes: `Announce email sent to ${input.to}: ${input.subject}`,
+        notes: `Announce email sent to ${input.to}: ${subject}`,
       },
       ctx,
     );
