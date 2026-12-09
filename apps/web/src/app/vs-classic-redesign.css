@@ -201,3 +201,31 @@
 .vs-classic [class*="text-blue-500"] {
   color: var(--vs-cl-blue-dark) !important;
 }
+
+/* ── Mantine primitives inside classic surfaces ──────────────────────── */
+
+.vs-classic .mantine-Card-root,
+.vs-classic .mantine-Paper-root {
+  border-radius: 0 !important;
+}
+.vs-classic .mantine-Card-root[data-with-border="true"],
+.vs-classic .mantine-Card-root {
+  border: 2px solid var(--vs-cl-ink) !important;
+  box-shadow: 5px 5px 0 var(--vs-cl-rule) !important;
+}
+.vs-classic .mantine-Button-root,
+.vs-classic .mantine-ActionIcon-root {
+  border-radius: 0 !important;
+}
+
+/* remaining small radii (chips, logo tiles, bare `rounded`) square off too */
+.vs-classic [class*="rounded"] {
+  border-radius: 0 !important;
+}
+
+/* filled blue Mantine buttons -> the solid action block */
+.vs-classic .mantine-Button-root[class*="bg-blue-600"],
+.vs-classic .mantine-Button-root[data-variant="filled"] {
+  border: 2px solid var(--vs-cl-ink) !important;
+  box-shadow: 4px 4px 0 var(--vs-cl-ink) !important;
+}

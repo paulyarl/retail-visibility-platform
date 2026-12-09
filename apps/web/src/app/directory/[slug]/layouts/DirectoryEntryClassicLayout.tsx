@@ -522,6 +522,8 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
         </div>
       </div>
 
+      {/* Trailing strips share the classic surface language */}
+      <div className="vs-classic">
       {/* Chain sibling locations — the "Also visit" strip (Migration 359) */}
       {!showStatusPanel && <ChainLocationsStrip locations={listing.chainLocations ?? []} />}
 
@@ -533,6 +535,7 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
 
       {/* Footer */}
       <PoweredByFooter />
+      </div>
     </>
   );
 }
