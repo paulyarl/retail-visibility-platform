@@ -3836,6 +3836,19 @@ const PublicInquirySchema = z.object({
   captcha_seed: z.string().optional(),
   // Honeypot — must be empty (bot fills hidden fields)
   website_hp: z.string().max(0).optional(),
+}).superRefine((data, ctx) => {
+  // Minimum substance: actionable inquiries carry a real message. Exempt
+  // owner-request submissions (place-claim flow) — their substance lives in
+  // the structured request_intent/requester_role fields and the server-appended
+  // credibility context, so an empty body there is legitimate.
+  if (data.request_intent) return;
+  if (!data.body || data.body.trim().length < 10) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['body'],
+      message: 'Please describe your question or request',
+    });
+  }
 });
 
 /**
@@ -3997,7 +4010,13 @@ router.post('/inquiries', async (req, res) => {
     const contextBlock = seedContext
       ? `\n\n---\nClaim request context:\nBusiness: ${seedContext.businessName}\nPlace: /place/${seedContext.slug}${previewContext ? `\nPreview: /tenant/${previewContext}` : ''}\nSeed: ${seedContext.seedId}\nReview: /settings/admin/directory/presence-seeds/${seedContext.seedId}${requestLine ? `\n${requestLine}` : ''}`
       : requestLine ? `\n\n---\n${requestLine}` : '';
-    const finalBody = body ? `${body}${contextBlock}` : contextBlock.trimStart() || undefined;
+    // Server-side submitter context — only the server sees the real IP
+    const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.ip || 'unknown';
+    const ipLine = `
+IP: ${clientIp}`;
+    const finalBody = body
+      ? `${body}${contextBlock}${ipLine}`
+      : `${contextBlock.trimStart() || ''}${ipLine}`.trimStart() || undefined;
 
     const { CrmInquiryService } = await import('../services/CrmInquiryService');
     const inquiryService = CrmInquiryService.getInstance();
@@ -4093,7 +4112,7 @@ router.post('/inquiries', async (req, res) => {
 
 const HelpDeskSchema = z.object({
   subject: z.string().min(2, 'Subject is required').max(200),
-  body: z.string().max(2000).optional(),
+  body: z.string().min(10, 'Please describe your question or request').max(2000),
   sender_name: z.string().max(100).optional(),
   sender_email: z.string().email().optional(),
   sender_phone: z.string().max(50).optional(),
@@ -4197,10 +4216,16 @@ router.post('/help-desk', async (req, res) => {
     const finalSenderEmail = sender_email || req.customer?.email || undefined;
     const finalSenderPhone = sender_phone || req.customer?.phone || undefined;
 
+    const helpDeskIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.ip || 'unknown';
+    const helpDeskBody = `${body || ''}
+
+---
+IP: ${helpDeskIp}`;
+
     const inquiry = await inquiryService.create({
       tenant_id: PLATFORM_TENANT_ID,
       subject,
-      body: body || undefined,
+      body: helpDeskBody,
       customer_id: customerId,
       source,
       sender_name: finalSenderName,

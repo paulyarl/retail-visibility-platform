@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/Accordion';
 import { MessageSquare, ChevronDown, ChevronUp } from 'lucide-react';
 import { clientLogger } from '@/lib/client-logger';
+import { getDeviceInfo } from '@/lib/device-info';
 
 interface PublicInquiryFormProps {
   tenantId: string;
@@ -127,6 +128,12 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
       return;
     }
 
+    const dropdownShown = sortedCategories.length > 0 || (intentOptions && intentOptions.length > 0);
+    if (dropdownShown && !selectedCategory) {
+      setError('Please choose what this is about.');
+      return;
+    }
+
     if (!altchaPayload) {
       setError('Please complete the verification first.');
       return;
@@ -142,6 +149,12 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
         ? selectedCategory.slice('intent:'.length)
         : sortedCategories.find(c => c.id === selectedCategory)?.name;
       if (catName) contextParts.push(`Category: ${catName}`);
+    }
+    if (typeof window !== 'undefined') {
+      const d = getDeviceInfo();
+      contextParts.push(`Device: ${d.name}${d.mobile ? ' (mobile)' : ' (desktop)'}`);
+      if (d.timezone) contextParts.push(`TZ: ${d.timezone}`);
+      contextParts.push(`Page: ${window.location.pathname}`);
     }
     if (contextParts.length > 0) {
       const contextLine = contextParts.join(' | ');
@@ -378,9 +391,10 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
               <select
                 value={selectedCategory}
                 onChange={e => setSelectedCategory(e.target.value)}
+                required
                 className="w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-2 text-sm text-neutral-600"
               >
-                <option value="">What is this about? (optional)</option>
+                <option value="">What is this about? *</option>
                 {intentOptions && intentOptions.length > 0 && (
                   sortedCategories.length > 0 ? (
                     <optgroup label="Common topics">
@@ -451,7 +465,7 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
               </button>
               <button
                 type="submit"
-                disabled={submitting || !subject.trim() || !altchaPayload}
+                disabled={submitting || !subject.trim() || !selectedCategory || !altchaPayload}
                 className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 disabled:opacity-50 transition-all"
               >
                 {submitting ? 'Sending...' : `Send Inquiry${sourceLabel ? ` (${sourceLabel})` : ''}`}

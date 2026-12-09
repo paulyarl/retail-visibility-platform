@@ -313,6 +313,20 @@ router.post('/lead-gen', async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'business_name_required' });
     }
 
+    // Minimum substance — a lead is only actionable if it's contactable and
+    // says something. Empty/intake-probe submissions are rejected outright.
+    if (!email || typeof email !== 'string' || !email.includes('@')) {
+      return res.status(400).json({ error: 'email_required', message: 'An email address is required so we can follow up.' });
+    }
+    // Length bar accounts for the composed shape (subject line + message) —
+    // 25 chars means the message portion carries real content, not just the
+    // subject prefix.
+    if (!note || typeof note !== 'string' || note.trim().length < 25) {
+      return res.status(400).json({ error: 'message_required', message: 'Please tell us a little about what you need.' });
+    }
+
+    const leadIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.ip || 'unknown';
+
     // Dynamically import to avoid circular deps
     const { default: MarketingProspectQueueService } = await import('../services/MarketingProspectQueueService');
 
@@ -330,6 +344,7 @@ router.post('/lead-gen', async (req: Request, res: Response) => {
         pos_system: posSystem,
         email,
         note,
+        ip: leadIp,
         source: 'directory_lead_gen',
       },
       priority: 'normal',
@@ -357,6 +372,7 @@ Business: ${businessName}
 Contact: ${name || '—'} ${email ? `<${email}>` : ''}${phone ? ` ${phone}` : ''}
 POS: ${posSystem || '—'}
 Note: ${note || '—'}
+IP: ${leadIp}
 Queue entry: ${entryId || '—'}`,
         priority: 'medium',
         category: 'directory_lead_gen',

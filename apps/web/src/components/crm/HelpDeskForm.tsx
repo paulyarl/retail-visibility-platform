@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { helpDeskService } from '@/services/crm/HelpDeskService';
 import AltchaWidget from '@/components/AltchaWidget';
 import { LifeBuoy, ChevronDown, ChevronUp, Send } from 'lucide-react';
+import { getDeviceInfo } from '@/lib/device-info';
 
 const HELP_DESK_CATEGORIES = [
   'General Inquiry',
@@ -44,6 +45,11 @@ export default function HelpDeskForm() {
       return;
     }
 
+    if (!category) {
+      setError('Please choose what this is about.');
+      return;
+    }
+
     if (!altchaPayload) {
       setError('Please complete the verification first.');
       return;
@@ -54,8 +60,10 @@ export default function HelpDeskForm() {
     const contextParts: string[] = [];
     if (category) contextParts.push(`Category: ${category}`);
     if (typeof window !== 'undefined') {
-      contextParts.push(`Page: ${window.location.href}`);
-      contextParts.push(`Browser: ${navigator.userAgent.split(') ').pop() || navigator.userAgent}`);
+      const d = getDeviceInfo();
+      contextParts.push(`Device: ${d.name}${d.mobile ? ' (mobile)' : ' (desktop)'}`);
+      if (d.timezone) contextParts.push(`TZ: ${d.timezone}`);
+      contextParts.push(`Page: ${window.location.pathname}`);
     }
     if (contextParts.length > 0) {
       const contextLine = contextParts.join(' | ');
@@ -204,9 +212,10 @@ export default function HelpDeskForm() {
             <select
               value={category}
               onChange={e => setCategory(e.target.value)}
+              required
               className="w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-2 text-sm text-neutral-600"
             >
-              <option value="">What is this about? (optional)</option>
+              <option value="">What is this about? *</option>
               {HELP_DESK_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>{cat}</option>
               ))}
@@ -226,6 +235,7 @@ export default function HelpDeskForm() {
               onChange={e => setBody(e.target.value)}
               placeholder="Describe your question or issue..."
               rows={4}
+              required
               className="w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-2 text-sm"
             />
 
@@ -245,7 +255,7 @@ export default function HelpDeskForm() {
               </button>
               <button
                 type="submit"
-                disabled={submitting || !subject.trim() || !altchaPayload}
+                disabled={submitting || !subject.trim() || !category || !altchaPayload}
                 className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 transition-colors"
               >
                 {submitting ? 'Sending...' : (

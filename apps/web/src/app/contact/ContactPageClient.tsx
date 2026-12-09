@@ -10,6 +10,7 @@ import PageHeader, { Icons } from '@/components/PageHeader';
 import PublicChromeHeader from '@/components/PublicChromeHeader';
 import AltchaWidget from '@/components/AltchaWidget';
 import { motion } from 'framer-motion';
+import { getDeviceInfo } from '@/lib/device-info';
 
 
 
@@ -44,11 +45,13 @@ export default function ContactPage() {
 
     const utmCampaign = searchParams?.get('utm_campaign');
     const utmSource = searchParams?.get('utm_source');
+    const device = getDeviceInfo();
     const noteLines = [
       `Subject: ${formData.subject}`,
       '',
       formData.message,
       utmSource ? `Source: ${utmSource}${utmCampaign ? ` / ${utmCampaign}` : ''}` : '',
+      `Device: ${device.name}${device.mobile ? ' (mobile)' : ' (desktop)'}${device.timezone ? ` | TZ: ${device.timezone}` : ''}`,
     ].filter(Boolean);
 
     try {
