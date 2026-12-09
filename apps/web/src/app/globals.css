@@ -1,5 +1,7 @@
+/* Hallmark · platform-home · redesign: full-first-slice · genre: modern-minimal · theme: Terrazzo platform-adapted · copy: verbatim · v2.0.0 */
 @import "tailwindcss";
 @import '@mantine/core/styles.css';
+@import "./vs-home-redesign.css";
 
 @plugin "tailwindcss-animate";
 

@@ -50,7 +50,7 @@ export default function PlaceNationalPanel({
   return (
     <div className="bg-white dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <p className="text-xs font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-400 mb-2">
+        <p className="text-xs font-semibold text-violet-600 dark:text-violet-400 mb-2">
           {heading}
         </p>
         {intro && (

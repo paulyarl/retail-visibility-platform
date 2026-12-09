@@ -290,7 +290,7 @@ export default function DirectoryMapGoogle({
           `<svg xmlns="http://www.w3.org/2000/svg" width="${markerSize}" height="${markerSize}" viewBox="0 0 48 48">
             <path d="M24 0C14.6 0 7 7.6 7 17c0 13 17 31 17 31s17-18 17-31c0-9.4-7.6-17-17-17z" fill="#f59e0b" stroke="#d97706" stroke-width="2"/>
             <circle cx="24" cy="17" r="12" fill="white"/>
-            <text x="24" y="22" text-anchor="middle" font-size="14" fill="#f59e0b">⭐</text>
+            <path d="M24 8l2.2 4.7 5 .6-3.7 3.5 1 5L24 19.4l-4.5 2.4 1-5-3.7-3.5 5-.6z" fill="#f59e0b"/>
           </svg>`
         )}`;
         markerOptions.icon = {
@@ -334,7 +334,7 @@ export default function DirectoryMapGoogle({
         <div style="padding: 12px; max-width: 250px; ${isPromoted ? 'border-left: 4px solid #f59e0b;' : ''}">
           ${isPromoted ? `
             <div style="display: inline-block; padding: 2px 8px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; font-size: 11px; font-weight: 700; border-radius: 12px; margin-bottom: 8px;">
-              ⭐ PROMOTED
+              Sponsored
             </div>
           ` : ''}
           <h3 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 600; color: #111;">
@@ -352,7 +352,7 @@ export default function DirectoryMapGoogle({
           ` : ''}
           ${listing.ratingAvg > 0 ? `
             <p style="margin: 8px 0 4px 0; font-size: 14px; color: #666;">
-              ⭐ ${listing.ratingAvg.toFixed(1)} rating
+              ${listing.ratingAvg.toFixed(1)} rating
             </p>
           ` : ''}
           ${Number(listing.productCount) > 0 ? `

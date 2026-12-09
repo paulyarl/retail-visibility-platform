@@ -72,7 +72,7 @@ export default function StoreCardV2({
         onClick={handleEntryClick}
         className="block group focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-neutral-950 rounded-xl"
       >
-        <div className="flex items-start gap-3 p-3 bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:shadow-md transition-all duration-200">
+        <div className="flex items-start gap-3 p-3 bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:shadow-md transition-shadow duration-200">
           {/* Logo */}
           <div className="w-14 h-14 shrink-0 rounded-lg overflow-hidden bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center">
             {logoUrl ? (
@@ -131,18 +131,24 @@ export default function StoreCardV2({
       onClick={handleEntryClick}
       className={`block group focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-neutral-950 rounded-2xl ${cardSize}`}
     >
-      <div className="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
+      <div className="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-shadow duration-200">
         {/* Banner / Logo header */}
         <div
           className={`relative ${
             isEditorial ? 'aspect-[16/10]' : 'aspect-video'
-          } bg-neutral-100 dark:bg-neutral-800 overflow-hidden`}
+          } bg-neutral-100 dark:bg-neutral-800 overflow-hidden ${
+            !bannerUrl && !logoUrl
+              ? (store.isPromoted || store.isFeatured || store.distance != null)
+                ? 'vs-store-card-no-media'
+                : 'vs-store-card-no-media-plain'
+              : ''
+          }`}
         >
           {bannerUrl ? (
             <img
               src={bannerUrl}
               alt={store.businessName}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              className="w-full h-full object-cover"
               loading="lazy"
             />
           ) : logoUrl ? (
@@ -150,7 +156,7 @@ export default function StoreCardV2({
               <img
                 src={logoUrl}
                 alt={store.businessName}
-                className="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                className="max-w-full max-h-full object-contain"
                 loading="lazy"
               />
             </div>
@@ -163,18 +169,18 @@ export default function StoreCardV2({
           {/* Promoted badge */}
           {store.isPromoted && (
             <span className={`absolute top-3 left-3 inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold text-white shadow-sm ${
-              store.promotionTier === 'featured' ? 'bg-gradient-to-r from-purple-500 to-purple-600' :
-              store.promotionTier === 'premium' ? 'bg-gradient-to-r from-blue-500 to-blue-600' :
-              'bg-gradient-to-r from-amber-500 to-amber-600'
+              store.promotionTier === 'featured' ? 'bg-blue-700' :
+              store.promotionTier === 'premium' ? 'bg-blue-600' :
+              'bg-amber-500'
             }`}>
               <Star className="w-3 h-3 fill-white" />
-              {(store.promotionTier?.charAt(0) ?? '').toUpperCase() + (store.promotionTier?.slice(1) ?? '') || 'Promoted'}
+              Sponsored
             </span>
           )}
 
           {/* Featured badge */}
           {store.isFeatured && !store.isPromoted && (
-            <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm">
+            <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-amber-500 text-white shadow-sm">
               <Star className="w-3 h-3 fill-white" />
               Featured
             </span>
@@ -182,7 +188,7 @@ export default function StoreCardV2({
 
           {/* Distance badge */}
           {store.distance != null && (
-            <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-white/90 dark:bg-neutral-900/90 text-blue-700 dark:text-blue-300 backdrop-blur-sm shadow-sm">
+            <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-white/90 dark:bg-neutral-900/90 text-blue-700 dark:text-blue-300 shadow-sm">
               <Navigation className="w-3 h-3" />
               {store.distance.toFixed(1)} mi
             </span>

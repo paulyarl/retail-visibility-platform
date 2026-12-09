@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Sparkles, Zap, RefreshCw, Globe, Store, Package, ArrowRight, CheckCircle } from 'lucide-react';
+import { Zap, RefreshCw, Globe, Store, Package, ArrowRight, CheckCircle } from 'lucide-react';
 import { PoweredByFooter } from '@/components/PoweredByFooter';
 
 
@@ -14,18 +14,13 @@ export default function AboutDirectoryClient() {
       <div className="bg-white dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700">
         <div className="container mx-auto px-4 py-12 md:py-16">
           <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-full text-sm font-semibold mb-6">
-              <Sparkles className="w-4 h-4" />
-              Zero-Effort Directory
-            </div>
-            
             <h1 className="text-4xl md:text-5xl font-bold text-neutral-900 dark:text-white mb-6">
-              The Magic Behind This Directory
+              How this directory stays useful and current
             </h1>
             
             <p className="text-xl text-neutral-600 dark:text-neutral-400 mb-8">
-              No manual curation. No data entry. No maintenance. <br />
-              <strong>Just pure automation.</strong>
+              Listings begin with public business information and improve as owners claim,
+              correct, and enrich them.
             </p>
 
             <Link
@@ -39,7 +34,7 @@ export default function AboutDirectoryClient() {
         </div>
       </div>
 
-      {/* The Magic Section */}
+      {/* How the directory works */}
       <div className="container mx-auto px-4 py-16">
         <div className="max-w-6xl mx-auto">
           {/* One listing, three surfaces */}
@@ -49,7 +44,7 @@ export default function AboutDirectoryClient() {
                 One listing, three surfaces
               </h2>
               <p className="text-lg text-neutral-600 dark:text-neutral-400">
-                Your business lives in one place — and shows up everywhere shoppers look
+                Your business information stays connected across the places shoppers look
               </p>
             </div>
 
@@ -102,7 +97,7 @@ export default function AboutDirectoryClient() {
                 How It Works
               </h2>
               <p className="text-lg text-neutral-600 dark:text-neutral-400">
-                The platform does all the heavy lifting
+                A clear path from public record to accurate local listing
               </p>
             </div>
 
@@ -132,8 +127,7 @@ export default function AboutDirectoryClient() {
                     You claim your listing
                   </h3>
                   <p className="text-neutral-600 dark:text-neutral-400">
-                    Claiming is free and takes about two minutes. Fix your name, address, and phone —
-                    then showcase 5 top sellers in free product slots.
+                    Claiming is free and usually takes only a few minutes. Confirm your name, address, and phone — then showcase up to five products.
                   </p>
                 </div>
               </div>
@@ -148,7 +142,7 @@ export default function AboutDirectoryClient() {
                     The platform enriches it
                   </h3>
                   <p className="text-neutral-600 dark:text-neutral-400">
-                    AI fills gaps, assigns categories, and prepares your discovery surfaces — directory, Google, and storefront.
+                    The platform fills gaps, assigns categories, and prepares your discovery surfaces — directory, Google, and storefront.
                   </p>
                 </div>
               </div>
@@ -170,11 +164,11 @@ export default function AboutDirectoryClient() {
             </div>
           </div>
 
-          {/* What Makes This Special */}
+          {/* Why it stays useful */}
           <div className="mb-20">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold text-neutral-900 dark:text-white mb-4">
-                What Makes This Special
+                Why it stays useful
               </h2>
             </div>
 
@@ -183,10 +177,10 @@ export default function AboutDirectoryClient() {
                 <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400 flex-shrink-0 mt-1" />
                 <div>
                   <h3 className="font-semibold text-neutral-900 dark:text-white mb-1">
-                    No Manual Curation
+                    Less manual upkeep
                   </h3>
                   <p className="text-neutral-600 dark:text-neutral-400 text-sm">
-                    Platform owners don't add stores or products. It happens automatically.
+                    Listings start from public information, then improve as owners claim and update them.
                   </p>
                 </div>
               </div>
@@ -198,7 +192,7 @@ export default function AboutDirectoryClient() {
                     Always Current
                   </h3>
                   <p className="text-neutral-600 dark:text-neutral-400 text-sm">
-                    Real-time updates mean the directory is never stale or outdated.
+                    Connected updates help keep business and product information current.
                   </p>
                 </div>
               </div>
@@ -207,10 +201,10 @@ export default function AboutDirectoryClient() {
                 <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400 flex-shrink-0 mt-1" />
                 <div>
                   <h3 className="font-semibold text-neutral-900 dark:text-white mb-1">
-                    Zero Maintenance
+                    Built for maintenance
                   </h3>
                   <p className="text-neutral-600 dark:text-neutral-400 text-sm">
-                    No one needs to update categories, fix broken links, or clean up data.
+                    The platform helps organize categories and keep listing information easier to maintain.
                   </p>
                 </div>
               </div>
@@ -243,10 +237,10 @@ export default function AboutDirectoryClient() {
                 <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400 flex-shrink-0 mt-1" />
                 <div>
                   <h3 className="font-semibold text-neutral-900 dark:text-white mb-1">
-                    Apple-Like Experience
+                    A consistent experience
                   </h3>
                   <p className="text-neutral-600 dark:text-neutral-400 text-sm">
-                    Same categories across directory, storefront, and dashboard. Seamless.
+                    Categories stay consistent across the directory, storefront, and dashboard.
                   </p>
                 </div>
               </div>
@@ -254,18 +248,18 @@ export default function AboutDirectoryClient() {
           </div>
 
           {/* The Result */}
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl p-8 md:p-12 text-center border border-blue-200 dark:border-blue-800">
+          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-8 md:p-12 text-center border border-blue-200 dark:border-blue-800">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-neutral-800 rounded-full text-sm font-semibold mb-6">
               <Zap className="w-4 h-4 text-yellow-500" />
               The Result
             </div>
             
             <h2 className="text-3xl font-bold text-neutral-900 dark:text-white mb-4">
-              A Living, Breathing Directory
+              A directory that keeps improving
             </h2>
             
             <p className="text-lg text-neutral-600 dark:text-neutral-400 mb-8 max-w-2xl mx-auto">
-              This isn't a static list. It's a dynamic ecosystem that grows, adapts, and improves automatically as merchants run their businesses.
+              This is not a static list. It becomes more accurate and more useful as merchants claim listings, update details, and connect their catalogs.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">

@@ -34,12 +34,12 @@ export default function DirectoryMerchantCtaBand({
           <div className="text-center">
             <StoreIcon className="w-8 h-8 text-blue-600 dark:text-blue-400 mx-auto mb-3" />
             <h2 className="text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-3">
-              Are you a merchant?
+              Own a local business?
             </h2>
             <p className="text-neutral-600 dark:text-neutral-400 mb-6">
-              We build listings from public business information, so yours may
-              already be here. Search the directory by business name — claiming
-              takes about two minutes and is free.
+              Your business may already be listed here. Search by name, claim it free,
+              and make sure neighbors see accurate details. Claiming usually
+              takes only a few minutes.
             </p>
             <div className="flex justify-center">
               <DirectoryBusinessSearch variant="card" />
@@ -56,14 +56,14 @@ export default function DirectoryMerchantCtaBand({
               </h2>
             </div>
             <p className="text-neutral-600 dark:text-neutral-400 mb-6">
-              Discover the zero-effort magic behind this directory.
-              No manual curation, just pure automation.
+              Listings begin with public business information. Owners can then claim,
+              correct, and enrich their pages.
             </p>
             <Link
               href={platformUrl('/directory/about')}
               className="inline-flex items-center px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl transition-colors"
             >
-              See the Magic →
+              How listings work
             </Link>
           </div>
         </div>

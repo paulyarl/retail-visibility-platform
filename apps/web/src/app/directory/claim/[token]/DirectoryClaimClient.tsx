@@ -1275,7 +1275,7 @@ export default function DirectoryClaimClient() {
           <Divider />
 
           <Text size="xs" c="dimmed" ta="center">
-            Listed from public directories / SNAP / news. Not a claimed profile.
+            Assembled from public business information. This listing has not been claimed yet.
           </Text>
         </Stack>
       </Card>

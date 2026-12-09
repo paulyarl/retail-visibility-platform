@@ -69,10 +69,10 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900">
+    <div className="vs-contact-page min-h-screen bg-neutral-50 dark:bg-neutral-900">
       <PageHeader
-        title="Contact Support"
-        description="Get in touch with our team"
+        title="Contact us"
+        description="Questions about listings, partnerships, or the platform? Send us a note."
         icon={Icons.Settings}
         backLink={{ href: '/', label: 'Back to Home' }}
       />
@@ -90,7 +90,7 @@ export default function ContactPage() {
                 {/* Email */}
                 <div className="flex items-start gap-3">
                   <div className="flex-shrink-0 w-10 h-10 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
-                    <svg className="w-5 h-5 text-primary-600 dark:text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-5 h-5 text-primary-600 dark:text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
                   </div>
@@ -102,17 +102,17 @@ export default function ContactPage() {
                   </div>
                 </div>
 
-                {/* Documentation */}
+                {/* Feature overview */}
                 <div className="flex items-start gap-3">
                   <div className="flex-shrink-0 w-10 h-10 bg-secondary-100 dark:bg-secondary-900/30 rounded-lg flex items-center justify-center">
-                    <svg className="w-5 h-5 text-secondary-600 dark:text-secondary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-5 h-5 text-secondary-600 dark:text-secondary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-neutral-900 dark:text-white">Documentation</p>
+                    <p className="text-sm font-medium text-neutral-900 dark:text-white">Feature overview</p>
                     <a href="/features" className="text-sm text-primary-600 hover:text-primary-700 dark:text-primary-400">
-                      View features & guides
+                      View features and capabilities
                     </a>
                   </div>
                 </div>
@@ -120,14 +120,14 @@ export default function ContactPage() {
                 {/* Response Time */}
                 <div className="flex items-start gap-3">
                   <div className="flex-shrink-0 w-10 h-10 bg-success-100 dark:bg-success-900/30 rounded-lg flex items-center justify-center">
-                    <svg className="w-5 h-5 text-success-600 dark:text-success-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-5 h-5 text-success-600 dark:text-success-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
                   <div>
                     <p className="text-sm font-medium text-neutral-900 dark:text-white">Response Time</p>
                     <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                      We typically respond within 24 hours
+                      We typically respond within one business day
                     </p>
                   </div>
                 </div>
@@ -146,13 +146,13 @@ export default function ContactPage() {
                 <div className="flex items-center gap-2 mb-4">
                   <div className="h-3 w-3 rounded-full bg-blue-500"></div>
                   <div className="flex-1">
-                    <h3 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Send us a Message</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Fill out the form below</p>
+                    <h3 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Send us a message</h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Tell us a little about your business and how we can help</p>
                   </div>
                 </div>
                 </div>
                 {success && (
-                  <Alert variant="success" title="Message Sent!" className="mb-4">
+                  <Alert variant="success" title="Message sent" className="mb-4">
                     <p>We've received your message and will get back to you within one business day.</p>
                     <p className="mt-2">
                       <Link href="/customerlogin?mode=register" className="font-medium underline">

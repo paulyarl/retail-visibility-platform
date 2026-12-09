@@ -112,7 +112,7 @@ export default function PlacesIndexClient({
           {sortedCategories.map((cat) => (
             <div
               key={cat.slug}
-              className="group bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-6 hover:shadow-md hover:border-violet-300 dark:hover:border-violet-600 transition-all"
+              className="group bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-6 hover:shadow-md hover:border-violet-300 dark:hover:border-violet-600 transition-shadow"
             >
               <Link href={`/place/category/${cat.slug}`} className="block">
                 <div className="flex items-start justify-between mb-3">
@@ -181,10 +181,10 @@ export default function PlacesIndexClient({
                 About These Listings
               </h3>
               <p className="text-sm text-violet-700 dark:text-violet-300">
-                Places listed here are sourced from public information (address, phone,
-                and publicly available data). They are not claimed profiles. If you own
-                one of these businesses, claim it free to fix your details, add photos,
-                and showcase 5 top sellers from your own dashboard.
+                Places listed here are assembled from public information such as address,
+                phone, and publicly available business data. They are not claimed profiles.
+                If you own one of these businesses, you can claim the listing for free and
+                correct the details from your dashboard.
               </p>
             </div>
           </div>

@@ -11,9 +11,9 @@ export default function PlaceLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <div className="vs-place-module">
       <PlaceHeader />
       {children}
-    </>
+    </div>
   );
 }

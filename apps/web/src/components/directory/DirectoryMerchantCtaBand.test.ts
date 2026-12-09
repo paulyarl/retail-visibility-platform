@@ -23,9 +23,9 @@ describe('DirectoryMerchantCtaBand', () => {
   it('is seed-aware — it tells merchants they may already be listed', () => {
     const html = render();
 
-    expect(html).toContain('Are you a merchant?');
-    expect(html).toContain('may already be here');
-    expect(html).toContain('claiming takes about two minutes and is free');
+    expect(html).toContain('Own a local business?');
+    expect(html).toContain('may already be listed');
+    expect(html).toContain('Claiming usually');
   });
 
   it('leads with the directory search, never the signup wizard or place search', () => {

@@ -47,10 +47,10 @@ export default function DirectoryHero({
               isEditorial ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'
             }`}
           >
-            Discover Local Stores
+            Find nearby stores and services
           </h1>
           <p className="text-lg text-white/80 mb-8">
-            Find products and services from merchants near you
+            Search local businesses, see what they offer, and choose the right place before you go.
           </p>
 
           {/* Unified search bar */}

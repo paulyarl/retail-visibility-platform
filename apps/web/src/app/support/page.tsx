@@ -9,18 +9,18 @@ export default function SupportPage() {
   const [activeTab, setActiveTab] = useState<'help-desk' | 'directory'>('help-desk');
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="vs-support-page max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
       <div className="mb-8 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center mx-auto mb-4">
+        <div className="w-16 h-16 rounded-2xl bg-blue-600 flex items-center justify-center mx-auto mb-4">
           <LifeBuoy className="w-8 h-8 text-white" />
         </div>
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-          Help Desk Support
+          Help desk
         </h1>
         <p className="mt-2 text-sm text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-          Need help with the platform? Submit a support inquiry and our team will get back to you.
-          No account required.
+          For account, technical, billing, sync, or storefront issues, send us a note.
+          No account required — we typically respond within one business day.
         </p>
       </div>
 
@@ -62,7 +62,7 @@ export default function SupportPage() {
       {activeTab === 'directory' && (
         <div>
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-            Help tenants with directory listings, quality checks, and troubleshooting.
+            Get help with directory listings, quality checks, and troubleshooting.
           </p>
           <div className="flex gap-3">
             <Link

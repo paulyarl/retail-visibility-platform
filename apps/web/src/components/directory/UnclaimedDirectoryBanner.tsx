@@ -29,12 +29,12 @@ export default function UnclaimedDirectoryBanner({
       variant="light"
       icon={<IconShieldCheck size={20} />}
       radius="md"
-      className="mb-4"
+      className="vs-unclaimed-banner mb-4"
     >
       <Text size="sm" c="blue.9">
-        <strong>{businessName}</strong> is listed from public information. This is not a claimed profile.
-        Claim it free — verify your details, appear on every matching category shelf,
-        and showcase 5 top sellers.
+        <strong>{businessName}</strong> is listed from public information and has not been claimed yet.
+        If this is your business, you can claim it free to verify the details and keep the
+        listing current.
       </Text>
     </Alert>
   );

@@ -4,7 +4,7 @@ import { usePlatformSettings } from '@/contexts/PlatformSettingsContext';
 import { usePlatformUrl } from '@/components/storefront/StorefrontUrlContext';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Home, MapPin, Store } from 'lucide-react';
+import { Home, LayoutGrid, MapPin, Store } from 'lucide-react';
 
 /**
  * PlaceHeader — the /place banner, the violet sibling of DirectoryHeader.
@@ -70,13 +70,16 @@ export default function PlaceHeader() {
 
             <Link
               href={platformUrl('/directory')}
+              aria-label="Directory"
               className="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-white/10 transition-colors"
             >
+              <LayoutGrid className="w-4 h-4" />
               <span className="hidden sm:inline">Directory</span>
             </Link>
 
             <Link
               href="/"
+              aria-label="Home"
               className="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-white/10 transition-colors"
             >
               <Home className="w-4 h-4" />

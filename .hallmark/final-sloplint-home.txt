@@ -1,0 +1,241 @@
+render tier: 5 screenshots in C:\Users\pauly\Documents\RVP\retail-visibility-platform\.hallmark\shots (1280x800, 1440x900, 1920x1080 folds; 1440 and 375 full pages)
+apps\web\src\app\features\page.tsx
+  FAIL 2a :817 purple-to-blue gradient (from-blue-600 via-purple-600 to-pink-600) on <section class="py-16 bg-gradient-to-br from-bl…"> | fix: One anchor hue, solid ink
+  FAIL 2a :1099 purple-to-blue gradient (from-blue-50 via-purple-50 to-pink-50) on <section class="py-16 bg-gradient-to-br from-bl…">
+  FAIL 2a :1166 purple-to-blue gradient (from-blue-500 to-purple-600) on <div class="bg-gradient-to-br from-blue-500…">
+  FAIL 2a :1378 purple-to-blue gradient (from-blue-500 to-purple-600) on <div class="mt-8 bg-gradient-to-r from-blue…">
+  FAIL 2a :1447 purple-to-blue gradient (from-blue-500 to-purple-600) on <div class="absolute -top-2 -right-2 bg-gra…">
+  FAIL 2a :2109 purple-to-blue gradient (from-purple-50 to-indigo-50) on <section class="py-20 bg-gradient-to-br from-pu…">
+  FAIL 2a :2275 purple-to-blue gradient (from-purple-100 to-indigo-100) on <div class="bg-gradient-to-r from-purple-10…">
+  FAIL 2a :2460 purple-to-blue gradient (from-blue-50 to-purple-50) on <div class="bg-gradient-to-r from-blue-50 t…">
+  FAIL 2a :2474 purple-to-pink gradient (from-red-50 to-purple-50) on <section class="py-20 bg-gradient-to-br from-re…">
+  FAIL 2a :2723 purple-to-blue gradient (from-blue-50 to-purple-50) on <div class="bg-gradient-to-r from-blue-50 t…">
+  FAIL 2a :2783 purple-to-pink gradient (from-purple-50 to-red-50) on <div class="mt-8 p-4 bg-gradient-to-r from-…">
+  FAIL 2a :2886 purple-to-blue gradient (from-blue-500 to-indigo-600) on <div class="w-16 h-16 bg-gradient-to-br fro…">
+  FAIL 2a :2902 purple-to-blue gradient (from-purple-500 to-indigo-600) on <div class="w-16 h-16 bg-gradient-to-br fro…">
+  FAIL 30a :713 emoji in <h3> "❌ The Old Way" | fix: One icon library, a custom SVG, or the word alone
+  FAIL 30a :713 emoji icon "❌" in <span class=""> | fix: One icon library or custom SVG
+  FAIL 30a :750 emoji in <h3> "✅ The VisibleShelf Way"
+  FAIL 30a :750 emoji icon "✅" in <span class="">
+  FAIL 30a :795 emoji icon "🏪" in <span class="text-xl">
+  FAIL 30a :799 emoji icon "💰" in <span class="text-xl">
+  FAIL 30a :803 emoji icon "🔍" in <span class="text-xl">
+  FAIL 30a :849 emoji in <h3> "⚡ Quick Start Wizard"
+  FAIL 30a :863 emoji icon "⚠" in <span class="text-yellow-600 mt-0.5">
+  FAIL 30a :881 emoji in <h3> "📱 Product Scanning"
+  FAIL 30a :914 emoji icon "🎉" in <span class="text-2xl">
+  FAIL 30a :953 emoji in <h4> "❌ The Old Way (Manual Entry)"
+  FAIL 30a :953 emoji icon "❌" in <span class="text-2xl">
+  FAIL 30a :975 emoji in <h4> "✅ The Smart Way (Quick Start + …"
+  FAIL 30a :975 emoji icon "✅" in <span class="text-2xl">
+  FAIL 30a :1037 emoji icon "🏪" in <div class="text-4xl mb-3">
+  FAIL 30a :1052 emoji icon "🔍" in <div class="text-4xl mb-3">
+  FAIL 30a :1067 emoji icon "📱" in <div class="text-4xl mb-3">
+  FAIL 30a :1082 emoji icon "📊" in <div class="text-4xl mb-3">
+  FAIL 30a :1114 emoji icon "📱" in <div class="text-4xl mb-2">
+  FAIL 30a :1141 emoji icon "📊" in <div class="text-4xl mb-2">
+  FAIL 30a :1168 emoji icon "⚡" in <div class="text-4xl mb-2">
+  FAIL 30a :1230 emoji icon "🛒" in <div class="text-4xl mb-2">
+  FAIL 30a :1257 emoji icon "🏬" in <div class="text-4xl mb-2">
+  FAIL 30a :1288 emoji icon "✨" in <div class="text-4xl mb-2">
+  FAIL 30a :1326 emoji in <h4> "❌ Without Our Platform"
+  FAIL 30a :1343 emoji in <h4> "✅ With Our Platform"
+  FAIL 30a :1383 emoji icon "📊" in <div class="text-3xl mb-2">
+  FAIL 30a :1388 emoji icon "✅" in <div class="text-3xl mb-2">
+  FAIL 30a :1393 emoji icon "🔍" in <div class="text-3xl mb-2">
+  FAIL 30a :1398 emoji icon "💰" in <div class="text-3xl mb-2">
+  FAIL 30a :1477 emoji icon "🆓" in <div class="text-6xl">
+  FAIL 33 :56 <svg> without aria-hidden or aria-label | fix: Add aria-hidden or an aria-label
+  FAIL 33 :74 <svg> without aria-hidden or aria-label
+  FAIL 33 :86 <svg> without aria-hidden or aria-label
+  FAIL 33 :108 <svg> without aria-hidden or aria-label
+  FAIL 33 :128 <svg> without aria-hidden or aria-label
+  FAIL 33 :146 <svg> without aria-hidden or aria-label
+  FAIL 33 :166 <svg> without aria-hidden or aria-label
+  FAIL 33 :185 <svg> without aria-hidden or aria-label
+  FAIL 33 :204 <svg> without aria-hidden or aria-label
+  FAIL 33 :222 <svg> without aria-hidden or aria-label
+  FAIL 33 :242 <svg> without aria-hidden or aria-label
+  FAIL 33 :261 <svg> without aria-hidden or aria-label
+  FAIL 33 :280 <svg> without aria-hidden or aria-label
+  FAIL 33 :298 <svg> without aria-hidden or aria-label
+  FAIL 33 :318 <svg> without aria-hidden or aria-label
+  FAIL 33 :337 <svg> without aria-hidden or aria-label
+  FAIL 33 :356 <svg> without aria-hidden or aria-label
+  FAIL 33 :374 <svg> without aria-hidden or aria-label
+  FAIL 33 :394 <svg> without aria-hidden or aria-label
+  FAIL 33 :406 <svg> without aria-hidden or aria-label
+  FAIL 33 :427 <svg> without aria-hidden or aria-label
+  FAIL 33 :1459 <svg> without aria-hidden or aria-label
+  FAIL 33 :1571 <svg> without aria-hidden or aria-label
+  FAIL 33 :1577 <svg> without aria-hidden or aria-label
+  FAIL 33 :1583 <svg> without aria-hidden or aria-label
+  FAIL 33 :1649 <svg> without aria-hidden or aria-label
+  FAIL 33 :1679 <svg> without aria-hidden or aria-label
+  FAIL 33 :1688 <svg> without aria-hidden or aria-label
+  FAIL 33 :1697 <svg> without aria-hidden or aria-label
+  FAIL 33 :1706 <svg> without aria-hidden or aria-label
+  FAIL 33 :1733 <svg> without aria-hidden or aria-label
+  FAIL 33 :1739 <svg> without aria-hidden or aria-label
+  FAIL 33 :1745 <svg> without aria-hidden or aria-label
+  FAIL 33 :1751 <svg> without aria-hidden or aria-label
+  FAIL 33 :1757 <svg> without aria-hidden or aria-label
+  FAIL 33 :1780 <svg> without aria-hidden or aria-label
+  FAIL 33 :1786 <svg> without aria-hidden or aria-label
+  FAIL 33 :1792 <svg> without aria-hidden or aria-label
+  FAIL 33 :1798 <svg> without aria-hidden or aria-label
+  FAIL 33 :1818 <svg> without aria-hidden or aria-label
+  FAIL 33 :1824 <svg> without aria-hidden or aria-label
+  FAIL 33 :1830 <svg> without aria-hidden or aria-label
+  FAIL 33 :1836 <svg> without aria-hidden or aria-label
+  FAIL 33 :1875 <svg> without aria-hidden or aria-label
+  FAIL 33 :1918 <svg> without aria-hidden or aria-label
+  FAIL 33 :1956 <svg> without aria-hidden or aria-label
+  FAIL 33 :2052 <svg> without aria-hidden or aria-label
+  FAIL 33 :2076 <svg> without aria-hidden or aria-label
+  FAIL 33 :2126 <svg> without aria-hidden or aria-label
+  FAIL 33 :2171 <svg> without aria-hidden or aria-label
+  FAIL 33 :2218 <svg> without aria-hidden or aria-label
+  FAIL 33 :2247 <svg> without aria-hidden or aria-label
+  FAIL 33 :2422 <svg> without aria-hidden or aria-label
+  FAIL 33 :2435 <svg> without aria-hidden or aria-label
+  FAIL 33 :2449 <svg> without aria-hidden or aria-label
+  FAIL 33 :2495 <svg> without aria-hidden or aria-label
+  FAIL 33 :2511 <svg> without aria-hidden or aria-label
+  FAIL 33 :2527 <svg> without aria-hidden or aria-label
+  FAIL 33 :2543 <svg> without aria-hidden or aria-label
+  FAIL 33 :2568 <svg> without aria-hidden or aria-label
+  FAIL 33 :2595 <svg> without aria-hidden or aria-label
+  FAIL 33 :2622 <svg> without aria-hidden or aria-label
+  FAIL 33 :2649 <svg> without aria-hidden or aria-label
+  FAIL 33 :2685 <svg> without aria-hidden or aria-label
+  FAIL 33 :2698 <svg> without aria-hidden or aria-label
+  FAIL 33 :2712 <svg> without aria-hidden or aria-label
+  FAIL 33 :2939 <svg> without aria-hidden or aria-label
+  FAIL 33 :2988 <svg> without aria-hidden or aria-label
+  FAIL 33 :3044 <svg> without aria-hidden or aria-label
+  FAIL 33 :3057 <svg> without aria-hidden or aria-label
+  FAIL 33 :3071 <svg> without aria-hidden or aria-label
+  FAIL 33 :3084 <svg> without aria-hidden or aria-label
+  WARN 3 :1870 icon-tile row: 3 children of <div class="grid grid-cols-1 lg:grid-cols-3…"> open on an icon in a rounded filled tile ab… | fix: Vary column widths or drop the icon tiles
+  WARN 29 :2808 glass: backdrop-blur-sm over bg-white/10 on <div class="bg-white/10 backdrop-blur-sm bo…"> | fix: Solid or grained surface; elevation by lightness, shadows with offset and blur
+  WARN 74 :712 default palette instead of theme tokens: 128 distinct palette classes (border-neutral-200 text-neutral-900 to-neutral-5… | fix: Extend the Tailwind theme with the Hallmark tokens and use those names
+  WARN F1 :832 straight quote in prose x24 (first: These aren't competing fe) | fix: Use typographic quotes: “ ” ’
+  WARN F2 :1143 three-period ellipsis in prose x1 | fix: Use a true ellipsis character (…)
+  NOTE 19 :674 dash "—" in copy | fix: A comma, a colon, a full stop or parentheses; never a dash
+  NOTE 19 :1031 cliche: "Everything you need to" | fix: Say what the product does, in its own nouns
+  NOTE 19 :1481 template line: "No credit card required"
+  NOTE 19 :2393 buzzword "Enterprise-grade"
+  NOTE 19 :2415 buzzword "Seamless"
+  NOTE 19 :2866 buzzword "unlocks"
+apps\web\src\components\directory\redesign\StoreCardV2.tsx
+  FAIL 2a :165 purple-to-blue gradient (from-purple-500 to-purple-600 from-blue-500 to-blue-600 from-amber-500 to-amber-600) on <span …
+  FAIL 10a :75 transition-all on <div class="flex items-start gap-3 p-3 bg-w…"> | fix: Name the properties: transition-colors, transition-opacity or transition-transform
+  FAIL 10a :134 transition-all on <div class="bg-white dark:bg-neutral-900 ro…">
+  WARN 11 :142 group-hover:scale-105 on <img class="w-full h-full object-cover grou…">: the image moves on hover | fix: Imagery sits still; give the container the feedback
+  WARN 11 :150 group-hover:scale-105 on <img class="max-w-full max-h-full object-co…">: the image moves on hover
+  WARN 28a :79 lazy-loaded first image (likely LCP) | fix: fetchpriority=high on the LCP element
+  WARN 29 :185 glass: backdrop-blur-sm over bg-white/90 on <span class="absolute top-3 right-3 inline-f…">
+  WARN 74 :77 default palette instead of theme tokens: 29 distinct palette classes (bg-neutral-900 border-neutral-200 border-neutral-…
+apps\web\src\components\FeaturesShowcase.tsx
+  FAIL 10a :351 transition-all on <button class="px-3 sm:px-4 py-2 rounded-lg fo…">
+  FAIL 10a :738 transition-all on <Button class="shadow-lg hover:shadow-xl trans…">
+  FAIL 30a :27 emoji passed as an icon: 📍
+  FAIL 30a :41 emoji passed as an icon: 🛍️
+  FAIL 30a :56 emoji passed as an icon: 🔎
+  FAIL 30a :70 emoji passed as an icon: 🏪
+  FAIL 30a :84 emoji passed as an icon: 🤝
+  FAIL 30a :97 emoji passed as an icon: 🛒
+  FAIL 30a :243 text opens with an emoji: "⏸️ Paused • Move away to contin…"
+  FAIL 30a :442 emoji icon "🎬" in <div class="text-4xl sm:text-6xl mb-3 s…">
+  FAIL 30a :489 text opens with an emoji: "🔒 Baseline (The Retailer's Dil…"
+  FAIL 33 :740 <svg> without aria-hidden or aria-label
+  FAIL 63 :618 arrow glued to the label "Choose →" (<Link>) | fix: A verb as the label; the link already says it goes somewhere
+  FAIL 63 :619 arrow glued to the label "Choose →" (<Button>)
+  FAIL 63 :689 arrow glued to the label "Start with →" (<Link>)
+  FAIL 63 :690 arrow glued to the label "Start with →" (<Button>)
+  FAIL 67 :488 "🔒 Baseline (The Retail…" uppercase at 10px tracked 0.05em on <span class="inline-flex items-center gap-1.…"> | fix: Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class
+  FAIL 67 :499 "First step —" uppercase at 11px tracked 0.1em on <span class="text-[11px] font-bold uppercase…">
+  FAIL 67 :531 uppercase at 12px on <span class="bg-white/20 backdrop-blur-sm px…">
+  FAIL 67 :593 uppercase at 12px on <span class="bg-white/20 backdrop-blur-sm px…">
+  FAIL 67 :597 "Recommended" uppercase at 10px tracked 0.05em on <span class="text-[10px] font-semibold upper…">
+  FAIL 67 :604 uppercase at 11px tracked 0.05em on <p class="text-[11px] font-semibold upper…">
+  FAIL 67 :612 "Retailer Growth Mindset" uppercase at 10px tracked 0.05em on <p class="text-[10px] font-semibold track…">
+  FAIL 67 :636 uppercase at 12px on <span class="bg-white/20 backdrop-blur-sm px…">
+  FAIL 67 :657 uppercase at 12px on <span class="bg-white/20 backdrop-blur-sm px…">
+  FAIL 67 :661 uppercase at 11px tracked 0.05em on <p class="text-[11px] font-semibold upper…">
+  FAIL 67 :669 "Next Evolution:" uppercase at 10px tracked 0.05em on <span class="bg-white/10 backdrop-blur-sm px…">
+  FAIL 67 :679 "Retailer Growth Mindset" uppercase at 12px tracked 0.05em on <p class="text-xs font-semibold tracking-…">
+  FAIL 67 :711 uppercase at 12px on <span class="bg-primary-100 text-primary-700…">
+  FAIL 67 :719 "Mindset Shift" uppercase at 10px tracked 0.05em on <p class="text-[10px] font-bold tracking-…">
+  WARN 29 :531 glass: backdrop-blur-sm over bg-white/20 on <span class="bg-white/20 backdrop-blur-sm px…">
+  WARN 29 :593 glass: backdrop-blur-sm over bg-white/20 on <span class="bg-white/20 backdrop-blur-sm px…">
+  WARN 29 :611 glass: backdrop-blur-sm over bg-white/10 on <div class="mb-4 p-3 rounded-lg bg-white/10…">
+  WARN 29 :636 glass: backdrop-blur-sm over bg-white/20 on <span class="bg-white/20 backdrop-blur-sm px…">
+  WARN 29 :657 glass: backdrop-blur-sm over bg-white/20 on <span class="bg-white/20 backdrop-blur-sm px…">
+  WARN 29 :669 glass: backdrop-blur-sm over bg-white/10 on <span class="bg-white/10 backdrop-blur-sm px…">
+  WARN 29 :677 glass: backdrop-blur-sm over bg-white/10 on <div class="mt-4 mb-6 p-4 rounded-xl bg-whi…">
+  WARN 74 :202 default palette instead of theme tokens: 21 distinct palette classes (from-neutral-50 to-neutral-50 via-neutral-50 text…
+  NOTE 19 :203 dash "—" in copy
+  NOTE 19 :342 buzzword "unlocks"
+apps\web\src\app\vs-home-redesign.css
+  FAIL 48 :1456 colour literal #dcfce7 outside tokens (background on .vs-home-redesign main .bg-su…) | fix: Lift the value into the token block
+  FAIL 48 :1459 colour literal #15803d outside tokens (color on .vs-home-redesign main .bg-su…)
+  WARN F7 :576 same container recipe on 7 selectors (.vs-growth-showcase button.bg-white, .vs-growth…...) | fix: Vary weight, radius, or fill by role; not every box is the same box
+  WARN F7 :1097 same container recipe on 12 selectors (.vs-auth-page input, .vs-signup-wizard input, .…...)
+  WARN F15 :1 4 container widths on one page (1280, 1152, 992, 928px) | fix: One container width, applied by the same two-element pattern in every section
+apps\web\src\app\(platform)\PlatformHomeClient.tsx
+  FAIL 63 :454 arrow glued to the label "Switch location →" (<Link>)
+  FAIL 63 :903 arrow glued to the label "Contact our team →" (<Link>)
+  FAIL 63 :1038 arrow glued to the label "Claim your free listing →" (<Link>)
+  FAIL 63 :1051 arrow glued to the label "Claim your free listing →" (<Button>)
+  FAIL 63 :1148 arrow glued to the label "Contact Help Desk →" (<Link>)
+  FAIL 63 :1149 arrow glued to the label "Contact Help Desk →" (<Button>)
+  FAIL 63 :1180 arrow glued to the label "View Storefront →" (<Link>)
+  FAIL 63 :1181 arrow glued to the label "View Storefront →" (<Button>)
+  FAIL 63 :1206 arrow glued to the label "Manage Integration →" (<Link>)
+  FAIL 63 :1207 arrow glued to the label "Manage Integration →" (<Button>)
+  FAIL 63 :1227 arrow glued to the label "Review sync status →" (<Link>)
+  FAIL 63 :1240 arrow glued to the label "Activate products →" (<Link>)
+  WARN 11 :776 hover scale on 4 elements in this file (group-hover:scale-110, group-hover:scale-110, group-hover:scale-110) | fix: One hover signal per element; not every card grows
+  WARN 74 :336 default palette instead of theme tokens: 30 distinct palette classes (bg-neutral-50 border-blue-600 text-gray-600 text-…
+  WARN F1 :485 straight quote in prose x2 (first: Let's get your sto)
+  WARN F2 :58 three-period ellipsis in prose x1
+  NOTE 19 :809 dash "—" in copy
+apps\web\src\app\auth\signup\wizard\page.tsx
+  FAIL 63 :865 middle-dot meta string "Zero delivery logistics • 0% commission on in-sto…" | fix: Line breaks, columns or hairlines; one dot in a byline at most
+  WARN 74 :441 default palette instead of theme tokens: 17 distinct palette classes (bg-neutral-100 text-neutral-900 text-neutral-600 …
+  WARN F1 :901 straight quote in prose x1 (first: eing created. You'll be redirect)
+  WARN F2 :481 three-period ellipsis in prose x2
+  NOTE 19 :706 dash "—" in copy
+  NOTE 19 :706 template line: "no credit card required"
+apps\web\src\components\directory\redesign\layouts\DirectoryDiscoveryLayout.tsx
+  FAIL 63 :171 arrow glued to the label "View all stores →" (<Link>)
+  WARN 74 :74 default palette instead of theme tokens: 21 distinct palette classes (bg-neutral-50 bg-neutral-950 bg-red-50 bg-red-900)
+apps\web\src\components\landing\LandingHero.tsx
+  FAIL 63 :220 arrow glued to the label "Find your page →" (<Link>)
+  FAIL 63 :249 middle-dot meta string "How it works · Features · Browse the directory · …"
+  FAIL 63 :260 middle-dot meta string "One store, three addresses: platform · subdomain …"
+  NOTE 58 :212 hero paragraph runs 45 words | fix: One sentence, twelve words or fewer
+apps\web\src\app\contact\ContactPageClient.tsx
+  WARN 70 :75 a script prints success ("Get in touch with our team") with no request behind it | fix: No success state until the form posts somewhere; an empty data-endpoint and a handoff note
+  WARN 74 :129 default palette instead of theme tokens: 14 distinct palette classes (bg-neutral-50 bg-neutral-900 text-neutral-900 tex…
+  WARN F1 :156 straight quote in prose x2 (first: We've received yo)
+apps\web\src\app\(platform)\PlatformSummaryBand.tsx
+  WARN 74 :77 default palette instead of theme tokens: 12 distinct palette classes (text-neutral-900 text-neutral-600 bg-blue-600 sha…
+  WARN F1 :28 straight quote in prose x5 (first: d shelves shouldn't be a secret)
+  NOTE 19 :31 dash "—" in copy
+  NOTE 19 :103 buzzword "unlock"
+apps\web\src\app\auth\signin\page.tsx
+  WARN 74 :89 default palette instead of theme tokens: 8 distinct palette classes (to-neutral-50 text-neutral-900 text-neutral-600 bg…
+  WARN F1 :135 straight quote in prose x1 (first: Don't have an acco)
+apps\web\src\app\directory\add-business\AddBusinessClient.tsx
+  WARN 74 :125 default palette instead of theme tokens: 21 distinct palette classes (bg-neutral-50 bg-neutral-900 bg-neutral-800 borde…
+apps\web\src\app\support\page.tsx
+  WARN 74 :28 default palette instead of theme tokens: 15 distinct palette classes (bg-blue-600 text-gray-900 text-gray-600 text-gray…
+http://localhost:3000
+  WARN 77 :1 [1440px] 3 sections, hero and footer included | fix: A landing strip, not a page: six to nine sections, five on a thin prompt (layout.md § 3)
+  WARN F19 :1 [1440px] 4 font weights in running use (400, 500, 600, 700) | fix: Three weights at most, display and body together, picked as extremes
+  NOTE 58 :1 [1440px] 277 words on one screen (from y=650) | fix: One idea per screen: cut to about 80 words, make the section an object
+  NOTE 58 :1 [1440px] hero carries 3 text blocks before its actions | fix: Headline, one sentence, actions; delete the rest
+sloplint: 169 FAIL, 40 WARN, 16 NOTE across 13 file(s) and 1 URL(s).

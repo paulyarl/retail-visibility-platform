@@ -36,20 +36,20 @@ export default function PioneerLandingPage() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href="/directory"
-              className="inline-flex items-center justify-center px-8 py-4 bg-white text-indigo-700 font-bold rounded-xl shadow-xl hover:bg-gray-50 transition-all text-lg"
+              className="inline-flex items-center justify-center px-8 py-4 bg-white text-indigo-700 font-bold rounded-xl shadow-xl hover:bg-gray-50 transition-colors text-lg"
             >
-              Find your store in the Directory →
+              Find your store in the directory
             </Link>
             <Link
               href={`/tenant/${DEMO_TENANT_ID}`}
-              className="inline-flex items-center justify-center px-8 py-4 bg-white/10 border-2 border-white/40 text-white font-bold rounded-xl hover:bg-white/20 transition-all text-lg"
+              className="inline-flex items-center justify-center px-8 py-4 bg-white/10 border-2 border-white/40 text-white font-bold rounded-xl hover:bg-white/20 transition-colors text-lg"
             >
               See a live storefront
             </Link>
           </div>
           <p className="text-white/70 text-sm mt-6">
             Search your business name — if you&apos;re listed, claiming takes
-            about two minutes and costs nothing.
+            only a few minutes and costs nothing.
           </p>
         </div>
       </section>
@@ -66,9 +66,9 @@ export default function PioneerLandingPage() {
         </p>
         <Link
           href="/auth/signup"
-          className="inline-flex items-center justify-center px-8 py-4 bg-indigo-600 text-white font-bold rounded-xl shadow-lg hover:bg-indigo-700 transition-all text-lg"
+          className="inline-flex items-center justify-center px-8 py-4 bg-indigo-600 text-white font-bold rounded-xl shadow-lg hover:bg-indigo-700 transition-colors text-lg"
         >
-          Claim your free listing →
+          Claim your free listing
         </Link>
       </section>
     </div>

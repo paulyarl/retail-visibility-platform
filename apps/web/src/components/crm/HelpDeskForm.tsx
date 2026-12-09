@@ -102,7 +102,7 @@ export default function HelpDeskForm() {
     return (
       <div className="text-center py-8">
         <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-7 h-7 text-green-600">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-7 h-7 text-green-600">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
         </div>
@@ -138,13 +138,13 @@ export default function HelpDeskForm() {
           className="w-full flex items-center justify-between gap-3 p-5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors text-left"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center flex-shrink-0">
               <LifeBuoy className="w-5 h-5 text-white" />
             </div>
             <div>
-              <p className="text-base font-semibold text-neutral-900 dark:text-white">Help Desk Support</p>
+              <p className="text-base font-semibold text-neutral-900 dark:text-white">Ask a question</p>
               <p className="text-sm text-neutral-500">
-                Have a question about the platform? Reach out to our support team.
+                Tell us what you need help with and we will point you in the right direction.
               </p>
             </div>
           </div>
@@ -154,13 +154,13 @@ export default function HelpDeskForm() {
         <div className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center flex-shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center flex-shrink-0">
                 <LifeBuoy className="w-5 h-5 text-white" />
               </div>
               <div>
-                <p className="text-base font-semibold text-neutral-900 dark:text-white">Help Desk Support</p>
+                <p className="text-base font-semibold text-neutral-900 dark:text-white">Ask a question</p>
                 <p className="text-sm text-neutral-500">
-                  Ask a question or report an issue. We will respond via email if you provide one.
+                  Ask a question or report an issue. We will reply to the email you provide.
                 </p>
               </div>
             </div>
@@ -279,12 +279,12 @@ export default function HelpDeskForm() {
               <button
                 type="submit"
                 disabled={submitting || !subject.trim() || !captchaInput}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 disabled:opacity-50 transition-all"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 transition-colors"
               >
                 {submitting ? 'Sending...' : (
                   <>
                     <Send className="w-4 h-4" />
-                    Submit Help Desk Inquiry
+                    Send support request
                   </>
                 )}
               </button>

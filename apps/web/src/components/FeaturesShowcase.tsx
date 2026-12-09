@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { TIER_PRICING } from '@/lib/tiers/tier-features';
 import { PRESENCE_ADDONS } from '@/lib/presence-modes';
 import AddonsStrip from '@/components/AddonsStrip';
+import { MapPin, ShoppingBag, Search, Store, Handshake, ShoppingCart, Globe, Building2, Play } from 'lucide-react';
 
 // Prices are read off the tier ladder rather than hand-typed, so the
 // showcase can't drift from TIER_PRICING when a price changes.
@@ -24,7 +25,7 @@ function tierPrice(id: string): string {
 const businessJourney = [
   {
     id: 'directory_presence',
-    icon: '📍',
+    icon: <MapPin className="h-8 w-8" aria-hidden="true" />,
     title: 'A page that looks like a business',
     description: 'Hours, address, phone, a photo and your category — the minimum a shopper needs before deciding to walk in. Built from public information, so it may already be live.',
     subtext: 'The free gateway — no account, no card, no developer.',
@@ -32,13 +33,13 @@ const businessJourney = [
     badge: 'Directory',
     priority: 0,
     price: tierPrice('directory_presence'),
-    cta: { href: '/directory/add-business', label: 'Claim your free listing →' },
-    upgradeTrigger: 'My listing is claimed — now I want to show up when shoppers search Google.',
-    nextEvolution: 'Entry Presence →',
+    cta: { href: '/directory/add-business', label: 'Claim your free listing' },
+    upgradeTrigger: 'My listing is claimed — now I want shoppers to find my products when they search.',
+    nextEvolution: 'Entry Presence',
   },
   {
     id: 'presence',
-    icon: '🛍️',
+    icon: <ShoppingBag className="h-8 w-8" aria-hidden="true" />,
     mode: 'commerce',
     surface: 'Platform storefront + checkout',
     title: 'Sell with deposit checkout',
@@ -53,7 +54,7 @@ const businessJourney = [
   },
   {
     id: 'discovery',
-    icon: '🔎',
+    icon: <Search className="h-8 w-8" aria-hidden="true" />,
     mode: 'google',
     surface: 'Third-party (Google)',
     title: 'Put your products on Google',
@@ -67,7 +68,7 @@ const businessJourney = [
   },
   {
     id: 'storefront',
-    icon: '🏪',
+    icon: <Store className="h-8 w-8" aria-hidden="true" />,
     mode: 'platform',
     surface: 'Platform in-house marketplace',
     title: 'Showcase your full catalog',
@@ -81,7 +82,7 @@ const businessJourney = [
   },
   {
     id: 'commitment',
-    icon: '🤝',
+    icon: <Handshake className="h-8 w-8" aria-hidden="true" />,
     title: 'Capture Intent & Drive Foot Traffic',
     description: 'Deposit-based reservations turn browsers into people who show up at your counter.',
     subtext: 'Commitment commerce for physical retailers. Transaction closes in-store via Clover POS.',
@@ -90,24 +91,24 @@ const businessJourney = [
     priority: 2,
     price: tierPrice('commitment'),
     upgradeTrigger: 'Shoppers reserve and show up — now I want to close the full sale online.',
-    nextEvolution: 'E-commerce Tier →',
+    nextEvolution: 'E-commerce',
   },
   {
     id: 'ecommerce',
-    icon: '🛒',
+    icon: <ShoppingCart className="h-8 w-8" aria-hidden="true" />,
     title: 'Sell Online — Fully & Simply',
-    description: 'Complete checkout, payment collection & delivery — pure e-commerce.',
-    subtext: 'Full online sales for digital-first retailers. No deposit confusion.',
+    description: 'Full checkout, payment collection, pickup, and delivery in one flow.',
+    subtext: 'Full online sales for digital-first retailers. Built for retailers ready to sell online.',
     gradient: 'from-pink-500 to-rose-600',
     badge: 'E-commerce',
     priority: 2,
     price: tierPrice('ecommerce'),
     upgradeTrigger: 'I\'m selling online successfully — now I want to add physical pickup options.',
-    nextEvolution: 'Omnichannel Tier →',
+    nextEvolution: 'Omnichannel',
   },
   {
     id: 'omnichannel',
-    icon: '🌐',
+    icon: <Globe className="h-8 w-8" aria-hidden="true" />,
     title: 'Physical + Online — Unified Commerce',
     description: 'Shoppers choose: pay in full for delivery OR deposit & pick up in store.',
     subtext: 'Unified commerce for retailers with both physical and online presence.',
@@ -116,13 +117,13 @@ const businessJourney = [
     priority: 2,
     price: tierPrice('omnichannel'),
     upgradeTrigger: 'I have a physical store AND online sales — I want to offer every way to buy.',
-    nextEvolution: 'Enterprise Tier →',
+    nextEvolution: 'Enterprise',
   },
   {
     id: 'enterprise',
-    icon: '🏢',
+    icon: <Building2 className="h-8 w-8" aria-hidden="true" />,
     title: 'Complete Business Solution',
-    description: 'Multi-location, enterprise-grade tools, custom contracts & white-label options.',
+    description: 'Multi-location tools, centralized inventory, custom contracts, and white-label options.',
     subtext: 'For chains, franchises, and regional retailers with advanced needs.',
     gradient: 'from-orange-500 to-amber-600',
     badge: 'Enterprise',
@@ -197,10 +198,10 @@ function SliderMode({ stages, prefersReducedMotion, className }: any) {
       <div className="text-center mb-4 sm:mb-6 px-3 sm:px-4">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
           <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-neutral-900 mb-2">
-            Grow Your Business, One Tier at a Time
+            Grow at the pace your store needs
           </h3>
           <p className="text-sm sm:text-base text-neutral-600 max-w-2xl mx-auto">
-            Every tier matches your business reality — move up as your ambition grows
+            Each step builds on the last — no rebuilds and no pressure to buy more than you need.
           </p>
         </motion.div>
       </div>
@@ -240,7 +241,7 @@ function SliderMode({ stages, prefersReducedMotion, className }: any) {
       {isPaused && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center mt-4">
           <span className="text-xs text-neutral-500 bg-white px-3 py-1 rounded-full shadow-sm">
-            ⏸️ Paused • Move away to continue
+            Paused. Move away to continue.
           </span>
         </motion.div>
       )}
@@ -265,10 +266,10 @@ function HybridMode({ stages, prefersReducedMotion, className }: any) {
         <div className="text-center mb-6 sm:mb-8">
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
             <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-neutral-900 mb-2">
-              A Tier for Every Business Model
+              Choose the surface that fits your business
             </h3>
             <p className="text-sm sm:text-base text-neutral-600 max-w-2xl mx-auto">
-              Tiers aligned with how you actually operate — not just feature accumulation
+              Start free, connect your inventory, and add only the surfaces your store needs.
             </p>
           </motion.div>
         </div>
@@ -351,7 +352,7 @@ function TabsMode({ stages, className }: any) {
             <button
               key={stage.id}
               onClick={() => setActiveTab(index)}
-              className={`px-3 sm:px-4 py-2 rounded-lg font-medium text-xs sm:text-sm transition-all ${
+              className={`px-3 sm:px-4 py-2 rounded-lg font-medium text-xs sm:text-sm transition-colors ${
                 activeTab === index
                   ? 'bg-primary-600 text-white shadow-lg scale-105'
                   : 'bg-white text-neutral-700 hover:bg-neutral-100'
@@ -439,7 +440,7 @@ function VideoHeroMode({ stages, className }: any) {
         <div className="bg-neutral-900 rounded-xl sm:rounded-2xl overflow-hidden mb-6 sm:mb-8 aspect-video">
           <div className="w-full h-full flex items-center justify-center text-white">
             <div className="text-center">
-              <div className="text-4xl sm:text-6xl mb-3 sm:mb-4">🎬</div>
+              <div className="mb-3 sm:mb-4 flex justify-center"><Play className="h-12 w-12 sm:h-16 sm:w-16" aria-hidden="true" /></div>
               <p className="text-lg sm:text-xl font-semibold">Video Demo Coming Soon</p>
               <p className="text-xs sm:text-sm text-neutral-400 mt-2">{heroStage?.title}</p>
             </div>
@@ -471,7 +472,7 @@ function VideoHeroMode({ stages, className }: any) {
  */
 function GatewayStrip({ stage }: { stage?: any }) {
   if (!stage) return null;
-  const cta = stage.cta ?? { href: '/directory/add-business', label: 'Claim your free listing →' };
+  const cta = stage.cta ?? { href: '/directory/add-business', label: 'Claim your free listing' };
 
   return (
     <motion.div
@@ -485,8 +486,8 @@ function GatewayStrip({ stage }: { stage?: any }) {
           &ldquo;
         </div>
         <div className="relative z-10 max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-neutral-200 text-neutral-700 border border-neutral-300 mb-2">
-            🔒 Baseline (The Retailer's Dilemma)
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-200 text-neutral-700 border border-neutral-300 mb-2">
+            Baseline — the retailer's dilemma
           </span>
           <p className="text-sm md:text-base text-neutral-600 font-medium italic leading-relaxed">
             &ldquo;My products are sitting on the physical shelves right now, but unless someone walks through my door, nobody in my neighborhood even knows what I have in stock.&rdquo;
@@ -496,7 +497,7 @@ function GatewayStrip({ stage }: { stage?: any }) {
           </p>
         </div>
         <div className="relative z-10 shrink-0 self-start md:self-center max-w-xs">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-neutral-400 block mb-1">
+          <span className="text-[11px] font-bold text-neutral-600 block mb-1">
             First step — {stage.price}
           </span>
           <Link
@@ -528,7 +529,7 @@ function FeatureCard({ feature }: any) {
           >
             {feature.icon}
           </motion.div>
-          <span className="bg-white/20 backdrop-blur-sm px-2 sm:px-3 py-1 rounded-full text-xs font-bold uppercase">
+          <span className="bg-white/20 px-2 sm:px-3 py-1 rounded-full text-xs font-bold">
             {feature.badge}
           </span>
         </div>
@@ -590,26 +591,26 @@ function TriadCard({ feature }: any) {
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="text-4xl sm:text-5xl">{feature.icon}</div>
           <div className="flex flex-col items-end gap-1">
-            <span className="bg-white/20 backdrop-blur-sm px-2 sm:px-3 py-1 rounded-full text-xs font-bold uppercase">
+            <span className="bg-white/20 px-2 sm:px-3 py-1 rounded-full text-xs font-bold">
               {feature.badge}
             </span>
             {feature.isPrimary && (
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-white/80">
+              <span className="text-[10px] font-semibold text-white/80">
                 Recommended
               </span>
             )}
           </div>
         </div>
         {feature.surface && (
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-white/60 mb-1">
+          <p className="text-[11px] font-semibold text-white/60 mb-1">
             {feature.surface}
           </p>
         )}
         <h4 className="text-lg sm:text-xl font-bold mb-2">{feature.title}</h4>
         <p className="text-xs sm:text-sm text-white/90 mb-3">{feature.description}</p>
         {feature.upgradeTrigger && (
-          <div className="mb-4 p-3 rounded-lg bg-white/10 backdrop-blur-sm border border-white/20">
-            <p className="text-[10px] font-semibold tracking-wider text-white/50 uppercase mb-1">Retailer Growth Mindset</p>
+          <div className="mb-4 p-3 rounded-lg bg-white/10 border border-white/20">
+            <p className="text-[10px] font-semibold text-white/50 mb-1">Retailer Growth Mindset</p>
             <p className="text-xs text-white font-medium italic leading-relaxed">&ldquo;{feature.upgradeTrigger}&rdquo;</p>
           </div>
         )}
@@ -617,7 +618,7 @@ function TriadCard({ feature }: any) {
           <p className="text-sm font-semibold text-white mb-2">{feature.price}</p>
           <Link href={feature.cta?.href ?? `/auth/signup?tier=${feature.id}`}>
             <Button size="md" variant="secondary" className="bg-white text-neutral-900 hover:bg-neutral-100 w-full">
-              Choose {feature.badge} →
+              Choose {feature.badge}
             </Button>
           </Link>
         </div>
@@ -633,7 +634,7 @@ function SmallFeatureCard({ feature }: any) {
       <div className="relative z-10 text-white h-full flex flex-col justify-between">
         <div className="flex items-start justify-between">
           <div className="text-2xl sm:text-3xl">{feature.icon}</div>
-          <span className="bg-white/20 backdrop-blur-sm px-2 py-0.5 sm:py-1 rounded-full text-xs font-bold uppercase">
+          <span className="bg-white/20 px-2 py-0.5 sm:py-1 rounded-full text-xs font-bold">
             {feature.badge}
           </span>
         </div>
@@ -654,11 +655,11 @@ function DetailedFeatureCard({ feature }: any) {
           <div className="flex items-center gap-4 sm:gap-6">
             <div className="text-4xl sm:text-5xl md:text-6xl">{feature.icon}</div>
             <div>
-              <span className="bg-white/20 backdrop-blur-sm px-2 sm:px-3 py-1 rounded-full text-xs font-bold mb-2 inline-block uppercase">
+              <span className="bg-white/20 px-2 sm:px-3 py-1 rounded-full text-xs font-bold mb-2 inline-block">
                 {feature.badge}
               </span>
               {feature.surface && (
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-white/60 mb-1">
+                <p className="text-[11px] font-semibold text-white/60 mb-1">
                   {feature.surface}
                 </p>
               )}
@@ -666,7 +667,7 @@ function DetailedFeatureCard({ feature }: any) {
             </div>
           </div>
           {feature.nextEvolution && (
-            <span className="bg-white/10 backdrop-blur-sm px-2 py-1 rounded-lg text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-white/90 border border-white/15">
+            <span className="bg-white/10 px-2 py-1 rounded-lg text-[10px] sm:text-xs font-semibold text-white/90 border border-white/15">
               Next Evolution: {feature.nextEvolution}
             </span>
           )}
@@ -674,9 +675,9 @@ function DetailedFeatureCard({ feature }: any) {
         <p className="text-base sm:text-lg md:text-xl mb-2 sm:mb-3">{feature.description}</p>
         <p className="text-sm sm:text-base md:text-lg text-white/80 mb-2 sm:mb-3">{feature.price}</p>
         {feature.upgradeTrigger && (
-          <div className="mt-4 mb-6 p-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 relative overflow-hidden">
+          <div className="mt-4 mb-6 p-4 rounded-xl bg-white/10 border border-white/20 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-1 h-full bg-white/60" />
-            <p className="text-xs font-semibold tracking-wider text-white/50 uppercase mb-1">Retailer Growth Mindset</p>
+            <p className="text-xs font-semibold text-white/50 mb-1">Retailer Growth Mindset</p>
             <p className="text-sm md:text-base text-white font-medium italic relative z-10 leading-relaxed">
               &ldquo;{feature.upgradeTrigger}&rdquo;
             </p>
@@ -688,7 +689,7 @@ function DetailedFeatureCard({ feature }: any) {
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
           <Link href={`/auth/signup?tier=${feature.id}`} className="w-full sm:w-auto">
             <Button size="lg" variant="secondary" className="bg-white text-neutral-900 hover:bg-neutral-100 w-full sm:w-auto">
-              Start with {feature.badge} →
+              Start with {feature.badge}
             </Button>
           </Link>
           <Link href="/features#pricing" className="w-full sm:w-auto">
@@ -708,7 +709,7 @@ function GridFeatureCard({ feature }: any) {
   return (
     <div className="bg-white rounded-lg sm:rounded-xl p-4 sm:p-5 md:p-6 shadow-md hover:shadow-xl transition-shadow">
       <div className="text-3xl sm:text-4xl mb-2 sm:mb-3">{feature.icon}</div>
-      <span className="bg-primary-100 text-primary-700 px-2 py-1 rounded text-xs font-bold mb-2 inline-block uppercase">
+      <span className="bg-primary-100 text-primary-700 px-2 py-1 rounded text-xs font-bold mb-2 inline-block">
         {feature.badge}
       </span>
       <h4 className="text-base sm:text-lg font-bold text-neutral-900 mb-1 sm:mb-2">{feature.title}</h4>
@@ -716,7 +717,7 @@ function GridFeatureCard({ feature }: any) {
       <p className="text-xs text-neutral-500">{feature.price}</p>
       {feature.upgradeTrigger && (
         <div className="mt-4 p-3 rounded-lg bg-gray-50 border-l-2 border-primary-500 relative overflow-hidden">
-          <p className="text-[10px] font-bold tracking-wider text-gray-400 uppercase mb-0.5">Mindset Shift</p>
+          <p className="text-[10px] font-bold text-gray-400 mb-0.5">Mindset Shift</p>
           <p className="text-xs text-gray-600 font-medium italic leading-normal select-none">
             &ldquo;{feature.upgradeTrigger}&rdquo;
           </p>
@@ -735,9 +736,9 @@ function CTAButton() {
       transition={{ delay: 0.5, duration: 0.6 }}
     >
       <Link href="/features">
-        <Button size="lg" className="shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+        <Button size="lg" className="shadow-lg hover:shadow-xl transition-colors duration-300 transform hover:scale-105">
           <span>Explore All Tiers</span>
-          <svg className="w-5 h-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg aria-hidden="true" className="w-5 h-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
           </svg>
         </Button>

@@ -1,0 +1,270 @@
+apps\web\src\app\directory\[slug]\layouts\DirectoryEntryClassicLayout.tsx
+  FAIL 2a :132 purple-to-blue gradient (from-blue-50 via-blue-100 to-indigo-100) on <div class="mt-4 border-2 rounded-xl shadow…"> | fix: One anchor hue, solid ink
+  FAIL 48 :147 inline-style colour literal #2563eb | fix: Lift the value into the token block
+  WARN 74 :132 default palette instead of theme tokens: 41 distinct palette classes (bg-gray-50 from-blue-50 via-blue-100 to-indigo-10… | fix: Extend the Tailwind theme with the Hallmark tokens and use those names
+apps\web\src\app\directory\about\AboutDirectoryClient.tsx
+  FAIL 2a :256 purple-to-blue gradient (from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20) on <div class="bg-gradi…
+  FAIL 54 :17 eyebrow "Built to stay current" before <h1> (text-blue-600 at 14px) | fix: Cut it; open the section another way (craft.md, Opening a section)
+  WARN 74 :14 default palette instead of theme tokens: 32 distinct palette classes (bg-neutral-50 bg-neutral-900 bg-neutral-800 borde…
+  WARN F1 :165 straight quote in prose x1 (first: inesses they didn't know existed) | fix: Use typographic quotes: “ ” ’
+  NOTE 19 :66 dash "—" in copy | fix: A comma, a colon, a full stop or parentheses; never a dash
+apps\web\src\app\place\PlacesIndexHero.tsx
+  FAIL 2a :27 purple-to-blue gradient (from-violet-600 via-violet-700 to-indigo-800) on <section class="relative overflow-hidden bg-g…
+  WARN 29 :33 blurred orb: blur-3xl on a filled absolute element on <div class="absolute -top-24 -right-24 w-96…"> | fix: Solid or grained surface; elevation by lightness, shadows with offset and blur
+  WARN 29 :34 blurred orb: blur-3xl on a filled absolute element on <div class="absolute -bottom-24 -left-24 w-…">
+  WARN 74 :34 default palette instead of theme tokens: 5 distinct palette classes (from-violet-600 via-violet-700 to-indigo-800 bg-vi…
+  WARN F2 :61 three-period ellipsis in prose x1 | fix: Use a true ellipsis character (…)
+apps\web\src\app\place\[slug]\layouts\PlaceEntryEditorialLayout.tsx
+  FAIL 2a :182 purple-to-blue gradient (from-violet-700 via-violet-800 to-indigo-900) on <div class="relative text-white overflow-hi…">
+  FAIL 2a :187 purple-to-blue gradient (from-violet-400 to-indigo-600) on <div class="w-full h-full bg-gradient-to-br…">
+  FAIL 2a :461 purple-to-blue gradient (from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30) on <div class="bg-gradi…
+  FAIL 54 :464 eyebrow "Free with your claimed …" before <h3> (text-blue-700 at 12px)
+  WARN 74 :187 default palette instead of theme tokens: 37 distinct palette classes (from-violet-700 via-violet-800 to-indigo-900 from…
+  NOTE 19 :472 dash "—" in copy
+apps\web\src\app\place\about\PlaceAboutClient.tsx
+  FAIL 2a :124 purple-to-blue gradient (from-violet-600 via-violet-700 to-indigo-800) on <div class="bg-gradient-to-br from-violet-6…">
+  FAIL 2a :601 purple-to-blue gradient (from-violet-600 via-violet-700 to-indigo-800) on <div class="bg-gradient-to-br from-violet-6…">
+  FAIL 48 :125 colour literal bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.12),transparent_60%)] in a class on <div clas… | fix: Lift the value into the token block (@theme or :root) and use its utility name
+  WARN 29 :127 glass: backdrop-blur-sm over bg-white/10 on <div class="inline-flex items-center gap-2 …">
+  WARN 29 :152 glass: backdrop-blur-sm over bg-white/10 on <Link class="inline-flex items-center gap-2 …">
+  WARN 74 :124 default palette instead of theme tokens: 63 distinct palette classes (bg-neutral-50 bg-neutral-950 text-neutral-900 tex…
+  NOTE 19 :144 dash "—" in copy
+  NOTE 19 :211 buzzword "unlocks" | fix: Say what the product does, in its own nouns
+  NOTE 19 :504 buzzword "unlock"
+  NOTE 19 :562 template line: "No credit card required"
+  NOTE 58 :132 h1 runs 8 words ("Make your physical shelves visible to l…") | fix: Seven words or fewer, 50 characters or fewer
+apps\web\src\app\place\search\PlacesSearchHero.tsx
+  FAIL 2a :13 purple-to-blue gradient (from-violet-600 via-violet-700 to-indigo-800) on <section class="relative overflow-hidden bg-g…
+  WARN 29 :19 blurred orb: blur-3xl on a filled absolute element on <div class="absolute -top-24 -right-24 w-96…">
+  WARN 29 :20 blurred orb: blur-3xl on a filled absolute element on <div class="absolute -bottom-24 -left-24 w-…">
+  WARN 74 :20 default palette instead of theme tokens: 5 distinct palette classes (from-violet-600 via-violet-700 to-indigo-800 bg-vi…
+  NOTE 19 :42 dash "—" in copy
+  NOTE 58 :41 hero paragraph runs 32 words | fix: One sentence, twelve words or fewer
+apps\web\src\components\directory\DirectoryHeader.tsx
+  FAIL 2a :14 purple-to-blue gradient (from-blue-600 to-indigo-700) on <header class="bg-gradient-to-br from-blue-600…">
+  WARN 29 :23 glass: backdrop-blur-sm over bg-white/10 on <div class="relative bg-white/10 backdrop-b…">
+apps\web\src\components\directory\UnifiedStoreCard.tsx
+  FAIL 2a :320 purple-to-blue gradient (from-purple-500 to-purple-600 from-blue-500 to-blue-600 from-amber-500 to-amber-600) on <span …
+  FAIL 2a :369 purple-to-blue gradient (from-blue-50 to-indigo-100 dark:from-gray-700 dark:to-gray-600) on <div class="h-32 bg-gradien…
+  FAIL 33 :331 <svg> without aria-hidden or aria-label | fix: Add aria-hidden or an aria-label
+  WARN 74 :245 default palette instead of theme tokens: 55 distinct palette classes (bg-gray-200 bg-gray-700 text-gray-900 text-gray-6…
+apps\web\src\components\directory\redesign\DirectoryHero.tsx
+  FAIL 2a :31 purple-to-blue gradient (from-blue-600 via-blue-700 to-indigo-800) on <section class="relative overflow-hidden min-h-…">
+  WARN 29 :39 blurred orb: blur-3xl on a filled absolute element on <div class="absolute -top-24 -right-24 w-96…">
+  WARN 29 :40 blurred orb: blur-3xl on a filled absolute element on <div class="absolute -bottom-24 -left-24 w-…">
+  WARN 74 :40 default palette instead of theme tokens: 6 distinct palette classes (from-blue-600 via-blue-700 to-indigo-800 bg-blue-4…
+  NOTE 58 :52 hero paragraph runs 15 words
+apps\web\src\components\items\QuickStartEmptyState.tsx
+  FAIL 2a :17 purple-to-blue gradient (from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20) on <div class="bg-gradi…
+  FAIL 2a :20 purple-to-blue gradient (from-blue-500 to-purple-600) on <div class="w-20 h-20 bg-gradient-to-br fro…">
+  FAIL 2a :26 purple-to-blue gradient text (from-blue-600 to-purple-600) on <h2 class="text-3xl font-bold text-center …">
+  FAIL 2a :37 purple-to-blue gradient (from-blue-500 to-purple-600) on <div class="w-12 h-12 bg-gradient-to-br fro…">
+  FAIL 2a :44 purple-to-blue gradient (from-blue-500 to-purple-600) on <span class="text-xs bg-gradient-to-r from-b…">
+  FAIL 2a :66 purple-to-blue gradient (from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700) on <button class="w-full …
+  WARN 74 :17 default palette instead of theme tokens: 24 distinct palette classes (from-blue-50 to-purple-50 from-blue-900 to-purple…
+  NOTE 19 :49 dash "—" in copy
+apps\web\src\components\place\PlaceHeader.tsx
+  FAIL 2a :23 purple-to-blue gradient (from-violet-600 to-indigo-700) on <header class="bg-gradient-to-br from-violet-6…">
+  WARN 29 :32 glass: backdrop-blur-sm over bg-white/10 on <div class="relative bg-white/10 backdrop-b…">
+apps\web\src\app\globals.css
+  FAIL 48 :198 colour literal #ffffff outside tokens (color on a.text-white)
+  FAIL 48 :251 colour literal #ffffff outside tokens (background-color on select option)
+  FAIL 48 :256 colour literal #262626 outside tokens (background-color on .dark select option)
+  FAIL 48 :257 colour literal rgb(249 250 251) outside tokens (color on .dark select option)
+  FAIL 48 :311 colour literal #ffffff outside tokens (color on button.text-white, a.text-whi…)
+  FAIL 48 :354 colour literal rgb(249 250 251) outside tokens (color on .dark .text-white)
+  FAIL 48 :355 colour literal rgb(31 41 55) outside tokens (background-color on .dark .bg-white)
+  FAIL 48 :356 colour literal rgb(249 250 251) outside tokens (color on .dark .text-gray-900)
+  FAIL 48 :400 oklch literal oklch(0.145 0 0) outside tokens (--background on .dark)
+  FAIL 48 :401 oklch literal oklch(0.985 0 0) outside tokens (--foreground on .dark)
+  FAIL 48 :402 oklch literal oklch(0.205 0 0) outside tokens (--card on .dark)
+  FAIL 48 :403 oklch literal oklch(0.985 0 0) outside tokens (--card-foreground on .dark)
+  FAIL 48 :404 oklch literal oklch(0.205 0 0) outside tokens (--popover on .dark)
+  FAIL 48 :405 oklch literal oklch(0.985 0 0) outside tokens (--popover-foreground on .dark)
+  FAIL 48 :406 oklch literal oklch(0.922 0 0) outside tokens (--primary on .dark)
+  FAIL 48 :407 oklch literal oklch(0.205 0 0) outside tokens (--primary-foreground on .dark)
+  FAIL 48 :408 oklch literal oklch(0.269 0 0) outside tokens (--secondary on .dark)
+  FAIL 48 :409 oklch literal oklch(0.985 0 0) outside tokens (--secondary-foreground on .dark)
+  FAIL 48 :410 oklch literal oklch(0.269 0 0) outside tokens (--muted on .dark)
+  FAIL 48 :411 oklch literal oklch(0.708 0 0) outside tokens (--muted-foreground on .dark)
+  FAIL 48 :412 oklch literal oklch(0.269 0 0) outside tokens (--accent on .dark)
+  FAIL 48 :413 oklch literal oklch(0.985 0 0) outside tokens (--accent-foreground on .dark)
+  FAIL 48 :414 oklch literal oklch(0.704 0.191 22.216) outside tokens (--destructive on .dark)
+  FAIL 48 :415 oklch literal oklch(1 0 0 / 10%) outside tokens (--border on .dark)
+  FAIL 48 :416 oklch literal oklch(1 0 0 / 15%) outside tokens (--input on .dark)
+  FAIL 48 :417 oklch literal oklch(0.556 0 0) outside tokens (--ring on .dark)
+  FAIL 48 :418 oklch literal oklch(0.488 0.243 264.376) outside tokens (--chart-1 on .dark)
+  FAIL 48 :419 oklch literal oklch(0.696 0.17 162.48) outside tokens (--chart-2 on .dark)
+  FAIL 48 :420 oklch literal oklch(0.769 0.188 70.08) outside tokens (--chart-3 on .dark)
+  FAIL 48 :421 oklch literal oklch(0.627 0.265 303.9) outside tokens (--chart-4 on .dark)
+  FAIL 48 :422 oklch literal oklch(0.645 0.246 16.439) outside tokens (--chart-5 on .dark)
+  FAIL 48 :423 oklch literal oklch(0.205 0 0) outside tokens (--sidebar on .dark)
+  FAIL 48 :424 oklch literal oklch(0.985 0 0) outside tokens (--sidebar-foreground on .dark)
+  FAIL 48 :425 oklch literal oklch(0.488 0.243 264.376) outside tokens (--sidebar-primary on .dark)
+  FAIL 48 :426 oklch literal oklch(0.985 0 0) outside tokens (--sidebar-primary-foreground on .dark)
+  FAIL 48 :427 oklch literal oklch(0.269 0 0) outside tokens (--sidebar-accent on .dark)
+  FAIL 48 :428 oklch literal oklch(0.985 0 0) outside tokens (--sidebar-accent-foreground on .dark)
+  FAIL 48 :429 oklch literal oklch(1 0 0 / 10%) outside tokens (--sidebar-border on .dark)
+  FAIL 48 :430 oklch literal oklch(0.556 0 0) outside tokens (--sidebar-ring on .dark)
+  FAIL 48 :458 colour literal rgba(23, 23, 23, 0.95) outside tokens (--sticky-bar-bg on .dark)
+  REFLEX 7b :130 pure #000: --color-black: #000000 (@theme) | fix: Tint the base toward the anchor hue
+  WARN 41 :355 dark surface (L 28%) on .dark .bg-white sets no text colour | fix: Swap text to paper in the same rule
+  WARN F15 :1 4 container widths on one page (1280, 1152, 992, 928px) | fix: One container width, applied by the same two-element pattern in every section
+  WARN F16 :1 browser surfaces unthemed: ::selection, scrollbar-color | fix: Theme the parts you did not draw from the palette
+apps\web\src\app\vs-home-redesign.css
+  FAIL 48 :1517 colour literal #2563eb outside tokens (--vs-module-accent on .vs-directory-module)
+  FAIL 48 :1518 colour literal #1d4ed8 outside tokens (--vs-module-accent-strong on .vs-directory-module)
+  FAIL 48 :1519 colour literal #f4f7fb outside tokens (--vs-module-paper on .vs-directory-module)
+  FAIL 48 :1520 colour literal #e8eef8 outside tokens (--vs-module-soft on .vs-directory-module)
+  FAIL 48 :1526 colour literal #b45309 outside tokens (--vs-module-accent on .vs-place-module)
+  FAIL 48 :1527 colour literal #92400e outside tokens (--vs-module-accent-strong on .vs-place-module)
+  FAIL 48 :1528 colour literal #fbf6ed outside tokens (--vs-module-paper on .vs-place-module)
+  FAIL 48 :1529 colour literal #f3e7d3 outside tokens (--vs-module-soft on .vs-place-module)
+  FAIL 48 :1571 colour literal rgba(17,17,17,0.12) outside tokens (box-shadow on .vs-directory-module > header…)
+  FAIL 48 :1578 colour literal rgba(17,17,17,0.16) outside tokens (box-shadow on .vs-directory-module > header…)
+  FAIL 48 :1648 colour literal rgba(17,17,17,0.10) outside tokens (box-shadow on .vs-directory-module .shadow-…)
+  FAIL 48 :1688 colour literal #fff outside tokens (color on .vs-directory-module a[class*…)
+  FAIL 48 :1701 colour literal #fff outside tokens (color on .vs-place-module a[class*="bg…)
+  FAIL 48 :1714 colour literal rgba(180,83,9,0.18) outside tokens (box-shadow on .vs-place-module input:focus,…)
+  FAIL 48 :1725 colour literal rgba(17,17,17,0.18) outside tokens (box-shadow on .vs-directory-module a[class*…)
+  FAIL 48 :1734 colour literal rgba(17,17,17,0.20) outside tokens (box-shadow on .vs-directory-module a[class*…)
+  FAIL 48 :1798 colour literal rgba(17,17,17,0.10) outside tokens (box-shadow on .vs-place-module [class*="fro…)
+  FAIL 48 :1803 colour literal #766f63 outside tokens (color on .vs-place-module [class*="fro…)
+  FAIL 48 :1813 colour literal rgba(17,17,17,0.14) outside tokens (box-shadow on .vs-place-module [class*="fro…)
+  FAIL 48 :1819 colour literal #fff outside tokens (color on .vs-place-module [class*="fro…)
+  FAIL 48 :1827 colour literal rgba(17,17,17,0.35) outside tokens (border on .vs-place-module [class*="fro…)
+  FAIL 48 :1833 colour literal #854d0e outside tokens (color on .vs-place-module [class*="fro…)
+  FAIL 48 :1837 colour literal #fef3c7 outside tokens (background on .vs-place-module [class*="fro…)
+  FAIL 48 :1838 colour literal #92400e outside tokens (border-color on .vs-place-module [class*="fro…)
+  FAIL 48 :1846 colour literal rgba(17,17,17,0.10) outside tokens (box-shadow on .vs-directory-module .vs-uncl…)
+  FAIL 48 :1849 colour literal #eaf2ff outside tokens (background on .vs-directory-module .vs-uncl…)
+  FAIL 48 :1852 colour literal #fff3df outside tokens (background on .vs-place-module .vs-unclaime…)
+  FAIL 48 :1921 colour literal rgba(146,64,14,0.42) outside tokens (border-color on .vs-place-module [class*="bor…)
+  FAIL 48 :1933 colour literal rgba(17,17,17,0.12) outside tokens (border-bottom on .vs-store-card-no-media)
+  FAIL 48 :2050 colour literal rgba(255,255,255,.22) outside tokens (box-shadow on .vs-faq-page section[class*="…)
+  REFLEX 37 :184 4 font families: inter, jetbrains mono, syne, onest | fix: Drop the extra family; three is the ceiling
+  REFLEX 38iii :1783 accented word inside a heading (.vs-place-module [class*="from-violet-600"] h1 span, .vs-place-module [class*="from-vio… | fix: Set the whole head one way: a line break, a second line at a second size, or the whole head in the accent. Guard: the theme names the coloured word as its signature and it appears once on the page, in the hero
+  WARN F7 :578 same container recipe on 7 selectors (.vs-growth-showcase button.bg-white, .vs-growth…...) | fix: Vary weight, radius, or fill by role; not every box is the same box
+  WARN F7 :1099 same container recipe on 12 selectors (.vs-auth-page input, .vs-signup-wizard input, .…...)
+apps\web\src\app\auth\signup\wizard\page.tsx
+  FAIL 63 :865 middle-dot meta string "No delivery fleet to manage • no marketplace comm…" | fix: Line breaks, columns or hairlines; one dot in a byline at most
+  WARN 74 :441 default palette instead of theme tokens: 17 distinct palette classes (bg-neutral-100 text-neutral-900 text-neutral-600 …
+  WARN F1 :901 straight quote in prose x1 (first: eing created. You'll be redirect)
+  WARN F2 :481 three-period ellipsis in prose x2
+  NOTE 19 :706 dash "—" in copy
+  NOTE 19 :706 template line: "no credit card required"
+apps\web\src\app\place\city\[citySlug]\PlaceCityClient.tsx
+  FAIL 63 :340 arrow glued to the label "Next →" | fix: A verb as the label; the link already says it goes somewhere
+  WARN 74 :202 default palette instead of theme tokens: 17 distinct palette classes (bg-neutral-50 text-neutral-500 text-neutral-900 t…
+  WARN F2 :140 three-period ellipsis in prose x1
+  NOTE 19 :282 dash "—" in copy
+apps\web\src\app\features\page.tsx
+  FAIL 67 :1501 "Free trial" uppercase at 14px tracked 0.05em on <div class="shrink-0 border border-green-30…"> | fix: Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class
+  WARN 3 :1894 icon-tile row: 3 children of <div class="grid grid-cols-1 lg:grid-cols-3…"> open on an icon in a rounded filled tile ab… | fix: Vary column widths or drop the icon tiles
+  WARN 74 :736 default palette instead of theme tokens: 115 distinct palette classes (border-neutral-200 text-neutral-900 to-neutral-5…
+  WARN F1 :1355 straight quote in prose x19 (first: That's it. Just nam)
+  WARN F2 :1167 three-period ellipsis in prose x1
+  NOTE 19 :698 dash "—" in copy
+  NOTE 19 :1055 cliche: "Everything you need to"
+  NOTE 19 :1505 template line: "No credit card required"
+  NOTE 19 :2417 buzzword "Enterprise-grade"
+  NOTE 19 :2439 buzzword "Seamless"
+  NOTE 19 :2889 buzzword "unlocks"
+  NOTE 58 :693 h1 runs 14 words ("Everything your store needs to be found…")
+  NOTE 58 :697 hero paragraph runs 42 words
+apps\web\src\components\directory\PlaceCard.tsx
+  FAIL 67 :63 uppercase at 14px on <p class="mt-2 text-sm font-medium text-g…">
+  FAIL 67 :75 "Address" uppercase at 12px on <div class="text-xs font-medium text-gray-5…">
+  FAIL 67 :87 "Phone" uppercase at 12px on <div class="text-xs font-medium text-gray-5…">
+  WARN 74 :63 default palette instead of theme tokens: 11 distinct palette classes (bg-gray-50 border-gray-200 border-gray-100 text-g…
+  NOTE 19 :110 dash "—" in copy
+apps\web\src\components\directory\StoreCard.tsx
+  FAIL 67 :182 uppercase at 12px on <p class="text-xs text-neutral-500 dark:t…">
+  WARN 11 :108 group-hover:scale-105 on <img class="max-w-full max-h-full object-co…">: the image moves on hover | fix: Imagery sits still; give the container the feedback
+  WARN 28a :108 lazy-loaded first image (likely LCP) | fix: fetchpriority=high on the LCP element
+  WARN 74 :115 default palette instead of theme tokens: 21 distinct palette classes (bg-neutral-800 border-neutral-200 border-neutral-…
+apps\web\src\app\(platform)\PlatformHomeClient.tsx
+  WARN 11 :776 hover scale on 4 elements in this file (group-hover:scale-110, group-hover:scale-110, group-hover:scale-110) | fix: One hover signal per element; not every card grows
+  WARN 74 :336 default palette instead of theme tokens: 30 distinct palette classes (bg-neutral-50 border-blue-600 text-gray-600 text-…
+  WARN F1 :485 straight quote in prose x2 (first: Let's get your sto)
+  WARN F2 :58 three-period ellipsis in prose x1
+  NOTE 19 :809 dash "—" in copy
+apps\web\src\components\directory\PromotedStoresCarousel.tsx
+  WARN 11 :116 group-hover:scale-105 on <img class="w-full h-full object-cover grou…">: the image moves on hover
+  WARN 28a :116 lazy-loaded first image (likely LCP)
+  WARN 74 :60 default palette instead of theme tokens: 20 distinct palette classes (bg-neutral-900 border-neutral-200 border-neutral-…
+apps\web\src\components\directory\redesign\StoreCardV2.tsx
+  WARN 28a :79 lazy-loaded first image (likely LCP)
+  WARN 74 :77 default palette instead of theme tokens: 25 distinct palette classes (bg-neutral-900 border-neutral-200 border-neutral-…
+apps\web\src\app\pioneer\page.tsx
+  WARN 29 :24 glass: backdrop-blur-sm over bg-white/20 on <span class="inline-flex items-center gap-2 …">
+  WARN 74 :25 default palette instead of theme tokens: 11 distinct palette classes (bg-neutral-50 from-indigo-700 via-indigo-600 to-t…
+  NOTE 19 :26 dash "—" in copy
+  NOTE 58 :31 hero paragraph runs 34 words
+apps\web\src\components\directory\DirectoryBusinessSearch.tsx
+  WARN 29 :39 glass: backdrop-blur-sm over bg-white/10 on <input class="flex-1 min-w-0 px-4 py-3 rounde…">
+  WARN 74 :39 default palette instead of theme tokens: 10 distinct palette classes (ring-blue-500 bg-neutral-800 border-neutral-300 b…
+apps\web\src\components\crm\HelpDeskForm.tsx
+  WARN 49 :136 long clickable label "Ask a question Tell us what you nee…" without nowrap | fix: Shorten the label or set nowrap
+  WARN 74 :113 default palette instead of theme tokens: 16 distinct palette classes (bg-green-100 text-green-600 text-neutral-900 text…
+apps\web\src\app\contact\ContactPageClient.tsx
+  WARN 70 :155 a script prints success ("Message sent") with no request behind it | fix: No success state until the form posts somewhere; an empty data-endpoint and a handoff note
+  WARN 74 :129 default palette instead of theme tokens: 14 distinct palette classes (bg-neutral-50 bg-neutral-900 text-neutral-900 tex…
+  WARN F1 :156 straight quote in prose x2 (first: We've received yo)
+apps\web\src\app\(platform)\PlatformSummaryBand.tsx
+  WARN 74 :65 default palette instead of theme tokens: 12 distinct palette classes (text-neutral-900 text-neutral-600 bg-blue-600 sha…
+  WARN F1 :28 straight quote in prose x2 (first: d shelves shouldn't be a secret)
+  NOTE 19 :37 dash "—" in copy
+  NOTE 19 :91 buzzword "unlock"
+apps\web\src\app\auth\signin\page.tsx
+  WARN 74 :89 default palette instead of theme tokens: 8 distinct palette classes (to-neutral-50 text-neutral-900 text-neutral-600 bg…
+  WARN F1 :135 straight quote in prose x1 (first: Don't have an acco)
+apps\web\src\app\directory\DirectoryClient.tsx
+  WARN 74 :472 default palette instead of theme tokens: 50 distinct palette classes (bg-gray-100 bg-neutral-50 bg-neutral-900 bg-neutr…
+  WARN F2 :164 three-period ellipsis in prose x1
+apps\web\src\app\directory\add-business\AddBusinessClient.tsx
+  WARN 74 :125 default palette instead of theme tokens: 21 distinct palette classes (bg-neutral-50 bg-neutral-900 bg-neutral-800 borde…
+apps\web\src\app\faq\page.tsx
+  WARN 74 :316 default palette instead of theme tokens: 6 distinct palette classes (border-neutral-200 text-neutral-900 text-neutral-6…
+apps\web\src\app\place\PlaceNationalPanel.tsx
+  WARN 74 :53 default palette instead of theme tokens: 17 distinct palette classes (bg-neutral-800 border-neutral-200 border-neutral-…
+apps\web\src\app\place\PlacesIndexClient.tsx
+  WARN 74 :71 default palette instead of theme tokens: 25 distinct palette classes (bg-neutral-50 bg-neutral-900 border-violet-600 te…
+  WARN F1 :92 straight quote in prose x1 (first: We're building ou)
+apps\web\src\app\place\category\[categorySlug]\PlaceCategoryClient.tsx
+  WARN 74 :108 default palette instead of theme tokens: 49 distinct palette classes (bg-neutral-50 bg-neutral-900 border-blue-600 text…
+  WARN F1 :281 straight quote in prose x1 (first: We don't have any pub)
+apps\web\src\app\place\city\[citySlug]\PlaceCityHero.tsx
+  WARN 74 :85 default palette instead of theme tokens: 11 distinct palette classes (border-neutral-200 text-neutral-500 text-neutral-…
+apps\web\src\app\support\page.tsx
+  WARN 74 :28 default palette instead of theme tokens: 15 distinct palette classes (bg-blue-600 text-gray-900 text-gray-600 text-gray…
+  NOTE 19 :23 dash "—" in copy
+apps\web\src\components\FeaturesShowcase.tsx
+  WARN 74 :203 default palette instead of theme tokens: 21 distinct palette classes (from-neutral-50 to-neutral-50 via-neutral-50 text…
+  WARN F1 :490 straight quote in prose x1 (first: ne — the retailer's dilemma)
+  NOTE 19 :204 dash "—" in copy
+  NOTE 19 :343 buzzword "unlocks"
+apps\web\src\components\directory\DirectoryMap.tsx
+  WARN 74 :263 default palette instead of theme tokens: 12 distinct palette classes (bg-amber-50 bg-amber-900 border-amber-200 border-…
+  WARN F2 :284 three-period ellipsis in prose x1
+apps\web\src\components\directory\DirectoryMapGoogle.tsx
+  WARN 74 :431 default palette instead of theme tokens: 5 distinct palette classes (bg-gray-100 text-red-600 text-gray-600 border-blue…
+  WARN F2 :419 three-period ellipsis in prose x1
+apps\web\src\components\directory\DirectoryMerchantCtaBand.tsx
+  WARN 74 :36 default palette instead of theme tokens: 18 distinct palette classes (bg-blue-50 bg-blue-900 border-blue-200 border-blu…
+apps\web\src\components\directory\RandomFeaturedProducts.tsx
+  WARN 74 :74 default palette instead of theme tokens: 13 distinct palette classes (bg-gray-50 text-gray-900 text-gray-600 border-blu…
+apps\web\src\components\directory\redesign\layouts\DirectoryDiscoveryLayout.tsx
+  WARN 74 :74 default palette instead of theme tokens: 21 distinct palette classes (bg-neutral-50 bg-neutral-950 bg-red-50 bg-red-900)
+apps\web\src\components\landing\StorefrontDemoPanel.tsx
+  WARN 74 :159 default palette instead of theme tokens: 8 distinct palette classes (from-teal-600 via-cyan-600 to-sky-700 bg-emerald-3…
+  NOTE 19 :128 dash "—" in copy
+apps\web\src\components\tiers\TierComparisonTable.tsx
+  WARN 74 :106 default palette instead of theme tokens: 11 distinct palette classes (text-neutral-900 text-neutral-600 border-neutral-…
+  WARN F1 :68 straight quote in prose x1 (first: See exactly what's included at)
+apps\web\src\app\directory\claim\[token]\DirectoryClaimClient.tsx
+  WARN F2 :364 three-period ellipsis in prose x1
+  NOTE 19 :585 dash "—" in copy
+apps\web\src\components\landing\LandingHero.tsx
+  NOTE 58 :213 hero paragraph runs 18 words
+sloplint: 102 FAIL, 3 REFLEX, 85 WARN, 34 NOTE across 50 file(s).

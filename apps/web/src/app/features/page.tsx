@@ -13,36 +13,60 @@ import ChainPropagationCallout from '@/components/ChainPropagationCallout';
 import { TIER_PRICING } from '@/lib/tiers/tier-features';
 import CapabilityComparisonMatrix from '@/components/subscription/CapabilityComparisonMatrix';
 
+function CheckMark({ className = '' }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" className={`mt-0.5 h-4 w-4 flex-shrink-0 ${className}`} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m4.5 10.5 3.5 3.5 7.5-8" />
+    </svg>
+  );
+}
+
+function CrossMark({ className = '' }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" className={`mt-0.5 h-4 w-4 flex-shrink-0 ${className}`} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+      <path d="m5 5 10 10M15 5 5 15" />
+    </svg>
+  );
+}
+
+function StarMark({ className = '' }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" className={`mt-0.5 h-4 w-4 flex-shrink-0 ${className}`} viewBox="0 0 20 20" fill="currentColor">
+      <path d="m10 2.4 2.3 4.7 5.2.8-3.8 3.7.9 5.2L10 14.2l-4.6 2.6.9-5.2-3.8-3.7 5.2-.8L10 2.4Z" />
+    </svg>
+  );
+}
+
 
 // Feature categories aligned with Connected Layer Stack
 const featureCategories = [
   {
     name: 'Clover & Inventory',
-    icon: '🔎',
+    icon: '',
     description: 'Single source of truth for all your products',
     color: 'from-blue-500 to-purple-600'
   },
   {
     name: 'Google Visibility',
-    icon: '🔍',
+    icon: '',
     description: 'Get discovered on Search, Shopping & Maps',
     color: 'from-green-500 to-emerald-600'
   },
   {
     name: 'Platform Presence',
-    icon: '🏪',
+    icon: '',
     description: 'Your store inside the VisibleShelf marketplace',
     color: 'from-purple-500 to-indigo-600'
   },
   {
     name: 'Commerce & Conversion',
-    icon: '🛒',
+    icon: '',
     description: 'From browsing to buying and fulfillment',
     color: 'from-amber-500 to-red-600'
   },
   {
     name: 'Management & Growth',
-    icon: '📈',
+    icon: '',
     description: 'Analytics, multi-location & advanced features',
     color: 'from-cyan-500 to-blue-600'
   }
@@ -53,7 +77,7 @@ const features = [
   // CLOVER & INVENTORY
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
       </svg>
     ),
@@ -62,16 +86,16 @@ const features = [
     benefits: [
       'Real-time inventory updates',
       'Automatic product sync',
-      'No manual data entry',
+      'Less manual data entry',
       'Single source of truth'
     ],
-    color: 'bg-gradient-to-br from-blue-500 to-purple-600 text-white',
+    color: 'bg-blue-600 text-white',
     badge: 'CORE',
     category: 'Clover & Inventory'
   },
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
       </svg>
     ),
@@ -83,7 +107,7 @@ const features = [
   },
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
       </svg>
     ),
@@ -105,12 +129,12 @@ const features = [
   // GOOGLE VISIBILITY
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
       </svg>
     ),
     title: 'Full Google Business Profile Integration',
-    description: '🚀 Complete GMB sync: categories, business hours, photos, and products with SWIS integration.',
+    description: 'Complete Google Business Profile sync: categories, business hours, photos, and products with SWIS integration.',
     benefits: [
       'Full GMB category sync',
       'Business hours automation',
@@ -125,7 +149,7 @@ const features = [
   },
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
       </svg>
     ),
@@ -143,7 +167,7 @@ const features = [
   },
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
       </svg>
     ),
@@ -163,7 +187,7 @@ const features = [
   // PLATFORM PRESENCE
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
       </svg>
     ),
@@ -176,18 +200,18 @@ const features = [
       'Mobile-optimised design',
       'SEO-friendly URLs'
     ],
-    color: 'bg-gradient-to-br from-purple-500 to-indigo-600 text-white',
+    color: 'bg-blue-600 text-white',
     badge: 'STOREFRONT',
     category: 'Platform Presence'
   },
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
       </svg>
     ),
     title: 'Smart Product Categories',
-    description: '🎯 Organize products with Google Product Taxonomy (5,595 categories) and auto-categorization.',
+    description: 'Organize products with Google Product Taxonomy (5,595 categories) and auto-categorization.',
     benefits: [
       'Google taxonomy (5,595 categories)',
       'Auto-categorization',
@@ -201,7 +225,7 @@ const features = [
   },
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>
     ),
@@ -219,7 +243,7 @@ const features = [
   },
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
       </svg>
     ),
@@ -239,7 +263,7 @@ const features = [
   // COMMERCE & CONVERSION
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
       </svg>
     ),
@@ -258,7 +282,7 @@ const features = [
   },
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
       </svg>
     ),
@@ -277,7 +301,7 @@ const features = [
   },
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>
     ),
@@ -295,7 +319,7 @@ const features = [
   },
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
       </svg>
     ),
@@ -315,7 +339,7 @@ const features = [
   // MANAGEMENT & GROWTH
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
       </svg>
     ),
@@ -334,12 +358,12 @@ const features = [
   },
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
       </svg>
     ),
     title: 'Multi-Location Management',
-    description: '🚀 POWERFUL: Manage all locations from one dashboard with propagation and testing capabilities.',
+    description: 'Manage all locations from one dashboard with propagation and testing capabilities.',
     benefits: [
       'Products & user roles propagation',
       'Hours, profile, categories sync',
@@ -347,13 +371,13 @@ const features = [
       'One-click multi-location distribution',
       'Advanced features for enterprise control'
     ],
-    color: 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white',
+    color: 'bg-blue-600 text-white',
     badge: 'STARTER+',
     category: 'Management & Growth'
   },
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
       </svg>
     ),
@@ -371,7 +395,7 @@ const features = [
   },
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
       </svg>
     ),
@@ -391,7 +415,7 @@ const features = [
   // ADDITIONAL FEATURES
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
       </svg>
     ),
@@ -403,7 +427,7 @@ const features = [
   },
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
       </svg>
     ),
@@ -424,12 +448,12 @@ const features = [
   },
   {
     icon: (
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
       </svg>
     ),
     title: 'Quick Start Wizard',
-    description: 'Generate a starter catalog of 50–100 realistic products in seconds — no manual data entry, no spreadsheets.',
+    description: 'Generate a starter catalog of 50–100 realistic products in minutes — with less manual data entry and fewer spreadsheets.',
     benefits: [
       'Dramatically faster than manual entry',
       'No scanning equipment needed',
@@ -437,7 +461,7 @@ const features = [
       '4 ready-to-go business scenarios',
       'Auto-categorized with real prices'
     ],
-    color: 'bg-gradient-to-br from-blue-500 to-purple-600 text-white',
+    color: 'bg-blue-600 text-white',
     badge: 'QUICK START',
     category: 'Clover & Inventory'
   }
@@ -446,7 +470,7 @@ const features = [
 // Contract-derived. Names follow TIER_DISPLAY_NAMES and prices follow
 // TIER_PRICING (apps/web/src/lib/tiers/tier-features.ts) — never hand-type a
 // price here; the fixture is the source of truth and the contract suites fail
-// on drift. The ladder reads: claim → connect → be found → sell.
+// on drift. The ladder reads: claim connect be found sell.
 const money = (key: string) => {
   const value = TIER_PRICING[key] ?? 0;
   return value === 0 ? 'Free' : `$${value}`;
@@ -461,7 +485,7 @@ const tiers = [
     period: '',
     tagline: 'A page that looks like a business',
     description: 'A verified, claimable listing built from public business information — hours, address, phone, reviews and a web address to share. Claim it free, then connect your inventory when you are ready.',
-    trial: 'Always free',
+    trial: 'Free',
     features: [
       'Listed in the VisibleShelf directory',
       'Verified name, address, phone & store hours',
@@ -551,7 +575,7 @@ const tiers = [
     layer: 'commerce',
     price: money('commitment'),
     period: '/month',
-    tagline: 'Take deposits, drive foot traffic',
+    tagline: 'Take deposits for store pickup',
     description: 'Deposit-based commerce for physical retailers — turn online item searches into committed store visits.',
     trial: '14-day free trial',
     features: [
@@ -576,13 +600,13 @@ const tiers = [
     price: money('ecommerce'),
     period: '/month',
     tagline: 'In-store pickup & direct online checkout',
-    description: 'Complete online checkout for counter pickup and local orders with 0% marketplace commission.',
+    description: 'Complete online checkout for counter pickup and local orders without marketplace commissions.',
     trial: '14-day free trial',
     features: [
       'Everything in the presence tiers',
-      '1-Click online payment collection',
+      'Fast online payment collection',
       'In-store & curbside counter pickup',
-      '0% commission on orders (keep 100% margin)',
+      'No marketplace commission on orders',
       'Local fulfillment & shipping options',
       'Order management dashboard'
     ],
@@ -623,7 +647,7 @@ export default function FeaturesPage() {
   const { withUTM } = useUTM();
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="vs-features-page min-h-screen bg-white flex flex-col">
       {/* Header */}
       <header className="bg-white border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -640,9 +664,9 @@ export default function FeaturesPage() {
               </Link>
             ) : (
               <Link href="/">
-                <h1 className="text-2xl font-bold text-neutral-900 cursor-pointer hover:text-primary-600 transition-colors">
+                <div className="text-2xl font-bold text-neutral-900 cursor-pointer hover:text-primary-600 transition-colors">
                   {settings?.platformName || 'VisibleShelf'}
-                </h1>
+                </div>
               </Link>
             )}
             <div className="flex items-center gap-3">
@@ -667,18 +691,18 @@ export default function FeaturesPage() {
           >
             <Badge className="mb-4">Built for Independent Physical Retailers</Badge>
             <h1 className="text-5xl md:text-6xl font-bold text-neutral-900 mb-6">
-              Make your physical shelves visible.<br />
-              <span className="text-primary-600">Turn local search into in-store foot traffic.</span>
+              Everything your store needs to be found.<br />
+              <span className="text-primary-600">From first listing to full local commerce.</span>
             </h1>
             <p className="text-xl text-neutral-600 mb-8 max-w-3xl mx-auto">
-              A shopper nearby searches for what you carry — and finds the supermarket, not you. VisibleShelf brings your physical inventory online: start free with your claimed listing, connect your inventory so your shelves reach your site and Google, and let nearby shoppers reserve for counter pickup with 0% commission.
+              When nearby shoppers search for what you carry, they should find your store — not just a supermarket. Start with a free listing, connect your inventory when you are ready, and make your shelves easier to browse online before pickup at your counter.
             </p>
             <div className="flex items-center justify-center gap-4">
               <a href={withUTM('/directory/add-business')}>
-                <Button size="lg">Claim Your Free Listing</Button>
+                <Button size="lg">Claim your free listing</Button>
               </a>
               <Link href="#pricing">
-                <Button variant="secondary" size="lg">View Pricing</Button>
+                <Button variant="secondary" size="lg">View pricing</Button>
               </Link>
             </div>
           </motion.div>
@@ -698,19 +722,19 @@ export default function FeaturesPage() {
               The Invisible Shelf Problem
             </h2>
             <p className="text-lg text-neutral-600 max-w-3xl mx-auto leading-relaxed">
-              When local customers search for specialty items on their phones, search engines send them to Amazon or big-box chains because your inventory isn&apos;t indexed. Meanwhile, delivery apps take 25%–30% of your margins for gig drivers. Your physical store already has a built-in advantage: your store IS the fulfillment center.
+              When local customers search for specialty items on their phones, search engines send them to Amazon or big-box chains because your inventory isn&apos;t indexed. Meanwhile, delivery apps take 25%–30% of your margins for gig drivers. Your physical store already has a built-in advantage: your store is already the fulfillment center.
             </p>
           </motion.div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-            <motion.div 
+            <motion.div
               className="bg-red-50 border-2 border-red-200 rounded-xl p-8"
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
             >
               <h3 className="text-2xl font-bold text-red-900 mb-6 flex items-center gap-2">
-                <span>❌</span> The Old Way
+                <span></span> The Old Way
               </h3>
               <ul className="space-y-3 text-neutral-700">
                 <li className="flex items-start gap-2">
@@ -739,15 +763,15 @@ export default function FeaturesPage() {
                 </li>
               </ul>
             </motion.div>
-            
-            <motion.div 
+
+            <motion.div
               className="bg-green-50 border-2 border-green-200 rounded-xl p-8"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
             >
               <h3 className="text-2xl font-bold text-green-900 mb-6 flex items-center gap-2">
-                <span>✅</span> The VisibleShelf Way
+                <span></span> The VisibleShelf Way
               </h3>
               <ul className="space-y-3 text-neutral-700">
                 <li className="flex items-start gap-2">
@@ -760,11 +784,11 @@ export default function FeaturesPage() {
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-600 mt-1">•</span>
-                  <span><strong>Your store is the fulfillment hub (zero driver fees)</strong></span>
+                  <span><strong>Your store is the fulfillment hub, with no driver fees to manage</strong></span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-600 mt-1">•</span>
-                  <span><strong>0% commission on in-store sales</strong></span>
+                  <span><strong>No marketplace commission on in-store sales</strong></span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-600 mt-1">•</span>
@@ -777,8 +801,8 @@ export default function FeaturesPage() {
               </ul>
             </motion.div>
           </div>
-          
-          <motion.div 
+
+          <motion.div
             className="text-center bg-gradient-to-br from-primary-50 to-primary-100 rounded-xl p-8 md:p-12 border-2 border-primary-200"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -792,15 +816,15 @@ export default function FeaturesPage() {
             </p>
             <div className="flex flex-wrap justify-center gap-4 text-sm text-neutral-700">
               <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-xs">
-                <span className="text-xl">🏪</span>
+                <span className="text-xl"></span>
                 <span className="font-medium">Physical Store Fulfillment</span>
               </div>
               <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-xs">
-                <span className="text-xl">💰</span>
-                <span className="font-medium">0% Commission on Sales</span>
+                <span className="text-xl"></span>
+                <span className="font-medium">No Marketplace Commission</span>
               </div>
               <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-xs">
-                <span className="text-xl">🔍</span>
+                <span className="text-xl"></span>
                 <span className="font-medium">Real-Time Shelf Visibility</span>
               </div>
             </div>
@@ -814,7 +838,7 @@ export default function FeaturesPage() {
       </section>
 
       {/* Quick Start + Scanning Integration Callout */}
-      <section className="py-16 bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600">
+      <section className="py-16 bg-blue-700">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -823,13 +847,13 @@ export default function FeaturesPage() {
             className="text-center mb-12"
           >
             <div className="inline-block bg-yellow-400 text-yellow-900 px-4 py-2 rounded-full font-bold text-sm mb-4">
-              ⚡ WORK TOGETHER
+                WORK TOGETHER
             </div>
             <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
               Quick Start Wizard + Product Scanning
             </h2>
             <p className="text-xl text-blue-100 max-w-3xl mx-auto">
-              These aren't competing features — they're a <strong className="text-yellow-300">single workflow</strong>: generate a starter catalog, then scan to enrich it with real product data.
+              These features work best together as a <strong className="text-yellow-300">single workflow</strong>: generate a starter catalog, then scan to enrich it with real product data.
             </p>
           </motion.div>
 
@@ -846,21 +870,21 @@ export default function FeaturesPage() {
                   <span className="text-2xl font-bold text-blue-600">1</span>
                 </div>
                 <h3 className="text-xl font-bold text-neutral-900 mb-2">
-                  ⚡ Quick Start Wizard
+                    Quick Start Wizard
                 </h3>
                 <p className="text-sm text-neutral-600 font-semibold">Generate in 5 minutes</p>
               </div>
               <ul className="space-y-2 text-sm text-neutral-700">
                 <li className="flex items-start gap-2">
-                  <span className="text-green-600 mt-0.5">✓</span>
-                  <span>Generate <strong>100 products instantly</strong></span>
+                  <CheckMark className="text-green-600" />
+                  <span>Generate <strong>a starter catalog quickly</strong></span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-green-600 mt-0.5">✓</span>
+                  <CheckMark className="text-green-600" />
                   <span>Basic info (name, category, price)</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-yellow-600 mt-0.5">⚠</span>
+                  <span className="text-yellow-600 mt-0.5"></span>
                   <span>Missing: Images, descriptions, specs</span>
                 </li>
               </ul>
@@ -878,25 +902,25 @@ export default function FeaturesPage() {
                   <span className="text-2xl font-bold text-purple-600">2</span>
                 </div>
                 <h3 className="text-xl font-bold text-neutral-900 mb-2">
-                  📱 Product Scanning
+                    Product Scanning
                 </h3>
                 <p className="text-sm text-neutral-600 font-semibold">Enrich in 50 minutes</p>
               </div>
               <ul className="space-y-2 text-sm text-neutral-700">
                 <li className="flex items-start gap-2">
-                  <span className="text-green-600 mt-0.5">✓</span>
+                  <CheckMark className="text-green-600" />
                   <span><strong>Detects matching products</strong></span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-green-600 mt-0.5">✓</span>
+                  <CheckMark className="text-green-600" />
                   <span>Adds professional images (3+)</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-green-600 mt-0.5">✓</span>
+                  <CheckMark className="text-green-600" />
                   <span>Adds descriptions & specifications</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-green-600 mt-0.5">✓</span>
+                  <CheckMark className="text-green-600" />
                   <span>Enriches existing products (no duplicates!)</span>
                 </li>
               </ul>
@@ -911,7 +935,7 @@ export default function FeaturesPage() {
             >
               <div className="text-center mb-4">
                 <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto mb-3">
-                  <span className="text-2xl">🎉</span>
+                  <span className="text-2xl"></span>
                 </div>
                 <h3 className="text-xl font-bold text-white mb-2">
                   Complete Products
@@ -920,19 +944,19 @@ export default function FeaturesPage() {
               </div>
               <ul className="space-y-2 text-sm text-white">
                 <li className="flex items-start gap-2">
-                  <span className="text-yellow-300 mt-0.5">★</span>
+                  <StarMark className="text-yellow-300" />
                   <span><strong>100 fully enriched products</strong></span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-yellow-300 mt-0.5">★</span>
+                  <StarMark className="text-yellow-300" />
                   <span>Professional images & descriptions</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-yellow-300 mt-0.5">★</span>
+                  <StarMark className="text-yellow-300" />
                   <span>Complete specifications</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-yellow-300 mt-0.5">★</span>
+                  <StarMark className="text-yellow-300" />
                   <span>Ready for Google Shopping</span>
                 </li>
               </ul>
@@ -950,7 +974,7 @@ export default function FeaturesPage() {
               {/* Old Way */}
               <div>
                 <h4 className="text-lg font-bold text-red-600 mb-4 flex items-center gap-2">
-                  <span className="text-2xl">❌</span>
+                  <span className="text-2xl"></span>
                   The Old Way (Manual Entry)
                 </h4>
                 <div className="space-y-3 text-neutral-700">
@@ -972,8 +996,8 @@ export default function FeaturesPage() {
               {/* New Way */}
               <div>
                 <h4 className="text-lg font-bold text-green-600 mb-4 flex items-center gap-2">
-                  <span className="text-2xl">✅</span>
-                  The Smart Way (Quick Start + Scan)
+                  <span className="text-2xl"></span>
+                  The connected path (Quick Start + scan)
                 </h4>
                 <div className="space-y-3 text-neutral-700">
                   <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
@@ -996,7 +1020,7 @@ export default function FeaturesPage() {
             <div className="mt-8 pt-8 border-t-2 border-neutral-200">
               <div className="text-center">
                 <p className="text-2xl font-bold text-neutral-900 mb-2">
-                  💰 Hours of data entry become a starter catalog in seconds
+                    Hours of data entry become a starter catalog in minutes
                 </p>
                 <p className="text-neutral-600">
                   Generate the products, then scan barcodes to enrich them with real data.
@@ -1013,11 +1037,11 @@ export default function FeaturesPage() {
             className="mt-8 bg-yellow-400 rounded-xl p-6 text-center"
           >
             <p className="text-xl font-bold text-yellow-900 mb-2">
-              🎯 The Key: They Work TOGETHER, Not Against Each Other
+                The Key: They Work TOGETHER, Not Against Each Other
             </p>
             <p className="text-neutral-800 max-w-3xl mx-auto">
-              Quick Start Wizard creates the foundation instantly. Product Scanning enriches it with professional data. 
-              The result? <strong>Complete, accurate products in under an hour</strong> instead of days of manual work.
+              Quick Start Wizard creates the foundation quickly. Product Scanning enriches it with professional product data.
+              The result is a more complete catalog with far less manual work.
             </p>
           </motion.div>
         </div>
@@ -1030,11 +1054,11 @@ export default function FeaturesPage() {
           <p className="text-lg text-neutral-600 mb-8 text-center max-w-3xl mx-auto">
             Everything you need to show up where shoppers look — and turn that discovery into visits and sales
           </p>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Storefront */}
             <div className="bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-200 rounded-lg p-6">
-              <div className="text-4xl mb-3">🏪</div>
+              <div className="text-4xl mb-3"></div>
               <h3 className="text-lg font-bold text-neutral-900 mb-2">Complete Storefront</h3>
               <ul className="space-y-1 text-sm text-neutral-700">
                 <li>• Product catalog with search</li>
@@ -1049,7 +1073,7 @@ export default function FeaturesPage() {
 
             {/* Google Integration */}
             <div className="bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-200 rounded-lg p-6">
-              <div className="text-4xl mb-3">🔍</div>
+              <div className="text-4xl mb-3"></div>
               <h3 className="text-lg font-bold text-neutral-900 mb-2">Google Integration Suite</h3>
               <ul className="space-y-1 text-sm text-neutral-700">
                 <li>• Google Shopping feeds</li>
@@ -1064,7 +1088,7 @@ export default function FeaturesPage() {
 
             {/* QR Marketing */}
             <div id="qr" className="bg-gradient-to-br from-purple-50 to-purple-100 border-2 border-purple-200 rounded-lg p-6">
-              <div className="text-4xl mb-3">📱</div>
+              <div className="text-4xl mb-3"></div>
               <h3 className="text-lg font-bold text-neutral-900 mb-2">QR Code Marketing</h3>
               <ul className="space-y-1 text-sm text-neutral-700">
                 <li>• High-res QR codes</li>
@@ -1079,7 +1103,7 @@ export default function FeaturesPage() {
 
             {/* Analytics */}
             <div className="bg-gradient-to-br from-amber-50 to-amber-100 border-2 border-amber-200 rounded-lg p-6">
-              <div className="text-4xl mb-3">📊</div>
+              <div className="text-4xl mb-3"></div>
               <h3 className="text-lg font-bold text-neutral-900 mb-2">Performance Analytics</h3>
               <ul className="space-y-1 text-sm text-neutral-700">
                 <li>• Impression tracking</li>
@@ -1096,14 +1120,14 @@ export default function FeaturesPage() {
       </section>
 
       {/* Quick Start Comparison */}
-      <section className="py-16 bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+      <section className="py-16 bg-blue-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold text-neutral-900 mb-4">
-              Why Quick Start Beats Everything Else
+              A faster way to build your first catalog
             </h2>
             <p className="text-xl text-neutral-600">
-              The fastest way to get your products online. Period.
+              Choose the path that fits how your inventory already exists.
             </p>
           </div>
 
@@ -1111,25 +1135,25 @@ export default function FeaturesPage() {
             {/* Barcode Scanning */}
             <div className="bg-white rounded-xl p-6 border-2 border-red-200">
               <div className="text-center mb-4">
-                <div className="text-4xl mb-2">📱</div>
+                <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-neutral-900">Barcode Scanning</h3>
-                <div className="text-red-600 font-semibold text-sm mt-1">Old Way ❌</div>
+                <div className="text-red-600 font-semibold text-sm mt-1">Old Way </div>
               </div>
               <ul className="space-y-2 text-sm text-neutral-700">
                 <li className="flex items-start gap-2">
-                  <span className="text-red-500 mt-0.5">✗</span>
+                  <CrossMark className="text-red-500" />
                   <span>Scan each product manually</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-red-500 mt-0.5">✗</span>
+                  <CrossMark className="text-red-500" />
                   <span>Need expensive equipment</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-red-500 mt-0.5">✗</span>
+                  <CrossMark className="text-red-500" />
                   <span>3+ hours for 50 products</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-red-500 mt-0.5">✗</span>
+                  <CrossMark className="text-red-500" />
                   <span>Tedious and error-prone</span>
                 </li>
               </ul>
@@ -1138,52 +1162,52 @@ export default function FeaturesPage() {
             {/* CSV Import */}
             <div className="bg-white rounded-xl p-6 border-2 border-orange-200">
               <div className="text-center mb-4">
-                <div className="text-4xl mb-2">📊</div>
+                <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-neutral-900">CSV Import</h3>
-                <div className="text-orange-600 font-semibold text-sm mt-1">Better, But... ⚠️</div>
+                <div className="text-orange-600 font-semibold text-sm mt-1">Better, But... </div>
               </div>
               <ul className="space-y-2 text-sm text-neutral-700">
                 <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-0.5">✗</span>
+                  <CrossMark className="text-orange-500" />
                   <span>Requires data cleanup</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-0.5">✗</span>
+                  <CrossMark className="text-orange-500" />
                   <span>Need spreadsheet skills</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-0.5">✗</span>
+                  <CrossMark className="text-orange-500" />
                   <span>Format must be perfect</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-0.5">✗</span>
+                  <CrossMark className="text-orange-500" />
                   <span>Still takes 1-2 hours</span>
                 </li>
               </ul>
             </div>
 
             {/* Quick Start */}
-            <div className="bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl p-6 border-2 border-blue-400 shadow-xl scale-105">
+            <div className="bg-blue-600 rounded-xl p-6 border-2 border-blue-400 shadow-xl scale-105">
               <div className="text-center mb-4">
-                <div className="text-4xl mb-2">⚡</div>
+                <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-white">Quick Start Wizard</h3>
-                <div className="text-yellow-300 font-semibold text-sm mt-1">Fastest way to a full catalog</div>
+                <div className="text-yellow-300 font-semibold text-sm mt-1">A quicker way to a full catalog</div>
               </div>
               <ul className="space-y-2 text-sm text-white">
                 <li className="flex items-start gap-2">
-                  <span className="text-green-300 mt-0.5">✓</span>
-                  <span className="font-medium">50 products in seconds</span>
+                  <CheckMark className="text-green-300" />
+                  <span className="font-medium">A 50-product starter catalog in minutes</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-green-300 mt-0.5">✓</span>
-                  <span className="font-medium">Zero equipment needed</span>
+                  <CheckMark className="text-green-300" />
+                  <span className="font-medium">No special equipment needed</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-green-300 mt-0.5">✓</span>
+                  <CheckMark className="text-green-300" />
                   <span className="font-medium">No spreadsheets required</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-green-300 mt-0.5">✓</span>
+                  <CheckMark className="text-green-300" />
                   <span className="font-medium">Dramatically faster than manual entry</span>
                 </li>
               </ul>
@@ -1193,14 +1217,14 @@ export default function FeaturesPage() {
           <div className="mt-8 text-center">
             <div className="inline-block bg-white rounded-lg px-6 py-4 shadow-lg border-2 border-green-200">
               <p className="text-lg font-bold text-neutral-900 mb-1">
-                ⏱️ Getting to a first catalog
+                  Getting to a first catalog
               </p>
               <div className="flex items-center justify-center gap-6 text-sm">
                 <div>
                   <span className="text-red-600 font-semibold">Scanning or CSV:</span> hours of prep
                 </div>
                 <div>
-                  <span className="text-green-600 font-bold">Quick Start:</span> a starter catalog in seconds ⚡
+                  <span className="text-green-600 font-bold">Quick Start:</span> a starter catalog in minutes
                 </div>
               </div>
             </div>
@@ -1213,7 +1237,7 @@ export default function FeaturesPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <div className="inline-block bg-yellow-400 text-green-900 text-sm px-4 py-1 rounded-full font-bold mb-4">
-              🎯 PRODUCT INTELLIGENCE
+                PRODUCT INTELLIGENCE
             </div>
             <h2 className="text-4xl font-bold text-neutral-900 mb-4">
               Rich product data, without a data team
@@ -1227,25 +1251,25 @@ export default function FeaturesPage() {
             {/* Shopify/WooCommerce */}
             <div className="bg-white rounded-xl p-6 border-2 border-red-200">
               <div className="text-center mb-4">
-                <div className="text-4xl mb-2">🛒</div>
+                <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-neutral-900">Typical store builders</h3>
                 <div className="text-red-600 font-semibold text-sm mt-1">Manual by default</div>
               </div>
               <ul className="space-y-2 text-sm text-neutral-700">
                 <li className="flex items-start gap-2">
-                  <span className="text-red-500 mt-0.5">✗</span>
+                  <CrossMark className="text-red-500" />
                   <span>Product details entered by hand</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-red-500 mt-0.5">✗</span>
+                  <CrossMark className="text-red-500" />
                   <span>Nutrition & allergen data not built in</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-red-500 mt-0.5">✗</span>
+                  <CrossMark className="text-red-500" />
                   <span>Rich product data needs plugins or apps</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-red-500 mt-0.5">✗</span>
+                  <CrossMark className="text-red-500" />
                   <span>Basic product pages out of the box</span>
                 </li>
               </ul>
@@ -1254,29 +1278,29 @@ export default function FeaturesPage() {
             {/* Major Retailers */}
             <div className="bg-white rounded-xl p-6 border-2 border-orange-200">
               <div className="text-center mb-4">
-                <div className="text-4xl mb-2">🏬</div>
+                <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-neutral-900">Major chains</h3>
                 <div className="text-orange-600 font-semibold text-sm mt-1">Rich data — for a price</div>
               </div>
               <ul className="space-y-2 text-sm text-neutral-700">
                 <li className="flex items-start gap-2">
-                  <span className="text-green-500 mt-0.5">✓</span>
+                  <CheckMark className="text-green-500" />
                   <span>Complete nutrition facts</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-green-500 mt-0.5">✓</span>
+                  <CheckMark className="text-green-500" />
                   <span>Allergen warnings</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-green-500 mt-0.5">✓</span>
+                  <CheckMark className="text-green-500" />
                   <span>Environmental data</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-0.5">✗</span>
+                  <CrossMark className="text-orange-500" />
                   <span>Requires enterprise data teams</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-0.5">✗</span>
+                  <CrossMark className="text-orange-500" />
                   <span>Out of reach for independents</span>
                 </li>
               </ul>
@@ -1285,29 +1309,29 @@ export default function FeaturesPage() {
             {/* Our Platform */}
             <div className="bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl p-6 border-2 border-green-400 shadow-xl scale-105">
               <div className="text-center mb-4">
-                <div className="text-4xl mb-2">✨</div>
+                <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-white">VisibleShelf</h3>
                 <div className="text-yellow-300 font-semibold text-sm mt-1">Big-chain data, small-retailer simple</div>
               </div>
               <ul className="space-y-2 text-sm text-white">
                 <li className="flex items-start gap-2">
-                  <span className="text-green-300 mt-0.5">✓</span>
+                  <CheckMark className="text-green-300" />
                   <span className="font-medium">Complete nutrition facts</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-green-300 mt-0.5">✓</span>
+                  <CheckMark className="text-green-300" />
                   <span className="font-medium">Allergen warnings & dietary info</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-green-300 mt-0.5">✓</span>
+                  <CheckMark className="text-green-300" />
                   <span className="font-medium">Environmental impact data</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-green-300 mt-0.5">✓</span>
+                  <CheckMark className="text-green-300" />
                   <span className="font-medium">Product specifications</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-green-300 mt-0.5">✓</span>
+                  <CheckMark className="text-green-300" />
                   <span className="font-medium">Built for local retailers</span>
                 </li>
               </ul>
@@ -1323,7 +1347,7 @@ export default function FeaturesPage() {
               {/* Without Our Platform */}
               <div>
                 <div className="bg-red-50 border-2 border-red-200 rounded-lg p-4 mb-3">
-                  <h4 className="font-bold text-red-900 mb-2">❌ Without Our Platform</h4>
+                  <h4 className="font-bold text-red-900 mb-2"> Without Our Platform</h4>
                   <div className="space-y-2 text-sm text-neutral-700">
                     <div className="bg-white p-3 rounded border border-red-200">
                       <p className="font-semibold">Coca-Cola 12oz</p>
@@ -1340,26 +1364,26 @@ export default function FeaturesPage() {
               {/* With Our Platform */}
               <div>
                 <div className="bg-green-50 border-2 border-green-400 rounded-lg p-4 mb-3">
-                  <h4 className="font-bold text-green-900 mb-2">✅ With Our Platform</h4>
+                  <h4 className="font-bold text-green-900 mb-2"> With Our Platform</h4>
                   <div className="space-y-2 text-sm text-neutral-700">
                     <div className="bg-white p-3 rounded border border-green-400 shadow-sm">
                       <p className="font-semibold">Coca-Cola Classic 12oz</p>
                       <p className="text-xs text-neutral-500 mb-2">$1.99 • By Coca-Cola</p>
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <div className="flex items-center gap-1">
-                          <span className="text-green-600">✓</span>
+                          <CheckMark className="text-green-600" />
                           <span>Nutrition Facts</span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <span className="text-green-600">✓</span>
+                          <CheckMark className="text-green-600" />
                           <span>Allergen Info</span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <span className="text-green-600">✓</span>
+                          <CheckMark className="text-green-600" />
                           <span>Ingredients</span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <span className="text-green-600">✓</span>
+                          <CheckMark className="text-green-600" />
                           <span>Eco-Score</span>
                         </div>
                       </div>
@@ -1375,27 +1399,27 @@ export default function FeaturesPage() {
           </div>
 
           {/* Analytics Dashboard Highlight */}
-          <div className="mt-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-6 text-white">
+          <div className="mt-8 bg-blue-600 rounded-xl p-6 text-white">
             <div className="text-center">
               <h3 className="text-2xl font-bold mb-3">PLUS: Real-Time Inventory Intelligence</h3>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
                 <div className="bg-white/10 rounded-lg p-4">
-                  <div className="text-3xl mb-2">📊</div>
+                  <div className="text-3xl mb-2"></div>
                   <p className="font-semibold">Analytics Dashboard</p>
                   <p className="text-xs mt-1 opacity-90">Track your scanning activity</p>
                 </div>
                 <div className="bg-white/10 rounded-lg p-4">
-                  <div className="text-3xl mb-2">✅</div>
+                  <div className="text-3xl mb-2"></div>
                   <p className="font-semibold">Data Quality</p>
                   <p className="text-xs mt-1 opacity-90">See completeness metrics</p>
                 </div>
                 <div className="bg-white/10 rounded-lg p-4">
-                  <div className="text-3xl mb-2">🔍</div>
+                  <div className="text-3xl mb-2"></div>
                   <p className="font-semibold">Preview Tool</p>
                   <p className="text-xs mt-1 opacity-90">Check before you scan</p>
                 </div>
                 <div className="bg-white/10 rounded-lg p-4">
-                  <div className="text-3xl mb-2">💰</div>
+                  <div className="text-3xl mb-2"></div>
                   <p className="font-semibold">Cost Savings</p>
                   <p className="text-xs mt-1 opacity-90">See your ROI</p>
                 </div>
@@ -1426,10 +1450,10 @@ export default function FeaturesPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-neutral-900 mb-4">
-              Powerful Features for Modern Retailers
+              Everything your store needs to be found and chosen
             </h2>
             <p className="text-xl text-neutral-600 max-w-2xl mx-auto">
-              Everything you need to manage, market, and grow your retail business in one platform.
+              Inventory, visibility, pickup, and growth tools that work around your counter — not against it.
             </p>
           </div>
 
@@ -1444,7 +1468,7 @@ export default function FeaturesPage() {
                 className="bg-white border border-neutral-200 rounded-xl p-6 hover:shadow-lg transition-shadow relative"
               >
                 {feature.badge && (
-                  <div className="absolute -top-2 -right-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white text-xs px-3 py-1 rounded-full font-bold shadow-lg">
+                  <div className="absolute -top-2 -right-2 bg-blue-600 text-white text-xs px-3 py-1 rounded-full font-bold shadow-lg">
                     {feature.badge}
                   </div>
                 )}
@@ -1456,7 +1480,7 @@ export default function FeaturesPage() {
                 <ul className="space-y-2">
                   {feature.benefits.map((benefit) => (
                     <li key={benefit} className="flex items-center text-sm text-neutral-700">
-                      <svg className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg aria-hidden="true" className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
                       {benefit}
@@ -1474,46 +1498,46 @@ export default function FeaturesPage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white border-2 border-green-200 rounded-xl p-8 shadow-lg">
             <div className="flex items-start gap-6">
-              <div className="text-6xl">🆓</div>
+              <div className="shrink-0 border border-green-300 bg-green-50 px-3 py-2 text-sm font-bold text-green-700">Free trial</div>
               <div className="flex-1">
                 <h2 className="text-3xl font-bold text-neutral-900 mb-3">14-Day Free Trial</h2>
                 <p className="text-lg text-neutral-700 mb-6">
-                  Try any tier risk-free with full access to all features. No credit card required.
+                  Try any tier with full access to its features. No credit card required.
                 </p>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                   <div>
                     <h3 className="font-semibold text-neutral-900 mb-3">What's Included:</h3>
                     <ul className="space-y-2 text-sm">
                       <li className="flex items-start gap-2">
-                        <span className="text-green-600 mt-0.5">✓</span>
-                        <span>Trial any tier (Discovery, Storefront, Commitment, Professional, or Enterprise)</span>
+                        <CheckMark className="text-green-600" />
+                        <span>Trial any paid tier before you commit</span>
                       </li>
                       <li className="flex items-start gap-2">
-                        <span className="text-green-600 mt-0.5">✓</span>
+                        <CheckMark className="text-green-600" />
                         <span>Full access to all tier features</span>
                       </li>
                       <li className="flex items-start gap-2">
-                        <span className="text-green-600 mt-0.5">✓</span>
+                        <CheckMark className="text-green-600" />
                         <span>Clover POS integration & real-time sync</span>
                       </li>
                       <li className="flex items-start gap-2">
-                        <span className="text-green-600 mt-0.5">✓</span>
+                        <CheckMark className="text-green-600" />
                         <span>Google Search, Shopping & Maps visibility</span>
                       </li>
                       <li className="flex items-start gap-2">
-                        <span className="text-green-600 mt-0.5">✓</span>
+                        <CheckMark className="text-green-600" />
                         <span>Platform directory & storefront (Storefront+)</span>
                       </li>
                       <li className="flex items-start gap-2">
-                        <span className="text-green-600 mt-0.5">✓</span>
-                        <span>Test before you commit</span>
+                        <CheckMark className="text-green-600" />
+                        <span>Use your real inventory and storefront data</span>
                       </li>
                     </ul>
                   </div>
-                  
+
                   <div>
-                    <h3 className="font-semibold text-neutral-900 mb-3">Terms & Conditions:</h3>
+                    <h3 className="font-semibold text-neutral-900 mb-3">What to know:</h3>
                     <ul className="space-y-2 text-sm text-neutral-700">
                       <li className="flex items-start gap-2">
                         <span className="text-neutral-400 mt-0.5">•</span>
@@ -1533,7 +1557,7 @@ export default function FeaturesPage() {
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="text-neutral-400 mt-0.5">•</span>
-                        <span>Cancel anytime with no charges</span>
+                        <span>Cancel during the trial with no charges</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="text-neutral-400 mt-0.5">•</span>
@@ -1542,10 +1566,10 @@ export default function FeaturesPage() {
                     </ul>
                   </div>
                 </div>
-                
+
                 <div className="bg-green-50 border border-green-300 rounded-lg p-4">
                   <p className="text-sm text-neutral-800">
-                    <strong>💡 Pro Tip:</strong> Use the trial period to connect Clover, see your products indexed on Google, appear on Google Maps, and test the platform. Experience the tier progression from Discovery → Storefront → Commitment → Professional → Enterprise before choosing your path.
+                    <strong>Tip:</strong> Use the trial to connect Clover, preview your product visibility, and decide which paid surface fits your store before you pay.
                   </p>
                 </div>
               </div>
@@ -1564,23 +1588,23 @@ export default function FeaturesPage() {
             <p className="text-xl text-neutral-600 max-w-2xl mx-auto mb-6">
               Choose the plan that's right for your business. Individual locations or multi-location chains.
             </p>
-            
+
             {/* Trial Benefits */}
             <div className="inline-flex items-center gap-6 bg-white border border-primary-200 rounded-lg px-6 py-4 shadow-sm">
               <div className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg aria-hidden="true" className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
                 <span className="text-sm font-medium text-neutral-900">14-Day Free Trial</span>
               </div>
               <div className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg aria-hidden="true" className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
                 <span className="text-sm font-medium text-neutral-900">No Credit Card Required</span>
               </div>
               <div className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg aria-hidden="true" className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
                 <span className="text-sm font-medium text-neutral-900">Cancel Anytime</span>
@@ -1646,7 +1670,7 @@ export default function FeaturesPage() {
                       <ul className="space-y-3">
                         {tier.features.map((feature: any, idx: number) => (
                           <li key={idx} className="flex items-start text-sm text-neutral-700">
-                            <svg className="w-5 h-5 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg aria-hidden="true" className="w-5 h-5 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                             </svg>
                             {typeof feature === 'object' ? feature.featureName || feature.featureKey : feature}
@@ -1664,28 +1688,28 @@ export default function FeaturesPage() {
           <div className="mt-16">
             <div className="text-center mb-8">
               <Badge className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white mb-4">
-                🚀 ENTERPRISE CHAIN MANAGEMENT
+                  ENTERPRISE CHAIN MANAGEMENT
               </Badge>
               <h3 className="text-3xl font-bold text-neutral-900 mb-3">
                 Multi-Location Chain Pricing
               </h3>
               <p className="text-lg text-neutral-600 max-w-2xl mx-auto mb-4">
-                Massive savings for chains and franchises. Same great features, better pricing.
+                Pricing for chains and franchises, with centralized management across locations.
               </p>
               <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-200 rounded-lg p-6 max-w-4xl mx-auto">
-                <h4 className="text-xl font-bold text-emerald-900 mb-3">✨ Exclusive Chain Features</h4>
+                <h4 className="text-xl font-bold text-emerald-900 mb-3">Chain management features</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
                   <div className="flex items-start gap-2">
-                    <svg className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
                     <div>
-                      <p className="font-semibold text-emerald-900">One-Click Chain Sync</p>
-                      <p className="text-sm text-emerald-700">Distribute 100s of products to all locations instantly</p>
+                      <p className="font-semibold text-emerald-900">Chain sync</p>
+                      <p className="text-sm text-emerald-700">Distribute hundreds of products to all locations quickly</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-2">
-                    <svg className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
                     <div>
@@ -1694,7 +1718,7 @@ export default function FeaturesPage() {
                     </div>
                   </div>
                   <div className="flex items-start gap-2">
-                    <svg className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
                     </svg>
                     <div>
@@ -1703,7 +1727,7 @@ export default function FeaturesPage() {
                     </div>
                   </div>
                   <div className="flex items-start gap-2">
-                    <svg className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <div>
@@ -1730,31 +1754,31 @@ export default function FeaturesPage() {
                 <p className="text-sm text-neutral-600 mb-4">Up to 5 locations • shared SKU pool</p>
                 <ul className="space-y-2 text-sm">
                   <li className="flex items-start">
-                    <svg className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     <span>All Starter features per location</span>
                   </li>
                   <li className="flex items-start">
-                    <svg className="w-4 h-4 text-emerald-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-4 h-4 text-emerald-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
                     <span className="font-semibold text-emerald-900">Chain product sync</span>
                   </li>
                   <li className="flex items-start">
-                    <svg className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     <span>Centralized management</span>
                   </li>
                   <li className="flex items-start">
-                    <svg className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     <span>Shared SKU pool</span>
                   </li>
                   <li className="flex items-start">
-                    <svg className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     <span>Organization-wide analytics</span>
@@ -1777,25 +1801,25 @@ export default function FeaturesPage() {
                 <p className="text-sm text-neutral-600 mb-4">Up to 25 locations • shared SKU pool</p>
                 <ul className="space-y-2 text-sm">
                   <li className="flex items-start">
-                    <svg className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     <span>All Professional features per location</span>
                   </li>
                   <li className="flex items-start">
-                    <svg className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     <span>Google Business Profile for all</span>
                   </li>
                   <li className="flex items-start">
-                    <svg className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     <span>Interactive maps for each location</span>
                   </li>
                   <li className="flex items-start">
-                    <svg className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     <span>Consistent branding across all stores</span>
@@ -1815,25 +1839,25 @@ export default function FeaturesPage() {
                 <p className="text-sm text-neutral-600 mb-4">Unlimited locations • Unlimited SKUs</p>
                 <ul className="space-y-2 text-sm">
                   <li className="flex items-start">
-                    <svg className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     <span>All Enterprise features per location</span>
                   </li>
                   <li className="flex items-start">
-                    <svg className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     <span>White-label for all locations</span>
                   </li>
                   <li className="flex items-start">
-                    <svg className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     <span>Custom domains for each store</span>
                   </li>
                   <li className="flex items-start">
-                    <svg className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     <span>Dedicated account manager</span>
@@ -1872,7 +1896,7 @@ export default function FeaturesPage() {
             <div className="bg-white border-2 border-red-200 rounded-xl p-6 shadow-lg">
               <div className="text-center mb-4">
                 <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <svg className="w-6 h-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-6 h-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </div>
@@ -1915,7 +1939,7 @@ export default function FeaturesPage() {
               </div>
               <div className="text-center mb-4 mt-2">
                 <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <svg className="w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
@@ -1924,23 +1948,23 @@ export default function FeaturesPage() {
               </div>
               <ul className="space-y-3 text-sm">
                 <li className="flex items-start gap-2">
-                  <span className="text-green-600 mt-0.5">✓</span>
+                  <CheckMark className="text-green-600" />
                   <span>10-15% holding deposit secures commitment</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-green-600 mt-0.5">✓</span>
+                  <CheckMark className="text-green-600" />
                   <span>Shopper financial stake in transaction</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-green-600 mt-0.5">✓</span>
+                  <CheckMark className="text-green-600" />
                   <span>Inventory never held without protection</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-green-600 mt-0.5">✓</span>
+                  <CheckMark className="text-green-600" />
                   <span>Remaining balance paid in store</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-green-600 mt-0.5">✓</span>
+                  <CheckMark className="text-green-600" />
                   <span>Deposit-backed commitment & pickup</span>
                 </li>
               </ul>
@@ -1953,7 +1977,7 @@ export default function FeaturesPage() {
             <div className="bg-white border-2 border-amber-200 rounded-xl p-6 shadow-lg">
               <div className="text-center mb-4">
                 <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <svg className="w-6 h-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-6 h-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                   </svg>
                 </div>
@@ -1962,23 +1986,23 @@ export default function FeaturesPage() {
               </div>
               <ul className="space-y-3 text-sm">
                 <li className="flex items-start gap-2">
-                  <span className="text-amber-600 mt-0.5">✓</span>
+                  <CheckMark className="text-amber-600" />
                   <span>Shopper chooses payment path</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-amber-600 mt-0.5">✓</span>
+                  <CheckMark className="text-amber-600" />
                   <span>Deposit OR full payment option</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-amber-600 mt-0.5">✓</span>
+                  <CheckMark className="text-amber-600" />
                   <span>Delivery and fulfillment services</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-amber-600 mt-0.5">✓</span>
+                  <CheckMark className="text-amber-600" />
                   <span>Complete online transactions</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-amber-600 mt-0.5">✓</span>
+                  <CheckMark className="text-amber-600" />
                   <span>Advanced analytics & insights</span>
                 </li>
               </ul>
@@ -1993,7 +2017,7 @@ export default function FeaturesPage() {
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
               How the Holding Fee Model Works
             </h3>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {/* Step 1 */}
               <div className="text-center">
@@ -2005,7 +2029,7 @@ export default function FeaturesPage() {
                   Shopper pays 10-15% holding deposit at checkout. This secures their commitment and reserves the inventory.
                 </p>
                 <div className="mt-3 p-2 bg-green-50 rounded text-xs text-green-700">
-                  Example: $100 item → $10-15 deposit
+                  Example: $100 item $10-15 deposit
                 </div>
               </div>
 
@@ -2044,12 +2068,12 @@ export default function FeaturesPage() {
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
               Fair & Transparent Fee Distribution
             </h3>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {/* Successful Transaction */}
               <div className="p-6 bg-green-50 rounded-lg">
                 <h4 className="font-semibold text-green-900 mb-4 flex items-center gap-2">
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   Order Fulfilled
@@ -2073,7 +2097,7 @@ export default function FeaturesPage() {
               {/* Abandoned Transaction */}
               <div className="p-6 bg-amber-50 rounded-lg">
                 <h4 className="font-semibold text-amber-900 mb-4 flex items-center gap-2">
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   Order Abandoned
@@ -2097,7 +2121,7 @@ export default function FeaturesPage() {
 
             <div className="mt-6 p-4 bg-blue-50 rounded-lg text-center">
               <p className="text-sm text-blue-900 font-semibold">
-                💡 The retailer is never the loser. The platform never takes more than it earns. 
+                  The retailer is never the loser. The platform never takes more than it earns.
                 The shopper bears the consequence of their own behavior.
               </p>
             </div>
@@ -2106,7 +2130,7 @@ export default function FeaturesPage() {
       </section>
 
       {/* Multi-Location & Organization Model Section */}
-      <section className="py-20 bg-gradient-to-br from-purple-50 to-indigo-50">
+      <section className="py-20 bg-blue-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold text-neutral-900 mb-4">
@@ -2123,37 +2147,37 @@ export default function FeaturesPage() {
             <div className="bg-white border-2 border-blue-200 rounded-xl p-6 shadow-lg">
               <div className="text-center mb-4">
                 <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <svg className="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                   </svg>
                 </div>
                 <h3 className="text-lg font-bold text-blue-600">Individual Location</h3>
                 <p className="text-sm text-neutral-600 mt-1">Perfect for independent retailers</p>
               </div>
-              
+
               <div className="space-y-3 text-sm">
                 <div className="flex items-start gap-2">
-                  <span className="text-blue-600 mt-0.5">✓</span>
-                  <span>Direct tier selection (Discovery → Enterprise)</span>
+                  <CheckMark className="text-blue-600" />
+                  <span>Direct tier selection (Discovery Enterprise)</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="text-blue-600 mt-0.5">✓</span>
+                  <CheckMark className="text-blue-600" />
                   <span>Full control over features and capabilities</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="text-blue-600 mt-0.5">✓</span>
+                  <CheckMark className="text-blue-600" />
                   <span>Independent billing and management</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="text-blue-600 mt-0.5">✓</span>
+                  <CheckMark className="text-blue-600" />
                   <span>Simple setup and administration</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="text-blue-600 mt-0.5">✓</span>
+                  <CheckMark className="text-blue-600" />
                   <span>Standalone analytics and reporting</span>
                 </div>
               </div>
-              
+
               <div className="mt-4 p-3 bg-blue-50 rounded-lg text-center">
                 <p className="text-xs text-blue-700 font-semibold">Start here, scale later</p>
               </div>
@@ -2168,37 +2192,37 @@ export default function FeaturesPage() {
               </div>
               <div className="text-center mb-4 mt-2">
                 <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <svg className="w-6 h-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-6 h-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                   </svg>
                 </div>
                 <h3 className="text-lg font-bold text-purple-600">Organization Account</h3>
                 <p className="text-sm text-neutral-600 mt-1">Designed for chains and franchises</p>
               </div>
-              
+
               <div className="space-y-3 text-sm">
                 <div className="flex items-start gap-2">
-                  <span className="text-purple-600 mt-0.5">✓</span>
+                  <CheckMark className="text-purple-600" />
                   <span>Set baseline tier for all locations</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="text-purple-600 mt-0.5">✓</span>
+                  <CheckMark className="text-purple-600" />
                   <span>Individual locations can upgrade above baseline</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="text-purple-600 mt-0.5">✓</span>
+                  <CheckMark className="text-purple-600" />
                   <span>Unified billing and management</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="text-purple-600 mt-0.5">✓</span>
+                  <CheckMark className="text-purple-600" />
                   <span>Consolidated analytics across all locations</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="text-purple-600 mt-0.5">✓</span>
+                  <CheckMark className="text-purple-600" />
                   <span>Centralized brand control with local flexibility</span>
                 </div>
               </div>
-              
+
               <div className="mt-4 p-3 bg-purple-50 rounded-lg text-center">
                 <p className="text-xs text-purple-700 font-semibold">Scale with confidence</p>
               </div>
@@ -2210,12 +2234,12 @@ export default function FeaturesPage() {
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
               The Inheritance & Upgrade Model
             </h3>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
               {/* Downward Inheritance */}
               <div className="p-6 bg-purple-50 rounded-lg">
                 <h4 className="font-semibold text-purple-900 mb-4 flex items-center gap-2">
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
                   </svg>
                   Downward Inheritance
@@ -2244,7 +2268,7 @@ export default function FeaturesPage() {
               {/* Upward Flexibility */}
               <div className="p-6 bg-indigo-50 rounded-lg">
                 <h4 className="font-semibold text-indigo-900 mb-4 flex items-center gap-2">
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
                   </svg>
                   Upward Flexibility
@@ -2272,7 +2296,7 @@ export default function FeaturesPage() {
             </div>
 
             {/* Visual Flow */}
-            <div className="bg-gradient-to-r from-purple-100 to-indigo-100 rounded-lg p-6">
+            <div className="bg-blue-50 rounded-lg p-6">
               <div className="text-center mb-4">
                 <h4 className="font-semibold text-purple-900">Organizational Structure Example</h4>
               </div>
@@ -2324,7 +2348,7 @@ export default function FeaturesPage() {
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
               Multi-Location Pricing Plans
             </h3>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Small Chains */}
               <div className="border-2 border-blue-200 rounded-lg p-6">
@@ -2335,19 +2359,19 @@ export default function FeaturesPage() {
                 </div>
                 <ul className="space-y-2 text-sm">
                   <li className="flex items-start gap-2">
-                    <span className="text-blue-600 mt-0.5">✓</span>
+                    <CheckMark className="text-blue-600" />
                     <span>Baseline tier for all locations</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-blue-600 mt-0.5">✓</span>
+                    <CheckMark className="text-blue-600" />
                     <span>$49 per additional location</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-blue-600 mt-0.5">✓</span>
+                    <CheckMark className="text-blue-600" />
                     <span>Unified dashboard</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-blue-600 mt-0.5">✓</span>
+                    <CheckMark className="text-blue-600" />
                     <span>Consolidated billing</span>
                   </li>
                 </ul>
@@ -2362,19 +2386,19 @@ export default function FeaturesPage() {
                 </div>
                 <ul className="space-y-2 text-sm">
                   <li className="flex items-start gap-2">
-                    <span className="text-purple-600 mt-0.5">✓</span>
+                    <CheckMark className="text-purple-600" />
                     <span>Custom pricing based on volume</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-purple-600 mt-0.5">✓</span>
+                    <CheckMark className="text-purple-600" />
                     <span>Dedicated account management</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-purple-600 mt-0.5">✓</span>
+                    <CheckMark className="text-purple-600" />
                     <span>Advanced analytics suite</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-purple-600 mt-0.5">✓</span>
+                    <CheckMark className="text-purple-600" />
                     <span>Priority support</span>
                   </li>
                 </ul>
@@ -2389,19 +2413,19 @@ export default function FeaturesPage() {
                 </div>
                 <ul className="space-y-2 text-sm">
                   <li className="flex items-start gap-2">
-                    <span className="text-red-600 mt-0.5">✓</span>
+                    <CheckMark className="text-red-600" />
                     <span>Enterprise-grade features</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-red-600 mt-0.5">✓</span>
+                    <CheckMark className="text-red-600" />
                     <span>White-label options</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-red-600 mt-0.5">✓</span>
+                    <CheckMark className="text-red-600" />
                     <span>Custom integrations</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-red-600 mt-0.5">✓</span>
+                    <CheckMark className="text-red-600" />
                     <span>Dedicated success team</span>
                   </li>
                 </ul>
@@ -2414,12 +2438,12 @@ export default function FeaturesPage() {
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
               Seamless Multi-Location Shopping Experience
             </h3>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
               {/* Discovery */}
               <div className="text-center">
                 <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
                 </div>
@@ -2432,7 +2456,7 @@ export default function FeaturesPage() {
               {/* Location Selection */}
               <div className="text-center">
                 <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
@@ -2446,7 +2470,7 @@ export default function FeaturesPage() {
               {/* Purchase */}
               <div className="text-center">
                 <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                   </svg>
                 </div>
@@ -2457,9 +2481,9 @@ export default function FeaturesPage() {
               </div>
             </div>
 
-            <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-6 text-center">
+            <div className="bg-blue-50 rounded-lg p-6 text-center">
               <p className="text-sm text-neutral-800 font-semibold mb-2">
-                🎯 <strong>Platform Advantage:</strong> Even large retailers struggle with multi-location inventory visibility. 
+                  <strong>Platform Advantage:</strong> Even large retailers struggle with multi-location inventory visibility.
                 VisibleShelf delivers it natively through a single Clover integration.
               </p>
               <p className="text-xs text-neutral-600">
@@ -2471,28 +2495,28 @@ export default function FeaturesPage() {
       </section>
 
       {/* Competitive Positioning & Market Moat Section */}
-      <section className="py-20 bg-gradient-to-br from-red-50 to-purple-50">
+      <section className="py-20 bg-neutral-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold text-neutral-900 mb-4">
-              Unmatched Competitive Advantage
+              Why local stores choose VisibleShelf
             </h2>
             <p className="text-xl text-neutral-600 max-w-3xl mx-auto">
-              We're not just another platform. We're solving a problem that even large retailers struggle with - built specifically for the retailers who need it most.
+              VisibleShelf is built around the realities of independent retail: physical inventory, counter pickup, small teams, and no time for enterprise software projects.
             </p>
           </div>
 
           {/* Market Problem Analysis */}
           <div className="bg-white border-2 border-red-200 rounded-xl p-8 shadow-lg mb-12">
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
-              The Four-Part Problem No One Else Solves
+              The four barriers local stores face
             </h3>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {/* Complexity */}
               <div className="text-center">
                 <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                   </svg>
                 </div>
@@ -2508,7 +2532,7 @@ export default function FeaturesPage() {
               {/* Connectivity */}
               <div className="text-center">
                 <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
                 </div>
@@ -2524,7 +2548,7 @@ export default function FeaturesPage() {
               {/* Availability */}
               <div className="text-center">
                 <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
@@ -2540,7 +2564,7 @@ export default function FeaturesPage() {
               {/* Affordability */}
               <div className="text-center">
                 <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
                   </svg>
                 </div>
@@ -2558,14 +2582,14 @@ export default function FeaturesPage() {
           {/* Barriers to Entry */}
           <div className="bg-white border-2 border-purple-200 rounded-xl p-8 shadow-lg mb-12">
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
-              Why Competitors Can't Easily Replicate This
+              Why this is hard to build alone
             </h3>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {/* Engineering Complexity */}
               <div className="p-6 bg-purple-50 rounded-lg">
                 <h4 className="font-semibold text-purple-900 mb-4 flex items-center gap-2">
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
                   </svg>
                   Engineering Complexity
@@ -2592,7 +2616,7 @@ export default function FeaturesPage() {
               {/* Time to Market */}
               <div className="p-6 bg-indigo-50 rounded-lg">
                 <h4 className="font-semibold text-indigo-900 mb-4 flex items-center gap-2">
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   Time to Market Advantage
@@ -2619,7 +2643,7 @@ export default function FeaturesPage() {
               {/* Google SWIS Access */}
               <div className="p-6 bg-blue-50 rounded-lg">
                 <h4 className="font-semibold text-blue-900 mb-4 flex items-center gap-2">
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                   </svg>
                   Google SWIS Integration
@@ -2646,7 +2670,7 @@ export default function FeaturesPage() {
               {/* Clover Ecosystem */}
               <div className="p-6 bg-green-50 rounded-lg">
                 <h4 className="font-semibold text-green-900 mb-4 flex items-center gap-2">
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                   </svg>
                   Clover Ecosystem Access
@@ -2675,14 +2699,14 @@ export default function FeaturesPage() {
           {/* Network Effects */}
           <div className="bg-white border-2 border-neutral-200 rounded-xl p-8 shadow-lg mb-12">
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
-              The Network Effect Flywheel
+              How the local network improves
             </h3>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
               {/* More Retailers */}
               <div className="text-center">
                 <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                   </svg>
                 </div>
@@ -2695,7 +2719,7 @@ export default function FeaturesPage() {
               {/* More Shoppers */}
               <div className="text-center">
                 <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                   </svg>
@@ -2709,7 +2733,7 @@ export default function FeaturesPage() {
               {/* More Data */}
               <div className="text-center">
                 <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                   </svg>
                 </div>
@@ -2720,10 +2744,9 @@ export default function FeaturesPage() {
               </div>
             </div>
 
-            <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-6 text-center">
+            <div className="bg-blue-50 rounded-lg p-6 text-center">
               <p className="text-sm text-neutral-800 font-semibold">
-                🔁 <strong>The Flywheel Effect:</strong> More retailers → More products → More shoppers → More data → 
-                Better experience → Even more retailers. The network effect compounds over time.
+                  <strong>The network effect:</strong> each new retailer adds more choice for shoppers. More shopper activity improves search and insights, which makes the platform more useful for the next retailer.
               </p>
             </div>
           </div>
@@ -2731,13 +2754,13 @@ export default function FeaturesPage() {
           {/* Market Positioning */}
           <div className="bg-white border-2 border-neutral-200 rounded-xl p-8 shadow-lg">
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
-              Our Unique Market Position
+              Built for the gap in local retail
             </h3>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {/* Middle Market Neglect */}
               <div className="p-6 bg-red-50 rounded-lg">
-                <h4 className="font-semibold text-red-900 mb-4">The Sweet Spot Everyone Missed</h4>
+                <h4 className="font-semibold text-red-900 mb-4">The gap local retailers are left with</h4>
                 <p className="text-sm text-red-800 mb-4">
                   Local retail is too small for enterprise vendors, too complex for website builders, too fragmented for large e-commerce platforms.
                 </p>
@@ -2759,14 +2782,14 @@ export default function FeaturesPage() {
 
               {/* Our Solution */}
               <div className="p-6 bg-green-50 rounded-lg">
-                <h4 className="font-semibold text-green-900 mb-4">We Own the Gap</h4>
+                <h4 className="font-semibold text-green-900 mb-4">VisibleShelf is built for that gap</h4>
                 <p className="text-sm text-green-800 mb-4">
                   VisibleShelf is built specifically for independent retailers with physical stores — with the exact tools to make their shelves visible.
                 </p>
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="text-sm text-green-700">Physical store is the fulfillment hub (zero driver logistics)</span>
+                    <span className="text-sm text-green-700">Your store is the fulfillment hub, with no delivery fleet to manage</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-green-500 rounded-full"></div>
@@ -2774,15 +2797,15 @@ export default function FeaturesPage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="text-sm text-green-700">0% commission on in-store sales (protect your margins)</span>
+                    <span className="text-sm text-green-700">No marketplace commission on in-store sales (protect your margins)</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="mt-8 p-4 bg-gradient-to-r from-purple-50 to-red-50 rounded-lg text-center">
+            <div className="mt-8 p-4 bg-neutral-50 rounded-lg text-center">
               <p className="text-sm text-neutral-800 font-semibold">
-                🎯 <strong>Positioning Statement:</strong> We bridge physical retail shelves to local online discovery — with in-store counter pickup and deposit-backed visits — built for the retailers who need it most.
+                  <strong>In plain terms:</strong> VisibleShelf connects physical shelves to local online discovery, counter pickup, and deposit-backed visits — without asking a small team to become an IT department.
               </p>
             </div>
           </div>
@@ -2793,24 +2816,24 @@ export default function FeaturesPage() {
       <section className="py-20 bg-gradient-to-br from-neutral-900 to-neutral-800 text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl font-bold mb-6">
-            The Platform North Star
+            What guides the platform
           </h2>
           <div className="text-xl mb-8 space-y-4">
             <p className="text-neutral-200">
               <strong>VisibleShelf meets retailers where they are — and shows them where they could be.</strong>
             </p>
             <p className="text-neutral-300">
-              Every tier is powered by the same Clover integration and the same platform infrastructure. 
+              Every tier is powered by the same Clover integration and the same platform infrastructure.
               Retailers move up as their ambition grows — without ever changing systems.
             </p>
           </div>
-          
-          <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-8 mb-8">
-            <h3 className="text-2xl font-bold mb-4">Every Tier, One Mission</h3>
+
+          <div className="bg-white/10 border border-white/20 rounded-xl p-8 mb-8">
+            <h3 className="text-2xl font-bold mb-4">One mission across every tier</h3>
             <p className="text-lg text-neutral-200 mb-6">
-              Product visibility that drives conversion — without the IT team.
+              Product visibility that helps neighbors choose your store — without an IT team.
             </p>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
               <div className="bg-white/5 rounded-lg p-4">
                 <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -2841,14 +2864,14 @@ export default function FeaturesPage() {
               </div>
             </div>
           </div>
-          
+
           <div className="text-center">
             <p className="text-lg text-neutral-300 mb-6">
               Start with a free listing. Connect your inventory. Turn on commerce when it pays.
             </p>
             <a href={withUTM('/directory/add-business')}>
               <Button size="lg" className="bg-white text-neutral-900 hover:bg-neutral-100">
-                Claim Your Free Listing
+                Claim your free listing
               </Button>
             </a>
           </div>
@@ -2881,15 +2904,15 @@ export default function FeaturesPage() {
                 <h4 className="font-semibold text-emerald-600 mb-1">Free</h4>
                 <p className="text-sm text-neutral-600">You're on the map</p>
               </div>
-              <div className="hidden lg:block text-2xl text-neutral-400">→</div>
+              <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
-                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
+                <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
                   2
                 </div>
                 <h4 className="font-semibold text-blue-600 mb-1">Starter</h4>
                 <p className="text-sm text-neutral-600">Own your listing</p>
               </div>
-              <div className="hidden lg:block text-2xl text-neutral-400">→</div>
+              <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
                 <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
                   3
@@ -2897,15 +2920,15 @@ export default function FeaturesPage() {
                 <h4 className="font-semibold text-green-600 mb-1">Discovery</h4>
                 <p className="text-sm text-neutral-600">Get found on Google</p>
               </div>
-              <div className="hidden lg:block text-2xl text-neutral-400">→</div>
+              <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
-                <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
+                <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
                   4
                 </div>
                 <h4 className="font-semibold text-purple-600 mb-1">Storefront</h4>
                 <p className="text-sm text-neutral-600">Open your store</p>
               </div>
-              <div className="hidden lg:block text-2xl text-neutral-400">→</div>
+              <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
                 <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
                   5
@@ -2936,7 +2959,7 @@ export default function FeaturesPage() {
             <div className="bg-white border-2 border-green-200 rounded-xl p-6 shadow-lg">
               <div className="flex items-center gap-4 mb-4">
                 <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                  <svg className="w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                   </svg>
                 </div>
@@ -2945,7 +2968,7 @@ export default function FeaturesPage() {
                   <p className="text-sm text-neutral-600">Commitment tier &amp; above</p>
                 </div>
               </div>
-              
+
               <div className="space-y-4">
                 <div className="p-4 bg-green-50 rounded-lg">
                   <h4 className="font-semibold text-green-900 mb-2">How it Works</h4>
@@ -2968,7 +2991,7 @@ export default function FeaturesPage() {
                     </li>
                   </ul>
                 </div>
-                
+
                 <div className="p-4 bg-blue-50 rounded-lg">
                   <h4 className="font-semibold text-blue-900 mb-2">Best For</h4>
                   <ul className="space-y-1 text-sm text-blue-800">
@@ -2985,7 +3008,7 @@ export default function FeaturesPage() {
             <div className="bg-white border-2 border-amber-200 rounded-xl p-6 shadow-lg">
               <div className="flex items-center gap-4 mb-4">
                 <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center">
-                  <svg className="w-6 h-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-6 h-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                   </svg>
                 </div>
@@ -2994,7 +3017,7 @@ export default function FeaturesPage() {
                   <p className="text-sm text-neutral-600">E-commerce & Omnichannel tiers</p>
                 </div>
               </div>
-              
+
               <div className="space-y-4">
                 <div className="p-4 bg-amber-50 rounded-lg">
                   <h4 className="font-semibold text-amber-900 mb-2">How it Works</h4>
@@ -3017,7 +3040,7 @@ export default function FeaturesPage() {
                     </li>
                   </ul>
                 </div>
-                
+
                 <div className="p-4 bg-purple-50 rounded-lg">
                   <h4 className="font-semibold text-purple-900 mb-2">Best For</h4>
                   <ul className="space-y-1 text-sm text-purple-800">
@@ -3036,12 +3059,12 @@ export default function FeaturesPage() {
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
               The Shopper's Decision Journey
             </h3>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               {/* Step 1 */}
               <div className="text-center">
                 <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
                 </div>
@@ -3054,7 +3077,7 @@ export default function FeaturesPage() {
               {/* Step 2 */}
               <div className="text-center">
                 <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                   </svg>
@@ -3068,7 +3091,7 @@ export default function FeaturesPage() {
               {/* Step 3 */}
               <div className="text-center">
                 <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                   </svg>
                 </div>
@@ -3081,7 +3104,7 @@ export default function FeaturesPage() {
               {/* Step 4 */}
               <div className="text-center">
                 <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
@@ -3094,7 +3117,7 @@ export default function FeaturesPage() {
 
             <div className="mt-8 p-4 bg-gradient-to-r from-green-50 to-amber-50 rounded-lg text-center">
               <p className="text-sm text-neutral-800 font-semibold">
-                🎯 <strong>Result:</strong> Retailer gets a deposit-backed commitment or full payment. 
+                  <strong>Result:</strong> Retailer gets a deposit-backed commitment or full payment.
                 Shopper gets the flexibility they want. Everyone wins.
               </p>
             </div>
@@ -3109,12 +3132,12 @@ export default function FeaturesPage() {
             Ready to bring your physical shelves online?
           </h2>
           <p className="text-xl text-primary-100 mb-8 max-w-2xl mx-auto">
-            Your store may already be listed in our directory. Claim it free in 60 seconds, connect your inventory, and your products reach Google — turning nearby search into walk-in foot traffic.
+            Your store may already be listed in our directory. Claim it free in a few minutes, connect your inventory, and help nearby shoppers find what is already on your shelves.
           </p>
           <div className="flex items-center justify-center gap-4 flex-wrap">
             <a href={withUTM('/directory/add-business')}>
               <Button size="lg" variant="secondary">
-                Claim Your Free Listing
+                Claim your free listing
               </Button>
             </a>
             <Link href="/settings/contact">

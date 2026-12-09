@@ -5,10 +5,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/Badge';
 import { Card, Group, Text, ActionIcon, Button, Badge as MantineBadge } from '@mantine/core';
-import { MapPin, Star, Package, ExternalLink, Heart, Phone, Store } from 'lucide-react';
+import { MapPin, Star, Package, ExternalLink, Heart, Phone, Store, Tag, Lightbulb } from 'lucide-react';
 import { useStoreStatus } from "@/hooks/useStoreStatus";
 import HoursStatusBadge from '../storefront/HoursStatusBadge';
-import { useBadgeMeta } from '@/hooks/useBadgeRegistry';
 import { DirectoryPromotionService } from '@/services/DirectoryPromotionService';
 import DemoBadge from '@/components/shared/DemoBadge';
 import { getDirectoryListingUrl } from '@/utils/slug';
@@ -112,7 +111,6 @@ export function UnifiedStoreCard({
 }: UnifiedStoreCardProps) {
   // Use centralized status hook instead of complex local logic
   const { status: hoursStatus } = useStoreStatus(listing.tenantId, true); // Public scope
-  const promotedBadge = useBadgeMeta('directory_promoted');
   const impressionFired = useRef(false);
   // console.log(`UnifiedStoreCard - hoursStatus:`, hoursStatus);
   // console.log(`UnifiedStoreCard - listing:`, listing);
@@ -320,20 +318,20 @@ export function UnifiedStoreCard({
                         </button>
                         {isPromoted && (
                           <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-white text-xs font-bold rounded-full shadow-lg ${
-                            promotionTier === 'featured' ? 'bg-gradient-to-r from-purple-500 to-purple-600' :
-                            promotionTier === 'premium' ? 'bg-gradient-to-r from-blue-500 to-blue-600' :
-                            'bg-gradient-to-r from-amber-500 to-amber-600'
+                            promotionTier === 'featured' ? 'bg-blue-700' :
+                            promotionTier === 'premium' ? 'bg-blue-600' :
+                            'bg-amber-600'
                           }`}>
-                            <span>{promotedBadge?.icon ?? '⭐'}</span>
-                            {promotionTier?.toUpperCase() || promotedBadge?.label?.toUpperCase() || 'PROMOTED'}
+                            <Star className="w-3 h-3 fill-current" aria-hidden="true" />
+                            Sponsored
                           </span>
                         )}
                         {isFeatured && !isPromoted && (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold rounded-full shadow-lg">
-                            <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-600 text-white text-xs font-bold rounded-full shadow-lg">
+                            <svg aria-hidden="true" className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
                               <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                             </svg>
-                            FEATURED
+                            Featured
                           </span>
                         )}
                         {listing.reason && (
@@ -368,7 +366,7 @@ export function UnifiedStoreCard({
         {/* Logo Section */}
         {showLogo && (
           <Card.Section>
-            <div className="h-32 bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-700 dark:to-gray-600 flex items-center justify-center relative overflow-hidden">
+            <div className="h-32 bg-blue-50 dark:bg-gray-700 flex items-center justify-center relative overflow-hidden">
               {listing.logoUrl ? (
                 <Link href={entryHref} className={`block ${className}`} onClick={handleEntryClick}>
                 <Image
@@ -390,14 +388,14 @@ export function UnifiedStoreCard({
                     promotionTier === 'premium' ? 'bg-blue-100 text-blue-800 border-blue-200' :
                     'bg-amber-100 text-amber-800 border-amber-200'
                   }`}>
-                    {promotedBadge?.icon ?? '⭐'} {(promotionTier?.charAt(0) ?? '').toUpperCase() + (promotionTier?.slice(1) ?? '') || (promotedBadge?.label ?? 'Promoted')}
+                    <Star className="w-3 h-3 fill-current" aria-hidden="true" /> Sponsored
                   </MantineBadge>
                 </div>
               )}
               {isFeatured && !isPromoted && (
                 <div className="absolute top-3 right-3">
                   <MantineBadge variant="default" className="bg-yellow-100 text-yellow-800 border-yellow-200 text-xs">
-                    ⭐ Featured
+                    <Star className="w-3 h-3 fill-current" aria-hidden="true" /> Featured
                   </MantineBadge>
                 </div>
               )}
@@ -434,7 +432,7 @@ export function UnifiedStoreCard({
                 size="xs"
                 className="shrink-0"
               >
-                {promotedBadge?.icon ?? '⭐'} {(promotionTier?.charAt(0) ?? '').toUpperCase() + (promotionTier?.slice(1) ?? '') || (promotedBadge?.label ?? 'Promoted')}
+                <Star className="w-3 h-3 fill-current" aria-hidden="true" /> Sponsored
               </MantineBadge>
             )}
             {!showLogo && isFeatured && !isPromoted && (
@@ -444,7 +442,7 @@ export function UnifiedStoreCard({
                 size="xs"
                 className="shrink-0"
               >
-                ⭐ Featured
+                <Star className="w-3 h-3 fill-current" aria-hidden="true" /> Featured
               </MantineBadge>
             )}
           </Group>
@@ -487,21 +485,23 @@ export function UnifiedStoreCard({
           <Group gap={6} wrap="nowrap">
             {/* Category Badge - Primary */}
             <MantineBadge 
+              className="vs-store-highlight-chip"
               color="blue"
               variant="light"
               size="xs"
             >
-              🏷️ {formattedCategory}
+              <Tag className="w-3 h-3" aria-hidden="true" /> {formattedCategory}
             </MantineBadge>
 
             {/* Rating Badge - Highlight */}
             {ratingAvg >= 4.5 && (
               <MantineBadge 
+                className="vs-store-highlight-chip"
                 color="yellow"
                 variant="light"
                 size="xs"
               >
-                ⭐ {ratingAvg.toFixed(1)} Rated
+                <Star className="w-3 h-3 fill-current" aria-hidden="true" /> {ratingAvg.toFixed(1)} rated
               </MantineBadge>
             )}
             
@@ -510,22 +510,24 @@ export function UnifiedStoreCard({
             {/* Products Badge - Info */}
             {totalProducts > 10 && (
               <MantineBadge 
+                className="vs-store-highlight-chip"
                 color="purple"
                 variant="light"
                 size="xs"
               >
-                📦 {totalProducts}+ Items
+                <Package className="w-3 h-3" aria-hidden="true" /> {totalProducts}+ items
               </MantineBadge>
             )}
 
             {/* Recommendation Badge - Special */}
             {listing.reason && (
               <MantineBadge 
+                className="vs-store-highlight-chip"
                 color="green"
                 variant="light"
                 size="xs"
               >
-                💡 {listing.reason}
+                <Lightbulb className="w-3 h-3" aria-hidden="true" /> {listing.reason}
               </MantineBadge>
             )}
 

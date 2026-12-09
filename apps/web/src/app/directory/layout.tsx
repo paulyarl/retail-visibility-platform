@@ -6,9 +6,9 @@ export default function DirectoryLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <div className="vs-directory-module">
       <DirectoryHeader />
       {children}
-    </>
+    </div>
   );
 }

@@ -1,0 +1,2100 @@
+/* Hallmark · platform-home · redesign: full-first-slice · genre: modern-minimal · theme: Terrazzo platform-adapted · copy: verbatim · v2.0.0 */
+@import url("https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Syne:wght@700&display=swap");
+
+/* VisibleShelf home redesign — Terrazzo composition, documented platform colors. */
+:root {
+  --vs-paper: #fafafa;
+  --vs-plate: #ffffff;
+  --vs-ink: #171717;
+  --vs-ink-2: #404040;
+  --vs-muted: #525252;
+  --vs-rule: #d4d4d4;
+  --vs-blue: #2563eb;
+  --vs-blue-dark: #1d4ed8;
+  --vs-white: #ffffff;
+  --vs-blue-50: #eff6ff;
+  --vs-success-50: #dcfce7;
+  --vs-success-700: #15803d;
+  --vs-shadow-paper: #e5e5e5;
+  --vs-font-display: "Syne", "Inter", system-ui, sans-serif;
+  --vs-font-body: "Onest", "Inter", system-ui, sans-serif;
+  --vs-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --vs-place-link-hover: #7c3aed;
+  --vs-place-chip-border: rgba(146,64,14,0.22);
+  --vs-directory-chip-border: rgba(37,99,235,0.20);
+}
+
+html, body { overflow-x: clip; }
+
+body:has(section[aria-label="VisibleShelf landing hero"]) header {
+  display: none !important;
+}
+
+section[aria-label="VisibleShelf landing hero"] {
+  min-height: min(860px, 100svh) !important;
+  height: auto !important;
+  background: var(--vs-paper) !important;
+  color: var(--vs-ink);
+  border-bottom: 2px solid var(--vs-ink);
+}
+section[aria-label="VisibleShelf landing hero"] > div:first-child {
+  opacity: .14;
+  filter: grayscale(1) contrast(.85) brightness(1.9);
+}
+section[aria-label="VisibleShelf landing hero"] > div:nth-child(2) {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--vs-paper) 97%, transparent), color-mix(in srgb, var(--vs-paper) 86%, transparent) 58%, color-mix(in srgb, var(--vs-paper) 70%, transparent)) !important;
+}
+section[aria-label="VisibleShelf landing hero"] nav {
+  position: absolute !important;
+  top: 1rem !important;
+  left: 50% !important;
+  transform: none !important;
+  translate: -50% 0 !important;
+  width: 100% !important;
+  max-width: 80rem !important;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 0;
+}
+section[aria-label="VisibleShelf landing hero"] nav > div {
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  background: var(--vs-plate) !important;
+  box-shadow: 6px 6px 0 var(--vs-rule) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+section[aria-label="VisibleShelf landing hero"] nav a,
+section[aria-label="VisibleShelf landing hero"] nav button,
+section[aria-label="VisibleShelf landing hero"] nav [class*="text-white"] {
+  color: var(--vs-ink-2) !important;
+  border-radius: 0 !important;
+}
+section[aria-label="VisibleShelf landing hero"] nav a:hover,
+section[aria-label="VisibleShelf landing hero"] nav button:hover {
+  color: var(--vs-blue) !important;
+  background: var(--vs-blue-50) !important;
+}
+section[aria-label="VisibleShelf landing hero"] nav a[href="/auth/signup"] {
+  background: var(--vs-blue) !important;
+  color: var(--vs-white) !important;
+  border: 2px solid var(--vs-ink) !important;
+  box-shadow: 3px 3px 0 var(--vs-ink);
+}
+section[aria-label="VisibleShelf landing hero"] nav a[href="/auth/login"] {
+  background: var(--vs-plate) !important;
+  border: 1px solid var(--vs-ink) !important;
+}
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl {
+  max-width: 72rem !important;
+  text-align: left !important;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl > p:first-child {
+  color: var(--vs-blue) !important;
+  letter-spacing: .02em !important;
+  text-transform: none !important;
+}
+section[aria-label="VisibleShelf landing hero"] h1 {
+  color: var(--vs-ink) !important;
+  font-family: var(--vs-font-display);
+  font-weight: 700 !important;
+  letter-spacing: -.035em !important;
+  line-height: .96 !important;
+  max-width: 12ch;
+  text-shadow: none !important;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl > p:nth-of-type(2) {
+  color: var(--vs-muted) !important;
+  max-width: 42rem !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl .mt-6 {
+  justify-content: flex-start !important;
+}
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href="/directory"][class*="rounded-xl"],
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href^="https://visibleshelf.com/tenant/"] {
+  border-radius: 0 !important;
+  border: 2px solid var(--vs-ink) !important;
+  box-shadow: 5px 5px 0 var(--vs-ink) !important;
+  backdrop-filter: none !important;
+}
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href="/directory"][class*="rounded-xl"] {
+  background: var(--vs-blue) !important;
+  color: var(--vs-white) !important;
+}
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href^="https://visibleshelf.com/tenant/"] {
+  background: var(--vs-plate) !important;
+  color: var(--vs-ink) !important;
+}
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href="/directory"][class*="rounded-xl"]:hover,
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href^="https://visibleshelf.com/tenant/"]:hover {
+  transform: translate(1px,1px);
+  box-shadow: 3px 3px 0 var(--vs-ink) !important;
+}
+
+section[aria-label="VisibleShelf landing hero"] .vs-hero-content {
+  padding-top: 9rem !important;
+  padding-bottom: 3rem !important;
+}
+
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl [class*="text-white"],
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl [class*="text-gray-300"] {
+  color: var(--vs-ink-2) !important;
+}
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href="/directory"][class*="rounded-xl"] *,
+section[aria-label="VisibleShelf landing hero"] nav a[href="/auth/signup"],
+section[aria-label="VisibleShelf landing hero"] nav a[href="/auth/signup"] * {
+  color: var(--vs-white) !important;
+}
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a:not([href="/directory"]):not([href^="https://visibleshelf.com/tenant/"]) {
+  color: var(--vs-blue) !important;
+}
+
+section[aria-labelledby="platform-summary-title"] {
+  max-width: 72rem !important;
+  text-align: left !important;
+}
+section[aria-labelledby="platform-summary-title"] h2 {
+  font-family: var(--vs-font-display);
+  letter-spacing: -.03em;
+  line-height: 1;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+section[aria-labelledby="platform-summary-title"] > div > p {
+  max-width: 62rem;
+  color: var(--vs-ink-2) !important;
+}
+section[aria-labelledby="platform-summary-title"] .grid > div {
+  background: var(--vs-plate) !important;
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 10px 10px 0 var(--vs-shadow-paper) !important;
+}
+section[aria-labelledby="platform-summary-title"] .grid > div > div:first-child {
+  border-radius: 0 !important;
+  background: var(--vs-blue) !important;
+  box-shadow: 4px 4px 0 var(--vs-ink) !important;
+}
+
+.vs-home-redesign {
+  background: var(--vs-paper) !important;
+  color: var(--vs-ink);
+  font-family: var(--vs-font-body);
+}
+.vs-home-redesign main { max-width: 80rem !important; }
+.vs-home-redesign main h2 { font-family: var(--vs-font-display); }
+.vs-home-redesign main h2,
+.vs-home-redesign main h3 { color: var(--vs-ink) !important; }
+.vs-home-redesign main [class*="bg-gradient-to-br"] {
+  background-image: none !important;
+  background-color: var(--vs-plate) !important;
+}
+.vs-home-redesign main [class*="rounded-2xl"],
+.vs-home-redesign main [class*="rounded-xl"] { border-radius: 0 !important; }
+.vs-home-redesign main [class*="shadow-lg"],
+.vs-home-redesign main [class*="shadow-md"] { box-shadow: 4px 4px 0 var(--vs-rule) !important; }
+.vs-home-redesign main .mantine-Button-root[data-variant="gradient"] {
+  background: var(--vs-blue) !important;
+  border: 1px solid var(--vs-blue-dark) !important;
+  border-radius: 0 !important;
+}
+.vs-home-redesign main .mantine-Button-root[data-variant="outline"] {
+  border: 1px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  color: var(--vs-ink) !important;
+}
+
+section[aria-label="VisibleShelf landing hero"] a:focus-visible,
+section[aria-label="VisibleShelf landing hero"] button:focus-visible,
+.vs-home-redesign a:focus-visible,
+.vs-home-redesign button:focus-visible {
+  outline: 3px solid var(--vs-blue) !important;
+  outline-offset: 3px !important;
+  outline-color: var(--vs-ink) !important;
+}
+
+section[aria-label="VisibleShelf landing hero"] a:active,
+section[aria-label="VisibleShelf landing hero"] button:active,
+.vs-home-redesign a:active,
+.vs-home-redesign button:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 640px) {
+  section[aria-label="VisibleShelf landing hero"] .vs-hero-content {
+    padding-top: 7rem !important;
+    padding-bottom: 3.5rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  section[aria-label="VisibleShelf landing hero"] *,
+  section[aria-labelledby="platform-summary-title"] *,
+  .vs-home-redesign * {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+section[aria-label="VisibleShelf landing hero"] button:disabled,
+section[aria-label="VisibleShelf landing hero"] a[aria-disabled="true"],
+.vs-home-redesign button:disabled,
+.vs-home-redesign a[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: .55;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Second composition pass — catalog/specification treatment below the hero. */
+section[aria-labelledby="platform-summary-title"] {
+  max-width: 80rem !important;
+  padding-top: 6rem !important;
+  margin-bottom: 5rem !important;
+}
+section[aria-labelledby="platform-summary-title"] > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(20rem, .78fr);
+  column-gap: 3rem;
+  align-items: start;
+}
+section[aria-labelledby="platform-summary-title"] h2,
+section[aria-labelledby="platform-summary-title"] > div > p {
+  grid-column: 1;
+}
+section[aria-labelledby="platform-summary-title"] > div > p {
+  font-size: 1.02rem;
+  line-height: 1.68;
+  max-width: 64ch !important;
+}
+section[aria-labelledby="platform-summary-title"] .grid {
+  grid-column: 2;
+  grid-row: 1 / span 6;
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 1rem !important;
+  margin-top: 0 !important;
+}
+section[aria-labelledby="platform-summary-title"] .grid > div {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: start;
+  padding: 1.15rem !important;
+  box-shadow: 5px 5px 0 var(--vs-shadow-paper) !important;
+}
+section[aria-labelledby="platform-summary-title"] .grid > div > div:first-child {
+  grid-row: 1 / span 2;
+  width: 3rem !important;
+  height: 3rem !important;
+  margin: 0 !important;
+  display: flex;
+}
+section[aria-labelledby="platform-summary-title"] .grid h3 {
+  font-size: 1rem !important;
+  margin: 0 0 .3rem !important;
+}
+section[aria-labelledby="platform-summary-title"] .grid p {
+  max-width: 45ch;
+}
+
+.vs-visitor-flow {
+  padding-top: .5rem;
+}
+.vs-metrics-grid {
+  gap: 0 !important;
+  border: 2px solid var(--vs-ink);
+  background: var(--vs-ink);
+  box-shadow: 8px 8px 0 var(--vs-shadow-paper);
+}
+.vs-metrics-grid > * {
+  border: 0 !important;
+  border-radius: 0 !important;
+  border-right: 2px solid var(--vs-ink) !important;
+  box-shadow: none !important;
+  min-height: 9rem;
+}
+.vs-metrics-grid > *:last-child { border-right: 0 !important; }
+.vs-metrics-grid p:first-child {
+  color: var(--vs-muted) !important;
+  font-size: .78rem !important;
+}
+.vs-metrics-grid p[class*="text-2xl"] {
+  font-family: var(--vs-font-mono) !important;
+  font-size: 2.45rem !important;
+  letter-spacing: -.04em;
+}
+.vs-metrics-grid [class*="h-10"][class*="w-10"],
+.vs-metrics-grid [class*="h-12"][class*="w-12"] {
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+  border-radius: 0 !important;
+  background: var(--vs-blue) !important;
+  border: 1px solid var(--vs-ink) !important;
+}
+.vs-metrics-grid svg { color: var(--vs-white) !important; }
+
+.vs-quick-grid {
+  grid-template-columns: minmax(0, 1.12fr) minmax(19rem, .88fr) !important;
+  gap: 1.5rem !important;
+  margin-top: 4.5rem;
+}
+.vs-quick-grid > * {
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 7px 7px 0 var(--vs-shadow-paper) !important;
+}
+.vs-quick-grid h3 {
+  font-size: 1.15rem !important;
+  font-weight: 700 !important;
+}
+.vs-quick-grid .space-y-3 > * + *,
+.vs-quick-grid .space-y-4 > * + * {
+  border-top: 1px solid var(--vs-rule);
+  padding-top: .9rem;
+}
+.vs-quick-grid [class*="rounded-lg"][class*="bg-"],
+.vs-quick-grid [class*="rounded-full"][class*="bg-"] {
+  border-radius: 0 !important;
+}
+.vs-quick-grid button,
+.vs-quick-grid .mantine-Button-root {
+  min-height: 44px;
+}
+
+.vs-directory-panel {
+  margin-top: 5rem !important;
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 9px 9px 0 var(--vs-shadow-paper) !important;
+}
+.vs-directory-panel .relative.bg-gradient-to-br {
+  background: var(--vs-blue-50) !important;
+  color: var(--vs-ink) !important;
+  padding: 3rem !important;
+}
+.vs-directory-panel [class*="text-white"],
+.vs-directory-panel [class*="text-white/"] {
+  color: var(--vs-ink) !important;
+}
+.vs-directory-panel .inline-flex.items-center {
+  background: var(--vs-plate) !important;
+  border: 1px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  color: var(--vs-blue) !important;
+}
+.vs-directory-panel h2 {
+  font-family: var(--vs-font-display);
+  font-size: 2.7rem !important;
+  line-height: 1 !important;
+  letter-spacing: -.03em !important;
+  max-width: 15ch;
+  text-wrap: balance;
+}
+.vs-directory-panel p {
+  color: var(--vs-ink-2) !important;
+  max-width: 58ch !important;
+}
+.vs-directory-panel .bg-white\/10,
+.vs-directory-panel .bg-white\/20 {
+  background: var(--vs-plate) !important;
+  border-color: var(--vs-ink) !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+}
+.vs-directory-panel .blur-2xl { display: none !important; }
+.vs-directory-panel .grid .bg-white\/20 {
+  border: 1px solid var(--vs-ink) !important;
+}
+.vs-directory-panel .mantine-Button-root[data-variant="gradient"] {
+  background: var(--vs-blue) !important;
+  color: var(--vs-white) !important;
+  border: 2px solid var(--vs-ink) !important;
+  box-shadow: 5px 5px 0 var(--vs-ink) !important;
+  transform: none !important;
+}
+.vs-directory-panel .mantine-Button-label,
+.vs-directory-panel .mantine-Button-root svg {
+  color: var(--vs-white) !important;
+}
+.vs-directory-panel a[href="/place"] {
+  background: var(--vs-plate) !important;
+  color: var(--vs-ink) !important;
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  white-space: nowrap;
+}
+
+.vs-claim-band,
+.vs-demo-close,
+.vs-support-band {
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  background: var(--vs-plate) !important;
+  box-shadow: 7px 7px 0 var(--vs-shadow-paper) !important;
+}
+.vs-claim-band > div:first-child,
+.vs-support-band > div:first-child {
+  border-radius: 0 !important;
+  background: var(--vs-blue) !important;
+  border: 1px solid var(--vs-ink) !important;
+}
+.vs-claim-band,
+.vs-demo-close { margin-top: 2rem !important; }
+.vs-claim-band h3,
+.vs-demo-close h3,
+.vs-support-band h3 {
+  font-size: 1.25rem !important;
+}
+.vs-claim-band p,
+.vs-demo-close p,
+.vs-support-band p {
+  max-width: 68ch;
+}
+
+.vs-growth-showcase {
+  margin-top: 5rem !important;
+  margin-bottom: 4rem !important;
+}
+.vs-growth-showcase [class*="rounded-xl"],
+.vs-growth-showcase [class*="rounded-lg"] {
+  border-radius: 0 !important;
+}
+.vs-growth-showcase [class*="shadow"] {
+  box-shadow: 5px 5px 0 var(--vs-shadow-paper) !important;
+}
+.vs-growth-showcase button[role="tab"],
+.vs-growth-showcase [role="tab"] {
+  border-radius: 0 !important;
+}
+
+@media (max-width: 900px) {
+  section[aria-labelledby="platform-summary-title"] > div {
+    display: block;
+  }
+  section[aria-labelledby="platform-summary-title"] .grid {
+    margin-top: 2rem !important;
+  }
+  .vs-quick-grid { grid-template-columns: 1fr !important; }
+  .vs-directory-panel .relative.bg-gradient-to-br { padding: 1.5rem !important; }
+}
+
+@media (max-width: 640px) {
+  .vs-metrics-grid { display: grid; }
+  .vs-metrics-grid > * {
+    border-right: 0 !important;
+    border-bottom: 2px solid var(--vs-ink) !important;
+    min-height: 0;
+  }
+  .vs-metrics-grid > *:last-child { border-bottom: 0 !important; }
+  .vs-directory-panel h2 { font-size: 2.05rem !important; }
+}
+
+/* Nested evidence/showcase surfaces — light catalog conversion. */
+.vs-directory-panel .flex-shrink-0:first-child {
+  display: none !important;
+}
+
+.vs-storefront-demo {
+  margin-top: 4rem !important;
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 9px 9px 0 var(--vs-shadow-paper) !important;
+}
+.vs-storefront-demo .relative.bg-gradient-to-br {
+  background: var(--vs-plate) !important;
+  color: var(--vs-ink) !important;
+}
+.vs-storefront-demo [class*="text-white"] {
+  color: var(--vs-ink) !important;
+}
+.vs-storefront-demo .inline-flex.items-center {
+  background: var(--vs-blue-50) !important;
+  border: 1px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  color: var(--vs-blue) !important;
+}
+.vs-storefront-demo h2 {
+  font-family: var(--vs-font-display);
+  letter-spacing: -.03em !important;
+  line-height: 1 !important;
+  text-wrap: balance;
+}
+.vs-storefront-demo .group {
+  background: var(--vs-paper) !important;
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 5px 5px 0 var(--vs-shadow-paper) !important;
+  backdrop-filter: none !important;
+}
+.vs-storefront-demo .group:hover {
+  transform: translate(1px,1px);
+  box-shadow: 3px 3px 0 var(--vs-ink) !important;
+}
+.vs-storefront-demo .group [class*="text-white"] {
+  color: var(--vs-ink) !important;
+}
+.vs-storefront-demo .group .bg-white {
+  border-radius: 0 !important;
+  border: 1px solid var(--vs-rule) !important;
+}
+.vs-storefront-demo .mantine-Button-root[data-variant="gradient"] {
+  background: var(--vs-blue) !important;
+  color: var(--vs-white) !important;
+  border: 2px solid var(--vs-ink) !important;
+  box-shadow: 5px 5px 0 var(--vs-ink) !important;
+}
+.vs-storefront-demo .mantine-Button-label {
+  color: var(--vs-white) !important;
+}
+
+.vs-growth-showcase [class*="bg-gradient-to-br"] {
+  background: var(--vs-plate) !important;
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+}
+.vs-growth-showcase [class*="text-white"] {
+  color: var(--vs-ink) !important;
+}
+.vs-growth-showcase [class*="bg-white/10"],
+.vs-growth-showcase [class*="bg-white/20"] {
+  background: var(--vs-paper) !important;
+  border-color: var(--vs-ink) !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+}
+.vs-growth-showcase [class*="border-white"] {
+  border-color: var(--vs-ink) !important;
+}
+.vs-growth-showcase h4 {
+  color: var(--vs-ink) !important;
+  text-wrap: balance;
+}
+.vs-growth-showcase button.bg-white,
+.vs-growth-showcase a button.bg-white {
+  background: var(--vs-blue) !important;
+  color: var(--vs-white) !important;
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 var(--vs-ink) !important;
+}
+.vs-growth-showcase button.text-white,
+.vs-growth-showcase a button.text-white {
+  background: var(--vs-plate) !important;
+  color: var(--vs-ink) !important;
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+}
+.vs-growth-showcase button.bg-white *,
+.vs-growth-showcase a button.bg-white * {
+  color: var(--vs-white) !important;
+}
+.vs-growth-showcase button.text-white *,
+.vs-growth-showcase a button.text-white * {
+  color: var(--vs-ink) !important;
+}
+.vs-growth-showcase .text-4xl,
+.vs-growth-showcase .text-5xl,
+.vs-growth-showcase .text-6xl {
+  filter: grayscale(1) contrast(1.1);
+}
+
+.vs-home-redesign main h2 {
+  font-size: clamp(2rem, 3vw, 3.25rem) !important;
+  line-height: 1 !important;
+}
+.vs-growth-showcase button {
+  min-height: 44px !important;
+}
+.vs-growth-showcase [class*="text-[10px]"],
+.vs-growth-showcase [class*="text-[11px]"] {
+  font-size: 11px !important;
+}
+
+/* Features supporting page — same catalog system, compressed inventory rhythm. */
+.vs-features-page {
+  background: var(--vs-paper) !important;
+  color: var(--vs-ink);
+  font-family: var(--vs-font-body);
+}
+.vs-features-page > header {
+  border-bottom: 2px solid var(--vs-ink) !important;
+  background: var(--vs-plate) !important;
+}
+.vs-features-page > header > div {
+  max-width: 80rem !important;
+}
+.vs-features-page > header h1 {
+  font-family: var(--vs-font-display);
+  letter-spacing: -.03em;
+}
+.vs-features-page section {
+  background-image: none !important;
+}
+.vs-features-page section[class*="py-20"] {
+  padding-top: 4rem !important;
+  padding-bottom: 4rem !important;
+}
+.vs-features-page section[class*="py-16"] {
+  padding-top: 3rem !important;
+  padding-bottom: 3rem !important;
+}
+.vs-features-page section[class*="py-8"] {
+  padding-top: 2rem !important;
+  padding-bottom: 2rem !important;
+}
+.vs-features-page section > div {
+  max-width: 80rem !important;
+}
+.vs-features-page h1,
+.vs-features-page h2 {
+  font-family: var(--vs-font-display);
+  color: var(--vs-ink) !important;
+  letter-spacing: -.035em !important;
+  line-height: 1 !important;
+  text-wrap: balance;
+}
+.vs-features-page h1 { font-size: clamp(3rem, 5.5vw, 5rem) !important; }
+.vs-features-page h2 { font-size: clamp(2rem, 3.4vw, 3.35rem) !important; }
+.vs-features-page h3,
+.vs-features-page h4 {
+  color: var(--vs-ink) !important;
+  text-wrap: balance;
+}
+
+.vs-features-page section + section {
+  border-top: 1px solid var(--vs-rule);
+}
+.vs-features-page section:first-of-type {
+  min-height: 62svh;
+  display: flex;
+  align-items: center;
+  background: var(--vs-paper) !important;
+  border-bottom: 2px solid var(--vs-ink) !important;
+}
+.vs-features-page section:first-of-type > div,
+.vs-features-page section:first-of-type [class*="text-center"] {
+  text-align: left !important;
+}
+.vs-features-page section:first-of-type h1 {
+  max-width: 23ch;
+}
+.vs-features-page section:first-of-type p {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  max-width: 66ch !important;
+}
+.vs-features-page section:first-of-type .flex.items-center.justify-center {
+  justify-content: flex-start !important;
+}
+.vs-features-page [class*="bg-gradient"] {
+  background-image: none !important;
+  background-color: var(--vs-plate) !important;
+}
+.vs-features-page [class*="bg-gradient"][class*="text-white"],
+.vs-features-page [class*="bg-gradient"] [class*="text-white"] {
+  color: var(--vs-ink) !important;
+}
+.vs-features-page [class*="bg-red-50"],
+.vs-features-page [class*="bg-green-50"],
+.vs-features-page [class*="bg-blue-50"],
+.vs-features-page [class*="bg-purple-50"],
+.vs-features-page [class*="bg-amber-50"],
+.vs-features-page [class*="bg-primary-50"],
+.vs-features-page [class*="bg-emerald-50"],
+.vs-features-page [class*="bg-teal-50"],
+.vs-features-page [class*="bg-cyan-50"],
+.vs-features-page [class*="bg-indigo-50"] {
+  background-color: var(--vs-plate) !important;
+}
+.vs-features-page [class*="rounded-xl"],
+.vs-features-page [class*="rounded-lg"],
+.vs-features-page [class*="rounded-2xl"] {
+  border-radius: 0 !important;
+}
+.vs-features-page [class*="border-2"] {
+  border-color: var(--vs-ink) !important;
+}
+.vs-features-page [class*="shadow-xl"],
+.vs-features-page [class*="shadow-lg"],
+.vs-features-page [class*="shadow-2xl"] {
+  box-shadow: 6px 6px 0 var(--vs-shadow-paper) !important;
+}
+
+.vs-features-page section[class*="bg-primary-600"] {
+  background: var(--vs-blue) !important;
+  border-top: 2px solid var(--vs-ink) !important;
+}
+.vs-features-page section[class*="bg-primary-600"] h2,
+.vs-features-page section[class*="bg-primary-600"] p,
+.vs-features-page section[class*="bg-primary-600"] [class*="text-white"] {
+  color: var(--vs-white) !important;
+}
+.vs-features-page .mantine-Button-root,
+.vs-features-page button {
+  border-radius: 0 !important;
+  min-height: 44px;
+}
+.vs-features-page .mantine-Button-root[data-variant="filled"],
+.vs-features-page .mantine-Button-root:not([data-variant]) {
+  background: var(--vs-blue) !important;
+  border: 2px solid var(--vs-ink) !important;
+  box-shadow: 4px 4px 0 var(--vs-ink) !important;
+}
+.vs-features-page section[class*="bg-primary-600"] .mantine-Button-root[data-variant="secondary"] {
+  background: var(--vs-plate) !important;
+  color: var(--vs-ink) !important;
+  border: 2px solid var(--vs-ink) !important;
+}
+.vs-features-page section[class*="bg-primary-600"] .mantine-Button-root[data-variant="ghost"] {
+  color: var(--vs-white) !important;
+  border: 2px solid var(--vs-white) !important;
+}
+.vs-features-page [class*="p-8"],
+.vs-features-page [class*="md:p-12"] {
+  padding: 1.5rem !important;
+}
+.vs-features-page [class*="p-6"] {
+  padding: 1.15rem !important;
+}
+.vs-features-page [class*="gap-8"],
+.vs-features-page [class*="gap-6"] {
+  gap: 1rem !important;
+}
+.vs-features-page [class*="rounded-full"] {
+  border-radius: 0 !important;
+}
+.vs-features-page a:focus-visible,
+.vs-features-page button:focus-visible {
+  outline: 3px solid var(--vs-ink) !important;
+  outline-offset: 3px !important;
+}
+@media (max-width: 640px) {
+  .vs-features-page section:first-of-type { min-height: auto; }
+  .vs-features-page h1 { font-size: 2.75rem !important; }
+}
+
+.vs-features-page > header h1 {
+  font-size: 1.5rem !important;
+  line-height: 1.2 !important;
+}
+.vs-features-page .mantine-Button-root[data-variant="ghost"] {
+  background: transparent !important;
+  color: var(--vs-blue) !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+.vs-features-page .mantine-Button-root[data-variant="secondary"] {
+  background: var(--vs-plate) !important;
+  color: var(--vs-ink) !important;
+  border: 2px solid var(--vs-ink) !important;
+}
+
+.vs-features-page button.bg-white,
+.vs-features-page a button.bg-white {
+  background: var(--vs-blue) !important;
+  color: var(--vs-white) !important;
+  border: 2px solid var(--vs-ink) !important;
+  box-shadow: 4px 4px 0 var(--vs-ink) !important;
+}
+.vs-features-page button.bg-white *,
+.vs-features-page a button.bg-white * {
+  color: var(--vs-white) !important;
+}
+
+.vs-features-page .mantine-Button-root:not([data-variant]),
+.vs-features-page .mantine-Button-root:not([data-variant]) .mantine-Button-label {
+  color: var(--vs-white) !important;
+}
+
+@media (max-width: 640px) {
+  .vs-features-page section:first-of-type .flex.items-center.justify-center {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100%;
+  }
+  .vs-features-page section:first-of-type .flex.items-center.justify-center a,
+  .vs-features-page section:first-of-type .flex.items-center.justify-center button {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .vs-features-page section:first-of-type p {
+    overflow-wrap: break-word;
+  }
+}
+
+/* Directory supporting page — catalog utility surface. */
+body:has(.vs-directory-page) > * header:first-of-type,
+body:has(.vs-directory-page) header {
+  background: var(--vs-plate) !important;
+  color: var(--vs-ink) !important;
+  border-bottom: 2px solid var(--vs-ink) !important;
+}
+body:has(.vs-directory-page) header [class*="text-white"] {
+  color: var(--vs-ink) !important;
+}
+body:has(.vs-directory-page) header a {
+  border-radius: 0 !important;
+}
+body:has(.vs-directory-page) header a:hover {
+  background: var(--vs-blue-50) !important;
+  color: var(--vs-blue) !important;
+}
+body:has(.vs-directory-page) header [class*="bg-white/10"] {
+  background: var(--vs-plate) !important;
+  border-color: var(--vs-ink) !important;
+  backdrop-filter: none !important;
+}
+body:has(.vs-directory-page) header .blur-lg { display: none !important; }
+
+.vs-directory-page {
+  background: var(--vs-paper) !important;
+  color: var(--vs-ink);
+  font-family: var(--vs-font-body);
+}
+.vs-directory-page section[aria-label="Directory hero"] {
+  background: var(--vs-paper) !important;
+  color: var(--vs-ink) !important;
+  border-bottom: 2px solid var(--vs-ink) !important;
+  min-height: 0 !important;
+}
+.vs-directory-page section[aria-label="Directory hero"] .rounded-full.blur-3xl {
+  display: none !important;
+}
+.vs-directory-page section[aria-label="Directory hero"] .max-w-3xl {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  text-align: left !important;
+  max-width: 58rem !important;
+}
+.vs-directory-page section[aria-label="Directory hero"] h1 {
+  font-family: var(--vs-font-display);
+  color: var(--vs-ink) !important;
+  font-size: clamp(2.7rem, 5vw, 4.8rem) !important;
+  letter-spacing: -.04em !important;
+  line-height: .96 !important;
+  max-width: 12ch;
+  text-wrap: balance;
+}
+.vs-directory-page section[aria-label="Directory hero"] p {
+  color: var(--vs-muted) !important;
+  max-width: 52ch;
+}
+.vs-directory-page section[aria-label="Directory hero"] form {
+  margin-left: 0 !important;
+}
+.vs-directory-page section[aria-label="Directory hero"] [class*="text-white"],
+.vs-directory-page section[aria-label="Directory hero"] [class*="text-white/"] {
+  color: var(--vs-ink) !important;
+}
+
+.vs-directory-page section[aria-label="Directory hero"] input {
+  background: var(--vs-plate) !important;
+  color: var(--vs-ink) !important;
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  min-height: 48px;
+  box-shadow: 4px 4px 0 var(--vs-shadow-paper) !important;
+}
+.vs-directory-page section[aria-label="Directory hero"] input::placeholder {
+  color: var(--vs-muted) !important;
+}
+.vs-directory-page section[aria-label="Directory hero"] form svg {
+  color: var(--vs-muted) !important;
+}
+.vs-directory-page section[aria-label="Directory hero"] button {
+  border-radius: 0 !important;
+  min-height: 48px;
+}
+.vs-directory-page section[aria-label="Directory hero"] button[type="submit"] {
+  background: var(--vs-blue) !important;
+  border: 2px solid var(--vs-ink) !important;
+  box-shadow: 4px 4px 0 var(--vs-ink) !important;
+}
+.vs-directory-page section[aria-label="Directory hero"] button[aria-label="Find stores near me"] {
+  background: var(--vs-plate) !important;
+  color: var(--vs-ink) !important;
+  border: 2px solid var(--vs-ink) !important;
+}
+.vs-directory-page section[aria-label="Directory hero"] [aria-label="Directory stats"] {
+  justify-content: flex-start !important;
+  gap: .75rem !important;
+}
+.vs-directory-page section[aria-label="Directory hero"] [aria-label="Directory stats"] > div {
+  border: 1px solid var(--vs-ink);
+  background: var(--vs-plate);
+  padding: .45rem .65rem;
+}
+.vs-directory-page section[aria-label="Directory hero"] [aria-label="Directory stats"] span {
+  color: var(--vs-ink) !important;
+}
+.vs-directory-page section[aria-label="Directory hero"] [aria-label="Directory stats"] span:first-child {
+  color: var(--vs-blue) !important;
+}
+
+.vs-directory-page .sticky {
+  backdrop-filter: none !important;
+  background: var(--vs-plate) !important;
+  border-bottom: 2px solid var(--vs-ink) !important;
+}
+.vs-directory-page .sticky button,
+.vs-directory-page .sticky select {
+  border-radius: 0 !important;
+}
+.vs-directory-page .sticky .bg-neutral-100 {
+  background: transparent !important;
+  border: 1px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+}
+.vs-directory-page .sticky .bg-blue-600 {
+  background: var(--vs-blue) !important;
+  border: 1px solid var(--vs-ink) !important;
+}
+.vs-directory-page main,
+.vs-directory-page .max-w-7xl {
+  max-width: 80rem !important;
+}
+
+.vs-directory-page [class*="rounded-xl"],
+.vs-directory-page [class*="rounded-2xl"],
+.vs-directory-page [class*="rounded-lg"] {
+  border-radius: 0 !important;
+}
+.vs-directory-page [class*="bg-white"],
+.vs-directory-page [class*="dark:bg-neutral-900"] {
+  background-color: var(--vs-plate) !important;
+}
+.vs-directory-page [class*="border-neutral-200"],
+.vs-directory-page [class*="border-neutral-800"] {
+  border-color: var(--vs-rule) !important;
+}
+.vs-directory-page aside,
+.vs-directory-page [class*="filter"] {
+  font-family: var(--vs-font-body);
+}
+.vs-directory-page button[type="button"],
+.vs-directory-page a[class*="bg-blue-600"],
+.vs-directory-page button[class*="bg-blue-600"] {
+  border-radius: 0 !important;
+}
+.vs-directory-page a[class*="bg-blue-600"],
+.vs-directory-page button[class*="bg-blue-600"] {
+  background: var(--vs-blue) !important;
+  border: 2px solid var(--vs-ink) !important;
+  box-shadow: 3px 3px 0 var(--vs-ink) !important;
+}
+.vs-directory-page .grid > article,
+.vs-directory-page .grid > a,
+.vs-directory-page .grid > div[class*="bg-white"] {
+  border: 1px solid var(--vs-ink) !important;
+  box-shadow: 4px 4px 0 var(--vs-shadow-paper) !important;
+}
+.vs-directory-page h2,
+.vs-directory-page h3 {
+  color: var(--vs-ink) !important;
+  text-wrap: balance;
+}
+.vs-directory-page h2 {
+  font-family: var(--vs-font-display);
+  letter-spacing: -.025em;
+}
+.vs-directory-page a:focus-visible,
+.vs-directory-page button:focus-visible,
+.vs-directory-page input:focus-visible,
+.vs-directory-page select:focus-visible {
+  outline: 3px solid var(--vs-ink) !important;
+  outline-offset: 2px !important;
+}
+@media (max-width: 640px) {
+  .vs-directory-page section[aria-label="Directory hero"] h1 {
+    font-size: 2.55rem !important;
+  }
+  .vs-directory-page section[aria-label="Directory hero"] form > div {
+    flex-wrap: wrap;
+  }
+  .vs-directory-page section[aria-label="Directory hero"] input {
+    min-width: 100%;
+  }
+}
+
+/* Directory search composition correction: keep the query field primary. */
+.vs-directory-page section[aria-label="Directory hero"] .max-w-2xl {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  max-width: 46rem !important;
+}
+@media (max-width: 640px) {
+  .vs-directory-page section[aria-label="Directory hero"] form > div {
+    flex-wrap: wrap !important;
+  }
+  .vs-directory-page section[aria-label="Directory hero"] form > div > div:first-child {
+    flex: 0 0 100% !important;
+    min-width: 100% !important;
+  }
+  .vs-directory-page section[aria-label="Directory hero"] form > div > button {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .vs-directory-page section[aria-label="Directory hero"] button[aria-label="Find stores near me"] span {
+    display: inline !important;
+  }
+}
+
+/* Acquisition and support surfaces — paper record forms. */
+.vs-auth-page,
+.vs-signup-wizard,
+.vs-add-business-page,
+.vs-contact-page,
+body:has(.vs-support-page) {
+  background: var(--vs-paper) !important;
+  color: var(--vs-ink) !important;
+  font-family: var(--vs-font-body);
+}
+.vs-auth-page,
+.vs-signup-wizard {
+  align-items: flex-start !important;
+  padding: clamp(2rem, 7vh, 5rem) 1rem 3rem !important;
+}
+.vs-auth-page h1,
+.vs-signup-wizard h2,
+.vs-signup-wizard h3,
+.vs-add-business-page h1,
+.vs-contact-page h1,
+.vs-support-page h1 {
+  font-family: var(--vs-font-display);
+  color: var(--vs-ink) !important;
+  letter-spacing: -.025em;
+}
+.vs-auth-page .max-w-md,
+.vs-signup-wizard .max-w-2xl {
+  width: 100%;
+}
+.vs-auth-page .bg-white.rounded-xl,
+.vs-signup-wizard > div > .bg-white.rounded-xl,
+.vs-add-business-page .container > .bg-white,
+.vs-contact-page .mantine-Card-root,
+.vs-support-page div[class*="bg-white"][class*="rounded-xl"] {
+  background: var(--vs-plate) !important;
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 6px 6px 0 var(--vs-shadow-paper) !important;
+}
+.vs-auth-page input,
+.vs-signup-wizard input,
+.vs-signup-wizard select,
+.vs-add-business-page input,
+.vs-add-business-page textarea,
+.vs-contact-page input,
+.vs-contact-page select,
+.vs-contact-page textarea,
+.vs-support-page input,
+.vs-support-page select,
+.vs-support-page textarea {
+  background: var(--vs-plate) !important;
+  color: var(--vs-ink) !important;
+  border: 1px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  min-height: 42px;
+}
+.vs-auth-page input:focus,
+.vs-signup-wizard input:focus,
+.vs-signup-wizard select:focus,
+.vs-add-business-page input:focus,
+.vs-add-business-page textarea:focus,
+.vs-contact-page input:focus,
+.vs-contact-page select:focus,
+.vs-contact-page textarea:focus,
+.vs-support-page input:focus,
+.vs-support-page select:focus,
+.vs-support-page textarea:focus {
+  outline: 3px solid var(--vs-blue) !important;
+  outline-offset: 1px !important;
+  box-shadow: none !important;
+}
+
+.vs-auth-page button[type="submit"],
+.vs-signup-wizard button[class*="bg-primary-600"],
+.vs-add-business-page button[type="submit"],
+.vs-contact-page button[type="submit"],
+.vs-support-page button[type="submit"] {
+  background: var(--vs-blue) !important;
+  color: var(--vs-white) !important;
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 var(--vs-ink) !important;
+  min-height: 44px;
+}
+.vs-auth-page button[type="submit"]:hover,
+.vs-signup-wizard button[class*="bg-primary-600"]:hover,
+.vs-add-business-page button[type="submit"]:hover,
+.vs-contact-page button[type="submit"]:hover,
+.vs-support-page button[type="submit"]:hover {
+  background: var(--vs-blue-dark) !important;
+}
+.vs-auth-page button:not([type="submit"]),
+.vs-signup-wizard button[class*="border-neutral-300"],
+.vs-add-business-page button:not([type="submit"]),
+.vs-contact-page a,
+.vs-support-page a,
+.vs-support-page button:not([type="submit"]) {
+  border-radius: 0 !important;
+}
+.vs-auth-page .inline-flex.bg-primary-600,
+.vs-signup-wizard .inline-flex.bg-primary-600,
+.vs-support-page [class*="bg-gradient"],
+.vs-contact-page [class*="bg-gradient"] {
+  background: var(--vs-blue) !important;
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 var(--vs-shadow-paper) !important;
+}
+.vs-auth-page a,
+.vs-signup-wizard a,
+.vs-add-business-page a,
+.vs-contact-page a,
+.vs-support-page a {
+  color: var(--vs-blue) !important;
+  text-underline-offset: 3px;
+}
+.vs-auth-page .shadow-lg,
+.vs-signup-wizard .shadow-lg,
+.vs-add-business-page .shadow-sm,
+.vs-contact-page .mantine-Card-root {
+  box-shadow: 6px 6px 0 var(--vs-shadow-paper) !important;
+}
+
+/* Signup wizard: progress as a specification index, not a marketing stepper. */
+.vs-signup-wizard {
+  display: block !important;
+}
+.vs-signup-wizard > .max-w-2xl {
+  max-width: 50rem !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+.vs-signup-wizard .rounded-full {
+  border-radius: 0 !important;
+}
+.vs-signup-wizard [title^="Step"] {
+  border: 1px solid var(--vs-ink) !important;
+  box-shadow: none !important;
+}
+.vs-signup-wizard [title^="Step"].bg-primary-600,
+.vs-signup-wizard [title^="Step"][class*="bg-primary-600"] {
+  background: var(--vs-blue) !important;
+}
+.vs-signup-wizard .aspect-video {
+  border: 1px solid var(--vs-ink);
+  background: var(--vs-plate) !important;
+  border-radius: 0 !important;
+  box-shadow: 5px 5px 0 var(--vs-shadow-paper);
+}
+
+/* Acquisition page composition corrections. */
+.vs-signup-wizard .bg-primary-50 {
+  background: var(--vs-blue-50) !important;
+  border: 1px solid var(--vs-ink) !important;
+  border-left-width: 6px !important;
+}
+.vs-signup-wizard .bg-primary-50 p {
+  color: var(--vs-ink) !important;
+}
+.vs-signup-wizard button[class*="border-neutral-300"] {
+  background: var(--vs-plate) !important;
+  color: var(--vs-ink) !important;
+  border: 1px solid var(--vs-ink) !important;
+}
+.vs-signup-wizard button:disabled {
+  opacity: .45 !important;
+  box-shadow: none !important;
+  background: var(--vs-shadow-paper) !important;
+  color: var(--vs-muted) !important;
+  border-color: var(--vs-rule) !important;
+  cursor: not-allowed !important;
+}
+.vs-add-business-page .container {
+  max-width: 46rem !important;
+}
+.vs-add-business-page > div {
+  padding-top: 2rem !important;
+}
+.vs-add-business-page .border-t {
+  border-color: var(--vs-ink) !important;
+}
+.vs-contact-page > div:first-child,
+.vs-contact-page .bg-white.border-b {
+  background: var(--vs-plate) !important;
+  border-bottom: 2px solid var(--vs-ink) !important;
+}
+.vs-contact-page .max-w-3xl {
+  max-width: 72rem !important;
+}
+@media (min-width: 768px) {
+  .vs-contact-page .grid.md\:grid-cols-2 {
+    grid-template-columns: .82fr 1.18fr !important;
+    align-items: start;
+  }
+}
+.vs-contact-page .mantine-Card-root,
+.vs-support-page .rounded-xl {
+  border-radius: 0 !important;
+}
+.vs-contact-page .h-3.w-3.rounded-full {
+  border-radius: 0 !important;
+  background: var(--vs-blue) !important;
+  border: 1px solid var(--vs-ink);
+}
+.vs-support-page {
+  max-width: 62rem !important;
+  padding-top: 3rem !important;
+}
+.vs-support-page > .text-center {
+  text-align: left !important;
+}
+.vs-support-page > .text-center p {
+  margin-left: 0 !important;
+  max-width: 58ch !important;
+}
+.vs-support-page .w-16.h-16 {
+  width: 3rem !important;
+  height: 3rem !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+.vs-support-page nav button {
+  border-radius: 0 !important;
+}
+.vs-support-page nav button[class*="border-blue-500"] {
+  border-bottom-color: var(--vs-blue) !important;
+  color: var(--vs-blue) !important;
+}
+.vs-support-page form button[type="submit"] {
+  width: 100%;
+}
+@media (max-width: 640px) {
+  .vs-auth-page,
+  .vs-signup-wizard {
+    padding-top: 1.25rem !important;
+  }
+  .vs-signup-wizard > div > .bg-white.rounded-xl,
+  .vs-auth-page .bg-white.rounded-xl,
+  .vs-add-business-page .container > .bg-white,
+  .vs-contact-page .mantine-Card-root,
+  .vs-support-page div[class*="bg-white"][class*="rounded-xl"] {
+    box-shadow: 4px 4px 0 var(--vs-shadow-paper) !important;
+  }
+}
+
+/* Signup wizard corrections: one brand mark; progress fits small screens. */
+.vs-signup-wizard > div > .bg-white.rounded-xl > div > .text-center.mb-8 {
+  display: none !important;
+}
+@media (max-width: 640px) {
+  .vs-signup-wizard [title^="Step"] {
+    width: 1.35rem !important;
+    height: 1.35rem !important;
+    font-size: .65rem !important;
+  }
+  .vs-signup-wizard [title^="Step"] + div {
+    width: .38rem !important;
+    margin-left: .2rem !important;
+  }
+  .vs-signup-wizard .flex.items-center.space-x-1 {
+    gap: .12rem !important;
+  }
+  .vs-signup-wizard h2 {
+    font-size: 1.85rem !important;
+    line-height: 1.08 !important;
+  }
+}
+
+/* Directory acquisition pages share the directory header treatment. */
+body:has(.vs-add-business-page) header {
+  background: var(--vs-plate) !important;
+  color: var(--vs-ink) !important;
+  border-bottom: 2px solid var(--vs-ink) !important;
+}
+body:has(.vs-add-business-page) header [class*="text-white"] {
+  color: var(--vs-ink) !important;
+}
+body:has(.vs-add-business-page) header [class*="bg-white/10"] {
+  background: var(--vs-plate) !important;
+  border-color: var(--vs-ink) !important;
+  backdrop-filter: none !important;
+}
+body:has(.vs-add-business-page) header .blur-lg { display: none !important; }
+body:has(.vs-add-business-page) header a { border-radius: 0 !important; }
+body:has(.vs-add-business-page) header a:hover {
+  background: var(--vs-blue-50) !important;
+  color: var(--vs-blue) !important;
+}
+
+/* Contact header and icon corrections. */
+.vs-contact-page .h-12.w-12,
+.vs-contact-page .w-10.h-10 {
+  background: var(--vs-blue-50) !important;
+  border: 1px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+}
+@media (max-width: 640px) {
+  .vs-contact-page .bg-white.border-b .flex.items-center.justify-between {
+    align-items: flex-start !important;
+    flex-wrap: wrap !important;
+    row-gap: .8rem !important;
+  }
+  .vs-contact-page .bg-white.border-b h1 {
+    font-size: 2rem !important;
+    line-height: 1.05 !important;
+  }
+  .vs-contact-page .bg-white.border-b .flex.items-center.gap-3 {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .vs-contact-page .bg-white.border-b .flex.items-center.gap-3 a:last-child {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+}
+
+/* Directory live-result card corrections: evidence/data first, placeholder mass reduced. */
+.vs-directory-page div[class*="aspect-video"] {
+  aspect-ratio: 16 / 8 !important;
+  border-bottom: 1px solid var(--vs-rule) !important;
+}
+.vs-directory-page div[class*="aspect-video"]:has(> div > svg) {
+  background: var(--vs-paper) !important;
+}
+.vs-directory-page div[class*="aspect-video"] svg {
+  width: 2rem !important;
+  height: 2rem !important;
+  color: var(--vs-rule) !important;
+}
+.vs-directory-page article img,
+.vs-directory-page a img {
+  object-position: center;
+}
+.vs-directory-page a [class*="rounded-full"] {
+  border-radius: 0 !important;
+}
+.vs-directory-page a .bg-blue-50 {
+  background: var(--vs-blue-50) !important;
+  border: 1px solid var(--vs-rule);
+}
+.vs-directory-page a button {
+  color: var(--vs-blue) !important;
+  font-weight: 700 !important;
+}
+@media (max-width: 640px) {
+  .vs-directory-page div[class*="aspect-video"] {
+    aspect-ratio: 16 / 9 !important;
+  }
+}
+
+/* Final acquisition/app-scope corrections. */
+@media (max-width: 640px) {
+  .vs-signup-wizard [title^="Step"] + div {
+    display: none !important;
+  }
+  .vs-signup-wizard .flex.items-center.space-x-1 > * + * {
+    margin-left: .2rem !important;
+  }
+}
+
+.vs-support-page .w-16.h-16,
+.vs-support-page form .w-10.h-10,
+.vs-support-page form .h-10.w-10 {
+  background: var(--vs-blue-50) !important;
+  border: 1px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.vs-support-page .w-16.h-16 svg,
+.vs-support-page form .w-10.h-10 svg,
+.vs-support-page form .h-10.w-10 svg {
+  color: var(--vs-blue) !important;
+}
+
+/* Signed-in home: calm control-room material inside the same platform palette. */
+body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"] {
+  background: var(--vs-plate) !important;
+  color: var(--vs-ink) !important;
+  border: 1px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"] svg {
+  color: var(--vs-ink) !important;
+}
+body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]:hover {
+  background: var(--vs-blue-50) !important;
+  color: var(--vs-blue) !important;
+}
+body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]:hover svg {
+  color: var(--vs-blue) !important;
+}
+.vs-home-redesign main .mantine-Card-root,
+.vs-home-redesign main [class*="AnimatedCard"],
+.vs-home-redesign main [class*="rounded-lg"][class*="bg-white"] {
+  border-radius: 0 !important;
+}
+.vs-home-redesign main .h-10.w-10,
+.vs-home-redesign main .h-12.w-12 {
+  border-radius: 0 !important;
+  border: 1px solid var(--vs-ink) !important;
+  box-shadow: none !important;
+}
+.vs-home-redesign main .bg-primary-100 {
+  background: var(--vs-blue-50) !important;
+}
+.vs-home-redesign main .bg-success {
+  background: var(--vs-success-50) !important;
+}
+.vs-home-redesign main .bg-success svg {
+  color: var(--vs-success-700) !important;
+}
+.vs-home-redesign main .bg-info {
+  background: var(--vs-blue-50) !important;
+}
+.vs-home-redesign main .bg-info svg {
+  color: var(--vs-blue) !important;
+}
+.vs-home-redesign main .h-3.w-3.rounded-full {
+  border-radius: 0 !important;
+  border: 1px solid var(--vs-ink);
+}
+.vs-home-redesign main .mantine-Button-root {
+  border-radius: 0 !important;
+}
+.vs-home-redesign main .mantine-Button-root[data-variant="gradient"] {
+  background: var(--vs-blue) !important;
+  color: var(--vs-white) !important;
+  border: 2px solid var(--vs-ink) !important;
+  box-shadow: 3px 3px 0 var(--vs-ink) !important;
+}
+
+/* Last-mile control and support-state corrections. */
+.vs-quick-grid .mantine-Button-root {
+  width: 100% !important;
+}
+.vs-support-page .w-10.h-10 {
+  background: var(--vs-blue-50) !important;
+  border: 1px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.vs-support-page .w-10.h-10 svg {
+  color: var(--vs-blue) !important;
+}
+.vs-support-page button:disabled {
+  opacity: 1 !important;
+  background: var(--vs-shadow-paper) !important;
+  color: var(--vs-muted) !important;
+  border-color: var(--vs-rule) !important;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+}
+@media (max-width: 640px) {
+  body:has(.vs-directory-page) header a > div:first-child > div:nth-child(2) {
+    padding: .45rem !important;
+  }
+  body:has(.vs-directory-page) header a > div:first-child img {
+    height: 2rem !important;
+  }
+}
+
+/* Public module variants: directory is the cool catalog surface; place is the
+   warm local-business surface. Both use the same paper/rule construction, so
+   the modules feel related without becoming interchangeable. */
+.vs-directory-module {
+  --vs-module-accent: #2563eb;
+  --vs-module-accent-strong: #1d4ed8;
+  --vs-module-paper: #f4f7fb;
+  --vs-module-soft: #e8eef8;
+  background: var(--vs-module-paper);
+  color: var(--vs-ink);
+}
+
+.vs-place-module {
+  --vs-module-accent: #b45309;
+  --vs-module-accent-strong: #92400e;
+  --vs-module-paper: #fbf6ed;
+  --vs-module-soft: #f3e7d3;
+  background: var(--vs-module-paper);
+  color: var(--vs-ink);
+}
+
+/* Shared module chrome: solid ruled banner rather than a SaaS gradient. */
+.vs-directory-module > header,
+.vs-place-module > header {
+  background: var(--vs-module-paper) !important;
+  color: var(--vs-ink) !important;
+  border-bottom: 2px solid var(--vs-ink) !important;
+  box-shadow: inset 0 -6px 0 var(--vs-module-soft) !important;
+}
+
+.vs-directory-module > header .container,
+.vs-place-module > header .container {
+  padding-top: 1.25rem !important;
+  padding-bottom: 1.25rem !important;
+}
+
+.vs-directory-module > header [class*="text-white"],
+.vs-place-module > header [class*="text-white"],
+.vs-directory-module > header span,
+.vs-place-module > header span {
+  color: var(--vs-ink) !important;
+}
+
+.vs-directory-module > header p,
+.vs-place-module > header p {
+  color: var(--vs-muted) !important;
+}
+
+.vs-directory-module > header a,
+.vs-place-module > header a {
+  color: var(--vs-ink) !important;
+}
+
+.vs-directory-module > header nav a,
+.vs-place-module > header nav a {
+  background: var(--vs-white) !important;
+  border: 1px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 2px 2px 0 rgba(17,17,17,0.12) !important;
+}
+
+.vs-directory-module > header nav a:hover,
+.vs-place-module > header nav a:hover {
+  background: var(--vs-module-soft) !important;
+  transform: translate(-1px,-1px);
+  box-shadow: 3px 3px 0 rgba(17,17,17,0.16) !important;
+}
+
+.vs-directory-module > header svg,
+.vs-place-module > header svg {
+  color: var(--vs-module-accent) !important;
+}
+
+.vs-directory-module > header .blur-lg,
+.vs-place-module > header .blur-lg {
+  display: none !important;
+}
+
+.vs-directory-module > header [class*="bg-white/10"],
+.vs-place-module > header [class*="bg-white/10"] {
+  background: var(--vs-white) !important;
+  border: 1px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  box-shadow: 3px 3px 0 var(--vs-module-soft) !important;
+}
+
+/* Module page surfaces: quiet tinted paper, squared cards, hard black rules. */
+.vs-directory-module .min-h-screen,
+.vs-place-module .min-h-screen,
+.vs-directory-module section,
+.vs-place-module section {
+  background-color: var(--vs-module-paper) !important;
+}
+
+.vs-directory-module .bg-neutral-50,
+.vs-place-module .bg-neutral-50,
+.vs-directory-module .bg-gray-50,
+.vs-place-module .bg-gray-50 {
+  background-color: var(--vs-module-paper) !important;
+}
+
+.vs-directory-module [class*="rounded-xl"],
+.vs-directory-module [class*="rounded-2xl"],
+.vs-directory-module [class*="rounded-lg"],
+.vs-place-module [class*="rounded-xl"],
+.vs-place-module [class*="rounded-2xl"],
+.vs-place-module [class*="rounded-lg"] {
+  border-radius: 0 !important;
+}
+
+.vs-directory-module .bg-white,
+.vs-place-module .bg-white,
+.vs-directory-module [class*="bg-white"],
+.vs-place-module [class*="bg-white"] {
+  background-color: var(--vs-white) !important;
+}
+
+.vs-directory-module [class*="border-neutral-200"],
+.vs-directory-module [class*="border-gray-200"],
+.vs-directory-module [class*="border-blue-200"],
+.vs-directory-module [class*="border-purple-200"],
+.vs-place-module [class*="border-neutral-200"],
+.vs-place-module [class*="border-gray-200"],
+.vs-place-module [class*="border-violet-200"],
+.vs-place-module [class*="border-purple-200"] {
+  border-color: var(--vs-ink) !important;
+}
+
+.vs-directory-module .shadow-sm,
+.vs-directory-module .shadow,
+.vs-directory-module .shadow-lg,
+.vs-place-module .shadow-sm,
+.vs-place-module .shadow,
+.vs-place-module .shadow-lg {
+  box-shadow: 4px 4px 0 rgba(17,17,17,0.10) !important;
+}
+
+/* Full-bleed place heroes become warm catalog title plates. */
+.vs-place-module section[aria-label*="banner"],
+.vs-place-module section[aria-label*="Places"] {
+  background: var(--vs-module-paper) !important;
+  color: var(--vs-ink) !important;
+  border-bottom: 2px solid var(--vs-ink) !important;
+}
+
+.vs-place-module section[aria-label*="banner"] .blur-3xl,
+.vs-place-module section[aria-label*="Places"] .blur-3xl {
+  display: none !important;
+}
+
+.vs-place-module section[aria-label*="banner"] [class*="text-white"],
+.vs-place-module section[aria-label*="Places"] [class*="text-white"],
+.vs-place-module section[aria-label*="banner"] p,
+.vs-place-module section[aria-label*="Places"] p {
+  color: var(--vs-ink) !important;
+}
+
+.vs-place-module section[aria-label*="banner"] h1,
+.vs-place-module section[aria-label*="Places"] h1 {
+  color: var(--vs-ink) !important;
+  letter-spacing: -0.035em !important;
+}
+
+.vs-place-module section[aria-label*="banner"] a,
+.vs-place-module section[aria-label*="Places"] a {
+  color: var(--vs-module-accent-strong) !important;
+}
+
+/* Cool directory accent mapping. */
+.vs-directory-module a[class*="bg-blue-600"],
+.vs-directory-module button[class*="bg-blue-600"],
+.vs-directory-module .bg-blue-600,
+.vs-directory-module .bg-purple-600 {
+  background: var(--vs-module-accent) !important;
+  color: #fff !important;
+}
+
+.vs-directory-module .text-blue-600,
+.vs-directory-module .text-purple-600 {
+  color: var(--vs-module-accent-strong) !important;
+}
+
+/* Warm place accent mapping: violet utility classes become the place rust. */
+.vs-place-module a[class*="bg-violet-600"],
+.vs-place-module button[class*="bg-violet-600"],
+.vs-place-module .bg-violet-600 {
+  background: var(--vs-module-accent) !important;
+  color: #fff !important;
+}
+
+.vs-place-module .text-violet-700,
+.vs-place-module .text-violet-600,
+.vs-place-module .text-indigo-600 {
+  color: var(--vs-module-accent-strong) !important;
+}
+
+.vs-place-module input:focus,
+.vs-place-module select:focus,
+.vs-place-module textarea:focus {
+  border-color: var(--vs-module-accent) !important;
+  box-shadow: 0 0 0 2px rgba(180,83,9,0.18) !important;
+  outline: none !important;
+}
+
+/* Module buttons read as stamped actions rather than pills. */
+.vs-directory-module a[class*="px-6 py-3"],
+.vs-directory-module button[class*="px-6 py-3"],
+.vs-place-module a[class*="px-6 py-3"],
+.vs-place-module button[class*="px-6 py-3"],
+.vs-place-module button[class*="px-6 py-3"] {
+  border: 1px solid var(--vs-ink) !important;
+  box-shadow: 3px 3px 0 rgba(17,17,17,0.18) !important;
+  font-weight: 700 !important;
+}
+
+.vs-directory-module a[class*="px-6 py-3"]:hover,
+.vs-directory-module button[class*="px-6 py-3"]:hover,
+.vs-place-module a[class*="px-6 py-3"]:hover,
+.vs-place-module button[class*="px-6 py-3"]:hover {
+  transform: translate(-1px,-1px);
+  box-shadow: 4px 4px 0 rgba(17,17,17,0.20) !important;
+}
+
+@media (max-width: 640px) {
+  .vs-directory-module > header nav,
+  .vs-place-module > header nav {
+    gap: 0.45rem !important;
+  }
+
+  .vs-directory-module > header nav a,
+  .vs-place-module > header nav a {
+    padding: 0.55rem 0.65rem !important;
+  }
+}
+
+/* Warm place hero conversion. The source components still carry their legacy
+   violet utility classes for test/contract stability; inside the place module
+   those same bands render as warm catalog title plates. */
+.vs-place-module [class*="from-violet-600"],
+.vs-place-module [class*="from-violet-700"] {
+  background: var(--vs-module-paper) !important;
+  color: var(--vs-ink) !important;
+  border-bottom: 2px solid var(--vs-ink) !important;
+}
+
+.vs-place-module [class*="from-violet-600"] .opacity-20,
+.vs-place-module [class*="from-violet-700"] .opacity-20,
+.vs-place-module [class*="from-violet-600"] .blur-3xl,
+.vs-place-module [class*="from-violet-700"] .blur-3xl {
+  display: none !important;
+}
+
+.vs-place-module [class*="from-violet-600"] [class*="text-white"],
+.vs-place-module [class*="from-violet-700"] [class*="text-white"],
+.vs-place-module [class*="from-violet-600"] [class*="text-violet-100"],
+.vs-place-module [class*="from-violet-700"] [class*="text-violet-100"],
+.vs-place-module [class*="from-violet-600"] [class*="text-violet-200"],
+.vs-place-module [class*="from-violet-700"] [class*="text-violet-200"] {
+  color: var(--vs-muted) !important;
+}
+
+.vs-place-module [class*="from-violet-600"] h1,
+.vs-place-module [class*="from-violet-700"] h1,
+.vs-place-module [class*="from-violet-600"] strong,
+.vs-place-module [class*="from-violet-700"] strong {
+  color: var(--vs-ink) !important;
+}
+
+.vs-place-module [class*="from-violet-600"] h1 span,
+.vs-place-module [class*="from-violet-700"] h1 span {
+  color: var(--vs-module-accent-strong) !important;
+}
+
+.vs-place-module [class*="from-violet-600"] a,
+.vs-place-module [class*="from-violet-700"] a {
+  color: var(--vs-module-accent-strong) !important;
+}
+
+.vs-place-module [class*="from-violet-600"] input,
+.vs-place-module [class*="from-violet-700"] input {
+  background: var(--vs-white) !important;
+  color: var(--vs-ink) !important;
+  border: 1px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 3px 3px 0 rgba(17,17,17,0.10) !important;
+}
+
+.vs-place-module [class*="from-violet-600"] input::placeholder,
+.vs-place-module [class*="from-violet-700"] input::placeholder {
+  color: #766f63 !important;
+  opacity: 1 !important;
+}
+
+.vs-place-module [class*="from-violet-600"] button,
+.vs-place-module [class*="from-violet-700"] button,
+.vs-place-module [class*="from-violet-600"] a[class*="bg-white"],
+.vs-place-module [class*="from-violet-700"] a[class*="bg-white"] {
+  border: 1px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 3px 3px 0 rgba(17,17,17,0.14) !important;
+}
+
+.vs-place-module [class*="from-violet-600"] form button,
+.vs-place-module [class*="from-violet-700"] form button {
+  background: var(--vs-module-accent) !important;
+  color: #fff !important;
+}
+
+.vs-place-module [class*="from-violet-600"] [class*="bg-white/10"],
+.vs-place-module [class*="from-violet-700"] [class*="bg-white/10"],
+.vs-place-module [class*="from-violet-600"] [class*="bg-white/5"],
+.vs-place-module [class*="from-violet-700"] [class*="bg-white/5"] {
+  background: var(--vs-white) !important;
+  border: 1px solid rgba(17,17,17,0.35) !important;
+  color: var(--vs-ink) !important;
+  backdrop-filter: none !important;
+}
+
+.vs-place-module [class*="from-violet-700"] [class*="text-yellow-300"] {
+  color: #854d0e !important;
+}
+
+.vs-place-module [class*="from-violet-700"] [class*="bg-yellow-500"] {
+  background: #fef3c7 !important;
+  border-color: #92400e !important;
+}
+
+/* Module refinement: owner/claim notices and compact title plates. */
+.vs-directory-module .vs-unclaimed-banner,
+.vs-place-module .vs-unclaimed-banner {
+  border: 1px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 rgba(17,17,17,0.10) !important;
+}
+.vs-directory-module .vs-unclaimed-banner {
+  background: #eaf2ff !important;
+}
+.vs-place-module .vs-unclaimed-banner {
+  background: #fff3df !important;
+}
+.vs-directory-module .vs-unclaimed-banner *,
+.vs-place-module .vs-unclaimed-banner * {
+  color: var(--vs-ink) !important;
+}
+.vs-directory-module .vs-unclaimed-banner svg,
+.vs-place-module .vs-unclaimed-banner svg {
+  color: var(--vs-module-accent) !important;
+  fill: none !important;
+}
+
+/* Tinted informational cards inherit the module temperature instead of the
+   legacy violet/blue SaaS palette. */
+.vs-place-module .bg-violet-50,
+.vs-place-module [class*="bg-violet-50"] {
+  background-color: var(--vs-module-soft) !important;
+}
+.vs-directory-module .bg-blue-50,
+.vs-directory-module [class*="bg-blue-50"] {
+  background-color: var(--vs-module-soft) !important;
+}
+.vs-place-module [class*="text-violet-900"],
+.vs-place-module [class*="text-violet-800"],
+.vs-place-module [class*="text-violet-700"] {
+  color: var(--vs-module-accent-strong) !important;
+}
+.vs-directory-module [class*="text-blue-900"],
+.vs-directory-module [class*="text-blue-800"],
+.vs-directory-module [class*="text-blue-700"] {
+  color: var(--vs-module-accent-strong) !important;
+}
+
+/* Public seed-entry heroes were tall marketing banners; inside the module they
+   are compact title plates so the listing content begins in the first viewport. */
+.vs-place-module [class*="from-violet-700"] > div.relative,
+.vs-place-module [class*="from-violet-600"] > div.relative,
+.vs-directory-module [class*="from-blue-600"] > div.relative {
+  padding-top: 2.5rem !important;
+  padding-bottom: 2.75rem !important;
+}
+@media (max-width: 640px) {
+  .vs-place-module [class*="from-violet-700"] > div.relative,
+  .vs-place-module [class*="from-violet-600"] > div.relative,
+  .vs-directory-module [class*="from-blue-600"] > div.relative {
+    padding-top: 2rem !important;
+    padding-bottom: 2.25rem !important;
+  }
+}
+
+/* Place pages historically reused blue utility accents. Inside the warm module
+   those accents map to the same rust family as the claim actions. */
+.vs-place-module .text-blue-600,
+.vs-place-module .text-blue-700,
+.vs-place-module [class*="text-blue-600"],
+.vs-place-module [class*="text-blue-700"] {
+  color: var(--vs-module-accent-strong) !important;
+}
+.vs-place-module .bg-blue-50,
+.vs-place-module [class*="bg-blue-50"] {
+  background-color: var(--vs-module-soft) !important;
+}
+.vs-place-module .bg-blue-600,
+.vs-place-module [class*="bg-blue-600"] {
+  background-color: var(--vs-module-accent) !important;
+}
+.vs-place-module [class*="border-blue-100"],
+.vs-place-module [class*="border-blue-200"],
+.vs-place-module [class*="border-blue-300"] {
+  border-color: rgba(146,64,14,0.42) !important;
+}
+
+/* Cards are content-first when a listing has no real image. Badge-only media
+   strips stay slim; fully empty media slabs are removed. */
+.vs-store-card-no-media-plain {
+  display: none !important;
+}
+.vs-store-card-no-media {
+  aspect-ratio: auto !important;
+  height: 2.75rem !important;
+  background: transparent !important;
+  border-bottom: 1px solid rgba(17,17,17,0.12) !important;
+}
+.vs-store-card-no-media > div:first-child {
+  display: none !important;
+}
+
+/* Text links inside the warm place module inherit the owner/rust accent unless
+   they are already treated as buttons. */
+.vs-place-module a:not([class*="bg-"]) {
+  color: var(--vs-module-accent-strong) !important;
+}
+
+
+/* Store-highlight chips use the same quiet pill language as the location
+   chips: enough fill and ink contrast to scan, without becoming promotions. */
+.vs-store-highlight-chip {
+  min-height: 1.55rem !important;
+  padding: 0.18rem 0.55rem !important;
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+}
+.vs-place-module .vs-store-highlight-chip {
+  background: var(--vs-module-soft) !important;
+  color: var(--vs-module-accent-strong) !important;
+  border: 1px solid var(--vs-place-chip-border) !important;
+}
+.vs-directory-module .vs-store-highlight-chip {
+  background: var(--vs-module-soft) !important;
+  color: var(--vs-module-accent-strong) !important;
+  border: 1px solid var(--vs-directory-chip-border) !important;
+}
+.vs-place-module .vs-store-highlight-chip svg,
+.vs-place-module .vs-store-highlight-chip .mantine-Badge-label,
+.vs-directory-module .vs-store-highlight-chip svg,
+.vs-directory-module .vs-store-highlight-chip .mantine-Badge-label {
+  color: inherit !important;
+  font-size: 0.75rem !important;
+  line-height: 1.1 !important;
+}
+
+/* The crawl index keeps the same purple hover feedback used by category and
+   store names elsewhere in the place module. */
+.vs-place-module section[aria-labelledby="places-index-heading"] a:hover {
+  color: var(--vs-place-link-hover) !important;
+}
+
+/* FAQ — a public support record in the same paper/rules system. */
+body:has(.vs-faq-page) {
+  background: var(--vs-paper) !important;
+}
+.vs-faq-page {
+  background: var(--vs-paper) !important;
+  color: var(--vs-ink) !important;
+  font-family: var(--vs-font-body);
+}
+.vs-faq-page > header {
+  background: var(--vs-plate) !important;
+  border-bottom: 2px solid var(--vs-ink) !important;
+}
+.vs-faq-page > header [class*="py-4"] {
+  padding-top: .875rem !important;
+  padding-bottom: .875rem !important;
+}
+.vs-faq-page > header a,
+.vs-faq-page > header button,
+.vs-faq-page > header div[class*="font-bold"] {
+  color: var(--vs-ink) !important;
+}
+.vs-faq-page section[class*="bg-gradient"] {
+  background: var(--vs-paper) !important;
+  border-bottom: 2px solid var(--vs-ink);
+  padding-top: clamp(3rem, 7vw, 5.5rem) !important;
+  padding-bottom: clamp(2.5rem, 6vw, 4.5rem) !important;
+}
+.vs-faq-page section[class*="bg-gradient"] h1 {
+  font-family: var(--vs-font-display);
+  color: var(--vs-ink) !important;
+  letter-spacing: -.035em;
+  max-width: 12ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+.vs-faq-page section[class*="bg-gradient"] p {
+  color: var(--vs-muted) !important;
+  font-size: 1.0625rem !important;
+  line-height: 1.65 !important;
+}
+.vs-faq-page section.bg-white {
+  background: var(--vs-paper) !important;
+}
+.vs-faq-page h2 {
+  font-family: var(--vs-font-display);
+  color: var(--vs-ink) !important;
+  letter-spacing: -.02em;
+  border-bottom: 2px solid var(--vs-ink) !important;
+}
+.vs-faq-page .mantine-Card-root {
+  background: var(--vs-plate) !important;
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 5px 5px 0 var(--vs-shadow-paper) !important;
+  transition: none !important;
+}
+.vs-faq-page .mantine-Card-root:hover {
+  border-color: var(--vs-blue) !important;
+}
+.vs-faq-page .mantine-Card-root button {
+  border-radius: 0 !important;
+}
+.vs-faq-page .mantine-Card-root button:focus-visible {
+  outline: 3px solid var(--vs-blue) !important;
+  outline-offset: 3px;
+}
+.vs-faq-page .mantine-Card-root h3 {
+  color: var(--vs-ink) !important;
+  line-height: 1.45;
+}
+.vs-faq-page .mantine-Card-root svg {
+  color: var(--vs-blue) !important;
+}
+.vs-faq-page .mantine-Card-root div[class*="border-t"] {
+  border-top: 1px solid var(--vs-rule) !important;
+}
+.vs-faq-page .mantine-Card-root p {
+  color: var(--vs-ink-2) !important;
+  font-size: .975rem;
+  line-height: 1.7;
+}
+.vs-faq-page section[class*="bg-primary-600"] {
+  background: var(--vs-blue) !important;
+  border-top: 2px solid var(--vs-ink);
+  border-bottom: 2px solid var(--vs-ink);
+}
+.vs-faq-page section[class*="bg-primary-600"] h2,
+.vs-faq-page section[class*="bg-primary-600"] p {
+  color: var(--vs-white) !important;
+  border-bottom: 0 !important;
+}
+.vs-faq-page section[class*="bg-primary-600"] button {
+  border-radius: 0 !important;
+  border: 2px solid var(--vs-ink) !important;
+  box-shadow: 4px 4px 0 var(--vs-ink) !important;
+  min-height: 44px;
+}
+.vs-faq-page section[class*="bg-primary-600"] a:first-child button {
+  background: var(--vs-plate) !important;
+  color: var(--vs-blue) !important;
+}
+.vs-faq-page section[class*="bg-primary-600"] a:last-child button {
+  color: var(--vs-white) !important;
+  border-color: var(--vs-white) !important;
+  box-shadow: 4px 4px 0 rgba(255,255,255,.22) !important;
+}
+@media (max-width: 640px) {
+  .vs-faq-page section[class*="bg-gradient"] h1 {
+    font-size: clamp(2.4rem, 13vw, 3.4rem) !important;
+  }
+  .vs-faq-page section[class*="bg-primary-600"] .flex {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+  .vs-faq-page section[class*="bg-primary-600"] button {
+    width: 100%;
+  }
+}

@@ -34,8 +34,14 @@ export default function PlaceCityHero({
   const locationName = state ? `${city}, ${state}` : city;
   // Legacy packets carry a baked listing count that goes stale (see the helper)
   // — the live count renders below the title instead.
+  const packetNarrative = enrichment?.bodyCopy && !enrichment.bodyCopy.includes('Browse top categories:')
+    ? enrichment.bodyCopy
+    : null;
   const overview = stripStaleBusinessCount(
-    enrichment?.bodyCopy || enrichment?.effective?.description || null,
+    packetNarrative ||
+      (enrichment
+        ? `Discover local businesses in ${locationName}, assembled from public information and organized by category so you can choose where to shop.`
+        : null),
   );
   const topCategories = enrichment?.topCategories ?? [];
 
@@ -93,7 +99,7 @@ export default function PlaceCityHero({
 
         {overview && (
           <div className="mt-6 max-w-3xl rounded-xl border border-neutral-200 bg-neutral-50 p-5 sm:p-6">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500 mb-2">
+            <p className="text-[11px] font-semibold text-neutral-500 mb-2">
               Overview
             </p>
             <p className="text-neutral-700 leading-relaxed whitespace-pre-line">{overview}</p>

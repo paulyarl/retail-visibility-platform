@@ -45,13 +45,13 @@ const ENTRY_PRESENCE_MODES = [
     icon: Store,
     title: 'Sell with deposit checkout',
     description:
-      'An all-purpose storefront for your store and your products, with deposit checkout built in. Your register stays the fulfillment point — zero delivery drivers, zero commission.',
+      'An all-purpose storefront for your store and your products, with deposit checkout built in. Your register stays the fulfillment point — no delivery fleet to manage and no marketplace commission.',
     features: [
       'Deposit checkout (Stripe) built in',
       'Branded mobile storefront for your whole catalog',
       'Up to 200 inventory items',
       'Full online payment as an add-on when you want it',
-      '0% commission on orders (keep 100% of your margins)',
+      'No marketplace commission on orders',
     ],
   },
   {
@@ -113,7 +113,7 @@ const CLAIM_CONTROL_BENEFITS = [
     icon: Tag,
     title: 'Multiple-category management',
     description:
-      'Manage your primary and secondary categories. Claiming activates multi-shelf placement, so the listing can appear on every matching category shelf instead of staying pinned to one label.',
+      'Manage your primary and secondary categories. Claiming can place the listing on every matching category shelf instead of limiting it to one label.',
   },
 ];
 
@@ -135,18 +135,16 @@ export default function PlaceAboutClient() {
           </h1>
 
           <p className="text-lg sm:text-xl text-violet-100 leading-relaxed max-w-3xl mb-8 font-normal">
-            Google knows your building&apos;s address, but it has no idea what is actually inside your door.
-            When nearby customers search for specialty items on their phones, algorithms send them to big-box chains
-            or delivery apps because your shelves are invisible online.
+            Google knows your address, but not what is inside your door. When neighbors search
+            for specialty items, big-box chains and delivery apps often win because your shelves
+            are invisible online.
           </p>
 
           <p className="text-base text-violet-200/90 leading-relaxed max-w-3xl mb-10">
-            Claim your free store listing in 60 seconds and confirm the products or staples you carry —
-            no catalog required. When you are ready, connect your inventory: approve the Clover or Square
-            connection, send your NRS pricebook, or add your items by hand. Carried-product confirmation
-            helps shoppers find you now; real inventory can later power richer Google product visibility,
-            including local inventory/SWIS surfaces where eligible.
-            <strong> Zero delivery logistics, zero commissions.</strong>
+            Claim your free listing in a few minutes and confirm the products or staples you carry —
+            no catalog required. When you are ready, approve the Clover or Square connection, send your NRS pricebook,
+            or add your items by hand. Shoppers can find you now, and richer product visibility can follow
+            where eligible. <strong>No delivery fleet to manage and no marketplace commission.</strong>
           </p>
 
           <div className="flex flex-wrap items-center gap-4">
@@ -163,15 +161,15 @@ export default function PlaceAboutClient() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-12 pt-8 border-t border-white/15">
             <div className="flex items-center gap-3">
               <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-              <span className="text-sm text-violet-100 font-medium">Free 5-product shelf when you connect</span>
+              <span className="text-sm text-violet-100 font-medium">Start with five free product slots</span>
             </div>
             <div className="flex items-center gap-3">
               <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-              <span className="text-sm text-violet-100 font-medium">Your store is the fulfillment hub</span>
+              <span className="text-sm text-violet-100 font-medium">Pickup stays at your counter</span>
             </div>
             <div className="flex items-center gap-3">
               <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-              <span className="text-sm text-violet-100 font-medium">0% commission on in-store sales</span>
+              <span className="text-sm text-violet-100 font-medium">No marketplace commission on in-store sales</span>
             </div>
           </div>
         </div>
@@ -231,7 +229,7 @@ export default function PlaceAboutClient() {
 
       <div className="max-w-5xl mx-auto px-6 py-16">
         <div className="text-center max-w-3xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs font-semibold uppercase tracking-wider mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs font-semiboldr mb-3">
             Included with a free claim
           </div>
           <h2 className="text-3xl font-bold tracking-tight mb-3">
@@ -272,8 +270,8 @@ export default function PlaceAboutClient() {
       {/* ─── The Invisible Shelf Problem ─── */}
       <div className="max-w-5xl mx-auto px-6 py-16">
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-100 dark:bg-violet-950/50 text-violet-800 dark:text-violet-300 text-xs font-semibold uppercase tracking-wider mb-3">
-            The Local Retail Dilemma
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-100 dark:bg-violet-950/50 text-violet-800 dark:text-violet-300 text-xs font-semiboldr mb-3">
+            The local retail gap
           </div>
           <h2 className="text-3xl font-bold tracking-tight">
             Why local shoppers walk past your store to buy online
@@ -296,7 +294,7 @@ export default function PlaceAboutClient() {
               </p>
             </div>
             <div className="mt-4 pt-4 border-t border-neutral-100 dark:border-neutral-800 text-xs text-red-600 dark:text-red-400 font-medium">
-              Result: Zero product-level search visibility
+              Result: Little or no product-level search visibility
             </div>
           </div>
 
@@ -460,7 +458,7 @@ export default function PlaceAboutClient() {
                         {name}
                       </span>
                       {mode.primary && (
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+                        <span className="text-[10px] font-semiboldr text-violet-600 dark:text-violet-400">
                           Recommended
                         </span>
                       )}
@@ -470,7 +468,7 @@ export default function PlaceAboutClient() {
                   <h3 className="text-xl font-bold text-neutral-900 dark:text-white mb-1">
                     {mode.title}
                   </h3>
-                  <p className="text-xs font-semibold text-violet-600 dark:text-violet-400 uppercase tracking-wider mb-3">
+                  <p className="text-xs font-semibold text-violet-600 dark:text-violet-400r mb-3">
                     {mode.surface}
                   </p>
                   <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed mb-4">
@@ -492,7 +490,7 @@ export default function PlaceAboutClient() {
 
                 <Link
                   href={`/auth/signup?tier=${mode.key}`}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-sm transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-gradient-to-br from-violet-600 via-violet-700 to-indigo-800 text-white font-semibold text-sm transition-colors"
                 >
                   Choose {name} <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -511,11 +509,11 @@ export default function PlaceAboutClient() {
       <div className="bg-slate-900 text-white py-16 border-t border-slate-800">
         <div className="max-w-5xl mx-auto px-6">
           <div className="max-w-3xl mb-12">
-            <span className="text-xs font-bold uppercase tracking-widest text-violet-300">
+            <span className="text-xs font-bold text-violet-300">
               The Retail Advantage
             </span>
             <h2 className="text-3xl font-extrabold tracking-tight mt-2 mb-4">
-              Your physical store is already the ultimate fulfillment center.
+              Your physical store is already a powerful fulfillment center.
             </h2>
             <p className="text-slate-300 text-base leading-relaxed">
               Third-party delivery apps burn millions on gig drivers, dark stores, and refrigerated vans,
@@ -526,7 +524,7 @@ export default function PlaceAboutClient() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="bg-slate-800/80 rounded-2xl p-6 border border-slate-700/80">
               <Building2 className="w-8 h-8 text-violet-300 mb-4" />
-              <h3 className="text-lg font-bold mb-2">Zero Extra Rent or Storage</h3>
+              <h3 className="text-lg font-bold mb-2">No extra rent or storage</h3>
               <p className="text-sm text-slate-300 leading-relaxed">
                 You already pay rent for your storefront, electricity for your coolers, and wages for your staff.
                 Your shelves are already stocked and ready.
@@ -538,7 +536,7 @@ export default function PlaceAboutClient() {
               <h3 className="text-lg font-bold mb-2">The Shopper is the Delivery Driver</h3>
               <p className="text-sm text-slate-300 leading-relaxed">
                 When customers see your item online, they drive to your store, pick it up at your counter,
-                and transport it home for free. Zero driver delays or damaged goods.
+                and take it home themselves, without driver delays or damaged goods.
               </p>
             </div>
 
@@ -558,10 +556,10 @@ export default function PlaceAboutClient() {
       <div className="max-w-5xl mx-auto px-6 py-20">
         <div className="text-center max-w-2xl mx-auto mb-14">
           <h2 className="text-3xl font-bold tracking-tight mb-3">
-            How to claim your listing in 60 seconds
+            How to claim your listing
           </h2>
           <p className="text-neutral-600 dark:text-neutral-400 text-base">
-            No credit card required. Claiming is free, fast, and gives you instant control over your presence.
+            No credit card required. Claiming is free, straightforward, and gives you control over your presence.
           </p>
         </div>
 
@@ -582,7 +580,7 @@ export default function PlaceAboutClient() {
             </div>
             <h3 className="text-base font-bold mb-1">Confirm Ownership</h3>
             <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              Verify with a quick phone or email code. Your verified badge is activated immediately.
+              Verify with a quick phone or email code. Once approved, your verified badge appears on the listing.
             </p>
           </div>
 
@@ -606,7 +604,7 @@ export default function PlaceAboutClient() {
             Ready to bring your physical shelves online?
           </h2>
           <p className="text-violet-100 text-base sm:text-lg mb-8 max-w-2xl mx-auto leading-relaxed">
-            Find your store&apos;s place page now. Claim it in under a minute and start capturing the local customers
+            Find your store&apos;s place page now. Claim it in a few minutes and start reaching the local customers
             already searching for what is sitting on your shelves.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">

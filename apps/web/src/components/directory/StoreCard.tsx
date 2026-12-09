@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { Badge, Button, Tooltip } from '@/components/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useBadgeMeta } from '@/hooks/useBadgeRegistry';
+import { Star } from 'lucide-react';
 import { DirectoryPromotionService } from '@/services/DirectoryPromotionService';
 import DemoBadge from '@/components/shared/DemoBadge';
 import { getDirectoryListingUrl } from '@/utils/slug';
@@ -55,7 +55,6 @@ interface StoreCardProps {
 
 export default function StoreCard({ listing, index, contextCategory }: StoreCardProps) {
   const router = useRouter();
-  const promotedBadge = useBadgeMeta('directory_promoted');
   const impressionFired = useRef(false);
 
   useEffect(() => {
@@ -114,7 +113,7 @@ export default function StoreCard({ listing, index, contextCategory }: StoreCard
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-neutral-100 dark:bg-neutral-700">
-                <svg className="w-16 h-16 text-neutral-300 dark:text-neutral-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg aria-hidden="true" className="w-16 h-16 text-neutral-300 dark:text-neutral-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
               </div>
@@ -128,7 +127,7 @@ export default function StoreCard({ listing, index, contextCategory }: StoreCard
                   listing.promotionTier === 'premium' ? 'bg-blue-500 text-white' :
                   ''
                 }`}>
-                  {promotedBadge?.icon ?? '⭐'} {(listing.promotionTier?.charAt(0) ?? '').toUpperCase() + (listing.promotionTier?.slice(1) ?? '') || (promotedBadge?.label ?? 'Promoted')}
+                  <Star className="w-3 h-3 fill-current" aria-hidden="true" /> Sponsored
                 </Badge>
               </div>
             )}
@@ -137,7 +136,7 @@ export default function StoreCard({ listing, index, contextCategory }: StoreCard
             {listing.isFeatured && !listing.isPromoted && (
               <div className="absolute top-2 left-2">
                 <Badge variant="warning" className="text-xs font-semibold">
-                  ⭐ Featured
+                  <Star className="w-3 h-3 fill-current" aria-hidden="true" /> Featured
                 </Badge>
               </div>
             )}
@@ -149,7 +148,7 @@ export default function StoreCard({ listing, index, contextCategory }: StoreCard
                   variant={listing.isOpen ? 'success' : 'error'} 
                   className="text-xs"
                 >
-                  {listing.isOpen ? '🟢 Open' : '🔴 Closed'}
+                  {listing.isOpen ? 'Open' : 'Closed'}
                 </Badge>
               </div>
             )}
@@ -165,7 +164,7 @@ export default function StoreCard({ listing, index, contextCategory }: StoreCard
               </h3>
               {listing.ratingAvg > 0 && (
                 <div className="flex items-center gap-1 shrink-0">
-                  <span className="text-yellow-500 text-sm">⭐</span>
+                  <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" aria-hidden="true" />
                   <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                     {formatRating(listing.ratingAvg)}
                   </span>
@@ -180,7 +179,7 @@ export default function StoreCard({ listing, index, contextCategory }: StoreCard
 
             {/* Category - Show GBP primary category (store type) */}
             {(contextCategory || listing.gbpPrimaryCategoryName || listing.primaryCategory) && (
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 uppercase tracking-wide">
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 {contextCategory || listing.gbpPrimaryCategoryName || listing.primaryCategory}
               </p>
             )}
@@ -188,7 +187,7 @@ export default function StoreCard({ listing, index, contextCategory }: StoreCard
             {/* Location */}
             {(listing.city || listing.state) && (
               <div className="flex items-center gap-1 text-sm text-neutral-600 dark:text-neutral-400">
-                <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg aria-hidden="true" className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
@@ -201,7 +200,7 @@ export default function StoreCard({ listing, index, contextCategory }: StoreCard
             {/* Distance (if provided) */}
             {listing.distance !== undefined && (
               <div className="flex items-center gap-1 text-sm text-neutral-600 dark:text-neutral-400">
-                <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg aria-hidden="true" className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                 </svg>
                 <span>{listing.distance.toFixed(1)} miles away</span>
@@ -210,7 +209,7 @@ export default function StoreCard({ listing, index, contextCategory }: StoreCard
 
             {/* Product Count */}
             <div className="flex items-center gap-1 text-sm text-neutral-600 dark:text-neutral-400">
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg aria-hidden="true" className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
               <span>{listing.productCount} {listing.productCount === 1 ? 'product' : 'products'}</span>
@@ -224,7 +223,7 @@ export default function StoreCard({ listing, index, contextCategory }: StoreCard
                   onClick={handleDirectoryPageClick}
                   className="w-full bg-green-600 hover:bg-green-700 text-white text-sm font-medium"
                 >
-                  View Directory Page →
+                  View directory page
                 </Button>
               ) : (
                 <Tooltip content="This store hasn't been published to the public directory yet. Click to discover other stores in the directory.">
@@ -236,14 +235,14 @@ export default function StoreCard({ listing, index, contextCategory }: StoreCard
                       window.location.href = '/directory';
                     }}
                   >
-                    Directory Not Published →
+                    Directory not published
                   </Button>
                 </Tooltip>
               )}
 
               {/* Main CTA Button */}
               <div className="w-full text-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer">
-                View Storefront →
+                View storefront
               </div>
             </div>
           </div>

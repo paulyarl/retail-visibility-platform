@@ -114,7 +114,7 @@ export function summarizePlaceCoverage(
     title,
     description,
     heroTitle: title.replace(' — VisibleShelf', ''),
-    heroDescription: `Browse ${plural(totalPlaces, 'local business', 'local businesses')} ${scopePhrase}${categoryPhrase}. Listings are assembled from public information. Is this your business? Claim it free — fix your details and showcase 5 top sellers.`,
+    heroDescription: `Browse ${plural(totalPlaces, 'local business', 'local businesses')} ${scopePhrase}${categoryPhrase}. Listings are assembled from public information. If this is your business, you can claim the listing for free and correct the details in a few minutes.`,
     panelHeading: totalStates === 0
       ? 'Coverage'
       : singleState

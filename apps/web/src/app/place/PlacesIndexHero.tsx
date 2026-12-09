@@ -14,7 +14,7 @@ export default function PlacesIndexHero({
   totalPlaces = 0,
   categoryCount = 0,
   title = 'Places Directory',
-  description = 'Local businesses listed from public information. Browse by category to find places near you. Is this your business? Claim it free — fix your details and showcase 5 top sellers.',
+  description = 'Local businesses listed from public information. Browse by category to find places near you. If this is your business, you can claim the listing for free and correct the details in a few minutes.',
 }: {
   totalPlaces?: number;
   categoryCount?: number;

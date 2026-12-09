@@ -44,7 +44,7 @@ export default function DirectoryDiscoveryLayout({ data }: DirectoryLayoutProps)
   const showDiscoverySections = !data.hasActiveQuery;
 
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950">
+    <div className="vs-directory-page min-h-screen bg-neutral-50 dark:bg-neutral-950">
       {/* Hero */}
       <DirectoryHero
         totalStores={data.counts.totalStores}
@@ -172,7 +172,7 @@ export default function DirectoryDiscoveryLayout({ data }: DirectoryLayoutProps)
                     href={platformUrl('/directory/stores')}
                     className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium"
                   >
-                    View all stores →
+                    View all stores
                   </Link>
                 </div>
                 <FeaturedStoresList

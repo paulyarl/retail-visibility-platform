@@ -4,7 +4,7 @@ import AboutDirectoryClient from './AboutDirectoryClient';
 
 export const metadata: Metadata = {
   title: 'How It Works | Store Directory',
-  description: 'Discover how our zero-effort directory automatically connects customers with local merchants through the power of automation.',
+  description: 'Learn how listings start from public business information and improve as owners claim, correct, and enrich them.',
   alternates: { canonical: `${platformOrigin()}/directory/about` },
 };
 

@@ -60,7 +60,7 @@ export default function PlaceCard({
               {businessName}
             </h1>
             {primaryCategory && (
-              <p className="mt-2 text-sm font-medium text-gray-500 uppercase tracking-wide">
+              <p className="mt-2 text-sm font-medium text-gray-500">
                 {primaryCategory}
               </p>
             )}
@@ -72,7 +72,7 @@ export default function PlaceCard({
               <div className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-gray-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                  <div className="text-xs font-medium text-gray-500">
                     Address
                   </div>
                   <div className="text-gray-900 mt-0.5">{fullAddress}</div>
@@ -84,7 +84,7 @@ export default function PlaceCard({
               <div className="flex items-start gap-3">
                 <Phone className="w-5 h-5 text-gray-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                  <div className="text-xs font-medium text-gray-500">
                     Phone
                   </div>
                   <a
@@ -107,7 +107,7 @@ export default function PlaceCard({
               <ShieldCheck className="w-5 h-5" /> Claim this listing
             </Link>
             <p className="mt-3 text-xs text-gray-500 text-center">
-              Free forever — fix your details, add a photo, and showcase 5 top sellers.
+              Free to claim — correct the details, add a photo, and keep the listing current.
             </p>
           </div>
         </div>
@@ -116,8 +116,8 @@ export default function PlaceCard({
         <div className="mt-6 flex items-start gap-2 text-sm text-gray-500">
           <Info className="w-4 h-4 flex-shrink-0 mt-0.5" />
           <p>
-            {publicDisclaimer ||
-              `${businessName} is listed from public information (address and phone). This is not a claimed profile and may be incomplete.`}
+            {publicDisclaimer?.replace('Listed from public directories / SNAP / news. Not a claimed profile.', 'Assembled from public business information. This listing has not been claimed yet.') ||
+              `${businessName} is listed from public information and has not been claimed yet. Details may be incomplete.`}
           </p>
         </div>
       </div>

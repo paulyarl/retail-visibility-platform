@@ -175,9 +175,9 @@ export default function DirectoryMap({
                 className: isPromoted ? 'custom-marker promoted-marker' : 'custom-marker',
                 html: `
                   <div class="marker-pin ${isPromoted ? 'promoted' : ''}">
-                    ${isPromoted ? '<div class="promoted-badge">⭐</div>' : ''}
+                    ${isPromoted ? '<div class="promoted-badge" aria-hidden="true"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17l-5.9 3.2 1.3-6.6L2.5 9l6.6-.8z"/></svg></div>' : ''}
                     <div class="marker-icon" style="background: ${markerColor};">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                         <circle cx="12" cy="10" r="3"></circle>
                       </svg>
@@ -195,17 +195,17 @@ export default function DirectoryMap({
             // Create popup content
             const popupContent = `
               <div class="map-popup ${isPromoted ? 'promoted' : ''}">
-                ${isPromoted ? '<div class="popup-promoted-badge">⭐ Promoted</div>' : ''}
+                ${isPromoted ? '<div class="popup-promoted-badge">Sponsored</div>' : ''}
                 ${listing.logoUrl ? `<img src="${listing.logoUrl}" alt="${listing.businessName}" class="popup-logo" />` : ''}
                 <h3 class="popup-title">${listing.businessName}</h3>
                 ${listing.primaryCategory ? `<p class="popup-category">${listing.primaryCategory}</p>` : ''}
                 ${listing.address ? `<p class="popup-address">${listing.address}</p>` : ''}
                 ${listing.city && listing.state ? `<p class="popup-location">${listing.city}, ${listing.state}</p>` : ''}
                 <div class="popup-stats">
-                  ${listing.ratingAvg > 0 ? `<span>⭐ ${listing.ratingAvg.toFixed(1)}</span>` : ''}
-                  ${listing.productCount > 0 ? `<span>📦 ${listing.productCount} products</span>` : ''}
+                  ${listing.ratingAvg > 0 ? `<span>${listing.ratingAvg.toFixed(1)} rating</span>` : ''}
+                  ${listing.productCount > 0 ? `<span>${listing.productCount} products</span>` : ''}
                 </div>
-                <a href="${platformOrigin()}/directory/${listing.slug}" class="popup-link">View Store →</a>
+                <a href="${platformOrigin()}/directory/${listing.slug}" class="popup-link">View store</a>
               </div>
             `;
 
@@ -261,7 +261,7 @@ export default function DirectoryMap({
         <div className="mt-4 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
           <div className="flex items-start gap-3">
             <div className="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center shrink-0 mt-0.5">
-              <svg className="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg aria-hidden="true" className="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>

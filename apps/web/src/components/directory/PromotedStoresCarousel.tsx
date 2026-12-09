@@ -58,7 +58,7 @@ export default function PromotedStoresCarousel() {
         <div className="flex items-center gap-2 mb-6">
           <Star className="w-5 h-5 text-amber-500" />
           <h2 className="text-xl font-bold text-neutral-900 dark:text-neutral-100">
-            Promoted Stores
+            Sponsored stores
           </h2>
         </div>
         <div className="flex gap-4 overflow-hidden">
@@ -82,15 +82,18 @@ export default function PromotedStoresCarousel() {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <Star className="w-5 h-5 text-amber-500" />
-          <h2 className="text-xl font-bold text-neutral-900 dark:text-neutral-100">
-            Promoted Stores
-          </h2>
+          <div>
+            <h2 className="text-xl font-bold text-neutral-900 dark:text-neutral-100">
+              Sponsored stores
+            </h2>
+            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Paid placement</p>
+          </div>
         </div>
         <Link
           href={platformUrl('/directory/stores')}
           className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium"
         >
-          View all →
+          View all
         </Link>
       </div>
 
@@ -124,7 +127,7 @@ export default function PromotedStoresCarousel() {
                 <div className="absolute top-2 left-2">
                   <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold text-white shadow-sm bg-gradient-to-r ${tierStyle.gradient}`}>
                     <Star className="w-3 h-3 fill-white" />
-                    {store.promotionTier ? store.promotionTier.charAt(0).toUpperCase() + store.promotionTier.slice(1) : 'Promoted'}
+                    Sponsored
                   </span>
                 </div>
               </div>

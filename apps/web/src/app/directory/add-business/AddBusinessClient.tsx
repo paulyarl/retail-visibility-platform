@@ -112,7 +112,7 @@ export default function AddBusinessClient({
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900">
+    <div className="vs-add-business-page min-h-screen bg-neutral-50 dark:bg-neutral-900">
       <div className="container mx-auto px-4 py-8 max-w-2xl">
         <Link
           href="/directory"
@@ -130,7 +130,7 @@ export default function AddBusinessClient({
             </h1>
           </div>
           <p className="text-neutral-600 dark:text-neutral-400 mb-6">
-            List your business in the directory. Our team will review your submission before it goes live.
+            List your business in the directory. We use this information only to review and publish the listing.
           </p>
 
           {status === 'success' ? (
@@ -270,7 +270,7 @@ export default function AddBusinessClient({
                   />
                   <Checkbox
                     label="You may contact me about this listing"
-                    description="Unchecked means we'll review the listing but won't reach out to you."
+                    description="If this is unchecked, we will review the listing but will not contact you."
                     checked={form.contactConsent}
                     onChange={(e) => {
                       const checked = e.currentTarget.checked;
@@ -311,7 +311,7 @@ export default function AddBusinessClient({
               </Button>
 
               <p className="text-xs text-neutral-500 dark:text-neutral-400 text-center">
-                Submissions are reviewed before being published. If you just want to tip us off about another business,{' '}
+                Submissions are reviewed before being published. If you want to tip us off about another business,{' '}
                 <Link href="/directory/suggest" className="underline text-blue-600 dark:text-blue-400">
                   suggest a business
                 </Link>

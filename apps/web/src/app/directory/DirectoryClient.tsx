@@ -473,10 +473,10 @@ export default function DirectoryClient() {
         <div className="container mx-auto px-4 py-8">
           <div className="max-w-4xl mx-auto text-center">
             <h1 className="text-3xl md:text-4xl font-bold text-neutral-900 dark:text-white mb-3">
-              Discover Local Stores
+              Find nearby stores and services
             </h1>
             <p className="text-lg text-neutral-600 dark:text-neutral-400 mb-6">
-              Find products and services from merchants near you
+              Search local businesses, browse what they offer, and choose the right place before you go.
             </p>
 
             {/* Search Bar */}
@@ -529,7 +529,7 @@ export default function DirectoryClient() {
                 className="inline-flex items-center gap-2 text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
               >
                 <Sparkles className="w-4 h-4" />
-                <span>See how this directory works its magic</span>
+                <span>See how this directory works</span>
               </Link>
             </div>
           </div>
@@ -718,7 +718,7 @@ export default function DirectoryClient() {
                 href="/directory/stores"
                 className="text-sm text-blue-600 hover:text-blue-700 font-medium"
               >
-                View all stores →
+                View all stores
               </Link>
             </div>
 
@@ -754,17 +754,17 @@ export default function DirectoryClient() {
             <div className="p-8 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
               <div className="text-center">
                 <h2 className="text-2xl font-bold text-neutral-900 dark:text-neutral-100 mb-3">
-                  Are you a merchant?
+                  Own a local business?
                 </h2>
                 <p className="text-neutral-600 dark:text-neutral-400 mb-6">
-                  Get your store listed in our directory and reach more customers.
-                  It's free and takes just a few minutes to set up.
+                  Your business may already be listed. Claim it free, correct the details,
+                  and help nearby customers find you.
                 </p>
                 <a
                   href="/register"
                   className="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors"
                 >
-                  Get Started →
+                  Get started
                 </a>
               </div>
             </div>
@@ -779,14 +779,14 @@ export default function DirectoryClient() {
                   </h2>
                 </div>
                 <p className="text-neutral-600 dark:text-neutral-400 mb-6">
-                  Discover the zero-effort magic behind this directory.
-                  No manual curation, just pure automation.
+                  Listings begin with public business information. Owners can then claim,
+                  correct, and enrich their pages.
                 </p>
                 <Link
                   href="/directory/about"
                   className="inline-flex items-center px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-lg transition-colors"
                 >
-                  See the Magic →
+                  How listings work
                 </Link>
               </div>
             </div>
@@ -835,7 +835,7 @@ function DirectoryHomeRecommendations() {
           <Link
             key={rec.tenantId}
             href={`/directory/${rec.slug}?source=recommendation`}
-            className="block p-6 bg-white dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:border-green-500 dark:hover:border-green-400 transition-all hover:shadow-lg"
+            className="block p-6 bg-white dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:border-green-500 dark:hover:border-green-400 transition-shadow hover:shadow-lg"
           >
             <div className="flex items-start justify-between mb-4">
               <div>

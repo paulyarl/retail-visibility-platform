@@ -164,49 +164,49 @@ export default function SignupWizardPage() {
       iconImage: '/images/wizard/icon-01-mission.png',
       title: "Big-Box Retailers Built This for Themselves. Now It's Yours.",
       description: "Big-box chains built real-time shelf visibility for themselves. Independent retailers were left with static pins on a map while shoppers were routed to Amazon or national chains. VisibleShelf brings your physical inventory online: start free with your directory listing, connect your POS when you're ready. No IT team required.",
-      highlight: "Make your shelves visible • Drive in-store foot traffic • Free to start"
+      highlight: "Make your shelves visible and help more nearby shoppers choose your store."
     },
     {
       image: '/images/wizard/step-08-get-started.png',
       iconImage: '/images/wizard/icon-08-get-started.png',
       title: "Directory — You May Already Be Listed",
-      description: "Your physical store may already have a place page built from public records. Claim it free in 60 seconds to verify your hours, phone, and address so nearby shoppers find you accurately. Plus, get 5 free product slots to showcase your signature items immediately. Upgrade when you want a storefront you control, then connect your inventory to reach Google.",
-      highlight: "Free to claim • 5 free shelf slots • Zero risk"
+      description: "Your physical store may already have a place page built from public records. Claim it free in a few minutes to verify your hours, phone, and address so nearby shoppers find you accurately. Plus, get 5 free product slots to showcase your signature items right away. Upgrade when you want a storefront you control, then connect your inventory to reach Google.",
+      highlight: "Free to claim, with five free shelf slots and no cost to get started."
     },
     {
       image: '/images/wizard/step-02-discovery.png',
       iconImage: '/images/wizard/icon-02-discovery.png',
       title: "Discovery — Get Found on Google",
-      description: "When shoppers search for specific items nearby — from specialty flours to hard-to-find provisions — search engines show your physical store as the in-stock destination. Real-time POS inventory sync means no spreadsheets and no manual updates. Turn local item searches into in-store shoppers.",
-      highlight: "Item-level Google search • 'In-Stock Nearby' signals • Real-time POS sync"
+      description: "When shoppers search for specific items nearby — from specialty flours to hard-to-find provisions — search engines show your physical store as the in-stock destination. Real-time POS inventory sync reduces spreadsheet work and manual updates. Turn local item searches into in-store shoppers.",
+      highlight: "Item-level Google search, in-stock-nearby signals, and real-time POS sync."
     },
     {
       image: '/images/wizard/step-03-storefront.png',
       iconImage: '/images/wizard/icon-03-storefront.png',
       title: "Storefront — Own Your Digital Presence",
       description: "Shoppers finding your store online get a branded, mobile-friendly digital storefront. They can browse your aisles, check current prices, view store hours, and see your full inventory from their phones before walking through your door. Your brand, your prices, your customers.",
-      highlight: "Mobile storefront • Full aisle browsing • Drives store visits"
+      highlight: "Mobile storefront, full aisle browsing, and a clearer path to store visits."
     },
     {
       image: '/images/wizard/step-04-commitment.png',
       iconImage: '/images/wizard/icon-04-commitment.png',
       title: "Commitment — Turn Online Search into Foot Traffic",
-      description: "Shoppers browse online, but they buy inside your store. Let customers reserve high-demand items with a small deposit (10–15%) so their store visit is committed. When they arrive at your counter, close the sale at your POS. Zero abandoned holds, zero wasted prep, and guaranteed foot traffic.",
-      highlight: "Deposit-backed reservations • Guaranteed foot traffic • POS-synced"
+      description: "Shoppers browse online, but they buy inside your store. Let customers reserve high-demand items with a small deposit (10–15%) so their store visit is committed. When they arrive at your counter, close the sale at your POS. Fewer abandoned holds, less wasted prep, and more committed store visits.",
+      highlight: "Deposit-backed reservations, more committed store visits, and POS sync."
     },
     {
       image: '/images/wizard/step-05-ecommerce.png',
       iconImage: '/images/wizard/icon-05-ecommerce.png',
       title: "Storefront Checkout — In-Store Pickup & Direct Orders",
-      description: "Enable 1-click online checkout for customers who want to pay in full and pick up at your counter, or support local fulfillment. Your store register is the fulfillment hub: customers buy online, walk in to pick up their bag, and you pay 0% marketplace commission — no DoorDash 30% cut.",
-      highlight: "1-Click checkout • Counter pickup • 0% marketplace commission"
+      description: "Enable fast online checkout for customers who want to pay in full and pick up at your counter, or support local fulfillment. Your store register is the fulfillment hub: customers buy online, walk in to pick up their bag, and you avoid marketplace commissions.",
+      highlight: "Fast checkout and counter pickup without marketplace commissions."
     },
     {
       image: '/images/wizard/step-06-omnichannel.png',
       iconImage: '/images/wizard/icon-06-omnichannel.png',
       title: "Omnichannel — Physical + Online, Unified",
       description: "Give your shoppers total flexibility: pay in full for fast curbside pickup, place a deposit to reserve an item on the shelf, or order for local delivery. One unified inventory synced across your store and your digital storefront. Every way to buy, anchored to your physical location.",
-      highlight: "Counter pickup + deposit reserve + unified inventory"
+      highlight: "Counter pickup, deposit reservations, and unified inventory."
     },
     {
       image: '/images/wizard/step-07-enterprise.png',
@@ -255,7 +255,7 @@ export default function SignupWizardPage() {
     {
       value: 'ecommerce',
       label: `${TIER_DISPLAY_NAMES.ecommerce} ($${TIER_PRICING.ecommerce}/mo)`,
-      description: 'Full online checkout for in-store counter pickup and local orders with 0% marketplace commission'
+      description: 'Full online checkout for in-store counter pickup and local orders without marketplace commissions'
     },
     {
       value: 'omnichannel',
@@ -384,14 +384,14 @@ export default function SignupWizardPage() {
                   }}
                 />
                 <div className="inline-flex items-center justify-center w-12 h-12 bg-primary-600 rounded-xl mb-6 shadow-lg mx-auto" style={{display: 'none'}}>
-                  <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                   </svg>
                 </div>
               </div>
             ) : (
               <div className="inline-flex items-center justify-center w-12 h-12 bg-primary-600 rounded-xl mb-6 shadow-lg mx-auto">
-                <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg aria-hidden="true" className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
               </div>
@@ -694,7 +694,7 @@ export default function SignupWizardPage() {
               />
             ) : (
               <div className="inline-flex items-center justify-center w-12 h-12 bg-primary-600 rounded-xl mb-6 shadow-lg mx-auto">
-                <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg aria-hidden="true" className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
               </div>
@@ -860,10 +860,12 @@ export default function SignupWizardPage() {
             <div className="bg-primary-50 rounded-xl p-4 border border-primary-100">
               <h4 className="font-semibold text-primary-900 mb-2">Your Store, Your Inventory, Your Customers</h4>
               <p className="text-primary-700 text-sm mb-2">
-                A claimed directory listing with 5 free shelf slots is completely free forever. Paid tiers include a 14-day trial with no credit card required.
+                A claimed directory listing with 5 free shelf slots is free. Paid tiers include a 14-day trial with no credit card required.
               </p>
-              <div className="text-xs text-primary-600 font-medium">
-                Zero delivery logistics • 0% commission on in-store sales • Switch tiers or cancel anytime.
+              <div className="text-xs text-primary-600 font-medium space-y-1">
+                <p>No delivery fleet to manage.</p>
+                <p>No marketplace commission on in-store sales.</p>
+                <p>Switch tiers or cancel anytime.</p>
               </div>
             </div>
 
@@ -892,7 +894,7 @@ export default function SignupWizardPage() {
     return (
       <div className="text-center">
         <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
-          <svg className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg aria-hidden="true" className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
           </svg>
         </div>
@@ -906,7 +908,7 @@ export default function SignupWizardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-50 via-white to-neutral-50 flex items-center justify-center">
+    <div className="vs-signup-wizard min-h-screen bg-gradient-to-br from-primary-50 via-white to-neutral-50 flex items-center justify-center">
       <div className="max-w-2xl w-full mx-4">
         {/* Show loading state while settings are being fetched */}
         {settingsLoading ? (
@@ -927,7 +929,7 @@ export default function SignupWizardPage() {
                 />
               ) : (
                 <div className="inline-flex items-center justify-center w-16 h-16 bg-primary-600 rounded-2xl mb-4 shadow-lg mx-auto">
-                  <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                   </svg>
                 </div>
@@ -942,7 +944,7 @@ export default function SignupWizardPage() {
                     <button
                       type="button"
                       onClick={() => setStep(stepNumber)}
-                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-semibold transition-all ${
+                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-semibold transition-colors ${
                         step === stepNumber
                           ? 'bg-primary-600 text-white ring-2 ring-primary-300 ring-offset-1 shadow-sm'
                           : step > stepNumber

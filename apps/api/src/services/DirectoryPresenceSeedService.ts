@@ -940,7 +940,7 @@ class DirectoryPresenceSeedService {
         ${input.businessHours ? JSON.stringify(input.businessHours) : null}::jsonb,
         false,
         ${input.listingOrigin || 'directory_seed'},
-        ${input.publicDisclaimer || 'Listed from public directories / SNAP / news. Not a claimed profile.'},
+        ${input.publicDisclaimer || 'Assembled from public business information. This listing has not been claimed yet.'},
         ${input.snapEbtReported || false},
         ${input.snapEbtAsOf || null},
         ${input.snapEbtSource || null},

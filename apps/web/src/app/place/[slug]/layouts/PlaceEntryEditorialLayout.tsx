@@ -150,8 +150,8 @@ export default function PlaceEntryEditorialLayout({
     : hasClaimToken
       ? `/place/claim/${claimToken}`
       : '#claim-inquiry';
-  const disclaimer = publicDisclaimer ||
-    `${listing.businessName} is listed from public information (address and phone). This is not a claimed profile and may be incomplete.`;
+  const disclaimer = publicDisclaimer?.replace('Listed from public directories / SNAP / news. Not a claimed profile.', 'Assembled from public business information. This listing has not been claimed yet.') ||
+    `${listing.businessName} is listed from public information and has not been claimed yet. Details may be incomplete.`;
 
   // Shelf-context display: the referring shelf label leads the subtitle when
   // the shopper arrived from a place-category shelf (the card they clicked
@@ -201,7 +201,6 @@ export default function PlaceEntryEditorialLayout({
                 >
                   <Tag className="w-4 h-4" />
                   Browse {listing.primaryCategory} stores
-                  <span aria-hidden="true">→</span>
                 </Link>
               </div>
             )}
@@ -213,7 +212,6 @@ export default function PlaceEntryEditorialLayout({
                 >
                   <MapPin className="w-4 h-4" />
                   Browse stores in {listing.city}, {listing.state}
-                  <span aria-hidden="true">→</span>
                 </Link>
               </div>
             )}
@@ -409,8 +407,8 @@ export default function PlaceEntryEditorialLayout({
                 })()}
                 {!listing.isClaimed && (
                   <p className="text-neutral-500 leading-relaxed mt-3">
-                    Free to claim — verify your details, update hours, add a photo,
-                    and showcase up to 5 products for nearby shoppers.
+                    Claiming is free. Verify the details, update hours, add a photo,
+                    and help nearby shoppers understand what your store offers.
                   </p>
                 )}
               </div>
@@ -460,18 +458,14 @@ export default function PlaceEntryEditorialLayout({
 
         {/* Product slot teaser — shows what claiming unlocks (E4) */}
         <div className="max-w-6xl mx-auto px-6 mb-6">
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 rounded-xl p-8 border border-blue-100 dark:border-blue-900/30">
+          <div className="bg-blue-50 dark:bg-blue-950/30 rounded-xl p-8 border border-blue-100 dark:border-blue-900/30">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
               <div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-medium mb-4">
-                  <Tag className="w-3 h-3" />
-                  Free With Your Claimed Listing
-                </div>
                 <h3 className="text-xl font-bold text-neutral-900 dark:text-white mb-2">
-                  Put your 5 most-requested items online.
+                  Add your five most-requested items free.
                 </h3>
                 <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                  Pick the 5 signature products customers constantly call to ask about — the
+                  Once you claim your listing, pick the 5 signature products customers constantly call to ask about — the
                   specialty items chain supermarkets never stock. When nearby shoppers search
                   for them, your store appears with actual prices and an{' '}
                   <strong>&quot;In-Stock at Store&quot;</strong> badge, pointing them straight
@@ -551,7 +545,7 @@ export default function PlaceEntryEditorialLayout({
                 Browse more places
               </h2>
               <p className="text-neutral-600 mb-8">
-                More local businesses listed from public information — by category or city.
+                Browse more local businesses by category or city.
               </p>
               <div className="flex flex-wrap justify-center gap-3">
                 {listing.primaryCategory && (
@@ -561,8 +555,7 @@ export default function PlaceEntryEditorialLayout({
                   >
                     <Tag className="w-4 h-4" />
                     {listing.primaryCategory}
-                    <span aria-hidden="true">→</span>
-                  </Link>
+                    </Link>
                 )}
                 {secondaryShelves?.map(
                   (shelf) =>
@@ -574,8 +567,7 @@ export default function PlaceEntryEditorialLayout({
                       >
                         <Tag className="w-4 h-4" />
                         {shelf.label}
-                        <span aria-hidden="true">→</span>
-                      </Link>
+                            </Link>
                     ),
                 )}
                 {listing.city && listing.state && (
@@ -585,8 +577,7 @@ export default function PlaceEntryEditorialLayout({
                   >
                     <MapPin className="w-4 h-4" />
                     Places in {listing.city}
-                    <span aria-hidden="true">→</span>
-                  </Link>
+                    </Link>
                 )}
               </div>
             </div>

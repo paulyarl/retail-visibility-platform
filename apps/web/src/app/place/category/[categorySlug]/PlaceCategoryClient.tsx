@@ -203,7 +203,7 @@ export default function PlaceCategoryClient({
               distinct block rather than trailing the title. */}
           {(enrichment?.bodyCopy || enrichment?.effective?.description) && (
             <div className="mt-6 max-w-3xl rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900/40 p-5 sm:p-6">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400 mb-2">
+              <p className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 mb-2">
                 Overview
               </p>
               <p className="text-neutral-700 dark:text-neutral-300 leading-relaxed whitespace-pre-line">
@@ -322,10 +322,10 @@ export default function PlaceCategoryClient({
                 About These Listings
               </h3>
               <p className="text-sm text-blue-700 dark:text-blue-300">
-                These places are listed from public information (address, phone, and
-                publicly available data). They are not claimed profiles. If you own one
-                of these businesses, claim it free to fix your details, add photos, and
-                showcase 5 top sellers from your own dashboard.
+                These places are assembled from public information such as address,
+                phone, and publicly available business data. They are not claimed profiles.
+                If you own one of these businesses, you can claim the listing for free and
+                correct the details from your dashboard.
               </p>
             </div>
           </div>
@@ -545,18 +545,16 @@ function PlaceCard({
 
   return (
     <div className="bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden hover:shadow-md transition-shadow">
-      {/* Logo or placeholder */}
-      <div className="h-32 bg-gradient-to-br from-blue-50 to-neutral-100 dark:from-blue-900/20 dark:to-neutral-700 flex items-center justify-center">
-        {place.logoUrl ? (
+      {/* Logo — no empty media slab when the seed has no image. */}
+      {place.logoUrl && (
+        <div className="h-32 bg-gradient-to-br from-blue-50 to-neutral-100 dark:from-blue-900/20 dark:to-neutral-700 flex items-center justify-center">
           <img
             src={place.logoUrl}
             alt={place.businessName}
             className="h-full w-full object-cover"
           />
-        ) : (
-          <Store className="w-10 h-10 text-neutral-400" />
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Body */}
       <div className="p-5">
@@ -636,7 +634,7 @@ function PlaceCard({
           {place.claimToken && (
             <Link
               href={claimHref}
-              title="Claim to verify your details and appear on every matching category shelf"
+              title="Claim to verify your details and keep the listing current"
               className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -648,7 +646,7 @@ function PlaceCard({
         {/* Disclaimer */}
         {place.publicDisclaimer && (
           <p className="mt-3 text-xs text-neutral-400 dark:text-neutral-500 italic">
-            {place.publicDisclaimer}
+            {place.publicDisclaimer.replace('Listed from public directories / SNAP / news. Not a claimed profile.', 'Assembled from public business information. This listing has not been claimed yet.')}
           </p>
         )}
       </div>

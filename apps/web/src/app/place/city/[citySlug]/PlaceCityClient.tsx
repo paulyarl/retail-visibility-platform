@@ -313,10 +313,10 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
                     About These Listings
                   </h3>
                   <p className="text-sm text-blue-700">
-                    Places listed here are sourced from public information (address, phone,
-                    and publicly available data). They are not claimed profiles. If you own
-                    one of these businesses, claim it free to fix your details, add photos,
-                    and showcase 5 top sellers from your own dashboard.
+                    Places listed here are assembled from public information such as address,
+                    phone, and publicly available business data. They are not claimed profiles.
+                    If you own one of these businesses, you can claim the listing for free and
+                    correct the details from your dashboard.
                   </p>
                 </div>
               </div>
@@ -330,7 +330,7 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
                     onClick={() => updateParam('page', String(page - 1))}
                     className="px-3 py-2 border border-neutral-300 rounded-lg text-sm hover:bg-neutral-50"
                   >
-                    ← Prev
+                    Previous
                   </button>
                 )}
                 <span className="text-sm text-neutral-600">
@@ -341,7 +341,7 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
                     onClick={() => updateParam('page', String(page + 1))}
                     className="px-3 py-2 border border-neutral-300 rounded-lg text-sm hover:bg-neutral-50"
                   >
-                    Next →
+                    Next
                   </button>
                 )}
               </div>

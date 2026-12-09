@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   // the brand into a page title or it renders twice.
   title: 'Make your physical shelves visible',
   description:
-    'Claim your free store listing to manage categories, product lines, store features, and your public description — then put inventory in front of nearby shoppers. Zero delivery logistics, zero commissions.',
+    'Claim your free store listing to manage categories, product lines, store features, and your public description — then put inventory in front of nearby shoppers. No delivery fleet to manage and no marketplace commission.',
   alternates: { canonical: `${platformOrigin()}/place/about` },
 };
 

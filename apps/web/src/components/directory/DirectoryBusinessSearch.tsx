@@ -42,7 +42,7 @@ export default function DirectoryBusinessSearch({
         placeholder={placeholder}
         aria-label={placeholder}
         className={[
-          'flex-1 min-w-0 px-4 py-3 rounded-xl border text-base focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all',
+          'flex-1 min-w-0 px-4 py-3 rounded-xl border text-base focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors',
           isHero
             ? 'bg-white/10 border-white/25 text-white placeholder-white/60 backdrop-blur-sm'
             : 'bg-white dark:bg-neutral-800 border-neutral-300 dark:border-neutral-600 text-neutral-900 dark:text-white placeholder-neutral-500',
@@ -58,7 +58,7 @@ export default function DirectoryBusinessSearch({
         ].join(' ')}
       >
         <Search className="w-4 h-4" aria-hidden="true" />
-        {label} →
+        {label}
       </button>
     </form>
   );

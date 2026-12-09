@@ -45,14 +45,15 @@ describe('PlaceCityHero', () => {
     expect(html).not.toContain('>Dry meta description.<');
   });
 
-  it('falls back to effective.description when no narrative was composed', () => {
+  it('uses a human-readable fallback when no narrative was composed', () => {
     const html = renderToStaticMarkup(
       createElement(PlaceCityHero, {
         ...baseProps,
         enrichment: { ...enrichment, bodyCopy: null },
       }),
     );
-    expect(html).toContain('Dry meta description.');
+    expect(html).toContain('assembled from public information and organized by category');
+    expect(html).not.toContain('>Dry meta description.<');
   });
 
   it('renders breadcrumb, title, count, top categories, and CollectionPage JSON-LD', () => {

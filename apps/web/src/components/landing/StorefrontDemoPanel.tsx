@@ -103,7 +103,7 @@ export function StorefrontDemoPanel() {
   }, [logoUrl]);
 
   return (
-    <AnimatedCard delay={0.7} hover={true} className="mt-8 overflow-hidden">
+    <AnimatedCard delay={0.7} hover={true} className="vs-storefront-demo mt-8 overflow-hidden">
       <div className="relative bg-gradient-to-br from-teal-600 via-cyan-600 to-sky-700 p-8 md:p-12">
         <div className="absolute inset-0 opacity-10">
           <div
@@ -116,7 +116,7 @@ export function StorefrontDemoPanel() {
 
         <div className="relative z-10">
           <div className="text-center mb-8">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm font-semibold mb-4">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/20 rounded-full text-white text-sm font-semibold mb-4">
               <span className="w-2 h-2 bg-emerald-300 rounded-full animate-pulse"></span>
               Live demo
             </div>
@@ -145,7 +145,7 @@ export function StorefrontDemoPanel() {
                     pageType: 'platform_home',
                   })
                 }
-                className="group bg-white/10 backdrop-blur-sm border-2 border-white/30 rounded-2xl p-5 text-center hover:bg-white/20 transition-all duration-200"
+                className="group bg-white/10 border-2 border-white/30 rounded-2xl p-5 text-center hover:bg-white/20 transition-colors duration-200"
               >
                 <div className="w-32 h-32 mx-auto mb-4 bg-white rounded-xl flex items-center justify-center overflow-hidden">
                   {qrs[door.key] ? (
@@ -163,7 +163,7 @@ export function StorefrontDemoPanel() {
                 <p className="text-white/80 text-xs mb-3 break-all">{door.hint}</p>
                 <span className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-teal-700 shadow-sm transition-colors group-hover:bg-teal-50">
                   Open this address
-                  <svg className="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                   </svg>
                 </span>

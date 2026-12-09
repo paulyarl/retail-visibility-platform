@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { ShelfShader } from "./ShelfShader";
 
 // The H1 sets the subject — products. Every beat below is a predicate on that
@@ -11,7 +12,7 @@ import { ShelfShader } from "./ShelfShader";
 // what made it feel jumpy against a governing subject.
 const CAPABILITIES = [
   "Find the page that shows them.",
-  "Claim it — and they're yours.",
+  "Claim it, and they're yours.",
   "Connect them in minutes.",
   "On your own website.",
   "On Google.",
@@ -98,7 +99,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
   return (
     <section
       className="relative w-full"
-      style={{ height: "100vh", minHeight: "600px", background: "#0a0a0f" }}
+      style={{ height: "100vh", minHeight: "600px", background: "var(--vs-paper)" }}
       aria-label="VisibleShelf landing hero"
     >
       {/* Shader background */}
@@ -195,14 +196,14 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
 
       {/* Content overlay */}
       <div
-        className="absolute inset-0 z-10 flex items-center justify-center"
+        className="vs-hero-content relative z-10 flex justify-center"
         style={{ pointerEvents: "none", padding: "24px" }}
       >
         <div className="max-w-3xl w-full text-center" style={{ pointerEvents: "auto" }}>
-          <p className="text-white/70 text-xs sm:text-sm font-medium uppercase tracking-[0.22em] mb-3 sm:mb-4">
+          <p className="text-white/70 text-xs sm:text-sm font-medium mb-3 sm:mb-4">
             Your shelf, made visible.
           </p>
-          <h1 className="text-white text-3xl sm:text-5xl md:text-6xl font-semibold tracking-tight drop-shadow-[0_1px_8px_rgba(31,61,188,0.25)]">
+          <h1 className="text-white text-3xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
             {BASE_TEXT}
           </h1>
           <div className="mt-2 sm:mt-3 text-lg sm:text-2xl md:text-3xl font-medium text-white/80 min-h-[1.5em]">
@@ -210,9 +211,8 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
             <span className="inline-block w-[3px] h-[0.9em] ml-1 align-middle bg-white/70 animate-pulse" />
           </div>
           <p className="text-gray-300/90 mt-4 sm:mt-6 text-sm sm:text-base md:text-lg max-w-xl mx-auto">
-            We build pages from public records — address, hours, reviews. Find yours and claim it,
-            or add it if we&apos;re missing you. Then connect your inventory and your products show
-            up on your own website and on Google — before a shopper drives to the supermarket.
+            Claim your free listing, connect your inventory, and help nearby shoppers find
+            what is already on your shelves.
           </p>
 
           {/* CTA buttons — claim is the primary top-of-funnel action */}
@@ -224,7 +224,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
               className="w-full sm:w-auto px-6 py-3 rounded-xl text-black font-semibold hover:bg-gray-100 transition-colors"
               style={{ background: "rgba(255,255,255,0.95)" }}
             >
-              Find your page →
+              Find your page
             </Link>
             <a
               href="https://visibleshelf.com/tenant/tid-25we5qgj"
@@ -240,29 +240,24 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
           {/* Trust strip */}
           <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-white/70">
             {typeof businessCount === "number" && businessCount > 0 && (
-              <span>✓ {businessCount.toLocaleString()} retailers on the platform</span>
+              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5" aria-hidden="true" />{businessCount.toLocaleString()} retailers on the platform</span>
             )}
-            <span>✓ Built by retailers, for retailers</span>
+            <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5" aria-hidden="true" />Built by retailers, for retailers</span>
           </div>
 
           {/* Discoverability */}
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm text-white/60">
             <Link href="/directory/about" className="hover:text-white transition-colors">How it works</Link>
-            <span aria-hidden>·</span>
             <Link href="/features" className="hover:text-white transition-colors">Features</Link>
-            <span aria-hidden>·</span>
             <Link href="/directory" className="hover:text-white transition-colors">Browse the directory</Link>
-            <span aria-hidden>·</span>
             <Link href="/features#pricing" className="hover:text-white transition-colors">Pricing</Link>
           </div>
 
           {/* Three-doors awareness — same store on every surface. */}
           <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-white/50">
-            <span>One store, three addresses:</span>
+            <span>Use your catalog on the platform, your subdomain, or your own domain.</span>
             <Link href="/tenant/tid-25we5qgj" className="hover:text-white transition-colors">platform</Link>
-            <span aria-hidden>·</span>
             <a href="https://place-shelf.visibleshelf.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">subdomain</a>
-            <span aria-hidden>·</span>
             <a href="https://placeshelf.store" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">your own address</a>
           </div>
         </div>
@@ -276,7 +271,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
         aria-label="Scroll to content"
       >
         <svg
-          className="w-6 h-6 animate-bounce"
+          className="w-6 h-6"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"

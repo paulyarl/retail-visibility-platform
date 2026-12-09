@@ -40,8 +40,8 @@ export default function PlacesSearchHero() {
           </h1>
           <p className="text-lg text-white/80">
             Find local businesses across every city and category — filter by
-            SNAP/EBT, delivery, or pickup. Is this your business? Claim it free
-            or add it to the directory.
+            SNAP/EBT, delivery, or pickup. If this is your business, you can
+            claim the listing for free or add it to the directory.
           </p>
         </div>
       </div>

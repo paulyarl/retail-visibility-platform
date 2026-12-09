@@ -278,7 +278,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
   const showHero = !introRendered && !isAuthenticated && !authLoading;
 
   return (
-    <div className="min-h-screen bg-neutral-50 flex flex-col">
+    <div className="vs-home-redesign min-h-screen bg-neutral-50 flex flex-col">
       {/* Animated shader hero for unauthenticated visitors */}
       {showHero && <LandingHero businessCount={platformStats.activeRetailers} />}
 
@@ -345,10 +345,10 @@ function Home({ introRendered }: { introRendered: boolean }) {
         {/* Visitor flow — the executive summary is server-rendered above by
             page.tsx; this is the interactive remainder. */}
         {!isAuthenticated && !authLoading && (
-          <div className="mb-6 sm:mb-8">
+          <div className="vs-visitor-flow mb-6 sm:mb-8">
 
             {/* Public Platform Health - For visitors/non-authenticated users */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 md:gap-6 mb-6 sm:mb-8">
+            <div className="vs-metrics-grid grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 md:gap-6 mb-6 sm:mb-8">
               <AnimatedCard delay={0} className="p-4 sm:p-5 md:p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div className="flex-1 min-w-0">
@@ -364,7 +364,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">using the platform</p>
                   </div>
                   <div className="h-10 w-10 sm:h-12 sm:w-12 bg-primary-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <svg className="h-5 w-5 sm:h-6 sm:w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
                   </div>
@@ -386,7 +386,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">live across the platform</p>
                   </div>
                   <div className="h-12 w-12 bg-success rounded-lg flex items-center justify-center">
-                    <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                     </svg>
                   </div>
@@ -410,7 +410,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">products per retailer</p>
                   </div>
                   <div className="h-10 w-10 sm:h-12 sm:w-12 bg-info rounded-lg flex items-center justify-center flex-shrink-0">
-                    <svg className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                     </svg>
                   </div>
@@ -452,7 +452,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                   {selectedTenantId ? 'Single Location' : 'All'}
                 </p>
                 <Link href="/tenants" className="text-xs text-primary-600 hover:underline mt-1 block">
-                  Switch location →
+                  Switch location
                 </Link>
               </Card>
               <Card className="p-3 sm:p-4">
@@ -479,14 +479,14 @@ function Home({ introRendered }: { introRendered: boolean }) {
         {!loading && isAuthenticated && stats.total === 0 && (
           <Card className="col-span-full text-center p-6 sm:p-8 md:p-12 mb-6 sm:mb-8">
             <div className="max-w-md mx-auto">
-              <div className="text-5xl sm:text-6xl mb-4">🏪</div>
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center border-2 border-neutral-900 bg-blue-600 text-white"><svg aria-hidden="true" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4.2 9.4 5.6 5h12.8l1.4 4.4M4.2 9.4v10.8h16V9.4M9.8 20.2v-5.6h4.4v5.6" /></svg></div>
               <h3 className="text-xl sm:text-2xl font-bold text-neutral-900 mb-2">Welcome to Your Dashboard!</h3>
               <p className="text-sm sm:text-base text-neutral-600 mb-6">
                 Let's get your storefront up and running. Start by adding your first product.
               </p>
               <Link href={scopedLinks.createItem}>
                 <Button variant="gradient" style={{ color: 'white' }} size="lg" className="w-full sm:w-auto">
-                  <svg className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                   </svg>
                   Add Your First Product
@@ -539,7 +539,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     whileHover={{ scale: 1.1, rotate: 5 }}
                     transition={{ type: "spring", stiffness: 400 }}
                   >
-                    <svg className="h-6 w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="h-6 w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                     </svg>
                   </motion.div>
@@ -566,7 +566,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                   whileHover={{ scale: 1.1, rotate: 5 }}
                   transition={{ type: "spring", stiffness: 400 }}
                 >
-                  <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </motion.div>
@@ -577,7 +577,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
             <AnimatedCard delay={0.2} className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-neutral-600">Sync Health</p>
+                  <p className="text-sm font-medium text-neutral-600">Sync issues</p>
                   <motion.p
                     className="text-3xl font-bold text-neutral-900 mt-2"
                     initial={{ scale: 0.5 }}
@@ -586,14 +586,14 @@ function Home({ introRendered }: { introRendered: boolean }) {
                   >
                     {syncIssuesCount}
                   </motion.p>
-                  <p className="text-sm text-neutral-500 mt-1">{syncIssuesCount > 0 ? 'items need sync' : 'everything synced'}</p>
+                  <p className="text-sm text-neutral-500 mt-1">{syncIssuesCount > 0 ? 'items need sync' : 'all products are synced'}</p>
                 </div>
                 <motion.div
                   className={`h-12 w-12 ${syncIssuesCount > 0 ? 'bg-warning' : 'bg-success'} rounded-lg flex items-center justify-center`}
                   whileHover={{ scale: 1.1, rotate: 5 }}
                   transition={{ type: "spring", stiffness: 400 }}
                 >
-                  <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                   </svg>
                 </motion.div>
@@ -625,7 +625,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     whileHover={{ scale: 1.1, rotate: 5 }}
                     transition={{ type: "spring", stiffness: 400 }}
                   >
-                    <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
                   </motion.div>
@@ -642,7 +642,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-3">
-                    <svg className="h-5 w-5 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="h-5 w-5 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <h3 className="text-base sm:text-lg font-bold text-neutral-900">Business Hours</h3>
@@ -682,7 +682,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                   return (
                     <Link href={`/t/${selectedTenantId}/settings/hours`} className="w-full sm:w-auto">
                       <Button variant='gradient' style={{ color: 'white' }} size="md" className="w-full sm:w-auto whitespace-nowrap font-semibold">
-                        {hoursInfo?.hasHours ? '⚙️ Manage Hours' : '➕ Set Hours'}
+                        {hoursInfo?.hasHours ? 'Manage hours' : 'Set hours'}
                       </Button>
                     </Link>
                   );
@@ -693,7 +693,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
         )}
 
         {/* Quick Actions - Different for authenticated vs visitors */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="vs-quick-grid grid grid-cols-1 lg:grid-cols-2 gap-6">
           {isAuthenticated ? (
             <>
               <AnimatedCard delay={0.4} hover={false}>
@@ -709,7 +709,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     {selectedTenantId && (
                       <Link href={`/tenant/${selectedTenantId}`} className="block" target="_blank">
                         <Button variant="primary" className="w-full justify-start" size="md" style={{ color: 'white' }}>
-                          <svg className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <svg aria-hidden="true" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                           </svg>
                           View Your Storefront
@@ -718,7 +718,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     )}
                     <Link href={scopedLinks.tenants} className="block">
                       <Button variant='gradient' style={{ color: 'white' }} className="w-full justify-start" size="md">
-                        <svg className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg aria-hidden="true" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                         </svg>
                         Manage Locations
@@ -726,7 +726,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     </Link>
                     <Link href={scopedLinks.items} className="block">
                       <Button variant='gradient' style={{ color: 'white' }} className="w-full justify-start" size="md">
-                        <svg className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg aria-hidden="true" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                         </svg>
                         View Inventory
@@ -734,7 +734,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     </Link>
                     <Link href={scopedLinks.createItem} className="block">
                       <Button variant='gradient' style={{ color: 'white' }} className="w-full justify-start" size="md">
-                        <svg className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg aria-hidden="true" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                         </svg>
                         Add New Product
@@ -750,7 +750,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     <div className="h-3 w-3 rounded-full bg-green-500"></div>
                     <div className="flex-1">
                       <h3 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Getting Started</h3>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">Set up your VisibleShelf</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">Complete your store setup</p>
                     </div>
                   </div>
                   <div className="space-y-3 sm:space-y-4">
@@ -764,7 +764,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                       </div>
                     </Link>
                     <Link href={scopedLinks.createItem} className="flex items-start gap-3 p-3 sm:p-4 rounded-lg hover:bg-neutral-50 transition-colors cursor-pointer group">
-                      <div className="h-7 w-7 sm:h-6 sm:w-6 rounded-full bg-neutral-300 text-neutral-600 flex items-center justify-center text-sm font-medium flex-shrink-0 group-hover:bg-primary-600 group-hover:text-white group-hover:scale-110 transition-all">
+                      <div className="h-7 w-7 sm:h-6 sm:w-6 rounded-full bg-neutral-300 text-neutral-600 flex items-center justify-center text-sm font-medium flex-shrink-0 group-hover:bg-primary-600 group-hover:text-white group-hover:scale-110 transition-transform">
                         2
                       </div>
                       <div className="flex-1 min-w-0">
@@ -773,7 +773,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                       </div>
                     </Link>
                     <Link href={scopedLinks.settingsTenant} className="flex items-start gap-3 p-3 sm:p-4 rounded-lg hover:bg-neutral-50 transition-colors cursor-pointer group">
-                      <div className="h-7 w-7 sm:h-6 sm:w-6 rounded-full bg-neutral-300 text-neutral-600 flex items-center justify-center text-sm font-medium flex-shrink-0 group-hover:bg-primary-600 group-hover:text-white group-hover:scale-110 transition-all">
+                      <div className="h-7 w-7 sm:h-6 sm:w-6 rounded-full bg-neutral-300 text-neutral-600 flex items-center justify-center text-sm font-medium flex-shrink-0 group-hover:bg-primary-600 group-hover:text-white group-hover:scale-110 transition-transform">
                         3
                       </div>
                       <div className="flex-1 min-w-0">
@@ -800,18 +800,18 @@ function Home({ introRendered }: { introRendered: boolean }) {
                   <div className="space-y-3 sm:space-y-4">
                     <div className="flex items-start gap-3">
                       <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-lg bg-success flex items-center justify-center flex-shrink-0">
-                        <svg className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                         </svg>
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-neutral-900 text-sm sm:text-base">Already listed? It&apos;s yours</p>
-                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">We seed the directory from public business info — claim your listing free in about two minutes</p>
+                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">We seed the directory from public business info — claim your listing free in a few minutes</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-3">
                       <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-lg bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                        <svg className="h-5 w-5 sm:h-6 sm:w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
                         </svg>
                       </div>
@@ -822,7 +822,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     </div>
                     <div className="flex items-start gap-3">
                       <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-lg bg-primary-100 flex items-center justify-center flex-shrink-0">
-                        <svg className="h-5 w-5 sm:h-6 sm:w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
                       </div>
@@ -833,7 +833,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     </div>
                     <div className="flex items-start gap-3">
                       <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-lg bg-info flex items-center justify-center flex-shrink-0">
-                        <svg className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                       </div>
@@ -871,7 +871,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                       }
                     >
                       <Button variant="gradient" className="w-full justify-start" size="md" style={{ color: 'white' }}>
-                        <svg className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg aria-hidden="true" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
                         </svg>
                         Create Free Account
@@ -892,7 +892,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                       }
                     >
                       <Button variant="outline" className="w-full justify-start" size="md">
-                        <svg className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg aria-hidden="true" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
                         </svg>
                         Sign In
@@ -901,7 +901,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     <div className="pt-3 sm:pt-4 border-t border-neutral-200">
                       <p className="text-xs sm:text-sm text-neutral-600 mb-2">Questions?</p>
                       <Link href="/contact" className="text-xs sm:text-sm text-primary-600 hover:underline">
-                        Contact our team →
+                        Contact our team
                       </Link>
                     </div>
                   </div>
@@ -913,7 +913,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
 
         {/* Directory + Places — the two public browse surfaces: the directory
             holds every seed, Places holds the unclaimed ones. */}
-        <AnimatedCard delay={0.6} hover={true} className="mt-8 overflow-hidden">
+        <AnimatedCard delay={0.6} hover={true} className="vs-directory-panel mt-8 overflow-hidden">
           <div className="relative bg-gradient-to-br from-indigo-600 via-indigo-600 to-indigo-600 p-8 md:p-12">
             {/* Background Pattern */}
             <div className="absolute inset-0 opacity-10">
@@ -927,9 +927,9 @@ function Home({ introRendered }: { introRendered: boolean }) {
                 {/* Icon & Branding */}
                 <div className="flex-shrink-0">
                   <div className="relative">
-                    <div className="absolute inset-0 bg-white/20 rounded-3xl blur-2xl"></div>
-                    <div className="relative bg-white/10 backdrop-blur-sm border-2 border-white/30 rounded-3xl p-6 md:p-8">
-                      <svg className="w-16 h-16 md:w-20 md:h-20 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <div className="absolute inset-0 bg-white/20 rounded-3xl"></div>
+                    <div className="relative bg-white/10 border-2 border-white/30 rounded-3xl p-6 md:p-8">
+                      <svg aria-hidden="true" className="w-16 h-16 md:w-20 md:h-20 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                       </svg>
@@ -939,7 +939,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
 
                 {/* Content */}
                 <div className="flex-1 text-center md:text-left">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm font-semibold mb-4">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/20 rounded-full text-white text-sm font-semibold mb-4">
                     <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
                     The directory
                   </div>
@@ -955,7 +955,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                     <div className="flex items-center gap-3 text-white/90">
                       <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                         </svg>
                       </div>
@@ -963,7 +963,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     </div>
                     <div className="flex items-center gap-3 text-white/90">
                       <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                       </div>
@@ -971,7 +971,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     </div>
                     <div className="flex items-center gap-3 text-white/90">
                       <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.2 9.4 5.6 5h12.8l1.4 4.4M4.2 9.4v10.8h16V9.4M9.8 20.2v-5.6h4.4v5.6" />
                         </svg>
                       </div>
@@ -985,14 +985,14 @@ function Home({ introRendered }: { introRendered: boolean }) {
                       <Button
                         variant='gradient' style={{ color: 'white' }}
                         size="lg"
-                        className="bg-white text-indigo-600 hover:bg-gray-50 shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-200 font-bold text-lg px-8 py-6"
+                        className="bg-white text-indigo-600 hover:bg-gray-50 shadow-xl hover:shadow-2xl transform hover:scale-105 transition-transform duration-200 font-bold text-lg px-8 py-6"
                       >
-                        <svg className="w-6 h-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg aria-hidden="true" className="w-6 h-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
                         Browse the directory
-                        <svg className="w-5 h-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg aria-hidden="true" className="w-5 h-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                         </svg>
                       </Button>
@@ -1003,7 +1003,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl text-white font-semibold border-2 border-white/30 hover:bg-white/10 transition-colors"
                     >
-                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                       </svg>
@@ -1020,18 +1020,18 @@ function Home({ introRendered }: { introRendered: boolean }) {
             already-listed card so the page asks once. Kept AFTER the
             directory pillar: browse/demo first, claim second — same flow as
             the storefront panel + post-demo CTA below it. */}
-        <div className="mt-8 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-100 p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center flex-shrink-0">
-            <svg className="w-7 h-7 sm:w-8 sm:h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div className="vs-claim-band mt-8 rounded-2xl bg-blue-50 border-2 border-emerald-100 p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-blue-600 flex items-center justify-center flex-shrink-0">
+            <svg aria-hidden="true" className="w-7 h-7 sm:w-8 sm:h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
           <div className="flex-1 text-center sm:text-left">
             <h3 className="text-lg sm:text-xl font-bold text-neutral-900 mb-1">
-              Make your page yours — then your products on Google
+              Make your page yours — then connect your inventory
             </h3>
             <p className="text-sm text-neutral-600">
-              Your business may already be listed — we seed the directory from public business information, so neighbors can find you before you ever sign up. Claiming takes about two minutes and costs nothing, and the page becomes yours: hours, photos, reviews and a web address to share. Connect your inventory and it fills in; then your products reach your site and Google. Turn discovery into sales when you&apos;re ready.
+              Your business may already be listed. Claiming is free and usually takes only a few minutes. Verify your hours, photos, and contact details; when you connect inventory, your products can reach your storefront and Google — helping neighbors choose your counter before they drive past it.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
@@ -1049,7 +1049,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
               }
             >
               <Button variant="gradient" size="md" style={{ color: 'white' }}>
-                Claim your free listing →
+                Claim your free listing
               </Button>
             </Link>
             <Link href={withUTM('/features')} target="_blank" rel="noopener noreferrer">
@@ -1068,7 +1068,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
             cards: demo proves the product, this closes with account
             creation. Visitors only (mirrors "Get Started Today"). */}
         {!isAuthenticated && !authLoading && (
-          <AnimatedCard delay={0.8} hover={false} className="mt-8">
+          <AnimatedCard delay={0.8} hover={false} className="vs-demo-close mt-8">
             <div className="p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
               <div className="flex-1 text-center sm:text-left">
                 <h3 className="text-lg sm:text-xl font-bold text-neutral-900 mb-1">
@@ -1122,7 +1122,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
             directory → storefront demo → growth options. Visibility
             surfaces first, then the tiers they ladder into. */}
         {!isAuthenticated && !authLoading && (
-          <div className="my-8 sm:my-12">
+          <div className="vs-growth-showcase my-8 sm:my-12">
             <FeaturesShowcase mode={showcaseMode} />
           </div>
         )}
@@ -1131,23 +1131,23 @@ function Home({ introRendered }: { introRendered: boolean }) {
             and the tiers, where a support ask belongs. */}
         {!isAuthenticated && !authLoading && (
           <div className="my-8 sm:my-12">
-            <div className="rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-100 p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center flex-shrink-0">
-                <svg className="w-7 h-7 sm:w-8 sm:h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="vs-support-band rounded-2xl bg-blue-50 border-2 border-blue-100 p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-blue-600 flex items-center justify-center flex-shrink-0">
+                <svg aria-hidden="true" className="w-7 h-7 sm:w-8 sm:h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
               <div className="flex-1 text-center sm:text-left">
                 <h3 className="text-lg sm:text-xl font-bold text-neutral-900 mb-1">
-                  Need Help? Our Help Desk Has You Covered
+                  Need help? We are here for you
                 </h3>
                 <p className="text-sm text-neutral-600">
-                  Questions about the platform? Our support team is here to help — no account needed. Reach out anytime.
+                  Questions about the platform? Send us a note — no account needed, and we will point you in the right direction.
                 </p>
               </div>
               <Link href="/support" className="flex-shrink-0">
                 <Button variant="gradient" size="md" style={{ color: 'white' }}>
-                  Contact Help Desk →
+                  Contact Help Desk
                 </Button>
               </Link>
             </div>
@@ -1167,7 +1167,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                 <div className="space-y-3 sm:space-y-4">
                   <div className="flex items-center gap-3">
                     <div className="h-10 w-10 sm:h-12 sm:w-12 bg-primary-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <svg className="h-5 w-5 sm:h-6 sm:w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                       </svg>
                     </div>
@@ -1179,7 +1179,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                   {selectedTenantId && (
                     <Link href={`/tenant/${selectedTenantId}`} target="_blank">
                       <Button variant='gradient' style={{ color: 'white' }} className="w-full" size="md">
-                        View Storefront →
+                        View Storefront
                       </Button>
                     </Link>
                   )}
@@ -1194,7 +1194,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                 <div className="space-y-3 sm:space-y-4">
                   <div className="flex items-center gap-3">
                     <div className="h-10 w-10 sm:h-12 sm:w-12 bg-success rounded-lg flex items-center justify-center flex-shrink-0">
-                      <svg className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                     </div>
@@ -1205,7 +1205,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                   </div>
                   <Link href={scopedLinks.settingsTenant}>
                     <Button variant="gradient" className="w-full" size="md" style={{ color: 'white' }}>
-                      Manage Integration →
+                      Manage Integration
                     </Button>
                   </Link>
                 </div>
@@ -1219,36 +1219,36 @@ function Home({ introRendered }: { introRendered: boolean }) {
                 <div className="space-y-2 sm:space-y-3">
                   {stats.syncIssues > 0 && (
                     <div className="flex items-start gap-2 p-3 bg-warning-50 rounded-lg">
-                      <svg className="h-5 w-5 text-warning mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg aria-hidden="true" className="h-5 w-5 text-warning mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                       </svg>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs sm:text-sm font-medium text-neutral-900">{stats.syncIssues} items need sync</p>
                         <Link href={scopedLinks.items} className="text-xs text-primary-600 hover:underline block mt-1">
-                          Review sync status →
+                          Review sync status
                         </Link>
                       </div>
                     </div>
                   )}
                   {stats.total - stats.active > 0 && (
                     <div className="flex items-start gap-2 p-3 bg-info-50 rounded-lg">
-                      <svg className="h-5 w-5 text-info mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg aria-hidden="true" className="h-5 w-5 text-info mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs sm:text-sm font-medium text-neutral-900">{stats.total - stats.active} inactive products</p>
                         <Link href={scopedLinks.items} className="text-xs text-primary-600 hover:underline block mt-1">
-                          Activate products →
+                          Activate products
                         </Link>
                       </div>
                     </div>
                   )}
                   {stats.syncIssues === 0 && stats.total === stats.active && (
                     <div className="flex items-start gap-2 p-3 bg-success-50 rounded-lg">
-                      <svg className="h-5 w-5 text-success mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg aria-hidden="true" className="h-5 w-5 text-success mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
-                      <p className="text-xs sm:text-sm font-medium text-neutral-900">Everything looks great! 🎉</p>
+                      <p className="text-xs sm:text-sm font-medium text-neutral-900">Everything looks good.</p>
                     </div>
                   )}
                 </div>

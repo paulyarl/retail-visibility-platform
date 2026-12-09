@@ -129,7 +129,7 @@ export function TierComparisonTable({
                         <div className="space-y-2">
                           {/* Checkmark */}
                           <div className={`inline-flex items-center justify-center w-8 h-8 bg-${color}-100 rounded-full`}>
-                            <svg className={`w-4 h-4 text-${color}-600`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg aria-hidden="true" className={`w-4 h-4 text-${color}-600`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                             </svg>
                           </div>
@@ -171,7 +171,7 @@ export function TierComparisonTable({
                         </div>
                       ) : (
                         <div className="inline-flex items-center justify-center w-8 h-8">
-                          <svg className="w-4 h-4 text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <svg aria-hidden="true" className="w-4 h-4 text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                           </svg>
                         </div>
@@ -190,7 +190,7 @@ export function TierComparisonTable({
         <div className="flex items-center gap-6 text-sm text-neutral-600">
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 bg-green-100 rounded-full flex items-center justify-center">
-              <svg className="w-2 h-2 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg aria-hidden="true" className="w-2 h-2 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
               </svg>
             </div>
@@ -198,7 +198,7 @@ export function TierComparisonTable({
           </div>
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 flex items-center justify-center">
-              <svg className="w-3 h-3 text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg aria-hidden="true" className="w-3 h-3 text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </div>
@@ -229,7 +229,7 @@ function getBenefitDescription(benefit: string): string {
     'Clover POS Integration & Real-Time Sync': 'Automatic inventory synchronization with Clover POS for single source of truth',
     'Real-Time Inventory Management': 'Centralized inventory tracking with live updates and stock availability indicators',
     'SKU Scanning + Inventory Intelligence': 'Complete product data capture with nutrition facts, allergens, and analytics',
-    'Quick Start Wizard': 'Generate 50-100 realistic products in seconds with auto-categorization',
+    'Quick Start Wizard': 'Generate 50-100 realistic products in minutes with auto-categorization',
     'Full Google Business Profile Integration': 'Complete GMB sync with categories, hours, photos, and products',
     'Google Search & Shopping Optimization': 'SEO-optimized pages that appear in Google Search and Shopping',
     'Google Maps & SWIS (See What\'s In Store)': 'Live inventory shown on Google Maps mobile',

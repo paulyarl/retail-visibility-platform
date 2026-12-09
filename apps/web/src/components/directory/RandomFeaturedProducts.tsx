@@ -67,12 +67,12 @@ export default function RandomFeaturedProducts() {
       <section className="py-12 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">Store Selections Near You</h2>
-            <p className="text-gray-600">Discover amazing products from stores in your area</p>
+            <h2 className="text-3xl font-bold text-gray-900 mb-2">Products near you</h2>
+            <p className="text-gray-600">Browse products local stores have chosen to feature.</p>
             <div className="flex items-center justify-center gap-2 mt-2">
               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
               <p className="text-sm text-gray-500">
-                {userLocation ? '📍 Finding nearby products...' : '📍 Getting your location...'}
+                {userLocation ? 'Finding nearby products...' : 'Getting your location...'}
               </p>
             </div>
           </div>
@@ -98,18 +98,18 @@ export default function RandomFeaturedProducts() {
       <section className="py-12 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">Store Selections Near You</h2>
-            <p className="text-gray-600">Discover amazing products from stores in your area</p>
+            <h2 className="text-3xl font-bold text-gray-900 mb-2">Products near you</h2>
+            <p className="text-gray-600">Browse products local stores have chosen to feature.</p>
             <p className="text-sm text-gray-500 mt-1">
-              📍 {error || 'No Store Selections available in your area'}
+              {error || 'No featured products are available in your area yet'}
             </p>
           </div>
           <div className="bg-white rounded-lg shadow-sm p-8 text-center">
             <p className="text-gray-500">
-              {error || 'No Store Selections available at the moment.'}
+              {error || 'No featured products are available right now.'}
             </p>
             <p className="text-sm text-gray-400 mt-2">
-              {error ? 'Please try again later.' : 'Check back soon for new discoveries!'}
+              {error ? 'Please try again later.' : 'Check back soon as more local stores add products.'}
             </p>
             {error && (
               <button
@@ -130,8 +130,8 @@ export default function RandomFeaturedProducts() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">Store Selections</h2>
-          <p className="text-gray-600">Discover amazing products from stores near you</p>
+          <h2 className="text-3xl font-bold text-gray-900 mb-2">Products near you</h2>
+          <p className="text-gray-600">Browse products local stores have chosen to feature.</p>
           <div className="flex items-center justify-center gap-4 mt-2 text-sm text-gray-500">
             {userLocation && (
               <span className="flex items-center gap-1">
@@ -140,7 +140,7 @@ export default function RandomFeaturedProducts() {
               </span>
             )}
             <span className="flex items-center gap-1">
-              ⚡ Powered by ProductSingleton
+              Updated automatically
             </span>
             <span className="text-xs">
               {products.length} products loaded
@@ -398,7 +398,7 @@ export default function RandomFeaturedProducts() {
         <div className="flex w-full h-0.5 bg-gradient-to-r from-transparent via-blue-500 to-transparent" />
         {/* Store Attribution Section */}
         <div className="mt-8 bg-white rounded-lg shadow-sm p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Random Featured Stores</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Stores in this selection</h3>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {Array.from(new Set(products.map(p => p.storeName))).filter(Boolean).map((storeName, index) => {
               const product = products.find(p => p.storeName === storeName);
