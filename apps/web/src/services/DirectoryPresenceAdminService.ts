@@ -1514,6 +1514,60 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     return (result.data?.data ?? result.data) as { delivered: boolean; reason?: string; channel?: string };
   }
 
+  /** GET /api/admin/directory-presence/presence-seeds/:id/announce-email-draft */
+  async getAnnounceEmailDraft(id: string): Promise<{
+    seedId: string;
+    businessName: string;
+    category: string;
+    city: string;
+    state: string;
+    status: string;
+    to: string;
+    subject: string;
+    body: string;
+    claimUrl: string | null;
+    placeUrl: string | null;
+    contacts: {
+      phone: string | null;
+      email: string | null;
+      website: string | null;
+      business_snapshot: Record<string, any> | null;
+    };
+  }> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(id)}/announce-email-draft`,
+      { method: 'GET', cache: 'no-store' },
+      undefined,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(
+        typeof result.error === 'string' ? result.error : 'Failed to load announce email draft',
+      );
+    }
+    const data = result.data?.data ?? result.data;
+    return data?.draft ?? data;
+  }
+
+  /** POST /api/admin/directory-presence/presence-seeds/:id/announce-email */
+  async sendAnnounceEmail(
+    id: string,
+    input: { to: string; subject: string; body: string },
+  ): Promise<{ sent: boolean; delivered: boolean; to?: string }> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(id)}/announce-email`,
+      { method: 'POST', body: JSON.stringify(input) },
+      undefined,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(
+        typeof result.error === 'string' ? result.error : 'Failed to send announce email',
+      );
+    }
+    return (result.data?.data ?? result.data) as { sent: boolean; delivered: boolean; to?: string };
+  }
+
   /** GET /api/admin/directory-presence/presence-seeds/:id/cascade
    *  Per-prospect four-act position + act-3 gate summary. */
   async getSeedCascade(id: string): Promise<SeedCascadeSummary | null> {

@@ -9,6 +9,7 @@ import directoryPresenceAdminService, {
 } from '@/services/DirectoryPresenceAdminService';
 import AnnounceQueueTable from './AnnounceQueueTable';
 import ProspectTouchLogModal from '@/components/marketing-ops/ProspectTouchLogModal';
+import SendAnnounceEmailModal from '@/components/marketing-ops/SendAnnounceEmailModal';
 import { ArrowLeft, Clock, List, RefreshCw } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +21,7 @@ function AnnounceQueueContent() {
   const [success, setSuccess] = useState<string | null>(null);
   const [busySeedId, setBusySeedId] = useState<string | null>(null);
   const [logRow, setLogRow] = useState<DirectoryAnnounceQueueRow | null>(null);
+  const [emailRow, setEmailRow] = useState<DirectoryAnnounceQueueRow | null>(null);
 
   const fetchQueue = useCallback(async () => {
     try {
@@ -118,6 +120,20 @@ function AnnounceQueueContent() {
           busySeedId={busySeedId}
           onMarkAnnounced={handleMarkAnnounced}
           onLogAnnounce={(row) => setLogRow(row)}
+          onSendEmail={(row) => setEmailRow(row)}
+        />
+      )}
+
+      {emailRow && (
+        <SendAnnounceEmailModal
+          row={emailRow}
+          onClose={() => setEmailRow(null)}
+          onSent={async (to) => {
+            const name = emailRow.businessName || 'Seed';
+            setEmailRow(null);
+            setSuccess(`Announce email sent to ${to} for ${name}.`);
+            await fetchQueue();
+          }}
         />
       )}
 

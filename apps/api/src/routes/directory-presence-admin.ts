@@ -1218,6 +1218,75 @@ router.post('/presence-seeds/:id/announce-delivered', requirePlatformStaff, asyn
 });
 
 /**
+ * GET /api/admin/directory/presence-seeds/:id/announce-email-draft
+ *
+ * Returns reachable contact channels + a pre-filled announce email draft
+ * (auto-minting a claim token if none is active) for the operator modal.
+ */
+router.get('/presence-seeds/:id/announce-email-draft', requirePlatformStaff, async (req: Request, res: Response) => {
+  try {
+    const draft = await SeedAnnounceService.getAnnounceEmailDraft(req.params.id, {
+      actorType: 'user',
+      actorId: (req as any).user?.userId || (req as any).user?.id,
+      ip: req.ip,
+      userAgent: req.get('User-Agent'),
+    });
+    if (!draft) {
+      return res.status(404).json({ error: 'seed_not_found' });
+    }
+    res.json({ success: true, draft });
+  } catch (error) {
+    logger.error('[GET /api/admin/directory/presence-seeds/:id/announce-email-draft] Error:', undefined, {
+      error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
+const sendAnnounceEmailSchema = z.object({
+  to: z.string().trim().email(),
+  subject: z.string().trim().min(1).max(300),
+  body: z.string().trim().min(1).max(10000),
+});
+
+/**
+ * POST /api/admin/directory/presence-seeds/:id/announce-email
+ *
+ * Operator-triggered announce email: sends via emailService and records
+ * `announce_delivered` (channel: 'email').
+ */
+router.post('/presence-seeds/:id/announce-email', requirePlatformStaff, async (req: Request, res: Response) => {
+  try {
+    const parsed = sendAnnounceEmailSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'validation_error', details: parsed.error.flatten() });
+    }
+    const result = await SeedAnnounceService.sendAnnounceEmail(
+      req.params.id,
+      parsed.data,
+      {
+        actorType: 'user',
+        actorId: (req as any).user?.userId || (req as any).user?.id,
+        ip: req.ip,
+        userAgent: req.get('User-Agent'),
+      },
+    );
+    if (!result.sent && result.reason === 'seed_not_found') {
+      return res.status(404).json({ error: 'seed_not_found' });
+    }
+    if (!result.sent && result.reason === 'already_delivered') {
+      return res.status(409).json({ error: 'already_delivered' });
+    }
+    res.json({ success: true, ...result });
+  } catch (error) {
+    logger.error('[POST /api/admin/directory/presence-seeds/:id/announce-email] Error:', undefined, {
+      error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
+/**
  * GET /api/admin/directory/presence-seeds/cascade-cohort
  *
  * Cohort funnel measurement for the Four-Act cascade. Filter by seed batch or

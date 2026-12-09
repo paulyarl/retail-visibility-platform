@@ -38,6 +38,7 @@ const render = (rows: DirectoryAnnounceQueueRow[]) =>
       rows,
       onMarkAnnounced: () => {},
       onLogAnnounce: () => {},
+      onSendEmail: () => {},
     }),
   );
 
@@ -52,6 +53,7 @@ describe('AnnounceQueueTable', () => {
     expect(html).toContain('call');
     expect(html).toContain('href="https://example.com/place/claim/TOKEN"');
     expect(html).toContain('href="https://example.com/place/marias-market"');
+    expect(html).toContain('Send email');
     expect(html).toContain('Log announce');
     expect(html).toContain('Mark announced');
   });

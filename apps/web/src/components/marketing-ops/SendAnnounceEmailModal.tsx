@@ -1,0 +1,229 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { X, Mail, Loader2, Send } from 'lucide-react';
+import directoryPresenceAdminService, {
+  type DirectoryAnnounceQueueRow,
+} from '@/services/DirectoryPresenceAdminService';
+import ProspectChannelTargets from './ProspectChannelTargets';
+import { resolveProspectChannels } from '@/lib/prospect-channels';
+
+interface SendAnnounceEmailModalProps {
+  row: DirectoryAnnounceQueueRow;
+  onClose: () => void;
+  onSent: (to: string) => void | Promise<void>;
+}
+
+export default function SendAnnounceEmailModal({
+  row,
+  onClose,
+  onSent,
+}: SendAnnounceEmailModalProps) {
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [to, setTo] = useState(row.ownerEmail || row.listingEmail || '');
+  const [subject, setSubject] = useState('');
+  const [body, setBody] = useState('');
+  const [claimUrl, setClaimUrl] = useState<string | null>(row.claimUrl ?? null);
+  const [placeUrl, setPlaceUrl] = useState<string | null>(row.placeUrl ?? null);
+  const [channelsSource, setChannelsSource] = useState(() =>
+    resolveProspectChannels({
+      business_snapshot: {
+        verified_nap: {
+          phone: row.ownerPhone || row.listingPhone,
+          email: row.ownerEmail || row.listingEmail,
+        },
+      },
+    }),
+  );
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
+    directoryPresenceAdminService
+      .getAnnounceEmailDraft(row.seedId)
+      .then((draft) => {
+        if (!active) return;
+        setTo(draft.to || '');
+        setSubject(draft.subject || '');
+        setBody(draft.body || '');
+        setClaimUrl(draft.claimUrl ?? null);
+        setPlaceUrl(draft.placeUrl ?? null);
+        setChannelsSource(
+          resolveProspectChannels({
+            business_snapshot: draft.contacts.business_snapshot ?? {
+              verified_nap: {
+                phone: draft.contacts.phone,
+                email: draft.contacts.email,
+                website: draft.contacts.website,
+              },
+            },
+          }),
+        );
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : 'Failed to load email draft');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [row.seedId]);
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!to.trim() || !subject.trim() || !body.trim()) {
+      setError('Recipient email, subject, and message body are required.');
+      return;
+    }
+    setSending(true);
+    setError(null);
+    try {
+      await directoryPresenceAdminService.sendAnnounceEmail(row.seedId, {
+        to: to.trim(),
+        subject: subject.trim(),
+        body: body.trim(),
+      });
+      await onSent(to.trim());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to send announce email');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="w-full max-w-2xl rounded-xl border border-gray-200 bg-white shadow-xl dark:border-neutral-700 dark:bg-neutral-900">
+        <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-neutral-700">
+          <div className="flex items-center gap-2">
+            <Mail className="h-5 w-5 text-blue-600" />
+            <div>
+              <h3 className="text-base font-semibold text-gray-900 dark:text-white">
+                Send announce email — {row.businessName || 'Untitled seed'}
+              </h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                {row.category} · {row.city}, {row.state}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-neutral-800"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSend} className="space-y-4 p-5 max-h-[80vh] overflow-y-auto">
+          <ProspectChannelTargets channels={channelsSource} />
+
+          {(claimUrl || placeUrl) && (
+            <div className="flex flex-wrap gap-3 rounded-lg bg-gray-50 px-3 py-2 text-xs dark:bg-neutral-800">
+              {placeUrl && (
+                <a
+                  href={placeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 hover:underline dark:text-blue-400"
+                >
+                  Listing: {placeUrl}
+                </a>
+              )}
+              {claimUrl && (
+                <a
+                  href={claimUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 hover:underline dark:text-blue-400"
+                >
+                  Claim: {claimUrl}
+                </a>
+              )}
+            </div>
+          )}
+
+          {error && (
+            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
+              {error}
+            </div>
+          )}
+
+          {loading ? (
+            <div className="flex items-center justify-center gap-2 py-8 text-sm text-gray-500">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Pulling contact channels and drafting email…
+            </div>
+          ) : (
+            <>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                  To
+                </label>
+                <input
+                  type="email"
+                  value={to}
+                  onChange={(e) => setTo(e.target.value)}
+                  placeholder="owner@store.com"
+                  required
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                  Subject
+                </label>
+                <input
+                  type="text"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  required
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                  Message
+                </label>
+                <textarea
+                  rows={8}
+                  value={body}
+                  onChange={(e) => setBody(e.target.value)}
+                  required
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+                />
+              </div>
+            </>
+          )}
+
+          <div className="flex items-center justify-end gap-2 border-t border-gray-200 pt-4 dark:border-neutral-700">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={sending}
+              className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:bg-neutral-800 dark:text-gray-200"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={loading || sending}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+              {sending ? 'Sending…' : 'Send email & mark announced'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

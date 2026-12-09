@@ -67,6 +67,33 @@ export interface MarkDeliveredResult {
   channel?: AnnounceChannel;
 }
 
+export interface AnnounceEmailDraft {
+  seedId: string;
+  businessName: string;
+  category: string;
+  city: string;
+  state: string;
+  status: string;
+  to: string;
+  subject: string;
+  body: string;
+  claimUrl: string | null;
+  placeUrl: string | null;
+  contacts: {
+    phone: string | null;
+    email: string | null;
+    website: string | null;
+    business_snapshot: Record<string, any> | null;
+  };
+}
+
+export interface SendAnnounceEmailResult {
+  sent: boolean;
+  delivered: boolean;
+  reason?: 'seed_not_found' | 'already_delivered';
+  to?: string;
+}
+
 interface SeedRow {
   id: string;
   tenant_id: string;
@@ -418,6 +445,186 @@ export class SeedAnnounceService extends BaseService {
         listingEmail: r.listing_email ?? null,
       };
     });
+  }
+
+  /**
+   * Build an operator-editable email draft for a queued seed, pulling
+   * reachable contact channels from the seed, listing, and linked prospect
+   * queue snapshot, and minting a claim token if none is active yet.
+   */
+  async getAnnounceEmailDraft(
+    seedId: string,
+    ctx?: SeedAnnounceCtx,
+  ): Promise<AnnounceEmailDraft | null> {
+    const rows = await prisma.$queryRaw<any[]>`
+      SELECT
+        dps.id,
+        dps.tenant_id,
+        dps.status,
+        dps.category,
+        dps.city,
+        dps.state,
+        dps.owner_phone,
+        dps.owner_email,
+        dl.business_name,
+        dl.slug,
+        dl.phone AS listing_phone,
+        dl.email AS listing_email,
+        dl.website AS listing_website,
+        pq.business_snapshot
+      FROM directory_presence_seeds dps
+      JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      LEFT JOIN LATERAL (
+        SELECT business_snapshot
+        FROM mkt_prospect_queue
+        WHERE seed_id = dps.id
+        ORDER BY updated_at DESC
+        LIMIT 1
+      ) pq ON true
+      WHERE dps.id = ${seedId}
+      LIMIT 1
+    `;
+    const row = rows[0];
+    if (!row) return null;
+
+    const webBase = (unifiedConfig.frontendUrl || unifiedConfig.webUrl || '').replace(/\/+$/, '');
+    const placeUrl = row.slug
+      ? `${webBase}/place/${row.slug}`
+      : webBase
+        ? `${webBase}/directory`
+        : null;
+
+    let claimUrl = await resolveClaimUrlForSeed(seedId);
+    if (!claimUrl && (row.status === 'published' || row.status === 'invited')) {
+      try {
+        const { default: seedService } = await import('./DirectoryPresenceSeedService.js');
+        const minted = await seedService.inviteSeed(seedId, 90, ctx);
+        claimUrl = (await resolveClaimUrlForSeed(seedId))
+          ?? (webBase ? `${webBase}/place/claim/${minted.token}` : null);
+      } catch (err) {
+        logger.warn('SeedAnnounceService.getAnnounceEmailDraft: claim mint failed (non-fatal)', undefined, {
+          seedId,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
+
+    const branding = await loadAnnounceBranding().catch(() => ({
+      platformName: 'VisibleShelf',
+      fromEmail: null,
+      replyTo: null,
+      ready: false,
+      missingRequired: [],
+    }));
+    const platformName = branding.platformName || 'VisibleShelf';
+    const businessName = row.business_name || 'your store';
+    const snapshot =
+      row.business_snapshot && typeof row.business_snapshot === 'object'
+        ? row.business_snapshot
+        : null;
+    const snapEmail = snapshot?.verified_nap?.email || snapshot?.email || null;
+    const snapPhone = snapshot?.verified_nap?.phone || snapshot?.phone || null;
+    const snapWebsite = snapshot?.verified_nap?.website || snapshot?.website || null;
+
+    const to = row.owner_email || row.listing_email || snapEmail || '';
+    const location = row.city && row.state ? ` in ${row.city}, ${row.state}` : '';
+    const subject = `Your ${businessName} listing is live on ${platformName}`;
+    const lines = [
+      `Hi ${businessName} team,`,
+      '',
+      `We published a free local directory listing for ${businessName}${location} on ${platformName} so nearby shoppers can find your store and what you carry.`,
+      ...(placeUrl ? ['', `View your public listing: ${placeUrl}`] : []),
+      ...(claimUrl ? [`Claim & manage your listing free (includes 5 free product slots): ${claimUrl}`] : []),
+      '',
+      `Once claimed, you can post flyers/specials publicly and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps.`,
+      '',
+      `Reply to this email anytime if you'd like a quick walkthrough.`,
+      `— ${platformName}`,
+    ];
+
+    return {
+      seedId,
+      businessName,
+      category: row.category,
+      city: row.city,
+      state: row.state,
+      status: row.status,
+      to,
+      subject,
+      body: lines.join('\n'),
+      claimUrl,
+      placeUrl,
+      contacts: {
+        phone: row.owner_phone || row.listing_phone || snapPhone || null,
+        email: to || null,
+        website: row.listing_website || snapWebsite || null,
+        business_snapshot: snapshot,
+      },
+    };
+  }
+
+  /**
+   * Operator-triggered announce email dispatch: sends via emailService and
+   * records `announce_delivered` (channel: 'email') so the seed exits the queue.
+   */
+  async sendAnnounceEmail(
+    seedId: string,
+    input: { to: string; subject: string; body: string },
+    ctx?: SeedAnnounceCtx,
+  ): Promise<SendAnnounceEmailResult> {
+    const existing = await prisma.$queryRaw<any[]>`
+      SELECT
+        dps.id,
+        EXISTS (
+          SELECT 1 FROM directory_seed_outreach_touches d
+          WHERE d.seed_id = dps.id AND d.outcome = 'announce_delivered'
+        ) AS already_delivered
+      FROM directory_presence_seeds dps
+      WHERE dps.id = ${seedId}
+      LIMIT 1
+    `;
+    const row = existing[0];
+    if (!row) return { sent: false, delivered: false, reason: 'seed_not_found' };
+    if (row.already_delivered) return { sent: false, delivered: false, reason: 'already_delivered' };
+
+    const branding = await loadAnnounceBranding().catch(() => ({
+      platformName: 'VisibleShelf',
+      fromEmail: null,
+      replyTo: null,
+      ready: false,
+      missingRequired: [],
+    }));
+    const platformName = branding.platformName || 'VisibleShelf';
+    const escaped = input.body
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    const html = escaped
+      .split(/\n{2,}/)
+      .map((para) => `<p>${para.replace(/\n/g, '<br/>')}</p>`)
+      .join('\n');
+
+    const { emailService } = await import('./email-service.js');
+    await emailService.sendEmail({
+      to: input.to,
+      from: unifiedConfig.emailReplyTo,
+      fromName: platformName,
+      replyTo: unifiedConfig.emailReplyTo,
+      subject: input.subject,
+      html,
+      text: input.body,
+    });
+
+    await this.markDelivered(
+      seedId,
+      {
+        channel: 'email',
+        notes: `Announce email sent to ${input.to}: ${input.subject}`,
+      },
+      ctx,
+    );
+
+    return { sent: true, delivered: true, to: input.to };
   }
 }
 

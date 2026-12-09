@@ -29,6 +29,7 @@ export interface AnnounceQueueTableProps {
   busySeedId?: string | null;
   onMarkAnnounced: (row: DirectoryAnnounceQueueRow) => void;
   onLogAnnounce: (row: DirectoryAnnounceQueueRow) => void;
+  onSendEmail?: (row: DirectoryAnnounceQueueRow) => void;
 }
 
 export default function AnnounceQueueTable({
@@ -36,6 +37,7 @@ export default function AnnounceQueueTable({
   busySeedId,
   onMarkAnnounced,
   onLogAnnounce,
+  onSendEmail,
 }: AnnounceQueueTableProps) {
   if (rows.length === 0) {
     return (
@@ -117,6 +119,15 @@ export default function AnnounceQueueTable({
               </td>
               <td className="px-4 py-3 text-right">
                 <div className="flex items-center justify-end gap-2">
+                  {onSendEmail && (
+                    <button
+                      type="button"
+                      onClick={() => onSendEmail(row)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+                    >
+                      Send email
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => onLogAnnounce(row)}
