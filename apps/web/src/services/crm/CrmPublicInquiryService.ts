@@ -35,6 +35,7 @@ interface PublicInquiryInput {
   requester_role?: 'owner' | 'manager' | 'employee' | 'other';
   captcha_answer: string;
   captcha_seed: string;
+  website_hp?: string;
 }
 
 /**

@@ -169,6 +169,7 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
         requester_role: requestFields ? requesterRole : undefined,
         captcha_answer: captchaInput,
         captcha_seed: currentCaptcha.seed,
+        website_hp: hpField,
       });
       setSubmitted(true);
       onSuccess?.();
