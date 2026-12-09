@@ -49,7 +49,7 @@ export default function DemoStorefrontClient({ campaignId }: { campaignId: strin
               Demo Storefront Preview
             </h1>
             {demo && (
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+              <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
                 {demo.template.replace(/_/g, ' ')} template · expires {new Date(demo.expiresAt).toLocaleDateString()}
               </p>
             )}
@@ -93,7 +93,7 @@ export default function DemoStorefrontClient({ campaignId }: { campaignId: strin
       <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-6">
         {loading ? (
           <div className="flex items-center justify-center py-20">
-            <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
+            <RefreshCw className="w-8 h-8 animate-spin text-gray-500" />
           </div>
         ) : demo ? (
           <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 overflow-hidden h-full min-h-[70vh]">

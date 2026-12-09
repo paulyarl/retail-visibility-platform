@@ -372,7 +372,7 @@ export default function PlaybookCatalogClient() {
         /* ─── Playbooks tab ─── */
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-gray-500 dark:text-gray-500">
               Cascade order = priority_rank. The triage engine evaluates playbooks top-to-bottom; first match wins.
             </p>
             <button
@@ -386,7 +386,7 @@ export default function PlaybookCatalogClient() {
           {/* Playbook table */}
           <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-neutral-700">
             <table className="w-full text-xs">
-              <thead className="bg-gray-50 dark:bg-neutral-800 text-gray-500 dark:text-gray-400">
+              <thead className="bg-gray-50 dark:bg-neutral-800 text-gray-500 dark:text-gray-500">
                 <tr>
                   <th className="text-left px-3 py-2 font-medium">Rank</th>
                   <th className="text-left px-3 py-2 font-medium">Code</th>
@@ -405,10 +405,10 @@ export default function PlaybookCatalogClient() {
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-1">
                         <span className="font-mono font-bold text-gray-700 dark:text-gray-300">{pb.priorityRank}</span>
-                        <button onClick={() => handleReorder(idx, 'up')} disabled={idx === 0} className="text-gray-400 hover:text-gray-600 disabled:opacity-30">
+                        <button onClick={() => handleReorder(idx, 'up')} disabled={idx === 0} className="text-gray-500 hover:text-gray-600 disabled:opacity-30">
                           <ChevronUp className="w-3 h-3" />
                         </button>
-                        <button onClick={() => handleReorder(idx, 'down')} disabled={idx === sortedPlaybooks.length - 1} className="text-gray-400 hover:text-gray-600 disabled:opacity-30">
+                        <button onClick={() => handleReorder(idx, 'down')} disabled={idx === sortedPlaybooks.length - 1} className="text-gray-500 hover:text-gray-600 disabled:opacity-30">
                           <ChevronDown className="w-3 h-3" />
                         </button>
                       </div>
@@ -420,18 +420,18 @@ export default function PlaybookCatalogClient() {
                         {pb.category.replace(/_/g, ' ')}
                       </span>
                     </td>
-                    <td className="px-3 py-2 font-mono text-gray-600 dark:text-gray-400">{pb.archetype}</td>
-                    <td className="px-3 py-2 text-right text-gray-600 dark:text-gray-400">{formatCents(pb.fitdDefaultFeeCents)}</td>
-                    <td className="px-3 py-2 text-right text-gray-600 dark:text-gray-400">{formatCents(pb.retainerFeeCents)}</td>
+                    <td className="px-3 py-2 font-mono text-gray-600 dark:text-gray-500">{pb.archetype}</td>
+                    <td className="px-3 py-2 text-right text-gray-600 dark:text-gray-500">{formatCents(pb.fitdDefaultFeeCents)}</td>
+                    <td className="px-3 py-2 text-right text-gray-600 dark:text-gray-500">{formatCents(pb.retainerFeeCents)}</td>
                     <td className="px-3 py-2 text-center">
                       <span className={`inline-block w-2 h-2 rounded-full ${pb.isActive ? 'bg-green-500' : 'bg-gray-300 dark:bg-neutral-600'}`} />
                     </td>
                     <td className="px-3 py-2 text-right">
                       <div className="inline-flex items-center gap-1">
-                        <button onClick={() => handleEditPlaybook(pb)} className="text-gray-400 hover:text-blue-600" title="Edit">
+                        <button onClick={() => handleEditPlaybook(pb)} className="text-gray-500 hover:text-blue-600" title="Edit">
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
-                        <button onClick={() => handleDeletePlaybook(pb.id, pb.code)} className="text-gray-400 hover:text-red-600" title="Delete">
+                        <button onClick={() => handleDeletePlaybook(pb.id, pb.code)} className="text-gray-500 hover:text-red-600" title="Delete">
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -450,7 +450,7 @@ export default function PlaybookCatalogClient() {
                   <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
                     {editingPlaybook ? `Edit ${editingPlaybook.code}` : 'New Playbook'}
                   </h3>
-                  <button onClick={() => setShowPlaybookForm(false)} className="text-gray-400 hover:text-gray-600">
+                  <button onClick={() => setShowPlaybookForm(false)} className="text-gray-500 hover:text-gray-600">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
@@ -482,7 +482,7 @@ export default function PlaybookCatalogClient() {
                     <Field label="Active">
                       <label className="flex items-center gap-2 text-xs">
                         <input type="checkbox" checked={playbookForm.is_active} onChange={(e) => setPlaybookForm({ ...playbookForm, is_active: e.target.checked })} />
-                        <span className="text-gray-600 dark:text-gray-400">Playbook is active (evaluated by triage engine)</span>
+                        <span className="text-gray-600 dark:text-gray-500">Playbook is active (evaluated by triage engine)</span>
                       </label>
                     </Field>
                     <Field label="FITD Offer Title">
@@ -529,7 +529,7 @@ export default function PlaybookCatalogClient() {
         /* ─── Signals tab ─── */
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-gray-500 dark:text-gray-500">
               Signal codes as data. The triage engine and audit prompts reference these codes. Derived signals also need extractor code to fire.
             </p>
             <button
@@ -543,7 +543,7 @@ export default function PlaybookCatalogClient() {
           {/* Signal table */}
           <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-neutral-700">
             <table className="w-full text-xs">
-              <thead className="bg-gray-50 dark:bg-neutral-800 text-gray-500 dark:text-gray-400">
+              <thead className="bg-gray-50 dark:bg-neutral-800 text-gray-500 dark:text-gray-500">
                 <tr>
                   <th className="text-left px-3 py-2 font-medium">Code</th>
                   <th className="text-left px-3 py-2 font-medium">Family</th>
@@ -561,21 +561,21 @@ export default function PlaybookCatalogClient() {
                         {sig.code}
                       </span>
                     </td>
-                    <td className="px-3 py-2 font-mono text-gray-600 dark:text-gray-400">{sig.family}</td>
+                    <td className="px-3 py-2 font-mono text-gray-600 dark:text-gray-500">{sig.family}</td>
                     <td className="px-3 py-2 text-gray-700 dark:text-gray-300">{sig.label}</td>
-                    <td className="px-3 py-2 text-gray-500 dark:text-gray-400">{sig.detectionSource.replace(/_/g, ' ')}</td>
+                    <td className="px-3 py-2 text-gray-500 dark:text-gray-500">{sig.detectionSource.replace(/_/g, ' ')}</td>
                     <td className="px-3 py-2 text-center">
                       <button onClick={() => handleToggleSignalActive(sig)} className={`inline-block w-2 h-2 rounded-full ${sig.isActive ? 'bg-green-500' : 'bg-gray-300 dark:bg-neutral-600'}`} title={sig.isActive ? 'Active — click to deactivate' : 'Inactive — click to activate'} />
                     </td>
                     <td className="px-3 py-2 text-right">
                       <div className="inline-flex items-center gap-2">
-                        <button onClick={() => handleEditSignal(sig)} className="text-gray-400 hover:text-blue-600" title="Edit">
+                        <button onClick={() => handleEditSignal(sig)} className="text-gray-500 hover:text-blue-600" title="Edit">
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
-                        <button onClick={() => handleCloneSignal(sig)} className="text-gray-400 hover:text-blue-600" title="Clone">
+                        <button onClick={() => handleCloneSignal(sig)} className="text-gray-500 hover:text-blue-600" title="Clone">
                           <Copy className="w-3.5 h-3.5" />
                         </button>
-                        <button onClick={() => handleDeleteSignal(sig.id, sig.code)} className="text-gray-400 hover:text-red-600" title="Delete">
+                        <button onClick={() => handleDeleteSignal(sig.id, sig.code)} className="text-gray-500 hover:text-red-600" title="Delete">
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -594,7 +594,7 @@ export default function PlaybookCatalogClient() {
                   <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
                     {editingSignal ? `Edit Signal — ${editingSignal.code}` : 'Register Signal'}
                   </h3>
-                  <button onClick={() => { setShowSignalForm(false); setEditingSignal(null); }} className="text-gray-400 hover:text-gray-600">
+                  <button onClick={() => { setShowSignalForm(false); setEditingSignal(null); }} className="text-gray-500 hover:text-gray-600">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
@@ -609,7 +609,7 @@ export default function PlaybookCatalogClient() {
                       className="w-full text-xs font-mono border border-gray-200 dark:border-neutral-600 rounded px-2 py-1.5 bg-transparent disabled:opacity-60 disabled:cursor-not-allowed"
                     />
                     {editingSignal && (
-                      <p className="mt-1 text-[10px] text-gray-500 dark:text-gray-400">
+                      <p className="mt-1 text-[10px] text-gray-500 dark:text-gray-500">
                         Code is the unique business key referenced by playbook matching rules and audit prompts, so it cannot be renamed. Deactivate or delete and re-register if a new code is needed.
                       </p>
                     )}
@@ -670,7 +670,7 @@ export default function PlaybookCatalogClient() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">{label}</label>
+      <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">{label}</label>
       {children}
     </div>
   );

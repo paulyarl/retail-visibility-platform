@@ -80,7 +80,7 @@ const GATE_LABELS: Record<string, string> = {
 function gateChip(pass: boolean | null): string {
   if (pass === true) return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
   if (pass === false) return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300';
-  return 'bg-gray-100 text-gray-500 dark:bg-neutral-700 dark:text-gray-400';
+  return 'bg-gray-100 text-gray-500 dark:bg-neutral-700 dark:text-gray-500';
 }
 
 // Cockpit tab keys — the operational surfaces (preflight, promotion,
@@ -986,7 +986,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
 
   if (loading && !campaign) {
     return (
-      <div className="flex items-center justify-center py-16 text-gray-500 dark:text-gray-400">
+      <div className="flex items-center justify-center py-16 text-gray-500 dark:text-gray-500">
         <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading proving ground…
       </div>
     );
@@ -1029,7 +1029,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                 {campaign.stage}
               </span>
             </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
               {[campaign.category, campaign.city, campaign.state].filter(Boolean).join(' · ')}
               {' '}· {children.length} intelligence campaign{children.length !== 1 ? 's' : ''} attached
             </p>
@@ -1059,43 +1059,43 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
         <div className="mt-3 rounded-lg border border-gray-100 dark:border-neutral-700 bg-gray-50/60 dark:bg-neutral-900/40 px-3 py-2">
           <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-1.5">
             <div title="Which domain axis this PG proves on — city = one market, category = spans cities.">
-              <dt className="text-[10px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">Scope</dt>
+              <dt className="text-[10px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-500">Scope</dt>
               <dd className="text-xs font-medium text-gray-800 dark:text-gray-200">{campaign.scope ?? '—'}</dd>
             </div>
             <div
               title={`Market identity — required. Drives the profile chips below, market enrichment, and the duplicate-signature match. Domain: ${pgDomain.categories.join(', ')}`}
             >
-              <dt className="text-[10px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
+              <dt className="text-[10px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-500">
                 {pgDomain.categories.length > 1 ? 'Categories' : 'Category'}
               </dt>
               <dd className="text-xs font-medium text-gray-800 dark:text-gray-200">
                 {pgDomain.categories[0] ?? '—'}
                 {pgDomain.categories.length > 1 && (
-                  <span className="text-gray-400 dark:text-gray-500"> +{pgDomain.categories.length - 1}</span>
+                  <span className="text-gray-500 dark:text-gray-500"> +{pgDomain.categories.length - 1}</span>
                 )}
               </dd>
             </div>
             <div
               title={`Declared geo domain${pgDomain.geos[0]?.city ? ': ' + pgDomain.geos.map((g) => [g.city, g.state].filter(Boolean).join(', ')).join(' · ') : ' — unconstrained (nationwide)'}. Auto-expands when out-of-domain members are grouped in.`}
             >
-              <dt className="text-[10px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
+              <dt className="text-[10px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-500">
                 {pgDomain.geos.length > 1 ? 'Cities' : 'City'}
               </dt>
               <dd className="text-xs font-medium text-gray-800 dark:text-gray-200">
                 {pgDomain.geos[0]?.city ?? 'nationwide'}
                 {pgDomain.geos.length > 1 && (
-                  <span className="text-gray-400 dark:text-gray-500"> +{pgDomain.geos.length - 1}</span>
+                  <span className="text-gray-500 dark:text-gray-500"> +{pgDomain.geos.length - 1}</span>
                 )}
               </dd>
             </div>
             <div title="State qualifier for the anchor market and for profile slot matching.">
-              <dt className="text-[10px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">State</dt>
+              <dt className="text-[10px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-500">State</dt>
               <dd className="text-xs font-medium text-gray-800 dark:text-gray-200">{campaign.state ?? '—'}</dd>
             </div>
             <div title={campaign.city
               ? 'Fixed-geography PG — members join through the queue/graduation path; direct business attach is blocked.'
               : 'Mixed PG — no fixed geography; business campaigns may attach directly and queue rows join via proving_ground_id.'}>
-              <dt className="text-[10px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">Mode</dt>
+              <dt className="text-[10px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-500">Mode</dt>
               <dd className={`text-xs font-medium ${campaign.city ? 'text-gray-800 dark:text-gray-200' : 'text-teal-700 dark:text-teal-300'}`}>
                 {campaign.city ? 'fixed' : 'mixed'}
               </dd>
@@ -1116,7 +1116,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                 {g.gate} {GATE_LABELS[g.gate] ? `· ${GATE_LABELS[g.gate]}` : ''}
               </span>
             ))}
-            <span className="text-[10px] text-gray-400 ml-1">
+            <span className="text-[10px] text-gray-500 ml-1">
               {combined?.grade === 'decision_grade' ? 'decision-grade' : 'directional'} grade
             </span>
           </div>
@@ -1131,7 +1131,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
             profile — usable, but flagged for contamination risk. */}
         {profileSlots && profileSlots.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-gray-100 dark:border-neutral-700">
-            <span className="text-[10px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
+            <span className="text-[10px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-500">
               Profiles
             </span>
             {profileSlots.slice(0, 12).map((slot, i) => {
@@ -1202,7 +1202,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
             {profileSlots.length > 12 && (
               <Link
                 href="/settings/admin/marketing-ops/coverage"
-                className="text-[10px] font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                className="text-[10px] font-medium text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200"
                 title="This PG's domain spans more profile slots than fit here — the coverage page shows them all."
               >
                 +{profileSlots.length - 12} more → Coverage
@@ -1215,7 +1215,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
         {campaign.campaign_category === 'proving_ground' && campaign.category && campaign.city && campaign.state && (
           <div id="enrich" className="mt-3 pt-3 border-t border-gray-100 dark:border-neutral-700 scroll-mt-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="text-xs text-gray-500 dark:text-gray-400">
+              <div className="text-xs text-gray-500 dark:text-gray-500">
                 {marketStatus ? (
                   <span>
                     Market enrichment:{' '}
@@ -1295,7 +1295,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                 {!copyEditing ? (
                   <>
                     <div className="flex items-center justify-between flex-wrap gap-2">
-                      <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
                         Live on public {marketStatus.categoryName || campaign.category} · {campaign.city} pages
                       </p>
                       <button
@@ -1306,19 +1306,19 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                       </button>
                     </div>
                     <div>
-                      <p className="text-[10px] text-gray-400 mb-0.5">
+                      <p className="text-[10px] text-gray-500 mb-0.5">
                         Meta title · {marketStatus.override?.metaTitle ? 'operator override' : 'composed'}
                       </p>
                       <p className="text-xs font-medium text-gray-800 dark:text-gray-200">{marketStatus.effective?.metaTitle}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-gray-400 mb-0.5">
+                      <p className="text-[10px] text-gray-500 mb-0.5">
                         Description · {marketStatus.override?.description ? 'operator override' : 'composed'}
                       </p>
                       <p className="text-xs text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{marketStatus.effective?.description}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-gray-400 mb-1">
+                      <p className="text-[10px] text-gray-500 mb-1">
                         Keywords · {marketStatus.override?.keywords ? 'operator override' : 'composed'}
                       </p>
                       <div className="flex flex-wrap gap-1">
@@ -1346,12 +1346,12 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                   </>
                 ) : (
                   <div className="space-y-3">
-                    <p className="text-[10px] text-gray-400">
+                    <p className="text-[10px] text-gray-500">
                       Blank field keeps the composed copy · tick Reset to clear an override and fall back to composed.
                     </p>
                     <div>
-                      <label className="block text-[10px] text-gray-400 mb-0.5">Composed meta title</label>
-                      <div className="p-2 bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 rounded text-xs font-mono text-gray-600 dark:text-gray-400">
+                      <label className="block text-[10px] text-gray-500 mb-0.5">Composed meta title</label>
+                      <div className="p-2 bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 rounded text-xs font-mono text-gray-600 dark:text-gray-500">
                         {marketStatus.composed?.metaTitle}
                       </div>
                     </div>
@@ -1362,16 +1362,16 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                         disabled={resetMetaTitle}
                         maxLength={70}
                         placeholder="Override meta title (≤ 70 chars)"
-                        className="flex-1 px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white disabled:bg-gray-100 dark:disabled:bg-neutral-800 disabled:text-gray-400"
+                        className="flex-1 px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white disabled:bg-gray-100 dark:disabled:bg-neutral-800 disabled:text-gray-500"
                       />
-                      <label className="inline-flex items-center gap-1 text-[10px] text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                      <label className="inline-flex items-center gap-1 text-[10px] text-gray-500 dark:text-gray-500 whitespace-nowrap">
                         <input type="checkbox" checked={resetMetaTitle} onChange={(e) => setResetMetaTitle(e.target.checked)} />
                         <RotateCcw className="w-3 h-3" /> Reset
                       </label>
                     </div>
                     <div>
-                      <label className="block text-[10px] text-gray-400 mb-0.5">Composed description</label>
-                      <div className="p-2 bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 rounded text-xs font-mono text-gray-600 dark:text-gray-400 whitespace-pre-wrap">
+                      <label className="block text-[10px] text-gray-500 mb-0.5">Composed description</label>
+                      <div className="p-2 bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 rounded text-xs font-mono text-gray-600 dark:text-gray-500 whitespace-pre-wrap">
                         {marketStatus.composed?.description}
                       </div>
                     </div>
@@ -1383,9 +1383,9 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                         disabled={resetDescription}
                         maxLength={1000}
                         placeholder="Override description (≤ 1000 chars)"
-                        className="flex-1 px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white disabled:bg-gray-100 dark:disabled:bg-neutral-800 disabled:text-gray-400"
+                        className="flex-1 px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white disabled:bg-gray-100 dark:disabled:bg-neutral-800 disabled:text-gray-500"
                       />
-                      <label className="inline-flex items-center gap-1 text-[10px] text-gray-500 dark:text-gray-400 whitespace-nowrap mt-2">
+                      <label className="inline-flex items-center gap-1 text-[10px] text-gray-500 dark:text-gray-500 whitespace-nowrap mt-2">
                         <input type="checkbox" checked={resetDescription} onChange={(e) => setResetDescription(e.target.checked)} />
                         <RotateCcw className="w-3 h-3" /> Reset
                       </label>
@@ -1396,9 +1396,9 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                         onChange={(e) => setOvKeywords(e.target.value)}
                         disabled={resetKeywords}
                         placeholder="Override keywords (comma-separated, ≤ 15)"
-                        className="flex-1 px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white disabled:bg-gray-100 dark:disabled:bg-neutral-800 disabled:text-gray-400"
+                        className="flex-1 px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white disabled:bg-gray-100 dark:disabled:bg-neutral-800 disabled:text-gray-500"
                       />
-                      <label className="inline-flex items-center gap-1 text-[10px] text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                      <label className="inline-flex items-center gap-1 text-[10px] text-gray-500 dark:text-gray-500 whitespace-nowrap">
                         <input type="checkbox" checked={resetKeywords} onChange={(e) => setResetKeywords(e.target.checked)} />
                         <RotateCcw className="w-3 h-3" /> Reset
                       </label>
@@ -1442,7 +1442,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
         {campaign.campaign_category === 'proving_ground' && (
           <div className="mt-3 pt-3 border-t border-gray-100 dark:border-neutral-700">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="text-xs text-gray-500 dark:text-gray-400">
+              <div className="text-xs text-gray-500 dark:text-gray-500">
                 Shelf sweep: enrich every category × market this proving ground covers — including prospect secondary categories and member cities.
               </div>
               <div className="flex items-center gap-2">
@@ -1516,15 +1516,15 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
               ].map(([label, val]) => (
                 <div key={label as string} className="rounded-lg bg-gray-50 dark:bg-neutral-700/30 px-2 py-2">
                   <div className="text-lg font-bold text-gray-900 dark:text-white">{val}</div>
-                  <div className="text-[10px] text-gray-500 dark:text-gray-400">{label}</div>
+                  <div className="text-[10px] text-gray-500 dark:text-gray-500">{label}</div>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-xs text-gray-400">No funnel data — link seeds via the preflight seeding step.</p>
+            <p className="text-xs text-gray-500">No funnel data — link seeds via the preflight seeding step.</p>
           )}
           {funnel && (
-            <p className="text-[10px] text-gray-400 mt-2">
+            <p className="text-[10px] text-gray-500 mt-2">
               {funnel.duplicateSeedCount} unresolved duplicate group{funnel.duplicateSeedCount !== 1 ? 's' : ''}
               {combined?.medianDaysToClaim != null && ` · median ${combined.medianDaysToClaim}d to claim`}
             </p>
@@ -1537,7 +1537,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
             <ListChecks className="w-4 h-4" /> Due today
           </h2>
           {dueToday.length === 0 ? (
-            <p className="text-xs text-gray-400">Nothing due — promote prospects to listings (preflight step 2) to populate the worklist.</p>
+            <p className="text-xs text-gray-500">Nothing due — promote prospects to listings (preflight step 2) to populate the worklist.</p>
           ) : (
             <ul className="space-y-1.5">
               {dueToday.map((e) => {
@@ -1547,7 +1547,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                     <Link href="/settings/admin/marketing-ops/queue" className="text-gray-800 dark:text-gray-200 hover:underline">
                       {e.title || e.business_name || 'prospect'}
                     </Link>
-                    <span className={`text-[10px] ${due ? 'text-amber-600 dark:text-amber-400 font-semibold' : 'text-gray-400'}`}>
+                    <span className={`text-[10px] ${due ? 'text-amber-600 dark:text-amber-400 font-semibold' : 'text-gray-500'}`}>
                       {due ? '● due now' : e.status}
                     </span>
                   </li>
@@ -1569,7 +1569,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
           <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
             <h2 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
               <GitBranch className="w-4 h-4" /> Prospect pipeline
-              <span className="text-[10px] font-normal text-gray-400">
+              <span className="text-[10px] font-normal text-gray-500">
                 {stageDist.totalInPipeline} business campaign{stageDist.totalInPipeline !== 1 ? 's' : ''} in the tree
               </span>
             </h2>
@@ -1581,7 +1581,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
             </Link>
           </div>
           {Object.keys(stageDist.byStage).length === 0 ? (
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-gray-500">
               No graduated campaigns yet — promote prospects to the queue in the Promote to listings tab, then graduate
               them to business campaigns.
             </p>
@@ -1603,7 +1603,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
               ))}
             </div>
           )}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 pt-3 border-t border-gray-100 dark:border-neutral-700 text-[10px] text-gray-500 dark:text-gray-400">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 pt-3 border-t border-gray-100 dark:border-neutral-700 text-[10px] text-gray-500 dark:text-gray-500">
             <span>{stageDist.stillInQueue} still in queue</span>
             <span title="Queue prospects with a minted directory seed (queue.seed_id) but no business campaign yet — pre-graduation seeding is distinct from the campaign 'seed' stage">
               · {stageDist.seededPreGraduation} seeded pre-graduation
@@ -1639,12 +1639,12 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
             className={`px-4 py-2 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
               tab === t.key
                 ? 'border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400'
-                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200'
             }`}
           >
             {t.label}
             {t.count > 0 && (
-              <span className={`ml-1.5 text-xs ${t.warn ? 'text-amber-600 dark:text-amber-400' : 'text-gray-400'}`}>({t.count})</span>
+              <span className={`ml-1.5 text-xs ${t.warn ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500'}`}>({t.count})</span>
             )}
           </button>
         ))}
@@ -1683,7 +1683,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
               {dupGroups.map((g) => (
                 <li key={g.seedIds.join(',')} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/10 px-3 py-2">
                   <div className="text-xs text-gray-700 dark:text-gray-300">
-                    <span className="font-mono text-[10px] uppercase text-gray-400 mr-2">{g.matchKey}</span>
+                    <span className="font-mono text-[10px] uppercase text-gray-500 mr-2">{g.matchKey}</span>
                     {g.names.join('  ↔  ')}
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -1725,7 +1725,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
             <h2 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
               <MapPin className="w-4 h-4" /> Promote to listings — partial (preflight step 2)
             </h2>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 -mt-0.5 mb-1">
+            <p className="text-[11px] text-gray-500 dark:text-gray-500 -mt-0.5 mb-1">
               Sequence: partial promote → draft seeds → QA + enrich (Enrich button / seed cleanup page) → full promote (publish) → live listing.
             </p>
             <div className="flex items-center gap-2">
@@ -1770,19 +1770,19 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
               })()}
             </div>
           </div>
-          <p className="text-[10px] text-gray-400 mb-2">
+          <p className="text-[10px] text-gray-500 mb-2">
             Creates + publishes a directory listing per selected prospect, links it to its discovery campaign, and mints a claim token.
             Audit-backed prospects are pre-checked — a business audit per prospect makes richer seed data. Hold-priority prospects stay
             unchecked until an analyst's hold is resolved; dismiss removes a prospect from the list entirely.
           </p>
           {promoteEntries.length === 0 ? (
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-gray-500">
               No workable prospects yet — queue businesses from the Discovery prospects tab, then promote selectively
               here.
             </p>
           ) : (
             <>
-              <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-2">
+              <p className="text-[10px] text-gray-500 dark:text-gray-500 mb-2">
                 {promoteEntries.filter((e) => e.campaign_has_business_audit === true).length} of {promoteEntries.length} prospects have a
                 business audit
                 {promoteEntries.some((e) => !e.seed_id && e.campaign_has_business_audit !== true) && (
@@ -1824,7 +1824,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                           onChange={() => togglePromote(e.id)}
                           className="h-3.5 w-3.5 rounded border-gray-300 text-violet-600 focus:ring-violet-500 disabled:opacity-50"
                         />
-                        <span className={`truncate font-medium ${promoted ? 'text-gray-400 line-through' : 'text-gray-800 dark:text-gray-200'}`}>
+                        <span className={`truncate font-medium ${promoted ? 'text-gray-500 line-through' : 'text-gray-800 dark:text-gray-200'}`}>
                           {e.business_name || e.title || e.id}
                         </span>
                         {e.verification && <VerificationBadge verification={e.verification} />}
@@ -1845,7 +1845,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                           </span>
                         )}
                         {isHold && !promoted && (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-700 flex-shrink-0">
+                          <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-500 border border-gray-200 dark:border-gray-700 flex-shrink-0">
                             <AlertTriangle className="w-2.5 h-2.5" /> hold
                           </span>
                         )}
@@ -1855,7 +1855,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                           </span>
                         )}
                       </label>
-                      <span className="text-[10px] text-gray-400 flex flex-wrap items-center gap-1.5 w-full sm:w-auto sm:ml-auto">
+                      <span className="text-[10px] text-gray-500 flex flex-wrap items-center gap-1.5 w-full sm:w-auto sm:ml-auto">
                         {dismissId === e.id ? (
                           <>
                             <select
@@ -1879,7 +1879,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                             </button>
                             <button
                               onClick={() => setDismissId(null)}
-                              className="text-[10px] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                              className="text-[10px] text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"
                             >
                               cancel
                             </button>
@@ -1953,7 +1953,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                                 <button
                                   onClick={() => setDeleteSeedTarget({ id: e.id, seedId: e.seed_id!, name: e.business_name || e.title || e.id })}
                                   disabled={promoteBusy || dismissBusy || deleteSeedBusy}
-                                  className="text-gray-400 hover:text-red-600 disabled:opacity-50"
+                                  className="text-gray-500 hover:text-red-600 disabled:opacity-50"
                                   title="Delete this seed — permanently removes the listing and its tenant; the prospect returns to the promote list"
                                 >
                                   <Trash2 className="w-3 h-3" />
@@ -1967,7 +1967,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                                 className={`text-[10px] px-1.5 py-0.5 rounded border disabled:opacity-50 ${
                                   e.priority === 'high'
                                     ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-800'
-                                    : 'bg-gray-50 text-gray-500 border-gray-200 dark:bg-neutral-700/40 dark:text-gray-400 dark:border-neutral-600'
+                                    : 'bg-gray-50 text-gray-500 border-gray-200 dark:bg-neutral-700/40 dark:text-gray-500 dark:border-neutral-600'
                                 }`}
                                 title={e.priority === 'high'
                                   ? 'High priority — works first, top of this list. Click to lower.'
@@ -1984,7 +1984,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                               <button
                                 onClick={() => { setDismissId(e.id); setDismissReason('bad_fit'); }}
                                 disabled={promoteBusy || dismissBusy}
-                                className="text-[10px] text-gray-400 hover:text-red-600 disabled:opacity-50"
+                                className="text-[10px] text-gray-500 hover:text-red-600 disabled:opacity-50"
                                 title="Dismiss this prospect — removes it from the promote list and the worklist (viewable under 'dismissed' on the queue page)"
                               >
                                 dismiss
@@ -2067,10 +2067,10 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                     }`}>
                       {c.scope === 'intelligence' ? 'intelligence' : c.scope === 'business' ? 'business' : 'enrichment'}
                     </span>
-                    <span className="text-[10px] text-gray-400">{c.stage}</span>
+                    <span className="text-[10px] text-gray-500">{c.stage}</span>
                     <button
                       onClick={() => handleDetach(c.id)}
-                      className="text-[10px] text-gray-400 hover:text-red-600"
+                      className="text-[10px] text-gray-500 hover:text-red-600"
                       title="Detach from this proving ground (breadcrumbs only)"
                     >
                       detach
@@ -2123,17 +2123,17 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
             </button>
           </div>
           {children.length === 0 ? (
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-gray-500">
               No intelligence campaigns attached — attach a discovery campaign above, then load its prospects here.
             </p>
           ) : prospectsLoading ? (
-            <p className="text-xs text-gray-400 flex items-center gap-2">
+            <p className="text-xs text-gray-500 flex items-center gap-2">
               <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading businesses from the attached discovery campaign{children.length !== 1 ? 's' : ''}…
             </p>
           ) : prospectsError ? (
             <p className="text-xs text-amber-600 dark:text-amber-400">{prospectsError}</p>
           ) : discoveryAudits.length === 0 ? (
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-gray-500">
               Click "Load prospects" to pull the businesses the attached discovery campaign{children.length !== 1 ? 's' : ''} found into this panel.
             </p>
           ) : (
@@ -2141,7 +2141,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
               {latestDiscoveryRuns.map(({ childId, childTitle, audit }) => (
                 <div key={audit.id}>
                   {latestDiscoveryRuns.length > 1 && (
-                    <p className="text-[10px] text-gray-400 mb-1">
+                    <p className="text-[10px] text-gray-500 mb-1">
                       from{' '}
                       <Link href={`/settings/admin/marketing-ops/campaigns/${childId}`} className="text-blue-600 dark:text-blue-400 hover:underline">
                         {childTitle}
@@ -2176,7 +2176,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
               links. This cannot be undone.
             </p>
             <p className="mt-2 text-sm font-medium text-gray-900 dark:text-white">{deleteSeedTarget.name}</p>
-            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p className="mt-1 text-xs text-gray-500 dark:text-gray-500">
               The prospect returns to the promote list un-promoted.
             </p>
             <div className="mt-6 flex justify-end gap-2">
@@ -2214,7 +2214,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
         <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-1">
           Sentiment flow
         </h2>
-        <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-3">
+        <p className="text-[10px] text-gray-500 dark:text-gray-500 mb-3">
           Establish location and category sentiments before auditing seeds. The business audit consumes both to gain market awareness.
         </p>
         <div className="flex items-stretch gap-2">
@@ -2237,14 +2237,14 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                   {locDone
                     ? <CheckCircle2 className="w-3.5 h-3.5 text-green-600 dark:text-green-400" />
                     : <Circle className="w-3.5 h-3.5 text-amber-500" />}
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500">
                     1 · Location
                   </span>
                 </div>
                 <p className="text-xs font-medium text-gray-800 dark:text-gray-200 mb-0.5">
                   Location enrichment
                 </p>
-                <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-1">
+                <p className="text-[10px] text-gray-500 dark:text-gray-500 mb-1">
                   Persists location sentiment (city context)
                 </p>
                 {loc ? (
@@ -2290,14 +2290,14 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                   {catDone
                     ? <CheckCircle2 className="w-3.5 h-3.5 text-green-600 dark:text-green-400" />
                     : <Circle className="w-3.5 h-3.5 text-amber-500" />}
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500">
                     2 · Category
                   </span>
                 </div>
                 <p className="text-xs font-medium text-gray-800 dark:text-gray-200 mb-0.5">
                   Category enrichment
                 </p>
-                <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-1">
+                <p className="text-[10px] text-gray-500 dark:text-gray-500 mb-1">
                   Persists category sentiment (category context)
                 </p>
                 {cat ? (
@@ -2348,14 +2348,14 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                       ? <CheckCircle2 className="w-3.5 h-3.5 text-green-600 dark:text-green-400" />
                       : <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
                     : <Circle className="w-3.5 h-3.5 text-gray-300 dark:text-gray-600" />}
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500">
                     3 · Seed audit
                   </span>
                 </div>
                 <p className="text-xs font-medium text-gray-800 dark:text-gray-200 mb-0.5">
                   Business audit
                 </p>
-                <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-1">
+                <p className="text-[10px] text-gray-500 dark:text-gray-500 mb-1">
                   Consumes both sentiments {biz && !hasContext && <span className="text-amber-600 dark:text-amber-400">· context incomplete</span>}
                 </p>
                 {biz ? (
@@ -2366,7 +2366,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                     {biz.stage} →
                   </Link>
                 ) : (
-                  <span className="text-[10px] text-gray-400">
+                  <span className="text-[10px] text-gray-500">
                     {hasContext ? 'attach a business campaign' : 'awaiting stages 1-2'}
                   </span>
                 )}
@@ -2430,11 +2430,11 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                 {gapBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Append'}
               </button>
             </div>
-            <p className="text-[10px] text-gray-400">Append-only — corrections are new entries, not edits.</p>
+            <p className="text-[10px] text-gray-500">Append-only — corrections are new entries, not edits.</p>
           </div>
         )}
         {(!campaign.gap_log || campaign.gap_log.length === 0) ? (
-          <p className="text-xs text-gray-400">No gaps logged — unverifiable fields and missing data land here during the run.</p>
+          <p className="text-xs text-gray-500">No gaps logged — unverifiable fields and missing data land here during the run.</p>
         ) : (
           <ul className="space-y-1.5">
             {[...campaign.gap_log].reverse().map((g, i) => (
@@ -2443,9 +2443,9 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                   g.severity === 'critical' ? 'bg-red-500' : g.severity === 'important' ? 'bg-amber-500' : 'bg-gray-400'
                 }`} />
                 <span>
-                  <span className="text-gray-400">{new Date(g.timestamp).toLocaleDateString()}</span>
+                  <span className="text-gray-500">{new Date(g.timestamp).toLocaleDateString()}</span>
                   {' '}<span className="font-medium">[{g.field}]</span> {g.description}
-                  <span className="text-gray-400"> — {g.resolver}</span>
+                  <span className="text-gray-500"> — {g.resolver}</span>
                 </span>
               </li>
             ))}

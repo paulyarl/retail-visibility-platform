@@ -79,7 +79,7 @@ export default function SplitTestsClient() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
+        <RefreshCw className="w-8 h-8 animate-spin text-gray-500" />
       </div>
     );
   }
@@ -97,7 +97,7 @@ export default function SplitTestsClient() {
       <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-8 text-center">
         <FlaskConical className="w-12 h-12 mx-auto text-gray-300 dark:text-gray-600 mb-3" />
         <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">No split-test data yet</h3>
-        <p className="text-xs text-gray-500 dark:text-gray-400 max-w-md mx-auto">
+        <p className="text-xs text-gray-500 dark:text-gray-500 max-w-md mx-auto">
           Generate openers with a close variant selected in the{' '}
           <Link href="/settings/admin/marketing-ops/openers" className="text-blue-600 dark:text-blue-400 underline">
             Opener Workspace
@@ -145,20 +145,20 @@ export default function SplitTestsClient() {
       {/* ─── Totals bar ─────────────────────────────────────────────── */}
       <div className="flex items-center gap-6 text-sm">
         <div className="flex items-center gap-2">
-          <Mail className="w-4 h-4 text-gray-400" />
-          <span className="text-gray-500 dark:text-gray-400">Openers:</span>
+          <Mail className="w-4 h-4 text-gray-500" />
+          <span className="text-gray-500 dark:text-gray-500">Openers:</span>
           <span className="font-semibold text-gray-700 dark:text-gray-300">{totals.openers}</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-gray-500 dark:text-gray-400">Sent:</span>
+          <span className="text-gray-500 dark:text-gray-500">Sent:</span>
           <span className="font-semibold text-gray-700 dark:text-gray-300">{totals.sent}</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-gray-500 dark:text-gray-400">Replies:</span>
+          <span className="text-gray-500 dark:text-gray-500">Replies:</span>
           <span className="font-semibold text-gray-700 dark:text-gray-300">{totals.replies}</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-gray-500 dark:text-gray-400">Overall reply rate:</span>
+          <span className="text-gray-500 dark:text-gray-500">Overall reply rate:</span>
           <span className="font-semibold text-blue-600 dark:text-blue-400">{formatPct(totals.replyRate)}</span>
         </div>
       </div>
@@ -192,23 +192,23 @@ export default function SplitTestsClient() {
               {/* Key metrics */}
               <div className="grid grid-cols-2 gap-3 mb-4">
                 <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">Openers generated</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-500">Openers generated</p>
                   <p className="text-lg font-bold text-gray-700 dark:text-gray-300">{cohort.openers}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">Campaigns sent</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-500">Campaigns sent</p>
                   <p className="text-lg font-bold text-gray-700 dark:text-gray-300">{cohort.sent}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">Replies</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-500">Replies</p>
                   <p className="text-lg font-bold text-gray-700 dark:text-gray-300">{cohort.replies}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">Reply rate</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-500">Reply rate</p>
                   <p className={`text-lg font-bold ${
                     cohort.replyRate > 0
                       ? 'text-blue-600 dark:text-blue-400'
-                      : 'text-gray-400'
+                      : 'text-gray-500'
                   }`}>
                     {formatPct(cohort.replyRate)}
                   </p>
@@ -218,13 +218,13 @@ export default function SplitTestsClient() {
               {/* Outcome breakdown */}
               {Object.keys(cohort.outcomeBreakdown).length > 0 && (
                 <div className="mb-4">
-                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">Outcome breakdown</p>
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-500 mb-1.5">Outcome breakdown</p>
                   <div className="space-y-1">
                     {Object.entries(cohort.outcomeBreakdown)
                       .sort(([, a], [, b]) => b - a)
                       .map(([outcome, count]) => (
                         <div key={outcome} className="flex items-center justify-between text-xs">
-                          <span className="text-gray-600 dark:text-gray-400">
+                          <span className="text-gray-600 dark:text-gray-500">
                             {OUTCOME_LABELS[outcome] ?? outcome}
                           </span>
                           <span className="font-medium text-gray-700 dark:text-gray-300">{count}</span>
@@ -291,11 +291,11 @@ function CampaignRow({ row }: { row: SplitTestCampaignRow }) {
               <XCircle className="w-3.5 h-3.5 text-gray-300 dark:text-gray-600" />
             )
           ) : (
-            <span className="text-xs text-gray-400">unsent</span>
+            <span className="text-xs text-gray-500">unsent</span>
           )}
         </div>
       </div>
-      <div className="flex items-center gap-2 mt-1 text-xs text-gray-500 dark:text-gray-400">
+      <div className="flex items-center gap-2 mt-1 text-xs text-gray-500 dark:text-gray-500">
         <span className="capitalize">{row.stage.replace(/_/g, ' ')}</span>
         {row.city && <span>· {row.city}</span>}
         {row.latest_outcome && (

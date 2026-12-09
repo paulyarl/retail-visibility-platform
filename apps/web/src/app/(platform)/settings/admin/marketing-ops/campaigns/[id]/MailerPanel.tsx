@@ -291,7 +291,7 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
       </div>
 
       {!mailerAllowed ? (
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-gray-500">
           The postcard mailer is available for business-scope campaigns at the seek, seed, or
           preview_built stage.
         </p>
@@ -314,7 +314,7 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
               ))}
             </select>
             {isGalleryDestination && galleryMintEligible && galleryOptionHint && (
-              <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-400">
+              <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-500">
                 {galleryOptionHint}
               </p>
             )}
@@ -385,12 +385,12 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
                 </div>
               )}
             </div>
-            <p className="text-xs font-mono text-gray-600 dark:text-gray-400 break-all bg-gray-50 dark:bg-neutral-900 rounded px-2 py-1.5">
+            <p className="text-xs font-mono text-gray-600 dark:text-gray-500 break-all bg-gray-50 dark:bg-neutral-900 rounded px-2 py-1.5">
               {resolvedTarget?.qrUrl ??
                 'Resolve the QR target to see what the code will encode.'}
             </p>
             {resolvedTarget?.qrDestination === 'none' && (
-              <p className="text-[11px] text-gray-500 dark:text-gray-400">
+              <p className="text-[11px] text-gray-500 dark:text-gray-500">
                 Auto found no claim, portal, or gallery link for this campaign, so the code encodes
                 the platform home page. Pick a destination above to override it.
               </p>
@@ -424,7 +424,7 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
                   Reset to plain QR
                 </button>
               ) : (
-                <span className="text-[11px] text-gray-400">
+                <span className="text-[11px] text-gray-500">
                   Optional — a plain QR is used if skipped
                 </span>
               )}
@@ -444,7 +444,7 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
               className={`px-3 py-1.5 text-xs font-medium rounded-md border ${
                 mailerMode === 'ai'
                   ? 'bg-blue-50 border-blue-500 text-blue-700 dark:bg-blue-900/20 dark:border-blue-600 dark:text-blue-300'
-                  : 'border-gray-300 text-gray-600 dark:border-neutral-600 dark:text-gray-400'
+                  : 'border-gray-300 text-gray-600 dark:border-neutral-600 dark:text-gray-500'
               }`}
             >
               Generate with AI
@@ -454,7 +454,7 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
               className={`px-3 py-1.5 text-xs font-medium rounded-md border ${
                 mailerMode === 'import'
                   ? 'bg-blue-50 border-blue-500 text-blue-700 dark:bg-blue-900/20 dark:border-blue-600 dark:text-blue-300'
-                  : 'border-gray-300 text-gray-600 dark:border-neutral-600 dark:text-gray-400'
+                  : 'border-gray-300 text-gray-600 dark:border-neutral-600 dark:text-gray-500'
               }`}
             >
               Import copy
@@ -463,7 +463,7 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
 
           {mailerMode === 'ai' ? (
             <div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+              <p className="text-xs text-gray-500 dark:text-gray-500 mb-2">
                 Runs triage archetype resolution + AI copy generation.
               </p>
               <button
@@ -477,7 +477,7 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-gray-500 dark:text-gray-500">
                 Paste a headline and body. To resolve the prompt for an external AI, use the{' '}
                 <Link
                   href={`/settings/admin/marketing-ops/openers?campaign=${campaignId}`}
@@ -526,7 +526,7 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
 
       <div className="mt-5 rounded-lg border border-gray-200 dark:border-neutral-700 p-4">
         <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Confirm page (act 2)</h4>
-        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+        <p className="mt-1 text-xs text-gray-500 dark:text-gray-500">
           Names the desk-picked fact and leads onward to the gallery. The token is the
           destination for the act-2 postcard QR; the fact is stored on the token so the
           printed card and the page cannot drift.

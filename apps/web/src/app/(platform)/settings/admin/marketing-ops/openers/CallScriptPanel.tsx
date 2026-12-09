@@ -267,7 +267,7 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
   if (!campaignPhone) {
     return (
       <div className="rounded-lg border border-gray-200 bg-gray-50 p-6 text-center dark:border-gray-700 dark:bg-gray-800">
-        <p className="text-sm text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-gray-500 dark:text-gray-500">
           No phone number on campaign. Add one in Business Contact Details to enable the Call Script.
         </p>
       </div>
@@ -283,7 +283,7 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
           className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
             scriptKind === k
               ? 'bg-blue-600 text-white dark:bg-blue-500'
-              : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200'
+              : 'text-gray-600 hover:text-gray-900 dark:text-gray-500 dark:hover:text-gray-200'
           }`}
         >
           {k === 'pitch' ? 'Pitch call' : 'Recon call'}
@@ -327,7 +327,7 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
       <div className="space-y-6">
         <div className="flex items-center justify-between gap-3">
           {kindSwitcher}
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-gray-500 dark:text-gray-500">
             Recon maps authority — the reveal is spent only on the owner (§3.1).
           </p>
         </div>
@@ -336,7 +336,7 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
         <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Number to dial</span>
+              <span className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-500">Number to dial</span>
               <button
                 onClick={() => rc.phone && handleCopy(rc.phone, 'phone')}
                 className="font-mono text-lg font-semibold text-gray-900 hover:text-blue-600 dark:text-gray-100 dark:hover:text-blue-400"
@@ -350,21 +350,21 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
                   Owner reached
                 </span>
               ) : (
-                <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+                <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-500">
                   Owner unreachable
                 </span>
               )}
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
               <div>
-                <span className="text-gray-500 dark:text-gray-400">Owner on file: </span>
+                <span className="text-gray-500 dark:text-gray-500">Owner on file: </span>
                 <span className="font-medium text-gray-900 dark:text-gray-100">
                   {rc.owner_name ?? 'Unknown'}
                 </span>
               </div>
               {rc.recon_completed_at && (
                 <div>
-                  <span className="text-gray-500 dark:text-gray-400">Recon last run: </span>
+                  <span className="text-gray-500 dark:text-gray-500">Recon last run: </span>
                   <span className="font-medium text-gray-900 dark:text-gray-100">
                     {new Date(rc.recon_completed_at).toLocaleDateString()}
                   </span>
@@ -373,7 +373,7 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
             </div>
             {rc.gallery_short_url && (
               <div className="text-sm">
-                <span className="text-gray-500 dark:text-gray-400">Gallery link: </span>
+                <span className="text-gray-500 dark:text-gray-500">Gallery link: </span>
                 <span className="font-mono text-blue-600 dark:text-blue-400">{rc.gallery_short_url}</span>
               </div>
             )}
@@ -389,7 +389,7 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
             </button>
           </div>
           <p className="text-sm text-gray-700 dark:text-gray-300">{rs.open}</p>
-          <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+          <p className="mt-2 text-xs text-gray-500 dark:text-gray-500">
             No finding, no pitch — the stated purpose is listing verification, which is true.
           </p>
         </div>
@@ -407,8 +407,8 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
             {rs.authority_branches.map((b, i) => (
               <div key={i} className="flex items-start gap-2 text-xs">
                 <span className="shrink-0 font-medium text-gray-700 dark:text-gray-300">{b.answer}</span>
-                <span className="text-gray-400">→</span>
-                <span className="text-gray-500 dark:text-gray-400">{b.path}</span>
+                <span className="text-gray-500">→</span>
+                <span className="text-gray-500 dark:text-gray-500">{b.path}</span>
               </div>
             ))}
           </div>
@@ -417,7 +417,7 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
         {/* Stage 3 — Intel asks, gap-labeled */}
         <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
           <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Stage 3 — Intel asks (pick at most 3)</h4>
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-500">
             Prioritize unknown fields — obtained intel is labeled so nothing gets re-asked.
           </p>
           <div className="mt-3 space-y-2">
@@ -432,17 +432,17 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className={`text-[10px] font-medium uppercase tracking-wide ${
-                    a.known ? 'text-gray-400' : 'text-blue-600 dark:text-blue-400'
+                    a.known ? 'text-gray-500' : 'text-blue-600 dark:text-blue-400'
                   }`}>
                     {a.known ? 'obtained — skip' : 'unknown — ask this'}
                   </span>
-                  <span className="text-[10px] text-gray-400">{a.note}</span>
+                  <span className="text-[10px] text-gray-500">{a.note}</span>
                 </div>
-                <p className={`mt-1 text-sm ${a.known ? 'text-gray-400 dark:text-gray-500' : 'text-gray-700 dark:text-gray-300'}`}>
+                <p className={`mt-1 text-sm ${a.known ? 'text-gray-500 dark:text-gray-500' : 'text-gray-700 dark:text-gray-300'}`}>
                   {a.ask}
                 </p>
                 {a.known && a.current_value && (
-                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">On file: {a.current_value}</p>
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-500">On file: {a.current_value}</p>
                 )}
               </div>
             ))}
@@ -482,10 +482,10 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
                   className="flex w-full items-center justify-between py-2 text-left"
                 >
                   <span className="text-sm font-medium text-gray-900 dark:text-gray-100">{obj.objection}</span>
-                  <span className="text-gray-400">{expandedObjection === idx ? '−' : '+'}</span>
+                  <span className="text-gray-500">{expandedObjection === idx ? '−' : '+'}</span>
                 </button>
                 {expandedObjection === idx && (
-                  <p className="pb-3 text-sm text-gray-600 dark:text-gray-400">{obj.response}</p>
+                  <p className="pb-3 text-sm text-gray-600 dark:text-gray-500">{obj.response}</p>
                 )}
               </div>
             ))}
@@ -589,7 +589,7 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
                   <span className="font-medium">Transition:</span> {anchor.recommended_transition}
                 </p>
               )}
-              <p className="text-xs text-gray-500 dark:text-gray-400">{anchor.operator_thesis}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-500">{anchor.operator_thesis}</p>
             </div>
           )}
         </div>
@@ -653,12 +653,12 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
             {(showFullLog ? recentLog : recentLog.slice(0, 5)).map((entry) => (
               <div key={entry.id} className="flex items-start gap-3 rounded border border-gray-100 p-2 dark:border-gray-800">
                 <div className="flex-shrink-0 mt-0.5">
-                  {entry.contact_channel === 'phone' && <Phone className="w-4 h-4 text-gray-400" />}
-                  {entry.contact_channel === 'email' && <Mail className="w-4 h-4 text-gray-400" />}
-                  {entry.contact_channel === 'website' && <Globe className="w-4 h-4 text-gray-400" />}
-                  {entry.contact_channel === 'social' && <Share2 className="w-4 h-4 text-gray-400" />}
-                  {entry.contact_channel === 'in_person' && <MapPin className="w-4 h-4 text-gray-400" />}
-                  {(entry.contact_channel === 'other' || !entry.contact_channel) && <Calendar className="w-4 h-4 text-gray-400" />}
+                  {entry.contact_channel === 'phone' && <Phone className="w-4 h-4 text-gray-500" />}
+                  {entry.contact_channel === 'email' && <Mail className="w-4 h-4 text-gray-500" />}
+                  {entry.contact_channel === 'website' && <Globe className="w-4 h-4 text-gray-500" />}
+                  {entry.contact_channel === 'social' && <Share2 className="w-4 h-4 text-gray-500" />}
+                  {entry.contact_channel === 'in_person' && <MapPin className="w-4 h-4 text-gray-500" />}
+                  {(entry.contact_channel === 'other' || !entry.contact_channel) && <Calendar className="w-4 h-4 text-gray-500" />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -668,10 +668,10 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
                     <span className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-medium ${OUTCOME_COLORS[entry.outcome] ?? OUTCOME_COLORS.other}`}>
                       {OUTCOME_LABELS[entry.outcome] ?? entry.outcome}
                     </span>
-                    <span className="text-[10px] text-gray-400 uppercase">{entry.contact_channel}</span>
+                    <span className="text-[10px] text-gray-500 uppercase">{entry.contact_channel}</span>
                   </div>
                   {entry.notes && (
-                    <p className="mt-0.5 text-xs text-gray-600 dark:text-gray-400 line-clamp-2">{entry.notes}</p>
+                    <p className="mt-0.5 text-xs text-gray-600 dark:text-gray-500 line-clamp-2">{entry.notes}</p>
                   )}
                 </div>
               </div>
@@ -685,7 +685,7 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
         <div className="flex items-start justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Number to dial</span>
+              <span className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-500">Number to dial</span>
               <button
                 onClick={() => handleCopy(callContext.phone, 'phone')}
                 className="font-mono text-lg font-semibold text-gray-900 hover:text-blue-600 dark:text-gray-100 dark:hover:text-blue-400"
@@ -702,7 +702,7 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
               <div>
-                <span className="text-gray-500 dark:text-gray-400">Ask for: </span>
+                <span className="text-gray-500 dark:text-gray-500">Ask for: </span>
                 <span className="font-medium text-gray-900 dark:text-gray-100">
                   {callContext.owner_name ?? 'Unknown — ask "Am I speaking with the owner or manager?"'}
                 </span>
@@ -712,20 +712,20 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
                       ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
                       : callContext.owner_name_confidence === 'inferred_low_risk'
                         ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
-                        : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400'
+                        : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-500'
                   }`}>
                     {callContext.owner_name_confidence}
                   </span>
                 )}
               </div>
               <div>
-                <span className="text-gray-500 dark:text-gray-400">Team: </span>
+                <span className="text-gray-500 dark:text-gray-500">Team: </span>
                 <span className="font-medium text-gray-900 dark:text-gray-100">{callContext.team_signal}</span>
               </div>
             </div>
             {callContext.gallery_short_url && (
               <div className="text-sm">
-                <span className="text-gray-500 dark:text-gray-400">SMS gallery link: </span>
+                <span className="text-gray-500 dark:text-gray-500">SMS gallery link: </span>
                 <span className="font-mono text-blue-600 dark:text-blue-400">{callContext.gallery_short_url}</span>
               </div>
             )}
@@ -751,7 +751,7 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono text-gray-400">#{hook.rank}</span>
+                  <span className="text-xs font-mono text-gray-500">#{hook.rank}</span>
                   <span className="text-sm font-medium text-gray-900 dark:text-gray-100">{hook.label}</span>
                 </div>
                 {hook.matchedSignals.length > 0 && (
@@ -801,7 +801,7 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
           <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
             Benefits — what the owner gets back
           </h3>
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-500">
             From the business audit — the upside lines for &quot;what&apos;s in it for me?&quot;
           </p>
           <ul className="mt-3 space-y-1.5">
@@ -824,7 +824,7 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
           <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
             Platform priority — where this category&apos;s customers look
           </h3>
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-500">
             Measured category intelligence, ranked by customer attention × this business&apos;s gap.
             Cite the top platform{platformPriorities.length > 1 ? 's' : ''} as fact; keep the numbers to yourself.
           </p>
@@ -843,12 +843,12 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
                       lead
                     </span>
                   )}
-                  <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">
+                  <span className="ml-2 text-xs text-gray-500 dark:text-gray-500">
                     weight {p.signal_weight.toFixed(2)} · gap {p.gap_severity.toFixed(1)}
                     {p.scope ? ` · ${p.scope}` : ''}
                   </span>
                   {p.basis && (
-                    <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{p.basis}</p>
+                    <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-500">{p.basis}</p>
                   )}
                 </div>
               </li>
@@ -890,7 +890,7 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
                 {previewCopied ? 'Copied!' : 'Copy link'}
               </button>
               {previewStatus.preview.expiresAt && (
-                <span className="inline-flex items-center gap-1 text-gray-600 dark:text-gray-400">
+                <span className="inline-flex items-center gap-1 text-gray-600 dark:text-gray-500">
                   <Clock className="w-3 h-3" />
                   {Math.max(0, Math.ceil((new Date(previewStatus.preview.expiresAt).getTime() - Date.now()) / 86400000))}d left
                 </span>
@@ -905,7 +905,7 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
             </div>
           ) : (
             <div className="flex items-center gap-3">
-              <p className="text-xs text-gray-600 dark:text-gray-400 flex-1">
+              <p className="text-xs text-gray-600 dark:text-gray-500 flex-1">
                 Build a live sample storefront from the linked seed as proof-of-work for the website-gap fix.
               </p>
               <button
@@ -942,11 +942,11 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
             <p className="text-sm text-gray-700 dark:text-gray-300">{stage.text}</p>
             {stage.name === 'ask' && (
               <div className="mt-2 border-t border-gray-100 pt-2 dark:border-gray-800">
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-gray-500 dark:text-gray-500">
                   <span className="font-medium">If they decline email:</span> {stages.ask_decline_fallback}
                 </p>
                 {callContext.gallery_short_url && (
-                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-500">
                     <span className="font-medium">SMS fallback:</span> Text the diagnostic link: <span className="font-mono text-blue-600 dark:text-blue-400">{callContext.gallery_short_url}</span>
                   </p>
                 )}
@@ -967,10 +967,10 @@ export default function CallScriptPanel({ campaignId, campaignPhone, onLogCall }
                 className="flex w-full items-center justify-between py-2 text-left"
               >
                 <span className="text-sm font-medium text-gray-900 dark:text-gray-100">{obj.objection}</span>
-                <span className="text-gray-400">{expandedObjection === idx ? '−' : '+'}</span>
+                <span className="text-gray-500">{expandedObjection === idx ? '−' : '+'}</span>
               </button>
               {expandedObjection === idx && (
-                <p className="pb-3 text-sm text-gray-600 dark:text-gray-400">{obj.response}</p>
+                <p className="pb-3 text-sm text-gray-600 dark:text-gray-500">{obj.response}</p>
               )}
             </div>
           ))}

@@ -374,7 +374,7 @@ export default function ManualScriptPanel({ campaignId, onPromoted }: ManualScri
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <RefreshCw className="w-6 h-6 animate-spin text-gray-400" />
+        <RefreshCw className="w-6 h-6 animate-spin text-gray-500" />
       </div>
     );
   }
@@ -459,7 +459,7 @@ export default function ManualScriptPanel({ campaignId, onPromoted }: ManualScri
                 Custom{template.status === 'archived' ? ' · archived' : ''}
               </span>
             )}
-            <p className="text-xs text-gray-500 dark:text-gray-400">{template.description}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-500">{template.description}</p>
           </div>
         )}
         {templateSavedMsg && (
@@ -494,7 +494,7 @@ export default function ManualScriptPanel({ campaignId, onPromoted }: ManualScri
           <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5 space-y-4">
             <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Play fields</h2>
             <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Title</label>
+              <label className="block text-xs font-medium text-gray-600 dark:text-gray-500 mb-1">Title</label>
               <input
                 type="text"
                 value={title}
@@ -505,7 +505,7 @@ export default function ManualScriptPanel({ campaignId, onPromoted }: ManualScri
             {template.fields.map((f) => (
               <div key={f.key}>
                 <div className="flex items-center gap-2 mb-1">
-                  <label htmlFor={`manual-field-${f.key}`} className="text-xs font-medium text-gray-600 dark:text-gray-400">{f.label}</label>
+                  <label htmlFor={`manual-field-${f.key}`} className="text-xs font-medium text-gray-600 dark:text-gray-500">{f.label}</label>
                   <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${ROLE_BADGES[f.role].classes}`}>
                     {ROLE_BADGES[f.role].label}
                   </span>
@@ -536,8 +536,8 @@ export default function ManualScriptPanel({ campaignId, onPromoted }: ManualScri
           {/* Script body + resolved preview */}
           <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5 space-y-4">
             <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                Script body <span className="font-normal text-gray-400">({'{{business}}'} {'{{category}}'} {'{{claim_url}}'} and field keys merge at read)</span>
+              <label className="block text-xs font-medium text-gray-600 dark:text-gray-500 mb-1">
+                Script body <span className="font-normal text-gray-500">({'{{business}}'} {'{{category}}'} {'{{claim_url}}'} and field keys merge at read)</span>
               </label>
               <textarea
                 value={scriptBody}
@@ -548,8 +548,8 @@ export default function ManualScriptPanel({ campaignId, onPromoted }: ManualScri
             </div>
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                  Resolved preview <span className="font-normal text-gray-400">— live</span>
+                <label className="text-xs font-medium text-gray-600 dark:text-gray-500">
+                  Resolved preview <span className="font-normal text-gray-500">— live</span>
                 </label>
                 <button
                   type="button"
@@ -587,18 +587,18 @@ export default function ManualScriptPanel({ campaignId, onPromoted }: ManualScri
                 {saving ? 'Saving…' : 'Save play'}
               </button>
               {savedDoc && (
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-gray-500 dark:text-gray-500">
                   Saved {new Date(savedDoc.updated_at).toLocaleString()}
                   {savedDoc.updated_by ? ` · ${savedDoc.updated_by}` : ''}
                 </p>
               )}
               {!savedDoc && (
-                <p className="text-xs text-gray-400">Not saved yet — promotion unlocks after save.</p>
+                <p className="text-xs text-gray-500">Not saved yet — promotion unlocks after save.</p>
               )}
             </div>
 
             <div className="border-t border-gray-200 dark:border-neutral-700 pt-4">
-              <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-2">Promote into pipeline</h3>
+              <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-500 mb-2">Promote into pipeline</h3>
               <div className="flex flex-wrap items-center gap-2">
                 {hasRole('opener') && (
                   <PromoteButton

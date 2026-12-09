@@ -121,7 +121,7 @@ export default function PreviewDeliverablePanel({ campaignId }: PreviewDeliverab
               <Clipboard className="w-4 h-4" />
               Preview Deliverable / Approach Kit
             </h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 max-w-2xl">
+            <p className="text-xs text-gray-500 dark:text-gray-500 mt-1 max-w-2xl">
               The entire assembled pitch from Pitch Construction, surfaced as a
               single copy/paste surface. Copy it, capture and annotate screenshots
               of the preview slots, then upload them to the Diagnostic Gallery as
@@ -130,7 +130,7 @@ export default function PreviewDeliverablePanel({ campaignId }: PreviewDeliverab
           </div>
           <button
             onClick={fetchPitches}
-            className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+            className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Refresh
           </button>
@@ -140,7 +140,7 @@ export default function PreviewDeliverablePanel({ campaignId }: PreviewDeliverab
       {/* ─── Pitch selector ─── */}
       {pitches.length > 1 && (
         <section>
-          <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+          <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1.5">
             Assembled pitch
           </label>
           <select
@@ -161,12 +161,12 @@ export default function PreviewDeliverablePanel({ campaignId }: PreviewDeliverab
       {pitches.length === 0 && (
         <section className="text-center py-10 border border-dashed border-gray-200 dark:border-neutral-700 rounded-lg">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gray-50 dark:bg-neutral-800 mb-3">
-            <Clipboard className="w-6 h-6 text-gray-400" />
+            <Clipboard className="w-6 h-6 text-gray-500" />
           </div>
           <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-1">
             No assembled pitch yet
           </h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400 max-w-md mx-auto mb-4">
+          <p className="text-xs text-gray-500 dark:text-gray-500 max-w-md mx-auto mb-4">
             Assemble a pitch on the Pitch Construction tab first. The assembled
             output will appear here as a copy/paste surface for producing the
             deliverable.
@@ -184,20 +184,20 @@ export default function PreviewDeliverablePanel({ campaignId }: PreviewDeliverab
       {assembledText && (
         <section>
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+            <span className="text-xs font-medium text-gray-500 dark:text-gray-500">
               Assembled pitch{' '}
               {selectedPitch && <code className="font-mono">{selectedPitch.id}</code>}
             </span>
             <div className="flex items-center gap-3">
               <button
                 onClick={handleDownload}
-                className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200"
               >
                 <Download className="w-3.5 h-3.5" /> Download
               </button>
               <button
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200"
               >
                 <Copy className="w-3.5 h-3.5" /> {copied ? 'Copied!' : 'Copy'}
               </button>
@@ -228,7 +228,7 @@ export default function PreviewDeliverablePanel({ campaignId }: PreviewDeliverab
       {/* ─── Next Steps ─── */}
       {pitches.length > 0 && (
         <section className="border-t border-gray-100 dark:border-neutral-700 pt-4">
-          <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">
+          <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-500 uppercase tracking-wide mb-2">
             Next Steps
           </h3>
           <div className="space-y-2">
@@ -260,7 +260,7 @@ export default function PreviewDeliverablePanel({ campaignId }: PreviewDeliverab
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
-          <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+          <p className="mt-2 text-xs text-gray-500 dark:text-gray-500">
             Upload the captured, annotated screenshots to the Diagnostic Gallery
             to present the preview slot contents as the deliverable (the approach
             kit).

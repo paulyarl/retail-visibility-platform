@@ -224,7 +224,7 @@ export default function SaveAsTemplateModal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-violet-500 rounded"
+            className="text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-violet-500 rounded"
           >
             <X className="w-4 h-4" />
           </button>
@@ -254,7 +254,7 @@ export default function SaveAsTemplateModal({
         )}
 
         <div>
-          <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+          <label className="block text-xs font-medium text-gray-600 dark:text-gray-500 mb-1">
             Template name
           </label>
           <input
@@ -270,8 +270,8 @@ export default function SaveAsTemplateModal({
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-            Key {mode === 'update' && <span className="font-normal text-gray-400">— immutable</span>}
+          <label className="block text-xs font-medium text-gray-600 dark:text-gray-500 mb-1">
+            Key {mode === 'update' && <span className="font-normal text-gray-500">— immutable</span>}
           </label>
           <input
             type="text"
@@ -296,7 +296,7 @@ export default function SaveAsTemplateModal({
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+          <label className="block text-xs font-medium text-gray-600 dark:text-gray-500 mb-1">
             Description
           </label>
           <textarea
@@ -308,12 +308,12 @@ export default function SaveAsTemplateModal({
         </div>
 
         <details className="rounded-lg border border-gray-200 dark:border-neutral-700">
-          <summary className="cursor-pointer list-none px-3 py-2 text-xs font-medium text-gray-500 dark:text-gray-400 select-none">
+          <summary className="cursor-pointer list-none px-3 py-2 text-xs font-medium text-gray-500 dark:text-gray-500 select-none">
             Advanced
           </summary>
           <div className="px-3 pb-3 space-y-3">
             <div>
-              <label className="block text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-1">
+              <label className="block text-[11px] font-medium text-gray-500 dark:text-gray-500 mb-1">
                 Anchor type
               </label>
               <select value={anchorType} onChange={(e) => setAnchorType(e.target.value)} className={inputCls}>
@@ -323,7 +323,7 @@ export default function SaveAsTemplateModal({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-1">
+              <label className="block text-[11px] font-medium text-gray-500 dark:text-gray-500 mb-1">
                 Hook angle
               </label>
               <select value={hookAngle} onChange={(e) => setHookAngle(e.target.value)} className={inputCls}>
@@ -334,7 +334,7 @@ export default function SaveAsTemplateModal({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-1">
+              <label className="block text-[11px] font-medium text-gray-500 dark:text-gray-500 mb-1">
                 Suggested when signal
               </label>
               <input
@@ -348,7 +348,7 @@ export default function SaveAsTemplateModal({
           </div>
         </details>
 
-        <p className="text-[11px] text-gray-500 dark:text-gray-400">
+        <p className="text-[11px] text-gray-500 dark:text-gray-500">
           Capturing {capturedFields.length} field slot{capturedFields.length === 1 ? '' : 's'} · script body{' '}
           {scriptBody.length.toLocaleString()} chars · from <code className="font-mono">{sourceTemplate.key}</code> on
           campaign <code className="font-mono">{campaignId}</code>

@@ -111,7 +111,7 @@ export default function FilterReviewClient() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Filter Review</h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
               {pendingCount} pending review{pendingCount !== 1 ? 's' : ''} · {flags.length} total · {passRate.toFixed(0)}% pass rate
             </p>
           </div>
@@ -172,12 +172,12 @@ export default function FilterReviewClient() {
 
         {loading ? (
           <div className="flex items-center justify-center py-20">
-            <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
+            <RefreshCw className="w-8 h-8 animate-spin text-gray-500" />
           </div>
         ) : flags.length === 0 ? (
           <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-12 text-center">
             <AlertCircle className="w-12 h-12 text-gray-300 dark:text-neutral-600 mx-auto mb-3" />
-            <p className="text-gray-400 dark:text-gray-500">No filter flags to review.</p>
+            <p className="text-gray-500 dark:text-gray-500">No filter flags to review.</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -189,7 +189,7 @@ export default function FilterReviewClient() {
                       Execution: {flag.execution_id.slice(0, 12)}...
                     </p>
                     {flag.response_number != null && (
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Response #{flag.response_number}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-500 mt-0.5">Response #{flag.response_number}</p>
                     )}
                   </div>
                   <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[flag.status]}`}>
@@ -199,8 +199,8 @@ export default function FilterReviewClient() {
 
                 {flag.failed_checks && (
                   <div className="mb-3">
-                    <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Failed Checks</p>
-                    <pre className="text-xs text-gray-600 dark:text-gray-400 font-mono bg-gray-50 dark:bg-neutral-900/50 rounded p-2">
+                    <p className="text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Failed Checks</p>
+                    <pre className="text-xs text-gray-600 dark:text-gray-500 font-mono bg-gray-50 dark:bg-neutral-900/50 rounded p-2">
                       {typeof flag.failed_checks === 'string'
                         ? flag.failed_checks
                         : JSON.stringify(flag.failed_checks, null, 2)}
@@ -210,14 +210,14 @@ export default function FilterReviewClient() {
 
                 {flag.suggested_fix && (
                   <div className="mb-3">
-                    <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Suggested Fix</p>
+                    <p className="text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Suggested Fix</p>
                     <p className="text-sm text-gray-600 dark:text-gray-300">{flag.suggested_fix}</p>
                   </div>
                 )}
 
                 {flag.human_override && (
                   <div className="mb-3">
-                    <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Human Override</p>
+                    <p className="text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Human Override</p>
                     <p className="text-sm text-gray-600 dark:text-gray-300">{flag.human_override}</p>
                   </div>
                 )}

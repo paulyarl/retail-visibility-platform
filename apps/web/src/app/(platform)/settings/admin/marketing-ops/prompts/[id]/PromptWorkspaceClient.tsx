@@ -760,7 +760,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-neutral-900 flex items-center justify-center">
-        <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
+        <RefreshCw className="w-8 h-8 animate-spin text-gray-500" />
       </div>
     );
   }
@@ -768,7 +768,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
   if (!template) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-neutral-900 flex items-center justify-center">
-        <p className="text-gray-400">Template not found.</p>
+        <p className="text-gray-500">Template not found.</p>
       </div>
     );
   }
@@ -830,7 +830,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                     <button
                       onClick={handleSaveBody}
                       disabled={savingBody}
-                      className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200 disabled:opacity-50"
                     >
                       <Save className="w-3.5 h-3.5" />
                       {savingBody ? 'Saving...' : 'Save'}
@@ -838,7 +838,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                     <button
                       onClick={handleCancelEditBody}
                       disabled={savingBody}
-                      className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200 disabled:opacity-50"
                     >
                       <X className="w-3.5 h-3.5" />
                       Cancel
@@ -847,7 +847,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                 ) : (
                   <button
                     onClick={handleStartEditBody}
-                    className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                    className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     Edit
@@ -863,10 +863,10 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                 value={bodyDraft}
                 onChange={(e) => setBodyDraft(e.target.value)}
                 disabled={savingBody}
-                className="w-full text-sm text-gray-600 dark:text-gray-400 font-mono whitespace-pre-wrap bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 max-h-96 min-h-[12rem] overflow-y-auto border border-gray-300 dark:border-neutral-700 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                className="w-full text-sm text-gray-600 dark:text-gray-500 font-mono whitespace-pre-wrap bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 max-h-96 min-h-[12rem] overflow-y-auto border border-gray-300 dark:border-neutral-700 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
               />
             ) : (
-              <pre className="text-sm text-gray-600 dark:text-gray-400 font-mono whitespace-pre-wrap bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 max-h-64 overflow-y-auto">
+              <pre className="text-sm text-gray-600 dark:text-gray-500 font-mono whitespace-pre-wrap bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 max-h-64 overflow-y-auto">
                 {template.body}
               </pre>
             )}
@@ -881,12 +881,12 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
           <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
             <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Variables</h2>
             {extractedVariables.length === 0 ? (
-              <p className="text-sm text-gray-400">No variables detected in template.</p>
+              <p className="text-sm text-gray-500">No variables detected in template.</p>
             ) : (
               <div className="space-y-3">
                 {extractedVariables.map((v) => (
                   <div key={v}>
-                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">{`{{${v}}}`}</label>
+                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">{`{{${v}}}`}</label>
                     <input
                       type="text"
                       value={variables[v] ?? ''}
@@ -918,7 +918,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                   <span className="block text-xs font-medium text-gray-600 dark:text-gray-300">
                     Interactive verification — operator present
                   </span>
-                  <span className="block text-xs text-gray-400 dark:text-gray-500">
+                  <span className="block text-xs text-gray-500 dark:text-gray-500">
                     The rendered prompt tells the analyst it may pause and ask you to open blocked
                     pages (e.g. Facebook, Yelp) and paste back observable fields. Applies on the
                     server render.
@@ -927,7 +927,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
               </label>
               {interactiveVerificationOn && (
                 <div className="mt-3">
-                  <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+                  <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">
                     Operator observations (optional — carried into the prompt with operator provenance)
                   </label>
                   <textarea
@@ -956,7 +956,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                 placeholder={'C:\\audits\\acme-plumbing-profiles.md'}
                 className="w-full px-3 py-2 text-sm font-mono border border-gray-300 rounded-lg bg-white dark:bg-neutral-900 dark:border-neutral-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-500">
                 The simplest capture works: open each profile in a browser, Ctrl+A, Ctrl+C, paste into a
                 text/markdown file (Google, Yelp, Facebook — including reviews). One section per platform
                 with a one-line header — platform, profile URL, logged-in or logged-out — then enter the
@@ -986,7 +986,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                   <span className="block text-xs font-medium text-gray-600 dark:text-gray-300">
                     Google Maps ground truth — live HasData packet
                   </span>
-                  <span className="block text-xs text-gray-400 dark:text-gray-500">
+                  <span className="block text-xs text-gray-500 dark:text-gray-500">
                     Injects a verified GBP packet (rating, reviews, posts, photos) as
                     {' '}<code className="font-mono">=== GOOGLE MAPS GROUND TRUTH ===</code> context —
                     ammunition for attributable pains. Optional: consumes HasData credits.
@@ -996,7 +996,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
               {groundTruthLevel !== null && (
                 <div className="mt-3 space-y-2">
                   <div className="flex items-center gap-2">
-                    <label className="text-xs font-medium text-gray-500 dark:text-gray-400">Depth</label>
+                    <label className="text-xs font-medium text-gray-500 dark:text-gray-500">Depth</label>
                     <select
                       value={groundTruthLevel}
                       onChange={(e) =>
@@ -1009,7 +1009,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                     </select>
                   </div>
                   {groundTruthStatus ? (
-                    <p className="text-xs text-gray-400 dark:text-gray-500">
+                    <p className="text-xs text-gray-500 dark:text-gray-500">
                       {groundTruthStatus.cached ? (
                         <>
                           Cached packet{groundTruthStatus.fetched_at ? ` fetched ${new Date(groundTruthStatus.fetched_at).toLocaleDateString()}` : ''} — serves at ~0 credits.
@@ -1022,7 +1022,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                       )}
                     </p>
                   ) : (
-                    <p className="text-xs text-gray-400 dark:text-gray-500">
+                    <p className="text-xs text-gray-500 dark:text-gray-500">
                       Cache state unknown — a fresh {groundTruthLevel} fetch costs ~{groundTruthLevel === 'deep' ? 50 : 30} credits.
                     </p>
                   )}
@@ -1038,7 +1038,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                 <>
                   {/* Intelligence Discovery: category → campaign cascade */}
                   <div>
-                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Category</label>
+                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Category</label>
                     <select
                       value={selectedCategory}
                       onChange={(e) => {
@@ -1063,7 +1063,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                   </div>
                   {selectedCategory && (
                     <div>
-                      <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Campaign</label>
+                      <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Campaign</label>
                       <select
                         value={selectedCampaignId}
                         onChange={(e) => setSelectedCampaignId(e.target.value)}
@@ -1110,7 +1110,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                       scopes + intelligence establishment template) */}
                   {flatCategories.length > 1 && (
                     <div>
-                      <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Category</label>
+                      <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Category</label>
                       <select
                         value={flatCategoryFilter}
                         onChange={(e) => setFlatCategoryFilter(e.target.value)}
@@ -1124,7 +1124,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                     </div>
                   )}
                   <div>
-                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Select Campaign</label>
+                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Select Campaign</label>
                     <select
                       value={selectedCampaignId}
                       onChange={(e) => setSelectedCampaignId(e.target.value)}
@@ -1176,7 +1176,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                 Workflow Next Step
               </h2>
               {estabLoading ? (
-                <p className="text-sm text-gray-400">Checking profile status…</p>
+                <p className="text-sm text-gray-500">Checking profile status…</p>
               ) : estabDrafts.length > 0 ? (
                 <div className="space-y-3">
                   <div className="rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-3">
@@ -1226,7 +1226,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                 </div>
               ) : (
                 <div className="rounded-lg border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-900/50 p-3">
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-gray-500 dark:text-gray-500">
                     Run the establishment scan and import the result to create a draft
                     {' '}{templateFocus.replace('_', ' ')} profile for
                     {' '}<strong>{selectedCampaign?.category}</strong>. After import, a draft will appear here
@@ -1251,19 +1251,19 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                   </span>
                 )}
                 {selectedCampaign && template?.prompt_type === 'seek' && (selectedCampaign.scope === 'business' || selectedCampaign.scope === 'intelligence') && !resolvedProfile && (
-                  <span className="text-xs text-gray-400" title="No active intelligence profile for this category — prompt renders without amplification">
+                  <span className="text-xs text-gray-500" title="No active intelligence profile for this category — prompt renders without amplification">
                     No category profile — generic resolution
                   </span>
                 )}
                 <button
                   onClick={handleDownload}
-                  className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                  className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200"
                 >
                   Download
                 </button>
                 <button
                   onClick={handleCopy}
-                  className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                  className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   {copied ? 'Copied!' : 'Copy'}
@@ -1281,7 +1281,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                 Copy/Download includes the output-schema instructions so external agents return JSON in the expected shape.
               </p>
             )}
-            <pre className="text-sm text-gray-600 dark:text-gray-400 font-mono whitespace-pre-wrap bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 max-h-64 overflow-y-auto">
+            <pre className="text-sm text-gray-600 dark:text-gray-500 font-mono whitespace-pre-wrap bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 max-h-64 overflow-y-auto">
               {renderedPrompt}
             </pre>
           </div>
@@ -1309,17 +1309,17 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
             {resultOpen && (
               <div className="mt-2">
                 {hydratingExecution ? (
-                  <p className="text-sm text-gray-400">Loading execution details…</p>
+                  <p className="text-sm text-gray-500">Loading execution details…</p>
                 ) : !lastExecution ? (
-                  <p className="text-sm text-gray-400">No execution yet. Run the prompt to see results here.</p>
+                  <p className="text-sm text-gray-500">No execution yet. Run the prompt to see results here.</p>
                 ) : (
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                    <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-500">
                       <span>Execution ID: <code className="font-mono">{lastExecution.id}</code></span>
                       <span>{new Date(lastExecution.executed_at).toLocaleString()}</span>
                     </div>
                     {lastExecution.ai_provider && (
-                      <div className="text-xs text-gray-500 dark:text-gray-400">
+                      <div className="text-xs text-gray-500 dark:text-gray-500">
                         Provider: {lastExecution.ai_provider}{lastExecution.ai_model ? ` · ${lastExecution.ai_model}` : ''}
                         {lastExecution.tokens_used != null && ` · ${lastExecution.tokens_used} tokens`}
                         {lastExecution.cost_cents != null && ` · ${lastExecution.cost_cents}¢`}
@@ -1335,14 +1335,14 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                     )}
                     {lastExecution.raw_output && (
                       <div>
-                        <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Raw output</p>
-                        <pre className="text-xs text-gray-600 dark:text-gray-400 font-mono whitespace-pre-wrap bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 max-h-48 overflow-y-auto">
+                        <p className="text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Raw output</p>
+                        <pre className="text-xs text-gray-600 dark:text-gray-500 font-mono whitespace-pre-wrap bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 max-h-48 overflow-y-auto">
                           {lastExecution.raw_output}
                         </pre>
                       </div>
                     )}
                     {lastExecution.pass_rate != null && (
-                      <div className="text-xs text-gray-500 dark:text-gray-400">
+                      <div className="text-xs text-gray-500 dark:text-gray-500">
                         Pass rate: {lastExecution.pass_rate}%{lastExecution.flagged_count != null && ` · Flagged: ${lastExecution.flagged_count}`}
                       </div>
                     )}
@@ -1358,7 +1358,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
               <Upload className="w-4 h-4" />
               Import External Result
             </h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+            <p className="text-xs text-gray-500 dark:text-gray-500 mb-3">
               Paste the JSON returned by an external agent (e.g. ChatGPT, Claude) after running this prompt.
               {hasOutputSchema
                 ? ` It will be validated against the "${template.output_schema!.name}" schema and an audit will be created automatically.`
@@ -1389,10 +1389,10 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
             />
             {/* Import metadata — records which AI model produced this audit */}
             <div className="mt-3 rounded-lg border border-gray-200 dark:border-neutral-700 bg-gray-50/60 dark:bg-neutral-900/40 p-3">
-              <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">
-                Import metadata <span className="text-gray-400">(optional)</span>
+              <p className="text-xs font-medium text-gray-600 dark:text-gray-500 mb-2">
+                Import metadata <span className="text-gray-500">(optional)</span>
               </p>
-              <p className="text-[11px] text-gray-400 mb-2">
+              <p className="text-[11px] text-gray-500 mb-2">
                 Record which model produced this result. Shown on the campaign Audits tab so you can tell apart runs from different models.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1434,10 +1434,10 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                 discovery contract's INV-7 check. Discovery imports only. */}
             {template.output_schema?.name === 'intelligence_discovery' && (
               <div className="mt-3 rounded-lg border border-cyan-200 dark:border-cyan-800 bg-cyan-50/40 dark:bg-cyan-900/10 p-3">
-                <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                  Operator reconciliation <span className="text-gray-400">(optional)</span>
+                <p className="text-xs font-medium text-gray-600 dark:text-gray-500 mb-1">
+                  Operator reconciliation <span className="text-gray-500">(optional)</span>
                 </p>
-                <p className="text-[11px] text-gray-400 mb-2">
+                <p className="text-[11px] text-gray-500 mb-2">
                   Businesses you know exist in this market — one per line. The import gate matches each against the scan's candidates (including aliases); a miss is recorded as an INV-7 violation, not silently dropped.
                 </p>
                 <textarea
@@ -1473,7 +1473,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               ) : (
-                <p className="text-xs text-gray-400 px-3 py-2">Select a campaign to enable the campaign link.</p>
+                <p className="text-xs text-gray-500 px-3 py-2">Select a campaign to enable the campaign link.</p>
               )}
               {lastExecution && (
                 <Link
@@ -1507,7 +1507,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
           <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
             <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Recent Executions</h2>
             {executions.length === 0 ? (
-              <p className="text-sm text-gray-400">No executions yet.</p>
+              <p className="text-sm text-gray-500">No executions yet.</p>
             ) : (
               <div className="space-y-2">
                 {executions.slice(0, 10).map((e) => (
@@ -1520,9 +1520,9 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                       <span className="text-sm font-medium text-gray-900 dark:text-white">
                         {campaigns.find((c) => c.id === e.campaign_id)?.title || campaigns.find((c) => c.id === e.campaign_id)?.business_name || campaigns.find((c) => c.id === e.campaign_id)?.category || e.campaign_id}
                       </span>
-                      <span className="text-xs text-gray-400">{new Date(e.executed_at).toLocaleString()}</span>
+                      <span className="text-xs text-gray-500">{new Date(e.executed_at).toLocaleString()}</span>
                     </div>
-                    <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+                    <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-500">
                       <span>Status: {e.status}</span>
                       {e.pass_rate != null && <span>Pass rate: {e.pass_rate}%</span>}
                       {e.flagged_count != null && <span>Flagged: {e.flagged_count}</span>}

@@ -229,7 +229,7 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
   if (loading) {
     return (
       <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-6">
-        <p className="text-center text-gray-400 py-8">Loading outreach intelligence worksheet…</p>
+        <p className="text-center text-gray-500 py-8">Loading outreach intelligence worksheet…</p>
       </div>
     );
   }
@@ -277,7 +277,7 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
         <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-4 space-y-3">
           <div>
             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Reachable contact channels</h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-gray-500 dark:text-gray-500">
               The values behind each channel, from the campaign record — the same set the Log Contact modal shows.
             </p>
           </div>
@@ -328,7 +328,7 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Who can act</h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-gray-500 dark:text-gray-500">
                   Recon intel — captured by call/visit debriefs.
                   {r.recon_completed_at && ` Last recon ${new Date(r.recon_completed_at).toLocaleDateString()}.`}
                 </p>
@@ -342,7 +342,7 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
               {rows.filter(([, v]) => v).map(([k, v]) => (
                 <div key={k} className="text-xs">
-                  <span className="block text-gray-400 dark:text-gray-500">{k}</span>
+                  <span className="block text-gray-500 dark:text-gray-500">{k}</span>
                   <span className="font-medium text-gray-800 dark:text-gray-200">{v}</span>
                 </div>
               ))}
@@ -390,7 +390,7 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
         {/* Metadata */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+            <label className="block text-xs font-medium text-gray-600 dark:text-gray-500 mb-1">
               Prepared by
             </label>
             <input
@@ -403,7 +403,7 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+            <label className="block text-xs font-medium text-gray-600 dark:text-gray-500 mb-1">
               Research date
             </label>
             <input
@@ -418,7 +418,7 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
 
         {/* Linked audit reference */}
         <div>
-          <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+          <label className="block text-xs font-medium text-gray-600 dark:text-gray-500 mb-1">
             Linked audit reference (optional — defaults to latest business-analysis audit)
           </label>
           <input
@@ -454,12 +454,12 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
         {/* Team signal */}
         <div className="space-y-2">
           <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+            <Users className="w-4 h-4 text-gray-500 dark:text-gray-500" />
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Team signal</label>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pl-6">
             <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Value</label>
+              <label className="block text-xs font-medium text-gray-600 dark:text-gray-500 mb-1">Value</label>
               <select
                 disabled={isReadOnly}
                 value={form.team_signal.value}
@@ -472,7 +472,7 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Confidence</label>
+              <label className="block text-xs font-medium text-gray-600 dark:text-gray-500 mb-1">Confidence</label>
               <select
                 disabled={isReadOnly}
                 value={form.team_signal.source_confidence}
@@ -486,7 +486,7 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
             </div>
           </div>
           <div className="pl-6">
-            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Quoted description (optional)</label>
+            <label className="block text-xs font-medium text-gray-600 dark:text-gray-500 mb-1">Quoted description (optional)</label>
             <input
               type="text"
               disabled={isReadOnly}
@@ -498,7 +498,7 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
           </div>
           {form.team_signal.source_confidence !== 'unavailable' && (
             <div className="pl-6">
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Source citation</label>
+              <label className="block text-xs font-medium text-gray-600 dark:text-gray-500 mb-1">Source citation</label>
               <input
                 type="text"
                 disabled={isReadOnly}
@@ -523,7 +523,7 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
 
         {/* Researcher notes */}
         <div>
-          <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+          <label className="block text-xs font-medium text-gray-600 dark:text-gray-500 mb-1">
             Researcher notes
           </label>
           <textarea
@@ -607,12 +607,12 @@ function SourcedFieldEditor({ icon, label, field, disabled, placeholder, onChang
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2">
-        <span className="text-gray-500 dark:text-gray-400">{icon}</span>
+        <span className="text-gray-500 dark:text-gray-500">{icon}</span>
         <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{label}</label>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pl-6">
         <div>
-          <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Confidence</label>
+          <label className="block text-xs font-medium text-gray-600 dark:text-gray-500 mb-1">Confidence</label>
           <select
             disabled={disabled}
             value={field.source_confidence}
@@ -633,7 +633,7 @@ function SourcedFieldEditor({ icon, label, field, disabled, placeholder, onChang
         </div>
         {showValue && (
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Value</label>
+            <label className="block text-xs font-medium text-gray-600 dark:text-gray-500 mb-1">Value</label>
             <input
               type="text"
               disabled={disabled}
@@ -647,7 +647,7 @@ function SourcedFieldEditor({ icon, label, field, disabled, placeholder, onChang
       </div>
       {showSource && (
         <div className="pl-6">
-          <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+          <label className="block text-xs font-medium text-gray-600 dark:text-gray-500 mb-1">
             Source citation
             {field.source && /^Phone call /.test(field.source) && (
               <span className="ml-2 inline-flex items-center gap-1 rounded bg-blue-100 px-1.5 py-0.5 text-xs text-blue-700 dark:bg-blue-900/30 dark:text-blue-300" title="Confirmed via phone call">

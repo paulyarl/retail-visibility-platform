@@ -264,7 +264,7 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
+        <RefreshCw className="w-8 h-8 animate-spin text-gray-500" />
       </div>
     );
   }
@@ -282,7 +282,7 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
       {/* ─── Page header — Review Management only ──────────────────────── */}
       <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800 p-4">
         <h1 className="text-base font-semibold text-gray-900 dark:text-white">Follow-Ups</h1>
-        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+        <p className="mt-1 text-sm text-gray-600 dark:text-gray-500">
           Follow-up messages for review-management campaigns that didn&apos;t reply to the opener.
           Recovery campaigns use their own outreach cycle (Day 1/2/4 cascade on the Recovery tab).
         </p>
@@ -292,7 +292,7 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
       <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Select Campaign</h2>
-          <span className="text-xs text-gray-400 dark:text-gray-500">
+          <span className="text-xs text-gray-500 dark:text-gray-500">
             {displayCampaigns.length} campaign{displayCampaigns.length !== 1 ? 's' : ''}
           </span>
         </div>
@@ -318,12 +318,12 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
             ))}
           </select>
         </SelectorToolbar>
-        <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+        <p className="mt-2 text-xs text-gray-500 dark:text-gray-500">
           Follow-ups require an opener to exist for the selected campaign. The opener&apos;s archetype and close variant are inherited.
           Recovery campaigns use their own outreach cycle (Day 1/2/4 cascade on the Recovery tab).
         </p>
         {reviewCampaigns.length > 0 && displayCampaigns.length === 0 && (
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">No campaigns match your search.</p>
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-500">No campaigns match your search.</p>
         )}
         {reviewCampaigns.length === 0 && campaigns.length > 0 && (
           <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
@@ -358,11 +358,11 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
 
               {/* Opener reference */}
               <div className="mb-3 flex items-center gap-2 text-xs">
-                <Mail className="w-3.5 h-3.5 text-gray-400" />
-                <span className="text-gray-500 dark:text-gray-400">Opener:</span>
+                <Mail className="w-3.5 h-3.5 text-gray-500" />
+                <span className="text-gray-500 dark:text-gray-500">Opener:</span>
                 <span className="font-medium text-gray-700 dark:text-gray-300">{resolution.opener.archetype}</span>
-                <span className="text-gray-400">·</span>
-                <span className="text-gray-500 dark:text-gray-400">
+                <span className="text-gray-500">·</span>
+                <span className="text-gray-500 dark:text-gray-500">
                   {resolution.opener.close_variant ?? 'soft'}
                 </span>
               </div>
@@ -370,19 +370,19 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
               {/* Follow-up number */}
               <div className="mb-3 flex items-center gap-2 text-xs">
                 <MailOpen className="w-3.5 h-3.5 text-blue-400" />
-                <span className="text-gray-500 dark:text-gray-400">Follow-up #:</span>
+                <span className="text-gray-500 dark:text-gray-500">Follow-up #:</span>
                 <span className="font-medium text-blue-600 dark:text-blue-400">{resolution.followUpNumber}</span>
               </div>
 
               {/* Branch selection (auto) */}
               <div className="mb-3">
-                <span className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+                <span className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1.5">
                   Branch (auto-selected from data diff)
                 </span>
                 <div className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${FOLLOWUP_TYPE_LABELS[resolution.followUpType].bg} ${FOLLOWUP_TYPE_LABELS[resolution.followUpType].color}`}>
                   {FOLLOWUP_TYPE_LABELS[resolution.followUpType].label}
                 </div>
-                <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-500">
                   {FOLLOWUP_TYPE_LABELS[resolution.followUpType].hint}
                 </p>
               </div>
@@ -390,10 +390,10 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
               {/* Data diff (doing branch only) */}
               {resolution.dataDiff && (
                 <div className="mb-3">
-                  <span className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+                  <span className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1.5">
                     Data diff (what changed since opener)
                   </span>
-                  <pre className="text-xs text-gray-600 dark:text-gray-400 font-mono whitespace-pre-wrap bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 max-h-32 overflow-y-auto">
+                  <pre className="text-xs text-gray-600 dark:text-gray-500 font-mono whitespace-pre-wrap bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 max-h-32 overflow-y-auto">
                     {JSON.stringify(resolution.dataDiff, null, 2)}
                   </pre>
                 </div>
@@ -401,7 +401,7 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
 
               {/* Close variant (inherited, read-only) */}
               <div className="mb-3">
-                <span className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+                <span className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1.5">
                   Close variant (inherited from opener)
                 </span>
                 <div className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${
@@ -422,7 +422,7 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
 
               {/* Operator name */}
               <div className="mb-4">
-                <label htmlFor="operator-name" className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+                <label htmlFor="operator-name" className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1.5">
                   Operator name
                 </label>
                 <input
@@ -434,7 +434,7 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
                   maxLength={120}
                   className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white dark:bg-neutral-900 dark:border-neutral-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
-                <p className="mt-1.5 text-xs text-gray-400 dark:text-gray-500">
+                <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-500">
                   Substituted for &quot;[your name]&quot; in the signoff. Prefilled from your active branding config.
                 </p>
               </div>
@@ -450,7 +450,7 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
               {executeError && (
                 <p className="mt-2 text-xs text-red-600 dark:text-red-400">{executeError}</p>
               )}
-              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-500">
                 Runs fresh-snapshot diff + AI generation + quality gate. The branch ({resolution?.followUpType}) is auto-selected from the data diff.
               </p>
             </div>
@@ -497,7 +497,7 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
                 <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Resolved Prompt</h2>
                 <button
                   onClick={handleCopy}
-                  className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                  className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   {copied ? 'Copied!' : 'Copy'}
@@ -506,7 +506,7 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
               <p className="mb-2 text-xs text-blue-600 dark:text-blue-400">
                 Copy this prompt and run it in ChatGPT/Claude, then paste the result in the Import panel.
               </p>
-              <pre className="text-xs text-gray-600 dark:text-gray-400 font-mono whitespace-pre-wrap bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 max-h-96 overflow-y-auto">
+              <pre className="text-xs text-gray-600 dark:text-gray-500 font-mono whitespace-pre-wrap bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 max-h-96 overflow-y-auto">
                 {resolution.resolvedPrompt}
               </pre>
             </div>
@@ -519,7 +519,7 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
                 <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Result</h2>
                 <button
                   onClick={() => setResultOpen(false)}
-                  className="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                  className="text-xs text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"
                 >
                   Close
                 </button>
@@ -536,7 +536,7 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
                   Quality gate {lastResult.qualityGate.passed ? 'passed' : 'failed'}
                 </span>
                 {lastResult.qualityGate.issues.length > 0 && (
-                  <span className="text-xs text-gray-400">({lastResult.qualityGate.issues.length} issues)</span>
+                  <span className="text-xs text-gray-500">({lastResult.qualityGate.issues.length} issues)</span>
                 )}
               </div>
               {lastResult.qualityGate.issues.length > 0 && (
@@ -549,7 +549,7 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
 
               {/* Follow-up text */}
               <div className="mb-3">
-                <span className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Follow-up text</span>
+                <span className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Follow-up text</span>
                 <div className="text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 whitespace-pre-wrap border border-gray-100 dark:border-neutral-700">
                   {lastResult.followUp.opener_text}
                 </div>
@@ -582,7 +582,7 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
                 Follow-Ups for This Campaign ({campaignFollowUps.length})
               </h2>
               {campaignFollowUps.length === 0 ? (
-                <p className="text-xs text-gray-400 dark:text-gray-500">No follow-ups yet.</p>
+                <p className="text-xs text-gray-500 dark:text-gray-500">No follow-ups yet.</p>
               ) : (
                 <div className="space-y-2">
                   {campaignFollowUps
@@ -601,20 +601,20 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
                             }`}>
                               {fu.followup_type}
                             </span>
-                            <span className="text-xs text-gray-400">·</span>
-                            <span className="text-xs text-gray-500 dark:text-gray-400">{fu.source}</span>
+                            <span className="text-xs text-gray-500">·</span>
+                            <span className="text-xs text-gray-500 dark:text-gray-500">{fu.source}</span>
                             {fu.quality_gate_passed ? (
                               <CheckCircle className="w-3 h-3 text-green-500" />
                             ) : (
                               <XCircle className="w-3 h-3 text-red-500" />
                             )}
                           </div>
-                          <span className="text-xs text-gray-400">
+                          <span className="text-xs text-gray-500">
                             {new Date(fu.executed_at).toLocaleDateString()}
                           </span>
                         </div>
                         {fu.opener_text && (
-                          <p className="text-xs text-gray-600 dark:text-gray-400 line-clamp-3">
+                          <p className="text-xs text-gray-600 dark:text-gray-500 line-clamp-3">
                             {fu.opener_text}
                           </p>
                         )}

@@ -274,7 +274,7 @@ export default function InventoryTransfersAdminPage() {
                         </Table.Td>
                         <Table.Td>{transfer.quantity}</Table.Td>
                         <Table.Td>
-                          <Badge color={getStatusColor(transfer.status)}>
+                          <Badge variant="light" color={getStatusColor(transfer.status)}>
                             {transfer.status.replace('_', ' ')}
                           </Badge>
                         </Table.Td>
@@ -349,7 +349,7 @@ export default function InventoryTransfersAdminPage() {
                         <Table.Td>{alert.stock ?? alert.current_stock}</Table.Td>
                         <Table.Td>{alert.threshold || 5}</Table.Td>
                         <Table.Td>
-                          <Badge color={getAlertSeverityColor(alert.severity || 'low')}>
+                          <Badge variant="light" color={getAlertSeverityColor(alert.severity || 'low')}>
                             {(alert.severity || 'low').replace('_', ' ')}
                           </Badge>
                         </Table.Td>

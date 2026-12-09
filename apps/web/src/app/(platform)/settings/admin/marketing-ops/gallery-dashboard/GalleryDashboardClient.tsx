@@ -30,7 +30,7 @@ export default function GalleryDashboardClient() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <RefreshCw className="h-6 w-6 animate-spin text-gray-400" />
+        <RefreshCw className="h-6 w-6 animate-spin text-gray-500" />
       </div>
     );
   }
@@ -134,7 +134,7 @@ export default function GalleryDashboardClient() {
       <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-6">
         <h3 className="text-lg font-semibold mb-4">Archetype Breakdown</h3>
         {byArchetype.length === 0 ? (
-          <p className="text-center text-gray-400 py-8">No gallery data in this period.</p>
+          <p className="text-center text-gray-500 py-8">No gallery data in this period.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

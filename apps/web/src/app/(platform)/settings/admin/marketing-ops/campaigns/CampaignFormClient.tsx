@@ -850,16 +850,16 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
           options={cityOptions} emptyLabel="-- Select city --" newLabel="+ New city..."
           newInputPlaceholder="Enter new city" className={inputClass} />
         {citiesSeenInState && (
-          <p className="text-xs text-gray-400 mt-1">Showing cities observed in {form.state} — use <span className="font-medium">+ New city</span> for a new market.</p>
+          <p className="text-xs text-gray-500 mt-1">Showing cities observed in {form.state} — use <span className="font-medium">+ New city</span> for a new market.</p>
         )}
         {form.campaign_category === 'directory_enrichment' && form.scope === 'category' && (
-          <p className="text-xs text-gray-400 mt-1">Check <strong>Market Scope → National</strong> above for the national category page (writes the <span className="font-mono">__all__</span> market sentinel).</p>
+          <p className="text-xs text-gray-500 mt-1">Check <strong>Market Scope → National</strong> above for the national category page (writes the <span className="font-mono">__all__</span> market sentinel).</p>
         )}
         {form.campaign_category === 'directory_enrichment' && form.scope === 'city' && (
-          <p className="text-xs text-gray-400 mt-1">Check <strong>Market Scope → National</strong> above for the national location narrative — composes the platform-wide coverage packet (writes <span className="font-mono">__all__</span> for city + state).</p>
+          <p className="text-xs text-gray-500 mt-1">Check <strong>Market Scope → National</strong> above for the national location narrative — composes the platform-wide coverage packet (writes <span className="font-mono">__all__</span> for city + state).</p>
         )}
         {form.scope === 'intelligence' && form.intelligence_focus === 'gold_standards' && (
-          <p className="text-xs text-gray-400 mt-1">Leave blank for the nationwide bar; fill city + state for a market-scoped gold standard.</p>
+          <p className="text-xs text-gray-500 mt-1">Leave blank for the nationwide bar; fill city + state for a market-scoped gold standard.</p>
         )}
       </FormField>
       <FormField label="State" required={geoRequired}>
@@ -878,9 +878,9 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
             &ldquo;{form.city}&rdquo; has only been used with {statesSeenWithCity!.join(', ')} — double-check the city/state pairing.
           </p>
         ) : statesSeenWithCity ? (
-          <p className="text-xs text-gray-400 mt-1">Showing states observed with {form.city}.</p>
+          <p className="text-xs text-gray-500 mt-1">Showing states observed with {form.city}.</p>
         ) : (
-          <p className="text-xs text-gray-400 mt-1">State or region for the campaign market. Required for intelligence-scope campaigns (used by discovery prompts). Optional for gold-standard and other scopes.</p>
+          <p className="text-xs text-gray-500 mt-1">State or region for the campaign market. Required for intelligence-scope campaigns (used by discovery prompts). Optional for gold-standard and other scopes.</p>
         )}
       </FormField>
     </>
@@ -909,11 +909,11 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
                 placeholder="Optional descriptive title (e.g. &quot;Q3 Austin restaurant review-gap test&quot;)"
                 className={inputClass} />
               {form.campaign_category === 'directory_enrichment' ? (
-                <p className="text-xs text-gray-400 mt-1">Auto-generated from the Scope, Category, City, and State selections — e.g. &quot;Enrichment - African Grocery Store - Indianapolis - IN&quot;. Use the suffix field below for a freeform tail; editing the title directly stops the auto-fill.</p>
+                <p className="text-xs text-gray-500 mt-1">Auto-generated from the Scope, Category, City, and State selections — e.g. &quot;Enrichment - African Grocery Store - Indianapolis - IN&quot;. Use the suffix field below for a freeform tail; editing the title directly stops the auto-fill.</p>
               ) : form.scope === 'intelligence' ? (
-                <p className="text-xs text-gray-400 mt-1">Auto-generated from Category, Kind, Focus, City, and State (e.g. &quot;African Grocery Store - Discovery - Emerging - Indianapolis, IN&quot;). Edit to customize — once you type, the auto-fill stops.</p>
+                <p className="text-xs text-gray-500 mt-1">Auto-generated from Category, Kind, Focus, City, and State (e.g. &quot;African Grocery Store - Discovery - Emerging - Indianapolis, IN&quot;). Edit to customize — once you type, the auto-fill stops.</p>
               ) : (
-                <p className="text-xs text-gray-400 mt-1">Scope-neutral label for the campaign objective. When set, it appears as the primary heading in lists and detail pages; the business name / category / city remain as the secondary line.</p>
+                <p className="text-xs text-gray-500 mt-1">Scope-neutral label for the campaign objective. When set, it appears as the primary heading in lists and detail pages; the business name / category / city remain as the secondary line.</p>
               )}
             </FormField>
             {form.campaign_category === 'directory_enrichment' && (
@@ -921,7 +921,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
                 <input type="text" value={enrichmentTitleSuffix} onChange={(e) => setEnrichmentTitleSuffix(e.target.value)}
                   placeholder="Optional freeform tail — e.g. test"
                   className={inputClass} />
-                <p className="text-xs text-gray-400 mt-1">Appended to the auto-generated title — e.g. suffix &quot;test&quot; produces &quot;Enrichment - Indianapolis - IN - test&quot;.</p>
+                <p className="text-xs text-gray-500 mt-1">Appended to the auto-generated title — e.g. suffix &quot;test&quot; produces &quot;Enrichment - Indianapolis - IN - test&quot;.</p>
               </FormField>
             )}
             {form.scope !== 'intelligence' && (
@@ -1020,7 +1020,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
                     {REPAIR_ISSUE_TYPES_ESCALATED.map((t) => <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>)}
                   </optgroup>
                 </select>
-                <p className="text-xs text-gray-400 mt-1">Initial diagnosis from audit signals. The track is confirmed later on the campaign detail page after triage analysis.</p>
+                <p className="text-xs text-gray-500 mt-1">Initial diagnosis from audit signals. The track is confirmed later on the campaign detail page after triage analysis.</p>
               </FormField>
             )}
             </>
@@ -1064,7 +1064,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
                     </label>
                   </div>
                   {profileCheckLoading && (
-                    <p className="text-xs text-gray-400 mt-1">Checking for active profile…</p>
+                    <p className="text-xs text-gray-500 mt-1">Checking for active profile…</p>
                   )}
                   {!profileCheckLoading && activeProfileExists === false && (
                     <div className="mt-2 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 p-3 text-xs text-amber-700 dark:text-amber-400">
@@ -1082,7 +1082,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
                   {!profileCheckLoading && activeProfileExists === true && form.intelligence_campaign_kind === 'discovery' && (
                     <p className="text-xs text-green-600 dark:text-green-400 mt-1">✓ Active profile found — discovery is ready.</p>
                   )}
-                  <p className="text-xs text-gray-400 mt-1">Establishment campaigns appear in the Profile Establishment prompt workspace; discovery campaigns appear in the Emerging/Competitive discovery workspaces.</p>
+                  <p className="text-xs text-gray-500 mt-1">Establishment campaigns appear in the Profile Establishment prompt workspace; discovery campaigns appear in the Emerging/Competitive discovery workspaces.</p>
                 </FormField>
                 <FormField label="Focus" required className="sm:col-span-2">
                   <div className="flex gap-4">
@@ -1175,7 +1175,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
                   <option value="apple_maps">Apple Maps</option>
                   <option value="bing">Bing</option>
                 </select>
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   The platform this gold-standard scan focuses on. &quot;All Platforms&quot; evaluates candidates across every major platform.
                   Leave City + State blank for the <strong>nationwide</strong> bar (the default), or set them for a
                   <strong> market-scoped</strong> gold standard — the profile resolves city → state → nationwide.
@@ -1196,13 +1196,13 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
                   <option value="bing">Bing</option>
                 </select>
                 {form.intelligence_focus === 'bronze_standards' ? (
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-gray-500 mt-1">
                     Anchor platform-bound reasons to a specific platform (absent-from-X, unclaimed-profile).
                     &quot;All Platforms&quot; (default) qualifies platform-anchored reasons across every major platform.
                     Bronze establishment defaults to nationwide (blank City + State); set them for a market-scoped bronze profile. Bronze discovery scans a specific market — set City + State below.
                   </p>
                 ) : (
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-gray-500 mt-1">
                     Point the discovery scan at a specific platform to rate candidates against that platform&apos;s gold standard.
                     &quot;All Platforms&quot; (default) runs a broad cross-platform scan — efficient for general discovery.
                     Selecting a specific platform narrows the gold-standard benchmark to that platform, which can uncover
@@ -1222,7 +1222,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
                 // Location enrichment campaigns target a city, not a category —
                 // the required `category` column carries the '__location__'
                 // sentinel and is not operator-editable.
-                <div className="px-3 py-2 rounded-lg bg-gray-50 dark:bg-neutral-800/50 border border-dashed border-gray-200 dark:border-neutral-700 text-xs text-gray-500 dark:text-gray-400">
+                <div className="px-3 py-2 rounded-lg bg-gray-50 dark:bg-neutral-800/50 border border-dashed border-gray-200 dark:border-neutral-700 text-xs text-gray-500 dark:text-gray-500">
                   Location enrichment targets <span className="font-mono">__location__</span> (city + state only) — no category needed.
                 </div>
               ) : (
@@ -1234,7 +1234,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
                 />
               )}
               {form.scope === 'business' && !form.category && (
-                <p className="text-xs text-gray-400 mt-1">Optional for business-scope campaigns. Leave blank if the category is unknown — run the &ldquo;Business Category Identification&rdquo; seek prompt to identify it.</p>
+                <p className="text-xs text-gray-500 mt-1">Optional for business-scope campaigns. Leave blank if the category is unknown — run the &ldquo;Business Category Identification&rdquo; seek prompt to identify it.</p>
               )}
             </FormField>
             {/* Market Scope — national lane (emerging/competitive, both kinds).
@@ -1267,7 +1267,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
                     {nationalScopeLabel}
                   </span>
                 </label>
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   {isEnrichment
                     ? (form.scope === 'category'
                       ? <>Checked writes the <span className="font-mono">__all__</span> market sentinel — the run
@@ -1306,7 +1306,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
                   onChange={(e) => handleChange('intelligence_zip_codes', e.target.value)}
                   placeholder="e.g. 46268, 46214 (comma-separated)"
                   className={inputClass} />
-                <p className="text-xs text-gray-400 mt-1">Restrict discovery to specific ZIP codes. Leave empty to use city-wide search.</p>
+                <p className="text-xs text-gray-500 mt-1">Restrict discovery to specific ZIP codes. Leave empty to use city-wide search.</p>
               </FormField>
             )}
             {form.scope === 'intelligence' && (form.intelligence_focus === 'emerging' || form.intelligence_focus === 'competitive') && form.city.trim().toLowerCase() !== '__all__' && (
@@ -1315,7 +1315,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
                   onChange={(e) => handleChange('intelligence_search_radius_miles', e.target.value === '' ? '' : Number(e.target.value))}
                   placeholder="e.g. 15"
                   className={inputClass} />
-                <p className="text-xs text-gray-400 mt-1">Radius around the city center for discovery. Leave empty for city-wide.</p>
+                <p className="text-xs text-gray-500 mt-1">Radius around the city center for discovery. Leave empty for city-wide.</p>
               </FormField>
             )}
             {/* Origin Country | Origin Region */}
@@ -1323,13 +1323,13 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
               <SuggestiveSelect value={form.business_origin_country} onChange={(v) => handleChange('business_origin_country', v)}
                 options={vocab.originCountries} emptyLabel="-- None --" newLabel="+ New country..."
                 newInputPlaceholder="e.g. Gambia, Nigeria, India" className={inputClass} />
-              <p className="text-xs text-gray-400 mt-1">Heritage country of origin for diaspora niches (e.g. African Grocery Store). Feeds deliverable prompts + niche overrides. Leave blank for non-diaspora categories.</p>
+              <p className="text-xs text-gray-500 mt-1">Heritage country of origin for diaspora niches (e.g. African Grocery Store). Feeds deliverable prompts + niche overrides. Leave blank for non-diaspora categories.</p>
             </FormField>
             <FormField label="Origin Region">
               <SuggestiveSelect value={form.business_origin_region} onChange={(v) => handleChange('business_origin_region', v)}
                 options={vocab.originRegions} emptyLabel="-- None --" newLabel="+ New region..."
                 newInputPlaceholder="e.g. West Africa, South Asia" className={inputClass} />
-              <p className="text-xs text-gray-400 mt-1">Broader region when a single country is too narrow (e.g. West Africa spans Gambia, Senegal, Nigeria).</p>
+              <p className="text-xs text-gray-500 mt-1">Broader region when a single country is too narrow (e.g. West Africa spans Gambia, Senegal, Nigeria).</p>
             </FormField>
             <FormField label="Tone">
               <SuggestiveSelect value={form.tone} onChange={(v) => handleChange('tone', v)}
@@ -1471,7 +1471,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
             </FormField>
             <FormField label="Business Owner Names" className="sm:col-span-2">
               <div className="space-y-2">
-                <p className="text-xs text-gray-500 dark:text-gray-400">Owners discovered during manual profile audit verification (one per row).</p>
+                <p className="text-xs text-gray-500 dark:text-gray-500">Owners discovered during manual profile audit verification (one per row).</p>
                 {form.owner_names.map((name, idx) => (
                   <div key={idx} className="flex gap-2">
                     <input type="text" value={name} placeholder="Owner full name (e.g. Jane Smith)"
@@ -1492,7 +1492,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
             </FormField>
             <FormField label="Business Hours" className="sm:col-span-2">
               <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-3">
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+                <p className="text-xs text-gray-500 dark:text-gray-500 mb-3">
                   Verified on the call or pasted from Google. Carries onto the seed listing
                   when you add this business to the directory.
                 </p>
@@ -1521,7 +1521,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
             </FormField>
             <FormField label="Directory Profiles" className="sm:col-span-2">
               <div className="space-y-3">
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-gray-500 dark:text-gray-500">
                   Per-platform business directory profile status discovered during citation audits.
                   The Google row auto-syncs GBP Claimed and Unaddressed Reviews above.
                 </p>
@@ -1529,7 +1529,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs">
                       <thead>
-                        <tr className="border-b border-gray-200 dark:border-gray-700 text-left text-gray-500 dark:text-gray-400">
+                        <tr className="border-b border-gray-200 dark:border-gray-700 text-left text-gray-500 dark:text-gray-500">
                           <th className="pb-1 pr-2 font-medium">Platform</th>
                           <th className="pb-1 pr-2 font-medium">Profile URL</th>
                           <th className="pb-1 pr-2 font-medium">Claimed</th>
@@ -1632,7 +1632,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
               </div>
             </FormField>
             <FormField label="Legacy contact method (optional)" className="sm:col-span-2">
-              <div className="rounded border border-gray-200 bg-gray-50 p-2 text-xs text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+              <div className="rounded border border-gray-200 bg-gray-50 p-2 text-xs text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-500">
                 Retained for backwards compatibility with existing filters/reports. Auto-filled from the new channels above when left blank.
               </div>
               <div className="mt-2 grid grid-cols-2 gap-2">
@@ -1713,7 +1713,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
                     <span className="inline-flex items-center rounded-md bg-gray-100 dark:bg-neutral-700 px-2 py-1 text-sm text-gray-700 dark:text-gray-200">
                       {STAGE_LABELS[form.stage]}
                     </span>
-                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                    <span className="text-xs text-gray-500 dark:text-gray-500">
                       Read-only — change it on the campaign page's stage pipeline.
                     </span>
                   </div>
@@ -1795,7 +1795,7 @@ function FormSection({ title, children }: { title: string; children: React.React
 function FormField({ label, required, className, children }: { label: string; required?: boolean; className?: string; children: React.ReactNode }) {
   return (
     <div className={className}>
-      <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+      <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">
         {label}{required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
       {children}
@@ -1915,7 +1915,7 @@ function ContactMethodChecklist({ value, options, onChange, className }: {
   return (
     <div className="space-y-2">
       {allOptions.length === 0 && !adding && (
-        <p className="text-xs text-gray-400 dark:text-gray-500">No contact methods yet. Add one below.</p>
+        <p className="text-xs text-gray-500 dark:text-gray-500">No contact methods yet. Add one below.</p>
       )}
       {allOptions.map((m) => (
         <label key={m} className="flex items-center gap-2">

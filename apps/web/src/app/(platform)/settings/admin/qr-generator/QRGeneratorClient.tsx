@@ -273,7 +273,7 @@ export default function QRGeneratorClient() {
               </div>
             )}
             {!targetUrl.trim() && (
-              <p className="text-xs text-neutral-400 mt-2">
+              <p className="text-xs text-neutral-500 mt-2">
                 Enter any URL to generate a styled QR code
               </p>
             )}
@@ -386,11 +386,11 @@ export default function QRGeneratorClient() {
                         className="px-3 py-2 text-xs rounded-md border text-left border-gray-200 dark:border-neutral-600 hover:bg-gray-50 dark:hover:bg-neutral-700"
                       >
                         <div className="font-medium">{t.label}</div>
-                        <div className="text-neutral-400">{t.description}</div>
+                        <div className="text-neutral-500">{t.description}</div>
                       </button>
                     ))}
                   </div>
-                  <p className="text-xs text-neutral-400 mt-2">Click a template to apply, then customize below</p>
+                  <p className="text-xs text-neutral-500 mt-2">Click a template to apply, then customize below</p>
                 </AccordionContent>
               </AccordionItem>
 
@@ -501,19 +501,19 @@ export default function QRGeneratorClient() {
                     {customColorsEnabled && (
                       <div className="grid grid-cols-4 gap-2">
                         <div>
-                          <label className="text-xs text-neutral-400">Dots</label>
+                          <label className="text-xs text-neutral-500">Dots</label>
                           <input type="color" value={dotColor} onChange={(e) => setDotColor(e.target.value)} className="w-full h-8 rounded border border-gray-200 dark:border-neutral-600 cursor-pointer" />
                         </div>
                         <div>
-                          <label className="text-xs text-neutral-400">Corners</label>
+                          <label className="text-xs text-neutral-500">Corners</label>
                           <input type="color" value={cornerColor} onChange={(e) => setCornerColor(e.target.value)} className="w-full h-8 rounded border border-gray-200 dark:border-neutral-600 cursor-pointer" />
                         </div>
                         <div>
-                          <label className="text-xs text-neutral-400">Corner Dot</label>
+                          <label className="text-xs text-neutral-500">Corner Dot</label>
                           <input type="color" value={cornerDotColor} onChange={(e) => setCornerDotColor(e.target.value)} className="w-full h-8 rounded border border-gray-200 dark:border-neutral-600 cursor-pointer" />
                         </div>
                         <div>
-                          <label className="text-xs text-neutral-400">Background</label>
+                          <label className="text-xs text-neutral-500">Background</label>
                           <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} className="w-full h-8 rounded border border-gray-200 dark:border-neutral-600 cursor-pointer" />
                         </div>
                       </div>
@@ -552,11 +552,11 @@ export default function QRGeneratorClient() {
                       <>
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="text-xs text-neutral-400">Start</label>
+                          <label className="text-xs text-neutral-500">Start</label>
                           <input type="color" value={gradientStart} onChange={(e) => setGradientStart(e.target.value)} className="w-full h-8 rounded border border-gray-200 dark:border-neutral-600 cursor-pointer" />
                         </div>
                         <div>
-                          <label className="text-xs text-neutral-400">End</label>
+                          <label className="text-xs text-neutral-500">End</label>
                           <input type="color" value={gradientEnd} onChange={(e) => setGradientEnd(e.target.value)} className="w-full h-8 rounded border border-gray-200 dark:border-neutral-600 cursor-pointer" />
                         </div>
                       </div>

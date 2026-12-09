@@ -82,7 +82,7 @@ export default function DeliverableWorkspaceClient() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="text-sm text-gray-500 dark:text-gray-400">Loading deliverable workspace...</div>
+        <div className="text-sm text-gray-500 dark:text-gray-500">Loading deliverable workspace...</div>
       </div>
     );
   }
@@ -103,7 +103,7 @@ export default function DeliverableWorkspaceClient() {
           <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
             Deliverable Construction
           </h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-500">
             Post-payment deliverable: owner voice calibration, batch review responses, and render.
           </p>
         </div>
@@ -138,7 +138,7 @@ export default function DeliverableWorkspaceClient() {
             <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
               Deliverable Sections
             </h2>
-            <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+            <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-500">
               Signal-derived narrative sections — draft with the analyst, or use each card's external lane.
             </p>
           </div>
@@ -174,7 +174,7 @@ export default function DeliverableWorkspaceClient() {
           </p>
         )}
         {sections.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-gray-300 p-5 text-sm text-gray-500 dark:border-neutral-600 dark:text-gray-400">
+          <div className="rounded-lg border border-dashed border-gray-300 p-5 text-sm text-gray-500 dark:border-neutral-600 dark:text-gray-500">
             No sections yet — run the analyst to draft the signal-derived sections for this deliverable.
           </div>
         ) : (

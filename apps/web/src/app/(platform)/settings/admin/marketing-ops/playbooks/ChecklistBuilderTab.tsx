@@ -301,7 +301,7 @@ export default function ChecklistBuilderTab({ playbooks, onError, onSuccess }: P
 
       {!selectedPlaybook ? (
         /* Empty state: no playbook selected */
-        <div className="text-center py-12 text-sm text-gray-400 dark:text-gray-500">
+        <div className="text-center py-12 text-sm text-gray-500 dark:text-gray-500">
           Select a playbook to view its operations overview and checklist steps.
         </div>
       ) : loading ? (
@@ -325,13 +325,13 @@ export default function ChecklistBuilderTab({ playbooks, onError, onSuccess }: P
                   <span className="text-[10px] font-mono text-gray-500">{selectedPlaybook.archetype}</span>
                 </div>
               </div>
-              <div className="text-right text-[10px] text-gray-500 dark:text-gray-400">
+              <div className="text-right text-[10px] text-gray-500 dark:text-gray-500">
                 <div>FITD: <span className="font-medium text-gray-700 dark:text-gray-300">{selectedPlaybook.fitdOfferTitle} ({formatCents(selectedPlaybook.fitdDefaultFeeCents)})</span></div>
                 <div>Retainer: <span className="font-medium text-gray-700 dark:text-gray-300">{selectedPlaybook.retainerPitchTitle} ({formatCents(selectedPlaybook.retainerFeeCents)})</span></div>
               </div>
             </div>
             {selectedPlaybook.description && (
-              <p className="text-xs text-gray-600 dark:text-gray-400">{selectedPlaybook.description}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-500">{selectedPlaybook.description}</p>
             )}
           </div>
 
@@ -365,19 +365,19 @@ export default function ChecklistBuilderTab({ playbooks, onError, onSuccess }: P
                             </span>
                           )}
                         </div>
-                        <span className="text-[10px] text-gray-400">{new Date(sug.createdAt).toLocaleDateString()}</span>
+                        <span className="text-[10px] text-gray-500">{new Date(sug.createdAt).toLocaleDateString()}</span>
                       </div>
                       {sug.proposedStep?.title && (
                         <div className="text-xs font-medium text-gray-900 dark:text-white">{sug.proposedStep.title}</div>
                       )}
                       {sug.proposedStep?.instructions && (
-                        <p className="text-[10px] text-gray-600 dark:text-gray-400">{sug.proposedStep.instructions}</p>
+                        <p className="text-[10px] text-gray-600 dark:text-gray-500">{sug.proposedStep.instructions}</p>
                       )}
-                      <div className="text-[10px] text-gray-500 dark:text-gray-400">
+                      <div className="text-[10px] text-gray-500 dark:text-gray-500">
                         <span className="font-medium">Why:</span> {sug.rationale}
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] text-gray-400">by {sug.submittedBy}</span>
+                        <span className="text-[10px] text-gray-500">by {sug.submittedBy}</span>
                         <div className="flex gap-1">
                           <button
                             onClick={() => handleAcceptSuggestion(sug)}
@@ -403,7 +403,7 @@ export default function ChecklistBuilderTab({ playbooks, onError, onSuccess }: P
 
           {/* Step list header */}
           <div className="flex items-center justify-between">
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-gray-500 dark:text-gray-500">
               Ordered checklist steps tagged by pipeline stage. Required steps gate stage transitions (soft gate — only steps at or before the current stage).
             </p>
             <button
@@ -416,13 +416,13 @@ export default function ChecklistBuilderTab({ playbooks, onError, onSuccess }: P
 
           {/* Step list */}
           {steps.length === 0 ? (
-            <div className="text-center py-8 text-sm text-gray-400 dark:text-gray-500 border border-dashed border-gray-200 dark:border-neutral-700 rounded-lg">
+            <div className="text-center py-8 text-sm text-gray-500 dark:text-gray-500 border border-dashed border-gray-200 dark:border-neutral-700 rounded-lg">
               No checklist steps yet — add the first step.
             </div>
           ) : (
             <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-neutral-700">
               <table className="w-full text-xs">
-                <thead className="bg-gray-50 dark:bg-neutral-800 text-gray-500 dark:text-gray-400">
+                <thead className="bg-gray-50 dark:bg-neutral-800 text-gray-500 dark:text-gray-500">
                   <tr>
                     <th className="text-left px-3 py-2 font-medium">Order</th>
                     <th className="text-left px-3 py-2 font-medium">Type</th>
@@ -439,10 +439,10 @@ export default function ChecklistBuilderTab({ playbooks, onError, onSuccess }: P
                       <td className="px-3 py-2">
                         <div className="flex items-center gap-1">
                           <span className="font-mono font-bold text-gray-700 dark:text-gray-300">{step.stepOrder}</span>
-                          <button onClick={() => handleReorderStep(idx, 'up')} disabled={idx === 0} className="text-gray-400 hover:text-gray-600 disabled:opacity-30">
+                          <button onClick={() => handleReorderStep(idx, 'up')} disabled={idx === 0} className="text-gray-500 hover:text-gray-600 disabled:opacity-30">
                             <ChevronUp className="w-3 h-3" />
                           </button>
-                          <button onClick={() => handleReorderStep(idx, 'down')} disabled={idx === steps.length - 1} className="text-gray-400 hover:text-gray-600 disabled:opacity-30">
+                          <button onClick={() => handleReorderStep(idx, 'down')} disabled={idx === steps.length - 1} className="text-gray-500 hover:text-gray-600 disabled:opacity-30">
                             <ChevronDown className="w-3 h-3" />
                           </button>
                         </div>
@@ -458,13 +458,13 @@ export default function ChecklistBuilderTab({ playbooks, onError, onSuccess }: P
                             {CHECKLIST_STAGE_TAG_LABELS[step.stageTag] ?? step.stageTag.replace(/_/g, ' ')}
                           </span>
                         ) : (
-                          <span className="text-[10px] text-gray-400 italic">untagged</span>
+                          <span className="text-[10px] text-gray-500 italic">untagged</span>
                         )}
                       </td>
                       <td className="px-3 py-2 text-gray-700 dark:text-gray-300">
                         {step.title}
                         {step.instructions && (
-                          <p className="text-[10px] text-gray-400 mt-0.5 line-clamp-1">{step.instructions}</p>
+                          <p className="text-[10px] text-gray-500 mt-0.5 line-clamp-1">{step.instructions}</p>
                         )}
                       </td>
                       <td className="px-3 py-2 text-center">
@@ -475,13 +475,13 @@ export default function ChecklistBuilderTab({ playbooks, onError, onSuccess }: P
                       </td>
                       <td className="px-3 py-2 text-right">
                         <div className="inline-flex items-center gap-1">
-                          <button onClick={() => handleEditStep(step)} className="text-gray-400 hover:text-blue-600" title="Edit">
+                          <button onClick={() => handleEditStep(step)} className="text-gray-500 hover:text-blue-600" title="Edit">
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
-                          <button onClick={() => handleCloneStep(step)} className="text-gray-400 hover:text-blue-600" title="Clone">
+                          <button onClick={() => handleCloneStep(step)} className="text-gray-500 hover:text-blue-600" title="Clone">
                             <Copy className="w-3.5 h-3.5" />
                           </button>
-                          <button onClick={() => handleDeleteStep(step)} className="text-gray-400 hover:text-red-600" title="Delete">
+                          <button onClick={() => handleDeleteStep(step)} className="text-gray-500 hover:text-red-600" title="Delete">
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
@@ -501,21 +501,21 @@ export default function ChecklistBuilderTab({ playbooks, onError, onSuccess }: P
                   <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
                     {editingStep ? 'Edit Step' : 'Add Checklist Step'}
                   </h3>
-                  <button onClick={() => setShowStepForm(false)} className="text-gray-400 hover:text-gray-600">
+                  <button onClick={() => setShowStepForm(false)} className="text-gray-500 hover:text-gray-600">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
                 <div className="p-4 space-y-3">
                   <div>
-                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Title</label>
+                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Title</label>
                     <input type="text" value={stepForm.title} onChange={(e) => setStepForm({ ...stepForm, title: e.target.value })} placeholder="e.g. Verify GBP listing is claimed" className="w-full text-xs border border-gray-200 dark:border-neutral-600 rounded px-2 py-1.5 bg-transparent" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Instructions</label>
+                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Instructions</label>
                     <textarea value={stepForm.instructions} onChange={(e) => setStepForm({ ...stepForm, instructions: e.target.value })} rows={3} placeholder="What to check, what done looks like" className="w-full text-xs border border-gray-200 dark:border-neutral-600 rounded px-2 py-1.5 bg-transparent" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Step Type</label>
+                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Step Type</label>
                     <select value={stepForm.stepType} onChange={(e) => setStepForm({ ...stepForm, stepType: e.target.value as ChecklistStepType, actionConfig: {} })} className="w-full text-xs border border-gray-200 dark:border-neutral-600 rounded px-2 py-1.5 bg-white dark:bg-neutral-800">
                       {CHECKLIST_STEP_TYPES.map((t) => (
                         <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>
@@ -523,38 +523,38 @@ export default function ChecklistBuilderTab({ playbooks, onError, onSuccess }: P
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Stage</label>
+                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Stage</label>
                     <select value={stepForm.stageTag} onChange={(e) => setStepForm({ ...stepForm, stageTag: e.target.value as ChecklistStageTag })} className="w-full text-xs border border-gray-200 dark:border-neutral-600 rounded px-2 py-1.5 bg-white dark:bg-neutral-800">
                       {CHECKLIST_STAGE_TAGS.map((t) => (
                         <option key={t} value={t}>{CHECKLIST_STAGE_TAG_LABELS[t]}</option>
                       ))}
                     </select>
-                    <p className="text-[10px] text-gray-400 mt-1">Which pipeline stage this step belongs to. Required steps gate transitions out of stages at or after their tag.</p>
+                    <p className="text-[10px] text-gray-500 mt-1">Which pipeline stage this step belongs to. Required steps gate transitions out of stages at or after their tag.</p>
                   </div>
 
                   {/* Type-specific action config */}
                   {stepForm.stepType === 'url_check' && (
                     <div>
-                      <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">URL</label>
+                      <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">URL</label>
                       <input type="url" value={stepForm.actionConfig.url ?? ''} onChange={(e) => setStepForm({ ...stepForm, actionConfig: { ...stepForm.actionConfig, url: e.target.value } })} placeholder="https://..." className="w-full text-xs border border-gray-200 dark:border-neutral-600 rounded px-2 py-1.5 bg-transparent" />
                     </div>
                   )}
                   {stepForm.stepType === 'ai_prompt' && (
                     <div>
-                      <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Prompt Template ID</label>
+                      <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Prompt Template ID</label>
                       <input type="text" value={stepForm.actionConfig.prompt_template_id ?? ''} onChange={(e) => setStepForm({ ...stepForm, actionConfig: { ...stepForm.actionConfig, prompt_template_id: e.target.value } })} placeholder="mpt-..." className="w-full text-xs font-mono border border-gray-200 dark:border-neutral-600 rounded px-2 py-1.5 bg-transparent" />
                     </div>
                   )}
                   {stepForm.stepType === 'deliverable' && (
                     <div>
-                      <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Deliverable Type</label>
+                      <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Deliverable Type</label>
                       <input type="text" value={stepForm.actionConfig.deliverable_type ?? ''} onChange={(e) => setStepForm({ ...stepForm, actionConfig: { ...stepForm.actionConfig, deliverable_type: e.target.value } })} placeholder="e.g. preview, report" className="w-full text-xs border border-gray-200 dark:border-neutral-600 rounded px-2 py-1.5 bg-transparent" />
                     </div>
                   )}
                   {stepForm.stepType === 'outreach' && (
                     <div className="space-y-2">
                       <div>
-                        <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Channel</label>
+                        <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Channel</label>
                         <select value={stepForm.actionConfig.channel ?? ''} onChange={(e) => setStepForm({ ...stepForm, actionConfig: { ...stepForm.actionConfig, channel: e.target.value } })} className="w-full text-xs border border-gray-200 dark:border-neutral-600 rounded px-2 py-1.5 bg-white dark:bg-neutral-800">
                           <option value="">— Select —</option>
                           <option value="email">Email</option>
@@ -564,7 +564,7 @@ export default function ChecklistBuilderTab({ playbooks, onError, onSuccess }: P
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Outreach Kind</label>
+                        <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Outreach Kind</label>
                         <select value={stepForm.actionConfig.outreach_kind ?? 'generic'} onChange={(e) => setStepForm({ ...stepForm, actionConfig: { ...stepForm.actionConfig, outreach_kind: e.target.value } })} className="w-full text-xs border border-gray-200 dark:border-neutral-600 rounded px-2 py-1.5 bg-white dark:bg-neutral-800">
                           {OUTREACH_KINDS.map((k) => (
                             <option key={k} value={k}>{OUTREACH_KIND_LABELS[k]}</option>
@@ -573,7 +573,7 @@ export default function ChecklistBuilderTab({ playbooks, onError, onSuccess }: P
                       </div>
                       {stepForm.actionConfig.outreach_kind === 'follow_up' && (
                         <div>
-                          <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Min Follow-up # (null = any)</label>
+                          <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Min Follow-up # (null = any)</label>
                           <input type="number" min={1} value={stepForm.actionConfig.min_followup_number ?? ''} onChange={(e) => setStepForm({ ...stepForm, actionConfig: { ...stepForm.actionConfig, min_followup_number: e.target.value ? Number(e.target.value) : null } })} placeholder="any" className="w-full text-xs border border-gray-200 dark:border-neutral-600 rounded px-2 py-1.5 bg-transparent" />
                         </div>
                       )}
@@ -586,7 +586,7 @@ export default function ChecklistBuilderTab({ playbooks, onError, onSuccess }: P
                   {stepForm.stepType === 'internal_link' && (
                     <div className="space-y-2">
                       <div>
-                        <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Target</label>
+                        <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Target</label>
                         <select value={stepForm.actionConfig.target ?? ''} onChange={(e) => setStepForm({ ...stepForm, actionConfig: { ...stepForm.actionConfig, target: e.target.value } })} className="w-full text-xs border border-gray-200 dark:border-neutral-600 rounded px-2 py-1.5 bg-white dark:bg-neutral-800">
                           <option value="">— Select —</option>
                           {INTERNAL_LINK_TARGETS.map((t) => (
@@ -595,7 +595,7 @@ export default function ChecklistBuilderTab({ playbooks, onError, onSuccess }: P
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Params (optional JSON)</label>
+                        <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Params (optional JSON)</label>
                         <input type="text" value={stepForm.actionConfig.params ? JSON.stringify(stepForm.actionConfig.params) : ''} onChange={(e) => {
                           try {
                             const parsed = e.target.value ? JSON.parse(e.target.value) : null;
@@ -612,11 +612,11 @@ export default function ChecklistBuilderTab({ playbooks, onError, onSuccess }: P
                         <span>Reference only — never paste secrets here. Store a vault path or password-manager entry name.</span>
                       </div>
                       <div>
-                        <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Credential Reference</label>
+                        <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Credential Reference</label>
                         <input type="text" value={stepForm.actionConfig.credential_ref ?? ''} onChange={(e) => setStepForm({ ...stepForm, actionConfig: { ...stepForm.actionConfig, credential_ref: e.target.value } })} placeholder="e.g. 1Password › LocalBiz › GBP vault" className="w-full text-xs border border-gray-200 dark:border-neutral-600 rounded px-2 py-1.5 bg-transparent" />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Username Hint (optional)</label>
+                        <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Username Hint (optional)</label>
                         <input type="text" value={stepForm.actionConfig.username_hint ?? ''} onChange={(e) => setStepForm({ ...stepForm, actionConfig: { ...stepForm.actionConfig, username_hint: e.target.value } })} placeholder="e.g. admin@localbiz.com" className="w-full text-xs border border-gray-200 dark:border-neutral-600 rounded px-2 py-1.5 bg-transparent" />
                       </div>
                     </div>
@@ -651,12 +651,12 @@ export default function ChecklistBuilderTab({ playbooks, onError, onSuccess }: P
               <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-xl max-w-md w-full">
                 <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-neutral-700">
                   <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Reject Suggestion</h3>
-                  <button onClick={() => setRejectingSuggestion(null)} className="text-gray-400 hover:text-gray-600">
+                  <button onClick={() => setRejectingSuggestion(null)} className="text-gray-500 hover:text-gray-600">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
                 <div className="p-4 space-y-3">
-                  <p className="text-xs text-gray-600 dark:text-gray-400">
+                  <p className="text-xs text-gray-600 dark:text-gray-500">
                     The submitter will see this rejection reason — it teaches what kinds of suggestions get accepted.
                   </p>
                   <textarea value={rejectNote} onChange={(e) => setRejectNote(e.target.value)} rows={3} placeholder="Why is this suggestion being rejected? (optional)" className="w-full text-xs border border-gray-200 dark:border-neutral-600 rounded px-2 py-1.5 bg-transparent" />

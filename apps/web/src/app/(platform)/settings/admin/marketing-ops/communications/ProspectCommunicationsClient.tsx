@@ -409,7 +409,7 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
+        <RefreshCw className="w-8 h-8 animate-spin text-gray-500" />
       </div>
     );
   }
@@ -427,7 +427,7 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
       {/* ─── Page header ──────────────────────────────────────────────── */}
       <div className="bg-violet-50 dark:bg-violet-900/20 rounded-xl border border-violet-200 dark:border-violet-800 p-4">
         <h1 className="text-base font-semibold text-gray-900 dark:text-white">Prospect Communications</h1>
-        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+        <p className="mt-1 text-sm text-gray-600 dark:text-gray-500">
           Every logged communication with a prospect in one place — pre-campaign touches (calls,
           texts, walk-ins) through campaign outreach, including sibling campaigns.
         </p>
@@ -437,7 +437,7 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
       <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Select Prospect</h2>
-          <span className="text-xs text-gray-400 dark:text-gray-500">
+          <span className="text-xs text-gray-500 dark:text-gray-500">
             {filtersActive
               ? `${filteredProspects.length} of ${prospects.length} prospect${prospects.length !== 1 ? 's' : ''}`
               : `${prospects.length} prospect${prospects.length !== 1 ? 's' : ''}`}
@@ -470,7 +470,7 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
         {/* Segment filters — narrow the list to the slice of the registry to
             work together (status, campaign linkage, proving ground). */}
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-400">
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-500">
             <Filter className="h-3.5 w-3.5" />
             Filters
           </span>
@@ -520,14 +520,14 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
           )}
         </div>
         {filteredProspects.length === 0 && (
-          <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">No prospects match the current filters.</p>
+          <p className="mt-2 text-xs text-gray-500 dark:text-gray-500">No prospects match the current filters.</p>
         )}
       </div>
 
       {/* ─── Timeline ─────────────────────────────────────────────────── */}
       {!selectedId && (
         <div className="rounded-xl border border-dashed border-gray-300 dark:border-neutral-700 p-10 text-center">
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-gray-500 dark:text-gray-500">
             Select a prospect to see their communication history.
           </p>
         </div>
@@ -535,7 +535,7 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
 
       {selectedId && timelineLoading && (
         <div className="flex items-center justify-center py-16">
-          <RefreshCw className="w-6 h-6 animate-spin text-gray-400" />
+          <RefreshCw className="w-6 h-6 animate-spin text-gray-500" />
         </div>
       )}
 
@@ -555,7 +555,7 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                   {selected?.business_name || selected?.title || 'Untitled prospect'}
                 </h2>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-500">
                   {[selected?.category, selected?.city, selected?.state].filter(Boolean).length > 0 && (
                     <span>{[selected?.category, selected?.city, selected?.state].filter(Boolean).join(' · ')}</span>
                   )}
@@ -650,10 +650,10 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
                   {briefGates.map((g, i) => {
                     const open = g.status !== 'answered' && g.status !== 'skipped';
                     return (
-                      <li key={i} className={`flex items-start justify-between gap-2 text-xs ${open ? 'text-gray-800 dark:text-gray-200' : 'text-gray-400 dark:text-gray-500'}`}>
+                      <li key={i} className={`flex items-start justify-between gap-2 text-xs ${open ? 'text-gray-800 dark:text-gray-200' : 'text-gray-500 dark:text-gray-500'}`}>
                         <span className="flex-1">
                           {g.gate}
-                          {g.who_can_answer && <span className="ml-1 text-[10px] text-gray-400">(ask {g.who_can_answer.replace(/_/g, ' ')})</span>}
+                          {g.who_can_answer && <span className="ml-1 text-[10px] text-gray-500">(ask {g.who_can_answer.replace(/_/g, ' ')})</span>}
                         </span>
                         {open ? (
                           <span className="flex shrink-0 items-center gap-1">
@@ -707,28 +707,28 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
             {/* Summary stats */}
             <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               <div className="rounded-md bg-gray-50 px-3 py-2 dark:bg-neutral-900/50">
-                <div className="text-gray-500 dark:text-gray-400">Contacts logged</div>
+                <div className="text-gray-500 dark:text-gray-500">Contacts logged</div>
                 <div className="text-gray-900 dark:text-gray-100 font-medium">{timeline.summary.total_events}</div>
               </div>
               <div className="rounded-md bg-gray-50 px-3 py-2 dark:bg-neutral-900/50">
-                <div className="text-gray-500 dark:text-gray-400">Last contact</div>
+                <div className="text-gray-500 dark:text-gray-500">Last contact</div>
                 <div className="text-gray-900 dark:text-gray-100 font-medium">
                   {timeline.summary.last_contact_at ? formatDate(timeline.summary.last_contact_at) : 'Never'}
                   {timeline.summary.days_since_last_contact != null && (
-                    <span className="text-gray-400 font-normal">
+                    <span className="text-gray-500 font-normal">
                       {' '}({timeline.summary.days_since_last_contact}d ago)
                     </span>
                   )}
                 </div>
               </div>
               <div className="rounded-md bg-gray-50 px-3 py-2 dark:bg-neutral-900/50">
-                <div className="text-gray-500 dark:text-gray-400">Last outcome</div>
+                <div className="text-gray-500 dark:text-gray-500">Last outcome</div>
                 <div className="text-gray-900 dark:text-gray-100 font-medium">
                   {timeline.summary.last_outcome ?? '—'}
                 </div>
               </div>
               <div className="rounded-md bg-gray-50 px-3 py-2 dark:bg-neutral-900/50">
-                <div className="text-gray-500 dark:text-gray-400">Next follow-up</div>
+                <div className="text-gray-500 dark:text-gray-500">Next follow-up</div>
                 <div className="text-gray-900 dark:text-gray-100 font-medium">
                   {timeline.summary.next_follow_up_at ? formatDate(timeline.summary.next_follow_up_at) : 'None'}
                 </div>
@@ -753,7 +753,7 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
             )}
 
             {timeline.campaigns.length > 1 && (
-              <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+              <p className="mt-3 text-xs text-gray-500 dark:text-gray-500">
                 Spans {timeline.campaigns.length} campaigns:{' '}
                 {timeline.campaigns.map((c) => c.title ?? c.id).join(', ')}
               </p>
@@ -773,7 +773,7 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
                       <div className="text-xs font-medium text-gray-700 dark:text-gray-300">
                         Opening hours
                       </div>
-                      <div className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
+                      <div className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-500">
                         {hasHours ? formatHoursForDisplay(editHours) : 'Not captured'}
                       </div>
                     </div>
@@ -786,7 +786,7 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
                         {hoursOpen ? 'Cancel' : hasHours ? 'Edit hours' : 'Add hours'}
                       </button>
                     ) : (
-                      <span className="flex-shrink-0 text-[10px] text-gray-400">
+                      <span className="flex-shrink-0 text-[10px] text-gray-500">
                         {timeline.prospect.campaign_id ? 'Edit on the campaign' : 'Read-only'}
                       </span>
                     )}
@@ -834,7 +834,7 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
             </h3>
 
             {timeline.events.length === 0 ? (
-              <p className="py-8 text-center text-sm text-gray-400">
+              <p className="py-8 text-center text-sm text-gray-500">
                 No communications logged for this prospect yet.
               </p>
             ) : (
@@ -916,22 +916,22 @@ function EventRow({
       >
         <div className="flex items-center gap-2 min-w-0">
           {expanded ? (
-            <ChevronDown className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
+            <ChevronDown className="h-3.5 w-3.5 text-gray-500 flex-shrink-0" />
           ) : (
-            <ChevronRight className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
+            <ChevronRight className="h-3.5 w-3.5 text-gray-500 flex-shrink-0" />
           )}
           <span className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium flex-shrink-0 ${CHANNEL_CHIP[event.channel] ?? CHANNEL_CHIP.other}`}>
             {channelIcon(event.channel)}
             {CHANNEL_LABELS[event.channel] ?? event.channel}
           </span>
-          <span className="text-xs text-gray-500 dark:text-gray-400 flex-shrink-0">
+          <span className="text-xs text-gray-500 dark:text-gray-500 flex-shrink-0">
             {formatDateTime(event.occurred_at)}
           </span>
           <span className="truncate text-xs text-gray-700 dark:text-gray-300">
             {event.outcome_label}
           </span>
           {event.system_generated && (
-            <span className="rounded bg-gray-100 px-1 py-0.5 text-[9px] font-medium uppercase tracking-wide text-gray-500 dark:bg-neutral-700 dark:text-gray-400 flex-shrink-0">
+            <span className="rounded bg-gray-100 px-1 py-0.5 text-[9px] font-medium uppercase tracking-wide text-gray-500 dark:bg-neutral-700 dark:text-gray-500 flex-shrink-0">
               System
             </span>
           )}
@@ -959,40 +959,40 @@ function EventRow({
 
       {expanded && (
         <div className="border-t border-gray-100 dark:border-neutral-700 px-3 py-3 text-xs space-y-2">
-          <div className="grid grid-cols-2 gap-2 text-gray-600 dark:text-gray-400">
+          <div className="grid grid-cols-2 gap-2 text-gray-600 dark:text-gray-500">
             <div>
-              <span className="text-gray-400">Method:</span> {CHANNEL_LABELS[event.channel] ?? event.channel}
+              <span className="text-gray-500">Method:</span> {CHANNEL_LABELS[event.channel] ?? event.channel}
               {event.raw_channel !== event.channel && (
-                <span className="text-gray-400"> ({event.raw_channel})</span>
+                <span className="text-gray-500"> ({event.raw_channel})</span>
               )}
             </div>
-            <div><span className="text-gray-400">Outcome:</span> {event.outcome_label}</div>
-            <div><span className="text-gray-400">Logged by:</span> {event.contacted_by ?? '—'}</div>
+            <div><span className="text-gray-500">Outcome:</span> {event.outcome_label}</div>
+            <div><span className="text-gray-500">Logged by:</span> {event.contacted_by ?? '—'}</div>
             <div>
-              <span className="text-gray-400">Source:</span>{' '}
+              <span className="text-gray-500">Source:</span>{' '}
               {event.source === 'seed_touch' ? 'Seed touch (pre-campaign)' : 'Campaign outreach'}
             </div>
             {event.campaign_title && (
               <div className="col-span-2">
-                <span className="text-gray-400">Campaign:</span> {event.campaign_title}
-                {event.stage_at_time && <span className="text-gray-400"> · stage {event.stage_at_time}</span>}
+                <span className="text-gray-500">Campaign:</span> {event.campaign_title}
+                {event.stage_at_time && <span className="text-gray-500"> · stage {event.stage_at_time}</span>}
               </div>
             )}
             {event.delivery_status && (
-              <div><span className="text-gray-400">Delivery:</span> {event.delivery_status}</div>
+              <div><span className="text-gray-500">Delivery:</span> {event.delivery_status}</div>
             )}
           </div>
 
           {event.notes && (
             <div>
-              <div className="mb-0.5 font-medium text-gray-500 dark:text-gray-400">Notes:</div>
+              <div className="mb-0.5 font-medium text-gray-500 dark:text-gray-500">Notes:</div>
               <p className="whitespace-pre-wrap text-gray-700 dark:text-gray-300">{event.notes}</p>
             </div>
           )}
 
           {event.message && (
             <div>
-              <div className="mb-1 font-medium text-gray-500 dark:text-gray-400">Message sent:</div>
+              <div className="mb-1 font-medium text-gray-500 dark:text-gray-500">Message sent:</div>
               {event.subject && <div className="text-gray-700 dark:text-gray-300">Subject: {event.subject}</div>}
               <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-gray-50 p-2 text-gray-700 dark:bg-neutral-900 dark:text-gray-300">
                 {event.message}
@@ -1002,8 +1002,8 @@ function EventRow({
 
           {event.call_details && Object.keys(event.call_details).length > 0 && (
             <div>
-              <div className="mb-1 font-medium text-gray-500 dark:text-gray-400">Call details:</div>
-              <div className="flex flex-wrap gap-2 text-gray-600 dark:text-gray-400">
+              <div className="mb-1 font-medium text-gray-500 dark:text-gray-500">Call details:</div>
+              <div className="flex flex-wrap gap-2 text-gray-600 dark:text-gray-500">
                 {event.call_details.call_result && <span>Result: {event.call_details.call_result}</span>}
                 {event.call_details.contact_result && <span>Result: {event.call_details.contact_result}</span>}
                 {event.call_details.owner_name_confirmed && <span>Owner: {event.call_details.owner_name_confirmed}</span>}
@@ -1025,19 +1025,19 @@ function EventRow({
             >
               <PlayCircle className="h-3.5 w-3.5" /> Play call recording
               {formatDuration(event.recording_duration_seconds) && (
-                <span className="text-gray-400">({formatDuration(event.recording_duration_seconds)})</span>
+                <span className="text-gray-500">({formatDuration(event.recording_duration_seconds)})</span>
               )}
             </a>
           ) : (
             event.channel === 'phone' && (
-              <p className="text-[11px] text-gray-400">No recording attached.</p>
+              <p className="text-[11px] text-gray-500">No recording attached.</p>
             )
           )}
 
           {event.verification_results && event.verification_results.length > 0 && (
             <div>
-              <div className="mb-1 font-medium text-gray-500 dark:text-gray-400">Verification results:</div>
-              <ul className="list-disc pl-4 text-gray-600 dark:text-gray-400">
+              <div className="mb-1 font-medium text-gray-500 dark:text-gray-500">Verification results:</div>
+              <ul className="list-disc pl-4 text-gray-600 dark:text-gray-500">
                 {event.verification_results.map((v, i) => (
                   <li key={i}>
                     {v.field ?? v.fact ?? 'field'}: {v.result ?? v.status ?? JSON.stringify(v)}
@@ -1047,7 +1047,7 @@ function EventRow({
             </div>
           )}
 
-          <div className="text-[10px] text-gray-400">
+          <div className="text-[10px] text-gray-500">
             <Clock className="mr-1 inline h-2.5 w-2.5" />
             {formatDateTime(event.occurred_at)}
           </div>

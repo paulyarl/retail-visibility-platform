@@ -299,7 +299,7 @@ export default function SearchDemandClient() {
       {s.queued_prospect_id && (
         <Link href="/settings/admin/marketing-ops/queue" className="ml-2 text-blue-600 hover:underline">Queued</Link>
       )}
-      {!s.seed_id && !s.campaign_id && !s.queued_prospect_id && <span className="text-gray-400">—</span>}
+      {!s.seed_id && !s.campaign_id && !s.queued_prospect_id && <span className="text-gray-500">—</span>}
     </>
   );
 
@@ -533,9 +533,9 @@ export default function SearchDemandClient() {
                         {s.match_name && s.match_kind !== 'unmatched' ? (
                           <>
                             {s.match_name}
-                            <div className="text-xs text-gray-400">{s.match_kind}</div>
+                            <div className="text-xs text-gray-500">{s.match_kind}</div>
                           </>
-                        ) : <span className="text-gray-400">{s.match_kind === 'unmatched' ? 'no seed' : '—'}</span>}
+                        ) : <span className="text-gray-500">{s.match_kind === 'unmatched' ? 'no seed' : '—'}</span>}
                       </td>
                       <td className="px-3 py-2 text-gray-700">{s.match_confidence != null ? s.match_confidence.toFixed(2) : '—'}</td>
                       <td className="px-3 py-2 text-gray-700">{s.category || '—'}</td>
@@ -577,7 +577,7 @@ export default function SearchDemandClient() {
                 {(rows as SeoDemandGap[] | undefined)?.map((g) => (
                   <tr key={`${g.category}|${g.city}|${g.state}`} className="flex flex-wrap items-baseline md:table-row">
                     <td className="px-3 py-2 font-medium text-gray-900">{g.category}</td>
-                    <td className="px-3 py-2 text-gray-700 whitespace-nowrap">{g.city ? `${g.city}, ${g.state}` : <span className="text-gray-400">No market in query</span>}</td>
+                    <td className="px-3 py-2 text-gray-700 whitespace-nowrap">{g.city ? `${g.city}, ${g.state}` : <span className="text-gray-500">No market in query</span>}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{g.impressions}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{g.queries}</td>
                     <td className="max-w-[13rem] px-3 py-2 text-xs text-gray-600" title={`${g.store_signals} store queries total`}>

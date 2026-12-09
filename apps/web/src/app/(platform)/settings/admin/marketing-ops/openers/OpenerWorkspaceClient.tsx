@@ -347,7 +347,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-neutral-900 flex items-center justify-center">
-        <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
+        <RefreshCw className="w-8 h-8 animate-spin text-gray-500" />
       </div>
     );
   }
@@ -392,7 +392,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
               activeTab === 'manual'
                 ? 'border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400'
-                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200'
             }`}
           >
             1. Manual
@@ -403,7 +403,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
               activeTab === 'opener'
                 ? 'border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400'
-                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200'
             }`}
           >
             2. Opener
@@ -414,7 +414,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
               activeTab === 'pitch'
                 ? 'border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400'
-                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200'
             }`}
           >
             3. Pitch Construction
@@ -425,7 +425,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
               activeTab === 'preview'
                 ? 'border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400'
-                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200'
             }`}
           >
             4. Preview Deliverable
@@ -438,7 +438,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
               activeTab === 'call'
                 ? 'border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400'
-                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200'
             } ${!selectedCampaign?.phone ? 'cursor-not-allowed opacity-50' : ''}`}
           >
             5. Call Script
@@ -454,7 +454,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
           <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Select Campaign</h2>
-              <span className="text-xs text-gray-400 dark:text-gray-500">
+              <span className="text-xs text-gray-500 dark:text-gray-500">
                 {displayCampaigns.length} campaign{displayCampaigns.length !== 1 ? 's' : ''}
               </span>
             </div>
@@ -488,7 +488,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
               </p>
             )}
             {businessCampaigns.length > 0 && displayCampaigns.length === 0 && (
-              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">No campaigns match your search.</p>
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-500">No campaigns match your search.</p>
             )}
             {checklistBadge && (
               <a
@@ -505,7 +505,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
             <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
               <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Detected Archetype</h2>
               {resolving && (
-                <p className="text-sm text-gray-400 flex items-center gap-2">
+                <p className="text-sm text-gray-500 flex items-center gap-2">
                   <RefreshCw className="w-4 h-4 animate-spin" /> Resolving...
                 </p>
               )}
@@ -527,7 +527,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
                       {ARCHETYPE_LABELS[resolution.selection.archetype]}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{resolution.selection.reason}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-500">{resolution.selection.reason}</p>
                 </div>
               )}
             </div>
@@ -537,7 +537,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
           {hasResolution && resolution && (
             <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
               <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Extracted Fields</h2>
-              <pre className="text-xs text-gray-600 dark:text-gray-400 font-mono whitespace-pre-wrap bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 max-h-48 overflow-y-auto">
+              <pre className="text-xs text-gray-600 dark:text-gray-500 font-mono whitespace-pre-wrap bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 max-h-48 overflow-y-auto">
                 {JSON.stringify(resolution.extractedFields, null, 2)}
               </pre>
             </div>
@@ -555,7 +555,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
                   re-resolves the prompt so the operator sees the exact
                   signoff that will be produced. */}
               <div className="mb-4">
-                <label htmlFor="operator-name" className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+                <label htmlFor="operator-name" className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1.5">
                   Operator name
                 </label>
                 <input
@@ -567,7 +567,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
                   maxLength={120}
                   className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white dark:bg-neutral-900 dark:border-neutral-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
-                <p className="mt-1.5 text-xs text-gray-400 dark:text-gray-500">
+                <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-500">
                   Substituted for &quot;[your name]&quot; in the signoff. Prefilled from your active branding config; recorded on the opener so the campaign knows who handled it.
                 </p>
               </div>
@@ -576,7 +576,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
                   Changing it re-resolves the prompt above so the operator sees
                   the exact close line before generating or copying. */}
               <div className="mb-4">
-                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+                <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1.5">
                   Close variant
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -594,13 +594,13 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
                       <span className={`block font-semibold ${closeVariant === v ? 'text-blue-700 dark:text-blue-300' : 'text-gray-700 dark:text-gray-300'}`}>
                         {CLOSE_VARIANT_LABELS[v].label}
                       </span>
-                      <span className="block text-gray-500 dark:text-gray-400 mt-0.5 leading-snug">
+                      <span className="block text-gray-500 dark:text-gray-500 mt-0.5 leading-snug">
                         {CLOSE_VARIANT_LABELS[v].hint}
                       </span>
                     </button>
                   ))}
                 </div>
-                <p className="mt-1.5 text-xs text-gray-400 dark:text-gray-500">
+                <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-500">
                   Recorded on the opener row so reply outcomes can be measured per variant.
                 </p>
               </div>
@@ -616,7 +616,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
               {executeError && (
                 <p className="mt-2 text-xs text-red-600 dark:text-red-400">{executeError}</p>
               )}
-              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-500">
                 Runs deterministic archetype selection + AI generation + quality gate.
               </p>
             </div>
@@ -633,13 +633,13 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
                 <div className="flex items-center gap-3">
                   <button
                     onClick={handleDownload}
-                    className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                    className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200"
                   >
                     Download
                   </button>
                   <button
                     onClick={handleCopy}
-                    className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                    className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     {copied ? 'Copied!' : 'Copy'}
@@ -649,7 +649,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
               <p className="mb-2 text-xs text-blue-600 dark:text-blue-400">
                 Copy this prompt and run it in ChatGPT/Claude, then paste the result in the Import panel below.
               </p>
-              <pre className="text-xs text-gray-600 dark:text-gray-400 font-mono whitespace-pre-wrap bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 max-h-64 overflow-y-auto">
+              <pre className="text-xs text-gray-600 dark:text-gray-500 font-mono whitespace-pre-wrap bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 max-h-64 overflow-y-auto">
                 {resolution.resolvedPrompt}
               </pre>
             </div>
@@ -684,10 +684,10 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
             {resultOpen && (
               <div className="mt-2">
                 {!lastOpener ? (
-                  <p className="text-sm text-gray-400">No opener yet. Run Execute or Import to see results here.</p>
+                  <p className="text-sm text-gray-500">No opener yet. Run Execute or Import to see results here.</p>
                 ) : (
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                    <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-500">
                       <span>ID: <code className="font-mono">{lastOpener.id}</code></span>
                       <span>{new Date(lastOpener.executed_at).toLocaleString()}</span>
                     </div>
@@ -708,7 +708,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
                         </span>
                       )}
                       {lastOpener.ai_provider && (
-                        <span className="text-gray-500 dark:text-gray-400">
+                        <span className="text-gray-500 dark:text-gray-500">
                           {lastOpener.ai_provider}{lastOpener.ai_model ? ` · ${lastOpener.ai_model}` : ''}
                           {lastOpener.tokens_used > 0 && ` · ${lastOpener.tokens_used} tokens`}
                         </span>
@@ -721,7 +721,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
                     </div>
                     {lastOpener.opener_text && (
                       <div>
-                        <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Opener text</p>
+                        <p className="text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Opener text</p>
                         <pre className="text-sm text-gray-700 dark:text-gray-300 font-mono whitespace-pre-wrap bg-gray-50 dark:bg-neutral-900/50 rounded-lg p-3 max-h-48 overflow-y-auto">
                           {lastOpener.opener_text}
                         </pre>
@@ -759,7 +759,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
                 <Upload className="w-4 h-4" />
                 Import External Opener
               </h2>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+              <p className="text-xs text-gray-500 dark:text-gray-500 mb-3">
                 Paste the opener text returned by an external agent (e.g. ChatGPT, Claude) after running the resolved prompt above.
               </p>
               {importError && (
@@ -802,7 +802,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
                 <ArrowRight className="w-4 h-4" />
               </Link>
               {openers.length > 0 && (
-                <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                <p className="mt-2 text-xs text-gray-500 dark:text-gray-500">
                   {openers.length} opener{openers.length !== 1 ? 's' : ''} generated for this campaign.
                 </p>
               )}

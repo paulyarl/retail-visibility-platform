@@ -172,7 +172,7 @@ export default function DeliverableTemplateLibraryClient() {
 
       <div>
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Deliverable Templates</h1>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+        <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
           Manage PDF deliverable layout templates for campaigns.
         </p>
       </div>
@@ -183,7 +183,7 @@ export default function DeliverableTemplateLibraryClient() {
           className={`px-3 py-1.5 text-xs rounded-full font-medium transition-colors ${
             filterType === 'all'
               ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900'
-              : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700'
+              : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-500 dark:hover:bg-gray-700'
           }`}
         >
           All Types
@@ -195,7 +195,7 @@ export default function DeliverableTemplateLibraryClient() {
             className={`px-3 py-1.5 text-xs rounded-full font-medium transition-colors ${
               filterType === type
                 ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-500 dark:hover:bg-gray-700'
             }`}
           >
             {DELIVERABLE_TYPE_LABELS[type]}
@@ -211,12 +211,12 @@ export default function DeliverableTemplateLibraryClient() {
 
       {loading ? (
         <div className="flex items-center justify-center py-12">
-          <RefreshCw className="w-6 h-6 animate-spin text-gray-400" />
+          <RefreshCw className="w-6 h-6 animate-spin text-gray-500" />
         </div>
       ) : templates.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <Layout className="w-12 h-12 text-gray-300 mb-3" />
-          <p className="text-gray-500 dark:text-gray-400">No deliverable templates yet.</p>
+          <p className="text-gray-500 dark:text-gray-500">No deliverable templates yet.</p>
           <button
             onClick={handleCreate}
             className="mt-3 flex items-center gap-2 px-4 py-2 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700"
@@ -234,7 +234,7 @@ export default function DeliverableTemplateLibraryClient() {
             >
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-gray-400" />
+                  <FileText className="w-5 h-5 text-gray-500" />
                   <h3 className="font-semibold text-gray-900 dark:text-white">{template.name}</h3>
                 </div>
                 {template.is_default && (
@@ -249,13 +249,13 @@ export default function DeliverableTemplateLibraryClient() {
                   {DELIVERABLE_TYPE_LABELS[template.deliverable_type]}
                 </span>
                 {template.category && (
-                  <span className="px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400">
+                  <span className="px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-500">
                     {template.category}
                   </span>
                 )}
               </div>
 
-              <div className="text-xs text-gray-400 dark:text-gray-500 mb-4">
+              <div className="text-xs text-gray-500 dark:text-gray-500 mb-4">
                 {template.page_size || 'letter'} - {template.orientation || 'portrait'}
               </div>
 
@@ -289,7 +289,7 @@ export default function DeliverableTemplateLibraryClient() {
               </h2>
               <button
                 onClick={() => setShowModal(false)}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                className="text-gray-500 hover:text-gray-600 dark:hover:text-gray-200"
               >
                 ✕
               </button>
@@ -370,7 +370,7 @@ export default function DeliverableTemplateLibraryClient() {
                   className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800 text-gray-900 dark:text-white font-mono text-xs"
                   placeholder='{"sections":[{"type":"heading","text":"Title"},{"type":"body","text":"Content"}]}'
                 />
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   Sections: heading, subheading, body, divider, spacing
                 </p>
               </div>

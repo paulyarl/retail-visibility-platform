@@ -162,7 +162,7 @@ export default function BrandingConfigClient() {
 
       <div>
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Branding Configuration</h1>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+        <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
           Manage operator branding applied to generated deliverable PDFs.
         </p>
       </div>
@@ -175,12 +175,12 @@ export default function BrandingConfigClient() {
 
       {loading ? (
         <div className="flex items-center justify-center py-12">
-          <RefreshCw className="w-6 h-6 animate-spin text-gray-400" />
+          <RefreshCw className="w-6 h-6 animate-spin text-gray-500" />
         </div>
       ) : configs.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <Palette className="w-12 h-12 text-gray-300 mb-3" />
-          <p className="text-gray-500 dark:text-gray-400">No branding configs yet.</p>
+          <p className="text-gray-500 dark:text-gray-500">No branding configs yet.</p>
           <button
             onClick={handleCreate}
             className="mt-3 flex items-center gap-2 px-4 py-2 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700"
@@ -232,7 +232,7 @@ export default function BrandingConfigClient() {
               </div>
 
               {config.footer_disclaimer && (
-                <p className="text-xs text-gray-400 dark:text-gray-500 mb-4 line-clamp-2">
+                <p className="text-xs text-gray-500 dark:text-gray-500 mb-4 line-clamp-2">
                   {config.footer_disclaimer}
                 </p>
               )}
@@ -267,7 +267,7 @@ export default function BrandingConfigClient() {
               </h2>
               <button
                 onClick={() => setShowModal(false)}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                className="text-gray-500 hover:text-gray-600 dark:hover:text-gray-200"
               >
                 ✕
               </button>
@@ -328,7 +328,7 @@ export default function BrandingConfigClient() {
                     placeholder="https://example.com/logo.png"
                   />
                 )}
-                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-500">
                   {logoSource === 'platform'
                     ? platformLogoUrl
                       ? 'The platform logo prints on deliverables.'

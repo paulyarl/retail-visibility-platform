@@ -234,7 +234,7 @@ export default function CampaignListClient({ initialProvingGroundId, initialStag
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Campaigns</h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
               {filteredCampaigns.length} {closedView === 'archived' ? 'archived' : closedView === 'all' ? '' : 'active'} campaign{filteredCampaigns.length !== 1 ? 's' : ''}
               {closedView === 'active' && campaigns.some((c) => isClosedCampaign(c)) ? ` · ${campaigns.filter(isClosedCampaign).length} archived` : ''}
             </p>
@@ -261,7 +261,7 @@ export default function CampaignListClient({ initialProvingGroundId, initialStag
         {/* Filters & View Toggle */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
             <input
               type="text"
               placeholder="Search by title, business name, category, or city..."
@@ -446,7 +446,7 @@ export default function CampaignListClient({ initialProvingGroundId, initialStag
 
         {/* Follow-up quick filter chips */}
         <div className="flex items-center gap-2 mb-4">
-          <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Follow-ups:</span>
+          <span className="text-xs font-medium text-gray-500 dark:text-gray-500">Follow-ups:</span>
           {(['', 'overdue', 'due_today', 'this_week'] as FollowUpFilter[]).map((f) => {
             const labels: Record<FollowUpFilter, string> = { '': 'All', overdue: 'Overdue', due_today: 'Due today', this_week: 'This week' };
             const active = followUpFilter === f;
@@ -474,7 +474,7 @@ export default function CampaignListClient({ initialProvingGroundId, initialStag
 
         {loading ? (
           <div className="flex items-center justify-center py-20">
-            <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
+            <RefreshCw className="w-8 h-8 animate-spin text-gray-500" />
           </div>
         ) : view === 'table' ? (
           <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 overflow-hidden">
@@ -482,26 +482,26 @@ export default function CampaignListClient({ initialProvingGroundId, initialStag
               <table className="w-full text-sm">
                 <thead className="bg-gray-50 dark:bg-neutral-700/50">
                   <tr>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">Open</th>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">Scope</th>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">Campaign</th>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">Category</th>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">Tone</th>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">City</th>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">Stage</th>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">Follow-up</th>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">Retainer</th>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">Attributes</th>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">Tenant</th>
-                    <th className="px-4 py-3 text-right font-medium text-gray-500 dark:text-gray-400">Est. Fee</th>
-                    <th className="px-4 py-3 text-right font-medium text-gray-500 dark:text-gray-400">Paid</th>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">Assigned</th>
+                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-500">Open</th>
+                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-500">Scope</th>
+                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-500">Campaign</th>
+                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-500">Category</th>
+                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-500">Tone</th>
+                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-500">City</th>
+                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-500">Stage</th>
+                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-500">Follow-up</th>
+                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-500">Retainer</th>
+                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-500">Attributes</th>
+                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-500">Tenant</th>
+                    <th className="px-4 py-3 text-right font-medium text-gray-500 dark:text-gray-500">Est. Fee</th>
+                    <th className="px-4 py-3 text-right font-medium text-gray-500 dark:text-gray-500">Paid</th>
+                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-500">Assigned</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200 dark:divide-neutral-700">
                   {filteredCampaigns.length === 0 ? (
                     <tr>
-                      <td colSpan={14} className="px-4 py-12 text-center text-gray-400 dark:text-gray-500">
+                      <td colSpan={14} className="px-4 py-12 text-center text-gray-500 dark:text-gray-500">
                         {closedView === 'archived'
                           ? 'No archived campaigns. Lost and Dead campaigns will appear here.'
                           : closedView === 'active'
@@ -530,10 +530,10 @@ export default function CampaignListClient({ initialProvingGroundId, initialStag
                             <ArchetypeBadge archetype={c.archetype} className="ml-1.5 align-middle" />
                           )}
                           {c.display_id && (
-                            <span className="ml-2 text-xs text-gray-400">{c.display_id}</span>
+                            <span className="ml-2 text-xs text-gray-500">{c.display_id}</span>
                           )}
                           {c.title && (c.business_name || c.category || c.city) && (
-                            <span className="block text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                            <span className="block text-xs text-gray-500 dark:text-gray-500 mt-0.5">
                               {c.business_name || [c.category, displayCityPart(c.city, c.scope === 'intelligence')].filter(Boolean).join(' · ')}
                             </span>
                           )}
@@ -545,7 +545,7 @@ export default function CampaignListClient({ initialProvingGroundId, initialStag
                         <td className="px-4 py-3">
                           {(() => {
                             const b = followUpBadge(c);
-                            return b ? <span className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-medium ${b.cls}`}>{b.label}</span> : <span className="text-xs text-gray-400">—</span>;
+                            return b ? <span className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-medium ${b.cls}`}>{b.label}</span> : <span className="text-xs text-gray-500">—</span>;
                           })()}
                         </td>
                         <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{c.retainer ?? '—'}</td>
@@ -559,7 +559,7 @@ export default function CampaignListClient({ initialProvingGroundId, initialStag
                               Linked
                             </Link>
                           ) : (
-                            <span className="text-xs text-gray-400 dark:text-gray-500">Unlinked</span>
+                            <span className="text-xs text-gray-500 dark:text-gray-500">Unlinked</span>
                           )}
                         </td>
                         <td className="px-4 py-3 text-right text-gray-600 dark:text-gray-300">{formatCurrency(c.estimated_fee_cents)}</td>
@@ -593,7 +593,7 @@ export default function CampaignListClient({ initialProvingGroundId, initialStag
                   Recovery Pipeline
                 </button>
               </div>
-              <span className="text-xs text-gray-500 dark:text-gray-400">
+              <span className="text-xs text-gray-500 dark:text-gray-500">
                 Business-scope only · {kanbanCampaigns.length} campaign{kanbanCampaigns.length !== 1 ? 's' : ''}
                 {' · '}
                 <Link
@@ -612,11 +612,11 @@ export default function CampaignListClient({ initialProvingGroundId, initialStag
                     <div key={stage} className="w-72 flex-shrink-0">
                       <div className="flex items-center justify-between mb-3">
                         <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">{STAGE_LABELS[stage]}</h3>
-                        <span className="text-xs font-medium text-gray-400">{items.length}</span>
+                        <span className="text-xs font-medium text-gray-500">{items.length}</span>
                       </div>
                       <div className="space-y-2">
                         {items.length === 0 ? (
-                          <div className="rounded-lg border-2 border-dashed border-gray-200 dark:border-neutral-700 p-4 text-center text-xs text-gray-400">
+                          <div className="rounded-lg border-2 border-dashed border-gray-200 dark:border-neutral-700 p-4 text-center text-xs text-gray-500">
                             Empty
                           </div>
                         ) : (
@@ -643,15 +643,15 @@ export default function CampaignListClient({ initialProvingGroundId, initialStag
                                   {c.business_name || c.category || c.city}
                                 </p>
                               )}
-                              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1"><span className="uppercase text-[10px] tracking-wider text-gray-400">{c.scope}</span> · {c.category} · {c.city}</p>
+                              <p className="text-xs text-gray-500 dark:text-gray-500 mt-1"><span className="uppercase text-[10px] tracking-wider text-gray-500">{c.scope}</span> · {c.category} · {c.city}</p>
                               {(c.tone || c.retainer || c.attributes?.length) && (
-                                <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                                <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
                                   {c.tone}{c.tone && c.retainer ? ' · ' : ''}{c.retainer}
                                   {c.attributes?.length ? ` · ${c.attributes.join(', ')}` : ''}
                                 </p>
                               )}
                               <div className="flex items-center justify-between mt-2">
-                                <span className="text-xs text-gray-400">{staffDisplayName(staffUsers, c.assigned_to) ?? 'Unassigned'}</span>
+                                <span className="text-xs text-gray-500">{staffDisplayName(staffUsers, c.assigned_to) ?? 'Unassigned'}</span>
                                 {c.estimated_fee_cents != null && (
                                   <span className="text-xs font-medium text-gray-600 dark:text-gray-300">{formatCurrency(c.estimated_fee_cents)}</span>
                                 )}

@@ -64,9 +64,9 @@ function SourceBreakdown({ title, data }: { title: string; data: Record<string, 
   const entries = Object.entries(data || {});
   return (
     <div>
-      <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">{title}</p>
+      <p className="text-xs font-medium text-gray-500 dark:text-gray-500 mb-2">{title}</p>
       {entries.length === 0 ? (
-        <p className="text-xs text-gray-400 dark:text-gray-500">No conversions yet</p>
+        <p className="text-xs text-gray-500 dark:text-gray-500">No conversions yet</p>
       ) : (
         <div className="space-y-1">
           {entries.map(([source, count]) => (
@@ -85,9 +85,9 @@ function MixBreakdown({ title, data, labels }: { title: string; data?: Record<st
   const entries = Object.entries(data || {}).sort((a, b) => b[1] - a[1]);
   return (
     <div>
-      <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">{title}</p>
+      <p className="text-xs font-medium text-gray-500 dark:text-gray-500 mb-2">{title}</p>
       {entries.length === 0 ? (
-        <p className="text-xs text-gray-400 dark:text-gray-500">No campaigns yet</p>
+        <p className="text-xs text-gray-500 dark:text-gray-500">No campaigns yet</p>
       ) : (
         <div className="space-y-1">
           {entries.map(([key, count]) => (
@@ -167,16 +167,16 @@ export default function MarketingOpsDashboardClient() {
 
       {/* Toolbar — the shell owns the title/breadcrumbs */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <p className="text-sm text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-gray-500 dark:text-gray-500">
           Campaign pipeline health, conversion metrics, and revenue tracking
           {lastUpdated && (
-            <span className="ml-2 text-xs text-gray-400 dark:text-gray-500">
+            <span className="ml-2 text-xs text-gray-500 dark:text-gray-500">
               · Updated {lastUpdated.toLocaleTimeString()}
             </span>
           )}
         </p>
         <div className="flex items-center gap-2">
-          <label className="text-xs text-gray-500 dark:text-gray-400">Activity date</label>
+          <label className="text-xs text-gray-500 dark:text-gray-500">Activity date</label>
           <input
             type="date"
             value={digestDate}
@@ -216,7 +216,7 @@ export default function MarketingOpsDashboardClient() {
 
       {loading ? (
         <div className="flex items-center justify-center py-20">
-          <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
+          <RefreshCw className="w-8 h-8 animate-spin text-gray-500" />
         </div>
       ) : stats ? (
         <>
@@ -224,13 +224,13 @@ export default function MarketingOpsDashboardClient() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Campaigns</span>
+                <span className="text-sm font-medium text-gray-500 dark:text-gray-500">Total Campaigns</span>
                 <Target className="w-5 h-5 text-blue-500" />
               </div>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.totalCampaigns}</p>
-              <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{stats.activeCampaigns} active</p>
+              <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">{stats.activeCampaigns} active</p>
               {stats.prospectCampaigns != null && (
-                <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
+                <p className="text-xs text-gray-500 dark:text-gray-500 mt-0.5">
                   {stats.prospectCampaigns} prospect · {stats.intelligenceCampaigns ?? 0} intelligence · {stats.provingGroundCampaigns ?? 0} proving ground
                 </p>
               )}
@@ -238,11 +238,11 @@ export default function MarketingOpsDashboardClient() {
 
             <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Revenue</span>
+                <span className="text-sm font-medium text-gray-500 dark:text-gray-500">Total Revenue</span>
                 <DollarSign className="w-5 h-5 text-green-500" />
               </div>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">{formatCurrency(stats.totalRevenueCents)}</p>
-              <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{formatCurrency(stats.weeklyRevenueCents)} this week</p>
+              <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">{formatCurrency(stats.weeklyRevenueCents)} this week</p>
               {stats.marketingRevenueCents != null && stats.marketingRevenueCents > 0 && (
                 <p className="text-xs text-green-600 dark:text-green-400 mt-0.5">
                   {formatCurrency(stats.marketingRevenueCents)} from {stats.marketingRevenueCount ?? 0} payment{stats.marketingRevenueCount === 1 ? '' : 's'}
@@ -252,20 +252,20 @@ export default function MarketingOpsDashboardClient() {
 
             <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Retainers Won</span>
+                <span className="text-sm font-medium text-gray-500 dark:text-gray-500">Retainers Won</span>
                 <Trophy className="w-5 h-5 text-purple-500" />
               </div>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.totalRetainersWon}</p>
-              <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{formatCurrency(stats.totalRetainerRevenueCents)} retainer revenue</p>
+              <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">{formatCurrency(stats.totalRetainerRevenueCents)} retainer revenue</p>
             </div>
 
             <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Conversion Rate</span>
+                <span className="text-sm font-medium text-gray-500 dark:text-gray-500">Conversion Rate</span>
                 <TrendingUp className="w-5 h-5 text-amber-500" />
               </div>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">{(stats.conversionRate * 100).toFixed(1)}%</p>
-              <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">shown → paid</p>
+              <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">shown → paid</p>
             </div>
           </div>
 
@@ -286,7 +286,7 @@ export default function MarketingOpsDashboardClient() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Weekly Previews</span>
+                <span className="text-sm font-medium text-gray-500 dark:text-gray-500">Weekly Previews</span>
                 <Eye className="w-5 h-5 text-indigo-500" />
               </div>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.weeklyPreviews}</p>
@@ -294,7 +294,7 @@ export default function MarketingOpsDashboardClient() {
 
             <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Weekly Delivered</span>
+                <span className="text-sm font-medium text-gray-500 dark:text-gray-500">Weekly Delivered</span>
                 <Package className="w-5 h-5 text-emerald-500" />
               </div>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.weeklyDelivered}</p>
@@ -302,7 +302,7 @@ export default function MarketingOpsDashboardClient() {
 
             <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Weekly Revenue</span>
+                <span className="text-sm font-medium text-gray-500 dark:text-gray-500">Weekly Revenue</span>
                 <Activity className="w-5 h-5 text-green-500" />
               </div>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">{formatCurrency(stats.weeklyRevenueCents)}</p>
@@ -319,35 +319,35 @@ export default function MarketingOpsDashboardClient() {
             <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Tenant Conversion</h2>
-                <span className="text-xs text-gray-400 dark:text-gray-500">Prospecting channel performance</span>
+                <span className="text-xs text-gray-500 dark:text-gray-500">Prospecting channel performance</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-5">
                 <div>
-                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Conversions</p>
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-500">Conversions</p>
                   <p className="text-xl font-bold text-gray-900 dark:text-white">{convStats.totalConversions}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Conversion Rate</p>
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-500">Conversion Rate</p>
                   <p className="text-xl font-bold text-gray-900 dark:text-white">{(convStats.conversionRate * 100).toFixed(1)}%</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Resurrected</p>
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-500">Resurrected</p>
                   <p className="text-xl font-bold text-teal-600 dark:text-teal-400">{convStats.resurrectedConversions}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400">QR View → Conv.</p>
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-500">QR View → Conv.</p>
                   <p className="text-xl font-bold text-gray-900 dark:text-white">
                     {(convStats.qrViewRate * 100).toFixed(0)}% → {(convStats.qrConversionRate * 100).toFixed(0)}%
                   </p>
-                  <p className="text-xs text-gray-400 dark:text-gray-500">{convStats.tokensViewed}/{convStats.tokensIssued} tokens viewed</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-500">{convStats.tokensViewed}/{convStats.tokensIssued} tokens viewed</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Demo Claim Rate</p>
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-500">Demo Claim Rate</p>
                   <p className="text-xl font-bold text-gray-900 dark:text-white">{(convStats.demoClaimRate * 100).toFixed(0)}%</p>
-                  <p className="text-xs text-gray-400 dark:text-gray-500">{convStats.demoTokensIssued} demos issued</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-500">{convStats.demoTokensIssued} demos issued</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Avg Days to Convert</p>
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-500">Avg Days to Convert</p>
                   <p className="text-xl font-bold text-gray-900 dark:text-white">{convStats.avgDaysToConvert}</p>
                 </div>
               </div>
@@ -364,7 +364,7 @@ export default function MarketingOpsDashboardClient() {
             <div className="lg:col-span-2 bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Prospect Pipeline by Stage</h2>
-                <span className="text-xs text-gray-400 dark:text-gray-500">business-scope campaigns only</span>
+                <span className="text-xs text-gray-500 dark:text-gray-500">business-scope campaigns only</span>
               </div>
               <div className="space-y-3">
                 {PIPELINE_STAGES.map((stage) => {

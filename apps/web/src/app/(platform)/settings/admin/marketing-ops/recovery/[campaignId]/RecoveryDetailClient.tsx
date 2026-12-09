@@ -296,7 +296,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
+        <RefreshCw className="w-8 h-8 animate-spin text-gray-500" />
       </div>
     );
   }
@@ -331,7 +331,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Link href="/settings/admin/marketing-ops" className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+          <Link href="/settings/admin/marketing-ops" className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200">
             ← Back to Dashboard
           </Link>
         </div>
@@ -357,7 +357,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
               </h3>
               <StageBadge stage={campaign.stage} size="sm" />
             </div>
-            <span className="text-xs text-gray-400 dark:text-gray-500 flex-shrink-0">
+            <span className="text-xs text-gray-500 dark:text-gray-500 flex-shrink-0">
               {campaign.category}{campaign.city ? ` · ${campaign.city}` : ''}
             </span>
           </div>
@@ -387,7 +387,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
                           ? 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-neutral-700 dark:text-gray-200 dark:hover:bg-neutral-600 cursor-pointer'
                           : isPast
                             ? 'bg-blue-50 text-blue-400 dark:bg-blue-900/20 dark:text-blue-500 cursor-not-allowed'
-                            : 'bg-gray-50 text-gray-400 dark:bg-neutral-800 dark:text-neutral-600 cursor-not-allowed'
+                            : 'bg-gray-50 text-gray-500 dark:bg-neutral-800 dark:text-neutral-600 cursor-not-allowed'
                     }`}
                   >
                     {STAGE_LABELS[stage] ?? stage}
@@ -399,7 +399,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
               );
             })}
           </div>
-          <p className="mt-2 text-xs text-gray-400 dark:text-gray-500">
+          <p className="mt-2 text-xs text-gray-500 dark:text-gray-500">
             Only valid next stages are enabled. The owner intake link is minted automatically on Outreach Dispatched — or generate it manually below.
           </p>
         </div>
@@ -417,23 +417,23 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
         <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
           <div className="bg-white dark:bg-neutral-800 rounded-lg p-2 border border-blue-200 dark:border-blue-800">
             <div className="font-medium text-gray-900 dark:text-white">1. Audit</div>
-            <div className="text-gray-500 dark:text-gray-400">Complaint identified</div>
+            <div className="text-gray-500 dark:text-gray-500">Complaint identified</div>
           </div>
           <div className="bg-white dark:bg-neutral-800 rounded-lg p-2 border border-blue-200 dark:border-blue-800">
             <div className="font-medium text-gray-900 dark:text-white">2. Framework</div>
-            <div className="text-gray-500 dark:text-gray-400">Response preview</div>
+            <div className="text-gray-500 dark:text-gray-500">Response preview</div>
           </div>
           <div className="bg-white dark:bg-neutral-800 rounded-lg p-2 border border-blue-200 dark:border-blue-800">
             <div className="font-medium text-gray-900 dark:text-white">3. Outreach Opener</div>
-            <div className="text-gray-500 dark:text-gray-400">Day 1 email (intake link)</div>
+            <div className="text-gray-500 dark:text-gray-500">Day 1 email (intake link)</div>
           </div>
           <div className="bg-white dark:bg-neutral-800 rounded-lg p-2 border border-blue-200 dark:border-blue-800">
             <div className="font-medium text-gray-900 dark:text-white">4. Follow-Ups</div>
-            <div className="text-gray-500 dark:text-gray-400">Day 2 SMS + Day 4 DM</div>
+            <div className="text-gray-500 dark:text-gray-500">Day 2 SMS + Day 4 DM</div>
           </div>
           <div className="bg-white dark:bg-neutral-800 rounded-lg p-2 border border-blue-200 dark:border-blue-800">
             <div className="font-medium text-gray-900 dark:text-white">5. Resolution</div>
-            <div className="text-gray-500 dark:text-gray-400">AI draft → Approve → Deliver</div>
+            <div className="text-gray-500 dark:text-gray-500">AI draft → Approve → Deliver</div>
           </div>
         </div>
         <p className="mt-2 text-xs text-blue-700 dark:text-blue-400">
@@ -448,15 +448,15 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
           {/* Intake panel */}
           <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
             <div className="flex items-center gap-2 mb-4">
-              <MessageSquare className="w-5 h-5 text-gray-400" />
+              <MessageSquare className="w-5 h-5 text-gray-500" />
               <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Owner Intake</h3>
             </div>
             {intake ? (
               <div className="space-y-3">
                 <div>
-                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Intake Link</p>
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Intake Link</p>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <code className="text-xs text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-neutral-700 px-2 py-1 rounded truncate max-w-[200px]">
+                    <code className="text-xs text-gray-600 dark:text-gray-500 bg-gray-100 dark:bg-neutral-700 px-2 py-1 rounded truncate max-w-[200px]">
                       {intake.access_token ? buildIntakeUrl(intake.access_token) : '—'}
                     </code>
                     <button
@@ -477,28 +477,28 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
                       {reissuing ? 'Minting…' : 'Reissue link'}
                     </button>
                   </div>
-                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                  <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
                     Expires {new Date(intake.expires_at).toLocaleString()}
                     {intake.submitted_at && ' · already submitted'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Owner Statement</p>
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Owner Statement</p>
                   <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{intake.owner_statement}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Proposed Resolution</p>
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Proposed Resolution</p>
                   <p className="text-sm text-gray-700 dark:text-gray-300">{intake.proposed_resolution}</p>
                 </div>
                 {intake.service_date && (
                   <div>
-                    <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Service Date</p>
+                    <p className="text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Service Date</p>
                     <p className="text-sm text-gray-700 dark:text-gray-300">{intake.service_date}</p>
                   </div>
                 )}
                 {intake.status_flag && (
                   <div>
-                    <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Status Flag</p>
+                    <p className="text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Status Flag</p>
                     <p className="text-sm text-gray-700 dark:text-gray-300">{intake.status_flag}</p>
                   </div>
                 )}
@@ -511,23 +511,23 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
                       return (
                         <>
                           {ev.proof_of_location && ev.proof_of_location.length > 0 && (
-                            <p className="text-xs text-gray-600 dark:text-gray-400">
+                            <p className="text-xs text-gray-600 dark:text-gray-500">
                               <strong>Proof of location:</strong> {ev.proof_of_location.length} document(s)
                             </p>
                           )}
                           {ev.storefront_photos && ev.storefront_photos.length > 0 && (
-                            <p className="text-xs text-gray-600 dark:text-gray-400">
+                            <p className="text-xs text-gray-600 dark:text-gray-500">
                               <strong>Storefront photos:</strong> {ev.storefront_photos.length} photo(s)
                             </p>
                           )}
                           {ev.google_profile_id && (
-                            <p className="text-xs text-gray-600 dark:text-gray-400">
+                            <p className="text-xs text-gray-600 dark:text-gray-500">
                               <strong>Google profile ID:</strong> {ev.google_profile_id}
                             </p>
                           )}
                           {ev.suspension_notice_details && (ev.suspension_notice_details.date || ev.suspension_notice_details.quoted_reason) && (
                             <div>
-                              <p className="text-xs text-gray-600 dark:text-gray-400"><strong>Suspension notice:</strong></p>
+                              <p className="text-xs text-gray-600 dark:text-gray-500"><strong>Suspension notice:</strong></p>
                               {ev.suspension_notice_details.date && (
                                 <p className="text-xs text-gray-500 dark:text-gray-500 ml-2">Date: {ev.suspension_notice_details.date}</p>
                               )}
@@ -537,7 +537,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
                             </div>
                           )}
                           {ev.duplicate_listing_url && (
-                            <p className="text-xs text-gray-600 dark:text-gray-400">
+                            <p className="text-xs text-gray-600 dark:text-gray-500">
                               <strong>Duplicate listing URL:</strong>{' '}
                               <a href={ev.duplicate_listing_url} target="_blank" rel="noopener noreferrer" className="text-blue-500 underline">{ev.duplicate_listing_url}</a>
                             </p>
@@ -557,17 +557,17 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
                     <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">
                       Evidence Payload ({(intake as any).intake_kind})
                     </p>
-                    <pre className="text-xs text-gray-600 dark:text-gray-400 whitespace-pre-wrap overflow-x-auto max-h-80">
+                    <pre className="text-xs text-gray-600 dark:text-gray-500 whitespace-pre-wrap overflow-x-auto max-h-80">
                       {JSON.stringify((intake as any).evidence_payload, null, 2)}
                     </pre>
                     {/* Downstream agent status — stubbed (plan §7.4) */}
-                    <p className="text-xs text-gray-400 dark:text-gray-500 italic">
+                    <p className="text-xs text-gray-500 dark:text-gray-500 italic">
                       Downstream import: manual operator path (agent enqueue stubbed)
                     </p>
                   </div>
                 )}
                 <div>
-                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Submitted</p>
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Submitted</p>
                   <p className="text-sm text-gray-700 dark:text-gray-300">
                     {intake.submitted_at ? new Date(intake.submitted_at).toLocaleString() : 'Not yet submitted'}
                   </p>
@@ -575,8 +575,8 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
               </div>
             ) : (
               <div className="space-y-3">
-                <p className="text-sm text-gray-400 dark:text-gray-500">No intake link yet.</p>
-                <p className="text-xs text-gray-400 dark:text-gray-500">
+                <p className="text-sm text-gray-500 dark:text-gray-500">No intake link yet.</p>
+                <p className="text-xs text-gray-500 dark:text-gray-500">
                   The link is minted automatically when the campaign reaches Outreach Dispatched.
                   Generate it now to share with the owner manually.
                 </p>
@@ -597,18 +597,18 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
           {intake && intake.mkt_dispute_attachments && intake.mkt_dispute_attachments.length > 0 && (
             <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
               <div className="flex items-center gap-2 mb-4">
-                <Paperclip className="w-5 h-5 text-gray-400" />
+                <Paperclip className="w-5 h-5 text-gray-500" />
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Attachments</h3>
               </div>
               <div className="space-y-2">
                 {intake.mkt_dispute_attachments.map((a) => (
                   <div key={a.id} className="flex items-center justify-between text-sm">
                     <div className="flex items-center gap-2 min-w-0">
-                      <FileText className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                      <FileText className="w-4 h-4 text-gray-500 flex-shrink-0" />
                       <span className="text-gray-700 dark:text-gray-300 truncate">{a.file_name}</span>
                     </div>
                     <div className="flex items-center gap-3 flex-shrink-0">
-                      <span className="text-xs text-gray-400 dark:text-gray-500 uppercase">{a.file_type}</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-500 uppercase">{a.file_type}</span>
                       <button
                         type="button"
                         onClick={() => handleDownloadAttachment(a.id, a.file_name)}
@@ -643,7 +643,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
           <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-gray-400" />
+                <FileText className="w-5 h-5 text-gray-500" />
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Resolution Draft</h3>
                 {draft && <StageBadge stage={draft.status === 'approved' ? 'resolved_and_closed' : 'final_resolution_drafted'} />}
               </div>
@@ -661,7 +661,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
               <div className="space-y-4">
                 {/* Response Draft */}
                 <div>
-                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Response Draft</p>
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Response Draft</p>
                   {editing ? (
                     <textarea
                       value={responseDraft}
@@ -678,7 +678,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
 
                 {/* Submission Guide */}
                 <div>
-                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Submission Guide</p>
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Submission Guide</p>
                   {editing ? (
                     <textarea
                       value={submissionGuide}
@@ -720,8 +720,8 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
             ) : (
               <div className="text-center py-8">
                 <AlertCircle className="w-10 h-10 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
-                <p className="text-sm text-gray-500 dark:text-gray-400">No resolution draft yet.</p>
-                <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                <p className="text-sm text-gray-500 dark:text-gray-500">No resolution draft yet.</p>
+                <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
                   The AI agent will generate a draft after the owner submits their intake.
                 </p>
               </div>
@@ -732,9 +732,9 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
           {intake && (
             <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
               <div className="flex items-center gap-2 mb-4">
-                <Sparkles className="w-5 h-5 text-gray-400" />
+                <Sparkles className="w-5 h-5 text-gray-500" />
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-white">AI Workspace</h3>
-                <span className="text-xs text-gray-400 dark:text-gray-500">Dual-mode: Copy-Paste Bridge or Direct API</span>
+                <span className="text-xs text-gray-500 dark:text-gray-500">Dual-mode: Copy-Paste Bridge or Direct API</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
@@ -748,7 +748,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
                   <span className="text-sm font-medium text-gray-900 dark:text-white">
                     {copied ? 'Copied!' : 'Copy Prompt'}
                   </span>
-                  <span className="text-xs text-gray-500 dark:text-gray-400 text-center">
+                  <span className="text-xs text-gray-500 dark:text-gray-500 text-center">
                     Copy rendered prompt for external AI
                   </span>
                 </button>
@@ -761,7 +761,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
                 >
                   <Upload className="w-5 h-5 text-purple-500" />
                   <span className="text-sm font-medium text-gray-900 dark:text-white">Import External Result</span>
-                  <span className="text-xs text-gray-500 dark:text-gray-400 text-center">
+                  <span className="text-xs text-gray-500 dark:text-gray-500 text-center">
                     Paste JSON from an external AI run
                   </span>
                 </button>
@@ -776,7 +776,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
                   <span className="text-sm font-medium text-gray-900 dark:text-white">
                     {executing ? 'Executing...' : 'Execute via API'}
                   </span>
-                  <span className="text-xs text-gray-500 dark:text-gray-400 text-center">
+                  <span className="text-xs text-gray-500 dark:text-gray-500 text-center">
                     Run the AI agent directly in-platform
                   </span>
                 </button>
@@ -817,7 +817,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
                   {regenerating ? 'Regenerating...' : 'Regenerate Draft'}
                 </button>
               </div>
-              <p className="text-xs text-gray-400 dark:text-gray-500 mt-3">
+              <p className="text-xs text-gray-500 dark:text-gray-500 mt-3">
                 Approving will transition to Resolved &amp; Closed and email the resolution to the owner.
                 Regenerating will archive this draft and re-run the AI agent.
               </p>
@@ -855,7 +855,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
                         <CheckCircle className="w-3.5 h-3.5" /> Delivered
                       </span>
                       {deliveredAt && (
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                        <span className="text-xs text-gray-500 dark:text-gray-500">
                           {new Date(deliveredAt).toLocaleString()}
                         </span>
                       )}
@@ -876,11 +876,11 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
                           <AlertCircle className="w-3.5 h-3.5" />
                           {isPermanent ? 'Delivery Failed (Permanent)' : 'Retrying'}
                         </span>
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                        <span className="text-xs text-gray-500 dark:text-gray-500">
                           Attempts: {attempts}/3
                         </span>
                         {retryAfter && !isPermanent && (
-                          <span className="text-xs text-gray-500 dark:text-gray-400">
+                          <span className="text-xs text-gray-500 dark:text-gray-500">
                             Next retry: {new Date(retryAfter).toLocaleString()}
                           </span>
                         )}
@@ -898,7 +898,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
                         <RefreshCw className={`w-4 h-4 ${resending ? 'animate-spin' : ''}`} />
                         {resending ? 'Resending...' : 'Resend Email'}
                       </button>
-                      <p className="text-xs text-gray-400 dark:text-gray-500">
+                      <p className="text-xs text-gray-500 dark:text-gray-500">
                         Resending will reset the retry counter and attempt a new delivery immediately.
                       </p>
                     </div>
@@ -906,7 +906,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
                 }
 
                 return (
-                  <span className="text-xs text-gray-500 dark:text-gray-400">
+                  <span className="text-xs text-gray-500 dark:text-gray-500">
                     Status: {status}
                   </span>
                 );
@@ -927,17 +927,17 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
               </div>
               <button
                 onClick={() => { setShowImportModal(false); setImportError(null); setImportJson(''); }}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                className="text-gray-500 hover:text-gray-600 dark:hover:text-gray-200"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-5 overflow-y-auto flex-1">
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+              <p className="text-sm text-gray-500 dark:text-gray-500 mb-3">
                 Paste the JSON returned by the external AI (e.g., ChatGPT, Claude) after running the recovery resolution prompt.
                 The platform will validate it against the <code className="text-xs bg-gray-100 dark:bg-neutral-700 px-1 py-0.5 rounded">recovery_resolution</code> schema.
               </p>
-              <div className="bg-gray-50 dark:bg-neutral-900 rounded-lg p-3 mb-3 text-xs text-gray-500 dark:text-gray-400">
+              <div className="bg-gray-50 dark:bg-neutral-900 rounded-lg p-3 mb-3 text-xs text-gray-500 dark:text-gray-500">
                 <p className="font-medium mb-1">Expected JSON shape:</p>
                 <pre className="overflow-x-auto">{`{
   "recovery_resolution": {

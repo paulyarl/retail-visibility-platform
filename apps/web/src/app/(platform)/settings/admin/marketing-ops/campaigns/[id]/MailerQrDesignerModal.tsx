@@ -262,7 +262,7 @@ export default function MailerQrDesignerModal({
             <QrCode className="w-5 h-5 text-blue-600" />
             <h3 className="text-sm font-semibold">Design QR — {title}</h3>
           </div>
-          <button onClick={onClose} className="text-neutral-400 hover:text-neutral-600">
+          <button onClick={onClose} className="text-neutral-500 hover:text-neutral-600">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -306,7 +306,7 @@ export default function MailerQrDesignerModal({
                   }`}
                 >
                   <div className="font-medium">{t.label}</div>
-                  <div className="text-neutral-400">{t.description}</div>
+                  <div className="text-neutral-500">{t.description}</div>
                 </button>
               ))}
             </div>
@@ -381,7 +381,7 @@ export default function MailerQrDesignerModal({
                 onChange={(e) => setLogoEnabled(e.target.checked)}
                 className="rounded border-gray-300"
               />
-              <ImageIcon className="w-3.5 h-3.5 text-neutral-400" />
+              <ImageIcon className="w-3.5 h-3.5 text-neutral-500" />
               Center logo
             </label>
             {logoEnabled && (

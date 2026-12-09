@@ -268,7 +268,7 @@ export default function GbpMonitorClient() {
                 <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100 group-hover:text-blue-600 dark:group-hover:text-blue-400">
                   {action.label}
                 </div>
-                <div className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                <div className="text-xs text-neutral-500 dark:text-neutral-500 mt-0.5">
                   {action.description}
                 </div>
               </div>
@@ -286,7 +286,7 @@ export default function GbpMonitorClient() {
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
               tab === t.key
                 ? 'border-blue-500 text-blue-600 dark:text-blue-400'
-                : 'border-transparent text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200'
+                : 'border-transparent text-neutral-600 dark:text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-200'
             }`}
           >
             {t.label}
@@ -431,7 +431,7 @@ export default function GbpMonitorClient() {
                               {t.cachedRating ? (
                                 <span className="font-medium">{t.cachedRating.toFixed(1)}★</span>
                               ) : (
-                                <span className="text-neutral-400">—</span>
+                                <span className="text-neutral-500">—</span>
                               )}
                             </td>
                             <td className="p-3">{t.reviewCount}</td>
@@ -718,7 +718,7 @@ function StatCard({ label, value, color }: { label: string; value: number | stri
   return (
     <Card>
       <CardContent className="pt-6">
-        <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400">{label}</p>
+        <p className="text-sm font-medium text-neutral-600 dark:text-neutral-500">{label}</p>
         <p className={`text-2xl font-bold mt-1 ${color}`}>{value}</p>
       </CardContent>
     </Card>

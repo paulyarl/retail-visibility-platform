@@ -40,7 +40,7 @@ export default function RecoveryTabClient() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
+        <RefreshCw className="w-8 h-8 animate-spin text-gray-500" />
       </div>
     );
   }
@@ -58,7 +58,7 @@ export default function RecoveryTabClient() {
       <div className="text-center py-16">
         <AlertCircle className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">No Recovery Campaigns</h3>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+        <p className="text-sm text-gray-500 dark:text-gray-500 mb-4">
           Create a campaign with category &ldquo;Recovery Management&quot; to get started.
         </p>
         <Link
@@ -78,7 +78,7 @@ export default function RecoveryTabClient() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Recovery Campaigns</h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400">{total} campaign{total === 1 ? '' : 's'}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-500">{total} campaign{total === 1 ? '' : 's'}</p>
         </div>
         <div className="flex items-center gap-2">
           <Link
@@ -108,7 +108,7 @@ export default function RecoveryTabClient() {
               <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-neutral-700">
                 <div className="flex items-center gap-3">
                   <StageBadge stage={stage} size="md" />
-                  <span className="text-sm text-gray-500 dark:text-gray-400">{stageCampaigns.length}</span>
+                  <span className="text-sm text-gray-500 dark:text-gray-500">{stageCampaigns.length}</span>
                 </div>
               </div>
               <div className="divide-y divide-gray-100 dark:divide-neutral-700">
@@ -124,15 +124,15 @@ export default function RecoveryTabClient() {
                           {c.business_name || c.display_id || c.id}
                         </p>
                         {c.display_id && (
-                          <span className="text-xs text-gray-400 dark:text-gray-500">{c.display_id}</span>
+                          <span className="text-xs text-gray-500 dark:text-gray-500">{c.display_id}</span>
                         )}
                       </div>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                      <p className="text-xs text-gray-500 dark:text-gray-500 mt-0.5">
                         {c.category} · {c.city}
                         {c.assigned_to && ` · ${c.assigned_to}`}
                       </p>
                       {c.notes && (
-                        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 truncate">{c.notes}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-500 mt-1 truncate">{c.notes}</p>
                       )}
                     </div>
                     <ChevronRight className="w-5 h-5 text-gray-300 dark:text-gray-600 flex-shrink-0" />

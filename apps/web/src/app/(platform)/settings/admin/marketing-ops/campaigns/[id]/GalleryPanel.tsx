@@ -217,7 +217,7 @@ export default function GalleryPanel({ campaignId, campaign }: GalleryPanelProps
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <RefreshCw className="h-6 w-6 animate-spin text-gray-400" />
+        <RefreshCw className="h-6 w-6 animate-spin text-gray-500" />
       </div>
     );
   }
@@ -312,7 +312,7 @@ export default function GalleryPanel({ campaignId, campaign }: GalleryPanelProps
         )}
 
         {screenshots.length === 0 ? (
-          <div className="text-center py-8 text-gray-400">
+          <div className="text-center py-8 text-gray-500">
             <ImageIcon className="h-12 w-12 mx-auto mb-2 opacity-50" />
             <p>No screenshots uploaded yet.</p>
             <p className="text-xs mt-1">Upload at least 1 screenshot before generating a gallery link.</p>
@@ -334,7 +334,7 @@ export default function GalleryPanel({ campaignId, campaign }: GalleryPanelProps
                 className="flex items-center justify-between gap-3 p-3 bg-gray-50 dark:bg-neutral-700/50 rounded-lg"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="text-xs font-mono text-gray-400">#{idx + 1}</span>
+                  <span className="text-xs font-mono text-gray-500">#{idx + 1}</span>
                   <button
                     type="button"
                     onClick={() => setLightboxIndex(idx)}
@@ -356,7 +356,7 @@ export default function GalleryPanel({ campaignId, campaign }: GalleryPanelProps
                     {(topicOptions.length > 0 || s.briefing_topic) && (
                       <div className="mt-1 flex items-center gap-1.5">
                         {retaggingId === s.id && (
-                          <RefreshCw className="h-3 w-3 animate-spin text-gray-400 flex-shrink-0" />
+                          <RefreshCw className="h-3 w-3 animate-spin text-gray-500 flex-shrink-0" />
                         )}
                         <select
                           value={s.briefing_topic ? briefingTopicKey(s.briefing_topic) : ''}
@@ -382,7 +382,7 @@ export default function GalleryPanel({ campaignId, campaign }: GalleryPanelProps
                   </div>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-gray-500">
                     {s.uploaded_at ? new Date(s.uploaded_at).toLocaleDateString() : '—'}
                   </span>
                   <button
@@ -407,7 +407,7 @@ export default function GalleryPanel({ campaignId, campaign }: GalleryPanelProps
                     title="Delete screenshot"
                   >
                     {deletingId === s.id ? (
-                      <RefreshCw className="h-4 w-4 animate-spin text-gray-400" />
+                      <RefreshCw className="h-4 w-4 animate-spin text-gray-500" />
                     ) : (
                       <Trash2 className="h-4 w-4 text-red-500" />
                     )}
@@ -431,7 +431,7 @@ export default function GalleryPanel({ campaignId, campaign }: GalleryPanelProps
               Generate expiring tokenized URLs for the prospect to view their diagnostic gallery
             </p>
             {galleryTokens.some((t) => t.short_code) && (
-              <label className="mt-2 flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 cursor-pointer select-none">
+              <label className="mt-2 flex items-center gap-2 text-xs text-gray-600 dark:text-gray-500 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={useShortUrl}
@@ -460,7 +460,7 @@ export default function GalleryPanel({ campaignId, campaign }: GalleryPanelProps
         </div>
 
         {galleryTokens.length === 0 ? (
-          <div className="text-center py-8 text-gray-400">
+          <div className="text-center py-8 text-gray-500">
             <Link2 className="h-12 w-12 mx-auto mb-2 opacity-50" />
             <p>No gallery links generated yet.</p>
           </div>
@@ -506,7 +506,7 @@ export default function GalleryPanel({ campaignId, campaign }: GalleryPanelProps
                         </span>
                       )}
                     </div>
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-gray-500">
                       {t.expires_at ? `Expires ${new Date(t.expires_at).toLocaleDateString()}` : 'No expiry'}
                     </span>
                   </div>
@@ -554,7 +554,7 @@ export default function GalleryPanel({ campaignId, campaign }: GalleryPanelProps
                 <h3 className="text-lg font-semibold">Generate Gallery Link</h3>
                 <button
                   onClick={() => setShowGenerateModal(false)}
-                  className="text-gray-400 hover:text-gray-600"
+                  className="text-gray-500 hover:text-gray-600"
                 >
                   ✕
                 </button>
@@ -586,7 +586,7 @@ export default function GalleryPanel({ campaignId, campaign }: GalleryPanelProps
                   placeholder="e.g. Review Recovery Diagnostic"
                   className="w-full px-3 py-2 border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-sm"
                 />
-                <p className="text-xs text-gray-400 mt-1">Leave blank to use archetype default</p>
+                <p className="text-xs text-gray-500 mt-1">Leave blank to use archetype default</p>
               </div>
 
               {/* Gallery subtitle */}
@@ -659,7 +659,7 @@ export default function GalleryPanel({ campaignId, campaign }: GalleryPanelProps
                   readOnly
                   className="w-full px-3 py-2 border border-gray-300 dark:border-neutral-600 rounded-lg bg-gray-100 dark:bg-neutral-700/50 text-sm text-gray-500"
                 />
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   Auto-filled from campaign package price — read-only
                 </p>
               </div>

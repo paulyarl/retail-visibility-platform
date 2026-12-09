@@ -87,7 +87,7 @@ export default function ProvingGroundsClient() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-16 text-gray-500 dark:text-gray-400">
+      <div className="flex items-center justify-center py-16 text-gray-500 dark:text-gray-500">
         <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading proving grounds…
       </div>
     );
@@ -97,7 +97,7 @@ export default function ProvingGroundsClient() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-gray-500 dark:text-gray-500">
             One proving ground per city/category — the operator workspace for a market launch.
           </p>
           <span className="rounded-full bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 px-2 py-0.5 text-xs font-medium">
@@ -110,7 +110,7 @@ export default function ProvingGroundsClient() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter by title, category, city…"
-            className="w-56 rounded-lg border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-xs text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-500"
+            className="w-56 rounded-lg border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-xs text-gray-900 dark:text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500"
           />
           <Link
             href="/settings/admin/marketing-ops/campaigns/new?scope=city&campaignCategory=proving_ground"
@@ -131,7 +131,7 @@ export default function ProvingGroundsClient() {
       {groups.length === 0 ? (
         <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-8 text-center">
           <FlaskConical className="w-8 h-8 text-gray-300 dark:text-gray-600 mx-auto mb-2" />
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-gray-500 dark:text-gray-500">
             {campaigns.length === 0
               ? <>No proving grounds yet — use <span className="font-medium">+ New Campaign</span> above (it pre-fills city scope + the <span className="font-mono">proving_ground</span> category).</>
               : 'No proving grounds match the current filter.'}
@@ -144,13 +144,13 @@ export default function ProvingGroundsClient() {
               <div className="flex items-center gap-2 mb-2">
                 <MapPin className="w-4 h-4 text-violet-500" />
                 <h2 className="text-sm font-semibold text-gray-900 dark:text-white">{group.market}</h2>
-                <span className="text-[11px] text-gray-400 dark:text-gray-500">
+                <span className="text-[11px] text-gray-500 dark:text-gray-500">
                   {group.total} proving ground{group.total === 1 ? '' : 's'}
                 </span>
               </div>
               {group.categories.map(({ category, campaigns: cats }) => (
                 <div key={category} className="mb-3 ml-6">
-                  <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-1.5">
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1.5">
                     {category}
                   </p>
                   <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -170,11 +170,11 @@ export default function ProvingGroundsClient() {
                                   {c.stage}
                                 </span>
                               </div>
-                              <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 mt-1">
+                              <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-500 mt-1">
                                 {[c.category, c.city, c.state].filter(Boolean).join(' · ')}
                               </div>
                             </div>
-                            <ExternalLink className="w-4 h-4 text-gray-400 flex-shrink-0 mt-1" />
+                            <ExternalLink className="w-4 h-4 text-gray-500 flex-shrink-0 mt-1" />
                           </div>
                         </Link>
                       </li>

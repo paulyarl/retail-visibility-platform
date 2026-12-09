@@ -70,9 +70,9 @@ function SignalPicker({
       <div className="flex items-center justify-between mb-2">
         <div>
           <span className="text-xs font-semibold text-gray-900 dark:text-white">{label}</span>
-          <p className="text-[10px] text-gray-500 dark:text-gray-400">{description}</p>
+          <p className="text-[10px] text-gray-500 dark:text-gray-500">{description}</p>
         </div>
-        <span className="text-[10px] text-gray-400">{selected.length} selected</span>
+        <span className="text-[10px] text-gray-500">{selected.length} selected</span>
       </div>
 
       {selected.length > 0 && (
@@ -109,7 +109,7 @@ function SignalPicker({
               autoFocus
             />
             {available.length === 0 ? (
-              <p className="text-xs text-gray-400 p-2 text-center">No matching signals</p>
+              <p className="text-xs text-gray-500 p-2 text-center">No matching signals</p>
             ) : (
               available.map((signal) => (
                 <button
@@ -243,7 +243,7 @@ export default function RuleBuilder({ rules, signals, onChange }: RuleBuilderPro
             <div className="flex items-center justify-between mb-2">
               <div>
                 <span className="text-xs font-semibold text-gray-900 dark:text-white">DUAL (cross-family)</span>
-                <p className="text-[10px] text-gray-500 dark:text-gray-400">
+                <p className="text-[10px] text-gray-500 dark:text-gray-500">
                   Match if ≥1 from groupA AND ≥1 from groupB (e.g. repair + review)
                 </p>
               </div>
@@ -280,7 +280,7 @@ export default function RuleBuilder({ rules, signals, onChange }: RuleBuilderPro
           <div className="border border-gray-200 dark:border-neutral-700 rounded-lg p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold text-gray-900 dark:text-white">Confidence</span>
-              <span className="text-xs font-mono text-gray-600 dark:text-gray-400">
+              <span className="text-xs font-mono text-gray-600 dark:text-gray-500">
                 {Math.round(rules.confidence * 100)}%
               </span>
             </div>
@@ -293,7 +293,7 @@ export default function RuleBuilder({ rules, signals, onChange }: RuleBuilderPro
               onChange={(e) => update({ confidence: parseFloat(e.target.value) })}
               className="w-full"
             />
-            <p className="text-[10px] text-gray-400 mt-1">
+            <p className="text-[10px] text-gray-500 mt-1">
               Rule confidence / signal match strength (not ML probability)
             </p>
           </div>

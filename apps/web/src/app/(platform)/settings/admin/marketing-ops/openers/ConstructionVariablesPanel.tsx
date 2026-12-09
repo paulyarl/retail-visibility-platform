@@ -50,7 +50,7 @@ export default function ConstructionVariablesPanel({
       open={open}
       onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
     >
-      <summary className="cursor-pointer list-none px-3 py-2 text-xs font-medium text-gray-600 dark:text-gray-400 select-none flex items-center justify-between gap-2">
+      <summary className="cursor-pointer list-none px-3 py-2 text-xs font-medium text-gray-600 dark:text-gray-500 select-none flex items-center justify-between gap-2">
         <span className="flex items-center gap-2">
           Construction Variables
           <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
@@ -63,7 +63,7 @@ export default function ConstructionVariablesPanel({
       </summary>
       <div className="px-3 pb-3 pt-1">
         {variables.length === 0 ? (
-          <p className="text-[11px] text-gray-400">No {'{{placeholders}}'} detected yet.</p>
+          <p className="text-[11px] text-gray-500">No {'{{placeholders}}'} detected yet.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             {variables.map((v) => {
@@ -71,7 +71,7 @@ export default function ConstructionVariablesPanel({
               const overridden = v.kind === 'auto' && !!value.trim();
               return (
                 <label key={v.key} className="block">
-                  <span className="text-[11px] text-gray-500 dark:text-gray-400 font-mono">
+                  <span className="text-[11px] text-gray-500 dark:text-gray-500 font-mono">
                     {`{{${v.key}}}`}
                     {v.kind === 'slot' && v.label && (
                       <span className="ml-1 font-sans text-blue-600 dark:text-blue-400">← {v.label}</span>

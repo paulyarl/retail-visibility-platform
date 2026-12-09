@@ -123,7 +123,7 @@ export default function SiblingsTab({ campaignId, campaign, onRefresh }: Sibling
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <RefreshCw className="w-5 h-5 text-gray-400 animate-spin" />
+        <RefreshCw className="w-5 h-5 text-gray-500 animate-spin" />
         <span className="ml-2 text-sm text-gray-500">Loading siblings...</span>
       </div>
     );
@@ -145,7 +145,7 @@ export default function SiblingsTab({ campaignId, campaign, onRefresh }: Sibling
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-            <Users className="w-4 h-4 text-gray-400" />
+            <Users className="w-4 h-4 text-gray-500" />
             Sibling Campaigns
           </h3>
           {prospectId && (
@@ -186,7 +186,7 @@ export default function SiblingsTab({ campaignId, campaign, onRefresh }: Sibling
         <div className="rounded-lg bg-white dark:bg-neutral-800 border border-purple-200 dark:border-purple-800 p-4 space-y-3">
           <div>
             <p className="text-xs font-semibold text-gray-700 dark:text-gray-300">Manual Sibling Creation</p>
-            <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">
+            <p className="text-[10px] text-gray-500 dark:text-gray-500 mt-0.5">
               Use this when signals didn't catch a pain dimension — e.g. an explicit request from the prospect during a call.
             </p>
           </div>
@@ -284,7 +284,7 @@ export default function SiblingsTab({ campaignId, campaign, onRefresh }: Sibling
         <div className="text-center py-12 rounded-lg bg-gray-50 dark:bg-neutral-800/50 border border-gray-200 dark:border-neutral-700">
           <Users className="w-8 h-8 mx-auto mb-2 text-gray-300" />
           <p className="text-sm text-gray-500">No sibling campaigns yet.</p>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-gray-500 mt-1">
             Use the triage card (seek stage) or the "Create Sibling Manually" button above to add campaigns for this prospect.
           </p>
         </div>
@@ -300,7 +300,7 @@ export default function SiblingsTab({ campaignId, campaign, onRefresh }: Sibling
                   {sibling.isPrimarySibling ? (
                     <span className="text-xs font-bold text-green-600">P</span>
                   ) : (
-                    <span className="text-xs font-bold text-gray-400">S</span>
+                    <span className="text-xs font-bold text-gray-500">S</span>
                   )}
                 </div>
                 <div className="min-w-0">
@@ -322,7 +322,7 @@ export default function SiblingsTab({ campaignId, campaign, onRefresh }: Sibling
                         track: {sibling.repairTrack}
                       </span>
                     )}
-                    <span className="text-[10px] text-gray-400">
+                    <span className="text-[10px] text-gray-500">
                       cycle {sibling.engagementCycle}
                     </span>
                   </div>

@@ -110,7 +110,7 @@ const STATUS_CHIP: Record<string, string> = {
   in_thread: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
   hold: 'bg-slate-100 text-slate-700 dark:bg-slate-700/40 dark:text-slate-300',
   campaign_created: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
-  dismissed: 'bg-gray-100 text-gray-500 dark:bg-neutral-700 dark:text-gray-400',
+  dismissed: 'bg-gray-100 text-gray-500 dark:bg-neutral-700 dark:text-gray-500',
 };
 
 const STATUS_CHIP_LABEL: Record<string, string> = {
@@ -675,7 +675,7 @@ export default function ProspectQueueClient() {
 
         {/* Header — the shell owns the page title; this is the queue toolbar */}
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-gray-500 dark:text-gray-500">
             {intakeCount > 0 && (
               <button
                 onClick={() => { toggleViewMode('list'); setStatusTab('intake'); }}
@@ -813,7 +813,7 @@ export default function ProspectQueueClient() {
 
         {/* Loading */}
         {loading && (
-          <div className="flex items-center justify-center py-12 text-gray-500 dark:text-gray-400">
+          <div className="flex items-center justify-center py-12 text-gray-500 dark:text-gray-500">
             <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading queue…
           </div>
         )}
@@ -822,7 +822,7 @@ export default function ProspectQueueClient() {
         {viewMode === 'list' && !loading && displayEntries.length === 0 && (
           <div className="text-center py-12">
             <Inbox className="w-12 h-12 mx-auto text-gray-300 dark:text-neutral-600 mb-3" />
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-gray-500 dark:text-gray-500">
               {statusTab === 'all'
                 ? 'No prospects match the current filters.'
                 : statusTab === 'intake'
@@ -853,7 +853,7 @@ export default function ProspectQueueClient() {
             </button>
             <button
               onClick={() => setSelectedIds(new Set())}
-              className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+              className="text-xs text-gray-500 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200"
             >
               Clear selection
             </button>
@@ -866,7 +866,7 @@ export default function ProspectQueueClient() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-gray-50 dark:bg-neutral-700/30 border-b border-gray-200 dark:border-neutral-700">
-                  <tr className="text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  <tr className="text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500">
                     <th className="px-3 py-2 w-8">
                       <input
                         type="checkbox"
@@ -918,9 +918,9 @@ export default function ProspectQueueClient() {
                             )}
                           </div>
                           {entry.title && entry.business_name && (
-                            <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{entry.business_name}</div>
+                            <div className="text-xs text-gray-500 dark:text-gray-500 mt-0.5">{entry.business_name}</div>
                           )}
-                          <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                          <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-500 mt-0.5">
                             <MapPin className="w-3 h-3" />
                             {[entry.city, entry.state].filter(Boolean).join(', ') || '—'}
                           </div>
@@ -937,10 +937,10 @@ export default function ProspectQueueClient() {
                                   key={i}
                                   className={`inline-block rounded px-1 py-0.5 text-[9px] font-medium ${
                                     rung.status === 'dead'
-                                      ? 'bg-gray-100 text-gray-400 line-through dark:bg-neutral-700 dark:text-gray-500'
+                                      ? 'bg-gray-100 text-gray-500 line-through dark:bg-neutral-700 dark:text-gray-500'
                                       : i === (entry.current_channel_index ?? 0)
                                         ? (CHANNEL_CHIP[rung.channel] ?? CHANNEL_CHIP.other) + ' ring-1 ring-current'
-                                        : 'bg-gray-100 text-gray-500 dark:bg-neutral-700 dark:text-gray-400'
+                                        : 'bg-gray-100 text-gray-500 dark:bg-neutral-700 dark:text-gray-500'
                                   }`}
                                   title={`${rung.channel}${rung.contact ? ` · ${rung.contact}` : ''}${rung.status === 'dead' ? ' (dead)' : ''}`}
                                 >
@@ -981,7 +981,7 @@ export default function ProspectQueueClient() {
                               className={`mt-1 inline-block rounded px-1.5 py-0.5 text-[9px] font-medium ${
                                 entry.account_family
                                   ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300'
-                                  : 'bg-transparent text-gray-400 border border-dashed border-gray-300 dark:border-neutral-600'
+                                  : 'bg-transparent text-gray-500 border border-dashed border-gray-300 dark:border-neutral-600'
                               }`}
                               title="Account family — prospects sharing an owner share one operator and one thread"
                             >
@@ -1029,13 +1029,13 @@ export default function ProspectQueueClient() {
                                 );
                               })}
                               {signals.length > 2 && (
-                                <span className="text-[9px] text-gray-400" title={signals.slice(2).join(', ')}>
+                                <span className="text-[9px] text-gray-500" title={signals.slice(2).join(', ')}>
                                   +{signals.length - 2}
                                 </span>
                               )}
                             </div>
                           ) : (
-                            <span className="text-xs text-gray-400">—</span>
+                            <span className="text-xs text-gray-500">—</span>
                           )}
                           {/* Intelligence discovery signals (Sprint 3) */}
                           {entry.discovery_signals && entry.discovery_signals.length > 0 && (
@@ -1050,7 +1050,7 @@ export default function ProspectQueueClient() {
                                 </span>
                               ))}
                               {entry.discovery_signals.length > 3 && (
-                                <span className="text-[9px] text-gray-400" title={entry.discovery_signals.slice(3).join(', ')}>
+                                <span className="text-[9px] text-gray-500" title={entry.discovery_signals.slice(3).join(', ')}>
                                   +{entry.discovery_signals.length - 3}
                                 </span>
                               )}
@@ -1072,7 +1072,7 @@ export default function ProspectQueueClient() {
                           )}
                           {/* Provenance count + run link (Sprint 3) */}
                           {entry.discovery_provenance && entry.discovery_provenance.length > 0 && (
-                            <div className="text-[9px] text-gray-400 mt-1" title={entry.discovery_provenance.map(p => `${p.source} (${p.role})`).join(', ')}>
+                            <div className="text-[9px] text-gray-500 mt-1" title={entry.discovery_provenance.map(p => `${p.source} (${p.role})`).join(', ')}>
                               {entry.discovery_provenance.length} source{entry.discovery_provenance.length !== 1 ? 's' : ''}
                               {entry.intelligence_run_id && (
                                 <> · <a href={`/api/admin/marketing-ops/intelligence-runs/${entry.intelligence_run_id}`} className="text-blue-500 hover:underline">run</a></>
@@ -1130,7 +1130,7 @@ export default function ProspectQueueClient() {
                                   </span>
                                 ))}
                                 {hasBronze && attribution.length > 2 && (
-                                  <span className="text-[9px] text-gray-400" title={tip}>
+                                  <span className="text-[9px] text-gray-500" title={tip}>
                                     +{attribution.length - 2}
                                   </span>
                                 )}
@@ -1147,7 +1147,7 @@ export default function ProspectQueueClient() {
                                   </span>
                                 ))}
                                 {hasWeaknesses && weaknesses.length > 2 && (
-                                  <span className="text-[9px] text-gray-400" title={tip}>
+                                  <span className="text-[9px] text-gray-500" title={tip}>
                                     +{weaknesses.length - 2}
                                   </span>
                                 )}
@@ -1157,12 +1157,12 @@ export default function ProspectQueueClient() {
                         </td>
 
                         {/* Rating */}
-                        <td className="px-3 py-2 text-xs text-gray-600 dark:text-gray-400">
+                        <td className="px-3 py-2 text-xs text-gray-600 dark:text-gray-500">
                           {entry.rating != null ? (
                             <div className="flex items-center gap-0.5">
                               <Star className="w-3 h-3 text-amber-400" />
                               {Number(entry.rating).toFixed(1)}
-                              {entry.review_count != null && <span className="text-gray-400 ml-1">· {entry.review_count}</span>}
+                              {entry.review_count != null && <span className="text-gray-500 ml-1">· {entry.review_count}</span>}
                             </div>
                           ) : '—'}
                         </td>
@@ -1170,7 +1170,7 @@ export default function ProspectQueueClient() {
                         {/* Source */}
                         <td className="px-3 py-2 text-xs">
                           <div className="flex items-center gap-1">
-                            <span className="text-gray-600 dark:text-gray-400">{SOURCE_KIND_LABELS[entry.source_kind] ?? entry.source_kind}</span>
+                            <span className="text-gray-600 dark:text-gray-500">{SOURCE_KIND_LABELS[entry.source_kind] ?? entry.source_kind}</span>
                             {entry.source_scope && entry.source_scope !== 'business' && (
                               <span
                                 className={`rounded px-1 py-0.5 text-[9px] font-semibold ${SCOPE_BADGE_COLORS[entry.source_scope] ?? SCOPE_BADGE_COLORS.business}`}
@@ -1191,19 +1191,19 @@ export default function ProspectQueueClient() {
                         </td>
 
                         {/* Queued */}
-                        <td className="px-3 py-2 text-xs text-gray-500 dark:text-gray-400">
+                        <td className="px-3 py-2 text-xs text-gray-500 dark:text-gray-500">
                           {relativeTime(entry.created_at)}
                           {entry.next_touch_at && (() => {
                             const label = dueLabel(entry.next_touch_at);
                             const due = new Date(entry.next_touch_at).getTime() <= Date.now();
                             return (
-                              <div className={`text-[10px] mt-0.5 ${due ? 'text-amber-600 dark:text-amber-400 font-semibold' : 'text-gray-400'}`}>
+                              <div className={`text-[10px] mt-0.5 ${due ? 'text-amber-600 dark:text-amber-400 font-semibold' : 'text-gray-500'}`}>
                                 {due ? '● due now' : `next: ${label}`}
                               </div>
                             );
                           })()}
                           {entry.queued_by && (
-                            <div className="text-[10px] text-gray-400">
+                            <div className="text-[10px] text-gray-500">
                               by {staffDisplayName(staffUsers, entry.queued_by) ?? entry.queued_by.slice(0, 8)}
                             </div>
                           )}
@@ -1226,7 +1226,7 @@ export default function ProspectQueueClient() {
                               {entry.priority}
                             </button>
                           ) : (
-                            <span className="text-xs text-gray-400">{entry.priority}</span>
+                            <span className="text-xs text-gray-500">{entry.priority}</span>
                           )}
                         </td>
 
@@ -1234,15 +1234,15 @@ export default function ProspectQueueClient() {
                         <td className="px-3 py-2 text-xs">
                           {(entry.status === 'intake' || entry.status === 'queued' || entry.status === 'verify_then_outreach') ? (
                             <div className="flex items-center gap-1">
-                              <span className={assigneeLabel ? 'text-gray-700 dark:text-gray-300' : 'text-gray-400'}>
+                              <span className={assigneeLabel ? 'text-gray-700 dark:text-gray-300' : 'text-gray-500'}>
                                 {assigneeLabel ?? 'Unassigned'}
                               </span>
                               {assigningId === entry.id ? (
-                                <Loader2 className="w-3 h-3 animate-spin text-gray-400" />
+                                <Loader2 className="w-3 h-3 animate-spin text-gray-500" />
                               ) : assigneeLabel ? (
                                 <button
                                   onClick={() => handleUnassign(entry)}
-                                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                                  className="text-gray-500 hover:text-gray-600 dark:hover:text-gray-200"
                                   title="Unassign"
                                 >
                                   <UserX className="w-3 h-3" />
@@ -1258,7 +1258,7 @@ export default function ProspectQueueClient() {
                               )}
                             </div>
                           ) : (
-                            <span className="text-gray-400">{assigneeLabel ?? '—'}</span>
+                            <span className="text-gray-500">{assigneeLabel ?? '—'}</span>
                           )}
                         </td>
 
@@ -1278,17 +1278,17 @@ export default function ProspectQueueClient() {
                               <button onClick={() => handleSaveNote(entry.id)} disabled={savingNoteId === entry.id} className="text-green-600 hover:text-green-700">
                                 {savingNoteId === entry.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
                               </button>
-                              <button onClick={() => setEditingNoteId(null)} className="text-gray-400 hover:text-gray-600"><X className="w-3 h-3" /></button>
+                              <button onClick={() => setEditingNoteId(null)} className="text-gray-500 hover:text-gray-600"><X className="w-3 h-3" /></button>
                             </div>
                           ) : (
                             <button
                               onClick={() => { setEditingNoteId(entry.id); setNoteDraft(entry.note ?? ''); }}
-                              className="flex items-center gap-1 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 max-w-[140px]"
+                              className="flex items-center gap-1 text-gray-500 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 max-w-[140px]"
                             >
                               {entry.note ? (
                                 <span className="truncate" title={entry.note}>{entry.note}</span>
                               ) : (
-                                <Pencil className="w-3 h-3 text-gray-400" />
+                                <Pencil className="w-3 h-3 text-gray-500" />
                               )}
                             </button>
                           )}
@@ -1343,13 +1343,13 @@ export default function ProspectQueueClient() {
                                       <option value="" disabled>Reason…</option>
                                       {DISMISS_REASONS.map((r) => <option key={r} value={r}>{r.replace(/_/g, ' ')}</option>)}
                                     </select>
-                                    <button onClick={() => setDismissReasonOpen(null)} className="text-gray-400 hover:text-gray-600"><X className="w-3 h-3" /></button>
+                                    <button onClick={() => setDismissReasonOpen(null)} className="text-gray-500 hover:text-gray-600"><X className="w-3 h-3" /></button>
                                   </div>
                                 ) : (
                                   <button
                                     onClick={() => setDismissReasonOpen(entry.id)}
                                     disabled={dismissingId === entry.id}
-                                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 disabled:opacity-50"
+                                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-600 hover:text-gray-800 dark:text-gray-500 dark:hover:text-gray-200 disabled:opacity-50"
                                   >
                                     {dismissingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
                                     Dismiss
@@ -1389,13 +1389,13 @@ export default function ProspectQueueClient() {
                                       <option value="" disabled>Reason…</option>
                                       {DISMISS_REASONS.map((r) => <option key={r} value={r}>{r.replace(/_/g, ' ')}</option>)}
                                     </select>
-                                    <button onClick={() => setDismissReasonOpen(null)} className="text-gray-400 hover:text-gray-600"><X className="w-3 h-3" /></button>
+                                    <button onClick={() => setDismissReasonOpen(null)} className="text-gray-500 hover:text-gray-600"><X className="w-3 h-3" /></button>
                                   </div>
                                 ) : (
                                   <button
                                     onClick={() => setDismissReasonOpen(entry.id)}
                                     disabled={dismissingId === entry.id}
-                                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 disabled:opacity-50"
+                                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-600 hover:text-gray-800 dark:text-gray-500 dark:hover:text-gray-200 disabled:opacity-50"
                                   >
                                     {dismissingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
                                     Dismiss
@@ -1423,13 +1423,13 @@ export default function ProspectQueueClient() {
                                       <option value="" disabled>Reason…</option>
                                       {DISMISS_REASONS.map((r) => <option key={r} value={r}>{r.replace(/_/g, ' ')}</option>)}
                                     </select>
-                                    <button onClick={() => setDismissReasonOpen(null)} className="text-gray-400 hover:text-gray-600"><X className="w-3 h-3" /></button>
+                                    <button onClick={() => setDismissReasonOpen(null)} className="text-gray-500 hover:text-gray-600"><X className="w-3 h-3" /></button>
                                   </div>
                                 ) : (
                                   <button
                                     onClick={() => setDismissReasonOpen(entry.id)}
                                     disabled={dismissingId === entry.id}
-                                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 disabled:opacity-50"
+                                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-600 hover:text-gray-800 dark:text-gray-500 dark:hover:text-gray-200 disabled:opacity-50"
                                   >
                                     {dismissingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
                                     Dismiss
@@ -1445,7 +1445,7 @@ export default function ProspectQueueClient() {
                                 View campaign
                               </Link>
                             ) : (
-                              <span className="text-xs text-gray-400">
+                              <span className="text-xs text-gray-500">
                                 {entry.status === 'in_thread'
                                   ? 'in thread'
                                   : entry.status === 'hold'
@@ -1510,7 +1510,7 @@ export default function ProspectQueueClient() {
               </h2>
               <button
                 onClick={() => !grouping && setGroupModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                className="text-gray-500 hover:text-gray-600 dark:hover:text-gray-200"
                 disabled={grouping}
               >
                 <X className="w-4 h-4" />
@@ -1544,7 +1544,7 @@ export default function ProspectQueueClient() {
                 </div>
               ) : (
                 <>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-gray-500 dark:text-gray-500">
                     Creates a proving-ground campaign and stamps <code className="font-mono">proving_ground_id</code> on
                     the selected rows. Leave city blank for a mixed (geography-free) PG — it can
                     attach business children directly.
@@ -1579,7 +1579,7 @@ export default function ProspectQueueClient() {
                       (proceeding auto-expands the domain). */}
                   {resolvedTargetPg && (
                     <div className="rounded-lg border border-gray-200 dark:border-neutral-700 bg-gray-50/60 dark:bg-neutral-900/40 px-3 py-2 space-y-1.5">
-                      <p className="text-[10px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
+                      <p className="text-[10px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-500">
                         {groupTargetId ? 'Target PG constraints' : 'Matches existing PG'}
                       </p>
                       <p className="text-xs text-gray-700 dark:text-gray-300">
@@ -1653,7 +1653,7 @@ export default function ProspectQueueClient() {
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        City <span className="text-gray-400 font-normal">(optional)</span>
+                        City <span className="text-gray-500 font-normal">(optional)</span>
                       </label>
                       <input
                         type="text"
@@ -1698,7 +1698,7 @@ export default function ProspectQueueClient() {
                           </button>
                         ))}
                       </div>
-                      <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">
+                      <p className="text-[10px] text-gray-500 dark:text-gray-500 mt-1">
                         Which domain axes this PG proves on. Only relevant when a city is set.
                       </p>
                     </div>
@@ -1758,7 +1758,7 @@ export default function ProspectQueueClient() {
               <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Add Prospect to Queue</h2>
               <button
                 onClick={() => !addingToQueue && setAddModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                className="text-gray-500 hover:text-gray-600 dark:hover:text-gray-200"
                 disabled={addingToQueue}
               >
                 <X className="w-4 h-4" />
@@ -1766,7 +1766,7 @@ export default function ProspectQueueClient() {
             </div>
 
             <div className="px-4 py-3 space-y-3">
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-gray-500 dark:text-gray-500">
                 Capture a hot prospect discovered outside an audit. Source will be recorded as <span className="font-medium">Manual</span>.
               </p>
 
@@ -1801,7 +1801,7 @@ export default function ProspectQueueClient() {
                     </button>
                   ))}
                 </div>
-                <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">
+                <p className="text-[10px] text-gray-500 dark:text-gray-500 mt-1">
                   {addForm.scope === 'business'
                     ? 'Create will build a business-scope campaign for this one business.'
                     : `Create will build a ${addForm.scope}-scope campaign; a business name is optional.`}
@@ -1821,7 +1821,7 @@ export default function ProspectQueueClient() {
                   className="w-full px-2.5 py-1.5 text-sm border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-violet-500"
                   placeholder="e.g. Homer Hills Fleet Services — Review Recovery"
                 />
-                <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">
+                <p className="text-[10px] text-gray-500 dark:text-gray-500 mt-1">
                   Required. Used as the primary dedup key (title + city + state) to prevent false-positive campaign collisions. Forwarded to the campaign on Create.
                 </p>
               </div>
@@ -1832,7 +1832,7 @@ export default function ProspectQueueClient() {
                   Business name
                   {addForm.scope === 'business'
                     ? <span className="text-red-500"> *</span>
-                    : <span className="text-gray-400 font-normal"> (optional)</span>}
+                    : <span className="text-gray-500 font-normal"> (optional)</span>}
                 </label>
                 <input
                   type="text"

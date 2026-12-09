@@ -347,11 +347,11 @@ export default function NotificationLogsPage() {
                     </Table.Td>
                     <Table.Td>
                       {log.sent ? (
-                        <Badge color="green" leftSection={<IconCheck size={12} />}>
+                        <Badge variant="light" color="green" leftSection={<IconCheck size={12} />}>
                           Sent
                         </Badge>
                       ) : (
-                        <Badge color="red" leftSection={<IconX size={12} />}>
+                        <Badge variant="light" color="red" leftSection={<IconX size={12} />}>
                           Failed
                         </Badge>
                       )}
@@ -397,13 +397,13 @@ export default function NotificationLogsPage() {
         {selectedLog && (
           <Stack gap="md">
             <Group>
-              <Badge color={getTypeColor(selectedLog.type)} size="lg">
+              <Badge variant="light" color={getTypeColor(selectedLog.type)} size="lg">
                 {getTypeLabel(selectedLog.type)}
               </Badge>
               {selectedLog.sent ? (
-                <Badge color="green">Sent Successfully</Badge>
+                <Badge variant="light" color="green">Sent Successfully</Badge>
               ) : (
-                <Badge color="red">Failed</Badge>
+                <Badge variant="light" color="red">Failed</Badge>
               )}
             </Group>
 

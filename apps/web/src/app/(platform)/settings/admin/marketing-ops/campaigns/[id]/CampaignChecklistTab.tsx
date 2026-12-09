@@ -297,7 +297,7 @@ export default function CampaignChecklistTab({ campaignId, currentStage, onGoToT
           <AlertCircle className="w-6 h-6 text-blue-500" />
         </div>
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-1">No playbook assigned yet</h3>
-        <p className="text-xs text-gray-500 dark:text-gray-400 max-w-md mx-auto mb-4">
+        <p className="text-xs text-gray-500 dark:text-gray-500 max-w-md mx-auto mb-4">
           Run triage on the Overview tab to assign a playbook. The checklist appears once an operator accepts or overrides the recommendation.
         </p>
         {onGoToTriage && (
@@ -323,10 +323,10 @@ export default function CampaignChecklistTab({ campaignId, currentStage, onGoToT
         {suggestionBanner}
         <div className="text-center py-12 border border-dashed border-gray-200 dark:border-neutral-700 rounded-lg">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gray-50 dark:bg-neutral-800 mb-3">
-            <CheckCircle2 className="w-6 h-6 text-gray-400" />
+            <CheckCircle2 className="w-6 h-6 text-gray-500" />
           </div>
           <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-1">No checklist defined</h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400 max-w-md mx-auto mb-4">
+          <p className="text-xs text-gray-500 dark:text-gray-500 max-w-md mx-auto mb-4">
             This playbook has no checklist steps yet. Suggest the first step — an admin will review it on the playbook builder tab.
           </p>
           <Button
@@ -419,7 +419,7 @@ export default function CampaignChecklistTab({ campaignId, currentStage, onGoToT
                 </span>
               )}
             </div>
-            <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">
+            <p className="text-[10px] text-gray-500 dark:text-gray-500 mt-0.5">
               {view.completedCount} of {view.steps.length} steps complete
               {view.requiredTotal > 0 && ` · ${view.requiredCompleted} of ${view.requiredTotal} required`}
             </p>
@@ -447,7 +447,7 @@ export default function CampaignChecklistTab({ campaignId, currentStage, onGoToT
             className={`px-2.5 py-1 text-[11px] font-medium rounded-full border transition-colors ${
               stageFilter === 'due'
                 ? 'bg-blue-600 text-white border-blue-600'
-                : 'text-gray-500 dark:text-gray-400 border-gray-200 dark:border-neutral-700 hover:border-gray-300'
+                : 'text-gray-500 dark:text-gray-500 border-gray-200 dark:border-neutral-700 hover:border-gray-300'
             }`}
           >
             Due by {currentStageLabel} ({dueSteps.length})
@@ -457,13 +457,13 @@ export default function CampaignChecklistTab({ campaignId, currentStage, onGoToT
             className={`px-2.5 py-1 text-[11px] font-medium rounded-full border transition-colors ${
               stageFilter === 'all'
                 ? 'bg-blue-600 text-white border-blue-600'
-                : 'text-gray-500 dark:text-gray-400 border-gray-200 dark:border-neutral-700 hover:border-gray-300'
+                : 'text-gray-500 dark:text-gray-500 border-gray-200 dark:border-neutral-700 hover:border-gray-300'
             }`}
           >
             All stages ({view.steps.length})
           </Button>
           {stageFilter === 'due' && dueSteps.length < view.steps.length && (
-            <span className="text-[10px] text-gray-400 ml-1">
+            <span className="text-[10px] text-gray-500 ml-1">
               {view.steps.length - dueSteps.length} later-stage {view.steps.length - dueSteps.length === 1 ? 'step' : 'steps'} hidden
             </span>
           )}
@@ -473,7 +473,7 @@ export default function CampaignChecklistTab({ campaignId, currentStage, onGoToT
       {/* Step list */}
       <div className="space-y-2">
         {visibleSteps.length === 0 && (
-          <div className="text-center py-8 text-xs text-gray-400 border border-dashed border-gray-200 dark:border-neutral-700 rounded-lg">
+          <div className="text-center py-8 text-xs text-gray-500 border border-dashed border-gray-200 dark:border-neutral-700 rounded-lg">
             No steps due by {currentStageLabel}.{' '}
             <Button onClick={() => setStageFilter('all')} className="text-blue-600 hover:underline">Show all stages</Button>
           </div>
@@ -501,7 +501,7 @@ export default function CampaignChecklistTab({ campaignId, currentStage, onGoToT
                   title={isCompleted ? 'Mark incomplete' : 'Mark complete'}
                 >
                   {isToggling ? (
-                    <RefreshCw className="w-5 h-5 text-gray-400 animate-spin" />
+                    <RefreshCw className="w-5 h-5 text-gray-500 animate-spin" />
                   ) : isCompleted ? (
                     <CheckCircle2 className="w-5 h-5 text-green-500" />
                   ) : (
@@ -514,8 +514,8 @@ export default function CampaignChecklistTab({ campaignId, currentStage, onGoToT
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[10px] text-gray-400">{step.stepOrder}.</span>
-                        <span className={`text-sm font-medium ${isCompleted ? 'text-gray-500 dark:text-gray-400 line-through' : 'text-gray-900 dark:text-white'}`}>
+                        <span className="font-mono text-[10px] text-gray-500">{step.stepOrder}.</span>
+                        <span className={`text-sm font-medium ${isCompleted ? 'text-gray-500 dark:text-gray-500 line-through' : 'text-gray-900 dark:text-white'}`}>
                           {step.title}
                         </span>
                         {step.isRequired && !isCompleted && (
@@ -525,12 +525,12 @@ export default function CampaignChecklistTab({ campaignId, currentStage, onGoToT
                         )}
                       </div>
                       {step.instructions && (
-                        <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{step.instructions}</p>
+                        <p className="text-xs text-gray-600 dark:text-gray-500 mt-1">{step.instructions}</p>
                       )}
                     </div>
                     <span className="flex items-center gap-1.5 flex-shrink-0">
                       <StageTagBadge stageTag={step.stageTag} />
-                      <span className="text-[10px] text-gray-400">
+                      <span className="text-[10px] text-gray-500">
                         {STEP_TYPE_LABELS[step.stepType] ?? step.stepType}
                       </span>
                     </span>
@@ -566,7 +566,7 @@ export default function CampaignChecklistTab({ campaignId, currentStage, onGoToT
                           {step.actionConfig.channel}
                         </span>
                       )}
-                      <span className="text-[10px] text-gray-500 dark:text-gray-400">
+                      <span className="text-[10px] text-gray-500 dark:text-gray-500">
                         {OUTREACH_KIND_LABELS[step.outreachStatus.kind as keyof typeof OUTREACH_KIND_LABELS] ?? step.outreachStatus.kind}
                       </span>
                       {step.outreachStatus.satisfied ? (
@@ -583,7 +583,7 @@ export default function CampaignChecklistTab({ campaignId, currentStage, onGoToT
                           </Button>
                         )
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] text-gray-400">
+                        <span className="inline-flex items-center gap-1 text-[10px] text-gray-500">
                           <Circle className="w-3 h-3" /> not yet
                         </span>
                       )}
@@ -611,11 +611,11 @@ export default function CampaignChecklistTab({ campaignId, currentStage, onGoToT
                   {/* Note + suggestion row */}
                   <div className="flex items-center gap-3 mt-2">
                     {step.progress?.note && noteStepId !== step.id && (
-                      <span className="text-[10px] text-gray-500 dark:text-gray-400 italic">"{step.progress.note}"</span>
+                      <span className="text-[10px] text-gray-500 dark:text-gray-500 italic">"{step.progress.note}"</span>
                     )}
                     <Button
                       onClick={() => openNoteEditor(step)}
-                      className="text-[10px] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                      className="text-[10px] text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"
                     >
                       {step.progress?.note ? 'edit note' : 'add note'}
                     </Button>
@@ -663,7 +663,7 @@ export default function CampaignChecklistTab({ campaignId, currentStage, onGoToT
 
       {/* Suggestion CTA */}
       <div className="flex items-center justify-between pt-2 border-t border-gray-200 dark:border-neutral-700">
-        <p className="text-[10px] text-gray-500 dark:text-gray-400">
+        <p className="text-[10px] text-gray-500 dark:text-gray-500">
           Spot a missing step or a step that should change? Suggestions flow to the playbook admin for review.
         </p>
         <Button
@@ -749,20 +749,20 @@ function SuggestionFormModal({
           <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
             Suggest a checklist change
           </h3>
-          <Button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+          <Button onClick={onClose} className="text-gray-500 hover:text-gray-600">
             <X className="w-4 h-4" />
           </Button>
         </div>
         <div className="p-4 space-y-3">
           {suggestionStep && (
             <div className="rounded bg-gray-50 dark:bg-neutral-700/50 p-2 text-xs">
-              <span className="text-gray-500 dark:text-gray-400">Anchor step:</span>{' '}
+              <span className="text-gray-500 dark:text-gray-500">Anchor step:</span>{' '}
               <span className="font-medium text-gray-900 dark:text-white">{suggestionStep.title}</span>
             </div>
           )}
 
           <div>
-            <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Suggestion kind</label>
+            <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Suggestion kind</label>
             <select
               value={suggestionKind}
               onChange={(e) => setSuggestionKind(e.target.value as SuggestionKind)}
@@ -778,7 +778,7 @@ function SuggestionFormModal({
 
           {needsPosition && (
             <div>
-              <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Position</label>
+              <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Position</label>
               <select
                 value={suggestionPosition}
                 onChange={(e) => setSuggestionPosition(e.target.value as SuggestionPosition | '')}
@@ -797,7 +797,7 @@ function SuggestionFormModal({
           {!isRemove && (
             <>
               <div>
-                <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Proposed title</label>
+                <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Proposed title</label>
                 <input
                   type="text"
                   value={proposedTitle}
@@ -807,7 +807,7 @@ function SuggestionFormModal({
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Stage</label>
+                <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Stage</label>
                 <select
                   value={suggestionStageTag}
                   onChange={(e) => setSuggestionStageTag(e.target.value as ChecklistStageTag | '')}
@@ -820,7 +820,7 @@ function SuggestionFormModal({
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Proposed instructions</label>
+                <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Proposed instructions</label>
                 <textarea
                   value={proposedInstructions}
                   onChange={(e) => setProposedInstructions(e.target.value)}
@@ -830,7 +830,7 @@ function SuggestionFormModal({
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Step type</label>
+                <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Step type</label>
                 <select
                   value={proposedStepType}
                   onChange={(e) => {
@@ -849,7 +849,7 @@ function SuggestionFormModal({
               {/* Type-specific action config */}
               {proposedStepType === 'url_check' && (
                 <div>
-                  <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">URL to check</label>
+                  <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">URL to check</label>
                   <input
                     type="url"
                     value={proposedActionConfig.url ?? ''}
@@ -861,7 +861,7 @@ function SuggestionFormModal({
               )}
               {proposedStepType === 'internal_link' && (
                 <div>
-                  <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Internal link target</label>
+                  <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Internal link target</label>
                   <select
                     value={proposedActionConfig.target ?? ''}
                     onChange={(e) => setProposedActionConfig({ ...proposedActionConfig, target: e.target.value })}
@@ -877,7 +877,7 @@ function SuggestionFormModal({
               {proposedStepType === 'outreach' && (
                 <>
                   <div>
-                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Channel</label>
+                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Channel</label>
                     <select
                       value={proposedActionConfig.channel ?? ''}
                       onChange={(e) => setProposedActionConfig({ ...proposedActionConfig, channel: e.target.value })}
@@ -891,7 +891,7 @@ function SuggestionFormModal({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Outreach kind</label>
+                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Outreach kind</label>
                     <select
                       value={proposedActionConfig.outreach_kind ?? 'generic'}
                       onChange={(e) => setProposedActionConfig({ ...proposedActionConfig, outreach_kind: e.target.value })}
@@ -906,7 +906,7 @@ function SuggestionFormModal({
               )}
               {proposedStepType === 'credentials' && (
                 <div>
-                  <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Credential reference</label>
+                  <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">Credential reference</label>
                   <input
                     type="text"
                     value={proposedActionConfig.credential_ref ?? ''}
@@ -920,7 +920,7 @@ function SuggestionFormModal({
           )}
 
           <div>
-            <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">
+            <label className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500 mb-1">
               Why? <span className="text-red-500 normal-case font-normal">(required)</span>
             </label>
             <textarea

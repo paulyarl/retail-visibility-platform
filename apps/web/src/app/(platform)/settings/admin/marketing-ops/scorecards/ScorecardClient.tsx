@@ -178,7 +178,7 @@ export default function ScorecardClient() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Daily Scorecards</h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
               Module activity (derived) alongside operator-logged work
             </p>
           </div>
@@ -212,7 +212,7 @@ export default function ScorecardClient() {
         <div className="flex items-center justify-between mb-3">
           <div>
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Operator Entries</h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-gray-500 dark:text-gray-500">
               Fields without an automated writer. Paid and revenue are written automatically when a campaign is marked paid.
             </p>
           </div>
@@ -238,17 +238,17 @@ export default function ScorecardClient() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">User ID</label>
+                <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">User ID</label>
                 <PlatformUserSelect required value={form.user_id} onChange={(v) => setForm((p) => ({ ...p, user_id: v }))}
                   emptyLabel="-- Select user --" className={inputClass} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Date</label>
+                <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Date</label>
                 <input type="date" value={form.date} onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))}
                   className={inputClass} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Scope Focus</label>
+                <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Scope Focus</label>
                 <select value={form.scope_focus} onChange={(e) => setForm((p) => ({ ...p, scope_focus: e.target.value as CampaignScope | '' }))}
                   className={inputClass}>
                   <option value="">-- Select scope --</option>
@@ -256,7 +256,7 @@ export default function ScorecardClient() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Stage Focus</label>
+                <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Stage Focus</label>
                 <select value={form.stage_focus} onChange={(e) => setForm((p) => ({ ...p, stage_focus: e.target.value as CampaignStage | '' }))}
                   className={inputClass}>
                   <option value="">-- Select stage --</option>
@@ -264,45 +264,45 @@ export default function ScorecardClient() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Category Focus</label>
+                <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Category Focus</label>
                 <SuggestiveSelect value={form.category_focus} onChange={(v) => setForm((p) => ({ ...p, category_focus: v }))}
                   options={vocab.categories} emptyLabel="-- Select category --" newLabel="+ New category..."
                   newInputPlaceholder="Enter new category" className={inputClass} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Neighborhood Focus</label>
+                <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Neighborhood Focus</label>
                 <SuggestiveSelect value={form.neighborhood_focus} onChange={(v) => setForm((p) => ({ ...p, neighborhood_focus: v }))}
                   options={vocab.neighborhoods} emptyLabel="-- Select neighborhood --" newLabel="+ New neighborhood..."
                   newInputPlaceholder="Enter new neighborhood" className={inputClass} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Previews Built</label>
+                <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Previews Built</label>
                 <input type="number" value={form.previews_built} onChange={(e) => numChange('previews_built', e.target.value)}
                   className={inputClass} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Previews Shown</label>
+                <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Previews Shown</label>
                 <input type="number" value={form.previews_shown} onChange={(e) => numChange('previews_shown', e.target.value)}
                   className={inputClass} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Packages Delivered</label>
+                <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Packages Delivered</label>
                 <input type="number" value={form.packages_delivered} onChange={(e) => numChange('packages_delivered', e.target.value)}
                   className={inputClass} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Retainers Pitched</label>
+                <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Retainers Pitched</label>
                 <input type="number" value={form.retainers_pitched} onChange={(e) => numChange('retainers_pitched', e.target.value)}
                   className={inputClass} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Retainers Won</label>
+                <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Retainers Won</label>
                 <input type="number" value={form.retainers_won} onChange={(e) => numChange('retainers_won', e.target.value)}
                   className={inputClass} />
               </div>
             </div>
             <div className="mt-4">
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Notes</label>
+              <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Notes</label>
               <textarea value={form.notes} onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))}
                 rows={3} className={inputClass} />
             </div>
@@ -346,18 +346,18 @@ export default function ScorecardClient() {
               Clear
             </button>
           )}
-          <span className="text-xs text-gray-500 dark:text-gray-400 sm:ml-auto self-center">
+          <span className="text-xs text-gray-500 dark:text-gray-500 sm:ml-auto self-center">
             {filteredCount} entr{filteredCount === 1 ? 'y' : 'ies'}
           </span>
         </div>
 
         {loading ? (
           <div className="flex items-center justify-center py-20">
-            <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
+            <RefreshCw className="w-8 h-8 animate-spin text-gray-500" />
           </div>
         ) : scorecards.length === 0 ? (
           <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-12 text-center">
-            <p className="text-gray-400 dark:text-gray-500">No scorecard entries yet.</p>
+            <p className="text-gray-500 dark:text-gray-500">No scorecard entries yet.</p>
           </div>
         ) : (
           <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 overflow-hidden">
@@ -365,15 +365,15 @@ export default function ScorecardClient() {
               <table className="w-full text-sm">
                 <thead className="bg-gray-50 dark:bg-neutral-700/50">
                   <tr>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">Date</th>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">Focus</th>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">Stage</th>
-                    <th className="px-4 py-3 text-right font-medium text-gray-500 dark:text-gray-400">Built</th>
-                    <th className="px-4 py-3 text-right font-medium text-gray-500 dark:text-gray-400">Shown</th>
-                    <th className="px-4 py-3 text-right font-medium text-gray-500 dark:text-gray-400" title="Automated — written when a campaign is marked paid">Paid</th>
-                    <th className="px-4 py-3 text-right font-medium text-gray-500 dark:text-gray-400">Delivered</th>
-                    <th className="px-4 py-3 text-right font-medium text-gray-500 dark:text-gray-400" title="Automated — written when a campaign is marked paid">Revenue</th>
-                    <th className="px-4 py-3 text-right font-medium text-gray-500 dark:text-gray-400">Retainers</th>
+                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-500">Date</th>
+                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-500">Focus</th>
+                    <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-500">Stage</th>
+                    <th className="px-4 py-3 text-right font-medium text-gray-500 dark:text-gray-500">Built</th>
+                    <th className="px-4 py-3 text-right font-medium text-gray-500 dark:text-gray-500">Shown</th>
+                    <th className="px-4 py-3 text-right font-medium text-gray-500 dark:text-gray-500" title="Automated — written when a campaign is marked paid">Paid</th>
+                    <th className="px-4 py-3 text-right font-medium text-gray-500 dark:text-gray-500">Delivered</th>
+                    <th className="px-4 py-3 text-right font-medium text-gray-500 dark:text-gray-500" title="Automated — written when a campaign is marked paid">Revenue</th>
+                    <th className="px-4 py-3 text-right font-medium text-gray-500 dark:text-gray-500">Retainers</th>
                     <th className="px-4 py-3"></th>
                   </tr>
                 </thead>
@@ -383,7 +383,7 @@ export default function ScorecardClient() {
                       <td className="px-4 py-3 text-gray-900 dark:text-white whitespace-nowrap">{new Date(s.date).toLocaleDateString()}</td>
                       <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{focusSummary(s)}</td>
                       <td className="px-4 py-3">
-                        {s.stage_focus ? <StageBadge stage={s.stage_focus as CampaignStage} /> : <span className="text-gray-400 dark:text-gray-500">—</span>}
+                        {s.stage_focus ? <StageBadge stage={s.stage_focus as CampaignStage} /> : <span className="text-gray-500 dark:text-gray-500">—</span>}
                       </td>
                       <td className="px-4 py-3 text-right text-gray-600 dark:text-gray-300">{s.previews_built}</td>
                       <td className="px-4 py-3 text-right text-gray-600 dark:text-gray-300">{s.previews_shown}</td>
@@ -395,7 +395,7 @@ export default function ScorecardClient() {
                         <div className="flex items-center gap-2 justify-end">
                           <button
                             onClick={() => startEdit(s)}
-                            className="text-gray-400 hover:text-blue-600 dark:hover:text-blue-400"
+                            className="text-gray-500 hover:text-blue-600 dark:hover:text-blue-400"
                             title="Edit entry"
                             aria-label="Edit entry"
                           >
@@ -403,7 +403,7 @@ export default function ScorecardClient() {
                           </button>
                           <button
                             onClick={() => handleDelete(s.id)}
-                            className="text-gray-400 hover:text-red-600"
+                            className="text-gray-500 hover:text-red-600"
                             title="Delete entry"
                             aria-label="Delete entry"
                           >

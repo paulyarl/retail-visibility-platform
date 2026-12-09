@@ -41,7 +41,7 @@ export default function GalleryAnalyticsTab({ campaignId }: GalleryAnalyticsTabP
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <RefreshCw className="h-6 w-6 animate-spin text-gray-400" />
+        <RefreshCw className="h-6 w-6 animate-spin text-gray-500" />
       </div>
     );
   }
@@ -60,7 +60,7 @@ export default function GalleryAnalyticsTab({ campaignId }: GalleryAnalyticsTabP
       <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-6 text-center py-12">
         <Activity className="h-12 w-12 mx-auto mb-3 text-gray-300" />
         <p className="text-gray-500 font-medium">No gallery links generated yet</p>
-        <p className="text-sm text-gray-400 mt-1">
+        <p className="text-sm text-gray-500 mt-1">
           Generate a gallery link in the panel above to start tracking engagement.
         </p>
       </div>
@@ -117,11 +117,11 @@ export default function GalleryAnalyticsTab({ campaignId }: GalleryAnalyticsTabP
                         {token.archetype}
                       </span>
                     )}
-                    <span className="text-xs text-gray-400 font-mono">
+                    <span className="text-xs text-gray-500 font-mono">
                       {token.tokenId.slice(0, 8)}...
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-gray-400">
+                  <div className="flex items-center gap-2 text-xs text-gray-500">
                     {token.viewedAt && (
                       <span className="flex items-center gap-1">
                         <Eye className="h-3 w-3" />
@@ -140,36 +140,36 @@ export default function GalleryAnalyticsTab({ campaignId }: GalleryAnalyticsTabP
                 {isViewed ? (
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                     <div className="flex items-center gap-2">
-                      <Eye className="h-4 w-4 text-gray-400" />
+                      <Eye className="h-4 w-4 text-gray-500" />
                       <div>
-                        <p className="text-xs text-gray-400">Opens</p>
+                        <p className="text-xs text-gray-500">Opens</p>
                         <p className="font-medium">{token.totalOpens}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Activity className="h-4 w-4 text-gray-400" />
+                      <Activity className="h-4 w-4 text-gray-500" />
                       <div>
-                        <p className="text-xs text-gray-400">Sessions</p>
+                        <p className="text-xs text-gray-500">Sessions</p>
                         <p className="font-medium">{token.uniqueSessions}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-gray-400" />
+                      <Clock className="h-4 w-4 text-gray-500" />
                       <div>
-                        <p className="text-xs text-gray-400">Avg Duration</p>
+                        <p className="text-xs text-gray-500">Avg Duration</p>
                         <p className="font-medium">{formatDuration(token.avgSessionDurationMs)}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <MousePointerClick className="h-4 w-4 text-gray-400" />
+                      <MousePointerClick className="h-4 w-4 text-gray-500" />
                       <div>
-                        <p className="text-xs text-gray-400">CTA Clicks</p>
+                        <p className="text-xs text-gray-500">CTA Clicks</p>
                         <p className="font-medium">{token.ctaClicks}</p>
                       </div>
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2 text-sm text-gray-400">
+                  <div className="flex items-center gap-2 text-sm text-gray-500">
                     <Clock className="h-4 w-4" />
                     <span>No prospect views yet</span>
                     {token.expiresAt && (

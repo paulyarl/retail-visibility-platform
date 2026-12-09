@@ -350,7 +350,7 @@ interface StarterExamplesProps {
 function StarterExamples({ examples, onPick, archetype }: StarterExamplesProps) {
   return (
     <details className="mt-3 group rounded-lg border border-gray-200 dark:border-neutral-700 bg-gray-50/60 dark:bg-neutral-900/30">
-      <summary className="cursor-pointer list-none px-3 py-2 text-xs font-medium text-gray-600 dark:text-gray-400 select-none flex items-center justify-between gap-2">
+      <summary className="cursor-pointer list-none px-3 py-2 text-xs font-medium text-gray-600 dark:text-gray-500 select-none flex items-center justify-between gap-2">
         <span className="flex items-center gap-2">
           Common convertable starters (click to load)
           {archetype && (
@@ -367,7 +367,7 @@ function StarterExamples({ examples, onPick, archetype }: StarterExamplesProps) 
         </span>
       </summary>
       <div className="px-3 pb-3 pt-1 space-y-1.5">
-        <p className="text-[11px] text-gray-500 dark:text-gray-400">
+        <p className="text-[11px] text-gray-500 dark:text-gray-500">
           Unpersonalized starters — fill the Construction Variables panel above to auto-resolve <code className="font-mono">{'{{placeholders}}'}</code> on click, or edit them manually after loading. AI Generate personalizes for the prospect automatically.
         </p>
         {examples.map((ex, i) => (
@@ -405,8 +405,8 @@ function SpokenLineFields({ pair, onChange }: SpokenLineFieldsProps) {
     placeholder: string,
   ) => (
     <label className="block">
-      <span className="text-[11px] text-gray-500 dark:text-gray-400">
-        {label} <span className="text-gray-400 dark:text-gray-500">— {hint}</span>
+      <span className="text-[11px] text-gray-500 dark:text-gray-500">
+        {label} <span className="text-gray-500 dark:text-gray-500">— {hint}</span>
       </span>
       <textarea
         value={pair[key] ?? ''}
@@ -420,7 +420,7 @@ function SpokenLineFields({ pair, onChange }: SpokenLineFieldsProps) {
   return (
     <div className="rounded-md border border-purple-200 dark:border-purple-900/40 bg-purple-50/40 dark:bg-purple-900/10 p-3">
       <p className="text-[11px] font-semibold text-purple-700 dark:text-purple-400 uppercase tracking-wide mb-2">
-        Spoken lines <span className="font-normal normal-case tracking-normal text-gray-500 dark:text-gray-400">— from the briefing (optional)</span>
+        Spoken lines <span className="font-normal normal-case tracking-normal text-gray-500 dark:text-gray-500">— from the briefing (optional)</span>
       </p>
       <div className="space-y-2">
         {field('regular', 'Regular', 'the plain professional line', 'The plain line that raises this problem...')}
@@ -1110,7 +1110,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
       {/* ─── Suggested Hooks (Sprint 2 — Light-Score Hook Library) ──── */}
       <section className="rounded-lg border border-blue-200 dark:border-blue-900/40 bg-blue-50/40 dark:bg-blue-900/10 p-4">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide flex items-center gap-2">
+          <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-500 uppercase tracking-wide flex items-center gap-2">
             Suggested Hooks
             {hookArchetype && (
               <span
@@ -1124,7 +1124,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
           <button
             onClick={fetchHookSuggestions}
             disabled={hookLoading}
-            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 disabled:opacity-50"
+            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-gray-500 dark:text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 disabled:opacity-50"
           >
             <RefreshCw className={`w-3 h-3 ${hookLoading ? 'animate-spin' : ''}`} />
             Refresh
@@ -1143,7 +1143,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
             thesis into the same header + opener import surfaces. */}
         {campaignAnchors.length > 0 && (
           <div className="mb-3">
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-2 select-none">
+            <p className="text-[11px] text-gray-500 dark:text-gray-500 mb-2 select-none">
               Campaign anchors — authored on the Manual tab. Click to load into the import field below.
             </p>
             <div className="space-y-2">
@@ -1178,8 +1178,8 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                       Use this hook
                     </button>
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 font-mono mb-1">
-                    <span className="text-gray-400">Verification:</span> {anchor.verification_question}
+                  <p className="text-xs text-gray-500 dark:text-gray-500 font-mono mb-1">
+                    <span className="text-gray-500">Verification:</span> {anchor.verification_question}
                   </p>
                   <pre className="text-xs text-gray-600 dark:text-gray-300 font-mono whitespace-pre-wrap leading-relaxed">
                     {anchor.operator_thesis}
@@ -1198,7 +1198,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
           </div>
         ) : hookSuggestions.length > 0 ? (
           <details open className="group">
-            <summary className="cursor-pointer list-none text-[11px] text-gray-500 dark:text-gray-400 mb-2 select-none">
+            <summary className="cursor-pointer list-none text-[11px] text-gray-500 dark:text-gray-500 mb-2 select-none">
               Ranked by archetype affinity + signal match — click a hook to load it into the import field below.
             </summary>
             <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">
@@ -1209,7 +1209,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                 >
                   <div className="flex items-start justify-between gap-2 mb-1.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] font-bold text-gray-400">#{hook.rank}</span>
+                      <span className="text-[10px] font-bold text-gray-500">#{hook.rank}</span>
                       <span className="text-sm font-medium text-gray-800 dark:text-gray-200">{hook.label}</span>
                       {hook.matchedSignals.length > 0 && (
                         <div className="flex items-center gap-1 flex-wrap">
@@ -1242,8 +1242,8 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                       Use this hook
                     </button>
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 font-mono mb-1">
-                    <span className="text-gray-400">Subject:</span> {hook.resolved.subject}
+                  <p className="text-xs text-gray-500 dark:text-gray-500 font-mono mb-1">
+                    <span className="text-gray-500">Subject:</span> {hook.resolved.subject}
                   </p>
                   <pre className="text-xs text-gray-600 dark:text-gray-300 font-mono whitespace-pre-wrap leading-relaxed">
                     {hook.resolved.body}
@@ -1253,13 +1253,13 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
             </div>
           </details>
         ) : !hookError ? (
-          <p className="text-xs text-gray-400 dark:text-gray-500">No hook suggestions available.</p>
+          <p className="text-xs text-gray-500 dark:text-gray-500">No hook suggestions available.</p>
         ) : null}
       </section>
 
       {/* ─── Opener selector ─────────────────────────────────────── */}
       <section>
-            <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">
+            <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-500 uppercase tracking-wide mb-2">
               Opener (handshake)
             </h3>
             <select
@@ -1283,7 +1283,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
 
           {/* ─── Header (Subject Line) ───────────────────────────────── */}
           <section className="border-t border-gray-100 dark:border-neutral-700 pt-4">
-            <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">
+            <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-500 uppercase tracking-wide mb-2">
               Header (Subject Line)
             </h3>
             <select
@@ -1303,8 +1303,8 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                 <p className="text-sm text-gray-700 dark:text-gray-300 font-mono">{selectedHeader.header_text}</p>
                 {selectedHeader.quality_gate_issues && selectedHeader.quality_gate_issues.length > 0 && (
                   <div className="mt-1.5">
-                    <p className="text-[10px] uppercase tracking-wide text-gray-400">Advisory notes — not blocking</p>
-                    <ul className="text-xs text-gray-500 dark:text-gray-400 list-disc list-inside">
+                    <p className="text-[10px] uppercase tracking-wide text-gray-500">Advisory notes — not blocking</p>
+                    <ul className="text-xs text-gray-500 dark:text-gray-500 list-disc list-inside">
                       {selectedHeader.quality_gate_issues.map((iss, i) => <li key={i}>{iss}</li>)}
                     </ul>
                   </div>
@@ -1347,7 +1347,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
           {/* ─── 3-Slot Preview (archetype-aware) ─────────────────────── */}
           <section className="border-t border-gray-100 dark:border-neutral-700 pt-4">
             <div className="flex items-center justify-between gap-2 mb-2">
-              <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide flex items-center gap-2">
+              <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-500 uppercase tracking-wide flex items-center gap-2">
                 {slotConfig.sectionTitle.replace(/:$/, '')}
                 <span
                   title={`Aligned to the detected campaign archetype (${effectiveArchetype} — ${ARCHETYPE_LABELS[effectiveArchetype]})`}
@@ -1367,7 +1367,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                 Sync from briefing
               </button>
             </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+            <p className="text-xs text-gray-500 dark:text-gray-500 mb-3">
               {slotConfig.sectionBlurb}
             </p>
             {briefingSyncError && (
@@ -1389,7 +1389,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
               {reviewPairs.map((pair, idx) => (
                 <div key={idx} className="border border-gray-200 dark:border-neutral-700 rounded-lg p-3">
                   <div className="flex items-center justify-between mb-2 gap-2">
-                    <span className="text-xs font-semibold text-gray-600 dark:text-gray-400 flex items-center gap-1.5 flex-wrap">
+                    <span className="text-xs font-semibold text-gray-600 dark:text-gray-500 flex items-center gap-1.5 flex-wrap">
                       {slotConfig.slotLabelPrefix} {idx + 1}
                       {pair.is_negative_first && (
                         <span className="px-1.5 py-0.5 rounded text-[10px] bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400">
@@ -1412,7 +1412,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                         className="w-32 px-2 py-1 text-xs border border-gray-300 rounded-md bg-white dark:bg-neutral-900 dark:border-neutral-700 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
                       />
                       {idx === 0 && (
-                        <label className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                        <label className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-500">
                           <input
                             type="checkbox"
                             checked={pair.is_negative_first}
@@ -1441,7 +1441,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           <label className="block">
-                            <span className="text-[11px] text-gray-500 dark:text-gray-400">Platform name</span>
+                            <span className="text-[11px] text-gray-500 dark:text-gray-500">Platform name</span>
                             <input
                               type="text"
                               value={pair.platform_name ?? ''}
@@ -1451,7 +1451,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                             />
                           </label>
                           <label className="block">
-                            <span className="text-[11px] text-gray-500 dark:text-gray-400">Profile URL</span>
+                            <span className="text-[11px] text-gray-500 dark:text-gray-500">Profile URL</span>
                             <input
                               type="url"
                               value={pair.profile_url ?? ''}
@@ -1461,7 +1461,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                             />
                           </label>
                           <label className="block">
-                            <span className="text-[11px] text-gray-500 dark:text-gray-400">Focus Info</span>
+                            <span className="text-[11px] text-gray-500 dark:text-gray-500">Focus Info</span>
                             <select
                               value={pair.focus_attribute ?? ''}
                               onChange={(e) => updatePair(idx, 'focus_attribute', (e.target.value || undefined) as FootprintFocusAttribute | undefined)}
@@ -1490,7 +1490,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                             </select>
                           </label>
                           <label className="block">
-                            <span className="text-[11px] text-gray-500 dark:text-gray-400">Inconsistent Info ({focusLabelFor(pair.focus_attribute)})</span>
+                            <span className="text-[11px] text-gray-500 dark:text-gray-500">Inconsistent Info ({focusLabelFor(pair.focus_attribute)})</span>
                             <input
                               type="text"
                               value={pair.current_value ?? ''}
@@ -1515,7 +1515,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           <label className="block">
-                            <span className="text-[11px] text-gray-500 dark:text-gray-400">Platform name</span>
+                            <span className="text-[11px] text-gray-500 dark:text-gray-500">Platform name</span>
                             <input
                               type="text"
                               value={pair.platform_name ?? ''}
@@ -1525,7 +1525,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                             />
                           </label>
                           <label className="block">
-                            <span className="text-[11px] text-gray-500 dark:text-gray-400">Profile URL</span>
+                            <span className="text-[11px] text-gray-500 dark:text-gray-500">Profile URL</span>
                             <input
                               type="url"
                               value={pair.profile_url ?? ''}
@@ -1535,7 +1535,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                             />
                           </label>
                           <label className="block">
-                            <span className="text-[11px] text-gray-500 dark:text-gray-400">Correct Info ({focusLabelFor(pair.focus_attribute)})</span>
+                            <span className="text-[11px] text-gray-500 dark:text-gray-500">Correct Info ({focusLabelFor(pair.focus_attribute)})</span>
                             <input
                               type="text"
                               value={pair.correct_value ?? ''}
@@ -1545,7 +1545,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                             />
                           </label>
                           <label className="block sm:col-span-2">
-                            <span className="text-[11px] text-gray-500 dark:text-gray-400">Summary (optional)</span>
+                            <span className="text-[11px] text-gray-500 dark:text-gray-500">Summary (optional)</span>
                             <input
                               type="text"
                               value={pair.summary ?? ''}
@@ -1601,10 +1601,10 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                           Mark Imported
                         </button>
                         {pair.response_source === 'ai' && pair.response_ai_model && (
-                          <span className="text-xs text-gray-400">{pair.response_ai_model}</span>
+                          <span className="text-xs text-gray-500">{pair.response_ai_model}</span>
                         )}
                         {pair.response_source === 'external' && (
-                          <span className="text-xs text-gray-400">imported</span>
+                          <span className="text-xs text-gray-500">imported</span>
                         )}
                       </div>
                     </>
@@ -1616,11 +1616,11 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
 
           {/* ─── Closer ──────────────────────────────────────────────── */}
           <section className="border-t border-gray-100 dark:border-neutral-700 pt-4">
-            <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">
+            <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-500 uppercase tracking-wide mb-2">
               Closer (creates the itch)
             </h3>
             {closerResolution && (
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+              <p className="text-xs text-gray-500 dark:text-gray-500 mb-2">
                 Remaining: <strong>{closerResolution.remaining}</strong> responses beyond the 3 shown.
               </p>
             )}
@@ -1641,8 +1641,8 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                 <p className="text-sm text-gray-700 dark:text-gray-300 font-mono">{selectedCloser.closer_text}</p>
                 {selectedCloser.quality_gate_issues && selectedCloser.quality_gate_issues.length > 0 && (
                   <div className="mt-1.5">
-                    <p className="text-[10px] uppercase tracking-wide text-gray-400">Advisory notes — not blocking</p>
-                    <ul className="text-xs text-gray-500 dark:text-gray-400 list-disc list-inside">
+                    <p className="text-[10px] uppercase tracking-wide text-gray-500">Advisory notes — not blocking</p>
+                    <ul className="text-xs text-gray-500 dark:text-gray-500 list-disc list-inside">
                       {selectedCloser.quality_gate_issues.map((iss, i) => <li key={i}>{iss}</li>)}
                     </ul>
                   </div>
@@ -1684,7 +1684,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
 
           {/* ─── Contact (optional) ──────────────────────────────────── */}
           <section className="border-t border-gray-100 dark:border-neutral-700 pt-4">
-            <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">
+            <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-500 uppercase tracking-wide mb-2">
               My Contact (optional footer)
             </h3>
             <select
@@ -1704,7 +1704,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                 <p className="text-sm text-gray-700 dark:text-gray-300 font-mono flex-1">{selectedContact.contact_text}</p>
                 <button
                   onClick={() => handleDeleteContact(selectedContact.id)}
-                  className="ml-2 text-gray-400 hover:text-red-600"
+                  className="ml-2 text-gray-500 hover:text-red-600"
                   title="Delete contact"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -1745,7 +1745,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
 
           {/* ─── Assemble ────────────────────────────────────────────── */}
           <section className="border-t border-gray-100 dark:border-neutral-700 pt-4">
-            <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">
+            <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-500 uppercase tracking-wide mb-2">
               Assemble Pitch
             </h3>
             <button
@@ -1768,19 +1768,19 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
             {assembledText && (
               <div className="mt-3">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                  <span className="text-xs font-medium text-gray-500 dark:text-gray-500">
                     Assembled pitch {assembledPitchId && <code className="font-mono">{assembledPitchId}</code>}
                   </span>
                   <div className="flex items-center gap-3">
                     <button
                       onClick={handleDownloadAssembled}
-                      className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                      className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200"
                     >
                       <Download className="w-3.5 h-3.5" /> Download
                     </button>
                     <button
                       onClick={handleCopyAssembled}
-                      className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                      className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200"
                     >
                       <Copy className="w-3.5 h-3.5" /> {copied ? 'Copied!' : 'Copy'}
                     </button>
@@ -1796,7 +1796,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
           {/* ─── Pitch History ───────────────────────────────────────── */}
           {pitches.length > 0 && (
             <section className="border-t border-gray-100 dark:border-neutral-700 pt-4">
-              <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">
+              <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-500 uppercase tracking-wide mb-2">
                 Pitch History ({pitches.length})
               </h3>
               <div className="space-y-2">
@@ -1805,7 +1805,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
                     key={p.id}
                     className="flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-neutral-900/50 rounded-lg"
                   >
-                    <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                    <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-500">
                       <code className="font-mono">{p.id}</code>
                       <span>·</span>
                       <span>{new Date(p.created_at).toLocaleString()}</span>
@@ -1837,7 +1837,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
               Checklist tab directly; the Preview Built link scrolls to the
               pipeline bar and highlights the preview_built button. */}
           <section className="border-t border-gray-100 dark:border-neutral-700 pt-4">
-            <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">
+            <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-500 uppercase tracking-wide mb-2">
               Next Steps
             </h3>
             <div className="space-y-2">
@@ -1864,7 +1864,7 @@ export default function PitchConstructionPanel({ campaignId, openers, archetype 
               </Link>
             </div>
             {pitches.length > 0 && (
-              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-500">
                 {pitches.length} pitch{pitches.length !== 1 ? 'es' : ''} assembled for this campaign.
               </p>
             )}

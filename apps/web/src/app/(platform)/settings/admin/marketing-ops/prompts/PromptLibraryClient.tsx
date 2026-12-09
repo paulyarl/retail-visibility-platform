@@ -28,7 +28,7 @@ const PROMPT_TYPE_COLORS: Record<PromptType, string> = {
   category_analysis: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400',
   city_analysis: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-400',
   enrichment: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
-  fragment: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
+  fragment: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-500',
 };
 
 const ALL_TYPES: PromptType[] = ['seek', 'fulfill', 'filter', 'retainer', 'category_analysis', 'city_analysis', 'enrichment', 'fragment'];
@@ -192,7 +192,7 @@ export default function PromptLibraryClient() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Prompt Library</h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
               Manage seek, fulfill, and filter prompt templates
             </p>
           </div>
@@ -227,7 +227,7 @@ export default function PromptLibraryClient() {
                   <p className="text-xs text-violet-700 dark:text-violet-400 mt-1">
                     Campaign: <code className="font-mono">{deepLinkCampaignId}</code>
                   </p>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-2">
+                  <p className="text-xs text-gray-600 dark:text-gray-500 mt-2">
                     <span className="font-medium">Outreach angle:</span> {deepLinkAngle}
                   </p>
                   <div className="flex items-center gap-2 mt-3">
@@ -271,7 +271,7 @@ export default function PromptLibraryClient() {
             cascade — so we do NOT set the category filter here. */}
         {profileBadgeEntries.length > 0 && (
           <div className="flex items-center gap-2 mb-3 flex-wrap">
-            <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Profile-active:</span>
+            <span className="text-xs font-medium text-gray-500 dark:text-gray-500">Profile-active:</span>
             {profileBadgeEntries.map((entry) => {
               const isActive = profileBadgeCategory === entry.label;
               return (
@@ -285,7 +285,7 @@ export default function PromptLibraryClient() {
                   className={`px-2 py-0.5 text-xs rounded-full border transition-colors ${
                     isActive
                       ? 'bg-violet-100 border-violet-300 text-violet-700 dark:bg-violet-900/30 dark:border-violet-700 dark:text-violet-300'
-                      : 'bg-gray-50 border-gray-200 text-gray-600 hover:border-violet-300 hover:text-violet-600 dark:bg-neutral-800 dark:border-neutral-700 dark:text-gray-400 dark:hover:border-violet-700 dark:hover:text-violet-300'
+                      : 'bg-gray-50 border-gray-200 text-gray-600 hover:border-violet-300 hover:text-violet-600 dark:bg-neutral-800 dark:border-neutral-700 dark:text-gray-500 dark:hover:border-violet-700 dark:hover:text-violet-300'
                   }`}
                 >
                   {entry.label}
@@ -377,7 +377,7 @@ export default function PromptLibraryClient() {
             newInputPlaceholder="Filter by tone"
             className="px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white dark:bg-neutral-800 dark:border-neutral-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
-          <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+          <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-500">
             <input
               type="checkbox"
               checked={showFragments}
@@ -396,12 +396,12 @@ export default function PromptLibraryClient() {
 
         {loading ? (
           <div className="flex items-center justify-center py-20">
-            <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
+            <RefreshCw className="w-8 h-8 animate-spin text-gray-500" />
           </div>
         ) : templates.length === 0 ? (
           <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-12 text-center">
             <FileText className="w-12 h-12 text-gray-300 dark:text-neutral-600 mx-auto mb-3" />
-            <p className="text-gray-400 dark:text-gray-500">No prompt templates yet. Create one to get started.</p>
+            <p className="text-gray-500 dark:text-gray-500">No prompt templates yet. Create one to get started.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -423,11 +423,11 @@ export default function PromptLibraryClient() {
                     <span className="text-xs font-medium text-amber-600 dark:text-amber-400">Default</span>
                   )}
                 </div>
-                <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-3 mb-3 font-mono bg-gray-50 dark:bg-neutral-900/50 rounded p-2">
+                <p className="text-sm text-gray-500 dark:text-gray-500 line-clamp-3 mb-3 font-mono bg-gray-50 dark:bg-neutral-900/50 rounded p-2">
                   {t.body.slice(0, 200)}{t.body.length > 200 ? '...' : ''}
                 </p>
-                {t.category && <p className="text-xs text-gray-400 mb-3">Category: {t.category}</p>}
-                {t.tone && <p className="text-xs text-gray-400 mb-3">Tone: {t.tone}</p>}
+                {t.category && <p className="text-xs text-gray-500 mb-3">Category: {t.category}</p>}
+                {t.tone && <p className="text-xs text-gray-500 mb-3">Tone: {t.tone}</p>}
                 <div className="flex items-center gap-2">
                   <Link
                     href={`/settings/admin/marketing-ops/prompts/${t.id}`}
@@ -437,21 +437,21 @@ export default function PromptLibraryClient() {
                   </Link>
                   <button
                     onClick={() => { setEditingTemplate(t); setShowCreateModal(true); }}
-                    className="ml-auto p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                    className="ml-auto p-1.5 text-gray-500 hover:text-gray-600 dark:hover:text-gray-200"
                     title="Edit"
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => handleClone(t.id)}
-                    className="p-1.5 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400"
+                    className="p-1.5 text-gray-500 hover:text-blue-600 dark:hover:text-blue-400"
                     title="Clone"
                   >
                     <Copy className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => handleDelete(t.id)}
-                    className="p-1.5 text-gray-400 hover:text-red-600"
+                    className="p-1.5 text-gray-500 hover:text-red-600"
                     title="Delete"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -568,34 +568,34 @@ Format the output as plain text, ready to paste into an email or DM.`
 
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Name</label>
+            <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Name</label>
             <input type="text" value={name} onChange={(e) => setName(e.target.value)}
               className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white dark:bg-neutral-900 dark:border-neutral-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Prompt Type</label>
+              <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Prompt Type</label>
               <select value={promptType} onChange={(e) => setPromptType(e.target.value as PromptType)}
                 className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white dark:bg-neutral-900 dark:border-neutral-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                 {ALL_TYPES.map((t) => <option key={t} value={t}>{PROMPT_TYPE_LABELS[t]}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Scope</label>
+              <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Scope</label>
               <select value={scope} onChange={(e) => setScope(e.target.value as CampaignScope)}
                 className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white dark:bg-neutral-900 dark:border-neutral-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                 {SCOPES.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Category (optional)</label>
+              <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Category (optional)</label>
               <SuggestiveSelect value={category} onChange={setCategory}
                 options={categoryOptions} emptyLabel="-- Select category --" newLabel="+ New category..."
                 newInputPlaceholder="Enter new category"
                 className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white dark:bg-neutral-900 dark:border-neutral-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Tone (optional)</label>
+              <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Tone (optional)</label>
               <SuggestiveSelect value={tone} onChange={setTone}
                 options={toneOptions} emptyLabel="-- Select tone --" newLabel="+ New tone..."
                 newInputPlaceholder="Enter new tone"
@@ -604,7 +604,7 @@ Format the output as plain text, ready to paste into an email or DM.`
             {scope === 'intelligence' && (
               <>
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Intelligence Focus</label>
+                  <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Intelligence Focus</label>
                   <select value={intelligenceFocus} onChange={(e) => setIntelligenceFocus(e.target.value as IntelligenceFocus | '')}
                     className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white dark:bg-neutral-900 dark:border-neutral-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <option value="">— None —</option>
@@ -614,7 +614,7 @@ Format the output as plain text, ready to paste into an email or DM.`
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Intelligence Campaign Kind</label>
+                  <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Intelligence Campaign Kind</label>
                   <select value={intelligenceCampaignKind} onChange={(e) => setIntelligenceCampaignKind(e.target.value as IntelligenceCampaignKind | '')}
                     className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white dark:bg-neutral-900 dark:border-neutral-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <option value="">— None —</option>
@@ -626,7 +626,7 @@ Format the output as plain text, ready to paste into an email or DM.`
             )}
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Prompt Body</label>
+            <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Prompt Body</label>
             <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={10}
               className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white dark:bg-neutral-900 dark:border-neutral-700 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="Enter prompt body. Use {{variable_name}} for variable injection." />
