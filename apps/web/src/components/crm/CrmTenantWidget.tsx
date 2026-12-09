@@ -23,7 +23,7 @@ const PRIORITY_COLORS: Record<string, string> = {
   urgent: 'text-red-600',
   high: 'text-orange-500',
   medium: 'text-amber-500',
-  low: 'text-neutral-400',
+  low: 'text-neutral-500',
 };
 
 const ALERT_CONFIG: Record<string, { icon: string; color: string; bg: string; border: string }> = {
@@ -278,7 +278,7 @@ export default function CrmTenantWidget({ tenantId, isWritable = true }: CrmTena
         {isWritable && (
         <button
           onClick={() => setShowNewTicket(true)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-sm hover:shadow-md transition-all"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors"
         >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
             <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
@@ -378,7 +378,7 @@ export default function CrmTenantWidget({ tenantId, isWritable = true }: CrmTena
                   {alert.body && (
                     <p className="text-[10px] text-neutral-500 mt-0.5 line-clamp-2">{alert.body}</p>
                   )}
-                  <p className="text-[10px] text-neutral-400 mt-1">{relativeTime(alert.created_at)}</p>
+                  <p className="text-[10px] text-neutral-500 mt-1">{relativeTime(alert.created_at)}</p>
                 </div>
                 {isUnreadAlert && (
                   <span className="w-1.5 h-1.5 rounded-full bg-orange-500 flex-shrink-0 mt-1.5 animate-pulse" />
@@ -411,7 +411,7 @@ export default function CrmTenantWidget({ tenantId, isWritable = true }: CrmTena
                     <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${t.priority === 'urgent' ? 'bg-red-500' : t.priority === 'high' ? 'bg-orange-400' : 'bg-blue-400'}`} />
                     <p className="text-sm truncate">{t.title}</p>
                   </div>
-                  <p className="text-[10px] text-neutral-400 mt-0.5 truncate">
+                  <p className="text-[10px] text-neutral-500 mt-0.5 truncate">
                     {assignedName ? `Assigned: ${assignedName}` : 'Unassigned'}
                     {lastActivity?.content ? ` · ${lastActivity.content} · ${new Date(lastActivity.created_at).toLocaleString()}` : ''}
                   </p>
@@ -442,7 +442,7 @@ export default function CrmTenantWidget({ tenantId, isWritable = true }: CrmTena
                   <p className="text-sm truncate">{t.title}</p>
                 </div>
                 {t.due_date && (
-                  <span className={`text-[10px] ml-2 flex-shrink-0 ${isOverdue ? 'text-red-600 font-semibold' : 'text-neutral-400'}`}>
+                  <span className={`text-[10px] ml-2 flex-shrink-0 ${isOverdue ? 'text-red-600 font-semibold' : 'text-neutral-500'}`}>
                     {isOverdue ? 'Overdue' : relativeTime(t.due_date)}
                   </span>
                 )}
@@ -493,7 +493,7 @@ export default function CrmTenantWidget({ tenantId, isWritable = true }: CrmTena
                     <p className={`text-xs truncate ${isUnread ? 'font-medium' : ''} ${config.color}`}>{a.content || a.activity_type}</p>
                     {isUnread && <span className="inline-flex w-1.5 h-1.5 rounded-full bg-green-500 flex-shrink-0" />}
                   </div>
-                  <p className="text-[10px] text-neutral-400 mt-0.5">{displayName} · {relativeTime(a.created_at)}</p>
+                  <p className="text-[10px] text-neutral-500 mt-0.5">{displayName} · {relativeTime(a.created_at)}</p>
                 </div>
               </Link>
             );
@@ -505,11 +505,11 @@ export default function CrmTenantWidget({ tenantId, isWritable = true }: CrmTena
       {!hasItems && (
         <div className="text-center py-6">
           <div className="w-10 h-10 mx-auto rounded-full bg-neutral-100 flex items-center justify-center mb-2">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-5 h-5 text-neutral-400">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-5 h-5 text-neutral-500">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <p className="text-xs text-neutral-400">All caught up — no open items</p>
+          <p className="text-xs text-neutral-500">All caught up — no open items</p>
         </div>
       )}
 

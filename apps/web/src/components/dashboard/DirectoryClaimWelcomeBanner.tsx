@@ -38,18 +38,18 @@ export default function DirectoryClaimWelcomeBanner({
   }));
 
   return (
-    <div className="mb-6 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-6 relative">
+    <div className="mb-6 bg-white border border-neutral-200 rounded-lg p-6 relative">
       <button
         onClick={() => setDismissed(true)}
-        className="absolute top-4 right-4 text-blue-400 hover:text-blue-600"
+        className="absolute top-4 right-4 text-neutral-400 hover:text-neutral-600"
         aria-label="Dismiss"
       >
         <X className="w-5 h-5" />
       </button>
 
       <div className="flex items-start gap-3 mb-4">
-        <div className="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center flex-shrink-0">
-          <Sparkles className="w-5 h-5 text-white" />
+        <div className="w-10 h-10 rounded-lg bg-neutral-100 border border-neutral-200 flex items-center justify-center flex-shrink-0">
+          <Sparkles className="w-5 h-5 text-neutral-700" />
         </div>
         <div>
           <h2 className="text-lg font-bold text-gray-900">
@@ -67,9 +67,9 @@ export default function DirectoryClaimWelcomeBanner({
           <Link
             key={idx}
             href={task.href}
-            className="flex items-center gap-2 text-sm text-gray-700 hover:text-blue-700 bg-white/60 hover:bg-white rounded-lg px-3 py-2 transition-colors"
+            className="flex items-center gap-2 text-sm text-gray-700 hover:text-neutral-900 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-lg px-3 py-2 transition-colors"
           >
-            <CheckCircle className="w-4 h-4 text-blue-500 flex-shrink-0" />
+            <CheckCircle className="w-4 h-4 text-neutral-400 flex-shrink-0" />
             <span>{task.label}</span>
             <ArrowRight className="w-3 h-3 ml-auto text-gray-400" />
           </Link>

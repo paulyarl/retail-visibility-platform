@@ -20,7 +20,22 @@ const url = process.argv[2] || 'https://visibleshelf.store/features';
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 900 });
-await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 });
+// optional auth: --auth flag loads the minted staging session + auth0 cookie pair
+if (process.argv.includes('--auth')) {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const host = new URL(url).hostname;
+  if (existsSync('.hallmark/staging-auth0-cookie.txt')) {
+    for (const line of readFileSync('.hallmark/staging-auth0-cookie.txt', 'utf8').split(/\r?\n/)) {
+      const m = line.match(/^(\w+):"?([^"\n]+)"?\s*$/);
+      if (m) await page.setCookie({ name: m[1], value: decodeURIComponent(m[2]), domain: host, path: '/' });
+    }
+  }
+  if (existsSync('.hallmark/prd-session-cookie.txt')) {
+    const sess = readFileSync('.hallmark/prd-session-cookie.txt', 'utf8').trim();
+    if (sess) await page.setCookie({ name: '__session', value: sess, domain: host, path: '/' });
+  }
+}
+await page.goto(url, { waitUntil: 'networkidle2', timeout: 90000 });
 // open all <details> so collapsed content is painted and auditable
 await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
 await new Promise(r => setTimeout(r, 2500));
