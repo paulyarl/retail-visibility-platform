@@ -94,7 +94,9 @@ Requests Hub: ${requestsHubUrl}`;
 
       const result = await emailService.sendEmail({
         to,
-        from: unifiedConfig.emailAdmin,
+        // Verified sender identity (Announce-queue pattern) — emailAdmin is
+        // not guaranteed to be a deliverable sender in the provider.
+        from: unifiedConfig.emailReplyTo,
         fromName: 'Intake',
         // Replying to the catch-all email should reach the requestor, not
         // support@ — explicit replyTo wins, else parse the submitter's

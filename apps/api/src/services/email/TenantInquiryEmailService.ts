@@ -114,8 +114,10 @@ Inquiries inbox: ${inboxUrl}`;
       const result = await emailService.sendEmail({
         to,
         ...(cc ? { cc } : {}),
-        from: unifiedConfig.emailAdmin,
-        fromName: 'VisibleShelf',
+        // Align with the proven Announce-queue send path — emailReplyTo is the
+        // verified sender identity; emailAdmin is not guaranteed deliverable.
+        from: unifiedConfig.emailReplyTo,
+        fromName: 'Inquiries',
         replyTo: data.senderEmail || undefined,
         subject,
         html,
