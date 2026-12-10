@@ -1,0 +1,55 @@
+apps\web\src\components\items\ItemsHeader.tsx
+  FAIL 2a :214 purple-to-blue gradient (from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700) on <Button class="bg-grad… | fix: One anchor hue, solid ink
+  FAIL 2a :244 purple-to-blue gradient (from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700) on <Button class="bg-…
+  FAIL 33 :95 <svg> without aria-hidden or aria-label | fix: Add aria-hidden or an aria-label
+  FAIL 33 :110 <svg> without aria-hidden or aria-label
+  FAIL 33 :127 <svg> without aria-hidden or aria-label
+  FAIL 33 :142 <svg> without aria-hidden or aria-label
+  FAIL 33 :160 <svg> without aria-hidden or aria-label
+  FAIL 33 :181 <svg> without aria-hidden or aria-label
+  FAIL 33 :194 <svg> without aria-hidden or aria-label
+  FAIL 33 :207 <svg> without aria-hidden or aria-label
+  FAIL 33 :220 <svg> without aria-hidden or aria-label
+  FAIL 33 :235 <svg> without aria-hidden or aria-label
+  FAIL 33 :250 <svg> without aria-hidden or aria-label
+  FAIL 33 :267 <svg> without aria-hidden or aria-label
+  FAIL 33 :271 <svg> without aria-hidden or aria-label
+  FAIL 33 :296 <svg> without aria-hidden or aria-label
+  WARN 74 :91 default palette instead of theme tokens: 34 distinct palette classes (bg-neutral-100 border-neutral-200 border-neutral-… | fix: Extend the Tailwind theme with the Hallmark tokens and use those names
+apps\web\src\components\items\EnhancedProductCard.tsx
+  FAIL 10a :158 transition-all on <Card class="group hover:shadow-lg transitio…"> | fix: Name the properties: transition-colors, transition-opacity or transition-transform
+  WARN 74 :239 default palette instead of theme tokens: 33 distinct palette classes (bg-neutral-100 bg-neutral-800 bg-indigo-100 text-…
+apps\web\src\components\items\ItemsPageClient.tsx
+  FAIL 27 :549 motion utilities (animate-spin) with no motion-reduce: or motion-safe: variant anywhere | fix: Add motion-reduce: fallbacks, or put the motion behind motion-safe:
+  REFLEX 26b :1 no :active styling anywhere | fix: All eight states; guard: not a form control, no aria-disabled anywhere
+  REFLEX 26b :1 no :disabled styling anywhere
+  WARN 74 :566 default palette instead of theme tokens: 41 distinct palette classes (bg-neutral-50 bg-neutral-800 text-neutral-500 bg-…
+  WARN F24 :598 a hairline border under a wide soft shadow (border with shadow-xl or shadow-2xl) | fix: Commit to one: a defined edge, or elevation by shadow
+apps\web\src\components\items\ItemsFilters.tsx
+  FAIL 33 :69 <svg> without aria-hidden or aria-label
+  FAIL 33 :73 <svg> without aria-hidden or aria-label
+  FAIL 33 :227 <svg> without aria-hidden or aria-label
+  WARN 74 :86 default palette instead of theme tokens: 11 distinct palette classes (text-neutral-700 text-neutral-300 border-neutral-…
+apps\web\src\components\items\ItemsGridV2.tsx
+  FAIL 33 :101 <svg> without aria-hidden or aria-label
+  FAIL 33 :131 <svg> without aria-hidden or aria-label
+  FAIL 33 :191 <svg> without aria-hidden or aria-label
+  FAIL 33 :224 <svg> without aria-hidden or aria-label
+  FAIL 33 :271 <svg> without aria-hidden or aria-label
+  FAIL 33 :291 <svg> without aria-hidden or aria-label
+  FAIL 33 :320 <svg> without aria-hidden or aria-label
+  FAIL 33 :377 <svg> without aria-hidden or aria-label
+  FAIL 33 :384 <svg> without aria-hidden or aria-label
+  FAIL 33 :404 <svg> without aria-hidden or aria-label
+  FAIL 33 :412 <svg> without aria-hidden or aria-label
+  FAIL 33 :429 <svg> without aria-hidden or aria-label
+  FAIL 33 :443 <svg> without aria-hidden or aria-label
+  FAIL 33 :457 <svg> without aria-hidden or aria-label
+  WARN 74 :69 default palette instead of theme tokens: 16 distinct palette classes (border-neutral-300 border-neutral-600 bg-neutral-…
+apps\web\src\components\items\ItemsPagination.tsx
+  FAIL 33 :69 <svg> without aria-hidden or aria-label
+  FAIL 33 :86 <svg> without aria-hidden or aria-label
+  WARN 74 :45 default palette instead of theme tokens: 8 distinct palette classes (text-neutral-600 text-neutral-400 border-neutral-3…
+apps\web\src\components\items\ItemsList.tsx
+  WARN 74 :92 default palette instead of theme tokens: 44 distinct palette classes (text-neutral-400 text-neutral-900 text-neutral-60…
+sloplint: 37 FAIL, 2 REFLEX, 8 WARN across 8 file(s).

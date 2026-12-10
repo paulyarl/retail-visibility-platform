@@ -1,60 +1,264 @@
-# Session Spec — Slice 5 structural completion (admin console)
+# Session Spec — Slice 6 structural completion (tenant inventory workbench)
 
-**Mission**: complete the admin console slice (slice 5 of the Hallmark platform
-redesign). The surgical pass is done; the structural core remains. Invoke the
-`hallmark-platform-redesign` skill first. Theme: Terrazzo app-scope, platform
-colors. Copy verbatim except sloplint-named wording.
+**Mission**: redesign the tenant-facing inventory index at `/t/[tenantId]/items`
+as the next high-traffic operational surface. Invoke the
+`hallmark-platform-redesign` skill first, then the upstream `hallmark` workflow.
+Theme: Terrazzo structure, platform colors, app scope. Copy stays verbatim except
+sloplint-named punctuation/icon substitutions explicitly recorded in the handoff.
 
-## Starting state (verify with git log before trusting)
+## Why this is next
 
-- On staging: `e0ab358dc` surgical pass — admin tenants index emoji-free,
-  keyboard-accessible rows, mono IDs, 0 FAIL sloplint. `b95a12177` slice-4
-  dashboard skeleton fix (the pattern to copy for loading states).
-- Before-captures banked: `.hallmark/staging-verify/stg-settings-admin-{tenants,users,jobs}-desktop.png`
-- Handoff details: `.hallmark/SLICE5-HANDOFF.md`
+- Slice 5 admin console is shipped: `/settings/admin/tenants`, `/settings/admin/users`,
+  `/settings/admin/jobs`. Handoff: `.hallmark/SLICE5-HANDOFF.md`.
+- Slice 5b tenant locations index is shipped: `/tenants`, including the compact
+  tier filter, gallery polish, tier fallback display, and one-time table-default
+  migration. Handoff: `.hallmark/SLICE5B-HANDOFF.md`; final evidence commit
+  `23c1d5235`.
+- The tenant dashboard has already received control-room/contrast passes, but the
+  inventory index remains the highest-traffic merchant work surface that still
+  mixes marketing-like buttons, card/grid density problems, spinner loading, and
+  inconsistent operational states.
+- This completes the tenant control-room slice implied by the platform spec:
+  dashboard + one dense inventory table/work surface.
 
-## Work items in priority order
+## Session-start guard
 
-1. **Dense table conversion** — `apps/web/src/app/(platform)/settings/admin/tenants/page.tsx`
-   (499 lines). Currently a card list; spec: tables before cards. Columns: name,
-   mono ID, tier, effective subscription status, location status, org, created.
-   PRESERVE: all filter wiring, pagination, `getEffectiveSubscriptionStatus` /
-   `getSubscriptionTier` inheritance logic — load-bearing, org subscription
-   inheritance is subtle (see comments in file).
-2. **Detail drawer pattern** — row click currently `window.location.href` to
-   `/tenants?id=X` (full reload). Build the drawer pattern; style reference
-   already in inventory: `/settings/admin/crm/inquiries/[inquiryId]`.
-   Keep keyboard access added in the surgical pass.
-3. **Skeleton rows** instead of Spinner — copy the slice-4 pattern
-   (`animate-pulse motion-reduce:animate-none` on ruled bars, never fake zeros).
-4. **URL-backed filters** — searchParams, currently useState-only.
-5. **users/jobs index sweep** — same emoji/badge/density treatment; before
-   captures exist. Then the slice is complete per spec: one operational index
-   (tenants) + detail drawer pattern, with users/jobs as the rollout proof.
+1. Run `git status` before editing. The user often runs parallel public-chrome,
+   storefront, and curated-review work. Do **not** sweep unrelated changes into
+   this slice and do not use `git add .`.
+2. Stage only tenant-inventory files and `.hallmark` slice-6 evidence.
+3. If the tree is dirty in target files, inspect those diffs first and preserve
+   user work. Ask before overwriting or reverting anything.
+4. Do not push unless the user explicitly asks.
 
-## Verification infrastructure (hard-won, do not rediscover)
+## Target route and primary files
 
-- `node .hallmark/capture-staging.mjs <baseUrl> <comma-routes>` — signed-in
-  captures. ALWAYS prefix env: `MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
-  CHROME_PATH='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'`
-  (Git Bash mangles leading `/x/` args into drive letters; script also reverse-
-  mangling internally now, belt+suspenders).
-- Session cookie: paste ONLY the `__session` value (5-segment JWE, no quotes,
-  no name prefix) into `.hallmark/prd-session-cookie.txt`. Expires ~daily —
-  symptom of expiry: every route 200s to auth0 login page. DevTools →
-  Application → Cookies on visibleshelf.store. NEVER paste the whole cookie jar
-  or any password.
-- `capture-phone.mjs` = 390px variant. Both validate against production
-  (visibleshelf.store) with user `yarlmoment@gmail.com` (PLATFORM_ADMIN).
-- Gates per slice: sloplint `--scope app` 0 FAIL (REFLEX waived only with
-  reason), `pnpm checkweb` exit 0, desktop+phone captures, wiring/copy intact.
-- Palette-token WARNs (74) are deferred to rollout slice — waive, don't fix.
+Route:
 
-## Adjacent open threads (not slice 5, don't expand scope)
+- `/t/[tenantId]/items`
 
-- Dashboard hydration slowness: 6+ parallel client queries, panels spin ~9s on
-  cold staging. `dashboard-consolidated` endpoint exists; adoption is partial.
-- Tenant CRM pages + onboarding wizard are the remaining un-redesigned tenant
-  surfaces (post-slice-5 candidates).
-- Inquiry activity-history cross-contamination risk: tenant detail page filters
-  loosely on `inquiry_created`; should key on metadata.inquiry_id at volume.
+Primary files:
+
+- `apps/web/src/app/t/[tenantId]/items/page.tsx`
+- `apps/web/src/components/items/ItemsPageClient.tsx` (~1255 lines; central wiring)
+- `apps/web/src/components/items/StoreInventoryHeader.tsx`
+- `apps/web/src/components/items/ItemsHeader.tsx`
+- `apps/web/src/components/items/ItemsGrid.tsx`
+- `apps/web/src/components/items/ItemsGridV2.tsx`
+- `apps/web/src/components/items/ItemsList.tsx`
+- `apps/web/src/components/items/ItemsFilters.tsx`
+- `apps/web/src/components/items/EnhancedProductCard.tsx`
+- `apps/web/src/components/items/ItemsPagination.tsx`
+
+Important wiring/hooks to read before editing:
+
+- `apps/web/src/hooks/useItemsComplete.ts`
+- `apps/web/src/hooks/useItemsViewMode.ts`
+- `apps/web/src/hooks/useItemsModals.ts`
+- `apps/web/src/hooks/useItemsActions.ts`
+- `apps/web/src/services/itemsDataService.ts`
+- `apps/web/src/services/ItemsService.ts`
+- `apps/web/src/services/ItemsSingletonService.ts`
+
+## Baseline already recorded
+
+Static baseline banked at `.hallmark/slice6-items-sloplint-before.txt`:
+
+- **37 FAIL**
+- **2 REFLEX**
+- **8 WARN** across the 8 core files above
+
+Command used:
+
+```bash
+node /c/Users/pauly/.agents/skills/hallmark/scripts/sloplint.mjs \
+  'apps/web/src/app/t/[tenantId]/items/page.tsx' \
+  apps/web/src/components/items/ItemsPageClient.tsx \
+  apps/web/src/components/items/ItemsHeader.tsx \
+  apps/web/src/components/items/ItemsGridV2.tsx \
+  apps/web/src/components/items/ItemsList.tsx \
+  apps/web/src/components/items/ItemsFilters.tsx \
+  apps/web/src/components/items/EnhancedProductCard.tsx \
+  apps/web/src/components/items/ItemsPagination.tsx \
+  --genre modern-minimal --scope app
+```
+
+Largest baseline offenders:
+
+- purple/blue gradient action buttons in `ItemsHeader.tsx`
+- many inline `<svg>` nodes without `aria-hidden` or an accessible name
+- `transition-all` on product cards
+- spinner motion without reduced-motion fallback in `ItemsPageClient.tsx`
+- missing active/disabled state coverage in central controls
+- hairline-plus-heavy-shadow conflict in dropdown/panel treatment
+- palette-token WARNs remain deferred unless the token rollout slice has landed
+
+## Suggested implementation order
+
+1. **Preflight, captures, and wiring map**
+   - Read all primary files and hooks first. This page is feature-dense; do not
+     improvise from the render output alone.
+   - Capture before screenshots at desktop and phone for a data-rich tenant.
+   - Current local data-rich examples, verify before relying on them:
+     - `tid-a3813d7i` — AFRICAN MARKET UNIVERSAL TROPICAL MARKET., 72 items
+     - `tid-veid875z` — Niftytek Store, 55 items
+     - `tid-m8ijkrnk` — Baraka International Market inc., 36 items; already in
+       `capture-staging.mjs` defaults
+   - Record exactly which controls trigger modals, navigation, mutations, or
+     local state. Bulk actions are destructive-capable; do not execute them in
+     verification.
+
+2. **Operational header and filter toolbar**
+   - Convert `StoreInventoryHeader` / `ItemsHeader` away from gradient CTAs and
+     marketing-style action treatment.
+   - Preserve exact existing actions: create, bulk upload, refresh, scan/QR,
+     propagation, category assignment, photo gallery, edit, delete, and any
+     capability-gated actions.
+   - Make search, status, visibility, category, and view-mode controls read as
+     one compact operational toolbar. Keep 32–40px visual controls with adequate
+     hit targets.
+
+3. **Dense inventory record view**
+   - Prefer a dense table/list record view as the operational default: thumbnail,
+     name, SKU, price, stock, category, visibility/status, updated/sync state,
+     actions.
+   - Preserve the existing grid as a secondary visual browsing mode if the view
+     toggle already supports it. Do not delete image-forward browsing.
+   - Use semantic table structure and `aria-sort` if sort exists or is added.
+     Do not add sorting if it requires new backend behavior unless deliberately
+     scoped.
+   - Wide tables must use an internal horizontal scroller at phone width, not
+     page-level overflow.
+
+4. **Loading and empty states**
+   - Replace spinner-first loading with skeleton rows/cards using
+     `animate-pulse motion-reduce:animate-none`.
+   - Never show fake zero totals while loading.
+   - Preserve existing empty-state copy and quick-start behavior; improve layout,
+     not wording.
+
+5. **Bulk-selection polish**
+   - Preserve bulk mode, selection count, select-all/clear, status/category
+     operations, propagation, and all confirm dialogs exactly.
+   - Make the collapsed/expanded bulk bar visually quieter and operationally
+     clear. Do not redesign the underlying bulk mutation logic.
+   - Verify only non-destructive interactions: expand/collapse, enter/exit select
+     mode, select one item, clear selection. Do not run delete/status/propagation
+     mutations.
+
+6. **State persistence and URL state**
+   - Preserve existing view-mode persistence.
+   - If feasible without rewriting `useItemsComplete`, back search/status/
+     visibility/category/page state with URL search params. If that proves too
+     invasive, document it as deferred rather than half-wiring it.
+
+7. **Narrow accessibility/static sweep**
+   - Add accessible names or `aria-hidden` to SVG/icon controls.
+   - Replace `transition-all` with scoped transitions.
+   - Add reduced-motion fallbacks.
+   - Add explicit focus-visible, hover, active, and disabled states.
+   - Do not mass-edit generated or third-party SVG internals blindly; fix at the
+     owning component boundary.
+
+## Explicitly preserve
+
+- `useItemsComplete` query/filter/pagination semantics unless deliberately and
+  safely refactored with equivalent behavior.
+- Product type capability gating through `useProductTypeCapability`.
+- `CartButton tenantId={tenantId}` in the route page.
+- Demo/flyer/POS/banner conditional behavior.
+- Create/edit modal contracts and field wiring.
+- QR code, photo gallery, category assignment, bulk upload, propagation, inline
+  stock editing, delete confirmation, and item-selection behavior.
+- Existing copy, labels, placeholders, empty states, error text, and modal text.
+- Tenant dashboard themes and tenant brand identity. Do not hardcode a canvas
+  color that breaks `DashboardThemeSelector` themes.
+
+## Non-goals for slice 6
+
+- No deep redesign of `EditItemModal`, create wizard, scan flow, category
+  management, propagation modals, or item detail pages unless a small a11y fix
+  is required by the index sweep.
+- No changes to public product cards, storefronts, checkout, cart logic, POS
+  sync, Clover integration, or inventory propagation semantics.
+- No curated-reviews/public-chrome/storefront work. Those are parallel threads.
+- No palette-token migration beyond the currently deferred WARN 74 policy.
+- No invented product imagery or fake inventory metrics.
+
+## Verification contract
+
+Required before commit:
+
+1. Static gate:
+
+   ```bash
+   node /c/Users/pauly/.agents/skills/hallmark/scripts/sloplint.mjs \
+     'apps/web/src/app/t/[tenantId]/items/page.tsx' \
+     apps/web/src/components/items/ItemsPageClient.tsx \
+     apps/web/src/components/items/StoreInventoryHeader.tsx \
+     apps/web/src/components/items/ItemsHeader.tsx \
+     apps/web/src/components/items/ItemsGrid.tsx \
+     apps/web/src/components/items/ItemsGridV2.tsx \
+     apps/web/src/components/items/ItemsList.tsx \
+     apps/web/src/components/items/ItemsFilters.tsx \
+     apps/web/src/components/items/EnhancedProductCard.tsx \
+     apps/web/src/components/items/ItemsPagination.tsx \
+     --genre modern-minimal --scope app
+   ```
+
+   Target: **0 FAIL**, REFLEX fixed or explicitly waived with reason. WARN 74 may
+   remain deferred; other WARNs should be triaged honestly.
+
+2. Typecheck: `pnpm checkweb` exits 0.
+3. Tests: there are no obvious existing item-index Vitest files. If helper logic
+   is extracted, add narrow tests for it; otherwise state that no existing narrow
+   test suite covers this surface.
+4. Rendered verification at desktop 1440px and phone 390px against local dev:
+   - inventory loads real rows/items for a data-rich tenant;
+   - no gradient CTA/header treatment remains;
+   - no fake zero metrics appear during loading;
+   - search narrows results without a full page reload;
+   - status/visibility/category controls retain their existing behavior;
+   - list/table and grid modes both render and the selected mode persists;
+   - create modal opens;
+   - at least one item action menu or equivalent existing action path opens;
+   - bulk bar expands/collapses and non-destructive select/clear works;
+   - phone content remains inside the page, with any wide table using an internal
+     horizontal scroller.
+5. Create `.hallmark/verify-slice6-items.mjs` modeled on
+   `.hallmark/verify-slice5b.mjs`; bank final JSON in
+   `.hallmark/slice6-items-verification-final.json` and captures in
+   `.hallmark/staging-verify/slice6-items-*.png`.
+6. Write `.hallmark/SLICE6-HANDOFF.md` before committing.
+
+## Capture/auth hard-won notes
+
+- Use the auth capture helper:
+
+  ```bash
+  MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' \
+  CHROME_PATH='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' \
+    node .hallmark/capture-staging.mjs http://localhost:3000 \
+    '/t/tid-m8ijkrnk/items'
+  ```
+
+- `capture-staging.mjs` reads `.hallmark/staging-auth0-cookie.txt` and
+  `.hallmark/prd-session-cookie.txt`. Cookies expire/rotate. Symptoms: browser
+  lands on `/auth/login?returnTo=...` or Auth0 shows a callback URL mismatch.
+  Refresh the cookies from the user's active browser session; never paste a
+  password or whole cookie jar into the repo.
+- Dev-server cold compiles can exceed short waits. Use 45s waits for row/action
+  selectors in verification scripts.
+- The platform shell's closed mobile drawer can appear in overflow measurements
+  at `left: -280px`; that is known shell behavior, not automatically a slice
+  failure. Verify visible content containment separately.
+- Do not commit temporary diagnostic scripts or failure screenshots. Slice 5b
+  cleaned those in `23c1d5235`; keep slice 6 evidence clean from the start.
+
+## Commit discipline
+
+- Commit only inventory-slice implementation files plus `.hallmark` slice-6
+  evidence.
+- Do not include unrelated public chrome, curated reviews, storefront, or user
+  in-progress files.
+- Do not push unless asked.
