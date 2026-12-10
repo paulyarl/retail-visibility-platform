@@ -73,7 +73,7 @@ function jobStatusBadge(job: ScheduledJob) {
 }
 
 function formatDuration(ms: number | null | undefined): string {
-  if (ms == null) return '—';
+  if (ms == null) return 'Unknown';
   if (ms < 1000) return `${ms}ms`;
   if (ms < 60_000) return `${(ms / 1000).toFixed(1)}s`;
   return `${Math.floor(ms / 60000)}m ${Math.round((ms % 60000) / 1000)}s`;
@@ -459,7 +459,7 @@ export default function AdminJobsPage() {
                     </Table.Td>
                     <Table.Td>
                       <Group gap={6} wrap="nowrap">
-                        <Text size="sm">{job.effectiveSchedule ?? job.scheduleLabel ?? '—'}</Text>
+                        <Text size="sm">{job.effectiveSchedule ?? job.scheduleLabel ?? 'Unknown'}</Text>
                         {job.scheduleOverride && (
                           <Badge size="xs" color="violet" variant="light">custom</Badge>
                         )}
@@ -485,7 +485,7 @@ export default function AdminJobsPage() {
                       <Text size="sm">
                         {job.stats30d.runs} runs
                         {job.stats30d.failures > 0 && (
-                          <Text span c="red" size="sm"> · {job.stats30d.failures} failed</Text>
+                          <Text span c="red" size="sm">, {job.stats30d.failures} failed</Text>
                         )}
                       </Text>
                     </Table.Td>
@@ -493,7 +493,7 @@ export default function AdminJobsPage() {
                       {job.nextRunAt ? (
                         <Text size="sm">{dayjs(job.nextRunAt).fromNow()}</Text>
                       ) : (
-                        <Text size="sm" c="dimmed">—</Text>
+                        <Text size="sm" c="dimmed">Not scheduled</Text>
                       )}
                     </Table.Td>
                     <Table.Td>
@@ -502,7 +502,7 @@ export default function AdminJobsPage() {
                           job.envDisabled
                             ? 'Disabled by environment variable'
                             : !job.instrumented
-                              ? 'Not instrumented — toggle persists but does not gate this job yet'
+                              ? 'Not instrumented: toggle persists but does not gate this job yet'
                               : undefined
                         }
                       >
@@ -518,7 +518,7 @@ export default function AdminJobsPage() {
                     </Table.Td>
                     <Table.Td>
                       <Group gap="xs" wrap="nowrap">
-                        <Tooltip label={job.instrumented ? 'Run now' : 'Not instrumented — cannot trigger'}>
+                        <Tooltip label={job.instrumented ? 'Run now' : 'Not instrumented: cannot trigger'}>
                           <span>
                             <ActionIcon
                               variant="light"
@@ -535,7 +535,7 @@ export default function AdminJobsPage() {
                           label={
                             job.instrumented
                               ? 'Reschedule'
-                              : 'Not instrumented — schedule is managed inside the job'
+                              : 'Not instrumented: schedule is managed inside the job'
                           }
                         >
                           <span>
@@ -574,7 +574,7 @@ export default function AdminJobsPage() {
         title={
           <Group gap="xs">
             <IconClock size={18} />
-            <Text fw={600}>Run History — {historyJob?.name}</Text>
+            <Text fw={600}>Run History: {historyJob?.name}</Text>
           </Group>
         }
         size="xl"
@@ -640,7 +640,7 @@ export default function AdminJobsPage() {
         title={
           <Group gap="xs">
             <IconCalendarTime size={18} />
-            <Text fw={600}>Reschedule — {scheduleJob?.name}</Text>
+            <Text fw={600}>Reschedule: {scheduleJob?.name}</Text>
           </Group>
         }
         size="md"
@@ -657,7 +657,7 @@ export default function AdminJobsPage() {
               <Stack gap="sm">
                 <Radio
                   value="default"
-                  label={`Default — ${scheduleJob.scheduleLabel ?? 'code-defined schedule'}`}
+                  label={`Default: ${scheduleJob.scheduleLabel ?? 'code-defined schedule'}`}
                 />
                 <Radio value="interval" label="Every N minutes" />
                 {scheduleKind === 'interval' && (
@@ -726,8 +726,8 @@ export default function AdminJobsPage() {
             </Group>
             <Text size="sm">
               Started {dayjs(selectedRun.started_at).format('MMM D, YYYY HH:mm:ss')}
-              {selectedRun.finished_at && ` · finished ${dayjs(selectedRun.finished_at).format('HH:mm:ss')}`}
-              {` · ${formatDuration(selectedRun.duration_ms)}`}
+              {selectedRun.finished_at && `, finished ${dayjs(selectedRun.finished_at).format('HH:mm:ss')}`}
+              {`, ${formatDuration(selectedRun.duration_ms)}`}
             </Text>
             {selectedRun.error && (
               <Alert color="red" variant="light" icon={<IconAlertTriangle size={16} />}>
