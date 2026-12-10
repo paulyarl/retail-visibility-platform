@@ -1,0 +1,66 @@
+{
+  "target_route": "/features/commerce",
+  "working_tree": "clean at preflight start",
+  "source_file": "apps/web/src/app/features/page.tsx",
+  "blocks": {
+    "commitment_commerce": {
+      "comment_line": 1860,
+      "section_start": 1861,
+      "section_end": 2109,
+      "source": "apps/web/src/app/features/page.tsx",
+      "ids": [],
+      "links": [],
+      "uses_withutm": false,
+      "handlers": [],
+      "text_heads": [
+        "Commitment Commerce: a fairer way to sell",
+        "Traditional E-commerce",
+        "Commitment Commerce",
+        "Professional E-commerce",
+        "How the Holding Fee Model Works",
+        "Shopper Commits",
+        "Retailer Protected",
+        "Transaction Completes",
+        "Fair & Transparent Fee Distribution",
+        " ",
+        " "
+      ]
+    },
+    "payment_path_choice": {
+      "comment_line": 2927,
+      "section_start": 2928,
+      "section_end": 3109,
+      "source": "apps/web/src/app/features/page.tsx",
+      "ids": [],
+      "links": [],
+      "uses_withutm": false,
+      "handlers": [],
+      "text_heads": [
+        "Shopper Choice, Retailer Control",
+        "Commitment Path",
+        "How it Works",
+        "Best For",
+        "Full Payment Path",
+        "How it Works",
+        "Best For",
+        "The Shopper's Decision Journey",
+        "Discover Product",
+        "View Details",
+        "Choose Path",
+        "Complete Purchase"
+      ]
+    }
+  },
+  "chrome": {
+    "header": "PublicChromeHeader client component using PlatformSettingsContext",
+    "footer": "PublicFooter client component using PlatformSettingsContext"
+  },
+  "copy_policy": "move/copy visible merchant-facing copy verbatim in this pilot; no narrative rewrite",
+  "style_policy": "recompose extracted markup into Hallmark/Terrazzo-compatible hard-edged specification surfaces while preserving copy",
+  "compatibility": {
+    "anchors_in_extracted_blocks": "none",
+    "handlers_in_extracted_blocks": "none",
+    "links_in_extracted_blocks": "none",
+    "legacy_features_anchors_to_preserve": "#pricing and #qr elsewhere in features/page.tsx"
+  }
+}

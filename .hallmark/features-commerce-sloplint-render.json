@@ -1,0 +1,79 @@
+{
+  "summary": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 1,
+    "dismissed": 2,
+    "notes": 4,
+    "files": 4,
+    "render": "ran"
+  },
+  "findings": [
+    {
+      "gate": "F1",
+      "grade": "ANSWERED",
+      "tier": "finish",
+      "file": "apps\\web\\src\\components\\features\\commerce\\CommerceModelSections.tsx",
+      "line": 163,
+      "evidence": "straight quote in prose x2 (first: posit if they don't show up.)",
+      "fix": "Use typographic quotes: “ ” ’"
+    },
+    {
+      "gate": "74",
+      "grade": "DISMISSED",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\features\\commerce\\page.tsx",
+      "line": 45,
+      "evidence": "default palette instead of theme tokens: 14 distinct palette classes (bg-neutral-50 text-neutral-900 border-neutral-200…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "DISMISSED",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\features\\commerce\\CommerceModelSections.tsx",
+      "line": 28,
+      "evidence": "default palette instead of theme tokens: 33 distinct palette classes (border-neutral-900 bg-neutral-50 text-neutral-900…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "19",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\features\\commerce\\page.tsx",
+      "line": 101,
+      "evidence": "dash \"—\" in copy",
+      "fix": "A comma, a colon, a full stop or parentheses; never a dash"
+    },
+    {
+      "gate": "58",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\features\\commerce\\page.tsx",
+      "line": 52,
+      "evidence": "hero paragraph runs 20 words",
+      "fix": "One sentence, twelve words or fewer"
+    },
+    {
+      "gate": "58",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "http://localhost:3000/features/commerce",
+      "line": 1,
+      "evidence": "[1440px] 190 words on one screen (from y=1200)",
+      "fix": "One idea per screen: cut to about 80 words, make the section an object"
+    },
+    {
+      "gate": "58",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "http://localhost:3000/features/commerce",
+      "line": 1,
+      "evidence": "[1440px] hero carries 6 text blocks before its actions",
+      "fix": "Headline, one sentence, actions; delete the rest"
+    }
+  ]
+}

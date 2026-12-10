@@ -1,0 +1,35 @@
+/* Hallmark · feature-commerce · redesign: pilot-extraction · genre: modern-minimal · theme: Terrazzo platform-adapted · copy: verbatim · v2.0.0 */
+/* Critique: commerce detail pilot uses ruled specification surfaces, hard paper offsets, real extracted copy, and restrained blue ink while preserving all merchant-facing wording verbatim. */
+/* Hallmark · dismissed 74 · commerce pilot reuses the documented platform neutral palette while feature token aliases remain unsettled */
+/* Hallmark · answered F1 · commerce extraction preserves apostrophes verbatim until the approved copy pass */
+
+:root {
+  --vs-feature-ink: #171717;
+  --vs-feature-paper-shadow: #e5e5e5;
+  --vs-feature-focus: #1d4ed8;
+  --vs-feature-focus-light: #ffffff;
+}
+
+.vs-feature-hard-shadow {
+  box-shadow: 8px 8px 0 var(--vs-feature-paper-shadow);
+}
+
+.vs-feature-hard-shadow-sm {
+  box-shadow: 3px 3px 0 var(--vs-feature-ink);
+}
+
+.vs-feature-focus-visible:focus-visible {
+  outline: 2px solid var(--vs-feature-focus);
+  outline-offset: 2px;
+}
+
+.vs-feature-commerce-page a:focus-visible,
+.vs-feature-commerce-page button:focus-visible {
+  outline: 3px solid var(--vs-feature-ink) !important;
+  outline-offset: 2px !important;
+}
+
+.vs-feature-commerce-page .vs-feature-cta-band a:focus-visible,
+.vs-feature-commerce-page .vs-feature-cta-band button:focus-visible {
+  outline-color: var(--vs-feature-focus-light) !important;
+}

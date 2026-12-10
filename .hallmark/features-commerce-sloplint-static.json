@@ -1,0 +1,61 @@
+{
+  "summary": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 1,
+    "dismissed": 2,
+    "notes": 2,
+    "files": 4,
+    "render": "off"
+  },
+  "findings": [
+    {
+      "gate": "F1",
+      "grade": "ANSWERED",
+      "tier": "finish",
+      "file": "apps\\web\\src\\components\\features\\commerce\\CommerceModelSections.tsx",
+      "line": 187,
+      "evidence": "straight quote in prose x2 (first: posit if they don't show up.)",
+      "fix": "Use typographic quotes: “ ” ’"
+    },
+    {
+      "gate": "74",
+      "grade": "DISMISSED",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\features\\commerce\\page.tsx",
+      "line": 45,
+      "evidence": "default palette instead of theme tokens: 10 distinct palette classes (bg-neutral-50 text-neutral-900 border-neutral-200…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "DISMISSED",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\features\\commerce\\CommerceModelSections.tsx",
+      "line": 28,
+      "evidence": "default palette instead of theme tokens: 47 distinct palette classes (border-neutral-900 bg-neutral-50 text-neutral-900…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "19",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\features\\commerce\\page.tsx",
+      "line": 76,
+      "evidence": "dash \"—\" in copy",
+      "fix": "A comma, a colon, a full stop or parentheses; never a dash"
+    },
+    {
+      "gate": "58",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\features\\commerce\\page.tsx",
+      "line": 51,
+      "evidence": "hero paragraph runs 20 words",
+      "fix": "One sentence, twelve words or fewer"
+    }
+  ]
+}

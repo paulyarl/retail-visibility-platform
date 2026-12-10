@@ -1,0 +1,112 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import PublicChromeHeader from '@/components/PublicChromeHeader';
+import PublicFooter from '@/components/PublicFooter';
+import CommerceModelSections from '@/components/features/commerce/CommerceModelSections';
+import CommerceCta from './CommerceCta';
+
+export const metadata: Metadata = {
+  title: 'Commerce & Pickup',
+  description:
+    'How VisibleShelf commitment commerce, holding deposits, full online payment, shopper choice, and pickup-oriented checkout paths work for local retailers.',
+  openGraph: {
+    title: 'Commerce & Pickup',
+    description:
+      'How VisibleShelf commitment commerce, holding deposits, full online payment, shopper choice, and pickup-oriented checkout paths work for local retailers.',
+    type: 'website',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'VisibleShelf' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Commerce & Pickup',
+    description:
+      'How VisibleShelf commitment commerce, holding deposits, full online payment, shopper choice, and pickup-oriented checkout paths work for local retailers.',
+    images: ['/opengraph-image'],
+  },
+};
+
+export default function CommerceFeaturePage() {
+  return (
+    <div className="vs-feature-commerce-page min-h-screen bg-neutral-50 text-neutral-900 flex flex-col">
+      <PublicChromeHeader />
+      <main className="flex-1">
+        <div className="border-b border-neutral-200 bg-white">
+          <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
+            <nav aria-label="Breadcrumb" className="text-sm text-neutral-600">
+              <Link href="/features" className="font-medium text-blue-700 hover:text-blue-800 hover:underline">
+                Features
+              </Link>
+              <span aria-hidden="true" className="mx-2">/</span>
+              <span className="text-neutral-900">Commerce &amp; Pickup</span>
+            </nav>
+          </div>
+        </div>
+
+        <section className="border-b-2 border-neutral-900 bg-white min-h-[calc(100svh-7.5rem)] flex items-center py-12">
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+            <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+              <div className="max-w-3xl">
+                <h1 className="text-balance text-5xl font-bold tracking-tight text-neutral-900 sm:text-8xl">
+                  Shopper Choice, Retailer Control
+                </h1>
+                <p className="mt-5 text-xl text-neutral-600">
+                  Our commerce plans give shoppers the freedom to choose their payment path while retailers maintain complete control over their business.
+                </p>
+                <dl className="mt-8 grid max-w-xl grid-cols-2 border-2 border-neutral-900 bg-neutral-50 text-sm">
+                  <div className="border-r border-neutral-300 p-3">
+                    <dt className="font-semibold text-neutral-900">Stage</dt>
+                    <dd className="mt-1 text-neutral-600">Chosen</dd>
+                  </div>
+                  <div className="p-3">
+                    <dt className="font-semibold text-neutral-900">Surface</dt>
+                    <dd className="mt-1 text-neutral-600">Commerce &amp; Pickup</dd>
+                  </div>
+                </dl>
+                <div className="mt-8 flex justify-start">
+                  <CommerceCta variant="light" />
+                </div>
+              </div>
+
+              <div className="border-2 border-neutral-900 bg-neutral-50 p-5 vs-feature-hard-shadow">
+                <h2 className="text-xl font-bold text-neutral-900">Choose Path</h2>
+                <div className="mt-4 divide-y divide-neutral-300 border border-neutral-300 bg-white">
+                  <div className="grid grid-cols-1 gap-2 p-4 sm:grid-cols-[1fr_auto] sm:gap-4">
+                    <h3 className="font-semibold text-red-700">Traditional E-commerce</h3>
+                    <p className="text-sm text-neutral-600">High Risk, High Abandonment</p>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2 p-4 sm:grid-cols-[1fr_auto] sm:gap-4">
+                    <h3 className="font-semibold text-green-800">Commitment Commerce</h3>
+                    <p className="text-sm text-neutral-600">Smart Risk Management</p>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2 p-4 sm:grid-cols-[1fr_auto] sm:gap-4">
+                    <h3 className="font-semibold text-amber-800">Professional E-commerce</h3>
+                    <p className="text-sm text-neutral-600">Maximum Flexibility</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <CommerceModelSections />
+
+        <section className="border-t-2 border-neutral-900 bg-blue-700 py-24">
+          <div className="vs-feature-cta-band max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+              <div className="text-center lg:text-left">
+                <h2 className="text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
+                  Ready to bring your physical shelves online?
+                </h2>
+                <p className="mt-5 max-w-3xl text-xl text-blue-100">
+                  Your store may already be listed in our directory. Claim it free in a few minutes, connect your inventory—from Clover POS to Google SWIS—and put your products on the map for nearby shoppers.
+                </p>
+              </div>
+              <CommerceCta />
+            </div>
+          </div>
+        </section>
+      </main>
+      <PublicFooter />
+    </div>
+  );
+}
