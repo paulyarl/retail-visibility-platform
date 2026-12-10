@@ -1,0 +1,174 @@
+# Narrative Copy-Approval Matrix
+
+**Status:** Awaiting approval — no copy edits may land until rows are approved
+**Date:** 2026-12-16
+**Spec:** `docs/HALLMARK_FEATURES_NARRATIVE_RESTRUCTURE_SPEC.md` Slice 3, step 1
+**Rule:** "Produce a copy-approval matrix before editing: page, slot, current copy, proposed copy, claim source, evidence artifact, and approver."
+
+## How to review
+
+- Each row is one copy slot. Approve, edit, or reject per row.
+- **Proposed** copy marked `[§6]` comes from the spec's canonical narrative block; `[new]` is newly drafted here for the first time and needs full scrutiny; `[keep]` means verbatim copy already passes.
+- Rows marked **VERIFY** are factual claims that must be checked against the implementing service or entitlement resolver before they may publish at all — regardless of wording approval.
+- Approver column: `operator` = pauly approval sufficient; `legal` = factual/commercial claim needing legal-adjacent review; `measurement` = blocked until instrumentation audit (§21) confirms the claim.
+
+---
+
+## 1. Cross-cutting decisions (approve before any page row)
+
+### 1.1 CTA canonical action map (spec §7.3 — decision required)
+
+| Slot | Current | Proposed | Notes |
+|---|---|---|---|
+| Primary merchant action label | "Find your page" (home) vs "Claim your free listing" (features) | **"Claim your free listing"** everywhere | Copy platform canon; "Find your page" retired |
+| Primary merchant action href | `/directory/add-business` (multiple) | **Decision needed**: seed-aware claim entry — for businesses already seeded, `/directory/add-business` frames addition, not claim. Options: (a) keep href, fix framing; (b) route through directory search-first claim flow | spec §7.3 forbids casual normalization |
+| Signup links | `withUTM('/auth/signup')` | keep `withUTM` wrapper on all migrated CTAs | wiring constraint, not copy |
+| Secondary action | "Contact Sales" | keep | — |
+
+### 1.2 Terminology conformance (spec §6.3 — applies to every page)
+
+| Current usage | Where | Rule | Action |
+|---|---|---|---|
+| "Google SWIS" leads copy | `/features` final CTA, catalog sections | Google Search/Shopping/Maps first; SWIS parenthetical at most | rewrite at row level |
+| "seed" as merchant-facing jargon | place surfaces | "listing assembled from public information" | rewrite at row level |
+| "75 products indexed" on Nearby tier | `features/page.tsx` pricing | **VERIFY** vs entitlement resolver — conflicts with `PlaceAboutClient` "200 inventory items" across three tiers | factual fix, not copy |
+| Chain tier prices $199/$1,999/$4,999 | removed from hub in extraction | stay removed; multi-location pricing only after billing verification per §10.5 | already enforced |
+| dashes "—" in headings, "Everything you need to…", "Seamless" | all extracted pages | recorded NOTEs in Hallmark stamp | rewrite at row level below |
+
+---
+
+## 2. `/` homepage
+
+| Slot | Current copy | Proposed copy | Claim source | Evidence artifact | Approver |
+|---|---|---|---|---|---|
+| Hero headline | (existing settled hero, verbatim-locked) | §6.1: **"Found from public evidence. Claimed by you. Connected to your real inventory. Visible where nearby shoppers search. Chosen at your counter. Measured as demand."** — compressed variant may be needed for ≤7-word hero rule; alternative: "Your shelves, visible where neighbors search" `[new]` | platform positioning doc | none needed (thesis) | operator |
+| Hero supporting sentence | (existing) | §6.1 supporting paragraph, trimmed to ≤12 words for hero slot; full paragraph moves to narrative spine band | §6.1 | — | operator |
+| Narrative spine band | does not exist | six-stage rail: Found → Claimed → Connected → Visible → Chosen → Measured, sentence-case labels `[§6]` | spec §3.1 | — | operator |
+| Measurement sentence in spine | does not exist | "the visibility loop should help you understand what discovery is producing" — **weakened form** until §21 audit | §6.1 caveat | analytics audit | measurement |
+| Hero CTAs | per current wiring | per §1.1 decision | — | — | operator |
+
+---
+
+## 3. `/place/about`
+
+Batch B already composes this page; rows here are copy-only refinements.
+
+| Slot | Current copy | Proposed copy | Claim source | Evidence artifact | Approver |
+|---|---|---|---|---|---|
+| System narrative paragraph | ladder-preserving composition (current) | §6.2 canonical block, rendered through the existing claim → connect → live ladder, not replacing it | §6.2 | live claim flow | operator |
+| "Live" promise | (current ladder copy) | keep two-moment truth: products appear on your page quickly; Google visibility is days-to-weeks, controlled by Google | CONNECT_LADDER_COPY_SPEC truth rule 3 | — | operator |
+| Connect verb usage | mixed | "Connect" as single verb across Clover/Square/NRS/manual/CSV; paths are alternatives, never a checklist | truth rule 1 | — | operator |
+| Product-slot incentive line | (current) | **VERIFY** count against entitlement resolver — 200 vs 75 conflict | entitlement resolver | resolver output | operator |
+
+---
+
+## 4. `/features` hub
+
+| Slot | Current copy | Proposed copy | Claim source | Evidence artifact | Approver |
+|---|---|---|---|---|---|
+| Hero headline | "Everything your store needs to be found." | cliche per gate 19. Proposed: **"Make your physical shelves visible."** `[new — matches metadata title]` or §6.1 compressed | positioning doc | — | operator |
+| Invisible Shelf Problem section | full essay in hub | compress to summary tile + link to `/why-visibleshelf`; essay already moved | §12 extraction map | — | operator |
+| Feature grid cards | undifferentiated grid | decompose: each card becomes a summary linking its detail page (catalog/visibility/storefront/commerce/multi-location) | §12 | — | operator |
+| Trial section claims | "Cancel during the trial with no charges", "read-only visibility mode" | **VERIFY** each against billing + read-only fallback behavior before keeping | billing resolver | entitlement tests | operator |
+| Final CTA "from Clover POS to Google SWIS" | leads with SWIS | "from Clover POS to Google Search, Shopping, and Maps" | §6.3 | — | operator |
+
+---
+
+## 5. `/features/catalog`
+
+| Slot | Current copy | Proposed copy | Claim source | Evidence artifact | Approver |
+|---|---|---|---|---|---|
+| Hero | "Connect your inventory once" `[composed]` | keep — conforms | — | — | operator |
+| "Generate in 5 minutes" / "Enrich in 50 minutes" / "Ready in 55 minutes" | legacy time claims | **VERIFY** against actual wizard/scanning performance or remove numbers: "a starter catalog in minutes" | product instrumentation | scan logs | measurement |
+| "100 fully enriched products" | legacy | **VERIFY** — what does quick-start actually generate? | QuickStart service | service behavior | operator |
+| "16.7 hours / $417.50" old-way cost | legacy comparison | **VERIFY** or frame as illustrative estimate with stated basis | none known | — | operator |
+| Section head "Quick Start Wizard + Product Scanning" | legacy | keep (factual feature names) or "Generate, then enrich" `[new]` | — | — | operator |
+| Clover-vs-NRS-vs-wizard framing | comparison cards | reorder as alternatives, no ranking; merchant-built CSV included | §10.1 copy rule | — | operator |
+
+---
+
+## 6. `/features/visibility`
+
+| Slot | Current copy | Proposed copy | Claim source | Evidence artifact | Approver |
+|---|---|---|---|---|---|
+| Hero | "Put real products where nearby shoppers search" | keep — conforms | — | — | operator |
+| Section lede "Everything you need to show up where shoppers look" | cliche | "Verified business truth, published where shoppers look" `[new]` | §10.2 | — | operator |
+| Google card bullets | "Google Shopping feeds / Business Profile sync / Maps integration / Local SEO optimization" | **VERIFY** each against actual GBP/commerce surface support; keep verbatim if accurate | GBP integration services | integration docs | operator |
+| GBP boundary note | absent | add: post-claim reviews/posts/photos on platform pages require entitlement + merchant display setting — not universal | §10.2 item 6 | entitlement resolver | operator |
+| QR card | "High-res QR codes / Print-ready formats / Product-specific codes / Trackable campaigns" | **VERIFY** "trackable" against QR analytics instrumentation | QR service | analytics events | measurement |
+
+---
+
+## 7. `/features/storefront`
+
+| Slot | Current copy | Proposed copy | Claim source | Evidence artifact | Approver |
+|---|---|---|---|---|---|
+| Hero | "A storefront built from real product truth" | keep — conforms | — | — | operator |
+| "No website developer needed!" | legacy | tone: "No website developer needed" (drop exclamation) or fold into spec table row | §10.3 positioning | — | operator |
+| Coca-Cola before/after example | legacy mock product card | keep as labeled illustration; Slice 4 replaces with real storefront artifact | §4.5 evidence standard | real storefront screenshot | operator |
+| Missing: address model, product page anatomy | absent in legacy copy | new content needed — draft in copy pass from storefront service truth, not invention | §10.3 required sections 3-4 | tenant address resolver | operator |
+
+---
+
+## 8. `/features/commerce` (pilot — mostly conforming)
+
+| Slot | Current copy | Proposed copy | Claim source | Evidence artifact | Approver |
+|---|---|---|---|---|---|
+| "70%+ cart abandonment rate" | verbatim | **VERIFY** — industry statistic needs a source or removal; high-risk claim | none known | — | legal |
+| "10-15% holding deposit" | verbatim | **VERIFY** against actual deposit configuration range | commerce service | deposit config | operator |
+| Fee/holding-fee explanation | verbatim | §10.4: retain only if current and legally/factually reviewed | payment services | — | legal |
+
+---
+
+## 9. `/features/multi-location`
+
+| Slot | Current copy | Proposed copy | Claim source | Evidence artifact | Approver |
+|---|---|---|---|---|---|
+| "This is what enterprise retailers pay $50K+/year for" | legacy, in ChainPropagationCallout | **REMOVE or VERIFY** — unsupported competitor-pricing claim; highest-risk line in extraction | none known | — | legal |
+| "8 Propagation Types - Complete Chain Control" | dash + hyphenated head | "Eight propagation types. Complete chain control." or sentence-case head | — | — | operator |
+| "Hours Saved Per Rollout" metric tiles | legacy | **VERIFY** — invented-looking metric; remove unless measured | none known | — | measurement |
+| Hero | "Operate many locations without copying work" | keep — conforms | — | — | operator |
+
+---
+
+## 10. `/why-visibleshelf` (highest-risk page per §11.4)
+
+| Slot | Current copy | Proposed copy | Claim source | Evidence artifact | Approver |
+|---|---|---|---|---|---|
+| Four barriers content | legacy | keep as platform thesis, framed as thesis not fact | §11.4 rule | — | operator |
+| Network effects loop claims | legacy | **VERIFY** each — must be supportable or reframed as model aspiration | §11.2 | — | operator |
+| Market-size / savings / retailer-count claims | legacy scan needed | remove any invented market sizing per §11.4 | — | — | legal |
+| North Star copy | "VisibleShelf meets retailers where they are…" | keep — thesis language, conforming | — | — | operator |
+| Google SWIS access barrier mentions | legacy | apply §6.3 terminology | §6.3 | — | operator |
+
+---
+
+## 11. Verification queue (blocking rows)
+
+These factual checks gate the rows marked VERIFY above. They are service/resolver inspections, not copy work:
+
+1. **Entitlement resolver**: product-count ceilings per tier (75 vs 200 conflict) — check entitlement service + `tier-features.ts` vs fixture.
+2. **Quick-start wizard**: actual generated-catalog size and elapsed-time distribution.
+3. **Deposit configuration**: real holding-deposit percentage range in commerce settings.
+4. **QR campaign tracking**: whether scan/click events are instrumented end-to-end.
+5. **Measurement audit (§21)**: what visibility-reporting the merchant can actually review today — gates every "measured" claim.
+6. **Billing**: trial cancellation + read-only fallback behavior as implemented.
+
+---
+
+## 12. Approval record
+
+| Row range | Decision | Approver | Date | Notes |
+|---|---|---|---|---|
+| §1.1 CTA map | pending | | | |
+| §1.2 terminology | pending | | | |
+| §2 home | pending | | | |
+| §3 place/about | pending | | | |
+| §4 hub | pending | | | |
+| §5 catalog | pending | | | |
+| §6 visibility | pending | | | |
+| §7 storefront | pending | | | |
+| §8 commerce | pending | | | |
+| §9 multi-location | pending | | | |
+| §10 why | pending | | | |
+| §11 verification queue | pending | | | |
