@@ -3410,9 +3410,61 @@ model mkt_audits_list {
   is_controlling              Boolean                       @default(false)
   mkt_campaigns_list          mkt_campaigns_list            @relation(fields: [campaign_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_mkt_audits_campaign")
   mkt_campaign_triage_results mkt_campaign_triage_results[]
+  mkt_signal_captures_first   mkt_signal_captures[]         @relation("signal_capture_first_audit")
+  mkt_signal_captures_last    mkt_signal_captures[]         @relation("signal_capture_last_audit")
 
   @@index([campaign_id], map: "idx_mkt_audits_campaign")
   @@index([campaign_id, platform], map: "idx_mkt_audits_platform")
+}
+
+/// Operator-extensible website host classification registry (migration 385).
+/// Active rows merge into the sync classifier cache; code constants are the floor.
+model mkt_host_class_registry {
+  id                     String   @id @db.VarChar(255)
+  host                   String   @unique @db.VarChar(255)
+  host_class             String   @db.VarChar(30)
+  active                 Boolean  @default(true)
+  notes                  String?
+  first_seen_campaign_id String?  @db.VarChar(255)
+  added_by               String?  @db.VarChar(255)
+  created_at             DateTime @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([active, host_class], map: "idx_host_class_registry_active")
+}
+
+/// Running inventory of detected audit signals (migration 384).
+/// Captured automatically at audit import. One row per (campaign_id, signal_code).
+/// Spec: docs/LocalBiz/SIGNAL_CAPTURE_INVENTORY_SPRINT_PLAN.md
+model mkt_signal_captures {
+  id                   String            @id @db.VarChar(255)
+  signal_code          String            @db.VarChar(120)
+  campaign_id          String            @db.VarChar(255)
+  audit_id             String?           @db.VarChar(255)
+  business_prospect_id String?           @db.VarChar(255)
+  source               String            @db.VarChar(20)
+  subject_url          String?
+  evidence             Json?
+  context_quality      String            @default("bare") @db.VarChar(20)
+  first_seen_at        DateTime          @default(now()) @db.Timestamptz(6)
+  last_seen_at         DateTime          @default(now()) @db.Timestamptz(6)
+  last_audit_id        String?           @db.VarChar(255)
+  audit_count          Int               @default(1)
+  status               String            @default("open") @db.VarChar(20)
+  acted_at             DateTime?         @db.Timestamptz(6)
+  acted_by             String?           @db.VarChar(255)
+  action_category      String?           @db.VarChar(40)
+  action_note          String?
+  created_at           DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime          @default(now()) @db.Timestamptz(6)
+  mkt_campaigns_list   mkt_campaigns_list @relation(fields: [campaign_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_signal_capture_campaign")
+  first_audit          mkt_audits_list?  @relation("signal_capture_first_audit", fields: [audit_id], references: [id], onUpdate: NoAction, map: "fk_signal_capture_audit")
+  last_audit           mkt_audits_list?  @relation("signal_capture_last_audit", fields: [last_audit_id], references: [id], onUpdate: NoAction, map: "fk_signal_capture_last_audit")
+
+  @@unique([campaign_id, signal_code], map: "uq_signal_capture_campaign_code")
+  @@index([business_prospect_id], map: "idx_signal_captures_prospect")
+  @@index([signal_code, status], map: "idx_signal_captures_code_status")
+  @@index([status, last_seen_at], map: "idx_signal_captures_status_seen")
 }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
@@ -3624,6 +3676,7 @@ model mkt_campaigns_list {
   mkt_prospect_queue_mkt_prospect_queue_processed_campaign_idTomkt_campaigns_list mkt_prospect_queue[]                 @relation("mkt_prospect_queue_processed_campaign_idTomkt_campaigns_list")
   mkt_prospect_queue_mkt_prospect_queue_source_campaign_idTomkt_campaigns_list    mkt_prospect_queue[]                 @relation("mkt_prospect_queue_source_campaign_idTomkt_campaigns_list")
   mkt_review_response_pipeline                                                    mkt_review_response_pipeline[]
+  mkt_signal_captures                                                             mkt_signal_captures[]
   mkt_stage_history_list                                                          mkt_stage_history_list[]
 
   @@index([seek_batch_id], map: "idx_mcl_seek_batch")

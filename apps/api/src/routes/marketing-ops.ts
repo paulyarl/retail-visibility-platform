@@ -193,6 +193,8 @@ import disputeIntakeService from '../services/DisputeIntakeService';
 import ReviewCascadeService from '../services/ReviewCascadeService';
 import MarketingPlaybookCatalogService from '../services/MarketingPlaybookCatalogService';
 import MarketingSignalRegistryService from '../services/MarketingSignalRegistryService';
+import { SignalCaptureService } from '../services/SignalCaptureService';
+import { HostClassRegistryService, HOST_CLASSES } from '../services/HostClassRegistryService';
 import PlaybookChecklistService from '../services/PlaybookChecklistService';
 import CampaignTriageService from '../services/CampaignTriageService';
 import { BusinessProspectService } from '../services/BusinessProspectService';
@@ -5943,6 +5945,118 @@ router.get('/signals/:id', async (req: any, res: Response) => {
     const signal = await MarketingSignalRegistryService.getSignal(req.params.id, getCtx(req));
     res.json({ success: true, data: signal });
   } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// ─── Signal capture inventory (migration 384) ────────────────────────────
+// Running inventory of detected signals captured automatically at audit
+// import. Operator workflow: acted checkbox + optional note + filterable
+// action category. Spec: docs/LocalBiz/SIGNAL_CAPTURE_INVENTORY_SPRINT_PLAN.md
+
+export const SIGNAL_ACTION_CATEGORIES = [
+  'outreach_sent',
+  'pitch_material',
+  'fix_in_progress',
+  'fix_verified',
+  'monitoring',
+  'not_actionable',
+  'other',
+] as const;
+
+const signalCaptureActionSchema = z.object({
+  acted: z.boolean(),
+  action_category: z.enum(SIGNAL_ACTION_CATEGORIES).nullable().optional(),
+  action_note: z.string().max(4000).nullable().optional(),
+});
+
+// ─── Host classification registry (migration 385) ────────────────────────
+// Operator-extensible builder/social host sets — newly discovered hosts are
+// registered as found and classify without a deploy.
+
+const hostRegisterSchema = z.object({
+  host: z.string().min(3).max(255),
+  host_class: z.enum(HOST_CLASSES),
+  notes: z.string().max(2000).nullable().optional(),
+  first_seen_campaign_id: z.string().max(255).nullable().optional(),
+});
+
+router.get('/host-registry', async (req: any, res: Response) => {
+  try {
+    const rows = await HostClassRegistryService.getInstance().listHosts(getCtx(req));
+    res.json({ success: true, data: rows });
+  } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+router.post('/host-registry', async (req: any, res: Response) => {
+  try {
+    const parsed = hostRegisterSchema.parse(req.body ?? {});
+    const row = await HostClassRegistryService.getInstance().registerHost({
+      host: parsed.host,
+      host_class: parsed.host_class,
+      notes: parsed.notes,
+      first_seen_campaign_id: parsed.first_seen_campaign_id,
+      added_by: req.user?.id ?? null,
+    }, getCtx(req));
+    res.status(201).json({ success: true, data: row });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'Validation failed', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+router.patch('/host-registry/:id', async (req: any, res: Response) => {
+  try {
+    const active = z.boolean().parse((req.body ?? {}).active);
+    const row = await HostClassRegistryService.getInstance().setActive(req.params.id, active, getCtx(req));
+    res.json({ success: true, data: row });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'Validation failed', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+router.get('/signal-captures', async (req: any, res: Response) => {
+  try {
+    const { rows, total } = await SignalCaptureService.getInstance().listCaptures({
+      signal_code: req.query.signal_code as string | undefined,
+      family: req.query.family as string | undefined,
+      status: req.query.status as string | undefined,
+      acted: req.query.acted as 'acted' | 'unacted' | undefined,
+      action_category: req.query.action_category as string | undefined,
+      business_prospect_id: req.query.business_prospect_id as string | undefined,
+      campaign_id: req.query.campaign_id as string | undefined,
+      context_quality: req.query.context_quality as string | undefined,
+      limit: req.query.limit ? Number(req.query.limit) : undefined,
+      offset: req.query.offset ? Number(req.query.offset) : undefined,
+    }, getCtx(req));
+    res.json({ success: true, data: rows, total });
+  } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+router.patch('/signal-captures/:id', async (req: any, res: Response) => {
+  try {
+    const parsed = signalCaptureActionSchema.parse(req.body ?? {});
+    const updated = await SignalCaptureService.getInstance().recordAction({
+      id: req.params.id,
+      acted: parsed.acted,
+      action_category: parsed.action_category,
+      action_note: parsed.action_note,
+      actorId: req.user?.id ?? null,
+    }, getCtx(req));
+    res.json({ success: true, data: updated });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'Validation failed', details: error.issues });
+    }
     handleServiceError(res, error, getCtx(req));
   }
 });

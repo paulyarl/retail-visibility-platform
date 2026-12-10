@@ -5535,6 +5535,106 @@ class MarketingOpsService extends AdminApiSingleton {
     return result.data?.data ?? result.data;
   }
 
+  // ─── Signal capture inventory (migration 384) ─────────────────────
+
+  async listSignalCaptures(filters?: {
+    signal_code?: string;
+    family?: string;
+    status?: string;
+    acted?: 'acted' | 'unacted';
+    action_category?: string;
+    business_prospect_id?: string;
+    campaign_id?: string;
+    context_quality?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<{ rows: SignalCaptureRow[]; total: number }> {
+    const params = new URLSearchParams();
+    if (filters?.signal_code) params.set('signal_code', filters.signal_code);
+    if (filters?.family) params.set('family', filters.family);
+    if (filters?.status) params.set('status', filters.status);
+    if (filters?.acted) params.set('acted', filters.acted);
+    if (filters?.action_category) params.set('action_category', filters.action_category);
+    if (filters?.business_prospect_id) params.set('business_prospect_id', filters.business_prospect_id);
+    if (filters?.campaign_id) params.set('campaign_id', filters.campaign_id);
+    if (filters?.context_quality) params.set('context_quality', filters.context_quality);
+    if (filters?.limit) params.set('limit', String(filters.limit));
+    if (filters?.offset) params.set('offset', String(filters.offset));
+    const query = params.toString();
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/signal-captures${query ? `?${query}` : ''}`,
+      { method: 'GET' },
+      undefined,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : result.error?.message || 'Failed to list signal captures');
+    }
+    return { rows: result.data?.data ?? [], total: result.data?.total ?? 0 };
+  }
+
+  async recordSignalCaptureAction(
+    id: string,
+    input: { acted: boolean; action_category?: string | null; action_note?: string | null },
+  ): Promise<SignalCaptureRow> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/signal-captures/${id}`,
+      { method: 'PATCH', body: JSON.stringify(input) },
+      undefined,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : result.error?.message || 'Failed to record signal action');
+    }
+    return result.data?.data ?? result.data;
+  }
+
+  // ─── Host classification registry (migration 385) ─────────────────────
+
+  async listHostRegistry(): Promise<HostRegistryRow[]> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/host-registry`,
+      { method: 'GET' },
+      undefined,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : result.error?.message || 'Failed to list host registry');
+    }
+    return result.data?.data ?? result.data;
+  }
+
+  async registerHost(input: {
+    host: string;
+    host_class: 'builder_subdomain' | 'social_platform';
+    notes?: string | null;
+    first_seen_campaign_id?: string | null;
+  }): Promise<HostRegistryRow> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/host-registry`,
+      { method: 'POST', body: JSON.stringify(input) },
+      undefined,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : result.error?.message || 'Failed to register host');
+    }
+    return result.data?.data ?? result.data;
+  }
+
+  async setHostRegistryActive(id: string, active: boolean): Promise<HostRegistryRow> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/host-registry/${id}`,
+      { method: 'PATCH', body: JSON.stringify({ active }) },
+      undefined,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : result.error?.message || 'Failed to update host registry entry');
+    }
+    return result.data?.data ?? result.data;
+  }
+
   async getTriage(campaignId: string): Promise<TriageResult | null> {
     const result = await this.makeDefaultRequest<any>(
       `${BASE_URL}/${campaignId}/triage`,
@@ -8451,6 +8551,96 @@ export interface SignalRegistryEntry {
   /** Declared fallback playbook when no playbook's rules match. */
   secondaryPlaybook?: string | null;
   isActive: boolean;
+}
+
+// ─── Signal capture inventory (migration 384) ────────────────────────────
+
+/** Operator action taxonomy — duplicated from the API route constant
+ *  (SIGNAL_ACTION_CATEGORIES in marketing-ops.ts); the API module isn't
+ *  importable from web. Keep in sync. */
+export const SIGNAL_ACTION_CATEGORIES = [
+  'outreach_sent',
+  'pitch_material',
+  'fix_in_progress',
+  'fix_verified',
+  'monitoring',
+  'not_actionable',
+  'other',
+] as const;
+export type SignalActionCategory = (typeof SIGNAL_ACTION_CATEGORIES)[number];
+
+export const SIGNAL_ACTION_CATEGORY_LABELS: Record<SignalActionCategory, string> = {
+  outreach_sent: 'Outreach sent',
+  pitch_material: 'Used in pitch',
+  fix_in_progress: 'Fix in progress',
+  fix_verified: 'Fix verified',
+  monitoring: 'Monitoring',
+  not_actionable: 'Not actionable',
+  other: 'Other',
+};
+
+export interface SignalCaptureEvidence {
+  narrative: string | null;
+  opportunity: string | null;
+  evidence_citation: string | null;
+  platforms: string[] | null;
+  mechanical: {
+    website_url?: string;
+    host_class?: string;
+    issue_texts?: string[];
+    conversion_opportunities?: string[];
+    checklist_evidence?: string;
+    review_metrics?: Record<string, unknown>;
+    negative_review_examples?: unknown[];
+    nap_excerpt?: Record<string, unknown>;
+    platform_excerpts?: Record<string, unknown>;
+    gap_descriptions?: string[];
+    market_opportunities?: string[];
+    outreach_evidence?: string[];
+    [key: string]: unknown;
+  };
+  context_quality: 'authored' | 'mechanical' | 'bare';
+}
+
+export interface HostRegistryRow {
+  id: string;
+  host: string;
+  host_class: 'builder_subdomain' | 'social_platform';
+  active: boolean;
+  notes: string | null;
+  first_seen_campaign_id: string | null;
+  added_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SignalCaptureRow {
+  id: string;
+  signal_code: string;
+  campaign_id: string;
+  audit_id: string | null;
+  business_prospect_id: string | null;
+  source: 'model_emitted' | 'derived';
+  subject_url: string | null;
+  evidence: SignalCaptureEvidence | null;
+  context_quality: 'authored' | 'mechanical' | 'bare';
+  first_seen_at: string;
+  last_seen_at: string;
+  last_audit_id: string | null;
+  audit_count: number;
+  status: 'open' | 'stale';
+  acted_at: string | null;
+  acted_by: string | null;
+  action_category: SignalActionCategory | null;
+  action_note: string | null;
+  mkt_campaigns_list?: {
+    id: string;
+    business_name: string | null;
+    city: string | null;
+    state: string | null;
+    category: string | null;
+    business_prospect_id: string | null;
+  } | null;
 }
 
 export interface DetectedSignal {

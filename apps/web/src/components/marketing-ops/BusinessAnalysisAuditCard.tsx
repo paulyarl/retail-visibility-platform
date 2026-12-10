@@ -401,7 +401,11 @@ export default function BusinessAnalysisAuditCard({ audit, campaignId, onSynced,
         {Array.isArray(d.detected_signals) && d.detected_signals.length > 0 && (
           <Section title={`Detected Signals (${d.detected_signals.length})`}>
             <div className="flex flex-wrap gap-1.5">
-              {d.detected_signals.map((code: string) => {
+              {d.detected_signals.map((entry: any) => {
+                // Entries may be bare strings or contract-upgrade objects
+                // ({code, narrative, …}) — migration 384 union schema.
+                const code: string = typeof entry === 'string' ? entry : entry?.code ?? '';
+                const narrative: string | null = typeof entry === 'object' && entry ? (entry.narrative ?? null) : null;
                 const family = code.split('_')[0];
                 const familyColors: Record<string, string> = {
                   RA: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
@@ -414,7 +418,7 @@ export default function BusinessAnalysisAuditCard({ audit, campaignId, onSynced,
                   <span
                     key={code}
                     className={`inline-block rounded px-2 py-0.5 text-[10px] font-mono font-medium ${familyColors[family] ?? 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'}`}
-                    title={code}
+                    title={narrative ? `${code} — ${narrative}` : code}
                   >
                     {code}
                   </span>

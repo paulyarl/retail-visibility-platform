@@ -29,6 +29,7 @@ import {
   IconSeedling,
   IconPackages,
   IconSearch,
+  IconAntenna,
 } from '@tabler/icons-react';
 
 /**
@@ -46,6 +47,7 @@ export const NAV_ITEMS = [
   { href: '/settings/admin/marketing-ops/campaigns', label: 'Campaigns', icon: IconTarget, emoji: '🎯' },
   { href: '/settings/admin/marketing-ops/recovery', label: 'Recovery', icon: IconShield, emoji: '🛡️' },
   { href: '/settings/admin/marketing-ops/playbooks', label: 'Playbooks', icon: IconBook, emoji: '📚' },
+  { href: '/settings/admin/marketing-ops/signals', label: 'Signal Inventory', icon: IconAntenna, emoji: '📡' },
   { href: '/settings/admin/marketing-ops/prompts', label: 'Prompts', icon: IconMessage, emoji: '💬' },
   { href: '/settings/admin/marketing-ops/intelligence-profiles', label: 'Intelligence Profiles', icon: IconBrain, emoji: '🧠' },
   { href: '/settings/admin/marketing-ops/bronze-catalog', label: 'Bronze Catalog', icon: IconMedal, emoji: '🥉' },

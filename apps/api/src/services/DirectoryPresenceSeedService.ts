@@ -47,6 +47,7 @@ import {
   extractCatIdSeoFields,
   discoveryProvenanceSameAsUrls,
   DISCLOSURE_SENTENCE,
+  DESCRIPTION_MAX,
   type SeedSeoPacket,
 } from './directory/SeedSeoComposer';
 import {
@@ -612,13 +613,17 @@ class DirectoryPresenceSeedService {
    *     intelligence_profile)
    *   - the listing carries a description with no provenance row at all
    *   - the stored copy is still literal template shape ("<name> is a|an …"
-   *     + the disclosure suffix, single-sentence body) even though an audit
-   *     lane stamped it — a real audit without a public_narrative leaves
-   *     template text behind. The body must be sentence-free: a
-   *     multi-sentence narrative that merely OPENS "X is a|an" is analyst
-   *     copy, not the template (observed 2026-12-07 — a cat-id narrative
-   *     starting "Kaura International Food Market is an African goods
-   *     store…" was swept in).
+   *     + the disclosure suffix, single-sentence body) even though a
+   *     non-narrative audit lane stamped it — a real audit without a
+   *     public_narrative leaves template text behind. The body must be
+   *     sentence-free AND no longer than the composer's maximum output:
+   *     clampDescription can cut a multi-sentence analyst narrative at its
+   *     first sentence, so sentence count alone is not proof (observed
+   *     2026-12-10 — His Grace's cat-id narrative was clamped to one long
+   *     sentence and swept in). Provenance rows written from
+   *     resolveDiscoveryDescription (category_identification /
+   *     business_analysis / discovery_scan) are analyst copy by construction
+   *     and are exempt from this shape fallback.
    *
    * Operator overrides (provenance override_by) and owner/retired seeds
    * (claimed/suppressed — the resharpen skips them anyway) are excluded.
@@ -649,14 +654,16 @@ class DirectoryPresenceSeedService {
             OR lower(left(dl.description, length(dl.business_name) + 7)) = lower(dl.business_name) || ' is an '
           )
           AND right(dl.description, $1::int) = $2
+          AND length(dl.description) <= $3::int
           AND position('. ' in left(dl.description, length(dl.description) - $1::int)) = 0
           AND position('! ' in left(dl.description, length(dl.description) - $1::int)) = 0
           AND position('? ' in left(dl.description, length(dl.description) - $1::int)) = 0
+          AND COALESCE(dfp.source_name, '') NOT IN ('category_identification', 'business_analysis', 'discovery_scan')
         )
       )`,
     ];
-    const params: any[] = [DISCLOSURE_SENTENCE.length, DISCLOSURE_SENTENCE];
-    let paramIdx = 3;
+    const params: any[] = [DISCLOSURE_SENTENCE.length, DISCLOSURE_SENTENCE, DESCRIPTION_MAX];
+    let paramIdx = 4;
 
     if (filters?.status) {
       conditions.push(`dps.status = $${paramIdx++}`);

@@ -65,6 +65,10 @@ export const BUILDER_SUBDOMAIN_HOSTS: readonly string[] = [
   'webnode.com',
   'myshopify.com',
   'bigcartel.com',
+  // UENI free hosted-storefront subdomains (*.ueniweb.com) — confirmed in the
+  // wild 2026-12-10 (his-grace-african-grocery-store.ueniweb.com). Absence
+  // meant WC_BUILDER_SUBDOMAIN was only ever model-emitted, never derived.
+  'ueniweb.com',
 ];
 
 // ─── Helpers ─────────────────────────────────────────────────────────────
@@ -93,16 +97,54 @@ function hostMatches(host: string, entries: readonly string[]): boolean {
   return entries.some((entry) => host === entry || host.endsWith(`.${entry}`));
 }
 
+// ─── Registry cache (migration 385) ──────────────────────────────────────
+//
+// The code constant sets above are the always-available fallback. Operators
+// register newly discovered hosts in `mkt_host_class_registry` (builder or
+// social hosts found in the wild — ueniweb.com was the motivating case:
+// WC_BUILDER_SUBDOMAIN was model-emitted but never derivable until the host
+// was registered). Active rows are merged into these module-level sets by
+// HostClassRegistryService.warmHostCache() — async callers warm before
+// extraction; the sync classifiers below never do IO.
+//
+// A DB-registered host can EXTEND the sets but never remove a code constant —
+// the fallback sets are the floor.
+
+const extraSocialHosts = new Set<string>();
+const extraBuilderHosts = new Set<string>();
+
+/** Merge active registry rows into the classification cache. Called by
+ *  HostClassRegistryService.warmHostCache / write paths. Replaces (not
+ *  appends to) the extras — deactivations take effect on next warm. */
+export function mergeHostRegistryCache(rows: Array<{ host: string; host_class: string }>): void {
+  extraSocialHosts.clear();
+  extraBuilderHosts.clear();
+  for (const row of rows) {
+    const host = (row.host ?? '').toLowerCase().trim();
+    if (!host) continue;
+    if (row.host_class === 'builder_subdomain') extraBuilderHosts.add(host);
+    else if (row.host_class === 'social_platform') extraSocialHosts.add(host);
+  }
+}
+
+/** Current effective host sets (constants ∪ registry cache) — exposed for tests. */
+export function effectiveSocialHosts(): string[] {
+  return [...SOCIAL_PLATFORM_HOSTS, ...extraSocialHosts];
+}
+export function effectiveBuilderHosts(): string[] {
+  return [...BUILDER_SUBDOMAIN_HOSTS, ...extraBuilderHosts];
+}
+
 /** True when the host is a social/messaging/profile platform. */
 export function isSocialPlatformHost(url: string | null | undefined): boolean {
   const host = hostnameOf(url);
-  return host !== null && hostMatches(host, SOCIAL_PLATFORM_HOSTS);
+  return host !== null && hostMatches(host, effectiveSocialHosts());
 }
 
 /** True when the host is a free builder subdomain. */
 export function isBuilderSubdomainHost(url: string | null | undefined): boolean {
   const host = hostnameOf(url);
-  return host !== null && hostMatches(host, BUILDER_SUBDOMAIN_HOSTS);
+  return host !== null && hostMatches(host, effectiveBuilderHosts());
 }
 
 /** Human-readable platform name for a third-party host (e.g. "Facebook"). */

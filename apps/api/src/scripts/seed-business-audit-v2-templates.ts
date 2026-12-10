@@ -1979,7 +1979,7 @@ function transformBusinessAuditV1(body: string): string {
 //     canonical_city/state/zip)
 // The .md asset is the source of truth — edit it and bump
 // DEFAULT_AUDIT_MARKER when the canonical body changes.
-const DEFAULT_AUDIT_MARKER = '<!-- seed-version: business-audit-default-2026-12-05-website-issues-strings-1 -->';
+const DEFAULT_AUDIT_MARKER = '<!-- seed-version: business-audit-default-2026-12-10-signal-entry-contract-1 -->';
 
 function transformSeedBusinessAudit(): string {
   const body = readFileSync(

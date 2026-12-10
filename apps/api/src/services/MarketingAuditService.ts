@@ -112,6 +112,28 @@ export class MarketingAuditService extends BaseService {
         }
       }
 
+      // Signal capture (migration 384) — writes the running inventory for any
+      // signal-bearing audit payload, not just business_analysis: repair
+      // audits and category-identification audits carry website/platform
+      // blocks too. Best-effort: a capture failure must not fail the import.
+      if (!isStubBusinessAnalysisAudit({ platform: input.platform, audit_data: input.auditData })) {
+        try {
+          const { SignalCaptureService } = await import('./SignalCaptureService.js');
+          await SignalCaptureService.getInstance().captureForAudit({
+            campaignId: input.campaignId,
+            auditId: id,
+            platform: input.platform,
+            auditData: input.auditData,
+          }, ctx);
+        } catch (err) {
+          logger.warn('Post-audit signal capture failed (best-effort)', ctx, {
+            error: (err as Error).message,
+            auditId: id,
+            campaignId: input.campaignId,
+          });
+        }
+      }
+
       return audit;
     } catch (error) {
       logger.error('Failed to create audit', ctx, { error: (error as Error).message, campaignId: input.campaignId });

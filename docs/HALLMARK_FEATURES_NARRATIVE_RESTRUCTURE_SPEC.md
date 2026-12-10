@@ -1,0 +1,1096 @@
+# Hallmark Features Narrative Restructure Spec
+
+**Status:** Draft — narrative and information-architecture proposal requiring approval before implementation  
+**Date:** 2026-12-10  
+**Scope:** Public marketing/information surfaces, especially the monolithic `/features` page  
+**Design context:** Hallmark platform redesign, Terrazzo direction, settled hero / slab navigation / bento grid / colophon footer  
+**Primary implementation target:** `apps/web/src/app/features/page.tsx` and the public routes it should delegate depth to
+
+---
+
+## 1. Purpose
+
+Restructure the platform's public capability story so it fits the Hallmark redesign as **one cohesive narrative system**, not a single accumulating features page.
+
+The current `/features` page is 3,138 lines and functions as several documents at once:
+
+1. platform promise and problem narrative;
+2. catalog onboarding and scanning proof;
+3. online-presence surface overview;
+4. trial and pricing;
+5. commerce/payment mechanics;
+6. multi-location organization model;
+7. market positioning, competitive moat, mission, capability matrix, and growth journey.
+
+Each of those statements is potentially true. The problem is that they are presented as one uninterrupted marketing scroll. That makes the sophisticated capability model harder to perceive, not easier.
+
+This spec breaks the monolith into focused public surfaces arranged around one causal model:
+
+> **Found → Claimed → Connected → Visible → Chosen → Measured**
+
+In merchant-facing language:
+
+1. **Found** — your business may already be listed from public information.
+2. **Claimed** — verify and correct the public record.
+3. **Connected** — connect your inventory or catalog once.
+4. **Visible** — choose where real products appear.
+5. **Chosen** — shoppers discover, inquire, reserve, buy, or pick up.
+6. **Measured** — visibility activity reports back as evidence of demand.
+
+Multi-location operation is treated as a horizontal **Scale** capability across the model, not as a seventh consumer-facing stage.
+
+---
+
+## 2. Constraints and truth sources
+
+### 2.1 Hallmark constraints
+
+This restructure must fit the approved Hallmark/Terrazzo direction rather than reopen visual design.
+
+- Use the platform-documented colors where they conflict with the generic Terrazzo palette.
+- Use the established type system: Syne for display, Onest for body, JetBrains Mono for specification/evidence details.
+- Prefer square corners, 2px ink rules, hard offsets, specification tables, and restrained ink bands.
+- No gradients as structural decoration, no generic rounded SaaS cards, no invented testimonial or metric blocks.
+- End public narrative pages with real artifacts where possible: a real listing, live storefront, directory record, product record, or surface map.
+- Maximum two ink bands per page.
+- Labels, captions, table heads, navigation items, and stage labels are sentence case or lower case, untracked. Do not introduce tracked-caps eyebrows or inert chips.
+- Diagrams are permitted only when they document a real system or real data and are named as diagrams; decorative drawn illustration is not a substitute for product evidence.
+- Do not hide essential long-form content inside collapsible `<details>` merely to manage page length. Move it to the correct surface instead.
+
+### 2.2 Copy-lock constraint
+
+The Hallmark implementation rule currently treats copy as verbatim-locked. This spec intentionally proposes **copy reorganization and selected copy replacement**. Therefore:
+
+- Pure extraction/migration of existing sections may happen verbatim as a first implementation slice.
+- The canonical narrative copy in §6 must be explicitly approved before replacing existing copy.
+- No pricing, tier, entitlement, legal, or factual claim may be rewritten as prose unless it remains traceable to the machine or operational source of truth.
+
+### 2.3 Capability and pricing truth
+
+`shared/tier-contract.json` remains the source of truth for:
+
+- tier keys and ordering;
+- display names;
+- pricing;
+- inheritance;
+- capability modules;
+- surface inventory.
+
+Public narrative may explain what those capabilities mean, but must not duplicate or override machine truth. Prices and tier names must render through the existing tier pricing/display utilities, not hand-typed strings.
+
+### 2.4 Existing route compatibility
+
+Existing public references must continue to work:
+
+- `/features#pricing` is referenced by `LandingHero`, `PublicFooter`, `FeaturesShowcase`, and `/solutions/clover-storefront`.
+- `/features#qr` is referenced by Pinterest campaign configuration in `apps/web/src/lib/pinterest/pinCampaigns.ts`.
+- `/directory/about` remains the provenance/trust explainer for listings assembled from public information.
+- `/solutions/*` pages are currently campaign-oriented landing pages, not canonical capability documentation. Do not treat them as the canonical feature-detail layer without a separate decision.
+
+---
+
+## 3. Narrative architecture
+
+### 3.1 Canonical model
+
+The platform's public truths should be organized as a causal chain:
+
+| Stage | Merchant meaning | Platform mechanism | Primary proof artifact |
+|---|---|---|---|
+| Found | “You may already be listed.” | Seeds assembled from public information | Directory/place listing |
+| Claimed | “Make the public record authoritative.” | Ownership verification, correction, provenance | Claimed/corrected listing state |
+| Connected | “Connect the real catalog once.” | POS/catalog/manual/barcode/CSV ingestion and normalization | Product/catalog record |
+| Visible | “Choose where products appear.” | Directory, Google surfaces, storefront, QR, domains | Live map, Google surface, storefront |
+| Chosen | “Turn discovery into action.” | Inquiry, reservation, deposit, payment, pickup | Shopper action or checkout artifact |
+| Measured | “See what visibility produced.” | Analytics, sync health, attribution, reporting | Visibility/reporting dashboard artifact |
+
+The model is not a replacement for the internal layer model. It is the public translation of it:
+
+| Public stage | Internal/platform concept |
+|---|---|
+| Found | seeding, directory presence, public evidence |
+| Claimed | claim flow, verification, owner correction |
+| Connected | catalog ingestion, POS integration, inventory sync |
+| Visible | Entry Presence triad, distribution surfaces, domains, Google/SWIS |
+| Chosen | commerce modes, fulfillment, payment, pickup |
+| Measured | analytics, attribution, sync health, operator visibility |
+| Scale | organization/multi-location inheritance and operations |
+
+### 3.2 Content hierarchy for every public surface
+
+Each surface should use the same order, at different depths:
+
+1. **Promise** — the outcome this surface supports.
+2. **System** — where it sits in Found → Claimed → Connected → Visible → Chosen → Measured.
+3. **Proof** — a real artifact or evidence, not an invented testimonial.
+4. **Choice** — what the merchant controls or selects.
+5. **Depth** — the specific capabilities underneath.
+6. **Action** — the next contextually correct step.
+
+The current page often jumps from promise directly into depth. The missing middle is system and proof.
+
+---
+
+## 4. UENI lessons and evidence imagery
+
+The UENI analysis is not merely competitive context. It exposes several merchant expectations and positioning risks that should shape the restructured public surfaces.
+
+This section is directional for platform copy and information architecture. It does **not** mean public pages should name UENI or use third-party screenshots by default. Direct competitor comparison is a separate legal/brand decision.
+
+### 4.1 UENI lessons translated into public-surface requirements
+
+| UENI lesson | Public-surface implication | Primary surface |
+|---|---|---|
+| Hosted-subdomain merchants are warm prospects, not weak prospects. | Do not lead with “you need a website.” Lead with “your existing effort can become visible, synchronized product truth.” | `/`, `/how-it-works`, `/features/visibility` |
+| UENI validates the done-for-you expectation. | Do not imply merchants must configure a complex visibility system themselves. Emphasize claim-first activation and any real assisted workflows that exist, without inventing concierge service. | `/how-it-works`, `/features/catalog`, claim flow |
+| A website artifact is not visibility infrastructure. | Contrast a static web page with synchronized business truth, product data, distribution, and measurement. | `/how-it-works`, `/why-visibleshelf` |
+| The platform can coexist before it displaces. | Acknowledge existing websites as usable evidence or destinations. The platform can sit beside them before replacing them. | `/features/visibility`, `/features/storefront` |
+| Google Business Profile is part of the visibility loop. | Present Google surfaces as part of claim → correction → catalog → distribution → measurement, not as a disconnected integration checkbox. | `/features/visibility` |
+| Recurring value needs a service/operations wrapper. | Show monitoring, repair, synchronization, and reporting only where those capabilities actually exist. Do not invent concierge or monthly-service promises. | Measured sections across detail pages |
+| Measurement and attribution are strategic requirements. | Every visibility surface should close the loop with what can honestly be measured. If measurement is not yet available, do not imply it is. | `/how-it-works`, `/features/visibility`, `/features/commerce` |
+| The defensible difference is retail/product truth. | Keep catalog, inventory, product structure, local assortment, and pickup/commerce context at the center of the story. | All feature detail pages |
+| Hosted subdomains reduce friction but are not full ownership. | Present platform/subdomain addresses as useful activation surfaces while preserving a clear custom-domain path. | `/features/storefront` |
+| Generic horizontal positioning is the trap. | VisibleShelf should sound retail-specific: shelves, products, inventory, nearby shoppers, pickup, counter action. | `/`, `/features`, all detail heroes |
+
+### 4.2 Copy posture implied by UENI
+
+The restructured copy should use an **“already online, but not yet visible”** lane where appropriate:
+
+> The merchant may already have a website, a hosted subdomain, a Google profile, or a catalog somewhere. The question is not whether an artifact exists. The question is whether accurate business and product truth is synchronized across the places nearby shoppers actually search, browse, and act.
+
+That posture avoids three weaker positions:
+
+- “You need a website” — often false or insulting;
+- “We are another website builder” — strategically weak;
+- “Replace everything you use” — high-friction and unnecessary.
+
+### 4.3 Actual screenshot imagery: value and rule
+
+Actual screenshots **do provide value** to the restructured copy surfaces because the platform's strongest advantage is that its model can be shown, not merely claimed. They make abstract transitions legible:
+
+- public information → listing;
+- unclaimed → claimed/corrected;
+- catalog/inventory → structured product record;
+- product truth → map/Google/storefront surface;
+- discovery → inquiry/reservation/purchase/pickup;
+- activity → reporting.
+
+However, screenshots only create trust when they are treated as **evidence artifacts**. A screenshot without source, state, date, caption, or a live-artifact link becomes decoration and can reproduce the same credibility problem as generic SaaS illustrations.
+
+### 4.4 Evidence-artifact standard
+
+Every screenshot used in the public narrative should carry machine-readable or editorial metadata:
+
+| Field | Requirement |
+|---|---|
+| `artifactType` | listing, evidence report, map, product record, storefront, checkout, report, dashboard, etc. |
+| `narrativeStage` | Found / Claimed / Connected / Visible / Chosen / Measured / Scale |
+| `sourceUrl` | live canonical URL when public, or authenticated-surface label when not |
+| `capturedAt` | capture date |
+| `state` | demo, approved merchant example, unclaimed public listing, claimed listing, authenticated preview |
+| `caption` | what the image proves, not marketing adjectives |
+| `alt` | accessible description of the meaningful content |
+| `sensitivity` | whether PII, private metrics, or merchant-confidential data required redaction |
+| `approval` | whether merchant approval is required and confirmed |
+
+Use real artifacts only when their state is represented honestly:
+
+- Do not use an unclaimed merchant as an implied endorsement or case study.
+- Prefer a platform-owned demo tenant or an approved merchant example for walkthrough sequences.
+- If using public listing imagery, make the unclaimed/provenance state visible rather than hiding it.
+- Redact private metrics, contact details, access tokens, internal notes, or personally identifying information.
+- Do not use third-party UENI screenshots on public marketing pages without a specific legal/brand decision.
+
+### 4.5 Screenshot roles by narrative stage
+
+| Stage | Best screenshot artifact | What it proves |
+|---|---|---|
+| Found | Public listing or seed evidence view | The business can already be found in the platform's public evidence layer |
+| Claimed | Claimed/corrected listing state or verification progress | Ownership and correction change the truth state |
+| Connected | Product/catalog record with source/freshness detail | Real assortment becomes reusable structured product truth |
+| Visible | Product map, Google surface, directory result, QR destination | Product truth reaches shopper-facing surfaces |
+| Storefront/address | Same store at platform path, subdomain, custom domain | Surface ownership and addressing flexibility |
+| Chosen | Inquiry, deposit, checkout, pickup, or order artifact | Discovery can become action |
+| Measured | Reporting/dashboard artifact | Visibility produces inspectable operational evidence |
+
+### 4.6 Screenshot usage by surface
+
+| Surface | Screenshot policy |
+|---|---|
+| `/` | One or two high-signal artifacts inside the bento grid; prefer live links or compact cropped proof panels over large image blocks |
+| `/how-it-works` | Best use of a sequence: ideally the same demo/approved business moving through the stages so the system reads as one causal story |
+| `/features` | Small proof thumbnails inside capability chapter cards; no screenshot wall |
+| `/features/catalog` | Product-record/catalog-ingestion artifact as the hero proof, plus one before/after crop if accurate |
+| `/features/visibility` | Map/directory/Google-surface proof; annotate the surface rather than relying on raw screenshots |
+| `/features/storefront` | Real storefront and three-address proof artifact |
+| `/features/commerce` | Shopper-action artifact only if it reflects current production behavior |
+| `/features/multi-location` | Organization/propagation diagram first; screenshots only where they clarify actual UI |
+| `/why-visibleshelf` | Diagrams and evidence tables are usually stronger than screenshots; use artifacts selectively as proof of network/system depth |
+
+### 4.7 Capture and maintenance rules
+
+- Prefer cropped product/UI evidence over full-browser chrome unless the browser context is essential.
+- Capture desktop and mobile variants only when layout meaningfully changes the evidence.
+- Compress images and provide meaningful `alt` text.
+- Store derivative marketing assets deliberately rather than ad hoc; a suitable target is `apps/web/public/images/marketing/evidence/`.
+- Maintain an evidence-artifact manifest near the narrative source, for example `apps/web/src/lib/marketing/evidence-artifacts.ts`, so captions, source URLs, state, and approval status stay attached to usage.
+- Treat screenshots as time-sensitive evidence. If the underlying UI or artifact changes materially, refresh or remove the image.
+- Never let screenshot production block the information-architecture migration. The first extraction slice can use existing live links and panels; evidence imagery can be upgraded in the proof pass.
+
+### 4.8 AI-generated illustrative flows
+
+AI-generated illustrative flows can add value, but their role is different from screenshots:
+
+- **Screenshots prove.**
+- **Illustrative flows explain.**
+- **Live artifacts let the visitor inspect the truth directly.**
+
+The best use is not decorative AI imagery. It is an AI-assisted, human-refined flow diagram that explains system causality which no single screenshot can capture:
+
+- dispersed public records resolving into one canonical listing;
+- claim and correction changing the listing's truth state;
+- catalog/POS/manual input normalizing into structured product records;
+- one catalog fanning out to directory, Google, storefront, QR, subdomain, and custom-domain surfaces;
+- shopper action feeding the measurement loop;
+- organization-level settings propagating across locations.
+
+#### Required posture
+
+Use **AI-assisted flow diagrams**, not raw AI-generated marketing art. AI may help storyboard or draft the composition, but final public assets should be rebuilt as clean SVG, HTML/CSS, or vector artwork in the Hallmark visual language.
+
+Final assets should therefore use:
+
+- ink linework and hard-edge geometry;
+- Terrazzo/platform colors;
+- Syne/Onest/JetBrains Mono typography where text is part of the asset;
+- square-corner panels and specification labels;
+- restrained annotation rather than glossy, painterly, or generic 3D AI styling.
+
+#### Where illustrative flows fit best
+
+| Surface | Recommended use |
+|---|---|
+| `/how-it-works` | Primary home for the six-stage causal flow; illustration can connect the stages before real artifacts prove them |
+| `/features/catalog` | Ingestion/normalization pipeline: POS/manual/barcode/CSV → structured catalog |
+| `/features/visibility` | Fan-out diagram: one product-truth record → directory/Google/storefront/QR/domain surfaces |
+| `/features/commerce` | Shopper-action flow: discovery → inquiry/reserve/pay → pickup/fulfillment → measurement |
+| `/features/multi-location` | Inheritance/propagation diagram for organization-scale operation |
+| `/` | Compact motif only; do not let illustration displace live proof in the bento grid |
+| `/why-visibleshelf` | System/network-effect diagrams are appropriate where claims are conceptual rather than artifact-specific |
+
+#### Prohibited uses
+
+AI illustration must not be used to create:
+
+- fake UI screenshots;
+- fake Google Search/Shopping/Maps results;
+- fake analytics, attribution, or performance numbers;
+- fake merchant endorsements, people, or testimonial imagery;
+- fake product photography presented as a real merchant catalog;
+- fabricated before/after outcomes;
+- visual proof that implies a capability exists when it does not.
+
+#### Pairing rule
+
+An illustrative flow should normally be paired with at least one real evidence artifact or live-artifact link in the same section:
+
+> illustration explains the system; evidence proves the system; the live link lets the visitor inspect it.
+
+If the flow simplifies system behavior, label it as **Illustrative flow** in the caption or adjacent metadata. Do not present it as a literal UI capture.
+
+#### Production workflow
+
+1. Storyboard the narrative transition in text first.
+2. Use AI only for composition exploration or draft visual ideation.
+3. Rebuild the approved composition as maintainable SVG/HTML/CSS/vector artwork.
+4. Fact-check every label against capability and tier truth.
+5. Add accessible text equivalents; do not bake essential meaning into image-only text where avoidable.
+6. Compress/version the final asset and record it in the evidence/artifact manifest if it is reused across pages.
+
+---
+
+## 5. Target information architecture
+
+### 5.1 Route map
+
+| Route | Role | Narrative stage |
+|---|---|---|
+| `/` | Compressed narrative and live proof | Whole model |
+| `/how-it-works` | Canonical explanation of the visibility system | Whole model |
+| `/features` | Capability atlas, pricing entry point, matrix index | Whole model, decision support |
+| `/features/catalog` | Catalog/inventory ingestion and normalization | Connected |
+| `/features/visibility` | Directory, Google, QR, and discovery distribution | Visible |
+| `/features/storefront` | Hosted storefront, product pages, addressing/domains | Visible |
+| `/features/commerce` | Shopper action, deposit/full payment, fulfillment | Chosen |
+| `/features/multi-location` | Chains, organizations, inheritance, propagation, chain pricing | Scale |
+| `/why-visibleshelf` | Positioning, moat, market rationale, platform principles | Proof/positioning |
+| `/directory/about` | Provenance, public-information seeding, correction/removal trust boundaries | Found/Claimed |
+| `/place/*` and seed reports | Stateful live instances of the model | Found/Claimed/Connected/Visible |
+
+### 5.2 Why `/how-it-works` is needed
+
+`/directory/about` already explains seeding and public-information provenance, but it is intentionally directory-centric. It should not become the platform-level capability explainer.
+
+`/features` should be a capability atlas and decision surface. It should not carry the entire causal narrative either.
+
+Therefore `/how-it-works` becomes the canonical public explanation of the system. `/` compresses it; `/features` indexes it; detail pages prove it.
+
+### 5.3 Pricing remains at `/features#pricing` initially
+
+Do not introduce a separate `/pricing` route in the first implementation slice. Too many existing public links depend on `/features#pricing`, and hash fragments cannot be redirected server-side.
+
+The pricing section should be narrowed and made canonical at `/features#pricing`:
+
+- use the existing `FeaturesShowcase`/tier-contract-driven display as the public tier ladder;
+- remove duplicated bespoke pricing-card content that drifts from the fixture;
+- retain trial facts and chain-pricing summaries only where they are current;
+- move detailed chain pricing mechanics to `/features/multi-location`.
+
+A future `/pricing` route can be considered after the information architecture stabilizes, but it is out of scope for this spec.
+
+---
+
+## 6. Canonical narrative copy proposal
+
+The following copy is **approval-required** and should be treated as the canonical narrative source once accepted.
+
+### 6.1 Compressed version for `/`
+
+> **Found from public evidence. Claimed by you. Connected to your real inventory. Visible where nearby shoppers search. Chosen at your counter. Measured as demand.**
+
+Supporting paragraph:
+
+> Your shelf already has a public trail. VisibleShelf assembles public business information into a listing you can claim. Verify the details, connect your catalog once, and choose where real products appear — in the directory, on Google, on a hosted storefront, or on your own address. When shoppers act, you can see what visibility is producing.
+
+### 6.2 Canonical version for `/how-it-works`
+
+> **Local retail visibility starts before a merchant signs up.**  
+> VisibleShelf assembles what is publicly known about a business into a free listing. The owner can claim that listing, correct the record, and connect the real catalog. From there, the same product truth can appear in the directory, on Google surfaces, on a hosted storefront, or on the merchant's own address. Shopper discovery can become a call, visit, inquiry, reservation, purchase, or pickup — and the platform closes the loop by measuring what visibility produced.
+
+### 6.3 Terminology rules
+
+| Prefer publicly | Use carefully/internal-first | Avoid as leading copy |
+|---|---|---|
+| listing assembled from public information | seed | seed as unexplained merchant-facing jargon |
+| Google Search, Shopping, Maps, or Google surfaces | SWIS as technical/internal label | leading with “Google SWIS” |
+| catalog | inventory sync when POS freshness is the point | catalog/inventory/POS used interchangeably |
+| surface | distribution channel/capability surface | internal capability-key phrasing |
+| visibility system | capability architecture | module/veto/inheritance language |
+| owner-verified or claimed | verified, where verification state is exact | implying endorsement before claim |
+
+---
+
+## 7. `/` homepage fit in the Hallmark layout
+
+The Hallmark homepage anatomy is already defined as **Bento Grid · settled hero · slab nav · colophon footer**. This spec does not redesign the page. It assigns narrative jobs to the existing slots.
+
+### 7.1 Homepage order
+
+1. **Settled hero** — the compressed promise and primary actions:
+   - Find your page.
+   - See a live storefront.
+2. **Narrative spine band** — the six-stage model in one compact specification rail.
+3. **Problem/context tile** — stocked shelves are invisible when product truth is not structured or distributed.
+4. **Live directory proof tile** — real listings, real count, map/place entry.
+5. **Evidence/provenance tile** — “how we found this business” pattern, linking to `/directory/about` or a real seed report.
+6. **Connected catalog tile** — connect once; catalog becomes reusable product truth.
+7. **Surface ownership tile** — the existing “One store, three addresses” demonstration.
+8. **Surface choice/tier tile** — compressed Entry Presence triad and growth path.
+9. **Support/help tile** — assistance without inventing a service package.
+10. **Terminal artifact** — per the approved Hallmark swap, end with a real listing/storefront record rather than a code sample.
+11. **Colophon footer** — navigation, provenance/trust links, legal/support.
+
+### 7.2 Homepage rule
+
+The homepage should not attempt to explain every feature. Its job is to make the model legible in under a minute and route the visitor to the correct depth surface:
+
+- merchant does not know platform → `/how-it-works`;
+- merchant wants proof → `/directory` or `/why-visibleshelf`;
+- merchant wants capability detail → `/features` chapter cards;
+- merchant wants cost/packaging → `/features#pricing`;
+- merchant may already be listed → `/directory` / claim path.
+
+---
+
+## 8. `/how-it-works` page spec
+
+### 8.1 Role
+
+Canonical public explanation of the system. This page answers:
+
+> What is VisibleShelf, how does a business move through it, and why is a listing not the same thing as visibility?
+
+### 8.2 Section order
+
+1. **Settled hero**
+   - Stage chip: `SYSTEM`
+   - Headline proposal: **Found. Claimed. Connected. Visible. Chosen.**
+   - Subcopy: canonical copy from §6.2.
+   - CTAs: **Find your page** and **Browse the directory**.
+
+2. **The invisible-shelf problem**
+   - Compressed version of the current problem/solution story.
+   - Use two specification panels: fragmented public presence vs synchronized visibility system.
+   - Do not reuse inflated savings/performance claims unless independently evidenced.
+
+3. **The six-stage system rail**
+   - One row or grid cell per stage.
+   - Each cell contains:
+     - merchant meaning;
+     - platform mechanism;
+     - proof artifact type;
+     - one contextual link.
+
+4. **Evidence and ownership**
+   - Explain public-information listing, provenance, correction, and claim boundaries.
+   - Link to `/directory/about` for the deeper trust document.
+
+5. **Catalog becomes product truth**
+   - Explain POS/manual/barcode/CSV ingestion at the system level.
+   - Link to `/features/catalog`.
+
+6. **Surface map**
+   - Directory, Google, hosted storefront, subdomain, custom domain.
+   - Reuse the “same store, three addresses” concept.
+   - Link to `/features/visibility` and `/features/storefront`.
+
+7. **From discovery to action**
+   - Explain inquiry, reservation, deposit, payment, pickup as shopper outcomes.
+   - Link to `/features/commerce`.
+
+8. **Measurement loop**
+   - Explain what the platform reports back without inventing analytics capabilities.
+   - Link to relevant live/authenticated surfaces only where appropriate.
+
+9. **CTA / real artifact ending**
+   - Use a real listing or storefront record as the closing artifact.
+
+### 8.3 Explicit exclusions
+
+`/how-it-works` must not contain:
+
+- full pricing cards;
+- the full capability matrix;
+- chain pricing;
+- detailed holding-fee distribution;
+- market-moat analysis;
+- long onboarding comparisons.
+
+Those belong in the focused surfaces below.
+
+---
+
+## 9. `/features` hub spec
+
+### 9.1 Role
+
+`/features` becomes a **capability atlas**, not a scrolling repository of every argument the platform has ever needed.
+
+It should help a merchant answer:
+
+1. What capability areas exist?
+2. Which narrative stage do they support?
+3. Which surface or tier opens them?
+4. Where do I go for depth?
+
+### 9.2 Target section order
+
+1. **Settled hero**
+   - Outcome-led headline.
+   - Compact system sentence.
+   - Primary CTA: **Find your page**.
+   - Secondary CTA: **Compare surfaces** or jump to `#pricing`.
+
+2. **Narrative spine**
+   - Compact six-stage rail.
+   - Each stage links to the relevant detail page or proof surface.
+
+3. **Capability chapters bento**
+   - Connected Catalog → `/features/catalog`
+   - Local Visibility → `/features/visibility`
+   - Storefront & Addresses → `/features/storefront`
+   - Commerce & Pickup → `/features/commerce`
+   - Multi-location Scale → `/features/multi-location`
+   - Measurement & Operations → distributed links to relevant authenticated/live surfaces
+
+4. **Surface picker / Entry Presence triad**
+   - Use the shared `FeaturesShowcase` logic where possible.
+   - Preserve the principle that the triad is a peer-mode picker, not a simple ladder.
+
+5. **Pricing at `#pricing`**
+   - Keep the anchor.
+   - Use tier-contract-driven pricing/display names.
+   - Keep trial facts concise and current.
+   - Remove duplicated pricing-card implementations that can drift.
+
+6. **Capability matrix index**
+   - Keep the matrix as proof of depth, but make it subordinate to the narrative.
+   - It should be filterable or grouped by:
+     - journey stage;
+     - surface;
+     - tier;
+     - integration;
+     - merchant outcome.
+   - If full interactivity is out of scope for the first slice, render a compact grouped table and link to detail pages.
+
+7. **Growth journey**
+   - Retain a compressed version only.
+   - It should reinforce movement from free listing → claimed record → connected catalog → surface selection → commerce/scale.
+
+8. **CTA**
+   - Find your page.
+   - See a live storefront.
+   - Contact support.
+
+### 9.3 Content budget
+
+The finished `/features` hub should have no more than eight primary sections plus CTA. It should not contain the full long-form versions of:
+
+- catalog onboarding comparisons;
+- commitment-commerce mechanics;
+- multi-location inheritance mechanics;
+- competitive/moat analysis;
+- detailed payment-path flows.
+
+Those move to detail pages.
+
+---
+
+## 10. Feature detail pages
+
+All feature detail pages should share one Hallmark-compatible template:
+
+1. slab breadcrumb/subnav;
+2. stage chip (`CONNECTED`, `VISIBLE`, `CHOSEN`, or `SCALE`);
+3. settled hero with merchant outcome;
+4. proof artifact or before/after contrast;
+5. concise “how it works” sequence;
+6. specification table;
+7. fit/prerequisites;
+8. related surfaces;
+9. contextual CTA.
+
+No detail page should be a miniature version of the old monolith.
+
+### 10.1 `/features/catalog` — Connected
+
+#### Purpose
+
+Explain how a real-world assortment becomes structured product truth.
+
+#### Content moved here
+
+From current `features/page.tsx`:
+
+- Quick Start Wizard + Product Scanning integration callout, approximately lines 815–1024;
+- “A faster way to build your first catalog,” approximately lines 1097–1211;
+- rich product data / SKU scanning comparison, approximately lines 1212–1378;
+- real-time inventory intelligence portions, approximately lines 1379–1423.
+
+#### Required sections
+
+1. Hero: connect inventory once.
+2. Input methods:
+   - POS/catalog integration where supported;
+   - barcode scanning;
+   - CSV import;
+   - manual or quick-start entry.
+3. Normalization/enrichment sequence.
+4. Product-record proof artifact.
+5. Freshness and source-of-truth rules.
+6. Specification table:
+   - input;
+   - output;
+   - freshness;
+   - operational requirement;
+   - relevant capability/tier.
+7. Related links:
+   - `/features/visibility`
+   - `/features/storefront`
+
+#### Copy rule
+
+Lead with “catalog” and “inventory truth.” Mention Clover/Square/POS as implementation details, not as the headline unless the integration is the page's specific subject.
+
+### 10.2 `/features/visibility` — Visible distribution
+
+#### Purpose
+
+Explain where verified business and product truth can appear when shoppers are searching or browsing.
+
+#### Content moved here
+
+From current `features/page.tsx`:
+
+- Google Integration Suite card, approximately lines 1049–1063;
+- QR Code Marketing, approximately lines 1064–1078;
+- relevant portions of Performance Analytics, approximately lines 1079–1096;
+- Google/SWIS references currently scattered through feature-grid and market-positioning sections.
+
+#### Required sections
+
+1. Hero: put real products where nearby shoppers search.
+2. Surface grid:
+   - directory/map;
+   - Google Business Profile/Search/Maps/Shopping surfaces where supported;
+   - QR/offline-to-online entry;
+   - structured data/search readiness.
+3. Mechanism sequence:
+   - verified business truth;
+   - connected catalog;
+   - surface-specific publication/sync;
+   - measurement.
+4. Proof artifact: live directory/map or real surface example.
+5. Measurement summary: clicks/calls/directions/product discovery where actually instrumented.
+6. Specification table by surface:
+   - shopper behavior;
+   - merchant prerequisite;
+   - platform mechanism;
+   - reporting signal.
+7. Related links:
+   - `/features/catalog`
+   - `/features/storefront`
+   - `/features#pricing`
+
+#### Copy rule
+
+Use “Google Search, Shopping, and Maps” before “SWIS.” SWIS may appear as a parenthetical technical label or capability key, but should not lead merchant-facing copy.
+
+### 10.3 `/features/storefront` — Visible owned surface
+
+#### Purpose
+
+Explain the storefront as an owned/browseable product surface, not merely another website builder output.
+
+#### Content moved here
+
+From current `features/page.tsx`:
+
+- Complete Storefront card, approximately lines 1034–1048;
+- “What Your Customers See on Your Storefront,” approximately lines 1321–1378;
+- relevant storefront/address content currently represented by `StorefrontDemoPanel` on the homepage.
+
+#### Required sections
+
+1. Hero: a storefront built from real product truth.
+2. Storefront browsing proof artifact.
+3. Product page anatomy.
+4. Address model:
+   - platform path;
+   - platform subdomain;
+   - custom domain.
+5. Branding/catalog controls.
+6. Relationship to directory and Google surfaces.
+7. Specification table:
+   - surface;
+   - address;
+   - merchant control;
+   - capability requirement;
+   - best use.
+8. CTA: see a live storefront.
+
+#### Positioning rule
+
+Do not position this as a generic website builder. The differentiator is that the storefront is rendered from structured catalog/business truth and participates in the larger visibility system.
+
+### 10.4 `/features/commerce` — Chosen
+
+#### Purpose
+
+Explain how discovery becomes action: inquiry, reservation, deposit, payment, pickup, or fulfillment.
+
+#### Content moved here
+
+From current `features/page.tsx`:
+
+- Commitment Commerce model, approximately lines 1860–2110;
+- payment path choice / shopper decision journey, approximately lines 2927–3110;
+- relevant commerce portions of the generic feature grid.
+
+#### Required sections
+
+1. Hero: turn product discovery into counter action.
+2. Shopper-action sequence.
+3. Commitment/deposit path.
+4. Full-payment/professional-commerce path.
+5. Pickup/BOPIS/fulfillment logic.
+6. Fee/holding-fee explanation, retained only if current and legally/factually reviewed.
+7. Comparison table:
+   - shopper action;
+   - retailer risk/control;
+   - payment timing;
+   - fulfillment expectation;
+   - capability requirement.
+8. Measurement loop.
+9. CTA: choose a commerce surface or contact support.
+
+#### Copy rule
+
+This page must distinguish commerce mechanics from visibility mechanics. A merchant should understand that visibility can exist before full commerce, and commerce can be added when catalog/operations justify it.
+
+### 10.5 `/features/multi-location` — Scale
+
+#### Purpose
+
+Explain organization accounts, chain operation, inheritance, upgrades, propagation, and multi-location shopper experience.
+
+#### Content moved here
+
+From current `features/page.tsx`:
+
+- `ChainPropagationCallout`, approximately line 1425;
+- chain pricing section, approximately lines 1666–1859;
+- multi-location and organization model, approximately lines 2111–2475.
+
+#### Required sections
+
+1. Hero: operate many locations without copying work store by store.
+2. Individual location vs organization account.
+3. Inheritance and upgrade model.
+4. Propagation types.
+5. Multi-location shopper experience.
+6. Chain pricing.
+7. Governance/control specification table.
+8. CTA for chain/organization contact or signup path.
+
+#### Copy rule
+
+This is a Scale surface. Do not let it dominate the main features hub; most independent single-location merchants do not need this depth first.
+
+---
+
+## 11. `/why-visibleshelf` page spec
+
+### 11.1 Role
+
+This page carries positioning and proof that are currently buried near the bottom of `/features`:
+
+- the four barriers local stores face;
+- why the position is hard to copy;
+- network effects;
+- market positioning;
+- platform principles / North Star.
+
+### 11.2 Content moved here
+
+From current `features/page.tsx`:
+
+- competitive positioning and market moat, approximately lines 2476–2795;
+- platform North Star, approximately lines 2796–2863.
+
+### 11.3 Required sections
+
+1. Hero: why local retail visibility is hard.
+2. Four barriers specification grid.
+3. Why the system is hard to copy.
+4. Network effects loop, using only supportable claims.
+5. Market gap / middle-market positioning.
+6. Platform principles.
+7. Real proof artifact ending.
+8. Links to `/how-it-works`, `/directory`, and `/features`.
+
+### 11.4 Claims rule
+
+This page is high-risk for unsupported claims. Every assertion must be either:
+
+- directly evidenced by a real artifact;
+- framed clearly as platform thesis;
+- or removed.
+
+No invented market sizes, savings, retailer counts, performance lifts, or exclusivity claims.
+
+---
+
+## 12. Current `/features` extraction map
+
+The following table is the authoritative breakup map for the existing monolith. Line numbers refer to the current `apps/web/src/app/features/page.tsx` and may drift; section comments/headings are the durable identifiers.
+
+| Current section / line range | Destination | Treatment |
+|---|---|---|
+| Hero, lines ~659–686 | `/features` hero + `/how-it-works` hero | Compress; do not duplicate long form |
+| Problem/Solution story, ~687–809 | `/how-it-works` | Compress into system contrast |
+| `FeaturesShowcase` WOW section, ~810–814 | `/features` surface picker / pricing context | Keep shared component; reposition lower if needed |
+| Quick Start + Scanning Integration, ~815–1024 | `/features/catalog` | Move as primary content |
+| Complete Online Presence Solution, ~1025–1096 | Split | Storefront → `/features/storefront`; Google/QR/analytics → `/features/visibility` or measured summary |
+| Faster first catalog, ~1097–1211 | `/features/catalog` | Move |
+| Rich product data / SKU intelligence, ~1212–1378 | `/features/catalog` + `/features/storefront` | Split data creation vs customer-facing rendering |
+| Analytics dashboard highlight, ~1379–1423 | `/features/catalog` or measurement sections | Use only if real/current |
+| `ChainPropagationCallout`, ~1424–1427 | `/features/multi-location` | Move |
+| Generic features grid, ~1428–1474 | Decompose | Assign each card to a detail page; do not recreate as one undifferentiated grid |
+| 14-day trial, ~1475–1559 | `/features#pricing` | Keep concise and current |
+| Pricing section, ~1560–1665 | `/features#pricing` | Keep but consolidate around fixture-driven tier display |
+| Chain pricing, ~1666–1859 | `/features/multi-location` | Move |
+| Commitment Commerce, ~1860–2110 | `/features/commerce` | Move |
+| Multi-location/org model, ~2111–2475 | `/features/multi-location` | Move |
+| Competitive positioning/moat, ~2476–2795 | `/why-visibleshelf` | Move and fact-check |
+| Platform North Star, ~2796–2863 | `/why-visibleshelf` | Move |
+| Capability matrix, ~2864–2926 | `/features` | Keep as grouped/filterable reference, not dominant wall |
+| Payment path choice, ~2927–3110 | `/features/commerce` | Move |
+| Final CTA, ~3111–3138 | Shared page-ending CTA pattern | Adapt per page |
+
+---
+
+## 13. Navigation and footer fit
+
+### 13.1 Slab navigation
+
+Recommended primary public navigation order:
+
+1. Directory
+2. How it works
+3. Features
+4. Pricing (`/features#pricing`)
+5. Support
+
+“Demo” should not occupy primary navigation if it is a proof artifact; it can be surfaced contextually as **See a live storefront**.
+
+### 13.2 Feature subnavigation
+
+`/features` and all child feature pages should share a compact slab-style subnav:
+
+- Overview (`/features`)
+- Catalog (`/features/catalog`)
+- Visibility (`/features/visibility`)
+- Storefront (`/features/storefront`)
+- Commerce (`/features/commerce`)
+- Multi-location (`/features/multi-location`)
+
+The active item should be visually unambiguous. On mobile this can become a horizontal scroll strip; it should not become a hidden select unless space requires it.
+
+### 13.3 Footer/colophon
+
+The colophon footer should expose the narrative architecture rather than only “Features” and “Pricing”:
+
+- How it works
+- Features
+- Catalog
+- Visibility
+- Storefront
+- Commerce
+- Multi-location
+- Directory provenance (`/directory/about`)
+- Why VisibleShelf
+
+Avoid overwhelming the footer; group these under Product/Platform rather than printing every link at equal visual weight.
+
+---
+
+## 14. Anchor and campaign compatibility
+
+### 14.1 Required anchors
+
+- `/features#pricing` must continue to resolve to the pricing section.
+- `/features#qr` must continue to resolve to meaningful QR content.
+
+### 14.2 QR compatibility plan
+
+Because QR detail moves to `/features/visibility`, `/features` should retain a compact QR capability card or anchor target at `#qr` that links to `/features/visibility#qr`.
+
+After the new page exists, update `apps/web/src/lib/pinterest/pinCampaigns.ts` so new campaign traffic lands directly on `/features/visibility#qr`. Do not remove the legacy `/features#qr` anchor immediately; older campaign URLs may already be circulating.
+
+### 14.3 Pricing compatibility plan
+
+Pricing stays on `/features#pricing` in this slice. Any future `/pricing` route must include a deliberate client-side or content-level compatibility path for existing hash links.
+
+---
+
+## 15. Component and content architecture
+
+### 15.1 Canonical narrative source
+
+Create a web-local narrative module, for example:
+
+`apps/web/src/lib/marketing/visibility-model.ts`
+
+It should define:
+
+- stage keys and labels;
+- merchant-facing descriptions;
+- proof artifact types;
+- route/CTA mappings;
+- surface groupings.
+
+This file is narrative glue only. It must not duplicate prices, tier entitlements, or capability keys beyond references to canonical truth.
+
+### 15.2 Shared components
+
+Recommended components:
+
+- `VisibilityJourneyRail` — the six-stage model in compact form.
+- `FeatureChapterGrid` — bento-style capability index on `/features`.
+- `FeatureDetailLayout` — shared detail-page frame.
+- `SpecificationTable` — Hallmark-compatible factual tables.
+- `ProofArtifactPanel` — real artifact framing for listings/storefronts/product records.
+- `FeatureSubnav` — child-page navigation.
+- `SurfaceMap` — directory/Google/storefront/address relationship map.
+
+Do not build a large abstraction before the first two pages need it. Extract shared pieces only when duplication is real.
+
+### 15.3 Existing components to reuse
+
+- `FeaturesShowcase` — canonical tier/surface ladder behavior where appropriate.
+- `StorefrontDemoPanel` — real three-address proof.
+- `CapabilityMatrix` or the existing shared capability-matrix component — retain as reference infrastructure.
+- `ChainPropagationCallout` — move to multi-location detail context.
+
+---
+
+## 16. Implementation slices
+
+### Slice 1 — extraction without copy rewriting
+
+1. Create route skeletons for:
+   - `/how-it-works`
+   - `/features/catalog`
+   - `/features/visibility`
+   - `/features/storefront`
+   - `/features/commerce`
+   - `/features/multi-location`
+   - `/why-visibleshelf`
+2. Move existing sections verbatim into the correct destinations using the extraction map in §12.
+3. Leave `/features` temporarily summarizing/linking to moved sections.
+4. Preserve `#pricing` and `#qr` compatibility.
+5. Verify no content is lost.
+
+This slice is mechanical and should not be blocked on final narrative copy approval.
+
+### Slice 2 — Hallmark composition
+
+1. Apply the shared detail-page template.
+2. Convert cards/tables/panels to the Terrazzo/platform visual language.
+3. Remove gradients, rounded SaaS-card styling, and placeholder imagery in the migrated surfaces.
+4. Add feature subnav and breadcrumbs.
+5. Compose `/features` as the capability atlas.
+
+### Slice 3 — narrative copy pass
+
+1. Apply the approved canonical narrative copy from §6.
+2. Replace internal-first terminology where it leaks outward.
+3. Compress duplicated explanations.
+4. Ensure each page has exactly one narrative job.
+
+### Slice 4 — proof and measurement pass
+
+1. Replace placeholders or generic illustrations with real artifacts.
+2. Attach existing live proof surfaces contextually.
+3. Remove unsupported claims.
+4. Confirm analytics/measurement copy matches actual instrumentation.
+
+### Slice 5 — navigation, SEO, and cleanup
+
+1. Update slab nav and footer/colophon links.
+2. Add unique metadata for each route.
+3. Update sitemap generation if static public routes are enumerated.
+4. Update Pinterest campaign destination for QR after compatibility is in place.
+5. Remove dead code and unused imports/data arrays from the old features monolith.
+
+---
+
+## 17. Acceptance criteria
+
+### 17.1 Information architecture
+
+- `/features` no longer carries the full catalog-onboarding, commerce-mechanics, multi-location, and market-moat essays.
+- Every long-form section exists in exactly one canonical destination.
+- Cross-references are summaries with links, not duplicated full sections.
+- `/how-it-works` explains the whole model without becoming a pricing or matrix page.
+- `/directory/about` remains the provenance/trust document rather than absorbing platform-wide scope.
+
+### 17.2 Narrative
+
+- A first-time visitor can repeat the model after reading the first screen or first system band.
+- Feature depth is grouped under Found/Claimed/Connected/Visible/Chosen/Measured or a clearly labeled Scale surface.
+- Merchant-facing language leads; internal capability language is supporting detail.
+- No copy implies owner endorsement before claim.
+
+### 17.3 Hallmark/Terrazzo fit
+
+- Pages use settled heroes, slab navigation/subnavigation, specification tables, square-corner panels, hard offsets, and colophon-style endings.
+- No structural gradients or generic rounded SaaS cards remain in migrated sections.
+- No more than two ink bands per page.
+- Real artifacts replace abstract feature illustrations wherever available.
+
+### 17.4 Truth and compatibility
+
+- `/features#pricing` works.
+- `/features#qr` works.
+- Tier names and prices match the fixture-driven display utilities.
+- No unsupported metrics, savings claims, exclusivity claims, or invented proof are introduced.
+- Existing campaign links do not regress.
+
+### 17.5 SEO and accessibility
+
+- Each new route has a unique title and description.
+- Heading hierarchy is coherent (`h1` once per page, logical `h2`/`h3` ordering).
+- Subnav is keyboard accessible.
+- Tables are readable on mobile or have a responsive specification-card equivalent.
+
+---
+
+## 18. Verification contract
+
+Run the narrow checks first, then broader checks before merge/deploy:
+
+1. `pnpm checkweb`
+2. Relevant web tests, at minimum existing `FeaturesShowcase` tests and any new route/content tests:
+   - `cd apps/web && npx vitest run src/components/FeaturesShowcase.test.ts`
+3. Hallmark render verification:
+   - `npx sloplint --render` or the current Hallmark verification command documented for the redesign workflow.
+4. Visual verification at desktop and mobile widths for:
+   - `/`
+   - `/how-it-works`
+   - `/features`
+   - `/features/catalog`
+   - `/features/visibility`
+   - `/features/storefront`
+   - `/features/commerce`
+   - `/features/multi-location`
+   - `/why-visibleshelf`
+5. Anchor verification:
+   - `/features#pricing`
+   - `/features#qr`
+   - `/features/visibility#qr` after migration
+6. Before deploy, full build per project rules:
+   - `pnpm build`
+
+---
+
+## 19. Explicit non-goals
+
+This spec does not authorize:
+
+- repricing tiers;
+- changing capability entitlements;
+- changing claim or verification behavior;
+- replacing the tier contract;
+- removing `/directory/about`;
+- converting `/solutions/*` campaign pages into canonical feature pages;
+- inventing service-level promises such as concierge onboarding, done-for-you migration, or monthly reporting unless those services actually exist;
+- adding fake testimonials, ratings, or merchant counts.
+
+---
+
+## 20. Decision record proposed by this spec
+
+| Decision | Proposed resolution |
+|---|---|
+| Canonical public system page | `/how-it-works` |
+| Canonical capability index | `/features` |
+| Canonical pricing location for this slice | `/features#pricing` |
+| Feature-depth organization | Child routes by merchant capability domain |
+| Positioning/moat content | `/why-visibleshelf` |
+| Provenance/trust content | Remains at `/directory/about` |
+| Campaign solution pages | Leave as campaign landers; cross-link only where useful |
+| Copy migration order | Extract verbatim first, then approved narrative rewrite |
+| Public model | Found → Claimed → Connected → Visible → Chosen → Measured |
+
+---
+
+## 21. Open questions
+
+1. Should `/why-visibleshelf` appear in primary navigation immediately, or live in the footer/colophon until there is stronger proof content?
+2. Which real listing/storefront/product record should be the canonical closing artifact for each public page?
+3. Does measurement copy need to wait for a dedicated analytics attribution audit, or can current reporting surfaces support it accurately?
+4. Should `/features/visibility` use one `#qr` section for both QR and flyer/offline entry, or should offline entry become a separate detail surface later?
+
+These questions affect emphasis, not the core extraction map.

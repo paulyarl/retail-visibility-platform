@@ -330,6 +330,15 @@ export class CampaignTriageService extends BaseService {
     const platformSignalWeights = await IntelligenceProfileService.getInstance()
       .resolveSignalWeightMapForCampaign(campaign, auditData, ctx);
 
+    // Warm the operator-extensible host classification cache (migration 385)
+    // before extraction — best-effort; constants floor applies on failure.
+    try {
+      const { HostClassRegistryService } = await import('./HostClassRegistryService.js');
+      await HostClassRegistryService.getInstance().warmHostCache(ctx);
+    } catch {
+      // never blocks triage
+    }
+
     const extractorInput: SignalExtractorInput = {
       campaign: {
         last_review_date: campaign.last_review_date,
@@ -354,7 +363,10 @@ export class CampaignTriageService extends BaseService {
     const websiteSignals = (websiteAudit?.audit_data as any)?.detected_signals;
     if (Array.isArray(websiteSignals)) {
       const merged = new Set(signals);
-      for (const code of websiteSignals) {
+      for (const entry of websiteSignals) {
+        // Entries may be bare strings or contract-upgrade objects
+        // ({code, narrative, …}) — migration 384 union schema.
+        const code = typeof entry === 'string' ? entry : (entry as any)?.code;
         if (typeof code === 'string' && code.startsWith('WC_')) {
           merged.add(code as SignalCode);
         }

@@ -831,9 +831,28 @@ const outreachProblemEntrySchema = z.object({
 
 // ---- Top-level schema ----
 
+/**
+ * Signal-capture contract upgrade (migration 384 / SIGNAL_CAPTURE_INVENTORY
+ * sprint). Entries may be bare code strings (legacy / minimal compliance) or
+ * objects carrying the model-authored narrative, the actual URL that
+ * triggered the signal, an evidence citation, and the remediation
+ * opportunity. Bare strings remain valid — an ungrounded signal is more
+ * valuable than a missing one — but capture marks them context_quality 'bare'.
+ */
+export const detectedSignalEntrySchema = z.object({
+  code: z.string().min(1),
+  narrative: z.string().min(1),
+  subject_url: z.string().nullable().optional(),
+  evidence: z.string().nullable().optional(),
+  opportunity: z.string().nullable().optional(),
+  platforms: z.array(z.string()).optional(),
+}).passthrough();
+
+export type DetectedSignalEntry = z.infer<typeof detectedSignalEntrySchema>;
+
 export const businessAnalysisSchema = z.object({
   audit_metadata: auditMetadataSchema,
-  detected_signals: z.array(z.string()).optional(),
+  detected_signals: z.array(z.union([z.string(), detectedSignalEntrySchema])).optional(),
   // Product-visibility classification (Sprint 1 — Universal Recalibration)
   business_type: z.enum(['service', 'product', 'hybrid', 'unable_to_verify']).nullable().optional(),
   summary: z.string(),

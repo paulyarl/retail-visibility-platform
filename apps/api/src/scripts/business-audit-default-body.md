@@ -670,6 +670,21 @@ When no platform's rating or sentiment could be verified — every in-scope plat
 
 Evaluate the verified audit observations and populate the top-level `detected_signals` JSON array. Use **ONLY** the exact string codes defined below when verified public evidence supports the signal:
 
+**Signal entry form — context contract.** Each entry in `detected_signals` SHOULD be an object rather than a bare string, so the platform's signal inventory captures the story with the code:
+
+```json
+{
+  "code": "WC_BUILDER_SUBDOMAIN",
+  "narrative": "One operator-facing sentence grounded in THIS audit's findings — never generic boilerplate.",
+  "subject_url": "The exact URL that triggered the signal, when the signal concerns a URL or profile — null otherwise.",
+  "evidence": "Where in this payload the supporting observation lives (e.g. website.issues[0], platforms.google).",
+  "opportunity": "The remediation angle, when one exists — null otherwise.",
+  "platforms": ["the platforms the signal concerns, when applicable"]
+}
+```
+
+`code` and `narrative` are required for object entries; the remaining fields are best-effort. Emit a bare string only when you genuinely cannot ground the code — an ungrounded signal is still more valuable than a missing one. The object form NEVER widens emission: the same verified-evidence standard below decides WHETHER a code is emitted; the entry form only describes how much context travels with it.
+
 ### Reputation & Administrative Signals
 * `RA_BBB_GRADE_SUPPRESSION`: Verified BBB Letter Grade is C, D, or F.
 * `RA_UNANSWERED_COMPLAINTS`: Observable unanswered or unhandled BBB formal complaints.
@@ -699,7 +714,7 @@ Emit the codes above ONLY from observed evidence — a rendered notice, a visibl
 * `WC_MISSING_WEBSITE`: Business has no website URL listed on any profile.
 * `WC_BROKEN_WEBSITE`: Website URL returns 404, SSL error, dead domain, or redirects to a bot-defense / notification-permission / login / access-blocking page that prevents an ordinary visitor from reaching business content (per the Website Accessibility Verification directive).
 * `WC_THIRD_PARTY_DOMAIN`: the "website" is a social / messaging / profile platform page (facebook.com, instagram.com, wa.me, api.whatsapp.com, x.com/twitter.com, tiktok.com, linktr.ee, yelp.com, nextdoor.com, t.me, m.me, threads.net, snapchat.com) OR the site status is `social_media_only` — the website field is a social page, not an owned site. Emit on sight.
-* `WC_BUILDER_SUBDOMAIN`: the site is a free builder subdomain (*.wixsite.com, *.wordpress.com, *.godaddysites.com, *.weebly.com, *.square.site, *.business.site, *.blogspot.com, *.tripod.com, *.angelfire.com, *.homestead.com, *.webs.com, *.jimdo.com, *.site123.me, *.strikingly.com, *.webnode.com, *.myshopify.com, *.bigcartel.com) — a live page, but no owned domain. Emit on sight.
+* `WC_BUILDER_SUBDOMAIN`: the site is a free builder subdomain (*.wixsite.com, *.wordpress.com, *.godaddysites.com, *.weebly.com, *.square.site, *.business.site, *.blogspot.com, *.tripod.com, *.angelfire.com, *.homestead.com, *.webs.com, *.jimdo.com, *.site123.me, *.strikingly.com, *.webnode.com, *.myshopify.com, *.bigcartel.com, *.ueniweb.com) — a live page, but no owned domain. Emit on sight. When the host is a free builder or social platform NOT in these examples, still emit the code and name the host in the entry narrative — the operator registry learns new hosts from the wild.
 * `WC_PARKED_DOMAIN`: the domain resolves to a parked / for-sale / registrar placeholder page. Emit on sight.
 * `WC_DOMAIN_HIJACKED`: the domain resolves to live content unrelated to the business — foreign-language spam, gambling/casino/pharma/SEO-doorway pages, or content for a different entity. Expired-domain takeover or site compromise; the domain is unusable even though it loads. Set `website.status` to `hijacked`. Emit on sight.
 * `WC_UNFINISHED_SITE`: a "coming soon" / under-construction / template-default page that was never finished. Emit on sight.
@@ -1453,4 +1468,4 @@ Omit a conditional field entirely when its governing directive says to omit it (
 }
 ```
 
-<!-- seed-version: business-audit-default-2026-12-05-website-issues-strings-1 -->
+<!-- seed-version: business-audit-default-2026-12-10-signal-entry-contract-1 -->

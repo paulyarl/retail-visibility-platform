@@ -189,7 +189,10 @@ export function extractSignals(input: SignalExtractorInput): SignalCode[] {
   const modelEmitted = (auditData as any)?.detected_signals;
   const canonicalDeclared = Array.isArray(modelEmitted);
   if (canonicalDeclared) {
-    for (const code of modelEmitted) {
+    for (const entry of modelEmitted) {
+      // Entries may be bare code strings or contract-upgrade objects
+      // ({code, narrative, subject_url, …}) — see detectedSignalEntrySchema.
+      const code = typeof entry === 'string' ? entry : (entry as any)?.code;
       if (typeof code === 'string' && code.length > 0) {
         // §S1: filter out INT_* codes — they are discovery signals, not audit signals.
         if (code.startsWith('INT_')) continue;
@@ -227,7 +230,7 @@ export function extractSignals(input: SignalExtractorInput): SignalCode[] {
  * from raw audit fields, campaign columns, and thresholds. Never runs when
  * the audit declared its own signal set.
  */
-function deriveSignals(input: SignalExtractorInput, signals: Set<SignalCode>): void {
+export function deriveSignals(input: SignalExtractorInput, signals: Set<SignalCode>): void {
   const { campaign, auditData } = input;
 
   // RA_REVIEW_DROUGHT — last_review_date older than 180 days

@@ -201,7 +201,7 @@ export const DISCLOSURE_SENTENCE = ' Listed on VisibleShelf from public informat
 
 const COMPOSER_VERSION = 1;
 const META_TITLE_MAX = 70;
-const DESCRIPTION_MAX = 300;
+export const DESCRIPTION_MAX = 300;
 const KEYWORDS_MAX = 15;
 const SECONDARY_CATEGORIES_MAX = 6;
 // Matches the 100-char cap in the owner-verification claim schema
