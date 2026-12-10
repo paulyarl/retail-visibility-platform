@@ -607,7 +607,7 @@ function AdminTenantsPageContent() {
                 type="button"
                 onClick={loadTenants}
                 disabled={loading}
-                className={secondaryButtonClass}
+                className={`${secondaryButtonClass} disabled:opacity-60`}
               >
                 Refresh
               </button>

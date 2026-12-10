@@ -1,0 +1,52 @@
+{
+  "summary": {
+    "fails": 1,
+    "reflex": 1,
+    "warns": 2,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 0,
+    "dismissed": 0,
+    "notes": 0,
+    "files": 3,
+    "render": "off"
+  },
+  "findings": [
+    {
+      "gate": "19",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\jobs\\page.tsx",
+      "line": 337,
+      "evidence": "dash \"—\" in copy",
+      "fix": "A comma, a colon, a full stop or parentheses; never a dash"
+    },
+    {
+      "gate": "26b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\tenants\\page.tsx",
+      "line": 1,
+      "evidence": "no :disabled styling anywhere",
+      "fix": "All eight states; guard: not a form control, no aria-disabled anywhere"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\tenants\\page.tsx",
+      "line": 233,
+      "evidence": "default palette instead of theme tokens: 17 distinct palette classes (border-neutral-100 bg-neutral-100 text-neutral-50…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\users\\page.tsx",
+      "line": 340,
+      "evidence": "default palette instead of theme tokens: 65 distinct palette classes (bg-gray-100 bg-gray-700 divide-gray-200 divide-gr…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    }
+  ]
+}

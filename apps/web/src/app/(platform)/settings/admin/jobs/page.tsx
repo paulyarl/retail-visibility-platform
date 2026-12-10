@@ -12,7 +12,6 @@ import {
   Stack,
   Card,
   Alert,
-  Loader,
   Pagination,
   Switch,
   Tooltip,
@@ -24,7 +23,6 @@ import {
   Paper,
   Title,
   Grid,
-  Center,
   Tabs,
 } from '@mantine/core';
 import {
@@ -80,8 +78,6 @@ function formatDuration(ms: number | null | undefined): string {
   if (ms < 60_000) return `${(ms / 1000).toFixed(1)}s`;
   return `${Math.floor(ms / 60000)}m ${Math.round((ms % 60000) / 1000)}s`;
 }
-
-const FOCUS_VISIBLE = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
 
 function SkeletonRows({ widths, label, rows = 6 }: { widths: string[]; label: string; rows?: number }) {
   return (
@@ -282,7 +278,7 @@ export default function AdminJobsPage() {
         <Button
           leftSection={<IconRefresh size={16} />}
           variant="light"
-          className={FOCUS_VISIBLE}
+          className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60"
           onClick={tab === 'dedupe' ? fetchSuppressions : fetchJobs}
           loading={tab === 'dedupe' ? suppLoading : loading}
         >
@@ -301,7 +297,7 @@ export default function AdminJobsPage() {
         <Tabs.Panel value="dedupe" pt="md">
           <Stack gap="md">
             <Alert icon={<IconShieldCheck size={16} />} color="blue" variant="light">
-              Repeated identical errors are deduplicated before they reach the database —
+              Repeated identical errors are deduplicated before they reach the database:
               the table below accounts for what was dropped so volume stays visible.
             </Alert>
             {suppData?.summary && (
@@ -338,7 +334,7 @@ export default function AdminJobsPage() {
               </Paper>
             ) : !suppData || suppData.suppressions.length === 0 ? (
               <Alert icon={<IconShieldCheck size={16} />} color="green" variant="light">
-                No suppressed errors — dedupe is idle.
+                No suppressed errors: dedupe is idle.
               </Alert>
             ) : (
               <Paper withBorder>
@@ -584,7 +580,11 @@ export default function AdminJobsPage() {
         size="xl"
       >
         {runsLoading && runs.length === 0 ? (
-          <Center py="xl"><Loader /></Center>
+          <SkeletonRows
+            label="Loading job run history"
+            widths={['w-28', 'w-20', 'w-20', 'w-16', 'w-32', 'w-8']}
+            rows={5}
+          />
         ) : runs.length === 0 ? (
           <Alert color="gray" variant="light">No recorded runs yet.</Alert>
         ) : (
@@ -743,7 +743,11 @@ export default function AdminJobsPage() {
             <div>
               <Text size="sm" fw={600} mb={4}>Logs</Text>
               {detailLoading ? (
-                <Loader size="sm" />
+                <div className="space-y-2" role="status" aria-label="Loading run detail logs">
+                  <div className="h-4 w-full rounded bg-neutral-100 animate-pulse motion-reduce:animate-none" />
+                  <div className="h-4 w-5/6 rounded bg-neutral-100 animate-pulse motion-reduce:animate-none" />
+                  <div className="h-4 w-2/3 rounded bg-neutral-100 animate-pulse motion-reduce:animate-none" />
+                </div>
               ) : selectedRun.logs ? (
                 <ScrollArea h={320}>
                   <Code block style={{ fontSize: 12 }}>{selectedRun.logs}</Code>
