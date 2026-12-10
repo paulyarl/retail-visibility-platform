@@ -149,6 +149,8 @@ export const QR_TIER_FEATURES: Record<SubscriptionTier, QRCodeFeatures> = {
   chain_starter: QR_FEATURES_CHAIN_STARTER,
   enterprise: QR_FEATURES_ENTERPRISE,
   organization: QR_FEATURES_ENTERPRISE,
+  presence: QR_FEATURES_STOREFRONT,
+  seed_preview: QR_FEATURES_STARTER,
 
   // Trial wrappers inherit target tier features
   trial_google_only: QR_FEATURES_DISCOVERY,
@@ -160,6 +162,10 @@ export const QR_TIER_FEATURES: Record<SubscriptionTier, QRCodeFeatures> = {
   trial_starter: QR_FEATURES_STOREFRONT,
   trial_professional: QR_FEATURES_PROFESSIONAL,
   trial_chain_starter: QR_FEATURES_CHAIN_STARTER,
+  trial_directory_presence: QR_FEATURES_STARTER,
+  trial_presence: QR_FEATURES_STOREFRONT,
+  trial_organization: QR_FEATURES_ENTERPRISE,
+  trial_enterprise: QR_FEATURES_ENTERPRISE,
 
   // Expired trial - no QR features
   expired_trial: QR_FEATURES_DISABLED,
