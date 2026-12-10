@@ -33,7 +33,7 @@ export default function WhyVisibleShelfPage() {
         <div className="border-b border-neutral-200 bg-white">
           <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
             <nav aria-label="Breadcrumb" className="text-sm text-neutral-600">
-              <Link href="/features" className="font-medium text-blue-700 hover:text-blue-800 hover:underline">
+              <Link href="/features" className="font-semibold text-blue-700 hover:text-blue-800 hover:underline">
                 Features
               </Link>
               <span aria-hidden="true" className="mx-2">/</span>
@@ -44,10 +44,10 @@ export default function WhyVisibleShelfPage() {
 
         <FeatureSubnav current="/why-visibleshelf" />
 
-        <section className="border-b-2 border-neutral-900 bg-white min-h-[calc(100svh-7.5rem)] flex items-center py-12">
+        <section className="border-b-2 border-neutral-900 bg-white min-h-[calc(100svh-11rem)] flex items-center py-12">
           <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
-              <h1 className="text-balance text-5xl font-bold tracking-tight text-neutral-900 sm:text-6xl">
+              <h1 className="text-balance text-5xl font-bold tracking-tight text-neutral-900 sm:text-7xl">
                 Why local retail visibility is hard
               </h1>
               <p className="mt-5 text-xl text-neutral-600">
@@ -67,7 +67,7 @@ export default function WhyVisibleShelfPage() {
 
         <WhySections />
 
-        <section className="py-12 bg-neutral-50">
+        <section className="border-t-2 border-neutral-900 py-24 bg-neutral-50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="text-xl font-bold text-neutral-900 mb-4">Keep exploring</h2>
             <ul className="space-y-2 text-blue-700">

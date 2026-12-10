@@ -86,6 +86,11 @@ export interface PlaceEntryEditorialLayoutProps {
   /** Secondary categories resolved to live shelves — rendered as "Also on"
    *  chips so the page shows every shelf the seed is filed on. */
   secondaryShelves?: SecondaryShelf[];
+  /** Slot rendered after the main content + claim-request blocks, before the
+   *  trailing chrome (Browse more places, chain strip, related stores,
+   *  last-viewed, claim/suggest CTAs) — page supplies the GBP + curated
+   *  review sections here. */
+  trailingContent?: React.ReactNode;
 }
 
 /**
@@ -131,6 +136,7 @@ export default function PlaceEntryEditorialLayout({
   marketIntelTeaser,
   referrerShelf,
   secondaryShelves,
+  trailingContent,
 }: PlaceEntryEditorialLayoutProps) {
   useQrScanTracking(tenantId, 'directory');
 
@@ -555,6 +561,8 @@ export default function PlaceEntryEditorialLayout({
             </div>
           </div>
         )}
+
+        {trailingContent}
 
         {(listing.primaryCategory || (listing.city && listing.state)) && (
           <div className="bg-white border-t">

@@ -30,19 +30,7 @@ import { usePublicStorefrontCapability } from '@/hooks/tenant-access/usePublicCa
 import { useIsTenantHost } from '@/components/storefront/StorefrontUrlContext';
 import { clientLogger } from '@/lib/client-logger';
 
-// Merchant gate helper for client-side filtering
-function filterFeaturedProductsByMerchantPreferences(
-  products: any[],
-  state: FeaturedOptionsState | null
-): any[] {
-  const prefs = state?.merchantPreferences;
-  if (!prefs || !prefs.featured_enabled) return [];
-  return products.filter(product => {
-    const type = product.featuredType || 'store_selection';
-    const key = `featured_${type}` as keyof FeaturedOptionsState['merchantPreferences'];
-    return prefs[key] === true;
-  });
-}
+import { filterFeaturedProductsByMerchantPreferences } from './lib/featuredFilter';
 
 // NEW: Track store view for recommendations
 async function trackStoreView(tenantId: string, categories: any[] = []) {

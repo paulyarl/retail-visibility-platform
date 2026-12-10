@@ -86,11 +86,11 @@ export default function StorefrontSections() {
                           <span>Eco-Score</span>
                         </div>
                       </div>
-                      <p className="text-xs mt-2 text-green-700 font-medium">+ Product images, specs, and more!</p>
+                      <p className="text-xs mt-2 text-green-700 font-semibold">+ Product images, specs, and more!</p>
                     </div>
                   </div>
                 </div>
-                <p className="text-sm text-green-700 font-medium">
+                <p className="text-sm text-green-700 font-semibold">
                   Professional product pages that build customer trust and drive sales!
                 </p>
               </div>

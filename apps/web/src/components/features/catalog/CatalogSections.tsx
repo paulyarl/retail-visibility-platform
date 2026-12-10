@@ -10,7 +10,6 @@
  * storefront examples were split to /features/storefront. Narrative
  * rewriting happens only after copy approval in Slice 3.
  */
-import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { CheckMark, CrossMark, StarMark } from '@/components/features/shared';
 
@@ -20,14 +19,11 @@ export default function CatalogSections() {
       {/* Quick Start + Scanning Integration Callout */}
       <section className="py-24 bg-neutral-900">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+          <div
             className="text-center mb-12"
           >
-            <div className="inline-block bg-neutral-100 text-neutral-900 px-4 py-2 rounded-full font-bold text-sm mb-4">
-                WORK TOGETHER
+            <div className="inline-block bg-neutral-100 text-neutral-900 px-4 py-2 font-bold text-sm mb-4 px-3 py-1">
+                Work together
             </div>
             <h2 className="text-5xl md:text-5xl font-bold text-white mb-4">
               Quick Start Wizard + Product Scanning
@@ -35,14 +31,11 @@ export default function CatalogSections() {
             <p className="text-xl text-neutral-300 max-w-3xl mx-auto">
               These features work best together as a <strong className="text-neutral-100">single workflow</strong>: generate a starter catalog, then scan to enrich it with real product data.
             </p>
-          </motion.div>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
             {/* Step 1: Quick Start */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
+            <div
               className="bg-white p-6 "
             >
               <div className="text-center mb-4">
@@ -68,13 +61,10 @@ export default function CatalogSections() {
                   <span>Missing: Images, descriptions, specs</span>
                 </li>
               </ul>
-            </motion.div>
+            </div>
 
             {/* Step 2: Product Scanning */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
+            <div
               className="bg-white p-6  border-4 border-yellow-400"
             >
               <div className="text-center mb-4">
@@ -104,25 +94,19 @@ export default function CatalogSections() {
                   <span>Enriches existing products (no duplicates!)</span>
                 </li>
               </ul>
-            </motion.div>
+            </div>
 
             {/* Step 3: Result */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="bg-neutral-900 p-6 "
+            <div
+              className="bg-white border-2 border-neutral-900 p-6 vs-feature-hard-shadow"
             >
               <div className="text-center mb-4">
-                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto mb-3">
-                  <span className="text-2xl"></span>
-                </div>
-                <h3 className="text-xl font-bold text-white mb-2">
+                <h3 className="text-xl font-bold text-neutral-900 mb-2">
                   Complete Products
                 </h3>
                 <p className="text-sm text-neutral-600 font-semibold">Ready in 55 minutes</p>
               </div>
-              <ul className="space-y-2 text-sm text-white">
+              <ul className="space-y-2 text-sm text-neutral-700">
                 <li className="flex items-start gap-2">
                   <StarMark className="text-amber-500" />
                   <span><strong>100 fully enriched products</strong></span>
@@ -140,14 +124,11 @@ export default function CatalogSections() {
                   <span>Ready for Google Shopping</span>
                 </li>
               </ul>
-            </motion.div>
+            </div>
           </div>
 
           {/* Time Savings Comparison */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
+          <div
             className="bg-white p-8 "
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -207,13 +188,10 @@ export default function CatalogSections() {
                 </p>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Key Insight */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.6 }}
+          <div
             className="mt-8 bg-neutral-100 p-6 text-center"
           >
             <p className="text-xl font-bold text-neutral-900 mb-2">
@@ -223,7 +201,7 @@ export default function CatalogSections() {
               Quick Start Wizard creates the foundation quickly. Product Scanning enriches it with professional product data.
               The result is a more complete catalog with far less manual work.
             </p>
-          </motion.div>
+          </div>
         </div>
       </section>
 
@@ -243,7 +221,6 @@ export default function CatalogSections() {
             {/* Barcode Scanning */}
             <div className="bg-white p-6 border-2 border-red-200">
               <div className="text-center mb-4">
-                <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-neutral-900">Barcode Scanning</h3>
                 <div className="text-red-700 font-semibold text-sm mt-1">Old Way </div>
               </div>
@@ -270,7 +247,6 @@ export default function CatalogSections() {
             {/* CSV Import */}
             <div className="bg-white p-6 border-2 border-orange-200">
               <div className="text-center mb-4">
-                <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-neutral-900">CSV Import</h3>
                 <div className="text-orange-800 font-semibold text-sm mt-1">Better, But…</div>
               </div>
@@ -295,28 +271,27 @@ export default function CatalogSections() {
             </div>
 
             {/* Quick Start */}
-            <div className="bg-neutral-900 p-6 border-2 border-blue-400 vs-feature-hard-shadow scale-105">
+            <div className="bg-white border-2 border-neutral-900 p-6 vs-feature-hard-shadow vs-feature-pop md:scale-105">
               <div className="text-center mb-4">
-                <div className="text-4xl mb-2"></div>
-                <h3 className="font-bold text-lg text-white">Quick Start Wizard</h3>
-                <div className="text-amber-800 font-semibold text-sm mt-1">A quicker way to a full catalog</div>
+                <h3 className="font-bold text-lg text-neutral-900">Quick Start Wizard</h3>
+                <div className="text-neutral-600 font-semibold text-sm mt-1">A quicker way to a full catalog</div>
               </div>
-              <ul className="space-y-2 text-sm text-white">
+              <ul className="space-y-2 text-sm text-neutral-700">
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-700" />
-                  <span className="font-medium">A 50-product starter catalog in minutes</span>
+                  <span className="font-semibold">A 50-product starter catalog in minutes</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-700" />
-                  <span className="font-medium">No special equipment needed</span>
+                  <span className="font-semibold">No special equipment needed</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-700" />
-                  <span className="font-medium">No spreadsheets required</span>
+                  <span className="font-semibold">No spreadsheets required</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-700" />
-                  <span className="font-medium">Dramatically faster than manual entry</span>
+                  <span className="font-semibold">Dramatically faster than manual entry</span>
                 </li>
               </ul>
             </div>
@@ -344,8 +319,8 @@ export default function CatalogSections() {
             <section className="py-24 bg-neutral-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <div className="inline-block bg-neutral-100 text-green-900 text-sm px-4 py-1 rounded-full font-bold mb-4">
-                PRODUCT INTELLIGENCE
+            <div className="inline-block bg-neutral-100 text-green-900 text-sm px-4 py-1 font-bold mb-4">
+                Product intelligence
             </div>
             <h2 className="text-5xl font-bold text-neutral-900 mb-4">
               Rich product data, without a data team
@@ -359,7 +334,6 @@ export default function CatalogSections() {
             {/* Shopify/WooCommerce */}
             <div className="bg-white p-6 border-2 border-red-200">
               <div className="text-center mb-4">
-                <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-neutral-900">Typical store builders</h3>
                 <div className="text-red-700 font-semibold text-sm mt-1">Manual by default</div>
               </div>
@@ -386,7 +360,6 @@ export default function CatalogSections() {
             {/* Major Retailers */}
             <div className="bg-white p-6 border-2 border-orange-200">
               <div className="text-center mb-4">
-                <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-neutral-900">Major chains</h3>
                 <div className="text-orange-800 font-semibold text-sm mt-1">Rich data — for a price</div>
               </div>
@@ -415,59 +388,54 @@ export default function CatalogSections() {
             </div>
 
             {/* Our Platform */}
-            <div className="bg-neutral-900 p-6 border-2 border-green-400 vs-feature-hard-shadow scale-105">
+            <div className="bg-white border-2 border-neutral-900 p-6 vs-feature-hard-shadow vs-feature-pop md:scale-105">
               <div className="text-center mb-4">
-                <div className="text-4xl mb-2"></div>
-                <h3 className="font-bold text-lg text-white">VisibleShelf</h3>
-                <div className="text-amber-800 font-semibold text-sm mt-1">Big-chain data, small-retailer simple</div>
+                <h3 className="font-bold text-lg text-neutral-900">VisibleShelf</h3>
+                <div className="text-neutral-600 font-semibold text-sm mt-1">Big-chain data, small-retailer simple</div>
               </div>
-              <ul className="space-y-2 text-sm text-white">
+              <ul className="space-y-2 text-sm text-neutral-700">
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-700" />
-                  <span className="font-medium">Complete nutrition facts</span>
+                  <span className="font-semibold">Complete nutrition facts</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-700" />
-                  <span className="font-medium">Allergen warnings & dietary info</span>
+                  <span className="font-semibold">Allergen warnings & dietary info</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-700" />
-                  <span className="font-medium">Environmental impact data</span>
+                  <span className="font-semibold">Environmental impact data</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-700" />
-                  <span className="font-medium">Product specifications</span>
+                  <span className="font-semibold">Product specifications</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-700" />
-                  <span className="font-medium">Built for local retailers</span>
+                  <span className="font-semibold">Built for local retailers</span>
                 </li>
               </ul>
             </div>
           </div>
 
           {/* Analytics Dashboard Highlight */}
-          <div className="mt-8 bg-neutral-900 p-6 text-white">
+          <div className="mt-8 bg-white border-2 border-neutral-900 p-6 vs-feature-hard-shadow">
             <div className="text-center">
               <h3 className="text-2xl font-bold mb-3">PLUS: Real-Time Inventory Intelligence</h3>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
-                <div className="bg-white/10 p-4">
-                  <div className="text-3xl mb-2"></div>
+                <div className="bg-neutral-50 border border-neutral-200 p-4">
                   <p className="font-semibold">Analytics Dashboard</p>
                   <p className="text-xs mt-1 opacity-90">Track your scanning activity</p>
                 </div>
-                <div className="bg-white/10 p-4">
-                  <div className="text-3xl mb-2"></div>
+                <div className="bg-neutral-50 border border-neutral-200 p-4">
                   <p className="font-semibold">Data Quality</p>
                   <p className="text-xs mt-1 opacity-90">See completeness metrics</p>
                 </div>
-                <div className="bg-white/10 p-4">
-                  <div className="text-3xl mb-2"></div>
+                <div className="bg-neutral-50 border border-neutral-200 p-4">
                   <p className="font-semibold">Preview Tool</p>
                   <p className="text-xs mt-1 opacity-90">Check before you scan</p>
                 </div>
-                <div className="bg-white/10 p-4">
-                  <div className="text-3xl mb-2"></div>
+                <div className="bg-neutral-50 border border-neutral-200 p-4">
                   <p className="font-semibold">Cost Savings</p>
                   <p className="text-xs mt-1 opacity-90">See your ROI</p>
                 </div>

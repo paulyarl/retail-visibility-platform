@@ -9,6 +9,7 @@ import { useStorefrontLayoutsCapability, useAllCapabilities } from '@/hooks/tena
 import { tenantInfoService } from '@/services/TenantInfoService';
 import PlanSummaryWidget from '@/components/dashboard/PlanSummaryWidget';
 import PagesSectionsEditor from './PagesSectionsEditor';
+import { STOREFRONT_SECTION_META, STOREFRONT_EDITABLE_PAGES } from '@/lib/page-sections/meta';
 import type { SectionsConfig } from '@/lib/page-sections/types';
 
 interface StorefrontLayoutsSettings {
@@ -235,7 +236,10 @@ export default function StorefrontLayoutsSettingsClient({ tenantId }: Storefront
       {/* Pages & Sections editor */}
       {isTierEnabled && (
         <PagesSectionsEditor
-          tenantId={tenantId}
+          surface="storefront"
+          sectionMeta={STOREFRONT_SECTION_META}
+          editablePages={STOREFRONT_EDITABLE_PAGES}
+          previewHref={(key, anchor) => (anchor ? `/tenant/${tenantId}` : `/tenant/${tenantId}/${key}`)}
           value={settings.sections ?? null}
           onChange={(sections) => setSettings((s) => ({ ...s, sections }))}
         />

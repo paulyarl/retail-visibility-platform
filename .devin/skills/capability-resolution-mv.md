@@ -27,8 +27,8 @@ Source tables                         MV                      API routes
 │ purchases           │  │   │  is_enabled)              │    └──────────────────────┘
 │ (BSaaS single +     │  │   └──────────────────────────┘
 │  bundle + admin      │  │            ▲
-│  complimentary)     │  │            │ Refresh every 10 min
-└─────────────────────┘  │            │ via Supabase cron
+│  complimentary)     │  │            │ Refresh event-driven:
+└─────────────────────┘  │            │ trigger flag + 60s sweeper
                          │     ┌──────┴───────┐
 ┌─────────────────────┐  │     │ REFRESH      │
 │ tenant_feature_     │──┘     │ MATERIALIZED │

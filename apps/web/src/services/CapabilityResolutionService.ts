@@ -400,6 +400,8 @@ export interface DirectoryEntryOptionsState {
     attributes_display?: boolean | null;
     whatsapp_display?: boolean | null;
     whatsapp_number?: string | null;
+    /** Page/section registry config (P5) — page-keyed SectionsConfig map */
+    sections?: Record<string, any> | null;
   };
   features: Record<string, boolean>;
 }

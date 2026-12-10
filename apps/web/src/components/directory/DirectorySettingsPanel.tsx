@@ -27,6 +27,8 @@ import {
   AccordionContent,
 } from '@/components/ui/Accordion';
 import { Tag, LayoutTemplate, FileText, Image as ImageIcon, ToggleRight } from 'lucide-react';
+import PagesSectionsEditor from '@/app/t/[tenantId]/settings/storefront-layouts/PagesSectionsEditor';
+import { DIRECTORY_SECTION_META, DIRECTORY_EDITABLE_PAGES } from '@/lib/page-sections/meta';
 
 interface DirectorySettingsPanelProps {
   tenantId: string;
@@ -338,6 +340,7 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
         attributes_display: rawSettings.attributes_display,
         whatsapp_display: rawSettings.whatsapp_display,
         whatsapp_number: rawSettings.whatsapp_number || null,
+        sections: rawSettings.sections ?? undefined,
       });
 
       // Invalidate frontend capability cache so public endpoints pick up changes
@@ -727,6 +730,28 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
                         </span>
                       )}
                     </div>
+                  </AccordionContent>
+                </AccordionItem>
+
+                {/* Section: Pages & Sections */}
+                <AccordionItem value="pages-sections" className="border-b">
+                  <AccordionTrigger className="px-6 hover:no-underline">
+                    <div className="flex items-center gap-3">
+                      <LayoutTemplate className="h-5 w-5 text-indigo-600" />
+                      <span className="font-medium text-neutral-900">Pages & Sections</span>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="px-6">
+                    <PagesSectionsEditor
+                      surface="directory"
+                      sectionMeta={DIRECTORY_SECTION_META}
+                      editablePages={DIRECTORY_EDITABLE_PAGES}
+                      previewHref={(key, anchor) =>
+                        anchor ? `/directory/${listing.slug}` : `/directory/${listing.slug}/${key}`
+                      }
+                      value={rawSettings.sections ?? null}
+                      onChange={(sections) => setRawSettings((prev: Record<string, unknown>) => ({ ...prev, sections }))}
+                    />
                   </AccordionContent>
                 </AccordionItem>
 

@@ -7,23 +7,34 @@ import { Label } from '@/components/ui/Label';
 import { Textarea } from '@/components/ui/Textarea';
 import { Switch } from '@/components/ui/Switch';
 import { ChevronUp, ChevronDown, ChevronRight, Trash2, Plus, ExternalLink, FileStack } from 'lucide-react';
-import { STOREFRONT_SECTION_META, STOREFRONT_EDITABLE_PAGES } from '@/lib/page-sections/meta';
+import type { SectionMeta } from '@/lib/page-sections/meta';
 import { mergeWithDefaults } from '@/lib/page-sections/defaults';
-import type { EditableFieldDef, PageConfig, SectionInstance, SectionsConfig } from '@/lib/page-sections/types';
+import type { EditableFieldDef, PageConfig, PageKey, SectionInstance, SectionsConfig, SurfaceKey } from '@/lib/page-sections/types';
+
+export interface EditablePageDef {
+  key: PageKey;
+  label: string;
+  anchor?: boolean;
+}
 
 interface PagesSectionsEditorProps {
-  tenantId: string;
+  /** Surface whose page configs + section metadata drive the editor. */
+  surface: SurfaceKey;
+  sectionMeta: Record<string, SectionMeta>;
+  editablePages: EditablePageDef[];
+  /** href for the page-preview link (anchor pages have no suffix). */
+  previewHref: (pageKey: string, isAnchor: boolean) => string;
   value: SectionsConfig | null;
   onChange: (next: SectionsConfig) => void;
 }
 
-export default function PagesSectionsEditor({ tenantId, value, onChange }: PagesSectionsEditorProps) {
-  const [activePage, setActivePage] = useState(STOREFRONT_EDITABLE_PAGES[0].key);
+export default function PagesSectionsEditor({ surface, sectionMeta, editablePages, previewHref, value, onChange }: PagesSectionsEditorProps) {
+  const [activePage, setActivePage] = useState(editablePages[0].key);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
-  const page = mergeWithDefaults('storefront', activePage, value?.[activePage]);
+  const page = mergeWithDefaults(surface, activePage, value?.[activePage]);
   const sections = page.sections || [];
-  const activePageDef = STOREFRONT_EDITABLE_PAGES.find((p) => p.key === activePage);
+  const activePageDef = editablePages.find((p) => p.key === activePage);
   const isAnchor = !!activePageDef?.anchor;
 
   const updatePage = (patch: Partial<PageConfig>) => {
@@ -51,12 +62,12 @@ export default function PagesSectionsEditor({ tenantId, value, onChange }: Pages
   };
 
   const addSection = (key: string) => {
-    const meta = STOREFRONT_SECTION_META[key];
+    const meta = sectionMeta[key];
     if (!meta) return;
     updateSections([...sections, { key, props: { ...(meta.defaultProps || {}) } }]);
   };
 
-  const availableToAdd = Object.values(STOREFRONT_SECTION_META).filter(
+  const availableToAdd = Object.values(sectionMeta).filter(
     (m) => m.pages.includes(activePage) && !sections.some((s) => s.key === m.key),
   );
 
@@ -74,7 +85,7 @@ export default function PagesSectionsEditor({ tenantId, value, onChange }: Pages
       <CardContent className="space-y-5">
         {/* Page tabs */}
         <div className="flex gap-2 border-b border-neutral-200 dark:border-neutral-700 pb-0">
-          {STOREFRONT_EDITABLE_PAGES.map((p) => (
+          {editablePages.map((p) => (
             <button
               key={p.key}
               type="button"
@@ -121,7 +132,7 @@ export default function PagesSectionsEditor({ tenantId, value, onChange }: Pages
             />
           </div>
           <a
-            href={isAnchor ? `/tenant/${tenantId}` : `/tenant/${tenantId}/${activePage}`}
+            href={previewHref(activePage, isAnchor)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-sm text-violet-600 hover:text-violet-700"
@@ -133,7 +144,7 @@ export default function PagesSectionsEditor({ tenantId, value, onChange }: Pages
         {/* Section list */}
         <div className="space-y-2">
           {sections.map((s, i) => {
-            const meta = STOREFRONT_SECTION_META[s.key];
+            const meta = sectionMeta[s.key];
             if (!meta) return null;
             const rowId = `${activePage}-${s.key}-${i}`;
             const isOpen = !!expanded[rowId];

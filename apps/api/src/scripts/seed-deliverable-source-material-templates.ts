@@ -33,7 +33,7 @@ import {
   CURATED_REVIEW_SELECTION_SCHEMA_NAME,
 } from '../validators/market-analysis.schema';
 
-const SEED_VERSION_MARKER = '<!-- DELIVERABLE_SOURCE_MATERIAL_SEED_V15 -->';
+const SEED_VERSION_MARKER = '<!-- DELIVERABLE_SOURCE_MATERIAL_SEED_V16 -->';
 
 const RAW_JSON = { name: 'raw_json' };
 
@@ -101,6 +101,12 @@ RULES
   generic praise ("Great place!").
 - Exclude negative reviews (rating <= 2) and reviews whose text is mostly a
   complaint, even when the rating is high.
+- Exclude owner-authored entries — a review written BY the business (e.g. the
+  author is the business name or marked "(Owner)") is a reply, not a customer
+  voice. The owner_response field may still carry the owner's reply; never
+  select a row the business itself authored.
+- Exclude truncated excerpts — a candidate whose text ends mid-thought
+  ("... More") is not the verbatim review; skip it rather than show a cut-off.
 - Carry platform, author, rating, date, owner_response, and source_url through
   from the candidate row — null when the candidate has no value. Do not guess.
 - display_order starts at 0 and increments in the order reviews should appear.

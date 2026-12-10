@@ -6,6 +6,7 @@ import { resolveDirectoryEntryOptions } from '../services/resolvers/DirectoryEnt
 import { invalidateEffectiveCapabilities } from '../services/EffectiveCapabilityResolver';
 import { getTierFeatures } from '../services/TierService';
 import { generateDirectoryEntrySettingsId } from '../lib/id-generator';
+import { sanitizeSectionsConfig } from '../lib/surface-section-keys';
 import { logger } from '../logger';
 
 const router = Router();
@@ -26,6 +27,8 @@ const directoryEntryOptionsSchema = z.object({
   attributes_display: z.boolean().nullable().optional(),
   whatsapp_display: z.boolean().nullable().optional(),
   whatsapp_number: z.string().regex(/^\+?[0-9]{8,15}$/, 'WhatsApp number must be E.164 digits').max(32).nullable().optional(),
+  // Page-keyed SectionsConfig (page/section registry, spec §2.5)
+  sections: z.any().optional(),
 });
 
 // Default settings for directory entry — only directory-entry-relevant fields
@@ -132,6 +135,7 @@ router.get('/:tenantId/directory-entry-options', authenticateToken, checkTenantA
         attributes_display: (settings as any).attributes_display ?? null,
         whatsapp_display: (settings as any).whatsapp_display ?? null,
         whatsapp_number: (settings as any).whatsapp_number ?? null,
+        sections: (settings as any).sections ?? null,
       },
     });
   } catch (error) {
@@ -161,6 +165,20 @@ router.put('/:tenantId/directory-entry-options', authenticateToken, checkTenantA
     }
 
     const data = validationResult.data;
+
+    // Sanitize the page/section registry config (whole-map replace, like
+    // storefront-layouts-settings); null clears back to defaults.
+    if (data.sections !== undefined && data.sections !== null) {
+      const result = sanitizeSectionsConfig('directory', data.sections);
+      if (!result.ok) {
+        return res.status(400).json({
+          success: false,
+          error: 'validation_error',
+          message: `Invalid sections config: ${result.error}`,
+        });
+      }
+      data.sections = result.config;
+    }
 
     // Enforce tier gate for layout selection
     if (data.directory_entry_layout) {
@@ -218,6 +236,7 @@ router.put('/:tenantId/directory-entry-options', authenticateToken, checkTenantA
         attributes_display: (settings as any).attributes_display ?? null,
         whatsapp_display: (settings as any).whatsapp_display ?? null,
         whatsapp_number: (settings as any).whatsapp_number ?? null,
+        sections: (settings as any).sections ?? null,
       },
     });
   } catch (error) {

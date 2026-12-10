@@ -69,6 +69,8 @@ export function resolveDirectoryEntryOptions(
     directory_entry_opt_enabled: merchantPrefs?.directory_entry_opt_enabled !== false,
     directory_entry_layout: merchantPrefs?.directory_entry_layout || 'classic',
     external_link_enabled: merchantPrefs?.external_link_enabled === true,
+    // Page/section registry config (P5) — page-keyed map; null → defaults
+    sections: (merchantPrefs as any)?.sections ?? null,
   };
 
   // Effective layout = tier allowed AND merchant choice

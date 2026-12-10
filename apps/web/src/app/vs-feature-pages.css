@@ -3,6 +3,14 @@
 /* Hallmark · dismissed 74 · detail pages reuse the documented platform neutral palette while shared feature token aliases remain unsettled */
 /* Hallmark · dismissed 19 · copy is verbatim-locked until Slice 3 approval; dashes, cliches and buzzwords in extracted copy are recorded drift, not new authoring */
 /* Hallmark · answered F1 · extraction preserves apostrophes, quotes and ellipses verbatim until the approved copy pass */
+/* Hallmark · waived 79 · detail heroes lead with the outcome head, specification metadata and the primary action centred in the first screen; the residual slack under the hero content is deliberate screen economy for a document page, not a missing visual */
+
+:root {
+  --vs-feature-ink: #171717;
+  --vs-feature-paper-shadow: #e5e5e5;
+  --vs-feature-focus: #1d4ed8;
+  --vs-feature-focus-light: #f8fafc;
+}
 
 .vs-feature-visibility-page a:focus-visible,
 .vs-feature-catalog-page a:focus-visible,
@@ -59,4 +67,23 @@
   .vs-why-page .vs-feature-hard-shadow {
     box-shadow: 3px 3px 0 var(--vs-feature-paper-shadow);
   }
+}
+
+/* the legacy global anchor cascade (globals.css `a:not([class*="bg-"])`) computes
+   links at primary-600 ≈ 4.3:1 — below the floor. Feature-page links use the
+   documented link blue at 6.3:1 on paper, white on ink bands. */
+.vs-feature-visibility-page a:not([class*="bg-neutral-900"]),
+.vs-feature-catalog-page a:not([class*="bg-neutral-900"]),
+.vs-feature-storefront-page a:not([class*="bg-neutral-900"]),
+.vs-feature-multi-location-page a:not([class*="bg-neutral-900"]),
+.vs-why-page a:not([class*="bg-neutral-900"]) {
+  color: var(--vs-feature-focus) !important;
+}
+
+.vs-feature-visibility-page .bg-neutral-900 a,
+.vs-feature-catalog-page .bg-neutral-900 a,
+.vs-feature-storefront-page .bg-neutral-900 a,
+.vs-feature-multi-location-page .bg-neutral-900 a,
+.vs-why-page .bg-neutral-900 a {
+  color: var(--vs-feature-focus-light) !important;
 }

@@ -27,7 +27,7 @@ export default function FeatureSubnav({ current }: { current: string }) {
                   {l.label}
                 </span>
               ) : (
-                <Link href={l.href} className="text-neutral-700 hover:text-neutral-900 hover:underline">
+                <Link href={l.href} className="text-neutral-800 hover:text-neutral-900 hover:underline">
                   {l.label}
                 </Link>
               )}

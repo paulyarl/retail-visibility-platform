@@ -195,6 +195,11 @@ class CuratedPublicReviewsService extends BaseService {
     const push = (c: Omit<ReviewCandidate, 'candidateKey' | 'alreadyPersisted'>) => {
       const text = (c.reviewText ?? '').trim();
       if (!text) return;
+      // Owner-authored entries are replies, not customer voice — exclude from
+      // the testimonial pool (Google marks them "(Owner)").
+      if (/\(owner\)\s*$/i.test((c.authorName ?? '').trim())) return;
+      // Truncated excerpts ("... More") are not verbatim text.
+      if (/(\.{2,}|…)\s*more\s*$/i.test(text)) return;
       const key = reviewContentHash(c.platform, text);
       if (seen.has(key)) return;
       seen.add(key);
@@ -374,7 +379,11 @@ class CuratedPublicReviewsService extends BaseService {
     let skipped = 0;
     for (const [i, r] of payload.reviews.entries()) {
       const text = (r.reviewText ?? '').trim();
-      if (!text) { skipped++; continue; }
+      // Skip empty text, owner-authored entries (replies, not customer voice),
+      // and truncated excerpts ("... More") that are not verbatim reviews.
+      if (!text || /\(owner\)\s*$/i.test((r.authorName ?? '').trim()) || /(\.{2,}|…)\s*more\s*$/i.test(text)) {
+        skipped++; continue;
+      }
       const platform = normalizePlatform(r.platform);
       const rating = typeof r.rating === 'number' && r.rating >= 1 && r.rating <= 5 ? Math.round(r.rating) : null;
       const created = await prisma.curated_public_reviews.createMany({
@@ -513,7 +522,9 @@ class CuratedPublicReviewsService extends BaseService {
     let skipped = 0;
     for (const [i, r] of payload.reviews.entries()) {
       const text = (r.reviewText ?? '').trim();
-      if (!text) { skipped++; continue; }
+      if (!text || /\(owner\)\s*$/i.test((r.authorName ?? '').trim()) || /(\.{2,}|…)\s*more\s*$/i.test(text)) {
+        skipped++; continue;
+      }
       const platform = normalizePlatform(r.platform);
       const rating = typeof r.rating === 'number' && r.rating >= 1 && r.rating <= 5 ? Math.round(r.rating) : null;
       const created = await prisma.curated_public_reviews.createMany({

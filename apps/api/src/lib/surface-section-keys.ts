@@ -51,7 +51,29 @@ export const SECTION_PAGES: Record<SurfaceKey, Record<string, readonly string[]>
     recommendations: ['home'],
     'last-viewed': ['home'],
   },
-  directory: {},
+  directory: {
+    // entry page (P5) — order/enabled editable; no props yet
+    coupons: ['entry'],
+    flyer: ['entry'],
+    'entry-header': ['entry', 'about', 'photos', 'reviews'],
+    contact: ['entry', 'about'],
+    hours: ['entry', 'about'],
+    attributes: ['entry', 'about'],
+    map: ['entry', 'about'],
+    inquiry: ['entry', 'about'],
+    'active-featured': ['entry'],
+    'featured-products': ['entry'],
+    description: ['entry', 'about'],
+    gallery: ['entry', 'about', 'photos'],
+    categories: ['entry'],
+    reviews: ['entry', 'reviews'],
+    faq: ['entry'],
+    keywords: ['entry'],
+    'qr-share': ['entry'],
+    'chain-locations': ['entry'],
+    'related-stores': ['entry', 'about'],
+    'last-viewed': ['entry'],
+  },
   place: {},
 };
 
@@ -71,7 +93,12 @@ export const SECTION_PROP_FIELDS: Record<SurfaceKey, Record<string, readonly str
     hours: ['heading'],
     map: ['heading'],
   },
-  directory: {},
+  directory: {
+    description: ['heading'],
+    gallery: ['heading'],
+    reviews: ['heading'],
+    'entry-header': ['heading'],
+  },
   place: {},
 };
 

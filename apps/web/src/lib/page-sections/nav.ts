@@ -25,3 +25,28 @@ export function buildStorefrontNav(
   }
   return items;
 }
+
+const DIRECTORY_SUB_PAGES: { key: string; suffix: string }[] = [
+  { key: 'about', suffix: '/about' },
+  { key: 'photos', suffix: '/photos' },
+  { key: 'reviews', suffix: '/reviews' },
+];
+
+/**
+ * Directory-entry nav — slug-relative paths under /directory/{slug}.
+ * `entry` is the anchor and always leads.
+ */
+export function buildDirectoryNav(
+  stored: SectionsConfig | null | undefined,
+  slug: string,
+): { label: string; href: string }[] {
+  const entryCfg = mergeWithDefaults('directory', 'entry', stored?.entry);
+  const items = [{ label: entryCfg.label || 'Listing', href: `/directory/${slug}` }];
+  for (const page of DIRECTORY_SUB_PAGES) {
+    const cfg = mergeWithDefaults('directory', page.key, stored?.[page.key]);
+    if (cfg.enabled) {
+      items.push({ label: cfg.label || page.key, href: `/directory/${slug}${page.suffix}` });
+    }
+  }
+  return items;
+}

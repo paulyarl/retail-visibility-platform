@@ -61,7 +61,64 @@ export const DEFAULT_PAGE_CONFIGS: Record<SurfaceKey, Record<string, PageConfig>
       ],
     },
   },
-  directory: {},
+  directory: {
+    // Order mirrors DirectoryEntryClassicLayout's historical render sequence.
+    entry: {
+      enabled: true,
+      label: 'Listing',
+      sections: [
+        { key: 'coupons' },
+        { key: 'flyer' },
+        { key: 'entry-header' },
+        { key: 'contact' },
+        { key: 'hours' },
+        { key: 'attributes' },
+        { key: 'map' },
+        { key: 'inquiry' },
+        { key: 'active-featured' },
+        { key: 'featured-products' },
+        { key: 'description' },
+        { key: 'gallery' },
+        { key: 'categories' },
+        { key: 'reviews' },
+        { key: 'faq' },
+        { key: 'keywords' },
+        { key: 'qr-share' },
+        { key: 'chain-locations' },
+        { key: 'related-stores' },
+        { key: 'last-viewed' },
+      ],
+    },
+    about: {
+      enabled: true,
+      label: 'About',
+      sections: [
+        { key: 'entry-header' },
+        { key: 'description' },
+        { key: 'contact' },
+        { key: 'hours' },
+        { key: 'attributes' },
+        { key: 'map' },
+        { key: 'inquiry' },
+      ],
+    },
+    photos: {
+      enabled: true,
+      label: 'Photos',
+      sections: [
+        { key: 'entry-header' },
+        { key: 'gallery' },
+      ],
+    },
+    reviews: {
+      enabled: true,
+      label: 'Reviews',
+      sections: [
+        { key: 'entry-header' },
+        { key: 'reviews' },
+      ],
+    },
+  },
   place: {},
 };
 

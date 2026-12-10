@@ -26,6 +26,7 @@ export interface DirectoryEntrySettings {
   attributes_display?: boolean | null;
   whatsapp_display?: boolean | null;
   whatsapp_number?: string | null;
+  sections?: import('@/lib/page-sections/types').SectionsConfig | null;
 }
 
 export class TenantDirectoryManagementService extends TenantApiSingleton {

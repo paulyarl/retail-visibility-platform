@@ -141,9 +141,33 @@ export const STOREFRONT_SECTION_META: Record<string, SectionMeta> = {
   'last-viewed': { key: 'last-viewed', surface: 'storefront', label: 'Recently Viewed', description: 'Visitor recently-viewed items.', pages: ['home'] },
 };
 
+// ---- directory-entry surface (P5) — order/enabled editable, minimal props ----
+export const DIRECTORY_SECTION_META: Record<string, SectionMeta> = {
+  coupons: { key: 'coupons', surface: 'directory', label: 'Coupon Spotlight', description: 'Active coupon card.', pages: ['entry'] },
+  flyer: { key: 'flyer', surface: 'directory', label: 'Flyer', description: 'Promotional flyer strip.', pages: ['entry'] },
+  'entry-header': { key: 'entry-header', surface: 'directory', label: 'Listing Header', description: 'Business name, logo, categories and quick actions.', pages: ['entry', 'about', 'photos', 'reviews'], editableFields: [{ key: 'heading', label: 'Heading', type: 'text' }] },
+  contact: { key: 'contact', surface: 'directory', label: 'Contact', description: 'NAP contact info, WhatsApp CTA and social links.', pages: ['entry', 'about'] },
+  hours: { key: 'hours', surface: 'directory', label: 'Business Hours', description: 'Collapsible weekly hours.', pages: ['entry', 'about'] },
+  attributes: { key: 'attributes', surface: 'directory', label: 'Key Facts', description: 'Owner-confirmed and reported attributes.', pages: ['entry', 'about'] },
+  map: { key: 'map', surface: 'directory', label: 'Map', description: 'Location map embed.', pages: ['entry', 'about'] },
+  inquiry: { key: 'inquiry', surface: 'directory', label: 'Inquiry Form', description: 'Shopper contact form.', pages: ['entry', 'about'] },
+  'active-featured': { key: 'active-featured', surface: 'directory', label: 'Active Featured', description: 'Currently featured products carousel.', pages: ['entry'] },
+  'featured-products': { key: 'featured-products', surface: 'directory', label: 'Featured Products', description: 'Featured product grid by type.', pages: ['entry'] },
+  description: { key: 'description', surface: 'directory', label: 'About', description: 'Business description.', pages: ['entry', 'about'], editableFields: [{ key: 'heading', label: 'Heading', type: 'text' }] },
+  gallery: { key: 'gallery', surface: 'directory', label: 'Photo Gallery', description: 'Listing photos.', pages: ['entry', 'about', 'photos'], editableFields: [{ key: 'heading', label: 'Heading', type: 'text' }] },
+  categories: { key: 'categories', surface: 'directory', label: 'Product Categories', description: 'Collapsible product category list.', pages: ['entry'] },
+  reviews: { key: 'reviews', surface: 'directory', label: 'Reviews', description: 'Store ratings and reviews.', pages: ['entry', 'reviews'], editableFields: [{ key: 'heading', label: 'Heading', type: 'text' }] },
+  faq: { key: 'faq', surface: 'directory', label: 'FAQ', description: 'FAQ accordion.', pages: ['entry'] },
+  keywords: { key: 'keywords', surface: 'directory', label: 'Keyword Tags', description: 'SEO keyword tag links.', pages: ['entry'] },
+  'qr-share': { key: 'qr-share', surface: 'directory', label: 'QR Share', description: 'QR code share card and claim report CTA.', pages: ['entry'] },
+  'chain-locations': { key: 'chain-locations', surface: 'directory', label: 'Other Locations', description: 'Sibling chain locations strip.', pages: ['entry'] },
+  'related-stores': { key: 'related-stores', surface: 'directory', label: 'Similar Stores', description: 'Related store recommendations.', pages: ['entry', 'about'] },
+  'last-viewed': { key: 'last-viewed', surface: 'directory', label: 'Recently Viewed', description: 'Visitor recently-viewed items.', pages: ['entry'] },
+};
+
 export const SECTION_META: Record<SurfaceKey, Record<string, SectionMeta>> = {
   storefront: STOREFRONT_SECTION_META,
-  directory: {},
+  directory: DIRECTORY_SECTION_META,
   place: {},
 };
 
@@ -152,4 +176,11 @@ export const STOREFRONT_EDITABLE_PAGES: { key: PageKey; label: string; anchor?: 
   { key: 'about', label: 'About' },
   { key: 'contact', label: 'Contact' },
   { key: 'pickup-delivery', label: 'Pickup & Delivery' },
+];
+
+export const DIRECTORY_EDITABLE_PAGES: { key: PageKey; label: string; anchor?: boolean }[] = [
+  { key: 'entry', label: 'Listing', anchor: true },
+  { key: 'about', label: 'About' },
+  { key: 'photos', label: 'Photos' },
+  { key: 'reviews', label: 'Reviews' },
 ];

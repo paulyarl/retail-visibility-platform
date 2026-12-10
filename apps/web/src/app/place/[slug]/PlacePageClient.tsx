@@ -91,17 +91,19 @@ export default function PlacePageClient({
         marketIntelTeaser={marketIntelTeaser}
         referrerShelf={referrerShelf}
         secondaryShelves={secondaryShelves}
+        trailingContent={
+          <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
+            <GbpReviewsSection slug={slug} />
+            <CuratedPublicReviewsSection
+              slug={slug}
+              surface="place"
+              businessName={listing.businessName}
+            />
+            <GbpPostsSection slug={slug} />
+            <GbpPhotoGallerySection slug={slug} />
+          </div>
+        }
       />
-      <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
-        <GbpReviewsSection slug={slug} />
-        <CuratedPublicReviewsSection
-          slug={slug}
-          surface="place"
-          businessName={listing.businessName}
-        />
-        <GbpPostsSection slug={slug} />
-        <GbpPhotoGallerySection slug={slug} />
-      </div>
       {/* Platform footer — rendered by the page (not the layout) so it is
           always the last element, after the GBP sections below. */}
       <PoweredByFooter

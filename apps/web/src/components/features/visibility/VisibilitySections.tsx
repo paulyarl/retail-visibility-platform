@@ -13,7 +13,7 @@ export default function VisibilitySections() {
   return (
     <section className="py-24 bg-white border-b border-neutral-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-neutral-900 mb-4 text-center">Where your products can appear</h2>
+        <h2 className="text-5xl font-bold text-neutral-900 mb-4 text-center">Where your products can appear</h2>
         <p className="text-lg text-neutral-600 mb-8 text-center max-w-3xl mx-auto">
           Everything you need to show up where shoppers look — and turn that discovery into visits and sales
         </p>

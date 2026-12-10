@@ -491,6 +491,16 @@ if (process.env.NODE_ENV !== "test") {
         logger.error('Failed to start flag expiry cleanup job', undefined, { error: { name: err instanceof Error ? err.name : 'Error', message: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined } });
       }
 
+      // Start capability MV refresh sweeper (every 1 min) — refreshes
+      // mv_tenant_effective_capabilities only when its source tables change
+      try {
+        const { startCapabilityMvRefresh } = await import('./jobs/capability-mv-refresh');
+        startCapabilityMvRefresh();
+        logger.info('Capability MV refresh sweeper started (every 1 minute)');
+      } catch (err) {
+        logger.error('Failed to start capability MV refresh job', undefined, { error: { name: err instanceof Error ? err.name : 'Error', message: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined } });
+      }
+
       // Start demo tenant expiry job (hourly) — expires demo tenants past their demo_expires_at
       try {
         const { startDemoExpiryJob } = await import('./jobs/demo-tenant-expiry');
