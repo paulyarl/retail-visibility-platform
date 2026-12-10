@@ -58,8 +58,8 @@ export const CONTENT_MAPPINGS: ContentMapping[] = [
     tier: ['discovery', 'storefront', 'commitment', 'ecommerce', 'omnichannel', 'organization', 'enterprise']
   },
   {
-    marketingTerm: 'Google Maps & SWIS (See What\'s In Store)',
-    adminTerm: 'Google Maps / SWIS',
+    marketingTerm: 'Google Maps, Search & Shopping',
+    adminTerm: 'Google Maps, Search & Shopping',
     description: 'Live inventory shown on Google Maps mobile',
     category: 'google-visibility',
     tier: ['discovery', 'storefront', 'commitment', 'ecommerce', 'omnichannel', 'organization', 'enterprise']
@@ -112,8 +112,8 @@ export const CONTENT_MAPPINGS: ContentMapping[] = [
   },
   {
     marketingTerm: 'Commitment Commerce - Holding Deposits',
-    adminTerm: 'Holding / commitment fee (10–15%)',
-    description: '10-15% holding deposits to capture shopper intent',
+    adminTerm: 'Holding / commitment fee (15% default, configurable)',
+    description: '15% holding deposits (configurable) to capture shopper intent',
     category: 'commerce-conversion',
     tier: ['commitment', 'omnichannel', 'organization', 'enterprise']
   },

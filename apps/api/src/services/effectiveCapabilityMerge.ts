@@ -14,6 +14,13 @@
  *     the semantics are unit-testable, not inside a prisma where-clause.
  *   - post-332 rule: flexible expansion emits only non-negative keys — it
  *     must never synthesize a `*_disabled`/`_off` key
+ *   - ancestor-closure rows contribute GRANTS ONLY — a `*_disabled`/`_off`
+ *     key in an ancestor's bag means "that bag lacks the module", not
+ *     "descendants are forbidden". Under most-permissive-wins an inherited
+ *     veto is irrevocable (no descendant row can OR it back to false), so
+ *     negative gates from `is_ancestor` rows are dropped before merging
+ *     (the 2026-12-10 incident: directory_presence's storefront_opt_disabled
+ *     vetoed six storefront_* modules on every descendant tier).
  *
  * The MV (migration 332) is a second implementation of this same logic in
  * SQL — the migration-lint asserts its shape; behavioral parity between the
@@ -34,6 +41,13 @@ export interface TierFeatureRow {
   is_enabled: boolean;
   is_highlighted?: boolean | null;
   capability_type_list?: CapTypeRef | null;
+  /**
+   * True when the row came from an ancestor tier via the inheritance closure
+   * (getTierClosure) rather than the tenant's own resolved tier bag(s).
+   * Ancestor rows supply positive capability grants only — their negative
+   * gates (`*_disabled`, `*_off`) are dropped in the merge.
+   */
+  is_ancestor?: boolean;
 }
 
 export interface MergedFeature {
@@ -69,15 +83,17 @@ export interface MergedCapabilities {
   uncategorizedFeatures: string[];
 }
 
+// Post-332 rule: flexible expansion emits only non-negative keys. The MV
+// enforces this in SQL (`NOT LIKE '%_disabled' AND NOT LIKE '%_off'`); the
+// resolver's expansion lists are built from raw capability_features_list
+// rows, so the exclusion must live here to keep parity — a `*_flexible`
+// grant must never synthesize its own veto (the 332 BUG-2 phantom veto).
+// Ancestor rows reuse the same predicate: their negative gates are dropped
+// entirely rather than merged (veto governance stays per leaf bag).
+export const isNegativeGate = (key: string) => key.endsWith('_disabled') || key.endsWith('_off');
+
 export function mergeCapabilitySources(input: CapabilityMergeInput): MergedCapabilities {
   const mergedFeatures = new Map<string, MergedFeature>();
-
-  // Post-332 rule: flexible expansion emits only non-negative keys. The MV
-  // enforces this in SQL (`NOT LIKE '%_disabled' AND NOT LIKE '%_off'`); the
-  // resolver's expansion lists are built from raw capability_features_list
-  // rows, so the exclusion must live here to keep parity — a `*_flexible`
-  // grant must never synthesize its own veto (the 332 BUG-2 phantom veto).
-  const isNegativeGate = (key: string) => key.endsWith('_disabled') || key.endsWith('_off');
 
   const forceEnable = (key: string, capType: CapTypeRef | null | undefined) => {
     const existing = mergedFeatures.get(key);
@@ -95,8 +111,12 @@ export function mergeCapabilitySources(input: CapabilityMergeInput): MergedCapab
 
   // 1. Tier features — most-permissive-wins across org + tenant tier.
   //    `_disabled`/`_off` rows arrive as ordinary enabled keys here: their
-  //    veto meaning is resolver-side (D7), so they must NOT be filtered out.
+  //    veto meaning is resolver-side (D7), so they must NOT be filtered out —
+  //    EXCEPT on ancestor rows, whose negative gates govern the ancestor's own
+  //    bag only. An inherited veto can never be un-vetoed downstream (the OR
+  //    merge has no negative weight), so it must not enter the set at all.
   for (const tf of input.tierFeatures) {
+    if (tf.is_ancestor && isNegativeGate(tf.feature_key)) continue;
     const existing = mergedFeatures.get(tf.feature_key);
     if (existing) {
       existing.is_enabled = existing.is_enabled || tf.is_enabled;

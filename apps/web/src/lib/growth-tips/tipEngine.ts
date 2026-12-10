@@ -556,7 +556,7 @@ const TIPS: TipDefinition[] = [
     category: 'onboarding',
     priority: 'critical',
     title: 'Configure your deposit checkout',
-    body: 'Your Commitment tier includes deposit commerce — shoppers pay a 10–15% holding fee to reserve items. Configure your deposit settings to start capturing intent and driving foot traffic.',
+    body: 'Your Commitment tier includes deposit commerce — shoppers pay a 15% holding deposit (adjustable by the store) to reserve items. Configure your deposit settings to start capturing intent and driving foot traffic.',
     cta: 'Configure checkout',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/commerce`,
     icon: 'ShoppingCart',

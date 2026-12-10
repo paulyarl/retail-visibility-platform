@@ -191,7 +191,7 @@ export default function SignupWizardPage() {
       image: '/images/wizard/step-04-commitment.png',
       iconImage: '/images/wizard/icon-04-commitment.png',
       title: "Commitment — Turn Online Search into Foot Traffic",
-      description: "Shoppers browse online, but they buy inside your store. Let customers reserve high-demand items with a small deposit (10–15%) so their store visit is committed. When they arrive at your counter, close the sale at your POS. Fewer abandoned holds, less wasted prep, and more committed store visits.",
+      description: "Shoppers browse online, but they buy inside your store. Let customers reserve high-demand items with a small deposit (15% by default, adjustable) so their store visit is committed. When they arrive at your counter, close the sale at your POS. Fewer abandoned holds, less wasted prep, and more committed store visits.",
       highlight: "Deposit-backed reservations, more committed store visits, and POS sync."
     },
     {

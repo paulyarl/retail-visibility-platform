@@ -22,6 +22,12 @@
  */
 import { describe, it, expect } from 'vitest';
 import { mergeCapabilitySources, capabilitySaleAllowed } from '../effectiveCapabilityMerge';
+import { resolveStorefrontOptions } from '../resolvers/StorefrontOptionsResolver';
+import { resolveStorefrontQr } from '../resolvers/StorefrontQrResolver';
+import { resolveStorefrontMaps } from '../resolvers/StorefrontMapsResolver';
+import { resolveStorefrontLayouts } from '../resolvers/StorefrontLayoutResolver';
+import { resolveStorefrontGallery } from '../resolvers/StorefrontGalleryResolver';
+import { resolveStorefrontHours } from '../resolvers/StorefrontHoursResolver';
 
 const cap = (key: string) => ({ key, name: key, category: 'test' });
 const tf = (
@@ -167,5 +173,110 @@ describe('merge contract — 3.1 consequence: store sale eligibility (D7)', () =
   it('an engaged capability is sellable', () => {
     expect(capabilitySaleAllowed('storefront', ['storefront_retail'])).toBe(true);
     expect(capabilitySaleAllowed('storefront', ['storefront_enabled'])).toBe(true);
+  });
+});
+
+describe('merge contract — ancestor provenance: closure rows contribute grants only', () => {
+  // Rows marked is_ancestor come from getTierClosure parents, not the leaf
+  // (org/tenant resolved) bag. Their `*_disabled`/`_off` keys express "the
+  // ancestor bag lacks this module" — under most-permissive-wins an inherited
+  // veto is irrevocable, so it must be dropped before merging.
+  const anc = (feature_key: string, capKey = 'storefront_options') => ({
+    feature_key,
+    is_enabled: true,
+    is_highlighted: false,
+    capability_type_list: cap(capKey),
+    is_ancestor: true,
+  });
+
+  it('an ancestor _disabled row is dropped — it cannot veto the leaf bag', () => {
+    const out = mergeCapabilitySources({
+      ...base(),
+      tierFeatures: [tf('storefront_opt_flexible', 'storefront_options'), anc('storefront_opt_disabled')],
+    });
+    expect(out.mergedFeatures.has('storefront_opt_disabled')).toBe(false);
+    expect(out.capabilities.storefront_options.features).toEqual({ storefront_opt_flexible: true });
+  });
+
+  it('an ancestor _off group gate is dropped', () => {
+    const out = mergeCapabilitySources({
+      ...base(),
+      tierFeatures: [tf('storefront_opt_flexible', 'storefront_options'), anc('storefront_opt_qr_styled_off')],
+    });
+    expect(out.mergedFeatures.has('storefront_opt_qr_styled_off')).toBe(false);
+  });
+
+  it('a leaf _disabled row still vetoes (provenance is what exempts, not the key)', () => {
+    const out = mergeCapabilitySources({
+      ...base(),
+      tierFeatures: [
+        tf('storefront_opt_flexible', 'storefront_options'),
+        { ...anc('storefront_opt_disabled'), is_ancestor: false },
+      ],
+    });
+    expect(out.mergedFeatures.get('storefront_opt_disabled')?.is_enabled).toBe(true);
+  });
+
+  it('ancestor rows still supply positive grants to an incomplete leaf bag', () => {
+    const out = mergeCapabilitySources({
+      ...base(),
+      tierFeatures: [anc('storefront_opt_recommend_store')],
+    });
+    expect(out.capabilities.storefront_options.features).toEqual({ storefront_opt_recommend_store: true });
+  });
+
+  it('an explicit leaf _disabled=false row is unaffected by an ancestor veto row', () => {
+    const out = mergeCapabilitySources({
+      ...base(),
+      tierFeatures: [
+        { ...tf('storefront_opt_disabled', 'storefront_options'), is_enabled: false },
+        anc('storefront_opt_disabled'),
+      ],
+    });
+    expect(out.mergedFeatures.get('storefront_opt_disabled')?.is_enabled).toBe(false);
+  });
+
+  it('2026-12-10 incident shape: directory_presence veto does not reach a professional leaf', () => {
+    const out = mergeCapabilitySources({
+      ...base(),
+      tierFeatures: [
+        tf('storefront_opt_flexible', 'storefront_options'),
+        tf('storefront_qr_flexible', 'storefront_qr'),
+        tf('storefront_maps_flexible', 'storefront_maps'),
+        tf('storefront_layouts_flexible', 'storefront_layouts'),
+        tf('storefront_gallery_flexible', 'storefront_gallery'),
+        tf('storefront_hours_flexible', 'storefront_hours'),
+        anc('storefront_opt_disabled'),
+      ],
+    });
+    const optFeatures = out.capabilities.storefront_options?.features ?? {};
+    expect(resolveStorefrontOptions(optFeatures, null).enabled).toBe(true);
+    expect(resolveStorefrontQr(out.capabilities.storefront_qr?.features ?? {}, null, optFeatures).enabled).toBe(true);
+    expect(resolveStorefrontMaps(out.capabilities.storefront_maps?.features ?? {}, null, optFeatures).enabled).toBe(true);
+    expect(resolveStorefrontLayouts(out.capabilities.storefront_layouts?.features ?? {}, null, optFeatures).enabled).toBe(true);
+    expect(resolveStorefrontGallery(out.capabilities.storefront_gallery?.features ?? {}, null, optFeatures).enabled).toBe(true);
+    expect(resolveStorefrontHours(out.capabilities.storefront_hours?.features ?? {}, null, optFeatures).enabled).toBe(true);
+  });
+
+  it('control: the same veto carried by the LEAF bag disables all six modules', () => {
+    const out = mergeCapabilitySources({
+      ...base(),
+      tierFeatures: [
+        tf('storefront_opt_flexible', 'storefront_options'),
+        tf('storefront_qr_flexible', 'storefront_qr'),
+        tf('storefront_maps_flexible', 'storefront_maps'),
+        tf('storefront_layouts_flexible', 'storefront_layouts'),
+        tf('storefront_gallery_flexible', 'storefront_gallery'),
+        tf('storefront_hours_flexible', 'storefront_hours'),
+        tf('storefront_opt_disabled', 'storefront_options'),
+      ],
+    });
+    const optFeatures = out.capabilities.storefront_options?.features ?? {};
+    expect(resolveStorefrontOptions(optFeatures, null).enabled).toBe(false);
+    expect(resolveStorefrontQr(out.capabilities.storefront_qr?.features ?? {}, null, optFeatures).enabled).toBe(false);
+    expect(resolveStorefrontMaps(out.capabilities.storefront_maps?.features ?? {}, null, optFeatures).enabled).toBe(false);
+    expect(resolveStorefrontLayouts(out.capabilities.storefront_layouts?.features ?? {}, null, optFeatures).enabled).toBe(false);
+    expect(resolveStorefrontGallery(out.capabilities.storefront_gallery?.features ?? {}, null, optFeatures).enabled).toBe(false);
+    expect(resolveStorefrontHours(out.capabilities.storefront_hours?.features ?? {}, null, optFeatures).enabled).toBe(false);
   });
 });

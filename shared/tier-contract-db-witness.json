@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T19:47:57.684Z",
+  "generated_at": "2026-12-10T22:23:43.197Z",
   "env": "prd",
   "tiers": [
     {
@@ -14720,40 +14720,8 @@
         "is_enabled": false
       },
       {
-        "feature_key": "storefront_layouts",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "storefront_layouts_classic",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "storefront_layouts_disabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "storefront_layouts_editorial",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "storefront_layouts_enabled",
-        "is_enabled": true
-      },
-      {
-        "feature_key": "storefront_layouts_flexible",
-        "is_enabled": true
-      },
-      {
-        "feature_key": "storefront_layouts_immersive",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "storefront_layouts_on",
-        "is_enabled": false
-      },
-      {
         "feature_key": "storefront_maps",
-        "is_enabled": false
+        "is_enabled": true
       },
       {
         "feature_key": "storefront_maps_disabled",
@@ -20184,5 +20152,271 @@
       "wholesale_matching_full",
       "wholesale_matching_search"
     ]
-  }
+  },
+  "inheritance_edges": [
+    {
+      "child_tier_key": "chain_enterprise",
+      "parent_tier_key": "commitment"
+    },
+    {
+      "child_tier_key": "chain_enterprise",
+      "parent_tier_key": "directory_presence"
+    },
+    {
+      "child_tier_key": "chain_enterprise",
+      "parent_tier_key": "discovery"
+    },
+    {
+      "child_tier_key": "chain_enterprise",
+      "parent_tier_key": "ecommerce"
+    },
+    {
+      "child_tier_key": "chain_enterprise",
+      "parent_tier_key": "enterprise"
+    },
+    {
+      "child_tier_key": "chain_enterprise",
+      "parent_tier_key": "google_only"
+    },
+    {
+      "child_tier_key": "chain_enterprise",
+      "parent_tier_key": "omnichannel"
+    },
+    {
+      "child_tier_key": "chain_enterprise",
+      "parent_tier_key": "professional"
+    },
+    {
+      "child_tier_key": "chain_enterprise",
+      "parent_tier_key": "storefront"
+    },
+    {
+      "child_tier_key": "chain_professional",
+      "parent_tier_key": "commitment"
+    },
+    {
+      "child_tier_key": "chain_professional",
+      "parent_tier_key": "directory_presence"
+    },
+    {
+      "child_tier_key": "chain_professional",
+      "parent_tier_key": "discovery"
+    },
+    {
+      "child_tier_key": "chain_professional",
+      "parent_tier_key": "ecommerce"
+    },
+    {
+      "child_tier_key": "chain_professional",
+      "parent_tier_key": "google_only"
+    },
+    {
+      "child_tier_key": "chain_professional",
+      "parent_tier_key": "omnichannel"
+    },
+    {
+      "child_tier_key": "chain_professional",
+      "parent_tier_key": "professional"
+    },
+    {
+      "child_tier_key": "chain_professional",
+      "parent_tier_key": "storefront"
+    },
+    {
+      "child_tier_key": "chain_starter",
+      "parent_tier_key": "directory_presence"
+    },
+    {
+      "child_tier_key": "chain_starter",
+      "parent_tier_key": "google_only"
+    },
+    {
+      "child_tier_key": "chain_starter",
+      "parent_tier_key": "starter"
+    },
+    {
+      "child_tier_key": "commitment",
+      "parent_tier_key": "directory_presence"
+    },
+    {
+      "child_tier_key": "commitment",
+      "parent_tier_key": "discovery"
+    },
+    {
+      "child_tier_key": "commitment",
+      "parent_tier_key": "google_only"
+    },
+    {
+      "child_tier_key": "commitment",
+      "parent_tier_key": "storefront"
+    },
+    {
+      "child_tier_key": "discovery",
+      "parent_tier_key": "directory_presence"
+    },
+    {
+      "child_tier_key": "discovery",
+      "parent_tier_key": "google_only"
+    },
+    {
+      "child_tier_key": "ecommerce",
+      "parent_tier_key": "directory_presence"
+    },
+    {
+      "child_tier_key": "ecommerce",
+      "parent_tier_key": "discovery"
+    },
+    {
+      "child_tier_key": "ecommerce",
+      "parent_tier_key": "google_only"
+    },
+    {
+      "child_tier_key": "ecommerce",
+      "parent_tier_key": "storefront"
+    },
+    {
+      "child_tier_key": "enterprise",
+      "parent_tier_key": "commitment"
+    },
+    {
+      "child_tier_key": "enterprise",
+      "parent_tier_key": "directory_presence"
+    },
+    {
+      "child_tier_key": "enterprise",
+      "parent_tier_key": "discovery"
+    },
+    {
+      "child_tier_key": "enterprise",
+      "parent_tier_key": "ecommerce"
+    },
+    {
+      "child_tier_key": "enterprise",
+      "parent_tier_key": "google_only"
+    },
+    {
+      "child_tier_key": "enterprise",
+      "parent_tier_key": "omnichannel"
+    },
+    {
+      "child_tier_key": "enterprise",
+      "parent_tier_key": "professional"
+    },
+    {
+      "child_tier_key": "enterprise",
+      "parent_tier_key": "storefront"
+    },
+    {
+      "child_tier_key": "google_only",
+      "parent_tier_key": "directory_presence"
+    },
+    {
+      "child_tier_key": "omnichannel",
+      "parent_tier_key": "commitment"
+    },
+    {
+      "child_tier_key": "omnichannel",
+      "parent_tier_key": "directory_presence"
+    },
+    {
+      "child_tier_key": "omnichannel",
+      "parent_tier_key": "discovery"
+    },
+    {
+      "child_tier_key": "omnichannel",
+      "parent_tier_key": "ecommerce"
+    },
+    {
+      "child_tier_key": "omnichannel",
+      "parent_tier_key": "google_only"
+    },
+    {
+      "child_tier_key": "omnichannel",
+      "parent_tier_key": "storefront"
+    },
+    {
+      "child_tier_key": "organization",
+      "parent_tier_key": "commitment"
+    },
+    {
+      "child_tier_key": "organization",
+      "parent_tier_key": "directory_presence"
+    },
+    {
+      "child_tier_key": "organization",
+      "parent_tier_key": "discovery"
+    },
+    {
+      "child_tier_key": "organization",
+      "parent_tier_key": "ecommerce"
+    },
+    {
+      "child_tier_key": "organization",
+      "parent_tier_key": "google_only"
+    },
+    {
+      "child_tier_key": "organization",
+      "parent_tier_key": "omnichannel"
+    },
+    {
+      "child_tier_key": "organization",
+      "parent_tier_key": "professional"
+    },
+    {
+      "child_tier_key": "organization",
+      "parent_tier_key": "storefront"
+    },
+    {
+      "child_tier_key": "presence",
+      "parent_tier_key": "directory_presence"
+    },
+    {
+      "child_tier_key": "professional",
+      "parent_tier_key": "commitment"
+    },
+    {
+      "child_tier_key": "professional",
+      "parent_tier_key": "directory_presence"
+    },
+    {
+      "child_tier_key": "professional",
+      "parent_tier_key": "discovery"
+    },
+    {
+      "child_tier_key": "professional",
+      "parent_tier_key": "ecommerce"
+    },
+    {
+      "child_tier_key": "professional",
+      "parent_tier_key": "google_only"
+    },
+    {
+      "child_tier_key": "professional",
+      "parent_tier_key": "omnichannel"
+    },
+    {
+      "child_tier_key": "professional",
+      "parent_tier_key": "storefront"
+    },
+    {
+      "child_tier_key": "starter",
+      "parent_tier_key": "directory_presence"
+    },
+    {
+      "child_tier_key": "starter",
+      "parent_tier_key": "google_only"
+    },
+    {
+      "child_tier_key": "storefront",
+      "parent_tier_key": "directory_presence"
+    },
+    {
+      "child_tier_key": "storefront",
+      "parent_tier_key": "discovery"
+    },
+    {
+      "child_tier_key": "storefront",
+      "parent_tier_key": "google_only"
+    }
+  ]
 }

@@ -399,7 +399,7 @@ export default function OfferingsPage() {
                 </li>
                 <li className="flex items-start gap-1">
                   <span className="text-green-600 mt-0.5">+</span>
-                  <span>Holding deposits (10-15%)</span>
+                  <span>Holding deposits (15% default, configurable)</span>
                 </li>
                 <li className="flex items-start gap-1">
                   <span className="text-green-600 mt-0.5">+</span>
@@ -670,7 +670,7 @@ export default function OfferingsPage() {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-green-600 mt-0.5 text-xs">+</span>
-                    <span>Holding deposits (10-15%)</span>
+                    <span>Holding deposits (15% default, configurable)</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-green-600 mt-0.5 text-xs">+</span>

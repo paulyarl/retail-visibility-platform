@@ -87,7 +87,7 @@ export const FEATURE_MAPPING: FeatureMapping[] = [
     category: 'google-visibility'
   },
   {
-    marketingBenefit: 'Google Maps & SWIS (See What\'s In Store)',
+    marketingBenefit: 'Google Maps, Search & Shopping',
     adminFeatures: [
       'live_inventory_maps',
       'swis_integration',

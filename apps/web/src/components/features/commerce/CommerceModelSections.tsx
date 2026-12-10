@@ -215,11 +215,11 @@ export default function CommerceModelSections() {
                   </div>
                   <div className="flex justify-between">
                     <span>Platform fee:</span>
-                    <span className="font-semibold">20% of deposit</span>
+                    <span className="font-semibold">20% of deposit (default)</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Retailer gets:</span>
-                    <span className="font-semibold text-amber-800">remaining 80%</span>
+                    <span className="font-semibold text-amber-800">remaining balance</span>
                   </div>
                 </div>
               </div>

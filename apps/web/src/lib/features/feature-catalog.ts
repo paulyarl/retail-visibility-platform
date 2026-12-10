@@ -185,7 +185,7 @@ export const FEATURE_CATALOG: PlatformFeature[] = [
   },
   {
     id: 'swis',
-    name: 'See What\'s In Store (SWIS)',
+    name: 'See What\'s In Store',
     tagline: 'Show real-time inventory on Google',
     description: "Enable Google's See What's In Store! Shoppers searching on Google will see your real-time inventory and know exactly what you have before they visit. Huge for local foot traffic!",
     icon: 'visibility',

@@ -1047,19 +1047,29 @@ async function fetchRawCapabilities(tenantId: string): Promise<RawCapabilitiesIn
 
   let tierFeatures: any[] = [];
   if (allTierIds.length > 0) {
-    // Select only the fields mergeCapabilitySources consumes (TierFeatureRow).
-    // The full row carries two JSON columns + marketing/description text that
-    // inflate Supabase pooler egress ~2-3x on every cache miss.
-    tierFeatures = await prisma.tier_features_list.findMany({
+    // Select only the fields mergeCapabilitySources consumes (TierFeatureRow)
+    // plus tier_id for ancestor provenance. The full row carries two JSON
+    // columns + marketing/description text that inflate Supabase pooler
+    // egress ~2-3x on every cache miss.
+    const leafTierIds = new Set(tiers.map((t) => t.id));
+    tierFeatures = (await prisma.tier_features_list.findMany({
       where: { tier_id: { in: allTierIds }, is_enabled: true },
       select: {
         feature_key: true,
         is_enabled: true,
         is_highlighted: true,
+        tier_id: true,
         capability_type_list: { select: { key: true, name: true, category: true } },
       },
       orderBy: { capability_type_id: 'asc' },
-    });
+    })).map((row) => ({
+      ...row,
+      // Ancestor rows exist to supply positive grants when the leaf bag is
+      // incomplete — their `*_disabled`/`_off` vetoes govern the ancestor's
+      // own bag and are dropped in the merge (a veto pulled up the DAG can
+      // never be un-vetoed by a descendant under most-permissive-wins).
+      is_ancestor: !leafTierIds.has(row.tier_id),
+    }));
   }
 
   // Merge purchased features (BSaaS — à la carte feature purchases)

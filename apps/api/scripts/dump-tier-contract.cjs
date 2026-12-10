@@ -87,16 +87,26 @@ async function main() {
     (capabilityFeatures[r.capability_key] ??= []).push(r.feature_key);
   }
 
+  // The closure walk in fetchRawCapabilities makes ancestor bags visible to a
+  // descendant's merge — the witness must carry the edges so the contract
+  // suite can lint ancestor-veto exposure per tier (2026-12-10 incident).
+  const inheritanceEdges = await q(`
+    SELECT child_tier_key, parent_tier_key
+    FROM tier_inheritance_edges
+    ORDER BY child_tier_key, parent_tier_key
+  `);
+
   const witness = {
     generated_at: new Date().toISOString(),
     env: flag('env', process.env.DOPPLER_CONFIG || 'unknown'),
     tiers,
     tier_features: tierFeatures,
     capability_features: capabilityFeatures,
+    inheritance_edges: inheritanceEdges,
   };
   fs.writeFileSync(outPath, JSON.stringify(witness, null, 2) + '\n');
   console.log(`wrote ${outPath}`);
-  console.log(`  tiers: ${tiers.length}, tier_features tiers: ${Object.keys(tierFeatures).length}, capability types: ${Object.keys(capabilityFeatures).length}`);
+  console.log(`  tiers: ${tiers.length}, tier_features tiers: ${Object.keys(tierFeatures).length}, capability types: ${Object.keys(capabilityFeatures).length}, inheritance edges: ${inheritanceEdges.length}`);
   await client.end();
 }
 
