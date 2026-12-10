@@ -1,9 +1,11 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Card, CardHeader, CardTitle, CardContent, Badge, Alert, Spinner } from '@/components/ui';
-import { Button, TextInput, Pagination, Group, Stack, Container } from '@mantine/core';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Card, CardHeader, CardTitle, CardContent, Badge, Alert } from '@/components/ui';
+import { Pagination } from '@mantine/core';
+import { ChevronRight, X } from 'lucide-react';
 import PageHeader, { Icons } from '@/components/PageHeader';
 import { platformHomeService } from '@/services/PlatformHomeSingletonService';
 import { clientLogger } from '@/lib/client-logger';
@@ -35,7 +37,7 @@ const SUBSCRIPTION_STATUSES = [
   { value: 'active', label: 'Active', color: 'bg-green-100 text-green-800' },
   { value: 'past_due', label: 'Past Due', color: 'bg-red-100 text-red-800' },
   { value: 'cancelled', label: 'Cancelled', color: 'bg-gray-100 text-gray-800' },
-];
+] as const;
 
 const LOCATION_STATUSES = [
   { value: 'active', label: 'Active', color: 'bg-green-100 text-green-800' },
@@ -43,7 +45,7 @@ const LOCATION_STATUSES = [
   { value: 'inactive', label: 'Inactive', color: 'bg-orange-100 text-orange-800' },
   { value: 'closed', label: 'Closed', color: 'bg-red-100 text-red-800' },
   { value: 'archived', label: 'Archived', color: 'bg-gray-100 text-gray-800' },
-];
+] as const;
 
 const TIERS = [
   { value: 'discovery', label: 'Discovery', color: 'bg-cyan-100 text-cyan-800' },
@@ -53,22 +55,332 @@ const TIERS = [
   { value: 'professional', label: 'Professional', color: 'bg-purple-100 text-purple-800' },
   { value: 'enterprise', label: 'Enterprise', color: 'bg-indigo-100 text-indigo-800' },
   { value: 'custom', label: 'Custom', color: 'bg-amber-100 text-amber-800' },
-];
+] as const;
 
 const ITEMS_PER_PAGE = 20;
+const FILTER_KEYS = ['q', 'subscription', 'location', 'organization', 'tier', 'page'] as const;
+const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export default function AdminTenantsPage() {
+const filterControlClass = 'h-10 w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm text-neutral-900 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500';
+const actionLinkClass = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-blue-600 px-3 py-2 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-blue-100';
+const secondaryButtonClass = 'inline-flex h-10 items-center justify-center rounded-lg border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50';
+
+type FilterValue<T extends string> = T | 'all';
+
+function readFilter<T extends string>(value: string | null, allowed: readonly T[]): FilterValue<T> {
+  return value && (allowed as readonly string[]).includes(value) ? value as T : 'all';
+}
+
+function readPage(value: string | null): number {
+  const parsed = Number.parseInt(value || '1', 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+}
+
+function formatDate(value?: string): string {
+  return value ? new Date(value).toLocaleDateString() : 'Unknown';
+}
+
+// Subscription hierarchy logic - resolve conflicts between tenant and organization subscriptions
+function getEffectiveSubscriptionStatus(tenant: Tenant) {
+  const tenantStatus = tenant.subscriptionStatus;
+  const orgStatus = tenant.organization?.subscriptionStatus;
+
+  // Priority 1: If tenant has active or cancelled subscription, use that (user's explicit choice)
+  if (tenantStatus === 'active' || tenantStatus === 'cancelled') {
+    return tenantStatus;
+  }
+
+  // Priority 2: If tenant is past due or trial, check if organization has better status
+  if (tenantStatus === 'past_due' || tenantStatus === 'trial') {
+    if (orgStatus === 'active') {
+      return 'active'; // Inherit organization's active status
+    }
+  }
+
+  // Priority 3: If both are past due, use tenant's status (more specific)
+  if (tenantStatus === 'past_due' && orgStatus === 'past_due') {
+    return tenantStatus;
+  }
+
+  // Priority 4: Default to tenant's status
+  return tenantStatus || 'active';
+}
+
+function getSubscriptionTier(tenant: Tenant) {
+  const tenantTier = tenant.subscriptionTier;
+  const orgTier = tenant.organization?.subscriptionTier;
+
+  // If tenant has a tier, use it (tenant can have higher tier than organization)
+  if (tenantTier) {
+    return tenantTier;
+  }
+
+  // Otherwise inherit organization's tier
+  return orgTier || 'discovery';
+}
+
+function getSubscriptionStatusInfo(status?: string) {
+  return SUBSCRIPTION_STATUSES.find(s => s.value === status) || SUBSCRIPTION_STATUSES[1];
+}
+
+function getLocationStatusInfo(status?: string) {
+  return LOCATION_STATUSES.find(s => s.value === (status || 'active')) || LOCATION_STATUSES[0];
+}
+
+function getTierInfo(tier?: string) {
+  return TIERS.find(t => t.value === tier) || {
+    value: tier || 'unknown',
+    label: tier || 'discovery',
+    color: 'bg-neutral-100 text-neutral-800',
+  };
+}
+
+function TableSkeletonRows({ rows = 8 }: { rows?: number }) {
+  return (
+    <>
+      {Array.from({ length: rows }, (_, row) => (
+        <tr key={row} className="border-b border-neutral-100 last:border-b-0" aria-hidden="true">
+          {Array.from({ length: 8 }, (_, cell) => (
+            <td key={cell} className="px-4 py-3">
+              <div
+                className="h-4 rounded bg-neutral-100 animate-pulse motion-reduce:animate-none"
+                style={{ width: `${cell === 0 ? 78 : cell === 1 ? 88 : 58 + ((row + cell) % 3) * 10}%` }}
+              />
+            </td>
+          ))}
+        </tr>
+      ))}
+    </>
+  );
+}
+
+function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[8rem_1fr] gap-3 px-1 py-3 text-sm">
+      <dt className="text-neutral-500">{label}</dt>
+      <dd className="min-w-0 text-neutral-900">{children}</dd>
+    </div>
+  );
+}
+
+function DrawerActionLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className={actionLinkClass}>
+      {children}
+    </Link>
+  );
+}
+
+function TenantDetailDrawer({ tenant, onClose }: { tenant: Tenant | null; onClose: () => void }) {
+  const drawerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!tenant) return;
+
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    const frame = window.requestAnimationFrame(() => drawerRef.current?.focus());
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !drawerRef.current) return;
+      const focusable = Array.from(drawerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+
+      if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
+  }, [tenant, onClose]);
+
+  if (!tenant) return null;
+
+  const effectiveStatus = getEffectiveSubscriptionStatus(tenant);
+  const effectiveStatusInfo = getSubscriptionStatusInfo(effectiveStatus);
+  const locationStatusInfo = getLocationStatusInfo(tenant.locationStatus);
+  const tenantTier = getSubscriptionTier(tenant);
+  const tierInfo = getTierInfo(tenantTier);
+  const hasInheritedStatus = tenant.subscriptionStatus !== effectiveStatus;
+
+  return (
+    <>
+      <div
+        className="fixed inset-0 z-40 bg-neutral-950/35"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <aside
+        ref={drawerRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tenant-drawer-title"
+        tabIndex={-1}
+        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l border-neutral-200 bg-white shadow-2xl outline-none"
+      >
+        <header className="flex items-start justify-between gap-4 border-b border-neutral-200 px-5 py-4">
+          <div className="min-w-0">
+            <h2 id="tenant-drawer-title" className="break-words text-lg font-semibold text-neutral-900">
+              {tenant.name}
+            </h2>
+            <p className="mt-1 break-all font-mono text-xs text-neutral-500">{tenant.id}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close tenant details"
+            className="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-neutral-200"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </header>
+
+        <div className="flex-1 overflow-y-auto px-5 py-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge className={effectiveStatusInfo.color}>{effectiveStatusInfo.label}</Badge>
+            {hasInheritedStatus && tenant.organization?.name && (
+              <Badge variant="outline">via {tenant.organization.name}</Badge>
+            )}
+            <Badge className={locationStatusInfo.color}>{locationStatusInfo.label}</Badge>
+            <Badge className={tierInfo.color}>{tenantTier}</Badge>
+          </div>
+
+          {hasInheritedStatus && (
+            <div className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700">
+              Status inherited from organization
+              {tenant.subscriptionStatus && (
+                <span className="ml-1">
+                  (was: {tenant.subscriptionStatus})
+                </span>
+              )}
+            </div>
+          )}
+
+          <section className="mt-6">
+            <h3 className="text-sm font-semibold text-neutral-900">Details</h3>
+            <dl className="mt-2 divide-y divide-neutral-100 border-y border-neutral-200">
+              <DetailRow label="ID">
+                <span className="break-all font-mono text-xs">{tenant.id}</span>
+              </DetailRow>
+              <DetailRow label="Organization">
+                {tenant.organization?.name || 'Standalone'}
+              </DetailRow>
+              {(tenant.metadata?.city || tenant.metadata?.state) && (
+                <DetailRow label="Location">
+                  {tenant.metadata?.city}{tenant.metadata?.city && tenant.metadata?.state ? ', ' : ''}{tenant.metadata?.state}
+                </DetailRow>
+              )}
+              <DetailRow label="Created">
+                {formatDate(tenant.createdAt)}
+              </DetailRow>
+              {tenant.trialEndsAt && (
+                <DetailRow label="Trial ends">
+                  {formatDate(tenant.trialEndsAt)}
+                </DetailRow>
+              )}
+              {tenant.subscriptionEndsAt && (
+                <DetailRow label="Subscription ends">
+                  {formatDate(tenant.subscriptionEndsAt)}
+                </DetailRow>
+              )}
+              <DetailRow label="Subscription">
+                {effectiveStatusInfo.label}
+              </DetailRow>
+              <DetailRow label="Tier">
+                {tenantTier}
+              </DetailRow>
+            </dl>
+          </section>
+
+          <section className="mt-6 pb-2">
+            <h3 className="text-sm font-semibold text-neutral-900">Actions</h3>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <DrawerActionLink href={`/tenants?id=${tenant.id}`}>
+                Tenant Management
+              </DrawerActionLink>
+              <DrawerActionLink href={`/t/${tenant.id}/dashboard`}>
+                View Dashboard
+              </DrawerActionLink>
+              <DrawerActionLink href={`/t/${tenant.id}/settings/payment-gateways`}>
+                Manage Payment Gateway
+              </DrawerActionLink>
+              <DrawerActionLink href={`/settings/subscription?tenantId=${tenant.id}`}>
+                Manage Subscription
+              </DrawerActionLink>
+              <DrawerActionLink href={`/t/${tenant.id}/settings/location-status`}>
+                View Status
+              </DrawerActionLink>
+              <DrawerActionLink href={`/t/${tenant.id}/settings/onboarding`}>
+                Manage Profile
+              </DrawerActionLink>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </>
+  );
+}
+
+function AdminTenantsPageFallback() {
+  return (
+    <div className="min-h-screen bg-neutral-50">
+      <div className="container mx-auto px-4 py-8">
+        <div className="h-8 w-72 rounded bg-neutral-100 animate-pulse motion-reduce:animate-none" />
+        <div className="mt-6 rounded-lg border border-neutral-200 bg-white p-4">
+          <div className="h-10 rounded bg-neutral-100 animate-pulse motion-reduce:animate-none" />
+          <div className="mt-4 grid gap-3 md:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div key={index} className="h-10 rounded bg-neutral-100 animate-pulse motion-reduce:animate-none" />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AdminTenantsPageContent() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  
-  // Admin filtering states
-  const [searchQuery, setSearchQuery] = useState("");
-  const [subscriptionFilter, setSubscriptionFilter] = useState<'all' | 'trial' | 'active' | 'past_due' | 'cancelled'>('all');
-  const [locationFilter, setLocationFilter] = useState<'all' | 'active' | 'pending' | 'inactive' | 'closed' | 'archived'>('all');
-  const [organizationFilter, setOrganizationFilter] = useState<'all' | 'chain' | 'standalone'>('all');
-  const [tierFilter, setTierFilter] = useState<'all' | 'discovery' | 'commitment' | 'storefront' | 'starter' | 'professional' | 'enterprise' | 'custom'>('all');
+  const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
+
+  // Admin filtering state, backed by the URL so refresh and share preserve the operator view
+  const searchQuery = searchParams.get('q') || '';
+  const subscriptionFilter = readFilter(searchParams.get('subscription'), SUBSCRIPTION_STATUSES.map(s => s.value));
+  const locationFilter = readFilter(searchParams.get('location'), LOCATION_STATUSES.map(s => s.value));
+  const organizationFilter = readFilter(searchParams.get('organization'), ['chain', 'standalone'] as const);
+  const tierFilter = readFilter(searchParams.get('tier'), TIERS.map(t => t.value));
+  const currentPage = readPage(searchParams.get('page'));
 
   useEffect(() => {
     loadTenants();
@@ -88,52 +400,41 @@ export default function AdminTenantsPage() {
     }
   };
 
-  const getSubscriptionStatusInfo = (status?: string) => {
-    return SUBSCRIPTION_STATUSES.find(s => s.value === status) || SUBSCRIPTION_STATUSES[1];
+  const replaceQuery = useCallback((params: URLSearchParams) => {
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }, [pathname, router]);
+
+  const updateFilter = (key: string, value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (!value || value === 'all') {
+      params.delete(key);
+    } else {
+      params.set(key, value);
+    }
+    params.delete('page');
+    replaceQuery(params);
   };
 
-  const getLocationStatusInfo = (status?: string) => {
-    return LOCATION_STATUSES.find(s => s.value === (status || 'active')) || LOCATION_STATUSES[0];
+  const updatePage = (page: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (page <= 1) {
+      params.delete('page');
+    } else {
+      params.set('page', String(page));
+    }
+    replaceQuery(params);
   };
 
-  // Subscription hierarchy logic - resolve conflicts between tenant and organization subscriptions
-  const getEffectiveSubscriptionStatus = (tenant: Tenant) => {
-    const tenantStatus = tenant.subscriptionStatus;
-    const orgStatus = tenant.organization?.subscriptionStatus;
-    
-    // Priority 1: If tenant has active or cancelled subscription, use that (user's explicit choice)
-    if (tenantStatus === 'active' || tenantStatus === 'cancelled') {
-      return tenantStatus;
-    }
-    
-    // Priority 2: If tenant is past due or trial, check if organization has better status
-    if (tenantStatus === 'past_due' || tenantStatus === 'trial') {
-      if (orgStatus === 'active') {
-        return 'active'; // Inherit organization's active status
-      }
-    }
-    
-    // Priority 3: If both are past due, use tenant's status (more specific)
-    if (tenantStatus === 'past_due' && orgStatus === 'past_due') {
-      return tenantStatus;
-    }
-    
-    // Priority 4: Default to tenant's status
-    return tenantStatus || 'active';
+  const clearFilters = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    FILTER_KEYS.forEach(key => params.delete(key));
+    replaceQuery(params);
   };
 
-  const getSubscriptionTier = (tenant: Tenant) => {
-    const tenantTier = tenant.subscriptionTier;
-    const orgTier = tenant.organization?.subscriptionTier;
-    
-    // If tenant has a tier, use it (tenant can have higher tier than organization)
-    if (tenantTier) {
-      return tenantTier;
-    }
-    
-    // Otherwise inherit organization's tier
-    return orgTier || 'discovery';
-  };
+  const closeDrawer = useCallback(() => {
+    setSelectedTenant(null);
+  }, []);
 
   // Filter tenants based on admin criteria
   const filteredTenants = useMemo(() => {
@@ -142,8 +443,8 @@ export default function AdminTenantsPage() {
     // Search filter
     if (searchQuery.trim()) {
       const query = searchQuery.trim().toLowerCase();
-      filtered = filtered.filter(tenant => 
-        tenant.name.toLowerCase().includes(query) || 
+      filtered = filtered.filter(tenant =>
+        tenant.name.toLowerCase().includes(query) ||
         tenant.id.toLowerCase().includes(query) ||
         tenant.metadata?.city?.toLowerCase().includes(query) ||
         tenant.organization?.name?.toLowerCase().includes(query)
@@ -176,11 +477,12 @@ export default function AdminTenantsPage() {
   }, [tenants, searchQuery, organizationFilter, subscriptionFilter, locationFilter, tierFilter]);
 
   // Pagination
+  const totalPages = Math.max(1, Math.ceil(filteredTenants.length / ITEMS_PER_PAGE));
+  const activePage = Math.min(currentPage, totalPages);
   const paginatedTenants = filteredTenants.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE, 
-    currentPage * ITEMS_PER_PAGE
+    (activePage - 1) * ITEMS_PER_PAGE,
+    activePage * ITEMS_PER_PAGE
   );
-  const totalPages = Math.ceil(filteredTenants.length / ITEMS_PER_PAGE);
 
   return (
     <div className="min-h-screen bg-neutral-50">
@@ -190,307 +492,245 @@ export default function AdminTenantsPage() {
         icon={Icons.Settings}
       />
 
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6">
         {error && (
-          <Alert variant="error" className="mb-6">
+          <Alert variant="error" className="mb-4">
             {error}
           </Alert>
         )}
 
         {/* Admin Filters */}
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle>Admin Filters</CardTitle>
-          </CardHeader>
+        <Card className="mb-4" padding="sm">
           <CardContent>
-            <Stack gap="md">
-              {/* Search */}
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold text-neutral-900">Admin Filters</h2>
+              {loading ? (
+                <div
+                  className="h-4 w-44 rounded bg-neutral-100 animate-pulse motion-reduce:animate-none"
+                  role="status"
+                  aria-label="Loading tenants…"
+                />
+              ) : (
+                <div className="text-sm text-neutral-600 tabular-nums">
+                  Showing {paginatedTenants.length} of {filteredTenants.length} tenants
+                  {filteredTenants.length !== tenants.length && ` (from ${tenants.length} total)`}
+                </div>
+              )}
+            </div>
+
+            <div className="grid gap-3 lg:grid-cols-[minmax(16rem,1.5fr)_repeat(4,minmax(10rem,1fr))]">
               <div>
-                <TextInput
+                <label htmlFor="tenant-search" className="sr-only">Search tenants</label>
+                <input
+                  id="tenant-search"
+                  type="search"
                   placeholder="Search tenants by name, ID, city, or organization..."
                   value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    setCurrentPage(1);
-                  }}
+                  onChange={(e) => updateFilter('q', e.target.value)}
+                  className={filterControlClass}
                 />
               </div>
 
-              {/* Filter Groups */}
-              <Group wrap="wrap" gap="sm">
-                {/* Organization Filter */}
-                <Stack gap="xs">
-                  <div className="text-sm font-medium">Organization Type</div>
-                  <Group>
-                    <Button
-                      variant={organizationFilter === 'all' ? 'filled' : 'light'}
-                      size="sm"
-                      onClick={() => {
-                        setOrganizationFilter('all');
-                        setCurrentPage(1);
-                      }}
-                    >
-                      All
-                    </Button>
-                    <Button
-                      variant={organizationFilter === 'chain' ? 'filled' : 'light'}
-                      size="sm"
-                      onClick={() => {
-                        setOrganizationFilter('chain');
-                        setCurrentPage(1);
-                      }}
-                    >
-                      Chain
-                    </Button>
-                    <Button
-                      variant={organizationFilter === 'standalone' ? 'filled' : 'light'}
-                      size="sm"
-                      onClick={() => {
-                        setOrganizationFilter('standalone');
-                        setCurrentPage(1);
-                      }}
-                    >
-                      Standalone
-                    </Button>
-                  </Group>
-                </Stack>
-
-                {/* Subscription Status Filter */}
-                <Stack gap="xs">
-                  <div className="text-sm font-medium">Subscription Status</div>
-                  <Group>
-                    {SUBSCRIPTION_STATUSES.map(status => (
-                      <Button
-                        key={status.value}
-                        variant={subscriptionFilter === status.value ? 'filled' : 'light'}
-                        size="sm"
-                        onClick={() => {
-                          setSubscriptionFilter(status.value as any);
-                          setCurrentPage(1);
-                        }}
-                      >
-                        {status.label}
-                      </Button>
-                    ))}
-                  </Group>
-                </Stack>
-
-                {/* Tier Filter */}
-                <Stack gap="xs">
-                  <div className="text-sm font-medium">Subscription Tier</div>
-                  <Group>
-                    {TIERS.map(tier => (
-                      <Button
-                        key={tier.value}
-                        variant={tierFilter === tier.value ? 'filled' : 'light'}
-                        size="sm"
-                        onClick={() => {
-                          setTierFilter(tier.value as any);
-                          setCurrentPage(1);
-                        }}
-                      >
-                        {tier.label}
-                      </Button>
-                    ))}
-                  </Group>
-                </Stack>
-
-                {/* Location Status Filter */}
-                <Stack gap="xs">
-                  <div className="text-sm font-medium">Location Status</div>
-                  <Group>
-                    {LOCATION_STATUSES.map(status => (
-                      <Button
-                        key={status.value}
-                        variant={locationFilter === status.value ? 'filled' : 'light'}
-                        size="sm"
-                        onClick={() => {
-                          setLocationFilter(status.value as any);
-                          setCurrentPage(1);
-                        }}
-                      >
-                        {status.label}
-                      </Button>
-                    ))}
-                  </Group>
-                </Stack>
-              </Group>
-
-              {/* Results Summary */}
-              <div className="text-sm text-neutral-600 border-t pt-4">
-                Showing {paginatedTenants.length} of {filteredTenants.length} tenants 
-                {filteredTenants.length !== tenants.length && ` (from ${tenants.length} total)`}
+              <div>
+                <label htmlFor="organization-filter" className="mb-1 block text-sm font-medium text-neutral-700">Organization Type</label>
+                <select
+                  id="organization-filter"
+                  value={organizationFilter}
+                  onChange={(e) => updateFilter('organization', e.target.value)}
+                  className={filterControlClass}
+                >
+                  <option value="all">All</option>
+                  <option value="chain">Chain</option>
+                  <option value="standalone">Standalone</option>
+                </select>
               </div>
-            </Stack>
+
+              <div>
+                <label htmlFor="subscription-filter" className="mb-1 block text-sm font-medium text-neutral-700">Subscription Status</label>
+                <select
+                  id="subscription-filter"
+                  value={subscriptionFilter}
+                  onChange={(e) => updateFilter('subscription', e.target.value)}
+                  className={filterControlClass}
+                >
+                  <option value="all">All</option>
+                  {SUBSCRIPTION_STATUSES.map(status => (
+                    <option key={status.value} value={status.value}>{status.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="tier-filter" className="mb-1 block text-sm font-medium text-neutral-700">Subscription Tier</label>
+                <select
+                  id="tier-filter"
+                  value={tierFilter}
+                  onChange={(e) => updateFilter('tier', e.target.value)}
+                  className={filterControlClass}
+                >
+                  <option value="all">All</option>
+                  {TIERS.map(tier => (
+                    <option key={tier.value} value={tier.value}>{tier.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="location-filter" className="mb-1 block text-sm font-medium text-neutral-700">Location Status</label>
+                <select
+                  id="location-filter"
+                  value={locationFilter}
+                  onChange={(e) => updateFilter('location', e.target.value)}
+                  className={filterControlClass}
+                >
+                  <option value="all">All</option>
+                  {LOCATION_STATUSES.map(status => (
+                    <option key={status.value} value={status.value}>{status.label}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
           </CardContent>
         </Card>
 
-        {/* Tenants List */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>
-                Platform Tenants 
+        {/* Tenants Table */}
+        <Card padding="none" className="overflow-hidden">
+          <CardHeader className="mb-0 border-b border-neutral-200 px-4 py-3">
+            <div className="flex items-center justify-between gap-3">
+              <CardTitle className="text-base">
+                Platform Tenants
                 <span className="ml-2 text-sm font-normal text-neutral-600">
                   ({filteredTenants.length} filtered)
                 </span>
               </CardTitle>
-              <Button onClick={loadTenants} variant="outline" size="sm">
+              <button
+                type="button"
+                onClick={loadTenants}
+                disabled={loading}
+                className={secondaryButtonClass}
+              >
                 Refresh
-              </Button>
+              </button>
             </div>
           </CardHeader>
           <CardContent>
-            {loading ? (
-              <div className="text-center py-12">
-                <Spinner size="lg" />
-                <p className="text-neutral-500 mt-4">Loading tenants…</p>
-              </div>
-            ) : filteredTenants.length === 0 ? (
-              <div className="text-center py-12">
+            {!loading && filteredTenants.length === 0 ? (
+              <div className="py-12 text-center">
                 <p className="text-neutral-500">No tenants found matching the current filters</p>
-                <Button onClick={() => {
-                  setSearchQuery("");
-                  setSubscriptionFilter('all');
-                  setLocationFilter('all');
-                  setOrganizationFilter('all');
-                  setTierFilter('all');
-                }} variant="outline" size="sm" className="mt-4">
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className={`${secondaryButtonClass} mt-4`}
+                >
                   Clear Filters
-                </Button>
+                </button>
               </div>
             ) : (
               <>
-                <div className="space-y-4">
-                  {paginatedTenants.map(tenant => {
-                    const effectiveStatus = getEffectiveSubscriptionStatus(tenant);
-                    const effectiveStatusInfo = getSubscriptionStatusInfo(effectiveStatus);
-                    const locationStatusInfo = getLocationStatusInfo(tenant.locationStatus);
-                    const tenantTier = getSubscriptionTier(tenant);
-                    const hasInheritedStatus = tenant.subscriptionStatus !== effectiveStatus;
+                <div className="max-h-[68vh] overflow-auto">
+                  <table className="w-full min-w-[1080px] border-collapse text-sm">
+                    <thead className="sticky top-0 z-10 bg-neutral-50">
+                      <tr className="border-b border-neutral-200">
+                        <th className="px-4 py-3 text-left text-sm font-medium text-neutral-600">Name</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-neutral-600">ID</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-neutral-600">Subscription Tier</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-neutral-600">Subscription Status</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-neutral-600">Location Status</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-neutral-600">Organization</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-neutral-600">Created</th>
+                        <th className="w-12 px-3 py-3 text-right text-sm font-medium text-neutral-600">
+                          <span className="sr-only">Details</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {loading ? (
+                        <TableSkeletonRows />
+                      ) : (
+                        paginatedTenants.map(tenant => {
+                          const effectiveStatus = getEffectiveSubscriptionStatus(tenant);
+                          const effectiveStatusInfo = getSubscriptionStatusInfo(effectiveStatus);
+                          const locationStatusInfo = getLocationStatusInfo(tenant.locationStatus);
+                          const tenantTier = getSubscriptionTier(tenant);
+                          const tierInfo = getTierInfo(tenantTier);
+                          const hasInheritedStatus = tenant.subscriptionStatus !== effectiveStatus;
 
-                    return (
-                      <div
-                        key={tenant.id}
-                        role="link"
-                        tabIndex={0}
-                        className="p-4 border border-neutral-200 rounded-lg hover:border-primary-300 hover:shadow-sm transition-colors cursor-pointer relative group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-                        onClick={(e) => {
-                          if ((e.target as HTMLElement).closest('button')) return;
-                          window.location.href = `/tenants?id=${tenant.id}`;
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key !== 'Enter' || (e.target as HTMLElement).closest('button')) return;
-                          window.location.href = `/tenants?id=${tenant.id}`;
-                        }}
-                      >
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-2">
-                              <h3 className="font-semibold text-lg">{tenant.name}</h3>
-                              
-                              {/* Effective Subscription Status */}
-                              <Badge className={effectiveStatusInfo.color}>
-                                {effectiveStatusInfo.label}
-                              </Badge>
-                              
-                              {/* Inheritance Indicator */}
-                              {hasInheritedStatus && (
-                                <Badge variant="outline" className="text-xs px-2 py-1">
-                                  via {tenant.organization?.name}
-                                </Badge>
-                              )}
-                              
-                              {/* Location Status */}
-                              <Badge className={locationStatusInfo.color}>
-                                {locationStatusInfo.label}
-                              </Badge>
-                              
-                              {/* Organization Badge */}
-                              {tenant.organization && (
-                                <Badge variant="outline">
-                                  {tenant.organization.name}
-                                </Badge>
-                              )}
-                            </div>
-                            
-                            <div className="text-sm text-neutral-600 space-y-1">
-                              <div className="flex items-center gap-4">
-                                <span className="text-xs">ID: <span className="font-mono">{tenant.id}</span></span>
-                                {tenantTier && (
-                                  <span className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs font-medium">
-                                    {tenantTier}
-                                  </span>
+                          return (
+                            <tr
+                              key={tenant.id}
+                              role="button"
+                              tabIndex={0}
+                              aria-label={`View details for ${tenant.name}`}
+                              className="cursor-pointer border-b border-neutral-100 transition-colors last:border-b-0 hover:bg-blue-50/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-600 active:bg-blue-100/60"
+                              onClick={() => setSelectedTenant(tenant)}
+                              onKeyDown={(e) => {
+                                if (e.key !== 'Enter' && e.key !== ' ') return;
+                                e.preventDefault();
+                                setSelectedTenant(tenant);
+                              }}
+                            >
+                              <td className="max-w-56 px-4 py-3 align-top">
+                                <div className="break-words font-medium text-neutral-900">{tenant.name}</div>
+                                {tenant.metadata?.city && (
+                                  <div className="mt-0.5 text-xs text-neutral-500">
+                                    {tenant.metadata.city}, {tenant.metadata.state}
+                                  </div>
                                 )}
-                              </div>
-                              
-                              {tenant.metadata?.city && (
-                                <div>{tenant.metadata.city}, {tenant.metadata.state}</div>
-                              )}
-                              
-                              <div className="flex items-center gap-4">
-                                <span>Created: {tenant.createdAt ? new Date(tenant.createdAt).toLocaleDateString() : 'Unknown'}</span>
-                                {tenant.trialEndsAt && (
-                                  <span>Trial ends: {new Date(tenant.trialEndsAt).toLocaleDateString()}</span>
-                                )}
-                              </div>
-                              
-                              {/* Subscription Details - Show conflicts */}
-                              {hasInheritedStatus && (
-                                <div className="text-xs text-amber-600 bg-amber-50 px-2 py-1 rounded">
-                                  Status inherited from organization
-                                  {tenant.subscriptionStatus && (
-                                    <span className="ml-1">
-                                      (was: {tenant.subscriptionStatus})
+                              </td>
+                              <td className="max-w-36 px-4 py-3 align-top">
+                                <span className="block truncate font-mono text-xs text-neutral-600" title={tenant.id}>
+                                  {tenant.id}
+                                </span>
+                              </td>
+                              <td className="whitespace-nowrap px-4 py-3 align-top">
+                                <Badge className={tierInfo.color}>{tenantTier}</Badge>
+                              </td>
+                              <td className="whitespace-nowrap px-4 py-3 align-top">
+                                <div className="flex flex-col items-start gap-1">
+                                  <Badge className={effectiveStatusInfo.color}>
+                                    {effectiveStatusInfo.label}
+                                  </Badge>
+                                  {hasInheritedStatus && tenant.organization?.name && (
+                                    <span className="text-xs text-neutral-500">via {tenant.organization.name}</span>
+                                  )}
+                                  {tenant.trialEndsAt && (
+                                    <span className="text-xs text-neutral-500">
+                                      Trial ends: {formatDate(tenant.trialEndsAt)}
                                     </span>
                                   )}
                                 </div>
-                              )}
-                            </div>
-                          </div>
-                          
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Link href={`/t/${tenant.id}/dashboard`}>
-                              <Button variant="outline" size="sm">
-                                View Dashboard
-                              </Button>
-                            </Link>
-                            <Link href={`/t/${tenant.id}/settings/payment-gateways`}>
-                              <Button variant="outline" size="sm">
-                                Manage Payment Gateway
-                              </Button>
-                            </Link>
-                            <Link href={`/settings/subscription?tenantId=${tenant.id}`}>
-                              <Button variant="outline" size="sm">
-                                Manage Subscription
-                              </Button>
-                            </Link>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Link href={`/t/${tenant.id}/settings/location-status`}>
-                              <Button variant="outline" size="sm">
-                                View Status
-                              </Button>
-                            </Link>
-                            <Link href={`/t/${tenant.id}/settings/onboarding`}>
-                              <Button variant="outline" size="sm">
-                                Manage Profile
-                              </Button>
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
+                              </td>
+                              <td className="whitespace-nowrap px-4 py-3 align-top">
+                                <Badge className={locationStatusInfo.color}>
+                                  {locationStatusInfo.label}
+                                </Badge>
+                              </td>
+                              <td className="max-w-44 px-4 py-3 align-top text-neutral-700">
+                                <span className="block truncate" title={tenant.organization?.name || 'Standalone'}>
+                                  {tenant.organization?.name || 'Standalone'}
+                                </span>
+                              </td>
+                              <td className="whitespace-nowrap px-4 py-3 align-top text-neutral-600 tabular-nums">
+                                {formatDate(tenant.createdAt)}
+                              </td>
+                              <td className="px-3 py-3 text-right align-middle">
+                                <ChevronRight className="ml-auto h-4 w-4 text-neutral-400" aria-hidden="true" />
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
                 </div>
 
                 {/* Pagination */}
-                {totalPages > 1 && (
-                  <div className="flex justify-center mt-6">
+                {!loading && totalPages > 1 && (
+                  <div className="flex justify-center border-t border-neutral-200 px-4 py-3">
                     <Pagination
                       total={totalPages}
-                      value={currentPage}
-                      onChange={setCurrentPage}
+                      value={activePage}
+                      onChange={updatePage}
                       size="sm"
                     />
                   </div>
@@ -500,6 +740,16 @@ export default function AdminTenantsPage() {
           </CardContent>
         </Card>
       </div>
+
+      <TenantDetailDrawer tenant={selectedTenant} onClose={closeDrawer} />
     </div>
+  );
+}
+
+export default function AdminTenantsPage() {
+  return (
+    <Suspense fallback={<AdminTenantsPageFallback />}>
+      <AdminTenantsPageContent />
+    </Suspense>
   );
 }

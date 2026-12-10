@@ -1,0 +1,196 @@
+{
+  "summary": {
+    "fails": 13,
+    "reflex": 5,
+    "warns": 2,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 0,
+    "dismissed": 0,
+    "notes": 0,
+    "files": 3,
+    "render": "off"
+  },
+  "findings": [
+    {
+      "gate": "2a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\users\\page.tsx",
+      "line": 505,
+      "evidence": "purple-to-blue gradient (from-blue-500 to-purple-600) on <div class=\"flex-shrink-0 h-10 w-10 bg-grad…\">",
+      "fix": "One anchor hue, solid ink"
+    },
+    {
+      "gate": "10a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\users\\page.tsx",
+      "line": 405,
+      "evidence": "transition-all on <button class=\"px-3 py-1.5 text-sm font-medium…\">",
+      "fix": "Name the properties: transition-colors, transition-opacity or transition-transform"
+    },
+    {
+      "gate": "10a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\users\\page.tsx",
+      "line": 435,
+      "evidence": "transition-all on <button class=\"px-3 py-1.5 text-sm font-medium…\">",
+      "fix": "Name the properties: transition-colors, transition-opacity or transition-transform"
+    },
+    {
+      "gate": "19",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\jobs\\page.tsx",
+      "line": 251,
+      "evidence": "dash \"—\" in copy",
+      "fix": "A comma, a colon, a full stop or parentheses; never a dash"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\jobs\\page.tsx",
+      "line": 1,
+      "evidence": "no :focus-visible styling anywhere",
+      "fix": "A focus ring at 3:1 or better, instant"
+    },
+    {
+      "gate": "27",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\users\\page.tsx",
+      "line": 459,
+      "evidence": "motion utilities (animate-spin) with no motion-reduce: or motion-safe: variant anywhere",
+      "fix": "Add motion-reduce: fallbacks, or put the motion behind motion-safe:"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\users\\page.tsx",
+      "line": 476,
+      "evidence": "\"User\" uppercase at 12px tracked 0.05em on <th class=\"px-6 py-3 text-left text-xs fon…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\users\\page.tsx",
+      "line": 479,
+      "evidence": "\"Status\" uppercase at 12px tracked 0.05em on <th class=\"px-6 py-3 text-left text-xs fon…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\users\\page.tsx",
+      "line": 482,
+      "evidence": "\"Role\" uppercase at 12px tracked 0.05em on <th class=\"px-6 py-3 text-left text-xs fon…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\users\\page.tsx",
+      "line": 485,
+      "evidence": "\"Tenants\" uppercase at 12px tracked 0.05em on <th class=\"px-6 py-3 text-left text-xs fon…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\users\\page.tsx",
+      "line": 488,
+      "evidence": "\"Created\" uppercase at 12px tracked 0.05em on <th class=\"px-6 py-3 text-left text-xs fon…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\users\\page.tsx",
+      "line": 491,
+      "evidence": "\"Last Login\" uppercase at 12px tracked 0.05em on <th class=\"px-6 py-3 text-left text-xs fon…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\users\\page.tsx",
+      "line": 494,
+      "evidence": "\"Actions\" uppercase at 12px tracked 0.05em on <th class=\"px-6 py-3 text-right text-xs fo…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "26b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\jobs\\page.tsx",
+      "line": 1,
+      "evidence": "no :active styling anywhere",
+      "fix": "All eight states; guard: not a form control, no aria-disabled anywhere"
+    },
+    {
+      "gate": "26b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\jobs\\page.tsx",
+      "line": 1,
+      "evidence": "no :disabled styling anywhere",
+      "fix": "All eight states; guard: not a form control, no aria-disabled anywhere"
+    },
+    {
+      "gate": "26b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\tenants\\page.tsx",
+      "line": 1,
+      "evidence": "no :active styling anywhere",
+      "fix": "All eight states; guard: not a form control, no aria-disabled anywhere"
+    },
+    {
+      "gate": "26b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\tenants\\page.tsx",
+      "line": 1,
+      "evidence": "no :disabled styling anywhere",
+      "fix": "All eight states; guard: not a form control, no aria-disabled anywhere"
+    },
+    {
+      "gate": "26b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\users\\page.tsx",
+      "line": 1,
+      "evidence": "no :active styling anywhere",
+      "fix": "All eight states; guard: not a form control, no aria-disabled anywhere"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\tenants\\page.tsx",
+      "line": 373,
+      "evidence": "default palette instead of theme tokens: 9 distinct palette classes (bg-neutral-50 text-neutral-600 text-neutral-500 bo…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\users\\page.tsx",
+      "line": 330,
+      "evidence": "default palette instead of theme tokens: 67 distinct palette classes (text-gray-900 text-gray-600 text-gray-400 text-gr…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    }
+  ]
+}

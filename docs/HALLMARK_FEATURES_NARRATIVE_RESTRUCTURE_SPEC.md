@@ -55,7 +55,9 @@ This restructure must fit the approved Hallmark/Terrazzo direction rather than r
 - Maximum two ink bands per page.
 - Labels, captions, table heads, navigation items, and stage labels are sentence case or lower case, untracked. Do not introduce tracked-caps eyebrows or inert chips.
 - Diagrams are permitted only when they document a real system or real data and are named as diagrams; decorative drawn illustration is not a substitute for product evidence.
-- Do not hide essential long-form content inside collapsible `<details>` merely to manage page length. Move it to the correct surface instead.
+- Do not hide essential long-form content inside collapsible `<details>` merely to manage page length (for example, the existing `<details>` wrapper around the inventory-comparison section in `features/page.tsx`). Move it to the correct surface instead.
+- Respect Hallmark hero and screen economy: hero headline ≤ 7 words (≤ 50 characters), one supporting sentence ≤ 12 words, primary action visible at `1280 × 800` without scrolling, and no emoji icons (including `⚡` in legacy footers). Where specification tables or capability matrices exceed the ~450-word editorial ceiling, record an explicit Floor/Reflex waiver in the CSS stamp rather than silently bloating prose.
+- Account for the existing Hallmark CSS layer (`apps/web/src/app/vs-home-redesign.css`, imported by `globals.css`): `--vs-*` tokens and `.vs-features-page` selector overrides already exist. New routes must consume clean semantic tokens rather than relying on brittle legacy class-attribute overrides (`[class*="bg-gradient"]`, `section:first-of-type { min-height: 62svh }`).
 
 ### 2.2 Copy-lock constraint
 
@@ -89,7 +91,11 @@ Narrative and claims must also reconcile with the existing messaging canon:
 
 If this spec appears to conflict with those documents, the conflict must be resolved explicitly rather than implemented silently. In particular, the six-stage model in this spec is explanatory architecture; it must not erase the already-established three-beat front promise or the tested claim → connect → live ladder already present on `/place/about`.
 
-Trial mechanics, read-only fallback behavior, SKU limits, commerce modes, and payment claims require verification against the implementing services and entitlement resolver before copy approval. The presence of copy in the current `/features` page is not evidence that the underlying behavior is current.
+Trial mechanics, read-only fallback behavior, SKU limits, commerce modes, and payment claims require verification against the implementing services and entitlement resolver before copy approval. The presence of copy in the current `/features` page is not evidence that the underlying behavior is current. Known drift already observed in the codebase:
+
+- `shared/tier-contract.json` places `chain_starter`, `chain_professional`, and `chain_enterprise` in `inactive_legacy` and deliberately omits them from the canonical active `pricing` map, while the legacy web copy in `apps/web/src/lib/tiers/tier-features.ts` still defines chain prices (`chain_starter` 199, `chain_professional` 1999, `chain_enterprise` 4999) and `features/page.tsx` renders a Chain Pricing block (`TIER_PRICING.chain_starter`, hardcoded `$1,999/mo`, `$4,999/mo`). Active multi-location pricing must be verified against `organization` / `enterprise` and the billing resolver before `/features/multi-location` publishes any price figures.
+- `features/page.tsx` lists `75` products indexed on `Nearby` (`discovery`) and `200` on `Storefront+` (`storefront`), whereas `PlaceAboutClient.tsx` lists `200 inventory items` across `presence`, `discovery`, and `storefront`. Both must be reconciled against the entitlement resolver before Slice 3 copy approval.
+- `AGENTS.md` still contains a stale summary line (`presence` $39 / "Storefront+", `discovery` $29 / "SWIS"); `shared/tier-contract.json` is canonical (`presence` $29 / "Storefront", `discovery` $29 / "Nearby", `storefront` $59 / "Storefront+").
 
 ### 2.4 Existing route compatibility
 
@@ -469,9 +475,9 @@ Until that audit is complete:
 
 This is a deliberate truth-preserving asymmetry, not a missing chapter.
 
-### 5.5 Adjacent solution/compare surfaces
+### 5.5 Adjacent solution, compare, and guide surfaces
 
-Existing `/solutions/*` and `/compare/*` routes are adjacent acquisition surfaces, not part of the canonical feature-depth architecture. Several are campaign landers built through `PinterestLandingPage`; some use placeholder imagery and campaign-specific claims. They must not be treated as proof artifacts or canonical capability documentation.
+Existing `/solutions/*`, `/compare/*`, and `/guides/*` routes (including `/guides/google-visibility-checklist`) are adjacent acquisition surfaces, not part of the canonical feature-depth architecture. Several are campaign landers built through `PinterestLandingPage`; some use `https://placehold.co/...` placeholder imagery (including in `og:image` / `twitter:image` metadata), bake `| VisibleShelf` into `title` (causing double-suffixed titles under the root `title.template`), and carry campaign-specific claims. They must not be treated as proof artifacts or canonical capability documentation.
 
 They still matter because search engines and campaign visitors can reach them. Before the new architecture is considered complete, inventory these routes and decide:
 
@@ -521,7 +527,7 @@ Supporting paragraph:
 ### 6.2 Canonical version for `/place/about`
 
 > **Local retail visibility starts before a merchant signs up.**  
-> VisibleShelf assembles what is publicly known about a business into a free listing. The owner can claim that listing, correct the record, and connect the real catalog. From there, the same product truth can appear in the directory, on Google surfaces, on a hosted storefront, or on the merchant's own address. Shopper discovery can become a call, visit, inquiry, reservation, purchase, or pickup. The loop is complete when the merchant can review what visibility produced.
+> VisibleShelf assembles what is publicly known about a business into a free listing. The owner can claim that listing, correct the record, and control the pre-inventory facts shoppers rely on — categories, product lines or staples, store features, and the public description. When ready, the owner connects inventory through whichever path exists: Clover, Square, an NRS pricebook, manual entry, or a merchant-built CSV. From there, the same product truth can appear first on the merchant's page and then across directory, Google, hosted storefront, or custom-address surfaces where enabled. Shopper discovery can become a call, visit, inquiry, reservation, purchase, or pickup. The loop is complete when the merchant can review what visibility produced.
 
 This canonical system copy must render through the existing activation ladder rather than replacing it:
 
@@ -1019,9 +1025,11 @@ From current `features/page.tsx`:
 7. Governance/control specification table.
 8. CTA for chain/organization contact or signup path.
 
-#### Copy rule
+#### Copy and pricing-truth rule
 
 This is a Scale surface. Do not let it dominate the main features hub; most independent single-location merchants do not need this depth first.
+
+**Legacy chain-tier caveat:** `chain_starter`, `chain_professional`, and `chain_enterprise` are classified as `inactive_legacy` in `shared/tier-contract.json` and deliberately have no entries in the fixture's active `pricing` map. However, the legacy web copy in `tier-features.ts` still defines chain prices (`chain_starter` 199, `chain_professional` 1999, `chain_enterprise` 4999), and `features/page.tsx` renders those values/hardcoded equivalents. Do not carry over the `$199/mo` / `$1,999/mo` / `$4,999/mo` chain cards as live pricing merely because the legacy constant exists. Verify current organization/multi-location packaging against `organization` / `enterprise` in `shared/tier-contract.json` and the billing resolver before publishing pricing on `/features/multi-location`.
 
 ### 10.6 `/place/*` and seed-report surfaces — live state instances
 
@@ -1229,14 +1237,22 @@ Avoid overwhelming the footer; group these under Product/Platform rather than pr
 
 ### 13.4 Public chrome ownership
 
-The redesign must not end with two competing navigation systems. Today `LandingHero` carries its own overlay navigation while public marketing pages such as `/features` use `PublicChromeHeader` and `PublicFooter`. Before implementation, the preflight must identify which component owns the slab nav and colophon footer in the Hallmark baseline.
+The redesign must not end with two competing navigation systems. Today:
+
+- `LandingHero` carries its own overlay `<nav>` while `vs-home-redesign.css` contains a broad suppression rule — `body:has(section[aria-label="VisibleShelf landing hero"]) header { display: none !important; }` — that would hide any outer header whenever the landing hero is present;
+- `PublicChromeHeader` renders only the brand mark and `Sign In` (or caller-supplied `actions`), without primary navigation links;
+- `/place/*` routes, including `/place/about`, inherit `PlaceHeader` from `apps/web/src/app/place/layout.tsx`; `PlaceAboutClient` itself does not add a page-local header, but the rendered page already has the violet gradient place-module banner and closes with `PoweredByFooter` (which includes an `⚡` emoji icon, violating Hallmark Floor #11);
+- `/directory/*` routes similarly inherit `DirectoryHeader` from `apps/web/src/app/directory/layout.tsx`, so place/directory module chrome is a second forked navigation system alongside marketing chrome;
+- `PublicFooter` still uses `uppercase tracking-wider` on `platformName` and column headings (`Product`, `Company`), violating Hallmark Floor #9.
+
+Before implementation, the preflight must identify which component owns the slab nav and colophon footer in the Hallmark baseline.
 
 Target state:
 
-- one shared public chrome system across `/`, `/place/about`, `/features`, feature detail pages, `/why-visibleshelf`, and related marketing routes;
-- no duplicated logo/nav row below or inside the hero;
+- one shared public chrome system across `/`, `/place/about`, `/features`, feature detail pages, `/why-visibleshelf`, and related marketing routes, with an explicit decision for whether `/place` and `/directory` module headers are migrated, replaced, or intentionally retained as surface-specific subchrome;
+- no duplicated logo/nav row below or inside the hero, and no CSS `display: none !important` suppression workaround;
 - hero content may visually integrate with the shared slab nav, but must not fork its link structure;
-- footer/colophon ownership remains shared rather than recreated per page.
+- footer/colophon ownership remains shared rather than recreated per page, with `uppercase tracking-wider` and emoji icons removed.
 
 This is a structural chrome decision and requires the file-level plan demanded by the Hallmark platform workflow.
 
@@ -1258,12 +1274,13 @@ Exact labels remain copy-locked until the narrative copy is approved, but routin
 
 ### 13.6 Existing About/“How it works” link drift
 
-The current hero discoverability link labeled “How it works” points to `/directory/about`, while `/place/about` is already the more complete canonical merchant-facing page and is already linked from claim flows, place pages, city pages, directory product surfaces, and `PoweredByFooter`. The implementation handoff must inventory every visible “How it works,” “About these listings,” “Learn what VisibleShelf offers,” and owner/claim link, then normalize destinations according to §5.6:
+Multiple surfaces currently point to `/directory/about` (`LandingHero.tsx`, `DirectoryMerchantCtaBand.tsx`, `apps/web/src/components/settings/PlatformSettings.tsx`, and `DirectoryClient.tsx`), while `/place/about` is already the more complete canonical merchant-facing page and is already linked from claim flows, place pages, city pages, directory product surfaces, and `PoweredByFooter`. Furthermore, `DirectoryMerchantCtaBand.test.ts` explicitly asserts `href="/directory/about"`. The implementation handoff must inventory every visible “How it works,” “About these listings,” “Learn what VisibleShelf offers,” and owner/claim link, then normalize destinations according to §5.6:
 
 - canonical destination: `/place/about`;
 - `/directory/about`: redirect or shared render canonicalized to `/place/about`;
 - visible labels may remain audience-appropriate, but must not imply two different explanations;
-- existing inbound claim/place-page links must continue to resolve during consolidation.
+- existing inbound claim/place-page links must continue to resolve during consolidation;
+- updating `DirectoryMerchantCtaBand.tsx` (or `FeaturesShowcase` `/directory/add-business` CTAs) requires updating the corresponding pinned unit tests (`DirectoryMerchantCtaBand.test.ts`, `FeaturesShowcase.test.ts`) as part of an approved file-level plan.
 
 Because this is both a wiring and copy-surface change, it must be listed explicitly in the implementation handoff.
 
@@ -1283,6 +1300,8 @@ Because this is both a wiring and copy-surface change, it must be listed explici
 Because QR detail moves to `/features/visibility`, `/features` should retain a compact QR capability card or anchor target at `#qr` that links to `/features/visibility#qr`.
 
 After the new page exists, update `apps/web/src/lib/pinterest/pinCampaigns.ts` so new campaign traffic lands directly on `/features/visibility#qr`. Do not remove the legacy `/features#qr` anchor immediately; older campaign URLs may already be circulating.
+
+**URL builder bug note:** `buildPinUrl()` in `apps/web/src/lib/pinterest/pinCampaigns.ts` currently appends `?utm_source=...` *after* `pin.destinationPath` (`https://visibleshelf.com/features#qr?utm_source=...`), which places UTM parameters inside the URL fragment where `window.location.search` / `useUTM()` cannot read them. Fix `buildPinUrl()` to insert query parameters before any `#fragment` when updating the `P-06` pin destination.
 
 ### 14.3 Pricing compatibility plan
 
@@ -1326,6 +1345,7 @@ Do not build a large abstraction before the first two pages need it. Extract sha
 
 - `FeaturesShowcase` — canonical tier/surface ladder behavior where appropriate.
 - `StorefrontDemoPanel` — real three-address proof.
+- `ShelfSlotsPreview` (`apps/web/src/components/place/ShelfSlotsPreview.tsx`) — illustrative connect preview; any reuse on `/place/about` or `/features/catalog` must preserve its mount-gated SSR exclusion (`ShelfSlotsPreview.test.ts`) so sample items stay out of crawled SSR markup.
 - `CapabilityComparisonMatrix` (`apps/web/src/components/subscription/CapabilityComparisonMatrix`) — retain as reference infrastructure.
 - `ChainPropagationCallout` — move to multi-location detail context.
 
@@ -1335,12 +1355,13 @@ The current `apps/web/src/app/features/page.tsx` is a client component and pulls
 
 Target architecture:
 
-- route pages are server components by default;
-- metadata lives in server route files or layouts;
+- route pages are server components by default (note that `apps/web/src/app/layout.tsx` currently sets `export const dynamic = 'force-dynamic'` globally for Mantine, so new server-component routes still render dynamically per-request unless root `force-dynamic` is scoped later);
+- metadata lives in server route files or layouts; never bake `| VisibleShelf` into child `metadata.title` strings because root `layout.tsx` already applies `title.template: '%s | VisibleShelf'`;
 - interactive pieces become narrow client islands only where required (`FeaturesShowcase`, matrix filtering, UTM-preserving CTA links, tabs, or existing interactive controls);
 - decorative `framer-motion` reveal behavior is removed or reduced to state-driven motion consistent with the Hallmark motion rules;
 - Mantine is not introduced into new marketing routes merely because the legacy monolith used it;
-- UTM behavior is preserved deliberately. If `useUTM` requires a client boundary, isolate that boundary around the CTA rather than making the entire page client-side.
+- UTM behavior is preserved deliberately. If `useUTM` requires a client boundary, isolate that boundary around the CTA rather than making the entire page client-side;
+- verify new `/features/*` and `/why-visibleshelf` routes against `apps/web/src/proxy.ts` and `storefront-routing.ts` surface classification so they resolve cleanly on platform apex and are not mishandled on tenant subdomains/custom domains.
 
 ### 15.5 Expected file-impact map
 
@@ -1382,10 +1403,10 @@ These slices are **not** approval to migrate every route in one pass. The platfo
 2. Pilot one bounded extraction first. Recommended pilot: `/features/commerce`, because the commitment-commerce and payment-path sections are contiguous and do not carry the legacy `#qr` compatibility burden.
 3. Move the pilot sections verbatim, recompose `/features` only enough to link to the pilot using exact existing headings or mechanically generated route labels, and run the verification contract.
 4. Continue route extraction in separate batches only after the pilot passes:
-   - batch B: `/features/visibility`, including `#qr` compatibility;
-   - batch C: `/features/catalog` and `/features/storefront`, because their content overlaps and must be split carefully;
-   - batch D: `/features/multi-location` and `/why-visibleshelf`;
-   - batch E: `/place/about` consolidation — preserve the tested connect-ladder copy, merge only non-conflicting verbatim problem/system content extracted from `/features`, and consolidate `/directory/about` through redirect or shared render.
+   - batch B: `/place/about` consolidation — preserve the tested connect-ladder copy, merge only non-conflicting verbatim problem/system content extracted from `/features`, and consolidate `/directory/about` through redirect or shared render. This happens before broad cross-linking so the canonical system/activation destination exists early;
+   - batch C: `/features/visibility`, including `#qr` compatibility;
+   - batch D: `/features/catalog` and `/features/storefront`, because their content overlaps and must be split carefully;
+   - batch E: `/features/multi-location` and `/why-visibleshelf`.
 5. Preserve `#pricing` and `#qr` compatibility throughout.
 6. Verify no content is lost and no UTM/link behavior regresses.
 
@@ -1424,8 +1445,8 @@ The copy matrix is required because this spec defines narrative architecture, no
 2. Add unique metadata for each route. Child routes must override or intentionally inherit the existing `features/layout.tsx` metadata rather than accidentally sharing the same title/description.
 3. Review Open Graph/Twitter metadata for each new public route; do not reuse misleading feature imagery.
 4. Resolve keyword overlap with existing campaign pages such as `/solutions/google-visibility` through canonical internal linking and distinct page intent. Do not noindex or redirect campaign pages without a separate decision.
-5. Update sitemap generation if static public routes are enumerated; if no global sitemap exists, record that as a separate SEO gap rather than inventing one silently.
-6. Update Pinterest campaign destination for QR after compatibility is in place.
+5. Update global sitemap generation: `/sitemap.xml` is rewritten in `apps/web/next.config.ts` to `apps/api/src/routes/directory-presence-public.ts` (`/api/public/directory/sitemap.xml` → `/sitemaps/core.xml`). Currently `file === 'core'` only emits `/place`, `/directory`, and `/shops`. Add the canonical platform marketing/system routes (`/`, `/place/about`, `/features`, `/features/*`, `/why-visibleshelf`) there—excluding `/directory/about` once consolidated—and verify `apps/api/src/lib/__tests__/sitemap.test.ts`.
+6. Update Pinterest campaign destination (`P-06`) and fix `buildPinUrl()` fragment/query ordering in `apps/web/src/lib/pinterest/pinCampaigns.ts` after `/features/visibility#qr` compatibility is in place.
 7. Remove dead code and unused imports/data arrays from the old features monolith.
 
 ---
@@ -1503,10 +1524,13 @@ The copy matrix is required because this spec defines narrative architecture, no
 Run the narrow checks first, then broader checks before merge/deploy:
 
 1. `pnpm checkweb`
-2. Relevant web tests, at minimum existing showcase/connect-ladder tests and any new route/content tests:
+2. Relevant web tests, at minimum existing showcase/connect-ladder/directory-CTA tests and any new route/content tests:
    - `cd apps/web && npx vitest run src/components/FeaturesShowcase.test.ts`
    - `cd apps/web && npx vitest run src/app/place/about/place-about-connect.test.ts`
+   - `cd apps/web && npx vitest run src/components/directory/DirectoryMerchantCtaBand.test.ts`
+   - `cd apps/web && npx vitest run src/components/place/ShelfSlotsPreview.test.ts`
    - route/consolidation tests for `/directory/about` redirect or shared-canonical behavior once implemented
+   - `apps/api/src/lib/__tests__/sitemap.test.ts` if `/sitemaps/core.xml` is updated in Slice 5
 3. Capture before/after evidence with the Hallmark capture script where feasible:
    - `node /c/Users/pauly/.agents/skills/hallmark/scripts/capture.mjs http://localhost:3000/<route> --out .hallmark/capture --name <route-name> --sizes desktop,phone`
 4. Hallmark render verification, using the actual skill script rather than assuming an `npx` binary:
@@ -1587,6 +1611,7 @@ This spec does not authorize:
 7. Which assisted onboarding or operator-support behaviors actually exist and can be referenced without inventing a UENI-style concierge promise?
 8. Should API/custom-integration and security/compliance capabilities remain matrix-only, or do they justify a future technical/trust surface?
 9. What analytics coverage already exists for evaluating the restructure itself, and should missing CTA/journey instrumentation become a separate implementation spec?
+10. For `/directory/about`, should consolidation use a hard redirect to `/place/about` or a shared render with canonical metadata? The route decision should weigh existing SEO/indexing, claim-flow links, and maintenance risk.
 
 These questions affect emphasis and implementation order, not the core extraction map.
 
@@ -1614,3 +1639,19 @@ A gap sweep was run against the current codebase, the upstream Hallmark rules, t
 - corrected the Hallmark verification command to use the actual `sloplint.mjs` script and capture workflow.
 
 Remaining gaps are intentionally recorded as open questions rather than hidden in implementation detail: artifact approval, measurement substantiation, final CTA routing/labels, public chrome ownership, assisted-service truth, and analytics instrumentation coverage.
+
+---
+
+## Appendix B — Full-spectrum codebase gap audit, 2026-12-10
+
+A second verification pass audited the spec directly against `apps/web`, `apps/api`, `shared/tier-contract.json`, `next.config.ts`, `proxy.ts`, and existing Vitest guards. The following codebase-specific gaps were patched:
+
+- **Legacy `chain_*` pricing drift (`shared/tier-contract.json` vs web copies):** `chain_starter`, `chain_professional`, and `chain_enterprise` are `inactive_legacy` and omitted from the fixture's active `pricing` map, while `tier-features.ts` still carries legacy chain prices and `features/page.tsx` renders `$199/mo` indirectly plus hardcoded `$1,999/mo` and `$4,999/mo`. `/features/multi-location` is now gated against active `organization` / `enterprise` pricing before publishing any chain price figures.
+- **SKU-limit and `AGENTS.md` tier-summary drift:** Documented the live discrepancy between `features/page.tsx` (`75` vs `200` products indexed on `Nearby` / `Storefront+`) and `PlaceAboutClient.tsx` (`200` across all three), plus the stale `AGENTS.md` summary line, with `shared/tier-contract.json` and the entitlement resolver pinned as canonical.
+- **Existing Hallmark CSS & root layout constraints (`vs-home-redesign.css`, `globals.css`, `layout.tsx`):** Documented that `--vs-*` tokens, `.vs-features-page` selector overrides, and `body:has(...) header { display: none !important; }` suppression already exists; noted `layout.tsx` `export const dynamic = 'force-dynamic'` and `title.template: '%s | VisibleShelf'` (forbidding `| VisibleShelf` in child route titles).
+- **Public chrome & Floor violations (`PublicChromeHeader`, `PlaceHeader`, `DirectoryHeader`, `PublicFooter`, `PoweredByFooter`):** Recorded that `/place/about` inherits the violet gradient `PlaceHeader` through `app/place/layout.tsx`, `/directory/*` inherits the parallel `DirectoryHeader`, `PlaceAboutClient` closes with `PoweredByFooter` (with an `⚡` emoji icon), and `PublicFooter` still uses `uppercase tracking-wider` on headings/brand text.
+- **Global sitemap reality (`next.config.ts` → `apps/api/src/routes/directory-presence-public.ts`):** Replaced the conditional sitemap note with the actual architecture: `/sitemap.xml` rewrites to `/api/public/directory/sitemap.xml`, whose `core` urlset currently omits `/`, `/place/about`, `/features`, `/features/*`, and `/why-visibleshelf`.
+- **Pinned test guards & link drift:** Added `DirectoryMerchantCtaBand.test.ts` (which pins `href="/directory/about"`) and `ShelfSlotsPreview.test.ts` (which pins mount-gated SSR crawl exclusion) to the verification contract and file-level plan requirements, and inventoried `apps/web/src/components/settings/PlatformSettings.tsx`, `DirectoryClient.tsx`, `LandingHero.tsx`, and `DirectoryMerchantCtaBand.tsx` as `/directory/about` callers.
+- **Pinterest URL builder bug & `/guides/*` adjacent surface:** Flagged `buildPinUrl()` in `apps/web/src/lib/pinterest/pinCampaigns.ts` appending `?utm_source=...` after `#qr` (breaking query-string parsing), and added `/guides/*` alongside `/solutions/*` and `/compare/*` (noting external `placehold.co` OG images and double-suffixed titles).
+- **Platform-apex routing (`proxy.ts`):** Added a verification requirement that new `/features/*` and `/why-visibleshelf` routes are classified cleanly as platform-apex routes rather than tenant storefront paths.
+- **Hallmark word/hero/emoji rules:** Added explicit hero word/character bounds, no-emoji rule, `<details>` reference to `features/page.tsx`, and CSS-stamp waiver guidance for specification tables exceeding the editorial word budget.

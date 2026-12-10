@@ -1,0 +1,34 @@
+{
+  "summary": {
+    "fails": 0,
+    "reflex": 1,
+    "warns": 1,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 0,
+    "dismissed": 0,
+    "notes": 0,
+    "files": 1,
+    "render": "off"
+  },
+  "findings": [
+    {
+      "gate": "26b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\tenants\\page.tsx",
+      "line": 1,
+      "evidence": "no :disabled styling anywhere",
+      "fix": "All eight states; guard: not a form control, no aria-disabled anywhere"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\admin\\tenants\\page.tsx",
+      "line": 233,
+      "evidence": "default palette instead of theme tokens: 17 distinct palette classes (border-neutral-100 bg-neutral-100 text-neutral-50…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    }
+  ]
+}

@@ -328,6 +328,12 @@ function CaptureRow({
                 {campaign.business_name ?? 'Unnamed'}{campaign.city ? ` · ${campaign.city}${campaign.state ? `, ${campaign.state}` : ''}` : ''}
               </Link>
             )}
+            {campaign?.category && (
+              <span className="inline-flex items-center rounded px-1 py-0.5 text-[10px] font-medium bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300"
+                title={`Campaign ${campaign.id} — sibling campaigns for the same business are distinguished by this category`}>
+                {humanize(campaign.category)}
+              </span>
+            )}
             {row.subject_url && (
               <a href={row.subject_url} target="_blank" rel="noreferrer"
                 className="inline-flex items-center gap-0.5 text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 truncate max-w-[280px]">
@@ -341,7 +347,9 @@ function CaptureRow({
         <div className="flex items-center gap-3 shrink-0">
           <div className="text-right text-[11px] leading-4 text-gray-500 dark:text-gray-400">
             <div>first {fmtDate(row.first_seen_at)}</div>
-            <div>last {fmtDate(row.last_seen_at)} · ×{row.audit_count}</div>
+            <div title={`Detected in ${row.audit_count} audit import${row.audit_count === 1 ? '' : 's'} for this campaign`}>
+              last {fmtDate(row.last_seen_at)} · {row.audit_count} audit{row.audit_count === 1 ? '' : 's'}
+            </div>
           </div>
           <button onClick={onToggleExpand}
             className="rounded p-1 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500">
@@ -456,6 +464,22 @@ function EvidencePanel({ row }: { row: SignalCaptureRow }) {
         <div className="text-gray-600 dark:text-gray-400">
           <span className="font-semibold text-gray-600 dark:text-gray-300">Review metrics: </span>
           {Object.entries(mech.review_metrics).map(([k, v]) => `${k.replace(/^observable_/, '').replace(/_/g, ' ')}: ${v}`).join(' · ')}
+        </div>
+      )}
+      {Array.isArray(ev.occurrences) && ev.occurrences.length > 0 && (
+        <div>
+          <div className="font-semibold text-gray-600 dark:text-gray-300">
+            Detection history — {ev.occurrences.length} audit{ev.occurrences.length === 1 ? '' : 's'}
+          </div>
+          <ul className="pl-1 text-gray-600 dark:text-gray-400 space-y-0.5">
+            {[...ev.occurrences].reverse().map((o, i) => (
+              <li key={`${o.audit_id}-${i}`} className="flex flex-wrap items-center gap-x-2">
+                <span className="text-gray-500 dark:text-gray-400">{fmtDate(o.seen_at)}</span>
+                <span className="font-mono text-[10px] text-gray-400 dark:text-gray-500" title="Audit id">{o.audit_id.slice(0, 18)}…</span>
+                <span className="text-[10px] text-gray-400 dark:text-gray-500">{o.lane === 'model_emitted' ? 'analyst' : o.lane} · {o.quality}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       {!ev.narrative && !mech.checklist_evidence && Object.keys(mech).length === 0 && (

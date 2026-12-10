@@ -75,6 +75,36 @@ function generateSignalCaptureId(): string {
   return `sigcap_${randomUUID().replace(/-/g, '').slice(0, 24)}`;
 }
 
+const OCCURRENCE_CAP = 25;
+
+interface SignalOccurrence {
+  audit_id: string;
+  seen_at: string;
+  quality: string;
+  lane: string;
+}
+
+function buildOccurrence(auditId: string, at: Date, quality: string, lane: string): SignalOccurrence {
+  return { audit_id: auditId, seen_at: at.toISOString(), quality, lane };
+}
+
+/**
+ * Append a sighting to the occurrence history, deduped by audit_id so a
+ * replayed backfill doesn't double-record the same audit. Capped — oldest
+ * entries drop off, since first_seen_at already anchors the timeline.
+ */
+function appendOccurrence(
+  existing: unknown,
+  auditId: string,
+  at: Date,
+  quality: string,
+  lane: string,
+): SignalOccurrence[] {
+  const list: SignalOccurrence[] = Array.isArray(existing) ? (existing as SignalOccurrence[]) : [];
+  if (list.some((o) => o && o.audit_id === auditId)) return list;
+  return [...list, buildOccurrence(auditId, at, quality, lane)].slice(-OCCURRENCE_CAP);
+}
+
 export class SignalCaptureService extends BaseService {
   private static instance: SignalCaptureService;
 
@@ -183,7 +213,7 @@ export class SignalCaptureService extends BaseService {
             business_prospect_id: (campaign as any).business_prospect_id ?? null,
             source: lane.source,
             subject_url: subjectUrl,
-            evidence: evidence as any,
+            evidence: { ...(evidence as any), occurrences: [buildOccurrence(auditId, now, evidence.context_quality, lane.source)] } as any,
             context_quality: evidence.context_quality,
             first_seen_at: now,
             last_seen_at: now,
@@ -211,6 +241,13 @@ export class SignalCaptureService extends BaseService {
           contextQuality = 'authored';
         }
         mergedEvidence.context_quality = contextQuality;
+        mergedEvidence.occurrences = appendOccurrence(
+          priorEvidence.occurrences,
+          auditId,
+          now,
+          contextQuality,
+          lane.source,
+        );
 
         await this.prisma.mkt_signal_captures.update({
           where: { id: row.id },

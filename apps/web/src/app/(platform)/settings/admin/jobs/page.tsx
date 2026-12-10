@@ -81,6 +81,33 @@ function formatDuration(ms: number | null | undefined): string {
   return `${Math.floor(ms / 60000)}m ${Math.round((ms % 60000) / 1000)}s`;
 }
 
+const FOCUS_VISIBLE = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
+
+function SkeletonRows({ widths, label, rows = 6 }: { widths: string[]; label: string; rows?: number }) {
+  return (
+    <div className="divide-y divide-neutral-200" role="status" aria-label={label}>
+      {Array.from({ length: rows }, (_, row) => (
+        <div
+          key={row}
+          className="grid min-w-[980px] gap-4 px-4 py-3"
+          style={{ gridTemplateColumns: `repeat(${widths.length}, minmax(0, 1fr))` }}
+        >
+          {widths.map((width, cell) => (
+            <div
+              key={cell}
+              className={`h-4 rounded bg-neutral-100 animate-pulse motion-reduce:animate-none ${width}`}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function MetricSkeleton() {
+  return <div className="mt-1 h-7 w-12 rounded bg-neutral-100 animate-pulse motion-reduce:animate-none" />;
+}
+
 export default function AdminJobsPage() {
   const [jobs, setJobs] = useState<ScheduledJob[]>([]);
   const [loading, setLoading] = useState(true);
@@ -241,6 +268,7 @@ export default function AdminJobsPage() {
   const disabledCount = jobs.filter((j) => !j.enabled || j.envDisabled).length;
   const failingCount = jobs.filter((j) => j.lastRun?.status === 'failed').length;
   const instrumentedCount = jobs.filter((j) => j.instrumented).length;
+  const showInitialJobSkeleton = loading && jobs.length === 0;
 
   return (
     <Stack gap="lg" p="md">
@@ -248,12 +276,13 @@ export default function AdminJobsPage() {
         <div>
           <Title order={2}>Scheduled Jobs</Title>
           <Text c="dimmed" size="sm">
-            Background job registry — status, run history, failures, and controls
+            Background job registry: status, run history, failures, and controls
           </Text>
         </div>
         <Button
           leftSection={<IconRefresh size={16} />}
           variant="light"
+          className={FOCUS_VISIBLE}
           onClick={tab === 'dedupe' ? fetchSuppressions : fetchJobs}
           loading={tab === 'dedupe' ? suppLoading : loading}
         >
@@ -279,19 +308,19 @@ export default function AdminJobsPage() {
               <Grid>
                 <Grid.Col span={{ base: 6, sm: 4 }}>
                   <Card withBorder p="md">
-                    <Text size="xs" c="dimmed" tt="uppercase">Suppressed (all time)</Text>
+                    <Text size="xs" c="dimmed">Suppressed (all time)</Text>
                     <Text fw={700} size="xl">{Number(suppData.summary.total_suppressed ?? 0).toLocaleString()}</Text>
                   </Card>
                 </Grid.Col>
                 <Grid.Col span={{ base: 6, sm: 4 }}>
                   <Card withBorder p="md">
-                    <Text size="xs" c="dimmed" tt="uppercase">Distinct Messages</Text>
+                    <Text size="xs" c="dimmed">Distinct Messages</Text>
                     <Text fw={700} size="xl">{Number(suppData.summary.distinct_messages ?? 0)}</Text>
                   </Card>
                 </Grid.Col>
                 <Grid.Col span={{ base: 6, sm: 4 }}>
                   <Card withBorder p="md">
-                    <Text size="xs" c="dimmed" tt="uppercase">Active (last hour)</Text>
+                    <Text size="xs" c="dimmed">Active (last hour)</Text>
                     <Text fw={700} size="xl" c={Number(suppData.summary.active_last_hour) ? 'orange' : undefined}>
                       {Number(suppData.summary.active_last_hour ?? 0)}
                     </Text>
@@ -300,7 +329,13 @@ export default function AdminJobsPage() {
               </Grid>
             )}
             {suppLoading && !suppData ? (
-              <Center py="xl"><Loader /></Center>
+              <Paper withBorder>
+                <SkeletonRows
+                  label="Loading log dedupe suppressions"
+                  widths={['w-56', 'w-16', 'w-20', 'w-20', 'w-20']}
+                  rows={5}
+                />
+              </Paper>
             ) : !suppData || suppData.suppressions.length === 0 ? (
               <Alert icon={<IconShieldCheck size={16} />} color="green" variant="light">
                 No suppressed errors — dedupe is idle.
@@ -355,33 +390,48 @@ export default function AdminJobsPage() {
       <Grid>
         <Grid.Col span={{ base: 6, sm: 3 }}>
           <Card withBorder p="md">
-            <Text size="xs" c="dimmed" tt="uppercase">Total Jobs</Text>
-            <Text fw={700} size="xl">{jobs.length}</Text>
-            <Text size="xs" c="dimmed">{instrumentedCount} instrumented</Text>
+            <Text size="xs" c="dimmed">Total Jobs</Text>
+            {showInitialJobSkeleton ? (
+              <>
+                <MetricSkeleton />
+                <div className="mt-2 h-3 w-20 rounded bg-neutral-100 animate-pulse motion-reduce:animate-none" />
+              </>
+            ) : (
+              <>
+                <Text fw={700} size="xl">{jobs.length}</Text>
+                <Text size="xs" c="dimmed">{instrumentedCount} instrumented</Text>
+              </>
+            )}
           </Card>
         </Grid.Col>
         <Grid.Col span={{ base: 6, sm: 3 }}>
           <Card withBorder p="md">
-            <Text size="xs" c="dimmed" tt="uppercase">Running Now</Text>
-            <Text fw={700} size="xl" c="blue">{runningCount}</Text>
+            <Text size="xs" c="dimmed">Running Now</Text>
+            {showInitialJobSkeleton ? <MetricSkeleton /> : <Text fw={700} size="xl" c="blue">{runningCount}</Text>}
           </Card>
         </Grid.Col>
         <Grid.Col span={{ base: 6, sm: 3 }}>
           <Card withBorder p="md">
-            <Text size="xs" c="dimmed" tt="uppercase">Failing (last run)</Text>
-            <Text fw={700} size="xl" c={failingCount ? 'red' : undefined}>{failingCount}</Text>
+            <Text size="xs" c="dimmed">Failing (last run)</Text>
+            {showInitialJobSkeleton ? <MetricSkeleton /> : <Text fw={700} size="xl" c={failingCount ? 'red' : undefined}>{failingCount}</Text>}
           </Card>
         </Grid.Col>
         <Grid.Col span={{ base: 6, sm: 3 }}>
           <Card withBorder p="md">
-            <Text size="xs" c="dimmed" tt="uppercase">Disabled</Text>
-            <Text fw={700} size="xl" c={disabledCount ? 'orange' : undefined}>{disabledCount}</Text>
+            <Text size="xs" c="dimmed">Disabled</Text>
+            {showInitialJobSkeleton ? <MetricSkeleton /> : <Text fw={700} size="xl" c={disabledCount ? 'orange' : undefined}>{disabledCount}</Text>}
           </Card>
         </Grid.Col>
       </Grid>
 
-      {loading && jobs.length === 0 ? (
-        <Center py="xl"><Loader /></Center>
+      {showInitialJobSkeleton ? (
+        <Paper withBorder>
+          <SkeletonRows
+            label="Loading scheduled jobs"
+            widths={['w-40', 'w-24', 'w-20', 'w-24', 'w-16', 'w-20', 'w-16', 'w-20']}
+            rows={7}
+          />
+        </Paper>
       ) : jobs.length === 0 ? (
         <Alert icon={<IconAlertTriangle size={16} />} color="yellow">
           No jobs registered. The job catalog is declared when the API server starts.
@@ -424,7 +474,7 @@ export default function AdminJobsPage() {
                       {job.lastRun ? (
                         <Stack gap={2}>
                           <Group gap="xs">
-                            <Badge size="sm" color={statusColor(job.lastRun.status)} variant="dot">
+                            <Badge size="sm" color={statusColor(job.lastRun.status)} variant="light">
                               {job.lastRun.status}
                             </Badge>
                             <Text size="xs" c="dimmed">{dayjs(job.lastRun.started_at).fromNow()}</Text>

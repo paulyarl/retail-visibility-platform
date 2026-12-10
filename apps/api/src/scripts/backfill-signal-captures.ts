@@ -24,6 +24,10 @@ import { isStubBusinessAnalysisAudit } from '../lib/marketing-audits';
 
 const args = process.argv.slice(2);
 const APPLY = args.includes('--apply');
+// --reset zeroes audit_count and strips occurrence history before replaying,
+// so a re-run rebuilds exact counts + full detection history instead of
+// inflating them. Needed after any pre-occurrence-tracking or doubled run.
+const RESET = args.includes('--reset');
 const campaignFilter = args.includes('--campaign') ? args[args.indexOf('--campaign') + 1] : null;
 const limitCampaigns = args.includes('--limit') ? Number(args[args.indexOf('--limit') + 1]) : null;
 const sleepMs = args.includes('--sleep') ? Number(args[args.indexOf('--sleep') + 1]) : 100;
@@ -39,6 +43,16 @@ async function main() {
     apply: APPLY, campaignFilter, limitCampaigns, sleepMs,
   });
 
+  if (RESET && APPLY) {
+    const resetCount = await prisma.$executeRaw`
+      UPDATE mkt_signal_captures
+      SET audit_count = 0,
+          evidence = coalesce(evidence, '{}'::jsonb) - 'occurrences',
+          updated_at = now()
+    `;
+    logger.info('backfill-signal-captures: reset audit_count + occurrences', undefined, { rows: Number(resetCount) });
+  }
+
   let cursor: { created_at: Date; id: string } | null = null;
   let processedAudits = 0;
   let skippedAudits = 0;
@@ -47,7 +61,7 @@ async function main() {
   const errors: { auditId: string; error: string }[] = [];
 
   for (;;) {
-    const page = await prisma.mkt_audits_list.findMany({
+    const page: Array<{ id: string; campaign_id: string; platform: string; audit_data: any; created_at: Date }> = await prisma.mkt_audits_list.findMany({
       where: {
         audit_data: { not: null as any },
         ...(campaignFilter ? { campaign_id: campaignFilter } : {}),

@@ -33,6 +33,41 @@ interface User {
   }>;
 }
 
+const FOCUS_VISIBLE = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
+
+function StatValue({ loading, value, className }: { loading: boolean; value: number; className: string }) {
+  if (loading) {
+    return (
+      <div
+        className="h-8 w-12 rounded bg-gray-100 animate-pulse motion-reduce:animate-none dark:bg-gray-700"
+        role="status"
+        aria-label="Loading user statistics"
+      />
+    );
+  }
+
+  return <p className={`text-2xl font-bold ${className}`}>{value}</p>;
+}
+
+function UserTableSkeletonRows() {
+  const widths = ['w-36', 'w-24', 'w-24', 'w-20', 'w-16', 'w-16', 'w-28'];
+
+  return (
+    <div className="divide-y divide-gray-200 dark:divide-gray-700" role="status" aria-label="Loading users">
+      {Array.from({ length: 6 }, (_, row) => (
+        <div key={row} className="grid min-w-[980px] grid-cols-7 gap-4 px-4 py-3">
+          {widths.map((width, cell) => (
+            <div
+              key={cell}
+              className={`h-4 rounded bg-gray-100 animate-pulse motion-reduce:animate-none dark:bg-gray-700 ${width}`}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function PlatformUserMaintenancePage() {
   const { user } = useAuth();
   const canManage = user ? canManageUsers(user) : false;
@@ -315,31 +350,31 @@ export default function PlatformUserMaintenancePage() {
         <Card withBorder padding="lg" radius="md">
           <div className="space-y-2">
             <p className="text-sm text-gray-600 dark:text-gray-400">Total Users</p>
-            <p className="text-2xl font-bold text-gray-900 dark:text-white">{users.length}</p>
+            <StatValue loading={loading} value={users.length} className="text-gray-900 dark:text-white" />
           </div>
         </Card>
         <Card withBorder padding="lg" radius="md">
           <div className="space-y-2">
             <p className="text-sm text-gray-600 dark:text-gray-400">Active Users</p>
-            <p className="text-2xl font-bold text-green-600">{users.filter(u => u.is_active).length}</p>
+            <StatValue loading={loading} value={users.filter(u => u.is_active).length} className="text-green-600" />
           </div>
         </Card>
         <Card withBorder padding="lg" radius="md">
           <div className="space-y-2">
             <p className="text-sm text-gray-600 dark:text-gray-400">Pending Users</p>
-            <p className="text-2xl font-bold text-yellow-600">{users.filter(u => !u.email_verified).length}</p>
+            <StatValue loading={loading} value={users.filter(u => !u.email_verified).length} className="text-yellow-600" />
           </div>
         </Card>
         <Card withBorder padding="lg" radius="md">
           <div className="space-y-2">
             <p className="text-sm text-gray-600 dark:text-gray-400">Admin Users</p>
-            <p className="text-2xl font-bold text-purple-600">{users.filter(u => ['PLATFORM_ADMIN', 'ADMIN'].includes(u.role)).length}</p>
+            <StatValue loading={loading} value={users.filter(u => ['PLATFORM_ADMIN', 'ADMIN'].includes(u.role)).length} className="text-purple-600" />
           </div>
         </Card>
         <Card withBorder padding="lg" radius="md">
           <div className="space-y-2">
             <p className="text-sm text-gray-600 dark:text-gray-400">Inactive Users</p>
-            <p className="text-2xl font-bold text-red-600">{users.filter(u => !u.is_active).length}</p>
+            <StatValue loading={loading} value={users.filter(u => !u.is_active).length} className="text-red-600" />
           </div>
         </Card>
       </div>
@@ -384,7 +419,7 @@ export default function PlatformUserMaintenancePage() {
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             />
           </div>
         </div>
@@ -408,7 +443,7 @@ export default function PlatformUserMaintenancePage() {
                     setStatusFilter(filter.value);
                     setCurrentPage(1);
                   }}
-                  className={`px-3 py-1.5 text-sm font-medium rounded-full border transition-all ${
+                  className={`${FOCUS_VISIBLE} px-3 py-1.5 text-sm font-medium rounded-md border transition-colors ${
                     statusFilter === filter.value 
                       ? 'bg-blue-100 text-blue-800 border-blue-300 ring-2 ring-blue-500' 
                       : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700'
@@ -438,7 +473,7 @@ export default function PlatformUserMaintenancePage() {
                     setRoleFilter(filter.value);
                     setCurrentPage(1);
                   }}
-                  className={`px-3 py-1.5 text-sm font-medium rounded-full border transition-all ${
+                  className={`${FOCUS_VISIBLE} px-3 py-1.5 text-sm font-medium rounded-md border transition-colors ${
                     roleFilter === filter.value 
                       ? 'bg-blue-100 text-blue-800 border-blue-300 ring-2 ring-blue-500' 
                       : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700'
@@ -455,9 +490,7 @@ export default function PlatformUserMaintenancePage() {
       {/* Users Table */}
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
         {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          </div>
+          <UserTableSkeletonRows />
         ) : filteredUsers.length === 0 ? (
           <div className="text-center py-12">
             <Users className="w-16 h-16 mx-auto text-gray-400 dark:text-gray-600 mb-4" />
@@ -473,25 +506,25 @@ export default function PlatformUserMaintenancePage() {
             <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
               <thead className="bg-gray-50 dark:bg-gray-900">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
                     User
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
                     Status
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
                     Role
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
                     Tenants
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
                     Created
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
                     Last Login
                   </th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">
                     Actions
                   </th>
                 </tr>
@@ -500,9 +533,9 @@ export default function PlatformUserMaintenancePage() {
                 {paginatedUsers.map((user) => (
                   <React.Fragment key={user.id}>
                     <tr className="hover:bg-gray-50 dark:hover:bg-gray-700">
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-4 py-3 whitespace-nowrap">
                         <div className="flex items-center">
-                          <div className="flex-shrink-0 h-10 w-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                          <div className="flex-shrink-0 h-10 w-10 bg-blue-600 rounded-lg flex items-center justify-center">
                             <UserIcon className="w-5 h-5 text-white" />
                           </div>
                           <div className="ml-4">
@@ -516,9 +549,9 @@ export default function PlatformUserMaintenancePage() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-4 py-3 whitespace-nowrap">
                         <div className="flex flex-col gap-1">
-                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium ${
                             user.is_active && user.email_verified
                               ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400'
                               : !user.is_active && user.email_verified
@@ -538,17 +571,17 @@ export default function PlatformUserMaintenancePage() {
                           )}
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${getRoleBadgeColor(user.role)}`}>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium ${getRoleBadgeColor(user.role)}`}>
                           {(user.role === 'PLATFORM_ADMIN' || user.role === 'ADMIN') && <Shield className="w-3 h-3" />}
                           {getRoleLabel(user.role)}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-4 py-3 whitespace-nowrap">
                         <div className="text-sm text-gray-900 dark:text-white">
                           <button
                             onClick={() => toggleRowExpansion(user.id)}
-                            className="flex items-center gap-2 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 transition-colors"
+                            className={`${FOCUS_VISIBLE} flex items-center gap-2 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 transition-colors`}
                           >
                             <div className="flex items-center gap-1">
                               <Building2 className="w-4 h-4 text-gray-400" />
@@ -560,21 +593,21 @@ export default function PlatformUserMaintenancePage() {
                           </button>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                      <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                         {new Date(user.created_at).toLocaleDateString()}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                      <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                         {user.last_login_at 
                           ? new Date(user.last_login_at).toLocaleDateString()
                           : 'Never'}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                      <td className="px-4 py-3 whitespace-nowrap text-right text-sm font-medium">
                         <div className="flex items-center justify-end gap-2">
                           {/* Edit Role */}
                           {canEditRole ? (
                             <button
                               onClick={() => setEditModalOpen({ open: true, user })}
-                              className="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300"
+                              className={`${FOCUS_VISIBLE} text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300`}
                               title="Edit Role"
                             >
                               <Edit className="w-4 h-4" />
@@ -593,7 +626,7 @@ export default function PlatformUserMaintenancePage() {
                           {canManageTenants ? (
                             <button
                               onClick={() => setManageTenantsModal({ open: true, user })}
-                              className="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300"
+                              className={`${FOCUS_VISIBLE} text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300`}
                               title="Manage Tenants"
                             >
                               <Building2 className="w-4 h-4" />
@@ -612,7 +645,7 @@ export default function PlatformUserMaintenancePage() {
                           {canResetPassword ? (
                             <button
                               onClick={() => setResetPasswordModal({ open: true, user })}
-                              className="text-orange-600 hover:text-orange-900 dark:text-orange-400 dark:hover:text-orange-300"
+                              className={`${FOCUS_VISIBLE} text-orange-600 hover:text-orange-900 dark:text-orange-400 dark:hover:text-orange-300`}
                               title="Reset Password"
                             >
                               <Key className="w-4 h-4" />
@@ -631,7 +664,7 @@ export default function PlatformUserMaintenancePage() {
                           {canEditRole ? (
                             <button
                               onClick={() => setStatusModal({ open: true, user })}
-                              className={`${
+                              className={`${FOCUS_VISIBLE} ${
                                 user.is_active && user.email_verified
                                   ? 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-300'
                                   : !user.is_active && user.email_verified
@@ -656,7 +689,7 @@ export default function PlatformUserMaintenancePage() {
                           {canDelete ? (
                             <button
                               onClick={() => handleDeleteUser(user.id, user.email)}
-                              className="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
+                              className={`${FOCUS_VISIBLE} text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300`}
                               title="Delete User"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -677,7 +710,7 @@ export default function PlatformUserMaintenancePage() {
                     {/* Expandable Tenant Details Row */}
                     {expandedRows.has(user.id) && user.tenants && user.tenants.length > 0 && (
                       <tr key={`tenant-details-${user.id}`} className="bg-gray-50 dark:bg-gray-900/50">
-                        <td colSpan={7} className="px-6 py-4">
+                        <td colSpan={7} className="px-4 py-3">
                           <div className="space-y-3">
                             <div className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
                               <Building2 className="w-4 h-4" />
@@ -719,14 +752,14 @@ export default function PlatformUserMaintenancePage() {
                                         </select>
                                         <button
                                           onClick={() => handleSaveTenantRole(user.id, tenant.id, editingTenantRole.currentRole)}
-                                          className="p-1 text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300"
+                                          className={`${FOCUS_VISIBLE} p-1 text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300`}
                                           title="Save"
                                         >
                                           <Save className="w-3 h-3" />
                                         </button>
                                         <button
                                           onClick={handleCancelEdit}
-                                          className="p-1 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                                          className={`${FOCUS_VISIBLE} p-1 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300`}
                                           title="Cancel"
                                         >
                                           <X className="w-3 h-3" />
@@ -750,7 +783,7 @@ export default function PlatformUserMaintenancePage() {
                                         {canManageTenants && (
                                           <button
                                             onClick={() => handleEditTenantRole(user.id, tenant.id, tenant.role)}
-                                            className="p-1 text-gray-400 hover:text-blue-600 dark:text-gray-500 dark:hover:text-blue-400 transition-colors"
+                                            className={`${FOCUS_VISIBLE} p-1 text-gray-400 hover:text-blue-600 dark:text-gray-500 dark:hover:text-blue-400 transition-colors`}
                                             title="Edit role"
                                           >
                                             <Edit className="w-3 h-3" />
@@ -783,7 +816,7 @@ export default function PlatformUserMaintenancePage() {
               <button
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="px-3 py-1 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className={`${FOCUS_VISIBLE} px-3 py-1 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 transition-colors hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed`}
               >
                 Previous
               </button>
@@ -792,7 +825,7 @@ export default function PlatformUserMaintenancePage() {
                   <button
                     key={page}
                     onClick={() => setCurrentPage(page)}
-                    className={`px-3 py-1 rounded-lg text-sm font-medium ${
+                    className={`${FOCUS_VISIBLE} px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
                       page === currentPage
                         ? 'bg-blue-600 text-white'
                         : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
@@ -805,7 +838,7 @@ export default function PlatformUserMaintenancePage() {
               <button
                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="px-3 py-1 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className={`${FOCUS_VISIBLE} px-3 py-1 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 transition-colors hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed`}
               >
                 Next
               </button>

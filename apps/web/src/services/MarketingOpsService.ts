@@ -8600,6 +8600,16 @@ export interface SignalCaptureEvidence {
     [key: string]: unknown;
   };
   context_quality: 'authored' | 'mechanical' | 'bare';
+  /** Sighting history — one entry per audit import that detected this signal.
+   *  Empty on rows captured before occurrence tracking shipped. */
+  occurrences?: SignalOccurrence[];
+}
+
+export interface SignalOccurrence {
+  audit_id: string;
+  seen_at: string;
+  quality: string;
+  lane: string;
 }
 
 export interface HostRegistryRow {

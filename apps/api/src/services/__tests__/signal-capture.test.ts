@@ -342,6 +342,52 @@ describe('captureForAudit', () => {
     expect(touch[0].data.evidence.mechanical.host_class).toBe('builder_subdomain');
   });
 
+  it('first capture seeds occurrence history with the audit sighting', async () => {
+    const svc = SignalCaptureService.getInstance();
+    await svc.captureForAudit({
+      campaignId: 'mcamp-hisgrace', auditId: 'maud-1', platform: 'business_analysis', auditData: HIS_GRACE_AUDIT,
+    });
+    const wcInsert = mockCaptures.create.mock.calls
+      .map((c: any) => c[0].data)
+      .find((d: any) => d.signal_code === 'WC_BUILDER_SUBDOMAIN');
+    expect(Array.isArray(wcInsert.evidence.occurrences)).toBe(true);
+    expect(wcInsert.evidence.occurrences).toHaveLength(1);
+    expect(wcInsert.evidence.occurrences[0].audit_id).toBe('maud-1');
+    expect(wcInsert.evidence.occurrences[0].seen_at).toBeTruthy();
+  });
+
+  it('re-detection appends occurrences deduped by audit id — replayed backfills cannot double-record', async () => {
+    mockCaptures.findMany.mockResolvedValue([
+      {
+        id: 'sc-1', signal_code: 'WC_BUILDER_SUBDOMAIN', status: 'open', context_quality: 'mechanical',
+        evidence: { occurrences: [{ audit_id: 'maud-1', seen_at: '2026-12-01T00:00:00Z', quality: 'mechanical', lane: 'model_emitted' }] },
+        subject_url: null, acted_at: null,
+      },
+    ]);
+    const svc = SignalCaptureService.getInstance();
+    // same audit replayed — no new occurrence
+    await svc.captureForAudit({
+      campaignId: 'mcamp-hisgrace', auditId: 'maud-1', platform: 'business_analysis', auditData: HIS_GRACE_AUDIT,
+    });
+    let touch = mockCaptures.update.mock.calls.find((c: any) => c[0].where.id === 'sc-1');
+    expect(touch[0].data.evidence.occurrences).toHaveLength(1);
+    // new audit — appended
+    mockCaptures.update.mockClear();
+    mockCaptures.findMany.mockResolvedValue([
+      {
+        id: 'sc-1', signal_code: 'WC_BUILDER_SUBDOMAIN', status: 'open', context_quality: 'mechanical',
+        evidence: { occurrences: [{ audit_id: 'maud-1', seen_at: '2026-12-01T00:00:00Z', quality: 'mechanical', lane: 'model_emitted' }] },
+        subject_url: null, acted_at: null,
+      },
+    ]);
+    await svc.captureForAudit({
+      campaignId: 'mcamp-hisgrace', auditId: 'maud-2', platform: 'business_analysis', auditData: HIS_GRACE_AUDIT,
+    });
+    touch = mockCaptures.update.mock.calls.find((c: any) => c[0].where.id === 'sc-1');
+    expect(touch[0].data.evidence.occurrences).toHaveLength(2);
+    expect(touch[0].data.evidence.occurrences[1].audit_id).toBe('maud-2');
+  });
+
   it('skips non-signal-bearing audits entirely — no writes, no staleness', async () => {
     const svc = SignalCaptureService.getInstance();
     const res = await svc.captureForAudit({
