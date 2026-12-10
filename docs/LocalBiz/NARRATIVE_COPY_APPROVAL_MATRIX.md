@@ -143,16 +143,46 @@ Batch B already composes this page; rows here are copy-only refinements.
 
 ---
 
-## 11. Verification queue (blocking rows)
+## 11. Verification queue — RESULTS (2026-12-16)
 
-These factual checks gate the rows marked VERIFY above. They are service/resolver inspections, not copy work:
+1. **Entitlement product-count ceilings — VERDICT: no truth exists.** Neither 75 nor 200 appears in any enforcement path or the fixture. The only coded per-tier product ceilings are legacy (`tiers.ts`: google-only 1000, starter 5000). Copy surfaces disagree with each other: features hub + signup wizard say discovery 75 / storefront 200; `PlaceAboutClient` says 200 on all three triad tiers. **Copy cannot be truthful until packaging decides actual ceilings and enforcement exists. Recommendation: strip numeric product ceilings from all copy now; restore when entitlement enforcement lands.**
+2. **Quick-start wizard — partial truth.** `QUICK_START_PRODUCT_LIMIT` default 500 is an eligibility cap (catalog must be under it), not an output claim. No evidence found for "100 fully enriched products" or the 5/50/55-minute timings. Decision 9 (strip to qualitative) stands.
+3. **Deposit configuration — VERDICT: "10-15%" is FALSE.** `deposit_percentage` validates min 5 / max 50; default 15% (`DEPOSIT_CONFIG.DEFAULT_PERCENTAGE`); optional min/max cents caps. Correct copy: "a holding deposit — 15% by default, configurable from 5% to 50%".
+4. **QR campaign tracking — not yet inspected.** Deferred; qualitative copy ("print-ready QR codes") is safe regardless since decision 9 strips the tracking claim.
+5. **Measurement audit (§21) — not yet run.** Decision 5 (weakened hedge) already accounts for this.
+6. **Billing/trial behavior — not yet inspected.** Trial-section rows stay VERIFY-held.
 
-1. **Entitlement resolver**: product-count ceilings per tier (75 vs 200 conflict) — check entitlement service + `tier-features.ts` vs fixture.
-2. **Quick-start wizard**: actual generated-catalog size and elapsed-time distribution.
-3. **Deposit configuration**: real holding-deposit percentage range in commerce settings.
-4. **QR campaign tracking**: whether scan/click events are instrumented end-to-end.
-5. **Measurement audit (§21)**: what visibility-reporting the merchant can actually review today — gates every "measured" claim.
-6. **Billing**: trial cancellation + read-only fallback behavior as implemented.
+### Baymard citation — VERIFIED
+
+"70%+ cart abandonment" is citable: Baymard Institute meta-average of 50 studies = **70.22%** (baymard.com/research/checkout-usability). Caveat from source-tracing: Baymard restates other studies rather than measuring directly — cite as "Baymard Institute's average across 50 studies". Approved copy form: "about 70% of online shopping carts are abandoned (Baymard Institute, average across 50 studies)".
+
+---
+
+## 11b. Address-model copy — DRAFT FOR OPERATOR REVIEW (not published)
+
+Grounded in `apps/api/src/lib/storefront-url.ts` (`resolveStorefrontCanonical`) and `CustomDomainService`:
+
+> **One store, three addresses.**
+>
+> Your storefront lives at an address that grows with you:
+>
+> 1. **Your page on VisibleShelf** — live from day one, no setup. Shoppers find it through the directory and your links.
+> 2. **Your subdomain** — `yourstore.visibleshelf.com` when you choose it. Same storefront, your own label in the address bar.
+> 3. **Your own domain** — `yourstore.com`, verified and secured by the platform. One active custom domain per store, available as an add-on or with your plan.
+>
+> Your products follow the address — the same catalog serves every level, and links you have already shared keep working when you move up.
+>
+> Selling through Google Shopping requires a domain you control: the platform page alone does not qualify, a subdomain or custom domain does.
+
+Product-page anatomy draft:
+
+> **Every product gets a page built for a nearby shopper.**
+>
+> Photo, price, and whether it is in stock — no account needed to look. A shopper can ask the store directly (WhatsApp or phone), get directions, or buy for pickup where checkout is enabled. The same product truth feeds the directory, your storefront, and Google — update it once.
+
+Evidence artifacts: `resolveStorefrontCanonical` ladder (custom > subdomain > path, active-only); `MAX_LIVE_DOMAINS_PER_TENANT = 1`; capability gate `storefront_domains_custom_domain`; GMC merchant-controlled-domain requirement in `GMCProductSync` ("not published" on path-only).
+
+**Review decision needed:** approve, edit, or reject each paragraph. Neither publishes unreviewed.
 
 ---
 
