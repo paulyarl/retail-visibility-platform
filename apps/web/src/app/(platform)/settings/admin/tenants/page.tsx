@@ -31,28 +31,28 @@ type Tenant = {
 };
 
 const SUBSCRIPTION_STATUSES = [
-  { value: 'trial', label: '🧪 Trial', color: 'bg-neutral-100 text-neutral-800' },
-  { value: 'active', label: '💳 Active', color: 'bg-green-100 text-green-800' },
-  { value: 'past_due', label: '⚠️ Past Due', color: 'bg-red-100 text-red-800' },
-  { value: 'cancelled', label: '❌ Cancelled', color: 'bg-gray-100 text-gray-800' },
+  { value: 'trial', label: 'Trial', color: 'bg-neutral-100 text-neutral-800' },
+  { value: 'active', label: 'Active', color: 'bg-green-100 text-green-800' },
+  { value: 'past_due', label: 'Past Due', color: 'bg-red-100 text-red-800' },
+  { value: 'cancelled', label: 'Cancelled', color: 'bg-gray-100 text-gray-800' },
 ];
 
 const LOCATION_STATUSES = [
-  { value: 'active', label: '✅ Active', color: 'bg-green-100 text-green-800' },
-  { value: 'pending', label: '🚧 Pending', color: 'bg-yellow-100 text-yellow-800' },
-  { value: 'inactive', label: '⏸️ Inactive', color: 'bg-orange-100 text-orange-800' },
-  { value: 'closed', label: '🔒 Closed', color: 'bg-red-100 text-red-800' },
-  { value: 'archived', label: '📦 Archived', color: 'bg-gray-100 text-gray-800' },
+  { value: 'active', label: 'Active', color: 'bg-green-100 text-green-800' },
+  { value: 'pending', label: 'Pending', color: 'bg-yellow-100 text-yellow-800' },
+  { value: 'inactive', label: 'Inactive', color: 'bg-orange-100 text-orange-800' },
+  { value: 'closed', label: 'Closed', color: 'bg-red-100 text-red-800' },
+  { value: 'archived', label: 'Archived', color: 'bg-gray-100 text-gray-800' },
 ];
 
 const TIERS = [
-  { value: 'discovery', label: '🔍 Discovery', color: 'bg-cyan-100 text-cyan-800' },
-  { value: 'commitment', label: '🤝 Commitment', color: 'bg-teal-100 text-teal-800' },
-  { value: 'storefront', label: '🏪 Storefront', color: 'bg-lime-100 text-lime-800' },
-  { value: 'starter', label: '🌱️ Starter', color: 'bg-blue-100 text-blue-800' },
-  { value: 'professional', label: '👔 Professional', color: 'bg-purple-100 text-purple-800' },
-  { value: 'enterprise', label: '🏢 Enterprise', color: 'bg-indigo-100 text-indigo-800' },
-  { value: 'custom', label: '⚙️ Custom', color: 'bg-amber-100 text-amber-800' },
+  { value: 'discovery', label: 'Discovery', color: 'bg-cyan-100 text-cyan-800' },
+  { value: 'commitment', label: 'Commitment', color: 'bg-teal-100 text-teal-800' },
+  { value: 'storefront', label: 'Storefront', color: 'bg-lime-100 text-lime-800' },
+  { value: 'starter', label: 'Starter', color: 'bg-blue-100 text-blue-800' },
+  { value: 'professional', label: 'Professional', color: 'bg-purple-100 text-purple-800' },
+  { value: 'enterprise', label: 'Enterprise', color: 'bg-indigo-100 text-indigo-800' },
+  { value: 'custom', label: 'Custom', color: 'bg-amber-100 text-amber-800' },
 ];
 
 const ITEMS_PER_PAGE = 20;
@@ -240,7 +240,7 @@ export default function AdminTenantsPage() {
                         setCurrentPage(1);
                       }}
                     >
-                      🏢 Chain
+                      Chain
                     </Button>
                     <Button
                       variant={organizationFilter === 'standalone' ? 'filled' : 'light'}
@@ -250,14 +250,14 @@ export default function AdminTenantsPage() {
                         setCurrentPage(1);
                       }}
                     >
-                      🏪 Standalone
+                      Standalone
                     </Button>
                   </Group>
                 </Stack>
 
                 {/* Subscription Status Filter */}
                 <Stack gap="xs">
-                  <div className="text-sm font-medium">💳 Subscription Status</div>
+                  <div className="text-sm font-medium">Subscription Status</div>
                   <Group>
                     {SUBSCRIPTION_STATUSES.map(status => (
                       <Button
@@ -277,7 +277,7 @@ export default function AdminTenantsPage() {
 
                 {/* Tier Filter */}
                 <Stack gap="xs">
-                  <div className="text-sm font-medium">🏆️ Subscription Tier</div>
+                  <div className="text-sm font-medium">Subscription Tier</div>
                   <Group>
                     {TIERS.map(tier => (
                       <Button
@@ -297,7 +297,7 @@ export default function AdminTenantsPage() {
 
                 {/* Location Status Filter */}
                 <Stack gap="xs">
-                  <div className="text-sm font-medium">📍 Location Status</div>
+                  <div className="text-sm font-medium">Location Status</div>
                   <Group>
                     {LOCATION_STATUSES.map(status => (
                       <Button
@@ -336,7 +336,7 @@ export default function AdminTenantsPage() {
                 </span>
               </CardTitle>
               <Button onClick={loadTenants} variant="outline" size="sm">
-                🔄 Refresh
+                Refresh
               </Button>
             </div>
           </CardHeader>
@@ -344,7 +344,7 @@ export default function AdminTenantsPage() {
             {loading ? (
               <div className="text-center py-12">
                 <Spinner size="lg" />
-                <p className="text-neutral-500 mt-4">Loading tenants...</p>
+                <p className="text-neutral-500 mt-4">Loading tenants…</p>
               </div>
             ) : filteredTenants.length === 0 ? (
               <div className="text-center py-12">
@@ -372,9 +372,15 @@ export default function AdminTenantsPage() {
                     return (
                       <div
                         key={tenant.id}
-                        className="p-4 border border-neutral-200 rounded-lg hover:border-primary-300 hover:shadow-sm transition-all cursor-pointer relative group"
+                        role="link"
+                        tabIndex={0}
+                        className="p-4 border border-neutral-200 rounded-lg hover:border-primary-300 hover:shadow-sm transition-colors cursor-pointer relative group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                         onClick={(e) => {
                           if ((e.target as HTMLElement).closest('button')) return;
+                          window.location.href = `/tenants?id=${tenant.id}`;
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key !== 'Enter' || (e.target as HTMLElement).closest('button')) return;
                           window.location.href = `/tenants?id=${tenant.id}`;
                         }}
                       >
@@ -403,14 +409,14 @@ export default function AdminTenantsPage() {
                               {/* Organization Badge */}
                               {tenant.organization && (
                                 <Badge variant="outline">
-                                  🏢 {tenant.organization.name}
+                                  {tenant.organization.name}
                                 </Badge>
                               )}
                             </div>
                             
                             <div className="text-sm text-neutral-600 space-y-1">
                               <div className="flex items-center gap-4">
-                                <span>ID: {tenant.id}</span>
+                                <span className="text-xs">ID: <span className="font-mono">{tenant.id}</span></span>
                                 {tenantTier && (
                                   <span className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs font-medium">
                                     {tenantTier}
@@ -419,20 +425,20 @@ export default function AdminTenantsPage() {
                               </div>
                               
                               {tenant.metadata?.city && (
-                                <div>📍 {tenant.metadata.city}, {tenant.metadata.state}</div>
+                                <div>{tenant.metadata.city}, {tenant.metadata.state}</div>
                               )}
                               
                               <div className="flex items-center gap-4">
-                                <span>📅 Created: {tenant.createdAt ? new Date(tenant.createdAt).toLocaleDateString() : 'Unknown'}</span>
+                                <span>Created: {tenant.createdAt ? new Date(tenant.createdAt).toLocaleDateString() : 'Unknown'}</span>
                                 {tenant.trialEndsAt && (
-                                  <span>🧪 Trial ends: {new Date(tenant.trialEndsAt).toLocaleDateString()}</span>
+                                  <span>Trial ends: {new Date(tenant.trialEndsAt).toLocaleDateString()}</span>
                                 )}
                               </div>
                               
                               {/* Subscription Details - Show conflicts */}
                               {hasInheritedStatus && (
                                 <div className="text-xs text-amber-600 bg-amber-50 px-2 py-1 rounded">
-                                  ⚠️ Status inherited from organization
+                                  Status inherited from organization
                                   {tenant.subscriptionStatus && (
                                     <span className="ml-1">
                                       (was: {tenant.subscriptionStatus})
@@ -446,29 +452,29 @@ export default function AdminTenantsPage() {
                           <div className="flex flex-wrap items-center gap-2">
                             <Link href={`/t/${tenant.id}/dashboard`}>
                               <Button variant="outline" size="sm">
-                                👁️ View Dashboard
+                                View Dashboard
                               </Button>
                             </Link>
                             <Link href={`/t/${tenant.id}/settings/payment-gateways`}>
                               <Button variant="outline" size="sm">
-                                ⚙️ Manage Payment Gateway
+                                Manage Payment Gateway
                               </Button>
                             </Link>
                             <Link href={`/settings/subscription?tenantId=${tenant.id}`}>
                               <Button variant="outline" size="sm">
-                                ⚙️ Manage Subscription
+                                Manage Subscription
                               </Button>
                             </Link>
                           </div>
                           <div className="flex flex-wrap items-center gap-2">
                             <Link href={`/t/${tenant.id}/settings/location-status`}>
                               <Button variant="outline" size="sm">
-                                👁️ View Status
+                                View Status
                               </Button>
                             </Link>
                             <Link href={`/t/${tenant.id}/settings/onboarding`}>
                               <Button variant="outline" size="sm">
-                                ⚙️ Manage Profile
+                                Manage Profile
                               </Button>
                             </Link>
                           </div>
