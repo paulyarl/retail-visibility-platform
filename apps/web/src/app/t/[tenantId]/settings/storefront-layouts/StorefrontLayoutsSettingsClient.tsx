@@ -8,10 +8,13 @@ import Link from 'next/link';
 import { useStorefrontLayoutsCapability, useAllCapabilities } from '@/hooks/tenant-access/useCapabilityAccess';
 import { tenantInfoService } from '@/services/TenantInfoService';
 import PlanSummaryWidget from '@/components/dashboard/PlanSummaryWidget';
+import PagesSectionsEditor from './PagesSectionsEditor';
+import type { SectionsConfig } from '@/lib/page-sections/types';
 
 interface StorefrontLayoutsSettings {
   layouts_enabled: boolean;
   storefront_layout: 'classic' | 'editorial' | 'immersive';
+  sections?: SectionsConfig | null;
 }
 
 interface StorefrontLayoutsSettingsClientProps {
@@ -21,6 +24,7 @@ interface StorefrontLayoutsSettingsClientProps {
 const DEFAULT_SETTINGS: StorefrontLayoutsSettings = {
   layouts_enabled: true,
   storefront_layout: 'classic',
+  sections: null,
 };
 
 export default function StorefrontLayoutsSettingsClient({ tenantId }: StorefrontLayoutsSettingsClientProps) {
@@ -226,6 +230,15 @@ export default function StorefrontLayoutsSettingsClient({ tenantId }: Storefront
             </div>
           </CardContent>
         </Card>
+      )}
+
+      {/* Pages & Sections editor */}
+      {isTierEnabled && (
+        <PagesSectionsEditor
+          tenantId={tenantId}
+          value={settings.sections ?? null}
+          onChange={(sections) => setSettings((s) => ({ ...s, sections }))}
+        />
       )}
 
       {/* Save Button */}

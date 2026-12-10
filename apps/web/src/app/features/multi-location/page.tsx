@@ -1,0 +1,83 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import PublicChromeHeader from '@/components/PublicChromeHeader';
+import PublicFooter from '@/components/PublicFooter';
+import MultiLocationSections from '@/components/features/multi-location/MultiLocationSections';
+
+export const metadata: Metadata = {
+  title: 'Multi-Location & Chains',
+  description:
+    'Operate many locations without copying work store by store: organization accounts, inheritance, upgrades, propagation types, and the multi-location shopper experience.',
+  openGraph: {
+    title: 'VisibleShelf Multi-Location & Chains',
+    description:
+      'Operate many locations without copying work store by store: organization accounts, inheritance, upgrades, propagation types, and the multi-location shopper experience.',
+    type: 'website',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'VisibleShelf' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'VisibleShelf Multi-Location & Chains',
+    description:
+      'Operate many locations without copying work store by store: organization accounts, inheritance, upgrades, propagation types, and the multi-location shopper experience.',
+    images: ['/opengraph-image'],
+  },
+};
+
+export default function MultiLocationFeaturePage() {
+  return (
+    <div className="vs-feature-multi-location-page min-h-screen bg-neutral-50 text-neutral-900 flex flex-col">
+      <PublicChromeHeader />
+      <main className="flex-1">
+        <div className="border-b border-neutral-200 bg-white">
+          <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
+            <nav aria-label="Breadcrumb" className="text-sm text-neutral-600">
+              <Link href="/features" className="font-medium text-blue-700 hover:text-blue-800 hover:underline">
+                Features
+              </Link>
+              <span aria-hidden="true" className="mx-2">/</span>
+              <span className="text-neutral-900">Multi-Location</span>
+            </nav>
+          </div>
+        </div>
+
+        <section className="border-b-2 border-neutral-900 bg-white py-16">
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl">
+              <h1 className="text-balance text-5xl font-bold tracking-tight text-neutral-900 sm:text-6xl">
+                Operate many locations without copying work
+              </h1>
+              <p className="mt-5 text-xl text-neutral-600">
+                Organization accounts, inheritance, upgrades, and propagation — manage a chain as a system, not as copies.
+              </p>
+              <dl className="mt-8 grid max-w-xl grid-cols-2 border-2 border-neutral-900 bg-neutral-50 text-sm">
+                <div className="border-r border-neutral-300 p-3">
+                  <dt className="font-semibold text-neutral-900">Stage</dt>
+                  <dd className="mt-1 text-neutral-600">Scale</dd>
+                </div>
+                <div className="p-3">
+                  <dt className="font-semibold text-neutral-900">Audience</dt>
+                  <dd className="mt-1 text-neutral-600">Chains &amp; organizations</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <MultiLocationSections />
+
+        <section className="py-12 bg-neutral-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-xl font-bold text-neutral-900 mb-4">Related surfaces</h2>
+            <ul className="space-y-2 text-blue-700">
+              <li><Link className="hover:underline" href="/features">Features overview</Link></li>
+              <li><Link className="hover:underline" href="/features#pricing">Plans and pricing</Link></li>
+              <li><Link className="hover:underline" href="/contact">Contact us about chain operation</Link></li>
+            </ul>
+          </div>
+        </section>
+      </main>
+      <PublicFooter />
+    </div>
+  );
+}
