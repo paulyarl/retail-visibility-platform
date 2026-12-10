@@ -50,6 +50,10 @@ export const SECTION_PAGES: Record<SurfaceKey, Record<string, readonly string[]>
     'curated-reviews': ['home', 'shop', 'about', 'contact', 'pickup-delivery'],
     recommendations: ['home'],
     'last-viewed': ['home'],
+    // variant-layout extras — no classic renderer; render only on
+    // editorial/immersive home where they're native blocks
+    flyer: ['home'],
+    'featured-buckets': ['home'],
   },
   directory: {
     // entry page (P5) — order/enabled editable; no props yet

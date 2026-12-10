@@ -139,6 +139,9 @@ export const STOREFRONT_SECTION_META: Record<string, SectionMeta> = {
   'curated-reviews': { key: 'curated-reviews', surface: 'storefront', label: 'Curated Reviews', description: 'Analyst-curated third-party reviews.', pages: ['home', 'shop', 'about', 'contact', 'pickup-delivery'] },
   recommendations: { key: 'recommendations', surface: 'storefront', label: 'Recommendations', description: 'Nearby storefront recommendations.', pages: ['home'] },
   'last-viewed': { key: 'last-viewed', surface: 'storefront', label: 'Recently Viewed', description: 'Visitor recently-viewed items.', pages: ['home'] },
+  // variant-layout extras (editorial/immersive home) — no classic renderer
+  flyer: { key: 'flyer', surface: 'storefront', label: 'Flyer', description: 'Time-boxed promotional flyer (editorial/immersive layouts).', pages: ['home'] },
+  'featured-buckets': { key: 'featured-buckets', surface: 'storefront', label: 'Featured Buckets', description: 'Hand-picked featured selections showcase (editorial/immersive layouts).', pages: ['home'] },
 };
 
 // ---- directory-entry surface (P5) — order/enabled editable, minimal props ----

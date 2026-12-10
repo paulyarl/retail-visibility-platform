@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { Fragment, useState, useEffect, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -36,6 +36,7 @@ import { StorefrontStatusPanel } from '@/components/storefront/StorefrontStatusP
 import GoogleMapEmbed from '@/components/shared/GoogleMapEmbed';
 import { useStorefrontPath } from '@/components/storefront/StorefrontUrlContext';
 import { buildStorefrontNav } from '@/lib/page-sections/nav';
+import { mergeWithDefaults } from '@/lib/page-sections/defaults';
 import PublicWhatsAppCta from '@/components/public/PublicWhatsAppCta';
 
 export default function StorefrontImmersiveLayout({
@@ -308,127 +309,30 @@ export default function StorefrontImmersiveLayout({
     initialPaymentGatewaySettings?.defaultGatewayType ||
     '';
 
-  return (
-    <div className="min-h-screen bg-white dark:bg-neutral-950">
-      {/* HEADER */}
-      <header
-        className={`sticky top-0 z-50 transition-all duration-200 ${isScrolled
-            ? 'bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md shadow-sm border-b border-neutral-200 dark:border-neutral-800'
-            : 'bg-white dark:bg-neutral-950 border-b border-transparent'
-          }`}
-      >
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
-          <div className="flex items-center justify-between h-14 gap-3">
-            <Link href={sp('/')} className="flex items-center gap-2.5 flex-shrink-0 min-w-0">
-              {logoUrl ? (
-                <div className="relative w-8 h-8 flex-shrink-0">
-                  <Image src={logoUrl} alt={businessName} fill className="object-contain rounded" sizes="32px" />
-                </div>
-              ) : (
-                <div className="w-8 h-8 rounded flex items-center justify-center flex-shrink-0" style={{ backgroundColor: primaryColor }}>
-                  <span className="text-white font-bold text-sm">{businessName?.charAt(0)?.toUpperCase() || '?'}</span>
-                </div>
-              )}
-              <span className="font-semibold text-sm text-neutral-900 dark:text-white truncate hidden sm:block">{businessName}</span>
-            </Link>
+  // ---- Section-driven body (SURFACE_PAGE_SECTION_REGISTRY_SPEC) ----
+  const storedHome = (tenant as any)?.storefront_pages?.home;
+  const mergedHome = mergeWithDefaults('storefront', 'home', storedHome);
+  const mergedEnabled = new Map((mergedHome.sections || []).map((s) => [s.key, s.enabled !== false]));
+  const IMMERSIVE_ORDER = ['products', 'services', 'digital', 'hybrid', 'social-proof', 'flyer', 'featured-buckets', 'store-info', 'faq', 'curated-reviews', 'recommendations', 'last-viewed'];
+  const orderKeys = (() => {
+    if (!storedHome?.sections) return IMMERSIVE_ORDER;
+    const out = (mergedHome.sections || []).map((s) => s.key);
+    const EXTRA_KEYS = ['flyer', 'featured-buckets'];
+    IMMERSIVE_ORDER.forEach((k, i) => {
+      if (!EXTRA_KEYS.includes(k) || out.includes(k)) return;
+      let at = 0;
+      for (let j = i - 1; j >= 0; j--) {
+        const idx = out.indexOf(IMMERSIVE_ORDER[j]);
+        if (idx !== -1) { at = idx + 1; break; }
+      }
+      out.splice(at, 0, k);
+    });
+    return out;
+  })();
 
-            <div className="hidden md:block flex-1 max-w-md mx-4">
-              <StickySearchBar tenantId={tenantId} placeholder="Search products..." />
-            </div>
-
-            <div className="w-full md:w-auto md:max-w-md mx-4">
-              <CouponSpotlight tenantId={tenantId} variant="strip" />
-            </div>
-
-            <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
-              {/* WhatsApp CTA — merchant click-to-chat (WHATSAPP_PUBLIC_CTA_SPEC) */}
-              {whatsappCtaNumber && (
-                <PublicWhatsAppCta number={whatsappCtaNumber} surface="storefront" businessName={businessName} />
-              )}
-              <button onClick={handleViewCart} className="relative p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" aria-label="View cart">
-                <svg className="w-5 h-5 text-neutral-700 dark:text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                </svg>
-                {cartTotalItems > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-primary-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
-                    {cartTotalItems > 99 ? '99+' : cartTotalItems}
-                  </span>
-                )}
-              </button>
-
-              <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" aria-label="Toggle menu">
-                <svg className="w-5 h-5 text-neutral-700 dark:text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                  {mobileMenuOpen ? (
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                  ) : (
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-                  )}
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          {mobileMenuOpen && (
-            <div className="md:hidden pb-3 border-t border-neutral-100 dark:border-neutral-800 pt-3 space-y-3">
-              <StickySearchBar tenantId={tenantId} placeholder="Search products..." />
-              {nav && nav.length > 1 && (
-                <nav className="flex flex-col gap-1" aria-label="Store pages">
-                  {nav.map((item) => (
-                    <a key={item.href} href={item.href} className="px-1 py-1.5 text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:text-primary-600 transition-colors">
-                      {item.label}
-                    </a>
-                  ))}
-                </nav>
-              )}
-              <TrustSignalsBar tenantId={tenantId} shippingText={shippingText} showHours={showsHoursStatus} showRating showShipping={!!shippingText} className="px-1" />
-            </div>
-          )}
-        </div>
-
-        <div className="hidden md:block border-t border-neutral-100 dark:border-neutral-800">
-          <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-1.5 flex items-center gap-6">
-            {nav && nav.length > 1 && (
-              <nav className="flex items-center gap-5 text-xs font-medium" aria-label="Store pages">
-                {nav.map((item) => (
-                  <a key={item.href} href={item.href} className="text-neutral-600 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors whitespace-nowrap">
-                    {item.label}
-                  </a>
-                ))}
-              </nav>
-            )}
-            <TrustSignalsBar tenantId={tenantId} shippingText={shippingText} showHours={showsHoursStatus} showRating showShipping={!!shippingText} />
-          </div>
-        </div>
-      </header>
-
-      {/* Situational Status Panel — shown when storefront is disabled by tier, location status, or subscription issue */}
-      {storefrontStatus.shouldShowPanel && (
-        <StorefrontStatusPanel tenantId={tenantId} tenantInfo={storefrontStatus.tenant as any} />
-      )}
-
-      {/* HERO STRIP */}
-      {!isProductsOnly && heroProducts.length > 0 && !storefrontStatus.shouldShowPanel && (
-        <section className="bg-neutral-50 dark:bg-neutral-900 border-b border-neutral-100 dark:border-neutral-800">
-          <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-neutral-900 dark:text-white uppercase tracking-wide">{activeFeatured?.hasActive ? 'Featured' : 'Trending Now'}</h2>
-              <Link href={sp('?featured=true&products_only=true')} className="text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline">View all</Link>
-            </div>
-            <EnhancedProductDisplay
-              products={heroProducts as any}
-              tenantId={tenantId}
-              tenantSlug={tenantSlug}
-              displayMode="carousel"
-              carouselItemsVisible={4}
-              variant="grid"
-              showGallery={showsGallery}
-              showVariants={showsVariants}
-              allowedFeaturedTypes={allowedFeaturedTypes.length > 0 ? allowedFeaturedTypes : undefined}
-            />
-          </div>
-        </section>
-      )}
-
+  const sectionBlocks: Record<string, React.ReactNode> = {
+  'products': (
+    <>
       {/* FILTER BAR */}
       {!storefrontStatus.shouldShowPanel && (
         <div className="sticky top-[56px] md:top-[88px] z-40 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-sm border-b border-neutral-200 dark:border-neutral-800">
@@ -577,7 +481,10 @@ export default function StorefrontImmersiveLayout({
       )}
 
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && <SectionDivider variant="gradient" />}
-
+    </>
+  ),
+  'services': (
+    <>
       {/* SERVICE SECTION */}
       {showServices && serviceProducts.length > 0 && !storefrontStatus.shouldShowPanel && (
         <ServiceSection
@@ -593,7 +500,10 @@ export default function StorefrontImmersiveLayout({
           currentUrl={currentUrl}
         />
       )}
-
+    </>
+  ),
+  'digital': (
+    <>
       {/* DIGITAL SECTION */}
       {showDigital && digitalProducts.length > 0 && !storefrontStatus.shouldShowPanel && (
         <DigitalSection
@@ -608,7 +518,10 @@ export default function StorefrontImmersiveLayout({
           currentUrl={currentUrl}
         />
       )}
-
+    </>
+  ),
+  'hybrid': (
+    <>
       {/* HYBRID SECTION */}
       {showHybrid && hybridProducts.length > 0 && !storefrontStatus.shouldShowPanel && (
         <HybridSection
@@ -623,7 +536,10 @@ export default function StorefrontImmersiveLayout({
           currentUrl={currentUrl}
         />
       )}
-
+    </>
+  ),
+  'social-proof': (
+    <>
       {/* SOCIAL PROOF SECTION */}
       {showSocialProof && !storefrontStatus.shouldShowPanel && (
         <SocialProofSection
@@ -635,12 +551,18 @@ export default function StorefrontImmersiveLayout({
           socialCommerceFlags={socialCommerceFlags}
         />
       )}
-
+    </>
+  ),
+  'flyer': (
+    <>
       {/* FLYER — time-boxed specials (self-gating) */}
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && (
         <FlyerSection tenantId={tenantId} tenantSlug={tenant.slug} tenantName={tenant.name ?? businessName} surface="storefront" />
       )}
-
+    </>
+  ),
+  'featured-buckets': (
+    <>
       {/* TABBED FEATURED SECTIONS */}
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && featuredData && featuredData.buckets && featuredData.buckets.length > 0 && (
         <section className="bg-neutral-50 dark:bg-neutral-900 py-10">
@@ -657,7 +579,10 @@ export default function StorefrontImmersiveLayout({
         </section>
       )}
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && <SectionDivider variant="spacer" />}
-
+    </>
+  ),
+  'store-info': (
+    <>
       {/* QUICK STORE INFO ROW */}
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && (businessDescription || showsContact || showsHours) && (
         <section className="bg-white dark:bg-neutral-950 py-8">
@@ -749,7 +674,10 @@ export default function StorefrontImmersiveLayout({
         </section>
       )}
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && <SectionDivider variant="spacer" />}
-
+    </>
+  ),
+  'faq': (
+    <>
       {/* FAQ + INQUIRY SIDE BY SIDE */}
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && faqEnabled && (
         <section className="bg-white dark:bg-neutral-950 py-10">
@@ -769,7 +697,10 @@ export default function StorefrontImmersiveLayout({
           </div>
         </section>
       )}
-
+    </>
+  ),
+  'curated-reviews': (
+    <>
       {/* CURATED PUBLIC REVIEWS — verbatim third-party projections;
           the section self-hides on empty/disabled. */}
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && tenantId && (
@@ -785,7 +716,10 @@ export default function StorefrontImmersiveLayout({
           </div>
         </section>
       )}
-
+    </>
+  ),
+  'recommendations': (
+    <>
       {/* RECOMMENDATIONS */}
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && isRetailStore && showsRecommendStore && (
         <section className="bg-neutral-50 dark:bg-neutral-900 py-10" aria-label="Recommended stores">
@@ -795,7 +729,10 @@ export default function StorefrontImmersiveLayout({
           </div>
         </section>
       )}
-
+    </>
+  ),
+  'last-viewed': (
+    <>
       {/* RECENTLY VIEWED */}
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && showsRecentlyViewed && (
         <section className="bg-white dark:bg-neutral-950 py-10" aria-label="Recently viewed">
@@ -805,7 +742,137 @@ export default function StorefrontImmersiveLayout({
           </div>
         </section>
       )}
+    </>
+  ),
+  };
 
+  const renderKeys = orderKeys.filter(
+    (k) => sectionBlocks[k] && mergedEnabled.get(k) !== false,
+  );
+
+  return (
+    <div className="min-h-screen bg-white dark:bg-neutral-950">
+      {/* HEADER */}
+      <header
+        className={`sticky top-0 z-50 transition-all duration-200 ${isScrolled
+            ? 'bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md shadow-sm border-b border-neutral-200 dark:border-neutral-800'
+            : 'bg-white dark:bg-neutral-950 border-b border-transparent'
+          }`}
+      >
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
+          <div className="flex items-center justify-between h-14 gap-3">
+            <Link href={sp('/')} className="flex items-center gap-2.5 flex-shrink-0 min-w-0">
+              {logoUrl ? (
+                <div className="relative w-8 h-8 flex-shrink-0">
+                  <Image src={logoUrl} alt={businessName} fill className="object-contain rounded" sizes="32px" />
+                </div>
+              ) : (
+                <div className="w-8 h-8 rounded flex items-center justify-center flex-shrink-0" style={{ backgroundColor: primaryColor }}>
+                  <span className="text-white font-bold text-sm">{businessName?.charAt(0)?.toUpperCase() || '?'}</span>
+                </div>
+              )}
+              <span className="font-semibold text-sm text-neutral-900 dark:text-white truncate hidden sm:block">{businessName}</span>
+            </Link>
+
+            <div className="hidden md:block flex-1 max-w-md mx-4">
+              <StickySearchBar tenantId={tenantId} placeholder="Search products..." />
+            </div>
+
+            <div className="w-full md:w-auto md:max-w-md mx-4">
+              <CouponSpotlight tenantId={tenantId} variant="strip" />
+            </div>
+
+            <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+              {/* WhatsApp CTA — merchant click-to-chat (WHATSAPP_PUBLIC_CTA_SPEC) */}
+              {whatsappCtaNumber && (
+                <PublicWhatsAppCta number={whatsappCtaNumber} surface="storefront" businessName={businessName} />
+              )}
+              <button onClick={handleViewCart} className="relative p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" aria-label="View cart">
+                <svg className="w-5 h-5 text-neutral-700 dark:text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                </svg>
+                {cartTotalItems > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-primary-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                    {cartTotalItems > 99 ? '99+' : cartTotalItems}
+                  </span>
+                )}
+              </button>
+
+              <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" aria-label="Toggle menu">
+                <svg className="w-5 h-5 text-neutral-700 dark:text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  {mobileMenuOpen ? (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  ) : (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                  )}
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          {mobileMenuOpen && (
+            <div className="md:hidden pb-3 border-t border-neutral-100 dark:border-neutral-800 pt-3 space-y-3">
+              <StickySearchBar tenantId={tenantId} placeholder="Search products..." />
+              {nav && nav.length > 1 && (
+                <nav className="flex flex-col gap-1" aria-label="Store pages">
+                  {nav.map((item) => (
+                    <a key={item.href} href={item.href} className="px-1 py-1.5 text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:text-primary-600 transition-colors">
+                      {item.label}
+                    </a>
+                  ))}
+                </nav>
+              )}
+              <TrustSignalsBar tenantId={tenantId} shippingText={shippingText} showHours={showsHoursStatus} showRating showShipping={!!shippingText} className="px-1" />
+            </div>
+          )}
+        </div>
+
+        <div className="hidden md:block border-t border-neutral-100 dark:border-neutral-800">
+          <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-1.5 flex items-center gap-6">
+            {nav && nav.length > 1 && (
+              <nav className="flex items-center gap-5 text-xs font-medium" aria-label="Store pages">
+                {nav.map((item) => (
+                  <a key={item.href} href={item.href} className="text-neutral-600 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors whitespace-nowrap">
+                    {item.label}
+                  </a>
+                ))}
+              </nav>
+            )}
+            <TrustSignalsBar tenantId={tenantId} shippingText={shippingText} showHours={showsHoursStatus} showRating showShipping={!!shippingText} />
+          </div>
+        </div>
+      </header>
+
+      {/* Situational Status Panel — shown when storefront is disabled by tier, location status, or subscription issue */}
+      {storefrontStatus.shouldShowPanel && (
+        <StorefrontStatusPanel tenantId={tenantId} tenantInfo={storefrontStatus.tenant as any} />
+      )}
+
+      {/* HERO STRIP */}
+      {!isProductsOnly && heroProducts.length > 0 && !storefrontStatus.shouldShowPanel && (
+        <section className="bg-neutral-50 dark:bg-neutral-900 border-b border-neutral-100 dark:border-neutral-800">
+          <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-neutral-900 dark:text-white uppercase tracking-wide">{activeFeatured?.hasActive ? 'Featured' : 'Trending Now'}</h2>
+              <Link href={sp('?featured=true&products_only=true')} className="text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline">View all</Link>
+            </div>
+            <EnhancedProductDisplay
+              products={heroProducts as any}
+              tenantId={tenantId}
+              tenantSlug={tenantSlug}
+              displayMode="carousel"
+              carouselItemsVisible={4}
+              variant="grid"
+              showGallery={showsGallery}
+              showVariants={showsVariants}
+              allowedFeaturedTypes={allowedFeaturedTypes.length > 0 ? allowedFeaturedTypes : undefined}
+            />
+          </div>
+        </section>
+      )}
+      {renderKeys.map((k) => (
+        <Fragment key={k}>{sectionBlocks[k]}</Fragment>
+      ))}
       {/* COMPACT FOOTER */}
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && <StorefrontFooter
         tenantId={tenantId}

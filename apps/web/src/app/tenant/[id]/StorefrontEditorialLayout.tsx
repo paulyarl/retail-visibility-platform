@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useMemo } from 'react';
+import React, { Fragment, useRef, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Pagination } from '@/components/ui';
@@ -32,6 +32,7 @@ import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicR
 import { StorefrontStatusPanel } from '@/components/storefront/StorefrontStatusPanel';
 import { useStorefrontPath } from '@/components/storefront/StorefrontUrlContext';
 import { buildStorefrontNav } from '@/lib/page-sections/nav';
+import { mergeWithDefaults } from '@/lib/page-sections/defaults';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 
 // Shared
@@ -329,188 +330,45 @@ export default function StorefrontEditorialLayout({
     );
   }
 
-  return (
-    <div className="min-h-screen bg-white dark:bg-neutral-900">
-      {/* ================================================================= */}
-      {/* MINIMAL HEADER BAR                                                */}
-      {/* ================================================================= */}
-      <header className="sticky top-0 z-50 bg-white/90 dark:bg-neutral-900/90 backdrop-blur-md border-b border-neutral-200/60 dark:border-neutral-700/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between py-3">
-            {/* Logo (left) */}
-            <div className="flex items-center gap-3 min-w-0">
-              {logoUrl ? (
-                <div className="relative w-9 h-9 flex-shrink-0">
-                  <Image src={logoUrl} alt={businessName} fill className="object-contain rounded" sizes="36px" />
-                </div>
-              ) : (
-                <div className="w-9 h-9 rounded bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900 dark:to-primary-800 flex items-center justify-center flex-shrink-0">
-                  <span className="text-primary-600 dark:text-primary-300 font-bold text-sm">
-                    {businessName?.charAt(0)?.toUpperCase() || '?'}
-                  </span>
-                </div>
-              )}
-              <span className="font-semibold text-neutral-900 dark:text-white truncate text-sm sm:text-base">
-                {businessName}
-              </span>
-            </div>
+  // ---- Section-driven body (SURFACE_PAGE_SECTION_REGISTRY_SPEC) ----
+  // Editorial home follows the shared `home` section config: a stored order
+  // wins; otherwise the layout's native sequence applies. Keys without an
+  // editorial block are skipped; `flyer`/`featured-buckets` are editorial
+  // extras that render unless explicitly disabled in the stored config.
+  const storedHome = (tenant as any)?.storefront_pages?.home;
+  const mergedHome = mergeWithDefaults('storefront', 'home', storedHome);
+  const mergedEnabled = new Map((mergedHome.sections || []).map((s) => [s.key, s.enabled !== false]));
+  const EDITORIAL_ORDER = ['coupons', 'products', 'services', 'digital', 'hybrid', 'social-proof', 'about-strip', 'flyer', 'featured-buckets', 'store-info', 'reviews', 'curated-reviews', 'faq', 'inquiry', 'recommendations', 'last-viewed'];
+  const orderKeys = (() => {
+    if (!storedHome?.sections) return EDITORIAL_ORDER;
+    const out = (mergedHome.sections || []).map((s) => s.key);
+    // Variant extras absent from the stored config slot back at their native
+    // position (after the nearest preceding placed key). Shared keys the
+    // merchant removed stay removed.
+    const EXTRA_KEYS = ['flyer', 'featured-buckets'];
+    EDITORIAL_ORDER.forEach((k, i) => {
+      if (!EXTRA_KEYS.includes(k) || out.includes(k)) return;
+      let at = 0;
+      for (let j = i - 1; j >= 0; j--) {
+        const idx = out.indexOf(EDITORIAL_ORDER[j]);
+        if (idx !== -1) { at = idx + 1; break; }
+      }
+      out.splice(at, 0, k);
+    });
+    return out;
+  })();
 
-            {/* Search icon + Cart icon (right) */}
-            <div className="flex items-center gap-3">
-              {/* Search icon — scrolls to collection */}
-              <Button
-                onClick={scrollToCollection}
-                size='lg' 
-                variant='gradient'
-                className="p-2 rounded-full text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
-                aria-label="Search products"
-              >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-              </Button>
-
-              {/* Cart icon */}
-              {cartTotalItems > 0 && (
-                <Button
-                  onClick={handleViewCart}
-                  size='lg'
-                  variant='gradient'
-                  className="relative p-2 rounded-full text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
-                  aria-label={`View cart with ${cartTotalItems} items`}
-                >
-                  <svg className="w-10 h-10" fill="none" viewBox="0 0 48 48" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 110-4 2 2 0 000 4z" />
-                  </svg>
-                  <span className="absolute -top-0.5 -right-0.5 bg-primary-600 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
-                    {cartTotalItems > 99 ? '99+' : cartTotalItems}
-                  </span>
-                </Button>
-              )}
-
-              {/* WhatsApp CTA — merchant click-to-chat (WHATSAPP_PUBLIC_CTA_SPEC) */}
-              {whatsappCtaNumber && (
-                <PublicWhatsAppCta number={whatsappCtaNumber} surface="storefront" businessName={businessName} />
-              )}
-
-              {/* Directory actions */}
-              {showsStorefrontActions && tenantSlug && (
-                <DirectoryActions
-                  listing={{
-                    business_name: tenant.name,
-                    slug: tenant.slug,
-                    tenantId: tenant.id,
-                    id: tenant.id,
-                  }}
-                  currentUrl={currentUrl}
-                />
-              )}
-            </div>
-          </div>
-
-          {/* Thin trust bar */}
-          <div className="flex items-center gap-3 pb-2 text-xs text-neutral-500 dark:text-neutral-400">
-            {showsHours && showsHoursStatus && isRetailStore && (
-              <HoursStatusBadge status={hoursStatus} size="sm" animate={showsAnimatedHours} />
-            )}
-            {hoursStatus?.label && (
-              <span className="hidden sm:inline">· {hoursStatus.label}</span>
-            )}
-            {primaryGBPCategory && isRetailStore && showsCategoryStore && (
-              <span className="hidden sm:inline">· {primaryGBPCategory.name}</span>
-            )}
-          </div>
-
-          {/* Sub-page Navigation — enabled pages from the section registry */}
-          {nav && nav.length > 1 && (
-            <nav className="hidden sm:flex items-center gap-6 pb-3 text-sm font-medium" aria-label="Store pages">
-              {nav.map((item) => (
-                <a key={item.href} href={item.href} className="text-neutral-600 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-          )}
-        </div>
-      </header>
-
-      {/* ================================================================= */}
-      {/* HERO BANNER (full-width, 60vh)                                    */}
-      {/* ================================================================= */}
-      {!isProductsOnly && <section
-        className="relative w-full min-h-[60vh] flex items-end overflow-hidden"
-        aria-label={`${businessName} hero banner`}
-      >
-        {/* Background: banner image or gradient */}
-        {bannerUrl ? (
-          <Image
-            src={bannerUrl}
-            alt={`${businessName} banner`}
-            fill
-            className="object-cover"
-            priority
-            sizes="100vw"
-          />
-        ) : (
-          <div
-            className="absolute inset-0"
-            style={{
-              background: `linear-gradient(135deg, ${primaryColor} 0%, ${primaryColor}88 50%, ${primaryColor}33 100%)`,
-            }}
-          />
-        )}
-
-        {/* Dark overlay for text readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
-
-        {/* Content overlay */}
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 pt-24">
-          <div className="max-w-2xl">
-            {/* Store name (large) */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-3 leading-tight">
-              {businessName}
-            </h1>
-
-            {/* Tagline */}
-            {businessDescription && (
-              <p className="text-lg sm:text-xl text-white/80 mb-6 line-clamp-3">
-                {businessDescription}
-              </p>
-            )}
-
-            {/* CTA: Browse Collection */}
-            {isRetailStore && physicalProducts.length > 0 && (
-              <button
-                onClick={scrollToCollection}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-neutral-900 font-semibold text-sm hover:bg-neutral-100 transition-colors shadow-lg"
-                aria-label="Browse the product collection"
-              >
-                Browse Collection
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            )}
-          </div>
-
-          {/* GBP category badges (overlaid, bottom) */}
-          {primaryGBPCategory && isRetailStore && showsCategoryStore && (
-            <div className="mt-8">
-              <GBPCategoryBadges
-                categories={[primaryGBPCategory, ...secondaryGBPCategories]}
-                showCount={true}
-                size="sm"
-              />
-            </div>
-          )}
-        </div>
-      </section>}
-
+  const sectionBlocks: Record<string, React.ReactNode> = {
+  'coupons': (
+    <>
       {/* Coupon Spotlight Banner */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-20 mb-8">
         <CouponSpotlight tenantId={tenant?.id || ''} variant="banner" />
       </section>
-
+    </>
+  ),
+  'products': (
+    <>
       {/* ================================================================= */}
       {/* FEATURED SPOTLIGHT (2-col asymmetric)                              */}
       {/* ================================================================= */}
@@ -798,7 +656,10 @@ export default function StorefrontEditorialLayout({
           </div>
         </section>
       )}
-
+    </>
+  ),
+  'services': (
+    <>
       {/* ================================================================= */}
       {/* SERVICE SECTION (service product offerings)                       */}
       {/* ================================================================= */}
@@ -816,7 +677,10 @@ export default function StorefrontEditorialLayout({
           currentUrl={currentUrl}
         />
       )}
-
+    </>
+  ),
+  'digital': (
+    <>
       {/* ================================================================= */}
       {/* DIGITAL SECTION (downloadable products)                           */}
       {/* ================================================================= */}
@@ -833,7 +697,10 @@ export default function StorefrontEditorialLayout({
           currentUrl={currentUrl}
         />
       )}
-
+    </>
+  ),
+  'hybrid': (
+    <>
       {/* ================================================================= */}
       {/* HYBRID SECTION (physical + digital bundles)                      */}
       {/* ================================================================= */}
@@ -850,7 +717,10 @@ export default function StorefrontEditorialLayout({
           currentUrl={currentUrl}
         />
       )}
-
+    </>
+  ),
+  'social-proof': (
+    <>
       {/* ================================================================= */}
       {/* SOCIAL PROOF SECTION (platform badges, share buttons)             */}
       {/* ================================================================= */}
@@ -864,7 +734,10 @@ export default function StorefrontEditorialLayout({
           socialCommerceFlags={socialCommerceFlags}
         />
       )}
-
+    </>
+  ),
+  'about-strip': (
+    <>
       {/* ================================================================= */}
       {/* EDITORIAL STORY SECTION (full-width, bg-white)                    */}
       {/* ================================================================= */}
@@ -982,14 +855,20 @@ export default function StorefrontEditorialLayout({
           </div>
         </section>
       )}
-
+    </>
+  ),
+  'flyer': (
+    <>
       {/* ================================================================= */}
       {/* FLYER — time-boxed specials (self-gating)                          */}
       {/* ================================================================= */}
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && (
         <FlyerSection tenantId={tenantId} tenantSlug={tenant.slug} tenantName={tenant.name} surface="storefront" />
       )}
-
+    </>
+  ),
+  'featured-buckets': (
+    <>
       {/* ================================================================= */}
       {/* FEATURED BUCKETS (horizontal scroll carousels)                     */}
       {/* ================================================================= */}
@@ -1012,7 +891,10 @@ export default function StorefrontEditorialLayout({
           </div>
         </section>
       )}
-
+    </>
+  ),
+  'store-info': (
+    <>
       {/* ================================================================= */}
       {/* STORE INFORMATION (2-col grid + hours row, bg-neutral-50)          */}
       {/* ================================================================= */}
@@ -1163,7 +1045,10 @@ export default function StorefrontEditorialLayout({
           </div>
         </section>
       )}
-
+    </>
+  ),
+  'reviews': (
+    <>
       {/* ================================================================= */}
       {/* SOCIAL PROOF (bg-white)                                            */}
       {/* ================================================================= */}
@@ -1177,7 +1062,10 @@ export default function StorefrontEditorialLayout({
           </div>
         </section>
       )}
-
+    </>
+  ),
+  'curated-reviews': (
+    <>
       {/* Curated public reviews — independent of the first-party reviews
           flag; the section self-hides when the tenant has no projections. */}
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && tenantId && (
@@ -1193,7 +1081,10 @@ export default function StorefrontEditorialLayout({
           </div>
         </section>
       )}
-
+    </>
+  ),
+  'faq': (
+    <>
       {/* ================================================================= */}
       {/* FAQ ACCORDION (conditional, bg-neutral-50)                         */}
       {/* ================================================================= */}
@@ -1213,7 +1104,10 @@ export default function StorefrontEditorialLayout({
           </div>
         </section>
       )}
-
+    </>
+  ),
+  'inquiry': (
+    <>
       {/* ================================================================= */}
       {/* INQUIRY FORM (conditional, bg-white)                               */}
       {/* ================================================================= */}
@@ -1243,7 +1137,10 @@ export default function StorefrontEditorialLayout({
           </div>
         </section>
       )}
-
+    </>
+  ),
+  'recommendations': (
+    <>
       {/* ================================================================= */}
       {/* RECOMMENDATIONS + RECENTLY VIEWED                                  */}
       {/* ================================================================= */}
@@ -1254,7 +1151,10 @@ export default function StorefrontEditorialLayout({
           </div>
         </section>
       )}
-
+    </>
+  ),
+  'last-viewed': (
+    <>
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && showsRecentlyViewed && (
         <section className="bg-white dark:bg-neutral-900" aria-label="Recently viewed">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -1262,7 +1162,195 @@ export default function StorefrontEditorialLayout({
           </div>
         </section>
       )}
+    </>
+  ),
+  };
 
+  const renderKeys = orderKeys.filter(
+    (k) => sectionBlocks[k] && mergedEnabled.get(k) !== false,
+  );
+
+  return (
+    <div className="min-h-screen bg-white dark:bg-neutral-900">
+      {/* ================================================================= */}
+      {/* MINIMAL HEADER BAR                                                */}
+      {/* ================================================================= */}
+      <header className="sticky top-0 z-50 bg-white/90 dark:bg-neutral-900/90 backdrop-blur-md border-b border-neutral-200/60 dark:border-neutral-700/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between py-3">
+            {/* Logo (left) */}
+            <div className="flex items-center gap-3 min-w-0">
+              {logoUrl ? (
+                <div className="relative w-9 h-9 flex-shrink-0">
+                  <Image src={logoUrl} alt={businessName} fill className="object-contain rounded" sizes="36px" />
+                </div>
+              ) : (
+                <div className="w-9 h-9 rounded bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900 dark:to-primary-800 flex items-center justify-center flex-shrink-0">
+                  <span className="text-primary-600 dark:text-primary-300 font-bold text-sm">
+                    {businessName?.charAt(0)?.toUpperCase() || '?'}
+                  </span>
+                </div>
+              )}
+              <span className="font-semibold text-neutral-900 dark:text-white truncate text-sm sm:text-base">
+                {businessName}
+              </span>
+            </div>
+
+            {/* Search icon + Cart icon (right) */}
+            <div className="flex items-center gap-3">
+              {/* Search icon — scrolls to collection */}
+              <Button
+                onClick={scrollToCollection}
+                size='lg' 
+                variant='gradient'
+                className="p-2 rounded-full text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                aria-label="Search products"
+              >
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </Button>
+
+              {/* Cart icon */}
+              {cartTotalItems > 0 && (
+                <Button
+                  onClick={handleViewCart}
+                  size='lg'
+                  variant='gradient'
+                  className="relative p-2 rounded-full text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                  aria-label={`View cart with ${cartTotalItems} items`}
+                >
+                  <svg className="w-10 h-10" fill="none" viewBox="0 0 48 48" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 110-4 2 2 0 000 4z" />
+                  </svg>
+                  <span className="absolute -top-0.5 -right-0.5 bg-primary-600 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                    {cartTotalItems > 99 ? '99+' : cartTotalItems}
+                  </span>
+                </Button>
+              )}
+
+              {/* WhatsApp CTA — merchant click-to-chat (WHATSAPP_PUBLIC_CTA_SPEC) */}
+              {whatsappCtaNumber && (
+                <PublicWhatsAppCta number={whatsappCtaNumber} surface="storefront" businessName={businessName} />
+              )}
+
+              {/* Directory actions */}
+              {showsStorefrontActions && tenantSlug && (
+                <DirectoryActions
+                  listing={{
+                    business_name: tenant.name,
+                    slug: tenant.slug,
+                    tenantId: tenant.id,
+                    id: tenant.id,
+                  }}
+                  currentUrl={currentUrl}
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Thin trust bar */}
+          <div className="flex items-center gap-3 pb-2 text-xs text-neutral-500 dark:text-neutral-400">
+            {showsHours && showsHoursStatus && isRetailStore && (
+              <HoursStatusBadge status={hoursStatus} size="sm" animate={showsAnimatedHours} />
+            )}
+            {hoursStatus?.label && (
+              <span className="hidden sm:inline">· {hoursStatus.label}</span>
+            )}
+            {primaryGBPCategory && isRetailStore && showsCategoryStore && (
+              <span className="hidden sm:inline">· {primaryGBPCategory.name}</span>
+            )}
+          </div>
+
+          {/* Sub-page Navigation — enabled pages from the section registry */}
+          {nav && nav.length > 1 && (
+            <nav className="hidden sm:flex items-center gap-6 pb-3 text-sm font-medium" aria-label="Store pages">
+              {nav.map((item) => (
+                <a key={item.href} href={item.href} className="text-neutral-600 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          )}
+        </div>
+      </header>
+
+      {/* ================================================================= */}
+      {/* HERO BANNER (full-width, 60vh)                                    */}
+      {/* ================================================================= */}
+      {!isProductsOnly && <section
+        className="relative w-full min-h-[60vh] flex items-end overflow-hidden"
+        aria-label={`${businessName} hero banner`}
+      >
+        {/* Background: banner image or gradient */}
+        {bannerUrl ? (
+          <Image
+            src={bannerUrl}
+            alt={`${businessName} banner`}
+            fill
+            className="object-cover"
+            priority
+            sizes="100vw"
+          />
+        ) : (
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `linear-gradient(135deg, ${primaryColor} 0%, ${primaryColor}88 50%, ${primaryColor}33 100%)`,
+            }}
+          />
+        )}
+
+        {/* Dark overlay for text readability */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+
+        {/* Content overlay */}
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 pt-24">
+          <div className="max-w-2xl">
+            {/* Store name (large) */}
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-3 leading-tight">
+              {businessName}
+            </h1>
+
+            {/* Tagline */}
+            {businessDescription && (
+              <p className="text-lg sm:text-xl text-white/80 mb-6 line-clamp-3">
+                {businessDescription}
+              </p>
+            )}
+
+            {/* CTA: Browse Collection */}
+            {isRetailStore && physicalProducts.length > 0 && (
+              <button
+                onClick={scrollToCollection}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-neutral-900 font-semibold text-sm hover:bg-neutral-100 transition-colors shadow-lg"
+                aria-label="Browse the product collection"
+              >
+                Browse Collection
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+            )}
+          </div>
+
+          {/* GBP category badges (overlaid, bottom) */}
+          {primaryGBPCategory && isRetailStore && showsCategoryStore && (
+            <div className="mt-8">
+              <GBPCategoryBadges
+                categories={[primaryGBPCategory, ...secondaryGBPCategories]}
+                showCount={true}
+                size="sm"
+              />
+            </div>
+          )}
+        </div>
+      </section>}
+
+
+      {renderKeys.map((k) => (
+        <Fragment key={k}>{sectionBlocks[k]}</Fragment>
+      ))}
       {/* ================================================================= */}
       {/* SHARED FOOTER                                                      */}
       {/* ================================================================= */}
