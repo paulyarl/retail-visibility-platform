@@ -174,7 +174,6 @@ export const DEFAULT_PAGE_CONFIGS: Record<SurfaceKey, Record<string, PageConfig>
       ],
     },
   },
-  place: {},
 };
 
 /**

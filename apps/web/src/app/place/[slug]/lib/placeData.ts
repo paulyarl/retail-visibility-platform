@@ -1,0 +1,134 @@
+import { notFound, permanentRedirect } from 'next/navigation';
+
+import { directoryService } from '@/services/DirectorySingletonService';
+import { publicDirectoryService } from '@/services/PublicDirectoryService';
+import { publicUnifiedCapabilityService } from '@/services/PublicUnifiedCapabilityService';
+import { tenantPublicService } from '@/services/TenantPublicService';
+import marketIntelPublicService from '@/services/MarketIntelPublicService';
+import placesBrowsePublicService from '@/services/PlacesBrowsePublicService';
+import {
+  resolveReferrerShelf,
+  resolveSecondaryShelves,
+  secondaryCategoryNames,
+} from '@/lib/place-shelves';
+import { clientLogger } from '@/lib/client-logger';
+
+/**
+ * Shared place-page data assembly — listing fetch (with retry + soft-404
+ * guards), seed/publish gates, and the sidecar data the entry and sub-pages
+ * need. Returns the full PlaceEntryEditorialLayoutProps bag.
+ */
+export async function getPlacePageData(slug: string, shelfParam?: string) {
+  // The consolidated API returns success:true + listing:null for a genuine
+  // miss, while makeDefaultRequest collapses transport failures into a
+  // {success:false} ApiResult. A failed fetch must not render as a 404 —
+  // crawlers would read a transient API blip as a dead page (soft-404).
+  const fetchListing = async (): Promise<{ listing: any; failed: boolean }> => {
+    try {
+      const data = await directoryService.getDirectoryConsolidated(slug);
+      if (!data || (data as any).success === false) return { listing: null, failed: true };
+      return { listing: data?.listing ?? null, failed: false };
+    } catch (error) {
+      clientLogger.error('[Place] Error fetching place data:', { detail: error });
+      return { listing: null, failed: true };
+    }
+  };
+
+  let fetchResult = await fetchListing();
+  if (fetchResult.failed) fetchResult = await fetchListing(); // one retry on failure
+
+  if (!fetchResult.listing) {
+    if (fetchResult.failed) throw new Error(`Place fetch failed for slug "${slug}"`);
+    notFound();
+  }
+  const listing = fetchResult.listing;
+
+  // Suppressed seeds are hidden from shoppers even when the underlying
+  // listing row is still published.
+  if (listing.seedStatus === 'suppressed') {
+    notFound();
+  }
+
+  // Non-seed listings redirect server-side to the claimed directory surface.
+  if (listing.listingOrigin !== 'directory_seed') {
+    permanentRedirect(`/directory/${listing.slug || slug}`);
+  }
+
+  // Sidebar/skill data in parallel. Each failure degrades to null rather than
+  // erroring the page — the listing content is the SEO payload that matters.
+  const [businessHours, tenantInfo, dirEntryOpts, resolvedSlug, marketIntelTeaser, placesIndex] =
+    await Promise.all([
+      getBusinessHours(listing),
+      tenantPublicService.getPublicTenantInfo(listing.tenantId).catch(() => null),
+      publicUnifiedCapabilityService.getDirectoryEntryOptionsState(listing.tenantId).catch(() => null),
+      publicDirectoryService.resolveBySlug(slug).catch(() => null),
+      // Server-render the teaser so crawlers see it without JS (§11.5).
+      marketIntelPublicService.getTeaserSummary(slug).catch(() => null),
+      // Live shelf index — resolves the ?shelf= referrer label and the seed's
+      // secondary categories to real shelves (5-min cached, shared with /place).
+      placesBrowsePublicService.getCategories().catch(() => null),
+    ]);
+
+  const shelves = placesIndex?.categories ?? [];
+  const market = { shelves, city: listing.city, state: listing.state };
+  const referrerShelf = resolveReferrerShelf(shelfParam, market);
+  const secondaryShelves = resolveSecondaryShelves(secondaryCategoryNames(listing), {
+    ...market,
+    exclude: referrerShelf?.categoryLabel ?? listing.primaryCategory,
+  });
+
+  return {
+    slug,
+    listing,
+    businessHours,
+    tenantInfo,
+    dirEntryOpts,
+    slugForRelated: resolvedSlug || slug,
+    marketIntelTeaser,
+    referrerShelf,
+    secondaryShelves,
+  };
+}
+
+export function normalizeListingBusinessHours(raw: any): any {
+  if (!raw || typeof raw !== 'object') return null;
+
+  const periods: any[] = [];
+  const fullDays: any = {};
+
+  Object.entries(raw).forEach(([day, value]: [string, any]) => {
+    if (!value || typeof value !== 'object') return;
+    const dayName = day.toUpperCase();
+    if (!value.closed && value.open && value.close) {
+      periods.push({ day: dayName, open: value.open, close: value.close });
+      fullDays[dayName] = { open: value.open, close: value.close };
+    }
+  });
+
+  if (periods.length === 0) return null;
+  return { periods, ...fullDays, timezone: raw.timezone };
+}
+
+export async function getBusinessHours(listing: any) {
+  const tenantId = listing?.tenantId;
+
+  // Prefer the tenant's business_hours_list (same service /t/:tenantId/settings/hours uses).
+  if (tenantId) {
+    try {
+      const data = await directoryService.getBusinessHours(tenantId);
+      if (data?.data?.periods && Array.isArray(data.data.periods) && data.data.periods.length > 0) {
+        return data.data;
+      }
+    } catch (error) {
+      clientLogger.error('Error fetching tenant business hours:', { detail: error });
+    }
+  }
+
+  // Fallback to the hours stored on the listing itself for directory seeds.
+  if (listing?.businessHours) {
+    const listingHours = normalizeListingBusinessHours(listing.businessHours);
+    if (listingHours) return listingHours;
+  }
+
+  return null;
+}

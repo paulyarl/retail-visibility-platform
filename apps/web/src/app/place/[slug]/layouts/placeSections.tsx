@@ -29,7 +29,6 @@ import { GbpReviewsSection } from '@/components/gbp/GbpReviewsSection';
 import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicReviewsSection';
 import { GbpPostsSection } from '@/components/gbp/GbpPostsSection';
 import { GbpPhotoGallerySection } from '@/components/gbp/GbpPhotoGallerySection';
-import DemoBadge from '@/components/shared/DemoBadge';
 
 import { mergeWithDefaults } from '@/lib/page-sections/defaults';
 import { buildPlaceNav } from '@/lib/page-sections/nav';
