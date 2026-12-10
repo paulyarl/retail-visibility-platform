@@ -84,8 +84,10 @@ Narrative and claims must also reconcile with the existing messaging canon:
 - `docs/PLATFORM_STRATEGY_V3.md` — canonical layer model and commercial strategy.
 - `docs/PLATFORM_ROOT_COPY_ALIGNMENT_SPEC.md` — prior public-copy alignment decisions and drift inventory.
 - `docs/LocalBiz/directory_presence_progressive_upgrade_spec.md` — seed → claim and Entry Presence triad behavior.
+- `docs/LocalBiz/VISIBLE_SHELF_DIRECTORY_PLACE_ABOUT_SPEC.md` — existing business-model clarity spec; already designates `/place/about` as the preferred canonical About/How-It-Works route and requires `/directory/about` not to drift as a separate narrative.
+- `docs/LocalBiz/CONNECT_LADDER_COPY_SPEC.md` — canonical claim → connect → live ladder, connect terminology, `/place/about` pre-claim role, and post-claim state gate.
 
-If this spec appears to conflict with those documents, the conflict must be resolved explicitly rather than implemented silently. In particular, the six-stage model in this spec is explanatory architecture; it must not erase the already-established three-beat front promise.
+If this spec appears to conflict with those documents, the conflict must be resolved explicitly rather than implemented silently. In particular, the six-stage model in this spec is explanatory architecture; it must not erase the already-established three-beat front promise or the tested claim → connect → live ladder already present on `/place/about`.
 
 Trial mechanics, read-only fallback behavior, SKU limits, commerce modes, and payment claims require verification against the implementing services and entitlement resolver before copy approval. The presence of copy in the current `/features` page is not evidence that the underlying behavior is current.
 
@@ -95,8 +97,25 @@ Existing public references must continue to work:
 
 - `/features#pricing` is referenced by `LandingHero`, `PublicFooter`, `FeaturesShowcase`, and `/solutions/clover-storefront`.
 - `/features#qr` is referenced by Pinterest campaign configuration in `apps/web/src/lib/pinterest/pinCampaigns.ts`.
-- `/directory/about` remains the provenance/trust explainer for listings assembled from public information.
+- `/place/about` is the canonical About/How-It-Works and pre-claim activation page; `/directory/about` must remain reachable only as a redirect or shared/canonical render, not as a competing narrative.
 - `/solutions/*` pages are currently campaign-oriented landing pages, not canonical capability documentation. Do not treat them as the canonical feature-detail layer without a separate decision.
+
+### 2.5 Seed/claim operational truth
+
+The seed → claim system is already implemented and has stricter truth boundaries than the current marketing copy suggests. Public narrative must align with the operational model documented in the `directory-presence-seed-claim` skill and implementing services:
+
+- `directory_presence` is an invite-only, zero-price, visibility-only gateway tier. It is not a paid trial and must not enter trial-expiry language.
+- The five free product slots are a **claim incentive**. Unclaimed seeds publish no operator-written products; the data layer forces such products inactive. Do not use unclaimed listing pages as if they already demonstrate a merchant-connected catalog.
+- Seed tenants are real tenant rows in `directory_seed` standing. A successful claim flips the tenant to independent standing while keeping the free gateway tier until the owner chooses an upgrade.
+- Seed/listing state is operational (`draft`, `published`, `invited`, `claimed`, `suppressed`), not just marketing copy. Draft/suppressed states are visibility-contract states and must not appear as public proof.
+- Public fields require provenance. A field must not render publicly without a provenance row allowed for public display; hours are omitted unless sourced. Sourced attributes carry platform, URL, and as-of evidence and must never be inferred from category labels.
+- SNAP/EBT is especially constrained: it may be presented only as reported evidence with an as-of date and allowed evidence source. Never infer it from cuisine, category, or neighborhood.
+- Claim verification is not always instant or uniform. Depending on token binding, the flow can require a bound-email OTP, operator approval, claimant email verification, or manual phone verification. Public copy and claim-flow states must not promise a one-click claim experience.
+- The claim accept response already embeds the Entry Presence upgrade preview, and the success screen renders the three peer modes. The restructure must use that existing handoff rather than inventing a parallel upgrade narrative.
+- Post-claim Google Business Profile content (reviews, posts, photos) is conditional on both capability entitlement and merchant display settings. Do not imply every listing or storefront publicly surfaces GBP content.
+- The model's non-goals remain binding: no contested identity seeding, no invented hours/ratings/EBT claims, and no use of demo tenants as seeded prospects.
+
+These details are internal implementation truth. Public pages should translate them into trustworthy merchant/shopper language without exposing table names, tier keys, or operator workflow jargon.
 
 ---
 
@@ -109,9 +128,9 @@ The platform's public truths should be organized as a causal chain:
 | Stage | Merchant meaning | Platform mechanism | Primary proof artifact |
 |---|---|---|---|
 | Found | “You may already be listed.” | Seeds assembled from public information | Directory/place listing |
-| Claimed | “Make the public record authoritative.” | Ownership verification, correction, provenance | Claimed/corrected listing state |
-| Connected | “Connect the real catalog once.” | POS/catalog/manual/barcode/CSV ingestion and normalization | Product/catalog record |
-| Visible | “Choose where products appear.” | Directory, Google surfaces, storefront, QR, domains | Live map, Google surface, storefront |
+| Claimed | “Make the public record authoritative.” | Ownership verification, correction, categories, description, product-line and store-feature confirmation before inventory | Claimed/corrected listing state |
+| Connected | “Connect the real catalog once.” | Clover/Square sync, NRS pricebook, manual item wizard, merchant-built CSV, barcode/POS normalization where applicable | Product/catalog record and first free starter slots |
+| Visible | “Choose where products appear.” | Directory/place page first, then Google surfaces, storefront, QR, domains | Live place page, map, Google surface, storefront |
 | Chosen | “Turn discovery into action.” | Inquiry, reservation, deposit, payment, pickup | Shopper action or checkout artifact |
 | Measured | “See what visibility produced.” | Analytics, sync health, attribution, reporting | Visibility/reporting dashboard artifact |
 
@@ -120,8 +139,8 @@ The model is not a replacement for the internal layer model. It is the public tr
 | Public stage | Internal/platform concept |
 |---|---|
 | Found | seeding, directory presence, public evidence |
-| Claimed | claim flow, verification, owner correction |
-| Connected | catalog ingestion, POS integration, inventory sync |
+| Claimed | claim flow, verification, owner correction, pre-inventory merchant-controlled listing data |
+| Connected | catalog ingestion, POS integration, NRS/manual/CSV paths, inventory sync |
 | Visible | Entry Presence triad, distribution surfaces, domains, Google/SWIS |
 | Chosen | commerce modes, fulfillment, payment, pickup |
 | Measured | analytics, attribution, sync health, operator visibility |
@@ -150,7 +169,18 @@ The current page often jumps from promise directly into depth. The missing middl
 | Show up where shoppers look | Connected → Visible |
 | Turn discovery into sales | Chosen → Measured |
 
-The front page should still feel like one simple promise. The six-stage chain is the explanatory skeleton used by `/how-it-works`, `/features`, detail pages, diagrams, and state-aware flows. Do not paste all six labels onto every card or section.
+The front page should still feel like one simple promise. The six-stage chain is the explanatory skeleton used by `/place/about`, `/features`, detail pages, diagrams, and state-aware flows. Do not paste all six labels onto every card or section.
+
+The activation ladder already tested on `/place/about` sits inside that skeleton:
+
+| Activation ladder | Narrative stages |
+|---|---|
+| Claim your page | Found → Claimed |
+| Connect your inventory | Connected |
+| See it live | Visible |
+| Optional commerce/measurement | Chosen → Measured |
+
+Do not replace the activation ladder with the six-stage chain on pre-claim surfaces. The ladder is the merchant-action script; the six-stage chain is the system explanation.
 
 ### 3.4 Audience and surface hierarchy
 
@@ -176,9 +206,9 @@ The narrative should also render as state, not only as copy:
 |---|---|
 | Unauthenticated first-time visitor | Compressed whole-model narrative and proof |
 | Shopper | Directory/products/storefront content, not capability marketing |
-| Unclaimed business page visitor | Found state, provenance, and claim/correction path |
-| Owner in claim flow | Found complete, Claimed current, Connected next |
-| Claimed tenant without catalog | Claimed complete, Connected current, Visible next |
+| Unclaimed business page visitor | Found state, provenance, and claim/correction path; no connected catalog or owner endorsement implied |
+| Owner in claim flow | Found complete, Claimed current in the correct verification state (OTP, operator review, email confirmation, or manual phone verification), Connected next |
+| Claimed tenant without catalog | Claimed complete, Connected current, free-product-slot incentive where accurate, Visible next |
 | Tenant with catalog | Connected complete, surface selection/current visibility state |
 | Tenant with commerce enabled | Chosen/measurement state and operational next actions |
 | Organization/chain operator | Scale state across locations |
@@ -199,13 +229,13 @@ The His Grace African Grocery Store / UENI example that motivated this analysis 
 
 | UENI lesson | Public-surface implication | Primary surface |
 |---|---|---|
-| Hosted-subdomain merchants are warm prospects, not weak prospects. | Do not lead with “you need a website.” Lead with “your existing effort can become visible, synchronized product truth.” | `/`, `/how-it-works`, `/features/visibility` |
-| UENI validates the done-for-you expectation. | Do not imply merchants must configure a complex visibility system themselves. Emphasize claim-first activation and any real assisted workflows that exist, without inventing concierge service. | `/how-it-works`, `/features/catalog`, claim flow |
-| A website artifact is not visibility infrastructure. | Contrast a static web page with synchronized business truth, product data, distribution, and measurement. | `/how-it-works`, `/why-visibleshelf` |
+| Hosted-subdomain merchants are warm prospects, not weak prospects. | Do not lead with “you need a website.” Lead with “your existing effort can become visible, synchronized product truth.” | `/`, `/place/about`, `/features/visibility` |
+| UENI validates the done-for-you expectation. | Do not imply merchants must configure a complex visibility system themselves. Emphasize claim-first activation and any real assisted workflows that exist, without inventing concierge service. | `/place/about`, `/features/catalog`, claim flow |
+| A website artifact is not visibility infrastructure. | Contrast a static web page with synchronized business truth, product data, distribution, and measurement. | `/place/about`, `/why-visibleshelf` |
 | The platform can coexist before it displaces. | Acknowledge existing websites as usable evidence or destinations. The platform can sit beside them before replacing them. | `/features/visibility`, `/features/storefront` |
 | Google Business Profile is part of the visibility loop. | Present Google surfaces as part of claim → correction → catalog → distribution → measurement, not as a disconnected integration checkbox. | `/features/visibility` |
 | Recurring value needs a service/operations wrapper. | Show monitoring, repair, synchronization, and reporting only where those capabilities actually exist. Do not invent concierge or monthly-service promises. | Measured sections across detail pages |
-| Measurement and attribution are strategic requirements. | Every visibility surface should close the loop with what can honestly be measured. If measurement is not yet available, do not imply it is. | `/how-it-works`, `/features/visibility`, `/features/commerce` |
+| Measurement and attribution are strategic requirements. | Every visibility surface should close the loop with what can honestly be measured. If measurement is not yet available, do not imply it is. | `/place/about`, `/features/visibility`, `/features/commerce` |
 | The defensible difference is retail/product truth. | Keep catalog, inventory, product structure, local assortment, and pickup/commerce context at the center of the story. | All feature detail pages |
 | Hosted subdomains reduce friction but are not full ownership. | Present platform/subdomain addresses as useful activation surfaces while preserving a clear custom-domain path. | `/features/storefront` |
 | Generic horizontal positioning is the trap. | VisibleShelf should sound retail-specific: shelves, products, inventory, nearby shoppers, pickup, counter action. | `/`, `/features`, all detail heroes |
@@ -280,7 +310,7 @@ Use real artifacts only when their state is represented honestly:
 | Surface | Screenshot policy |
 |---|---|
 | `/` | One or two high-signal artifacts inside the bento grid; prefer live links or compact cropped proof panels over large image blocks |
-| `/how-it-works` | Best use of a sequence: ideally the same demo/approved business moving through the stages so the system reads as one causal story |
+| `/place/about` | Best use of a sequence: ideally the same demo/approved business moving through the stages so the system reads as one causal story |
 | `/features` | Small proof thumbnails inside capability chapter cards; no screenshot wall |
 | `/features/catalog` | Product-record/catalog-ingestion artifact as the hero proof, plus one before/after crop if accurate |
 | `/features/visibility` | Map/directory/Google-surface proof; annotate the surface rather than relying on raw screenshots |
@@ -336,7 +366,7 @@ Final assets should therefore use:
 
 | Surface | Recommended use |
 |---|---|
-| `/how-it-works` | Primary home for the six-stage causal flow; illustration can connect the stages before real artifacts prove them |
+| `/place/about` | Primary home for the six-stage causal flow; illustration can connect the stages before real artifacts prove them |
 | `/features/catalog` | Ingestion/normalization pipeline: POS/manual/barcode/CSV → structured catalog |
 | `/features/visibility` | Fan-out diagram: one product-truth record → directory/Google/storefront/QR/domain surfaces |
 | `/features/commerce` | Shopper-action flow: discovery → inquiry/reserve/pay → pickup/fulfillment → measurement |
@@ -382,7 +412,7 @@ If the flow simplifies system behavior, label it as **Illustrative flow** in the
 | Route | Role | Narrative stage |
 |---|---|---|
 | `/` | Compressed narrative and live proof | Whole model |
-| `/how-it-works` | Canonical explanation of the visibility system | Whole model |
+| `/place/about` | Canonical merchant-facing pre-claim system story: claim → connect → live, business model, free gateway, surface choices | Whole model, Found/Claimed/Connected activation |
 | `/features` | Capability atlas, pricing entry point, matrix index | Whole model, decision support |
 | `/features/catalog` | Catalog/inventory ingestion and normalization | Connected |
 | `/features/visibility` | Directory, Google, QR, and discovery distribution | Visible |
@@ -391,17 +421,27 @@ If the flow simplifies system behavior, label it as **Illustrative flow** in the
 | `/features/multi-location` | Chains, organizations, inheritance, propagation, chain pricing | Scale |
 | `/why-visibleshelf` | Positioning, moat, market rationale, platform principles | Proof/positioning |
 | `/directory` | Live network proof, search/browse/map surface, shopper door | Found/Visible proof |
-| `/directory/about` | Provenance, public-information seeding, correction/removal trust boundaries | Found/Claimed |
+| `/directory/about` | Legacy compatibility route only; redirect to `/place/about` or render shared content canonicalized to `/place/about` | Compatibility |
+| `/directory/claim/:token` | Stateful ownership-verification and claim handoff surface | Found → Claimed → Connected |
+| `/directory/add-business` | Free-listing request path for businesses not already seeded; must not masquerade as claim for existing seeds | Found/Claimed entry |
 | `/place/*` and seed reports | Stateful live instances of the model | Found/Claimed/Connected/Visible |
 | `/tenant/*` and public storefront instances | Live owned-surface proof and shopper action instances | Visible/Chosen proof |
 
-### 5.2 Why `/how-it-works` is needed
+**Role distinction:** `/place/about`, `/directory/about`, and `/place/[slug]` are complementary but not interchangeable. `/place/about` is the **canonical merchant-facing system story and pre-claim activation page** — the existing tested surface that explains claim → connect → live, the free starter shelf, surface choices, and the business model. `/directory/about` is a **legacy compatibility route** that must not maintain a separate narrative; it should redirect to `/place/about` or render the same shared content with canonical metadata pointing at `/place/about`. `/place/[slug]` is the **live instance of the system** — the stateful evidence for one actual business at its current point in Found → Claimed → Connected → Visible.
 
-`/directory/about` already explains seeding and public-information provenance, but it is intentionally directory-centric. It should not become the platform-level capability explainer.
+### 5.2 Why `/place/about` is canonical, and why `/how-it-works` must not become a competing document
 
-`/features` should be a capability atlas and decision surface. It should not carry the entire causal narrative either.
+The earlier draft of this spec proposed a new `/how-it-works` page as the canonical explainer. That was a gap: `/place/about` already exists, already carries the retailer-facing pre-claim story, is linked from place pages and claim flows, and is protected by `place-about-connect.test.ts` for the connect-ladder contract.
 
-Therefore `/how-it-works` becomes the canonical public explanation of the system. `/` compresses it; `/features` indexes it; detail pages prove it.
+The correct target is therefore:
+
+- `/place/about` becomes the canonical public system/activation page.
+- `/directory/about` is consolidated into it rather than retained as a second source of truth.
+- `/how-it-works` is **not created as a separate narrative document** in this restructure. If the navigation label or URL is needed for information-scent reasons, implement it only as an alias/redirect or shared render canonicalized to `/place/about` — never as a third independently maintained explanation.
+
+This preserves the existing `VISIBLE_SHELF_DIRECTORY_PLACE_ABOUT_SPEC.md` route decision and prevents the exact drift problem the restructure is meant to solve.
+
+`/features` remains a capability atlas and decision surface. It should not carry the entire causal narrative either. `/` compresses the model; `/place/about` explains and activates it; `/features` indexes capability depth; detail pages prove it.
 
 ### 5.3 Pricing remains at `/features#pricing` initially
 
@@ -422,7 +462,7 @@ Do not create `/features/measurement` in the first slice. Measurement is a canon
 
 Until that audit is complete:
 
-- measurement appears as a closing loop inside `/how-it-works`;
+- measurement appears as a closing loop inside `/place/about`;
 - catalog, visibility, and commerce pages include only measurement claims they can substantiate;
 - the capability matrix remains the reference for currently exposed analytics capabilities;
 - the open question in §21 tracks whether a dedicated measurement surface should be added later.
@@ -443,6 +483,27 @@ They still matter because search engines and campaign visitors can reach them. B
 
 This spec does not rewrite those routes. It does require that they not undermine the new canonical narrative.
 
+### 5.6 About-route consolidation and trust content
+
+`/place/about` is the canonical public explanation. `/directory/about` must not remain a parallel trust document with independent copy. It should either:
+
+1. redirect to `/place/about`; or
+2. render the same shared About content while declaring `/place/about` as the canonical URL.
+
+The shared `/place/about` experience must include a provenance/trust module — potentially anchored at `/place/about#listing-provenance` — deep enough to answer the trust objections that `/directory/about` previously owned:
+
+- explain that listings can be assembled from public information before owner signup;
+- distinguish unclaimed, invited/pending-claim, claimed, corrected, suppressed/removed, and catalog-connected states in public language;
+- explain provenance: public fields require evidence, sourced attributes carry source/as-of context, and hours are omitted unless sourced;
+- explain that SNAP/EBT, where shown, is reported evidence rather than inference from category or cuisine;
+- explain claim verification honestly: owner-contact confirmation, operator review, email confirmation, or manual phone verification may apply depending on the claim token;
+- explain what changes after claim: the owner can correct the record, control pre-inventory listing facts, use the free gateway, and choose the next Entry Presence surface;
+- explain both free entry paths: claim an existing seed or request a missing business through `/directory/add-business`, with review/publication expectations stated accurately;
+- do not promise that unclaimed seeds already display products, reviews, posts, photos, or owner-authored content;
+- link contextually to `/directory` or `/place` for live browsing.
+
+This consolidation follows `VISIBLE_SHELF_DIRECTORY_PLACE_ABOUT_SPEC.md`: one shared About/How-It-Works content source, with `/place/about` as preferred canonical route. If trust content becomes too long for the activation page, prefer a clearly linked section/anchor or appendix within the same canonical content source over reviving `/directory/about` as a separate narrative.
+
 ---
 
 ## 6. Canonical narrative copy proposal
@@ -457,10 +518,20 @@ Supporting paragraph:
 
 > Your shelf already has a public trail. VisibleShelf assembles public business information into a listing you can claim. Verify the details, connect your catalog once, and choose where real products appear: in the directory, on Google, on a hosted storefront, or on your own address. When shoppers act, the visibility loop should help you understand what discovery is producing.
 
-### 6.2 Canonical version for `/how-it-works`
+### 6.2 Canonical version for `/place/about`
 
 > **Local retail visibility starts before a merchant signs up.**  
 > VisibleShelf assembles what is publicly known about a business into a free listing. The owner can claim that listing, correct the record, and connect the real catalog. From there, the same product truth can appear in the directory, on Google surfaces, on a hosted storefront, or on the merchant's own address. Shopper discovery can become a call, visit, inquiry, reservation, purchase, or pickup. The loop is complete when the merchant can review what visibility produced.
+
+This canonical system copy must render through the existing activation ladder rather than replacing it:
+
+> **Claim your page. Connect your inventory. See it live.**
+
+The ladder has three important truth rules inherited from `CONNECT_LADDER_COPY_SPEC.md`:
+
+1. **Connect** is the single merchant-facing verb across Clover, Square, NRS pricebook, item wizard/manual entry, and merchant-built CSV. These are alternative paths, not a checklist.
+2. Claiming unlocks control before inventory: product lines/staples, store features, description, categories, and basic public facts can be corrected before a full catalog exists.
+3. “Live” is two moments: products can appear on the merchant's page quickly, while Google visibility is days-to-weeks and controlled by Google. Do not collapse those promises.
 
 Before approval, these copy blocks must pass two reviews: the existing claims ledger in `docs/PLATFORM_COPY_PLATFORM.md` and the measurement/attribution audit identified in §21. If current instrumentation cannot support the measurement sentence, the sentence must be weakened or withheld rather than published optimistically.
 
@@ -471,6 +542,7 @@ Before approval, these copy blocks must pass two reviews: the existing claims le
 | listing assembled from public information | seed | seed as unexplained merchant-facing jargon |
 | Google Search, Shopping, Maps, or Google surfaces | SWIS as technical/internal label | leading with “Google SWIS” |
 | catalog | inventory sync when POS freshness is the point | catalog/inventory/POS used interchangeably |
+| connect your inventory | ingestion/import as technical terms | ranking Clover/Square above NRS, item wizard, or merchant-built CSV |
 | surface | distribution channel/capability surface | internal capability-key phrasing |
 | visibility system | capability architecture | module/veto/inheritance language |
 | owner-verified or claimed | verified, where verification state is exact | implying endorsement before claim |
@@ -491,7 +563,7 @@ The Hallmark homepage anatomy is already defined as **Bento Grid · settled hero
 2. **Narrative spine band** — the six-stage model in one compact specification rail.
 3. **Problem/context tile** — stocked shelves are invisible when product truth is not structured or distributed.
 4. **Live directory proof tile** — real listings, real count, map/place entry.
-5. **Evidence/provenance tile** — “how we found this business” pattern, linking to `/directory/about` or a real seed report.
+5. **Evidence/provenance tile** — “how we found this business” pattern, linking to `/place/about#listing-provenance` or a real seed report.
 6. **Connected catalog tile** — connect once; catalog becomes reusable product truth.
 7. **Surface ownership tile** — the existing “One store, three addresses” demonstration.
 8. **Surface choice/tier tile** — compressed Entry Presence triad and growth path.
@@ -505,7 +577,7 @@ These are bento slots, not eleven independent marketing sections. The implementa
 
 The homepage should not attempt to explain every feature. Its job is to make the model legible in under a minute and route the visitor to the correct depth surface:
 
-- merchant does not know platform → `/how-it-works`;
+- merchant does not know platform → `/place/about`;
 - merchant wants proof → `/directory` or `/why-visibleshelf`;
 - merchant wants capability detail → `/features` chapter cards;
 - merchant wants cost/packaging → `/features#pricing`;
@@ -526,71 +598,135 @@ The restructure must not casually normalize all CTAs to `/directory/add-business
 
 ---
 
-## 8. `/how-it-works` page spec
+## 8. `/place/about` canonical About/activation page spec
 
 ### 8.1 Role
 
-Canonical public explanation of the system. This page answers:
+`/place/about` is the canonical merchant-facing public explanation and pre-claim activation page. It already exists, already carries substantial copy, and is already linked from place pages, city pages, directory product surfaces, claim flows, and the powered-by footer. The restructure must treat it as a primary existing surface — not as an accidental campaign page and not as something to be replaced by a newly invented `/place/about` document.
 
-> What is VisibleShelf, how does a business move through it, and why is a listing not the same thing as visibility?
+Its job is to answer:
 
-### 8.2 Section order
+1. What is VisibleShelf for a local retailer?
+2. Is my business already listed, or can I request a free listing?
+3. What does claiming unlock before inventory?
+4. How do I connect inventory through whichever path I actually have?
+5. What happens when products are live on my page versus Google?
+6. What visibility surfaces or commerce capabilities can I choose later?
+7. How does VisibleShelf make money, and what is not being sold?
 
-1. **Settled hero**
-   - Stage label integrated into the heading or specification row: `System`
-   - Headline proposal: **Found. Claimed. Connected. Visible. Chosen.**
-   - Subcopy: canonical copy from §6.2.
-   - CTAs: **Find your page** and **Browse the directory**.
+This page is both system explanation and activation surface. It is not the full capability atlas; that remains `/features`. It is not the live proof instance; that remains `/place/[slug]`.
 
-2. **The invisible-shelf problem**
-   - Compressed version of the current problem/solution story.
-   - Use two specification panels: fragmented public presence vs synchronized visibility system.
-   - Do not reuse inflated savings/performance claims unless independently evidenced.
+### 8.2 Existing copy architecture to preserve
 
-3. **The six-stage system rail**
-   - One row or grid cell per stage.
-   - Each cell contains:
-     - merchant meaning;
-     - platform mechanism;
-     - proof artifact type;
-     - one contextual link.
+The current `PlaceAboutClient` already contains important truths that the Hallmark migration must not flatten:
 
-4. **Evidence and ownership**
-   - Explain public-information listing, provenance, correction, and claim boundaries.
-   - Link to `/directory/about` for the deeper trust document.
+- the ladder: **Claim your page. Connect your inventory. See it live.**
+- one connect verb across Clover, Square, NRS pricebook, item wizard/manual entry, and merchant-built CSV;
+- the four mechanisms as alternatives — “whichever you have,” not a checklist and not POS-only;
+- page-live and Google-live as separate moments: page quickly; Google in days to weeks;
+- claiming unlocks control before inventory: product lines/staples, non-product store features, owner-controlled description, and category management;
+- the first-five-products framing as a connect/starter-shelf incentive, subject to entitlement verification;
+- the sample shelf explicitly labeled illustrative, not evidence;
+- the Entry Presence triad introduced through `CONNECT_CONNECTIVE_LINE`;
+- the physical store as fulfillment center / pickup-at-counter advantage;
+- CTAs for both finding an existing store and adding a missing store.
 
-5. **Catalog becomes product truth**
-   - Explain POS/manual/barcode/CSV ingestion at the system level.
-   - Link to `/features/catalog`.
+These are not generic marketing fragments. Several are contract-tested in `place-about-connect.test.ts`. Hallmark composition may compress and re-layout them, but must not violate the connect-ladder terminology or state gates without updating the underlying copy spec and tests.
 
-6. **Surface map**
-   - Directory, Google, hosted storefront, subdomain, custom domain.
-   - Reuse the “same store, three addresses” concept.
-   - Link to `/features/visibility` and `/features/storefront`.
+### 8.3 Target Hallmark section order
 
-7. **From discovery to action**
-   - Explain inquiry, reservation, deposit, payment, pickup as shopper outcomes.
-   - Link to `/features/commerce`.
+The existing page should be recomposed into the settled Hallmark system rather than merely reskinned. Recommended order:
 
-8. **Measurement loop**
-   - Explain what the platform reports back without inventing analytics capabilities.
-   - Link to relevant live/authenticated surfaces only where appropriate.
+1. **Settled hero — invisible shelf promise**
+   - physical shelves / local shoppers / product-level discovery;
+   - primary merchant action: find your store;
+   - secondary action: request a free listing if missing;
+   - shopper escape: browse local stores.
 
-9. **CTA / real artifact ending**
-   - Use a real listing or storefront record as the closing artifact.
+2. **Claim → Connect → Live ladder rail**
+   - compact three-step specification rail;
+   - “everything past step three is optional” framing;
+   - page-live vs Google-live distinction in the third cell.
 
-### 8.3 Explicit exclusions
+3. **Control before inventory**
+   - product lines/staples;
+   - store features/non-product attributes;
+   - owner-controlled description;
+   - primary/secondary category shelves;
+   - correction and provenance boundaries.
 
-`/how-it-works` must not contain:
+4. **Connect preview / proof contrast**
+   - use the existing shelf-slot concept, but keep illustrative labeling explicit;
+   - if possible pair it with an approved real artifact or live link;
+   - connect mechanisms as a specification table: Clover, Square, NRS pricebook, item wizard/manual entry, merchant-built CSV.
 
-- full pricing cards;
+5. **Visibility surfaces / Entry Presence triad**
+   - compact peer-mode picker, not a price ladder;
+   - use shared `FeaturesShowcase` or tier-contract-driven data where feasible;
+   - link to `/features#pricing` for packaging depth instead of duplicating a full pricing page.
+
+6. **Provenance and trust module**
+   - public-information listings;
+   - claim/correction boundaries;
+   - sourced fields, hours, attributes, SNAP/EBT evidence;
+   - verification/review expectations;
+   - owner-requested missing-business path.
+
+7. **Business model and delivery modes**
+   - free gateway;
+   - paid visibility/commerce software subscriptions;
+   - optional hands-on Marketing Ops services where accurate;
+   - no implication of paid placement, guaranteed ranking, or ad-funded directory order.
+
+8. **Store-as-fulfillment advantage**
+   - pickup at the counter;
+   - no delivery-fleet requirement;
+   - basket expansion claims only if supportable or clearly framed as thesis.
+
+9. **How to claim / final action**
+   - find existing store;
+   - verify ownership through the correct state;
+   - connect inventory;
+   - request a missing business if not present.
+
+10. **Terminal artifact**
+   - end with a real listing/storefront artifact or a clear directory search action, not another abstract gradient banner.
+
+These are content slots, not ten mandatory full-width sections. The final page should still respect the Hallmark economy: merge control/proof/trust blocks where possible and aim for roughly seven to nine major sections including footer.
+
+### 8.4 Copy and claims constraints
+
+- Preserve the connect-ladder contract unless `CONNECT_LADDER_COPY_SPEC.md` is deliberately revised.
+- Do not promise instant publication for owner-requested listings; verification/review expectations must match the live `/directory/add-business` flow.
+- Do not promise one-click claiming; verification may involve OTP, operator review, claimant email confirmation, or manual phone verification.
+- Do not imply the free starter shelf includes checkout, full-catalog browsing, real-time sync, or Google product indexing.
+- Do not collapse page-live and Google-live timing.
+- Do not imply every merchant has Clover or Square. NRS pricebook, item wizard/manual entry, and merchant-built CSV are first-class alternatives.
+- Do not use the sample shelf as evidence; it is an illustrative preview and must remain labeled as such.
+- Prices, names, product limits, and entitlement statements must come from the canonical tier source or be removed in favor of a link to `/features#pricing`.
+- “No marketplace commission” and similar claims must remain scoped to the exact commerce/offer context in which they are true.
+- Marketing Ops services may be mentioned only as optional hands-on help where operationally real; do not invent a bundled concierge service.
+
+### 8.5 Relationship to other surfaces
+
+- `/directory/about` must redirect to `/place/about` or render the same shared content with canonical metadata pointing at `/place/about`. It must not continue as a separate directory-only narrative.
+- `/place/[slug]` pages are live state instances. They should link to `/place/about` when the visitor needs the system story, but should not reproduce the entire page.
+- `/directory/claim/:token` is the stateful handoff. It should reuse the same ladder/state language post-claim rather than linking to a contradictory marketing story.
+- `/features` is the capability atlas. `/place/about` may show the triad and model but should link to `/features` for depth.
+- `/why-visibleshelf` carries positioning/moat/thesis. `/place/about` should remain merchant-action oriented.
+
+### 8.6 Explicit exclusions
+
+`/place/about` must not contain:
+
 - the full capability matrix;
-- chain pricing;
-- detailed holding-fee distribution;
+- full chain pricing;
+- detailed payment-path mechanics;
 - market-moat analysis;
-- long onboarding comparisons.
+- redundant tier-card implementations that can drift from `shared/tier-contract.json`;
+- a separate provenance policy document disconnected from `/place/[slug]` evidence states.
 
-Those belong in the focused surfaces below.
+Those belong in `/features`, feature detail pages, `/why-visibleshelf`, or the live instance surfaces.
 
 ---
 
@@ -713,11 +849,13 @@ From current `features/page.tsx`:
 #### Required sections
 
 1. Hero: connect inventory once.
-2. Input methods:
-   - POS/catalog integration where supported;
-   - barcode scanning;
-   - CSV import;
-   - manual or quick-start entry.
+2. Input methods, framed as alternatives rather than a checklist:
+   - Clover POS sync where present;
+   - Square POS sync where present;
+   - NRS pricebook upload;
+   - manual item wizard / quick-start entry;
+   - merchant-built CSV import;
+   - barcode scanning/enrichment where supported.
 3. Normalization/enrichment sequence.
 4. Product-record proof artifact.
 5. Freshness and source-of-truth rules.
@@ -733,7 +871,7 @@ From current `features/page.tsx`:
 
 #### Copy rule
 
-Lead with “catalog” and “inventory truth.” Mention Clover/Square/POS as implementation details, not as the headline unless the integration is the page's specific subject.
+Lead with “connect your inventory” and “catalog/inventory truth.” Clover, Square, NRS pricebook, item wizard/manual entry, and merchant-built CSV are implementation paths underneath the same verb. Do not rank API POS sync as the only “real” path; availability varies by merchant.
 
 ### 10.2 `/features/visibility` — Visible distribution
 
@@ -765,12 +903,15 @@ From current `features/page.tsx`:
    - measurement.
 4. Proof artifact: live directory/map or real surface example.
 5. Measurement summary: clicks/calls/directions/product discovery where actually instrumented.
-6. Specification table by surface:
+6. Google Business Profile boundary:
+   - distinguish Google distribution/management surfaces from post-claim GBP reviews/posts/photos rendered on platform pages;
+   - the latter requires both entitlement and the merchant display setting and must not be presented as universal.
+7. Specification table by surface:
    - shopper behavior;
    - merchant prerequisite;
    - platform mechanism;
    - reporting signal.
-7. Related links:
+8. Related links:
    - `/features/catalog`
    - `/features/storefront`
    - `/features#pricing`
@@ -778,6 +919,8 @@ From current `features/page.tsx`:
 #### Copy rule
 
 Use “Google Search, Shopping, and Maps” before “SWIS.” SWIS may appear as a parenthetical technical label or capability key, but should not lead merchant-facing copy.
+
+Do not make Google the destination. The directory and platform-owned surfaces are first-class proof of the platform pivot; Google is one important distribution surface among the choices.
 
 ### 10.3 `/features/storefront` — Visible owned surface
 
@@ -888,17 +1031,21 @@ Required rendering principles:
 
 1. Show the current state in the model rather than a static listing only:
    - unclaimed/public-information listing → Found, with claim/correction path;
-   - claimed but no catalog → Claimed, with Connected next;
+   - invited or pending-verification listing → Found/Claimed transition state, with the actual verification expectation visible;
+   - claimed but no catalog → Claimed, with Connected next and the free-product-slot incentive where accurate;
    - catalog-connected → Connected, with Visible surfaces next;
    - visible/commerce-enabled where true → the appropriate later state.
-2. Keep provenance visible. Do not hide the public-information origin of an unclaimed seed.
+2. Keep provenance visible. Do not hide the public-information origin of an unclaimed seed. Do not render unsourced public fields; omit hours unless sourced; render sourced attributes with their evidence/as-of context where the layout exposes them.
 3. Treat “How We Found This Business” or equivalent evidence as a first-class proof artifact where eligible, not incidental sidebar decoration.
-4. Separate audience intent:
+4. Do not imply that an unclaimed seed has a connected catalog, owner-authored products, reviews/posts/photos, or endorsement. In particular, the claim-incentive product slots are not live public proof before claim.
+5. Render claim-flow state honestly. Depending on token binding, the next step may be bound-email OTP, operator review, email confirmation, or manual phone verification; the page must not collapse these into a generic instant-success promise.
+6. Treat post-claim GBP content as conditional. Reviews, posts, and photos should appear only when the entitlement and merchant display gates pass; otherwise the absence should be neutral rather than a broken promise.
+7. Separate audience intent:
    - shoppers should reach business/product/action content;
    - owners should see claim/correction/next-step paths;
    - neither audience should receive the full capability marketing monolith.
-5. Do not use an unclaimed business as a marketing endorsement. Any evidence display must make state and provenance clear.
-6. Link depth contextually: catalog next step → `/features/catalog`; visibility next step → `/features/visibility`; storefront proof → `/features/storefront`.
+8. Do not use an unclaimed business as a marketing endorsement. Any evidence display must make state and provenance clear.
+9. Link depth contextually: catalog next step → `/features/catalog`; visibility next step → `/features/visibility`; storefront proof → `/features/storefront`.
 
 These pages should be included in the evidence-artifact pass because they are the strongest living proof of the seed → claim → connect → visible chain.
 
@@ -932,7 +1079,7 @@ From current `features/page.tsx`:
 5. Market gap / middle-market positioning.
 6. Platform principles.
 7. Real proof artifact ending.
-8. Links to `/how-it-works`, `/directory`, and `/features`.
+8. Links to `/place/about`, `/directory`, and `/features`.
 
 ### 11.4 Claims rule
 
@@ -952,8 +1099,8 @@ The following table is the authoritative breakup map for the existing monolith. 
 
 | Current section / line range | Destination | Treatment |
 |---|---|---|
-| Hero, lines ~659–686 | `/features` hero + `/how-it-works` hero | Compress; do not duplicate long form |
-| Problem/Solution story, ~687–809 | `/how-it-works` | Compress into system contrast |
+| Hero, lines ~659–686 | `/features` hero + selective `/place/about` system contrast | Compress; do not overwrite the stronger existing `/place/about` hero without copy approval |
+| Problem/Solution story, ~687–809 | `/place/about` | Merge only non-conflicting system-contrast material; existing connect-ladder copy takes precedence where they overlap |
 | `FeaturesShowcase` WOW section, ~810–814 | `/features` surface picker / pricing context | Keep shared component; reposition lower if needed |
 | Quick Start + Scanning Integration, ~815–1024 | `/features/catalog` | Move as primary content |
 | Complete Online Presence Solution, ~1025–1096 | Split | Storefront → `/features/storefront`; Google/QR/analytics → `/features/visibility` or measured summary |
@@ -1017,6 +1164,24 @@ The existing `features` array must not be copied wholesale into a new grid. Assi
 
 This assignment preserves the decomposition principle without pretending every technical capability deserves its own marketing page.
 
+### 12.3 Existing `/place/about` content map
+
+The current `/place/about` page is not a blank target or an incidental lander. It is a major existing copy source and must be inventoried before any narrative rewrite. Approximate line ranges refer to `apps/web/src/app/place/about/PlaceAboutClient.tsx`:
+
+| Current section / line range | Target treatment |
+|---|---|
+| Hero, ~123–176 | Preserve the invisible-shelf promise, find/add CTAs, free-slot/pickup/no-commission facts after claims review; recompose into settled Hallmark hero |
+| Claim → connect → live ladder, ~178–228 | Preserve as a canonical activation rail; do not replace with the six-stage model. Use the six-stage model as explanatory depth around it |
+| Claiming unlocks control before inventory, ~230–268 | Preserve and elevate; this is the clearest existing explanation of the Claimed stage |
+| Invisible-shelf problem, ~270–345 | Compress and merge with system contrast; fact-check big-box/markup claims |
+| Connect preview / first five products, ~347–406 | Preserve as illustrative connect preview, but keep “sample shelf” labeling explicit and pair with real evidence where approved |
+| Entry Presence triad/add-ons, ~408–506 | Keep activation-level surface choice, but consolidate pricing/capability depth with `/features#pricing` and shared tier-driven sources |
+| Store as fulfillment center, ~508–553 | Preserve as Chosen/pickup advantage; soften or evidence basket-expansion claims as required |
+| How to claim, ~555–598 | Correct verification wording so it does not overpromise instant/uniform OTP or approval behavior |
+| Final CTA, ~600–623 | Replace gradient banner with Hallmark terminal artifact/action composition |
+
+The implementation must run the existing `place-about-connect.test.ts` guard and update it only through the copy-approval matrix. This page's copy is closer to the target narrative than the `/features` monolith in several places; the restructure should reuse its truths rather than importing the monolith over them.
+
 ---
 
 ## 13. Navigation and footer fit
@@ -1026,7 +1191,7 @@ This assignment preserves the decomposition principle without pretending every t
 Recommended primary public navigation order:
 
 1. Directory
-2. How it works
+2. How it works (`/place/about`)
 3. Features
 4. Pricing (`/features#pricing`)
 5. Support
@@ -1050,14 +1215,14 @@ The active item should be visually unambiguous. On mobile this can become a hori
 
 The colophon footer should expose the narrative architecture rather than only “Features” and “Pricing”:
 
-- How it works
+- How it works (`/place/about`)
 - Features
 - Catalog
 - Visibility
 - Storefront
 - Commerce
 - Multi-location
-- Directory provenance (`/directory/about`)
+- Listing provenance and trust (`/place/about#listing-provenance`)
 - Why VisibleShelf
 
 Avoid overwhelming the footer; group these under Product/Platform rather than printing every link at equal visual weight.
@@ -1068,7 +1233,7 @@ The redesign must not end with two competing navigation systems. Today `LandingH
 
 Target state:
 
-- one shared public chrome system across `/`, `/how-it-works`, `/features`, feature detail pages, `/why-visibleshelf`, and related marketing routes;
+- one shared public chrome system across `/`, `/place/about`, `/features`, feature detail pages, `/why-visibleshelf`, and related marketing routes;
 - no duplicated logo/nav row below or inside the hero;
 - hero content may visually integrate with the shared slab nav, but must not fork its link structure;
 - footer/colophon ownership remains shared rather than recreated per page.
@@ -1082,7 +1247,7 @@ Before copy or wiring changes, inventory every public CTA currently rendered by 
 | Intent | Correct destination pattern | Notes |
 |---|---|---|
 | Find an existing business | `/directory` search/browse or canonical claim discovery path | Do not send every merchant to add-business if they may already be seeded |
-| Claim an existing listing | the canonical claim entry for the listing/state | Tokenized claim routes remain separate |
+| Claim an existing listing | the canonical claim entry for the listing/state | Tokenized claim routes use `/directory/claim/:token` and must render the correct verification state |
 | Add a business not present | `/directory/add-business` | This is not a universal claim CTA |
 | Browse as shopper | `/directory` | Do not mix shopper proof with merchant signup pressure |
 | See proof | approved live storefront or public listing artifact | `tenant/tid-25we5qgj` is a temporary demo artifact unless confirmed as canonical |
@@ -1091,9 +1256,16 @@ Before copy or wiring changes, inventory every public CTA currently rendered by 
 
 Exact labels remain copy-locked until the narrative copy is approved, but routing ambiguity must be resolved deliberately rather than inherited accidentally.
 
-### 13.6 Existing “How it works” link drift
+### 13.6 Existing About/“How it works” link drift
 
-The current hero discoverability link labeled “How it works” points to `/directory/about`. Once `/how-it-works` exists, that label should normally point to the platform-level page, while `/directory/about` remains linked as the provenance/trust document. Because this is both a wiring and copy-surface change, it must be listed explicitly in the implementation handoff.
+The current hero discoverability link labeled “How it works” points to `/directory/about`, while `/place/about` is already the more complete canonical merchant-facing page and is already linked from claim flows, place pages, city pages, directory product surfaces, and `PoweredByFooter`. The implementation handoff must inventory every visible “How it works,” “About these listings,” “Learn what VisibleShelf offers,” and owner/claim link, then normalize destinations according to §5.6:
+
+- canonical destination: `/place/about`;
+- `/directory/about`: redirect or shared render canonicalized to `/place/about`;
+- visible labels may remain audience-appropriate, but must not imply two different explanations;
+- existing inbound claim/place-page links must continue to resolve during consolidation.
+
+Because this is both a wiring and copy-surface change, it must be listed explicitly in the implementation handoff.
 
 ---
 
@@ -1176,7 +1348,8 @@ Exact ownership must be confirmed during preflight because the Hallmark redesign
 
 | Action | Files/routes |
 |---|---|
-| Create canonical system page | `apps/web/src/app/how-it-works/page.tsx` |
+| Recompose canonical system/activation page | `apps/web/src/app/place/about/page.tsx` and `PlaceAboutClient.tsx` |
+| Consolidate legacy About route | `apps/web/src/app/directory/about/page.tsx` and `AboutDirectoryClient.tsx` — redirect or shared render canonicalized to `/place/about` |
 | Create feature detail routes | `apps/web/src/app/features/catalog/page.tsx`, `.../visibility/page.tsx`, `.../storefront/page.tsx`, `.../commerce/page.tsx`, `.../multi-location/page.tsx` |
 | Create positioning page | `apps/web/src/app/why-visibleshelf/page.tsx` |
 | Recompose hub | `apps/web/src/app/features/page.tsx` |
@@ -1212,7 +1385,7 @@ These slices are **not** approval to migrate every route in one pass. The platfo
    - batch B: `/features/visibility`, including `#qr` compatibility;
    - batch C: `/features/catalog` and `/features/storefront`, because their content overlaps and must be split carefully;
    - batch D: `/features/multi-location` and `/why-visibleshelf`;
-   - batch E: `/how-it-works`, using existing verbatim problem/system content until copy approval.
+   - batch E: `/place/about` consolidation — preserve the tested connect-ladder copy, merge only non-conflicting verbatim problem/system content extracted from `/features`, and consolidate `/directory/about` through redirect or shared render.
 5. Preserve `#pricing` and `#qr` compatibility throughout.
 6. Verify no content is lost and no UTM/link behavior regresses.
 
@@ -1221,10 +1394,11 @@ This slice is mechanical and should not be blocked on final narrative copy appro
 ### Slice 2 — Hallmark composition
 
 1. Apply the shared detail-page template.
-2. Convert cards/tables/panels to the Terrazzo/platform visual language.
-3. Remove gradients, rounded SaaS-card styling, and placeholder imagery in the migrated surfaces.
-4. Add feature subnav and breadcrumbs.
-5. Compose `/features` as the capability atlas.
+2. Recompose `/place/about` into the canonical Hallmark About/activation structure in §8 while preserving the tested connect ladder.
+3. Convert cards/tables/panels to the Terrazzo/platform visual language.
+4. Remove gradients, rounded SaaS-card styling, and placeholder imagery in the migrated surfaces, including the current `/place/about` hero/CTA treatments.
+5. Add feature subnav and breadcrumbs.
+6. Compose `/features` as the capability atlas.
 
 ### Slice 3 — narrative copy pass
 
@@ -1265,8 +1439,10 @@ The copy matrix is required because this spec defines narrative architecture, no
 - Cross-references are summaries with links, not duplicated full sections.
 - Transitional duplication required only for anchor compatibility is removed before completion.
 - Every card in the legacy `features` array has been handled according to §12.2 or explicitly documented as matrix-only/reference-only.
-- `/how-it-works` explains the whole model without becoming a pricing or matrix page.
-- `/directory/about` remains the provenance/trust document rather than absorbing platform-wide scope.
+- `/place/about` explains and activates the whole model without becoming a pricing or matrix page.
+- `/place/about` preserves the tested claim → connect → live ladder and the page-live vs Google-live distinction.
+- `/directory/about` no longer renders an independent or contradictory narrative; it redirects to `/place/about` or renders shared content canonicalized to `/place/about`.
+- Provenance/trust objections are answered in the shared `/place/about` content source and reflected accurately in live `/place/[slug]` states.
 
 ### 17.2 Narrative
 
@@ -1327,8 +1503,10 @@ The copy matrix is required because this spec defines narrative architecture, no
 Run the narrow checks first, then broader checks before merge/deploy:
 
 1. `pnpm checkweb`
-2. Relevant web tests, at minimum existing `FeaturesShowcase` tests and any new route/content tests:
+2. Relevant web tests, at minimum existing showcase/connect-ladder tests and any new route/content tests:
    - `cd apps/web && npx vitest run src/components/FeaturesShowcase.test.ts`
+   - `cd apps/web && npx vitest run src/app/place/about/place-about-connect.test.ts`
+   - route/consolidation tests for `/directory/about` redirect or shared-canonical behavior once implemented
 3. Capture before/after evidence with the Hallmark capture script where feasible:
    - `node /c/Users/pauly/.agents/skills/hallmark/scripts/capture.mjs http://localhost:3000/<route> --out .hallmark/capture --name <route-name> --sizes desktop,phone`
 4. Hallmark render verification, using the actual skill script rather than assuming an `npx` binary:
@@ -1336,7 +1514,7 @@ Run the narrow checks first, then broader checks before merge/deploy:
    - Fix every FAIL; fix or explicitly waive every REFLEX. Copy findings remain notes until copy approval.
 5. Visual verification at minimum 390px mobile and 1440px desktop for:
    - `/`
-   - `/how-it-works`
+   - `/place/about`
    - `/features`
    - `/features/catalog`
    - `/features/visibility`
@@ -1382,12 +1560,12 @@ This spec does not authorize:
 
 | Decision | Proposed resolution |
 |---|---|
-| Canonical public system page | `/how-it-works` |
+| Canonical public system page | `/place/about` |
 | Canonical capability index | `/features` |
 | Canonical pricing location for this slice | `/features#pricing` |
 | Feature-depth organization | Child routes by merchant capability domain |
 | Positioning/moat content | `/why-visibleshelf` |
-| Provenance/trust content | Remains at `/directory/about` |
+| Provenance/trust content | Canonical module within shared `/place/about`; `/directory/about` is compatibility/redirect/shared render only |
 | Campaign solution pages | Leave as campaign landers; cross-link only where useful |
 | Copy migration order | Extract verbatim first, then approved narrative rewrite |
 | Public model | Found → Claimed → Connected → Visible → Chosen → Measured |
@@ -1411,3 +1589,28 @@ This spec does not authorize:
 9. What analytics coverage already exists for evaluating the restructure itself, and should missing CTA/journey instrumentation become a separate implementation spec?
 
 These questions affect emphasis and implementation order, not the core extraction map.
+
+---
+
+## Appendix A — Gap sweep outcome, 2026-12-10
+
+A gap sweep was run against the current codebase, the upstream Hallmark rules, the platform Hallmark redesign spec, and the existing platform copy canon. The pass resulted in the following corrections being incorporated into this document:
+
+- reconciled the six-stage model with the established three-beat promise in `docs/PLATFORM_COPY_PLATFORM.md` instead of allowing two competing public narratives;
+- added merchant/shopper audience separation, platform-owned/external/merchant-controlled surface hierarchy, and state-aware rendering expectations;
+- incorporated UENI lessons without exposing internal host-classification labels or using the His Grace example as unauthorized public proof;
+- connected hosted-subdomain positioning to the existing `builder_subdomain` / host-registry operational model while keeping those labels internal;
+- incorporated the seed/claim operational contract: free gateway vs trial distinction, five-product claim incentive, provenance-gated public fields, sourced-attribute/SNAP evidence rules, non-instant claim verification states, embedded Entry Presence handoff, and conditional post-claim GBP surfacing;
+- corrected the initial canonical-explainer mistake: `/place/about` is an existing, tested, merchant-facing pre-claim/system page and is the preferred canonical About route; `/directory/about` is a compatibility route, and `/how-it-works` must not become a competing third narrative document;
+- incorporated the tested claim → connect → live ladder, including connect-path equality, control-before-inventory, and the page-live vs Google-live timing distinction;
+- tightened screenshot rules around provenance, approval, redesign-mockup misuse, image performance, and artifact metadata;
+- constrained AI-generated illustrative flows so final assets must be semantically labeled real-system diagrams rebuilt as SVG/HTML/CSS/vector, not raw AI raster art;
+- added public-chrome ownership, CTA-routing, claim-vs-add-business, UTM-preservation, and “How it works” link-drift requirements;
+- expanded the extraction map to include hidden data/constants and assigned every legacy feature card to a destination or explicit matrix-only disposition;
+- added adjacent `/solutions/*` and `/compare/*` campaign-surface risk because those pages can cannibalize or contradict the canonical narrative;
+- added server-component/client-island rendering guidance rather than copying the legacy client-heavy page architecture into every new route;
+- corrected implementation sequencing so extraction happens one gated migration slice at a time, with `/features/commerce` as the recommended pilot;
+- added the measurement-route decision, analytics coverage inventory, copy-approval matrix requirement, metadata inheritance risks, anchor focus/scroll behavior, and performance/accessibility criteria;
+- corrected the Hallmark verification command to use the actual `sloplint.mjs` script and capture workflow.
+
+Remaining gaps are intentionally recorded as open questions rather than hidden in implementation detail: artifact approval, measurement substantiation, final CTA routing/labels, public chrome ownership, assisted-service truth, and analytics instrumentation coverage.
