@@ -84,6 +84,10 @@ export default function VisibilityFeaturePage() {
               <li><Link className="hover:underline" href="/features/catalog">Catalog &amp; inventory connection</Link></li>
               <li><Link className="hover:underline" href="/features/storefront">Your owned storefront surface</Link></li>
               <li><Link className="hover:underline" href="/features#pricing">Plans and pricing</Link></li>
+              {/* Campaign surface — distinct acquisition intent from this
+                  feature reference; kept as a related link, not a canonical
+                  duplicate (spec Slice 5.4). */}
+              <li><Link className="hover:underline" href="/solutions/google-visibility">Google visibility campaign</Link></li>
             </ul>
           </div>
         </section>

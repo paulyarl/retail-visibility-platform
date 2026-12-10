@@ -1575,6 +1575,8 @@ The copy matrix is required because this spec defines narrative architecture, no
 
 ### Slice 5 — navigation, SEO, and cleanup
 
+**Status: executed 2026-12-16.** Items 1–7 verified/landed: header/footer/`FeatureSubnav` links audited (`/features#pricing` and `/features#qr` anchors live); all five `/features/*` children carry unique title/description/OG/Twitter blocks; shared `/opengraph-image` is generic brand art, not misleading per-route imagery; `/features/visibility` now cross-links `/solutions/google-visibility` for distinct-intent internal linking; `core.xml` emits `/`, `/place/about`, `/features`, all five `/features/*`, `/why-visibleshelf` (`/directory/about` excluded — 308s); `P-06` → `/features/visibility#qr` with `buildPinUrl()` fixed to place query params before the fragment; legacy `/features#qr` anchor preserved on the hub; legacy feature arrays already removed. `sitemap.test.ts` 32/32, `pnpm checkapi`/`checkweb` clean.
+
 1. Update slab nav and footer/colophon links.
 2. Add unique metadata for each route. Child routes must override or intentionally inherit the existing `features/layout.tsx` metadata rather than accidentally sharing the same title/description.
 3. Review Open Graph/Twitter metadata for each new public route; do not reuse misleading feature imagery.

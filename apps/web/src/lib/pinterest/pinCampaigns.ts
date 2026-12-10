@@ -128,7 +128,7 @@ export const P0_PINS: PinterestPin[] = [
     loopId: 'P-06',
     headline:
       'Create branded QR codes with your store logo — track every scan',
-    destinationPath: '/features#qr',
+    destinationPath: '/features/visibility#qr',
     board: 'QR Code Marketing',
     description:
       'Generate branded QR codes for products, windows, receipts, and campaigns. See which scans turn into sales.',
@@ -158,9 +158,14 @@ export function buildPinUrl(pin: PinterestPin): string {
     ref: 'pinterest',
   });
 
-  const base = `${BASE_URL.replace(/\/$/, '')}${pin.destinationPath}`;
-  const separator = base.includes('?') ? '&' : '?';
-  return `${base}${separator}${params.toString()}`;
+  const path = `${BASE_URL.replace(/\/$/, '')}${pin.destinationPath}`;
+  // Query params must precede the fragment — `/features/visibility#qr?utm_…`
+  // would bury the tracking params inside the hash and lose them.
+  const hashIndex = path.indexOf('#');
+  const beforeHash = hashIndex === -1 ? path : path.slice(0, hashIndex);
+  const hash = hashIndex === -1 ? '' : path.slice(hashIndex);
+  const separator = beforeHash.includes('?') ? '&' : '?';
+  return `${beforeHash}${separator}${params.toString()}${hash}`;
 }
 
 /**

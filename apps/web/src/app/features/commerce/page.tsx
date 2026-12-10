@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import PublicChromeHeader from '@/components/PublicChromeHeader';
 import PublicFooter from '@/components/PublicFooter';
+import FeatureSubnav from '@/components/features/FeatureSubnav';
 import CommerceModelSections from '@/components/features/commerce/CommerceModelSections';
 import CommerceCta from './CommerceCta';
 
@@ -41,6 +42,8 @@ export default function CommerceFeaturePage() {
             </nav>
           </div>
         </div>
+
+        <FeatureSubnav current="/features/commerce" />
 
         <section className="border-b-2 border-neutral-900 bg-white min-h-[calc(100svh-7.5rem)] flex items-center py-12">
           <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">

@@ -1919,8 +1919,19 @@ router.get('/sitemap/:file', async (req: Request, res: Response) => {
     let entries: SitemapEntry[] = [];
 
     if (file === 'core') {
+      // Canonical platform marketing/system routes (spec §16 Slice 5.5).
+      // `/directory/about` is excluded — it 308s to `/place/about`.
       entries = [
+        { loc: `${baseUrl}/`, changefreq: 'weekly', priority: 1 },
         { loc: `${baseUrl}/place`, changefreq: 'daily', priority: 1 },
+        { loc: `${baseUrl}/place/about`, changefreq: 'monthly', priority: 0.9 },
+        { loc: `${baseUrl}/features`, changefreq: 'weekly', priority: 0.9 },
+        { loc: `${baseUrl}/features/catalog`, changefreq: 'monthly', priority: 0.7 },
+        { loc: `${baseUrl}/features/visibility`, changefreq: 'monthly', priority: 0.7 },
+        { loc: `${baseUrl}/features/storefront`, changefreq: 'monthly', priority: 0.7 },
+        { loc: `${baseUrl}/features/commerce`, changefreq: 'monthly', priority: 0.7 },
+        { loc: `${baseUrl}/features/multi-location`, changefreq: 'monthly', priority: 0.7 },
+        { loc: `${baseUrl}/why-visibleshelf`, changefreq: 'monthly', priority: 0.8 },
         { loc: `${baseUrl}/directory`, changefreq: 'daily', priority: 0.9 },
         { loc: `${baseUrl}/shops`, changefreq: 'weekly', priority: 0.8 },
       ];
