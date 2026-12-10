@@ -176,6 +176,43 @@ router.get('/:tenantId/system-status', authenticateToken, checkTenantAccess, asy
 });
 
 /**
+ * GET /api/tenants/:tenantId/visibility-state
+ *
+ * Returns the platform-native visibility-state strip: live operational
+ * truth badges (claimed, connected, live, stale, missing) for the tenant
+ * dashboard. Read-only; all detection runs server-side.
+ */
+router.get('/:tenantId/visibility-state', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
+  try {
+    const { tenantId } = req.params;
+
+    const { resolveVisibilityState } = await import('../services/VisibilityStateService');
+    const result = await resolveVisibilityState(tenantId);
+
+    if (!result) {
+      return res.status(404).json({
+        success: false,
+        error: 'tenant_not_found',
+        message: 'Tenant not found',
+      });
+    }
+
+    res.setHeader('Cache-Control', 'private, max-age=30, s-maxage=30');
+    res.json({
+      success: true,
+      data: result,
+    });
+  } catch (error) {
+    logger.error('[GET /visibility-state] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+    res.status(500).json({
+      success: false,
+      error: 'internal_error',
+      message: 'Failed to resolve visibility state',
+    });
+  }
+});
+
+/**
  * GET /api/tenants/:tenantId/next-steps
  *
  * Returns a tier-and-capability-aware onboarding task list.
