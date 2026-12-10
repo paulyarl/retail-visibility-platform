@@ -45,8 +45,14 @@ export default function VisibilityFeaturePage() {
 
         <FeatureSubnav current="/features/visibility" />
 
-        <section className="border-b-2 border-neutral-900 bg-white min-h-[calc(100svh-11rem)] flex items-center py-12">
-          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+        <section className="relative overflow-hidden border-b-2 border-neutral-900 bg-white min-h-[calc(100svh-11rem)] flex items-center py-12">
+          <img
+            src="/images/marketing/hero-art/visibility-hero.svg"
+            alt="Illustrative flow: one product record fanning out to map, search results, storefront and QR surfaces"
+            data-artifact-slot="hero-visibility"
+            className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-auto select-none lg:block"
+          />
+          <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
               <h1 className="text-balance text-5xl font-bold tracking-tight text-neutral-900 sm:text-7xl">
                 Put real products where nearby shoppers search

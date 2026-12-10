@@ -45,8 +45,14 @@ export default function CatalogFeaturePage() {
 
         <FeatureSubnav current="/features/catalog" />
 
-        <section className="border-b-2 border-neutral-900 bg-white min-h-[calc(100svh-11rem)] flex items-center py-12">
-          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+        <section className="relative overflow-hidden border-b-2 border-neutral-900 bg-white min-h-[calc(100svh-11rem)] flex items-center py-12">
+          <img
+            src="/images/marketing/hero-art/catalog-hero.svg"
+            alt="Illustrative flow: register, document and barcode feeds converging into one product table"
+            data-artifact-slot="hero-catalog"
+            className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-auto select-none lg:block"
+          />
+          <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
               <h1 className="text-balance text-5xl font-bold tracking-tight text-neutral-900 sm:text-7xl">
                 Connect your inventory once

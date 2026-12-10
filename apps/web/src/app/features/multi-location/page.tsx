@@ -45,8 +45,14 @@ export default function MultiLocationFeaturePage() {
 
         <FeatureSubnav current="/features/multi-location" />
 
-        <section className="border-b-2 border-neutral-900 bg-white min-h-[calc(100svh-11rem)] flex items-center py-12">
-          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+        <section className="relative overflow-hidden border-b-2 border-neutral-900 bg-white min-h-[calc(100svh-11rem)] flex items-center py-12">
+          <img
+            src="/images/marketing/hero-art/multi-location-hero.svg"
+            alt="Illustrative flow: organization settings propagating to storefront locations"
+            data-artifact-slot="hero-multi-location"
+            className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-auto select-none lg:block"
+          />
+          <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
               <h1 className="text-balance text-5xl font-bold tracking-tight text-neutral-900 sm:text-7xl">
                 Operate many locations without copying work
