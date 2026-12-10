@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useUTM } from '@/hooks/useUTM';
+import { trackPublicEvent } from '@/lib/analytics';
 
 export default function CommerceCta({ variant = 'dark' }: { variant?: 'dark' | 'light' }) {
   const { withUTM } = useUTM();
@@ -16,12 +17,14 @@ export default function CommerceCta({ variant = 'dark' }: { variant?: 'dark' | '
     <div className="flex items-center justify-center gap-4 flex-wrap lg:justify-end">
       <a
         href={withUTM('/directory')}
+        onClick={() => trackPublicEvent('cta_click', { page: '/features/commerce', label: 'claim_free_listing', destination: '/directory' })}
         className={`inline-flex min-h-11 items-center border-2 px-5 py-2 text-sm font-semibold vs-feature-hard-shadow-sm transition-colors active:translate-y-px vs-feature-focus-visible ${primaryClasses}`}
       >
         Claim your free listing
       </a>
       <Link
         href="/contact"
+        onClick={() => trackPublicEvent('cta_click', { page: '/features/commerce', label: 'contact_sales', destination: '/contact' })}
         className={`inline-flex min-h-11 items-center border-2 px-5 py-2 text-sm font-semibold transition-colors active:translate-y-px vs-feature-focus-visible ${secondaryClasses}`}
       >
         Contact Sales

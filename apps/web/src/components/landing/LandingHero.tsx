@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { ShelfShader } from "./ShelfShader";
+import { trackPublicEvent } from "@/lib/analytics";
 
 // The H1 sets the subject — products. Every beat below is a predicate on that
 // same subject, carried by pronouns ("they", "them"), so the rotation reads as
@@ -152,6 +153,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
               href="/directory"
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackPublicEvent('cta_click', { page: '/', label: 'claim_free_listing', destination: '/directory' })}
               className="w-full sm:w-auto px-6 py-3 rounded-xl text-black font-semibold hover:bg-gray-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
               style={{ background: "rgba(255,255,255,0.95)" }}
             >
@@ -161,6 +163,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
               href="https://visibleshelf.com/tenant/tid-25we5qgj"
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackPublicEvent('cta_click', { page: '/', label: 'see_live_storefront', destination: 'tenant_demo' })}
               className="w-full sm:w-auto px-6 py-3 rounded-xl text-white font-semibold border border-white/20 hover:border-white/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
               style={{ background: "rgba(15,15,20,0.5)", backdropFilter: "blur(8px)" }}
             >
@@ -181,7 +184,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
             <Link href="/place/about" className="hover:text-white transition-colors">How it works</Link>
             <Link href="/features" className="hover:text-white transition-colors">Features</Link>
             <Link href="/directory" className="hover:text-white transition-colors">Browse the directory</Link>
-            <Link href="/features#pricing" className="hover:text-white transition-colors">Pricing</Link>
+            <Link href="/features#pricing" onClick={() => trackPublicEvent('pricing_anchor_click', { page: '/' })} className="hover:text-white transition-colors">Pricing</Link>
           </div>
 
           {/* Three-doors awareness — same store on every surface. */}

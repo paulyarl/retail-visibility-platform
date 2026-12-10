@@ -11,6 +11,7 @@ import { useUTM } from '@/hooks/useUTM';
 import { TIER_PRICING } from '@/lib/tiers/tier-features';
 import CapabilityComparisonMatrix from '@/components/subscription/CapabilityComparisonMatrix';
 import DecisionMatrixSection from '@/components/features/decision-matrix/DecisionMatrixSection';
+import { trackPublicEvent } from '@/lib/analytics';
 
 function CheckMark({ className = '' }: { className?: string }) {
   return (
@@ -240,10 +241,10 @@ export default function FeaturesPage() {
               When nearby shoppers search for what you carry, they should find your store, not just a supermarket. Start with a free listing, connect your Clover POS or catalog to Google Search, Shopping, and Maps, and put your products on the map before pickup at your counter. From first listing to full local commerce.
             </p>
             <div className="flex items-center justify-center gap-4">
-              <a href={withUTM('/directory')}>
+              <a href={withUTM('/directory')} onClick={() => trackPublicEvent('cta_click', { page: '/features', label: 'claim_free_listing', destination: '/directory' })}>
                 <Button size="lg">Claim your free listing</Button>
               </a>
-              <Link href="#pricing">
+              <Link href="#pricing" onClick={() => trackPublicEvent('pricing_anchor_click', { page: '/features' })}>
                 <Button variant="secondary" size="lg">View pricing</Button>
               </Link>
             </div>
@@ -292,27 +293,31 @@ export default function FeaturesPage() {
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <Link href="/features/catalog" className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+            <Link
+              href="/features/catalog"
+              onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/catalog' })}
+              className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50"
+            >
               <h3 className="text-lg font-bold text-neutral-900 mb-2">Connected Catalog</h3>
               <p className="text-sm text-neutral-700">POS sync, pricebook upload, item wizard, CSV import, and barcode scanning. Connect your inventory once.</p>
             </Link>
-            <Link href="/features/visibility" id="qr" className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+            <Link href="/features/visibility" id="qr" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/visibility' })} className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
               <h3 className="text-lg font-bold text-neutral-900 mb-2">Local Visibility</h3>
               <p className="text-sm text-neutral-700">Google Search, Shopping, and Maps surfaces, Business Profile sync, directory presence, and QR codes, so shoppers find you where they search.</p>
             </Link>
-            <Link href="/features/storefront" className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+            <Link href="/features/storefront" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/storefront' })} className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
               <h3 className="text-lg font-bold text-neutral-900 mb-2">Storefront &amp; Addresses</h3>
               <p className="text-sm text-neutral-700">A product catalog with search, store maps, and SEO on your VisibleShelf page, a subdomain, or your own domain.</p>
             </Link>
-            <Link href="/features/commerce" className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+            <Link href="/features/commerce" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/commerce' })} className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
               <h3 className="text-lg font-bold text-neutral-900 mb-2">Commerce &amp; Pickup</h3>
               <p className="text-sm text-neutral-700">Commitment commerce, holding deposits, shopper payment choice, and pickup-oriented checkout.</p>
             </Link>
-            <Link href="/features/multi-location" className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+            <Link href="/features/multi-location" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/multi-location' })} className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
               <h3 className="text-lg font-bold text-neutral-900 mb-2">Multi-location Scale</h3>
               <p className="text-sm text-neutral-700">Organization accounts, inheritance, upgrades, and propagation, so you operate many locations without copying work store by store.</p>
             </Link>
-            <Link href="#capabilities" className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+            <Link href="#capabilities" onClick={() => trackPublicEvent('section_anchor_click', { page: '/features', anchor: '#capabilities' })} className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
               <h3 className="text-lg font-bold text-neutral-900 mb-2">Measurement &amp; Operations</h3>
               <p className="text-sm text-neutral-700">The capability matrix and tier progression below: what each plan includes, grouped by journey stage, surface, and tier.</p>
             </Link>

@@ -11,6 +11,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { trackPublicEvent } from '@/lib/analytics';
 
 export interface PublicMatrixOffer {
   kind: 'tier' | 'feature';
@@ -115,7 +116,11 @@ export default function DecisionMatrixGrid({ matrix }: { matrix: PublicMatrix })
                   return (
                     <td key={m.key} className={`px-3 py-2 ${lit ? '' : 'opacity-40'}`}>
                       {cell.cta_href ? (
-                        <Link href={cell.cta_href} className="block rounded border border-neutral-300 bg-white px-2 py-1.5 hover:border-neutral-900">
+                        <Link
+                          href={cell.cta_href}
+                          onClick={() => trackPublicEvent('cta_click', { page: '/features', label: cell.cta_label ?? 'matrix_cell', destination: cell.cta_href ?? '', surface: s.key, mode: m.key })}
+                          className="block rounded border border-neutral-300 bg-white px-2 py-1.5 hover:border-neutral-900"
+                        >
                           <div className="font-semibold text-neutral-900">{offer?.name ?? cell.cta_label}</div>
                           {offer && <div className="text-xs text-neutral-500">{formatPrice(offer.price_cents, offer.billing)}</div>}
                           {cell.cta_label && <div className="mt-0.5 text-xs font-medium text-blue-700">{cell.cta_label} →</div>}
