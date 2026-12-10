@@ -35,7 +35,7 @@ export function useTenantsData(
   const { user } = useAuth();
 
   const [tenants, setTenants] = useState<TenantItem[]>(initialTenants);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(initialTenants.length === 0);
   const [error, setError] = useState<string | null>(null);
 
   const specificTenantId = searchParams?.get('id') ?? null;
@@ -62,7 +62,7 @@ export function useTenantsData(
   const [sortBy, setSortBy] = useState<SortByValue>('name');
   const [sortDir, setSortDir] = useState<SortDirValue>('asc');
 
-  const [viewMode, setViewMode] = useState<TenantsViewMode>('grid');
+  const [viewMode, setViewMode] = useState<TenantsViewMode>('list');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;

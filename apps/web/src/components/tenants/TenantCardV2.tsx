@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   Building2,
   Network,
@@ -79,152 +78,154 @@ export function TenantCardV2({
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
-    >
-      <div className="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
-        {/* Header zone */}
-        <div className="relative h-24 bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-neutral-800 dark:to-neutral-700 overflow-hidden">
-          {tenant.tenantLogo ? (
-            <img
-              src={tenant.tenantLogo}
-              alt={tenant.name}
-              className="w-full h-full object-cover"
-              loading="lazy"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <Building2 className="w-10 h-10 text-neutral-300 dark:text-neutral-600" />
-            </div>
-          )}
-          {tenant.organization && (
-            <NextLink
-              href={`/t/${tenant.id}/settings/organization`}
-              target="_blank"
-              className="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-white/90 dark:bg-neutral-900/90 text-cyan-700 dark:text-cyan-300 backdrop-blur-sm hover:underline"
-            >
-              <Network className="w-3 h-3" />
-              {tenant.organization.name}
-            </NextLink>
-          )}
-          <span
-            className={`absolute top-2 right-2 w-2.5 h-2.5 rounded-full ${getStatusDotClass(
-              tenant.locationStatus || tenant.subscriptionStatus || 'active',
-            )} ring-2 ring-white dark:ring-neutral-900`}
+    <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-colors hover:border-blue-300 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-blue-700">
+      {/* Header zone */}
+      <div className="relative h-24 overflow-hidden border-b border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-800">
+        {tenant.tenantLogo ? (
+          <img
+            src={tenant.tenantLogo}
+            alt={tenant.name}
+            className="h-full w-full object-cover"
+            loading={index === 0 ? 'eager' : 'lazy'}
           />
-        </div>
-
-        {/* Body */}
-        <div className="p-4 space-y-2">
-          {editing ? (
-            <div className="flex items-center gap-2">
-              <input
-                value={value}
-                onChange={(e) => setValue(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') save();
-                  if (e.key === 'Escape') setEditing(false);
-                }}
-                autoFocus
-                className="flex-1 px-2 py-1 text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <button
-                onClick={save}
-                disabled={saving}
-                className="p-1 rounded-lg text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20"
-              >
-                <Check className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => {
-                  setEditing(false);
-                  setValue(tenant.name);
-                }}
-                className="p-1 rounded-lg text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          ) : (
-            <h3
-              className="text-base font-semibold text-neutral-900 dark:text-neutral-100 truncate cursor-pointer hover:text-blue-600 dark:hover:text-blue-400"
-              onClick={onSelect}
-            >
-              {tenant.name}
-            </h3>
-          )}
-
-          {/* Tier badge */}
-          {tenant.subscriptionTier && !editing && (
-            <span
-              className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${getTierBadgeClass(
-                tenant.subscriptionTier,
-              )}`}
-            >
-              {formatTierDisplay(tenant.subscriptionTier)}
-            </span>
-          )}
-
-          {/* Subscription status badge (non-active) */}
-          {tenant.subscriptionStatus &&
-            tenant.subscriptionStatus !== 'active' &&
-            !editing && (
-              <span className="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300">
-                {tenant.subscriptionStatus
-                  .replace('_', ' ')
-                  .replace(/\b\w/g, (l) => l.toUpperCase())}
-              </span>
-            )}
-
-          {/* Stats */}
-          {!editing && (
-            <div className="flex items-center gap-3 text-sm text-neutral-500 dark:text-neutral-400">
-              <span className="flex items-center gap-1">
-                <Package className="w-3.5 h-3.5" />
-                {tenant._count?.items ?? 0} products
-              </span>
-              <span className="flex items-center gap-1">
-                <Users className="w-3.5 h-3.5" />
-                {tenant._count?.users ?? 0} users
-              </span>
-            </div>
-          )}
-
-          {/* Created date */}
-          {tenant.createdAt && !editing && (
-            <span className="flex items-center gap-1 text-xs text-neutral-400 dark:text-neutral-500">
-              <Calendar className="w-3 h-3" />
-              {formatRelativeDate(tenant.createdAt)}
-            </span>
-          )}
-        </div>
-
-        {/* Actions */}
-        {!editing && (
-          <div className="flex items-center gap-2 px-4 py-3 border-t border-neutral-100 dark:border-neutral-800">
-            <button
-              onClick={onViewItems}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
-            >
-              <Package className="w-4 h-4" />
-              View Inventory
-            </button>
-            <TenantActionsMenu
-              tenant={tenant}
-              canEdit={canEdit}
-              canDelete={canDelete}
-              canRename={canRename}
-              onEditProfile={onEditProfile}
-              onViewStorefront={onViewStorefront}
-              onStatusChange={onStatusChange}
-              onRename={() => setEditing(true)}
-              onDelete={onDelete}
-            />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center">
+            <Building2 className="w-10 h-10 text-neutral-300 dark:text-neutral-600" />
           </div>
         )}
+        {tenant.organization && (
+          <NextLink
+            href={`/t/${tenant.id}/settings/organization`}
+            target="_blank"
+            className="absolute left-2 top-2 inline-flex max-w-[calc(100%-2rem)] items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2 py-1 text-xs font-medium text-cyan-700 transition-colors hover:bg-cyan-50 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-cyan-300"
+          >
+            <Network className="w-3 h-3 shrink-0" />
+            <span className="truncate">{tenant.organization.name}</span>
+          </NextLink>
+        )}
+        <span
+          className={`absolute right-2 top-2 h-2.5 w-2.5 rounded-full ${getStatusDotClass(
+            tenant.locationStatus || tenant.subscriptionStatus || 'active',
+          )} ring-2 ring-white dark:ring-neutral-900`}
+        />
       </div>
-    </motion.div>
+
+      {/* Body */}
+      <div className="space-y-2 p-4">
+        {editing ? (
+          <div className="flex items-center gap-2">
+            <input
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') save();
+                if (e.key === 'Escape') setEditing(false);
+              }}
+              autoFocus
+              className="h-9 min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-2 text-sm text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
+            />
+            <button
+              type="button"
+              onClick={save}
+              disabled={saving}
+              aria-label="Save location name"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-green-600 transition-colors hover:bg-green-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-green-100 disabled:opacity-50 dark:hover:bg-green-900/20"
+            >
+              <Check className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEditing(false);
+                setValue(tenant.name);
+              }}
+              aria-label="Cancel rename"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-neutral-200 dark:hover:bg-neutral-800"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        ) : (
+          <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
+            <button
+              type="button"
+              onClick={onSelect}
+              className="max-w-full truncate rounded text-left transition-colors hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:text-blue-800 dark:hover:text-blue-400"
+            >
+              {tenant.name}
+            </button>
+          </h3>
+        )}
+
+        {/* Tier badge */}
+        {tenant.subscriptionTier && !editing && (
+          <span
+            className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${getTierBadgeClass(
+              tenant.subscriptionTier,
+            )}`}
+          >
+            {formatTierDisplay(tenant.subscriptionTier)}
+          </span>
+        )}
+
+        {/* Subscription status badge (non-active) */}
+        {tenant.subscriptionStatus &&
+          tenant.subscriptionStatus !== 'active' &&
+          !editing && (
+            <span className="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300">
+              {tenant.subscriptionStatus
+                .replace('_', ' ')
+                .replace(/\b\w/g, (l) => l.toUpperCase())}
+            </span>
+          )}
+
+        {/* Stats */}
+        {!editing && (
+          <div className="flex items-center gap-3 text-sm text-neutral-500 dark:text-neutral-400">
+            <span className="flex items-center gap-1">
+              <Package className="w-3.5 h-3.5" />
+              <span className="tabular-nums">{tenant._count?.items ?? 0}</span> products
+            </span>
+            <span className="flex items-center gap-1">
+              <Users className="w-3.5 h-3.5" />
+              <span className="tabular-nums">{tenant._count?.users ?? 0}</span> users
+            </span>
+          </div>
+        )}
+
+        {/* Created date */}
+        {tenant.createdAt && !editing && (
+          <span className="flex items-center gap-1 text-xs text-neutral-400 dark:text-neutral-500">
+            <Calendar className="w-3 h-3" />
+            {formatRelativeDate(tenant.createdAt)}
+          </span>
+        )}
+      </div>
+
+      {/* Actions */}
+      {!editing && (
+        <div className="flex items-center gap-2 border-t border-neutral-100 px-4 py-3 dark:border-neutral-800">
+          <button
+            type="button"
+            onClick={onViewItems}
+            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-blue-800"
+          >
+            <Package className="w-4 h-4" />
+            View Inventory
+          </button>
+          <TenantActionsMenu
+            tenant={tenant}
+            canEdit={canEdit}
+            canDelete={canDelete}
+            canRename={canRename}
+            onEditProfile={onEditProfile}
+            onViewStorefront={onViewStorefront}
+            onStatusChange={onStatusChange}
+            onRename={() => setEditing(true)}
+            onDelete={onDelete}
+          />
+        </div>
+      )}
+    </div>
   );
 }

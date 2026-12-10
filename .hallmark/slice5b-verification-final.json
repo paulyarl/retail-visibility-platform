@@ -1,0 +1,88 @@
+{
+  "initialState": {
+    "title": "Locations",
+    "rows": 10,
+    "summary": "Showing 1-10 of 61 locations",
+    "firstTenantName": "African International Market",
+    "headers": [
+      "Name",
+      "Tier",
+      "Status",
+      "Products",
+      "Users",
+      "Actions"
+    ],
+    "heroHasGradient": false,
+    "fakeZeroSummary": false,
+    "viewMode": "list",
+    "horizontalPageOverflow": false
+  },
+  "galleryState": {
+    "inventoryButtons": 10,
+    "mode": "grid"
+  },
+  "menuState": {
+    "editProfile": true,
+    "storefront": true
+  },
+  "phoneState": {
+    "rows": 10,
+    "tableWidth": 820,
+    "scrollerWidth": 356,
+    "tableUsesInternalScroller": true,
+    "filterButton": true,
+    "pageOverflow": true,
+    "overflowOffenders": [
+      {
+        "tag": "div",
+        "className": "fixed inset-y-0 left-0 z-50 w-[280px] bg-white dark:bg-neutral-900 shadow-2xl flex flex-co",
+        "left": -280,
+        "right": 0
+      },
+      {
+        "tag": "div",
+        "className": "flex items-center justify-between px-4 py-4 border-b border-neutral-100 dark:border-neutra",
+        "left": -280,
+        "right": 0
+      },
+      {
+        "tag": "span",
+        "className": "text-base font-semibold text-neutral-900 dark:text-white",
+        "left": -264,
+        "right": -141
+      },
+      {
+        "tag": "button",
+        "className": "p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors",
+        "left": -56,
+        "right": -16
+      },
+      {
+        "tag": "svg",
+        "className": "",
+        "left": -48,
+        "right": -24
+      },
+      {
+        "tag": "path",
+        "className": "",
+        "left": -42,
+        "right": -30
+      },
+      {
+        "tag": "div",
+        "className": "px-3 py-2 border-b border-neutral-100 dark:border-neutral-800",
+        "left": -280,
+        "right": 0
+      },
+      {
+        "tag": "div",
+        "className": "flex flex-col gap-1",
+        "left": -268,
+        "right": -12
+      }
+    ]
+  },
+  "pageErrors": [],
+  "failures": []
+}

@@ -1,12 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   Building2,
   Network,
-  Package,
-  Users,
   X,
   Check,
 } from 'lucide-react';
@@ -36,12 +33,10 @@ interface TenantListRowProps {
 
 export function TenantListRow({
   tenant,
-  index,
   canEdit = false,
   canDelete = false,
   canRename = false,
   onSelect,
-  onViewItems,
   onEditProfile,
   onViewStorefront,
   onStatusChange,
@@ -64,100 +59,108 @@ export function TenantListRow({
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2, delay: Math.min(index * 0.03, 0.2) }}
+    <tr
+      className="cursor-pointer border-b border-neutral-200 transition-colors last:border-b-0 hover:bg-blue-50/40 active:bg-blue-100/50 dark:border-neutral-800 dark:hover:bg-neutral-800/50"
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest('button,a,input')) return;
+        onSelect();
+      }}
     >
-      <div
-        className="flex items-center gap-4 px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 cursor-pointer transition-colors"
-        onClick={onSelect}
-      >
-        {/* Logo */}
-        <div className="w-10 h-10 shrink-0 rounded-lg overflow-hidden bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center">
-          {tenant.tenantLogo ? (
-            <img
-              src={tenant.tenantLogo}
-              className="w-full h-full object-cover"
-              alt={tenant.name}
-            />
-          ) : (
-            <Building2 className="w-5 h-5 text-neutral-300 dark:text-neutral-600" />
-          )}
-        </div>
-
-        {/* Name + org */}
-        <div className="flex-1 min-w-0">
-          {editing ? (
-            <div
-              className="flex items-center gap-2"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <input
-                value={value}
-                onChange={(e) => setValue(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') save();
-                  if (e.key === 'Escape') setEditing(false);
-                }}
-                autoFocus
-                className="flex-1 px-2 py-1 text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+      {/* Logo, name, organization, and ID */}
+      <td className="px-4 py-3 align-middle">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-neutral-200 bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800">
+            {tenant.tenantLogo ? (
+              <img
+                src={tenant.tenantLogo}
+                className="h-full w-full object-cover"
+                alt={tenant.name}
               />
-              <button
-                onClick={save}
-                disabled={saving}
-                className="p-1 rounded-lg text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20"
-              >
-                <Check className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => {
-                  setEditing(false);
-                  setValue(tenant.name);
-                }}
-                className="p-1 rounded-lg text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          ) : (
-            <>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-neutral-900 dark:text-neutral-100 truncate">
-                  {tenant.name}
-                </span>
-                {tenant.organization && (
-                  <NextLink
-                    href={`/t/${tenant.id}/settings/organization`}
-                    target="_blank"
-                    className="inline-flex items-center gap-1 text-xs text-cyan-600 dark:text-cyan-400 hover:underline"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <Network className="w-3 h-3" /> {tenant.organization.name}
-                  </NextLink>
-                )}
-              </div>
-              <span className="text-xs text-neutral-400 dark:text-neutral-500 font-mono">
-                {tenant.id}
-              </span>
-            </>
-          )}
-        </div>
+            ) : (
+              <Building2 className="w-5 h-5 text-neutral-400 dark:text-neutral-600" />
+            )}
+          </div>
 
-        {/* Tier badge */}
+          <div className="min-w-0 flex-1">
+            {editing ? (
+              <div className="flex items-center gap-2">
+                <input
+                  value={value}
+                  onChange={(e) => setValue(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') save();
+                    if (e.key === 'Escape') setEditing(false);
+                  }}
+                  autoFocus
+                  className="h-8 min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-2 text-sm text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
+                />
+                <button
+                  type="button"
+                  onClick={save}
+                  disabled={saving}
+                  aria-label="Save location name"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-green-600 transition-colors hover:bg-green-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-green-100 disabled:opacity-50 dark:hover:bg-green-900/20"
+                >
+                  <Check className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditing(false);
+                    setValue(tenant.name);
+                  }}
+                  aria-label="Cancel rename"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-neutral-200 dark:hover:bg-neutral-800"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                  <button
+                    type="button"
+                    onClick={onSelect}
+                    className="max-w-full truncate rounded text-left text-sm font-medium text-neutral-900 transition-colors hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:text-blue-800 dark:text-neutral-100 dark:hover:text-blue-400"
+                  >
+                    {tenant.name}
+                  </button>
+                  {tenant.organization && (
+                    <NextLink
+                      href={`/t/${tenant.id}/settings/organization`}
+                      target="_blank"
+                      className="inline-flex items-center gap-1 rounded text-xs text-cyan-700 transition-colors hover:text-cyan-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-cyan-400"
+                    >
+                      <Network className="w-3 h-3" /> {tenant.organization.name}
+                    </NextLink>
+                  )}
+                </div>
+                <div className="mt-0.5 truncate font-mono text-xs text-neutral-400 dark:text-neutral-500">
+                  {tenant.id}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </td>
+
+      {/* Tier badge */}
+      <td className="px-3 py-3 text-center align-middle">
         {!editing && tenant.subscriptionTier && (
           <span
-            className={`px-2 py-0.5 rounded-full text-xs font-medium ${getTierBadgeClass(
+            className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${getTierBadgeClass(
               tenant.subscriptionTier,
             )}`}
           >
             {formatTierDisplay(tenant.subscriptionTier)}
           </span>
         )}
+      </td>
 
-        {/* Status */}
+      {/* Status */}
+      <td className="px-3 py-3 text-center align-middle">
         {!editing && (
-          <div className="flex items-center gap-1.5 w-24">
+          <span className="inline-flex items-center justify-center gap-1.5">
             <span
               className={`w-2 h-2 rounded-full ${getStatusDotClass(
                 tenant.locationStatus ||
@@ -165,41 +168,47 @@ export function TenantListRow({
                   'active',
               )}`}
             />
-            <span className="text-xs text-neutral-600 dark:text-neutral-400 capitalize">
+            <span className="text-xs capitalize text-neutral-600 dark:text-neutral-400">
               {tenant.locationStatus || 'active'}
             </span>
-          </div>
+          </span>
         )}
+      </td>
 
-        {/* Stats */}
+      {/* Products */}
+      <td className="px-3 py-3 text-center align-middle">
         {!editing && (
-          <div className="hidden sm:flex items-center gap-4 text-xs text-neutral-500 dark:text-neutral-400 w-32">
-            <span className="flex items-center gap-1">
-              <Package className="w-3 h-3" /> {tenant._count?.items ?? 0}
-            </span>
-            <span className="flex items-center gap-1">
-              <Users className="w-3 h-3" /> {tenant._count?.users ?? 0}
-            </span>
-          </div>
+          <span className="text-sm tabular-nums text-neutral-700 dark:text-neutral-300">
+            {tenant._count?.items ?? 0}
+          </span>
         )}
+      </td>
 
-        {/* Actions */}
+      {/* Users */}
+      <td className="px-3 py-3 text-center align-middle">
         {!editing && (
-          <div onClick={(e) => e.stopPropagation()}>
-            <TenantActionsMenu
-              tenant={tenant}
-              canEdit={canEdit}
-              canDelete={canDelete}
-              canRename={canRename}
-              onEditProfile={onEditProfile}
-              onViewStorefront={onViewStorefront}
-              onStatusChange={onStatusChange}
-              onRename={() => setEditing(true)}
-              onDelete={onDelete}
-            />
-          </div>
+          <span className="text-sm tabular-nums text-neutral-700 dark:text-neutral-300">
+            {tenant._count?.users ?? 0}
+          </span>
         )}
-      </div>
-    </motion.div>
+      </td>
+
+      {/* Actions */}
+      <td className="px-3 py-3 text-right align-middle">
+        {!editing && (
+          <TenantActionsMenu
+            tenant={tenant}
+            canEdit={canEdit}
+            canDelete={canDelete}
+            canRename={canRename}
+            onEditProfile={onEditProfile}
+            onViewStorefront={onViewStorefront}
+            onStatusChange={onStatusChange}
+            onRename={() => setEditing(true)}
+            onDelete={onDelete}
+          />
+        )}
+      </td>
+    </tr>
   );
 }

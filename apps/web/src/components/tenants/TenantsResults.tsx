@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import {
   PackageSearch,
   X,
@@ -43,41 +44,77 @@ interface TenantsResultsProps {
 
 function SkeletonCard() {
   return (
-    <div className="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden animate-pulse">
-      <div className="h-24 bg-neutral-200 dark:bg-neutral-800" />
-      <div className="p-4 space-y-3">
-        <div className="h-5 bg-neutral-200 dark:bg-neutral-800 rounded w-3/4" />
-        <div className="h-4 bg-neutral-200 dark:bg-neutral-800 rounded-full w-20" />
+    <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="h-24 bg-neutral-100 animate-pulse motion-reduce:animate-none dark:bg-neutral-800" />
+      <div className="space-y-3 p-4">
+        <div className="h-5 w-3/4 rounded bg-neutral-100 animate-pulse motion-reduce:animate-none dark:bg-neutral-800" />
+        <div className="h-4 w-20 rounded bg-neutral-100 animate-pulse motion-reduce:animate-none dark:bg-neutral-800" />
         <div className="flex gap-3">
-          <div className="h-4 bg-neutral-200 dark:bg-neutral-800 rounded w-24" />
-          <div className="h-4 bg-neutral-200 dark:bg-neutral-800 rounded w-20" />
+          <div className="h-4 w-24 rounded bg-neutral-100 animate-pulse motion-reduce:animate-none dark:bg-neutral-800" />
+          <div className="h-4 w-20 rounded bg-neutral-100 animate-pulse motion-reduce:animate-none dark:bg-neutral-800" />
         </div>
       </div>
-      <div className="h-12 bg-neutral-100 dark:bg-neutral-800/50" />
+      <div className="h-12 border-t border-neutral-100 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-800/50" />
     </div>
   );
 }
 
-function SkeletonRow() {
+function SkeletonTableRows() {
+  const widths = ['w-44', 'w-16', 'w-14', 'w-8', 'w-8', 'w-8'];
+
   return (
-    <div className="flex items-center gap-4 px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 animate-pulse">
-      <div className="w-10 h-10 shrink-0 rounded-lg bg-neutral-200 dark:bg-neutral-800" />
-      <div className="flex-1 space-y-2">
-        <div className="h-4 bg-neutral-200 dark:bg-neutral-800 rounded w-1/3" />
-        <div className="h-3 bg-neutral-200 dark:bg-neutral-800 rounded w-1/4" />
-      </div>
-      <div className="h-5 bg-neutral-200 dark:bg-neutral-800 rounded-full w-16" />
-      <div className="h-3 bg-neutral-200 dark:bg-neutral-800 rounded w-20" />
-    </div>
+    <>
+      {Array.from({ length: 8 }).map((_, row) => (
+        <tr key={row} className="border-b border-neutral-200 last:border-b-0 dark:border-neutral-800">
+          {widths.map((width, cell) => (
+            <td key={cell} className="px-4 py-3">
+              <div
+                className={`h-4 rounded bg-neutral-100 animate-pulse motion-reduce:animate-none dark:bg-neutral-800 ${width} ${cell === 0 ? '' : 'mx-auto'}`}
+              />
+            </td>
+          ))}
+        </tr>
+      ))}
+    </>
   );
 }
 
-const SORT_LABELS: Record<SortByValue, string> = {
-  name: 'Name',
-  createdAt: 'Created',
-  items: 'Products',
-  users: 'Users',
-};
+function SortButton({
+  field,
+  sortBy,
+  sortDir,
+  onSort,
+  children,
+  className = '',
+}: {
+  field: SortByValue;
+  sortBy: SortByValue;
+  sortDir: SortDirValue;
+  onSort: (field: SortByValue) => void;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => onSort(field)}
+      className={`inline-flex items-center gap-1 rounded transition-colors hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:text-blue-700 dark:hover:text-neutral-100 ${className}`}
+    >
+      {children}
+      {sortBy === field &&
+        (sortDir === 'asc' ? (
+          <ArrowUp className="w-3 h-3" />
+        ) : (
+          <ArrowDown className="w-3 h-3" />
+        ))}
+    </button>
+  );
+}
+
+function ariaSort(field: SortByValue, sortBy: SortByValue, sortDir: SortDirValue) {
+  if (sortBy !== field) return 'none' as const;
+  return sortDir === 'asc' ? ('ascending' as const) : ('descending' as const);
+}
 
 export function TenantsResults({
   tenants,
@@ -102,15 +139,19 @@ export function TenantsResults({
   if (loading) {
     if (viewMode === 'list') {
       return (
-        <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <SkeletonRow key={i} />
-          ))}
+        <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[820px] border-collapse text-sm">
+              <tbody>
+                <SkeletonTableRows />
+              </tbody>
+            </table>
+          </div>
         </div>
       );
     }
     return (
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
           <SkeletonCard key={i} />
         ))}
@@ -126,7 +167,7 @@ export function TenantsResults({
         : 'Get started by creating your first location';
 
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
+      <div className="flex flex-col items-center justify-center rounded-xl border border-neutral-200 bg-white py-20 text-center dark:border-neutral-800 dark:bg-neutral-900">
         <PackageSearch className="w-16 h-16 text-neutral-300 dark:text-neutral-600 mb-4" />
         <h3 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 mb-2">
           No locations found
@@ -135,8 +176,9 @@ export function TenantsResults({
           {message}
         </p>
         <button
+          type="button"
           onClick={hasActiveFilters ? onClearFilters : onCreateClick}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
+          className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-blue-800"
         >
           {hasActiveFilters ? (
             <>
@@ -154,77 +196,79 @@ export function TenantsResults({
 
   if (viewMode === 'list') {
     return (
-      <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden">
-        {/* Sortable header */}
-        <div className="hidden md:flex items-center gap-4 px-4 py-2.5 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/50 text-xs font-medium text-neutral-500 dark:text-neutral-400">
-          <div className="w-10 shrink-0" />
-          <button
-            onClick={() => onSort('name')}
-            className="flex-1 text-left flex items-center gap-1 hover:text-neutral-900 dark:hover:text-neutral-100"
-          >
-            Name
-            {sortBy === 'name' &&
-              (sortDir === 'asc' ? (
-                <ArrowUp className="w-3 h-3" />
-              ) : (
-                <ArrowDown className="w-3 h-3" />
-              ))}
-          </button>
-          <div className="w-20 text-center">Tier</div>
-          <div className="w-24 text-center">Status</div>
-          <button
-            onClick={() => onSort('items')}
-            className="hidden sm:flex w-16 items-center gap-1 hover:text-neutral-900 dark:hover:text-neutral-100"
-          >
-            Products
-            {sortBy === 'items' &&
-              (sortDir === 'asc' ? (
-                <ArrowUp className="w-3 h-3" />
-              ) : (
-                <ArrowDown className="w-3 h-3" />
-              ))}
-          </button>
-          <button
-            onClick={() => onSort('users')}
-            className="hidden sm:flex w-16 items-center gap-1 hover:text-neutral-900 dark:hover:text-neutral-100"
-          >
-            Users
-            {sortBy === 'users' &&
-              (sortDir === 'asc' ? (
-                <ArrowUp className="w-3 h-3" />
-              ) : (
-                <ArrowDown className="w-3 h-3" />
-              ))}
-          </button>
-          <div className="w-8" />
+      <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[820px] border-collapse text-sm">
+            <thead className="border-b border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-800/50">
+              <tr>
+                <th
+                  scope="col"
+                  aria-sort={ariaSort('name', sortBy, sortDir)}
+                  className="px-4 py-3 text-left text-sm font-medium text-neutral-600 dark:text-neutral-400"
+                >
+                  <SortButton field="name" sortBy={sortBy} sortDir={sortDir} onSort={onSort}>
+                    Name
+                  </SortButton>
+                </th>
+                <th scope="col" className="w-24 px-3 py-3 text-center text-sm font-medium text-neutral-600 dark:text-neutral-400">
+                  Tier
+                </th>
+                <th scope="col" className="w-28 px-3 py-3 text-center text-sm font-medium text-neutral-600 dark:text-neutral-400">
+                  Status
+                </th>
+                <th
+                  scope="col"
+                  aria-sort={ariaSort('items', sortBy, sortDir)}
+                  className="w-24 px-3 py-3 text-center text-sm font-medium text-neutral-600 dark:text-neutral-400"
+                >
+                  <SortButton field="items" sortBy={sortBy} sortDir={sortDir} onSort={onSort} className="justify-center">
+                    Products
+                  </SortButton>
+                </th>
+                <th
+                  scope="col"
+                  aria-sort={ariaSort('users', sortBy, sortDir)}
+                  className="w-20 px-3 py-3 text-center text-sm font-medium text-neutral-600 dark:text-neutral-400"
+                >
+                  <SortButton field="users" sortBy={sortBy} sortDir={sortDir} onSort={onSort} className="justify-center">
+                    Users
+                  </SortButton>
+                </th>
+                <th scope="col" className="w-14 px-3 py-3 text-right text-sm font-medium text-neutral-600 dark:text-neutral-400">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {tenants.map((tenant, index) => {
+                const perms = getPermissions(tenant.id);
+                return (
+                  <TenantListRow
+                    key={tenant.id}
+                    tenant={tenant}
+                    index={index}
+                    canEdit={perms.canEdit}
+                    canDelete={perms.canDelete}
+                    canRename={perms.canRename}
+                    onSelect={() => onSelect(tenant)}
+                    onViewItems={() => onViewItems(tenant)}
+                    onEditProfile={() => onEditProfile(tenant)}
+                    onViewStorefront={() => onViewStorefront(tenant)}
+                    onStatusChange={onStatusChange}
+                    onRename={onRename}
+                    onDelete={() => onDelete(tenant)}
+                  />
+                );
+              })}
+            </tbody>
+          </table>
         </div>
-
-        {tenants.map((tenant, index) => {
-          const perms = getPermissions(tenant.id);
-          return (
-            <TenantListRow
-              key={tenant.id}
-              tenant={tenant}
-              index={index}
-              canEdit={perms.canEdit}
-              canDelete={perms.canDelete}
-              canRename={perms.canRename}
-              onSelect={() => onSelect(tenant)}
-              onViewItems={() => onViewItems(tenant)}
-              onEditProfile={() => onEditProfile(tenant)}
-              onViewStorefront={() => onViewStorefront(tenant)}
-              onStatusChange={onStatusChange}
-              onRename={onRename}
-              onDelete={() => onDelete(tenant)}
-            />
-          );
-        })}
       </div>
     );
   }
 
   return (
-    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {tenants.map((tenant, index) => {
         const perms = getPermissions(tenant.id);
         return (

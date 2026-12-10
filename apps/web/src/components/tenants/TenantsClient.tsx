@@ -146,6 +146,7 @@ export default function TenantsClient({ initialTenants = [] }: { initialTenants?
           <div className="flex-1 min-w-0">
             <TenantsToolbar
               filteredCount={data.filteredCount}
+              loading={data.loading}
               currentPage={data.currentPage}
               pageSize={data.pageSize}
               viewMode={data.viewMode}

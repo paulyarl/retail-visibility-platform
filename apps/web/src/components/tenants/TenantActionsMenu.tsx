@@ -38,7 +38,8 @@ export function TenantActionsMenu({
     <Menu position="bottom-end" withinPortal shadow="sm" trigger="click">
       <Menu.Target>
         <button
-          className="p-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+          type="button"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-neutral-200 dark:hover:bg-neutral-800 dark:hover:text-neutral-100 dark:active:bg-neutral-700"
           aria-label="More actions"
           onClick={(e) => e.stopPropagation()}
         >

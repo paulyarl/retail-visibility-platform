@@ -1,0 +1,37 @@
+apps\web\src\components\tenants\TenantCardV2.tsx
+  FAIL 2a :89 purple-to-blue gradient (from-blue-50 to-indigo-100 dark:from-neutral-800 dark:to-neutral-700) on <div class="relative … | fix: One anchor hue, solid ink
+  FAIL 10a :87 transition-all on <div class="bg-white dark:bg-neutral-900 ro…"> | fix: Name the properties: transition-colors, transition-opacity or transition-transform
+  WARN 28a :91 lazy-loaded first image (likely LCP) | fix: fetchpriority=high on the LCP element
+  WARN 29 :103 glass: backdrop-blur-sm over bg-white/90 on <NextLink class="absolute top-2 left-2 inline-fl…"> | fix: Solid or grained surface; elevation by lightness, shadows with offset and blur
+  WARN 74 :89 default palette instead of theme tokens: 33 distinct palette classes (bg-neutral-900 border-neutral-200 border-neutral-… | fix: Extend the Tailwind theme with the Hallmark tokens and use those names
+apps\web\src\components\tenants\TenantsHero.tsx
+  FAIL 2a :74 purple-to-blue gradient (from-indigo-600 via-purple-600 to-blue-700) on <section class="relative overflow-hidden bg-gra…
+  FAIL 10a :29 transition-all on <button class="flex items-center gap-2 px-3 py…">
+  FAIL 10a :91 transition-all on <Link class="inline-flex items-center gap-2 …">
+  FAIL 10a :97 transition-all on <button class="inline-flex items-center gap-2 …">
+  FAIL 10a :105 transition-all on <button class="inline-flex items-center gap-2 …">
+  FAIL 10a :118 transition-all on <input class="w-full pl-10 pr-4 py-2.5 bg-whi…">
+  WARN 29 :77 blurred orb: blur-3xl on a filled absolute element on <div class="absolute -top-24 -right-24 w-96…">
+  WARN 29 :78 blurred orb: blur-3xl on a filled absolute element on <div class="absolute -bottom-24 -left-24 w-…">
+  WARN 29 :118 glass: backdrop-blur-sm over bg-white/10 on <input class="w-full pl-10 pr-4 py-2.5 bg-whi…">
+  WARN 74 :78 default palette instead of theme tokens: 6 distinct palette classes (from-indigo-600 via-purple-600 to-blue-700 bg-purp…
+apps\web\src\components\tenants\TenantsPagination.tsx
+  FAIL 19 :31 dash "–" in copy | fix: A comma, a colon, a full stop or parentheses; never a dash
+  WARN 74 :46 default palette instead of theme tokens: 9 distinct palette classes (text-neutral-500 text-neutral-400 text-neutral-900…
+apps\web\src\components\tenants\TenantsToolbar.tsx
+  FAIL 19 :29 dash "–" in copy
+  WARN 74 :37 default palette instead of theme tokens: 9 distinct palette classes (text-neutral-500 text-neutral-400 text-neutral-900…
+apps\web\src\components\tenants\TenantsResults.tsx
+  FAIL 27 :46 motion utilities (animate-pulse) with no motion-reduce: or motion-safe: variant anywhere | fix: Add motion-reduce: fallbacks, or put the motion behind motion-safe:
+  WARN 49 :137 long clickable label "Clear filters Add Location" without nowrap | fix: Shorten the label or set nowrap
+  WARN 74 :47 default palette instead of theme tokens: 15 distinct palette classes (bg-neutral-900 border-neutral-200 border-neutral-…
+apps\web\src\components\tenants\TenantsFilterRail.tsx
+  FAIL 67 :38 uppercase at 12px on <h4 class="text-xs font-semibold uppercase…"> | fix: Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class
+  WARN 74 :56 default palette instead of theme tokens: 23 distinct palette classes (text-neutral-400 text-neutral-500 bg-blue-50 bg-b…
+apps\web\src\components\tenants\TenantsClient.tsx
+  REFLEX 26b :1 no :active styling anywhere | fix: All eight states; guard: not a form control, no aria-disabled anywhere
+apps\web\src\components\tenants\TenantActionsMenu.tsx
+  WARN 74 :40 default palette instead of theme tokens: 5 distinct palette classes (text-neutral-500 text-neutral-900 text-neutral-100…
+apps\web\src\components\tenants\TenantListRow.tsx
+  WARN 74 :77 default palette instead of theme tokens: 19 distinct palette classes (border-neutral-200 border-neutral-800 bg-neutral-…
+sloplint: 12 FAIL, 1 REFLEX, 14 WARN across 10 file(s).

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Check, AlertCircle, Loader2, Sparkles } from 'lucide-react';
+import { Check, AlertCircle, Loader2, Sparkles, Lightbulb } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/Label';
@@ -191,8 +191,8 @@ export default function SlugPatternSelector({
           {label}
         </label>
         <div className="flex items-center gap-2 p-4 bg-gray-50 rounded-lg">
-          <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
-          <span className="text-sm text-gray-600">Loading available URLs...</span>
+          <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none text-blue-600" />
+          <span className="text-sm text-gray-600">Loading available URLs…</span>
         </div>
       </div>
     );
@@ -235,7 +235,7 @@ export default function SlugPatternSelector({
               <div
                 key={pattern.slug}
                 className={`
-                  relative flex items-start p-4 rounded-lg border-2 transition-all cursor-pointer
+                  relative flex items-start p-4 rounded-lg border-2 transition-colors cursor-pointer active:border-blue-400
                   ${isSelected 
                     ? 'border-blue-500 bg-blue-50' 
                     : pattern.isAvailable 
@@ -250,7 +250,7 @@ export default function SlugPatternSelector({
                     value={pattern.slug}
                     id={pattern.slug}
                     disabled={!pattern.isAvailable}
-                    className="mt-0.5"
+                    className="mt-0.5 disabled:cursor-not-allowed disabled:opacity-50"
                   />
                 </div>
 
@@ -309,7 +309,7 @@ export default function SlugPatternSelector({
           {/* Free-text entry — same availability ruleset as the suggestions */}
           <div
             className={`
-              relative flex items-start p-4 rounded-lg border-2 transition-all
+              relative flex items-start p-4 rounded-lg border-2 transition-colors active:border-blue-400
               ${customSlug && selectedSlug === customSlug
                 ? 'border-blue-500 bg-blue-50'
                 : 'border-dashed border-gray-300 bg-white'
@@ -321,7 +321,7 @@ export default function SlugPatternSelector({
                 value={customSlug || '__custom__'}
                 id="slug-custom"
                 disabled={!customSlug || customStatus.state !== 'available'}
-                className="mt-0.5"
+                className="mt-0.5 disabled:cursor-not-allowed disabled:opacity-50"
               />
             </div>
             <div className="ml-3 flex-1">
@@ -371,7 +371,7 @@ export default function SlugPatternSelector({
                 className="w-full text-sm border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
               />
               <p className="text-xs text-gray-500 mt-1">
-                Lowercase letters, numbers, and hyphens{namespace === 'subdomain' ? ', up to 30 characters' : ''} — checked for availability as you type.
+                Lowercase letters, numbers, and hyphens{namespace === 'subdomain' ? ', up to 30 characters' : ''}, checked for availability as you type.
               </p>
             </div>
           </div>
@@ -389,8 +389,9 @@ export default function SlugPatternSelector({
         </div>
       )}
 
-      <p className="text-xs text-gray-500 mt-2">
-        💡 Shorter URLs are easier to remember and share, but may already be taken.
+      <p className="mt-2 flex items-start gap-1.5 text-xs text-gray-500">
+        <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        <span>Shorter URLs are easier to remember and share, but may already be taken.</span>
       </p>
     </div>
   );

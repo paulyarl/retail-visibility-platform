@@ -35,7 +35,7 @@ function FilterSection({
 }) {
   return (
     <div className="mb-5">
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-neutral-400 dark:text-neutral-500 mb-2">
+      <h4 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-2">
         {title}
       </h4>
       <div className="space-y-1">{children}</div>
@@ -54,8 +54,9 @@ interface RadioRowProps {
 function RadioRow({ label, checked, onChange, icon, dotColor }: RadioRowProps) {
   return (
     <button
+      type="button"
       onClick={onChange}
-      className={`flex items-center gap-2 w-full px-2 py-1.5 rounded-lg text-sm transition-colors ${
+      className={`flex min-h-9 items-center gap-2 w-full px-2.5 py-2 rounded-lg text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-blue-100 dark:active:bg-blue-900/30 ${
         checked
           ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 font-medium'
           : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
@@ -105,7 +106,7 @@ function FilterContent({
         {activeCount > 0 && (
           <button
             onClick={clearAll}
-            className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 font-medium"
+            className="rounded text-xs font-medium text-blue-600 transition-colors hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:text-blue-800 dark:text-blue-400"
           >
             Clear all
           </button>
@@ -181,7 +182,7 @@ function FilterContent({
       {/* Sort By */}
       <FilterSection title="Sort By">
         <RadioRow
-          label="Name (A–Z)"
+          label="Name (A-Z)"
           checked={sortBy === 'name'}
           onChange={() => setSortBy('name')}
         />
@@ -271,7 +272,7 @@ export function MobileFilterTrigger({
   return (
     <button
       onClick={onClick}
-      className="lg:hidden inline-flex items-center gap-2 px-3 py-2 text-sm font-medium border border-neutral-200 dark:border-neutral-700 rounded-lg bg-white dark:bg-neutral-900"
+      className="lg:hidden inline-flex min-h-10 items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm font-medium transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800"
     >
       <SlidersHorizontal className="w-4 h-4" />
       Filters

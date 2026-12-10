@@ -27,11 +27,11 @@ export function TenantsPagination({
     <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4">
       <p className="text-sm text-neutral-500 dark:text-neutral-400 order-2 sm:order-1">
         Showing{' '}
-        <span className="font-medium text-neutral-900 dark:text-neutral-100">
-          {startIdx}–{endIdx}
+        <span className="font-medium tabular-nums text-neutral-900 dark:text-neutral-100">
+          {startIdx}-{endIdx}
         </span>{' '}
         of{' '}
-        <span className="font-medium text-neutral-900 dark:text-neutral-100">
+        <span className="font-medium tabular-nums text-neutral-900 dark:text-neutral-100">
           {filteredCount}
         </span>{' '}
         locations
@@ -46,7 +46,7 @@ export function TenantsPagination({
       <select
         value={pageSize}
         onChange={(e) => setPageSize(Number(e.target.value))}
-        className="text-sm border border-neutral-200 dark:border-neutral-700 rounded-lg px-2 py-1 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 order-3"
+        className="order-3 h-9 rounded-lg border border-neutral-200 bg-white px-2 text-sm text-neutral-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"
       >
         <option value={10}>10 / page</option>
         <option value={25}>25 / page</option>
