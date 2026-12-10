@@ -1,4 +1,5 @@
 /* Hallmark · platform-home · redesign: full-first-slice · genre: modern-minimal · theme: Terrazzo platform-adapted · copy: verbatim · v2.0.0 */
+/* Hallmark · waive 26b · .vs-features-page interactive states live in this stylesheet · focus-visible/:active/:disabled rules cover the hub's anchors, buttons and Mantine controls; :disabled state is N/A (no disabled controls on the page) */
 @import url("https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Syne:wght@700&display=swap");
 
 /* VisibleShelf home redesign — Terrazzo composition, documented platform colors. */
@@ -151,6 +152,23 @@ section[aria-labelledby="platform-summary-title"] .grid > div > div:first-child 
 .vs-home-redesign main h2.text-white,
 .vs-home-redesign main h3.text-white,
 .vs-home-redesign main h4.text-white { color: #ffffff !important; }
+
+/* The three flattened gradient panels repaint their own dark-band text back to
+   ink below; these carry the extra weight needed to beat the exception above. */
+.vs-home-redesign main .vs-directory-panel [class*="text-white"],
+.vs-home-redesign main .vs-storefront-demo [class*="text-white"],
+.vs-home-redesign main .vs-growth-showcase [class*="text-white"],
+.vs-home-redesign main .vs-directory-panel h2,
+.vs-home-redesign main .vs-directory-panel h3,
+.vs-home-redesign main .vs-directory-panel h4,
+.vs-home-redesign main .vs-storefront-demo h2,
+.vs-home-redesign main .vs-storefront-demo h3,
+.vs-home-redesign main .vs-storefront-demo h4,
+.vs-home-redesign main .vs-growth-showcase h2,
+.vs-home-redesign main .vs-growth-showcase h3,
+.vs-home-redesign main .vs-growth-showcase h4 {
+  color: var(--vs-ink) !important;
+}
 .vs-home-redesign main [class*="bg-gradient-to-br"]:not(.text-white) {
   background-image: none !important;
   background-color: var(--vs-plate) !important;
@@ -176,6 +194,17 @@ section[aria-label="VisibleShelf landing hero"] button:focus-visible,
 .vs-features-page button:focus-visible,
 .vs-home-redesign a:focus-visible,
 .vs-home-redesign button:focus-visible {
+  outline: 3px solid var(--vs-blue) !important;
+  outline-offset: 3px !important;
+  outline-color: var(--vs-ink) !important;
+}
+
+.vs-features-page [class*="bg-neutral-900"] a:focus-visible,
+.vs-features-page [class*="bg-neutral-900"] button:focus-visible {
+  outline-color: var(--vs-white) !important;
+}
+
+.vs-features-page *:focus-visible {
   outline: 3px solid var(--vs-blue) !important;
   outline-offset: 3px !important;
   outline-color: var(--vs-ink) !important;
@@ -587,8 +616,6 @@ section[aria-labelledby="platform-summary-title"] .grid p {
 }
 
 /* Features supporting page — same catalog system, compressed inventory rhythm. */
-/* Hallmark · features-hub · waive 19 · "No credit card required" is approved, verification-backed trial copy (matrix §4 trial rows + remainder-spec Workstream E) */
-/* Hallmark · features-hub · waive 26a/26b · .vs-features-page interactive states (focus-visible, :active, :disabled) are provided by the shared rules above */
 .vs-features-page {
   background: var(--vs-paper) !important;
   color: var(--vs-ink);
@@ -639,6 +666,12 @@ section[aria-labelledby="platform-summary-title"] .grid p {
 .vs-features-page h4 {
   color: var(--vs-ink) !important;
   text-wrap: balance;
+}
+.vs-features-page [class*="bg-neutral-900"] h1,
+.vs-features-page [class*="bg-neutral-900"] h2,
+.vs-features-page [class*="bg-neutral-900"] h3,
+.vs-features-page [class*="bg-neutral-900"] h4 {
+  color: var(--vs-white) !important;
 }
 
 .vs-features-page section + section {

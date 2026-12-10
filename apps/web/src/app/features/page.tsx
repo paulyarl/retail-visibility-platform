@@ -445,11 +445,11 @@ export default function FeaturesPage() {
 
           {/* Plan Type Tabs */}
           <div className="flex justify-center mb-8">
-            <div className="inline-flex bg-white border border-neutral-200 p-1">
-              <button className="px-6 py-2 bg-neutral-900 text-white font-medium text-sm">
+            <div className="inline-flex flex-wrap justify-center bg-white border border-neutral-200 p-1">
+              <button className="px-4 sm:px-6 py-2 bg-neutral-900 text-white font-medium text-sm whitespace-nowrap">
                 Individual Location
               </button>
-              <button className="px-6 py-2 text-neutral-600 hover:text-neutral-900 font-medium text-sm">
+              <button className="px-4 sm:px-6 py-2 text-neutral-600 hover:text-neutral-900 font-medium text-sm whitespace-nowrap">
                 Multi-Location Chain
               </button>
             </div>
