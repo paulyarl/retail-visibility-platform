@@ -88,9 +88,24 @@ export interface MergedCapabilities {
 // resolver's expansion lists are built from raw capability_features_list
 // rows, so the exclusion must live here to keep parity — a `*_flexible`
 // grant must never synthesize its own veto (the 332 BUG-2 phantom veto).
-// Ancestor rows reuse the same predicate: their negative gates are dropped
-// entirely rather than merged (veto governance stays per leaf bag).
+// KNOWN COLLISION (parity-preserved): `coupon_percent_off` is a discount
+// TYPE, not a gate, but ends with `_off` — the MV excludes it from
+// expansion too, so the blunt predicate stays for this path.
 export const isNegativeGate = (key: string) => key.endsWith('_disabled') || key.endsWith('_off');
+
+// Positive keys whose `_off` suffix is a false positive for veto detection.
+// `coupon_percent_off` is "percent off" — a discount type, not a gate.
+const POSITIVE_OFF_KEYS = new Set(['coupon_percent_off']);
+
+/**
+ * Veto predicate for ancestor-closure rows: keys that actually veto when
+ * they reach a resolver — `{module}_disabled` module vetoes and
+ * `{group}_off` group gates. Unlike `isNegativeGate` this exempts
+ * false-positive positives (`coupon_percent_off`): an ancestor's percent-off
+ * grant is a real grant and must reach descendants.
+ */
+export const isVetoGate = (key: string) =>
+  key.endsWith('_disabled') || (key.endsWith('_off') && !POSITIVE_OFF_KEYS.has(key));
 
 export function mergeCapabilitySources(input: CapabilityMergeInput): MergedCapabilities {
   const mergedFeatures = new Map<string, MergedFeature>();
@@ -116,7 +131,7 @@ export function mergeCapabilitySources(input: CapabilityMergeInput): MergedCapab
   //    bag only. An inherited veto can never be un-vetoed downstream (the OR
   //    merge has no negative weight), so it must not enter the set at all.
   for (const tf of input.tierFeatures) {
-    if (tf.is_ancestor && isNegativeGate(tf.feature_key)) continue;
+    if (tf.is_ancestor && isVetoGate(tf.feature_key)) continue;
     const existing = mergedFeatures.get(tf.feature_key);
     if (existing) {
       existing.is_enabled = existing.is_enabled || tf.is_enabled;

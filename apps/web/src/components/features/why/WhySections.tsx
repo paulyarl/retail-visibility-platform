@@ -4,10 +4,10 @@
  * WhySections — verbatim extraction from the /features monolith
  * (HALLMARK_FEATURES_NARRATIVE_RESTRUCTURE_SPEC §11, Slice 1 batch E).
  *
- * Copy is verbatim-locked in this slice: competitive positioning/market
- * moat and the platform North Star moved here unchanged. §11.4 flags this
- * page as high-risk for unsupported claims — fact-checking happens in the
- * Slice 3 copy pass, not here.
+ * Copy was verbatim-locked through Slice 1; the Slice 3/4 copy pass and the
+ * 2026-12-16 verify-first audit have since corrected unsupported claims
+ * (real-time → automated sync; Clover-only → POS-neutral where the claim
+ * was universal).
  */
 import { Button } from '@mantine/core';
 import { useUTM } from '@/hooks/useUTM';
@@ -44,7 +44,7 @@ export default function WhySections() {
                 </div>
                 <h4 className="font-bold text-red-700 mb-2">Complexity</h4>
                 <p className="text-sm text-neutral-600 mb-3">
-                  Real-time inventory systems require sophisticated technical architecture
+                  Inventory visibility systems require sophisticated technical architecture
                 </p>
                 <div className="text-xs text-red-700 bg-red-50 rounded p-2">
                   Small retailers can't build or maintain this infrastructure
@@ -126,7 +126,7 @@ export default function WhySections() {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-purple-600 mt-0.5">•</span>
-                    <span>Real-time sync across multiple platforms</span>
+                    <span>Automated sync across multiple platforms</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-purple-600 mt-0.5">•</span>
@@ -315,7 +315,7 @@ export default function WhySections() {
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="text-sm text-green-700">Native POS integration with real-time inventory</span>
+                    <span className="text-sm text-green-700">Native POS integration with automated inventory sync</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-green-500 rounded-full"></div>
@@ -345,7 +345,7 @@ export default function WhySections() {
               <strong>VisibleShelf meets retailers where they are — and shows them where they could be.</strong>
             </p>
             <p className="text-neutral-300">
-              Every tier is powered by the same Clover integration and the same platform infrastructure.
+              Every tier is powered by the same platform infrastructure and POS integrations.
               Retailers move up as their ambition grows — without ever changing systems.
             </p>
           </div>
@@ -363,7 +363,7 @@ export default function WhySections() {
                 </div>
                 <h4 className="font-semibold mb-2">Single Integration</h4>
                 <p className="text-neutral-300">
-                  One Clover connection powers everything from Google visibility to e-commerce
+                  One POS connection powers everything from Google visibility to e-commerce
                 </p>
               </div>
               <div className="bg-white/5 p-4">

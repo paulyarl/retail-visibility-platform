@@ -207,6 +207,16 @@ Evidence artifacts: `resolveStorefrontCanonical` ladder (custom > subdomain > pa
 | §8 commerce claims | APPROVED: verify both cheaply, keep if true | operator | 2026-12-16 | cite Baymard; inspect deposit config |
 | §9 multi-location | APPROVED: remove $50K line and hours-saved tiles outright | operator | 2026-12-16 | propagation model carries the value |
 | §10 why-visibleshelf | APPROVED: verify-first per claim — diverges from agent recommendation | operator | 2026-12-16 | page copy holds until each claim individually sourced |
+
+### §10 verify-first audit — RESULTS (2026-12-16)
+
+Product-truth claims audited against code; rhetorical moat/thesis claims conform under the North Star precedent (thesis language, not product claims):
+
+- **"Real-time" sync/inventory claims — CORRECTED.** POS sync is scheduled polling (`clover-stock-sync`, `square-stock-sync`), not real-time. Fixed: "Real-time inventory systems" → "Inventory visibility systems"; "Real-time sync across multiple platforms" → "Automated sync…"; "real-time inventory" → "automated inventory sync".
+- **Clover-only universal claims — CORRECTED where universal.** Square integration also exists (`square_integrations_list`, `catalog-sync`); manual/CSV entry paths exist. "Every tier is powered by the same Clover integration" → "same platform infrastructure and POS integrations"; "One Clover connection powers everything" → "One POS connection…". Deliberately kept: the "Clover Ecosystem Access" moat card (Clover is the deepest integration — SWIS push — and the copy is conditional "your existing Clover setup") and the engineering-complexity bullet naming Clover as a barrier component.
+- **Verified-true, kept:** "No marketplace commission on in-store sales" (no marketplace take-rate exists); "See What's In Store integration is complex"; claim CTA → `/directory` consistent with canonical routing; "15% deposit" model referenced only qualitatively ("deposit-backed visits") — no stale percentages on this page.
+- **Thesis/opinion, kept per North Star precedent:** four-barriers framing, network-effects loop, middle-market gap, "years ahead" — market-positioning argument, not product claims; no invented market sizing found (matrix §10 removal rule satisfied — nothing to remove).
+- **Remaining hold:** none blocking. Page is cleared for the narrative as audited; any future quantitative claim added to this page still requires per-claim sourcing.
 | §11 verification queue | EXECUTED — verdicts recorded in §11 | operator | 2026-12-16 | deposit 10-15% FALSE (5-50%, default 15); product ceilings no truth existed; Baymard 70.22% citable |
 | product ceilings | APPROVED: standardize as packaging truth — presence 200 / discovery 75 / storefront 200 | operator | 2026-12-16 | enforcement backlog item required; diverges from agent strip recommendation |
 | address-model paragraph | APPROVED as drafted | operator | 2026-12-16 | grounded in resolveStorefrontCanonical |

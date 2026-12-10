@@ -26,6 +26,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import contract from '../../../../../shared/tier-contract.json';
+import { computeClosure } from '../TierInheritanceService';
+import { isVetoGate } from '../effectiveCapabilityMerge';
 
 const WITNESS_PATH = path.resolve(process.cwd(), '../../shared/tier-contract-db-witness.json');
 
@@ -44,6 +46,7 @@ const witness = JSON.parse(readFileSync(WITNESS_PATH, 'utf8')) as {
   tiers: WitnessRow[];
   tier_features: Record<string, Array<{ feature_key: string; is_enabled: boolean }>>;
   capability_features: Record<string, string[]>;
+  inheritance_edges: Array<{ child_tier_key: string; parent_tier_key: string }>;
 };
 
 const tierByKey = new Map(witness.tiers.map((t) => [t.tier_key, t]));
@@ -262,5 +265,91 @@ describe('3.3 witness — module key lists', () => {
       }
     }
     expect(orphans, 'veto keys not linked to any capability type').toEqual([]);
+  });
+});
+
+/**
+ * Ancestor-veto exposure — the 2026-12-10 incident surface.
+ *
+ * `fetchRawCapabilities` merges the leaf tier's bag together with every
+ * ancestor reachable through `tier_inheritance_edges` (getTierClosure). A
+ * veto key (`*_disabled` / `{group}_off`) on an ancestor bag used to reach
+ * the leaf's merged set and, under most-permissive-wins, could never be
+ * un-vetoed — directory_presence's `storefront_opt_disabled` silently
+ * disabled six storefront_* modules on EVERY descendant tier (professional,
+ * enterprise, organization, chain_*).
+ *
+ * The merge now drops veto keys contributed by ancestor rows (veto
+ * governance stays per leaf bag — see mergeCapabilitySources), so exposure
+ * is inert today. This baseline still pins the exact exposure set per tier:
+ * any new ancestor veto, edge, or re-categorization fails loudly and needs
+ * a ruling — the DAG makes blast radius non-obvious by inspection.
+ */
+const DP_ONLY = ['storefront_opt_disabled'];
+const FULL_LADDER_EXPOSURE = [
+  'chatbot_disabled',
+  'coupon_disabled',
+  'funnel_options_disabled',
+  'org_disabled',
+  'social_commerce_disabled',
+  'storefront_opt_disabled',
+  'wholesale_matching_disabled',
+];
+const ANCESTOR_VETO_EXPOSURE: Record<string, string[]> = {
+  // directory_presence's veto is visible to everything built on it.
+  google_only: DP_ONLY,
+  starter: DP_ONLY,
+  chain_starter: DP_ONLY,
+  presence: DP_ONLY,
+  discovery: DP_ONLY,
+  // Above discovery/storefront the exposure unions to seven: the six
+  // upgrade-gated vetoes on discovery+storefront plus dp's storefront veto.
+  storefront: FULL_LADDER_EXPOSURE,
+  commitment: FULL_LADDER_EXPOSURE,
+  ecommerce: FULL_LADDER_EXPOSURE,
+  omnichannel: FULL_LADDER_EXPOSURE,
+  professional: FULL_LADDER_EXPOSURE,
+  enterprise: FULL_LADDER_EXPOSURE,
+  organization: FULL_LADDER_EXPOSURE,
+  chain_professional: FULL_LADDER_EXPOSURE,
+  chain_enterprise: FULL_LADDER_EXPOSURE,
+};
+
+describe('witness — ancestor-veto exposure through the inheritance closure', () => {
+  const ancestorVetoExposure = (tierKey: string): string[] => {
+    const ancestors = computeClosure(witness.inheritance_edges, [tierKey]);
+    const exposed = new Set<string>();
+    for (const a of ancestors) {
+      for (const key of enabledKeys(a)) {
+        if (isVetoGate(key)) exposed.add(key);
+      }
+    }
+    return [...exposed].sort();
+  };
+
+  it('the dump carries tier_inheritance_edges', () => {
+    expect(Array.isArray(witness.inheritance_edges), 'witness lacks inheritance_edges — re-run scripts/dump-tier-contract.cjs').toBe(true);
+    expect(witness.inheritance_edges.length).toBeGreaterThan(0);
+  });
+
+  it('no tier is exposed to ancestor vetoes outside the recorded baseline', () => {
+    for (const t of witness.tiers) {
+      const exposure = ancestorVetoExposure(t.tier_key);
+      const baseline = (ANCESTOR_VETO_EXPOSURE[t.tier_key] ?? []).slice().sort();
+      expect(exposure, `${t.tier_key} is exposed to ancestor vetoes not in the baseline`).toEqual(baseline);
+    }
+  });
+
+  it('exposure is coverage of TIER_VETO_BASELINE: exposed keys are owned by their carriers', () => {
+    // An exposure key must exist in TIER_VETO_BASELINE on at least one
+    // ancestor — a veto reachable through the DAG that no baseline row owns
+    // is either a data bug or an unmapped edge.
+    for (const t of witness.tiers) {
+      const ancestors = new Set(computeClosure(witness.inheritance_edges, [t.tier_key]));
+      for (const key of ancestorVetoExposure(t.tier_key)) {
+        const owners = [...ancestors].filter((a) => (TIER_VETO_BASELINE[a] ?? []).includes(key) || enabledKeys(a).has(key));
+        expect(owners.length, `${t.tier_key} sees ${key} but no ancestor carries it`).toBeGreaterThan(0);
+      }
+    }
   });
 });

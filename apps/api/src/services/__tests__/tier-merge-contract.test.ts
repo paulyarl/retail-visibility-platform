@@ -206,6 +206,18 @@ describe('merge contract — ancestor provenance: closure rows contribute grants
     expect(out.mergedFeatures.has('storefront_opt_qr_styled_off')).toBe(false);
   });
 
+  it('an ancestor coupon_percent_off GRANT survives — the suffix is a discount type, not a gate', () => {
+    // `endsWith('_off')` collides with the discount type "percent_off". The
+    // expansion path keeps the blunt predicate for MV parity, but ancestor
+    // filtering must not eat a real grant — commitment grants it and every
+    // descendant above it needs it delivered.
+    const out = mergeCapabilitySources({
+      ...base(),
+      tierFeatures: [anc('coupon_percent_off', 'coupon_options')],
+    });
+    expect(out.capabilities.coupon_options.features).toEqual({ coupon_percent_off: true });
+  });
+
   it('a leaf _disabled row still vetoes (provenance is what exempts, not the key)', () => {
     const out = mergeCapabilitySources({
       ...base(),

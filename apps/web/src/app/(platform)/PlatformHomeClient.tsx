@@ -1038,7 +1038,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
           </div>
           <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
             <Link
-              href="/directory/add-business"
+              href="/directory"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() =>

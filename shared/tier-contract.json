@@ -515,7 +515,7 @@
     }
   },
   "capability_modules": {
-    "$comment": "Generated from the DB witness (scripts/sync-fixture-modules.cjs — do NOT hand-edit). Source: shared/tier-contract-db-witness.json (env=prd, generated_at=2026-12-07T12:52:14.140Z). tier-db-witness.test.ts asserts this block === witness.capability_features.",
+    "$comment": "Generated from the DB witness (scripts/sync-fixture-modules.cjs — do NOT hand-edit). Source: shared/tier-contract-db-witness.json (env=prd, generated_at=2026-12-10T22:23:43.197Z). tier-db-witness.test.ts asserts this block === witness.capability_features.",
     "barcode_scan_options": [
       "barcode_camera",
       "barcode_disabled",
@@ -885,6 +885,9 @@
       "quickstart_product_on",
       "quickstart_wizard",
       "quickstart_wizard_ai"
+    ],
+    "reputation_options": [
+      "testimonial_display"
     ],
     "social_commerce_options": [
       "social_commerce_abandoned_cart",

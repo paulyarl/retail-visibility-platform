@@ -103,7 +103,7 @@ Sweep only the residuals below; do not attempt a whole-app terminology rewrite i
 
 ## Out of scope
 
-- `/why-visibleshelf` copy — verify-first hold per matrix §10.
+- `/why-visibleshelf` copy — verify-first hold per matrix §10. **RESOLVED 2026-12-16:** per-claim audit recorded in matrix §10 results — real-time→automated sync and Clover-universal→POS-neutral corrections applied in `WhySections.tsx`; thesis/moat claims conform under the North Star precedent; no invented market sizing present.
 - Slice 6 control-plane work.
 - Whole-app §1.2 terminology sweep beyond Workstream G residuals.
 - Entitlement ceiling enforcement (Workstream F backlog only).
