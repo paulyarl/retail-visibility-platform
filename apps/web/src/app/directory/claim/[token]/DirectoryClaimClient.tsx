@@ -866,7 +866,7 @@ export default function DirectoryClaimClient() {
                       listing. Products on the free listing are display-only (no checkout).
                       Confirmed product lines help shoppers find you before you manage inventory;
                       real products you add can later power richer Google product visibility,
-                      including local inventory/SWIS surfaces where eligible. Upgrade to
+                      including local inventory on Google Maps and Search where eligible. Upgrade to
                       Discovery (75 products) or Storefront (200 products) when you need more room.{' '}
                       <Link href="/place/about" style={{ color: 'inherit', textDecoration: 'underline' }}>
                         Learn more
@@ -1025,7 +1025,7 @@ export default function DirectoryClaimClient() {
             phone, add a photo, manage the categories it appears under, and confirm the products or
             staples shoppers search for. That carried-product confirmation is not live inventory — it
             helps nearby shoppers find you now, and it becomes the bridge toward richer Google product
-            visibility, including local inventory/SWIS surfaces, when you add real products later.
+            visibility, including local inventory on Google Maps and Search, when you add real products later.
           </Alert>
 
           {/* Public web address — the prospect picks their slug up front

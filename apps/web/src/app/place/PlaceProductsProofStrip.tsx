@@ -43,10 +43,10 @@ export default function PlaceProductsProofStrip({
       ? `Real inventory on ${locationName} shelves, already projecting`
       : 'Real shelf inventory, already projecting';
   const subcopy = categoryName
-    ? `These ${categoryName.toLowerCase()} products are live on VisibleShelf's public directory map right now, synced from the stores' POS and catalogs. Claim your listing and connect your inventory to put yours here — and on Google Maps through SWIS.`
+    ? `These ${categoryName.toLowerCase()} products are live on VisibleShelf's public directory map right now, synced from the stores' POS and catalogs. Claim your listing and connect your inventory to put yours here — and on Google Maps, Search, and Shopping.`
     : locationName
-      ? `These products from ${locationName} stores are live on VisibleShelf's public directory map right now, synced from the stores' POS and catalogs. Claim your listing and connect your inventory to put yours here — and on Google Maps through SWIS.`
-      : "These products are live on VisibleShelf's public directory map right now, synced from the stores' POS and catalogs. Claim your listing and connect your inventory to put yours here — and on Google Maps through SWIS.";
+      ? `These products from ${locationName} stores are live on VisibleShelf's public directory map right now, synced from the stores' POS and catalogs. Claim your listing and connect your inventory to put yours here — and on Google Maps, Search, and Shopping.`
+      : "These products are live on VisibleShelf's public directory map right now, synced from the stores' POS and catalogs. Claim your listing and connect your inventory to put yours here — and on Google Maps, Search, and Shopping.";
   const browseLabel = categoryName
     ? `Browse all ${categoryName.toLowerCase()} products`
     : locationName

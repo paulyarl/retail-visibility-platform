@@ -319,7 +319,7 @@ export default function OfferingsPage() {
                 </li>
                 <li className="flex items-start gap-1">
                   <span className="text-blue-600 mt-0.5">✓</span>
-                  <span>Google Maps / SWIS</span>
+                  <span>Google Maps</span>
                 </li>
                 <li className="flex items-start gap-1">
                   <span className="text-blue-600 mt-0.5">✓</span>
@@ -587,7 +587,7 @@ export default function OfferingsPage() {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-green-500 mt-0.5 text-xs">✓</span>
-                    <span>Google Maps / SWIS</span>
+                    <span>Google Maps</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-green-500 mt-0.5 text-xs">✓</span>

@@ -73,7 +73,7 @@ const businessJourney = [
     surface: 'Platform in-house marketplace',
     title: 'Showcase your full catalog',
     description: 'A branded, browsable storefront inside the marketplace — connect your inventory and shoppers can browse the whole catalog, inquire and contact you.',
-    subtext: 'Platform mode — hosted catalog, no SWIS feed, no checkout.',
+    subtext: 'Platform mode — hosted catalog, no Google feed, no checkout.',
     gradient: 'from-indigo-500 to-purple-600',
     badge: 'Storefront+',
     priority: 1,

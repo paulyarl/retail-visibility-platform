@@ -192,7 +192,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
             <Link href="/directory?view=map" className="text-blue-600 hover:underline font-medium">
               VisibleShelf&apos;s directory map
             </Link>{' '}
-            and Google Maps (SWIS).
+            and Google Maps, Search, and Shopping.
           </p>
         )}
       </div>
