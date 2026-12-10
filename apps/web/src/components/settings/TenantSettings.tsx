@@ -489,6 +489,20 @@ export default function TenantSettings({ tenantId }: { tenantId: string }) {
           capabilityKey: 'storefrontOptions',
         },
         {
+          title: 'Storefront Layout',
+          description: 'Choose classic, editorial, or immersive storefront layouts and manage page sections',
+          icon: (
+            <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+            </svg>
+          ),
+          href: `/t/${tenantId}/settings/storefront-layouts`,
+          color: 'bg-violet-500',
+          badge: 'NEW',
+          accessOptions: { roles: ['admin', 'support'] },
+          capabilityKey: 'storefrontLayouts',
+        },
+        {
           title: 'QR Codes',
           description: 'Customize QR code styles, colors, gradients, and resolution for your storefront',
           icon: (
