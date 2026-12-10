@@ -5,65 +5,65 @@
     "warns": 0,
     "waived": 0,
     "rejected": 0,
-    "answered": 0,
-    "dismissed": 3,
+    "answered": 1,
+    "dismissed": 2,
     "notes": 5,
-    "files": 8,
+    "files": 7,
     "render": "ran"
   },
   "findings": [
     {
-      "gate": "28a",
-      "grade": "DISMISSED",
-      "tier": "floor",
-      "file": "apps\\web\\src\\components\\PoweredByFooter.tsx",
-      "line": 19,
-      "evidence": "lazy-loaded first image (likely LCP)",
-      "fix": "fetchpriority=high on the LCP element"
-    },
-    {
-      "gate": "28a",
-      "grade": "DISMISSED",
-      "tier": "floor",
-      "file": "apps\\web\\src\\components\\app-shell\\AppShell.tsx",
-      "line": 80,
-      "evidence": "lazy-loaded first image (likely LCP)",
-      "fix": "fetchpriority=high on the LCP element"
+      "gate": "F1",
+      "grade": "ANSWERED",
+      "tier": "finish",
+      "file": "apps\\web\\src\\components\\features\\commerce\\CommerceModelSections.tsx",
+      "line": 163,
+      "evidence": "straight quote in prose x2 (first: posit if they don't show up.)",
+      "fix": "Use typographic quotes: “ ” ’"
     },
     {
       "gate": "74",
       "grade": "DISMISSED",
       "tier": "reflex",
-      "file": "apps\\web\\src\\components\\app-shell\\AppShell.tsx",
-      "line": 175,
-      "evidence": "default palette instead of theme tokens: 12 distinct palette classes (border-neutral-200 text-neutral-900 bg-neutral-30…",
+      "file": "apps\\web\\src\\app\\features\\commerce\\page.tsx",
+      "line": 45,
+      "evidence": "default palette instead of theme tokens: 14 distinct palette classes (bg-neutral-50 text-neutral-900 border-neutral-200…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "DISMISSED",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\features\\commerce\\CommerceModelSections.tsx",
+      "line": 28,
+      "evidence": "default palette instead of theme tokens: 33 distinct palette classes (border-neutral-900 bg-neutral-50 text-neutral-900…",
       "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
     },
     {
       "gate": "19",
       "grade": "NOTE",
       "tier": "floor",
-      "file": "apps\\web\\src\\components\\PublicFooter.tsx",
-      "line": 99,
-      "evidence": "template footer line: \"All rights reserved\"",
-      "fix": "A stock line with no legal effect; cut it unless the owner wants it"
+      "file": "apps\\web\\src\\app\\features\\commerce\\page.tsx",
+      "line": 101,
+      "evidence": "dash \"—\" in copy",
+      "fix": "A comma, a colon, a full stop or parentheses; never a dash"
     },
     {
       "gate": "19",
       "grade": "NOTE",
       "tier": "floor",
-      "file": "apps\\web\\src\\components\\landing\\LandingHero.tsx",
-      "line": 145,
-      "evidence": "dash \"—\" in copy",
-      "fix": "A comma, a colon, a full stop or parentheses; never a dash"
+      "file": "apps\\web\\src\\components\\PublicFooter.tsx",
+      "line": 81,
+      "evidence": "template footer line: \"All rights reserved\"",
+      "fix": "A stock line with no legal effect; cut it unless the owner wants it"
     },
     {
       "gate": "58",
       "grade": "NOTE",
       "tier": "floor",
-      "file": "apps\\web\\src\\components\\landing\\LandingHero.tsx",
-      "line": 144,
-      "evidence": "hero paragraph runs 23 words",
+      "file": "apps\\web\\src\\app\\features\\commerce\\page.tsx",
+      "line": 52,
+      "evidence": "hero paragraph runs 20 words",
       "fix": "One sentence, twelve words or fewer"
     },
     {

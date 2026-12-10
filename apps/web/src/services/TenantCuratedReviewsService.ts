@@ -48,6 +48,15 @@ class TenantCuratedReviewsService extends TenantApiSingleton {
     this.cacheTTL = 2 * 60 * 1000;
   }
 
+  public getServiceCachePatterns(): string[] {
+    return ['tenant-curated-reviews*', 'curated-*'];
+  }
+
+  public async invalidateServiceCaches(): Promise<void> {
+    await this.invalidateCachePattern('tenant-curated-reviews*');
+    await this.invalidateCachePattern('curated-*');
+  }
+
   public static getInstance(): TenantCuratedReviewsService {
     if (!TenantCuratedReviewsService.instance) {
       TenantCuratedReviewsService.instance = new TenantCuratedReviewsService();

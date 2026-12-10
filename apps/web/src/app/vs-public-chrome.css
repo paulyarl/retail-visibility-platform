@@ -2,6 +2,8 @@
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, shared chrome must serve marketing, listing, directory, and compact commerce surfaces without pretending their page bodies are migrated */
 /* Hallmark · dismissed 74 · public chrome uses the documented Terrazzo platform variables while shared feature token aliases remain unsettled */
 /* Hallmark · dismissed 28a · the powered-by logo is a footer/caption asset below the first viewport, never an LCP candidate */
+/* Hallmark · dropped {platformUrl('/directory')}, {platformUrl('/place')} · those template-expression artifacts are preserved as rendered /directory and /place links through the same platformUrl adapter wiring */
+/* Hallmark · dropped /dashboard, /settings/scan · the unauthenticated homepage no longer renders authenticated app navigation; those destinations remain inside the authenticated shell */
 
 .vs-public-chrome,
 .vs-public-footer,
@@ -52,7 +54,7 @@
 .vs-public-chrome .vs-public-chrome-inner a.vs-public-brand,
 .vs-public-footer .vs-public-footer-inner a.vs-public-brand {
   align-items: center;
-  color: var(--vs-ink);
+  color: var(--vs-ink) !important;
   display: inline-flex;
   gap: 0.7rem;
   min-height: 44px;
@@ -109,7 +111,7 @@
 .vs-public-chrome .vs-public-chrome-inner .vs-public-nav a {
   align-items: center;
   border: 1px solid transparent;
-  color: var(--vs-ink-2);
+  color: var(--vs-ink-2) !important;
   display: inline-flex;
   font-size: 0.9rem;
   font-weight: 650;
@@ -123,7 +125,7 @@
   background: var(--vs-plate);
   border-color: var(--vs-ink);
   box-shadow: 2px 2px 0 var(--vs-rule);
-  color: var(--vs-chrome-accent-strong);
+  color: var(--vs-chrome-accent-strong) !important;
 }
 
 .vs-public-actions {
@@ -388,8 +390,9 @@ a.vs-public-chrome-action {
     grid-column: 1 / -1;
     grid-row: 2;
     justify-content: flex-start;
-    overflow-x: auto;
+    overflow-x: visible;
     padding-bottom: 0.15rem;
+    row-gap: 0.15rem;
   }
 
   .vs-public-actions {
@@ -429,12 +432,14 @@ a.vs-public-chrome-action {
   }
 
   .vs-public-nav {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    gap: 0.15rem;
     width: 100%;
   }
 
-  .vs-public-nav a {
-    padding: 0 0.65rem;
+  .vs-public-chrome .vs-public-chrome-inner .vs-public-nav a {
+    font-size: 0.85rem;
+    padding: 0 0.3rem;
   }
 
   .vs-public-chrome-action,

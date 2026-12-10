@@ -5,50 +5,6 @@ import Image from 'next/image';
 import { Store } from 'lucide-react';
 import { usePlatformSettings } from '@/contexts/PlatformSettingsContext';
 
-const PRODUCT_LINKS = [
-  { href: '/features', label: 'Features' },
-  { href: '/features#pricing', label: 'Pricing' },
-  { href: '/directory', label: 'Directory' },
-];
-
-const PLATFORM_LINKS = [
-  { href: '/place/about', label: 'How it works' },
-  { href: '/place/about#listing-provenance', label: 'Listing provenance' },
-];
-
-const COMPANY_LINKS = [
-  { href: '/faq', label: 'FAQ' },
-  { href: '/support', label: 'Contact' },
-  { href: '/legal', label: 'Legal' },
-  { href: '/privacy', label: 'Privacy Policy' },
-  { href: '/terms', label: 'Terms of Service' },
-];
-
-const SOCIAL_LINKS = [
-  { href: 'https://www.facebook.com/shelfvisible', label: 'Facebook' },
-  { href: 'https://www.instagram.com/shelfvisible', label: 'Instagram' },
-  { href: 'https://www.tiktok.com/@shelfvisible', label: 'TikTok' },
-  { href: 'https://x.com/shelfvisible', label: 'X' },
-  { href: 'https://www.pinterest.com/shelfvisible', label: 'Pinterest' },
-  { href: 'https://www.linkedin.com/company/visibleshelf', label: 'LinkedIn' },
-  { href: 'https://www.threads.net/@shelfvisible', label: 'Threads' },
-];
-
-function FooterGroup({ title, links }: { title: string; links: { href: string; label: string }[] }) {
-  return (
-    <div className="vs-public-footer-group">
-      <h2 className="vs-public-footer-heading">{title}</h2>
-      <ul>
-        {links.map((link) => (
-          <li key={link.href}>
-            <Link href={link.href}>{link.label}</Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 export default function PublicFooter() {
   const { settings } = usePlatformSettings();
   const platformName = settings?.platformName || 'VisibleShelf';
@@ -82,17 +38,43 @@ export default function PublicFooter() {
               {settings?.platformDescription || 'Free directory listing, Google visibility, and a storefront — one platform to be found and get paid.'}
             </p>
             <div className="vs-public-footer-social" aria-label="Social links">
-              {SOCIAL_LINKS.map((link) => (
-                <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label}>
-                  <span aria-hidden="true">{link.label.slice(0, 2)}</span>
-                </a>
-              ))}
+              <a href="https://www.facebook.com/shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><span aria-hidden="true">Fa</span></a>
+              <a href="https://www.instagram.com/shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><span aria-hidden="true">In</span></a>
+              <a href="https://www.tiktok.com/@shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><span aria-hidden="true">Ti</span></a>
+              <a href="https://x.com/shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="X"><span aria-hidden="true">X</span></a>
+              <a href="https://www.pinterest.com/shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="Pinterest"><span aria-hidden="true">Pi</span></a>
+              <a href="https://www.linkedin.com/company/visibleshelf" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><span aria-hidden="true">Li</span></a>
+              <a href="https://www.threads.net/@shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="Threads"><span aria-hidden="true">Th</span></a>
             </div>
           </div>
 
-          <FooterGroup title="Product" links={PRODUCT_LINKS} />
-          <FooterGroup title="Platform" links={PLATFORM_LINKS} />
-          <FooterGroup title="Company" links={COMPANY_LINKS} />
+          <div className="vs-public-footer-group">
+            <h2 className="vs-public-footer-heading">Product</h2>
+            <ul>
+              <li><Link href="/features">Features</Link></li>
+              <li><Link href="/features#pricing">Pricing</Link></li>
+              <li><Link href="/directory">Directory</Link></li>
+            </ul>
+          </div>
+
+          <div className="vs-public-footer-group">
+            <h2 className="vs-public-footer-heading">Platform</h2>
+            <ul>
+              <li><Link href="/place/about">How it works</Link></li>
+              <li><Link href="/place/about#listing-provenance">Listing provenance</Link></li>
+            </ul>
+          </div>
+
+          <div className="vs-public-footer-group">
+            <h2 className="vs-public-footer-heading">Company</h2>
+            <ul>
+              <li><Link href="/faq">FAQ</Link></li>
+              <li><Link href="/support">Contact</Link></li>
+              <li><Link href="/legal">Legal</Link></li>
+              <li><Link href="/privacy">Privacy Policy</Link></li>
+              <li><Link href="/terms">Terms of Service</Link></li>
+            </ul>
+          </div>
         </div>
 
         <div className="vs-public-footer-bottom">

@@ -1,0 +1,84 @@
+apps\web\src\components\inventory\wizards\components\WizardNavigation.tsx
+  FAIL 10a :298 transition-all on <div class="bg-blue-500 h-2 rounded-full tr…"> | fix: Name the properties: transition-colors, transition-opacity or transition-transform
+  FAIL 26a :1 no :focus-visible styling anywhere | fix: A focus ring at 3:1 or better, instant
+  FAIL 27 :182 motion utilities (animate-spin) with no motion-reduce: or motion-safe: variant anywhere | fix: Add motion-reduce: fallbacks, or put the motion behind motion-safe:
+  REFLEX 26b :1 no :active styling anywhere | fix: All eight states; guard: not a form control, no aria-disabled anywhere
+  REFLEX 26b :1 no :disabled styling anywhere
+  WARN 74 :257 default palette instead of theme tokens: 11 distinct palette classes (text-gray-900 text-gray-500 text-gray-400 text-bl… | fix: Extend the Tailwind theme with the Hallmark tokens and use those names
+apps\web\src\components\inventory\wizards\components\WizardProgress.tsx
+  FAIL 10a :63 transition-all on <div class="w-8 h-8 rounded-full flex items…">
+  WARN 74 :63 default palette instead of theme tokens: 8 distinct palette classes (bg-blue-500 bg-green-500 bg-gray-300 bg-gray-100)
+apps\web\src\components\inventory\wizards\steps\CatalogSearchStep.tsx
+  FAIL 10a :197 transition-all on <div class="rounded-lg border-2 overflow-hi…">
+  FAIL 10a :245 transition-all on <div class="rounded-lg border-2 overflow-hi…">
+  FAIL 19 :243 dash "—" in copy | fix: A comma, a colon, a full stop or parentheses; never a dash
+  FAIL 27 :174 motion utilities (animate-spin) with no motion-reduce: or motion-safe: variant anywhere
+  WARN 74 :179 default palette instead of theme tokens: 14 distinct palette classes (text-blue-900 text-blue-700 text-gray-700 border-…
+  WARN F2 :181 three-period ellipsis in prose x1 | fix: Use a true ellipsis character (…)
+apps\web\src\components\inventory\wizards\steps\ContentStep.tsx
+  FAIL 10a :341 transition-all on <div class="bg-purple-500 h-2 rounded-full …">
+  WARN 74 :340 default palette instead of theme tokens: 22 distinct palette classes (text-blue-900 text-blue-700 bg-purple-100 text-gr…
+apps\web\src\components\inventory\wizards\steps\DigitalAssetsStep.tsx
+  FAIL 10a :469 transition-all on <div class="bg-blue-600 h-1.5 rounded-full …">
+  WARN 74 :290 default palette instead of theme tokens: 32 distinct palette classes (text-blue-900 text-blue-700 border-blue-500 bg-bl…
+  WARN F2 :315 three-period ellipsis in prose x1
+apps\web\src\components\inventory\wizards\steps\MediaStep.tsx
+  FAIL 10a :645 transition-all on <div class="bg-purple-500 h-2 rounded-full …">
+  FAIL 10a :825 transition-all on <div class="absolute inset-0 bg-black bg-op…">
+  FAIL 30a :947 text opens with an emoji: "💡 Supported: YouTube (videos, …" | fix: One icon library, a custom SVG, or the word alone
+  FAIL 30a :1167 text opens with an emoji: "💡"
+  WARN 74 :644 default palette instead of theme tokens: 35 distinct palette classes (text-blue-900 text-blue-700 bg-purple-100 text-gr…
+  WARN F1 :1167 straight quote in prose x1 (first: hotos. If you don't upload varia) | fix: Use typographic quotes: “ ” ’
+  WARN F2 :758 three-period ellipsis in prose x1
+apps\web\src\components\inventory\wizards\steps\OrganizationStep.tsx
+  FAIL 10a :297 transition-all on <div class="bg-purple-500 h-2 rounded-full …">
+  REFLEX 64 :112 font-mono on "ID:" at 12px (<div class="text-xs text-blue-600 dark:text…">) | fix: Labels in the body face at a smaller size and normal case; font-mono only for code and figures
+  WARN 74 :114 default palette instead of theme tokens: 29 distinct palette classes (text-blue-600 text-blue-400 bg-blue-50 bg-blue-90…
+apps\web\src\components\inventory\wizards\steps\ProductTypeStep.tsx
+  FAIL 10a :487 transition-all on <Card class="cursor-pointer transition-all p…">
+  FAIL 10a :543 transition-all on <Card class="cursor-pointer transition-all d…">
+  FAIL 10a :600 transition-all on <Card class="cursor-pointer transition-all h…">
+  FAIL 10a :675 transition-all on <Card class="cursor-pointer transition-all s…">
+  FAIL 30a :67 emoji passed as an icon: 📏
+  FAIL 30a :68 emoji passed as an icon: 🎨
+  FAIL 30a :69 emoji passed as an icon: 🧵
+  FAIL 30a :70 emoji passed as an icon: 👔
+  FAIL 30a :71 emoji passed as an icon: ⚖️
+  FAIL 30a :72 emoji passed as an icon: 📐
+  FAIL 30a :73 emoji passed as an icon: 🍦
+  FAIL 30a :958 emoji icon "🏷️" in <Label> | fix: One icon library or custom SVG
+  FAIL 30a :959 emoji icon "🏷️" in <span class="mr-1">
+  FAIL 30a :996 text opens with an emoji: "💡 Tip: Enter prices in cents f…"
+  WARN 74 :514 default palette instead of theme tokens: 33 distinct palette classes (text-blue-900 text-blue-700 text-gray-600 border-…
+  WARN F1 :971 straight quote in prose x8 (first: attributes like "width", "length)
+apps\web\src\components\inventory\wizards\steps\ReviewStep.tsx
+  FAIL 10a :575 transition-all on <div class="bg-purple-500 h-2 rounded-full …">
+  FAIL 30a :1102 text opens with an emoji: "⚠️ Limit reached - upgrade to f…"
+  FAIL 30a :1111 text opens with an emoji: "💡"
+  REFLEX 64 :120 font-mono on "ID:" at 12px (<div class="text-xs text-blue-600 dark:text…">)
+  WARN 74 :122 default palette instead of theme tokens: 39 distinct palette classes (text-blue-600 text-blue-400 bg-blue-50 bg-blue-90…
+  WARN F2 :1161 three-period ellipsis in prose x2
+apps\web\src\app\t\[tenantId]\items\create\page.tsx
+  FAIL 26a :1 no :focus-visible styling anywhere
+  REFLEX 26b :1 no :active styling anywhere
+  REFLEX 26b :1 no :disabled styling anywhere
+apps\web\src\components\inventory\wizards\ItemCreationWizard.tsx
+  FAIL 26a :1 no :focus-visible styling anywhere
+  FAIL 27 :1300 motion utilities (animate-pulse) with no motion-reduce: or motion-safe: variant anywhere
+  REFLEX 26b :1 no :active styling anywhere
+  REFLEX 26b :1 no :disabled styling anywhere
+  WARN 74 :1300 default palette instead of theme tokens: 11 distinct palette classes (border-gray-300 text-gray-900 text-gray-600 text-…
+apps\web\src\components\inventory\wizards\steps\PricingStep.tsx
+  FAIL 30a :235 text opens with an emoji: "💡 Tip: Enter prices in cents f…"
+  FAIL 30a :287 text opens with an emoji: "💡 Tip: Enter prices in cents f…"
+  FAIL 30a :458 text opens with an emoji: "💡 Tip: Enter prices in cents f…"
+  WARN 74 :234 default palette instead of theme tokens: 24 distinct palette classes (text-blue-900 text-blue-700 text-gray-500 text-gr…
+apps\web\src\components\inventory\wizards\steps\BasicInfoStep.tsx
+  REFLEX 26b :1 no :active styling anywhere
+  REFLEX 26b :1 no :disabled styling anywhere
+  WARN 74 :252 default palette instead of theme tokens: 24 distinct palette classes (text-blue-900 text-blue-700 text-red-500 text-gra…
+  WARN F1 :221 straight quote in prose x1 (first: Let's start with t)
+apps\web\src\components\inventory\wizards\steps\ServiceDetailsStep.tsx
+  WARN 74 :98 default palette instead of theme tokens: 19 distinct palette classes (border-blue-500 bg-blue-50 border-gray-200 border…
+  WARN F1 :324 straight quote in prose x1 (first: determines how it's displayed to)
+sloplint: 38 FAIL, 10 REFLEX, 21 WARN across 14 file(s).

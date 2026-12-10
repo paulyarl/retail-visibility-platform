@@ -44,7 +44,7 @@
       "grade": "NOTE",
       "tier": "floor",
       "file": "apps\\web\\src\\components\\PublicFooter.tsx",
-      "line": 99,
+      "line": 81,
       "evidence": "template footer line: \"All rights reserved\"",
       "fix": "A stock line with no legal effect; cut it unless the owner wants it"
     },
