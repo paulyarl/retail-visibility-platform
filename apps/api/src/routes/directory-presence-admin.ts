@@ -4190,7 +4190,7 @@ const seedCuratedReviewSchema = z.object({
   reviewText: z.string().min(1),
   reviewDate: z.string().max(40).nullish(),
   ownerResponse: z.string().nullish(),
-  sourceKind: z.string().max(40).nullish(),
+  sourceKind: z.enum(['review_intake', 'audit_payload', 'analyst_entry', 'prospect_snapshot']).nullish(),
   sourceUrl: z.string().max(2000).nullish(),
   sourceExecutionId: z.string().max(255).nullish(),
   sourceAuditId: z.string().max(255).nullish(),
@@ -4213,7 +4213,7 @@ router.post('/presence-seeds/:id/curated-reviews', requirePlatformStaff, async (
     }
     const result = await CuratedPublicReviewsService.persistForSeed(req.params.id, {
       surfaces: parsed.data.surfaces,
-      reviews: parsed.data.reviews.map((r) => ({ ...r, sourceKind: r.sourceKind ?? 'operator_select' })),
+      reviews: parsed.data.reviews.map((r) => ({ ...r, sourceKind: r.sourceKind ?? 'analyst_entry' })),
     }, {
       region: 'us-east-1',
       userId: (req as any).user?.id,

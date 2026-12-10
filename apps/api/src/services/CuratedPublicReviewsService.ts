@@ -32,7 +32,7 @@ export const REVIEW_INTAKE_TEMPLATE_ID = 'mpt-review-intake';
 export const CURATED_REVIEW_SURFACES = ['place', 'directory', 'storefront'] as const;
 export type CuratedReviewSurface = (typeof CURATED_REVIEW_SURFACES)[number];
 
-export type CuratedReviewSourceKind = 'review_intake' | 'audit_payload' | 'analyst_entry';
+export type CuratedReviewSourceKind = 'review_intake' | 'audit_payload' | 'analyst_entry' | 'prospect_snapshot';
 
 export interface ReviewCandidate {
   candidateKey: string; // content_hash — stable dedupe key for the UI
