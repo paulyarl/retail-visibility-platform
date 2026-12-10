@@ -52,6 +52,7 @@ import { clientLogger } from '@/lib/client-logger';
 dayjs.extend(relativeTime);
 
 const RUNS_PER_PAGE = 15;
+const BADGE_TEXT_TRANSFORM = { textTransform: 'none' } as const;
 
 function statusColor(status?: string | null): string {
   switch (status) {
@@ -64,12 +65,12 @@ function statusColor(status?: string | null): string {
 }
 
 function jobStatusBadge(job: ScheduledJob) {
-  if (job.envDisabled) return <Badge color="dark" variant="light">env disabled</Badge>;
-  if (!job.enabled) return <Badge color="gray" variant="light">disabled</Badge>;
-  if (job.running || job.lastRun?.status === 'running') return <Badge color="blue" variant="light">running</Badge>;
-  if (job.lastRun?.status === 'failed') return <Badge color="red" variant="light">failing</Badge>;
-  if (!job.instrumented) return <Badge color="yellow" variant="light">not instrumented</Badge>;
-  return <Badge color="green" variant="light">ok</Badge>;
+  if (job.envDisabled) return <Badge style={BADGE_TEXT_TRANSFORM} color="dark" variant="light">env disabled</Badge>;
+  if (!job.enabled) return <Badge style={BADGE_TEXT_TRANSFORM} color="gray" variant="light">disabled</Badge>;
+  if (job.running || job.lastRun?.status === 'running') return <Badge style={BADGE_TEXT_TRANSFORM} color="blue" variant="light">running</Badge>;
+  if (job.lastRun?.status === 'failed') return <Badge style={BADGE_TEXT_TRANSFORM} color="red" variant="light">failing</Badge>;
+  if (!job.instrumented) return <Badge style={BADGE_TEXT_TRANSFORM} color="yellow" variant="light">not instrumented</Badge>;
+  return <Badge style={BADGE_TEXT_TRANSFORM} color="green" variant="light">ok</Badge>;
 }
 
 function formatDuration(ms: number | null | undefined): string {
@@ -358,7 +359,7 @@ export default function AdminJobsPage() {
                             </Tooltip>
                           </Table.Td>
                           <Table.Td>
-                            <Badge size="sm" variant="light" color={row.source === 'logger' ? 'violet' : 'cyan'}>
+                            <Badge style={BADGE_TEXT_TRANSFORM} size="sm" variant="light" color={row.source === 'logger' ? 'violet' : 'cyan'}>
                               {row.source}
                             </Badge>
                           </Table.Td>
@@ -461,7 +462,7 @@ export default function AdminJobsPage() {
                       <Group gap={6} wrap="nowrap">
                         <Text size="sm">{job.effectiveSchedule ?? job.scheduleLabel ?? 'Unknown'}</Text>
                         {job.scheduleOverride && (
-                          <Badge size="xs" color="violet" variant="light">custom</Badge>
+                          <Badge style={BADGE_TEXT_TRANSFORM} size="xs" color="violet" variant="light">custom</Badge>
                         )}
                       </Group>
                     </Table.Td>
@@ -470,7 +471,7 @@ export default function AdminJobsPage() {
                       {job.lastRun ? (
                         <Stack gap={2}>
                           <Group gap="xs">
-                            <Badge size="sm" color={statusColor(job.lastRun.status)} variant="light">
+                            <Badge style={BADGE_TEXT_TRANSFORM} size="sm" color={statusColor(job.lastRun.status)} variant="light">
                               {job.lastRun.status}
                             </Badge>
                             <Text size="xs" c="dimmed">{dayjs(job.lastRun.started_at).fromNow()}</Text>
@@ -607,8 +608,8 @@ export default function AdminJobsPage() {
                       <Text size="sm">{dayjs(run.started_at).format('MMM D, HH:mm:ss')}</Text>
                       <Text size="xs" c="dimmed">{dayjs(run.started_at).fromNow()}</Text>
                     </Table.Td>
-                    <Table.Td><Badge size="sm" variant="outline">{run.trigger_source}</Badge></Table.Td>
-                    <Table.Td><Badge size="sm" color={statusColor(run.status)}>{run.status}</Badge></Table.Td>
+                    <Table.Td><Badge style={BADGE_TEXT_TRANSFORM} size="sm" variant="outline">{run.trigger_source}</Badge></Table.Td>
+                    <Table.Td><Badge style={BADGE_TEXT_TRANSFORM} size="sm" color={statusColor(run.status)}>{run.status}</Badge></Table.Td>
                     <Table.Td><Text size="sm">{formatDuration(run.duration_ms)}</Text></Table.Td>
                     <Table.Td>
                       <Text size="xs" c="red" lineClamp={1} maw={220}>{run.error ?? ''}</Text>
@@ -720,8 +721,8 @@ export default function AdminJobsPage() {
         {selectedRun && (
           <Stack gap="sm">
             <Group>
-              <Badge color={statusColor(selectedRun.status)}>{selectedRun.status}</Badge>
-              <Badge variant="outline">{selectedRun.trigger_source}</Badge>
+              <Badge style={BADGE_TEXT_TRANSFORM} color={statusColor(selectedRun.status)}>{selectedRun.status}</Badge>
+              <Badge style={BADGE_TEXT_TRANSFORM} variant="outline">{selectedRun.trigger_source}</Badge>
               {selectedRun.hostname && <Text size="xs" c="dimmed">{selectedRun.hostname}</Text>}
             </Group>
             <Text size="sm">

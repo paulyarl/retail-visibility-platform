@@ -1,0 +1,5 @@
+apps\web\src\app\(platform)\settings\admin\tenants\page.tsx
+  WARN 74 :233 default palette instead of theme tokens: 19 distinct palette classes (border-neutral-100 bg-neutral-100 text-neutral-50… | fix: Extend the Tailwind theme with the Hallmark tokens and use those names
+apps\web\src\app\(platform)\settings\admin\users\page.tsx
+  WARN 74 :353 default palette instead of theme tokens: 65 distinct palette classes (bg-gray-100 bg-gray-700 divide-gray-200 divide-gr…
+sloplint: 0 FAIL, 2 WARN across 3 file(s).

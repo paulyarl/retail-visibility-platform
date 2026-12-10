@@ -376,6 +376,9 @@ function AdminTenantsPageContent() {
 
   // Admin filtering state, backed by the URL so refresh and share preserve the operator view
   const searchQuery = searchParams.get('q') || '';
+  const [searchInput, setSearchInput] = useState(searchQuery);
+  const lastSubmittedSearch = useRef<string | null>(null);
+  const previousSearchQuery = useRef(searchQuery);
   const subscriptionFilter = readFilter(searchParams.get('subscription'), SUBSCRIPTION_STATUSES.map(s => s.value));
   const locationFilter = readFilter(searchParams.get('location'), LOCATION_STATUSES.map(s => s.value));
   const organizationFilter = readFilter(searchParams.get('organization'), ['chain', 'standalone'] as const);
@@ -405,7 +408,7 @@ function AdminTenantsPageContent() {
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }, [pathname, router]);
 
-  const updateFilter = (key: string, value: string) => {
+  const updateFilter = useCallback((key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
     if (!value || value === 'all') {
       params.delete(key);
@@ -414,7 +417,23 @@ function AdminTenantsPageContent() {
     }
     params.delete('page');
     replaceQuery(params);
-  };
+  }, [replaceQuery, searchParams]);
+
+  useEffect(() => {
+    if (previousSearchQuery.current === searchQuery) return;
+    const changedByDebounce = searchQuery === lastSubmittedSearch.current;
+    previousSearchQuery.current = searchQuery;
+    if (!changedByDebounce) setSearchInput(searchQuery);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    if (searchInput === searchQuery) return;
+    const timeout = window.setTimeout(() => {
+      lastSubmittedSearch.current = searchInput;
+      updateFilter('q', searchInput);
+    }, 350);
+    return () => window.clearTimeout(timeout);
+  }, [searchInput, searchQuery, updateFilter]);
 
   const updatePage = (page: number) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -518,15 +537,15 @@ function AdminTenantsPageContent() {
               )}
             </div>
 
-            <div className="grid gap-3 lg:grid-cols-[minmax(16rem,1.5fr)_repeat(4,minmax(10rem,1fr))]">
-              <div>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-[minmax(16rem,1.5fr)_repeat(4,minmax(10rem,1fr))]">
+              <div className="col-span-2 lg:col-span-1">
                 <label htmlFor="tenant-search" className="sr-only">Search tenants</label>
                 <input
                   id="tenant-search"
                   type="search"
                   placeholder="Search tenants by name, ID, city, or organization..."
-                  value={searchQuery}
-                  onChange={(e) => updateFilter('q', e.target.value)}
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
                   className={filterControlClass}
                 />
               </div>
@@ -599,9 +618,17 @@ function AdminTenantsPageContent() {
             <div className="flex items-center justify-between gap-3">
               <CardTitle className="text-base">
                 Platform Tenants
-                <span className="ml-2 text-sm font-normal text-neutral-600">
-                  ({filteredTenants.length} filtered)
-                </span>
+                {loading ? (
+                  <span
+                    className="ml-2 inline-block h-4 w-16 rounded bg-neutral-100 animate-pulse motion-reduce:animate-none"
+                    role="status"
+                    aria-label="Loading tenant count"
+                  />
+                ) : (
+                  <span className="ml-2 text-sm font-normal text-neutral-600">
+                    ({filteredTenants.length} filtered)
+                  </span>
+                )}
               </CardTitle>
               <button
                 type="button"
@@ -658,14 +685,9 @@ function AdminTenantsPageContent() {
                           return (
                             <tr
                               key={tenant.id}
-                              role="button"
-                              tabIndex={0}
-                              aria-label={`View details for ${tenant.name}`}
-                              className="cursor-pointer border-b border-neutral-100 transition-colors last:border-b-0 hover:bg-blue-50/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-600 active:bg-blue-100/60"
-                              onClick={() => setSelectedTenant(tenant)}
-                              onKeyDown={(e) => {
-                                if (e.key !== 'Enter' && e.key !== ' ') return;
-                                e.preventDefault();
+                              className="cursor-pointer border-b border-neutral-100 transition-colors last:border-b-0 hover:bg-blue-50/50 active:bg-blue-100/60"
+                              onClick={(e) => {
+                                if ((e.target as HTMLElement).closest('button,a')) return;
                                 setSelectedTenant(tenant);
                               }}
                             >
@@ -714,7 +736,14 @@ function AdminTenantsPageContent() {
                                 {formatDate(tenant.createdAt)}
                               </td>
                               <td className="px-3 py-3 text-right align-middle">
-                                <ChevronRight className="ml-auto h-4 w-4 text-neutral-400" aria-hidden="true" />
+                                <button
+                                  type="button"
+                                  aria-label={`View details for ${tenant.name}`}
+                                  onClick={() => setSelectedTenant(tenant)}
+                                  className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-blue-100 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-blue-200"
+                                >
+                                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                                </button>
                               </td>
                             </tr>
                           );

@@ -1,36 +1,65 @@
-# Slice 5 — Admin console — state at handoff
+# Slice 5 — Admin console — completed state
 
-## Done (commit e0ab358dc, on staging)
-- Admin tenants index surgical pass: emoji stripped from all status/tier/filter
-  badges and labels, ID values mono, rows keyboard-accessible (role=link, tabIndex,
-  Enter), focus-visible ring, transition-all scoped. sloplint: 0 FAIL.
-  REFLEX (:active/:disabled) waived — Mantine Buttons carry library states;
-  WARN 74 palette deferred to rollout slice per spec.
+## Completed structural core
+- `settings/admin/tenants/page.tsx` converted from tenant cards to a dense
+  records table: name, mono ID, subscription tier, effective subscription
+  status, location status, organization, created, and a row-detail action.
+- Added `TenantDetailDrawer`: right-side `role="dialog"` panel with backdrop,
+  focus transfer, focus trap, Escape close, body scroll lock, tenant facts,
+  inherited-status explanation, and the six tenant action links.
+- Table loading is now ruled skeleton rows (`animate-pulse
+  motion-reduce:animate-none`); loading counts are skeletons rather than fake
+  zeroes.
+- Filters and pagination are URL-backed (`q`, `organization`, `subscription`,
+  `tier`, `location`, `page`). Search input is debounced before
+  `router.replace`, avoiding one authenticated navigation per keystroke.
+- Mobile filter layout is two-up; the table remains horizontally scrollable
+  inside its own container.
+- Users rollout proof: skeleton stats/table rows, no loading-time `0 of 0` or
+  zero-valued filter counts, sentence-case untracked table headers, solid blue
+  identity surface, focus-visible controls, scoped transitions.
+- Jobs rollout proof: skeleton metrics/table rows, compact copy-safe meta
+  separators, focus-visible controls, and Mantine badges forced away from the
+  library's uppercase transform.
 
-## Before-captures banked
-- .hallmark/staging-verify/stg-settings-admin-{tenants,users,jobs}-desktop.png
+## Preserved wiring and copy
+- Tenant data still comes from `platformHomeService.getTenants()`; Refresh
+  reuses the same loader.
+- `getEffectiveSubscriptionStatus` / `getSubscriptionTier` organization
+  inheritance logic is unchanged.
+- Existing filter semantics, pagination size, tenant action destinations,
+  modal/action wiring on users/jobs, and operational copy are preserved.
+- The only intentional wording change remains the sloplint-required punctuation
+  cleanup in jobs copy from the prior pass.
+- Palette-token WARN 74 remains deferred to the rollout slice per spec.
 
-## Remaining structural work (the actual slice core)
-1. Dense table conversion — tenants index is a card list; spec requires
-   "tables before cards for records". Columns: name, mono ID, tier, effective
-   subscription status, location status, org, created. Preserve all filter
-   wiring, pagination, inheritance logic (getEffectiveSubscriptionStatus /
-   getSubscriptionTier are load-bearing).
-2. Detail drawer pattern — row click currently does window.location.href to
-   /tenants?id=X (full reload). Spec wants a detail drawer pattern; the CRM
-   inquiry detail page (/settings/admin/crm/inquiries/[inquiryId]) is the
-   style reference already in inventory.
-3. URL-backed filter state — filters currently useState-only, lost on refresh.
-4. Skeleton rows instead of Spinner (same fake-loading class as slice 4 fix).
-5. users/jobs indexes — same emoji/badge sweep likely needed; check before
-   captures for evidence.
-6. Admin shell: evaluate whether admin pages should adopt the vs-tenant-shell
-   rail treatment or keep platform chrome — spec says project's own shell
-   unless explicitly approved.
+## Verification evidence
+- `pnpm checkweb` — exit 0.
+- Static sloplint command:
+  `node /c/Users/pauly/.agents/skills/hallmark/scripts/sloplint.mjs <three admin pages> --genre modern-minimal --scope app`
+  result banked in `.hallmark/slice5-sloplint-after-final.json`:
+  0 FAIL, 0 REFLEX, 2 deferred WARN 74 palette-token findings.
+- Rendered interaction verification: `.hallmark/verify-slice5.mjs` against
+  `http://localhost:3000` passed with no page errors. Checks covered:
+  - tenants loaded with 20 visible rows / 74 total;
+  - typing `super` produced URL `?q=super` and 3 filtered rows;
+  - drawer opened with tenant title, focus inside the dialog, six action links,
+    and Escape close;
+  - phone table overflow is contained to the table scroller;
+  - users loaded 10 rows and no fake `0 of 0 users` state;
+  - jobs loaded 53 rows and sampled badges compute `text-transform: none`.
+- Captures banked in `.hallmark/staging-verify/`:
+  - `slice5-tenants-desktop.png`
+  - `slice5-tenants-url-filter-desktop.png`
+  - `slice5-tenant-drawer-desktop.png`
+  - `slice5-tenants-phone.png`
+  - `slice5-tenant-drawer-phone.png`
+  - `slice5-users-desktop.png` / `slice5-users-phone.png`
+  - `slice5-jobs-desktop.png` / `slice5-jobs-phone.png`
 
-## Verification infra notes
-- capture-staging.mjs now reverses MSYS drive-letter mangling internally;
-  still pass MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' for safety.
-- Session cookie: .hallmark/prd-session-cookie.txt — paste ONLY the __session
-  value (5-segment JWE), never the whole cookie jar. Expires ~daily.
-- capture-phone.mjs = 390px variant.
+## Remaining notes / out of scope
+- Captures expose pre-existing platform-shell mobile crowding in the tenant
+  switcher/breadcrumb area; not caused by this slice and not expanded into.
+- Users/jobs are rollout-proof sweeps, not full operational redesigns.
+- Dashboard hydration slowness, tenant CRM/onboarding redesign, and inquiry
+  activity-history metadata filtering remain adjacent open threads.

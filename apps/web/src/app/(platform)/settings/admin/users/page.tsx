@@ -49,6 +49,19 @@ function StatValue({ loading, value, className }: { loading: boolean; value: num
   return <p className={`text-2xl font-bold ${className}`}>{value}</p>;
 }
 
+function InlineCount({ loading, count }: { loading: boolean; count: number }) {
+  if (loading) {
+    return (
+      <span
+        className="inline-block h-3 w-6 rounded bg-gray-100 animate-pulse motion-reduce:animate-none dark:bg-gray-700"
+        aria-hidden="true"
+      />
+    );
+  }
+
+  return <>({count})</>;
+}
+
 function UserTableSkeletonRows() {
   const widths = ['w-36', 'w-24', 'w-24', 'w-20', 'w-16', 'w-16', 'w-28'];
 
@@ -385,9 +398,17 @@ export default function PlatformUserMaintenancePage() {
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
             Platform Users
           </h2>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-            {filteredUsers.length} of {users.length} users
-          </p>
+          {loading ? (
+            <div
+              className="mt-2 h-4 w-24 rounded bg-gray-100 animate-pulse motion-reduce:animate-none dark:bg-gray-700"
+              role="status"
+              aria-label="Loading user counts"
+            />
+          ) : (
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              {filteredUsers.length} of {users.length} users
+            </p>
+          )}
         </div>
         {canCreateUser ? (
           <Button
@@ -449,7 +470,7 @@ export default function PlatformUserMaintenancePage() {
                       : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700'
                   }`}
                 >
-                  {filter.label} ({filter.count})
+                  {filter.label} <InlineCount loading={loading} count={filter.count} />
                 </button>
               ))}
             </div>
@@ -479,7 +500,7 @@ export default function PlatformUserMaintenancePage() {
                       : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700'
                   }`}
                 >
-                  {filter.label} ({filter.count})
+                  {filter.label} <InlineCount loading={loading} count={filter.count} />
                 </button>
               ))}
             </div>

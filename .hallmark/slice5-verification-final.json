@@ -1,0 +1,42 @@
+{
+  "initialTenantState": {
+    "rows": 20,
+    "summary": "Showing 20 of 74 tenants",
+    "search": ""
+  },
+  "filteredTenantState": {
+    "url": "?q=super",
+    "input": "super",
+    "rows": 3
+  },
+  "drawerState": {
+    "title": "THE SUPER INTERNATIONAL FOOD MARKET",
+    "focusInside": true,
+    "actions": [
+      "Tenant Management",
+      "View Dashboard",
+      "Manage Payment Gateway",
+      "Manage Subscription",
+      "View Status",
+      "Manage Profile"
+    ]
+  },
+  "phoneTableState": {
+    "horizontalOverflow": true,
+    "rows": 20
+  },
+  "users": {
+    "rows": 10,
+    "fakeUserZero": false
+  },
+  "jobs": {
+    "rows": 53,
+    "badgeSample": [
+      { "text": "ok", "transform": "none" },
+      { "text": "success", "transform": "none" },
+      { "text": "ok", "transform": "none" }
+    ]
+  },
+  "pageErrors": [],
+  "failures": []
+}
