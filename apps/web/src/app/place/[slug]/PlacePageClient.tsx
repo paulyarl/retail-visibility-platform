@@ -8,6 +8,7 @@ import type { ReferrerShelf, SecondaryShelf } from '@/lib/place-shelves';
 
 import PlaceEntryEditorialLayout from './layouts/PlaceEntryEditorialLayout';
 import { GbpReviewsSection } from '@/components/gbp/GbpReviewsSection';
+import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicReviewsSection';
 import { GbpPostsSection } from '@/components/gbp/GbpPostsSection';
 import { GbpPhotoGallerySection } from '@/components/gbp/GbpPhotoGallerySection';
 import { PoweredByFooter } from '@/components/PoweredByFooter';
@@ -93,6 +94,11 @@ export default function PlacePageClient({
       />
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
         <GbpReviewsSection slug={slug} />
+        <CuratedPublicReviewsSection
+          slug={slug}
+          surface="place"
+          businessName={listing.businessName}
+        />
         <GbpPostsSection slug={slug} />
         <GbpPhotoGallerySection slug={slug} />
       </div>

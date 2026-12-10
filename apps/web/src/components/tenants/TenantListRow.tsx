@@ -12,6 +12,7 @@ import { TenantActionsMenu } from './TenantActionsMenu';
 import {
   getTierBadgeClass,
   formatTierDisplay,
+  getTenantTierKey,
   getStatusDotClass,
   type TenantItem,
 } from './types';
@@ -46,6 +47,7 @@ export function TenantListRow({
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(tenant.name);
   const [saving, setSaving] = useState(false);
+  const tierKey = getTenantTierKey(tenant.subscriptionTier);
 
   const save = async () => {
     if (!value.trim() || value.trim() === tenant.name) {
@@ -146,13 +148,13 @@ export function TenantListRow({
 
       {/* Tier badge */}
       <td className="px-3 py-3 text-center align-middle">
-        {!editing && tenant.subscriptionTier && (
+        {!editing && (
           <span
             className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${getTierBadgeClass(
-              tenant.subscriptionTier,
+              tierKey,
             )}`}
           >
-            {formatTierDisplay(tenant.subscriptionTier)}
+            {formatTierDisplay(tierKey)}
           </span>
         )}
       </td>

@@ -61,7 +61,20 @@ function check(condition, message) {
 
 const page = await newPage(1440, 900);
 await go(page, '/tenants');
-await page.waitForSelector('tbody tr button[aria-label="More actions"]', { timeout: 45000 });
+try {
+  await page.waitForSelector('tbody tr button[aria-label="More actions"]', { timeout: 45000 });
+} catch (error) {
+  const debugState = await page.evaluate(() => ({
+    url: window.location.href,
+    title: document.title,
+    rows: document.querySelectorAll('tbody tr').length,
+    actions: document.querySelectorAll('tbody tr button[aria-label="More actions"]').length,
+    body: document.body.innerText.slice(0, 1000),
+  })).catch((evalError) => ({ evalError: evalError.message }));
+  console.error('initial tenants wait failed', JSON.stringify(debugState, null, 2));
+  await page.screenshot({ path: join(out, 'slice5b-initial-wait-failure.png') }).catch(() => {});
+  throw error;
+}
 await new Promise((r) => setTimeout(r, 1000));
 await page.screenshot({ path: join(out, 'slice5b-tenants-desktop.png') });
 

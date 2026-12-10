@@ -10,11 +10,10 @@ import { Alert, Text } from '@mantine/core';
  * action — the hero and About-section buttons are the page's claim
  * CTAs.
  *
- * The shelf line is incentive copy only — it never renders the seed's
- * secondary categories. Per the claim gate (multi-category shelf
- * placement spec §3.7), secondaries do not render publicly until the
- * listing is claimed; the promise of multi-shelf placement is the
- * claim incentive itself.
+ * Category shelves are not claim-gated: defensible secondary shelves may
+ * already be public before claim. The claim benefit is owner verification
+ * and control — confirming, correcting, or removing weak shelves — not
+ * unlocking category placement.
  */
 export interface UnclaimedDirectoryBannerProps {
   businessName: string;

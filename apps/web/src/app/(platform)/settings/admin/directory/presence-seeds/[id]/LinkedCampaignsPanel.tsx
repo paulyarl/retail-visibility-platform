@@ -46,6 +46,7 @@ const ALL_PROJECTION_FIELDS = [
   { key: 'originRegion', label: 'Origin region → keywords' },
   { key: 'neighborhood', label: 'Neighborhood → keywords' },
   { key: 'directoryProfile', label: 'Directory profile (provenance only)' },
+  { key: 'curatedReviews', label: 'Curated public reviews' },
 ];
 
 interface Props {

@@ -48,6 +48,7 @@ import { StoreInfoSection, StoreAboutSection } from '@/components/storefront/sec
 import { FAQSection } from '@/components/storefront/sections/FAQSection';
 import { InquirySection } from '@/components/storefront/sections/InquirySection';
 import { ReviewsSection } from '@/components/storefront/sections/ReviewsSection';
+import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicReviewsSection';
 import { ServiceSection } from '@/components/storefront/sections/ServiceSection';
 import { DigitalSection } from '@/components/storefront/sections/DigitalSection';
 import { HybridSection } from '@/components/storefront/sections/HybridSection';
@@ -671,6 +672,16 @@ export default function StorefrontClientWrapper({
         <ReviewsSection
           tenantId={tenantId}
           layoutVariant="classic"
+        />
+      )}
+
+      {/* Analyst-curated verbatim third-party reviews (projected; tenant id
+          resolves via the public-reviews endpoint's id→slug resolution) */}
+      {!storefrontStatus.shouldShowPanel && tenantId && (
+        <CuratedPublicReviewsSection
+          slug={tenantId}
+          surface="storefront"
+          businessName={businessName}
         />
       )}
 

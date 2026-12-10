@@ -58,8 +58,9 @@ describe('/place/about connect ladder', () => {
     expect(html).toContain('no stock-status claim');
   });
 
-  it('carries the category-shelf claim incentive', () => {
-    expect(html).toContain('every matching category shelf');
+  it('frames category shelves as owner control rather than a placement unlock', () => {
+    expect(html).toContain('secondary shelves already assigned');
+    expect(html).toContain('confirm, correct, or remove');
     expect(html).toContain('primary and secondary categories');
   });
 });

@@ -38,6 +38,7 @@ import { resolveOutputSchema } from '../validators/market-analysis.schema';
 import { BUSINESS_ANALYSIS_SCHEMA_NAME, normalizeBusinessAnalysisPayload } from '../validators/business-analysis.schema';
 import { WEBSITE_POSITIONING_SCHEMA_NAME } from '../validators/website-positioning.schema';
 import { ENGAGEMENT_BRIEF_SCHEMA_NAME } from '../validators/engagement-brief.schema';
+import { CURATED_REVIEW_SELECTION_SCHEMA_NAME } from '../validators/curated-review-selection.schema';
 import { discoveryContextSchema, type DiscoveryContext } from '../validators/intelligence-discovery.schema';
 import { isStubBusinessAnalysisAudit } from '../lib/marketing-audits';
 
@@ -315,6 +316,48 @@ export class MarketingExecutionService extends BaseService {
               executionId: execution.id,
               campaignId: input.campaignId,
               schemaName: outputSchemaName,
+            });
+          }
+        }
+
+        // Curated Public Reviews — post-run hook for the
+        // curated_review_selection schema (mirror of the post-import hook in
+        // importExternalResult). A completed internal run of
+        // mpt-curated-review-selection validates its output, then persists
+        // selected_reviews to curated_public_reviews with execution lineage.
+        // Best-effort — the execution stays 'completed' even if persist fails.
+        if (outputSchemaName === CURATED_REVIEW_SELECTION_SCHEMA_NAME) {
+          try {
+            const resolved = resolveOutputSchema(outputSchemaName);
+            let parsedJson: any | null = null;
+            for (const candidate of extractJsonCandidates(result.content)) {
+              try {
+                const candidateJson = JSON.parse(stripLlmJsonArtifacts(candidate));
+                if (resolved?.validator.safeParse(candidateJson).success) {
+                  parsedJson = candidateJson;
+                  break;
+                }
+              } catch {
+                continue;
+              }
+            }
+            if (!parsedJson) {
+              throw new Error(`Execution output does not match the "${outputSchemaName}" output schema`);
+            }
+            const { default: curatedReviewsService } =
+              await import('./CuratedPublicReviewsService.js');
+            const persistResult = await curatedReviewsService
+              .persistFromSelection(input.campaignId, parsedJson, execution.id, ctx);
+            logger.info('Curated review selection persisted from execution', ctx, {
+              campaignId: input.campaignId,
+              executionId: execution.id,
+              ...persistResult,
+            });
+          } catch (curateErr) {
+            logger.error('Curated review selection persist failed (best-effort)', ctx, {
+              error: (curateErr as Error).message,
+              campaignId: input.campaignId,
+              executionId: execution.id,
             });
           }
         }

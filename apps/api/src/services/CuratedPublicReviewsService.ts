@@ -430,6 +430,50 @@ class CuratedPublicReviewsService extends BaseService {
   }
 
   /**
+   * Execution-import processing lane — persist a validated
+   * `curated_review_selection` output produced by the
+   * `mpt-curated-review-selection` prompt (internal run or external import).
+   * The execution row is the lineage anchor: every persisted review carries
+   * `source_execution_id` back to it.
+   *
+   * Best-effort contract — callers (post-import/post-run hooks) wrap this in
+   * try/catch so a persist failure never fails the execution import.
+   */
+  async persistFromSelection(
+    campaignId: string,
+    parsedJson: any,
+    executionId: string,
+    ctx?: RequestCtx,
+  ): Promise<{ inserted: number; skipped: number }> {
+    const selected = Array.isArray(parsedJson?.selected_reviews) ? parsedJson.selected_reviews : [];
+    if (selected.length === 0) return { inserted: 0, skipped: 0 };
+
+    const result = await this.persist(campaignId, {
+      surfaces: Array.isArray(parsedJson?.surfaces) ? parsedJson.surfaces : undefined,
+      reviews: selected.map((r: any, i: number) => ({
+        platform: r.platform,
+        authorName: r.author ?? null,
+        rating: r.rating ?? null,
+        reviewText: r.text,
+        reviewDate: r.date ?? null,
+        ownerResponse: r.owner_response ?? null,
+        // The selection prompt curates already-collected evidence — mark the
+        // lineage as review_intake-derived unless the row cites an audit.
+        sourceKind: 'review_intake' as const,
+        sourceUrl: r.source_url ?? null,
+        sourceExecutionId: executionId,
+        accessedAt: null,
+        displayOrder: r.display_order ?? i,
+      })),
+    }, ctx);
+
+    logger.info('CuratedPublicReviewsService.persistFromSelection', ctx, {
+      campaignId, executionId, inserted: result.inserted, skipped: result.skipped,
+    });
+    return { inserted: result.inserted, skipped: result.skipped };
+  }
+
+  /**
    * §4.2 — summary provenance row on the seed so getSeedDetail / the
    * provenance ledger stays consistent with every other projected field.
    */
@@ -485,7 +529,7 @@ class CuratedPublicReviewsService extends BaseService {
     const rows = await prisma.$queryRaw<any[]>`
       SELECT * FROM curated_public_reviews
       WHERE campaign_id = ${campaignId}
-      ORDER BY display_order ASC, review_date DESC NULLS LAST, created_at ASC
+      ORDER BY display_order ASC, review_date DESC NULLS LAST, curated_at ASC
     `;
     return rows.map(rowToCurated);
   }
@@ -494,7 +538,7 @@ class CuratedPublicReviewsService extends BaseService {
     const rows = await prisma.$queryRaw<any[]>`
       SELECT * FROM curated_public_reviews
       WHERE seed_id = ${seedId}
-      ORDER BY display_order ASC, review_date DESC NULLS LAST, created_at ASC
+      ORDER BY display_order ASC, review_date DESC NULLS LAST, curated_at ASC
     `;
     return rows.map(rowToCurated);
   }
@@ -591,7 +635,7 @@ class CuratedPublicReviewsService extends BaseService {
             AND show_on_public = true
             AND ${surface} = ANY(surfaces)
             AND platform <> 'google'
-          ORDER BY display_order ASC, review_date DESC NULLS LAST, created_at ASC
+          ORDER BY display_order ASC, review_date DESC NULLS LAST, curated_at ASC
           LIMIT ${limit}
         `
       : await prisma.$queryRaw<any[]>`
@@ -599,7 +643,7 @@ class CuratedPublicReviewsService extends BaseService {
           WHERE tenant_id = ${tenantId}
             AND show_on_public = true
             AND ${surface} = ANY(surfaces)
-          ORDER BY display_order ASC, review_date DESC NULLS LAST, created_at ASC
+          ORDER BY display_order ASC, review_date DESC NULLS LAST, curated_at ASC
           LIMIT ${limit}
         `;
     return rows.map((r) => ({

@@ -16,6 +16,7 @@ import {
 } from './layouts';
 import PublicBotWidget from '@/components/bot/PublicBotWidget';
 import { GbpReviewsSection } from '@/components/gbp/GbpReviewsSection';
+import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicReviewsSection';
 import { GbpPostsSection } from '@/components/gbp/GbpPostsSection';
 import PlacePostsSection from '@/components/directory/PlacePostsSection';
 import { GbpPhotoGallerySection } from '@/components/gbp/GbpPhotoGallerySection';
@@ -345,6 +346,11 @@ export default function StoreDetailClient({
               </div>
             )}
             <GbpReviewsSection slug={identifier} />
+            <CuratedPublicReviewsSection
+              slug={identifier}
+              surface="directory"
+              businessName={listing.businessName}
+            />
             <GbpPostsSection slug={identifier} />
             <PlacePostsSection tenantId={listing.tenantId} />
             <GbpPhotoGallerySection slug={identifier} />
@@ -382,6 +388,11 @@ export default function StoreDetailClient({
               </div>
             )}
             <GbpReviewsSection slug={identifier} />
+            <CuratedPublicReviewsSection
+              slug={identifier}
+              surface="directory"
+              businessName={listing.businessName}
+            />
             <GbpPostsSection slug={identifier} />
             <PlacePostsSection tenantId={listing.tenantId} />
             <GbpPhotoGallerySection slug={identifier} />
@@ -419,6 +430,11 @@ export default function StoreDetailClient({
               </div>
             )}
             <GbpReviewsSection slug={identifier} />
+            <CuratedPublicReviewsSection
+              slug={identifier}
+              surface="directory"
+              businessName={listing.businessName}
+            />
             <GbpPostsSection slug={identifier} />
             <PlacePostsSection tenantId={listing.tenantId} />
             <GbpPhotoGallerySection slug={identifier} />
@@ -457,6 +473,11 @@ export default function StoreDetailClient({
               </div>
             )}
             <GbpReviewsSection slug={identifier} />
+            <CuratedPublicReviewsSection
+              slug={identifier}
+              surface="directory"
+              businessName={listing.businessName}
+            />
             <GbpPostsSection slug={identifier} />
             <PlacePostsSection tenantId={listing.tenantId} />
             <GbpPhotoGallerySection slug={identifier} />

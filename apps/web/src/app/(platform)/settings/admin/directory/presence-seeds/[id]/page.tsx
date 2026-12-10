@@ -67,6 +67,7 @@ import DirectoryCategorySelectorAdapter from '@/components/directory/DirectoryCa
 import SlugPatternSelector from '@/components/tenants/SlugPatternSelector';
 import { Modal } from '@/components/ui/Modal';
 import LinkedCampaignsPanel from './LinkedCampaignsPanel';
+import CuratedSeedReviewsPanel from './CuratedSeedReviewsPanel';
 import ClaimQrDesignerModal from './ClaimQrDesignerModal';
 import ReportQrDesignerModal from './ReportQrDesignerModal';
 import TrafficEngagementPanel from './TrafficEngagementPanel';
@@ -4260,6 +4261,10 @@ function PresenceSeedDetailClient() {
         seedBusinessName={listing?.business_name}
         autoSyncCampaignId={syncCampaignId}
       />
+
+      {/* Curated Public Reviews — projected verbatim reviews from linked
+          campaigns (CURATED_PUBLIC_REVIEWS_PROJECTION_SPEC §8). */}
+      <CuratedSeedReviewsPanel seedId={seedId} />
 
       {/* Edit panel — a modal: the full form is too tall to render inline
           below the page's sections. */}

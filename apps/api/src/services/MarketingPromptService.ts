@@ -1595,6 +1595,33 @@ export class MarketingPromptService extends BaseService {
         }
       }
 
+      // Curated Public Reviews — post-import hook for the
+      // curated_review_selection schema (CURATED_PUBLIC_REVIEWS_PROJECTION
+      // spec). A validated selection import persists selected_reviews to
+      // curated_public_reviews with execution + campaign provenance; the
+      // same selection output drives the projection whether it arrives via
+      // an internal run (executeSingle hook) or the copy-paste bridge here.
+      // Best-effort — a persist failure never fails the import.
+      if (schemaName === 'curated_review_selection') {
+        try {
+          const { default: curatedReviewsService } =
+            await import('./CuratedPublicReviewsService.js');
+          const persistResult = await curatedReviewsService
+            .persistFromSelection(input.campaignId, parsedJson, executionId, ctx);
+          logger.info('Curated review selection persisted from import', ctx, {
+            campaignId: input.campaignId,
+            executionId,
+            ...persistResult,
+          });
+        } catch (curateErr) {
+          logger.error('Curated review selection persist failed (best-effort)', ctx, {
+            error: (curateErr as Error).message,
+            campaignId: input.campaignId,
+            executionId,
+          });
+        }
+      }
+
       return { ...result, enrichmentApplied, draftProfile, draftProfileError };
     } catch (error) {
       if (error instanceof ScopeMismatchError) {

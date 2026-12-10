@@ -39,6 +39,7 @@ import CityOverviewSection from '@/components/marketing-ops/CityOverviewSection'
 import BusinessContactCard from '@/components/marketing-ops/BusinessContactCard';
 import OutreachFollowUpCard from '@/components/marketing-ops/OutreachFollowUpCard';
 import ReviewResponsePipelineCard from '@/components/marketing-ops/ReviewResponsePipelineCard';
+import CuratedPublicReviewsPanel from '@/components/marketing-ops/CuratedPublicReviewsPanel';
 import CascadePanel from '@/components/marketing-ops/CascadePanel';
 import ChannelReadinessWidget from '@/components/marketing-ops/ChannelReadinessWidget';
 import RepairTrackPanel from '@/components/marketing-ops/RepairTrackPanel';
@@ -1804,6 +1805,15 @@ export default function CampaignDetailClient({
                     with staged progression (Google → Yelp → Facebook) and follow-up gating. */}
                 {campaign.scope === 'business' && (
                   <ReviewResponsePipelineCard campaignId={campaign.id} onRefresh={fetchCampaign} />
+                )}
+                {/* Curated Public Reviews — analyst/AI curation of verbatim
+                    third-party reviews projected onto the linked seed's place,
+                    directory, and storefront surfaces. */}
+                {campaign.scope === 'business' && (
+                  <CuratedPublicReviewsPanel
+                    campaignId={campaign.id}
+                    onNotice={(text, tone) => setModalNotice({ text, tone })}
+                  />
                 )}
                 {/* Deliverable Construction link — visible once the campaign is paid.
                     Opens the post-payment workspace: owner voice calibration, batch

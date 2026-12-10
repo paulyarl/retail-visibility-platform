@@ -1,0 +1,106 @@
+{
+  "summary": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 0,
+    "dismissed": 2,
+    "notes": 8,
+    "files": 2,
+    "render": "ran"
+  },
+  "findings": [
+    {
+      "gate": "59",
+      "grade": "DISMISSED",
+      "tier": "reflex",
+      "file": "http://localhost:3000/place/about",
+      "line": 1,
+      "evidence": "[1440px] 10 sections",
+      "fix": "Six to nine sections a page, hero and footer included; merge or cut"
+    },
+    {
+      "gate": "74",
+      "grade": "DISMISSED",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\place\\about\\PlaceAboutClient.tsx",
+      "line": 310,
+      "evidence": "default palette instead of theme tokens: 36 distinct palette classes (bg-neutral-50 bg-neutral-950 text-neutral-900 tex…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "19",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\place\\about\\PlaceAboutClient.tsx",
+      "line": 139,
+      "evidence": "dash \"—\" in copy",
+      "fix": "A comma, a colon, a full stop or parentheses; never a dash"
+    },
+    {
+      "gate": "19",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\place\\about\\PlaceAboutClient.tsx",
+      "line": 206,
+      "evidence": "buzzword \"unlocks\"",
+      "fix": "Say what the product does, in its own nouns"
+    },
+    {
+      "gate": "19",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\place\\about\\PlaceAboutClient.tsx",
+      "line": 462,
+      "evidence": "buzzword \"unlock\"",
+      "fix": "Say what the product does, in its own nouns"
+    },
+    {
+      "gate": "19",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\place\\about\\PlaceAboutClient.tsx",
+      "line": 568,
+      "evidence": "template line: \"No credit card required\"",
+      "fix": "Say what the product does, in its own nouns"
+    },
+    {
+      "gate": "58",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\place\\about\\PlaceAboutClient.tsx",
+      "line": 127,
+      "evidence": "h1 runs 8 words (\"Make your physical shelves visible to l…\")",
+      "fix": "Seven words or fewer, 50 characters or fewer"
+    },
+    {
+      "gate": "58",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\place\\about\\PlaceAboutClient.tsx",
+      "line": 132,
+      "evidence": "hero paragraph runs 33 words",
+      "fix": "One sentence, twelve words or fewer"
+    },
+    {
+      "gate": "58",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "http://localhost:3000/place/about",
+      "line": 1,
+      "evidence": "[1440px] 297 words on one screen (from y=4900)",
+      "fix": "One idea per screen: cut to about 80 words, make the section an object"
+    },
+    {
+      "gate": "58",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "http://localhost:3000/place/about",
+      "line": 1,
+      "evidence": "[1440px] hero carries 3 text blocks before its actions",
+      "fix": "Headline, one sentence, actions; delete the rest"
+    }
+  ]
+}

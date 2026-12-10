@@ -3614,6 +3614,53 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     const data = result.data?.data ?? result.data;
     return data?.result ?? data;
   }
+
+  // ─── Curated Public Reviews (CURATED_PUBLIC_REVIEWS_PROJECTION_SPEC) ────
+  // The campaign-side panel (MarketingOpsService) curates + persists; these
+  // seed-side endpoints power the compact projected-reviews list on the Seed
+  // Detail page — toggle visibility/surfaces and remove projections.
+
+  async listCuratedReviewsForSeed(seedId: string): Promise<any[]> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(seedId)}/curated-reviews`,
+      { method: 'GET' },
+      undefined,
+      0,
+    );
+    if (!result.success) return [];
+    const data = result.data?.data ?? result.data;
+    return Array.isArray(data) ? data : (data?.reviews ?? []);
+  }
+
+  async updateCuratedReview(
+    reviewId: string,
+    patch: { showOnPublic?: boolean; surfaces?: string[]; displayOrder?: number },
+  ): Promise<any> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/curated-reviews/${encodeURIComponent(reviewId)}`,
+      { method: 'PATCH', body: JSON.stringify(patch) },
+      undefined,
+      0,
+    );
+    if (!result.success) {
+      const errorMessage = typeof result.error === 'string' ? result.error : result.error?.message;
+      throw new Error(errorMessage || 'curated_review_update_failed');
+    }
+    return result.data?.data ?? result.data;
+  }
+
+  async deleteCuratedReview(reviewId: string): Promise<void> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/curated-reviews/${encodeURIComponent(reviewId)}`,
+      { method: 'DELETE' },
+      undefined,
+      0,
+    );
+    if (!result.success) {
+      const errorMessage = typeof result.error === 'string' ? result.error : result.error?.message;
+      throw new Error(errorMessage || 'curated_review_delete_failed');
+    }
+  }
 }
 
 export interface DirectorySeedCampaignLink {

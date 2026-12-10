@@ -1,3 +1,4 @@
+import { DEFAULT_TIER } from '@/lib/tiers/tier-defaults';
 import type { TenantCreationData } from './CreateTenantModal';
 
 // ─── Layout Variants ───────────────────────────────────────────────
@@ -124,6 +125,10 @@ export const TENANT_TIER_DISPLAY_NAMES: Record<string, string> = {
   chain_professional: 'Chain Professional',
   chain_enterprise: 'Chain Enterprise',
 };
+
+export function getTenantTierKey(tierKey?: string): string {
+  return tierKey || DEFAULT_TIER;
+}
 
 export function getTierBadgeClass(tierKey?: string): string {
   if (!tierKey) return TIER_BADGE_CLASSES.default;

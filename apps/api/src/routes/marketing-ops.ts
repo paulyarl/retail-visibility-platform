@@ -7648,6 +7648,51 @@ router.get('/campaigns/:campaignId/curated-reviews', async (req: any, res: Respo
   }
 });
 
+// Render the mpt-curated-review-selection prompt with candidate_reviews
+// assembled server-side — the AI curation lane (CURATED_PUBLIC_REVIEWS
+// spec §3.2). The admin UI uses this for both execution paths:
+//   - internal: POST /prompts/executions with variables_used={candidate_reviews}
+//     → post-run hook in executeSingle() persists the selection;
+//   - external: copy rendered prompt → paste output → POST /prompts/executions/external
+//     → post-import hook in importExternalResult() persists the selection.
+const CURATED_SELECTION_TEMPLATE_ID = 'mpt-curated-review-selection';
+router.get('/campaigns/:campaignId/curated-reviews/render-prompt', async (req: any, res: Response) => {
+  try {
+    const candidates = await CuratedPublicReviewsService.listCandidates(req.params.campaignId, getCtx(req));
+    const candidateReviews = JSON.stringify(
+      (candidates.candidates ?? []).map((c: any, i: number) => ({
+        index: i,
+        platform: c.platform,
+        author: c.authorName ?? null,
+        rating: c.rating ?? null,
+        text: c.reviewText,
+        date: c.reviewDate ?? null,
+        owner_response: c.ownerResponse ?? null,
+        source_url: c.sourceUrl ?? null,
+        already_persisted: c.alreadyPersisted ?? false,
+      })),
+      null,
+      2,
+    );
+    const rendered = await MarketingExecutionService.renderPrompt({
+      templateId: CURATED_SELECTION_TEMPLATE_ID,
+      campaignId: req.params.campaignId,
+      variables: { candidate_reviews: candidateReviews },
+    }, getCtx(req));
+    res.json({
+      success: true,
+      data: {
+        rendered_prompt: rendered,
+        template_id: CURATED_SELECTION_TEMPLATE_ID,
+        candidate_reviews: candidateReviews,
+        candidate_count: (candidates.candidates ?? []).length,
+      },
+    });
+  } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
 // ─── Recovery Management Admin Endpoints ──────────────────────────────────
 // Sprint 4 — Recovery Management Engine.
 // All routes are admin-authed (mounted at /api/admin/marketing-ops).

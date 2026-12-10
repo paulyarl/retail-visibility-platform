@@ -12,7 +12,7 @@ import {
   canRenameTenant,
 } from '@/lib/auth/access-control';
 import type { TenantCreationData } from './CreateTenantModal';
-import { TENANT_TIER_DISPLAY_NAMES } from './types';
+import { TENANT_TIER_DISPLAY_NAMES, getTenantTierKey } from './types';
 import type {
   TenantsData,
   TenantItem,
@@ -182,7 +182,7 @@ export function useTenantsData(
           (t.locationStatus || 'active') === statusFilter);
       const matchesTier =
         tierFilter === 'all' ||
-        (t.subscriptionTier || 'directory_presence') === tierFilter;
+        getTenantTierKey(t.subscriptionTier) === tierFilter;
 
       return matchesSearch && matchesChain && matchesStatus && matchesTier;
     });
@@ -223,7 +223,7 @@ export function useTenantsData(
 
   const availableTiers = useMemo(() => {
     const present = new Set(
-      tenants.map((tenant) => tenant.subscriptionTier || 'directory_presence'),
+      tenants.map((tenant) => getTenantTierKey(tenant.subscriptionTier)),
     );
     const orderedKnownTiers = Object.keys(TENANT_TIER_DISPLAY_NAMES).filter((tier) =>
       present.has(tier),

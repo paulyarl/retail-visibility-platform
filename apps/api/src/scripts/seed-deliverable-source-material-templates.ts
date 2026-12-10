@@ -30,9 +30,10 @@ import {
 import {
   DELIVERABLE_SOURCE_MATERIAL_SCHEMA_NAME,
   REVIEW_INTAKE_SCHEMA_NAME,
+  CURATED_REVIEW_SELECTION_SCHEMA_NAME,
 } from '../validators/market-analysis.schema';
 
-const SEED_VERSION_MARKER = '<!-- DELIVERABLE_SOURCE_MATERIAL_SEED_V14 -->';
+const SEED_VERSION_MARKER = '<!-- DELIVERABLE_SOURCE_MATERIAL_SEED_V15 -->';
 
 const RAW_JSON = { name: 'raw_json' };
 
@@ -73,6 +74,38 @@ RULES
   response text in owner_response.
 - testimonials: select reviews with sentiment = positive and a substantive quote
   (>= 12 words). Quote verbatim; never fabricate.
+- Return the JSON object only — no preamble, no markdown fences.
+
+${DELIVERABLE_SOURCE_MATERIAL_TONE_DIRECTIVE}`;
+
+const CURATED_REVIEW_SELECTION_BODY = `${SEED_VERSION_MARKER}
+You are curating verbatim public reviews for {{business_name}} — a {{category}}
+business in {{city}} — so the best of them can be projected onto the business's
+public pages (place page, directory listing, storefront).
+
+Candidate reviews (already collected via review intake, audits, or operator paste —
+each row has a candidate index):
+{{candidate_reviews}}
+
+TASK
+Select the reviews worth showing publicly and return them in display order.
+
+RULES
+- Preserve the review text VERBATIM — copy it character-for-character from the
+  candidate row. Do not paraphrase, correct, summarize, or invent reviews.
+- Select only candidates that have non-empty observed text. Never fabricate.
+- Prefer a spread of platforms when candidates exist across platforms — a page of
+  five Google reviews and nothing else looks thin. Do not force diversity by
+  picking weak reviews.
+- Prefer specific, substantive reviews (name a product, service, or detail) over
+  generic praise ("Great place!").
+- Exclude negative reviews (rating <= 2) and reviews whose text is mostly a
+  complaint, even when the rating is high.
+- Carry platform, author, rating, date, owner_response, and source_url through
+  from the candidate row — null when the candidate has no value. Do not guess.
+- display_order starts at 0 and increments in the order reviews should appear.
+- selection_reason: one short sentence the operator can read — never public.
+- A typical selection is 3-8 reviews; never select everything by default.
 - Return the JSON object only — no preamble, no markdown fences.
 
 ${DELIVERABLE_SOURCE_MATERIAL_TONE_DIRECTIVE}`;
@@ -480,6 +513,16 @@ const SEED_TEMPLATES: SeedTemplate[] = [
     body: REVIEW_INTAKE_BODY,
     variables: ['business_name', 'category', 'city', 'raw_reviews'],
     outputSchema: { name: REVIEW_INTAKE_SCHEMA_NAME },
+    isDefault: false,
+  },
+  {
+    id: 'mpt-curated-review-selection',
+    name: 'Seek: Curated Review Selection',
+    promptType: 'seek',
+    category: 'Deliverables',
+    body: CURATED_REVIEW_SELECTION_BODY,
+    variables: ['business_name', 'category', 'city', 'candidate_reviews'],
+    outputSchema: { name: CURATED_REVIEW_SELECTION_SCHEMA_NAME },
     isDefault: false,
   },
   {

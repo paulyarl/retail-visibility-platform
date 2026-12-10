@@ -893,7 +893,7 @@ export default function DirectoryClaimClient() {
                   <Alert color="teal" variant="light" icon={<IconTag size={16} />} w="100%">
                     <Stack gap="xs">
                       <Text size="sm" fw={500}>
-                        Your listing appears on {shelfCategories.length} category shelves
+                        Your confirmed listing appears on {shelfCategories.length} category shelves
                       </Text>
                       <Group gap="xs">
                         {shelfCategories.map((cat) => (
@@ -981,8 +981,9 @@ export default function DirectoryClaimClient() {
                   ))}
                 </Group>
                 <Text size="xs" c="dimmed" mt="xs">
-                  Once claimed, your listing will appear on {(summary?.secondaryCategories?.length ?? 0) + 1} category
+                  Your listing is already assigned to {(summary?.secondaryCategories?.length ?? 0) + 1} category
                   shelves: {[summary?.category, ...(summary?.secondaryCategories || [])].filter(Boolean).join(' · ')}.
+                  Claiming lets you confirm or correct them on the claimed directory surface.
                 </Text>
               </>
             )}

@@ -2457,6 +2457,48 @@ export interface ExternalExecutionResult {
   audit: any | null;
 }
 
+// ─── Curated Public Reviews (CURATED_PUBLIC_REVIEWS_PROJECTION_SPEC) ────
+
+export interface ReviewCandidate {
+  candidateKey: string;
+  platform: string;
+  authorName: string | null;
+  rating: number | null;
+  reviewText: string;
+  reviewDate: string | null;
+  ownerResponse: string | null;
+  sourceKind: 'review_intake' | 'audit_payload' | 'analyst_entry';
+  sourceUrl: string | null;
+  sourceExecutionId: string | null;
+  sourceAuditId: string | null;
+  accessedAt: string | null;
+  alreadyPersisted: boolean;
+}
+
+export interface CuratedReviewRow {
+  id: string;
+  tenantId: string;
+  seedId: string | null;
+  campaignId: string | null;
+  platform: string;
+  authorName: string | null;
+  rating: number | null;
+  reviewText: string;
+  reviewDate: string | null;
+  ownerResponse: string | null;
+  sourceKind: string;
+  sourceUrl: string | null;
+  sourceExecutionId: string | null;
+  sourceAuditId: string | null;
+  accessedAt: string;
+  contentHash: string;
+  displayOrder: number;
+  showOnPublic: boolean;
+  surfaces: string[];
+  curatedBy: string;
+  curatedAt: string;
+}
+
 export interface ExecutionUpdateInput {
   raw_output?: string;
   filtered_output?: string;
@@ -5119,6 +5161,96 @@ class MarketingOpsService extends AdminApiSingleton {
       throw new Error(typeof result.error === 'string' ? result.error : 'Failed to ingest review intake');
     }
     await this.invalidateCachePattern(`mkt-ops-source-material-${campaignId}`);
+    return result.data?.data ?? result.data;
+  }
+
+  // ─── Curated Public Reviews (CURATED_PUBLIC_REVIEWS_PROJECTION_SPEC) ────
+
+  async listReviewCandidates(campaignId: string): Promise<{
+    candidates: ReviewCandidate[];
+    linkedSeed: { seedId: string; tenantId: string; slug: string | null; publicUrl: string | null; status: string; isPublished: boolean } | null;
+    persistedCount: number;
+  }> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/campaigns/${campaignId}/review-candidates`,
+      { method: 'GET' },
+      `mkt-ops-review-candidates-${campaignId}`,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to fetch review candidates');
+    }
+    return result.data?.data ?? result.data;
+  }
+
+  async listCuratedReviews(campaignId: string): Promise<CuratedReviewRow[]> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/campaigns/${campaignId}/curated-reviews`,
+      { method: 'GET' },
+      `mkt-ops-curated-reviews-${campaignId}`,
+      0,
+    );
+    if (!result.success) return [];
+    const data = result.data?.data ?? result.data;
+    return Array.isArray(data) ? data : [];
+  }
+
+  async persistCuratedReviews(campaignId: string, input: {
+    seedId?: string;
+    tenantId?: string;
+    surfaces?: Array<'place' | 'directory' | 'storefront'>;
+    reviews: Array<{
+      platform: string;
+      authorName?: string | null;
+      rating?: number | null;
+      reviewText: string;
+      reviewDate?: string | null;
+      ownerResponse?: string | null;
+      sourceKind: 'review_intake' | 'audit_payload' | 'analyst_entry';
+      sourceUrl?: string | null;
+      sourceExecutionId?: string | null;
+      sourceAuditId?: string | null;
+      accessedAt?: string | null;
+      displayOrder?: number;
+    }>;
+  }): Promise<{ inserted: number; skipped: number; tenantId: string; seedId: string | null; publicUrl: string | null }> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/campaigns/${campaignId}/curated-reviews`,
+      { method: 'POST', body: JSON.stringify(input) },
+      `mkt-ops-curated-reviews-${campaignId}`,
+      0,
+    );
+    if (!result.success) {
+      const msg = typeof result.error === 'string'
+        ? result.error
+        : (result.error?.message ?? 'Failed to persist curated reviews');
+      throw new Error(msg);
+    }
+    return result.data?.data ?? result.data;
+  }
+
+  /**
+   * Server-assembled render of mpt-curated-review-selection — the AI
+   * curation lane. Candidate JSON is embedded by the API so the same
+   * evidence feeds both the internal run (POST /prompts/executions with
+   * variables_used={candidate_reviews}) and the external copy-paste lane
+   * (POST /prompts/executions/external). Both persist on completion.
+   */
+  async renderCuratedSelectionPrompt(campaignId: string): Promise<{
+    rendered_prompt: string;
+    template_id: string;
+    candidate_reviews: string;
+    candidate_count: number;
+  }> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/campaigns/${campaignId}/curated-reviews/render-prompt`,
+      { method: 'GET' },
+      `mkt-ops-curated-render-${campaignId}`,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to render selection prompt');
+    }
     return result.data?.data ?? result.data;
   }
 

@@ -115,6 +115,12 @@ import {
   ENGAGEMENT_BRIEF_SCHEMA_NAME,
   ENGAGEMENT_BRIEF_PROMPT_SUFFIX,
 } from './engagement-brief.schema';
+import {
+  curatedReviewSelectionSchema,
+  CURATED_REVIEW_SELECTION_SCHEMA_NAME,
+  CURATED_REVIEW_SELECTION_PROMPT_SUFFIX,
+  type CuratedReviewSelection,
+} from './curated-review-selection.schema';
 
 export {
   profileRepairTriageSchema,
@@ -161,6 +167,10 @@ export {
   REVIEW_INTAKE_SCHEMA_NAME,
   REVIEW_INTAKE_PROMPT_SUFFIX,
   type ReviewIntake,
+  curatedReviewSelectionSchema,
+  CURATED_REVIEW_SELECTION_SCHEMA_NAME,
+  CURATED_REVIEW_SELECTION_PROMPT_SUFFIX,
+  type CuratedReviewSelection,
 };
 
 // ============================================================================
@@ -383,6 +393,14 @@ export const OUTPUT_SCHEMA_REGISTRY: Record<
     validator: reviewIntakeSchema,
     auditPlatform: null, // parsed reviews feed deliverables, not an audit
     promptSuffix: REVIEW_INTAKE_PROMPT_SUFFIX,
+  },
+  [CURATED_REVIEW_SELECTION_SCHEMA_NAME]: {
+    validator: curatedReviewSelectionSchema,
+    // Curated selections project to curated_public_reviews, not an audit —
+    // the post-import hook in importExternalResult() and the post-run hook
+    // in executeSingle() persist selected_reviews with provenance.
+    auditPlatform: null,
+    promptSuffix: CURATED_REVIEW_SELECTION_PROMPT_SUFFIX,
   },
   [RAW_JSON_SCHEMA_NAME]: {
     validator: rawJsonSchema,
