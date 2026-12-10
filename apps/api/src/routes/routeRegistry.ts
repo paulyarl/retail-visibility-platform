@@ -308,6 +308,7 @@ import directorySupportRoutes from '../routes/directory-support';
 import directoryPresenceAdminRoutes from '../routes/directory-presence-admin';
 import categoryEnrichmentAdminRoutes from '../routes/category-enrichment-admin';
 import directoryPresencePublicRoutes from '../routes/directory-presence-public';
+import decisionMatrixPublicRoutes from '../routes/decision-matrix-public';
 import directoryPresenceUpgradeRoutes from '../routes/directory-presence-upgrade';
 import directoryEnrichmentPublicRoutes from '../routes/directory-enrichment-public';
 import directoryClaimQrRoutes from '../routes/directory-claim-qr';
@@ -2161,6 +2162,13 @@ export const routeRegistry: RouteEntry[] = [
     domain: 'directory',
     authLevel: 'public',
     comment: 'Public directory claim flow (claim/:token, claim/:token/accept)',
+  },
+  {
+    path: '/api/public/decision-matrix',
+    router: decisionMatrixPublicRoutes,
+    domain: 'directory',
+    authLevel: 'public',
+    comment: 'Public decision matrix — latest published release or contract-derived fallback (Slice 6)',
   },
   {
     path: '/api/public/directory',

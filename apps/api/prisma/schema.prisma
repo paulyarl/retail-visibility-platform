@@ -1404,31 +1404,31 @@ model customers {
 /// store_reviews (first-party) and gbp_reviews (GBP OAuth sync).
 /// Spec: docs/LocalBiz/CURATED_PUBLIC_REVIEWS_PROJECTION_SPEC.md
 model curated_public_reviews {
-  id                  String    @id @db.VarChar(60)
-  tenant_id           String    @db.VarChar(255)
-  seed_id             String?   @db.VarChar(60)
-  campaign_id         String?   @db.VarChar(255)
-  platform            String    @db.VarChar(40)
-  author_name         String?   @db.VarChar(255)
-  rating              Int?      @db.SmallInt
-  review_text         String
-  review_date         DateTime? @db.Date
-  owner_response      String?
-  source_kind         String    @db.VarChar(40)
-  source_url          String?
-  source_execution_id String?   @db.VarChar(255)
-  source_audit_id     String?   @db.VarChar(255)
-  accessed_at         DateTime  @default(now()) @db.Date
-  content_hash        String    @db.VarChar(64)
-  display_order       Int       @default(0)
-  show_on_public      Boolean   @default(true)
-  surfaces            String[]  @default(["place", "directory", "storefront"])
-  curated_by          String    @db.VarChar(255)
-  curated_at          DateTime  @default(now()) @db.Timestamptz(6)
-  updated_at          DateTime  @default(now()) @db.Timestamptz(6)
-  tenants                tenants                  @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  directory_presence_seeds directory_presence_seeds? @relation(fields: [seed_id], references: [id], onUpdate: NoAction)
+  id                       String                    @id @db.VarChar(60)
+  tenant_id                String                    @db.VarChar(255)
+  seed_id                  String?                   @db.VarChar(60)
+  campaign_id              String?                   @db.VarChar(255)
+  platform                 String                    @db.VarChar(40)
+  author_name              String?                   @db.VarChar(255)
+  rating                   Int?                      @db.SmallInt
+  review_text              String
+  review_date              DateTime?                 @db.Date
+  owner_response           String?
+  source_kind              String                    @db.VarChar(40)
+  source_url               String?
+  source_execution_id      String?                   @db.VarChar(255)
+  source_audit_id          String?                   @db.VarChar(255)
+  accessed_at              DateTime                  @default(dbgenerated("CURRENT_DATE")) @db.Date
+  content_hash             String                    @db.VarChar(64)
+  display_order            Int                       @default(0)
+  show_on_public           Boolean                   @default(true)
+  surfaces                 String[]                  @default(["place", "directory", "storefront"])
+  curated_by               String                    @db.VarChar(255)
+  curated_at               DateTime                  @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime                  @default(now()) @db.Timestamptz(6)
   mkt_campaigns_list       mkt_campaigns_list?       @relation(fields: [campaign_id], references: [id], onUpdate: NoAction)
+  directory_presence_seeds directory_presence_seeds? @relation(fields: [seed_id], references: [id], onUpdate: NoAction)
+  tenants                  tenants                   @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([tenant_id, content_hash], map: "uq_cprev_tenant_hash")
   @@index([tenant_id, show_on_public, display_order], map: "idx_cprev_tenant_public")
@@ -1922,6 +1922,7 @@ model directory_presence_seeds {
   claim_qr_style                    Json?
   invite_email_sent_at              DateTime?                           @db.Timestamptz(6)
   invite_email_sent_to              String?
+  curated_public_reviews            curated_public_reviews[]
   directory_chain_group_members     directory_chain_group_members[]
   directory_claim_requests          directory_claim_requests[]
   directory_claim_tokens            directory_claim_tokens[]
@@ -1937,7 +1938,6 @@ model directory_presence_seeds {
   directory_seed_outreach_touches   directory_seed_outreach_touches[]
   mkt_prospect_dedup_verdicts       mkt_prospect_dedup_verdicts[]
   mkt_prospect_queue                mkt_prospect_queue[]
-  curated_public_reviews            curated_public_reviews[]
 
   @@index([category], map: "idx_dps_category")
   @@index([city, state], map: "idx_dps_city_state")
@@ -3459,7 +3459,7 @@ model mkt_audits_list {
 /// Active rows merge into the sync classifier cache; code constants are the floor.
 model mkt_host_class_registry {
   id                     String   @id @db.VarChar(255)
-  host                   String   @unique @db.VarChar(255)
+  host                   String   @unique(map: "uq_host_class_registry_host") @db.VarChar(255)
   host_class             String   @db.VarChar(30)
   active                 Boolean  @default(true)
   notes                  String?
@@ -3475,29 +3475,29 @@ model mkt_host_class_registry {
 /// Captured automatically at audit import. One row per (campaign_id, signal_code).
 /// Spec: docs/LocalBiz/SIGNAL_CAPTURE_INVENTORY_SPRINT_PLAN.md
 model mkt_signal_captures {
-  id                   String            @id @db.VarChar(255)
-  signal_code          String            @db.VarChar(120)
-  campaign_id          String            @db.VarChar(255)
-  audit_id             String?           @db.VarChar(255)
-  business_prospect_id String?           @db.VarChar(255)
-  source               String            @db.VarChar(20)
+  id                   String             @id @db.VarChar(255)
+  signal_code          String             @db.VarChar(120)
+  campaign_id          String             @db.VarChar(255)
+  audit_id             String?            @db.VarChar(255)
+  business_prospect_id String?            @db.VarChar(255)
+  source               String             @db.VarChar(20)
   subject_url          String?
   evidence             Json?
-  context_quality      String            @default("bare") @db.VarChar(20)
-  first_seen_at        DateTime          @default(now()) @db.Timestamptz(6)
-  last_seen_at         DateTime          @default(now()) @db.Timestamptz(6)
-  last_audit_id        String?           @db.VarChar(255)
-  audit_count          Int               @default(1)
-  status               String            @default("open") @db.VarChar(20)
-  acted_at             DateTime?         @db.Timestamptz(6)
-  acted_by             String?           @db.VarChar(255)
-  action_category      String?           @db.VarChar(40)
+  context_quality      String             @default("bare") @db.VarChar(20)
+  first_seen_at        DateTime           @default(now()) @db.Timestamptz(6)
+  last_seen_at         DateTime           @default(now()) @db.Timestamptz(6)
+  last_audit_id        String?            @db.VarChar(255)
+  audit_count          Int                @default(1)
+  status               String             @default("open") @db.VarChar(20)
+  acted_at             DateTime?          @db.Timestamptz(6)
+  acted_by             String?            @db.VarChar(255)
+  action_category      String?            @db.VarChar(40)
   action_note          String?
-  created_at           DateTime          @default(now()) @db.Timestamptz(6)
-  updated_at           DateTime          @default(now()) @db.Timestamptz(6)
+  created_at           DateTime           @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime           @default(now()) @db.Timestamptz(6)
+  first_audit          mkt_audits_list?   @relation("signal_capture_first_audit", fields: [audit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_signal_capture_audit")
   mkt_campaigns_list   mkt_campaigns_list @relation(fields: [campaign_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_signal_capture_campaign")
-  first_audit          mkt_audits_list?  @relation("signal_capture_first_audit", fields: [audit_id], references: [id], onUpdate: NoAction, map: "fk_signal_capture_audit")
-  last_audit           mkt_audits_list?  @relation("signal_capture_last_audit", fields: [last_audit_id], references: [id], onUpdate: NoAction, map: "fk_signal_capture_last_audit")
+  last_audit           mkt_audits_list?   @relation("signal_capture_last_audit", fields: [last_audit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_signal_capture_last_audit")
 
   @@unique([campaign_id, signal_code], map: "uq_signal_capture_campaign_code")
   @@index([business_prospect_id], map: "idx_signal_captures_prospect")
@@ -3682,8 +3682,8 @@ model mkt_campaigns_list {
   seed_decision_by                                                                String?                              @db.VarChar(255)
   repair_fulfillment                                                              Json?
   playbook_decision                                                               Json?
-  directory_seed_campaign_links                                                   directory_seed_campaign_links[]
   curated_public_reviews                                                          curated_public_reviews[]
+  directory_seed_campaign_links                                                   directory_seed_campaign_links[]
   marketing_revenue                                                               marketing_revenue[]
   mkt_audits_list                                                                 mkt_audits_list[]
   mkt_campaign_checklist_progress                                                 mkt_campaign_checklist_progress[]
@@ -7322,9 +7322,9 @@ model tenant_storefront_layouts_settings {
   tenant_id         String    @unique
   layouts_enabled   Boolean?  @default(true)
   storefront_layout String?   @default("classic") @db.VarChar(50)
-  sections          Json?
   created_at        DateTime? @default(now()) @db.Timestamp(6)
   updated_at        DateTime? @default(now()) @db.Timestamp(6)
+  sections          Json?
   tenants           tenants   @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_storefront_layouts_tenant")
 
   @@index([tenant_id], map: "idx_storefront_layouts_tenant")
@@ -7553,7 +7553,6 @@ model tenants {
   standing_mode_grace_until                                                              DateTime?                                @db.Timestamp(6)
   auto_id                                                                                String?                                  @db.VarChar(4)
   abandoned_carts                                                                        abandoned_carts[]
-  curated_public_reviews                                                                 curated_public_reviews[]
   bot_configurations                                                                     bot_configurations?
   bot_conversations                                                                      bot_conversations[]
   bot_faq_embeddings                                                                     bot_faq_embeddings[]
@@ -7570,6 +7569,7 @@ model tenants {
   crm_support_tickets                                                                    crm_support_tickets[]
   crm_tasks                                                                              crm_tasks[]
   crm_user_read_states                                                                   crm_user_read_states[]
+  curated_public_reviews                                                                 curated_public_reviews[]
   custom_domains                                                                         custom_domains[]
   customer_saved_coupons                                                                 customer_saved_coupons[]
   customer_tenant_relationships                                                          customer_tenant_relationships[]
@@ -8971,6 +8971,90 @@ model tier_inheritance_edges {
 
   @@unique([child_tier_key, parent_tier_key], map: "tier_inheritance_edges_unique")
   @@index([child_tier_key], map: "idx_tier_inheritance_child")
+}
+
+model decision_matrix_audit {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actor      String?
+  action     String
+  entity_key String?
+  detail     Json     @default("{}")
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([created_at(sort: Desc)], map: "idx_dma_created")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model decision_matrix_cells {
+  id                       String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  surface_id               String                   @db.Uuid
+  mode_id                  String                   @db.Uuid
+  compatibility            String                   @default("hidden")
+  tier_key                 String?
+  feature_key              String?
+  cta_label                String?
+  cta_href                 String?
+  evidence                 Json                     @default("[]")
+  validation               Json                     @default("{}")
+  notes                    String?
+  sort_order               Int                      @default(0)
+  created_at               DateTime                 @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime                 @default(now()) @db.Timestamptz(6)
+  decision_matrix_modes    decision_matrix_modes    @relation(fields: [mode_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  decision_matrix_surfaces decision_matrix_surfaces @relation(fields: [surface_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([surface_id, mode_id], map: "decision_matrix_cells_surface_mode_unique")
+  @@index([mode_id], map: "idx_dmc_mode")
+  @@index([surface_id], map: "idx_dmc_surface")
+}
+
+model decision_matrix_modes {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key                   String                  @unique(map: "decision_matrix_modes_key_unique")
+  label                 String
+  description           String?
+  is_operational        Boolean                 @default(false)
+  fulfillment_kind      String?
+  sort_order            Int                     @default(0)
+  is_active             Boolean                 @default(true)
+  created_at            DateTime                @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime                @default(now()) @db.Timestamptz(6)
+  decision_matrix_cells decision_matrix_cells[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model decision_matrix_releases {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  version      Int       @unique(map: "decision_matrix_releases_version_unique")
+  status       String    @default("draft")
+  snapshot     Json?
+  validation   Json      @default("{}")
+  published_by String?
+  published_at DateTime? @db.Timestamptz(6)
+  notes        String?
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@index([status, version(sort: Desc)], map: "idx_dmr_status")
+}
+
+model decision_matrix_surfaces {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key                   String                  @unique(map: "decision_matrix_surfaces_key_unique")
+  label                 String
+  description           String?
+  journey_stage         String?
+  sort_order            Int                     @default(0)
+  is_active             Boolean                 @default(true)
+  created_at            DateTime                @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime                @default(now()) @db.Timestamptz(6)
+  decision_matrix_cells decision_matrix_cells[]
+}
+
+model mv_refresh_flags {
+  view_name         String    @id
+  dirty             Boolean   @default(false)
+  requested_at      DateTime  @default(now()) @db.Timestamptz(6)
+  last_refreshed_at DateTime? @db.Timestamptz(6)
 }
 
 enum action {

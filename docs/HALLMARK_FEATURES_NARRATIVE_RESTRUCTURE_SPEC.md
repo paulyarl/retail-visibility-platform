@@ -1597,6 +1597,28 @@ The copy matrix is required because this spec defines narrative architecture, no
 
 This slice is intentionally separate from the initial public extraction. It requires product, billing, entitlement, operations, schema, and admin-UI decisions before implementation.
 
+#### 6.0 Operational reality audit (2026-12-16) — items 1–2 evidence
+
+**Model decision (operator, 2026-12-16):** surface = what the merchant wants (visibility priority); mode = how they obtain/pay for it. The existing triad `mode` field carries surface semantics — see §4.3 naming-collision note.
+
+**Buying modes — what is operationally real today:**
+
+| Mode | Status | Evidence |
+|---|---|---|
+| Free | ✅ Real | `directory_presence` gateway tier, `billing_type='none'`, price 0; instant upgrade path in `directory-presence-upgrade.ts` |
+| Subscription / maintained | ✅ Real | `subscription_tiers_list` (`billing_type='subscription'`), `SubscriptionBillingService`, trials, read-only fallback |
+| One-time setup | ✅ Real, two mechanisms | (a) `bsaas_catalog.billing_cycle='one_time'` → `tenant_feature_purchases` → `EffectiveCapabilityResolver` auto-grants the feature — self-service; (b) `ServiceChargeService` `setup_fee`/`service_fee`/`custom` one-time charges on tenant invoices — admin-applied |
+| Assisted / done-for-you | ⚠️ Real billing+entitlement, informal fulfillment | `platform_services` capability (migration 107): six `platform_service_*` SKUs purchasable **only** as `one_time` BSaaS purchases; migration note says "human fulfillment via CRM" — purchase grants the capability feature, but there is no fulfillment-status machine; delivery is tracked in CRM/outreach, not on the purchase row. `gbp_managed_service` SKU (migration 367) is the same shape |
+
+**Bounded one-time deliverables that exist today:** the six `platform_service_*` SKUs (logo, banner, store setup, profile optimization, SEO, social kit) + any `bsaas_catalog` `one_time` rows + ad-hoc `ServiceChargeService` charges. Spec §4.3 examples map partially: store setup ✓, profile/listing optimization ✓, SEO ✓; catalog import, QR/poster setup, migration assistance have **no SKU** — they would be new catalog rows, not new infrastructure.
+
+**Gaps the schema must respect:**
+- No unified buying-mode dimension — `billing_type` only distinguishes `subscription`/`none`; one-time-ness lives on `bsaas_catalog.billing_cycle`, not on tiers.
+- No fulfillment status on `tenant_feature_purchases` (active/suspended/expired/cancelled only) — assisted-mode cells need a fulfillment state or must link to CRM records.
+- No matrix surfaces/modes/cells storage — this slice creates it.
+
+**Status: in progress (2026-12-16).** Items 1–2 answered by §6.0 audit. Item 3 schema shipped: migration `393_decision_matrix.sql` applied to stg+prd — `decision_matrix_surfaces`/`_modes`/`_cells` working tables, `decision_matrix_releases` immutable published snapshots, `decision_matrix_audit` trail; surfaces/modes seeded, zero cells (no invented offers). Item 4 backend landed: `DecisionMatrixService` (working-set CRUD, publish-time validation against `subscription_tiers_list`/`bsaas_catalog` truth, snapshot publish with price resolution, rollback, contract-derived fallback), admin routes `/api/admin/decision-matrix` (CRUD + publish + releases + audit), public `GET /api/public/decision-matrix`. `DecisionMatrixService.test.ts` 9/9, `pnpm checkapi` clean. Remaining: 6.5 admin UI, 6.6 public matrix rendering, 6.7–9 (gated).
+
 1. Decide which buying modes are operationally real: free, one-time setup, subscription/maintained, and assisted/done-for-you.
 2. Decide which bounded one-time deliverables exist, how they are billed, and how fulfillment is recorded.
 3. Design the DB schema and publishing/versioning model for matrix surfaces, modes, cells, evidence links, CTAs, and validation state.
