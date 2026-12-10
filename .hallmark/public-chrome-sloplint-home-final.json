@@ -1,0 +1,142 @@
+{
+  "summary": {
+    "fails": 2,
+    "reflex": 1,
+    "warns": 1,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 0,
+    "dismissed": 3,
+    "notes": 7,
+    "files": 8,
+    "render": "ran"
+  },
+  "findings": [
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/",
+      "line": 1,
+      "evidence": "[1280px] contrast 1.00:1 against the pixels behind < 3:1 on h2.text-3xl.md:text-4xl \"Your store, on a shelf s\"",
+      "fix": "Raise the contrast to threshold"
+    },
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/",
+      "line": 1,
+      "evidence": "[1280px] contrast 1.00:1 against the pixels behind < 3:1 on h4.text-2xl.sm:text-3xl \"Sell with deposit checko\"",
+      "fix": "Raise the contrast to threshold"
+    },
+    {
+      "gate": "39b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://localhost:3000/",
+      "line": 1,
+      "evidence": "[1440px] control height outside 44 to 52px: button.px-3 80px, button.px-3 76px, button.px-3 76px",
+      "fix": "Marketing controls stand 44 to 52px; app UI 32 to 40px with a 44px hit target"
+    },
+    {
+      "gate": "F19",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "http://localhost:3000/",
+      "line": 1,
+      "evidence": "[1440px] 4 font weights in running use (400, 500, 600, 700)",
+      "fix": "Three weights at most, display and body together, picked as extremes"
+    },
+    {
+      "gate": "28a",
+      "grade": "DISMISSED",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PoweredByFooter.tsx",
+      "line": 19,
+      "evidence": "lazy-loaded first image (likely LCP)",
+      "fix": "fetchpriority=high on the LCP element"
+    },
+    {
+      "gate": "28a",
+      "grade": "DISMISSED",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\app-shell\\AppShell.tsx",
+      "line": 80,
+      "evidence": "lazy-loaded first image (likely LCP)",
+      "fix": "fetchpriority=high on the LCP element"
+    },
+    {
+      "gate": "74",
+      "grade": "DISMISSED",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\app-shell\\AppShell.tsx",
+      "line": 175,
+      "evidence": "default palette instead of theme tokens: 12 distinct palette classes (border-neutral-200 text-neutral-900 bg-neutral-30…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "19",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PublicFooter.tsx",
+      "line": 99,
+      "evidence": "template footer line: \"All rights reserved\"",
+      "fix": "A stock line with no legal effect; cut it unless the owner wants it"
+    },
+    {
+      "gate": "19",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\landing\\LandingHero.tsx",
+      "line": 145,
+      "evidence": "dash \"—\" in copy",
+      "fix": "A comma, a colon, a full stop or parentheses; never a dash"
+    },
+    {
+      "gate": "44c",
+      "grade": "NOTE",
+      "tier": "reflex",
+      "file": "http://localhost:3000/",
+      "line": 1,
+      "evidence": "[1440px] hero runs past the 1440x900 fold (hero ends at 930px)",
+      "fix": "Size the display and the visual so the hero is one screen"
+    },
+    {
+      "gate": "58",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\landing\\LandingHero.tsx",
+      "line": 144,
+      "evidence": "hero paragraph runs 23 words",
+      "fix": "One sentence, twelve words or fewer"
+    },
+    {
+      "gate": "58",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "http://localhost:3000/",
+      "line": 1,
+      "evidence": "[1440px] 214 words on one screen (from y=1100)",
+      "fix": "One idea per screen: cut to about 80 words, make the section an object"
+    },
+    {
+      "gate": "58",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "http://localhost:3000/",
+      "line": 1,
+      "evidence": "[1440px] hero carries 3 text blocks before its actions",
+      "fix": "Headline, one sentence, actions; delete the rest"
+    },
+    {
+      "gate": "77",
+      "grade": "NOTE",
+      "tier": "reflex",
+      "file": "http://localhost:3000/",
+      "line": 1,
+      "evidence": "[1440px] 3 sections, hero and footer included",
+      "fix": "A landing strip, not a page: six to nine sections, five on a thin prompt (layout.md § 3)"
+    }
+  ]
+}

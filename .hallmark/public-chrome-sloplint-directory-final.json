@@ -1,0 +1,205 @@
+{
+  "summary": {
+    "fails": 6,
+    "reflex": 3,
+    "warns": 1,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 0,
+    "dismissed": 3,
+    "notes": 8,
+    "files": 8,
+    "render": "ran"
+  },
+  "findings": [
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1280px] contrast 3.47:1 against the pixels behind < 4.5:1 on button.px-5.py-3 \"Search\"",
+      "fix": "Raise the contrast to threshold"
+    },
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1280px] contrast 4.41:1 against the pixels behind < 4.5:1 on p.text-sm.text-neutral-500 \"Try adjusting your searc\"",
+      "fix": "Raise the contrast to threshold"
+    },
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1280px] contrast 3.30:1 against the pixels behind < 4.5:1 on span.text-sm.text-green-600 \"View all\"",
+      "fix": "Raise the contrast to threshold"
+    },
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1280px] contrast 2.35:1 against the pixels behind < 4.5:1 on span.mb-1.text-[10px] \"SPONSORED\"",
+      "fix": "Raise the contrast to threshold"
+    },
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] a field's edge is under 3:1 against what surrounds it: input.flex-1 1.27:1",
+      "fix": "Draw the field in --color-muted, or fill it a step off the surface it sits on"
+    },
+    {
+      "gate": "49a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[320px] control \"Show Metrics\" wraps to 2 lines (button.text-sm.text-gray-500)",
+      "fix": "Shorten the label or set nowrap"
+    },
+    {
+      "gate": "39b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] control height outside 44 to 52px: button.flex 38px, button.flex 36px, button.flex 36px",
+      "fix": "Marketing controls stand 44 to 52px; app UI 32 to 40px with a 44px hit target"
+    },
+    {
+      "gate": "75",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] text that strains the eye: span.mb-1 at 10px",
+      "fix": "Running text 12px or more (16px for body), functional text 11px or more, multi-line prose leaded 1.3 or more"
+    },
+    {
+      "gate": "78",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] section heads render at 30px under a 72px hero head",
+      "fix": "h2 at --text-section (about 52px at 1440), item titles at --text-title (layout.md § 2)"
+    },
+    {
+      "gate": "F19",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] 4 font weights in running use (400, 500, 600, 700)",
+      "fix": "Three weights at most, display and body together, picked as extremes"
+    },
+    {
+      "gate": "28a",
+      "grade": "DISMISSED",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PoweredByFooter.tsx",
+      "line": 19,
+      "evidence": "lazy-loaded first image (likely LCP)",
+      "fix": "fetchpriority=high on the LCP element"
+    },
+    {
+      "gate": "28a",
+      "grade": "DISMISSED",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\app-shell\\AppShell.tsx",
+      "line": 80,
+      "evidence": "lazy-loaded first image (likely LCP)",
+      "fix": "fetchpriority=high on the LCP element"
+    },
+    {
+      "gate": "74",
+      "grade": "DISMISSED",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\app-shell\\AppShell.tsx",
+      "line": 175,
+      "evidence": "default palette instead of theme tokens: 12 distinct palette classes (border-neutral-200 text-neutral-900 bg-neutral-30…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "19",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PublicFooter.tsx",
+      "line": 99,
+      "evidence": "template footer line: \"All rights reserved\"",
+      "fix": "A stock line with no legal effect; cut it unless the owner wants it"
+    },
+    {
+      "gate": "19",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\landing\\LandingHero.tsx",
+      "line": 145,
+      "evidence": "dash \"—\" in copy",
+      "fix": "A comma, a colon, a full stop or parentheses; never a dash"
+    },
+    {
+      "gate": "44c",
+      "grade": "NOTE",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] hero ends at 638px of a 900px screen",
+      "fix": "Fill the first screen with the visual or the headline, not with copy"
+    },
+    {
+      "gate": "58",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\landing\\LandingHero.tsx",
+      "line": 144,
+      "evidence": "hero paragraph runs 23 words",
+      "fix": "One sentence, twelve words or fewer"
+    },
+    {
+      "gate": "58",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] 127 words on one screen (from y=2450)",
+      "fix": "One idea per screen: cut to about 80 words, make the section an object"
+    },
+    {
+      "gate": "77",
+      "grade": "NOTE",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] 2 sections, hero and footer included",
+      "fix": "A landing strip, not a page: six to nine sections, five on a thin prompt (layout.md § 3)"
+    },
+    {
+      "gate": "77",
+      "grade": "NOTE",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] 1 thin section: \"Products near you\" (97% wide, no mass)",
+      "fix": "Widen the body to ten of twelve columns and give it mass: a visual 300px tall or more, a set of three across, rows, or a statement (layout.md § 4 and § 5)"
+    },
+    {
+      "gate": "79",
+      "grade": "NOTE",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] 264px of nothing between the hero's last content (y 636) and the fold",
+      "fix": "Centre the content in the screen and grow the visual or the head (layout.md § 6); never fill it with copy"
+    }
+  ]
+}

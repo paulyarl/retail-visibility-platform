@@ -62,6 +62,7 @@ import tenantFlyerRoutes from './tenant-flyers';
 import contentSummaryRoutes from './content-summary';
 import contentPostsRoutes from './content-posts';
 import linkedinTenantRoutes from './linkedin-tenant';
+import tenantCuratedReviewsRoutes from './tenant-curated-reviews';
 
 // ── Main tenant CRUD router — has /:id patterns, must be mounted LAST ───
 import tenantsRoutes from './tenants';
@@ -118,6 +119,7 @@ router.use('/', tenantFlyerRoutes);
 router.use('/', contentSummaryRoutes);
 router.use('/', contentPostsRoutes);
 router.use('/', linkedinTenantRoutes);
+router.use('/', tenantCuratedReviewsRoutes);
 
 // ── 3. Main tenant CRUD router — LAST ───────────────────────────────────
 // tenantsRoutes has /:id patterns (PATCH /:id, GET /:id/complete, etc.)

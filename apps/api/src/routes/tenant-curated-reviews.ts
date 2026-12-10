@@ -17,12 +17,21 @@ import { Router } from 'express';
 import curatedPublicReviewsService from '../services/CuratedPublicReviewsService';
 import { authenticateToken, checkTenantAccess } from '../middleware/auth';
 import { requireTierFeature } from '../middleware/tier-access';
-import { HttpError } from '../utils/http-errors';
+import { HttpError } from '../middleware/errorHandler';
+import type { RequestCtx } from '../context';
 import { logger } from '../logger';
-import { buildCtx } from '../utils/request-ctx';
 
 const router = Router();
 const GATE = 'testimonial_display';
+
+function getCtx(req: any): RequestCtx {
+  return {
+    region: 'us-east-1',
+    tenantId: req.params.tenantId,
+    userId: req.user?.id,
+    correlationId: req.headers['x-correlation-id'],
+  };
+}
 
 function handleError(res: any, error: any, tag: string) {
   if (error instanceof HttpError) {
@@ -43,7 +52,7 @@ router.get(
     try {
       const result = await curatedPublicReviewsService.listCandidatesForTenant(
         req.params.tenantId,
-        buildCtx(req),
+        getCtx(req),
       );
       res.json({ success: true, data: result });
     } catch (error) {
@@ -81,7 +90,7 @@ router.post(
       const result = await curatedPublicReviewsService.persistForTenant(
         req.params.tenantId,
         { reviews, surfaces },
-        buildCtx(req),
+        getCtx(req),
       );
       res.status(201).json({ success: true, data: result });
     } catch (error) {
@@ -102,7 +111,7 @@ router.patch(
         req.params.id,
         req.params.tenantId,
         { showOnPublic, surfaces, displayOrder, sourceUrl },
-        buildCtx(req),
+        getCtx(req),
       );
       res.json({ success: true, data: updated });
     } catch (error) {
@@ -121,7 +130,7 @@ router.delete(
       await curatedPublicReviewsService.removeForTenant(
         req.params.id,
         req.params.tenantId,
-        buildCtx(req),
+        getCtx(req),
       );
       res.json({ success: true });
     } catch (error) {

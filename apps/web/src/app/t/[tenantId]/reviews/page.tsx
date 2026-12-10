@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import ReviewManagementDashboard from '@/components/reviews/ReviewManagementDashboard';
+import TenantCuratedReviewsPanel from '@/components/reviews/TenantCuratedReviewsPanel';
 
 interface CustomerReviewsPageProps {
   params: Promise<{
@@ -27,6 +28,8 @@ export default async function CustomerReviewsPage({ params }: CustomerReviewsPag
       </div>
 
       <ReviewManagementDashboard tenantId={tenantId} />
+
+      <TenantCuratedReviewsPanel tenantId={tenantId} />
     </div>
   );
 }
