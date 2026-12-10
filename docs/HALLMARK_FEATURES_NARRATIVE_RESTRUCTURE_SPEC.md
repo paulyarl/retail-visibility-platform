@@ -295,6 +295,8 @@ Bounded one-time payment is naturally suited to setup deliverables such as catal
 
 This is a commercial-architecture requirement, not a copy license. The matrix and pricing surfaces must not advertise one-time, assisted, or service options unless billing, entitlement, and fulfillment systems support them.
 
+**Naming collision to resolve in Slice 6 (decided 2026-12-16):** the Entry Presence triad's `mode` field (`ENTRY_PRESENCE_MODES` in `DirectoryPresenceUpgradeOptionsService`, mirrored in `presence-modes.ts` / `FeaturesShowcase`) carries `'commerce' | 'google' | 'platform'` — those are **surface** identifiers (visibility priorities), not buying modes. The true mode axis (free / one-time setup / subscription-maintained / assisted) does not exist yet. Do not reuse the `mode` field name for buying modes; either rename the triad field (e.g. `surface_key`) or namespace the new axis (e.g. `buying_mode`) when the decision matrix lands.
+
 ### 4.4 Actual screenshot imagery: value and rule
 
 Actual screenshots **do provide value** to the restructured copy surfaces because the platform's strongest advantage is that its model can be shown, not merely claimed. They make abstract transitions legible:
