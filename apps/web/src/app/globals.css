@@ -7,6 +7,7 @@
 @import "./vs-classic-redesign.css";
 @import "./vs-feature-commerce.css";
 @import "./vs-place-about.css";
+@import "./vs-public-chrome.css";
 
 @plugin "tailwindcss-animate";
 

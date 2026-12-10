@@ -1,0 +1,70 @@
+{
+  "summary": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 0,
+    "dismissed": 3,
+    "notes": 3,
+    "files": 8,
+    "render": "off"
+  },
+  "findings": [
+    {
+      "gate": "28a",
+      "grade": "DISMISSED",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PoweredByFooter.tsx",
+      "line": 19,
+      "evidence": "lazy-loaded first image (likely LCP)",
+      "fix": "fetchpriority=high on the LCP element"
+    },
+    {
+      "gate": "28a",
+      "grade": "DISMISSED",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\app-shell\\AppShell.tsx",
+      "line": 80,
+      "evidence": "lazy-loaded first image (likely LCP)",
+      "fix": "fetchpriority=high on the LCP element"
+    },
+    {
+      "gate": "74",
+      "grade": "DISMISSED",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\app-shell\\AppShell.tsx",
+      "line": 175,
+      "evidence": "default palette instead of theme tokens: 12 distinct palette classes (border-neutral-200 text-neutral-900 bg-neutral-30…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "19",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PublicFooter.tsx",
+      "line": 99,
+      "evidence": "template footer line: \"All rights reserved\"",
+      "fix": "A stock line with no legal effect; cut it unless the owner wants it"
+    },
+    {
+      "gate": "19",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\landing\\LandingHero.tsx",
+      "line": 145,
+      "evidence": "dash \"—\" in copy",
+      "fix": "A comma, a colon, a full stop or parentheses; never a dash"
+    },
+    {
+      "gate": "58",
+      "grade": "NOTE",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\landing\\LandingHero.tsx",
+      "line": 144,
+      "evidence": "hero paragraph runs 23 words",
+      "fix": "One sentence, twelve words or fewer"
+    }
+  ]
+}

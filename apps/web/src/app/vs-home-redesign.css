@@ -26,10 +26,6 @@
 
 html, body { overflow-x: clip; }
 
-body:has(section[aria-label="VisibleShelf landing hero"]) header {
-  display: none !important;
-}
-
 section[aria-label="VisibleShelf landing hero"] {
   min-height: min(860px, 100svh) !important;
   height: auto !important;
@@ -43,48 +39,6 @@ section[aria-label="VisibleShelf landing hero"] > div:first-child {
 }
 section[aria-label="VisibleShelf landing hero"] > div:nth-child(2) {
   background: linear-gradient(90deg, color-mix(in srgb, var(--vs-paper) 97%, transparent), color-mix(in srgb, var(--vs-paper) 86%, transparent) 58%, color-mix(in srgb, var(--vs-paper) 70%, transparent)) !important;
-}
-section[aria-label="VisibleShelf landing hero"] nav {
-  position: absolute !important;
-  top: 1rem !important;
-  left: 0 !important;
-  right: 0 !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-  transform: none !important;
-  translate: none !important;
-  width: calc(100% - 2rem) !important;
-  max-width: 80rem !important;
-  padding: 1rem 1.5rem 0;
-}
-section[aria-label="VisibleShelf landing hero"] nav > div {
-  border: 2px solid var(--vs-ink) !important;
-  border-radius: 0 !important;
-  background: var(--vs-plate) !important;
-  box-shadow: 6px 6px 0 var(--vs-rule) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-section[aria-label="VisibleShelf landing hero"] nav a,
-section[aria-label="VisibleShelf landing hero"] nav button,
-section[aria-label="VisibleShelf landing hero"] nav [class*="text-white"] {
-  color: var(--vs-ink-2) !important;
-  border-radius: 0 !important;
-}
-section[aria-label="VisibleShelf landing hero"] nav a:hover,
-section[aria-label="VisibleShelf landing hero"] nav button:hover {
-  color: var(--vs-blue) !important;
-  background: var(--vs-blue-50) !important;
-}
-section[aria-label="VisibleShelf landing hero"] nav a[href="/auth/signup"] {
-  background: var(--vs-blue) !important;
-  color: var(--vs-white) !important;
-  border: 2px solid var(--vs-ink) !important;
-  box-shadow: 3px 3px 0 var(--vs-ink);
-}
-section[aria-label="VisibleShelf landing hero"] nav a[href="/auth/login"] {
-  background: var(--vs-plate) !important;
-  border: 1px solid var(--vs-ink) !important;
 }
 section[aria-label="VisibleShelf landing hero"] .max-w-3xl {
   max-width: 72rem !important;
@@ -147,9 +101,7 @@ section[aria-label="VisibleShelf landing hero"] .max-w-3xl [class*="text-white"]
 section[aria-label="VisibleShelf landing hero"] .max-w-3xl [class*="text-gray-300"] {
   color: var(--vs-ink-2) !important;
 }
-section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href="/directory"][class*="rounded-xl"] *,
-section[aria-label="VisibleShelf landing hero"] nav a[href="/auth/signup"],
-section[aria-label="VisibleShelf landing hero"] nav a[href="/auth/signup"] * {
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href="/directory"][class*="rounded-xl"] * {
   color: var(--vs-white) !important;
 }
 section[aria-label="VisibleShelf landing hero"] .max-w-3xl a:not([href="/directory"]):not([href^="https://visibleshelf.com/tenant/"]) {
@@ -892,29 +844,6 @@ section[aria-labelledby="platform-summary-title"] .grid p {
 }
 
 /* Directory supporting page — catalog utility surface. */
-body:has(.vs-directory-page) > * header:first-of-type,
-body:has(.vs-directory-page) header {
-  background: var(--vs-plate) !important;
-  color: var(--vs-ink) !important;
-  border-bottom: 2px solid var(--vs-ink) !important;
-}
-body:has(.vs-directory-page) header [class*="text-white"] {
-  color: var(--vs-ink) !important;
-}
-body:has(.vs-directory-page) header a {
-  border-radius: 0 !important;
-}
-body:has(.vs-directory-page) header a:hover {
-  background: var(--vs-blue-50) !important;
-  color: var(--vs-blue) !important;
-}
-body:has(.vs-directory-page) header [class*="bg-white/10"] {
-  background: var(--vs-plate) !important;
-  border-color: var(--vs-ink) !important;
-  backdrop-filter: none !important;
-}
-body:has(.vs-directory-page) header .blur-lg { display: none !important; }
-
 .vs-directory-page {
   background: var(--vs-paper) !important;
   color: var(--vs-ink);
@@ -1380,27 +1309,6 @@ body:has(.vs-support-page) {
   }
 }
 
-/* Directory acquisition pages share the directory header treatment. */
-body:has(.vs-add-business-page) header {
-  background: var(--vs-plate) !important;
-  color: var(--vs-ink) !important;
-  border-bottom: 2px solid var(--vs-ink) !important;
-}
-body:has(.vs-add-business-page) header [class*="text-white"] {
-  color: var(--vs-ink) !important;
-}
-body:has(.vs-add-business-page) header [class*="bg-white/10"] {
-  background: var(--vs-plate) !important;
-  border-color: var(--vs-ink) !important;
-  backdrop-filter: none !important;
-}
-body:has(.vs-add-business-page) header .blur-lg { display: none !important; }
-body:has(.vs-add-business-page) header a { border-radius: 0 !important; }
-body:has(.vs-add-business-page) header a:hover {
-  background: var(--vs-blue-50) !important;
-  color: var(--vs-blue) !important;
-}
-
 /* Contact header and icon corrections. */
 .vs-contact-page .h-12.w-12,
 .vs-contact-page .w-10.h-10 {
@@ -1566,12 +1474,6 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
   cursor: not-allowed !important;
 }
 @media (max-width: 640px) {
-  body:has(.vs-directory-page) header a > div:first-child > div:nth-child(2) {
-    padding: .45rem !important;
-  }
-  body:has(.vs-directory-page) header a > div:first-child img {
-    height: 2rem !important;
-  }
 }
 
 /* Public module variants: directory is the cool catalog surface; place is the
@@ -1593,72 +1495,6 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
   --vs-module-soft: #f3e7d3;
   background: var(--vs-module-paper);
   color: var(--vs-ink);
-}
-
-/* Shared module chrome: solid ruled banner rather than a SaaS gradient. */
-.vs-directory-module > header,
-.vs-place-module > header {
-  background: var(--vs-module-paper) !important;
-  color: var(--vs-ink) !important;
-  border-bottom: 2px solid var(--vs-ink) !important;
-  box-shadow: inset 0 -6px 0 var(--vs-module-soft) !important;
-}
-
-.vs-directory-module > header .container,
-.vs-place-module > header .container {
-  padding-top: 1.25rem !important;
-  padding-bottom: 1.25rem !important;
-}
-
-.vs-directory-module > header [class*="text-white"],
-.vs-place-module > header [class*="text-white"],
-.vs-directory-module > header span,
-.vs-place-module > header span {
-  color: var(--vs-ink) !important;
-}
-
-.vs-directory-module > header p,
-.vs-place-module > header p {
-  color: var(--vs-muted) !important;
-}
-
-.vs-directory-module > header a,
-.vs-place-module > header a {
-  color: var(--vs-ink) !important;
-}
-
-.vs-directory-module > header nav a,
-.vs-place-module > header nav a {
-  background: var(--vs-white) !important;
-  border: 1px solid var(--vs-ink) !important;
-  border-radius: 0 !important;
-  box-shadow: 2px 2px 0 rgba(17,17,17,0.12) !important;
-}
-
-.vs-directory-module > header nav a:hover,
-.vs-place-module > header nav a:hover {
-  background: var(--vs-module-soft) !important;
-  transform: translate(-1px,-1px);
-  box-shadow: 3px 3px 0 rgba(17,17,17,0.16) !important;
-}
-
-.vs-directory-module > header svg,
-.vs-place-module > header svg {
-  color: var(--vs-module-accent) !important;
-}
-
-.vs-directory-module > header .blur-lg,
-.vs-place-module > header .blur-lg {
-  display: none !important;
-}
-
-.vs-directory-module > header [class*="bg-white/10"],
-.vs-place-module > header [class*="bg-white/10"] {
-  background: var(--vs-white) !important;
-  border: 1px solid var(--vs-ink) !important;
-  border-radius: 0 !important;
-  backdrop-filter: none !important;
-  box-shadow: 3px 3px 0 var(--vs-module-soft) !important;
 }
 
 /* Module page surfaces: quiet tinted paper, squared cards, hard black rules. */
@@ -1796,18 +1632,6 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
 .vs-place-module button[class*="px-6 py-3"]:hover {
   transform: translate(-1px,-1px);
   box-shadow: 4px 4px 0 rgba(17,17,17,0.20) !important;
-}
-
-@media (max-width: 640px) {
-  .vs-directory-module > header nav,
-  .vs-place-module > header nav {
-    gap: 0.45rem !important;
-  }
-
-  .vs-directory-module > header nav a,
-  .vs-place-module > header nav a {
-    padding: 0.55rem 0.65rem !important;
-  }
 }
 
 /* Warm place hero conversion. The source components still carry their legacy

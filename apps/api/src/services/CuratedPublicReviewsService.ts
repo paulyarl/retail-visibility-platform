@@ -429,6 +429,180 @@ class CuratedPublicReviewsService extends BaseService {
     return { inserted, skipped, tenantId, seedId: seedId ?? null, publicUrl };
   }
 
+  // ========================================================================
+  // TENANT (MERCHANT) LANE — testimonial_display capability
+  // Merchant-owned rows carry campaign_id = NULL; operator rows keep theirs.
+  // ========================================================================
+
+  /**
+   * Candidate evidence for a merchant's own business: the verbatim review
+   * pools gathered across the tenant's marketing-ops campaigns (review
+   * intake executions + business_analysis audit platforms).
+   */
+  async listCandidatesForTenant(tenantId: string, ctx?: RequestCtx): Promise<{
+    candidates: ReviewCandidate[];
+    persistedCount: number;
+  }> {
+    const campaigns = await prisma.mkt_campaigns_list.findMany({
+      where: { tenant_id: tenantId },
+      select: { id: true },
+      take: 10,
+      orderBy: { created_at: 'desc' },
+    });
+
+    const merged = new Map<string, ReviewCandidate>();
+    for (const c of campaigns) {
+      try {
+        const { candidates } = await this.listCandidates(c.id, ctx);
+        for (const cand of candidates) {
+          if (!merged.has(cand.candidateKey)) merged.set(cand.candidateKey, cand);
+        }
+      } catch {
+        // Skip campaigns that fail to resolve — best-effort aggregation.
+      }
+    }
+
+    const persisted = await prisma.curated_public_reviews.findMany({
+      where: { tenant_id: tenantId },
+      select: { content_hash: true },
+    });
+    const persistedHashes = new Set(persisted.map((p) => p.content_hash));
+    const candidates = [...merged.values()];
+    for (const c of candidates) c.alreadyPersisted = persistedHashes.has(c.candidateKey);
+
+    candidates.sort((a, b) =>
+      (b.rating ?? -1) - (a.rating ?? -1) ||
+      (b.reviewDate ?? '').localeCompare(a.reviewDate ?? ''),
+    );
+
+    logger.info('CuratedPublicReviewsService.listCandidatesForTenant', ctx, {
+      tenantId, candidates: candidates.length, persisted: persistedHashes.size,
+    });
+
+    return { candidates, persistedCount: persisted.length };
+  }
+
+  /**
+   * Merchant-side persist — same verbatim/dedupe contract as `persist`, but
+   * the row is owned by the tenant (campaign_id NULL, seed resolved from the
+   * tenant's published listing when present).
+   */
+  async persistForTenant(
+    tenantId: string,
+    payload: {
+      surfaces?: CuratedReviewSurface[];
+      reviews: PersistReviewInput[];
+    },
+    ctx?: RequestCtx,
+  ): Promise<{ inserted: number; skipped: number; tenantId: string }> {
+    const tenant = await prisma.tenants.findUnique({
+      where: { id: tenantId },
+      select: { id: true },
+    });
+    if (!tenant) throw new NotFoundError(`Tenant ${tenantId} not found`);
+
+    const seedRows = await prisma.$queryRaw<any[]>`
+      SELECT id FROM directory_presence_seeds WHERE tenant_id = ${tenantId} LIMIT 1
+    `;
+    const seedId: string | null = seedRows[0]?.id ?? null;
+
+    const surfaces = (payload.surfaces?.length ? payload.surfaces : [...CURATED_REVIEW_SURFACES])
+      .filter((s) => (CURATED_REVIEW_SURFACES as readonly string[]).includes(s));
+
+    let inserted = 0;
+    let skipped = 0;
+    for (const [i, r] of payload.reviews.entries()) {
+      const text = (r.reviewText ?? '').trim();
+      if (!text) { skipped++; continue; }
+      const platform = normalizePlatform(r.platform);
+      const rating = typeof r.rating === 'number' && r.rating >= 1 && r.rating <= 5 ? Math.round(r.rating) : null;
+      const created = await prisma.curated_public_reviews.createMany({
+        data: [{
+          id: generateCuratedPublicReviewId(),
+          tenant_id: tenantId,
+          seed_id: seedId,
+          campaign_id: null,
+          platform,
+          author_name: r.authorName ?? null,
+          rating,
+          review_text: text,
+          review_date: toIsoDate(r.reviewDate) ? new Date(toIsoDate(r.reviewDate)!) : null,
+          owner_response: r.ownerResponse ?? null,
+          source_kind: r.sourceKind,
+          source_url: r.sourceUrl ?? null,
+          source_execution_id: r.sourceExecutionId ?? null,
+          source_audit_id: r.sourceAuditId ?? null,
+          accessed_at: toIsoDate(r.accessedAt) ? new Date(toIsoDate(r.accessedAt)!) : new Date(),
+          content_hash: reviewContentHash(platform, text),
+          display_order: r.displayOrder ?? i,
+          show_on_public: true,
+          surfaces,
+          curated_by: ctx?.userId ?? 'merchant',
+        }],
+        skipDuplicates: true,
+      });
+      created.count > 0 ? inserted++ : skipped++;
+    }
+
+    if (seedId) {
+      await this.refreshSeedProvenance(seedId, null, ctx);
+    }
+
+    audit({
+      actor: ctx?.userId,
+      actorType: 'user',
+      action: 'curated_public_reviews.persist_tenant',
+      payload: { tenantId, seedId, inserted, skipped, surfaces },
+    });
+
+    return { inserted, skipped, tenantId };
+  }
+
+  async listForTenant(tenantId: string): Promise<CuratedReviewRow[]> {
+    const rows = await prisma.$queryRaw<any[]>`
+      SELECT * FROM curated_public_reviews
+      WHERE tenant_id = ${tenantId}
+      ORDER BY display_order ASC, review_date DESC NULLS LAST, curated_at ASC
+    `;
+    return rows.map(rowToCurated);
+  }
+
+  /**
+   * Merchant guard — tenants may only mutate rows they own
+   * (tenant_id match AND campaign_id NULL; operator-curated rows are
+   * read-only in the merchant lane).
+   */
+  private async requireMerchantOwned(id: string, tenantId: string) {
+    const existing = await prisma.curated_public_reviews.findUnique({ where: { id } });
+    if (!existing || existing.tenant_id !== tenantId) {
+      throw new NotFoundError(`curated review ${id} not found`);
+    }
+    if (existing.campaign_id) {
+      throw new ConflictError('operator-managed review — contact support to change it');
+    }
+    return existing;
+  }
+
+  async updateForTenant(
+    id: string,
+    tenantId: string,
+    patch: {
+      showOnPublic?: boolean;
+      surfaces?: CuratedReviewSurface[];
+      displayOrder?: number;
+      sourceUrl?: string | null;
+    },
+    ctx?: RequestCtx,
+  ): Promise<CuratedReviewRow> {
+    await this.requireMerchantOwned(id, tenantId);
+    return this.update(id, patch, ctx);
+  }
+
+  async removeForTenant(id: string, tenantId: string, ctx?: RequestCtx): Promise<void> {
+    await this.requireMerchantOwned(id, tenantId);
+    return this.remove(id, ctx);
+  }
+
   /**
    * Execution-import processing lane — persist a validated
    * `curated_review_selection` output produced by the

@@ -6,29 +6,57 @@ import Image from 'next/image';
 import { Store } from 'lucide-react';
 import { usePlatformSettings } from '@/contexts/PlatformSettingsContext';
 
-/**
- * Canonical public platform chrome: logo tile (white plate, ink edge, hard
- * offset) + ink wordmark + boxy action. One header for the static public
- * surfaces (terms/privacy/legal/faq/...) so branding stops drifting.
- */
-export const chromeActionGhost =
-  'px-4 py-2 text-sm font-semibold text-neutral-900 bg-white border-2 border-neutral-900 hover:bg-neutral-100 transition-colors inline-block';
-export const chromeActionPrimary =
-  'px-4 py-2 text-sm font-semibold text-white bg-blue-700 border-2 border-neutral-900 hover:bg-blue-800 transition-colors inline-block';
-export const chromeActionShadow = { boxShadow: '3px 3px 0 #171717' } as const;
+export interface PublicChromeNavItem {
+  href: string;
+  label: string;
+}
 
-export default function PublicChromeHeader({ actions }: { actions?: ReactNode }) {
+const DEFAULT_NAV_ITEMS: PublicChromeNavItem[] = [
+  { href: '/features', label: 'Features' },
+  { href: '/directory', label: 'Directory' },
+  { href: '/tenant/tid-25we5qgj', label: 'Demo' },
+  { href: '/support', label: 'Support' },
+];
+
+/**
+ * Canonical public platform chrome: one slab navigation system for marketing
+ * pages, with place/directory adapters supplying their surface-specific links.
+ * Caller-provided actions keep existing UTM-preserving signup wiring intact.
+ */
+export const chromeActionGhost = 'vs-public-chrome-action vs-public-chrome-action-secondary';
+export const chromeActionPrimary = 'vs-public-chrome-action vs-public-chrome-action-primary';
+export const chromeActionShadow = {} as const;
+
+export default function PublicChromeHeader({
+  actions,
+  brandHref = '/',
+  navItems = DEFAULT_NAV_ITEMS,
+  showActions = true,
+  showNav = true,
+  surface = 'platform',
+  surfaceLabel,
+}: {
+  actions?: ReactNode;
+  brandHref?: string;
+  navItems?: PublicChromeNavItem[];
+  showActions?: boolean;
+  showNav?: boolean;
+  surface?: 'platform' | 'place' | 'directory';
+  surfaceLabel?: string;
+}) {
   const { settings } = usePlatformSettings();
   const platformName = settings?.platformName || 'VisibleShelf';
+  const renderedActions = actions ?? (
+    <Link href="/auth/login" className="vs-public-chrome-action vs-public-chrome-action-secondary">
+      Sign In
+    </Link>
+  );
 
   return (
-    <header className="bg-white border-b-2 border-neutral-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-3 group">
-          <span
-            className="w-10 h-10 bg-white border-2 border-neutral-900 flex items-center justify-center overflow-hidden"
-            style={{ boxShadow: '3px 3px 0 #d4d4d4' }}
-          >
+    <header className="vs-public-chrome" data-surface={surface}>
+      <div className="vs-public-chrome-inner">
+        <Link href={brandHref} className="vs-public-brand">
+          <span className="vs-public-brand-mark">
             {settings?.logoUrl ? (
               <Image
                 src={settings.logoUrl}
@@ -39,18 +67,26 @@ export default function PublicChromeHeader({ actions }: { actions?: ReactNode })
                 priority
               />
             ) : (
-              <Store className="w-5 h-5 text-neutral-900" />
+              <Store className="w-5 h-5" aria-hidden="true" />
             )}
           </span>
-          <span className="text-xl font-bold text-neutral-900 tracking-tight group-hover:text-blue-700 transition-colors">
-            {platformName}
+          <span className="vs-public-brand-copy">
+            <span className="vs-public-brand-name">{platformName}</span>
+            {surfaceLabel ? <span className="vs-public-surface-label">{surfaceLabel}</span> : null}
           </span>
         </Link>
-        {actions ?? (
-          <a href="/auth/login" className={chromeActionGhost} style={chromeActionShadow}>
-            Sign In
-          </a>
-        )}
+
+        {showNav && navItems.length > 0 ? (
+          <nav className="vs-public-nav" aria-label="Public navigation">
+            {navItems.map((item) => (
+              <Link key={`${item.href}:${item.label}`} href={item.href}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
+
+        {showActions ? <div className="vs-public-actions">{renderedActions}</div> : null}
       </div>
     </header>
   );

@@ -9,15 +9,19 @@ import { useSessionRestore } from "./hooks/useSessionRestore";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePlatformSettings } from "@/contexts/PlatformSettingsContext";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import MobileCapacityIndicator from "@/components/capacity/MobileCapacityIndicator";
 import { GlobalAlertBar } from "@/components/ui/GlobalAlertProvider";
 import ShellWithTicker from "@/components/layout/ShellWithTicker";
 import { Button } from "@mantine/core";
+import PublicChromeHeader from "@/components/PublicChromeHeader";
+import { shouldUsePublicHomeChrome } from "./public-chrome-mode";
 
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const { settings } = usePlatformSettings();
   const { user, logout, isAuthenticated } = useAuth();
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [tenantName, setTenantName] = useState<string | null>(null);
 
@@ -46,9 +50,24 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   // Don't render children if not authenticated
 
-
-  return (
-    <ShellWithTicker shellHeader={
+  const usePublicHomeChrome = shouldUsePublicHomeChrome(pathname, isAuthenticated);
+  const shellHeader = usePublicHomeChrome ? (
+    <PublicChromeHeader
+      navItems={[
+        { href: '#landing-content', label: 'Welcome' },
+        { href: '/features', label: 'Features' },
+        { href: '/directory', label: 'Directory' },
+        { href: '/tenant/tid-25we5qgj', label: 'Demo' },
+        { href: '/support', label: 'Support' },
+      ]}
+      actions={(
+        <>
+          <a href="/auth/login" className="vs-public-chrome-action vs-public-chrome-action-secondary">Login</a>
+          <a href="/auth/signup" className="vs-public-chrome-action vs-public-chrome-action-primary">Sign Up</a>
+        </>
+      )}
+    />
+  ) : (
       <header className="sticky top-0 z-40 bg-white border-b border-neutral-200">
         {/* Main Header Row */}
         <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
@@ -99,9 +118,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     <Button
                       variant='gradient' style={{ color: 'yellow' }}
                       size="sm"
-                      className="flex items-center gap-1.5 text-neutral-700 hover:text-primary-600 hover:bg-primary-50 transition-all duration-200"
+                      className="flex items-center gap-1.5 text-neutral-700 hover:text-primary-600 hover:bg-primary-50 transition-colors duration-200"
                     >
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                       </svg>
                       Account
@@ -110,10 +129,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   <Button
                     variant='gradient' style={{ color: 'white' }}
                     size="sm"
-                    className="bg-neutral-100 hover:bg-red-50 text-neutral-700 hover:text-red-600 border border-neutral-300 hover:border-red-300 shadow-sm hover:shadow-md transition-all duration-200 flex items-center gap-2"
+                    className="bg-neutral-100 hover:bg-red-50 text-neutral-700 hover:text-red-600 border border-neutral-300 hover:border-red-300 shadow-sm hover:shadow-md transition-colors duration-200 flex items-center gap-2"
                     onClick={() => { logout(); }}
                   >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                     </svg>
                     Sign Out
@@ -124,9 +143,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   <Button
                     variant='gradient' style={{ color: 'white' }}
                     size="sm"
-                    className="bg-primary-600 hover:bg-primary-700 text-white shadow-md hover:shadow-lg transition-all duration-200 flex items-center gap-2"
+                    className="bg-primary-600 hover:bg-primary-700 text-white shadow-md hover:shadow-lg transition-colors duration-200 flex items-center gap-2"
                   >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
                     </svg>
                     Sign In
@@ -141,7 +160,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle menu"
             >
-              <svg className="h-6 w-6 text-neutral-900" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg aria-hidden="true" className="h-6 w-6 text-neutral-900" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 {mobileMenuOpen ? (
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 ) : (
@@ -183,10 +202,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                       <Link href="/settings/account" className="block" onClick={() => setMobileMenuOpen(false)}>
                         <Button
                           variant='gradient' style={{ color: 'yellow' }}
-                          className="w-full justify-start flex items-center gap-2 text-neutral-700 hover:text-primary-600 hover:bg-primary-50 transition-all duration-200"
+                          className="w-full justify-start flex items-center gap-2 text-neutral-700 hover:text-primary-600 hover:bg-primary-50 transition-colors duration-200"
                           size="md"
                         >
-                          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                           </svg>
                           Account
@@ -194,14 +213,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                       </Link>
                       <Button
                         variant='gradient' style={{ color: 'white' }}
-                        className="w-full bg-neutral-100 hover:bg-red-50 text-neutral-700 hover:text-red-600 border border-neutral-300 hover:border-red-300 shadow-sm hover:shadow-md transition-all duration-200 flex items-center justify-center gap-2"
+                        className="w-full bg-neutral-100 hover:bg-red-50 text-neutral-700 hover:text-red-600 border border-neutral-300 hover:border-red-300 shadow-sm hover:shadow-md transition-colors duration-200 flex items-center justify-center gap-2"
                         size="md"
                         onClick={() => {
                           setMobileMenuOpen(false);
                           logout();
                         }}
                       >
-                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                         </svg>
                         Sign Out
@@ -211,10 +230,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     <a href="/auth/login" className="block" onClick={() => setMobileMenuOpen(false)}>
                       <Button
                         variant='gradient' style={{ color: 'white' }}
-                        className="w-full bg-primary-600 hover:bg-primary-700 text-white shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2"
+                        className="w-full bg-primary-600 hover:bg-primary-700 text-white shadow-md hover:shadow-lg transition-colors duration-200 flex items-center justify-center gap-2"
                         size="md"
                       >
-                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
                         </svg>
                         Sign In
@@ -230,7 +249,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {/* Global Alert Bar - Shows rate limit and other important alerts */}
         <GlobalAlertBar />
       </header>
-    }>
+  );
+
+  return (
+    <ShellWithTicker shellHeader={shellHeader}>
       <main className="flex-1">
         {children}
       </main>

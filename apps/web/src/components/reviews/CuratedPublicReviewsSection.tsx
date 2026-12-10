@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Star, MessageSquare, ExternalLink } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Star, MessageSquare, ExternalLink, Quote, ChevronLeft, ChevronRight } from 'lucide-react';
 import curatedPublicReviewsService, {
   CuratedPublicReviewsData,
   CuratedReviewSurface,
@@ -36,6 +36,7 @@ export function CuratedPublicReviewsSection({
 }: CuratedPublicReviewsSectionProps) {
   const [data, setData] = useState<CuratedPublicReviewsData | null>(null);
   const [loading, setLoading] = useState(true);
+  const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -51,51 +52,63 @@ export function CuratedPublicReviewsSection({
     return null;
   }
 
+  const scrollBy = (dir: -1 | 1) => {
+    const el = trackRef.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth, behavior: 'smooth' });
+  };
+
   return (
     <section className="space-y-4">
-      <div className="flex items-center gap-2">
-        <MessageSquare className="w-5 h-5 text-gray-700 dark:text-gray-300" />
-        <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-          Customer Reviews
-        </h2>
-        <span className="text-xs text-gray-400 ml-1">curated from public sources</span>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <MessageSquare className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+          <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
+            Customer Reviews
+          </h2>
+          <span className="text-xs text-gray-400 ml-1">curated from public sources</span>
+        </div>
+        {data.reviews.length > 1 && (
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => scrollBy(-1)}
+              aria-label="Previous reviews"
+              className="p-1.5 rounded border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollBy(1)}
+              aria-label="Next reviews"
+              className="p-1.5 rounded border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
       </div>
 
-      <div className="space-y-3">
+      <div
+        ref={trackRef}
+        className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {data.reviews.map((review) => (
-          <div
+          <article
             key={review.id}
-            className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4"
+            className="snap-start shrink-0 w-full sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)] bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 flex flex-col"
           >
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-sm font-medium text-gray-600 dark:text-gray-400">
-                  {review.authorName?.charAt(0)?.toUpperCase() || '?'}
-                </div>
-                <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                  {review.authorName || 'Customer review'}
-                </span>
+            <div className="flex items-start justify-between mb-3">
+              <Quote className="w-6 h-6 text-blue-700 dark:text-blue-400 fill-blue-700 dark:fill-blue-400" />
+              <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-sm font-medium text-gray-600 dark:text-gray-400">
+                {review.authorName?.charAt(0)?.toUpperCase() || '?'}
               </div>
-              {review.rating !== null && (
-                <div className="flex">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star
-                      key={star}
-                      className={`w-3.5 h-3.5 ${
-                        star <= Math.round(review.rating!)
-                          ? 'text-yellow-400 fill-yellow-400'
-                          : 'text-gray-300 dark:text-gray-600'
-                      }`}
-                    />
-                  ))}
-                </div>
-              )}
             </div>
 
-            <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">{review.reviewText}</p>
+            <p className="text-sm text-gray-700 dark:text-gray-300 mb-3">{review.reviewText}</p>
 
             {review.ownerResponse && (
-              <div className="mt-2 pl-3 border-l-2 border-gray-200 dark:border-gray-600">
+              <div className="mb-3 pl-3 border-l-2 border-gray-200 dark:border-gray-600">
                 <p className="text-xs text-gray-500 mb-1">
                   Response from {businessName || 'the owner'}
                 </p>
@@ -103,30 +116,51 @@ export function CuratedPublicReviewsSection({
               </div>
             )}
 
-            <div className="flex items-center justify-between mt-2">
-              {review.reviewDate ? (
-                <p className="text-xs text-gray-400">{review.reviewDate}</p>
-              ) : (
-                <span />
-              )}
-              <span className="inline-flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400">
-                <span className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600">
-                  {platformLabel(review.platform)}
+            <div className="mt-auto">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                  {review.authorName || 'Customer review'}
                 </span>
-                {review.sourceUrl && (
-                  <a
-                    href={review.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-0.5 text-blue-600 dark:text-blue-400 hover:underline"
-                  >
-                    source
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
+                {review.rating !== null && (
+                  <div className="flex shrink-0">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star
+                        key={star}
+                        className={`w-3.5 h-3.5 ${
+                          star <= Math.round(review.rating!)
+                            ? 'text-yellow-400 fill-yellow-400'
+                            : 'text-gray-300 dark:text-gray-600'
+                        }`}
+                      />
+                    ))}
+                  </div>
                 )}
-              </span>
+              </div>
+              <div className="flex items-center justify-between mt-1.5">
+                <span className="inline-flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400">
+                  <span className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600">
+                    {platformLabel(review.platform)}
+                  </span>
+                  {review.sourceUrl && (
+                    <a
+                      href={review.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-0.5 text-blue-600 dark:text-blue-400 hover:underline"
+                    >
+                      source
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </span>
+                {review.reviewDate ? (
+                  <p className="text-xs text-gray-400">{review.reviewDate}</p>
+                ) : (
+                  <span />
+                )}
+              </div>
             </div>
-          </div>
+          </article>
         ))}
       </div>
     </section>

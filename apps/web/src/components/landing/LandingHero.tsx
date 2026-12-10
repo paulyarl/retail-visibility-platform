@@ -4,8 +4,6 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { ShelfShader } from "./ShelfShader";
-import { usePlatformSettings } from "@/contexts/PlatformSettingsContext";
-import Image from "next/image";
 
 // The H1 sets the subject — products. Every beat below is a predicate on that
 // same subject, carried by pronouns ("they", "them"), so the rotation reads as
@@ -24,8 +22,6 @@ const CAPABILITIES = [
 const BASE_TEXT = "Make your products visible.";
 
 export function LandingHero({ businessCount }: { businessCount?: number }) {
-  const { settings } = usePlatformSettings();
-  const logoUrl = settings?.logoUrl || null;
   const [animatedSuffix, setAnimatedSuffix] = useState<string>("");
   const typingStateRef = useRef({
     suggestionIndex: 0,
@@ -36,6 +32,11 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setAnimatedSuffix(CAPABILITIES[0]);
+      return;
+    }
+
     typingStateRef.current.running = true;
     const typeSpeed = 70;
     const deleteSpeed = 40;
@@ -124,86 +125,6 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
         }}
       />
 
-      {/* Rounded transparent navbar */}
-      <nav
-        className="absolute top-4 z-20"
-        style={{ width: "calc(100% - 2rem)", maxWidth: "900px" }}
-      >
-        <div
-          className="flex items-center justify-between rounded-2xl border border-white/10 shadow-lg"
-          style={{
-            background: "rgba(15,15,20,0.45)",
-            backdropFilter: "blur(12px)",
-            WebkitBackdropFilter: "blur(12px)",
-            padding: "0.5rem 1rem",
-          }}
-        >
-          {/* Brand */}
-          <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-            {logoUrl ? (
-              <span className="w-8 h-8 bg-white border-2 border-neutral-900 flex items-center justify-center overflow-hidden flex-shrink-0">
-                <Image src={logoUrl} alt="VisibleShelf" width={22} height={22} className="h-5 w-auto object-contain" priority />
-              </span>
-            ) : null}
-            <span className="text-white font-bold text-base sm:text-lg tracking-tight">
-              VisibleShelf
-            </span>
-          </Link>
-
-          {/* Nav links - hidden on mobile */}
-          <div className="hidden md:flex items-center gap-1">
-            <button
-              onClick={scrollToContent}
-              className="text-white/70 hover:text-white px-3 py-1.5 rounded-lg text-sm transition-colors"
-            >
-              Welcome
-            </button>
-            <Link
-              href="/features"
-              className="text-white/70 hover:text-white px-3 py-1.5 rounded-lg text-sm transition-colors"
-            >
-              Features
-            </Link>
-            <Link
-              href="/directory"
-              className="text-white/70 hover:text-white px-3 py-1.5 rounded-lg text-sm transition-colors"
-            >
-              Directory
-            </Link>
-            <Link
-              href="/tenant/tid-25we5qgj"
-              className="text-white/70 hover:text-white px-3 py-1.5 rounded-lg text-sm transition-colors"
-            >
-              Demo
-            </Link>
-            <Link
-              href="/support"
-              className="text-white/70 hover:text-white px-3 py-1.5 rounded-lg text-sm transition-colors"
-            >
-              Support
-            </Link>
-          </div>
-
-          {/* Auth buttons */}
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <Link
-              href="/auth/login"
-              className="text-white text-sm font-medium px-4 py-2 rounded-xl border border-white/15 hover:border-white/30 transition-colors"
-              style={{ background: "rgba(15,15,20,0.6)" }}
-            >
-              Login
-            </Link>
-            <Link
-              href="/auth/signup"
-              className="text-black text-sm font-semibold px-4 py-2 rounded-xl hover:bg-gray-100 transition-colors"
-              style={{ background: "rgba(255,255,255,0.95)" }}
-            >
-              Sign Up
-            </Link>
-          </div>
-        </div>
-      </nav>
-
       {/* Content overlay */}
       <div
         className="vs-hero-content relative z-10 flex justify-center"
@@ -218,7 +139,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
           </h1>
           <div className="mt-2 sm:mt-3 text-lg sm:text-2xl md:text-3xl font-medium text-white/80 min-h-[1.5em]">
             {animatedSuffix}
-            <span className="inline-block w-[3px] h-[0.9em] ml-1 align-middle bg-white/70 animate-pulse" />
+            <span className="inline-block w-[3px] h-[0.9em] ml-1 align-middle bg-white/70 motion-safe:animate-pulse" />
           </div>
           <p className="text-gray-300/90 mt-4 sm:mt-6 text-sm sm:text-base md:text-lg max-w-xl mx-auto">
             Claim your free listing, connect your inventory, and put your products on the map—so
@@ -231,7 +152,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
               href="/directory"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto px-6 py-3 rounded-xl text-black font-semibold hover:bg-gray-100 transition-colors"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl text-black font-semibold hover:bg-gray-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
               style={{ background: "rgba(255,255,255,0.95)" }}
             >
               Find your page
@@ -240,7 +161,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
               href="https://visibleshelf.com/tenant/tid-25we5qgj"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto px-6 py-3 rounded-xl text-white font-semibold border border-white/20 hover:border-white/40 transition-colors"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl text-white font-semibold border border-white/20 hover:border-white/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
               style={{ background: "rgba(15,15,20,0.5)", backdropFilter: "blur(8px)" }}
             >
               See a live storefront
@@ -276,7 +197,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
       {/* Scroll indicator */}
       <button
         onClick={scrollToContent}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 text-white/50 hover:text-white/80 transition-colors"
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 text-white/50 hover:text-white/80 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
         style={{ pointerEvents: "auto" }}
         aria-label="Scroll to content"
       >
