@@ -33,7 +33,8 @@ export default function PlatformSummaryBand() {
           already be in the directory.
         </p>
         <p className="text-base sm:text-lg text-neutral-600 mb-6 sm:mb-8 leading-relaxed">
-          Claim it, connect your inventory—from Clover POS to Google SWIS—and put your products
+          Claim it, connect your inventory, from Clover POS to Google Search, Shopping, and
+          Maps, and put your products
           on the map: on Google Maps, in the directory, and on your storefront, all pointing back
           to pickup or purchase at your counter. No developer, no enterprise budget, no months of
           setup.
@@ -54,7 +55,7 @@ export default function PlatformSummaryBand() {
             </div>
             <h3 className="font-bold text-neutral-900 mb-1 sm:mb-2 text-base sm:text-lg">Why we exist</h3>
             <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-              Put your products—not just your business—on the map with discovery and selling tools that used to be reserved for big chains.
+              Put your products, not just your business, on the map with discovery and selling tools that used to be reserved for big chains.
             </p>
           </motion.div>
           <motion.div
@@ -89,7 +90,7 @@ export default function PlatformSummaryBand() {
             </div>
             <h3 className="font-bold text-neutral-900 mb-1 sm:mb-2 text-base sm:text-lg">What you can expect</h3>
             <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-              Start free, stay in control: claim your listing at no cost, unlock only what you need, and pay when you're ready to grow.
+              Start free, stay in control: claim your listing at no cost, turn on only what you need, and pay when you're ready to grow.
             </p>
           </motion.div>
         </div>

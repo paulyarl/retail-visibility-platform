@@ -10,7 +10,6 @@
  * storefront examples were split to /features/storefront. Narrative
  * rewriting happens only after copy approval in Slice 3.
  */
-import Image from 'next/image';
 import { CheckMark, CrossMark, StarMark } from '@/components/features/shared';
 
 export default function CatalogSections() {
@@ -45,7 +44,7 @@ export default function CatalogSections() {
                 <h3 className="text-xl font-bold text-neutral-900 mb-2">
                     Quick Start Wizard
                 </h3>
-                <p className="text-sm text-neutral-600 font-semibold">Generate in minutes</p>
+                <p className="text-sm text-neutral-600 font-semibold">Generate a starter catalog</p>
               </div>
               <ul className="space-y-2 text-sm text-neutral-700">
                 <li className="flex items-start gap-2">
@@ -127,67 +126,22 @@ export default function CatalogSections() {
             </div>
           </div>
 
-          {/* Time Savings Comparison */}
+          {/* How the pair fits — qualitative; peer paths are covered below */}
           <div
-            className="bg-white p-8 "
+            className="bg-white p-8 border-2 border-neutral-900"
           >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {/* Old Way */}
-              <div>
-                <h4 className="text-lg font-bold text-red-700 mb-4 flex items-center gap-2">
-                  <span className="text-2xl"></span>
-                  The Old Way (Manual Entry)
-                </h4>
-                <div className="space-y-3 text-neutral-700">
-                  <div className="flex justify-between items-center p-3 bg-red-50 ">
-                    <span>Enter 100 products manually</span>
-                    <span className="font-bold text-red-700">Hours or days</span>
-                  </div>
-                  <div className="flex justify-between items-center p-3 bg-red-50 ">
-                    <span>Labor cost (@$25/hour)</span>
-                    <span className="font-bold text-red-700">Real labor cost</span>
-                  </div>
-                  <div className="flex justify-between items-center p-3 bg-red-50 ">
-                    <span>Data quality</span>
-                    <span className="font-bold text-red-700">Inconsistent</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* New Way */}
-              <div>
-                <h4 className="text-lg font-bold text-green-700 mb-4 flex items-center gap-2">
-                  <span className="text-2xl"></span>
-                  The connected path (Quick Start + scan)
-                </h4>
-                <div className="space-y-3 text-neutral-700">
-                  <div className="flex justify-between items-center p-3 bg-green-50 ">
-                    <span>Quick Start + Scan enrichment</span>
-                    <span className="font-bold text-green-700">Minutes</span>
-                  </div>
-                  <div className="flex justify-between items-center p-3 bg-green-50 ">
-                    <span>Labor cost (@$25/hour)</span>
-                    <span className="font-bold text-green-700">A fraction of the cost</span>
-                  </div>
-                  <div className="flex justify-between items-center p-3 bg-green-50 ">
-                    <span>Data quality</span>
-                    <span className="font-bold text-green-700">Professional</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Savings Summary */}
-            <div className="mt-8 pt-8 border-t-2 border-neutral-200">
-              <div className="text-center">
-                <p className="text-2xl font-bold text-neutral-900 mb-2">
-                    Hours of data entry become a starter catalog in minutes
-                </p>
-                <p className="text-neutral-600">
-                  Generate the products, then scan barcodes to enrich them with real data.
-                </p>
-              </div>
-            </div>
+            <h4 className="text-lg font-bold text-neutral-900 mb-3">
+              Generate first, then enrich
+            </h4>
+            <p className="text-neutral-700 leading-relaxed mb-3">
+              Quick Start gives you a starter catalog quickly; scanning adds the professional product
+              data (images, descriptions, specifications) as you go. The wizard creates the
+              foundation, scanning completes it.
+            </p>
+            <p className="text-sm text-neutral-600">
+              Already have your own product data? POS sync, NRS pricebook, the item wizard, and a
+              merchant-built CSV are peer paths, covered below.
+            </p>
           </div>
 
           {/* Key Insight */}
@@ -205,113 +159,71 @@ export default function CatalogSections() {
         </div>
       </section>
 
-      {/* Quick Start Comparison */}
-            <section className="py-24 bg-neutral-50">
+      {/* Intake paths — peer routes to the same catalog; no ranking (spec §10.1) */}
+      <section className="py-24 bg-neutral-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-5xl font-bold text-neutral-900 mb-4">
-              A faster way to build your first catalog
+            <h2 className="text-4xl md:text-5xl font-bold text-neutral-900 mb-4">
+              Connect your inventory your way
             </h2>
-            <p className="text-xl text-neutral-600">
-              Choose the path that fits how your inventory already exists.
+            <p className="text-xl text-neutral-600 max-w-3xl mx-auto">
+              Every path ends at the same catalog. Pick the one that matches how your inventory
+              already exists; you only need the one you have.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Barcode Scanning */}
-            <div className="bg-white p-6 border-2 border-red-200">
-              <div className="text-center mb-4">
-                <h3 className="font-bold text-lg text-neutral-900">Barcode Scanning</h3>
-                <div className="text-red-700 font-semibold text-sm mt-1">Old Way </div>
-              </div>
-              <ul className="space-y-2 text-sm text-neutral-700">
-                <li className="flex items-start gap-2">
-                  <CrossMark className="text-red-700" />
-                  <span>Scan each product manually</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CrossMark className="text-red-700" />
-                  <span>Need expensive equipment</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CrossMark className="text-red-700" />
-                  <span>3+ hours for 50 products</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CrossMark className="text-red-700" />
-                  <span>Tedious and error-prone</span>
-                </li>
-              </ul>
+          <div className="border-2 border-neutral-900 bg-white">
+            <div className="hidden md:grid grid-cols-[13rem_1fr_9rem] gap-4 border-b-2 border-neutral-900 px-5 py-3 text-xs font-semibold text-neutral-500">
+              <span>Path</span>
+              <span>What you bring</span>
+              <span>Freshness</span>
             </div>
-
-            {/* CSV Import */}
-            <div className="bg-white p-6 border-2 border-orange-200">
-              <div className="text-center mb-4">
-                <h3 className="font-bold text-lg text-neutral-900">CSV Import</h3>
-                <div className="text-orange-800 font-semibold text-sm mt-1">Better, But…</div>
+            {[
+              {
+                path: 'Clover POS',
+                bring: 'A Clover register connection: items and stock sync straight from the POS.',
+                freshness: 'Real-time sync',
+              },
+              {
+                path: 'Square POS',
+                bring: 'A Square register connection: items and stock sync straight from the POS.',
+                freshness: 'Real-time sync',
+              },
+              {
+                path: 'NRS pricebook',
+                bring: 'Your NRS pricebook export, uploaded in a click.',
+                freshness: 'On upload',
+              },
+              {
+                path: 'Item wizard / manual entry',
+                bring: 'Walk items through name, price, variants, and photos, no POS required.',
+                freshness: 'As you enter',
+              },
+              {
+                path: 'Merchant-built CSV',
+                bring: 'A spreadsheet export you build yourself, imported as your catalog.',
+                freshness: 'On import',
+              },
+              {
+                path: 'Quick Start + barcode scanning',
+                bring: 'Generate a starter catalog, then scan barcodes to enrich it with real product data.',
+                freshness: 'On scan',
+              },
+            ].map((row) => (
+              <div
+                key={row.path}
+                className="grid grid-cols-1 md:grid-cols-[13rem_1fr_9rem] gap-1 md:gap-4 border-t border-neutral-300 px-5 py-4 first:border-t-0 md:first:border-t"
+              >
+                <span className="text-sm font-bold text-neutral-900">{row.path}</span>
+                <span className="text-sm text-neutral-700 leading-relaxed">{row.bring}</span>
+                <span className="text-xs font-semibold text-neutral-500 md:pt-0.5">{row.freshness}</span>
               </div>
-              <ul className="space-y-2 text-sm text-neutral-700">
-                <li className="flex items-start gap-2">
-                  <CrossMark className="text-orange-800" />
-                  <span>Requires data cleanup</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CrossMark className="text-orange-800" />
-                  <span>Need spreadsheet skills</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CrossMark className="text-orange-800" />
-                  <span>Format must be perfect</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CrossMark className="text-orange-800" />
-                  <span>Still takes 1-2 hours</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* Quick Start */}
-            <div className="bg-white border-2 border-neutral-900 p-6 vs-feature-hard-shadow vs-feature-pop md:scale-105">
-              <div className="text-center mb-4">
-                <h3 className="font-bold text-lg text-neutral-900">Quick Start Wizard</h3>
-                <div className="text-neutral-600 font-semibold text-sm mt-1">A quicker way to a full catalog</div>
-              </div>
-              <ul className="space-y-2 text-sm text-neutral-700">
-                <li className="flex items-start gap-2">
-                  <CheckMark className="text-green-700" />
-                  <span className="font-semibold">A 50-product starter catalog in minutes</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckMark className="text-green-700" />
-                  <span className="font-semibold">No special equipment needed</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckMark className="text-green-700" />
-                  <span className="font-semibold">No spreadsheets required</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckMark className="text-green-700" />
-                  <span className="font-semibold">Dramatically faster than manual entry</span>
-                </li>
-              </ul>
-            </div>
+            ))}
           </div>
 
-          <div className="mt-8 text-center">
-            <div className="inline-block bg-white px-6 py-4 vs-feature-hard-shadow border-2 border-green-200">
-              <p className="text-lg font-bold text-neutral-900 mb-1">
-                  Getting to a first catalog
-              </p>
-              <div className="flex items-center justify-center gap-6 text-sm">
-                <div>
-                  <span className="text-red-700 font-semibold">Scanning or CSV:</span> hours of prep
-                </div>
-                <div>
-                  <span className="text-green-700 font-bold">Quick Start:</span> a starter catalog in minutes
-                </div>
-              </div>
-            </div>
-          </div>
+          <p className="mt-6 text-center text-sm text-neutral-600">
+            Whichever path you choose, your first 5 product slots are free.
+          </p>
         </div>
       </section>
       
@@ -326,7 +238,7 @@ export default function CatalogSections() {
               Rich product data, without a data team
             </h2>
             <p className="text-xl text-neutral-600">
-              Give shoppers the nutrition facts, allergen warnings, and specs they expect from big-chain sites — automatically, from a barcode scan.
+              Give shoppers the nutrition facts, allergen warnings, and specs they expect from big-chain sites, automatically, from a barcode scan.
             </p>
           </div>
 
@@ -361,7 +273,7 @@ export default function CatalogSections() {
             <div className="bg-white p-6 border-2 border-orange-200">
               <div className="text-center mb-4">
                 <h3 className="font-bold text-lg text-neutral-900">Major chains</h3>
-                <div className="text-orange-800 font-semibold text-sm mt-1">Rich data — for a price</div>
+                <div className="text-orange-800 font-semibold text-sm mt-1">Rich data for a price</div>
               </div>
               <ul className="space-y-2 text-sm text-neutral-700">
                 <li className="flex items-start gap-2">

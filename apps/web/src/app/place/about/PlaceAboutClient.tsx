@@ -216,6 +216,19 @@ export default function PlaceAboutClient() {
               </p>
             </li>
           </ol>
+
+          <p className="vs-place-about-system-narrative">
+            <strong>Local retail visibility starts before a merchant signs up.</strong>{' '}
+            VisibleShelf assembles what is publicly known about a business into a free listing. The
+            owner can claim that listing, correct the record, and control the pre-inventory facts
+            shoppers rely on — categories, product lines or staples, store features, and the public
+            description. When ready, the owner connects inventory through whichever path exists:
+            Clover, Square, an NRS pricebook, manual entry, or a merchant-built CSV. From there, the
+            same product truth can appear first on the merchant&apos;s page and then across
+            directory, Google, hosted storefront, or custom-address surfaces where enabled. Shopper
+            discovery can become a call, visit, inquiry, reservation, purchase, or pickup. The loop
+            is complete when the merchant can review what visibility produced.
+          </p>
         </div>
       </section>
 
@@ -352,7 +365,7 @@ export default function PlaceAboutClient() {
                 <div className="flex items-start gap-3">
                   <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <span className="text-sm text-neutral-700 dark:text-neutral-300">
-                    <strong>Expand anytime:</strong> Ready to bring whole aisles online? Every surface carries up to 200 products.
+                    <strong>Expand anytime:</strong> Ready to bring whole aisles online? Storefront and presence surfaces carry up to 200 products; the discovery index covers up to 75.
                   </span>
                 </div>
               </div>

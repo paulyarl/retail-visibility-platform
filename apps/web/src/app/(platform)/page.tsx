@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { LandingHero } from '@/components/landing/LandingHero';
+import { NarrativeSpineBand } from '@/components/landing/NarrativeSpineBand';
 import { platformOrigin } from '@/lib/storefront-routing';
 import PlatformSummaryBand from './PlatformSummaryBand';
 import PlatformHomeClient from './PlatformHomeClient';
@@ -66,6 +67,7 @@ export default async function PlatformHomePage() {
     <>
       {!signedIn && <LandingHero businessCount={businessCount} />}
       {!signedIn && <PlatformSummaryBand />}
+      {!signedIn && <NarrativeSpineBand />}
       <PlatformHomeClient introRendered={!signedIn} />
     </>
   );

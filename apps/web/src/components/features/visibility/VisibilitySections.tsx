@@ -15,7 +15,7 @@ export default function VisibilitySections() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-5xl font-bold text-neutral-900 mb-4 text-center">Where your products can appear</h2>
         <p className="text-lg text-neutral-600 mb-8 text-center max-w-3xl mx-auto">
-          Your business details, correct everywhere shoppers look — and discovery that turns into visits and sales
+          Your business details, correct everywhere shoppers look, and discovery that turns into visits and sales
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -30,7 +30,7 @@ export default function VisibilitySections() {
               <li>• Local SEO optimization</li>
             </ul>
               <p className="text-xs text-neutral-600 mt-4 border-t border-neutral-200 pt-3">
-                Google visibility is controlled by Google and by your settings. Reviews, posts, and photos on your Google Business Profile follow your entitlement and display choices — platform pages are separate from your Google listing.
+                Google visibility is controlled by Google and by your settings. Reviews, posts, and photos on your Google Business Profile follow your entitlement and display choices; platform pages are separate from your Google listing.
               </p>
             <div className="mt-3 pt-3 border-t border-green-300">
               <span className="text-xs font-semibold text-green-800">Show up where shoppers search</span>
@@ -45,7 +45,7 @@ export default function VisibilitySections() {
               <li>• High-res QR codes</li>
               <li>• Print-ready formats</li>
               <li>• Product-specific codes</li>
-              <li>• Trackable campaigns</li>
+              <li>• QR scan analytics</li>
             </ul>
             <div className="mt-3 pt-3 border-t border-purple-300">
               <span className="text-xs font-semibold text-purple-800">Bridge print to digital!</span>

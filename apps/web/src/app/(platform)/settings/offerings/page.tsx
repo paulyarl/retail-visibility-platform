@@ -112,7 +112,7 @@ export default function OfferingsPage() {
                 <li>• High-res QR codes</li>
                 <li>• Print-ready formats</li>
                 <li>• Product-specific codes</li>
-                <li>• Trackable campaigns</li>
+                <li>• QR scan analytics</li>
               </ul>
               <div className="mt-3 pt-3 border-t border-purple-300">
                 <span className="text-xs font-semibold text-purple-800">Bridge print to digital!</span>
@@ -196,7 +196,7 @@ export default function OfferingsPage() {
                 <li>• High-res QR codes</li>
                 <li>• Print-ready formats</li>
                 <li>• Product-specific codes</li>
-                <li>• Trackable campaigns</li>
+                <li>• QR scan analytics</li>
               </ul>
               <div className="mt-3 pt-3 border-t border-purple-300">
                 <span className="text-xs font-semibold text-purple-800">Bridge print to digital!</span>

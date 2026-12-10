@@ -172,6 +172,8 @@ section[aria-labelledby="platform-summary-title"] .grid > div > div:first-child 
 
 section[aria-label="VisibleShelf landing hero"] a:focus-visible,
 section[aria-label="VisibleShelf landing hero"] button:focus-visible,
+.vs-features-page a:focus-visible,
+.vs-features-page button:focus-visible,
 .vs-home-redesign a:focus-visible,
 .vs-home-redesign button:focus-visible {
   outline: 3px solid var(--vs-blue) !important;
@@ -181,6 +183,8 @@ section[aria-label="VisibleShelf landing hero"] button:focus-visible,
 
 section[aria-label="VisibleShelf landing hero"] a:active,
 section[aria-label="VisibleShelf landing hero"] button:active,
+.vs-features-page a:active,
+.vs-features-page button:active,
 .vs-home-redesign a:active,
 .vs-home-redesign button:active {
   transform: translateY(1px);
@@ -196,6 +200,7 @@ section[aria-label="VisibleShelf landing hero"] button:active,
 @media (prefers-reduced-motion: reduce) {
   section[aria-label="VisibleShelf landing hero"] *,
   section[aria-labelledby="platform-summary-title"] *,
+  .vs-features-page *,
   .vs-home-redesign * {
     animation-duration: .001ms !important;
     animation-iteration-count: 1 !important;
@@ -206,6 +211,8 @@ section[aria-label="VisibleShelf landing hero"] button:active,
 
 section[aria-label="VisibleShelf landing hero"] button:disabled,
 section[aria-label="VisibleShelf landing hero"] a[aria-disabled="true"],
+.vs-features-page button:disabled,
+.vs-features-page a[aria-disabled="true"],
 .vs-home-redesign button:disabled,
 .vs-home-redesign a[aria-disabled="true"] {
   cursor: not-allowed;
@@ -580,6 +587,8 @@ section[aria-labelledby="platform-summary-title"] .grid p {
 }
 
 /* Features supporting page — same catalog system, compressed inventory rhythm. */
+/* Hallmark · features-hub · waive 19 · "No credit card required" is approved, verification-backed trial copy (matrix §4 trial rows + remainder-spec Workstream E) */
+/* Hallmark · features-hub · waive 26a/26b · .vs-features-page interactive states (focus-visible, :active, :disabled) are provided by the shared rules above */
 .vs-features-page {
   background: var(--vs-paper) !important;
   color: var(--vs-ink);

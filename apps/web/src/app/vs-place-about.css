@@ -232,6 +232,19 @@
   margin-bottom: 1rem;
 }
 
+.vs-place-about-system-narrative {
+  border: 2px solid var(--vs-ink);
+  font-size: 1rem;
+  line-height: 1.7;
+  margin: 3rem 0 0;
+  max-width: 56rem;
+  padding: 1.5rem 1.75rem;
+}
+
+.vs-place-about-system-narrative strong {
+  font-weight: 700;
+}
+
 .vs-place-about-steps,
 .vs-place-about-spec-list {
   border-top: 2px solid var(--vs-ink);

@@ -69,7 +69,7 @@ export default function CommerceModelSections() {
               <ul className="space-y-3 text-sm">
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-800" />
-                  <span>Holding deposit secures commitment — 15% by default, configurable 5–50%</span>
+                  <span>Holding deposit secures commitment: 15% by default, configurable from 5% to 50%</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-800" />
@@ -138,7 +138,7 @@ export default function CommerceModelSections() {
               <div className="text-center">
                 <h4 className="font-semibold text-neutral-900 mb-2"><span className="mr-2 font-bold text-green-800">1</span>Shopper Commits</h4>
                 <p className="text-sm text-neutral-600">
-                  Shopper pays a holding deposit at checkout — 15% by default, configurable by the store. This secures their commitment and reserves the inventory.
+                  Shopper pays a holding deposit at checkout: 15% by default, configurable by the store. This secures their commitment and reserves the inventory.
                 </p>
                 <div className="mt-3 border border-green-200 bg-green-50 p-2 text-xs text-green-700">
                   Example: $100 item, $15 deposit
@@ -215,11 +215,11 @@ export default function CommerceModelSections() {
                   </div>
                   <div className="flex justify-between">
                     <span>Platform fee:</span>
-                    <span className="font-semibold">20-25% of deposit</span>
+                    <span className="font-semibold">20% of deposit</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Retailer gets:</span>
-                    <span className="font-semibold text-amber-800">75-80% of deposit</span>
+                    <span className="font-semibold text-amber-800">remaining 80%</span>
                   </div>
                 </div>
               </div>

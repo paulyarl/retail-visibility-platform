@@ -19,6 +19,7 @@ import { canManageTenantSettings } from "@/lib/auth/access-control";
 import PublicFooter from "@/components/PublicFooter";
 import FeaturesShowcase, { ShowcaseMode } from "@/components/FeaturesShowcase";
 import { StorefrontDemoPanel } from "@/components/landing/StorefrontDemoPanel";
+import { NarrativeSpineBand } from "@/components/landing/NarrativeSpineBand";
 import { computeStoreStatus } from "@/lib/hours-utils";
 import { SubscriptionStatusGuide } from "@/components/subscription/SubscriptionStatusGuide";
 import { trackBehaviorClient } from '@/utils/behaviorTracking';
@@ -281,6 +282,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
     <div className="vs-home-redesign min-h-screen bg-neutral-50 flex flex-col">
       {/* Animated shader hero for unauthenticated visitors */}
       {showHero && <LandingHero businessCount={platformStats.activeRetailers} />}
+      {showHero && <NarrativeSpineBand />}
 
       {/* Main Content */}
       <main 

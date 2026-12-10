@@ -7,9 +7,7 @@ import { Button } from '@mantine/core';
 import { Badge } from '@/components/ui';
 import FeaturesShowcase from '@/components/FeaturesShowcase';
 import PublicFooter from '@/components/PublicFooter';
-import { usePlatformSettings } from '@/contexts/PlatformSettingsContext';
 import { useUTM } from '@/hooks/useUTM';
-import Image from 'next/image';
 import { TIER_PRICING } from '@/lib/tiers/tier-features';
 import CapabilityComparisonMatrix from '@/components/subscription/CapabilityComparisonMatrix';
 
@@ -37,435 +35,6 @@ function StarMark({ className = '' }: { className?: string }) {
   );
 }
 
-
-// Feature categories aligned with Connected Layer Stack
-const featureCategories = [
-  {
-    name: 'Clover & Inventory',
-    icon: '',
-    description: 'Single source of truth for all your products',
-    color: 'from-blue-500 to-purple-600'
-  },
-  {
-    name: 'Google Visibility',
-    icon: '',
-    description: 'Put your products on the map — Search, Shopping & Maps (SWIS)',
-    color: 'from-green-500 to-emerald-600'
-  },
-  {
-    name: 'Platform Presence',
-    icon: '',
-    description: 'Your store inside the VisibleShelf marketplace',
-    color: 'from-purple-500 to-indigo-600'
-  },
-  {
-    name: 'Commerce & Conversion',
-    icon: '',
-    description: 'From browsing to buying and fulfillment',
-    color: 'from-amber-500 to-red-600'
-  },
-  {
-    name: 'Management & Growth',
-    icon: '',
-    description: 'Analytics, multi-location & advanced features',
-    color: 'from-cyan-500 to-blue-600'
-  }
-];
-
-// Reorganized features by category
-const features = [
-  // CLOVER & INVENTORY
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-      </svg>
-    ),
-    title: 'Clover POS Integration & Real-Time Sync',
-    description: 'Automatic inventory synchronization with Clover POS. Single source of truth across all channels.',
-    benefits: [
-      'Real-time inventory updates',
-      'Automatic product sync',
-      'Less manual data entry',
-      'Single source of truth'
-    ],
-    color: 'bg-neutral-900 text-white',
-    badge: 'CORE',
-    category: 'Clover & Inventory'
-  },
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-      </svg>
-    ),
-    title: 'Real-Time Inventory Management',
-    description: 'Centralized inventory tracking with live updates and stock availability indicators.',
-    benefits: ['Multi-location support', 'Real-time sync', 'Low stock alerts', 'Stock availability indicators'],
-    color: 'bg-blue-100 text-blue-600',
-    category: 'Clover & Inventory'
-  },
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-      </svg>
-    ),
-    title: 'SKU Scanning + Inventory Intelligence',
-    description: 'Scan barcodes to capture nutrition facts, allergens, and specifications — with real-time inventory analytics.',
-    benefits: [
-      'Complete nutrition facts & Nutri-Score',
-      'Allergen warnings & dietary info',
-      'Real-time inventory analytics dashboard',
-      'Data quality tracking & insights',
-      'Product preview tool (check before scan)',
-      'Cost savings visibility & ROI tracking'
-    ],
-    color: 'bg-gradient-to-br from-green-500 to-emerald-600 text-white',
-    badge: 'NEW',
-    category: 'Clover & Inventory'
-  },
-
-  // GOOGLE VISIBILITY
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-      </svg>
-    ),
-    title: 'Full Google Business Profile Integration',
-    description: 'Complete Google Business Profile sync: categories, business hours, photos, and products with SWIS integration.',
-    benefits: [
-      'Full GMB category sync',
-      'Business hours automation',
-      'Product feed auto-generation',
-      'SWIS integration',
-      'Local inventory ads',
-      'Out-of-sync detection'
-    ],
-    color: 'bg-gradient-to-br from-green-500 to-emerald-600 text-white',
-    badge: 'COMPLETE',
-    category: 'Google Visibility'
-  },
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-      </svg>
-    ),
-    title: 'Google Search & Shopping Optimization',
-    description: 'SEO-optimized product pages that automatically appear in Google Search and Shopping results.',
-    benefits: [
-      'SEO-optimised product pages',
-      'Google Search indexing',
-      'Google Shopping visibility',
-      'Mobile-optimised pages',
-      'Automatic schema markup'
-    ],
-    color: 'bg-green-100 text-green-600',
-    category: 'Google Visibility'
-  },
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-      </svg>
-    ),
-    title: 'Google Maps & SWIS (See What\'s In Store)',
-    description: 'Put your products on the map. Live inventory synced from your POS to Google Maps mobile so shoppers see availability in real time.',
-    benefits: [
-      'Live inventory on Google Maps',
-      'SWIS integration',
-      'Mobile-optimized display',
-      'Real-time stock status',
-      'In-store pickup indicators'
-    ],
-    color: 'bg-emerald-100 text-emerald-600',
-    category: 'Google Visibility'
-  },
-
-  // PLATFORM PRESENCE
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-      </svg>
-    ),
-    title: 'Branded Public Storefront',
-    description: 'Complete branded store presence hosted on the platform with custom branding and identity.',
-    benefits: [
-      'Custom branding & logo',
-      'Store profile & details',
-      'Product catalog display',
-      'Mobile-optimised design',
-      'SEO-friendly URLs'
-    ],
-    color: 'bg-neutral-900 text-white',
-    badge: 'STOREFRONT',
-    category: 'Platform Presence'
-  },
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-      </svg>
-    ),
-    title: 'Smart Product Categories',
-    description: 'Organize products with Google Product Taxonomy (5,595 categories) and auto-categorization.',
-    benefits: [
-      'Google taxonomy (5,595 categories)',
-      'Auto-categorization',
-      'Platform-level category management',
-      'Customer-friendly navigation',
-      'Search optimization'
-    ],
-    color: 'bg-indigo-100 text-indigo-600',
-    badge: 'ORGANIZED',
-    category: 'Platform Presence'
-  },
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-    ),
-    title: 'Smart Business Hours',
-    description: 'Complex scheduling with multiple periods, split shifts, and real-time status beyond Google\'s limitations.',
-    benefits: [
-      'Real-time open/closed status',
-      'Multiple periods per day',
-      'Split shift support',
-      'Emergency schedule updates',
-      'Custom customer notes'
-    ],
-    color: 'bg-cyan-100 text-cyan-600',
-    category: 'Platform Presence'
-  },
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-      </svg>
-    ),
-    title: 'Platform Directory & Discovery',
-    description: 'Get discovered by shoppers browsing the VisibleShelf marketplace with enhanced directory listings.',
-    benefits: [
-      'Platform directory listing',
-      'Enhanced store discovery',
-      'Category browsing',
-      'Location-based search',
-      'Shopper inquiry system'
-    ],
-    color: 'bg-purple-100 text-purple-600',
-    category: 'Platform Presence'
-  },
-
-  // COMMERCE & CONVERSION
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-      </svg>
-    ),
-    title: 'Add to Cart & Checkout Flow',
-    description: 'Complete shopping experience with cart management and streamlined checkout process.',
-    benefits: [
-      'Add to cart functionality',
-      'Shopping cart management',
-      'Guest checkout support',
-      'Mobile-optimised checkout',
-      'Order confirmation'
-    ],
-    color: 'bg-gradient-to-br from-amber-500 to-red-600 text-white',
-    badge: 'COMMERCE',
-    category: 'Commerce & Conversion'
-  },
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-      </svg>
-    ),
-    title: 'Commitment Commerce - Holding Deposits',
-    description: 'Capture shopper intent with 10–15% holding deposits — a committed visit without requiring full payment upfront.',
-    benefits: [
-      '10–15% holding fee collected',
-      'Inventory reserved on deposit',
-      'Shopper commitment verification',
-      'Forfeiture protection for retailers',
-      'Reduced no-shows significantly'
-    ],
-    color: 'bg-red-100 text-red-600',
-    badge: 'COMMITMENT',
-    category: 'Commerce & Conversion'
-  },
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-    ),
-    title: 'Click & Collect / BOPIS',
-    description: 'Buy online, pick up in store with real-time inventory availability and pickup scheduling.',
-    benefits: [
-      'Buy online, pick up in store',
-      'Real-time inventory check',
-      'Pickup scheduling',
-      'Store fulfillment workflow',
-      'Customer notifications'
-    ],
-    color: 'bg-orange-100 text-orange-600',
-    category: 'Commerce & Conversion'
-  },
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-      </svg>
-    ),
-    title: 'Full Online Payment Collection',
-    description: 'Complete e-commerce payments with multiple payment methods and automatic order processing.',
-    benefits: [
-      'Full online payment processing',
-      'Multiple payment methods',
-      'Automatic order processing',
-      'Payment security & compliance',
-      'Refund management'
-    ],
-    color: 'bg-amber-100 text-amber-600',
-    category: 'Commerce & Conversion'
-  },
-
-  // MANAGEMENT & GROWTH
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-      </svg>
-    ),
-    title: 'Analytics & Conversion Reporting',
-    description: 'Track reservations, pickups, abandonment, and revenue with comprehensive analytics dashboard.',
-    benefits: [
-      'Conversion analytics',
-      'Inventory reports',
-      'Performance metrics',
-      'Abandonment tracking',
-      'Export reports'
-    ],
-    color: 'bg-gradient-to-br from-cyan-500 to-blue-600 text-white',
-    badge: 'ANALYTICS',
-    category: 'Management & Growth'
-  },
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-      </svg>
-    ),
-    title: 'Multi-Location Management',
-    description: 'Manage all locations from one dashboard with propagation and testing capabilities.',
-    benefits: [
-      'Products & user roles propagation',
-      'Hours, profile, categories sync',
-      'Test on single location first',
-      'One-click multi-location distribution',
-      'Advanced features for enterprise control'
-    ],
-    color: 'bg-neutral-900 text-white',
-    badge: 'STARTER+',
-    category: 'Management & Growth'
-  },
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-      </svg>
-    ),
-    title: 'API Access & Custom Integrations',
-    description: 'Advanced API access for custom integrations and enterprise workflow automation.',
-    benefits: [
-      'RESTful API access',
-      'Webhook support',
-      'Custom integration tools',
-      'Developer documentation',
-      'Technical support'
-    ],
-    color: 'bg-blue-100 text-blue-600',
-    category: 'Management & Growth'
-  },
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-      </svg>
-    ),
-    title: 'Enterprise Security & Compliance',
-    description: 'Bank-level security with role-based access control, audit logs, and data encryption.',
-    benefits: [
-      'Role-based access control',
-      'Audit logging',
-      'Data encryption',
-      'Dedicated support'
-    ],
-    color: 'bg-red-100 text-red-600',
-    badge: 'ENTERPRISE',
-    category: 'Management & Growth'
-  },
-
-  // ADDITIONAL FEATURES
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-      </svg>
-    ),
-    title: 'Photo Management & Cloud Storage',
-    description: 'Professional product photography tools with cloud storage and automatic optimization.',
-    benefits: ['Cloud storage', 'Auto-optimization', 'Bulk upload', 'Image gallery'],
-    color: 'bg-purple-100 text-purple-600',
-    category: 'Management & Growth'
-  },
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-      </svg>
-    ),
-    title: 'QR Code Marketing & Sharing',
-    description: 'QR codes on every page for easy sharing. Storefront and Discovery tiers get basic QR codes, while Commitment+ tiers get branded QR codes with store logo.',
-    benefits: [
-      'Product page QR codes (share individual products)',
-      'Storefront page QR codes (share complete store)',
-      'Directory listing QR codes (share directory presence)',
-      'Basic QR codes for Discovery & Storefront tiers',
-      'Branded QR codes with store logo for Commitment+ tiers',
-      'High-resolution print-ready quality',
-      'Mobile-optimized sharing experience'
-    ],
-    color: 'bg-pink-100 text-pink-600',
-    badge: 'SHARING',
-    category: 'Platform Presence'
-  },
-  {
-    icon: (
-      <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-      </svg>
-    ),
-    title: 'Quick Start Wizard',
-    description: 'Generate a starter catalog of 50–100 realistic products in minutes — with less manual data entry and fewer spreadsheets.',
-    benefits: [
-      'Dramatically faster than manual entry',
-      'No scanning equipment needed',
-      'No CSV cleanup required',
-      '4 ready-to-go business scenarios',
-      'Auto-categorized with real prices'
-    ],
-    color: 'bg-neutral-900 text-white',
-    badge: 'QUICK START',
-    category: 'Clover & Inventory'
-  }
-];
 
 // Contract-derived. Names follow TIER_DISPLAY_NAMES and prices follow
 // TIER_PRICING (apps/web/src/lib/tiers/tier-features.ts) — never hand-type a
@@ -643,7 +212,6 @@ const tiers = [
 ];
 
 export default function FeaturesPage() {
-  const { settings } = usePlatformSettings();
   const { withUTM } = useUTM();
 
   return (
@@ -665,11 +233,10 @@ export default function FeaturesPage() {
           >
             <Badge className="mb-4">Built for Independent Physical Retailers</Badge>
             <h1 className="text-5xl md:text-6xl font-bold text-neutral-900 mb-6">
-              Make your physical shelves visible.<br />
-              <span className="text-primary-600">From first listing to full local commerce.</span>
+              Make your physical shelves visible.
             </h1>
             <p className="text-xl text-neutral-600 mb-8 max-w-3xl mx-auto">
-              When nearby shoppers search for what you carry, they should find your store — not just a supermarket. Start with a free listing, connect your Clover POS or catalog to Google Search, Shopping, and Maps, and put your products on the map before pickup at your counter.
+              When nearby shoppers search for what you carry, they should find your store, not just a supermarket. Start with a free listing, connect your Clover POS or catalog to Google Search, Shopping, and Maps, and put your products on the map before pickup at your counter. From first listing to full local commerce.
             </p>
             <div className="flex items-center justify-center gap-4">
               <a href={withUTM('/directory')}>
@@ -683,219 +250,78 @@ export default function FeaturesPage() {
         </div>
       </section>
 
-      {/* The Problem/Solution Story */}
+      {/* The invisible shelf problem — compressed; the full argument lives at /why-visibleshelf */}
       <section className="py-16 bg-white border-b border-neutral-200">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-12"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-neutral-900 mb-4">
-              The Invisible Shelf Problem
+          <div className="border-2 border-neutral-900 bg-white p-8 md:p-10">
+            <h2 className="text-2xl md:text-3xl font-bold text-neutral-900 mb-4">
+              The invisible shelf problem
             </h2>
-            <p className="text-lg text-neutral-600 max-w-3xl mx-auto leading-relaxed">
-              When local customers search for specialty items on their phones, search engines send them to Amazon or big-box chains because your inventory isn&apos;t indexed. Meanwhile, delivery apps take 25%–30% of your margins for gig drivers. Your physical store already has a built-in advantage: your store is already the fulfillment center.
+            <p className="text-lg text-neutral-600 leading-relaxed mb-4">
+              When nearby shoppers search for what you carry, they should find your store, not just a
+              supermarket. Your physical store is already the fulfillment center: pickup at the counter,
+              no delivery fleet to manage, no marketplace commission on in-store sales.
             </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-            <motion.div
-              className="bg-red-50 border-2 border-red-200 p-8"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
+            <p className="text-neutral-600 leading-relaxed mb-6">
+              VisibleShelf is built by retailers for retailers: the bridge between physical shelves and
+              local search, without an expensive e-commerce agency.
+            </p>
+            <Link
+              href="/why-visibleshelf"
+              className="inline-flex items-center border-2 border-neutral-900 px-4 py-2 text-sm font-semibold text-neutral-900 hover:bg-neutral-900 hover:text-white transition-colors"
             >
-              <h3 className="text-2xl font-bold text-red-900 mb-6 flex items-center gap-2">
-                <span></span> The Old Way
-              </h3>
-              <ul className="space-y-3 text-neutral-700">
-                <li className="flex items-start gap-2">
-                  <span className="text-red-600 mt-1">•</span>
-                  <span>Static map pin with zero shelf inventory</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-red-600 mt-1">•</span>
-                  <span>Nearby customers diverted to Amazon or chains</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-red-600 mt-1">•</span>
-                  <span>25%–30% marketplace cut taken by delivery apps</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-red-600 mt-1">•</span>
-                  <span>Hire an expensive developer ($5,000–$20,000)</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-red-600 mt-1">•</span>
-                  <span>Manual spreadsheets and double-entry errors</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-red-600 mt-1">•</span>
-                  <span>No customer relationship ownership</span>
-                </li>
-              </ul>
-            </motion.div>
-
-            <motion.div
-              className="bg-green-50 border-2 border-green-200 p-8"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-            >
-              <h3 className="text-2xl font-bold text-green-900 mb-6 flex items-center gap-2">
-                <span></span> The VisibleShelf Way
-              </h3>
-              <ul className="space-y-3 text-neutral-700">
-                <li className="flex items-start gap-2">
-                  <span className="text-green-600 mt-1">•</span>
-                  <span><strong>Put your products on the map — Clover POS to Google Search, Shopping, and Maps &amp; Maps</strong></span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-green-600 mt-1">•</span>
-                  <span><strong>Turn online item search into walk-in foot traffic</strong></span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-green-600 mt-1">•</span>
-                  <span><strong>Your store is the fulfillment hub, with no driver fees to manage</strong></span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-green-600 mt-1">•</span>
-                  <span><strong>No marketplace commission on in-store sales</strong></span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-green-600 mt-1">•</span>
-                  <span><strong>Real-time POS inventory synchronization</strong></span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-green-600 mt-1">•</span>
-                  <span><strong>Start free with a claimed directory listing &amp; 5 slots</strong></span>
-                </li>
-              </ul>
-            </motion.div>
+              Read the full argument
+            </Link>
           </div>
-
-          <motion.div
-            className="text-center bg-neutral-50 p-8 md:p-12 border-2 border-primary-200"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-          >
-            <h3 className="text-2xl md:text-3xl font-bold text-neutral-900 mb-4">
-              Built by Retailers, for Retailers
-            </h3>
-            <p className="text-lg text-neutral-600 max-w-2xl mx-auto leading-relaxed mb-6">
-              We&apos;re retailers who built the bridge between physical shelves and local search. We know you don&apos;t need an expensive e-commerce agency to ship boxes across the country — you need nearby customers to walk through your front door to buy what is already in stock.
-            </p>
-            <div className="flex flex-wrap justify-center gap-4 text-sm text-neutral-700">
-              <div className="flex items-center gap-2 bg-white px-4 py-2 shadow-xs">
-                <span className="text-xl"></span>
-                <span className="font-medium">Physical Store Fulfillment</span>
-              </div>
-              <div className="flex items-center gap-2 bg-white px-4 py-2 shadow-xs">
-                <span className="text-xl"></span>
-                <span className="font-medium">No Marketplace Commission</span>
-              </div>
-              <div className="flex items-center gap-2 bg-white px-4 py-2 shadow-xs">
-                <span className="text-xl"></span>
-                <span className="font-medium">Real-Time Shelf Visibility</span>
-              </div>
-            </div>
-          </motion.div>
         </div>
       </section>
 
-      {/* Features Showcase - WOW Factor */}
-      <section className="py-8 bg-white">
-        <FeaturesShowcase mode="hybrid" />
-      </section>
-
-
-      {/* Presence surfaces — extracted to detail pages (narrative restructure Slice 1).
-          The id="qr" anchor is preserved here for legacy /features#qr links;
-          the canonical QR content now lives at /features/visibility#qr. */}
-      <section className="py-12 bg-white border-b border-neutral-200">
+      {/* Capability chapters — the hub routes to detail pages; it is not a feature grid.
+          The id="qr" anchor is preserved for legacy /features#qr links;
+          the canonical QR content lives at /features/visibility#qr. */}
+      <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-neutral-900 mb-4 text-center">Complete Online Presence Solution</h2>
-          <p className="text-lg text-neutral-600 mb-8 text-center max-w-3xl mx-auto">
-            Everything you need to show up where shoppers look — and turn that discovery into visits and sales
-          </p>
+          <div className="mb-10 max-w-3xl">
+            <h2 className="text-3xl md:text-4xl font-bold text-neutral-900 mb-4">
+              Capability chapters
+            </h2>
+            <p className="text-lg text-neutral-600 leading-relaxed">
+              Each chapter is a depth surface: the hub routes you there instead of repeating the
+              detail here.
+            </p>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <Link href="/features/storefront" className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <h3 className="text-lg font-bold text-neutral-900 mb-2">Complete Storefront</h3>
-              <p className="text-sm text-neutral-700">Product catalog with search, mobile-responsive design, interactive store maps, automatic SEO optimization — no website developer needed.</p>
+            <Link href="/features/catalog" className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+              <h3 className="text-lg font-bold text-neutral-900 mb-2">Connected Catalog</h3>
+              <p className="text-sm text-neutral-700">POS sync, pricebook upload, item wizard, CSV import, and barcode scanning. Connect your inventory once.</p>
             </Link>
             <Link href="/features/visibility" id="qr" className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <h3 className="text-lg font-bold text-neutral-900 mb-2">Google, Directory &amp; QR Visibility</h3>
-              <p className="text-sm text-neutral-700">Google Shopping feeds, Business Profile sync, Maps integration, QR code marketing, and performance analytics — show up where shoppers search.</p>
+              <h3 className="text-lg font-bold text-neutral-900 mb-2">Local Visibility</h3>
+              <p className="text-sm text-neutral-700">Google Search, Shopping, and Maps surfaces, Business Profile sync, directory presence, and QR codes, so shoppers find you where they search.</p>
             </Link>
-            <Link href="/features/catalog" className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <h3 className="text-lg font-bold text-neutral-900 mb-2">Catalog &amp; Inventory Connection</h3>
-              <p className="text-sm text-neutral-700">POS sync, pricebook upload, manual entry, CSV import, and barcode scanning — connect your inventory once.</p>
-            </Link>
-            <Link href="/features/multi-location" className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <h3 className="text-lg font-bold text-neutral-900 mb-2">Multi-Location &amp; Chains</h3>
-              <p className="text-sm text-neutral-700">Organization accounts, inheritance, upgrades, and propagation — operate many locations without copying work store by store.</p>
+            <Link href="/features/storefront" className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+              <h3 className="text-lg font-bold text-neutral-900 mb-2">Storefront &amp; Addresses</h3>
+              <p className="text-sm text-neutral-700">A product catalog with search, store maps, and SEO on your VisibleShelf page, a subdomain, or your own domain.</p>
             </Link>
             <Link href="/features/commerce" className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
               <h3 className="text-lg font-bold text-neutral-900 mb-2">Commerce &amp; Pickup</h3>
               <p className="text-sm text-neutral-700">Commitment commerce, holding deposits, shopper payment choice, and pickup-oriented checkout.</p>
             </Link>
-            <Link href="/why-visibleshelf" className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <h3 className="text-lg font-bold text-neutral-900 mb-2">Why VisibleShelf</h3>
-              <p className="text-sm text-neutral-700">The barriers local stores face, why this position is difficult to copy, and what guides the platform.</p>
+            <Link href="/features/multi-location" className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+              <h3 className="text-lg font-bold text-neutral-900 mb-2">Multi-location Scale</h3>
+              <p className="text-sm text-neutral-700">Organization accounts, inheritance, upgrades, and propagation, so you operate many locations without copying work store by store.</p>
+            </Link>
+            <Link href="#capabilities" className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+              <h3 className="text-lg font-bold text-neutral-900 mb-2">Measurement &amp; Operations</h3>
+              <p className="text-sm text-neutral-700">The capability matrix and tier progression below: what each plan includes, grouped by journey stage, surface, and tier.</p>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Features Grid */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-neutral-900 mb-4">
-              Everything your store needs to be found and chosen
-            </h2>
-            <p className="text-xl text-neutral-600 max-w-2xl mx-auto">
-              Inventory, visibility, pickup, and growth tools that work around your counter — not against it.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <motion.div
-                key={feature.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="bg-white border border-neutral-200 p-6 hover:vs-feature-hard-shadow transition-shadow relative"
-              >
-                {feature.badge && (
-                  <div className="absolute -top-2 -right-2 bg-neutral-900 text-white text-xs px-3 py-1 rounded-full font-bold vs-feature-hard-shadow">
-                    {feature.badge}
-                  </div>
-                )}
-                <div className={`inline-flex items-center justify-center w-16 h-16  ${feature.color} mb-4`}>
-                  {feature.icon}
-                </div>
-                <h3 className="text-xl font-bold text-neutral-900 mb-2">{feature.title}</h3>
-                <p className="text-neutral-600 mb-4">{feature.description}</p>
-                <ul className="space-y-2">
-                  {feature.benefits.map((benefit) => (
-                    <li key={benefit} className="flex items-center text-sm text-neutral-700">
-                      <svg aria-hidden="true" className="w-4 h-4 text-primary-600 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                      {benefit}
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            ))}
-          </div>
-        </div>
+      {/* Surface picker — the shared tier showcase (peer-mode triad + growth ladder) */}
+      <section className="py-8 bg-white">
+        <FeaturesShowcase mode="hybrid" />
       </section>
 
       {/* 14-Day Trial Section */}
@@ -1031,8 +457,8 @@ export default function FeaturesPage() {
 
           <div className="space-y-14">
             {([
-              { layer: 'presence', title: 'Entry Presence — choose your visibility surface', blurb: 'Pick where you want to be found. Start free, then upgrade the surface you need.' },
-              { layer: 'commerce', title: 'Commerce — choose how customers pay', blurb: "Add selling when you're ready: deposits, full online payment, or both." },
+              { layer: 'presence', title: 'Entry Presence: choose your visibility surface', blurb: 'Pick where you want to be found. Start free, then upgrade the surface you need.' },
+              { layer: 'commerce', title: 'Commerce: choose how customers pay', blurb: "Add selling when you're ready: deposits, full online payment, or both." },
             ] as const).map(({ layer, title, blurb }) => (
               <div key={layer}>
                 <div className="text-center mb-6">
@@ -1091,41 +517,15 @@ export default function FeaturesPage() {
         </div>
       </section>
 
-      {/* Commerce & Pickup detail link */}
-      <section className="py-14 bg-neutral-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="border-2 border-neutral-900 bg-white p-6 vs-feature-hard-shadow md:p-8">
-            <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
-              <div>
-                <h2 className="text-2xl font-bold text-neutral-900">
-                  Commitment Commerce: a fairer way to sell
-                </h2>
-                <p className="mt-3 max-w-3xl text-neutral-600">
-                  Our Commitment Commerce model protects retailers while giving shoppers the flexibility they want. A small deposit turns a maybe into a committed visit.
-                </p>
-              </div>
-              <Link
-                href="/features/commerce"
-                className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-5 py-2 text-sm font-semibold text-white vs-feature-hard- transition-colors hover:bg-blue-800"
-              >
-                Commerce &amp; Pickup
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-
-      {/* Comprehensive Capability Matrix */}
-      <section className="py-20 bg-white">
+      {/* Capability reference — measurement & operations live here, subordinate to the chapters above */}
+      <section id="capabilities" className="py-20 bg-white scroll-mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold text-neutral-900 mb-4">
               Capabilities, not just features
             </h2>
             <p className="text-xl text-neutral-600 max-w-3xl mx-auto">
-              Your plan unlocks capabilities — commerce types, fulfillment, storefront options, coupons, funnels, and more. "Flexible" means every option in that capability is unlocked.
+              Your plan includes capabilities: commerce types, fulfillment, storefront options, coupons, funnels, and more. "Flexible" means every option in that capability is included.
             </p>
           </div>
 
@@ -1187,7 +587,7 @@ export default function FeaturesPage() {
             Ready to bring your physical shelves online?
           </h2>
           <p className="text-xl text-neutral-300 mb-8 max-w-2xl mx-auto">
-            Your store may already be listed in our directory. Claim it free in a few minutes, connect your inventory—from Clover POS to Google Search, Shopping, and Maps—and put your products on the map for nearby shoppers.
+            Your store may already be listed in our directory. Claim it free in a few minutes, connect your inventory, from Clover POS to Google Search, Shopping, and Maps, and put your products on the map for nearby shoppers.
           </p>
           <div className="flex items-center justify-center gap-4 flex-wrap">
             <a href={withUTM('/directory')}>
