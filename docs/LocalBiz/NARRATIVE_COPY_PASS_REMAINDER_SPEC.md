@@ -1,111 +1,129 @@
-# Narrative Restructure — Remainder Spec (Next Session)
+# Narrative Restructure — Remainder Spec
 
-**Status:** Ready for execution pending pre-work checklist below — all copy decisions final in matrix §12, but header status conflicts with matrix header ("Awaiting approval") and parent spec is still draft; reconcile before any code lands
-**Date:** 2026-12-10 (spec header previously said 2026-12-16; corrected to today)
-**Parent spec:** `docs/HALLMARK_FEATURES_NARRATIVE_RESTRUCTURE_SPEC.md` (Slices 3–5; still in draft — copy blocks treated as final per matrix §12, but parent spec approval is not itself a precondition for this remainder pass)
-**Decisions source of truth:** `docs/LocalBiz/NARRATIVE_COPY_APPROVAL_MATRIX.md` §12 approval record — **read it first; every copy decision is final there**
+**Status:** Ready for execution — copy decisions are final via matrix §12; factual verification remains inside Workstream E and gates only the affected copy rows.
+**Date:** 2026-12-10
+**Parent spec:** `docs/HALLMARK_FEATURES_NARRATIVE_RESTRUCTURE_SPEC.md` — still draft for later slices; for this remainder pass, matrix §12 supersedes conflicting draft language.
+**Decisions source:** `docs/LocalBiz/NARRATIVE_COPY_APPROVAL_MATRIX.md` §12 approval record.
+**Precedence:** matrix §12 > matrix header > parent-spec draft language for copy decisions covered here.
 
-## Context: what already shipped (do not redo)
+## Context — what already shipped
 
-The surgical copy pass is done and typecheck-clean (uncommitted or committed — check `git log`):
+- Commerce: deposit-size copy corrected to the configured range (15% default, 5–50% configurable); Baymard pickup citation added.
+- Multi-location: $50K build-cost line and hours-saved tiles removed; propagation model retained.
+- Ceilings: triad, signup wizard, and claim copy aligned to packaging truth (presence 200 / discovery 75 / storefront 200); one residual "every surface" line is handled in Workstream G.
+- Visibility: lede and GBP boundary note landed.
+- Storefront: section tone and address-model copy landed.
+- Catalog: numerics stripped to qualitative pending measured artifacts.
+- CTA: "Claim your free listing" + search-first `/directory` routing landed on touched surfaces.
+- Terminology/heroes: home hero and hub hero phrase landed; residual `Google SWIS`/seed drift is handled in Workstream G and the backlog note below.
 
-- Commerce: deposit corrected to "15% default, configurable 5–50%"; Baymard-cited abandonment stat ("Baymard Institute, average across 50 studies")
-- Multi-location: $50K claims + 400+ hours-saved tile removed from `ChainPropagationCallout.tsx`; head de-dashed
-- Ceilings aligned everywhere: presence 200 / discovery 75 / storefront 200 (packaging truth by operator decision)
-- Visibility: new lede "Your business details, correct everywhere shoppers look"; GBP boundary note in Google card
-- Storefront: two NEW approved sections added (address model + product anatomy) — copy verbatim in matrix §11b
-- Catalog: numerics stripped to qualitative
-- CTA: "Claim your free listing" → `/directory` search-first across `LandingHero`, feature pages, `CommerceCta`
-- Terminology: "Google SWIS" swept; heroes set (home: "Your shelves, visible where neighbors search"; hub: "Make your physical shelves visible.")
+## Workstream A — `/` narrative spine band
 
-## Workstream A — Homepage spine band (spec §7.1 slot 2)
+**Requirement:** render the approved six-stage system narrative as one compact specification rail between the settled hero and the existing proof tiles, per parent spec §7.1 slot 2 and matrix §2.
 
-**Requirement:** build the six-stage narrative spine rail on `/` in the unauthenticated public state — a compact specification rail, NOT a marketing section:
+- Stage labels, sentence case: **Found → Claimed → Connected → Visible → Chosen → Measured**.
+- Full §6.1 sentence lives here: "Found from public evidence. Claimed by you. Connected to your real inventory. Visible where nearby shoppers search. Chosen at your counter. Measured as demand."
+- The Measured stage carries the approved weakened hedge: "should help you understand what discovery is producing" — do not strengthen it until the §21 measurement audit exists.
 
-- Stages, sentence-case labels: **Found → Claimed → Connected → Visible → Chosen → Measured**
-- Full §6.1 sentence lives here (it has room): "Found from public evidence. Claimed by you. Connected to your real inventory. Visible where nearby shoppers search. Chosen at your counter. Measured as demand."
-- Measured stage carries the approved weakened hedge: "should help you understand what discovery is producing" — do NOT strengthen until the §21 measurement audit exists
-- Hallmark conformance: Terrazzo mechanical language per `apps/web/src/app/vs-feature-pages.css` precedent — flat surfaces, ruled separators, `border-2 border-neutral-900`, no gradients, no framer-motion SSR `opacity: 0` (Floor 7), sentence case
-- Authenticated users must NOT see it (state-aware rendering per spec §7.3 — the rail is acquisition narrative)
+**Placement decision (resolved):**
 
-**Placement (decision needed — homepage is two-layered):** `apps/web/src/app/(platform)/page.tsx` (`PlatformHomePage`) is the server component: it checks `hasAuthSession()`, renders `LandingHero` + `PlatformSummaryBand` SSR only when `!signedIn`, and always renders `PlatformHomeClient` with `introRendered={!signedIn}`. `apps/web/src/app/(platform)/PlatformHomeClient.tsx` is the client component for the interactive remainder and mounts behind a `mounted` gate. The spine band belongs with the other public-only intro elements — either in `page.tsx` alongside `LandingHero`/`PlatformSummaryBand` (naturally public-only via the existing `!signedIn` gate), or in `PlatformHomeClient` with its own redundant `isAuthenticated` check. Spec does not yet say which. **Do not place it in `PlatformHomeClient` without resolving this duplication.**
+- Add a presentational `NarrativeSpineBand` component under `apps/web/src/components/landing/`.
+- Render it in `apps/web/src/app/(platform)/page.tsx` immediately after `PlatformSummaryBand`, inside the existing `!signedIn` SSR branch, so the canonical spine is present in server HTML.
+- Render the same component in `PlatformHomeClient` only inside the existing `showHero` stale-cookie fallback, so public visitors with stale auth cookies still see the public intro treatment. Do not add a new auth check or mounted-gate the canonical SSR path.
+- The pre-existing `PlatformSummaryBand` fallback gap in `PlatformHomeClient` is out of scope; do not expand this workstream to fix it.
 
-**Assets:** `apps/web/src/app/(platform)/page.tsx` and/or `apps/web/src/app/(platform)/PlatformHomeClient.tsx` (target — NOT `apps/web/src/components/PlatformHomeClient.tsx`, which does not exist), `apps/web/src/app/vs-feature-pages.css` (pattern), spec §7.1 (slot order), matrix §2 rows (approved copy)
+**Hallmark constraints:** static markup (no `framer-motion` opacity-0 intro), sentence case, compact rail, ruled separators per `vs-home-redesign.css` precedent. Use utility classes where possible; add scoped CSS only if needed.
 
-## Workstream B — §6.2 canonical adoption into `/place/about`
+**Assets:** `apps/web/src/app/(platform)/page.tsx`, `apps/web/src/app/(platform)/PlatformHomeClient.tsx`, new `apps/web/src/components/landing/NarrativeSpineBand.tsx`, `apps/web/src/app/(platform)/PlatformSummaryBand.tsx` (terminology residual only), `apps/web/src/app/vs-home-redesign.css` / `apps/web/src/app/globals.css` only if custom styles are required.
 
-**Requirement:** render the §6.2 canonical paragraph through the existing claim → connect → live ladder on `/place/about` — it augments, never replaces, the ladder. Truth rules that must survive:
+## Workstream B — `/place/about` canonical system paragraph
 
-1. "Connect" is the single verb across Clover/Square/NRS pricebook/manual entry/merchant-built CSV — alternatives, never a checklist
-2. Claiming unlocks control before inventory (product lines/staples, features, description, categories)
-3. "Live" is two moments: products appear on your page quickly; Google visibility is days-to-weeks, controlled by Google — never collapse these
+**Requirement:** render approved §6.2 copy verbatim as the system narrative for the claim → connect → live ladder, per matrix §3.
 
-**Assets:** canonical text in spec §6.2 (verbatim — approved decision 6), `apps/web/src/app/place/about/PlaceAboutClient.tsx` (target), `CONNECT_LADDER_COPY_SPEC.md` (truth rules)
+**Placement decision (resolved):** insert the paragraph inside `vs-place-about-ladder`, directly after the three-step rail and before `vs-place-about-control` (`PlaceAboutClient.tsx` ~lines 180–222). Preserve the ladder, state gates, and `place-about-connect.test.ts` contract.
 
-## Workstream C — Hub structural compression (spec §12)
+**Truth rules:** keep the two-moment "live" distinction; do not imply Google visibility is instant; do not rank Clover/Square above NRS, item wizard, or merchant-built CSV.
 
-**Requirement:** `/features` hub becomes the capability atlas:
+**Assets:** `apps/web/src/app/place/about/PlaceAboutClient.tsx`, `apps/web/src/app/place/about/place-about-connect.test.ts`, `docs/LocalBiz/CONNECT_LADDER_COPY_SPEC.md` (read-only reference).
 
-1. Invisible Shelf Problem essay → compress to summary tile + link to `/why-visibleshelf` (essay already lives there; decision 8)
-2. Feature grid decompose: each card becomes a summary linking its detail page (catalog/visibility/storefront/commerce/multi-location) — no orphaned detail pages
-3. Verify hub render gates after restructure (`sloplint --render`); the hub has no Hallmark stamp yet — add one to `vs-feature-pages.css` scope or a hub-specific waiver block if needed; reduced-motion fallbacks for the hub scope are also still missing. Confirm `sloplint` is installed/runnable before committing to the 0-FAIL render gate; if not, substitute a verification method here.
+## Workstream C — `/features` hub recomposition
 
-**CSS scope decision (open question):** `apps/web/src/app/vs-feature-pages.css` currently scopes only detail pages (`.vs-feature-visibility-page`, `.vs-feature-catalog-page`, `.vs-feature-storefront-page`, `.vs-feature-multi-location-page`, `.vs-why-page`). Add a hub scope for `/features` or record an explicit waiver block — do not leave this to the implementer as an ad-hoc visual-design call.
+**Requirement:** compress the Invisible Shelf essay, decompose the legacy feature grid per parent spec §12.2, and make the hub a routing atlas rather than a 21-card grid.
 
-**Assets:** `apps/web/src/app/features/page.tsx` (~1,150 lines), `components/features/FeatureSubnav.tsx` (existing lateral nav pattern)
+**Resolved decisions:**
 
-## Workstream D — Catalog intake peer-reordering
+- Do **not** recreate one card per legacy feature. Use the parent §12.2 extraction map: five detail-page chapter cards (catalog, visibility, storefront, commerce, multi-location) plus measurement/matrix reference links where approved.
+- Several legacy cards route to non-detail destinations (measurement, reference, matrix); do not force them into detail-page links.
+- `.vs-features-page` already has Hallmark-style rules in `vs-home-redesign.css`; the gap is missing waiver/critique and reduced-motion coverage for that scope. Extend the existing `.vs-home-redesign` reduced-motion/focus treatment to `.vs-features-page` (or add an equivalent scoped block) rather than duplicating styles in `vs-feature-pages.css`.
+- Hub hero: keep the approved headline "Make your physical shelves visible." Move the second line ("From first listing to full local commerce.") out of the `<h1>` into the supporting paragraph or remove it.
 
-**Requirement:** Clover/Square/NRS/item-wizard/CSV comparison cards reordered as peers with no ranking implication (matrix §5, spec §10.1). Check current order implies no POS superiority; merchant-built CSV must be present as a first-class path.
+**Assets:** `apps/web/src/app/features/page.tsx`, `apps/web/src/components/features/FeatureSubnav.tsx`, `apps/web/src/app/vs-home-redesign.css` / `apps/web/src/app/vs-feature-pages.css` only if a deliberate scope migration is chosen, parent spec §9.2/§12.2 (read-only reference).
 
-**Assets:** `apps/web/src/components/features/catalog/CatalogSections.tsx`
+## Workstream D — `/features/catalog` intake-path recomposition
 
-## Workstream E — Verification leftovers (small, blocking two copy rows)
+**Requirement:** replace the ranked "Old Way / Better, But… / A quicker way" comparison block with peer intake paths per matrix §5 and parent spec §10.1.
 
-1. **Trial/billing behavior** — inspect actual trial cancellation + read-only fallback; unblocks the hub trial-section claims rows (still VERIFY-held). Matrix §11 verdict 6: not yet inspected — rows stay VERIFY-held until done.
-2. **"20-25% of deposit" forfeiture-split figure** in `CommerceModelSections.tsx` (~line 218) — unverified platform-fee claim. Matrix §11 verdict 3 already records that "10-15%" is FALSE: `deposit_percentage` validates min 5 / max 50, default 15% (`DEPOSIT_CONFIG.DEFAULT_PERCENTAGE`). Correct copy is "a holding deposit — 15% by default, configurable from 5% to 50%". Verify `CommerceModelSections.tsx` does not still carry "20-25%" and strip or correct it now; do not re-open the verified range.
-3. **QR "Trackable campaigns"** — verify scan/click instrumentation end-to-end or soften the bullet. Matrix §11 verdict 4: not yet inspected; qualitative copy ("print-ready QR codes") is safe since decision 9 strips the tracking claim. Confirm whether "Trackable campaigns" still exists in code to be verified or has already been stripped.
+**Resolved decision:** this is a recomposition, not a reorder. `CatalogSections.tsx` currently has three ranked cards (barcode scanning, CSV import, quick-start wizard); Clover/Square/NRS/item-wizard peer cards do not exist as a separate block. Recompose into peer paths covering at least:
 
-## Workstream F — Entitlement ceiling enforcement backlog item
+- Clover POS connection
+- Square POS connection
+- NRS pricebook
+- item wizard / manual entry
+- merchant-built CSV
+- barcode scanning + quick-start wizard as a generate-then-enrich workflow (not a competitor)
 
-Operator packaging decision (presence 200 / discovery 75 / storefront 200) is published copy but has **zero enforcement**. Matrix §11 verdict 1: neither 75 nor 200 appears in any enforcement path or fixture; the only coded per-tier product ceilings are legacy (`tiers.ts`: google-only 1000, starter 5000). Copy surfaces already align to the operator's packaging decision (`PlaceAboutClient` discovery line corrects 200→75), but enforcement does not exist.
+Use a specification table or peer cards with input/output/freshness/requirement/tier columns where feasible. Remove ranking language and "old way" framing.
 
-**Decision needed:** this sprint either (a) records the backlog item only, or (b) begins the fixture-first edit (`shared/tier-contract.json` edit precedes code, per tier-contract rules) and the resolver ceilings. Do not leave it ambiguous — without enforcement the copy is a promise the system doesn't keep.
+**Assets:** `apps/web/src/components/features/catalog/CatalogSections.tsx`, `apps/web/src/app/features/catalog/page.tsx` (metadata/anchors only if needed).
 
-## Explicitly out of scope
+## Workstream E — factual verification rows
 
-- `/why-visibleshelf` copy — held by operator's verify-first-per-claim decision; each claim needs individual sourcing before anything publishes. Do not touch.
-- Slice 6 decision-matrix control plane — blocked on product/billing/entitlement/ops decisions per spec.
+These rows stay VERIFY-held until the noted evidence is recorded; do not publish copy ahead of verification.
+
+1. **Trial/billing claims on `/features`:** verify "Cancel during the trial with no charges", "read-only visibility mode", and "full access to tier features" against billing resolver + read-only fallback behavior before keeping. Cite the inspected service/test in the completion notes.
+2. **Deposit forfeiture split:** backend truth is fixed, not a range. `apps/api/src/utils/deposit-calculator.ts` `calculateForfeiture()` uses `PLATFORM_FORFEIT_FEE_PERCENT = 20` / retailer `80` (`MIN`/`MAX` constants are not used by that path). Update `CommerceModelSections.tsx` copy from "20-25%"/"75-80%" to exact copy such as "Platform fee: 20% of a forfeited deposit" / "Retailer receives the remaining 80%". Do not conflate with the separate deposit-size range (15% default, 5–50% configurable).
+3. **QR tracking wording:** real instrumentation exists (`useQrScanTracking` → `/api/public/qr-events` → `qr_scan_events` → `qr_analytics`), but "Trackable campaigns" is broader than scan analytics. Replace the public bullet with "QR scan analytics" (or equally precise wording) in `VisibilitySections.tsx`; mirror the same correction in `apps/web/src/app/(platform)/settings/offerings/page.tsx` for consistency only — do not redesign that page.
+4. **Address-model paragraph:** already approved as drafted; confirm it still matches `resolveStorefrontCanonical` before publishing.
+
+## Workstream F — entitlement ceilings
+
+**Decision (resolved): record backlog only.** Presence/discovery/storefront product-count ceilings (200/75/200) are packaging truth with zero enforcement today. Do not implement enforcement in this copy pass.
+
+**Backlog record:** add a completion-note entry stating that entitlement ceiling enforcement is required to make system truth catch up to packaging truth, fixture-first (`shared/tier-contract.json`), with resolver/service tests. Reference matrix §11 verdict 1.
+
+## Workstream G — residual approved-copy drift
+
+Sweep only the residuals below; do not attempt a whole-app terminology rewrite in this pass.
+
+- `apps/web/src/app/(platform)/PlatformSummaryBand.tsx` line ~36: replace leading "Google SWIS" with Google Search/Shopping/Maps phrasing per §6.3.
+- `apps/web/src/app/features/commerce/page.tsx` line ~101: same CTA fix ("from Clover POS to Google Search, Shopping, and Maps").
+- `apps/web/src/app/place/about/PlaceAboutClient.tsx` line ~355: tighten "Every surface carries up to 200 products" so it does not contradict the approved discovery ceiling of 75.
+- `apps/web/src/app/features/page.tsx` legacy feature grid: removed/recomposed under Workstream C; ensure no `Google SWIS`-leading copy survives there.
+- Record remaining §1.2 terminology residuals outside touched surfaces (`/place` index/proof strip, claim client, FAQ, `/solutions/clover-storefront`, settings offerings, tier table labels) as backlog items unless they are definitional uses that should remain.
+
+## Out of scope
+
+- `/why-visibleshelf` copy — verify-first hold per matrix §10.
+- Slice 6 control-plane work.
+- Whole-app §1.2 terminology sweep beyond Workstream G residuals.
+- Entitlement ceiling enforcement (Workstream F backlog only).
 
 ## Verification contract
 
-- `cd apps/web && npx tsc --noEmit` clean for all touched files (ignore pre-existing `tenant/[id]/StorefrontClientWrapper.tsx` errors if still present — user's parallel work)
-- `npx vitest run` in `apps/web` — especially `CommerceModelSections.test.ts` and `FeaturesShowcase.test.ts`
-- Render gates (`sloplint --render` with captures) per touched page: 0 FAIL required; record waivers in css stamp with exact `waive` syntax (unterminated CSS comments broke this once — validate css parses)
-- Content-preservation probes: spine labels, §6.2 verbatim block, weakened measured hedge all present in SSR HTML
-- Restart `next dev` first if wedged (it wedged under compile load last session)
-
-## Pre-work checklist (complete before any code lands)
-
-1. Reconcile the approval-status contradiction: spec header says "all copy approved," matrix header says "Awaiting approval," parent spec is still draft. Confirm matrix §12 rows are treated as final and no row still needs operator sign-off before editing.
-2. Resolve Workstream A placement: decide whether the spine band lives in `apps/web/src/app/(platform)/page.tsx` alongside `LandingHero`/`PlatformSummaryBand` (naturally public-only) or in `PlatformHomeClient` with its own `isAuthenticated` gate. Do not duplicate the auth boundary.
-3. Fix skill references: `skill-saas-factory`, `backend-dev-guidelines`, and "hallmark skill" are not installed in this session (available: consolidate-memory, docx, explain-usage, frontend-design, pdf, pdf-reading, pptx, setup-claude, xlsx, init, security-review). Replace with applicable skills or remove the line.
-4. Confirm `sloplint` is installed/runnable for the `--render` gate; if not, substitute a verification method before committing to 0-FAIL.
-5. Decide Workstream F scope: record the entitlement-ceiling backlog item only, or begin the `shared/tier-contract.json` fixture edit that must precede resolver code.
-6. Confirm `CommerceModelSections.tsx` no longer carries "20-25% of deposit" (matrix verdict 3: correct is 15% default, 5–50% configurable); confirm QR "Trackable campaigns" status (strip or verify).
-7. Add a hub scope or explicit waiver block to `apps/web/src/app/vs-feature-pages.css` before Workstream C renders; include hub reduced-motion fallbacks.
+- Typecheck: `pnpm checkweb` from repo root. Run `pnpm checkapi` only if API/shared files are touched.
+- Targeted tests: run the web Vitest files covering touched contracts, at minimum `apps/web/src/app/place/about/place-about-connect.test.ts`, `apps/web/src/components/features/commerce/CommerceModelSections.test.ts`, and `apps/web/src/components/FeaturesShowcase.test.ts`; add any new/updated copy-contract tests created by this pass. Do not require the full suite to be clean if unrelated baseline errors exist — report new errors only.
+- Hallmark lint: use the script path directly, e.g. `node C:/Users/pauly/.agents/skills/hallmark/scripts/sloplint.mjs <changed files> --render --url http://localhost:3000/<route>`. Bare `sloplint` is not on PATH.
+- SSR/content probes: for Workstream A, verify the spine copy appears in server-rendered HTML for a signed-out request and in the stale-cookie fallback path.
+- Completion notes must record: verification evidence for Workstream E rows, the Workstream F backlog entry, and any residual terminology items deferred to backlog.
 
 ## Pickup — execution brief
-
-Copy-paste to start:
 
 ```
 Execute docs/LocalBiz/NARRATIVE_COPY_PASS_REMAINDER_SPEC.md. First read
 docs/LocalBiz/NARRATIVE_COPY_APPROVAL_MATRIX.md §12 (all copy decisions are
 final there — do not re-litigate) and the parent spec
-docs/HALLMARK_FEATURES_NARRATIVE_RESTRUCTURE_SPEC.md §6.2/§7/§12.
-Complete the pre-work checklist above before editing. Workstreams A–D are
-composition work; E is small verification; F is a backlog item to record,
-not implement unless directed. Verify per the spec's verification contract.
-Do not touch /why-visibleshelf copy (verify-first hold) or Slice 6.
+docs/HALLMARK_FEATURES_NARRATIVE_RESTRUCTURE_SPEC.md §6.2/§7/§10/§12.2.
+Workstreams A–D and G are composition/copy work; E is verification-gated;
+F is a backlog record, not implementation. Verify per the spec's verification
+contract. Do not touch /why-visibleshelf copy (verify-first hold) or Slice 6.
 ```

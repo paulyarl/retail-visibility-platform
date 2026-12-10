@@ -1,7 +1,7 @@
 # Narrative Copy-Approval Matrix
 
-**Status:** Awaiting approval — no copy edits may land until rows are approved
-**Date:** 2026-12-16
+**Status:** Approved — operative decisions are recorded in §12 below; earlier header text is superseded.
+**Date:** 2026-12-10 (approval rows retain their recorded session dates)
 **Spec:** `docs/HALLMARK_FEATURES_NARRATIVE_RESTRUCTURE_SPEC.md` Slice 3, step 1
 **Rule:** "Produce a copy-approval matrix before editing: page, slot, current copy, proposed copy, claim source, evidence artifact, and approver."
 
