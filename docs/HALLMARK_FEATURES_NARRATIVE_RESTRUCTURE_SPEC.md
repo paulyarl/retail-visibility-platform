@@ -237,7 +237,7 @@ The His Grace African Grocery Store / UENI example that motivated this analysis 
 |---|---|---|
 | Hosted-subdomain merchants are warm prospects, not weak prospects. | Do not lead with “you need a website.” Lead with “your existing effort can become visible, synchronized product truth.” | `/`, `/place/about`, `/features/visibility` |
 | UENI validates the done-for-you expectation. | Do not imply merchants must configure a complex visibility system themselves. Emphasize claim-first activation and any real assisted workflows that exist, without inventing concierge service. | `/place/about`, `/features/catalog`, claim flow |
-| A website artifact is not visibility infrastructure. | Contrast a static web page with synchronized business truth, product data, distribution, and measurement. | `/place/about`, `/why-visibleshelf` |
+| A website artifact is not visibility infrastructure, but it can still be successful functional presence. | Do not treat a website with zero real products or aisle categories as failed presence. Contrast presence with synchronized business truth, product data, distribution, and measurement. | `/place/about`, `/why-visibleshelf` |
 | The platform can coexist before it displaces. | Acknowledge existing websites as usable evidence or destinations. The platform can sit beside them before replacing them. | `/features/visibility`, `/features/storefront` |
 | Google Business Profile is part of the visibility loop. | Present Google surfaces as part of claim → correction → catalog → distribution → measurement, not as a disconnected integration checkbox. | `/features/visibility` |
 | Recurring value needs a service/operations wrapper. | Show monitoring, repair, synchronization, and reporting only where those capabilities actually exist. Do not invent concierge or monthly-service promises. | Measured sections across detail pages |
@@ -245,6 +245,8 @@ The His Grace African Grocery Store / UENI example that motivated this analysis 
 | The defensible difference is retail/product truth. | Keep catalog, inventory, product structure, local assortment, and pickup/commerce context at the center of the story. | All feature detail pages |
 | Hosted subdomains reduce friction but are not full ownership. | Present platform/subdomain addresses as useful activation surfaces while preserving a clear custom-domain path. | `/features/storefront` |
 | Generic horizontal positioning is the trap. | VisibleShelf should sound retail-specific: shelves, products, inventory, nearby shoppers, pickup, counter action. | `/`, `/features`, all detail heroes |
+| Presence, product visibility, commerce, and scale are selectable surfaces, not a winner-take-all website model. | Present an options menu backed by real entitlements and pricing. Merchants may keep an existing website while adding the missing visibility layer. | `/features`, `/features#pricing`, `/features/storefront` |
+| Merchants differ in buying mode: some are budget-conscious, some reject subscriptions, and some prefer bounded one-time help. | The decision experience must expose free, one-time, subscription, and assisted modes only where billing/operations truly support them. | `/features#pricing`, decision matrix, upgrade flows |
 
 The platform already has an operational counterpart to this lesson: website-host classification and the host registry distinguish builder subdomains from social/third-party hosts, and audit/outreach surfaces use states such as `builder_subdomain` and signals such as `WC_BUILDER_SUBDOMAIN`. Those are internal evidence labels. Public copy should translate the consequence, not expose the taxonomy: a merchant should hear that their existing effort can become owned, synchronized visibility, not that they were classified by an internal detector.
 
@@ -262,7 +264,38 @@ That posture avoids three weaker positions:
 - “We are another website builder” — strategically weak;
 - “Replace everything you use” — high-friction and unnecessary.
 
-### 4.3 Actual screenshot imagery: value and rule
+### 4.3 Presence, surfaces, and buying modes
+
+The partnership lesson is sharper than “websites are insufficient.” A merchant website can perform **functional presence** successfully even when it does not list a single real product, aisle, or category. Presence and merchandise visibility are separate jobs.
+
+The public narrative should therefore distinguish three layers:
+
+1. **Functional presence** — a legitimate web page exists and can support contact, location, legitimacy, or basic discovery.
+2. **Operational visibility** — business facts are accurate, owned, corrected, and current.
+3. **Merchandise visibility** — real products/categories/inventory become structured, discoverable, actionable, and measurable.
+
+VisibleShelf does not need to disprove the value of existing websites. It completes the layer those websites usually do not carry: the real shelf. The correct positioning is **coexist before displacement**.
+
+This also means positioning should not pick a single winning website model. The platform should present an **options menu**:
+
+| Merchant need | Surface option | Role |
+|---|---|---|
+| Be findable and correct the record | Claimed listing / place page | Functional and operational presence |
+| Make products visible | Google visibility, directory discovery, product surfaces | Merchandise visibility |
+| Own a storefront | Platform storefront, subdomain, custom domain | Merchant-controlled surface |
+| Keep an existing website | Coexisting brochure/presence site plus VisibleShelf product truth | Complementary surface |
+| Sell, reserve, or support pickup | Commerce and pickup capabilities | Transactional surface |
+| Scale locations | Multi-location organization controls | Scale layer |
+
+The options menu has a second dimension: **buying mode**. Merchants may be budget-conscious, subscription-averse, willing to pay once for bounded help, or willing to pay recurringly for continuously maintained visibility. The restructure must not force all merchants into one subscription-shaped decision.
+
+Bounded one-time payment is naturally suited to setup deliverables such as catalog import, listing optimization, QR/poster setup, storefront configuration, or migration assistance. Recurring payment is naturally suited to ongoing obligations such as hosting, synchronization, freshness, measurement, checkout operations, distribution maintenance, and support. The honest commercial posture is:
+
+> charge once for bounded setup where possible; charge recurringly only where the platform keeps working every month.
+
+This is a commercial-architecture requirement, not a copy license. The matrix and pricing surfaces must not advertise one-time, assisted, or service options unless billing, entitlement, and fulfillment systems support them.
+
+### 4.4 Actual screenshot imagery: value and rule
 
 Actual screenshots **do provide value** to the restructured copy surfaces because the platform's strongest advantage is that its model can be shown, not merely claimed. They make abstract transitions legible:
 
@@ -275,7 +308,7 @@ Actual screenshots **do provide value** to the restructured copy surfaces becaus
 
 However, screenshots only create trust when they are treated as **evidence artifacts**. A screenshot without source, state, date, caption, or a live-artifact link becomes decoration and can reproduce the same credibility problem as generic SaaS illustrations.
 
-### 4.4 Evidence-artifact standard
+### 4.5 Evidence-artifact standard
 
 Every screenshot used in the public narrative should carry machine-readable or editorial metadata:
 
@@ -299,7 +332,7 @@ Use real artifacts only when their state is represented honestly:
 - Redact private metrics, contact details, access tokens, internal notes, or personally identifying information.
 - Do not use third-party UENI screenshots on public marketing pages without a specific legal/brand decision.
 
-### 4.5 Screenshot roles by narrative stage
+### 4.6 Screenshot roles by narrative stage
 
 | Stage | Best screenshot artifact | What it proves |
 |---|---|---|
@@ -311,7 +344,7 @@ Use real artifacts only when their state is represented honestly:
 | Chosen | Inquiry, deposit, checkout, pickup, or order artifact | Discovery can become action |
 | Measured | Reporting/dashboard artifact | Visibility produces inspectable operational evidence |
 
-### 4.6 Screenshot usage by surface
+### 4.7 Screenshot usage by surface
 
 | Surface | Screenshot policy |
 |---|---|
@@ -325,7 +358,7 @@ Use real artifacts only when their state is represented honestly:
 | `/features/multi-location` | Organization/propagation diagram first; screenshots only where they clarify actual UI |
 | `/why-visibleshelf` | Diagrams and evidence tables are usually stronger than screenshots; use artifacts selectively as proof of network/system depth |
 
-### 4.7 Capture and maintenance rules
+### 4.8 Capture and maintenance rules
 
 - Prefer cropped product/UI evidence over full-browser chrome unless the browser context is essential.
 - Capture desktop and mobile variants only when layout meaningfully changes the evidence.
@@ -337,7 +370,7 @@ Use real artifacts only when their state is represented honestly:
 - Treat screenshots as time-sensitive evidence. If the underlying UI or artifact changes materially, refresh or remove the image.
 - Never let screenshot production block the information-architecture migration. The first extraction slice can use existing live links and panels; evidence imagery can be upgraded in the proof pass.
 
-### 4.8 AI-generated illustrative flows
+### 4.9 AI-generated illustrative flows
 
 AI-generated illustrative flows can add value, but their role is different from screenshots:
 
@@ -769,32 +802,42 @@ It should help a merchant answer:
    - Multi-location Scale → `/features/multi-location`
    - Measurement & Operations → distributed links to relevant authenticated/live surfaces
 
-4. **Surface picker / Entry Presence triad**
+4. **Decision matrix preview**
+   - A compact surface × buying-mode selector, not a forced ladder.
+   - Surfaces express what the merchant wants: presence, product visibility, storefront, commerce, scale.
+   - Modes express how the merchant wants to obtain them: free, one-time setup, subscription/maintained, or assisted/done-for-you where real.
+   - Selection highlights compatible combinations and suppresses unsupported combinations; it must not invent symmetrical offers.
+   - The first implementation may be contract/static-data derived; the target end state is the DB-backed control plane in §15.4.
+
+5. **Surface picker / Entry Presence triad**
    - Use the shared `FeaturesShowcase` logic where possible.
    - Preserve the principle that the triad is a peer-mode picker, not a simple ladder.
+   - Treat the triad as one expression of the larger surface/mode decision model, not as a competing selector.
 
-5. **Pricing at `#pricing`**
+6. **Pricing at `#pricing`**
    - Keep the anchor.
    - Use tier-contract-driven pricing/display names.
    - Keep trial facts concise and current.
    - Remove duplicated pricing-card implementations that can drift.
+   - Explain recurring prices as payment for continuously maintained surfaces; do not imply unsupported one-time or assisted offers.
 
-6. **Capability matrix index**
-   - Keep the matrix as proof of depth, but make it subordinate to the narrative.
+7. **Capability reference index**
+   - Keep the capability matrix as proof of depth, but make it subordinate to the decision matrix and narrative.
    - It should be filterable or grouped by:
      - journey stage;
      - surface;
      - tier;
      - integration;
      - merchant outcome.
-   - If full interactivity is out of scope for the first slice, render a compact grouped table and link to detail pages.
+   - If full interactivity is out of scope for the first slice, render a compact grouped specification table and link to detail pages.
 
-7. **Growth journey**
+8. **Growth journey**
    - Retain a compressed version only.
    - It should reinforce movement from free listing → claimed record → connected catalog → surface selection → commerce/scale.
 
-8. **CTA**
+9. **CTA**
    - Find your page.
+   - Compare surfaces.
    - See a live storefront.
    - Contact support.
 
@@ -803,9 +846,9 @@ It should help a merchant answer:
 The finished `/features` hub should target the Hallmark economy of roughly six to nine major sections **including hero and footer**, not eight marketing sections plus additional chrome. Some of the ordered items in §9.2 should therefore be combined rather than rendered as separate full-width sections:
 
 - narrative spine + capability chapters may be one bento/system section;
-- surface picker + pricing may share one decision section;
+- decision matrix + surface picker + pricing should share one decision section;
 - growth journey + CTA may close the page together;
-- capability matrix may be a specification-table section rather than a large marketing block.
+- capability reference matrix may be a specification-table section rather than a large marketing block.
 
 The hub should not contain the full long-form versions of:
 
@@ -1085,9 +1128,11 @@ From current `features/page.tsx`:
 3. Why the system is hard to copy.
 4. Network effects loop, using only supportable claims.
 5. Market gap / middle-market positioning.
-6. Platform principles.
-7. Real proof artifact ending.
-8. Links to `/place/about`, `/directory`, and `/features`.
+6. Presence vs merchandise-visibility distinction, including the truth that functional presence can exist without any real products.
+7. Options-menu positioning: coexistence with existing websites and selectable visibility surfaces rather than winner-take-all replacement.
+8. Platform principles.
+9. Real proof artifact ending.
+10. Links to `/place/about`, `/directory`, and `/features`.
 
 ### 11.4 Claims rule
 
@@ -1338,6 +1383,9 @@ Recommended components:
 - `ProofArtifactPanel` — real artifact framing for listings/storefronts/product records.
 - `FeatureSubnav` — child-page navigation.
 - `SurfaceMap` — directory/Google/storefront/address relationship map.
+- `DecisionMatrixWidget` — surface × buying-mode selector rendered publicly in compact form and reused in tenant/operator scopes with different state overlays.
+- `VisibilityStateStrip` — platform-native evidence-backed state badges such as owner claimed, catalog connected, sync stale, Google visible, storefront live, and commerce active.
+- `DecisionMatrixAdmin` — operator/admin editor for matrix presentation metadata, drafts, validation, preview, and publishing.
 
 Do not build a large abstraction before the first two pages need it. Extract shared pieces only when duplication is real.
 
@@ -1348,8 +1396,91 @@ Do not build a large abstraction before the first two pages need it. Extract sha
 - `ShelfSlotsPreview` (`apps/web/src/components/place/ShelfSlotsPreview.tsx`) — illustrative connect preview; any reuse on `/place/about` or `/features/catalog` must preserve its mount-gated SSR exclusion (`ShelfSlotsPreview.test.ts`) so sample items stay out of crawled SSR markup.
 - `CapabilityComparisonMatrix` (`apps/web/src/components/subscription/CapabilityComparisonMatrix`) — retain as reference infrastructure.
 - `ChainPropagationCallout` — move to multi-location detail context.
+- `PlanSummaryWidget` — existing compact entitlement/capability chip strip. It remains the plan-truth layer and should be extended, not replaced, by the visibility-state strip.
+- `PlanSummaryPanel` — existing detailed entitlement/capability reference. The matrix may link into it when a recommendation is caused by entitlement state.
 
-### 15.4 Rendering and motion architecture
+### 15.4 Decision matrix and partnership control plane
+
+The decision matrix is the connective layer between merchant requirements and platform capabilities. It is not a competing tier system, pricing table, or entitlement engine.
+
+Its three rendering scopes are:
+
+| Scope | Question answered | Inputs |
+|---|---|---|
+| Public decision matrix | What could I choose before commitment? | Published surface/mode configuration plus declared merchant needs |
+| Tenant visibility plan | Where are we now, what is missing, and what should happen next? | Matrix configuration plus claim/catalog/surface/entitlement/integration state, persisted merchant goals, and customer-visible artifacts |
+| Operator matrix | What fit-gap, fulfillment, billing, service, or intervention work is required? | Tenant view plus internal operational state, overrides, billing/service status, and audit history |
+
+#### Source-of-truth boundaries
+
+- `shared/tier-contract.json` remains canonical machine truth for tier order, pricing, display names, inheritance, trial maps, tier classes, capability modules, and contract surfaces.
+- Entitlement resolution remains canonical truth for what a tenant may use.
+- Billing/SKU/service systems remain canonical truth for what can actually be sold or fulfilled.
+- The DB-backed matrix may package, explain, order, hide, recommend, and connect those truths; it must not redefine them.
+
+A matrix cell may reference tier keys, capability keys, billing SKUs, or service offers, but publish-time validation must suppress or reject rows that conflict with machine truth. Examples of invalid rows include inactive tiers presented as purchasable, prices that disagree with the contract, one-time modes without one-time SKUs, and assisted-service claims without an operational fulfillment path.
+
+#### DB-backed administration target
+
+The target end state is a maintainable Admin UI with DB persistence feeding the matrix. Suggested domain objects, subject to normal schema review, are:
+
+- `marketing_decision_surfaces` — merchant-visible surface rows such as claimed presence, product visibility, storefront, commerce, and multi-location scale;
+- `marketing_decision_modes` — buying modes such as free, one-time, subscription/maintained, and assisted;
+- `marketing_decision_cells` — surface × mode packaging, availability, copy, CTA, tier/capability references, evidence links, and display order;
+- `marketing_decision_cell_versions` — draft/published/archived snapshots with actor, timestamps, validation results, and audit history.
+
+The Admin UI should support validated picklists for tier/capability references, preview, publish, rollback, and audit. It should not expose free-form tier pricing. Backend implementation must follow the project route → controller → service → repository architecture, with Zod validation, service tests, route integration tests, Sentry error capture, and no direct Prisma access outside repositories.
+
+#### Fit-gap resolution
+
+The matrix bridges persisted merchant requirements and platform capabilities in two moments:
+
+1. **Before commitment** — merchants declare needs such as existing website, POS/manual catalog, budget posture, desired surface, or subscription aversion; the matrix returns compatible surfaces and buying modes.
+2. **During partnership maintenance** — the tenant-scoped matrix compares those requirements against current claim state, catalog state, integration freshness, active surfaces, entitlements, artifacts, and service history; it returns active/missing/blocked/recommended next actions.
+
+Merchant requirements must be explicitly declared by the merchant, entered by an operator, or observed from platform state with provenance. They must not be silently inferred and presented as fact.
+
+#### Tenant dashboard extension: visibility-state strip
+
+The tenant dashboard already has the architectural seed in `PlanSummaryWidget` and `PlanSummaryPanel`. Those components answer entitlement questions: what capability modules are assigned, enabled, partial, or off. The new platform-native strip should extend that architecture rather than replace it.
+
+The layers are:
+
+1. **Plan summary** — entitlement truth: what is included in the plan.
+2. **Visibility-state strip** — live operational truth: what is claimed, connected, live, stale, missing, or blocked right now.
+3. **Visibility plan / decision matrix** — fit-gap truth: given goals, state, buying mode, and capability truth, what should happen next.
+
+Examples of platform-native state badges:
+
+- owner claimed · since [date];
+- catalog connected · Clover · synced [time];
+- Google visible · last checked [date];
+- storefront live · custom domain;
+- deposit checkout · active;
+- sync stale · review connection;
+- storefront not live · choose setup path.
+
+Badges must be evidence-backed, deep-linkable, and never ahead of operational truth. They should use Hallmark app-scope restraint: compact specification tokens rather than decorative SaaS pills, no emoji icons, and reduced-motion state transitions.
+
+#### Artifact and CRM integration
+
+The tenant matrix should use customer-visible Marketing Ops and CRM artifacts as evidence for state and recommendations:
+
+- audit/diagnostic reports;
+- delivered PDFs and galleries;
+- campaign assets;
+- before/after captures;
+- intake responses;
+- service orders or deliverables;
+- customer-visible communication summaries.
+
+Artifacts require visibility classes. Customer-visible artifacts may appear in tenant scope; internal operational notes and restricted sensitive material must not. Internal CRM state may inform operator recommendations but must not leak into merchant-facing UI.
+
+#### Motion and rendering rule
+
+The matrix may be animated only in the state-driven sense: selecting a surface highlights compatible modes, selecting a mode dims unavailable combinations, and a recommendation panel updates. It must not autoplay decorative marketing motion. Public rendering should be server-rendered for the baseline matrix with a narrow client island for interaction. Reduced-motion fallbacks are required.
+
+### 15.5 Rendering and motion architecture
 
 The current `apps/web/src/app/features/page.tsx` is a client component and pulls large presentation dependencies into the whole page, including `framer-motion` and Mantine controls. The restructure should not copy that architecture into seven new routes.
 
@@ -1363,7 +1494,7 @@ Target architecture:
 - UTM behavior is preserved deliberately. If `useUTM` requires a client boundary, isolate that boundary around the CTA rather than making the entire page client-side;
 - verify new `/features/*` and `/why-visibleshelf` routes against `apps/web/src/proxy.ts` and `storefront-routing.ts` surface classification so they resolve cleanly on platform apex and are not mishandled on tenant subdomains/custom domains.
 
-### 15.5 Expected file-impact map
+### 15.6 Expected file-impact map
 
 Exact ownership must be confirmed during preflight because the Hallmark redesign may already be changing public chrome. The expected impact map is:
 
@@ -1377,6 +1508,9 @@ Exact ownership must be confirmed during preflight because the Hallmark redesign
 | Correct metadata inheritance | `apps/web/src/app/features/layout.tsx` plus child-route metadata |
 | Add narrative/evidence source | `apps/web/src/lib/marketing/visibility-model.ts`, optionally `evidence-artifacts.ts` |
 | Add shared marketing primitives | `apps/web/src/components/marketing/*` or an existing nearby component home, only when duplication justifies extraction |
+| Add decision-matrix public adapter/components | `apps/web/src/lib/marketing/decision-matrix.ts`, `apps/web/src/components/marketing/DecisionMatrix*`, only after the pilot proves the need |
+| Add DB-backed matrix control plane in a follow-on backend slice | Prisma schema/migration, API routes/controllers/services/repositories, admin UI under the appropriate settings/admin surface |
+| Extend tenant partnership layer | `PlanSummaryWidget`/`PlanSummaryPanel` adjacent visibility-state strip plus tenant-scoped visibility-plan route and operator counterpart |
 | Update navigation/chrome | `PublicChromeHeader`, `PublicFooter`, `LandingHero`, or their redesigned Hallmark replacements |
 | Update campaign target after compatibility | `apps/web/src/lib/pinterest/pinCampaigns.ts` |
 | Add/update tests | route/content tests plus existing `FeaturesShowcase` tests where behavior changes |
@@ -1449,6 +1583,22 @@ The copy matrix is required because this spec defines narrative architecture, no
 6. Update Pinterest campaign destination (`P-06`) and fix `buildPinUrl()` fragment/query ordering in `apps/web/src/lib/pinterest/pinCampaigns.ts` after `/features/visibility#qr` compatibility is in place.
 7. Remove dead code and unused imports/data arrays from the old features monolith.
 
+### Slice 6 — decision matrix control plane and partnership layer
+
+This slice is intentionally separate from the initial public extraction. It requires product, billing, entitlement, operations, schema, and admin-UI decisions before implementation.
+
+1. Decide which buying modes are operationally real: free, one-time setup, subscription/maintained, and assisted/done-for-you.
+2. Decide which bounded one-time deliverables exist, how they are billed, and how fulfillment is recorded.
+3. Design the DB schema and publishing/versioning model for matrix surfaces, modes, cells, evidence links, CTAs, and validation state.
+4. Build the backend through the project layered architecture, with publish-time validation against tier contract, entitlement truth, billing/SKU truth, and service-fulfillment truth.
+5. Build the Admin UI for draft/edit/preview/publish/rollback/audit.
+6. Render the public decision matrix from published data with a contract-derived fallback.
+7. Add the tenant-scoped visibility plan using live claim/catalog/surface/entitlement state, persisted merchant requirements, and customer-visible artifacts.
+8. Extend the existing plan-summary architecture with the platform-native visibility-state strip before consolidating or replacing any existing UI.
+9. Add operator/admin matrix views only after tenant visibility and artifact-permission boundaries are explicit.
+
+This slice must not be reduced to a hardcoded animated widget. The animation is the public interaction layer; the durable value is the validated data/control plane and the fit-gap resolution service.
+
 ---
 
 ## 17. Acceptance criteria
@@ -1517,6 +1667,20 @@ The copy matrix is required because this spec defines narrative architecture, no
 - Screenshot imagery is cropped, compressed, dimensioned, and loaded according to viewport priority; the hero LCP choice is deliberate.
 - No route regresses materially because full-page screenshots are used where focused crops would suffice.
 
+### 17.7 Decision matrix and partnership layer
+
+- Public matrix choices are presented as selectable surfaces and buying modes, not as a forced winner or simple ladder.
+- Functional presence is not misrepresented as failure merely because a website has no real products or categories.
+- One-time, subscription, free, and assisted modes appear only where billing, entitlement, and fulfillment systems support them.
+- Matrix presentation metadata is DB-persisted and admin-maintainable in the target end state, while tier pricing and entitlement truth remain governed by `shared/tier-contract.json` and the entitlement system.
+- Publish-time validation prevents inactive tiers, contradictory prices, unsupported one-time modes, and unsupported assisted-service claims from becoming public.
+- Public matrix rendering has a truthful contract/static fallback if DB-backed configuration is unavailable.
+- Tenant-scoped matrix state distinguishes entitlement truth from live operational truth.
+- The visibility-state strip extends the existing plan-summary architecture rather than duplicating or replacing it blindly.
+- Matrix recommendations link to concrete next actions and, where available, customer-visible artifacts/evidence.
+- Internal CRM notes, operator-only service state, and restricted artifacts never render in tenant scope.
+- Matrix animation is state-driven, keyboard accessible, reduced-motion safe, and meaningful without JavaScript.
+
 ---
 
 ## 18. Verification contract
@@ -1556,7 +1720,13 @@ Run the narrow checks first, then broader checks before merge/deploy:
    - compare the preflight link/anchor/UTM inventory against the final implementation;
    - verify no route, form field, handler, test id, analytics event, or copy string changed unintentionally;
    - verify metadata is unique and inherited only intentionally.
-8. Before deploy, full build per project rules:
+8. When the decision-matrix control plane is implemented, additionally verify:
+   - API service/repository tests for publish validation and fallback behavior;
+   - admin route authorization tests;
+   - tenant/operator visibility-boundary tests for CRM and Marketing Ops artifacts;
+   - keyboard, reduced-motion, and no-JavaScript behavior of the matrix;
+   - migration/rollback behavior for published matrix versions.
+9. Before deploy, full build per project rules:
    - `pnpm build`
 
 ---
@@ -1576,7 +1746,11 @@ This spec does not authorize:
 - naming UENI or using third-party UENI screenshots in public marketing without a separate legal/brand decision;
 - using unclaimed merchants as implied case studies or endorsements;
 - shipping raw AI-generated raster art as final public evidence or system illustration;
-- changing analytics instrumentation, backend entitlement behavior, or measurement capabilities as part of this content restructure.
+- changing analytics instrumentation, backend entitlement behavior, or measurement capabilities as part of this content restructure;
+- inventing one-time-payment products, subscription-free maintained services, or assisted-service offers before billing/operations support them;
+- allowing DB-backed marketing configuration to override tier-contract pricing, entitlement truth, or billing truth;
+- exposing internal CRM notes, operator-only service state, or restricted Marketing Ops artifacts in tenant-facing matrix views;
+- treating the first public matrix rendering as proof that the full DB-backed admin control plane exists.
 
 ---
 
@@ -1597,6 +1771,11 @@ This spec does not authorize:
 | Public chrome | One shared slab nav/colophon system; no forked hero navigation |
 | AI-assisted flows | Final assets are real-system diagrams rebuilt as SVG/HTML/CSS/vector, not raw AI raster art |
 | Audience handling | Merchant-primary narrative with an explicit shopper/directory path |
+| Surface positioning | Options menu of coexisting visibility surfaces, not winner-take-all website replacement |
+| Buying-mode positioning | Free, one-time, subscription/maintained, and assisted modes may be presented only when operationally and commercially true |
+| Decision matrix | Shared surface × buying-mode fit-gap model spanning public choice, tenant maintenance, and operator intervention |
+| Matrix persistence target | DB-backed, versioned, admin-maintained presentation metadata validated against tier/entitlement/billing truth |
+| Tenant state language | Platform-native visibility-state strip extends the existing plan-summary architecture |
 
 ---
 
@@ -1612,6 +1791,11 @@ This spec does not authorize:
 8. Should API/custom-integration and security/compliance capabilities remain matrix-only, or do they justify a future technical/trust surface?
 9. What analytics coverage already exists for evaluating the restructure itself, and should missing CTA/journey instrumentation become a separate implementation spec?
 10. For `/directory/about`, should consolidation use a hard redirect to `/place/about` or a shared render with canonical metadata? The route decision should weigh existing SEO/indexing, claim-flow links, and maintenance risk.
+11. Which bounded one-time deliverables are real or desired, and do they require new billing SKUs, entitlement records, service orders, or operator fulfillment states?
+12. Which assisted-service behaviors are operationally true today, and which require explicit scoping before they can appear in the decision matrix?
+13. Which team owns the matrix Admin UI, schema migrations, publishing workflow, and validation rules after the public narrative migration?
+14. Which Marketing Ops/CRM artifact types already have customer-visible/internal/restricted classification, and what migration is needed before they can evidence tenant matrix recommendations?
+15. Should the tenant visibility plan be a new first-class dashboard route, an extension of the existing plan-summary page, or a progressive enhancement of the dashboard home?
 
 These questions affect emphasis and implementation order, not the core extraction map.
 
