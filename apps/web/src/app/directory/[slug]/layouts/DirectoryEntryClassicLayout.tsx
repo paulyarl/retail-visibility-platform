@@ -322,7 +322,7 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
                       <p className="text-xs text-neutral-500">Ask {listing.businessName || listing.name || 'this store'} a question</p>
                     </div>
                   </div>
-                  <PublicInquiryForm tenantId={tenantId} tenantName={listing.businessName || listing.name} sourceLabel="Directory" intentOptions={['Products & availability', 'Hours & directions', 'Ordering & pickup', 'Claim or correct this listing', 'Other']} />
+                  <PublicInquiryForm tenantId={tenantId} tenantName={listing.businessName || listing.name} listingId={listing.id} sourceLabel="Directory" intentOptions={['Products & availability', 'Hours & directions', 'Ordering & pickup', 'Claim or correct this listing', 'Other']} />
                 </div>
               )}
 
