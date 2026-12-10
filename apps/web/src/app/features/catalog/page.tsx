@@ -64,7 +64,7 @@ export default function CatalogFeaturePage() {
                 </div>
               </dl>
               <div className="vs-feature-hero-cta mt-8 flex flex-wrap items-center gap-4">
-                <Link href="/directory/add-business" className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
+                <Link href="/directory" className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
                   Claim your free listing
                 </Link>
                 <Link href="/features#pricing" className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-white px-6 py-2.5 font-semibold text-neutral-900 hover:bg-neutral-50">

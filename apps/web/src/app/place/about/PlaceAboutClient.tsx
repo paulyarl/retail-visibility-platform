@@ -63,9 +63,9 @@ const ENTRY_PRESENCE_MODES = [
     icon: Search,
     title: 'Put your products on Google',
     description:
-      'Put your products on the map—literally. Connect Clover POS or your catalog to Google SWIS so shoppers searching for specific items like "cassava flour", "halal ribeye", or specialty imports see your in-stock inventory on Google Maps.',
+      'Put your products on the map—literally. Connect Clover POS or your catalog to Google so shoppers searching for specific items like "cassava flour", "halal ribeye", or specialty imports see your in-stock inventory on Google Maps.',
     features: [
-      'Up to 200 products indexed for local search',
+      'Up to 75 products indexed for local search',
       'Item-level "In-Stock Nearby" discovery',
       'Google Business Profile synchronization',
       'Customer direction and phone call tracking',
@@ -282,7 +282,7 @@ export default function PlaceAboutClient() {
             <article>
               <h3>3. The Visible Shelf</h3>
               <p>
-                By claiming your listing and putting your products on the map—from Clover POS to Google SWIS—your physical shelves become searchable on Google Maps and across the web. Local searchers see your in-stock items and drive to your store to buy.
+                By claiming your listing and putting your products on the map—from Clover POS to Google Search, Shopping, and Maps—your physical shelves become searchable on Google Maps and across the web. Local searchers see your in-stock items and drive to your store to buy.
               </p>
               <p className="vs-place-about-result">
                 Result: Real customers through your front door

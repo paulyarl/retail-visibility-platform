@@ -31,7 +31,7 @@ export default function CommerceModelSections() {
               <ul className="space-y-3 text-sm">
                 <li className="flex items-start gap-2">
                   <span className="text-red-400 mt-0.5">•</span>
-                  <span>70%+ cart abandonment rate</span>
+                  <span>About 70% of online carts are abandoned (Baymard Institute, average across 50 studies)</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-red-400 mt-0.5">•</span>
@@ -69,7 +69,7 @@ export default function CommerceModelSections() {
               <ul className="space-y-3 text-sm">
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-800" />
-                  <span>10-15% holding deposit secures commitment</span>
+                  <span>Holding deposit secures commitment — 15% by default, configurable 5–50%</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-800" />
@@ -138,10 +138,10 @@ export default function CommerceModelSections() {
               <div className="text-center">
                 <h4 className="font-semibold text-neutral-900 mb-2"><span className="mr-2 font-bold text-green-800">1</span>Shopper Commits</h4>
                 <p className="text-sm text-neutral-600">
-                  Shopper pays 10-15% holding deposit at checkout. This secures their commitment and reserves the inventory.
+                  Shopper pays a holding deposit at checkout — 15% by default, configurable by the store. This secures their commitment and reserves the inventory.
                 </p>
                 <div className="mt-3 border border-green-200 bg-green-50 p-2 text-xs text-green-700">
-                  Example: $100 item $10-15 deposit
+                  Example: $100 item, $15 deposit
                 </div>
               </div>
 
@@ -263,7 +263,7 @@ export default function CommerceModelSections() {
                   <ul className="space-y-2 text-sm text-green-800">
                     <li className="flex items-start gap-2">
                       <span className="text-green-800 mt-0.5">•</span>
-                      <span>Shopper pays 10-15% holding deposit</span>
+                      <span>Shopper pays the holding deposit</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-green-800 mt-0.5">•</span>

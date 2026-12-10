@@ -19,7 +19,7 @@ const CAPABILITIES = [
   "On Google.",
 ];
 
-const BASE_TEXT = "Make your products visible.";
+const BASE_TEXT = "Your shelves, visible where neighbors search";
 
 export function LandingHero({ businessCount }: { businessCount?: number }) {
   const [animatedSuffix, setAnimatedSuffix] = useState<string>("");
@@ -155,7 +155,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
               className="w-full sm:w-auto px-6 py-3 rounded-xl text-black font-semibold hover:bg-gray-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
               style={{ background: "rgba(255,255,255,0.95)" }}
             >
-              Find your page
+              Claim your free listing
             </Link>
             <a
               href="https://visibleshelf.com/tenant/tid-25we5qgj"

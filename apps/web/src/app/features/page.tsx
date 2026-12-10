@@ -665,14 +665,14 @@ export default function FeaturesPage() {
           >
             <Badge className="mb-4">Built for Independent Physical Retailers</Badge>
             <h1 className="text-5xl md:text-6xl font-bold text-neutral-900 mb-6">
-              Everything your store needs to be found.<br />
+              Make your physical shelves visible.<br />
               <span className="text-primary-600">From first listing to full local commerce.</span>
             </h1>
             <p className="text-xl text-neutral-600 mb-8 max-w-3xl mx-auto">
-              When nearby shoppers search for what you carry, they should find your store — not just a supermarket. Start with a free listing, connect your Clover POS or catalog to Google SWIS, and put your products on the map before pickup at your counter.
+              When nearby shoppers search for what you carry, they should find your store — not just a supermarket. Start with a free listing, connect your Clover POS or catalog to Google Search, Shopping, and Maps, and put your products on the map before pickup at your counter.
             </p>
             <div className="flex items-center justify-center gap-4">
-              <a href={withUTM('/directory/add-business')}>
+              <a href={withUTM('/directory')}>
                 <Button size="lg">Claim your free listing</Button>
               </a>
               <Link href="#pricing">
@@ -750,7 +750,7 @@ export default function FeaturesPage() {
               <ul className="space-y-3 text-neutral-700">
                 <li className="flex items-start gap-2">
                   <span className="text-green-600 mt-1">•</span>
-                  <span><strong>Put your products on the map — Clover POS to Google SWIS &amp; Maps</strong></span>
+                  <span><strong>Put your products on the map — Clover POS to Google Search, Shopping, and Maps &amp; Maps</strong></span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-600 mt-1">•</span>
@@ -1067,7 +1067,7 @@ export default function FeaturesPage() {
                         </div>
                       )}
 
-                      <a href={tier.price === 'Free' ? '/directory/add-business' : withUTM('/auth/signup')} className="block mb-6">
+                      <a href={tier.price === 'Free' ? '/directory' : withUTM('/auth/signup')} className="block mb-6">
                         <Button className="w-full" variant={tier.popular ? 'primary' : 'secondary'}>
                           {tier.cta}
                         </Button>
@@ -1187,10 +1187,10 @@ export default function FeaturesPage() {
             Ready to bring your physical shelves online?
           </h2>
           <p className="text-xl text-neutral-300 mb-8 max-w-2xl mx-auto">
-            Your store may already be listed in our directory. Claim it free in a few minutes, connect your inventory—from Clover POS to Google SWIS—and put your products on the map for nearby shoppers.
+            Your store may already be listed in our directory. Claim it free in a few minutes, connect your inventory—from Clover POS to Google Search, Shopping, and Maps—and put your products on the map for nearby shoppers.
           </p>
           <div className="flex items-center justify-center gap-4 flex-wrap">
-            <a href={withUTM('/directory/add-business')}>
+            <a href={withUTM('/directory')}>
               <Button size="lg" variant="secondary">
                 Claim your free listing
               </Button>

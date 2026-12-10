@@ -122,7 +122,7 @@ export default function WhySections() {
                 <ul className="space-y-2 text-sm text-purple-700">
                   <li className="flex items-start gap-2">
                     <span className="text-purple-600 mt-0.5">•</span>
-                    <span>Clover integration + SEO infrastructure + Google SWIS</span>
+                    <span>Clover integration + SEO infrastructure + Google Search, Shopping, and Maps</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-purple-600 mt-0.5">•</span>
@@ -162,16 +162,16 @@ export default function WhySections() {
                 </ul>
               </div>
 
-              {/* Google SWIS Access */}
+              {/* Google Search, Shopping, and Maps Access */}
               <div className="p-6 bg-neutral-50 ">
                 <h4 className="font-semibold text-blue-900 mb-4 flex items-center gap-2">
                   <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                   </svg>
-                  Google SWIS Integration
+                  Google Search, Shopping, and Maps Integration
                 </h4>
                 <p className="text-sm text-blue-800 mb-4">
-                  Google SWIS is underutilized - we've built the bridge others haven't.
+                  Google Search, Shopping, and Maps is underutilized - we've built the bridge others haven't.
                 </p>
                 <ul className="space-y-2 text-sm text-blue-700">
                   <li className="flex items-start gap-2">
@@ -391,7 +391,7 @@ export default function WhySections() {
             <p className="text-lg text-neutral-300 mb-6">
               Start with a free listing. Connect your inventory. Turn on commerce when it pays.
             </p>
-            <a href={withUTM('/directory/add-business')}>
+            <a href={withUTM('/directory')}>
               <Button size="lg" className="bg-white text-neutral-900 hover:bg-neutral-100">
                 Claim your free listing
               </Button>

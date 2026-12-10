@@ -28,7 +28,7 @@ export default function StorefrontSections() {
                 <li>• Automatic SEO optimization</li>
               </ul>
               <div className="mt-3 pt-3 border-t border-blue-300">
-                <span className="text-xs font-semibold text-blue-800">No website developer needed!</span>
+                <span className="text-xs font-semibold text-blue-800">No website developer needed</span>
               </div>
             </div>
           </div>
@@ -97,6 +97,39 @@ export default function StorefrontSections() {
             </div>
           </div>
 
+        </div>
+      </section>
+
+      {/* One store, three addresses */}
+      <section className="py-16 bg-white border-t-2 border-neutral-900">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl md:text-4xl font-bold text-neutral-900 mb-6">One store, three addresses.</h2>
+          <p className="text-lg text-neutral-700 mb-6">Your storefront lives at an address that grows with you:</p>
+          <ol className="space-y-4 mb-6">
+            <li className="border-l-4 border-neutral-900 pl-4">
+              <strong className="text-neutral-900">Your page on VisibleShelf</strong>
+              <span className="text-neutral-700"> — live from day one, no setup. Shoppers find it through the directory and your links.</span>
+            </li>
+            <li className="border-l-4 border-neutral-900 pl-4">
+              <strong className="text-neutral-900">Your subdomain</strong>
+              <span className="text-neutral-700"> — yourstore.visibleshelf.com when you choose it. Same storefront, your own label in the address bar.</span>
+            </li>
+            <li className="border-l-4 border-neutral-900 pl-4">
+              <strong className="text-neutral-900">Your own domain</strong>
+              <span className="text-neutral-700"> — yourstore.com, verified and secured by the platform. One active custom domain per store, available as an add-on or with your plan.</span>
+            </li>
+          </ol>
+          <p className="text-neutral-700 mb-4">Your products follow the address — the same catalog serves every level, and links you have already shared keep working when you move up.</p>
+          <p className="text-sm text-neutral-600 border-t border-neutral-200 pt-4">Selling through Google Shopping requires a domain you control: the platform page alone does not qualify, a subdomain or custom domain does.</p>
+        </div>
+      </section>
+
+      {/* Product page anatomy */}
+      <section className="py-16 bg-neutral-50 border-t-2 border-neutral-900">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl md:text-4xl font-bold text-neutral-900 mb-6">Every product gets a page built for a nearby shopper.</h2>
+          <p className="text-lg text-neutral-700 mb-4">Photo, price, and whether it is in stock — no account needed to look. A shopper can ask the store directly (WhatsApp or phone), get directions, or buy for pickup where checkout is enabled.</p>
+          <p className="text-neutral-700">The same product truth feeds the directory, your storefront, and Google — update it once.</p>
         </div>
       </section>
     </>

@@ -15,7 +15,7 @@ export default function CommerceCta({ variant = 'dark' }: { variant?: 'dark' | '
   return (
     <div className="flex items-center justify-center gap-4 flex-wrap lg:justify-end">
       <a
-        href={withUTM('/directory/add-business')}
+        href={withUTM('/directory')}
         className={`inline-flex min-h-11 items-center border-2 px-5 py-2 text-sm font-semibold vs-feature-hard-shadow-sm transition-colors active:translate-y-px vs-feature-focus-visible ${primaryClasses}`}
       >
         Claim your free listing

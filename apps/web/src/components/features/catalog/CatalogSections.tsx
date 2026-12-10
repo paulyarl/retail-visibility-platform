@@ -45,7 +45,7 @@ export default function CatalogSections() {
                 <h3 className="text-xl font-bold text-neutral-900 mb-2">
                     Quick Start Wizard
                 </h3>
-                <p className="text-sm text-neutral-600 font-semibold">Generate in 5 minutes</p>
+                <p className="text-sm text-neutral-600 font-semibold">Generate in minutes</p>
               </div>
               <ul className="space-y-2 text-sm text-neutral-700">
                 <li className="flex items-start gap-2">
@@ -74,7 +74,7 @@ export default function CatalogSections() {
                 <h3 className="text-xl font-bold text-neutral-900 mb-2">
                     Product Scanning
                 </h3>
-                <p className="text-sm text-neutral-600 font-semibold">Enrich in 50 minutes</p>
+                <p className="text-sm text-neutral-600 font-semibold">Enrich as you scan</p>
               </div>
               <ul className="space-y-2 text-sm text-neutral-700">
                 <li className="flex items-start gap-2">
@@ -104,12 +104,12 @@ export default function CatalogSections() {
                 <h3 className="text-xl font-bold text-neutral-900 mb-2">
                   Complete Products
                 </h3>
-                <p className="text-sm text-neutral-600 font-semibold">Ready in 55 minutes</p>
+                <p className="text-sm text-neutral-600 font-semibold">Ready for your storefront</p>
               </div>
               <ul className="space-y-2 text-sm text-neutral-700">
                 <li className="flex items-start gap-2">
                   <StarMark className="text-amber-500" />
-                  <span><strong>100 fully enriched products</strong></span>
+                  <span><strong>A fully enriched starter catalog</strong></span>
                 </li>
                 <li className="flex items-start gap-2">
                   <StarMark className="text-amber-500" />
@@ -141,11 +141,11 @@ export default function CatalogSections() {
                 <div className="space-y-3 text-neutral-700">
                   <div className="flex justify-between items-center p-3 bg-red-50 ">
                     <span>Enter 100 products manually</span>
-                    <span className="font-bold text-red-700">16.7 hours</span>
+                    <span className="font-bold text-red-700">Hours or days</span>
                   </div>
                   <div className="flex justify-between items-center p-3 bg-red-50 ">
                     <span>Labor cost (@$25/hour)</span>
-                    <span className="font-bold text-red-700">$417.50</span>
+                    <span className="font-bold text-red-700">Real labor cost</span>
                   </div>
                   <div className="flex justify-between items-center p-3 bg-red-50 ">
                     <span>Data quality</span>
@@ -163,11 +163,11 @@ export default function CatalogSections() {
                 <div className="space-y-3 text-neutral-700">
                   <div className="flex justify-between items-center p-3 bg-green-50 ">
                     <span>Quick Start + Scan enrichment</span>
-                    <span className="font-bold text-green-700">55 minutes</span>
+                    <span className="font-bold text-green-700">Minutes</span>
                   </div>
                   <div className="flex justify-between items-center p-3 bg-green-50 ">
                     <span>Labor cost (@$25/hour)</span>
-                    <span className="font-bold text-green-700">$22.92</span>
+                    <span className="font-bold text-green-700">A fraction of the cost</span>
                   </div>
                   <div className="flex justify-between items-center p-3 bg-green-50 ">
                     <span>Data quality</span>

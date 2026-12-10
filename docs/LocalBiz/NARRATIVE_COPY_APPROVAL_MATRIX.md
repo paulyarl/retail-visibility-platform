@@ -145,7 +145,7 @@ Batch B already composes this page; rows here are copy-only refinements.
 
 ## 11. Verification queue — RESULTS (2026-12-16)
 
-1. **Entitlement product-count ceilings — VERDICT: no truth exists.** Neither 75 nor 200 appears in any enforcement path or the fixture. The only coded per-tier product ceilings are legacy (`tiers.ts`: google-only 1000, starter 5000). Copy surfaces disagree with each other: features hub + signup wizard say discovery 75 / storefront 200; `PlaceAboutClient` says 200 on all three triad tiers. **Copy cannot be truthful until packaging decides actual ceilings and enforcement exists. Recommendation: strip numeric product ceilings from all copy now; restore when entitlement enforcement lands.**
+1. **Entitlement product-count ceilings — VERDICT: no truth exists.** Neither 75 nor 200 appears in any enforcement path or the fixture. The only coded per-tier product ceilings are legacy (`tiers.ts`: google-only 1000, starter 5000). Copy surfaces disagree with each other: features hub + signup wizard say discovery 75 / storefront 200; `PlaceAboutClient` says 200 on all three triad tiers. **OPERATOR PACKAGING DECISION (2026-12-16): ceilings are packaging truth — presence 200 / discovery 75 / storefront 200.** Copy aligns all surfaces to this set (`PlaceAboutClient` discovery line corrects 200→75). Enforcement does not yet exist — backlog item: implement entitlement ceilings matching these numbers so system truth catches up to packaging truth.
 2. **Quick-start wizard — partial truth.** `QUICK_START_PRODUCT_LIMIT` default 500 is an eligibility cap (catalog must be under it), not an output claim. No evidence found for "100 fully enriched products" or the 5/50/55-minute timings. Decision 9 (strip to qualitative) stands.
 3. **Deposit configuration — VERDICT: "10-15%" is FALSE.** `deposit_percentage` validates min 5 / max 50; default 15% (`DEPOSIT_CONFIG.DEFAULT_PERCENTAGE`); optional min/max cents caps. Correct copy: "a holding deposit — 15% by default, configurable from 5% to 50%".
 4. **QR campaign tracking — not yet inspected.** Deferred; qualitative copy ("print-ready QR codes") is safe regardless since decision 9 strips the tracking claim.
@@ -182,7 +182,7 @@ Product-page anatomy draft:
 
 Evidence artifacts: `resolveStorefrontCanonical` ladder (custom > subdomain > path, active-only); `MAX_LIVE_DOMAINS_PER_TENANT = 1`; capability gate `storefront_domains_custom_domain`; GMC merchant-controlled-domain requirement in `GMCProductSync` ("not published" on path-only).
 
-**Review decision needed:** approve, edit, or reject each paragraph. Neither publishes unreviewed.
+**REVIEW OUTCOME (2026-12-16): both paragraphs APPROVED as drafted by operator.**
 
 ---
 
@@ -207,4 +207,7 @@ Evidence artifacts: `resolveStorefrontCanonical` ladder (custom > subdomain > pa
 | §8 commerce claims | APPROVED: verify both cheaply, keep if true | operator | 2026-12-16 | cite Baymard; inspect deposit config |
 | §9 multi-location | APPROVED: remove $50K line and hours-saved tiles outright | operator | 2026-12-16 | propagation model carries the value |
 | §10 why-visibleshelf | APPROVED: verify-first per claim — diverges from agent recommendation | operator | 2026-12-16 | page copy holds until each claim individually sourced |
-| §11 verification queue | pending execution | | | unblocks VERIFY rows |
+| §11 verification queue | EXECUTED — verdicts recorded in §11 | operator | 2026-12-16 | deposit 10-15% FALSE (5-50%, default 15); product ceilings no truth existed; Baymard 70.22% citable |
+| product ceilings | APPROVED: standardize as packaging truth — presence 200 / discovery 75 / storefront 200 | operator | 2026-12-16 | enforcement backlog item required; diverges from agent strip recommendation |
+| address-model paragraph | APPROVED as drafted | operator | 2026-12-16 | grounded in resolveStorefrontCanonical |
+| product-anatomy paragraph | APPROVED as drafted | operator | 2026-12-16 | "feeds Google" reads discovery-tier boundary |

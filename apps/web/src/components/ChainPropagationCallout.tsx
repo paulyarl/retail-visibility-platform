@@ -119,13 +119,13 @@ export default function ChainPropagationCallout() {
             Enterprise chain management
           </div>
           <h2 className="text-4xl md:text-5xl font-bold text-neutral-900 mb-4">
-            8 Propagation Types - Complete Chain Control
+            Eight propagation types. Complete chain control.
           </h2>
           <p className="text-xl text-neutral-600 max-w-3xl mx-auto mb-2">
             Manage your entire franchise or multi-location chain from <strong className="text-neutral-900">one centralized dashboard</strong>
           </p>
           <p className="text-lg text-neutral-600 max-w-3xl mx-auto">
-            Test on 1 location before rolling out to all. This is what enterprise retailers pay <strong className="text-neutral-900">$50K+/year</strong> for.
+            Test on one location before rolling out to all.
           </p>
         </div>
 
@@ -163,14 +163,7 @@ export default function ChainPropagationCallout() {
         <div
           className="bg-white/10 backdrop-blur-sm  p-8 text-center"
         >
-          <h3 className="text-2xl font-bold text-neutral-900 mb-4">
-            💰 This is What Enterprise Retailers Pay $50K+/Year For
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-            <div>
-              <div className="text-4xl font-bold text-neutral-900 mb-2">400+</div>
-              <div className="text-neutral-600">Hours Saved Per Rollout</div>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 max-w-xl mx-auto">
             <div>
               <div className="text-4xl font-bold text-neutral-900 mb-2">8</div>
               <div className="text-neutral-600">Propagation Types</div>
