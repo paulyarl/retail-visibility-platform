@@ -92,7 +92,7 @@ Batch B already composes this page; rows here are copy-only refinements.
 | Slot | Current copy | Proposed copy | Claim source | Evidence artifact | Approver |
 |---|---|---|---|---|---|
 | Hero | "Put real products where nearby shoppers search" | keep — conforms | — | — | operator |
-| Section lede "Everything you need to show up where shoppers look" | cliche | "Verified business truth, published where shoppers look" `[new]` | §10.2 | — | operator |
+| Section lede "Everything you need to show up where shoppers look" | cliche | **APPROVED:** "Your business details, correct everywhere shoppers look" | §10.2 | — | operator |
 | Google card bullets | "Google Shopping feeds / Business Profile sync / Maps integration / Local SEO optimization" | **VERIFY** each against actual GBP/commerce surface support; keep verbatim if accurate | GBP integration services | integration docs | operator |
 | GBP boundary note | absent | add: post-claim reviews/posts/photos on platform pages require entitlement + merchant display setting — not universal | §10.2 item 6 | entitlement resolver | operator |
 | QR card | "High-res QR codes / Print-ready formats / Product-specific codes / Trackable campaigns" | **VERIFY** "trackable" against QR analytics instrumentation | QR service | analytics events | measurement |
@@ -135,8 +135,8 @@ Batch B already composes this page; rows here are copy-only refinements.
 
 | Slot | Current copy | Proposed copy | Claim source | Evidence artifact | Approver |
 |---|---|---|---|---|---|
-| Four barriers content | legacy | keep as platform thesis, framed as thesis not fact | §11.4 rule | — | operator |
-| Network effects loop claims | legacy | **VERIFY** each — must be supportable or reframed as model aspiration | §11.2 | — | operator |
+| Four barriers content | legacy | **verify-first per claim** — same policy as network effects | §11.4 rule | per-claim sources | operator+legal |
+| Network effects loop claims | legacy | **APPROVED POLICY: verify-first per claim** — each claim individually sourced before publish; no blanket thesis framing | §11.2 | per-claim sources | operator+legal |
 | Market-size / savings / retailer-count claims | legacy scan needed | remove any invented market sizing per §11.4 | — | — | legal |
 | North Star copy | "VisibleShelf meets retailers where they are…" | keep — thesis language, conforming | — | — | operator |
 | Google SWIS access barrier mentions | legacy | apply §6.3 terminology | §6.3 | — | operator |
@@ -160,15 +160,21 @@ These factual checks gate the rows marked VERIFY above. They are service/resolve
 
 | Row range | Decision | Approver | Date | Notes |
 |---|---|---|---|---|
-| §1.1 CTA map | pending | | | |
-| §1.2 terminology | pending | | | |
-| §2 home | pending | | | |
-| §3 place/about | pending | | | |
-| §4 hub | pending | | | |
-| §5 catalog | pending | | | |
-| §6 visibility | pending | | | |
-| §7 storefront | pending | | | |
-| §8 commerce | pending | | | |
-| §9 multi-location | pending | | | |
-| §10 why | pending | | | |
-| §11 verification queue | pending | | | |
+| §1.1 CTA label | APPROVED: "Claim your free listing" everywhere | operator | 2026-12-16 | "Find your page" retired |
+| §1.1 CTA href | APPROVED: search-first `/directory`; add-business becomes no-results escape hatch | operator | 2026-12-16 | no smart-router page |
+| §1.2 terminology | APPROVED: full conformance sweep | operator | 2026-12-16 | SWIS demoted, "seed" replaced, single "connect" verb |
+| §2 home hero | APPROVED: "Your shelves, visible where neighbors search" | operator | 2026-12-16 | full six-part sentence moves to spine band |
+| §2 measured promise | APPROVED: weakened hedge now | operator | 2026-12-16 | "should help you understand what discovery is producing"; strengthen post-§21 audit |
+| §3 place/about | APPROVED: §6.2 verbatim through existing ladder | operator | 2026-12-16 | two-moment "live" rule preserved |
+| §4 hub hero | APPROVED: "Make your physical shelves visible." | operator | 2026-12-16 | aligns headline with metadata title |
+| §4 hub structure | APPROVED: compress essay + link out; feature-grid decompose | operator | 2026-12-16 | hub becomes routing atlas |
+| §5 catalog numerics | APPROVED: strip to qualitative | operator | 2026-12-16 | numbers return in Slice 4 as measured artifacts |
+| §6 visibility lede | APPROVED: "Your business details, correct everywhere shoppers look" | operator | 2026-12-16 | control angle over verification angle |
+| §6 GBP boundary note | APPROVED as drafted | operator | 2026-12-16 | honesty copy per §10.2 item 6 |
+| §5 intake framing | APPROVED: peer reordering, no ranking | operator | 2026-12-16 | spec §10.1 |
+| §7 storefront tone | APPROVED: drop exclamation | operator | 2026-12-16 | |
+| §7 address-model copy | APPROVED process: inspect resolver, draft, operator reviews before publish | operator | 2026-12-16 | only genuinely new copy in pass |
+| §8 commerce claims | APPROVED: verify both cheaply, keep if true | operator | 2026-12-16 | cite Baymard; inspect deposit config |
+| §9 multi-location | APPROVED: remove $50K line and hours-saved tiles outright | operator | 2026-12-16 | propagation model carries the value |
+| §10 why-visibleshelf | APPROVED: verify-first per claim — diverges from agent recommendation | operator | 2026-12-16 | page copy holds until each claim individually sourced |
+| §11 verification queue | pending execution | | | unblocks VERIFY rows |
