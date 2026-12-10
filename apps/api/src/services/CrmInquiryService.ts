@@ -59,6 +59,7 @@ export class CrmInquiryService extends BaseService {
   }) {
     const inquiry = await prisma.crm_inquiries.create({ data: { id: generateCrmInquiryId(data.tenant_id), ...data } });
     this.notifyPlatformIntake(inquiry, data.sender_email);
+    this.notifyTenantInquiry(inquiry, data.sender_email);
     return inquiry;
   }
 
@@ -100,17 +101,46 @@ export class CrmInquiryService extends BaseService {
       },
     });
 
-    // Platform-bound customer inquiry — resolve the requestor's email so a
-    // reply from the catch-all reaches them.
+    // Resolve the requestor's email once — platform inquiries use it for the
+    // catch-all reply-to, merchant inquiries for the tenant notification.
+    const customer = await prisma.customers.findUnique({
+      where: { id: customerId },
+      select: { email: true },
+    });
     if (data.tenant_id === PLATFORM_SCOPE) {
-      const customer = await prisma.customers.findUnique({
-        where: { id: customerId },
-        select: { email: true },
-      });
       this.notifyPlatformIntake(inquiry, customer?.email);
     }
+    this.notifyTenantInquiry(inquiry, customer?.email ?? undefined);
 
     return inquiry;
+  }
+
+  /**
+   * Merchant-bound inquiries email the tenant's contact address (with a
+   * platform-domain fallback when the merchant has none on file) — without
+   * this leg, shopper inquiries dead-lettered in the merchant's CRM inbox.
+   * Fire-and-forget; never fails inquiry creation.
+   */
+  private notifyTenantInquiry(inquiry: any, replyTo?: string | null): void {
+    if (inquiry.tenant_id === PLATFORM_SCOPE) return;
+    void import('./email/TenantInquiryEmailService')
+      .then((m) =>
+        m.default.notifyTenant({
+          tenantId: inquiry.tenant_id,
+          inquiryId: inquiry.id,
+          subject: inquiry.subject,
+          body: inquiry.body,
+          senderName: inquiry.sender_name,
+          senderEmail: inquiry.sender_email || replyTo,
+          senderPhone: inquiry.sender_phone,
+        })
+      )
+      .catch((err) => {
+        logger.error('[CrmInquiryService] Tenant inquiry notify failed (non-fatal)', undefined, {
+          error: { name: (err as any)?.name || 'Error', message: (err as any)?.message || String(err) },
+          inquiryId: inquiry.id,
+        });
+      });
   }
 
   /**

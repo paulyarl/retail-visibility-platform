@@ -43,7 +43,7 @@ class PlatformIntakeEmailService {
    */
   async notifyIntakeTicket(ticket: PlatformIntakeTicketNotification): Promise<{ success: boolean; error?: string }> {
     try {
-      const to = await this.resolveCatchAllRecipient();
+      const to = await this.resolveCatchAllRecipient(ticket.category);
       if (!to) {
         logger.warn('[PlatformIntakeEmail] No catch-all recipient configured', undefined, {
           ticketId: ticket.ticketId,
@@ -127,8 +127,11 @@ Requests Hub: ${requestsHubUrl}`;
    * repoint the address without a deploy; env vars override for environments
    * where the intake mail should go somewhere else entirely.
    */
-  private async resolveCatchAllRecipient(): Promise<string | null> {
-    if (unifiedConfig.emailIntake) return unifiedConfig.emailIntake;
+  private async resolveCatchAllRecipient(category?: string | null): Promise<string | null> {
+    const alias = this.aliasForCategory(category);
+    // Per-flow env override wins outright (e.g. INTAKE_EMAIL_LEADS=leads@x)
+    const flowEnv = process.env[`INTAKE_EMAIL_${alias.replace(/-/g, '_').toUpperCase()}`];
+    if (flowEnv?.includes('@')) return flowEnv;
 
     try {
       const rows = await prisma.email_configuration_list.findMany({
@@ -145,7 +148,33 @@ Requests Hub: ${requestsHubUrl}`;
       });
     }
 
-    return process.env.PLATFORM_ADMIN_EMAIL || unifiedConfig.emailAdmin || null;
+    // Per-flow alias at the platform domain — the inbox catches everything
+    // sent to the domain, so each intake family lands filterable instead of
+    // undifferentiated. The global intake env + bare admin address are the
+    // last-resort lanes for non-platform domains where aliases don't exist.
+    const adminEmail = process.env.PLATFORM_ADMIN_EMAIL || unifiedConfig.emailAdmin || '';
+    if (adminEmail.includes('@')) {
+      const domain = adminEmail.split('@')[1];
+      if (/(^|\.)visibleshelf\.(store|com)$/i.test(domain)) {
+        return `${alias}@${domain}`;
+      }
+    }
+    return unifiedConfig.emailIntake || adminEmail || null;
+  }
+
+  /**
+   * Map an intake category slug to its alias prefix. Explicit beats clever —
+   * unknown categories land at intake@ which is the generic filterable lane.
+   */
+  private aliasForCategory(category?: string | null): string {
+    const c = (category || '').toLowerCase();
+    if (c.includes('lead_gen') || c.includes('lead-gen')) return 'leads';
+    if (c.includes('help_desk') || c.includes('support')) return 'support';
+    if (c.includes('submission')) return 'submissions';
+    if (c.includes('suggestion')) return 'suggestions';
+    if (c.includes('claim')) return 'claims';
+    if (c.includes('tenant_fallback')) return 'tenant-fallback';
+    return 'intake';
   }
 
   /**
