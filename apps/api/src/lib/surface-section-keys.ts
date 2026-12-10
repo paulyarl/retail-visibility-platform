@@ -9,7 +9,7 @@
 export type SurfaceKey = 'storefront' | 'directory' | 'place';
 
 export const PAGE_KEYS: Record<SurfaceKey, readonly string[]> = {
-  storefront: ['home', 'about', 'contact', 'pickup-delivery'],
+  storefront: ['home', 'shop', 'about', 'contact', 'pickup-delivery'],
   directory: ['entry', 'about', 'photos', 'reviews'],
   place: ['entry', 'about', 'photos'],
 } as const;
@@ -24,30 +24,30 @@ export const ANCHOR_PAGES: Record<SurfaceKey, string> = {
 /** Section key → pages it may appear on, per surface. */
 export const SECTION_PAGES: Record<SurfaceKey, Record<string, readonly string[]>> = {
   storefront: {
-    hero: ['about', 'contact', 'pickup-delivery'],
+    hero: ['about', 'contact', 'pickup-delivery', 'shop'],
     story: ['about', 'home'],
-    'category-cards': ['about', 'home'],
-    gallery: ['about', 'home', 'contact'],
+    'category-cards': ['about', 'home', 'shop'],
+    gallery: ['about', 'home', 'contact', 'shop'],
     pillars: ['about', 'home'],
-    fulfillment: ['pickup-delivery', 'about', 'home'],
-    'find-us': ['about', 'contact', 'pickup-delivery'],
-    social: ['about', 'contact'],
-    hours: ['contact', 'about'],
-    map: ['contact'],
+    fulfillment: ['pickup-delivery', 'about', 'home', 'shop'],
+    'find-us': ['about', 'contact', 'pickup-delivery', 'shop'],
+    social: ['about', 'contact', 'shop'],
+    hours: ['contact', 'about', 'shop'],
+    map: ['contact', 'shop'],
     // home-surface keys (P3) — order/enabled editable; no props
     'about-strip': ['home'],
-    coupons: ['home'],
-    products: ['home'],
+    coupons: ['home', 'shop', 'about', 'contact', 'pickup-delivery'],
+    products: ['home', 'shop'],
     services: ['home'],
     digital: ['home'],
     hybrid: ['home'],
     'social-proof': ['home'],
     'store-info': ['home'],
     'catalog-sidebar': ['home'],
-    faq: ['home'],
-    inquiry: ['home'],
-    reviews: ['home'],
-    'curated-reviews': ['home'],
+    faq: ['home', 'shop', 'about', 'contact', 'pickup-delivery'],
+    inquiry: ['home', 'shop', 'about', 'contact', 'pickup-delivery'],
+    reviews: ['home', 'shop', 'about', 'contact', 'pickup-delivery'],
+    'curated-reviews': ['home', 'shop', 'about', 'contact', 'pickup-delivery'],
     recommendations: ['home'],
     'last-viewed': ['home'],
   },

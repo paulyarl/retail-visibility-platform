@@ -50,6 +50,14 @@ export interface SectionDataBag {
   reviews?: any[];
   hours?: any;
   mapLocation?: any;
+  /** Resolved tenant id (bag.slug may be a slug, not an id). */
+  tenantId?: string;
+  /** StorefrontOptionFlags — section render gates (reviews, social, maps, …). */
+  optionFlags?: any;
+  faqFlags?: { enabled: boolean; feedbackEnabled: boolean } | null;
+  crmFlags?: { inquiryStorefrontEnabled: boolean } | null;
+  /** First page of catalog products (shop page). */
+  products?: any[];
   pathFor: (p: string) => string;
   layout: string;
 }

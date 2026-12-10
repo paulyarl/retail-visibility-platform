@@ -30,6 +30,17 @@ export const DEFAULT_PAGE_CONFIGS: Record<SurfaceKey, Record<string, PageConfig>
         { key: 'last-viewed' },
       ],
     },
+    shop: {
+      label: 'Shop',
+      sections: [
+        { key: 'hero', props: { eyebrow: 'Shop' } },
+        { key: 'category-cards' },
+        { key: 'products' },
+        { key: 'coupons' },
+        { key: 'fulfillment' },
+        { key: 'find-us' },
+      ],
+    },
     about: {
       label: 'About Us',
       sections: [

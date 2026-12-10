@@ -39,12 +39,16 @@ export async function getStorefrontPageData(idOrSlug: string) {
     const tenantData = (tenant as any)?.data || tenant;
     if (!tenantData) return null;
 
-    const [galleryState, photos, categoriesData, hoursResponse, mapLocation] = await Promise.all([
+    const [galleryState, photos, categoriesData, hoursResponse, mapLocation, optionFlags, faqState, crmState, productsData] = await Promise.all([
       publicUnifiedCapabilityService.getStorefrontGalleryState(resolvedTenantId).catch(() => null),
       directoryListingService.getDirectoryListingPhotos(resolvedTenantId).catch(() => []),
       storefrontSingletonService.getStorefrontCategories(resolvedTenantId).catch(() => null),
       tenantPublicService.getBusinessHours(resolvedTenantId).catch(() => null),
       getTenantMapLocation(resolvedTenantId).catch(() => null),
+      publicUnifiedCapabilityService.getStorefrontOptionFlags(resolvedTenantId).catch(() => null),
+      publicUnifiedCapabilityService.getFaqOptionsState(resolvedTenantId).catch(() => null),
+      publicUnifiedCapabilityService.getCrmOptionsState(resolvedTenantId).catch(() => null),
+      storefrontSingletonService.getStorefrontProducts(resolvedTenantId, { limit: 48 }).catch(() => null),
     ]);
 
     const categories = (categoriesData?.categories || [])
@@ -61,6 +65,10 @@ export async function getStorefrontPageData(idOrSlug: string) {
       categories,
       businessHours: toBusinessHours(hoursRaw),
       mapLocation,
+      optionFlags,
+      faqState,
+      crmState,
+      products: (productsData as any)?.items || [],
     };
   } catch (error) {
     clientLogger.error('Error fetching storefront page data:', { detail: error });
@@ -118,6 +126,18 @@ export async function buildStorefrontBag(params: { id: string; data: NonNullable
     galleryState: data.galleryState,
     hours: data.businessHours,
     mapLocation: data.mapLocation,
+    tenantId: data.resolvedTenantId,
+    optionFlags: data.optionFlags,
+    faqFlags: data.faqState
+      ? {
+          enabled: (data.faqState as any).storefrontEnabled !== false && (data.faqState as any).merchantPreferences?.faq_enabled !== false,
+          feedbackEnabled: !!(data.faqState as any).displayEnabled,
+        }
+      : null,
+    crmFlags: data.crmState
+      ? { inquiryStorefrontEnabled: !!(data.crmState as any).inquiryStorefrontEnabled && (data.crmState as any).merchantPreferences?.crm_enabled !== false }
+      : null,
+    products: data.products,
     pathFor: sp,
     layout: 'classic', // overwritten below once effective layout is resolved
   };

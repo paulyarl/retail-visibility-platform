@@ -17,6 +17,14 @@ import { FindUsSection } from '@/components/storefront/sections/about/FindUsSect
 import { SocialSection } from '@/components/storefront/sections/about/SocialSection';
 import { HoursSection } from '@/components/storefront/sections/contact/HoursSection';
 import { MapSection } from '@/components/storefront/sections/contact/MapSection';
+import {
+  CouponsSubPageSection,
+  ReviewsSubPageSection,
+  CuratedReviewsSubPageSection,
+  FaqSubPageSection,
+  InquirySubPageSection,
+  ProductsSubPageSection,
+} from '@/components/storefront/sections/shared/SubPageSections';
 
 export type SectionRendererFC = ComponentType<{ data: SectionDataBag; props: Record<string, unknown> }>;
 
@@ -40,6 +48,12 @@ const STOREFRONT_SECTIONS: Record<string, SectionEntry> = {
   social: { meta: sf('social'), renderers: { classic: SocialSection } },
   hours: { meta: sf('hours'), renderers: { classic: HoursSection } },
   map: { meta: sf('map'), renderers: { classic: MapSection } },
+  coupons: { meta: sf('coupons'), renderers: { classic: CouponsSubPageSection } },
+  reviews: { meta: sf('reviews'), renderers: { classic: ReviewsSubPageSection } },
+  'curated-reviews': { meta: sf('curated-reviews'), renderers: { classic: CuratedReviewsSubPageSection } },
+  faq: { meta: sf('faq'), renderers: { classic: FaqSubPageSection } },
+  inquiry: { meta: sf('inquiry'), renderers: { classic: InquirySubPageSection } },
+  products: { meta: sf('products'), renderers: { classic: ProductsSubPageSection } },
 };
 
 export const SECTION_REGISTRY: Record<SurfaceKey, Record<string, SectionEntry>> = {

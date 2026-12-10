@@ -23,7 +23,7 @@ export const STOREFRONT_SECTION_META: Record<string, SectionMeta> = {
     surface: 'storefront',
     label: 'Hero Banner',
     description: 'Page heading with logo, tagline, and optional banner image.',
-    pages: ['about', 'contact', 'pickup-delivery'],
+    pages: ['about', 'contact', 'pickup-delivery', 'shop'],
     editableFields: [
       { key: 'eyebrow', label: 'Eyebrow label', type: 'text', placeholder: 'Our Story' },
       { key: 'heading', label: 'Heading', type: 'text' },
@@ -43,7 +43,7 @@ export const STOREFRONT_SECTION_META: Record<string, SectionMeta> = {
     surface: 'storefront',
     label: 'What We Carry',
     description: 'Top product categories as cards linking into the catalog.',
-    pages: ['about', 'home'],
+    pages: ['about', 'home', 'shop'],
     editableFields: [
       { key: 'heading', label: 'Heading', type: 'text' },
       { key: 'maxCards', label: 'Max cards', type: 'number', max: 8 },
@@ -55,7 +55,7 @@ export const STOREFRONT_SECTION_META: Record<string, SectionMeta> = {
     surface: 'storefront',
     label: 'Gallery',
     description: 'Listing photos in your chosen display mode.',
-    pages: ['about', 'home', 'contact'],
+    pages: ['about', 'home', 'contact', 'shop'],
     editableFields: [{ key: 'heading', label: 'Heading', type: 'text' }],
   },
   pillars: {
@@ -85,7 +85,7 @@ export const STOREFRONT_SECTION_META: Record<string, SectionMeta> = {
     surface: 'storefront',
     label: 'Ordering & Delivery',
     description: 'Pickup, delivery, shipping and payment options.',
-    pages: ['pickup-delivery', 'about', 'home'],
+    pages: ['pickup-delivery', 'about', 'home', 'shop'],
     editableFields: [{ key: 'heading', label: 'Heading', type: 'text' }],
   },
   'find-us': {
@@ -93,7 +93,7 @@ export const STOREFRONT_SECTION_META: Record<string, SectionMeta> = {
     surface: 'storefront',
     label: 'Find Us',
     description: 'Address, phone, email, website with directions and shop CTAs.',
-    pages: ['about', 'contact', 'pickup-delivery'],
+    pages: ['about', 'contact', 'pickup-delivery', 'shop'],
     editableFields: [
       { key: 'heading', label: 'Heading', type: 'text' },
       { key: 'ctaLabel', label: 'Shop CTA label', type: 'text' },
@@ -104,7 +104,7 @@ export const STOREFRONT_SECTION_META: Record<string, SectionMeta> = {
     surface: 'storefront',
     label: 'Follow Us',
     description: 'Social media links.',
-    pages: ['about', 'contact'],
+    pages: ['about', 'contact', 'shop'],
     editableFields: [{ key: 'heading', label: 'Heading', type: 'text' }],
   },
   hours: {
@@ -112,7 +112,7 @@ export const STOREFRONT_SECTION_META: Record<string, SectionMeta> = {
     surface: 'storefront',
     label: 'Store Hours',
     description: 'Collapsible weekly hours grid.',
-    pages: ['contact', 'about'],
+    pages: ['contact', 'about', 'shop'],
     editableFields: [{ key: 'heading', label: 'Heading', type: 'text' }],
   },
   map: {
@@ -120,23 +120,23 @@ export const STOREFRONT_SECTION_META: Record<string, SectionMeta> = {
     surface: 'storefront',
     label: 'Map',
     description: 'Store location map with directions.',
-    pages: ['contact'],
+    pages: ['contact', 'shop'],
     editableFields: [{ key: 'heading', label: 'Heading', type: 'text' }],
   },
   // ---- home-surface sections (P3) — order/enabled editable, no props yet ----
   'about-strip': { key: 'about-strip', surface: 'storefront', label: 'About Strip', description: 'Logo, description and quick stats at the top of the page.', pages: ['home'] },
-  coupons: { key: 'coupons', surface: 'storefront', label: 'Coupon Spotlight', description: 'Active coupon card.', pages: ['home'] },
-  products: { key: 'products', surface: 'storefront', label: 'Product Catalog', description: 'Product grid, featured showcase and category navigation.', pages: ['home'] },
+  coupons: { key: 'coupons', surface: 'storefront', label: 'Coupon Spotlight', description: 'Active coupon card.', pages: ['home', 'shop', 'about', 'contact', 'pickup-delivery'] },
+  products: { key: 'products', surface: 'storefront', label: 'Product Catalog', description: 'Product grid, featured showcase and category navigation.', pages: ['home', 'shop'] },
   services: { key: 'services', surface: 'storefront', label: 'Services', description: 'Bookable service offerings.', pages: ['home'] },
   digital: { key: 'digital', surface: 'storefront', label: 'Digital Products', description: 'Downloadable products.', pages: ['home'] },
   hybrid: { key: 'hybrid', surface: 'storefront', label: 'Hybrid Products', description: 'Physical + digital bundles.', pages: ['home'] },
   'social-proof': { key: 'social-proof', surface: 'storefront', label: 'Social Proof', description: 'Platform badges, follower counts and UGC.', pages: ['home'] },
   'store-info': { key: 'store-info', surface: 'storefront', label: 'Store Info', description: 'Consolidated location, contact and hours card.', pages: ['home'] },
   'catalog-sidebar': { key: 'catalog-sidebar', surface: 'storefront', label: 'Catalog Navigation', description: 'Collapsible category sidebar.', pages: ['home'] },
-  faq: { key: 'faq', surface: 'storefront', label: 'FAQ', description: 'FAQ accordion and feedback prompt.', pages: ['home'] },
-  inquiry: { key: 'inquiry', surface: 'storefront', label: 'Inquiry Form', description: 'CRM-powered contact form.', pages: ['home'] },
-  reviews: { key: 'reviews', surface: 'storefront', label: 'Reviews', description: 'Store ratings and reviews.', pages: ['home'] },
-  'curated-reviews': { key: 'curated-reviews', surface: 'storefront', label: 'Curated Reviews', description: 'Analyst-curated third-party reviews.', pages: ['home'] },
+  faq: { key: 'faq', surface: 'storefront', label: 'FAQ', description: 'FAQ accordion and feedback prompt.', pages: ['home', 'shop', 'about', 'contact', 'pickup-delivery'] },
+  inquiry: { key: 'inquiry', surface: 'storefront', label: 'Inquiry Form', description: 'CRM-powered contact form.', pages: ['home', 'shop', 'about', 'contact', 'pickup-delivery'] },
+  reviews: { key: 'reviews', surface: 'storefront', label: 'Reviews', description: 'Store ratings and reviews.', pages: ['home', 'shop', 'about', 'contact', 'pickup-delivery'] },
+  'curated-reviews': { key: 'curated-reviews', surface: 'storefront', label: 'Curated Reviews', description: 'Analyst-curated third-party reviews.', pages: ['home', 'shop', 'about', 'contact', 'pickup-delivery'] },
   recommendations: { key: 'recommendations', surface: 'storefront', label: 'Recommendations', description: 'Nearby storefront recommendations.', pages: ['home'] },
   'last-viewed': { key: 'last-viewed', surface: 'storefront', label: 'Recently Viewed', description: 'Visitor recently-viewed items.', pages: ['home'] },
 };
@@ -200,6 +200,7 @@ export const SECTION_META: Record<SurfaceKey, Record<string, SectionMeta>> = {
 
 export const STOREFRONT_EDITABLE_PAGES: { key: PageKey; label: string; anchor?: boolean }[] = [
   { key: 'home', label: 'Storefront', anchor: true },
+  { key: 'shop', label: 'Shop' },
   { key: 'about', label: 'About' },
   { key: 'contact', label: 'Contact' },
   { key: 'pickup-delivery', label: 'Pickup & Delivery' },

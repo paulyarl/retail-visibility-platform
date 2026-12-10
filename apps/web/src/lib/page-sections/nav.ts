@@ -7,6 +7,7 @@ import { mergeWithDefaults } from './defaults';
 import type { SectionsConfig } from './types';
 
 const STOREFRONT_SUB_PAGES: { key: string; href: string }[] = [
+  { key: 'shop', href: '/shop' },
   { key: 'about', href: '/about' },
   { key: 'pickup-delivery', href: '/pickup-delivery' },
   { key: 'contact', href: '/contact' },
