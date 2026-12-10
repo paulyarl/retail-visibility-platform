@@ -16,8 +16,9 @@
 - Mobile filter layout is two-up; the table remains horizontally scrollable
   inside its own container.
 - Users rollout proof: skeleton stats/table rows, no loading-time `0 of 0` or
-  zero-valued filter counts, sentence-case untracked table headers, solid blue
-  identity surface, focus-visible controls, scoped transitions.
+  zero-valued filter counts, compact two-up mobile metric cards, sentence-case
+  untracked table headers, solid blue identity surface, focus-visible controls,
+  scoped transitions.
 - Jobs rollout proof: skeleton metrics/table rows, compact copy-safe meta
   separators, focus-visible controls, and Mantine badges forced away from the
   library's uppercase transform.
