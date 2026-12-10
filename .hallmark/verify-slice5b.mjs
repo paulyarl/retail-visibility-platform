@@ -90,6 +90,58 @@ check(initialState.headers.some((h) => h.includes('Products')) && initialState.h
 check(initialState.viewMode === 'list', `tenants: default view mode was ${initialState.viewMode}`);
 check(!initialState.horizontalPageOverflow, 'tenants desktop: page-level horizontal overflow');
 
+const tierPick = await page.evaluate(() => {
+  const rail = document.querySelector('aside');
+  const buttons = Array.from(rail?.querySelectorAll('button') || []);
+  const preferred = ['Professional', 'Chain Starter', 'Enterprise', 'Directory Presence'];
+  const label = preferred.find((candidate) =>
+    buttons.some((button) => button.textContent?.trim() === candidate),
+  );
+  const button = label ? buttons.find((candidate) => candidate.textContent?.trim() === label) : null;
+  button?.click();
+  return {
+    label: label || '',
+    options: buttons.map((candidate) => candidate.textContent?.trim() || ''),
+  };
+});
+check(!!tierPick.label, `tier filter: no known tier option found in ${tierPick.options.join('|')}`);
+let tierState = null;
+let tierClearedState = null;
+if (tierPick.label) {
+  await page.waitForFunction((label) => {
+    const rows = document.querySelectorAll('tbody tr').length;
+    if (!rows) return false;
+    const cells = Array.from(document.querySelectorAll('tbody tr td:nth-child(2)'));
+    return cells.length === rows && cells.every((cell) => cell.textContent?.trim() === label);
+  }, { timeout: 10000 }, tierPick.label);
+  tierState = await page.evaluate((label) => ({
+    label,
+    rows: document.querySelectorAll('tbody tr').length,
+    summary: document.body.innerText.match(/Showing \d+-\d+ of \d+ locations/)?.[0] || '',
+    tierTexts: Array.from(document.querySelectorAll('tbody tr td:nth-child(2)')).slice(0, 4).map((cell) => cell.textContent?.trim() || ''),
+    radioChecked: document.querySelector('aside button[role="radio"][aria-checked="true"]')?.textContent?.trim() || '',
+  }), tierPick.label);
+  check(tierState.rows > 0, `tier filter: no rows for ${tierPick.label}`);
+  check(tierState.tierTexts.every((text) => text === tierPick.label), `tier filter: mixed tier rows ${tierState.tierTexts.join('|')}`);
+  await page.screenshot({ path: join(out, 'slice5b-tenants-tier-filter-desktop.png') });
+
+  await page.evaluate(() => {
+    const rail = document.querySelector('aside');
+    Array.from(rail?.querySelectorAll('button') || []).find((button) => button.textContent?.trim() === 'Clear all')?.click();
+  });
+  await page.waitForFunction(() => {
+    const rail = document.querySelector('aside');
+    return Array.from(rail?.querySelectorAll('button[role="radio"]') || [])
+      .some((button) => button.textContent?.trim() === 'All Tiers' && button.getAttribute('aria-checked') === 'true');
+  }, { timeout: 10000 });
+  tierClearedState = await page.evaluate(() => ({
+    rows: document.querySelectorAll('tbody tr').length,
+    allTiersChecked: Array.from(document.querySelectorAll('aside button[role="radio"]'))
+      .some((button) => button.textContent?.trim() === 'All Tiers' && button.getAttribute('aria-checked') === 'true'),
+  }));
+  check(tierClearedState.allTiersChecked, 'tier filter: Clear all did not restore All Tiers');
+}
+
 await page.click('button[aria-label="Gallery view"]');
 await page.waitForFunction(() => !document.querySelector('table'), { timeout: 10000 });
 await new Promise((r) => setTimeout(r, 500));
@@ -119,9 +171,15 @@ if (query) {
   check(searchState.input === query, 'search: input did not retain typed value');
   check(searchState.rows > 0, `search: no rows for ${query}`);
   check(searchState.rows <= initialState.rows, 'search: row count increased after filtering');
-  await page.click('input[placeholder="Search by name or ID..."]', { clickCount: 3 });
+  await page.click('input[placeholder="Search by name or ID..."]');
+  await page.keyboard.down('Control');
+  await page.keyboard.press('a');
+  await page.keyboard.up('Control');
   await page.keyboard.press('Backspace');
-  await new Promise((r) => setTimeout(r, 400));
+  await page.waitForFunction(() => {
+    return (document.querySelector('input[placeholder="Search by name or ID..."]')?.value || '') === '' &&
+      document.querySelectorAll('tbody tr').length > 0;
+  }, { timeout: 10000 });
 }
 
 await page.click('tbody tr button[aria-label="More actions"]');
@@ -185,10 +243,36 @@ await new Promise((r) => setTimeout(r, 500));
 await phone.screenshot({ path: join(out, 'slice5b-tenants-filters-phone.png') });
 await phone.close();
 
+const migrationPage = await newPage(1440, 900);
+await migrationPage.evaluateOnNewDocument(() => {
+  try {
+    window.localStorage.setItem('tenants_view_mode', 'grid');
+    window.localStorage.removeItem('tenants_table_default_v1');
+  } catch {}
+});
+await go(migrationPage, '/tenants');
+await migrationPage.waitForFunction(() => {
+  return !!document.querySelector('table tbody tr') ||
+    Array.from(document.querySelectorAll('button')).some((el) => el.textContent?.includes('View Inventory'));
+}, { timeout: 45000 });
+await new Promise((r) => setTimeout(r, 500));
+const migrationState = await migrationPage.evaluate(() => ({
+  mode: localStorage.getItem('tenants_view_mode'),
+  migrationKey: localStorage.getItem('tenants_table_default_v1'),
+  hasTable: !!document.querySelector('table tbody tr'),
+}));
+check(migrationState.mode === 'list', `view migration: mode was ${migrationState.mode}`);
+check(migrationState.migrationKey === 'true', 'view migration: migration key missing');
+check(migrationState.hasTable, 'view migration: existing grid preference did not reset to table once');
+await migrationPage.close();
+
 await browser.close();
 const result = {
   initialState,
+  tierState,
+  tierClearedState,
   galleryState,
+  migrationState,
   menuState,
   phoneState,
   pageErrors,

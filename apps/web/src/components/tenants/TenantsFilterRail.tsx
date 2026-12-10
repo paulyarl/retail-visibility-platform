@@ -5,11 +5,12 @@ import {
   SlidersHorizontal,
   Network,
   Store,
-  X,
 } from 'lucide-react';
+import { formatTierDisplay } from './types';
 import type {
   ChainFilterValue,
   StatusFilterValue,
+  TierFilterValue,
   SortByValue,
 } from './types';
 
@@ -18,6 +19,9 @@ interface TenantsFilterRailProps {
   setChainFilter: (v: ChainFilterValue) => void;
   statusFilter: StatusFilterValue;
   setStatusFilter: (v: StatusFilterValue) => void;
+  tierFilter: TierFilterValue;
+  setTierFilter: (v: TierFilterValue) => void;
+  availableTiers: string[];
   sortBy: SortByValue;
   setSortBy: (v: SortByValue) => void;
   activeCount: number;
@@ -55,6 +59,8 @@ function RadioRow({ label, checked, onChange, icon, dotColor }: RadioRowProps) {
   return (
     <button
       type="button"
+      role="radio"
+      aria-checked={checked}
       onClick={onChange}
       className={`flex min-h-9 items-center gap-2 w-full px-2.5 py-2 rounded-lg text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-blue-100 dark:active:bg-blue-900/30 ${
         checked
@@ -85,6 +91,9 @@ function FilterContent({
   setChainFilter,
   statusFilter,
   setStatusFilter,
+  tierFilter,
+  setTierFilter,
+  availableTiers,
   sortBy,
   setSortBy,
   activeCount,
@@ -179,6 +188,23 @@ function FilterContent({
         />
       </FilterSection>
 
+      {/* Tier */}
+      <FilterSection title="Tier">
+        <RadioRow
+          label="All Tiers"
+          checked={tierFilter === 'all'}
+          onChange={() => setTierFilter('all')}
+        />
+        {availableTiers.map((tier) => (
+          <RadioRow
+            key={tier}
+            label={formatTierDisplay(tier)}
+            checked={tierFilter === tier}
+            onChange={() => setTierFilter(tier)}
+          />
+        ))}
+      </FilterSection>
+
       {/* Sort By */}
       <FilterSection title="Sort By">
         <RadioRow
@@ -211,6 +237,9 @@ export function TenantsFilterRail({
   setChainFilter,
   statusFilter,
   setStatusFilter,
+  tierFilter,
+  setTierFilter,
+  availableTiers,
   sortBy,
   setSortBy,
   activeCount,
@@ -228,6 +257,9 @@ export function TenantsFilterRail({
             setChainFilter={setChainFilter}
             statusFilter={statusFilter}
             setStatusFilter={setStatusFilter}
+            tierFilter={tierFilter}
+            setTierFilter={setTierFilter}
+            availableTiers={availableTiers}
             sortBy={sortBy}
             setSortBy={setSortBy}
             activeCount={activeCount}
@@ -252,6 +284,9 @@ export function TenantsFilterRail({
           setChainFilter={setChainFilter}
           statusFilter={statusFilter}
           setStatusFilter={setStatusFilter}
+          tierFilter={tierFilter}
+          setTierFilter={setTierFilter}
+          availableTiers={availableTiers}
           sortBy={sortBy}
           setSortBy={setSortBy}
           activeCount={activeCount}

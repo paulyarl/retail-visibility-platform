@@ -61,6 +61,7 @@ export default function TenantsClient({ initialTenants = [] }: { initialTenants?
   const activeFilterCount =
     (data.chainFilter !== 'all' ? 1 : 0) +
     (data.statusFilter !== 'all' ? 1 : 0) +
+    (data.tierFilter !== 'all' ? 1 : 0) +
     (data.searchQuery ? 1 : 0) +
     (data.sortBy !== 'name' ? 1 : 0);
 
@@ -68,7 +69,8 @@ export default function TenantsClient({ initialTenants = [] }: { initialTenants?
     activeFilterCount > 0 ||
     data.searchQuery !== '' ||
     data.chainFilter !== 'all' ||
-    data.statusFilter !== 'all';
+    data.statusFilter !== 'all' ||
+    data.tierFilter !== 'all';
 
   const onSelect = (tenant: TenantItem) => {
     router.push(`/t/${encodeURIComponent(tenant.id)}/dashboard`);
@@ -135,6 +137,9 @@ export default function TenantsClient({ initialTenants = [] }: { initialTenants?
             setChainFilter={data.setChainFilter}
             statusFilter={data.statusFilter}
             setStatusFilter={data.setStatusFilter}
+            tierFilter={data.tierFilter}
+            setTierFilter={data.setTierFilter}
+            availableTiers={data.availableTiers}
             sortBy={data.sortBy}
             setSortBy={data.setSortBy}
             activeCount={activeFilterCount}

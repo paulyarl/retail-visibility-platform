@@ -42,11 +42,11 @@ describe('DirectoryMerchantCtaBand', () => {
     expect(html).not.toContain('Get Started');
   });
 
-  it('keeps the how-it-works card pointing at the directory explainer', () => {
+  it('keeps the how-it-works card pointing at the canonical platform explainer', () => {
     const html = render();
 
     expect(html).toContain('How does this work?');
-    expect(html).toContain('href="/directory/about"');
+    expect(html).toContain('href="/place/about"');
   });
 
   it('carries the add and suggest paths with the band source', () => {

@@ -566,7 +566,7 @@ export default function DirectoryClient() {
 
               {/* How It Works CTA */}
               <Link
-                href="/directory/about"
+                href="/place/about"
                 className="inline-flex items-center gap-2 text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
               >
                 <Sparkles className="w-4 h-4" />
@@ -832,7 +832,7 @@ export default function DirectoryClient() {
                   correct, and enrich their pages.
                 </p>
                 <Link
-                  href="/directory/about"
+                  href="/place/about"
                   className="inline-flex items-center px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-lg transition-colors"
                 >
                   How listings work

@@ -1,0 +1,233 @@
+{
+  "summary": {
+    "fails": 16,
+    "reflex": 4,
+    "warns": 4,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 0,
+    "dismissed": 0,
+    "notes": 0,
+    "files": 2,
+    "render": "ran",
+    "before": "before: recorded 7 links, 0 fields, 0 handlers, 0 test hooks, 0 script hooks and 1 rendered page(s) in .hallmark\\before.json; --kept checks a redesign against it"
+  },
+  "findings": [
+    {
+      "gate": "19",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\directory\\about\\AboutDirectoryClient.tsx",
+      "line": 61,
+      "evidence": "dash \"—\" in copy",
+      "fix": "A comma, a colon, a full stop or parentheses; never a dash"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1440px] focus ring 2.40:1 against what is behind it on a.flex \"VisibleShelfBusine\"",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1440px] focus ring 2.40:1 against what is behind it on a.flex \"Browse All\"",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1440px] focus ring 2.40:1 against what is behind it on a.flex \"Home\"",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1440px] focus ring 2.58:1 against what is behind it on a.inline-flex \"Browse Directory\"",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1440px] focus ring 2.22:1 against what is behind it on a.inline-flex \"Explore the Direct\"",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1440px] focus ring 2.22:1 against what is behind it on a.inline-flex \"Learn More\"",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1440px] focus ring 2.40:1 against what is behind it on a",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1440px] focus ring 2.40:1 against what is behind it on a \"VisibleShelf\"",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1440px] focus ring 2.40:1 against what is behind it on a.text-xs \"Terms\"",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1440px] focus ring 2.40:1 against what is behind it on a.text-xs \"Privacy\"",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1440px] focus ring 2.40:1 against what is behind it on a.text-xs \"Legal\"",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1440px] focus ring 2.40:1 against what is behind it on a.text-xs \"Support\"",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1440px] focus ring 2.40:1 against what is behind it on a.text-xs \"Claim Your Listing\"",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1280px] contrast 4.19:1 against the pixels behind < 4.5:1 on a.text-xs.text-neutral-500 \"Terms\"",
+      "fix": "Raise the contrast to threshold"
+    },
+    {
+      "gate": "58",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1440px] 168 words on one screen (from y=1150)",
+      "fix": "One idea per screen: cut to about 80 words, make the section an object"
+    },
+    {
+      "gate": "3",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1440px] equal columns of icon-above-heading tiles (div.grid)",
+      "fix": "Vary the widths, set the icon inline with the heading, or drop the icons"
+    },
+    {
+      "gate": "49b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[320px] link \"Explore the Directory\" wraps to 2 lines (a.inline-flex.items-center)",
+      "fix": "Shorten the label or set nowrap"
+    },
+    {
+      "gate": "49b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[320px] link \"Claim Your Listing\" wraps to 2 lines (a.text-xs.text-neutral-500)",
+      "fix": "Shorten the label or set nowrap"
+    },
+    {
+      "gate": "79",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1440px] 794px of nothing between the hero's last content (y 106) and the fold",
+      "fix": "Centre the content in the screen and grow the visual or the head (layout.md § 6); never fill it with copy"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\directory\\about\\AboutDirectoryClient.tsx",
+      "line": 14,
+      "evidence": "default palette instead of theme tokens: 28 distinct palette classes (bg-neutral-50 bg-neutral-900 bg-neutral-800 borde…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "77",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1440px] 0 sections, hero and footer included",
+      "fix": "A landing strip, not a page: six to nine sections, five on a thin prompt (layout.md § 3)"
+    },
+    {
+      "gate": "F1",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "apps\\web\\src\\app\\directory\\about\\AboutDirectoryClient.tsx",
+      "line": 160,
+      "evidence": "straight quote in prose x1 (first: inesses they didn't know existed)",
+      "fix": "Use typographic quotes: “ ” ’"
+    },
+    {
+      "gate": "F26",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "http://localhost:3000/directory/about",
+      "line": 1,
+      "evidence": "[1280px] h1 \"How this directory stays useful \" ends on a stub",
+      "fix": "text-wrap: balance on heads and pretty on body copy, or rewrite the line; a <br> goes only between phrases and is checked at 375"
+    }
+  ]
+}

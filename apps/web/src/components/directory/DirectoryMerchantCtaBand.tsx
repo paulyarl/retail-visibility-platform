@@ -60,7 +60,7 @@ export default function DirectoryMerchantCtaBand({
               correct, and enrich their pages.
             </p>
             <Link
-              href={platformUrl('/directory/about')}
+              href={platformUrl('/place/about')}
               className="inline-flex items-center px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl transition-colors"
             >
               How listings work

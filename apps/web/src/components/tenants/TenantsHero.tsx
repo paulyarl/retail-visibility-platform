@@ -114,7 +114,7 @@ export function TenantsHero({
         </div>
 
         {/* Search */}
-        <div className="mt-5 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="mt-5 flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between">
           <div className="relative w-full max-w-xl">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
             <input
@@ -127,7 +127,7 @@ export function TenantsHero({
           </div>
 
           {/* Stat chips */}
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 2xl:flex 2xl:flex-wrap 2xl:items-center">
             <StatChip
               icon={<Building2 className="w-4 h-4" />}
               value={totalCount}

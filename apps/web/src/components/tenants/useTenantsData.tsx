@@ -12,12 +12,14 @@ import {
   canRenameTenant,
 } from '@/lib/auth/access-control';
 import type { TenantCreationData } from './CreateTenantModal';
+import { TENANT_TIER_DISPLAY_NAMES } from './types';
 import type {
   TenantsData,
   TenantItem,
   TenantsViewMode,
   ChainFilterValue,
   StatusFilterValue,
+  TierFilterValue,
   SortByValue,
   SortDirValue,
 } from './types';
@@ -58,6 +60,7 @@ export function useTenantsData(
   const [statusFilter, setStatusFilter] = useState<StatusFilterValue>(
     'active',
   );
+  const [tierFilter, setTierFilter] = useState<TierFilterValue>('all');
 
   const [sortBy, setSortBy] = useState<SortByValue>('name');
   const [sortDir, setSortDir] = useState<SortDirValue>('asc');
@@ -67,8 +70,15 @@ export function useTenantsData(
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
+      const tableDefaultMigrated = localStorage.getItem('tenants_table_default_v1') === 'true';
       const saved = localStorage.getItem('tenants_view_mode');
-      if (saved === 'grid' || saved === 'list') {
+      if (!tableDefaultMigrated) {
+        // Slice 5b made the operational table the default. Move existing users
+        // once, then keep honoring whatever mode they choose afterwards.
+        setViewMode('list');
+        localStorage.setItem('tenants_view_mode', 'list');
+        localStorage.setItem('tenants_table_default_v1', 'true');
+      } else if (saved === 'grid' || saved === 'list') {
         setViewMode(saved as TenantsViewMode);
       }
       const savedPageSize = localStorage.getItem('tenants_page_size');
@@ -140,7 +150,7 @@ export function useTenantsData(
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [statusFilter, searchQuery, chainFilter, sortBy, sortDir]);
+  }, [statusFilter, searchQuery, chainFilter, tierFilter, sortBy, sortDir]);
 
   const filteredTenants = useMemo(() => {
     let filtered = tenants;
@@ -170,8 +180,11 @@ export function useTenantsData(
           statusFilter === 'closed' ||
           statusFilter === 'archived') &&
           (t.locationStatus || 'active') === statusFilter);
+      const matchesTier =
+        tierFilter === 'all' ||
+        (t.subscriptionTier || 'directory_presence') === tierFilter;
 
-      return matchesSearch && matchesChain && matchesStatus;
+      return matchesSearch && matchesChain && matchesStatus && matchesTier;
     });
 
     const sorted = [...filtered].sort((a, b) => {
@@ -201,11 +214,25 @@ export function useTenantsData(
     searchQuery,
     chainFilter,
     statusFilter,
+    tierFilter,
     isViewingSpecificTenant,
     specificTenantId,
     sortBy,
     sortDir,
   ]);
+
+  const availableTiers = useMemo(() => {
+    const present = new Set(
+      tenants.map((tenant) => tenant.subscriptionTier || 'directory_presence'),
+    );
+    const orderedKnownTiers = Object.keys(TENANT_TIER_DISPLAY_NAMES).filter((tier) =>
+      present.has(tier),
+    );
+    const unknownTiers = Array.from(present)
+      .filter((tier) => !(tier in TENANT_TIER_DISPLAY_NAMES))
+      .sort((a, b) => a.localeCompare(b));
+    return [...orderedKnownTiers, ...unknownTiers];
+  }, [tenants]);
 
   const paginatedTenants = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
@@ -247,6 +274,7 @@ export function useTenantsData(
         setSearchQuery('');
         setChainFilter('all');
         setStatusFilter('active');
+        setTierFilter('all');
         setCurrentPage(1);
 
         refresh().catch(console.error);
@@ -325,6 +353,7 @@ export function useTenantsData(
     setSearchQuery('');
     setChainFilter('all');
     setStatusFilter('all');
+    setTierFilter('all');
     setSortBy('name');
     setSortDir('asc');
     setCurrentPage(1);
@@ -365,6 +394,8 @@ export function useTenantsData(
     setChainFilter,
     statusFilter,
     setStatusFilter,
+    tierFilter,
+    setTierFilter,
     sortBy,
     setSortBy,
     sortDir,
@@ -375,6 +406,7 @@ export function useTenantsData(
     setPageSize,
     viewMode,
     setViewMode,
+    availableTiers,
     filteredTenants,
     paginatedTenants,
     totalCount,

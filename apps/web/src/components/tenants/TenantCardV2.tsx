@@ -80,7 +80,13 @@ export function TenantCardV2({
   return (
     <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-colors hover:border-blue-300 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-blue-700">
       {/* Header zone */}
-      <div className="relative h-24 overflow-hidden border-b border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-800">
+      <div
+        className={`relative overflow-hidden border-b border-neutral-200 dark:border-neutral-800 ${
+          tenant.tenantLogo
+            ? 'h-24 bg-neutral-100 dark:bg-neutral-800'
+            : 'h-12 bg-neutral-50 dark:bg-neutral-800/50'
+        }`}
+      >
         {tenant.tenantLogo ? (
           <img
             src={tenant.tenantLogo}
@@ -89,9 +95,13 @@ export function TenantCardV2({
             loading={index === 0 ? 'eager' : 'lazy'}
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center">
-            <Building2 className="w-10 h-10 text-neutral-300 dark:text-neutral-600" />
-          </div>
+          !tenant.organization && (
+            <div className="flex h-full items-center px-3">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-800">
+                <Building2 className="w-4 h-4 text-neutral-400 dark:text-neutral-500" />
+              </div>
+            </div>
+          )
         )}
         {tenant.organization && (
           <NextLink
@@ -150,7 +160,7 @@ export function TenantCardV2({
             <button
               type="button"
               onClick={onSelect}
-              className="max-w-full truncate rounded text-left transition-colors hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:text-blue-800 dark:hover:text-blue-400"
+              className="line-clamp-2 w-full break-words rounded text-left transition-colors hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:text-blue-800 dark:hover:text-blue-400"
             >
               {tenant.name}
             </button>

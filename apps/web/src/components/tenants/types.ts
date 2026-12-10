@@ -55,6 +55,8 @@ export type StatusFilterValue =
 
 export type ChainFilterValue = 'all' | 'chain' | 'standalone';
 
+export type TierFilterValue = 'all' | (string & {});
+
 export type SortByValue = 'name' | 'createdAt' | 'items' | 'users';
 export type SortDirValue = 'asc' | 'desc';
 
@@ -101,23 +103,26 @@ export const TIER_BADGE_CLASSES: Record<string, string> = {
     'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400',
 };
 
-// Exported for the tier-contract guard (sprint plan 4.4): intended-subset of
-// the canonical TIER_DISPLAY_NAMES — where a key is present its value MUST
-// agree with the fixture's display_names. Missing keys fall back to a
-// title-cased key in formatTierDisplay (known gap: directory_presence,
-// starter, google_only, chain_enterprise render as raw keys).
+// Exported for the tier-contract guard (sprint plan 4.4): subset of the
+// canonical TIER_DISPLAY_NAMES — where a key is present its value MUST agree
+// with the fixture's display_names. Keep this ordered by the customer-facing
+// tier ladder; the tenant filter uses the same order.
 export const TENANT_TIER_DISPLAY_NAMES: Record<string, string> = {
+  directory_presence: 'Directory Presence',
+  google_only: 'Google-Only',
   presence: 'Storefront',
+  starter: 'Starter',
   discovery: 'Nearby',
   storefront: 'Storefront+',
   commitment: 'Commitment',
   ecommerce: 'E-commerce',
   omnichannel: 'Omnichannel',
   professional: 'Professional',
-  chain_starter: 'Chain Starter',
-  chain_professional: 'Chain Professional',
   organization: 'Organization',
   enterprise: 'Enterprise',
+  chain_starter: 'Chain Starter',
+  chain_professional: 'Chain Professional',
+  chain_enterprise: 'Chain Enterprise',
 };
 
 export function getTierBadgeClass(tierKey?: string): string {
@@ -172,6 +177,8 @@ export interface TenantsData {
   setChainFilter: (f: ChainFilterValue) => void;
   statusFilter: StatusFilterValue;
   setStatusFilter: (f: StatusFilterValue) => void;
+  tierFilter: TierFilterValue;
+  setTierFilter: (f: TierFilterValue) => void;
   sortBy: SortByValue;
   setSortBy: (s: SortByValue) => void;
   sortDir: SortDirValue;
@@ -188,6 +195,7 @@ export interface TenantsData {
   setViewMode: (m: TenantsViewMode) => void;
 
   // Derived
+  availableTiers: string[];
   filteredTenants: TenantItem[];
   paginatedTenants: TenantItem[];
   totalCount: number;

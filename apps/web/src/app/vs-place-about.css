@@ -1,0 +1,20 @@
+/* Hallmark · place-about · redesign: consolidation · genre: modern-minimal · theme: Terrazzo platform-adapted · copy: verbatim · v2.0.0 */
+/* Critique: canonical activation page uses the existing place-module paper system while replacing inherited SaaS gradients, rounded cards, and weak focus states with ruled specification surfaces. */
+/* Hallmark · dismissed 74 · place-about reuses the documented platform neutral palette while shared feature token aliases remain unsettled */
+
+.vs-place-module a:focus-visible,
+.vs-place-module button:focus-visible,
+.vs-place-module input:focus-visible,
+.vs-place-about-page a:focus-visible,
+.vs-place-about-page button:focus-visible,
+.vs-place-about-page input:focus-visible {
+  outline: 3px solid var(--vs-ink, #171717) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+.vs-place-about-page a:active,
+.vs-place-about-page button:active {
+  transform: translateY(1px);
+}
+
