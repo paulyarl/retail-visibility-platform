@@ -12,6 +12,7 @@ export interface EmailProvider {
 
 export interface SendEmailParams {
   to: string;
+  cc?: string;
   from?: string;
   /** Module qualifier merged after EMAIL_FROM_NAME — e.g. 'Billing' renders "VisibleShelf Billing". */
   fromName?: string;

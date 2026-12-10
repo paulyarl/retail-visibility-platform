@@ -30,6 +30,7 @@ export class SESEmailProvider implements EmailProvider {
         ...(params.replyTo ? { ReplyToAddresses: [params.replyTo] } : {}),
         Destination: {
           ToAddresses: [params.to],
+          ...(params.cc ? { CcAddresses: [params.cc] } : {}),
         },
         Message: {
           Subject: {

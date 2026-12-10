@@ -22,6 +22,7 @@ export class SendGridEmailProvider implements EmailProvider {
       
       const message = {
         to: params.to,
+        ...(params.cc ? { cc: params.cc } : {}),
         from: {
           email: params.from || this.fromEmail,
           name: params.fromName ? `${this.fromName} ${params.fromName}` : this.fromName,

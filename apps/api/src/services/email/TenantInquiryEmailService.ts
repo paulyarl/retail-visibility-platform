@@ -34,7 +34,11 @@ export interface TenantInquiryNotification {
 class TenantInquiryEmailService {
   async notifyTenant(data: TenantInquiryNotification): Promise<{ success: boolean; error?: string }> {
     try {
-      const { to, fallback } = await this.resolveRecipient(data.tenantId);
+      const routing = await this.resolveRouting(data.tenantId);
+      const lane = routing.platformCopy === 'shadow' ? 'tenant-shadow' : 'tenant-fallback';
+      const platformTo = routing.platformCopy ? this.platformAlias(lane) : null;
+
+      const to = routing.merchantTo || platformTo;
       if (!to) {
         logger.warn('[TenantInquiryEmail] No recipient resolvable', undefined, {
           tenantId: data.tenantId,
@@ -42,6 +46,10 @@ class TenantInquiryEmailService {
         });
         return { success: false, error: 'no_recipient' };
       }
+      // Shadow mode — merchant is primary, platform rides as a visible CC.
+      // Fallback mode — platform is the only recipient.
+      const cc = routing.merchantTo && routing.platformCopy === 'shadow' ? platformTo : undefined;
+      const fallback = !routing.merchantTo;
 
       const { emailService } = await import('../email-service');
 
@@ -57,9 +65,14 @@ class TenantInquiryEmailService {
         data.senderPhone ? `Phone: ${data.senderPhone}` : null,
       ].filter(Boolean).join('\n');
 
+      const reasonList = routing.shadowReasons.join('; ');
       const fallbackNote = fallback
         ? `<p style="margin: 0 0 16px; padding: 10px 14px; background: #fef3c7; border-radius: 6px; color: #92400e; font-size: 13px;">
-             This inquiry is for a merchant with no contact email on file (tenant ${this.escape(data.tenantId)}) — it reached the platform fallback instead.
+             This inquiry could not reach the merchant (tenant ${this.escape(data.tenantId)}: ${this.escape(reasonList)}) — it reached the platform fallback instead.
+           </p>`
+        : cc
+        ? `<p style="margin: 0 0 16px; padding: 10px 14px; background: #eff6ff; border-radius: 6px; color: #1e40af; font-size: 13px;">
+             VisibleShelf support is copied on this inquiry and can assist if needed.
            </p>`
         : '';
 
@@ -100,6 +113,7 @@ Inquiries inbox: ${inboxUrl}`;
 
       const result = await emailService.sendEmail({
         to,
+        ...(cc ? { cc } : {}),
         from: unifiedConfig.emailAdmin,
         fromName: 'VisibleShelf',
         replyTo: data.senderEmail || undefined,
@@ -126,40 +140,123 @@ Inquiries inbox: ${inboxUrl}`;
   }
 
   /**
-   * The merchant's own contact email first; when absent, a tenant-fallback
-   * address at the platform domain — the domain inbox is a catch-all, so the
-   * operator still sees every unrouted inquiry, filterable by the distinct
-   * address.
+   * Inquiry routing policy — the question isn't just "does the merchant have
+   * an email" but "is anyone alive behind this tenant". Modes:
+   *
+   *   demo-shell   is_demo tenants never mail the profile address — seed data
+   *                carries scraped/fabricated emails belonging to strangers.
+   *                Everything routes to the platform fallback instead.
+   *   no-email     no contact email on file → tenant-fallback@ alias.
+   *   shadow       merchant gets the inquiry AND a shadow copy goes to the
+   *                platform — the tenant is unproven: trial, entry tier, new
+   *                account, or dormant (no user login within the threshold).
+   *   established  merchant only.
+   *
+   * Thresholds are env-overridable: TENANT_SHADOW_TIERS (csv),
+   * TENANT_SHADOW_INACTIVE_DAYS (45), TENANT_SHADOW_NEW_DAYS (30).
    */
-  private async resolveRecipient(tenantId: string): Promise<{ to: string | null; fallback: boolean }> {
+  private async resolveRouting(tenantId: string): Promise<{
+    merchantTo: string | null;
+    platformCopy: 'fallback' | 'shadow' | null;
+    shadowReasons: string[];
+  }> {
+    let profileEmail: string | null = null;
+    let tenant: any = null;
     try {
-      const profile = await prisma.tenant_business_profiles_list.findUnique({
+      const [profile, t] = await Promise.all([
+        prisma.tenant_business_profiles_list.findUnique({
+          where: { tenant_id: tenantId },
+          select: { email: true },
+        }),
+        prisma.tenants.findUnique({
+          where: { id: tenantId },
+          select: {
+            is_demo: true,
+            created_at: true,
+            subscription_tier: true,
+            subscription_status: true,
+            trial_ends_at: true,
+          },
+        }),
+      ]);
+      if (profile?.email?.includes('@')) profileEmail = profile.email;
+      tenant = t;
+    } catch {
+      // resolution failure falls through — worst case everything shadows
+    }
+
+    if (tenant?.is_demo) {
+      return { merchantTo: null, platformCopy: 'fallback', shadowReasons: ['demo tenant — profile email suppressed'] };
+    }
+
+    if (!profileEmail) {
+      return { merchantTo: null, platformCopy: 'fallback', shadowReasons: ['no contact email on file'] };
+    }
+
+    const shadowReasons: string[] = [];
+    const now = Date.now();
+
+    const shadowTiers = (process.env.TENANT_SHADOW_TIERS || 'free,presence,discovery')
+      .split(',').map((t) => t.trim().toLowerCase()).filter(Boolean);
+    if (tenant?.subscription_tier && shadowTiers.includes(String(tenant.subscription_tier).toLowerCase())) {
+      shadowReasons.push(`entry tier (${tenant.subscription_tier})`);
+    }
+
+    if (tenant?.trial_ends_at && new Date(tenant.trial_ends_at).getTime() > now) {
+      shadowReasons.push('trial active');
+    }
+
+    const newDays = parseInt(process.env.TENANT_SHADOW_NEW_DAYS || '30', 10);
+    if (tenant?.created_at && now - new Date(tenant.created_at).getTime() < newDays * 86400000) {
+      shadowReasons.push(`account < ${newDays}d old`);
+    }
+
+    // Last activity = most recent login of any user attached to the tenant.
+    // Never-logged-in is dormancy by definition.
+    const inactiveDays = parseInt(process.env.TENANT_SHADOW_INACTIVE_DAYS || '45', 10);
+    try {
+      const memberships = await prisma.user_tenants.findMany({
         where: { tenant_id: tenantId },
-        select: { email: true },
+        select: { users: { select: { last_login: true } } },
       });
-      if (profile?.email && profile.email.includes('@')) {
-        return { to: profile.email, fallback: false };
+      const lastLogin = memberships
+        .map((m) => m.users?.last_login ? new Date(m.users.last_login).getTime() : 0)
+        .reduce((a, b) => Math.max(a, b), 0);
+      if (!lastLogin) {
+        shadowReasons.push('no user has ever logged in');
+      } else if (now - lastLogin > inactiveDays * 86400000) {
+        shadowReasons.push(`dormant > ${inactiveDays}d`);
       }
     } catch {
-      // resolution failure falls through to the fallback chain
+      shadowReasons.push('activity lookup failed — shadowing as a precaution');
     }
 
-    if (process.env.TENANT_INQUIRY_FALLBACK_EMAIL?.includes('@')) {
-      return { to: process.env.TENANT_INQUIRY_FALLBACK_EMAIL, fallback: true };
-    }
+    return {
+      merchantTo: profileEmail,
+      platformCopy: shadowReasons.length > 0 ? 'shadow' : null,
+      shadowReasons,
+    };
+  }
 
+  /**
+   * Platform-domain alias for a copy lane — the domain inbox catches all, so
+   * each lane lands filterable. Non-platform domains fall back to the admin
+   * address.
+   */
+  private platformAlias(lane: 'tenant-fallback' | 'tenant-shadow'): string | null {
+    if (lane === 'tenant-fallback' && process.env.TENANT_INQUIRY_FALLBACK_EMAIL?.includes('@')) {
+      return process.env.TENANT_INQUIRY_FALLBACK_EMAIL;
+    }
+    if (lane === 'tenant-shadow' && process.env.TENANT_INQUIRY_SHADOW_EMAIL?.includes('@')) {
+      return process.env.TENANT_INQUIRY_SHADOW_EMAIL;
+    }
     const adminEmail = unifiedConfig.emailAdmin || '';
-    if (adminEmail.includes('@')) {
-      const domain = adminEmail.split('@')[1];
-      // The alias only exists because the platform domain inbox catches all —
-      // on any other domain (dev/test) send to the real admin address instead.
-      if (/(^|\.)visibleshelf\.(store|com)$/i.test(domain)) {
-        return { to: `tenant-fallback@${domain}`, fallback: true };
-      }
-      return { to: adminEmail, fallback: true };
+    if (!adminEmail.includes('@')) return null;
+    const domain = adminEmail.split('@')[1];
+    if (/(^|\.)visibleshelf\.(store|com)$/i.test(domain)) {
+      return `${lane}@${domain}`;
     }
-
-    return { to: null, fallback: true };
+    return adminEmail;
   }
 
   private escape(str: string): string {
