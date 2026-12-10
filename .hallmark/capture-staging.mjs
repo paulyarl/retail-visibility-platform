@@ -54,7 +54,9 @@ for (const route of routes) {
   const p = await browser.newPage();
   for (const c of cookies) await p.setCookie(c);
   await p.setViewport({ width: 1440, height: 900, deviceScaleFactor: 2 });
-  const url = new URL(route, target).href;
+  // MSYS/Git Bash mangles leading /x/ args into X:/ drive paths — reverse the mangle
+  const unmangled = route.replace(/^([A-Za-z]):\//, (m, d) => '/' + d.toLowerCase() + '/');
+  const url = new URL(unmangled, target).href;
   const res = await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch((e) => null);
   console.log(route, '->', res ? res.status() : 'nav-fail', p.url().slice(0, 90));
   await new Promise((r) => setTimeout(r, 9000));

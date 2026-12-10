@@ -12,6 +12,7 @@ interface KpiCardProps {
   iconBg: string;
   iconColor: string;
   sparklineData?: number[];
+  loading?: boolean;
 }
 
 export default function KpiCard({
@@ -23,6 +24,7 @@ export default function KpiCard({
   iconBg,
   iconColor,
   sparklineData,
+  loading,
 }: KpiCardProps) {
   const isUp = (trend ?? 0) >= 0;
 
@@ -31,7 +33,11 @@ export default function KpiCard({
       <div className="flex items-start justify-between mb-3">
         <div>
           <p className="text-sm text-gray-500 font-medium">{label}</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
+          {loading ? (
+            <div className="mt-1 h-8 w-16 rounded bg-gray-100 animate-pulse motion-reduce:animate-none" aria-label={`${label} loading`} />
+          ) : (
+            <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
+          )}
         </div>
         <div className={`p-2.5 rounded-xl ${iconBg}`}>
           <Icon className={`w-5 h-5 ${iconColor}`} />

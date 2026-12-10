@@ -96,7 +96,7 @@ export default function TenantDashboardV2({ tenantId }: TenantDashboardV2Props) 
     { data: faqOptions },
     { data: botConfig },
     { data: botStats },
-    { data: crmStats },
+    { data: crmStats, isLoading: crmStatsLoading },
   ] = useQueries({
     queries: [
       {
@@ -352,6 +352,7 @@ export default function TenantDashboardV2({ tenantId }: TenantDashboardV2Props) 
               icon={ShoppingCart}
               iconBg="bg-blue-50"
               iconColor="text-blue-600"
+              loading={completeLoading}
             />
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
@@ -361,6 +362,7 @@ export default function TenantDashboardV2({ tenantId }: TenantDashboardV2Props) 
               icon={Package}
               iconBg="bg-violet-50"
               iconColor="text-violet-600"
+              loading={completeLoading}
             />
           </motion.div>
         </div>
@@ -391,19 +393,35 @@ export default function TenantDashboardV2({ tenantId }: TenantDashboardV2Props) 
                 {/* CRM Stat Badges */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                   <div className="rounded-xl bg-gray-50 p-3 text-center">
-                    <p className="text-2xl font-bold text-gray-900">{crmStats?.open_ticket_count ?? 0}</p>
+                    {crmStatsLoading ? (
+                      <div className="h-8 w-10 mx-auto rounded bg-gray-200 animate-pulse motion-reduce:animate-none" />
+                    ) : (
+                      <p className="text-2xl font-bold text-gray-900">{crmStats?.open_ticket_count ?? 0}</p>
+                    )}
                     <p className="text-xs text-gray-500 mt-0.5">Tickets</p>
                   </div>
                   <div className="rounded-xl bg-gray-50 p-3 text-center">
-                    <p className="text-2xl font-bold text-gray-900">{crmStats?.pending_task_count ?? 0}</p>
+                    {crmStatsLoading ? (
+                      <div className="h-8 w-10 mx-auto rounded bg-gray-200 animate-pulse motion-reduce:animate-none" />
+                    ) : (
+                      <p className="text-2xl font-bold text-gray-900">{crmStats?.pending_task_count ?? 0}</p>
+                    )}
                     <p className="text-xs text-gray-500 mt-0.5">Tasks</p>
                   </div>
                   <div className="rounded-xl bg-gray-50 p-3 text-center">
-                    <p className="text-2xl font-bold text-gray-900">{crmStats?.open_inquiry_count ?? 0}</p>
+                    {crmStatsLoading ? (
+                      <div className="h-8 w-10 mx-auto rounded bg-gray-200 animate-pulse motion-reduce:animate-none" />
+                    ) : (
+                      <p className="text-2xl font-bold text-gray-900">{crmStats?.open_inquiry_count ?? 0}</p>
+                    )}
                     <p className="text-xs text-gray-500 mt-0.5">Inquiries</p>
                   </div>
                   <div className="rounded-xl bg-gray-50 p-3 text-center">
-                    <p className="text-2xl font-bold text-gray-900">{crmStats?.unread_alert_count ?? 0}</p>
+                    {crmStatsLoading ? (
+                      <div className="h-8 w-10 mx-auto rounded bg-gray-200 animate-pulse motion-reduce:animate-none" />
+                    ) : (
+                      <p className="text-2xl font-bold text-gray-900">{crmStats?.unread_alert_count ?? 0}</p>
+                    )}
                     <p className="text-xs text-gray-500 mt-0.5">Alerts</p>
                   </div>
                 </div>
