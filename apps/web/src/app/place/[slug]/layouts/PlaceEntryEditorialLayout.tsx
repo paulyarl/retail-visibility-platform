@@ -340,6 +340,15 @@ export default function PlaceEntryEditorialLayout({
                     initialExpanded={true}
                     isRetailStore={true}
                     onPhoneClick={trackCallClick}
+                    whatsappCtaNumber={
+                      // WHATSAPP_PUBLIC_CTA_SPEC: place surfaces emit the CTA only
+                      // for claimed/owner-controlled listings. /place redirects
+                      // claimed listings to /directory, so this is latent by design —
+                      // it can only render if a claimed listing is ever composed here.
+                      listing.listingOrigin !== 'directory_seed' && dirEntryOpts?.whatsappEnabled
+                        ? (dirEntryOpts?.whatsappCtaNumber ?? null)
+                        : null
+                    }
                   />
                 </div>
               )}

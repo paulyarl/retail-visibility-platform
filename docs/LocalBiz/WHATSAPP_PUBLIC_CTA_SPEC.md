@@ -12,11 +12,6 @@ directory, storefront, product** — the way competitor sites (e.g. UENI) do.
 Simple, functional, easy for merchants to understand, and controllable by a
 capability key flip.
 
-The shopper journey this serves:
-
-> shopper finds product/listing → asks merchant on WhatsApp → merchant
-> confirms → **shopper picks up in store**.
-
 This is merchant click-to-chat (`wa.me`), NOT the platform Meta bot. No Cloud
 API dependency, no webhook routing, no conversation lifecycle. The merchant
 receives the message in their own WhatsApp.
@@ -127,7 +122,6 @@ One event: `whatsapp_cta_clicked` with `surface`, `tenant_id`,
 - No Meta Cloud API / bot-channel changes
 - No WhatsApp on unclaimed seed pages
 - No inferring number from NAP phone
-- No pickup reservation state machine
 - No full-width floating bubble widget — the CTA lives in each surface's
   existing action zones
 - No copy rewrites beyond button labels/prefills
@@ -168,7 +162,7 @@ Key constraints:
   table.
 - Run the spec's verification contract: typechecks, vitest gate tests, and
   per-variant rendered evidence (on/off/toggle-off/no-number states).
-- Do not touch the Meta Cloud API bot channel, unclaimed seed pages, checkout,
-  or pickup reservation logic.
+- Do not touch the Meta Cloud API bot channel, unclaimed seed pages, or
+  checkout logic.
 - Do not commit unless asked; user commits themselves.
 ```

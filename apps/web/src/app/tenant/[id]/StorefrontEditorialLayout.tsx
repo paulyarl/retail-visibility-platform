@@ -57,6 +57,7 @@ import { TenantPaymentProvider } from '@/contexts/TenantPaymentContext';
 // Shared layout hook & types
 import { useStorefrontState } from './layouts/hooks/useStorefrontState';
 import { StorefrontLayoutProps } from './layouts/types';
+import PublicWhatsAppCta from '@/components/public/PublicWhatsAppCta';
 import StorefrontFooter from './layouts/shared/StorefrontFooter';
 import { Button } from '@mantine/core';
 
@@ -105,6 +106,7 @@ export default function StorefrontEditorialLayout({
   initialCrmFlags,
   initialProductOptionFlags,
   initialSocialCommerceFlags,
+  whatsappCtaNumber,
   layoutVariant,
 }: StorefrontLayoutProps) {
   // ---- Shared state via hook ----
@@ -381,6 +383,11 @@ export default function StorefrontEditorialLayout({
                     {cartTotalItems > 99 ? '99+' : cartTotalItems}
                   </span>
                 </Button>
+              )}
+
+              {/* WhatsApp CTA — merchant click-to-chat (WHATSAPP_PUBLIC_CTA_SPEC) */}
+              {whatsappCtaNumber && (
+                <PublicWhatsAppCta number={whatsappCtaNumber} surface="storefront" businessName={businessName} />
               )}
 
               {/* Directory actions */}

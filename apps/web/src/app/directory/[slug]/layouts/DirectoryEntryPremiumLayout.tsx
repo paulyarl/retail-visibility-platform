@@ -322,7 +322,7 @@ export default function DirectoryEntryPremiumLayout(props: DirectoryEntryLayoutP
                   {canShowContact ? (
                     <ContactInformationCollapsible tenant={listing} fullAddress={showsLocation ? fullAddress : ''} initialExpanded={true} isRetailStore={true} whatsappCtaNumber={whatsappCtaNumber} onPhoneClick={trackCallClick} />
                   ) : (
-                    whatsappCtaNumber && <WhatsAppCtaButton number={whatsappCtaNumber} />
+                    whatsappCtaNumber && <WhatsAppCtaButton number={whatsappCtaNumber} businessName={listing.businessName} />
                   )}
                 </div>
               )}

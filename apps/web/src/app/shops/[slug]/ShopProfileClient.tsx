@@ -64,6 +64,7 @@ import { StorefrontOptionFlags } from '@/services/CapabilityResolutionService';
 import { PublicFaqOptionsFlags } from '@/services/CapabilityResolutionService';
 import FaqStorefrontDisplay from '@/components/faq/FaqStorefrontDisplay';
 import { clientLogger } from '@/lib/client-logger';
+import PublicWhatsAppCta from '@/components/public/PublicWhatsAppCta';
 
 // Types
 interface DirectoryConsolidated {
@@ -170,10 +171,11 @@ interface ShopProfileClientProps {
   showStatusPanel?: boolean;
   initialOptFlags?: StorefrontOptionFlags | null;
   initialFaqFlags?: PublicFaqOptionsFlags | null;
+  whatsappCtaNumber?: string | null;
 }
 
 // Shop profile header component
-function ShopProfileHeader({ shop, shopData, businessHours, optFlags }: { 
+function ShopProfileHeader({ shop, shopData, businessHours, optFlags, whatsappCtaNumber }: { 
   shop: {
     success: boolean;
     data: {
@@ -184,6 +186,7 @@ function ShopProfileHeader({ shop, shopData, businessHours, optFlags }: {
   shopData: ShopData;
   businessHours?: any;
   optFlags?: StorefrontOptionFlags | null;
+  whatsappCtaNumber?: string | null;
 }) {
   // Create a directory listing object from shop data for the photo gallery
   const directoryListing = shopData ? {
@@ -440,6 +443,13 @@ function ShopProfileHeader({ shop, shopData, businessHours, optFlags }: {
                       </a>
                     </Group>
                   )}
+
+                  {/* WhatsApp CTA — merchant click-to-chat (WHATSAPP_PUBLIC_CTA_SPEC) */}
+                  {whatsappCtaNumber && (
+                    <div className="pt-1">
+                      <PublicWhatsAppCta number={whatsappCtaNumber} surface="storefront" businessName={shopData.business_name || shopData.name} />
+                    </div>
+                  )}
                 </Stack>
               </Card>
             )}
@@ -486,7 +496,8 @@ export default function ShopProfileClient({
   tenantInfo, 
   showStatusPanel,
   initialOptFlags,
-  initialFaqFlags
+  initialFaqFlags,
+  whatsappCtaNumber
 }: {
   shop: {
     success: boolean;
@@ -500,6 +511,7 @@ export default function ShopProfileClient({
   showStatusPanel?: boolean;
   initialOptFlags?: StorefrontOptionFlags | null;
   initialFaqFlags?: PublicFaqOptionsFlags | null;
+  whatsappCtaNumber?: string | null;
 }) {
   // Extract shop data once at the top
   const shopData = (shop.data as any)?.data;
@@ -696,7 +708,7 @@ export default function ShopProfileClient({
         </div>
       </div>
 
-      <ShopProfileHeader shop={shop} shopData={shopData} businessHours={businessHours} optFlags={optFlags} />
+      <ShopProfileHeader shop={shop} shopData={shopData} businessHours={businessHours} optFlags={optFlags} whatsappCtaNumber={whatsappCtaNumber} />
 
       {/* Products Section */}
       <div className="bg-gray-50 py-8">

@@ -44,7 +44,7 @@ import { publicFaqService } from '@/services/PublicFaqService';
 import { PublicFaqOptionsFlags } from '@/services/CapabilityResolutionService';
 import { PublicCrmOptionsFlags } from '@/services/CapabilityResolutionService';
 import { publicUnifiedCapabilityService } from '@/services/PublicUnifiedCapabilityService';
-import { type ProductOptionFlags, type CommerceState, type PaymentGatewayState, type StorefrontState, type StorefrontLayoutState } from '@/services/CapabilityResolutionService';
+import { type ProductOptionFlags, type CommerceState, type PaymentGatewayState, type StorefrontState, type StorefrontLayoutState, type DirectoryEntryOptionsState } from '@/services/CapabilityResolutionService';
 import { resolveStorefrontLayout, type StorefrontLayoutKey } from './layouts/types';
 import StorefrontEditorialLayout from './StorefrontEditorialLayout';
 import StorefrontImmersiveLayout from './StorefrontImmersiveLayout';
@@ -496,6 +496,14 @@ async function getTenantWithProducts(tenantId: string, page: number = 1, limit: 
       clientLogger.error('Failed to fetch social commerce options:', { detail: e });
     }
 
+    // Fetch directory entry options (WhatsApp CTA number/visibility) server-side
+    let directoryEntryOptions: DirectoryEntryOptionsState | null = null;
+    try {
+      directoryEntryOptions = await publicUnifiedCapabilityService.getDirectoryEntryOptionsState(idResolvedBySlug);
+    } catch (e) {
+      clientLogger.error('Failed to fetch directory entry options:', { detail: e });
+    }
+
     // Fetch storefront layout state from decoupled storefront_layouts domain
     let storefrontLayoutState: StorefrontLayoutState | null = null;
     try {
@@ -504,7 +512,7 @@ async function getTenantWithProducts(tenantId: string, page: number = 1, limit: 
       clientLogger.error('Failed to fetch storefront layout state:', { detail: e });
     }
 
-    return { tenant: tenantData, products, total, page, limit, platformSettings, mapLocation, hasBranding, businessHours, storeStatus, categories, productCategories, storeCategories, uncategorizedCount, currentCategory, resolvedTenantId: idResolvedBySlug, storefrontOptionFlags, storefrontLayoutState, commerceSettings, paymentGatewaySettings, storefrontTypeSettings, faqOptionsFlags, crmOptionsFlags, productOptionFlags, socialCommerceFlags };
+    return { tenant: tenantData, products, total, page, limit, platformSettings, mapLocation, hasBranding, businessHours, storeStatus, categories, productCategories, storeCategories, uncategorizedCount, currentCategory, resolvedTenantId: idResolvedBySlug, storefrontOptionFlags, storefrontLayoutState, commerceSettings, paymentGatewaySettings, storefrontTypeSettings, faqOptionsFlags, crmOptionsFlags, productOptionFlags, socialCommerceFlags, directoryEntryOptions };
   } catch (error) {
     clientLogger.error('Error fetching tenant storefront:', { detail: error });
     return null;
@@ -642,7 +650,7 @@ export default async function TenantStorefrontPage({ params, searchParams }: Pag
     }
   };
 
-  const { tenant, products, total, limit, platformSettings, mapLocation, hasBranding, businessHours, storeStatus, categories, productCategories, storeCategories, uncategorizedCount, currentCategory, resolvedTenantId, storefrontOptionFlags, storefrontLayoutState, commerceSettings, paymentGatewaySettings, storefrontTypeSettings, faqOptionsFlags, crmOptionsFlags, productOptionFlags, socialCommerceFlags } = data as any;
+  const { tenant, products, total, limit, platformSettings, mapLocation, hasBranding, businessHours, storeStatus, categories, productCategories, storeCategories, uncategorizedCount, currentCategory, resolvedTenantId, storefrontOptionFlags, storefrontLayoutState, commerceSettings, paymentGatewaySettings, storefrontTypeSettings, faqOptionsFlags, crmOptionsFlags, productOptionFlags, socialCommerceFlags, directoryEntryOptions } = data as any;
   const businessName = tenant.metadata?.businessName || tenant.name;
  
   // Storefront structured data — emitted for EVERY tenant (spec RC11: basic SEO
@@ -816,6 +824,10 @@ export default async function TenantStorefrontPage({ params, searchParams }: Pag
   }
 
   // Resolve storefront layout from decoupled storefront_layouts domain + preview param
+    // WhatsApp CTA — resolved server-side; number present only when the capability
+  // gate + merchant toggle both allow it (WHATSAPP_PUBLIC_CTA_SPEC).
+  const whatsappCtaNumber = directoryEntryOptions?.whatsappEnabled ? (directoryEntryOptions?.whatsappCtaNumber ?? null) : null;
+
   const storefrontLayout: StorefrontLayoutKey = resolveStorefrontLayout(
     storefrontLayoutState?.effectiveLayout ?? storefrontOptionFlags?.storefrontLayout,
     view === 'editorial' ? 'editorial' : view === 'immersive' ? 'immersive' : view === 'classic' ? 'classic' : undefined,
@@ -901,6 +913,7 @@ export default async function TenantStorefrontPage({ params, searchParams }: Pag
             initialCrmFlags={crmOptionsFlags}
             initialProductOptionFlags={productOptionFlags}
             initialSocialCommerceFlags={socialCommerceFlags}
+            whatsappCtaNumber={whatsappCtaNumber}
             layoutVariant="editorial"
           />
         ) : storefrontLayout === 'immersive' ? (
@@ -945,6 +958,7 @@ export default async function TenantStorefrontPage({ params, searchParams }: Pag
             initialCrmFlags={crmOptionsFlags}
             initialProductOptionFlags={productOptionFlags}
             initialSocialCommerceFlags={socialCommerceFlags}
+            whatsappCtaNumber={whatsappCtaNumber}
             layoutVariant="immersive"
           />
         ) : (
@@ -989,6 +1003,7 @@ export default async function TenantStorefrontPage({ params, searchParams }: Pag
             initialCrmFlags={crmOptionsFlags}
             initialProductOptionFlags={productOptionFlags}
             initialSocialCommerceFlags={socialCommerceFlags}
+          whatsappCtaNumber={whatsappCtaNumber}
           />
         )}
       </TenantPaymentProvider>

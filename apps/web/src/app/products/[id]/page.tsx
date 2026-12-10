@@ -393,6 +393,15 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   } catch (e) {
     clientLogger.error('Failed to fetch social commerce options:', { detail: e });
   }
+
+  // WhatsApp CTA — number present only when capability gate + merchant toggle allow it
+  let whatsappCtaNumber: string | null = null;
+  try {
+    const dirEntryOpts = await publicUnifiedCapabilityService.getDirectoryEntryOptionsState(product.tenantId);
+    whatsappCtaNumber = dirEntryOpts?.whatsappEnabled ? (dirEntryOpts?.whatsappCtaNumber ?? null) : null;
+  } catch (e) {
+    clientLogger.error('Failed to fetch directory entry options:', { detail: e });
+  }
   // console.log(`[ProductPage] Tenant profile for ${product.tenantId}:`, tenantProfile);
   // console.log(`[ProductPage] Tenant profile2 for ${product.tenantId}:`, tenantProfile2);
   // console.log(`[ProductPage] Tenant for ${product.tenantId}:`, tenant);
@@ -714,6 +723,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
                 storefrontType={storefrontType}
                 socialCommerceFlags={socialCommerceFlags}
                 funnelPreview={funnelPreview}
+                whatsappCtaNumber={whatsappCtaNumber}
               />
             </TenantPaymentProvider>
           </div>
@@ -731,6 +741,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
                 storefrontType={storefrontType}
                 socialCommerceFlags={socialCommerceFlags}
                 funnelPreview={funnelPreview}
+                whatsappCtaNumber={whatsappCtaNumber}
               />
             </TenantPaymentProvider>
           </div>
@@ -782,6 +793,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
                 storefrontType={storefrontType}
                 socialCommerceFlags={socialCommerceFlags}
                 funnelPreview={funnelPreview}
+                whatsappCtaNumber={whatsappCtaNumber}
               />
             </TenantPaymentProvider>
           </div>

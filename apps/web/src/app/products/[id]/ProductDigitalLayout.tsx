@@ -15,6 +15,7 @@ import { PinterestSaveButton } from '@/components/tracking/PinterestSaveButton';
 import DigitalPurchasePanel from '@/components/products/sections/DigitalPurchasePanel';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 import { StorefrontOptionFlags, ProductOptionFlags } from '@/services/CapabilityResolutionService';
+import PublicWhatsAppCta from '@/components/public/PublicWhatsAppCta';
 
 interface ProductDigitalLayoutProps {
   product: any;
@@ -30,6 +31,7 @@ interface ProductDigitalLayoutProps {
   storefrontType?: string;
   socialCommerceFlags?: { enabled?: boolean; canUseShareButtons?: boolean; canUseSocialProof?: boolean } | null;
   funnelPreview?: React.ReactNode;
+  whatsappCtaNumber?: string | null;
 }
 
 export default function ProductDigitalLayout({
@@ -46,6 +48,7 @@ export default function ProductDigitalLayout({
   storefrontType,
   socialCommerceFlags,
   funnelPreview,
+  whatsappCtaNumber,
 }: ProductDigitalLayoutProps) {
   const s = useProductLayoutState({ product, tenant, initialOptFlags, currentUrl, productOptFlags });
   const sp = useStorefrontPath(product.tenantId);
@@ -139,6 +142,19 @@ export default function ProductDigitalLayout({
             storefrontType={storefrontType}
             fulfillmentPane={fulfillmentPane}
           />
+
+            {/* WhatsApp CTA — ask if available (WHATSAPP_PUBLIC_CTA_SPEC) */}
+            {whatsappCtaNumber && (
+              <div className="mt-4">
+                <PublicWhatsAppCta
+                  number={whatsappCtaNumber}
+                  surface="product"
+                  businessName={s.displayName || tenant.name || ''}
+                  productName={s.productTitle || product.title}
+                  productUrl={s.resolvedCurrentUrl}
+                />
+              </div>
+            )}
         </div>
 
         {funnelPreview}

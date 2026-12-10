@@ -12,6 +12,8 @@ interface ContactInformationCollapsibleProps {
     email?: string;
     address?: string;
     id?: string;
+    businessName?: string;
+    business_name?: string;
   },
   fullAddress: any;
   initialExpanded?: boolean;
@@ -97,7 +99,7 @@ export default function ContactInformationCollapsible({
           )}
           {whatsappCtaNumber && (
             <div className="mt-4">
-              <WhatsAppCtaButton number={whatsappCtaNumber} />
+              <WhatsAppCtaButton number={whatsappCtaNumber} businessName={tenant?.businessName || tenant?.business_name || ""} />
             </div>
           )}
 

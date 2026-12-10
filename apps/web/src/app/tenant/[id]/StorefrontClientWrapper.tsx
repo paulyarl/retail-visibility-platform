@@ -43,6 +43,7 @@ import { useStorefrontUrl } from '@/components/storefront/StorefrontUrlContext';
 // Extracted storefront section components
 import { StorefrontHeader } from '@/components/storefront/sections/StorefrontHeader';
 import { PinterestSaveButton } from '@/components/tracking/PinterestSaveButton';
+import PublicWhatsAppCta from '@/components/public/PublicWhatsAppCta';
 import { ProductSection } from '@/components/storefront/sections/ProductSection';
 import { StoreInfoSection, StoreAboutSection } from '@/components/storefront/sections/StoreInfoSection';
 import { FAQSection } from '@/components/storefront/sections/FAQSection';
@@ -112,6 +113,8 @@ interface StorefrontClientWrapperProps {
   initialProductOptionFlags?: ProductOptionFlags | null;
   // Server-side resolved social commerce flags
   initialSocialCommerceFlags?: { enabled?: boolean; canUseShareButtons?: boolean; canUseSocialProof?: boolean } | null;
+  /** WhatsApp CTA number (E.164 digits) — present only when capability + merchant toggle allow it */
+  whatsappCtaNumber?: string | null;
 }
 
 export default function StorefrontClientWrapper({
@@ -155,6 +158,7 @@ export default function StorefrontClientWrapper({
   initialCrmFlags,
   initialProductOptionFlags,
   initialSocialCommerceFlags,
+  whatsappCtaNumber,
 }: StorefrontClientWrapperProps) {
   // Extract logo URL with multiple fallbacks
   const logoUrl = tenant?.metadata?.logo_url || tenant?.logo_url || tenant?.branding?.logoUrl || null;
@@ -445,7 +449,11 @@ export default function StorefrontClientWrapper({
         currentUrl={currentUrl}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex justify-end">
+      <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center ${whatsappCtaNumber ? 'justify-between gap-3 flex-wrap' : 'justify-end'}`}>
+        {/* WhatsApp CTA — merchant click-to-chat (WHATSAPP_PUBLIC_CTA_SPEC) */}
+        {whatsappCtaNumber && !storefrontStatus.shouldShowPanel && (
+          <PublicWhatsAppCta number={whatsappCtaNumber} surface="storefront" businessName={businessName} />
+        )}
         <PinterestSaveButton
           url={currentUrl}
           description={businessName}

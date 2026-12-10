@@ -53,13 +53,16 @@ export function resolveDirectoryEntryOptions(
   const attributesBadgeEnabled = mainOn && (!!features.directory_visibility_attributes || flexible);
   const attributesVisible = attributesBadgeEnabled && (merchantPrefs?.attributes_display !== false);
 
-  // WhatsApp CTA — CONSENT-GATED (spec §15 / decision D5, revised 2026-12-08):
-  // allowed wherever the entry is on; the real gate is the owner's opted-in
-  // whatsapp_number (resolveWhatsAppCtaNumber returns null without one).
-  // directory_entry_whatsapp_disabled remains the tier veto lever if a tier
-  // family must be excluded — granted via tier_features_list like any
-  // {key}_disabled veto, dormant until assigned.
-  const whatsappTierAllowed = mainOn && !features.directory_entry_whatsapp_disabled;
+  // WhatsApp CTA — POSITIVE CAPABILITY GATE (WHATSAPP_PUBLIC_CTA_SPEC, 2026-12-16):
+  // requires directory_entry_whatsapp_enabled (or the legacy _on OR-alias);
+  // directory_entry_whatsapp_disabled remains the absolute veto lever.
+  // Every real tier inherits directory_presence, whose bag carries
+  // directory_entry_whatsapp_on — so the flip controls the feature without
+  // contracting any existing tier. The consent gate is unchanged: no CTA
+  // renders without the owner's opted-in whatsapp_number
+  // (resolveWhatsAppCtaNumber returns null without one).
+  const whatsappKeyOn = !!features.directory_entry_whatsapp_enabled || !!features.directory_entry_whatsapp_on;
+  const whatsappTierAllowed = mainOn && whatsappKeyOn && !features.directory_entry_whatsapp_disabled;
   const whatsappVisible = whatsappTierAllowed && (merchantPrefs?.whatsapp_display !== false);
 
   const prefs = {

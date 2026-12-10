@@ -95,6 +95,9 @@ export interface ProductLayoutProps {
   // Layout hint
   layoutVariant: ProductLayoutKey;
   spotlightCoupon?: any;
+  /** WhatsApp CTA number (E.164 digits) — present only when capability + merchant
+   * toggle both allow it. Null/absent = do not render the CTA. */
+  whatsappCtaNumber?: string | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -148,6 +151,9 @@ export interface StorefrontLayoutProps {
   initialCrmFlags?: PublicCrmOptionsFlags | null;
   initialProductOptionFlags?: ProductOptionFlags | null;
   initialSocialCommerceFlags?: { enabled?: boolean; canUseShareButtons?: boolean; canUseSocialProof?: boolean } | null;
+  /** WhatsApp CTA number (E.164 digits) — present only when capability + merchant
+   * toggle both allow it. Null/absent = do not render the CTA. */
+  whatsappCtaNumber?: string | null;
 
   // Layout hint
   layoutVariant: StorefrontLayoutKey;

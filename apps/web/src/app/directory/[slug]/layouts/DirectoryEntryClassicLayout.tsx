@@ -248,7 +248,7 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
                   {canShowContact ? (
                     <ContactInformationCollapsible tenant={listing} fullAddress={showsLocation ? fullAddress : ''} initialExpanded={true} isRetailStore={true} whatsappCtaNumber={whatsappCtaNumber} onPhoneClick={trackCallClick} />
                   ) : (
-                    whatsappCtaNumber && <WhatsAppCtaButton number={whatsappCtaNumber} />
+                    whatsappCtaNumber && <WhatsAppCtaButton number={whatsappCtaNumber} businessName={listing.businessName} />
                   )}
                   <div id="contact-section" className="flex w-full h-0.5 bg-gradient-to-r from-transparent via-orange-500 to-transparent" />
                   {/* Social Links */}

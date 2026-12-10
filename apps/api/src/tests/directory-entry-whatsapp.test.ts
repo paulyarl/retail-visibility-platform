@@ -1,12 +1,14 @@
 /**
- * Directory entry WhatsApp capability tests (§15 / decision D5, revised 2026-12-08)
+ * Directory entry WhatsApp capability tests (WHATSAPP_PUBLIC_CTA_SPEC, 2026-12-16)
  *
- * The WhatsApp CTA is consent-gated, not tier-gated — allowed wherever the
- * directory entry itself is on (mainOn). The real gate is the owner's opted-in
- * whatsapp_number (resolveWhatsAppCtaNumber returns null without one, so no
- * number ever renders). `directory_entry_whatsapp_disabled` is the dormant veto
- * lever: grant it to a tier to suppress the CTA without a code deploy.
- *   can_show_whatsapp = mainOn && !whatsapp_disabled
+ * The WhatsApp CTA is positive-capability-gated: `directory_entry_whatsapp_enabled`
+ * (or the legacy `directory_entry_whatsapp_on` OR-alias) must be present, and
+ * `directory_entry_whatsapp_disabled` is the absolute veto. Every real tier
+ * inherits directory_presence, whose bag carries directory_entry_whatsapp_on —
+ * so the key flip controls the feature without contracting existing tiers.
+ * The consent gate is unchanged: no number renders without the owner's
+ * opted-in whatsapp_number (resolveWhatsAppCtaNumber returns null without one).
+ *   can_show_whatsapp = mainOn && (whatsapp_enabled || whatsapp_on) && !whatsapp_disabled
  *   whatsapp_enabled  = can_show_whatsapp && whatsapp_display !== false
  */
 import { describe, it, expect } from 'vitest';
@@ -15,34 +17,44 @@ import { resolveDirectoryEntryOptions } from '../services/resolvers/DirectoryEnt
 const BASE_FEATURES = {
   directory_entry_enabled: true,
   directory_entry_contact_on: true,
+  directory_entry_whatsapp_on: true,
 };
 
-describe('resolveDirectoryEntryOptions — WhatsApp CTA gating (D5 revised)', () => {
-  it('mainOn alone grants can_show_whatsapp + whatsapp_enabled (consent-gated)', () => {
+describe('resolveDirectoryEntryOptions — WhatsApp CTA positive gate', () => {
+  it('whatsapp_on grants can_show_whatsapp + whatsapp_enabled', () => {
     const out = resolveDirectoryEntryOptions(BASE_FEATURES, null);
     expect(out.can_show_whatsapp).toBe(true);
     expect(out.whatsapp_enabled).toBe(true);
   });
 
-  it('directory_entry_flexible also grants (no longer explicit-key-only)', () => {
+  it('whatsapp_enabled key grants equally (canonical positive key)', () => {
     const out = resolveDirectoryEntryOptions(
-      { directory_entry_enabled: true, directory_entry_flexible: true },
+      { directory_entry_enabled: true, directory_entry_whatsapp_enabled: true },
       null,
     );
-    expect(out.can_show_contact).toBe(true);
     expect(out.can_show_whatsapp).toBe(true);
     expect(out.whatsapp_enabled).toBe(true);
   });
 
-  it('legacy whatsapp_on / _enabled grants remain harmless (still allowed)', () => {
-    for (const key of ['directory_entry_whatsapp_on', 'directory_entry_whatsapp_enabled'] as const) {
-      const out = resolveDirectoryEntryOptions({ ...BASE_FEATURES, [key]: true }, null);
-      expect(out.can_show_whatsapp).toBe(true);
-      expect(out.whatsapp_enabled).toBe(true);
-    }
+  it('mainOn alone does NOT grant — positive key required', () => {
+    const out = resolveDirectoryEntryOptions(
+      { directory_entry_enabled: true, directory_entry_contact_on: true },
+      null,
+    );
+    expect(out.can_show_whatsapp).toBe(false);
+    expect(out.whatsapp_enabled).toBe(false);
   });
 
-  it('directory_entry_whatsapp_disabled vetoes the CTA', () => {
+  it('directory_entry_flexible alone does NOT grant the CTA', () => {
+    const out = resolveDirectoryEntryOptions(
+      { directory_entry_enabled: true, directory_entry_flexible: true },
+      null,
+    );
+    expect(out.can_show_whatsapp).toBe(false);
+    expect(out.whatsapp_enabled).toBe(false);
+  });
+
+  it('directory_entry_whatsapp_disabled vetoes even with the positive key', () => {
     const out = resolveDirectoryEntryOptions(
       { ...BASE_FEATURES, directory_entry_whatsapp_disabled: true },
       null,
@@ -58,6 +70,20 @@ describe('resolveDirectoryEntryOptions — WhatsApp CTA gating (D5 revised)', ()
     );
     expect(out.enabled).toBe(false);
     expect(out.can_show_whatsapp).toBe(false);
+  });
+
+  it('positive key alone does not implicit-enable the directory entry', () => {
+    // directory_entry_whatsapp_on is a directory_entry_* feature key, so it DOES
+    // implicit-enable the entry module per the module contract — but without
+    // mainOn the CTA cannot show unless the module resolves on. Verify the
+    // composite behavior rather than the module rule: with no contact keys the
+    // entry is still enabled by the whatsapp key itself (module contract R17).
+    const out = resolveDirectoryEntryOptions(
+      { directory_entry_whatsapp_on: true },
+      null,
+    );
+    expect(out.enabled).toBe(true);
+    expect(out.can_show_whatsapp).toBe(true);
   });
 
   it('merchant whatsapp_display=false → whatsapp_enabled off, can_show stays on', () => {

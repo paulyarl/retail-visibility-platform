@@ -179,6 +179,19 @@ export default async function ShopProfilePage({ params, searchParams }: ShopProf
     clientLogger.error('Error fetching FAQ options flags:', { detail: error });
   }
 
+  // Fetch directory entry options (WhatsApp CTA number/visibility) server-side.
+  // Seed-preview/demo tenants resolve to nothing — no settings row, no real
+  // tier — so unclaimed previews never emit the CTA.
+  let directoryEntryOptions: import('@/services/CapabilityResolutionService').DirectoryEntryOptionsState | null = null;
+  try {
+    if (tenantId) {
+      directoryEntryOptions = await publicUnifiedCapabilityService.getDirectoryEntryOptionsState(tenantId);
+    }
+  } catch (error) {
+    clientLogger.error('Error fetching directory entry options:', { detail: error });
+  }
+  const whatsappCtaNumber = directoryEntryOptions?.whatsappEnabled ? (directoryEntryOptions?.whatsappCtaNumber ?? null) : null;
+
   // Check if tenant has non-active status - show status panel instead of "not found"
   const showStatusPanel = tenantInfo ? (
     tenantInfo.subscriptionTier === 'google_only' || 
@@ -231,6 +244,7 @@ export default async function ShopProfilePage({ params, searchParams }: ShopProf
           showStatusPanel={true}
           initialOptFlags={storefrontOptionFlags}
           initialFaqFlags={faqOptionsFlags}
+          whatsappCtaNumber={whatsappCtaNumber}
         />
       </Suspense>
     );
@@ -281,6 +295,7 @@ export default async function ShopProfilePage({ params, searchParams }: ShopProf
         showStatusPanel={showStatusPanel}
         initialOptFlags={storefrontOptionFlags}
         initialFaqFlags={faqOptionsFlags}
+        whatsappCtaNumber={whatsappCtaNumber}
       />
     </Suspense>
   );

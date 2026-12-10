@@ -568,8 +568,9 @@ export interface EffectiveDirectoryEntryOptions {
   // Each attribute carries its own evidence (source platform + URL + as_of date).
   attributes_badge_enabled: boolean;
   attributes_visible: boolean;
-  // WhatsApp CTA — explicit directory_entry_whatsapp_on key ONLY (D5 decision:
-  // directory_entry_flexible does NOT grant it). Merchant pref gates effective state.
+  // WhatsApp CTA — positive capability gate:
+  // directory_entry_whatsapp_enabled (or legacy _on OR-alias) required;
+  // _disabled is the absolute veto. Merchant pref gates effective state.
   can_show_whatsapp: boolean;
   whatsapp_enabled: boolean;
   /** Resolved CTA destination (E.164 digits, no '+') — attached post-resolution. */
