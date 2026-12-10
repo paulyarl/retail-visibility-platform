@@ -182,12 +182,12 @@ export default function CatalogSections() {
               {
                 path: 'Clover POS',
                 bring: 'A Clover register connection: items and stock sync straight from the POS.',
-                freshness: 'Real-time sync',
+                freshness: 'Automatic sync',
               },
               {
                 path: 'Square POS',
                 bring: 'A Square register connection: items and stock sync straight from the POS.',
-                freshness: 'Real-time sync',
+                freshness: 'Automatic sync',
               },
               {
                 path: 'NRS pricebook',
@@ -333,7 +333,7 @@ export default function CatalogSections() {
           {/* Analytics Dashboard Highlight */}
           <div className="mt-8 bg-white border-2 border-neutral-900 p-6 vs-feature-hard-shadow">
             <div className="text-center">
-              <h3 className="text-2xl font-bold mb-3">PLUS: Real-Time Inventory Intelligence</h3>
+              <h3 className="text-2xl font-bold mb-3">PLUS: Inventory Intelligence</h3>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
                 <div className="bg-neutral-50 border border-neutral-200 p-4">
                   <p className="font-semibold">Analytics Dashboard</p>

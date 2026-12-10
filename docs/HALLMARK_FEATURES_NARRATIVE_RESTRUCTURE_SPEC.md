@@ -1557,6 +1557,8 @@ This slice is mechanical and should not be blocked on final narrative copy appro
 
 ### Slice 3 — narrative copy pass
 
+**Status: executed** via `docs/LocalBiz/NARRATIVE_COPY_PASS_REMAINDER_SPEC.md` (approved matrix `NARRATIVE_COPY_APPROVAL_MATRIX.md` §12; completion notes in the remainder spec). Canonical §6 narrative applied, internal-first terminology swept, hub compressed to one narrative job per page.
+
 1. Produce a copy-approval matrix before editing: page, slot, current copy, proposed copy, claim source, evidence artifact, and approver.
 2. Apply the approved canonical narrative copy from §6.
 3. Replace internal-first terminology where it leaks outward.
@@ -1566,6 +1568,10 @@ This slice is mechanical and should not be blocked on final narrative copy appro
 The copy matrix is required because this spec defines narrative architecture, not final copy for every hero, card, caption, CTA, metadata title, and alt-text string. Do not improvise those strings during implementation.
 
 ### Slice 4 — proof and measurement pass
+
+**Status: executed 2026-12-16.** No placeholder imagery exists on any `/features*` surface. Live proof surfaces were already attached contextually (catalog/visibility/storefront hero CTAs → `/directory`; commerce CTA → `/directory` with UTM; multi-location → `/contact` for the chain motion). Unsupported claims corrected: deposit copy on the commitment card now reads "15% default, configurable" (was "10–15%", contradicting the verified 15%/5–50% truth); "real-time" POS sync claims → "automatic/automated sync" (Clover + Square stock sync are scheduled polls, not webhooks); "Conversion analytics" → "Order analytics"; "ROI measurement" → "Order analytics"; "Real-Time Inventory Intelligence" heading → "Inventory Intelligence"; `/features/visibility` OG/Twitter "trackable QR campaigns" → "QR campaigns with scan analytics" (matches the Workstream E wording resolution). Verified-as-true claims kept: impression/click/product analytics (`performance.ts`), QR scan analytics (`qr_analytics`), shopper notifications (`customer-notifications`), Baymard 70% cart-abandonment stat (cited).
+
+**Instrumentation follow-up (recorded, not built — per slice scope):** GA4 (`GtagScript`) covers pageviews on all public routes and `claim_completed`/`claim_request_submitted`/`lead_form_submitted` events fire; UTM capture exists via `useUTM`. Not measurable today: hero CTA clicks on `/` and `/features/*`, `#pricing` anchor visits, `/features` → `/features/*` detail clickthrough, and directory/storefront proof clicks — these need explicit `gtag('event', …)` instrumentation in a separate pass.
 
 1. Replace placeholders or generic illustrations with real artifacts.
 2. Attach existing live proof surfaces contextually.

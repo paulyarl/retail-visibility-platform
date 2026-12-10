@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'VisibleShelf Visibility: Google, Directory & QR',
     description:
-      'Put real products where nearby shoppers search: Google surfaces, the VisibleShelf directory, and trackable QR campaigns.',
+      'Put real products where nearby shoppers search: Google surfaces, the VisibleShelf directory, and QR campaigns with scan analytics.',
     type: 'website',
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'VisibleShelf' }],
   },
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'VisibleShelf Visibility: Google, Directory & QR',
     description:
-      'Put real products where nearby shoppers search: Google surfaces, the VisibleShelf directory, and trackable QR campaigns.',
+      'Put real products where nearby shoppers search: Google surfaces, the VisibleShelf directory, and QR campaigns with scan analytics.',
     images: ['/opengraph-image'],
   },
 };

@@ -60,7 +60,7 @@ export default function VisibilitySections() {
               <li>• Impression tracking</li>
               <li>• Click analytics</li>
               <li>• Product performance</li>
-              <li>• ROI measurement</li>
+              <li>• Order analytics</li>
             </ul>
             <div className="mt-3 pt-3 border-t border-amber-300">
               <span className="text-xs font-semibold text-amber-800">Data-driven decisions!</span>

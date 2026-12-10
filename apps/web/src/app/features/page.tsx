@@ -150,11 +150,11 @@ const tiers = [
     features: [
       'Everything in the presence tiers',
       'Add to cart & checkout',
-      'Holding deposits (10–15%)',
+      'Holding deposits (15% default, configurable)',
       'Reserve / hold in store',
       'Click & collect / BOPIS',
       'Shopper notifications',
-      'Conversion analytics'
+      'Order analytics'
     ],
     excluded: ['Full online payment', 'Delivery / shipping'],
     commerceMode: 'Payments: deposit only',
@@ -192,7 +192,7 @@ const tiers = [
     price: money('omnichannel'),
     period: '/month',
     tagline: 'Every channel, unified at your counter',
-    description: 'Deposit reservations or full payment, counter pickup, and real-time POS sync.',
+    description: 'Deposit reservations or full payment, counter pickup, and automated POS sync.',
     trial: '14-day free trial',
     features: [
       'Everything in the presence tiers',
@@ -350,7 +350,7 @@ export default function FeaturesPage() {
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckMark className="text-green-600" />
-                        <span>Clover POS integration & real-time sync</span>
+                        <span>Clover POS integration & automatic sync</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckMark className="text-green-600" />
