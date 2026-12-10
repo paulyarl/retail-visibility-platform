@@ -25,11 +25,11 @@
       "Professional",
       "Professional"
     ],
-    "radioChecked": "All Types"
+    "selectValue": "professional"
   },
   "tierClearedState": {
     "rows": 10,
-    "allTiersChecked": true
+    "selectValue": "all"
   },
   "galleryState": {
     "inventoryButtons": 10,
