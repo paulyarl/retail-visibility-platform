@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
 import { Textarea } from '@/components/ui/Textarea';
 import { Switch } from '@/components/ui/Switch';
-import { ChevronUp, ChevronDown, ChevronRight, Trash2, Plus, ExternalLink, FileStack } from 'lucide-react';
+import { ChevronUp, ChevronDown, ChevronRight, Trash2, Plus, ExternalLink, FileStack, Lock } from 'lucide-react';
 import type { SectionMeta } from '@/lib/page-sections/meta';
 import { mergeWithDefaults } from '@/lib/page-sections/defaults';
 import type { EditableFieldDef, PageConfig, PageKey, SectionInstance, SectionsConfig, SurfaceKey } from '@/lib/page-sections/types';
@@ -24,11 +24,17 @@ interface PagesSectionsEditorProps {
   editablePages: EditablePageDef[];
   /** href for the page-preview link (anchor pages have no suffix). */
   previewHref: (pageKey: string, isAnchor: boolean) => string;
+  /**
+   * Per-section render gates — `locked` greys the row and disables the toggle
+   * (tier/capability gate the merchant cannot fix here); a bare `reason` shows
+   * a muted hint (e.g. merchant display toggle off in another section).
+   */
+  sectionGates?: Record<string, { locked?: boolean; reason: string }>;
   value: SectionsConfig | null;
   onChange: (next: SectionsConfig) => void;
 }
 
-export default function PagesSectionsEditor({ surface, sectionMeta, editablePages, previewHref, value, onChange }: PagesSectionsEditorProps) {
+export default function PagesSectionsEditor({ surface, sectionMeta, editablePages, previewHref, sectionGates, value, onChange }: PagesSectionsEditorProps) {
   const [activePage, setActivePage] = useState(editablePages[0].key);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
@@ -149,15 +155,23 @@ export default function PagesSectionsEditor({ surface, sectionMeta, editablePage
             const rowId = `${activePage}-${s.key}-${i}`;
             const isOpen = !!expanded[rowId];
             const enabled = s.enabled !== false;
+            const gate = sectionGates?.[s.key];
+            const locked = !!gate?.locked;
             return (
-              <div key={rowId} className={`rounded-lg border ${enabled ? 'border-neutral-200 dark:border-neutral-700' : 'border-neutral-200 dark:border-neutral-700 opacity-60'}`}>
+              <div key={rowId} className={`rounded-lg border ${enabled && !locked ? 'border-neutral-200 dark:border-neutral-700' : 'border-neutral-200 dark:border-neutral-700 opacity-60'}`}>
                 <div className="flex items-center gap-2 px-3 py-2.5">
                   <button type="button" onClick={() => setExpanded((e) => ({ ...e, [rowId]: !e[rowId] }))} className="p-1 text-neutral-400 hover:text-neutral-600">
                     <ChevronRight className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
                   </button>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-neutral-900 dark:text-white truncate">{meta.label}</p>
+                    <p className="text-sm font-medium text-neutral-900 dark:text-white truncate flex items-center gap-1.5">
+                      {meta.label}
+                      {locked && <Lock className="h-3 w-3 text-amber-500 flex-shrink-0" />}
+                    </p>
                     <p className="text-xs text-neutral-500 truncate">{meta.description}</p>
+                    {gate && (
+                      <p className={`text-xs mt-0.5 ${locked ? 'text-amber-600' : 'text-neutral-400'}`}>{gate.reason}</p>
+                    )}
                   </div>
                   <div className="flex flex-col">
                     <button type="button" onClick={() => moveSection(i, -1)} disabled={i === 0} className="p-0.5 text-neutral-400 hover:text-neutral-600 disabled:opacity-30" aria-label="Move up">
@@ -167,7 +181,7 @@ export default function PagesSectionsEditor({ surface, sectionMeta, editablePage
                       <ChevronDown className="h-4 w-4" />
                     </button>
                   </div>
-                  <Switch checked={enabled} onCheckedChange={(v) => updateSection(i, { enabled: v })} />
+                  <Switch checked={enabled} onCheckedChange={(v) => updateSection(i, { enabled: v })} disabled={locked} />
                   <button
                     type="button"
                     onClick={() => updateSections(sections.filter((_, j) => j !== i))}

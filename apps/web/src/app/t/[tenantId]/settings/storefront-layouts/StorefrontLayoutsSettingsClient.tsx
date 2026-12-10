@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Save, AlertCircle, CheckCircle2, Lock, Zap, ArrowRight, Globe, MapPin, LayoutGrid } from 'lucide-react';
@@ -88,6 +88,48 @@ export default function StorefrontLayoutsSettingsClient({ tenantId }: Storefront
 
   const tierState = layoutsCapability;
   const isTierEnabled = tierState?.enabled ?? false;
+
+  // Section render gates — tier/capability gates grey + lock the row;
+  // merchant display toggles (set in other settings) show a muted hint.
+  const sectionGates = useMemo(() => {
+    const gates: Record<string, { locked?: boolean; reason: string }> = {};
+    if (!allCaps) return gates;
+    const needs = (n: string) => `Requires the ${n} capability on your plan`;
+    const hidden = (n: string) => `Off in ${n} settings — enable it there for this section to render`;
+
+    if (!allCaps.storefrontGallery?.canUseGallery) gates['gallery'] = { locked: true, reason: needs('photo gallery') };
+    if (!allCaps.fulfillment?.enabled) gates['fulfillment'] = { locked: true, reason: needs('fulfillment options') };
+    if (!allCaps.storefrontHours?.canShowHoursDisplay) gates['hours'] = { locked: true, reason: needs('hours display') };
+    else if (allCaps.storefrontHours?.hoursEnabled === false) gates['hours'] = { reason: hidden('hours') };
+    if (!allCaps.storefrontMaps?.canShowMapDisplay) gates['map'] = { locked: true, reason: needs('map display') };
+    else if (allCaps.storefrontMaps?.merchantPreferences?.map_display === false) gates['map'] = { reason: hidden('display') };
+    if (!allCaps.storefrontOptions?.canUseSocialMedia) gates['social'] = { locked: true, reason: needs('social media links') };
+    else if (allCaps.storefrontOptions?.merchantPreferences?.storefront_social_media === false) gates['social'] = { reason: hidden('display') };
+    if (!(allCaps.storefrontOptions?.canUseCategoryStore || allCaps.storefrontOptions?.canUseCategoryProduct)) {
+      gates['category-cards'] = { locked: true, reason: needs('product categories') };
+      gates['categories'] = { locked: true, reason: needs('product categories') };
+      gates['catalog-sidebar'] = { locked: true, reason: needs('product categories') };
+    } else {
+      const mp = allCaps.storefrontOptions?.merchantPreferences;
+      if (mp && mp.category_product === false && mp.category_store === false) {
+        gates['categories'] = { reason: hidden('category display') };
+        gates['catalog-sidebar'] = { reason: hidden('category display') };
+      }
+    }
+    if (!allCaps.couponOptions?.canUseSpotlight) gates['coupons'] = { locked: true, reason: needs('coupon spotlight') };
+    if (!allCaps.faqOptions?.storefrontEnabled) gates['faq'] = { locked: true, reason: needs('FAQ') };
+    if (!allCaps.crmOptions?.inquiryStorefrontEnabled) gates['inquiry'] = { locked: true, reason: needs('shopper inquiry') };
+    if (!allCaps.storefrontOptions?.canUseRecentlyViewed) gates['last-viewed'] = { locked: true, reason: needs('recently viewed') };
+    else if (allCaps.storefrontOptions?.merchantPreferences?.recently_viewed === false) gates['last-viewed'] = { reason: hidden('recently viewed') };
+    if (!(allCaps.storefrontOptions?.canUseRecommendStore || allCaps.storefrontOptions?.canUseRecommendProducts)) gates['recommendations'] = { locked: true, reason: needs('recommendations') };
+    if (!allCaps.flyer?.canUseStorefront) gates['flyer'] = { locked: true, reason: needs('flyer display') };
+    const types = allCaps.productType?.allowedTypes ?? [];
+    if (!types.includes('physical')) gates['products'] = { locked: true, reason: needs('physical products') };
+    if (!types.includes('service')) gates['services'] = { locked: true, reason: needs('service products') };
+    if (!types.includes('digital')) gates['digital'] = { locked: true, reason: needs('digital products') };
+    if (!types.includes('hybrid')) gates['hybrid'] = { locked: true, reason: needs('hybrid products') };
+    return gates;
+  }, [allCaps]);
   const isTierFlexible = tierState?.isFlexible ?? false;
   const tierCanUseClassic = tierState?.canUseLayoutClassic ?? false;
   const tierCanUseEditorial = tierState?.canUseLayoutEditorial ?? false;
@@ -240,6 +282,7 @@ export default function StorefrontLayoutsSettingsClient({ tenantId }: Storefront
           sectionMeta={STOREFRONT_SECTION_META}
           editablePages={STOREFRONT_EDITABLE_PAGES}
           previewHref={(key, anchor) => (anchor ? `/tenant/${tenantId}` : `/tenant/${tenantId}/${key}`)}
+          sectionGates={sectionGates}
           value={settings.sections ?? null}
           onChange={(sections) => setSettings((s) => ({ ...s, sections }))}
         />

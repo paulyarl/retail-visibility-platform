@@ -395,6 +395,25 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
     rawSettings.whatsapp_display !== false && capState?.canShowWhatsapp,
   ].filter(Boolean).length;
 
+  // Section render gates — tier/capability gates grey + lock the row in the
+  // Pages & Sections editor; merchant display toggles show a muted hint.
+  const dirSectionGates: Record<string, { locked?: boolean; reason: string }> = {};
+  const needs = (n: string) => `Requires the ${n} capability on your plan`;
+  const hidden = (n: string) => `Off in ${n} settings — enable it there for this section to render`;
+  if (capState) {
+    if (!capState.canShowHours) dirSectionGates['hours'] = { locked: true, reason: needs('hours display') };
+    if (!capState.canShowMap) dirSectionGates['map'] = { locked: true, reason: needs('map display') };
+    if (!capState.canShowContact && !capState.canShowWhatsapp) dirSectionGates['contact'] = { locked: true, reason: needs('contact info') };
+    if (!capState.canShowGallery) dirSectionGates['gallery'] = { locked: true, reason: needs('photo gallery') };
+    if (!capState.canShowQr) dirSectionGates['qr-share'] = { locked: true, reason: needs('QR sharing') };
+    if (!capState.canShowAbout) dirSectionGates['description'] = { locked: true, reason: needs('about section') };
+    if (capState.attributesBadgeEnabled === false) dirSectionGates['attributes'] = { locked: true, reason: needs('key facts') };
+  }
+  if (!dirSectionGates['hours'] && rawSettings.hours_display === false) dirSectionGates['hours'] = { reason: hidden('display') };
+  if (!dirSectionGates['map'] && rawSettings.map_display === false) dirSectionGates['map'] = { reason: hidden('display') };
+  if (!dirSectionGates['contact'] && rawSettings.storefront_contact === false) dirSectionGates['contact'] = { reason: hidden('display') };
+  if (!dirSectionGates['attributes'] && rawSettings.attributes_display === false) dirSectionGates['attributes'] = { reason: hidden('display') };
+
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -746,6 +765,7 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
                       surface="directory"
                       sectionMeta={DIRECTORY_SECTION_META}
                       editablePages={DIRECTORY_EDITABLE_PAGES}
+                      sectionGates={dirSectionGates}
                       previewHref={(key, anchor) =>
                         anchor ? `/directory/${listing.slug}` : `/directory/${listing.slug}/${key}`
                       }
