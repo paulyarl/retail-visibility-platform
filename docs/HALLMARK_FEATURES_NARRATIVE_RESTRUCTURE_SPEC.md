@@ -193,6 +193,8 @@ The UENI analysis is not merely competitive context. It exposes several merchant
 
 This section is directional for platform copy and information architecture. It does **not** mean public pages should name UENI or use third-party screenshots by default. Direct competitor comparison is a separate legal/brand decision.
 
+The His Grace African Grocery Store / UENI example that motivated this analysis is internal strategic evidence. It must not become a public case study, screenshot, sales endorsement, or implied dissatisfied customer without explicit permission and a separate review. It can inform positioning, detection logic, outreach strategy, and internal examples without being used as public proof.
+
 ### 4.1 UENI lessons translated into public-surface requirements
 
 | UENI lesson | Public-surface implication | Primary surface |
@@ -207,6 +209,10 @@ This section is directional for platform copy and information architecture. It d
 | The defensible difference is retail/product truth. | Keep catalog, inventory, product structure, local assortment, and pickup/commerce context at the center of the story. | All feature detail pages |
 | Hosted subdomains reduce friction but are not full ownership. | Present platform/subdomain addresses as useful activation surfaces while preserving a clear custom-domain path. | `/features/storefront` |
 | Generic horizontal positioning is the trap. | VisibleShelf should sound retail-specific: shelves, products, inventory, nearby shoppers, pickup, counter action. | `/`, `/features`, all detail heroes |
+
+The platform already has an operational counterpart to this lesson: website-host classification and the host registry distinguish builder subdomains from social/third-party hosts, and audit/outreach surfaces use states such as `builder_subdomain` and signals such as `WC_BUILDER_SUBDOMAIN`. Those are internal evidence labels. Public copy should translate the consequence, not expose the taxonomy: a merchant should hear that their existing effort can become owned, synchronized visibility, not that they were classified by an internal detector.
+
+This also means the narrative spec must not redefine host-classification semantics. It only determines how their implications are expressed publicly.
 
 ### 4.2 Copy posture implied by UENI
 
@@ -384,8 +390,10 @@ If the flow simplifies system behavior, label it as **Illustrative flow** in the
 | `/features/commerce` | Shopper action, deposit/full payment, fulfillment | Chosen |
 | `/features/multi-location` | Chains, organizations, inheritance, propagation, chain pricing | Scale |
 | `/why-visibleshelf` | Positioning, moat, market rationale, platform principles | Proof/positioning |
+| `/directory` | Live network proof, search/browse/map surface, shopper door | Found/Visible proof |
 | `/directory/about` | Provenance, public-information seeding, correction/removal trust boundaries | Found/Claimed |
 | `/place/*` and seed reports | Stateful live instances of the model | Found/Claimed/Connected/Visible |
+| `/tenant/*` and public storefront instances | Live owned-surface proof and shopper action instances | Visible/Chosen proof |
 
 ### 5.2 Why `/how-it-works` is needed
 
@@ -421,6 +429,20 @@ Until that audit is complete:
 
 This is a deliberate truth-preserving asymmetry, not a missing chapter.
 
+### 5.5 Adjacent solution/compare surfaces
+
+Existing `/solutions/*` and `/compare/*` routes are adjacent acquisition surfaces, not part of the canonical feature-depth architecture. Several are campaign landers built through `PinterestLandingPage`; some use placeholder imagery and campaign-specific claims. They must not be treated as proof artifacts or canonical capability documentation.
+
+They still matter because search engines and campaign visitors can reach them. Before the new architecture is considered complete, inventory these routes and decide:
+
+- whether each remains campaign-only;
+- whether it should be excluded from primary navigation and footer/colophon links;
+- whether canonical links or internal cross-links should point to the new feature detail pages;
+- whether indexation/metadata needs adjustment;
+- whether placeholder imagery or unsupported comparison claims violate the real-material-first rule badly enough to require immediate cleanup.
+
+This spec does not rewrite those routes. It does require that they not undermine the new canonical narrative.
+
 ---
 
 ## 6. Canonical narrative copy proposal
@@ -452,6 +474,7 @@ Before approval, these copy blocks must pass two reviews: the existing claims le
 | surface | distribution channel/capability surface | internal capability-key phrasing |
 | visibility system | capability architecture | module/veto/inheritance language |
 | owner-verified or claimed | verified, where verification state is exact | implying endorsement before claim |
+| hosted storefront/site on another platform | builder subdomain as an internal classification | `builder_subdomain`, `WC_*`, or host-registry language in public copy |
 
 ---
 
@@ -857,6 +880,28 @@ From current `features/page.tsx`:
 
 This is a Scale surface. Do not let it dominate the main features hub; most independent single-location merchants do not need this depth first.
 
+### 10.6 `/place/*` and seed-report surfaces — live state instances
+
+Place pages and seed reports are not feature-detail pages, but they are critical narrative surfaces because they show the model operating on a real business record.
+
+Required rendering principles:
+
+1. Show the current state in the model rather than a static listing only:
+   - unclaimed/public-information listing → Found, with claim/correction path;
+   - claimed but no catalog → Claimed, with Connected next;
+   - catalog-connected → Connected, with Visible surfaces next;
+   - visible/commerce-enabled where true → the appropriate later state.
+2. Keep provenance visible. Do not hide the public-information origin of an unclaimed seed.
+3. Treat “How We Found This Business” or equivalent evidence as a first-class proof artifact where eligible, not incidental sidebar decoration.
+4. Separate audience intent:
+   - shoppers should reach business/product/action content;
+   - owners should see claim/correction/next-step paths;
+   - neither audience should receive the full capability marketing monolith.
+5. Do not use an unclaimed business as a marketing endorsement. Any evidence display must make state and provenance clear.
+6. Link depth contextually: catalog next step → `/features/catalog`; visibility next step → `/features/visibility`; storefront proof → `/features/storefront`.
+
+These pages should be included in the evidence-artifact pass because they are the strongest living proof of the seed → claim → connect → visible chain.
+
 ---
 
 ## 11. `/why-visibleshelf` page spec
@@ -1148,22 +1193,30 @@ No route removal, file deletion, or component-tree replacement is authorized by 
 
 ## 16. Implementation slices
 
+These slices are **not** approval to migrate every route in one pass. The platform redesign rule remains one migration slice at a time, and the broader Hallmark order still applies: token reconciliation and public proof-surface work should not be bypassed. Within this spec, each route extraction or composition batch must pass its own gates before the next begins.
+
 ### Slice 1 — extraction without copy rewriting
 
-1. Create route skeletons for:
-   - `/how-it-works`
-   - `/features/catalog`
-   - `/features/visibility`
-   - `/features/storefront`
-   - `/features/commerce`
-   - `/features/multi-location`
-   - `/why-visibleshelf`
-2. Move existing sections verbatim into the correct destinations using the extraction map in §12.
-3. Leave `/features` temporarily summarizing/linking to moved sections.
-4. Preserve `#pricing` and `#qr` compatibility.
-5. Verify no content is lost.
+1. Run a wiring/preflight inventory before moving anything. Record:
+   - rendered section order and source line ranges;
+   - all anchors and ids;
+   - all internal/external links, including `withUTM` usage;
+   - metadata ownership in `features/layout.tsx`;
+   - public chrome ownership and duplicate navigation;
+   - client boundaries and interactive controls;
+   - data constants identified in §12.1;
+   - claims that need factual verification later.
+2. Pilot one bounded extraction first. Recommended pilot: `/features/commerce`, because the commitment-commerce and payment-path sections are contiguous and do not carry the legacy `#qr` compatibility burden.
+3. Move the pilot sections verbatim, recompose `/features` only enough to link to the pilot using exact existing headings or mechanically generated route labels, and run the verification contract.
+4. Continue route extraction in separate batches only after the pilot passes:
+   - batch B: `/features/visibility`, including `#qr` compatibility;
+   - batch C: `/features/catalog` and `/features/storefront`, because their content overlaps and must be split carefully;
+   - batch D: `/features/multi-location` and `/why-visibleshelf`;
+   - batch E: `/how-it-works`, using existing verbatim problem/system content until copy approval.
+5. Preserve `#pricing` and `#qr` compatibility throughout.
+6. Verify no content is lost and no UTM/link behavior regresses.
 
-This slice is mechanical and should not be blocked on final narrative copy approval.
+This slice is mechanical and should not be blocked on final narrative copy approval. Temporary duplication is acceptable only where required for anchor compatibility; it must be called out in the handoff and removed in a later slice.
 
 ### Slice 2 — Hallmark composition
 
@@ -1175,10 +1228,13 @@ This slice is mechanical and should not be blocked on final narrative copy appro
 
 ### Slice 3 — narrative copy pass
 
-1. Apply the approved canonical narrative copy from §6.
-2. Replace internal-first terminology where it leaks outward.
-3. Compress duplicated explanations.
-4. Ensure each page has exactly one narrative job.
+1. Produce a copy-approval matrix before editing: page, slot, current copy, proposed copy, claim source, evidence artifact, and approver.
+2. Apply the approved canonical narrative copy from §6.
+3. Replace internal-first terminology where it leaks outward.
+4. Compress duplicated explanations.
+5. Ensure each page has exactly one narrative job.
+
+The copy matrix is required because this spec defines narrative architecture, not final copy for every hero, card, caption, CTA, metadata title, and alt-text string. Do not improvise those strings during implementation.
 
 ### Slice 4 — proof and measurement pass
 
@@ -1186,14 +1242,17 @@ This slice is mechanical and should not be blocked on final narrative copy appro
 2. Attach existing live proof surfaces contextually.
 3. Remove unsupported claims.
 4. Confirm analytics/measurement copy matches actual instrumentation.
+5. Inventory existing analytics/UTM coverage for the restructure itself: hero CTA clicks, claim-entry clicks, pricing-anchor visits, feature-detail clickthrough, and directory/storefront proof clicks where already measurable. If these are not measurable today, record a separate instrumentation follow-up rather than expanding this content migration into backend/analytics work.
 
 ### Slice 5 — navigation, SEO, and cleanup
 
 1. Update slab nav and footer/colophon links.
-2. Add unique metadata for each route.
-3. Update sitemap generation if static public routes are enumerated.
-4. Update Pinterest campaign destination for QR after compatibility is in place.
-5. Remove dead code and unused imports/data arrays from the old features monolith.
+2. Add unique metadata for each route. Child routes must override or intentionally inherit the existing `features/layout.tsx` metadata rather than accidentally sharing the same title/description.
+3. Review Open Graph/Twitter metadata for each new public route; do not reuse misleading feature imagery.
+4. Resolve keyword overlap with existing campaign pages such as `/solutions/google-visibility` through canonical internal linking and distinct page intent. Do not noindex or redirect campaign pages without a separate decision.
+5. Update sitemap generation if static public routes are enumerated; if no global sitemap exists, record that as a separate SEO gap rather than inventing one silently.
+6. Update Pinterest campaign destination for QR after compatibility is in place.
+7. Remove dead code and unused imports/data arrays from the old features monolith.
 
 ---
 
@@ -1204,37 +1263,62 @@ This slice is mechanical and should not be blocked on final narrative copy appro
 - `/features` no longer carries the full catalog-onboarding, commerce-mechanics, multi-location, and market-moat essays.
 - Every long-form section exists in exactly one canonical destination.
 - Cross-references are summaries with links, not duplicated full sections.
+- Transitional duplication required only for anchor compatibility is removed before completion.
+- Every card in the legacy `features` array has been handled according to §12.2 or explicitly documented as matrix-only/reference-only.
 - `/how-it-works` explains the whole model without becoming a pricing or matrix page.
 - `/directory/about` remains the provenance/trust document rather than absorbing platform-wide scope.
 
 ### 17.2 Narrative
 
 - A first-time visitor can repeat the model after reading the first screen or first system band.
+- The six-stage explanatory model clearly supports, rather than contradicts, the established three-beat promise in `docs/PLATFORM_COPY_PLATFORM.md`.
+- Merchant and shopper paths are distinguishable without forcing the shopper through merchant acquisition copy.
 - Feature depth is grouped under Found/Claimed/Connected/Visible/Chosen/Measured or a clearly labeled Scale surface.
 - Merchant-facing language leads; internal capability language is supporting detail.
 - No copy implies owner endorsement before claim.
+- Existing websites/hosted subdomains are treated as evidence or coexistence surfaces, not as proof that the merchant “does not need visibility infrastructure.”
 
 ### 17.3 Hallmark/Terrazzo fit
 
 - Pages use settled heroes, slab navigation/subnavigation, specification tables, square-corner panels, hard offsets, and colophon-style endings.
 - No structural gradients or generic rounded SaaS cards remain in migrated sections.
 - No more than two ink bands per page.
+- Labels are sentence case or lower case and untracked; no new tracked-caps eyebrows or inert chips are introduced.
+- Pages respect Hallmark section/word economy rather than recreating a long scroll in smaller pieces.
 - Real artifacts replace abstract feature illustrations wherever available.
+- Diagrams are semantically labeled as real-system diagrams and pass the Hallmark drawn-illustration gate.
+- Platform colors are reconciled into semantic tokens and checked for WCAG AA contrast in their actual roles; accent yellow is not used as a large low-contrast wash.
 
 ### 17.4 Truth and compatibility
 
 - `/features#pricing` works.
 - `/features#qr` works.
 - Tier names and prices match the fixture-driven display utilities.
-- No unsupported metrics, savings claims, exclusivity claims, or invented proof are introduced.
+- Trial, SKU-limit, read-only fallback, commerce-mode, payment, and chain-pricing copy has been checked against the implementing services/contract before approval.
+- UTM preservation and campaign attribution behavior do not regress.
+- Claim/add-business routing is intentional and does not send potentially seeded merchants to the wrong creation flow.
+- Measurement copy is supported by the attribution/reporting audit or weakened/removed.
+- No unsupported metrics, savings claims, exclusivity claims, compliance claims, or invented proof are introduced.
 - Existing campaign links do not regress.
 
 ### 17.5 SEO and accessibility
 
-- Each new route has a unique title and description.
+- Each new route has a unique title and description; child routes do not accidentally inherit duplicate `/features` metadata.
+- Open Graph/Twitter metadata is accurate for each public route.
+- Cannibalization/overlap with `/solutions/*` campaign pages is reviewed and internal linking intent is distinct.
 - Heading hierarchy is coherent (`h1` once per page, logical `h2`/`h3` ordering).
 - Subnav is keyboard accessible.
+- Hash targets are not obscured by sticky/slab navigation and hash navigation remains usable for keyboard/screen-reader users.
 - Tables are readable on mobile or have a responsive specification-card equivalent.
+- Screenshots and diagrams have meaningful text alternatives; essential content is not available only inside raster images.
+- Motion has reduced-motion fallbacks and content is visible without scripting.
+
+### 17.6 Performance and rendering
+
+- New marketing routes are server components by default, with client islands limited to actual interactivity.
+- Decorative animation dependencies are removed or reduced rather than copied into every child route.
+- Screenshot imagery is cropped, compressed, dimensioned, and loaded according to viewport priority; the hero LCP choice is deliberate.
+- No route regresses materially because full-page screenshots are used where focused crops would suffice.
 
 ---
 
@@ -1245,9 +1329,12 @@ Run the narrow checks first, then broader checks before merge/deploy:
 1. `pnpm checkweb`
 2. Relevant web tests, at minimum existing `FeaturesShowcase` tests and any new route/content tests:
    - `cd apps/web && npx vitest run src/components/FeaturesShowcase.test.ts`
-3. Hallmark render verification:
-   - `npx sloplint --render` or the current Hallmark verification command documented for the redesign workflow.
-4. Visual verification at desktop and mobile widths for:
+3. Capture before/after evidence with the Hallmark capture script where feasible:
+   - `node /c/Users/pauly/.agents/skills/hallmark/scripts/capture.mjs http://localhost:3000/<route> --out .hallmark/capture --name <route-name> --sizes desktop,phone`
+4. Hallmark render verification, using the actual skill script rather than assuming an `npx` binary:
+   - `node /c/Users/pauly/.agents/skills/hallmark/scripts/sloplint.mjs <target-files> --genre modern-minimal --render --scope page --url http://localhost:3000/<route>`
+   - Fix every FAIL; fix or explicitly waive every REFLEX. Copy findings remain notes until copy approval.
+5. Visual verification at minimum 390px mobile and 1440px desktop for:
    - `/`
    - `/how-it-works`
    - `/features`
@@ -1257,11 +1344,17 @@ Run the narrow checks first, then broader checks before merge/deploy:
    - `/features/commerce`
    - `/features/multi-location`
    - `/why-visibleshelf`
-5. Anchor verification:
+   Validate 320px for directory-critical or checkout-adjacent public flows if affected.
+6. Anchor verification:
    - `/features#pricing`
    - `/features#qr`
    - `/features/visibility#qr` after migration
-6. Before deploy, full build per project rules:
+   Include keyboard focus/scroll behavior and sticky-nav occlusion, not only visual scroll position.
+7. Wiring verification:
+   - compare the preflight link/anchor/UTM inventory against the final implementation;
+   - verify no route, form field, handler, test id, analytics event, or copy string changed unintentionally;
+   - verify metadata is unique and inherited only intentionally.
+8. Before deploy, full build per project rules:
    - `pnpm build`
 
 ---
@@ -1277,7 +1370,11 @@ This spec does not authorize:
 - removing `/directory/about`;
 - converting `/solutions/*` campaign pages into canonical feature pages;
 - inventing service-level promises such as concierge onboarding, done-for-you migration, or monthly reporting unless those services actually exist;
-- adding fake testimonials, ratings, or merchant counts.
+- adding fake testimonials, ratings, or merchant counts;
+- naming UENI or using third-party UENI screenshots in public marketing without a separate legal/brand decision;
+- using unclaimed merchants as implied case studies or endorsements;
+- shipping raw AI-generated raster art as final public evidence or system illustration;
+- changing analytics instrumentation, backend entitlement behavior, or measurement capabilities as part of this content restructure.
 
 ---
 
@@ -1294,14 +1391,23 @@ This spec does not authorize:
 | Campaign solution pages | Leave as campaign landers; cross-link only where useful |
 | Copy migration order | Extract verbatim first, then approved narrative rewrite |
 | Public model | Found → Claimed → Connected → Visible → Chosen → Measured |
+| Measurement depth | Embedded in relevant pages first; no standalone measurement route until the attribution/reporting audit |
+| Public chrome | One shared slab nav/colophon system; no forked hero navigation |
+| AI-assisted flows | Final assets are real-system diagrams rebuilt as SVG/HTML/CSS/vector, not raw AI raster art |
+| Audience handling | Merchant-primary narrative with an explicit shopper/directory path |
 
 ---
 
 ## 21. Open questions
 
 1. Should `/why-visibleshelf` appear in primary navigation immediately, or live in the footer/colophon until there is stronger proof content?
-2. Which real listing/storefront/product record should be the canonical closing artifact for each public page?
-3. Does measurement copy need to wait for a dedicated analytics attribution audit, or can current reporting surfaces support it accurately?
+2. Which real listing/storefront/product record should be the canonical closing artifact for each public page, and which artifacts require merchant approval?
+3. Does measurement copy need to wait for a dedicated analytics attribution audit, or can current reporting surfaces support it accurately enough for a future `/features/measurement` page?
 4. Should `/features/visibility` use one `#qr` section for both QR and flyer/offline entry, or should offline entry become a separate detail surface later?
+5. Which component owns the final shared public chrome after the active Hallmark homepage redesign lands: `PublicChromeHeader`, the hero's slab navigation, or a new shell?
+6. What exact CTA labels and routes win the claim/find/add-business audit, given the current drift between “Find your page,” “Claim your free listing,” `/directory`, and `/directory/add-business`?
+7. Which assisted onboarding or operator-support behaviors actually exist and can be referenced without inventing a UENI-style concierge promise?
+8. Should API/custom-integration and security/compliance capabilities remain matrix-only, or do they justify a future technical/trust surface?
+9. What analytics coverage already exists for evaluating the restructure itself, and should missing CTA/journey instrumentation become a separate implementation spec?
 
-These questions affect emphasis, not the core extraction map.
+These questions affect emphasis and implementation order, not the core extraction map.
