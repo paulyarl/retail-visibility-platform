@@ -46,9 +46,14 @@ class TenantInquiryEmailService {
         });
         return { success: false, error: 'no_recipient' };
       }
-      // Shadow mode — merchant is primary, platform rides as a visible CC.
-      // Fallback mode — platform is the only recipient.
-      const cc = routing.merchantTo && routing.platformCopy === 'shadow' ? platformTo : undefined;
+      // CC composition: member account emails always ride along (deliverability
+      // is where the signs of life are); in shadow mode the platform lane joins
+      // them visibly. Fallback mode — platform is the only recipient.
+      const ccList = [...routing.merchantCc];
+      if (routing.merchantTo && routing.platformCopy === 'shadow' && platformTo) {
+        ccList.push(platformTo);
+      }
+      const cc = ccList.length > 0 ? ccList : undefined;
       const fallback = !routing.merchantTo;
 
       const { emailService } = await import('../email-service');
@@ -70,7 +75,7 @@ class TenantInquiryEmailService {
         ? `<p style="margin: 0 0 16px; padding: 10px 14px; background: #fef3c7; border-radius: 6px; color: #92400e; font-size: 13px;">
              This inquiry could not reach the merchant (tenant ${this.escape(data.tenantId)}: ${this.escape(reasonList)}) — it reached the platform fallback instead.
            </p>`
-        : cc
+        : routing.platformCopy === 'shadow'
         ? `<p style="margin: 0 0 16px; padding: 10px 14px; background: #eff6ff; border-radius: 6px; color: #1e40af; font-size: 13px;">
              VisibleShelf support is copied on this inquiry and can assist if needed.
            </p>`
@@ -159,6 +164,7 @@ Inquiries inbox: ${inboxUrl}`;
    */
   private async resolveRouting(tenantId: string): Promise<{
     merchantTo: string | null;
+    merchantCc: string[];
     platformCopy: 'fallback' | 'shadow' | null;
     shadowReasons: string[];
   }> {
@@ -188,12 +194,10 @@ Inquiries inbox: ${inboxUrl}`;
     }
 
     if (tenant?.is_demo) {
-      return { merchantTo: null, platformCopy: 'fallback', shadowReasons: ['demo tenant — profile email suppressed'] };
+      return { merchantTo: null, merchantCc: [], platformCopy: 'fallback', shadowReasons: ['demo tenant — profile email suppressed'] };
     }
 
-    if (!profileEmail) {
-      return { merchantTo: null, platformCopy: 'fallback', shadowReasons: ['no contact email on file'] };
-    }
+
 
     const shadowReasons: string[] = [];
     const now = Date.now();
@@ -214,16 +218,24 @@ Inquiries inbox: ${inboxUrl}`;
     }
 
     // Last activity = most recent login of any user attached to the tenant.
-    // Never-logged-in is dormancy by definition.
+    // Never-logged-in is dormancy by definition. While here, collect the
+    // members' account emails — the people with actual signs of life ARE the
+    // deliverability, so notification recipients are the union of the static
+    // profile email and every member account address.
     const inactiveDays = parseInt(process.env.TENANT_SHADOW_INACTIVE_DAYS || '45', 10);
+    const memberEmails = new Set<string>();
     try {
       const memberships = await prisma.user_tenants.findMany({
         where: { tenant_id: tenantId },
-        select: { users: { select: { last_login: true } } },
+        select: { users: { select: { email: true, last_login: true } } },
       });
       const lastLogin = memberships
         .map((m) => m.users?.last_login ? new Date(m.users.last_login).getTime() : 0)
         .reduce((a, b) => Math.max(a, b), 0);
+      for (const m of memberships) {
+        const e = m.users?.email?.trim().toLowerCase();
+        if (e && e.includes('@')) memberEmails.add(e);
+      }
       if (!lastLogin) {
         shadowReasons.push('no user has ever logged in');
       } else if (now - lastLogin > inactiveDays * 86400000) {
@@ -233,8 +245,23 @@ Inquiries inbox: ${inboxUrl}`;
       shadowReasons.push('activity lookup failed — shadowing as a precaution');
     }
 
+    // Recipient union: profile email is primary when present (it's the
+    // merchant's chosen public contact); member account emails ride as CC so
+    // the notification reaches the people actually using the platform even
+    // when the profile address is dead. Dedupe the primary out of the CC set.
+    if (profileEmail) {
+      memberEmails.delete(profileEmail.trim().toLowerCase());
+    }
+    const merchantCc = [...memberEmails];
+    const merchantTo = profileEmail || merchantCc.shift() || null;
+
+    if (!merchantTo) {
+      return { merchantTo: null, merchantCc: [], platformCopy: 'fallback', shadowReasons: ['no contact email on file and no member accounts'] };
+    }
+
     return {
-      merchantTo: profileEmail,
+      merchantTo,
+      merchantCc,
       platformCopy: shadowReasons.length > 0 ? 'shadow' : null,
       shadowReasons,
     };
