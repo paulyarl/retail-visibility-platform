@@ -45,7 +45,7 @@ export default function CommerceFeaturePage() {
 
         <FeatureSubnav current="/features/commerce" />
 
-        <section className="border-b-2 border-neutral-900 bg-white min-h-[calc(100svh-7.5rem)] flex items-center py-12">
+        <section className="border-b-2 border-neutral-900 bg-white min-h-[calc(100svh-11rem)] flex items-center py-12">
           <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
             <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
               <div className="max-w-3xl">
