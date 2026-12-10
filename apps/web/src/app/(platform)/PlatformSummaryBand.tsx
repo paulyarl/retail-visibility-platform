@@ -27,12 +27,12 @@ export default function PlatformSummaryBand() {
         <h2 id="platform-summary-title" className="text-2xl sm:text-3xl md:text-4xl font-bold text-neutral-900 mb-3 sm:mb-4">
           Stocked shelves shouldn't be a secret
         </h2>
-        <p className="text-base sm:text-lg text-neutral-600 mb-4 sm:mb-5 leading-relaxed">
+        <p className="text-base sm:text-lg text-neutral-600 mb-4 sm:mb-5 leading-relaxed max-w-2xl mx-auto">
           Most nearby shoppers cannot see what is inside your store. VisibleShelf starts
           with a free listing built from public business information, so your business may
           already be in the directory.
         </p>
-        <p className="text-base sm:text-lg text-neutral-600 mb-6 sm:mb-8 leading-relaxed">
+        <p className="text-base sm:text-lg text-neutral-600 mb-6 sm:mb-8 leading-relaxed max-w-2xl mx-auto">
           Claim it, connect your inventory, from Clover POS to Google Search, Shopping, and
           Maps, and put your products
           on the map: on Google Maps, in the directory, and on your storefront, all pointing back

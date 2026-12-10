@@ -352,7 +352,7 @@ function TabsMode({ stages, className }: any) {
             <button
               key={stage.id}
               onClick={() => setActiveTab(index)}
-              className={`px-3 sm:px-4 py-2 rounded-lg font-medium text-xs sm:text-sm transition-colors ${
+              className={`inline-flex items-center justify-center gap-1.5 min-h-11 px-3 sm:px-4 py-2 rounded-lg font-medium text-xs sm:text-sm transition-colors [&_svg]:h-4 [&_svg]:w-4 ${
                 activeTab === index
                   ? 'bg-primary-600 text-white shadow-lg scale-105'
                   : 'bg-white text-neutral-700 hover:bg-neutral-100'
@@ -486,7 +486,7 @@ function GatewayStrip({ stage }: { stage?: any }) {
           &ldquo;
         </div>
         <div className="relative z-10 max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-200 text-neutral-700 border border-neutral-300 mb-2">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-neutral-200 text-neutral-700 border border-neutral-300 mb-2">
             Baseline — the retailer's dilemma
           </span>
           <p className="text-sm md:text-base text-neutral-600 font-medium italic leading-relaxed">
@@ -595,7 +595,7 @@ function TriadCard({ feature }: any) {
               {feature.badge}
             </span>
             {feature.isPrimary && (
-              <span className="text-[10px] font-semibold text-white/80">
+              <span className="text-[11px] font-semibold text-white/80">
                 Recommended
               </span>
             )}
@@ -610,7 +610,7 @@ function TriadCard({ feature }: any) {
         <p className="text-xs sm:text-sm text-white/90 mb-3">{feature.description}</p>
         {feature.upgradeTrigger && (
           <div className="mb-4 p-3 rounded-lg bg-white/10 border border-white/20">
-            <p className="text-[10px] font-semibold text-white/50 mb-1">Retailer Growth Mindset</p>
+            <p className="text-[11px] font-semibold text-white/50 mb-1">Retailer Growth Mindset</p>
             <p className="text-xs text-white font-medium italic leading-relaxed">&ldquo;{feature.upgradeTrigger}&rdquo;</p>
           </div>
         )}
@@ -667,7 +667,7 @@ function DetailedFeatureCard({ feature }: any) {
             </div>
           </div>
           {feature.nextEvolution && (
-            <span className="bg-white/10 px-2 py-1 rounded-lg text-[10px] sm:text-xs font-semibold text-white/90 border border-white/15">
+            <span className="bg-white/10 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold text-white/90 border border-white/15">
               Next Evolution: {feature.nextEvolution}
             </span>
           )}
@@ -717,7 +717,7 @@ function GridFeatureCard({ feature }: any) {
       <p className="text-xs text-neutral-500">{feature.price}</p>
       {feature.upgradeTrigger && (
         <div className="mt-4 p-3 rounded-lg bg-gray-50 border-l-2 border-primary-500 relative overflow-hidden">
-          <p className="text-[10px] font-bold text-gray-400 mb-0.5">Mindset Shift</p>
+          <p className="text-[11px] font-bold text-gray-400 mb-0.5">Mindset Shift</p>
           <p className="text-xs text-gray-600 font-medium italic leading-normal select-none">
             &ldquo;{feature.upgradeTrigger}&rdquo;
           </p>

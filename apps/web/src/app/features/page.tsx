@@ -224,8 +224,8 @@ export default function FeaturesPage() {
       } />
 
       {/* Hero Section */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <section className="py-20 min-h-[88svh] flex items-center bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center w-full">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -320,7 +320,7 @@ export default function FeaturesPage() {
       </section>
 
       {/* Surface picker — the shared tier showcase (peer-mode triad + growth ladder) */}
-      <section className="py-8 bg-white">
+      <section className="py-16 bg-white">
         <FeaturesShowcase mode="hybrid" />
       </section>
 

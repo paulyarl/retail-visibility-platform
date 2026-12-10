@@ -43,7 +43,7 @@ export function NarrativeSpineBand() {
             </li>
           ))}
         </ol>
-        <p className="text-base sm:text-lg text-neutral-600 leading-relaxed max-w-3xl">
+        <p className="text-base sm:text-lg text-neutral-600 leading-relaxed max-w-2xl">
           Your shelf already has a public trail. VisibleShelf assembles public
           business information into a listing you can claim. Verify the
           details, connect your catalog once, and choose where real products
