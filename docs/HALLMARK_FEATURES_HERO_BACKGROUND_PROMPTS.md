@@ -117,8 +117,11 @@ Final SVGs (author: operator, from the approved drafts) shipped to
 `apps/web/public/images/marketing/hero-art/` with `rx` corner radius stripped.
 Each hero mounts its variant as a right-edge, full-height, `hidden lg:block`
 `<img>` inside `data-artifact-slot="hero-<name>"`, `pointer-events-none`,
-`relative` copy container layered above. Effective ink is the SVG's own
-stroke-opacity (0.08–0.11), within the ≤ 12% contract. Alt text names each an
+`relative` copy container layered above. Effective ink: main heroes 0.18,
+commerce motif 0.13, why-visibleshelf tiered 0.08/0.15/0.18 — raised ~1.7×
+from the first pass (0.08–0.11) after the live render read too faint at 1.5px
+stroke weight. If it ever competes with copy, dial the opacity inside each SVG,
+not the markup. Alt text names each an
 illustrative flow per gate item 4. To swap in a real §4.7 artifact later,
 replace the `<img>` at the slot — no layout change needed.
 

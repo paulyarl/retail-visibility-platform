@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1200" viewBox="0 0 960 600" fill="none" role="img" aria-labelledby="title desc">
 <title id="title">Catalog feed convergence</title><desc id="desc">Register, document and barcode feeds converge into a unified product table.</desc>
-<g stroke="#171717" stroke-opacity=".11" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<g stroke="#171717" stroke-opacity=".18" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <!-- Unified product table; 24-unit interior inset -->
 <rect x="612" y="208" width="158" height="184"/>
 <path d="M636 232H746V368H636Z M636 254H746 M636 282H746 M636 310H746 M636 338H746 M666 232V368 M714 232V368"/>
