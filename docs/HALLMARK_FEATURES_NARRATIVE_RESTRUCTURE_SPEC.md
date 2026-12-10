@@ -78,6 +78,17 @@ The Hallmark implementation rule currently treats copy as verbatim-locked. This 
 
 Public narrative may explain what those capabilities mean, but must not duplicate or override machine truth. Prices and tier names must render through the existing tier pricing/display utilities, not hand-typed strings.
 
+Narrative and claims must also reconcile with the existing messaging canon:
+
+- `docs/PLATFORM_COPY_PLATFORM.md` — positioning, audience, three-beat promise, voice rules, claims ledger, and the “leave out / progressive disclosure” model.
+- `docs/PLATFORM_STRATEGY_V3.md` — canonical layer model and commercial strategy.
+- `docs/PLATFORM_ROOT_COPY_ALIGNMENT_SPEC.md` — prior public-copy alignment decisions and drift inventory.
+- `docs/LocalBiz/directory_presence_progressive_upgrade_spec.md` — seed → claim and Entry Presence triad behavior.
+
+If this spec appears to conflict with those documents, the conflict must be resolved explicitly rather than implemented silently. In particular, the six-stage model in this spec is explanatory architecture; it must not erase the already-established three-beat front promise.
+
+Trial mechanics, read-only fallback behavior, SKU limits, commerce modes, and payment claims require verification against the implementing services and entitlement resolver before copy approval. The presence of copy in the current `/features` page is not evidence that the underlying behavior is current.
+
 ### 2.4 Existing route compatibility
 
 Existing public references must continue to work:
@@ -128,6 +139,51 @@ Each surface should use the same order, at different depths:
 6. **Action** — the next contextually correct step.
 
 The current page often jumps from promise directly into depth. The missing middle is system and proof.
+
+### 3.3 Reconciliation with the established three-beat promise
+
+`docs/PLATFORM_COPY_PLATFORM.md` already defines a compact front-story in three beats. The six-stage model must sit underneath it, not compete with it:
+
+| Established front beat | Narrative stages |
+|---|---|
+| You're already halfway there | Found → Claimed |
+| Show up where shoppers look | Connected → Visible |
+| Turn discovery into sales | Chosen → Measured |
+
+The front page should still feel like one simple promise. The six-stage chain is the explanatory skeleton used by `/how-it-works`, `/features`, detail pages, diagrams, and state-aware flows. Do not paste all six labels onto every card or section.
+
+### 3.4 Audience and surface hierarchy
+
+The copy platform names two audiences: the local business owner is primary, and the shopper is secondary. The restructure must preserve that distinction:
+
+- merchant-facing surfaces sell the visibility system and the next correct action;
+- shopper-facing surfaces prove the directory by letting people browse;
+- a public listing can serve both, but its state and CTA must not confuse the two.
+
+The platform pivot also matters: VisibleShelf chose to **own the surface**, not merely resell someone else's distribution. Therefore the surface hierarchy is not flat:
+
+1. **Platform-owned proof and gateway:** the directory, public listings, platform storefronts.
+2. **Distributed external visibility:** Google Search, Shopping, Maps, Business Profile, and related surfaces.
+3. **Merchant-controlled addresses:** custom domains and merchant websites that can coexist with the platform.
+
+UENI-style coexistence does not contradict the own-the-surface pivot. The platform can respect an existing website while still insisting that the authoritative visibility layer should be structured, synchronized, and measurable rather than a static artifact.
+
+### 3.5 State-aware rendering beyond marketing pages
+
+The narrative should also render as state, not only as copy:
+
+| Visitor/context | Correct rendering |
+|---|---|
+| Unauthenticated first-time visitor | Compressed whole-model narrative and proof |
+| Shopper | Directory/products/storefront content, not capability marketing |
+| Unclaimed business page visitor | Found state, provenance, and claim/correction path |
+| Owner in claim flow | Found complete, Claimed current, Connected next |
+| Claimed tenant without catalog | Claimed complete, Connected current, Visible next |
+| Tenant with catalog | Connected complete, surface selection/current visibility state |
+| Tenant with commerce enabled | Chosen/measurement state and operational next actions |
+| Organization/chain operator | Scale state across locations |
+
+Authenticated dashboard and upgrade flows are outside this document's visual scope, but the same stage model should be reused there rather than inventing a separate progress language. This spec must not make the public homepage less useful for authenticated users; visitor narrative and tenant state need distinct slots.
 
 ---
 
@@ -231,7 +287,9 @@ Use real artifacts only when their state is represented honestly:
 
 - Prefer cropped product/UI evidence over full-browser chrome unless the browser context is essential.
 - Capture desktop and mobile variants only when layout meaningfully changes the evidence.
-- Compress images and provide meaningful `alt` text.
+- Redesign mockups and `.hallmark/after/*` captures are design evidence only. They must not be presented as live product proof unless the design is implemented, recaptured from the running product, and labeled accurately.
+- Compress images, set intrinsic dimensions, and provide meaningful `alt` text. Use lazy loading below the first viewport; if a hero artifact is the LCP candidate, prioritize it deliberately instead of applying one rule blindly.
+- Prefer `next/image` or an equivalent responsive image pipeline where it does not distort the artifact. Do not upload full-page screenshots when a focused crop proves the point better.
 - Store derivative marketing assets deliberately rather than ad hoc; a suitable target is `apps/web/public/images/marketing/evidence/`.
 - Maintain an evidence-artifact manifest near the narrative source, for example `apps/web/src/lib/marketing/evidence-artifacts.ts`, so captions, source URLs, state, and approval status stay attached to usage.
 - Treat screenshots as time-sensitive evidence. If the underlying UI or artifact changes materially, refresh or remove the image.
@@ -257,6 +315,8 @@ The best use is not decorative AI imagery. It is an AI-assisted, human-refined f
 #### Required posture
 
 Use **AI-assisted flow diagrams**, not raw AI-generated marketing art. AI may help storyboard or draft the composition, but final public assets should be rebuilt as clean SVG, HTML/CSS, or vector artwork in the Hallmark visual language.
+
+This distinction matters for the Hallmark imagery gate: a finished flow is acceptable only when it is a **diagram of a real system**, not a drawn picture of an object or scene. Mark it semantically as a diagram with an appropriate `role`, `aria-label`, or enclosing figure caption. Raw generated raster art is not a final asset class for these pages. If any generated raster placeholder is ever used, it must follow the platform redesign rule: approved provider/pipeline, no readable fake brand text, no evidence claims, and a labeled replacement slot.
 
 Final assets should therefore use:
 
@@ -348,6 +408,19 @@ The pricing section should be narrowed and made canonical at `/features#pricing`
 
 A future `/pricing` route can be considered after the information architecture stabilizes, but it is out of scope for this spec.
 
+### 5.4 Measurement route decision
+
+Do not create `/features/measurement` in the first slice. Measurement is a canonical narrative stage, but the public evidence for attribution and reporting needs a product audit before it can support a standalone page without overclaiming.
+
+Until that audit is complete:
+
+- measurement appears as a closing loop inside `/how-it-works`;
+- catalog, visibility, and commerce pages include only measurement claims they can substantiate;
+- the capability matrix remains the reference for currently exposed analytics capabilities;
+- the open question in §21 tracks whether a dedicated measurement surface should be added later.
+
+This is a deliberate truth-preserving asymmetry, not a missing chapter.
+
 ---
 
 ## 6. Canonical narrative copy proposal
@@ -360,12 +433,14 @@ The following copy is **approval-required** and should be treated as the canonic
 
 Supporting paragraph:
 
-> Your shelf already has a public trail. VisibleShelf assembles public business information into a listing you can claim. Verify the details, connect your catalog once, and choose where real products appear — in the directory, on Google, on a hosted storefront, or on your own address. When shoppers act, you can see what visibility is producing.
+> Your shelf already has a public trail. VisibleShelf assembles public business information into a listing you can claim. Verify the details, connect your catalog once, and choose where real products appear: in the directory, on Google, on a hosted storefront, or on your own address. When shoppers act, the visibility loop should help you understand what discovery is producing.
 
 ### 6.2 Canonical version for `/how-it-works`
 
 > **Local retail visibility starts before a merchant signs up.**  
-> VisibleShelf assembles what is publicly known about a business into a free listing. The owner can claim that listing, correct the record, and connect the real catalog. From there, the same product truth can appear in the directory, on Google surfaces, on a hosted storefront, or on the merchant's own address. Shopper discovery can become a call, visit, inquiry, reservation, purchase, or pickup — and the platform closes the loop by measuring what visibility produced.
+> VisibleShelf assembles what is publicly known about a business into a free listing. The owner can claim that listing, correct the record, and connect the real catalog. From there, the same product truth can appear in the directory, on Google surfaces, on a hosted storefront, or on the merchant's own address. Shopper discovery can become a call, visit, inquiry, reservation, purchase, or pickup. The loop is complete when the merchant can review what visibility produced.
+
+Before approval, these copy blocks must pass two reviews: the existing claims ledger in `docs/PLATFORM_COPY_PLATFORM.md` and the measurement/attribution audit identified in §21. If current instrumentation cannot support the measurement sentence, the sentence must be weakened or withheld rather than published optimistically.
 
 ### 6.3 Terminology rules
 
@@ -386,9 +461,10 @@ The Hallmark homepage anatomy is already defined as **Bento Grid · settled hero
 
 ### 7.1 Homepage order
 
-1. **Settled hero** — the compressed promise and primary actions:
-   - Find your page.
-   - See a live storefront.
+1. **Settled hero** — the compressed promise, one merchant-primary action, one proof action, and an audience door:
+   - merchant path: find or claim the business page;
+   - proof path: see a live storefront or browse real directory proof;
+   - shopper path: browse the directory.
 2. **Narrative spine band** — the six-stage model in one compact specification rail.
 3. **Problem/context tile** — stocked shelves are invisible when product truth is not structured or distributed.
 4. **Live directory proof tile** — real listings, real count, map/place entry.
@@ -400,6 +476,8 @@ The Hallmark homepage anatomy is already defined as **Bento Grid · settled hero
 10. **Terminal artifact** — per the approved Hallmark swap, end with a real listing/storefront record rather than a code sample.
 11. **Colophon footer** — navigation, provenance/trust links, legal/support.
 
+These are bento slots, not eleven independent marketing sections. The implementation should still respect Hallmark's page-level economy: one idea per screen, minimal copy, and no repeated section chrome around every tile.
+
 ### 7.2 Homepage rule
 
 The homepage should not attempt to explain every feature. Its job is to make the model legible in under a minute and route the visitor to the correct depth surface:
@@ -408,7 +486,20 @@ The homepage should not attempt to explain every feature. Its job is to make the
 - merchant wants proof → `/directory` or `/why-visibleshelf`;
 - merchant wants capability detail → `/features` chapter cards;
 - merchant wants cost/packaging → `/features#pricing`;
-- merchant may already be listed → `/directory` / claim path.
+- merchant may already be listed → `/directory` search or the canonical claim entry;
+- shopper wants to browse → `/directory`.
+
+### 7.3 Homepage state and CTA constraints
+
+The current homepage is not purely a marketing page: `PlatformHomeClient` also renders authenticated dashboard states. This spec applies the full bento narrative primarily to the unauthenticated/public state. Authenticated users should receive the state-aware progress rendering described in §3.5 rather than a repeated acquisition pitch.
+
+CTA language and routing need an explicit implementation decision because existing copy and wiring already drift:
+
+- current hero copy uses **Find your page** while the copy platform describes **Claim your free listing**;
+- several existing CTAs use `/directory/add-business`, which may be wrong for a business that already has a seed because it can frame addition rather than claim;
+- signup links currently use `withUTM('/auth/signup')` in the features page and must preserve UTM behavior if migrated.
+
+The restructure must not casually normalize all CTAs to `/directory/add-business`. The correct implementation is a CTA-routing audit first, then one canonical action map. Exact labels remain copy-locked until approved.
 
 ---
 
@@ -423,7 +514,7 @@ Canonical public explanation of the system. This page answers:
 ### 8.2 Section order
 
 1. **Settled hero**
-   - Stage chip: `SYSTEM`
+   - Stage label integrated into the heading or specification row: `System`
    - Headline proposal: **Found. Claimed. Connected. Visible. Chosen.**
    - Subcopy: canonical copy from §6.2.
    - CTAs: **Find your page** and **Browse the directory**.
@@ -544,7 +635,14 @@ It should help a merchant answer:
 
 ### 9.3 Content budget
 
-The finished `/features` hub should have no more than eight primary sections plus CTA. It should not contain the full long-form versions of:
+The finished `/features` hub should target the Hallmark economy of roughly six to nine major sections **including hero and footer**, not eight marketing sections plus additional chrome. Some of the ordered items in §9.2 should therefore be combined rather than rendered as separate full-width sections:
+
+- narrative spine + capability chapters may be one bento/system section;
+- surface picker + pricing may share one decision section;
+- growth journey + CTA may close the page together;
+- capability matrix may be a specification-table section rather than a large marketing block.
+
+The hub should not contain the full long-form versions of:
 
 - catalog onboarding comparisons;
 - commitment-commerce mechanics;
@@ -561,7 +659,7 @@ Those move to detail pages.
 All feature detail pages should share one Hallmark-compatible template:
 
 1. slab breadcrumb/subnav;
-2. stage chip (`CONNECTED`, `VISIBLE`, `CHOSEN`, or `SCALE`);
+2. sentence-case stage label (`Connected`, `Visible`, `Chosen`, or `Scale`) integrated into the heading or metadata row, never a tracked-caps eyebrow;
 3. settled hero with merchant outcome;
 4. proof artifact or before/after contrast;
 5. concise “how it works” sequence;
@@ -569,6 +667,8 @@ All feature detail pages should share one Hallmark-compatible template:
 7. fit/prerequisites;
 8. related surfaces;
 9. contextual CTA.
+
+These are template slots, not nine mandatory full-width sections. Compact pages should merge them: subnav and stage metadata can live with the hero; proof can be part of the hero composition; fit/prerequisites can be rows in the specification table; related surfaces and CTA can close together. A detail page should normally land near five to seven major sections including footer.
 
 No detail page should be a miniature version of the old monolith.
 
@@ -828,6 +928,50 @@ The following table is the authoritative breakup map for the existing monolith. 
 | Payment path choice, ~2927–3110 | `/features/commerce` | Move |
 | Final CTA, ~3111–3138 | Shared page-ending CTA pattern | Adapt per page |
 
+“Compress” in this table is a target-state instruction. During slice 1 the copy is extracted verbatim; compression and rewriting happen only after the narrative copy is approved.
+
+### 12.1 Data/constants extraction
+
+The monolith also contains data and helper definitions before the rendered sections. These are easy to miss because they are not visible section boundaries:
+
+| Source | Destination / treatment |
+|---|---|
+| `CheckMark`, `CrossMark`, `StarMark`, lines ~17–41 | Extract only if still needed after composition; do not copy one-off icon helpers into every new page |
+| `featureCategories`, lines ~43–76 | Do not preserve as the target taxonomy. Its categories predate the narrative model and should be replaced by the capability chapters |
+| `features`, lines ~77–474 | Decompose according to §12.2; every claim requires review before reuse |
+| `money` and bespoke `tiers`, lines ~475–645 | Keep only as temporary verbatim extraction under `/features#pricing` if needed. Target state is consolidation into fixture-driven pricing/`FeaturesShowcase`; audit hardcoded limits, badges, tier names, trial copy, and exclusion lists before reuse |
+| Rendered feature grid, lines ~1428–1474 | Do not recreate as one undifferentiated grid; it is only the renderer for the decomposed `features` data |
+
+### 12.2 Feature-card assignment map
+
+The existing `features` array must not be copied wholesale into a new grid. Assign each card as follows:
+
+| Existing card | Canonical destination | Treatment |
+|---|---|---|
+| Clover POS Integration & Real-Time Sync | `/features/catalog` | Detail content |
+| Real-Time Inventory Management | `/features/catalog` | Detail content |
+| SKU Scanning + Inventory Intelligence | `/features/catalog` | Detail content |
+| Quick Start Wizard | `/features/catalog` | Detail content |
+| Smart Product Categories | `/features/catalog` | Detail/specification content |
+| Photo Management & Cloud Storage | `/features/catalog` | Treat media as part of product truth; `/features/storefront` may cross-link display behavior |
+| Full Google Business Profile Integration | `/features/visibility` | Detail content |
+| Google Search & Shopping Optimization | `/features/visibility` | Detail content |
+| Google Maps & SWIS | `/features/visibility` | Detail content; lead with merchant-facing Google language |
+| Platform Directory & Discovery | `/features/visibility` | Detail content with live directory proof |
+| QR Code Marketing & Sharing | `/features/visibility#qr` | Detail content and legacy anchor target |
+| Smart Business Hours | `/features/visibility` | Treat as business truth affecting surface accuracy |
+| Branded Public Storefront | `/features/storefront` | Detail content |
+| Add to Cart & Checkout Flow | `/features/commerce` | Detail content |
+| Commitment Commerce - Holding Deposits | `/features/commerce` | Detail content |
+| Click & Collect / BOPIS | `/features/commerce` | Detail content |
+| Full Online Payment Collection | `/features/commerce` | Detail content |
+| Multi-Location Management | `/features/multi-location` | Detail content |
+| Analytics & Conversion Reporting | Measured panels across catalog/visibility/commerce | No standalone page until the measurement audit; do not overclaim |
+| API Access & Custom Integrations | Capability matrix/reference initially | Do not force into a merchant-outcome chapter; consider a future integrations/technical surface only if demand justifies it |
+| Enterprise Security & Compliance | Capability matrix/legal/trust reference only after factual review | Do not invent certifications or compliance claims |
+
+This assignment preserves the decomposition principle without pretending every technical capability deserves its own marketing page.
+
 ---
 
 ## 13. Navigation and footer fit
@@ -873,6 +1017,39 @@ The colophon footer should expose the narrative architecture rather than only �
 
 Avoid overwhelming the footer; group these under Product/Platform rather than printing every link at equal visual weight.
 
+### 13.4 Public chrome ownership
+
+The redesign must not end with two competing navigation systems. Today `LandingHero` carries its own overlay navigation while public marketing pages such as `/features` use `PublicChromeHeader` and `PublicFooter`. Before implementation, the preflight must identify which component owns the slab nav and colophon footer in the Hallmark baseline.
+
+Target state:
+
+- one shared public chrome system across `/`, `/how-it-works`, `/features`, feature detail pages, `/why-visibleshelf`, and related marketing routes;
+- no duplicated logo/nav row below or inside the hero;
+- hero content may visually integrate with the shared slab nav, but must not fork its link structure;
+- footer/colophon ownership remains shared rather than recreated per page.
+
+This is a structural chrome decision and requires the file-level plan demanded by the Hallmark platform workflow.
+
+### 13.5 CTA routing audit
+
+Before copy or wiring changes, inventory every public CTA currently rendered by `/`, `/features`, `FeaturesShowcase`, `PublicFooter`, and `LandingHero`. The routing audit must distinguish at least:
+
+| Intent | Correct destination pattern | Notes |
+|---|---|---|
+| Find an existing business | `/directory` search/browse or canonical claim discovery path | Do not send every merchant to add-business if they may already be seeded |
+| Claim an existing listing | the canonical claim entry for the listing/state | Tokenized claim routes remain separate |
+| Add a business not present | `/directory/add-business` | This is not a universal claim CTA |
+| Browse as shopper | `/directory` | Do not mix shopper proof with merchant signup pressure |
+| See proof | approved live storefront or public listing artifact | `tenant/tid-25we5qgj` is a temporary demo artifact unless confirmed as canonical |
+| Start signup/trial | `withUTM('/auth/signup')` or the existing UTM-preserving equivalent | Preserve campaign attribution behavior |
+| Compare cost/packaging | `/features#pricing` | Preserve existing anchor behavior |
+
+Exact labels remain copy-locked until the narrative copy is approved, but routing ambiguity must be resolved deliberately rather than inherited accidentally.
+
+### 13.6 Existing “How it works” link drift
+
+The current hero discoverability link labeled “How it works” points to `/directory/about`. Once `/how-it-works` exists, that label should normally point to the platform-level page, while `/directory/about` remains linked as the provenance/trust document. Because this is both a wiring and copy-surface change, it must be listed explicitly in the implementation handoff.
+
 ---
 
 ## 14. Anchor and campaign compatibility
@@ -881,6 +1058,8 @@ Avoid overwhelming the footer; group these under Product/Platform rather than pr
 
 - `/features#pricing` must continue to resolve to the pricing section.
 - `/features#qr` must continue to resolve to meaningful QR content.
+- Anchor targets need `scroll-margin-top` or equivalent spacing so slab/sticky navigation does not cover the target.
+- Hash navigation should move focus appropriately or otherwise remain keyboard/screen-reader usable; visual scrolling alone is not sufficient.
 
 ### 14.2 QR compatibility plan
 
@@ -930,8 +1109,40 @@ Do not build a large abstraction before the first two pages need it. Extract sha
 
 - `FeaturesShowcase` — canonical tier/surface ladder behavior where appropriate.
 - `StorefrontDemoPanel` — real three-address proof.
-- `CapabilityMatrix` or the existing shared capability-matrix component — retain as reference infrastructure.
+- `CapabilityComparisonMatrix` (`apps/web/src/components/subscription/CapabilityComparisonMatrix`) — retain as reference infrastructure.
 - `ChainPropagationCallout` — move to multi-location detail context.
+
+### 15.4 Rendering and motion architecture
+
+The current `apps/web/src/app/features/page.tsx` is a client component and pulls large presentation dependencies into the whole page, including `framer-motion` and Mantine controls. The restructure should not copy that architecture into seven new routes.
+
+Target architecture:
+
+- route pages are server components by default;
+- metadata lives in server route files or layouts;
+- interactive pieces become narrow client islands only where required (`FeaturesShowcase`, matrix filtering, UTM-preserving CTA links, tabs, or existing interactive controls);
+- decorative `framer-motion` reveal behavior is removed or reduced to state-driven motion consistent with the Hallmark motion rules;
+- Mantine is not introduced into new marketing routes merely because the legacy monolith used it;
+- UTM behavior is preserved deliberately. If `useUTM` requires a client boundary, isolate that boundary around the CTA rather than making the entire page client-side.
+
+### 15.5 Expected file-impact map
+
+Exact ownership must be confirmed during preflight because the Hallmark redesign may already be changing public chrome. The expected impact map is:
+
+| Action | Files/routes |
+|---|---|
+| Create canonical system page | `apps/web/src/app/how-it-works/page.tsx` |
+| Create feature detail routes | `apps/web/src/app/features/catalog/page.tsx`, `.../visibility/page.tsx`, `.../storefront/page.tsx`, `.../commerce/page.tsx`, `.../multi-location/page.tsx` |
+| Create positioning page | `apps/web/src/app/why-visibleshelf/page.tsx` |
+| Recompose hub | `apps/web/src/app/features/page.tsx` |
+| Correct metadata inheritance | `apps/web/src/app/features/layout.tsx` plus child-route metadata |
+| Add narrative/evidence source | `apps/web/src/lib/marketing/visibility-model.ts`, optionally `evidence-artifacts.ts` |
+| Add shared marketing primitives | `apps/web/src/components/marketing/*` or an existing nearby component home, only when duplication justifies extraction |
+| Update navigation/chrome | `PublicChromeHeader`, `PublicFooter`, `LandingHero`, or their redesigned Hallmark replacements |
+| Update campaign target after compatibility | `apps/web/src/lib/pinterest/pinCampaigns.ts` |
+| Add/update tests | route/content tests plus existing `FeaturesShowcase` tests where behavior changes |
+
+No route removal, file deletion, or component-tree replacement is authorized by this table alone. The Hallmark workflow still requires an approved file-level plan before those operations.
 
 ---
 
