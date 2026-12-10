@@ -50,3 +50,27 @@ export function buildDirectoryNav(
   }
   return items;
 }
+
+const PLACE_SUB_PAGES: { key: string; suffix: string }[] = [
+  { key: 'about', suffix: '/about' },
+  { key: 'photos', suffix: '/photos' },
+];
+
+/**
+ * Place nav — slug-relative paths under /place/{slug}. Place piggybacks the
+ * directory-entry sections row but has no reviews page.
+ */
+export function buildPlaceNav(
+  stored: SectionsConfig | null | undefined,
+  slug: string,
+): { label: string; href: string }[] {
+  const entryCfg = mergeWithDefaults('place', 'entry', stored?.entry);
+  const items = [{ label: entryCfg.label || 'Listing', href: `/place/${slug}` }];
+  for (const page of PLACE_SUB_PAGES) {
+    const cfg = mergeWithDefaults('place', page.key, stored?.[page.key]);
+    if (cfg.enabled) {
+      items.push({ label: cfg.label || page.key, href: `/place/${slug}${page.suffix}` });
+    }
+  }
+  return items;
+}

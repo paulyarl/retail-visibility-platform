@@ -66,25 +66,40 @@ export const ENTRY_ZONE_SIDEBAR = ['contact', 'hours', 'attributes', 'map', 'inq
 export const ENTRY_ZONE_HERO = ['entry-header'];
 
 export interface EntryZoneSpec {
+  hero?: string[];
   top?: string[];
   sidebar?: string[];
+  /** Explicit main-column keys; when omitted, main receives all unassigned keys. */
+  main?: string[];
+  /** Full-width sections rendered between the grid and trailing strips. */
+  full?: string[];
   trailing?: string[];
-  hero?: string[];
+  /** Where enabled keys not claimed by an explicit list land (default 'main'). */
+  rest?: 'main' | 'full';
 }
 
 export function partitionEntrySections(sections: SectionInstance[], spec: EntryZoneSpec = {}) {
   const enabled = sections.filter((s) => s.enabled !== false);
+  const hero = spec.hero ?? [];
   const top = spec.top ?? ENTRY_ZONE_TOP;
   const sidebar = spec.sidebar ?? [];
   const trailing = spec.trailing ?? ENTRY_ZONE_TRAILING;
-  const hero = spec.hero ?? [];
-  const assigned = new Set([...top, ...sidebar, ...trailing, ...hero]);
+  const full = spec.full ?? [];
+  const restZone = spec.rest ?? 'main';
+
+  const explicitlyAssigned = new Set([...hero, ...top, ...sidebar, ...trailing, ...full, ...(spec.main ?? [])]);
+  const restKeys = enabled.filter((s) => !explicitlyAssigned.has(s.key)).map((s) => s.key);
+  const mainKeys = spec.main ?? (restZone === 'main' ? restKeys : []);
+  const fullKeys = [...full, ...(restZone === 'full' ? restKeys : [])];
+
+  const pick = (keys: string[]) => enabled.filter((s) => keys.includes(s.key));
   return {
-    hero: enabled.filter((s) => hero.includes(s.key)),
-    top: enabled.filter((s) => top.includes(s.key)),
-    sidebar: enabled.filter((s) => sidebar.includes(s.key)),
-    main: enabled.filter((s) => !assigned.has(s.key)),
-    trailing: enabled.filter((s) => trailing.includes(s.key)),
+    hero: pick(hero),
+    top: pick(top),
+    sidebar: pick(sidebar),
+    main: pick(mainKeys),
+    full: pick(fullKeys),
+    trailing: pick(trailing),
   };
 }
 

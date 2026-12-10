@@ -119,6 +119,61 @@ export const DEFAULT_PAGE_CONFIGS: Record<SurfaceKey, Record<string, PageConfig>
       ],
     },
   },
+
+  // Place surface — unclaimed directory seeds (`/place/{slug}`), editorial-only.
+  // Piggybacks the directory-entry `sections` row; seeds always read defaults.
+  place: {
+    entry: {
+      enabled: true,
+      label: 'Listing',
+      sections: [
+        { key: 'place-header' },
+        { key: 'coupons' },
+        { key: 'flyer' },
+        { key: 'unclaimed-banner' },
+        { key: 'gallery' },
+        { key: 'map' },
+        { key: 'contact' },
+        { key: 'market-intel-square' },
+        { key: 'hours' },
+        { key: 'attributes' },
+        { key: 'provenance' },
+        { key: 'shelf-slots' },
+        { key: 'market-intel' },
+        { key: 'claim-inquiry' },
+        { key: 'gbp-reviews' },
+        { key: 'curated-reviews' },
+        { key: 'gbp-posts' },
+        { key: 'gbp-photos' },
+        { key: 'browse-places' },
+        { key: 'chain-locations' },
+        { key: 'related-stores' },
+        { key: 'last-viewed' },
+        { key: 'suggest-add' },
+      ],
+    },
+    about: {
+      enabled: true,
+      label: 'About',
+      sections: [
+        { key: 'place-header' },
+        { key: 'provenance' },
+        { key: 'shelf-slots' },
+        { key: 'market-intel' },
+        { key: 'claim-inquiry' },
+        { key: 'browse-places' },
+      ],
+    },
+    photos: {
+      enabled: true,
+      label: 'Photos',
+      sections: [
+        { key: 'place-header' },
+        { key: 'gallery' },
+        { key: 'gbp-photos' },
+      ],
+    },
+  },
   place: {},
 };
 

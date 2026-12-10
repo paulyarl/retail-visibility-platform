@@ -165,10 +165,37 @@ export const DIRECTORY_SECTION_META: Record<string, SectionMeta> = {
   'last-viewed': { key: 'last-viewed', surface: 'directory', label: 'Recently Viewed', description: 'Visitor recently-viewed items.', pages: ['entry'] },
 };
 
+// ---- place surface (P6) — unclaimed seeds, editorial-only; not merchant-editable ----
+export const PLACE_SECTION_META: Record<string, SectionMeta> = {
+  'place-header': { key: 'place-header', surface: 'place', label: 'Place Header', description: 'Business name, category, claim CTA and hours badge.', pages: ['entry', 'about', 'photos'], editableFields: [{ key: 'heading', label: 'Heading', type: 'text' }] },
+  coupons: { key: 'coupons', surface: 'place', label: 'Coupon Spotlight', description: 'Active coupon banner.', pages: ['entry'] },
+  flyer: { key: 'flyer', surface: 'place', label: 'Flyer', description: 'Promotional flyer strip.', pages: ['entry'] },
+  'unclaimed-banner': { key: 'unclaimed-banner', surface: 'place', label: 'Unclaimed Banner', description: 'Banner prompting the owner to claim the listing.', pages: ['entry'] },
+  gallery: { key: 'gallery', surface: 'place', label: 'Photo Gallery', description: 'Operator-authored store photos.', pages: ['entry', 'photos'], editableFields: [{ key: 'heading', label: 'Heading', type: 'text' }] },
+  map: { key: 'map', surface: 'place', label: 'Map', description: 'Location map embed.', pages: ['entry'] },
+  contact: { key: 'contact', surface: 'place', label: 'Contact', description: 'NAP contact info.', pages: ['entry', 'about'] },
+  'market-intel-square': { key: 'market-intel-square', surface: 'place', label: 'Sponsored Slot', description: 'Square market-intel sponsored slot.', pages: ['entry'] },
+  hours: { key: 'hours', surface: 'place', label: 'Business Hours', description: 'Collapsible weekly hours.', pages: ['entry', 'about'] },
+  attributes: { key: 'attributes', surface: 'place', label: 'Key Facts', description: 'Reported attributes with claim correction hook.', pages: ['entry', 'about'] },
+  provenance: { key: 'provenance', surface: 'place', label: 'About This Listing', description: 'Provenance callout — narrative source + claim CTA + QR.', pages: ['entry', 'about'], editableFields: [{ key: 'heading', label: 'Heading', type: 'text' }] },
+  'shelf-slots': { key: 'shelf-slots', surface: 'place', label: 'Shelf Slots Teaser', description: 'Five-item product-slot claim teaser.', pages: ['entry', 'about'] },
+  'market-intel': { key: 'market-intel', surface: 'place', label: 'Market Intel Panel', description: 'How-we-found market intelligence panel.', pages: ['entry', 'about'] },
+  'claim-inquiry': { key: 'claim-inquiry', surface: 'place', label: 'Claim Inquiry', description: 'Anonymous claim-request form when no claim token exists.', pages: ['entry', 'about'] },
+  'gbp-reviews': { key: 'gbp-reviews', surface: 'place', label: 'GBP Reviews', description: 'Google Business Profile reviews.', pages: ['entry'] },
+  'curated-reviews': { key: 'curated-reviews', surface: 'place', label: 'Curated Reviews', description: 'Platform-curated public reviews.', pages: ['entry'] },
+  'gbp-posts': { key: 'gbp-posts', surface: 'place', label: 'GBP Posts', description: 'Google Business Profile posts.', pages: ['entry'] },
+  'gbp-photos': { key: 'gbp-photos', surface: 'place', label: 'GBP Photos', description: 'Google Business Profile photo gallery.', pages: ['entry', 'photos'] },
+  'browse-places': { key: 'browse-places', surface: 'place', label: 'Browse Places', description: 'Category/city/shelf browse chips.', pages: ['entry', 'about'] },
+  'chain-locations': { key: 'chain-locations', surface: 'place', label: 'Other Locations', description: 'Sibling chain locations strip.', pages: ['entry'] },
+  'related-stores': { key: 'related-stores', surface: 'place', label: 'Similar Places', description: 'Related place recommendations.', pages: ['entry'] },
+  'last-viewed': { key: 'last-viewed', surface: 'place', label: 'Recently Viewed', description: 'Visitor recently-viewed items.', pages: ['entry'] },
+  'suggest-add': { key: 'suggest-add', surface: 'place', label: 'Add/Suggest Business', description: 'Add-a-business and suggest-a-business CTAs.', pages: ['entry'] },
+};
+
 export const SECTION_META: Record<SurfaceKey, Record<string, SectionMeta>> = {
   storefront: STOREFRONT_SECTION_META,
   directory: DIRECTORY_SECTION_META,
-  place: {},
+  place: PLACE_SECTION_META,
 };
 
 export const STOREFRONT_EDITABLE_PAGES: { key: PageKey; label: string; anchor?: boolean }[] = [
