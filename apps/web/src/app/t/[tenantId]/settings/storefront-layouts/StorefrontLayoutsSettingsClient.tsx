@@ -77,15 +77,6 @@ export default function StorefrontLayoutsSettingsClient({ tenantId }: Storefront
     }
   };
 
-  if (loading) {
-    return (
-      <div className="space-y-6">
-        <div className="h-8 w-48 animate-pulse bg-neutral-200 rounded" />
-        <div className="h-64 animate-pulse bg-neutral-100 rounded-lg" />
-      </div>
-    );
-  }
-
   const tierState = layoutsCapability;
   const isTierEnabled = tierState?.enabled ?? false;
 
@@ -134,6 +125,15 @@ export default function StorefrontLayoutsSettingsClient({ tenantId }: Storefront
   const tierCanUseClassic = tierState?.canUseLayoutClassic ?? false;
   const tierCanUseEditorial = tierState?.canUseLayoutEditorial ?? false;
   const tierCanUseImmersive = tierState?.canUseLayoutImmersive ?? false;
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div className="h-8 w-48 animate-pulse bg-neutral-200 rounded" />
+        <div className="h-64 animate-pulse bg-neutral-100 rounded-lg" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
