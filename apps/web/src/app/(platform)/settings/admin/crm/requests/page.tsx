@@ -190,7 +190,7 @@ export default function CrmRequestsHubPage() {
                 </span>
               </div>
               <Link
-                href={r.type === 'ticket' ? `/settings/admin/crm/tickets/${r.id}` : r.tenant_id ? `/settings/admin/crm/tenants/${r.tenant_id}` : `/settings/admin/crm/projects`}
+                href={r.type === 'ticket' ? `/settings/admin/crm/tickets/${r.id}` : r.type === 'inquiry' ? `/settings/admin/crm/inquiries/${r.id}` : r.tenant_id ? `/settings/admin/crm/tenants/${r.tenant_id}` : `/settings/admin/crm/projects`}
                 className="text-xs text-amber-600 hover:text-amber-700 dark:text-amber-400"
                 onClick={(e) => e.stopPropagation()}
               >

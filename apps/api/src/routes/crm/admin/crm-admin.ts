@@ -529,6 +529,20 @@ router.post('/tenants/:tenantId/inquiries', async (req: Request, res: Response) 
   }
 });
 
+// GET /api/admin/crm/inquiries/:inquiryId — single inquiry with full body.
+// The admin detail view depends on this: without it operators can see that a
+// tenant inquiry exists but never what it says.
+router.get('/inquiries/:inquiryId', async (req: Request, res: Response) => {
+  try {
+    const inquiry = await inquiryService.getById(req.params.inquiryId);
+    if (!inquiry) return res.status(404).json({ error: 'not_found', message: 'Inquiry not found' });
+    res.json({ success: true, data: inquiry });
+  } catch (error) {
+    logger.error('[CRM Admin] Error fetching inquiry:', req.ctx, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ error: 'internal_error', message: 'Failed to fetch inquiry' });
+  }
+});
+
 // PUT /api/admin/crm/inquiries/:inquiryId
 router.put('/inquiries/:inquiryId', async (req: Request, res: Response) => {
   try {

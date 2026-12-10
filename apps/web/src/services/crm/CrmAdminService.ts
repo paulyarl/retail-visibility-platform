@@ -364,6 +364,13 @@ class CrmAdminService extends AdminApiSingleton {
     return this.unwrap<CrmInquiry>(result);
   }
 
+  async getInquiry(inquiryId: string): Promise<CrmInquiry> {
+    const result = await this.makeDefaultRequest<CrmInquiry>(
+      `/api/admin/crm/inquiries/${inquiryId}`
+    );
+    return this.unwrap<CrmInquiry>(result);
+  }
+
   async updateInquiry(inquiryId: string, data: UpdateInquiryInput): Promise<CrmInquiry> {
     const result = await this.makeDefaultRequest<CrmInquiry>(
       `/api/admin/crm/inquiries/${inquiryId}`,
