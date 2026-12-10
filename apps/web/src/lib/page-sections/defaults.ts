@@ -7,6 +7,29 @@ import type { PageConfig, SectionInstance, SectionsConfig, SurfaceKey } from './
 
 export const DEFAULT_PAGE_CONFIGS: Record<SurfaceKey, Record<string, PageConfig>> = {
   storefront: {
+    // Order mirrors the historical StorefrontClientWrapper render sequence so
+    // home renders identically with or without a stored config.
+    home: {
+      enabled: true,
+      label: 'Storefront',
+      sections: [
+        { key: 'about-strip' },
+        { key: 'coupons' },
+        { key: 'products' },
+        { key: 'services' },
+        { key: 'digital' },
+        { key: 'hybrid' },
+        { key: 'social-proof' },
+        { key: 'store-info' },
+        { key: 'catalog-sidebar' },
+        { key: 'faq' },
+        { key: 'inquiry' },
+        { key: 'reviews' },
+        { key: 'curated-reviews' },
+        { key: 'recommendations' },
+        { key: 'last-viewed' },
+      ],
+    },
     about: {
       label: 'About Us',
       sections: [

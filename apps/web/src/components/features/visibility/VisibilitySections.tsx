@@ -20,7 +20,7 @@ export default function VisibilitySections() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Google Integration */}
-          <div className="bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-200 rounded-lg p-6">
+          <div className="bg-neutral-50 border-2 border-neutral-900 p-6">
             <div className="text-4xl mb-3"></div>
             <h3 className="text-lg font-bold text-neutral-900 mb-2">Google Integration Suite</h3>
             <ul className="space-y-1 text-sm text-neutral-700">
@@ -35,7 +35,7 @@ export default function VisibilitySections() {
           </div>
 
           {/* QR Marketing */}
-          <div id="qr" className="bg-gradient-to-br from-purple-50 to-purple-100 border-2 border-purple-200 rounded-lg p-6">
+          <div id="qr" className="bg-neutral-50 border-2 border-neutral-900 p-6">
             <div className="text-4xl mb-3"></div>
             <h3 className="text-lg font-bold text-neutral-900 mb-2">QR Code Marketing</h3>
             <ul className="space-y-1 text-sm text-neutral-700">
@@ -50,7 +50,7 @@ export default function VisibilitySections() {
           </div>
 
           {/* Analytics */}
-          <div className="bg-gradient-to-br from-amber-50 to-amber-100 border-2 border-amber-200 rounded-lg p-6">
+          <div className="bg-neutral-50 border-2 border-neutral-900 p-6">
             <div className="text-4xl mb-3"></div>
             <h3 className="text-lg font-bold text-neutral-900 mb-2">Performance Analytics</h3>
             <ul className="space-y-1 text-sm text-neutral-700">

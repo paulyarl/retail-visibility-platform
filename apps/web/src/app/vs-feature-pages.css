@@ -1,0 +1,51 @@
+/* Hallmark · feature-detail-pages · redesign: slice-1-extraction-composition · genre: modern-minimal · theme: Terrazzo platform-adapted · copy: verbatim · v2.0.0 */
+/* Critique: catalog, visibility, storefront, multi-location and why detail pages reuse the commerce pilot's ruled ink surfaces, hard paper offsets and verbatim extracted copy; composition converts legacy gradient cards to square ink panels without rewriting merchant-facing wording, which stays locked until the Slice 3 copy-approval matrix. */
+/* Hallmark · dismissed 74 · detail pages reuse the documented platform neutral palette while shared feature token aliases remain unsettled */
+/* Hallmark · dismissed 19 · copy is verbatim-locked until Slice 3 approval; dashes, cliches and buzzwords in extracted copy are recorded drift, not new authoring */
+/* Hallmark · answered F1 · extraction preserves apostrophes, quotes and ellipses verbatim until the approved copy pass */
+
+.vs-feature-visibility-page a:focus-visible,
+.vs-feature-catalog-page a:focus-visible,
+.vs-feature-storefront-page a:focus-visible,
+.vs-feature-multi-location-page a:focus-visible,
+.vs-why-page a:focus-visible,
+.vs-feature-visibility-page button:focus-visible,
+.vs-feature-catalog-page button:focus-visible,
+.vs-feature-storefront-page button:focus-visible,
+.vs-feature-multi-location-page button:focus-visible,
+.vs-why-page button:focus-visible,
+.vs-feature-visibility-page summary:focus-visible,
+.vs-feature-catalog-page summary:focus-visible,
+.vs-feature-multi-location-page summary:focus-visible,
+.vs-why-page summary:focus-visible {
+  outline: 3px solid var(--vs-feature-ink) !important;
+  outline-offset: 2px !important;
+}
+
+.vs-feature-visibility-page a:active,
+.vs-feature-catalog-page a:active,
+.vs-feature-storefront-page a:active,
+.vs-feature-multi-location-page a:active,
+.vs-why-page a:active {
+  opacity: 0.85;
+}
+
+.vs-feature-visibility-page button:disabled,
+.vs-feature-catalog-page button:disabled,
+.vs-feature-storefront-page button:disabled,
+.vs-feature-multi-location-page button:disabled,
+.vs-why-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-feature-visibility-page *,
+  .vs-feature-catalog-page *,
+  .vs-feature-storefront-page *,
+  .vs-feature-multi-location-page *,
+  .vs-why-page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

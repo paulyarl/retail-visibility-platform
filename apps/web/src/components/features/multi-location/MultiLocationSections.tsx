@@ -22,7 +22,7 @@ export default function MultiLocationSections() {
 
 
       {/* Multi-Location & Organization Model Section */}
-      <section className="py-20 bg-blue-50">
+      <section className="py-20 bg-neutral-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold text-neutral-900 mb-4">
@@ -36,9 +36,9 @@ export default function MultiLocationSections() {
           {/* Organization vs Individual Comparison */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
             {/* Individual Location */}
-            <div className="bg-white border-2 border-blue-200 rounded-xl p-6 shadow-lg">
+            <div className="bg-white border-2 border-neutral-900 p-6 vs-feature-hard-shadow">
               <div className="text-center mb-4">
-                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <div className="w-12 h-12 bg-neutral-50 rounded-full flex items-center justify-center mx-auto mb-3">
                   <svg aria-hidden="true" className="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                   </svg>
@@ -70,20 +70,20 @@ export default function MultiLocationSections() {
                 </div>
               </div>
 
-              <div className="mt-4 p-3 bg-blue-50 rounded-lg text-center">
+              <div className="mt-4 p-3 bg-neutral-50 text-center">
                 <p className="text-xs text-blue-700 font-semibold">Start here, scale later</p>
               </div>
             </div>
 
             {/* Organization Account */}
-            <div className="bg-white border-2 border-purple-500 rounded-xl p-6 shadow-lg relative">
+            <div className="bg-white border-2 border-purple-500 p-6 vs-feature-hard-shadow relative">
               <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                 <span className="border-2 border-neutral-900 bg-white text-neutral-900 px-4 py-1 rounded-full text-sm font-bold tracking-wide">
                   ENTERPRISE
                 </span>
               </div>
               <div className="text-center mb-4 mt-2">
-                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <div className="w-12 h-12 bg-neutral-50 rounded-full flex items-center justify-center mx-auto mb-3">
                   <svg aria-hidden="true" className="w-6 h-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                   </svg>
@@ -115,21 +115,21 @@ export default function MultiLocationSections() {
                 </div>
               </div>
 
-              <div className="mt-4 p-3 bg-purple-50 rounded-lg text-center">
+              <div className="mt-4 p-3 bg-purple-50 text-center">
                 <p className="text-xs text-purple-700 font-semibold">Scale with confidence</p>
               </div>
             </div>
           </div>
 
           {/* Inheritance & Upgrade Model */}
-          <div className="bg-white border-2 border-purple-200 rounded-xl p-8 shadow-lg mb-12">
+          <div className="bg-white border-2 border-neutral-900 p-8 vs-feature-hard-shadow mb-12">
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
               The Inheritance & Upgrade Model
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
               {/* Downward Inheritance */}
-              <div className="p-6 bg-purple-50 rounded-lg">
+              <div className="p-6 bg-purple-50 ">
                 <h4 className="font-semibold text-purple-900 mb-4 flex items-center gap-2">
                   <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
@@ -139,7 +139,7 @@ export default function MultiLocationSections() {
                 <p className="text-sm text-purple-800 mb-4">
                   All locations automatically receive the organization's baseline tier features.
                 </p>
-                <div className="bg-white rounded-lg p-4">
+                <div className="bg-white p-4">
                   <div className="text-sm space-y-2">
                     <div className="flex justify-between">
                       <span>Org sets baseline:</span>
@@ -158,7 +158,7 @@ export default function MultiLocationSections() {
               </div>
 
               {/* Upward Flexibility */}
-              <div className="p-6 bg-indigo-50 rounded-lg">
+              <div className="p-6 bg-indigo-50 ">
                 <h4 className="font-semibold text-indigo-900 mb-4 flex items-center gap-2">
                   <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
@@ -168,7 +168,7 @@ export default function MultiLocationSections() {
                 <p className="text-sm text-indigo-800 mb-4">
                   Individual locations can upgrade above the organizational baseline.
                 </p>
-                <div className="bg-white rounded-lg p-4">
+                <div className="bg-white p-4">
                   <div className="text-sm space-y-2">
                     <div className="flex justify-between">
                       <span>Org baseline:</span>
@@ -188,13 +188,13 @@ export default function MultiLocationSections() {
             </div>
 
             {/* Visual Flow */}
-            <div className="bg-blue-50 rounded-lg p-6">
+            <div className="bg-neutral-50 p-6">
               <div className="text-center mb-4">
                 <h4 className="font-semibold text-purple-900">Organizational Structure Example</h4>
               </div>
               <div className="flex flex-col lg:flex-row items-center justify-center gap-4">
                 <div className="text-center">
-                  <div className="w-20 h-20 bg-neutral-100 border border-neutral-200 rounded-lg flex items-center justify-center text-neutral-700 font-bold mb-2">
+                  <div className="w-20 h-20 bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-700 font-bold mb-2">
                     ORG
                   </div>
                   <p className="text-xs font-semibold">Storefront Tier</p>
@@ -203,28 +203,28 @@ export default function MultiLocationSections() {
                 <div className="hidden lg:block text-2xl text-purple-600">↓</div>
                 <div className="flex flex-col sm:flex-row gap-4">
                   <div className="text-center">
-                    <div className="w-16 h-16 bg-purple-300 rounded-lg flex items-center justify-center text-white font-bold mb-2">
+                    <div className="w-16 h-16 bg-purple-300 flex items-center justify-center text-white font-bold mb-2">
                       A
                     </div>
                     <p className="text-xs font-semibold">Storefront</p>
                     <p className="text-xs text-neutral-600">Baseline</p>
                   </div>
                   <div className="text-center">
-                    <div className="w-16 h-16 bg-purple-300 rounded-lg flex items-center justify-center text-white font-bold mb-2">
+                    <div className="w-16 h-16 bg-purple-300 flex items-center justify-center text-white font-bold mb-2">
                       B
                     </div>
                     <p className="text-xs font-semibold">Storefront</p>
                     <p className="text-xs text-neutral-600">Baseline</p>
                   </div>
                   <div className="text-center">
-                    <div className="w-16 h-16 bg-amber-500 rounded-lg flex items-center justify-center text-white font-bold mb-2">
+                    <div className="w-16 h-16 bg-amber-500 flex items-center justify-center text-white font-bold mb-2">
                       C
                     </div>
                     <p className="text-xs font-semibold">Professional</p>
                     <p className="text-xs text-amber-600">Upgraded</p>
                   </div>
                   <div className="text-center">
-                    <div className="w-16 h-16 bg-purple-300 rounded-lg flex items-center justify-center text-white font-bold mb-2">
+                    <div className="w-16 h-16 bg-purple-300 flex items-center justify-center text-white font-bold mb-2">
                       D
                     </div>
                     <p className="text-xs font-semibold">Storefront</p>
@@ -236,7 +236,7 @@ export default function MultiLocationSections() {
           </div>
 
           {/* Multi-Location Shopper Experience */}
-          <div className="bg-white border-2 border-neutral-200 rounded-xl p-8 shadow-lg">
+          <div className="bg-white border-2 border-neutral-900 p-8 vs-feature-hard-shadow">
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
               Seamless Multi-Location Shopping Experience
             </h3>
@@ -244,7 +244,7 @@ export default function MultiLocationSections() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
               {/* Discovery */}
               <div className="text-center">
-                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <div className="w-16 h-16 bg-neutral-50 rounded-full flex items-center justify-center mx-auto mb-4">
                   <svg aria-hidden="true" className="w-8 h-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
@@ -257,7 +257,7 @@ export default function MultiLocationSections() {
 
               {/* Location Selection */}
               <div className="text-center">
-                <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <div className="w-16 h-16 bg-neutral-50 rounded-full flex items-center justify-center mx-auto mb-4">
                   <svg aria-hidden="true" className="w-8 h-8 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -271,7 +271,7 @@ export default function MultiLocationSections() {
 
               {/* Purchase */}
               <div className="text-center">
-                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <div className="w-16 h-16 bg-neutral-50 rounded-full flex items-center justify-center mx-auto mb-4">
                   <svg aria-hidden="true" className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                   </svg>
@@ -283,7 +283,7 @@ export default function MultiLocationSections() {
               </div>
             </div>
 
-            <div className="bg-blue-50 rounded-lg p-6 text-center">
+            <div className="bg-neutral-50 p-6 text-center">
               <p className="text-sm text-neutral-800 font-semibold mb-2">
                   <strong>Platform Advantage:</strong> Even large retailers struggle with multi-location inventory visibility.
                 VisibleShelf delivers it natively through a single Clover integration.

@@ -18,7 +18,7 @@ export default function StorefrontSections() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Storefront */}
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-200 rounded-lg p-6">
+            <div className="bg-neutral-50 border-2 border-neutral-900 p-6">
               <div className="text-4xl mb-3"></div>
               <h3 className="text-lg font-bold text-neutral-900 mb-2">Complete Storefront</h3>
               <ul className="space-y-1 text-sm text-neutral-700">
@@ -38,14 +38,14 @@ export default function StorefrontSections() {
       <section className="py-16 bg-neutral-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Rich Storefront Examples */}
-          <div className="mt-12 bg-white rounded-xl p-8 border-2 border-green-200 shadow-lg">
+          <div className="mt-12 bg-white p-8 border-2 border-green-200 vs-feature-hard-shadow">
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
               What Your Customers See on Your Storefront
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {/* Without Our Platform */}
               <div>
-                <div className="bg-red-50 border-2 border-red-200 rounded-lg p-4 mb-3">
+                <div className="bg-white border-2 border-neutral-900 p-4 mb-3">
                   <h4 className="font-bold text-red-900 mb-2"> Without Our Platform</h4>
                   <div className="space-y-2 text-sm text-neutral-700">
                     <div className="bg-white p-3 rounded border border-red-200">
@@ -62,10 +62,10 @@ export default function StorefrontSections() {
 
               {/* With Our Platform */}
               <div>
-                <div className="bg-green-50 border-2 border-green-400 rounded-lg p-4 mb-3">
+                <div className="bg-white border-2 border-neutral-900 p-4 mb-3">
                   <h4 className="font-bold text-green-900 mb-2"> With Our Platform</h4>
                   <div className="space-y-2 text-sm text-neutral-700">
-                    <div className="bg-white p-3 rounded border border-green-400 shadow-sm">
+                    <div className="bg-white p-3 rounded border border-green-400 ">
                       <p className="font-semibold">Coca-Cola Classic 12oz</p>
                       <p className="text-xs text-neutral-500 mb-2">$1.99 • By Coca-Cola</p>
                       <div className="grid grid-cols-2 gap-2 text-xs">

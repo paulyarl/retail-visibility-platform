@@ -18,7 +18,7 @@ export default function CatalogSections() {
   return (
     <>
       {/* Quick Start + Scanning Integration Callout */}
-      <section className="py-16 bg-blue-700">
+      <section className="py-16 bg-neutral-900">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -26,14 +26,14 @@ export default function CatalogSections() {
             transition={{ duration: 0.6 }}
             className="text-center mb-12"
           >
-            <div className="inline-block bg-yellow-400 text-yellow-900 px-4 py-2 rounded-full font-bold text-sm mb-4">
+            <div className="inline-block bg-neutral-100 text-neutral-900 px-4 py-2 rounded-full font-bold text-sm mb-4">
                 WORK TOGETHER
             </div>
             <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
               Quick Start Wizard + Product Scanning
             </h2>
-            <p className="text-xl text-blue-100 max-w-3xl mx-auto">
-              These features work best together as a <strong className="text-yellow-300">single workflow</strong>: generate a starter catalog, then scan to enrich it with real product data.
+            <p className="text-xl text-neutral-300 max-w-3xl mx-auto">
+              These features work best together as a <strong className="text-neutral-100">single workflow</strong>: generate a starter catalog, then scan to enrich it with real product data.
             </p>
           </motion.div>
 
@@ -43,10 +43,10 @@ export default function CatalogSections() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="bg-white rounded-xl p-6 shadow-2xl"
+              className="bg-white p-6 shadow-2xl"
             >
               <div className="text-center mb-4">
-                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <div className="w-12 h-12 bg-neutral-50 rounded-full flex items-center justify-center mx-auto mb-3">
                   <span className="text-2xl font-bold text-blue-600">1</span>
                 </div>
                 <h3 className="text-xl font-bold text-neutral-900 mb-2">
@@ -75,10 +75,10 @@ export default function CatalogSections() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="bg-white rounded-xl p-6 shadow-2xl border-4 border-yellow-400"
+              className="bg-white p-6 shadow-2xl border-4 border-yellow-400"
             >
               <div className="text-center mb-4">
-                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <div className="w-12 h-12 bg-neutral-50 rounded-full flex items-center justify-center mx-auto mb-3">
                   <span className="text-2xl font-bold text-purple-600">2</span>
                 </div>
                 <h3 className="text-xl font-bold text-neutral-900 mb-2">
@@ -111,7 +111,7 @@ export default function CatalogSections() {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
-              className="bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl p-6 shadow-2xl"
+              className="bg-gradient-to-br from-green-500 to-emerald-600 p-6 shadow-2xl"
             >
               <div className="text-center mb-4">
                 <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto mb-3">
@@ -148,7 +148,7 @@ export default function CatalogSections() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.5 }}
-            className="bg-white rounded-xl p-8 shadow-2xl"
+            className="bg-white p-8 shadow-2xl"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {/* Old Way */}
@@ -158,15 +158,15 @@ export default function CatalogSections() {
                   The Old Way (Manual Entry)
                 </h4>
                 <div className="space-y-3 text-neutral-700">
-                  <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+                  <div className="flex justify-between items-center p-3 bg-red-50 ">
                     <span>Enter 100 products manually</span>
                     <span className="font-bold text-red-600">16.7 hours</span>
                   </div>
-                  <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+                  <div className="flex justify-between items-center p-3 bg-red-50 ">
                     <span>Labor cost (@$25/hour)</span>
                     <span className="font-bold text-red-600">$417.50</span>
                   </div>
-                  <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+                  <div className="flex justify-between items-center p-3 bg-red-50 ">
                     <span>Data quality</span>
                     <span className="font-bold text-red-600">Inconsistent</span>
                   </div>
@@ -180,15 +180,15 @@ export default function CatalogSections() {
                   The connected path (Quick Start + scan)
                 </h4>
                 <div className="space-y-3 text-neutral-700">
-                  <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                  <div className="flex justify-between items-center p-3 bg-green-50 ">
                     <span>Quick Start + Scan enrichment</span>
                     <span className="font-bold text-green-600">55 minutes</span>
                   </div>
-                  <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                  <div className="flex justify-between items-center p-3 bg-green-50 ">
                     <span>Labor cost (@$25/hour)</span>
                     <span className="font-bold text-green-600">$22.92</span>
                   </div>
-                  <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                  <div className="flex justify-between items-center p-3 bg-green-50 ">
                     <span>Data quality</span>
                     <span className="font-bold text-green-600">Professional</span>
                   </div>
@@ -214,9 +214,9 @@ export default function CatalogSections() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.6 }}
-            className="mt-8 bg-yellow-400 rounded-xl p-6 text-center"
+            className="mt-8 bg-neutral-100 p-6 text-center"
           >
-            <p className="text-xl font-bold text-yellow-900 mb-2">
+            <p className="text-xl font-bold text-neutral-900 mb-2">
                 The Key: They Work TOGETHER, Not Against Each Other
             </p>
             <p className="text-neutral-800 max-w-3xl mx-auto">
@@ -228,8 +228,7 @@ export default function CatalogSections() {
       </section>
 
       {/* Quick Start Comparison */}
-      <details className="group border-y border-neutral-200 bg-white"><summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between text-lg font-semibold text-neutral-900 hover:text-blue-700">Ways to get your inventory in — compared<span className="text-sm font-normal text-blue-600 ml-4">Show detail</span></summary>
-      <section className="py-16 bg-blue-50">
+            <section className="py-16 bg-neutral-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold text-neutral-900 mb-4">
@@ -242,7 +241,7 @@ export default function CatalogSections() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Barcode Scanning */}
-            <div className="bg-white rounded-xl p-6 border-2 border-red-200">
+            <div className="bg-white p-6 border-2 border-red-200">
               <div className="text-center mb-4">
                 <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-neutral-900">Barcode Scanning</h3>
@@ -269,7 +268,7 @@ export default function CatalogSections() {
             </div>
 
             {/* CSV Import */}
-            <div className="bg-white rounded-xl p-6 border-2 border-orange-200">
+            <div className="bg-white p-6 border-2 border-orange-200">
               <div className="text-center mb-4">
                 <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-neutral-900">CSV Import</h3>
@@ -296,7 +295,7 @@ export default function CatalogSections() {
             </div>
 
             {/* Quick Start */}
-            <div className="bg-blue-600 rounded-xl p-6 border-2 border-blue-400 shadow-xl scale-105">
+            <div className="bg-neutral-900 p-6 border-2 border-blue-400 vs-feature-hard-shadow scale-105">
               <div className="text-center mb-4">
                 <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-white">Quick Start Wizard</h3>
@@ -324,7 +323,7 @@ export default function CatalogSections() {
           </div>
 
           <div className="mt-8 text-center">
-            <div className="inline-block bg-white rounded-lg px-6 py-4 shadow-lg border-2 border-green-200">
+            <div className="inline-block bg-white px-6 py-4 vs-feature-hard-shadow border-2 border-green-200">
               <p className="text-lg font-bold text-neutral-900 mb-1">
                   Getting to a first catalog
               </p>
@@ -340,14 +339,12 @@ export default function CatalogSections() {
           </div>
         </div>
       </section>
-      </details>
-
+      
       {/* SKU Scanning Comparison - Product Intelligence */}
-      <details className="group border-y border-neutral-200 bg-white"><summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between text-lg font-semibold text-neutral-900 hover:text-blue-700">How scanning compares — product intelligence in detail<span className="text-sm font-normal text-blue-600 ml-4">Show detail</span></summary>
-      <section className="py-16 bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50">
+            <section className="py-16 bg-neutral-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <div className="inline-block bg-yellow-400 text-green-900 text-sm px-4 py-1 rounded-full font-bold mb-4">
+            <div className="inline-block bg-neutral-100 text-green-900 text-sm px-4 py-1 rounded-full font-bold mb-4">
                 PRODUCT INTELLIGENCE
             </div>
             <h2 className="text-4xl font-bold text-neutral-900 mb-4">
@@ -360,7 +357,7 @@ export default function CatalogSections() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Shopify/WooCommerce */}
-            <div className="bg-white rounded-xl p-6 border-2 border-red-200">
+            <div className="bg-white p-6 border-2 border-red-200">
               <div className="text-center mb-4">
                 <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-neutral-900">Typical store builders</h3>
@@ -387,7 +384,7 @@ export default function CatalogSections() {
             </div>
 
             {/* Major Retailers */}
-            <div className="bg-white rounded-xl p-6 border-2 border-orange-200">
+            <div className="bg-white p-6 border-2 border-orange-200">
               <div className="text-center mb-4">
                 <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-neutral-900">Major chains</h3>
@@ -418,7 +415,7 @@ export default function CatalogSections() {
             </div>
 
             {/* Our Platform */}
-            <div className="bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl p-6 border-2 border-green-400 shadow-xl scale-105">
+            <div className="bg-gradient-to-br from-green-500 to-emerald-600 p-6 border-2 border-green-400 vs-feature-hard-shadow scale-105">
               <div className="text-center mb-4">
                 <div className="text-4xl mb-2"></div>
                 <h3 className="font-bold text-lg text-white">VisibleShelf</h3>
@@ -450,26 +447,26 @@ export default function CatalogSections() {
           </div>
 
           {/* Analytics Dashboard Highlight */}
-          <div className="mt-8 bg-blue-600 rounded-xl p-6 text-white">
+          <div className="mt-8 bg-neutral-900 p-6 text-white">
             <div className="text-center">
               <h3 className="text-2xl font-bold mb-3">PLUS: Real-Time Inventory Intelligence</h3>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
-                <div className="bg-white/10 rounded-lg p-4">
+                <div className="bg-white/10 p-4">
                   <div className="text-3xl mb-2"></div>
                   <p className="font-semibold">Analytics Dashboard</p>
                   <p className="text-xs mt-1 opacity-90">Track your scanning activity</p>
                 </div>
-                <div className="bg-white/10 rounded-lg p-4">
+                <div className="bg-white/10 p-4">
                   <div className="text-3xl mb-2"></div>
                   <p className="font-semibold">Data Quality</p>
                   <p className="text-xs mt-1 opacity-90">See completeness metrics</p>
                 </div>
-                <div className="bg-white/10 rounded-lg p-4">
+                <div className="bg-white/10 p-4">
                   <div className="text-3xl mb-2"></div>
                   <p className="font-semibold">Preview Tool</p>
                   <p className="text-xs mt-1 opacity-90">Check before you scan</p>
                 </div>
-                <div className="bg-white/10 rounded-lg p-4">
+                <div className="bg-white/10 p-4">
                   <div className="text-3xl mb-2"></div>
                   <p className="font-semibold">Cost Savings</p>
                   <p className="text-xs mt-1 opacity-90">See your ROI</p>
@@ -479,7 +476,7 @@ export default function CatalogSections() {
           </div>
 
           <div className="mt-8 text-center">
-            <div className="inline-block bg-white rounded-lg px-6 py-4 shadow-lg border-2 border-green-400">
+            <div className="inline-block bg-white px-6 py-4 vs-feature-hard-shadow border-2 border-green-400">
               <p className="text-lg font-bold text-neutral-900 mb-1">
                 Why it matters
               </p>
@@ -492,7 +489,6 @@ export default function CatalogSections() {
           </div>
         </div>
       </section>
-      </details>
-    </>
+          </>
   );
 }

@@ -89,7 +89,7 @@ const features = [
       'Less manual data entry',
       'Single source of truth'
     ],
-    color: 'bg-blue-600 text-white',
+    color: 'bg-neutral-900 text-white',
     badge: 'CORE',
     category: 'Clover & Inventory'
   },
@@ -200,7 +200,7 @@ const features = [
       'Mobile-optimised design',
       'SEO-friendly URLs'
     ],
-    color: 'bg-blue-600 text-white',
+    color: 'bg-neutral-900 text-white',
     badge: 'STOREFRONT',
     category: 'Platform Presence'
   },
@@ -371,7 +371,7 @@ const features = [
       'One-click multi-location distribution',
       'Advanced features for enterprise control'
     ],
-    color: 'bg-blue-600 text-white',
+    color: 'bg-neutral-900 text-white',
     badge: 'STARTER+',
     category: 'Management & Growth'
   },
@@ -461,7 +461,7 @@ const features = [
       '4 ready-to-go business scenarios',
       'Auto-categorized with real prices'
     ],
-    color: 'bg-blue-600 text-white',
+    color: 'bg-neutral-900 text-white',
     badge: 'QUICK START',
     category: 'Clover & Inventory'
   }
@@ -656,7 +656,7 @@ export default function FeaturesPage() {
       } />
 
       {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-br from-primary-50 via-white to-neutral-50">
+      <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -702,7 +702,7 @@ export default function FeaturesPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
             <motion.div
-              className="bg-red-50 border-2 border-red-200 rounded-xl p-8"
+              className="bg-red-50 border-2 border-red-200 p-8"
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
@@ -739,7 +739,7 @@ export default function FeaturesPage() {
             </motion.div>
 
             <motion.div
-              className="bg-green-50 border-2 border-green-200 rounded-xl p-8"
+              className="bg-green-50 border-2 border-green-200 p-8"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
@@ -777,7 +777,7 @@ export default function FeaturesPage() {
           </div>
 
           <motion.div
-            className="text-center bg-gradient-to-br from-primary-50 to-primary-100 rounded-xl p-8 md:p-12 border-2 border-primary-200"
+            className="text-center bg-neutral-50 p-8 md:p-12 border-2 border-primary-200"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
@@ -789,15 +789,15 @@ export default function FeaturesPage() {
               We&apos;re retailers who built the bridge between physical shelves and local search. We know you don&apos;t need an expensive e-commerce agency to ship boxes across the country — you need nearby customers to walk through your front door to buy what is already in stock.
             </p>
             <div className="flex flex-wrap justify-center gap-4 text-sm text-neutral-700">
-              <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-xs">
+              <div className="flex items-center gap-2 bg-white px-4 py-2 shadow-xs">
                 <span className="text-xl"></span>
                 <span className="font-medium">Physical Store Fulfillment</span>
               </div>
-              <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-xs">
+              <div className="flex items-center gap-2 bg-white px-4 py-2 shadow-xs">
                 <span className="text-xl"></span>
                 <span className="font-medium">No Marketplace Commission</span>
               </div>
-              <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-xs">
+              <div className="flex items-center gap-2 bg-white px-4 py-2 shadow-xs">
                 <span className="text-xl"></span>
                 <span className="font-medium">Real-Time Shelf Visibility</span>
               </div>
@@ -870,14 +870,14 @@ export default function FeaturesPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="bg-white border border-neutral-200 rounded-xl p-6 hover:shadow-lg transition-shadow relative"
+                className="bg-white border border-neutral-200 p-6 hover:vs-feature-hard-shadow transition-shadow relative"
               >
                 {feature.badge && (
-                  <div className="absolute -top-2 -right-2 bg-blue-600 text-white text-xs px-3 py-1 rounded-full font-bold shadow-lg">
+                  <div className="absolute -top-2 -right-2 bg-neutral-900 text-white text-xs px-3 py-1 rounded-full font-bold vs-feature-hard-shadow">
                     {feature.badge}
                   </div>
                 )}
-                <div className={`inline-flex items-center justify-center w-16 h-16 rounded-lg ${feature.color} mb-4`}>
+                <div className={`inline-flex items-center justify-center w-16 h-16  ${feature.color} mb-4`}>
                   {feature.icon}
                 </div>
                 <h3 className="text-xl font-bold text-neutral-900 mb-2">{feature.title}</h3>
@@ -899,9 +899,9 @@ export default function FeaturesPage() {
       </section>
 
       {/* 14-Day Trial Section */}
-      <section className="py-16 bg-gradient-to-r from-green-50 to-emerald-50">
+      <section className="py-16 bg-neutral-50">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white border-2 border-green-200 rounded-xl p-8 shadow-lg">
+          <div className="bg-white border-2 border-green-200 p-8 vs-feature-hard-shadow">
             <div className="flex items-start gap-6">
               <div className="shrink-0 border border-green-300 bg-green-50 px-3 py-2 text-sm font-bold text-green-700">Free trial</div>
               <div className="flex-1">
@@ -972,7 +972,7 @@ export default function FeaturesPage() {
                   </div>
                 </div>
 
-                <div className="bg-green-50 border border-green-300 rounded-lg p-4">
+                <div className="bg-green-50 border border-green-300 p-4">
                   <p className="text-sm text-neutral-800">
                     <strong>Tip:</strong> Use the trial to connect Clover, preview your product visibility, and decide which paid surface fits your store before you pay.
                   </p>
@@ -995,7 +995,7 @@ export default function FeaturesPage() {
             </p>
 
             {/* Trial Benefits */}
-            <div className="inline-flex items-center gap-6 bg-white border border-primary-200 rounded-lg px-6 py-4 shadow-sm">
+            <div className="inline-flex items-center gap-6 bg-white border border-primary-200 px-6 py-4 ">
               <div className="flex items-center gap-2">
                 <svg aria-hidden="true" className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -1019,11 +1019,11 @@ export default function FeaturesPage() {
 
           {/* Plan Type Tabs */}
           <div className="flex justify-center mb-8">
-            <div className="inline-flex bg-white border border-neutral-200 rounded-lg p-1">
-              <button className="px-6 py-2 rounded-md bg-primary-600 text-white font-medium text-sm">
+            <div className="inline-flex bg-white border border-neutral-200 p-1">
+              <button className="px-6 py-2 bg-neutral-900 text-white font-medium text-sm">
                 Individual Location
               </button>
-              <button className="px-6 py-2 rounded-md text-neutral-600 hover:text-neutral-900 font-medium text-sm">
+              <button className="px-6 py-2 text-neutral-600 hover:text-neutral-900 font-medium text-sm">
                 Multi-Location Chain
               </button>
             </div>
@@ -1047,8 +1047,8 @@ export default function FeaturesPage() {
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ delay: index * 0.1 }}
-                      className={`bg-white rounded-xl p-8 ${
-                        tier.popular ? 'ring-2 ring-primary-600 shadow-xl scale-105' : 'border border-neutral-200'
+                      className={`bg-white  p-8 ${
+                        tier.popular ? 'ring-2 ring-primary-600 vs-feature-hard-shadow scale-105' : 'border border-neutral-200'
                       }`}
                     >
                       {tier.popular && (
@@ -1062,7 +1062,7 @@ export default function FeaturesPage() {
                       </div>
 
                       {tier.commerceMode && (
-                        <div className="mb-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                        <div className="mb-4 p-3 bg-neutral-50 border border-blue-200">
                           <div className="text-sm text-blue-700">{tier.commerceMode}</div>
                         </div>
                       )}
@@ -1106,7 +1106,7 @@ export default function FeaturesPage() {
               </div>
               <Link
                 href="/features/commerce"
-                className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-blue-700 px-5 py-2 text-sm font-semibold text-white vs-feature-hard-shadow-sm transition-colors hover:bg-blue-800"
+                className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-5 py-2 text-sm font-semibold text-white vs-feature-hard- transition-colors hover:bg-blue-800"
               >
                 Commerce &amp; Pickup
               </Link>
@@ -1145,7 +1145,7 @@ export default function FeaturesPage() {
               </div>
               <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
-                <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
+                <div className="w-16 h-16 bg-neutral-900 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
                   2
                 </div>
                 <h4 className="font-semibold text-blue-600 mb-1">Starter</h4>
@@ -1161,7 +1161,7 @@ export default function FeaturesPage() {
               </div>
               <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
-                <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
+                <div className="w-16 h-16 bg-neutral-900 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
                   4
                 </div>
                 <h4 className="font-semibold text-purple-600 mb-1">Storefront</h4>
@@ -1181,12 +1181,12 @@ export default function FeaturesPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-primary-600">
+      <section className="py-20 bg-neutral-900">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl font-bold text-white mb-4">
             Ready to bring your physical shelves online?
           </h2>
-          <p className="text-xl text-primary-100 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-neutral-300 mb-8 max-w-2xl mx-auto">
             Your store may already be listed in our directory. Claim it free in a few minutes, connect your inventory—from Clover POS to Google SWIS—and put your products on the map for nearby shoppers.
           </p>
           <div className="flex items-center justify-center gap-4 flex-wrap">

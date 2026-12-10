@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import PublicChromeHeader from '@/components/PublicChromeHeader';
 import PublicFooter from '@/components/PublicFooter';
+import FeatureSubnav from '@/components/features/FeatureSubnav';
 import MultiLocationSections from '@/components/features/multi-location/MultiLocationSections';
 
 export const metadata: Metadata = {
@@ -41,6 +42,8 @@ export default function MultiLocationFeaturePage() {
           </div>
         </div>
 
+        <FeatureSubnav current="/features/multi-location" />
+
         <section className="border-b-2 border-neutral-900 bg-white py-16">
           <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
@@ -60,6 +63,14 @@ export default function MultiLocationFeaturePage() {
                   <dd className="mt-1 text-neutral-600">Chains &amp; organizations</dd>
                 </div>
               </dl>
+              <div className="vs-feature-hero-cta mt-8 flex flex-wrap items-center gap-4">
+                <Link href="/contact" className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
+                  Contact Sales
+                </Link>
+                <Link href="/features#pricing" className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-white px-6 py-2.5 font-semibold text-neutral-900 hover:bg-neutral-50">
+                  See plans and pricing
+                </Link>
+              </div>
             </div>
           </div>
         </section>

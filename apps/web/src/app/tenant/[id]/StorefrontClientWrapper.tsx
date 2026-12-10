@@ -29,31 +29,20 @@ import { useQrScanTracking } from '@/hooks/useQrScanTracking';
 // import { getTenantMapLocation, MapLocation } from '@/lib/map-utils';
 
 // User Engagement & Shopping Experience
-import LastViewed from '@/components/directory/LastViewed';
-import CollapsibleCatalogSidebar from '@/components/storefront/CollapsibleCatalogSidebar';
-import { StorefrontRecommendations } from './StorefrontClient';
 import { StorefrontOptionFlags } from '@/services/CapabilityResolutionService';
-import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 import { PublicFaqOptionsFlags } from '@/services/CapabilityResolutionService';
 import { PublicCrmOptionsFlags } from '@/services/CapabilityResolutionService';
 import { ProductOptionFlags } from '@/services/CapabilityResolutionService';
 import { platformOrigin } from '@/lib/storefront-routing';
-import { useStorefrontUrl } from '@/components/storefront/StorefrontUrlContext';
+import { useStorefrontUrl, useStorefrontPath } from '@/components/storefront/StorefrontUrlContext';
 
 // Extracted storefront section components
 import { StorefrontHeader } from '@/components/storefront/sections/StorefrontHeader';
 import { PinterestSaveButton } from '@/components/tracking/PinterestSaveButton';
 import PublicWhatsAppCta from '@/components/public/PublicWhatsAppCta';
-import { ProductSection } from '@/components/storefront/sections/ProductSection';
-import { StoreInfoSection, StoreAboutSection } from '@/components/storefront/sections/StoreInfoSection';
-import { FAQSection } from '@/components/storefront/sections/FAQSection';
-import { InquirySection } from '@/components/storefront/sections/InquirySection';
-import { ReviewsSection } from '@/components/storefront/sections/ReviewsSection';
-import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicReviewsSection';
-import { ServiceSection } from '@/components/storefront/sections/ServiceSection';
-import { DigitalSection } from '@/components/storefront/sections/DigitalSection';
-import { HybridSection } from '@/components/storefront/sections/HybridSection';
-import { SocialProofSection } from '@/components/storefront/sections/SocialProofSection';
+import { HomeSections, HomeSectionCtx } from './homeSections';
+import { mergeWithDefaults } from '@/lib/page-sections/defaults';
+import { buildStorefrontNav } from '@/lib/page-sections/nav';
 
 // import { useStoreContactData } from '@/hooks/useStoreContactData';
 
@@ -421,6 +410,33 @@ export default function StorefrontClientWrapper({
     return `${basePath}/${categoryName}`;
   };
 
+  // Page-section registry: nav + home section order come from the stored
+  // storefront_pages config (merged over defaults when absent).
+  const sp = useStorefrontPath(tenantId);
+  const storedPages = tenant?.storefront_pages as Record<string, any> | undefined;
+  const nav = buildStorefrontNav(storedPages, sp);
+  const homePageConfig = mergeWithDefaults('storefront', 'home', storedPages?.home);
+
+  const homeCtx: HomeSectionCtx = {
+    tenantId, tenant, businessName, logoUrl, storefrontStatus,
+    isRetailStore, isServiceStore, isSocialStore, isProductsOnly, isFullWidth,
+    businessHours, mapLocation, contactInfo, hoursStatus, primaryGBPCategory,
+    tenantSlug, totalItems, currentPage, totalPages,
+    search, category, featured, view,
+    products, physicalProducts, serviceProducts, digitalProducts, hybridProducts,
+    categories, productCategories, storeCategories,
+    showServices, showDigital, showHybrid, showSocialProof,
+    faqEnabled: !!faqEnabled, faqFeedbackEnabled: !!faqFeedbackEnabled,
+    crmInquiryStorefrontEnabled: !!crmInquiryStorefrontEnabled,
+    featuredData, activeFeatured, featuredCounts, allowedFeaturedTypes,
+    storefrontOptionFlags, socialCommerceFlags, currentUrl,
+    getFeaturedTypeName, getCategoryUrl,
+    showsHours, showsHoursStatus, showsAnimatedHours, showsMap, showsLocation,
+    showsContact, showsSocialMedia, showsFulfillment, showsInteractiveMaps,
+    showsReviews, showsGallery, showsVariants, showsCategoryProduct,
+    showsQRCodes, showsRecommendStore, showsRecentlyViewed,
+  };
+
   return (
 
     <div className="vs-classic">
@@ -447,6 +463,7 @@ export default function StorefrontClientWrapper({
         cartTotalItems={cartTotalItems}
         handleViewCart={handleViewCart}
         currentUrl={currentUrl}
+        nav={nav}
       />
 
       <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center ${whatsappCtaNumber ? 'justify-between gap-3 flex-wrap' : 'justify-end'}`}>
@@ -474,234 +491,8 @@ export default function StorefrontClientWrapper({
         <StorefrontStatusPanel tenantId={tenantId} tenantInfo={tenantInfoForStatus as any} />
       )}
 
-      {/* About the Store */}
-      {!storefrontStatus.shouldShowPanel && (
-        <StoreAboutSection
-          tenantId={tenantId}
-          tenant={tenant}
-          businessName={businessName}
-          logoUrl={logoUrl}
-          layoutVariant="classic"
-          storefrontStatus={storefrontStatus}
-          isRetailStore={isRetailStore}
-          businessHours={businessHours}
-          mapLocation={mapLocation}
-          contactInfo={contactInfo}
-          hoursStatus={hoursStatus}
-          primaryGBPCategory={primaryGBPCategory}
-          totalItems={totalItems}
-          showsHours={showsHours}
-          showsHoursStatus={showsHoursStatus}
-          showsAnimatedHours={showsAnimatedHours}
-          showsMap={showsMap}
-          showsLocation={showsLocation}
-          showsContact={showsContact}
-          showsSocialMedia={showsSocialMedia}
-          showsFulfillment={showsFulfillment}
-          showsInteractiveMaps={showsInteractiveMaps}
-          showsReviews={showsReviews}
-        />
-      )}
+      <HomeSections sections={homePageConfig.sections ?? []} ctx={homeCtx} />
 
-      {/* Coupon Spotlight Card */}
-      {!storefrontStatus.shouldShowPanel && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-          <CouponSpotlight tenantId={tenantId} variant="card" />
-        </div>
-      )}
-
-      {/* Product Section: Featured Navigation, Status Panel, Product Catalog, Featured Showcase */}
-      <ProductSection
-        tenantId={tenantId}
-        tenant={tenant}
-        businessName={businessName}
-        tenantSlug={tenantSlug}
-        products={physicalProducts}
-        categories={categories}
-        productCategories={productCategories}
-        search={search}
-        category={category}
-        featured={featured}
-        view={view}
-        currentPage={currentPage}
-        totalPages={totalPages}
-        totalItems={totalItems}
-        isProductsOnly={isProductsOnly}
-        isFullWidth={isFullWidth}
-        storefrontStatus={storefrontStatus}
-        showsCategoryProduct={showsCategoryProduct}
-        showsQRCodes={showsQRCodes}
-        showsGallery={showsGallery}
-        showsVariants={showsVariants}
-        allowedFeaturedTypes={allowedFeaturedTypes}
-        featuredData={featuredData}
-        activeFeatured={activeFeatured ?? undefined}
-        featuredCounts={featuredCounts}
-        hasActivePaymentGateway={tenant.metadata?.hasActivePaymentGateway}
-        defaultGatewayType={tenant.metadata?.defaultGatewayType}
-        layoutVariant="classic"
-        currentUrl={currentUrl}
-        storefrontOptionFlags={storefrontOptionFlags}
-        getFeaturedTypeName={getFeaturedTypeName}
-        getCategoryUrl={getCategoryUrl}
-        isSocialStore={isSocialStore}
-        socialCommerceFlags={socialCommerceFlags}
-      />
-
-      {/* Service Section: Service offerings with booking CTAs (gated by product_service_enabled) */}
-      {showServices && serviceProducts.length > 0 && !storefrontStatus.shouldShowPanel && (
-        <ServiceSection
-          tenantId={tenantId}
-          tenant={tenant}
-          businessName={businessName}
-          services={serviceProducts}
-          layoutVariant="classic"
-          isServiceStore={isServiceStore}
-          hasActivePaymentGateway={tenant.metadata?.hasActivePaymentGateway}
-          isSocialStore={isSocialStore}
-          socialCommerceFlags={socialCommerceFlags}
-          currentUrl={currentUrl}
-        />
-      )}
-
-      {/* Digital Section: Downloadable products (gated by product_digital_enabled) */}
-      {showDigital && digitalProducts.length > 0 && !storefrontStatus.shouldShowPanel && (
-        <DigitalSection
-          tenantId={tenantId}
-          tenant={tenant}
-          businessName={businessName}
-          digitalProducts={digitalProducts}
-          layoutVariant="classic"
-          hasActivePaymentGateway={tenant.metadata?.hasActivePaymentGateway}
-          isSocialStore={isSocialStore}
-          socialCommerceFlags={socialCommerceFlags}
-          currentUrl={currentUrl}
-        />
-      )}
-
-      {/* Hybrid Section: Physical + Digital bundles (gated by product_hybrid_enabled) */}
-      {showHybrid && hybridProducts.length > 0 && !storefrontStatus.shouldShowPanel && (
-        <HybridSection
-          tenantId={tenantId}
-          tenant={tenant}
-          businessName={businessName}
-          hybridProducts={hybridProducts}
-          layoutVariant="classic"
-          hasActivePaymentGateway={tenant.metadata?.hasActivePaymentGateway}
-          isSocialStore={isSocialStore}
-          socialCommerceFlags={socialCommerceFlags}
-          currentUrl={currentUrl}
-        />
-      )}
-
-      {/* Social Proof Section: Platform badges, follower counts, UGC (gated by showSocialProof) */}
-      {showSocialProof && !storefrontStatus.shouldShowPanel && (
-        <SocialProofSection
-          tenantId={tenantId}
-          tenant={tenant}
-          businessName={businessName}
-          layoutVariant="classic"
-          isSocialStore={isSocialStore}
-          socialCommerceFlags={socialCommerceFlags}
-        />
-      )}
-
-      {/* Store Information Card - Consolidated Location, Contact, Hours */}
-      {!storefrontStatus.shouldShowPanel && (
-        <StoreInfoSection
-          tenantId={tenantId}
-          tenant={tenant}
-          businessName={businessName}
-          logoUrl={logoUrl}
-          layoutVariant="classic"
-          storefrontStatus={storefrontStatus}
-          isRetailStore={isRetailStore}
-          isProductsOnly={isProductsOnly}
-          businessHours={businessHours}
-          mapLocation={mapLocation}
-          contactInfo={contactInfo}
-          hoursStatus={hoursStatus}
-          primaryGBPCategory={primaryGBPCategory}
-          totalItems={totalItems}
-          showsHours={showsHours}
-          showsHoursStatus={showsHoursStatus}
-          showsAnimatedHours={showsAnimatedHours}
-          showsMap={showsMap}
-          showsLocation={showsLocation}
-          showsContact={showsContact}
-          showsSocialMedia={showsSocialMedia}
-          showsFulfillment={showsFulfillment}
-          showsInteractiveMaps={showsInteractiveMaps}
-          showsReviews={showsReviews}
-        />
-      )}
-      {/* Store Ratings and Reviews */}
-      {/* Gradient border line */}
-      {/* Advanced Catalog Navigation */}
-      {!storefrontStatus.shouldShowPanel && showsCategoryProduct && (categories.length > 0 || productCategories.length > 0 || storeCategories.length > 0) && isRetailStore && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <CollapsibleCatalogSidebar
-            tenantId={tenantId}
-            categories={categories}
-            totalProducts={totalItems || 0}
-            productsLength={products.length}
-            tenantSlug={tenant.slug}
-            tenantLogo={tenant.metadata?.logo_url}
-            totalPages={totalPages || 1}
-            currentPage={currentPage || 1}
-            search={search}
-            currentCategory={category}
-            featured={featured}
-            view={view}
-            featuredCounts={featuredCounts}
-          />
-        </div>
-      )}
-      {/* FAQ Section */}
-      {!storefrontStatus.shouldShowPanel && (
-        <FAQSection
-          tenantId={tenantId}
-          faqEnabled={!!faqEnabled}
-          faqFeedbackEnabled={!!faqFeedbackEnabled}
-          layoutVariant="classic"
-        />
-      )}
-
-      {/* Contact / Inquiry Form */}
-      {crmInquiryStorefrontEnabled && !storefrontStatus.shouldShowPanel && tenantId && (
-        <InquirySection
-          tenantId={tenantId}
-          businessName={businessName}
-          layoutVariant="classic"
-        />
-      )}
-
-      {!storefrontStatus.shouldShowPanel && showsReviews && (
-        <ReviewsSection
-          tenantId={tenantId}
-          layoutVariant="classic"
-        />
-      )}
-
-      {/* Analyst-curated verbatim third-party reviews (projected; tenant id
-          resolves via the public-reviews endpoint's id→slug resolution) */}
-      {!storefrontStatus.shouldShowPanel && tenantId && (
-        <CuratedPublicReviewsSection
-          slug={tenantId}
-          surface="storefront"
-          businessName={businessName}
-        />
-      )}
-
-      {/* Storefront Recommendations */}
-      {!storefrontStatus.shouldShowPanel && isRetailStore && showsRecommendStore && (
-        <StorefrontRecommendations tenantId={tenantId} />
-      )}
-      {/* Recently Viewed - always last for consistency with other public pages */}
-
-      {!storefrontStatus.shouldShowPanel && showsRecentlyViewed && (
-        <LastViewed />
-      )}
 
       {/* Tier-Based Footer */}
 

@@ -23,6 +23,8 @@ export default function PagesSectionsEditor({ tenantId, value, onChange }: Pages
 
   const page = mergeWithDefaults('storefront', activePage, value?.[activePage]);
   const sections = page.sections || [];
+  const activePageDef = STOREFRONT_EDITABLE_PAGES.find((p) => p.key === activePage);
+  const isAnchor = !!activePageDef?.anchor;
 
   const updatePage = (patch: Partial<PageConfig>) => {
     onChange({ ...(value || {}), [activePage]: { ...page, ...patch } });
@@ -90,13 +92,15 @@ export default function PagesSectionsEditor({ tenantId, value, onChange }: Pages
 
         {/* Page settings */}
         <div className="flex flex-wrap items-end gap-4">
-          <div className="flex items-center gap-2">
-            <Switch
-              checked={page.enabled}
-              onCheckedChange={(v) => updatePage({ enabled: v })}
-            />
-            <span className="text-sm text-neutral-700 dark:text-neutral-300">Page enabled</span>
-          </div>
+          {!isAnchor && (
+            <div className="flex items-center gap-2">
+              <Switch
+                checked={page.enabled}
+                onCheckedChange={(v) => updatePage({ enabled: v })}
+              />
+              <span className="text-sm text-neutral-700 dark:text-neutral-300">Page enabled</span>
+            </div>
+          )}
           <div className="w-44">
             <Label htmlFor={`label-${activePage}`} className="text-xs">Nav label</Label>
             <Input
@@ -112,12 +116,12 @@ export default function PagesSectionsEditor({ tenantId, value, onChange }: Pages
               id={`title-${activePage}`}
               value={page.title || ''}
               maxLength={80}
-              placeholder={`${STOREFRONT_EDITABLE_PAGES.find((p) => p.key === activePage)?.label}`}
+              placeholder={`${activePageDef?.label}`}
               onChange={(e) => updatePage({ title: e.target.value })}
             />
           </div>
           <a
-            href={`/tenant/${tenantId}/${activePage}`}
+            href={isAnchor ? `/tenant/${tenantId}` : `/tenant/${tenantId}/${activePage}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-sm text-violet-600 hover:text-violet-700"
