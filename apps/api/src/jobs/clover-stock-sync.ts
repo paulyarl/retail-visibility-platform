@@ -21,6 +21,7 @@ import {
 } from '../lib/id-generator';
 import { cloverApiBaseUrl, decryptToken } from '../services/clover-oauth';
 import posStockSyncService, { type PosItemDiff } from '../services/PosStockSyncService';
+import { getSkuCapacity } from '../utils/sku-capacity';
 
 const JOB_NAME = 'clover-stock-sync';
 const DEFAULT_INTERVAL_MS = 15 * 60 * 1000;
@@ -343,8 +344,13 @@ export async function syncIntegration(integration: {
     }
 
     // ---- New items: create, or flag a SKU collision as conflict ----------
+    // Tier SKU ceiling (pos_ingress → max_skus): creates stop at the cap;
+    // skipped items stay unmapped and are retried on a later poll after upgrade.
+    const skuCapacity = await getSkuCapacity(tenantId, { posIngress: true }).catch(() => null);
+    let remainingSkuSlots = skuCapacity?.remaining ?? Number.POSITIVE_INFINITY;
     let itemsCreated = 0;
     let conflictsCreated = 0;
+    let itemsSkippedLimit = 0;
     for (const ci of cloverItems) {
       if (knownCloverIds.has(ci.id)) continue;
       // Demo items never own a real SKU — a collision with an overlay sample
@@ -386,6 +392,10 @@ export async function syncIntegration(integration: {
         });
         continue;
       }
+      if (remainingSkuSlots <= 0) {
+        itemsSkippedLimit++;
+        continue;
+      }
       const newItem = await prisma.inventory_items.create({
         data: {
           id: generateCloverItemId(),
@@ -423,6 +433,7 @@ export async function syncIntegration(integration: {
       });
       itemsCreated++;
       itemsSucceeded++;
+      remainingSkuSlots--;
       auditTrail.push({
         itemId: newItem.id,
         itemName: ci.name,
@@ -437,6 +448,7 @@ export async function syncIntegration(integration: {
     }
     details.created = itemsCreated;
     details.conflicts = conflictsCreated;
+    if (itemsSkippedLimit > 0) details.skuLimitSkipped = itemsSkippedLimit;
 
     // ---- Deleted items: archive ------------------------------------------
     // Demo 'item_deleted' semantics — archive, never hard-delete; the item's

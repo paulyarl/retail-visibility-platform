@@ -11,6 +11,7 @@ import { authenticateToken } from '../middleware/auth';
 import { requireWritableSubscription } from '../middleware/tier-access';
 import { generateItemId, generateTenantItemId, generateProductCatId, generateQsCatId } from '../lib/id-generator';
 import { generateAutoSKU } from '../lib/sku-generator';
+import { getSkuCapacity } from '../utils/sku-capacity';
 import { logger } from '../logger';
 
 const router = Router();
@@ -118,6 +119,16 @@ router.post('/product', authenticateToken, requireWritableSubscription, async (r
         success: false,
         error: 'sku_exists',
         message: `SKU "${newSku}" already exists`,
+      });
+    }
+
+    // Tier SKU ceiling — cloning creates a new item, so it consumes a slot.
+    const capacity = await getSkuCapacity(tenantId).catch(() => null);
+    if (capacity && capacity.remaining <= 0) {
+      return res.status(403).json({
+        success: false,
+        error: 'sku_limit_reached',
+        message: `SKU limit reached (${capacity.limit}). Upgrade your plan or archive items to clone.`,
       });
     }
 

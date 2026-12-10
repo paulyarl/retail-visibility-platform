@@ -7,6 +7,16 @@
 import { squareIntegrationRepository } from './square-integration.repository';
 import { prisma } from '../../prisma';
 import { logger } from '../../logger';
+import { getSkuCapacity } from '../../utils/sku-capacity';
+
+/** Thrown when a Square import would exceed the tenant's tier SKU cap. */
+export class SkuLimitReachedError extends Error {
+  code = 'SKU_LIMIT_REACHED' as const;
+  constructor(public readonly limit: number) {
+    super(`SKU limit reached (${limit})`);
+    this.name = 'SkuLimitReachedError';
+  }
+}
 
 export interface SquareProduct {
   id: string;
@@ -153,9 +163,13 @@ export class CatalogSync {
           squareItemVariationId: squareProduct.item_data?.variations?.[0]?.id || undefined,
         });
       } else {
-        // Create new product
+        // Create new product — tier SKU ceiling applies to net-new items only.
+        const capacity = await getSkuCapacity(this.tenantId, { posIngress: true }).catch(() => null);
+        if (capacity && capacity.remaining <= 0) {
+          throw new SkuLimitReachedError(capacity.limit);
+        }
         console.log(`[CatalogSync] Creating new product: ${squareProduct.item_data.name}`);
-        
+
         platformProduct = await prisma.inventory_items.create({
           data: {
             tenantId: this.tenantId,
@@ -271,15 +285,22 @@ export class CatalogSync {
   async batchImport(squareProducts: SquareProduct[]): Promise<{
     succeeded: PlatformProduct[];
     failed: Array<{ product: SquareProduct; error: string }>;
+    /** Items skipped because the tenant is at its tier SKU cap. */
+    limitSkipped?: number;
   }> {
     const succeeded: PlatformProduct[] = [];
     const failed: Array<{ product: SquareProduct; error: string }> = [];
+    let limitSkipped = 0;
 
     for (const squareProduct of squareProducts) {
       try {
         const platformProduct = await this.importProduct(squareProduct);
         succeeded.push(platformProduct);
       } catch (error: any) {
+        if (error instanceof SkuLimitReachedError || error?.code === 'SKU_LIMIT_REACHED') {
+          limitSkipped++;
+          continue;
+        }
         failed.push({
           product: squareProduct,
           error: error.message,
@@ -287,7 +308,7 @@ export class CatalogSync {
       }
     }
 
-    return { succeeded, failed };
+    return { succeeded, failed, ...(limitSkipped > 0 ? { limitSkipped } : {}) };
   }
 
   /**

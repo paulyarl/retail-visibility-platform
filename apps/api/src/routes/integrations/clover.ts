@@ -35,6 +35,7 @@ import { generateCloverCatId, generateCloverIntegrationId, generateCloverItemId,
 
 // Import platform standard slug service
 import slugSingletonService from '../../services/SlugSingletonService';
+import { getSkuCapacity } from '../../utils/sku-capacity';
 import { logger } from '../../logger';
 import { requestContextStorage } from '../../context';
 
@@ -2024,6 +2025,11 @@ router.post('/:tenantId/clover/sync', authenticateToken, checkTenantAccess, requ
     let itemsFailed = 0;
     let conflictsCreated = 0;
     let itemsArchived = 0;
+    let itemsSkippedLimit = 0;
+    // Tier SKU ceiling (pos_ingress → max_skus): new-item creates stop at the
+    // cap; unmapped Clover items are retried on the next sync after upgrade.
+    const skuCapacity = await getSkuCapacity(tenantId, { posIngress: true }).catch(() => null);
+    let remainingSkuSlots = skuCapacity?.remaining ?? Number.POSITIVE_INFINITY;
     const itemErrorDetails: string[] = [];
     // Same audit-trail vocabulary the History tab renders for demo syncs —
     // production writes it too now.
@@ -2263,6 +2269,13 @@ router.post('/:tenantId/clover/sync', authenticateToken, checkTenantAccess, requ
             continue;
           }
 
+          // Tier SKU ceiling — import to cap, skip the rest. No mapping is
+          // written, so the item is picked up by the next sync after upgrade.
+          if (remainingSkuSlots <= 0) {
+            itemsSkippedLimit++;
+            continue;
+          }
+
           // Create new VisibleShelf item
           const newItem = await prisma.inventory_items.create({
             data: {
@@ -2320,6 +2333,7 @@ router.post('/:tenantId/clover/sync', authenticateToken, checkTenantAccess, requ
           }
           
           itemsCreated++;
+          remainingSkuSlots--;
           pushDiff({
             itemId: newItem.id,
             itemName: cloverItem.name,
@@ -2401,6 +2415,7 @@ router.post('/:tenantId/clover/sync', authenticateToken, checkTenantAccess, requ
         error_details: {
           ...(itemErrorDetails.length ? { itemErrors: itemErrorDetails.slice(0, 20) } : {}),
           ...(auditTrail.length ? { auditTrail: auditTrail.slice(0, 100) } : {}),
+          ...(itemsSkippedLimit > 0 ? { skuLimitSkipped: itemsSkippedLimit, skuLimit: skuCapacity?.limit ?? null } : {}),
         } as any,
         completed_at: new Date(),
         duration_ms: duration
@@ -2432,7 +2447,8 @@ router.post('/:tenantId/clover/sync', authenticateToken, checkTenantAccess, requ
           updated: itemsUpdated,
           failed: itemsFailed,
           conflicts: conflictsCreated,
-          archived: itemsArchived
+          archived: itemsArchived,
+          skippedLimit: itemsSkippedLimit
         }
       },
       dataSource: useRealApi ? 'clover_api' : 'mock_data'

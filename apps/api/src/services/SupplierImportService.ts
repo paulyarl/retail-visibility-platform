@@ -9,6 +9,7 @@
 import { prisma } from '../prisma';
 import { Prisma } from '@prisma/client';
 import { generateProductCatId } from '../lib/id-generator';
+import { getSkuCapacity } from '../utils/sku-capacity';
 
 export interface ImportSelection {
   catalog_item_id: string;
@@ -38,6 +39,9 @@ export interface ConflictCheckResult {
 export interface ImportResult {
   imported: number;
   skipped: number;
+  /** Selections not imported because the tenant is at its tier SKU cap. */
+  limitSkipped?: number;
+  tierSkuLimit?: number;
   errors: { catalog_item_id: string; error: string }[];
   created_item_ids: string[];
 }
@@ -145,8 +149,13 @@ class SupplierImportServiceClass {
   ): Promise<ImportResult> {
     let imported = 0;
     let skipped = 0;
+    let limitSkipped = 0;
     const errors: ImportResult['errors'] = [];
     const created_item_ids: string[] = [];
+
+    // Tier SKU ceiling — import to cap, skip the rest.
+    const capacity = await getSkuCapacity(tenantId).catch(() => null);
+    let remainingSkuSlots = capacity?.remaining ?? Number.POSITIVE_INFINITY;
 
     for (const sel of selections) {
       try {
@@ -179,6 +188,15 @@ class SupplierImportServiceClass {
             catalog_item_id: sel.catalog_item_id,
             error: 'Already imported (mapping exists)',
           });
+          continue;
+        }
+
+        if (remainingSkuSlots <= 0) {
+          limitSkipped++;
+          skipped++;
+          if (limitSkipped === 1) {
+            errors.push({ catalog_item_id: sel.catalog_item_id, error: 'Tier SKU limit reached — remaining selections skipped' });
+          }
           continue;
         }
 
@@ -232,6 +250,7 @@ class SupplierImportServiceClass {
 
         created_item_ids.push(itemId);
         imported++;
+        remainingSkuSlots--;
       } catch (err) {
         skipped++;
         errors.push({
@@ -241,7 +260,13 @@ class SupplierImportServiceClass {
       }
     }
 
-    return { imported, skipped, errors, created_item_ids };
+    return {
+      imported,
+      skipped,
+      ...(limitSkipped > 0 ? { limitSkipped, tierSkuLimit: capacity?.limit } : {}),
+      errors,
+      created_item_ids,
+    };
   }
 
   /**

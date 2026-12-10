@@ -11,6 +11,7 @@ import { product_source } from '@prisma/client';
 import { z } from 'zod';
 import crypto from 'crypto';
 import { generateItemId, generateTenantItemId } from '../lib/id-generator';
+import { getSkuCapacity } from '../utils/sku-capacity';
 import { logger } from '../logger';
 
 const router = Router();
@@ -100,6 +101,16 @@ router.post('/adopt', authenticateToken, async (req: Request, res: Response) => 
           message: `Maximum product limit (${tierPermissions.max_catalog_products}) reached`
         });
       }
+    }
+
+    // Tier SKU ceiling (pos_ingress → max_skus): single-item adopts are still
+    // catalog growth and count against the same cap as bulk imports.
+    const capacity = await getSkuCapacity(tenantId).catch(() => null);
+    if (capacity && capacity.remaining <= 0) {
+      return res.status(403).json({
+        error: 'limit_exceeded',
+        message: `SKU limit reached (${capacity.limit}). Upgrade your plan or archive items to add more products.`
+      });
     }
 
     // Get global product

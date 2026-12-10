@@ -15,6 +15,7 @@
 
 import { prisma } from '../prisma';
 import { generateQuickStart } from '../lib/id-generator';
+import { getSkuCapacity } from '../utils/sku-capacity';
 import { logger } from '../logger';
 
 export type ImportFormat = 'nrs_pricebook' | 'generic';
@@ -24,6 +25,9 @@ export interface ImportSummary {
   updated: number;
   unchanged: number;
   skipped: number;
+  /** Rows not imported because the tenant is at its tier SKU cap. */
+  limitSkipped?: number;
+  tierSkuLimit?: number;
   errors: string[];
   absentItemIds: string[]; // present in DB but missing from this upload — flagged only
 }
@@ -133,6 +137,11 @@ export async function importInventoryCsv(
   const seenSkus = new Set<string>();
   const seenNoSkuNames = new Set<string>();
 
+  // Tier SKU ceiling — import to cap, skip the rest. Existing items still
+  // update; only new-item creates consume a slot.
+  const capacity = await getSkuCapacity(tenantId).catch(() => null);
+  let remainingSkuSlots = capacity?.remaining ?? Number.POSITIVE_INFINITY;
+
   for (let i = 1; i < rows.length; i++) {
     const r = rows[i];
     const sku = map.sku !== undefined ? (r[map.sku] || '').trim() : '';
@@ -164,6 +173,11 @@ export async function importInventoryCsv(
           summary.unchanged++;
         }
       } else {
+        if (remainingSkuSlots <= 0) {
+          summary.limitSkipped = (summary.limitSkipped ?? 0) + 1;
+          summary.skipped++;
+          continue;
+        }
         await prisma.inventory_items.create({
           data: {
             id: generateQuickStart('item'),
@@ -183,12 +197,15 @@ export async function importInventoryCsv(
           } as any,
         });
         summary.created++;
+        remainingSkuSlots--;
       }
     } catch (err: any) {
       summary.errors.push(`Row ${i + 1} (${sku || name}): ${err?.message || 'import failed'}`);
       summary.skipped++;
     }
   }
+
+  if (capacity) summary.tierSkuLimit = capacity.limit;
 
   // Flag items absent from this upload — surfaced for merchant review, NOT
   // auto-removed (an export gap is not a removal signal, spec §4).

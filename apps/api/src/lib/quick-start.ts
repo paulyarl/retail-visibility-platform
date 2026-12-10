@@ -9,6 +9,7 @@ import { generateItemId,generateTenantItemId, generateQuickStart } from './id-ge
 import { generateAutoSKU } from './sku-generator';
 import { suggestCategories, getCategoryById } from './google/taxonomy';
 import { productCacheService } from '../services/ProductCacheService';
+import { getSkuCapacity } from '../utils/sku-capacity';
 import { z } from 'zod';
 import { logger } from '../logger';
 
@@ -914,6 +915,11 @@ export async function generateQuickStartProducts(
   let skippedCount = 0;
   let globalIndex = 0; // Track global index for unique SKUs
 
+  // Tier SKU ceiling — wizard imports stop creating at the cap; remaining
+  // products are skipped (counted with duplicates) and can run post-upgrade.
+  const skuCapacity = await getSkuCapacity(tenant_id).catch(() => null);
+  let remainingSkuSlots = skuCapacity?.remaining ?? Number.POSITIVE_INFINITY;
+
   for (let i = 0; i < allProducts.length; i += batchSize) {
     const batch = allProducts.slice(i, i + batchSize);
     const items = [];
@@ -1036,6 +1042,11 @@ export async function generateQuickStartProducts(
       const createdItems: any[] = [];
       
       for (const item of items) {
+        if (remainingSkuSlots <= 0) {
+          console.log(`[Quick Start] SKU limit reached — skipping: ${(item as any).name}`);
+          skippedCount++;
+          continue;
+        }
         try {
           // Remove temporary tracking fields before creating
           const { _categoryName, ...rawItemData } = item as any;
@@ -1104,6 +1115,7 @@ export async function generateQuickStartProducts(
           (created as any)._categoryName = _categoryName;
           createdItems.push(created);
           createdCount++;
+          remainingSkuSlots--;
         } catch (error: any) {
           if (error.code === 'P2002') {
             // Duplicate SKU - skip
