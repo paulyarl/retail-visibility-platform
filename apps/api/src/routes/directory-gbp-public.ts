@@ -15,6 +15,10 @@ import { Router, Request, Response } from 'express';
 import { prisma } from '../prisma';
 import { logger } from '../logger';
 import { resolveEffectiveCapabilitiesFromMV } from '../services/EffectiveCapabilityResolver';
+import CuratedPublicReviewsService, {
+  CURATED_REVIEW_SURFACES,
+  type CuratedReviewSurface,
+} from '../services/CuratedPublicReviewsService';
 
 const router = Router({ mergeParams: true });
 
@@ -254,6 +258,48 @@ router.get('/:slug/gbp-photos', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('[directory-gbp-public] GET /:slug/gbp-photos error', undefined, { error: error.message });
+    res.status(500).json({ success: false, error: 'internal_error' });
+  }
+});
+
+// GET /:slug/public-reviews — curated public reviews (spec §6.1)
+// Analyst-selected verbatim third-party reviews for unclaimed seeds, non-GBP
+// directory entries, and storefront pages. GBP coexistence: on place/directory
+// surfaces the Google subset is suppressed while live GBP reviews render.
+router.get('/:slug/public-reviews', async (req: Request, res: Response) => {
+  try {
+    const { slug } = req.params;
+    const tenant = await resolveTenantIdentifier(slug);
+    if (!tenant) {
+      return res.status(404).json({ success: false, error: 'not_found' });
+    }
+
+    const rawSurface = String(req.query.surface ?? 'directory');
+    const surface = (CURATED_REVIEW_SURFACES as readonly string[]).includes(rawSurface)
+      ? (rawSurface as CuratedReviewSurface)
+      : 'directory';
+
+    // Google-subset dedup — only applies where GbpReviewsSection renders.
+    let excludeGoogle = false;
+    if (surface === 'place' || surface === 'directory') {
+      const gates = await checkGbpGates(tenant.id);
+      if (gates.reviewsEnabled) {
+        const gbpCount = await prisma.gbp_reviews.count({ where: { tenant_id: tenant.id } });
+        excludeGoogle = gbpCount > 0;
+      }
+    }
+
+    const reviews = await CuratedPublicReviewsService.listPublic(tenant.id, surface, {
+      excludeGoogle,
+      limit: 10,
+    });
+
+    res.json({
+      success: true,
+      data: { enabled: reviews.length > 0, surface, reviews },
+    });
+  } catch (error: any) {
+    logger.error('[directory-gbp-public] GET /:slug/public-reviews error', undefined, { error: error.message });
     res.status(500).json({ success: false, error: 'internal_error' });
   }
 });

@@ -33,12 +33,14 @@ interface TenantsFilterRailProps {
 function FilterSection({
   title,
   children,
+  radioGroup = true,
 }: {
   title: string;
   children: React.ReactNode;
+  radioGroup?: boolean;
 }) {
   return (
-    <div className="mb-5">
+    <div className="mb-5" role={radioGroup ? 'radiogroup' : undefined} aria-label={radioGroup ? title : undefined}>
       <h4 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-2">
         {title}
       </h4>
@@ -143,6 +145,24 @@ function FilterContent({
         />
       </FilterSection>
 
+      {/* Tier */}
+      <FilterSection title="Tier" radioGroup={false}>
+        <label htmlFor="tenant-tier-filter" className="sr-only">Tier</label>
+        <select
+          id="tenant-tier-filter"
+          value={tierFilter}
+          onChange={(event) => setTierFilter(event.target.value)}
+          className="h-10 w-full rounded-lg border border-neutral-200 bg-white px-2.5 text-sm text-neutral-700 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300"
+        >
+          <option value="all">All Tiers</option>
+          {availableTiers.map((tier) => (
+            <option key={tier} value={tier}>
+              {formatTierDisplay(tier)}
+            </option>
+          ))}
+        </select>
+      </FilterSection>
+
       {/* Status */}
       <FilterSection title="Status">
         <RadioRow
@@ -186,23 +206,6 @@ function FilterContent({
           checked={statusFilter === 'archived'}
           onChange={() => setStatusFilter('archived')}
         />
-      </FilterSection>
-
-      {/* Tier */}
-      <FilterSection title="Tier">
-        <RadioRow
-          label="All Tiers"
-          checked={tierFilter === 'all'}
-          onChange={() => setTierFilter('all')}
-        />
-        {availableTiers.map((tier) => (
-          <RadioRow
-            key={tier}
-            label={formatTierDisplay(tier)}
-            checked={tierFilter === tier}
-            onChange={() => setTierFilter(tier)}
-          />
-        ))}
       </FilterSection>
 
       {/* Sort By */}

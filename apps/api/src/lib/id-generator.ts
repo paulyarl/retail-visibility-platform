@@ -1310,6 +1310,16 @@ export function generateListingEnrichmentLogId(): string {
   return `dlel-${nanoid()}`;
 }
 
+/**
+ * Generate a curated_public_reviews ID.
+ * Format: cprev-{nanoid24}
+ * URL-safe, unique, not tenant-traceable (the row carries tenant_id).
+ */
+export function generateCuratedPublicReviewId(): string {
+  const nanoid = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 24);
+  return `cprev-${nanoid()}`;
+}
+
 export function generateDirectoryPresenceSuggestionId(): string {
   const nanoid = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 12);
   return `dsug-${nanoid()}`;

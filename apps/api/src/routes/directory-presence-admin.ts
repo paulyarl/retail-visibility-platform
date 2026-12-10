@@ -69,6 +69,7 @@ import {
 } from '../services/ClaimInviteQrKitService';
 import SeedReportDeliveryService from '../services/intelligence/SeedReportDeliveryService';
 import type { ReportDeliveryChannel } from '../services/intelligence/SeedReportDeliveryService';
+import CuratedPublicReviewsService from '../services/CuratedPublicReviewsService';
 import { HttpError } from '../middleware/errorHandler';
 import { logger } from '../logger';
 
@@ -4091,6 +4092,73 @@ router.post('/presence-seeds/:id/reset', requirePlatformAdmin, async (req: Reque
       });
     }
     res.status(status).json({ error: error?.message || 'internal_error' });
+  }
+});
+
+// ─── Curated Public Reviews manage endpoints (spec §5.3) ──────────────────────
+// Spec: docs/LocalBiz/CURATED_PUBLIC_REVIEWS_PROJECTION_SPEC.md
+
+/** GET /api/admin/directory-presence/presence-seeds/:id/curated-reviews —
+ *  projected reviews for the seed detail page's compact list. */
+router.get('/presence-seeds/:id/curated-reviews', requirePlatformStaff, async (req: Request, res: Response) => {
+  try {
+    const reviews = await CuratedPublicReviewsService.listForSeed(req.params.id);
+    res.json({ success: true, reviews });
+  } catch (error: any) {
+    logger.error('[GET /api/admin/directory-presence/presence-seeds/:id/curated-reviews] Error:', undefined, {
+      error: { name: error?.name || 'Error', message: error?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
+const curatedReviewPatchSchema = z.object({
+  showOnPublic: z.boolean().optional(),
+  surfaces: z.array(z.enum(['place', 'directory', 'storefront'])).min(1).optional(),
+  displayOrder: z.number().int().min(0).optional(),
+  sourceUrl: z.string().url().max(2000).nullish(),
+});
+
+/** PATCH /api/admin/directory-presence/curated-reviews/:id —
+ *  toggle visibility, reorder, retarget surfaces, fix the attribution link. */
+router.patch('/curated-reviews/:id', requirePlatformStaff, async (req: Request, res: Response) => {
+  try {
+    const parsed = curatedReviewPatchSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'validation_error', details: parsed.error.issues });
+    }
+    const review = await CuratedPublicReviewsService.update(req.params.id, parsed.data, {
+      region: 'us-east-1',
+      userId: (req as any).user?.id,
+    });
+    res.json({ success: true, review });
+  } catch (error: any) {
+    if (error instanceof HttpError) {
+      return res.status(error.statusCode).json({ error: error.code, message: error.message });
+    }
+    logger.error('[PATCH /api/admin/directory-presence/curated-reviews/:id] Error:', undefined, {
+      error: { name: error?.name || 'Error', message: error?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
+/** DELETE /api/admin/directory-presence/curated-reviews/:id — remove a curated review. */
+router.delete('/curated-reviews/:id', requirePlatformStaff, async (req: Request, res: Response) => {
+  try {
+    await CuratedPublicReviewsService.remove(req.params.id, {
+      region: 'us-east-1',
+      userId: (req as any).user?.id,
+    });
+    res.json({ success: true });
+  } catch (error: any) {
+    if (error instanceof HttpError) {
+      return res.status(error.statusCode).json({ error: error.code, message: error.message });
+    }
+    logger.error('[DELETE /api/admin/directory-presence/curated-reviews/:id] Error:', undefined, {
+      error: { name: error?.name || 'Error', message: error?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
   }
 });
 

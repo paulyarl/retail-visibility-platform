@@ -17,9 +17,28 @@
     "viewMode": "list",
     "horizontalPageOverflow": false
   },
+  "tierState": {
+    "label": "Professional",
+    "rows": 2,
+    "summary": "Showing 1-2 of 2 locations",
+    "tierTexts": [
+      "Professional",
+      "Professional"
+    ],
+    "radioChecked": "All Types"
+  },
+  "tierClearedState": {
+    "rows": 10,
+    "allTiersChecked": true
+  },
   "galleryState": {
     "inventoryButtons": 10,
     "mode": "grid"
+  },
+  "migrationState": {
+    "mode": "list",
+    "migrationKey": "true",
+    "hasTable": true
   },
   "menuState": {
     "editProfile": true,

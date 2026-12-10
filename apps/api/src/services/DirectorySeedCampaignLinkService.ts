@@ -56,7 +56,8 @@ export type ProjectionField =
   | 'originCountry'
   | 'originRegion'
   | 'neighborhood'
-  | 'directoryProfile';
+  | 'directoryProfile'
+  | 'curatedReviews';
 
 export interface NapMatchResult {
   confidence: NapConfidence;
@@ -750,6 +751,26 @@ class DirectorySeedCampaignLinkService {
         changed: !!r.directory_profiles,
       },
     ];
+
+    // Curated reviews — the rows live in curated_public_reviews (not on the
+    // listing); the diff reports persisted-vs-projected counts so the sync
+    // modal can re-stamp the provenance summary when they drift.
+    const curatedCounts = await prisma.$queryRaw<any[]>`
+      SELECT
+        count(*) FILTER (WHERE campaign_id = ${campaignId})::int AS campaign_n,
+        count(*)::int AS seed_n
+      FROM curated_public_reviews
+      WHERE seed_id = ${seedId}
+    `;
+    const campaignN = curatedCounts[0]?.campaign_n ?? 0;
+    const seedN = curatedCounts[0]?.seed_n ?? 0;
+    entries.push({
+      field: 'curatedReviews',
+      campaignValue: campaignN > 0 ? `${campaignN} curated review${campaignN === 1 ? '' : 's'}` : null,
+      seedValue: seedN > 0 ? `${seedN} curated review${seedN === 1 ? '' : 's'}` : null,
+      changed: campaignN > 0 && campaignN !== seedN,
+    });
+
     return entries;
   }
 
@@ -1133,6 +1154,24 @@ class DirectorySeedCampaignLinkService {
             projected.push(field);
           } else skipped.push(field);
           break;
+        case 'curatedReviews': {
+          // The rows themselves are written by the curated-reviews persist
+          // endpoint — this projection only re-stamps the seed's
+          // 'curated_reviews' provenance summary so the ledger matches the
+          // persisted set (e.g. after reviews are added or removed).
+          const countRows = await prisma.$queryRaw<any[]>`
+            SELECT count(*)::int AS n FROM curated_public_reviews WHERE seed_id = ${seedId}
+          `;
+          if ((countRows[0]?.n ?? 0) > 0) {
+            const { default: CuratedPublicReviewsService } = await import('./CuratedPublicReviewsService.js');
+            await CuratedPublicReviewsService.refreshSeedProvenance(seedId, campaignId, {
+              region: 'us-east-1',
+              userId: ctx?.actorId,
+            });
+            projected.push(field);
+          } else skipped.push(field);
+          break;
+        }
       }
     }
 

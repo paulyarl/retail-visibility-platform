@@ -1399,6 +1399,43 @@ model customers {
   @@index([phone], map: "idx_customers_phone")
 }
 
+/// Analyst-curated verbatim third-party reviews projected to public surfaces
+/// (place / directory / storefront). Migration 387 — strictly separate from
+/// store_reviews (first-party) and gbp_reviews (GBP OAuth sync).
+/// Spec: docs/LocalBiz/CURATED_PUBLIC_REVIEWS_PROJECTION_SPEC.md
+model curated_public_reviews {
+  id                  String    @id @db.VarChar(60)
+  tenant_id           String    @db.VarChar(255)
+  seed_id             String?   @db.VarChar(60)
+  campaign_id         String?   @db.VarChar(255)
+  platform            String    @db.VarChar(40)
+  author_name         String?   @db.VarChar(255)
+  rating              Int?      @db.SmallInt
+  review_text         String
+  review_date         DateTime? @db.Date
+  owner_response      String?
+  source_kind         String    @db.VarChar(40)
+  source_url          String?
+  source_execution_id String?   @db.VarChar(255)
+  source_audit_id     String?   @db.VarChar(255)
+  accessed_at         DateTime  @default(now()) @db.Date
+  content_hash        String    @db.VarChar(64)
+  display_order       Int       @default(0)
+  show_on_public      Boolean   @default(true)
+  surfaces            String[]  @default(["place", "directory", "storefront"])
+  curated_by          String    @db.VarChar(255)
+  curated_at          DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime  @default(now()) @db.Timestamptz(6)
+  tenants                tenants                  @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  directory_presence_seeds directory_presence_seeds? @relation(fields: [seed_id], references: [id], onUpdate: NoAction)
+  mkt_campaigns_list       mkt_campaigns_list?       @relation(fields: [campaign_id], references: [id], onUpdate: NoAction)
+
+  @@unique([tenant_id, content_hash], map: "uq_cprev_tenant_hash")
+  @@index([tenant_id, show_on_public, display_order], map: "idx_cprev_tenant_public")
+  @@index([campaign_id], map: "idx_cprev_campaign")
+  @@index([seed_id], map: "idx_cprev_seed")
+}
+
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 model digital_access_grants {
   id                       String                  @id @db.VarChar(255)
@@ -1900,6 +1937,7 @@ model directory_presence_seeds {
   directory_seed_outreach_touches   directory_seed_outreach_touches[]
   mkt_prospect_dedup_verdicts       mkt_prospect_dedup_verdicts[]
   mkt_prospect_queue                mkt_prospect_queue[]
+  curated_public_reviews            curated_public_reviews[]
 
   @@index([category], map: "idx_dps_category")
   @@index([city, state], map: "idx_dps_city_state")
@@ -3645,6 +3683,7 @@ model mkt_campaigns_list {
   repair_fulfillment                                                              Json?
   playbook_decision                                                               Json?
   directory_seed_campaign_links                                                   directory_seed_campaign_links[]
+  curated_public_reviews                                                          curated_public_reviews[]
   marketing_revenue                                                               marketing_revenue[]
   mkt_audits_list                                                                 mkt_audits_list[]
   mkt_campaign_checklist_progress                                                 mkt_campaign_checklist_progress[]
@@ -7512,6 +7551,7 @@ model tenants {
   standing_mode_grace_until                                                              DateTime?                                @db.Timestamp(6)
   auto_id                                                                                String?                                  @db.VarChar(4)
   abandoned_carts                                                                        abandoned_carts[]
+  curated_public_reviews                                                                 curated_public_reviews[]
   bot_configurations                                                                     bot_configurations?
   bot_conversations                                                                      bot_conversations[]
   bot_faq_embeddings                                                                     bot_faq_embeddings[]

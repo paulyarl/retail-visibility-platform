@@ -61,7 +61,7 @@ function check(condition, message) {
 
 const page = await newPage(1440, 900);
 await go(page, '/tenants');
-await page.waitForSelector('table tbody tr', { timeout: 45000 });
+await page.waitForSelector('tbody tr button[aria-label="More actions"]', { timeout: 45000 });
 await new Promise((r) => setTimeout(r, 1000));
 await page.screenshot({ path: join(out, 'slice5b-tenants-desktop.png') });
 
@@ -91,23 +91,26 @@ check(initialState.viewMode === 'list', `tenants: default view mode was ${initia
 check(!initialState.horizontalPageOverflow, 'tenants desktop: page-level horizontal overflow');
 
 const tierPick = await page.evaluate(() => {
-  const rail = document.querySelector('aside');
-  const buttons = Array.from(rail?.querySelectorAll('button') || []);
+  const select = document.querySelector('#tenant-tier-filter');
+  const options = Array.from(select?.querySelectorAll('option') || []).map((option) => ({
+    value: option.value,
+    label: option.textContent?.trim() || '',
+  }));
   const preferred = ['Professional', 'Chain Starter', 'Enterprise', 'Directory Presence'];
-  const label = preferred.find((candidate) =>
-    buttons.some((button) => button.textContent?.trim() === candidate),
-  );
-  const button = label ? buttons.find((candidate) => candidate.textContent?.trim() === label) : null;
-  button?.click();
+  const picked = preferred
+    .map((label) => options.find((option) => option.label === label))
+    .find(Boolean);
   return {
-    label: label || '',
-    options: buttons.map((candidate) => candidate.textContent?.trim() || ''),
+    label: picked?.label || '',
+    value: picked?.value || '',
+    options: options.map((option) => option.label),
   };
 });
-check(!!tierPick.label, `tier filter: no known tier option found in ${tierPick.options.join('|')}`);
+check(!!tierPick.value, `tier filter: no known tier option found in ${tierPick.options.join('|')}`);
 let tierState = null;
 let tierClearedState = null;
-if (tierPick.label) {
+if (tierPick.value) {
+  await page.select('#tenant-tier-filter', tierPick.value);
   await page.waitForFunction((label) => {
     const rows = document.querySelectorAll('tbody tr').length;
     if (!rows) return false;
@@ -119,27 +122,23 @@ if (tierPick.label) {
     rows: document.querySelectorAll('tbody tr').length,
     summary: document.body.innerText.match(/Showing \d+-\d+ of \d+ locations/)?.[0] || '',
     tierTexts: Array.from(document.querySelectorAll('tbody tr td:nth-child(2)')).slice(0, 4).map((cell) => cell.textContent?.trim() || ''),
-    radioChecked: document.querySelector('aside button[role="radio"][aria-checked="true"]')?.textContent?.trim() || '',
+    selectValue: document.querySelector('#tenant-tier-filter')?.value || '',
   }), tierPick.label);
   check(tierState.rows > 0, `tier filter: no rows for ${tierPick.label}`);
+  check(tierState.selectValue === tierPick.value, `tier filter: select value was ${tierState.selectValue}`);
   check(tierState.tierTexts.every((text) => text === tierPick.label), `tier filter: mixed tier rows ${tierState.tierTexts.join('|')}`);
   await page.screenshot({ path: join(out, 'slice5b-tenants-tier-filter-desktop.png') });
 
   await page.evaluate(() => {
-    const rail = document.querySelector('aside');
+    const rail = document.querySelector('aside.w-64');
     Array.from(rail?.querySelectorAll('button') || []).find((button) => button.textContent?.trim() === 'Clear all')?.click();
   });
-  await page.waitForFunction(() => {
-    const rail = document.querySelector('aside');
-    return Array.from(rail?.querySelectorAll('button[role="radio"]') || [])
-      .some((button) => button.textContent?.trim() === 'All Tiers' && button.getAttribute('aria-checked') === 'true');
-  }, { timeout: 10000 });
+  await page.waitForFunction(() => document.querySelector('#tenant-tier-filter')?.value === 'all', { timeout: 10000 });
   tierClearedState = await page.evaluate(() => ({
     rows: document.querySelectorAll('tbody tr').length,
-    allTiersChecked: Array.from(document.querySelectorAll('aside button[role="radio"]'))
-      .some((button) => button.textContent?.trim() === 'All Tiers' && button.getAttribute('aria-checked') === 'true'),
+    selectValue: document.querySelector('#tenant-tier-filter')?.value || '',
   }));
-  check(tierClearedState.allTiersChecked, 'tier filter: Clear all did not restore All Tiers');
+  check(tierClearedState.selectValue === 'all', 'tier filter: Clear all did not restore All Tiers');
 }
 
 await page.click('button[aria-label="Gallery view"]');
@@ -205,7 +204,7 @@ await page.close();
 
 const phone = await newPage(390, 844);
 await go(phone, '/tenants');
-await phone.waitForSelector('table tbody tr', { timeout: 45000 });
+await phone.waitForSelector('tbody tr button[aria-label="More actions"]', { timeout: 45000 });
 await new Promise((r) => setTimeout(r, 900));
 const phoneState = await phone.evaluate(() => {
   const table = document.querySelector('table');
@@ -252,7 +251,7 @@ await migrationPage.evaluateOnNewDocument(() => {
 });
 await go(migrationPage, '/tenants');
 await migrationPage.waitForFunction(() => {
-  return !!document.querySelector('table tbody tr') ||
+  return !!document.querySelector('tbody tr button[aria-label="More actions"]') ||
     Array.from(document.querySelectorAll('button')).some((el) => el.textContent?.includes('View Inventory'));
 }, { timeout: 45000 });
 await new Promise((r) => setTimeout(r, 500));

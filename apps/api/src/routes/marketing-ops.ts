@@ -184,6 +184,7 @@ import DeliverableSectionService from '../services/deliverable/DeliverableSectio
 import DeliverableAssemblyService from '../services/deliverable/DeliverableAssemblyService';
 import DeliverableRenderService from '../services/deliverable/DeliverableRenderService';
 import DeliverableSourceService from '../services/deliverable/DeliverableSourceService';
+import CuratedPublicReviewsService, { CURATED_REVIEW_SURFACES } from '../services/CuratedPublicReviewsService';
 import RecoveryResolutionService from '../services/RecoveryResolutionService';
 import ProfileRepairPromptService, {
   PROFILE_REPAIR_TRIAGE_TEMPLATE_ID,
@@ -7584,6 +7585,65 @@ router.post('/deliverable/:campaignId/review-intake', async (req: any, res: Resp
     if (error instanceof z.ZodError) {
       return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
     }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// ─── Curated Public Reviews (spec: CURATED_PUBLIC_REVIEWS_PROJECTION_SPEC) ────
+// Read-only candidate aggregation — verbatim reviews from the latest
+// review_intake execution + the campaign's business_analysis audit payload,
+// plus linked-seed status and already-persisted flags.
+router.get('/campaigns/:campaignId/review-candidates', async (req: any, res: Response) => {
+  try {
+    const data = await CuratedPublicReviewsService.listCandidates(req.params.campaignId, getCtx(req));
+    res.json({ success: true, data });
+  } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+const curatedReviewInputSchema = z.object({
+  platform: z.string().min(1).max(40),
+  authorName: z.string().max(255).nullish(),
+  rating: z.number().min(1).max(5).nullish(),
+  reviewText: z.string().min(1),
+  reviewDate: z.string().max(40).nullish(),
+  ownerResponse: z.string().nullish(),
+  sourceKind: z.enum(['review_intake', 'audit_payload', 'analyst_entry']),
+  sourceUrl: z.string().url().max(2000).nullish().or(z.literal(null)),
+  sourceExecutionId: z.string().max(255).nullish(),
+  sourceAuditId: z.string().max(255).nullish(),
+  accessedAt: z.string().max(40).nullish(),
+  displayOrder: z.number().int().min(0).optional(),
+});
+
+const curatedReviewsPersistSchema = z.object({
+  seedId: z.string().max(60).optional(),
+  tenantId: z.string().max(255).optional(),
+  surfaces: z.array(z.enum(['place', 'directory', 'storefront'])).min(1).optional(),
+  reviews: z.array(curatedReviewInputSchema).min(1).max(50),
+});
+
+// Persist selected candidates + project to the linked seed/tenant.
+router.post('/campaigns/:campaignId/curated-reviews', async (req: any, res: Response) => {
+  try {
+    const parsed = curatedReviewsPersistSchema.parse(req.body || {});
+    const result = await CuratedPublicReviewsService.persist(req.params.campaignId, parsed, getCtx(req));
+    res.status(201).json({ success: true, data: result });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// List persisted curated reviews for the campaign.
+router.get('/campaigns/:campaignId/curated-reviews', async (req: any, res: Response) => {
+  try {
+    const data = await CuratedPublicReviewsService.listForCampaign(req.params.campaignId);
+    res.json({ success: true, data });
+  } catch (error) {
     handleServiceError(res, error, getCtx(req));
   }
 });
