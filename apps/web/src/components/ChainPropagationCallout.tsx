@@ -1,6 +1,5 @@
 'use client';
 
-import { motion } from 'framer-motion';
 
 const propagationTypes = [
   {
@@ -111,16 +110,13 @@ const propagationTypes = [
 
 export default function ChainPropagationCallout() {
   return (
-    <section className="py-16 bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-600">
+    <section className="py-16 bg-neutral-50 border-y-2 border-neutral-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+        <div
           className="text-center mb-12"
         >
-          <div className="inline-block bg-yellow-400 text-emerald-900 text-sm px-4 py-2 rounded-full font-bold mb-4">
-            🏢 ENTERPRISE CHAIN MANAGEMENT
+          <div className="inline-block bg-neutral-900 text-white text-sm px-3 py-1 font-bold mb-4">
+            Enterprise chain management
           </div>
           <h2 className="text-4xl md:text-5xl font-bold text-neutral-900 mb-4">
             8 Propagation Types - Complete Chain Control
@@ -131,24 +127,18 @@ export default function ChainPropagationCallout() {
           <p className="text-lg text-neutral-600 max-w-3xl mx-auto">
             Test on 1 location before rolling out to all. This is what enterprise retailers pay <strong className="text-neutral-900">$50K+/year</strong> for.
           </p>
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {propagationTypes.map((type, index) => (
-            <motion.div
+            <div
               key={type.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.1 }}
-              className="bg-white rounded-xl p-6 shadow-xl hover:shadow-2xl transition-shadow"
+              className="bg-white border-2 border-neutral-900 p-6 vs-feature-hard-shadow"
             >
               <div className="text-center mb-4">
-                <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full ${type.bgColor} mb-3`}>
-                  <span className="text-3xl">{type.icon}</span>
-                </div>
+                <div className="inline-flex items-center justify-center w-12 h-12 border-2 border-neutral-900 bg-neutral-900 text-white font-bold mb-3">{index + 1}</div>
                 <h3 className="text-lg font-bold text-neutral-900 mb-1">{type.title}</h3>
-                <div className={`inline-block ${type.statusColor} text-xs px-2 py-1 rounded-full font-semibold`}>
+                <div className={`inline-block ${type.statusColor} text-xs px-2 py-1  font-semibold`}>
                   {type.status}
                 </div>
               </div>
@@ -165,16 +155,13 @@ export default function ChainPropagationCallout() {
                   </li>
                 ))}
               </ul>
-            </motion.div>
+            </div>
           ))}
         </div>
 
         {/* Value Proposition */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="bg-white/10 backdrop-blur-sm rounded-xl p-8 text-center"
+        <div
+          className="bg-white/10 backdrop-blur-sm  p-8 text-center"
         >
           <h3 className="text-2xl font-bold text-neutral-900 mb-4">
             💰 This is What Enterprise Retailers Pay $50K+/Year For
@@ -197,7 +184,7 @@ export default function ChainPropagationCallout() {
             Perfect consistency across all locations. Test on one location before rolling out to 50+. 
             This level of control is what separates successful chains from inconsistent ones.
           </p>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

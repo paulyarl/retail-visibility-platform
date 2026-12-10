@@ -4162,4 +4162,72 @@ router.delete('/curated-reviews/:id', requirePlatformStaff, async (req: Request,
   }
 });
 
+/** GET /api/admin/directory-presence/presence-seeds/:id/curated-review-candidates —
+ *  verbatim evidence pool for a seed (linked campaign intake/audits +
+ *  prospect-queue snapshot platforms). Market-deployment dressing path. */
+router.get('/presence-seeds/:id/curated-review-candidates', requirePlatformStaff, async (req: Request, res: Response) => {
+  try {
+    const data = await CuratedPublicReviewsService.listCandidatesForSeed(req.params.id, {
+      region: 'us-east-1',
+      userId: (req as any).user?.id,
+    });
+    res.json({ success: true, data });
+  } catch (error: any) {
+    if (error instanceof HttpError) {
+      return res.status(error.statusCode).json({ error: error.code, message: error.message });
+    }
+    logger.error('[GET /api/admin/directory-presence/presence-seeds/:id/curated-review-candidates] Error:', undefined, {
+      error: { name: error?.name || 'Error', message: error?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
+const seedCuratedReviewSchema = z.object({
+  platform: z.string().min(1).max(40),
+  authorName: z.string().max(255).nullish(),
+  rating: z.number().min(1).max(5).nullish(),
+  reviewText: z.string().min(1),
+  reviewDate: z.string().max(40).nullish(),
+  ownerResponse: z.string().nullish(),
+  sourceKind: z.string().max(40).nullish(),
+  sourceUrl: z.string().max(2000).nullish(),
+  sourceExecutionId: z.string().max(255).nullish(),
+  sourceAuditId: z.string().max(255).nullish(),
+  accessedAt: z.string().max(40).nullish(),
+  displayOrder: z.number().int().min(0).optional(),
+});
+
+const seedPersistSchema = z.object({
+  surfaces: z.array(z.enum(['place', 'directory', 'storefront'])).min(1).optional(),
+  reviews: z.array(seedCuratedReviewSchema).min(1),
+});
+
+/** POST /api/admin/directory-presence/presence-seeds/:id/curated-reviews —
+ *  project the selected reviews onto this seed's public surfaces. */
+router.post('/presence-seeds/:id/curated-reviews', requirePlatformStaff, async (req: Request, res: Response) => {
+  try {
+    const parsed = seedPersistSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'validation_error', details: parsed.error.issues });
+    }
+    const result = await CuratedPublicReviewsService.persistForSeed(req.params.id, {
+      surfaces: parsed.data.surfaces,
+      reviews: parsed.data.reviews.map((r) => ({ ...r, sourceKind: r.sourceKind ?? 'operator_select' })),
+    }, {
+      region: 'us-east-1',
+      userId: (req as any).user?.id,
+    });
+    res.status(201).json({ success: true, data: result });
+  } catch (error: any) {
+    if (error instanceof HttpError) {
+      return res.status(error.statusCode).json({ error: error.code, message: error.message });
+    }
+    logger.error('[POST /api/admin/directory-presence/presence-seeds/:id/curated-reviews] Error:', undefined, {
+      error: { name: error?.name || 'Error', message: error?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
 export default router;

@@ -86,15 +86,15 @@ export default function WhySections() {
               {/* Affordability */}
               <div className="text-center">
                 <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg aria-hidden="true" className="w-8 h-8 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-yellow-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
                   </svg>
                 </div>
-                <h4 className="font-bold text-yellow-600 mb-2">Affordability</h4>
+                <h4 className="font-bold text-yellow-800 mb-2">Affordability</h4>
                 <p className="text-sm text-neutral-600 mb-3">
                   Small retailers can't sustain enterprise-level technology costs
                 </p>
-                <div className="text-xs text-yellow-700 bg-yellow-50 rounded p-2">
+                <div className="text-xs text-yellow-900 bg-yellow-50 rounded p-2">
                   No IT teams, no enterprise budgets, no dedicated resources
                 </div>
               </div>
@@ -341,10 +341,10 @@ export default function WhySections() {
             What guides the platform
           </h2>
           <div className="text-xl mb-8 space-y-4">
-            <p className="text-neutral-700">
+            <p className="text-neutral-200">
               <strong>VisibleShelf meets retailers where they are — and shows them where they could be.</strong>
             </p>
-            <p className="text-neutral-600">
+            <p className="text-neutral-300">
               Every tier is powered by the same Clover integration and the same platform infrastructure.
               Retailers move up as their ambition grows — without ever changing systems.
             </p>
@@ -352,35 +352,35 @@ export default function WhySections() {
 
           <div className="bg-white/10 border border-white/20 p-8 mb-8">
             <h3 className="text-2xl font-bold mb-4">One mission across every tier</h3>
-            <p className="text-lg text-neutral-700 mb-6">
+            <p className="text-lg text-neutral-200 mb-6">
               Product visibility that helps neighbors choose your store — without an IT team.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
               <div className="bg-white/5 p-4">
-                <div className="w-12 h-12 bg-neutral-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                <div className="w-12 h-12 bg-neutral-700 flex items-center justify-center mx-auto mb-3">
                   <span className="text-white font-bold">1</span>
                 </div>
                 <h4 className="font-semibold mb-2">Single Integration</h4>
-                <p className="text-neutral-600">
+                <p className="text-neutral-300">
                   One Clover connection powers everything from Google visibility to e-commerce
                 </p>
               </div>
               <div className="bg-white/5 p-4">
-                <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                <div className="w-12 h-12 bg-neutral-700 flex items-center justify-center mx-auto mb-3">
                   <span className="text-white font-bold">2</span>
                 </div>
                 <h4 className="font-semibold mb-2">Progressive Growth</h4>
-                <p className="text-neutral-600">
+                <p className="text-neutral-300">
                   Start with visibility, grow to full e-commerce at your own pace
                 </p>
               </div>
               <div className="bg-white/5 p-4">
-                <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                <div className="w-12 h-12 bg-neutral-700 flex items-center justify-center mx-auto mb-3">
                   <span className="text-white font-bold">3</span>
                 </div>
                 <h4 className="font-semibold mb-2">Built to Deliver</h4>
-                <p className="text-neutral-600">
+                <p className="text-neutral-300">
                   From Google indexing to deposit-backed visits, every tier delivers value
                 </p>
               </div>
@@ -388,7 +388,7 @@ export default function WhySections() {
           </div>
 
           <div className="text-center">
-            <p className="text-lg text-neutral-600 mb-6">
+            <p className="text-lg text-neutral-300 mb-6">
               Start with a free listing. Connect your inventory. Turn on commerce when it pays.
             </p>
             <a href={withUTM('/directory/add-business')}>

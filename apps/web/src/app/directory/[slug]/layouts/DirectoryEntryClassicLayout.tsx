@@ -5,17 +5,12 @@ import { Globe, ArrowLeft } from 'lucide-react';
 
 import { LocalBusinessStructuredData, BreadcrumbStructuredData } from '@/components/directory/StructuredData';
 import StoreViewTracker from '@/components/tracking/StoreViewTracker';
-import { showsListingPhotoGallery } from '@/lib/place-photo-gallery';
 import { StorefrontStatusPanel } from '@/components/storefront/StorefrontStatusPanel';
 import { PoweredByFooter } from '@/components/PoweredByFooter';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
-import { mergeWithDefaults } from '@/lib/page-sections/defaults';
-import { buildDirectoryNav } from '@/lib/page-sections/nav';
 
-import { EntrySections, EntrySectionCtx, partitionEntrySections } from './entrySections';
+import { EntrySections, useEntryPageSetup } from './entrySections';
 import type { DirectoryEntryLayoutProps } from './types';
-import { useQrScanTracking } from '@/hooks/useQrScanTracking';
-import { useDirectoryPresenceTracking } from '@/hooks/useDirectoryPresenceTracking';
 
 export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutProps) {
   const {
@@ -30,68 +25,12 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
     baseUrl,
     actualProductCount,
     storefrontCategories,
-    directoryEntryOptions,
     isStorefrontEnabled,
-    isDemo,
-    demoExpiresAt,
   } = props;
 
-  const canShowLogo = directoryEntryOptions?.logoEnabled ?? directoryEntryOptions?.canShowLogo ?? true;
-  const canShowAbout = directoryEntryOptions?.aboutEnabled ?? directoryEntryOptions?.canShowAbout ?? true;
-  const canShowGallery = showsListingPhotoGallery(listing, directoryEntryOptions);
-  const canShowQr = directoryEntryOptions?.qrEnabled ?? true;
-  const canShowSocial = directoryEntryOptions?.socialEnabled ?? true;
-  const canShowContact = directoryEntryOptions?.contactEnabled ?? true;
-  const whatsappCtaNumber = (directoryEntryOptions?.canShowWhatsapp ?? false)
-    ? (directoryEntryOptions?.whatsappCtaNumber ?? null)
-    : null;
-
-  // Attribute sections — tier-gated + merchant-gated; the owner-confirmed /
-  // reported split lives in the shared component so layouts can't drift.
-  const attributesVisible = directoryEntryOptions?.attributesVisible ?? false;
-
-  // Claimed seeds carry the same composed description on the listing and the
-  // business profile — render the profile copy only when it adds something.
-  const profileDescription =
-    props.businessProfile?.business_description || props.businessProfile?.businessDescription || null;
-  const showProfileDescription =
-    !!profileDescription && profileDescription.trim() !== (listing.description || '').trim();
-
-  // Track QR code scans when visitor arrives via QR code
-  useQrScanTracking(tenantId, 'directory');
-
-  // Layer 3 — engagement events for the claimed entry surface.
-  const { trackCallClick, trackStorefrontClick } = useDirectoryPresenceTracking({
-    slug: listing?.slug || slugForRelated || '',
-    active: !!listing?.slug,
-  });
-
-  const primaryColor = tenantInfo?.metadata?.primaryColor || tenantInfo?.metadata?.primary_color || null;
-
-  // Page/section registry: entry section order comes from the stored
-  // directory_pages config (merchant_preferences.sections on the public
-  // directory-entry options state), merged over defaults when absent.
-  const storedSections = (directoryEntryOptions?.merchantPreferences?.sections as any) ?? null;
-  const entryPageConfig = mergeWithDefaults('directory', 'entry', storedSections?.entry);
-  const zones = partitionEntrySections(entryPageConfig.sections || []);
-  const nav = buildDirectoryNav(storedSections, slugForRelated || listing.slug);
-
-  const ctx: EntrySectionCtx = {
-    ...props,
-    canShowLogo,
-    canShowAbout,
-    canShowGallery,
-    canShowQr,
-    canShowSocial,
-    canShowContact,
-    whatsappCtaNumber,
-    attributesVisible,
-    profileDescription,
-    showProfileDescription,
-    primaryColor,
-    trackCallClick,
-    trackStorefrontClick,
-  };
+  const { ctx, zones, nav } = useEntryPageSetup(props);
+  const primaryColor = ctx.primaryColor;
+  const trackStorefrontClick = ctx.trackStorefrontClick;
 
   return (
     <>

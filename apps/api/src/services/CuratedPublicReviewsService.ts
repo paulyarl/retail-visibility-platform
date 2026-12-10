@@ -569,6 +569,163 @@ class CuratedPublicReviewsService extends BaseService {
     return { inserted, skipped, tenantId };
   }
 
+  // ========================================================================
+  // SEED LANE — operator curates per-seed during market deployment so the
+  // listing launches with testimonials. Candidates = the seed's linked
+  // campaign evidence + the prospect-queue snapshot's platform reviews.
+  // ========================================================================
+
+  async listCandidatesForSeed(seedId: string, ctx?: RequestCtx): Promise<{
+    candidates: ReviewCandidate[];
+    persistedCount: number;
+  }> {
+    const seed = await prisma.directory_presence_seeds.findUnique({
+      where: { id: seedId },
+      select: { id: true, tenant_id: true },
+    });
+    if (!seed) throw new NotFoundError(`Seed ${seedId} not found`);
+
+    const merged = new Map<string, ReviewCandidate>();
+    const push = (c: ReviewCandidate) => { if (!merged.has(c.candidateKey)) merged.set(c.candidateKey, c); };
+
+    // 1. Linked campaign evidence (intake executions + audits).
+    const links = await prisma.directory_seed_campaign_links.findMany({
+      where: { seed_id: seedId },
+      select: { campaign_id: true },
+      take: 10,
+    }).catch(() => [] as { campaign_id: string }[]);
+    for (const l of links) {
+      try {
+        const { candidates } = await this.listCandidates(l.campaign_id, ctx);
+        for (const c of candidates) push(c);
+      } catch { /* best-effort */ }
+    }
+
+    // 2. Prospect-queue snapshot — business_snapshot.platforms.{p}.reviews[].
+    const prospect = await prisma.mkt_prospect_queue.findFirst({
+      where: { seed_id: seedId },
+      select: { business_snapshot: true, updated_at: true },
+      orderBy: { created_at: 'desc' },
+    }).catch(() => null);
+    const snap = (prospect?.business_snapshot ?? null) as any;
+    const snapPlatforms = snap?.platforms ?? {};
+    for (const pkey of Object.keys(snapPlatforms)) {
+      const pdata = snapPlatforms[pkey];
+      if (!pdata || typeof pdata !== 'object') continue;
+      const reviews = Array.isArray(pdata.reviews) ? pdata.reviews : [];
+      for (const r of reviews) {
+        const text = String(r?.text ?? r?.comment ?? r?.review_text ?? '').trim();
+        if (!text) continue;
+        const key = reviewContentHash(normalizePlatform(r?.platform ?? pkey), text);
+        push({
+          candidateKey: key,
+          platform: normalizePlatform(r?.platform ?? pkey),
+          authorName: r?.author ?? r?.author_name ?? r?.reviewer_name ?? null,
+          rating: typeof r?.rating === 'number' ? r.rating : null,
+          reviewText: text,
+          reviewDate: toIsoDate(r?.date ?? r?.created_at ?? r?.review_date),
+          ownerResponse: r?.owner_response ?? r?.ownerResponse ?? null,
+          sourceKind: 'prospect_snapshot',
+          sourceUrl: typeof pdata.profile_url === 'string' ? pdata.profile_url : null,
+          sourceExecutionId: null,
+          sourceAuditId: null,
+          accessedAt: toIsoDate(prospect?.updated_at),
+          alreadyPersisted: false,
+        });
+      }
+    }
+
+    const persisted = await prisma.curated_public_reviews.findMany({
+      where: { seed_id: seedId },
+      select: { content_hash: true },
+    });
+    const persistedHashes = new Set(persisted.map((p) => p.content_hash));
+    const candidates = [...merged.values()];
+    for (const c of candidates) c.alreadyPersisted = persistedHashes.has(c.candidateKey);
+
+    candidates.sort((a, b) =>
+      (b.rating ?? -1) - (a.rating ?? -1) ||
+      (b.reviewDate ?? '').localeCompare(a.reviewDate ?? ''),
+    );
+
+    return { candidates, persistedCount: persisted.length };
+  }
+
+  /**
+   * Operator persist onto a specific seed — the market-deployment dressing
+   * path. campaign_id carries the linked campaign as provenance when present.
+   */
+  async persistForSeed(
+    seedId: string,
+    payload: {
+      surfaces?: CuratedReviewSurface[];
+      reviews: PersistReviewInput[];
+    },
+    ctx?: RequestCtx,
+  ): Promise<{ inserted: number; skipped: number; seedId: string; tenantId: string }> {
+    const seed = await prisma.directory_presence_seeds.findUnique({
+      where: { id: seedId },
+      select: { id: true, tenant_id: true },
+    });
+    if (!seed) throw new NotFoundError(`Seed ${seedId} not found`);
+
+    const link = await prisma.directory_seed_campaign_links.findFirst({
+      where: { seed_id: seedId },
+      select: { campaign_id: true },
+    }).catch(() => null);
+
+    const surfaces = (payload.surfaces?.length ? payload.surfaces : [...CURATED_REVIEW_SURFACES])
+      .filter((s) => (CURATED_REVIEW_SURFACES as readonly string[]).includes(s));
+
+    let inserted = 0;
+    let skipped = 0;
+    for (const [i, r] of payload.reviews.entries()) {
+      const text = (r.reviewText ?? '').trim();
+      if (!text || /\(owner\)\s*$/i.test((r.authorName ?? '').trim()) || /(\.{2,}|…)\s*more\s*$/i.test(text)) {
+        skipped++; continue;
+      }
+      const platform = normalizePlatform(r.platform);
+      const rating = typeof r.rating === 'number' && r.rating >= 1 && r.rating <= 5 ? Math.round(r.rating) : null;
+      const created = await prisma.curated_public_reviews.createMany({
+        data: [{
+          id: generateCuratedPublicReviewId(),
+          tenant_id: seed.tenant_id,
+          seed_id: seedId,
+          campaign_id: link?.campaign_id ?? null,
+          platform,
+          author_name: r.authorName ?? null,
+          rating,
+          review_text: text,
+          review_date: toIsoDate(r.reviewDate) ? new Date(toIsoDate(r.reviewDate)!) : null,
+          owner_response: r.ownerResponse ?? null,
+          source_kind: r.sourceKind,
+          source_url: r.sourceUrl ?? null,
+          source_execution_id: r.sourceExecutionId ?? null,
+          source_audit_id: r.sourceAuditId ?? null,
+          accessed_at: toIsoDate(r.accessedAt) ? new Date(toIsoDate(r.accessedAt)!) : new Date(),
+          content_hash: reviewContentHash(platform, text),
+          display_order: r.displayOrder ?? i,
+          show_on_public: true,
+          surfaces,
+          curated_by: ctx?.userId ?? 'operator',
+        }],
+        skipDuplicates: true,
+      });
+      created.count > 0 ? inserted++ : skipped++;
+    }
+
+    await this.refreshSeedProvenance(seedId, link?.campaign_id ?? null, ctx);
+
+    audit({
+      actor: ctx?.userId,
+      actorType: 'user',
+      action: 'curated_public_reviews.persist_seed',
+      payload: { seedId, tenantId: seed.tenant_id, campaignId: link?.campaign_id, inserted, skipped, surfaces },
+    });
+
+    return { inserted, skipped, seedId, tenantId: seed.tenant_id };
+  }
+
   async listForTenant(tenantId: string): Promise<CuratedReviewRow[]> {
     const rows = await prisma.$queryRaw<any[]>`
       SELECT * FROM curated_public_reviews

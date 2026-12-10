@@ -29,6 +29,11 @@ import FlyerSection from '@/components/storefront/FlyerSection';
 
 import type { SectionInstance } from '@/lib/page-sections/types';
 import type { DirectoryEntryLayoutProps } from './types';
+import { mergeWithDefaults } from '@/lib/page-sections/defaults';
+import { buildDirectoryNav } from '@/lib/page-sections/nav';
+import { showsListingPhotoGallery } from '@/lib/place-photo-gallery';
+import { useQrScanTracking } from '@/hooks/useQrScanTracking';
+import { useDirectoryPresenceTracking } from '@/hooks/useDirectoryPresenceTracking';
 
 /**
  * Entry-surface section context — DirectoryEntryLayoutProps plus the derived
@@ -55,13 +60,31 @@ export interface EntrySectionCtx extends DirectoryEntryLayoutProps {
 export const ENTRY_ZONE_TOP = ['coupons', 'flyer'];
 /** Sections rendered after the main surface closes (trailing strips). */
 export const ENTRY_ZONE_TRAILING = ['chain-locations', 'related-stores', 'last-viewed'];
+/** Sections grid layouts (editorial/immersive/premium) place in the sidebar column. */
+export const ENTRY_ZONE_SIDEBAR = ['contact', 'hours', 'attributes', 'map', 'inquiry', 'qr-share'];
+/** Sections consumed by the layout's own hero chrome rather than the section stream. */
+export const ENTRY_ZONE_HERO = ['entry-header'];
 
-export function partitionEntrySections(sections: SectionInstance[]) {
+export interface EntryZoneSpec {
+  top?: string[];
+  sidebar?: string[];
+  trailing?: string[];
+  hero?: string[];
+}
+
+export function partitionEntrySections(sections: SectionInstance[], spec: EntryZoneSpec = {}) {
   const enabled = sections.filter((s) => s.enabled !== false);
+  const top = spec.top ?? ENTRY_ZONE_TOP;
+  const sidebar = spec.sidebar ?? [];
+  const trailing = spec.trailing ?? ENTRY_ZONE_TRAILING;
+  const hero = spec.hero ?? [];
+  const assigned = new Set([...top, ...sidebar, ...trailing, ...hero]);
   return {
-    top: enabled.filter((s) => ENTRY_ZONE_TOP.includes(s.key)),
-    main: enabled.filter((s) => !ENTRY_ZONE_TOP.includes(s.key) && !ENTRY_ZONE_TRAILING.includes(s.key)),
-    trailing: enabled.filter((s) => ENTRY_ZONE_TRAILING.includes(s.key)),
+    hero: enabled.filter((s) => hero.includes(s.key)),
+    top: enabled.filter((s) => top.includes(s.key)),
+    sidebar: enabled.filter((s) => sidebar.includes(s.key)),
+    main: enabled.filter((s) => !assigned.has(s.key)),
+    trailing: enabled.filter((s) => trailing.includes(s.key)),
   };
 }
 
@@ -406,14 +429,71 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
   'last-viewed': () => <LastViewed />,
 };
 
-/** Renders a zone's section list; skips unknown keys. */
-export function EntrySections({ sections, ctx }: { sections: SectionInstance[]; ctx: EntrySectionCtx }) {
+/** Renders a zone's section list; skips unknown keys. `renderers` overrides per-key (layout variants). */
+export function EntrySections({ sections, ctx, renderers }: { sections: SectionInstance[]; ctx: EntrySectionCtx; renderers?: Record<string, (c: EntrySectionCtx, props?: Record<string, unknown>) => React.ReactNode> }) {
   return (
     <>
       {sections.map((inst, i) => {
-        const render = ENTRY_SECTION_RENDERERS[inst.key];
+        const render = renderers?.[inst.key] ?? ENTRY_SECTION_RENDERERS[inst.key];
         return render ? <React.Fragment key={`${inst.key}-${i}`}>{render(ctx, inst.props)}</React.Fragment> : null;
       })}
     </>
   );
+}
+
+/**
+ * Shared page setup for all entry layouts — tracking hooks, derived capability
+ * flags, stored sections config → merged entry page config + nav. Keeps the
+ * four layouts from drifting on flag semantics.
+ */
+export function useEntryPageSetup(props: DirectoryEntryLayoutProps, spec?: EntryZoneSpec) {
+  const { tenantId, listing, tenantInfo, slugForRelated, directoryEntryOptions } = props;
+
+  useQrScanTracking(tenantId, 'directory');
+  const { trackCallClick, trackStorefrontClick } = useDirectoryPresenceTracking({
+    slug: listing?.slug || slugForRelated || '',
+    active: !!listing?.slug,
+  });
+
+  const canShowLogo = directoryEntryOptions?.logoEnabled ?? directoryEntryOptions?.canShowLogo ?? true;
+  const canShowAbout = directoryEntryOptions?.aboutEnabled ?? directoryEntryOptions?.canShowAbout ?? true;
+  const canShowGallery = showsListingPhotoGallery(listing, directoryEntryOptions);
+  const canShowQr = directoryEntryOptions?.qrEnabled ?? true;
+  const canShowSocial = directoryEntryOptions?.socialEnabled ?? true;
+  const canShowContact = directoryEntryOptions?.contactEnabled ?? true;
+  const whatsappCtaNumber = (directoryEntryOptions?.canShowWhatsapp ?? false)
+    ? (directoryEntryOptions?.whatsappCtaNumber ?? null)
+    : null;
+  const attributesVisible = directoryEntryOptions?.attributesVisible ?? false;
+
+  const profileDescription =
+    props.businessProfile?.business_description || props.businessProfile?.businessDescription || null;
+  const showProfileDescription =
+    !!profileDescription && profileDescription.trim() !== (listing.description || '').trim();
+
+  const primaryColor = tenantInfo?.metadata?.primaryColor || tenantInfo?.metadata?.primary_color || null;
+
+  const storedSections = (directoryEntryOptions?.merchantPreferences?.sections as any) ?? null;
+  const entryPageConfig = mergeWithDefaults('directory', 'entry', storedSections?.entry);
+  const zones = partitionEntrySections(entryPageConfig.sections || [], spec);
+  const nav = buildDirectoryNav(storedSections, slugForRelated || listing.slug);
+
+  const ctx: EntrySectionCtx = {
+    ...props,
+    canShowLogo,
+    canShowAbout,
+    canShowGallery,
+    canShowQr,
+    canShowSocial,
+    canShowContact,
+    whatsappCtaNumber,
+    attributesVisible,
+    profileDescription,
+    showProfileDescription,
+    primaryColor,
+    trackCallClick,
+    trackStorefrontClick,
+  };
+
+  return { ctx, zones, nav, storedSections };
 }

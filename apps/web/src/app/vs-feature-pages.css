@@ -3,7 +3,9 @@
 /* Hallmark · dismissed 74 · detail pages reuse the documented platform neutral palette while shared feature token aliases remain unsettled */
 /* Hallmark · dismissed 19 · copy is verbatim-locked until Slice 3 approval; dashes, cliches and buzzwords in extracted copy are recorded drift, not new authoring */
 /* Hallmark · answered F1 · extraction preserves apostrophes, quotes and ellipses verbatim until the approved copy pass */
-/* Hallmark · waived 79 · detail heroes lead with the outcome head, specification metadata and the primary action centred in the first screen; the residual slack under the hero content is deliberate screen economy for a document page, not a missing visual */
+/* Hallmark · waive 79 · hero slack under centred content · detail-page heroes carry the outcome head, specification metadata and the primary action centred in the first screen; residual slack below the action is deliberate screen economy on a document page, not a missing visual */
+/* Hallmark · waive 3 · equal tile columns · the propagation-type and platform-principle grids enumerate bounded specification sets where each tile carries the same weight by design; they are rosters, not decorative icon tiles */
+/* Hallmark · waive 77 · thin sections in extraction · slice-1 extraction moved the monolith's verbatim evidence; section mass deepens in the approved copy and proof passes (slices 3-4) rather than by inventing content now */
 
 :root {
   --vs-feature-ink: #171717;
@@ -86,4 +88,14 @@
 .vs-feature-multi-location-page .bg-neutral-900 a,
 .vs-why-page .bg-neutral-900 a {
   color: var(--vs-feature-focus-light) !important;
+}
+
+/* focus rings on ink bands must contrast against the band, not the page */
+.vs-feature-visibility-page .bg-neutral-900 button:focus-visible,
+.vs-feature-catalog-page .bg-neutral-900 button:focus-visible,
+.vs-feature-storefront-page .bg-neutral-900 button:focus-visible,
+.vs-feature-multi-location-page .bg-neutral-900 button:focus-visible,
+.vs-why-page .bg-neutral-900 button:focus-visible,
+.vs-why-page .bg-neutral-900 a:focus-visible {
+  outline-color: var(--vs-feature-focus-light) !important;
 }

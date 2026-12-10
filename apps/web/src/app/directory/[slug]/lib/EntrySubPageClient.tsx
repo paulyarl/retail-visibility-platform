@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
@@ -15,6 +16,49 @@ import { filterFeaturedProductsByMerchantPreferences } from './featuredFilter';
 import type { SectionInstance } from '@/lib/page-sections/types';
 import type { DirectoryEntryOptionsState } from '@/services/CapabilityResolutionService';
 import { EntrySections, EntrySectionCtx } from '../layouts/entrySections';
+import { EDITORIAL_ENTRY_RENDERERS } from '../layouts/DirectoryEntryEditorialLayout';
+import { IMMERSIVE_ENTRY_RENDERERS } from '../layouts/DirectoryEntryImmersiveLayout';
+import { PREMIUM_ENTRY_RENDERERS } from '../layouts/DirectoryEntryPremiumLayout';
+import type { DirectoryEntryLayoutKey } from '@/services/CapabilityResolutionService';
+
+/** Per-variant chrome for sub-pages — the entry layout governs sub-page design. */
+const SUBPAGE_CHROME: Record<DirectoryEntryLayoutKey, { page: string; header: string; backLink: string; navLink: string; container: string }> = {
+  classic: {
+    page: 'vs-classic min-h-screen bg-gray-50',
+    header: 'bg-white border-b',
+    backLink: 'text-gray-600 hover:text-gray-900',
+    navLink: 'text-neutral-600 hover:text-primary-600',
+    container: 'max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6',
+  },
+  editorial: {
+    page: 'min-h-screen bg-white',
+    header: 'bg-white border-b border-neutral-100',
+    backLink: 'text-neutral-500 hover:text-neutral-900',
+    navLink: 'text-neutral-600 hover:text-neutral-900',
+    container: 'max-w-6xl mx-auto px-6 py-12 space-y-10',
+  },
+  immersive: {
+    page: 'min-h-screen bg-gray-950 text-white',
+    header: 'bg-gray-900/60 border-b border-gray-800',
+    backLink: 'text-white/60 hover:text-white',
+    navLink: 'text-white/70 hover:text-white',
+    container: 'max-w-7xl mx-auto px-6 py-12 space-y-10',
+  },
+  premium: {
+    page: 'min-h-screen bg-stone-50',
+    header: 'bg-white border-b border-stone-200',
+    backLink: 'text-stone-500 hover:text-stone-900',
+    navLink: 'text-stone-600 hover:text-stone-900',
+    container: 'max-w-6xl mx-auto px-6 py-12 space-y-12',
+  },
+};
+
+const SUBPAGE_RENDERERS: Record<DirectoryEntryLayoutKey, Record<string, (c: EntrySectionCtx, props?: Record<string, unknown>) => React.ReactNode> | undefined> = {
+  classic: undefined,
+  editorial: EDITORIAL_ENTRY_RENDERERS,
+  immersive: IMMERSIVE_ENTRY_RENDERERS,
+  premium: PREMIUM_ENTRY_RENDERERS,
+};
 
 interface EntrySubPageClientProps {
   identifier: string;
@@ -102,6 +146,11 @@ export default function EntrySubPageClient({
     active: !!listing?.slug,
   });
 
+  // Sub-pages inherit the merchant's active entry layout (design only).
+  const layout: DirectoryEntryLayoutKey = directoryEntryOptions?.effectiveLayout ?? 'classic';
+  const chrome = SUBPAGE_CHROME[layout];
+  const renderers = SUBPAGE_RENDERERS[layout];
+
   const ctx: EntrySectionCtx = {
     tenantId: listing.tenantId,
     listing,
@@ -152,17 +201,17 @@ export default function EntrySubPageClient({
 
   return (
     <>
-      <div className="vs-classic min-h-screen bg-gray-50">
-        <div className="bg-white border-b">
+      <div className={chrome.page}>
+        <div className={chrome.header}>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <Link href="/directory" className="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 mb-2">
+            <Link href="/directory" className={`inline-flex items-center text-sm mb-2 ${chrome.backLink}`}>
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Directory
             </Link>
             {nav.length > 1 && (
               <nav className="flex items-center gap-5 text-sm font-medium overflow-x-auto" aria-label="Listing pages">
                 {nav.map((item) => (
-                  <a key={item.href} href={item.href} className="text-neutral-600 hover:text-primary-600 transition-colors whitespace-nowrap">
+                  <a key={item.href} href={item.href} className={`${chrome.navLink} transition-colors whitespace-nowrap`}>
                     {item.label}
                   </a>
                 ))}
@@ -171,8 +220,8 @@ export default function EntrySubPageClient({
           </div>
         </div>
 
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-          <EntrySections sections={sections} ctx={ctx} />
+        <div className={chrome.container}>
+          <EntrySections sections={sections} ctx={ctx} renderers={renderers} />
         </div>
       </div>
       <PoweredByFooter />

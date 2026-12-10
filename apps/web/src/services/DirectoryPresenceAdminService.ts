@@ -3661,6 +3661,35 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
       throw new Error(errorMessage || 'curated_review_delete_failed');
     }
   }
+
+  /** Seed-scoped candidate pool — linked campaign intake/audits + prospect snapshot. */
+  async listCuratedReviewCandidatesForSeed(seedId: string): Promise<{ candidates: any[]; persistedCount: number }> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(seedId)}/curated-review-candidates`,
+      { method: 'GET' },
+      undefined,
+      0,
+    );
+    if (!result.success) return { candidates: [], persistedCount: 0 };
+    const data = result.data?.data ?? result.data;
+    return { candidates: data?.candidates ?? [], persistedCount: data?.persistedCount ?? 0 };
+  }
+
+  /** Seed-scoped persist — the market-deployment dressing path. */
+  async persistCuratedReviewsForSeed(seedId: string, reviews: any[]): Promise<{ inserted: number; skipped: number }> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(seedId)}/curated-reviews`,
+      { method: 'POST', body: JSON.stringify({ reviews }) },
+      undefined,
+      0,
+    );
+    if (!result.success) {
+      const errorMessage = typeof result.error === 'string' ? result.error : result.error?.message;
+      throw new Error(errorMessage || 'curated_review_persist_failed');
+    }
+    const data = result.data?.data ?? result.data;
+    return { inserted: data?.inserted ?? 0, skipped: data?.skipped ?? 0 };
+  }
 }
 
 export interface DirectorySeedCampaignLink {
