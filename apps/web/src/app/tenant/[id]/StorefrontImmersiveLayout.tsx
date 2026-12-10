@@ -35,6 +35,7 @@ import StickySearchBar from './layouts/shared/StickySearchBar';
 import { StorefrontStatusPanel } from '@/components/storefront/StorefrontStatusPanel';
 import GoogleMapEmbed from '@/components/shared/GoogleMapEmbed';
 import { useStorefrontPath } from '@/components/storefront/StorefrontUrlContext';
+import { buildStorefrontNav } from '@/lib/page-sections/nav';
 import PublicWhatsAppCta from '@/components/public/PublicWhatsAppCta';
 
 export default function StorefrontImmersiveLayout({
@@ -265,6 +266,8 @@ export default function StorefrontImmersiveLayout({
   // Storefront URL delegate — host-relative on tenant hosts, /tenant/{id}
   // prefixed on the platform app.
   const sp = useStorefrontPath(tenantId);
+  // Sub-page nav derived from enabled storefront_pages config.
+  const nav = buildStorefrontNav(tenant?.storefront_pages as any, sp);
 
   const handleCategoryClick = (slug: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -368,13 +371,31 @@ export default function StorefrontImmersiveLayout({
           {mobileMenuOpen && (
             <div className="md:hidden pb-3 border-t border-neutral-100 dark:border-neutral-800 pt-3 space-y-3">
               <StickySearchBar tenantId={tenantId} placeholder="Search products..." />
+              {nav && nav.length > 1 && (
+                <nav className="flex flex-col gap-1" aria-label="Store pages">
+                  {nav.map((item) => (
+                    <a key={item.href} href={item.href} className="px-1 py-1.5 text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:text-primary-600 transition-colors">
+                      {item.label}
+                    </a>
+                  ))}
+                </nav>
+              )}
               <TrustSignalsBar tenantId={tenantId} shippingText={shippingText} showHours={showsHoursStatus} showRating showShipping={!!shippingText} className="px-1" />
             </div>
           )}
         </div>
 
         <div className="hidden md:block border-t border-neutral-100 dark:border-neutral-800">
-          <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-1.5">
+          <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-1.5 flex items-center gap-6">
+            {nav && nav.length > 1 && (
+              <nav className="flex items-center gap-5 text-xs font-medium" aria-label="Store pages">
+                {nav.map((item) => (
+                  <a key={item.href} href={item.href} className="text-neutral-600 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors whitespace-nowrap">
+                    {item.label}
+                  </a>
+                ))}
+              </nav>
+            )}
             <TrustSignalsBar tenantId={tenantId} shippingText={shippingText} showHours={showsHoursStatus} showRating showShipping={!!shippingText} />
           </div>
         </div>

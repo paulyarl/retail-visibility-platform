@@ -119,13 +119,22 @@ export async function buildStorefrontBag(params: { id: string; data: NonNullable
     hours: data.businessHours,
     mapLocation: data.mapLocation,
     pathFor: sp,
-    layout: 'classic', // P1: sub-pages force classic until P3 wires effective layout
+    layout: 'classic', // overwritten below once effective layout is resolved
   };
+
+  // Effective layout: the merchant's chosen variant when the storefront_layouts
+  // capability is active; 'classic' otherwise.
+  const LAYOUT_VARIANTS = ['classic', 'editorial', 'immersive'];
+  const layout =
+    tenant?.storefront_layouts_enabled && LAYOUT_VARIANTS.includes(tenant?.storefront_layout)
+      ? (tenant.storefront_layout as string)
+      : 'classic';
+  bag.layout = layout;
 
   const storedSections = (tenant?.storefront_pages ?? null) as SectionsConfig | null;
   const nav = buildStorefrontNav(storedSections, sp);
 
-  return { bag, sp, storefrontOrigin, tenantSlug, businessName, nav, storedSections };
+  return { bag, sp, storefrontOrigin, tenantSlug, businessName, nav, storedSections, layout };
 }
 
 export function resolveStorefrontPage(pageKey: string, storedSections: SectionsConfig | null) {

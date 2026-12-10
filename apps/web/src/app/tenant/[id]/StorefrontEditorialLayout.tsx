@@ -31,6 +31,7 @@ import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicR
 // Status panel
 import { StorefrontStatusPanel } from '@/components/storefront/StorefrontStatusPanel';
 import { useStorefrontPath } from '@/components/storefront/StorefrontUrlContext';
+import { buildStorefrontNav } from '@/lib/page-sections/nav';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 
 // Shared
@@ -179,6 +180,8 @@ export default function StorefrontEditorialLayout({
   // Storefront URL delegate — host-relative on tenant hosts, /tenant/{id}
   // prefixed on the platform app.
   const sp = useStorefrontPath(tenantId);
+  // Sub-page nav derived from enabled storefront_pages config.
+  const nav = buildStorefrontNav(tenant?.storefront_pages as any, sp);
 
   // DEBUG
   // console.log(`StorefrontEditorialLayout: hoursStatus ${JSON.stringify(hoursStatus)}`);
@@ -417,6 +420,17 @@ export default function StorefrontEditorialLayout({
               <span className="hidden sm:inline">· {primaryGBPCategory.name}</span>
             )}
           </div>
+
+          {/* Sub-page Navigation — enabled pages from the section registry */}
+          {nav && nav.length > 1 && (
+            <nav className="hidden sm:flex items-center gap-6 pb-3 text-sm font-medium" aria-label="Store pages">
+              {nav.map((item) => (
+                <a key={item.href} href={item.href} className="text-neutral-600 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          )}
         </div>
       </header>
 

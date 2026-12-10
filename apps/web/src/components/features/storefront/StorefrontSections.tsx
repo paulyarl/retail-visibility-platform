@@ -14,7 +14,7 @@ import { CheckMark } from '@/components/features/shared';
 export default function StorefrontSections() {
   return (
     <>
-      <section className="py-16 bg-white border-b border-neutral-200">
+      <section className="py-24 bg-white border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Storefront */}
@@ -35,7 +35,7 @@ export default function StorefrontSections() {
         </div>
       </section>
 
-      <section className="py-16 bg-neutral-50">
+      <section className="py-24 bg-neutral-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Rich Storefront Examples */}
           <div className="mt-12 bg-white p-8 border-2 border-green-200 vs-feature-hard-shadow">
@@ -70,19 +70,19 @@ export default function StorefrontSections() {
                       <p className="text-xs text-neutral-500 mb-2">$1.99 • By Coca-Cola</p>
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <div className="flex items-center gap-1">
-                          <CheckMark className="text-green-600" />
+                          <CheckMark className="text-green-700" />
                           <span>Nutrition Facts</span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <CheckMark className="text-green-600" />
+                          <CheckMark className="text-green-700" />
                           <span>Allergen Info</span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <CheckMark className="text-green-600" />
+                          <CheckMark className="text-green-700" />
                           <span>Ingredients</span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <CheckMark className="text-green-600" />
+                          <CheckMark className="text-green-700" />
                           <span>Eco-Score</span>
                         </div>
                       </div>

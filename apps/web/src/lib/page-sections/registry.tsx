@@ -7,7 +7,7 @@
 import type { ComponentType } from 'react';
 import type { SectionDataBag, SurfaceKey } from './types';
 import { SECTION_META, type SectionMeta } from './meta';
-import { HeroSection } from '@/components/storefront/sections/about/HeroSection';
+import { HeroSection, HeroEditorialSection, HeroImmersiveSection } from '@/components/storefront/sections/about/HeroSection';
 import { StorySection } from '@/components/storefront/sections/about/StorySection';
 import { CategoryCardsSection } from '@/components/storefront/sections/about/CategoryCardsSection';
 import { GallerySection } from '@/components/storefront/sections/about/GallerySection';
@@ -30,7 +30,7 @@ export interface SectionEntry {
 const sf = (key: keyof typeof SECTION_META.storefront) => SECTION_META.storefront[key];
 
 const STOREFRONT_SECTIONS: Record<string, SectionEntry> = {
-  hero: { meta: sf('hero'), renderers: { classic: HeroSection } },
+  hero: { meta: sf('hero'), renderers: { classic: HeroSection, editorial: HeroEditorialSection, immersive: HeroImmersiveSection } },
   story: { meta: sf('story'), renderers: { classic: StorySection } },
   'category-cards': { meta: sf('category-cards'), renderers: { classic: CategoryCardsSection } },
   gallery: { meta: sf('gallery'), renderers: { classic: GallerySection } },

@@ -25,7 +25,7 @@ export default function MultiLocationSections() {
       <section className="py-20 bg-neutral-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-neutral-900 mb-4">
+            <h2 className="text-5xl font-bold text-neutral-900 mb-4">
               Built for Multi-Location Success
             </h2>
             <p className="text-xl text-neutral-600 max-w-3xl mx-auto">
@@ -39,33 +39,33 @@ export default function MultiLocationSections() {
             <div className="bg-white border-2 border-neutral-900 p-6 vs-feature-hard-shadow">
               <div className="text-center mb-4">
                 <div className="w-12 h-12 bg-neutral-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <svg aria-hidden="true" className="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-6 h-6 text-blue-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                   </svg>
                 </div>
-                <h3 className="text-lg font-bold text-blue-600">Individual Location</h3>
+                <h3 className="text-lg font-bold text-blue-700">Individual Location</h3>
                 <p className="text-sm text-neutral-600 mt-1">Perfect for independent retailers</p>
               </div>
 
               <div className="space-y-3 text-sm">
                 <div className="flex items-start gap-2">
-                  <CheckMark className="text-blue-600" />
+                  <CheckMark className="text-blue-700" />
                   <span>Direct tier selection (Discovery Enterprise)</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <CheckMark className="text-blue-600" />
+                  <CheckMark className="text-blue-700" />
                   <span>Full control over features and capabilities</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <CheckMark className="text-blue-600" />
+                  <CheckMark className="text-blue-700" />
                   <span>Independent billing and management</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <CheckMark className="text-blue-600" />
+                  <CheckMark className="text-blue-700" />
                   <span>Simple setup and administration</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <CheckMark className="text-blue-600" />
+                  <CheckMark className="text-blue-700" />
                   <span>Standalone analytics and reporting</span>
                 </div>
               </div>
@@ -147,7 +147,7 @@ export default function MultiLocationSections() {
                     </div>
                     <div className="flex justify-between">
                       <span>All locations get:</span>
-                      <span className="font-semibold text-green-600">Storefront features</span>
+                      <span className="font-semibold text-green-700">Storefront features</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Individual upgrades:</span>
@@ -176,7 +176,7 @@ export default function MultiLocationSections() {
                     </div>
                     <div className="flex justify-between">
                       <span>Flagship upgrades to:</span>
-                      <span className="font-semibold text-amber-600">Professional</span>
+                      <span className="font-semibold text-amber-800">Professional</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Other locations stay at:</span>
@@ -221,7 +221,7 @@ export default function MultiLocationSections() {
                       C
                     </div>
                     <p className="text-xs font-semibold">Professional</p>
-                    <p className="text-xs text-amber-600">Upgraded</p>
+                    <p className="text-xs text-amber-800">Upgraded</p>
                   </div>
                   <div className="text-center">
                     <div className="w-16 h-16 bg-purple-300 flex items-center justify-center text-white font-bold mb-2">
@@ -245,7 +245,7 @@ export default function MultiLocationSections() {
               {/* Discovery */}
               <div className="text-center">
                 <div className="w-16 h-16 bg-neutral-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg aria-hidden="true" className="w-8 h-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-blue-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
                 </div>
@@ -272,7 +272,7 @@ export default function MultiLocationSections() {
               {/* Purchase */}
               <div className="text-center">
                 <div className="w-16 h-16 bg-neutral-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg aria-hidden="true" className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-8 h-8 text-green-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                   </svg>
                 </div>

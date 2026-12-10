@@ -44,7 +44,7 @@ export default function MultiLocationFeaturePage() {
 
         <FeatureSubnav current="/features/multi-location" />
 
-        <section className="border-b-2 border-neutral-900 bg-white py-16">
+        <section className="border-b-2 border-neutral-900 bg-white min-h-[calc(100svh-7.5rem)] flex items-center py-12">
           <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
               <h1 className="text-balance text-5xl font-bold tracking-tight text-neutral-900 sm:text-6xl">

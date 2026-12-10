@@ -49,3 +49,14 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* hard paper offsets shrink on the phone so the 8px shadow never paints past the 375px screen edge */
+@media (max-width: 640px) {
+  .vs-feature-visibility-page .vs-feature-hard-shadow,
+  .vs-feature-catalog-page .vs-feature-hard-shadow,
+  .vs-feature-storefront-page .vs-feature-hard-shadow,
+  .vs-feature-multi-location-page .vs-feature-hard-shadow,
+  .vs-why-page .vs-feature-hard-shadow {
+    box-shadow: 3px 3px 0 var(--vs-feature-paper-shadow);
+  }
+}
