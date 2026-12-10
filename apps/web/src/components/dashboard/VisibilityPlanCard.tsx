@@ -156,6 +156,20 @@ export default function VisibilityPlanCard({ tenantId }: VisibilityPlanCardProps
           </div>
         ))}
 
+        {plan.artifacts.length > 0 && (
+          <div className="pt-1 border-t border-gray-100 dark:border-gray-800">
+            <p className="text-xs font-medium text-gray-500 pt-2">Delivered work</p>
+            <div className="space-y-0.5">
+              {plan.artifacts.slice(0, 3).map((a) => (
+                <p key={a.id} className="text-xs text-gray-400 truncate">
+                  {a.file_name}
+                  {a.delivered_at ? ` · ${new Date(a.delivered_at).toLocaleDateString()}` : ''}
+                </p>
+              ))}
+            </div>
+          </div>
+        )}
+
         {showDeclare && declarable.length > 0 && (
           <div className="space-y-2 pt-1">
             <select

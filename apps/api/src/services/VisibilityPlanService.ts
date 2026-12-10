@@ -122,6 +122,16 @@ export interface PlanRecommendation {
   }>;
 }
 
+export interface PlanArtifact {
+  id: string;
+  deliverable_type: string;
+  file_name: string;
+  status: string;
+  visibility_class: string;
+  delivered_at: string | null;
+  campaign_id: string;
+}
+
 export interface VisibilityPlan {
   tenant_id: string;
   generated_at: string;
@@ -130,6 +140,8 @@ export interface VisibilityPlan {
   /** Surface/mode vocabulary for declaration UI — mirrors the matrix. */
   surfaces: Array<{ key: string; label: string }>;
   badges: VisibilityBadge[];
+  /** Customer-visible deliverables — evidence for state/recommendations. */
+  artifacts: PlanArtifact[];
   requirements: RequirementsBundle;
   recommendations: PlanRecommendation[];
 }
@@ -201,10 +213,11 @@ export async function getVisibilityPlan(tenantId: string): Promise<VisibilityPla
   const tenant = await prisma.tenants.findUnique({ where: { id: tenantId }, select: { id: true } });
   if (!tenant) return null;
 
-  const [requirements, state, matrix] = await Promise.all([
+  const [requirements, state, matrix, artifacts] = await Promise.all([
     listRequirements(tenantId),
     resolveVisibilityState(tenantId),
     getPublicMatrix(),
+    fetchArtifacts(tenantId),
   ]);
 
   return {
@@ -214,9 +227,45 @@ export async function getVisibilityPlan(tenantId: string): Promise<VisibilityPla
     matrix_version: matrix.version ?? null,
     surfaces: matrix.surfaces.map((s) => ({ key: s.key, label: s.label })),
     badges: state?.badges ?? [],
+    artifacts,
     requirements,
     recommendations: buildRecommendations(requirements, state?.badges ?? [], matrix),
   };
+}
+
+/**
+ * Customer-visible deliverables for the tenant — the only artifact class
+ * allowed to evidence merchant-facing recommendations (spec §15.4:
+ * internal/restricted material must not leak into tenant scope).
+ */
+async function fetchArtifacts(tenantId: string): Promise<PlanArtifact[]> {
+  const rows = await prisma.mkt_deliverables_list.findMany({
+    where: {
+      visibility_class: 'customer',
+      mkt_campaigns_list: { tenant_id: tenantId },
+    },
+    select: {
+      id: true,
+      deliverable_type: true,
+      file_name: true,
+      status: true,
+      visibility_class: true,
+      delivered_at: true,
+      campaign_id: true,
+    },
+    orderBy: { delivered_at: 'desc' },
+    take: 10,
+  }).catch(() => []);
+
+  return rows.map((r) => ({
+    id: r.id,
+    deliverable_type: r.deliverable_type,
+    file_name: r.file_name,
+    status: r.status,
+    visibility_class: r.visibility_class,
+    delivered_at: r.delivered_at?.toISOString() ?? null,
+    campaign_id: r.campaign_id,
+  }));
 }
 
 // ====================

@@ -39,6 +39,7 @@ import { authenticateToken, requireAdmin } from '../middleware/auth';
 // Specific sub-path routers
 import serviceChargesRoutes from './admin/service-charges';
 import decisionMatrixRoutes from './admin/decision-matrix';
+import tenantVisibilityRoutes from './admin/tenant-visibility';
 import paypalConnectRoutes from './paypal-connect';
 import adminSecurityMonitoringRoutes from './admin/security-monitoring';
 import adminSecurityRoutes from './admin-security';
@@ -109,6 +110,7 @@ const router = Router();
 // ── 1. Specific sub-path routers ────────────────────────────────────────
 router.use('/service-charges', authenticateToken, requireAdmin, serviceChargesRoutes);
 router.use('/decision-matrix', authenticateToken, requireAdmin, decisionMatrixRoutes);
+router.use('/tenant-visibility', authenticateToken, requireAdmin, tenantVisibilityRoutes);
 router.use('/paypal-connect', authenticateToken, paypalConnectRoutes);
 router.use('/security', authenticateToken, adminSecurityMonitoringRoutes);
 router.use('/security', authenticateToken, requireAdmin, adminSecurityRoutes);

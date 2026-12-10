@@ -93,6 +93,16 @@ export interface PlanRecommendation {
   options: PlanOption[];
 }
 
+export interface PlanArtifact {
+  id: string;
+  deliverable_type: string;
+  file_name: string;
+  status: string;
+  visibility_class: string;
+  delivered_at: string | null;
+  campaign_id: string;
+}
+
 export interface VisibilityPlanData {
   tenant_id: string;
   generated_at: string;
@@ -100,6 +110,7 @@ export interface VisibilityPlanData {
   matrix_version: number | null;
   surfaces: Array<{ key: string; label: string }>;
   badges: VisibilityBadge[];
+  artifacts: PlanArtifact[];
   requirements: RequirementsBundle;
   recommendations: PlanRecommendation[];
 }
