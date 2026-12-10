@@ -13,6 +13,7 @@ import { prisma } from '../prisma';
 import { authenticateToken, checkTenantAccess } from '../middleware/auth';
 import { resolveEffectiveCapabilities } from '../services/EffectiveCapabilityResolver';
 import { buildExpiredCapabilitiesResponse } from './public-tenant-capabilities';
+import { PlanValidationError } from '../services/VisibilityPlanService';
 import { logger } from '../logger';
 
 const router = Router({ mergeParams: true });
@@ -209,6 +210,188 @@ router.get('/:tenantId/visibility-state', authenticateToken, checkTenantAccess, 
       error: 'internal_error',
       message: 'Failed to resolve visibility state',
     });
+  }
+});
+
+// ─── Visibility plan + requirements (Slice 6.7) ────────────────────────────
+// Tenant-scoped visibility plan: published decision matrix × live
+// visibility-state × persisted merchant requirements → fit-gap
+// recommendations. Requirements carry explicit provenance
+// (merchant_declared | operator_entered | observed) per spec §1443.
+
+const planActor = (req: Request) =>
+  ((req as any).user?.email as string | undefined) ??
+  ((req as any).user?.userId as string | undefined) ??
+  ((req as any).user?.user_id as string | undefined);
+
+const handlePlanError = (res: Response, error: unknown, context: string) => {
+  if (error instanceof PlanValidationError) {
+    return res.status(422).json({ success: false, error: 'validation_failed', issues: error.issues });
+  }
+  logger.error(`[${context}] Error:`, undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+  res.status(500).json({ success: false, error: 'internal_error', message: 'Request failed' });
+};
+
+/**
+ * GET /api/tenants/:tenantId/visibility-plan
+ * Composed plan: badges + requirements + matrix-ranked recommendations.
+ */
+router.get('/:tenantId/visibility-plan', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
+  try {
+    const { getVisibilityPlan } = await import('../services/VisibilityPlanService');
+    const plan = await getVisibilityPlan(req.params.tenantId);
+    if (!plan) {
+      return res.status(404).json({ success: false, error: 'tenant_not_found', message: 'Tenant not found' });
+    }
+    res.setHeader('Cache-Control', 'private, max-age=30, s-maxage=30');
+    res.json({ success: true, data: plan });
+  } catch (error) {
+    handlePlanError(res, error, 'GET /visibility-plan');
+  }
+});
+
+/** GET /api/tenants/:tenantId/visibility-requirements */
+router.get('/:tenantId/visibility-requirements', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
+  try {
+    const { listRequirements } = await import('../services/VisibilityPlanService');
+    res.json({ success: true, data: await listRequirements(req.params.tenantId) });
+  } catch (error) {
+    handlePlanError(res, error, 'GET /visibility-requirements');
+  }
+});
+
+/** POST /api/tenants/:tenantId/visibility-requirements/goals */
+router.post('/:tenantId/visibility-requirements/goals', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
+  try {
+    const { createGoal } = await import('../services/VisibilityPlanService');
+    const b = req.body ?? {};
+    const goal = await createGoal(req.params.tenantId, {
+      surface_key: b.surface_key,
+      title: b.title,
+      target_date: b.target_date,
+      weight: b.weight,
+      parent_id: b.parent_id,
+      source: b.source ?? 'merchant_declared',
+      note: b.note,
+      evidence_ref: b.evidence_ref,
+    }, planActor(req));
+    res.status(201).json({ success: true, data: goal });
+  } catch (error) {
+    handlePlanError(res, error, 'POST /visibility-requirements/goals');
+  }
+});
+
+/** PATCH /api/tenants/:tenantId/visibility-requirements/goals/:goalId */
+router.patch('/:tenantId/visibility-requirements/goals/:goalId', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
+  try {
+    const { updateGoal } = await import('../services/VisibilityPlanService');
+    const goal = await updateGoal(req.params.tenantId, req.params.goalId, req.body ?? {}, planActor(req));
+    if (!goal) return res.status(404).json({ success: false, error: 'not_found' });
+    res.json({ success: true, data: goal });
+  } catch (error) {
+    handlePlanError(res, error, 'PATCH /visibility-requirements/goals/:goalId');
+  }
+});
+
+/** POST /api/tenants/:tenantId/visibility-requirements/goals/:goalId/archive */
+router.post('/:tenantId/visibility-requirements/goals/:goalId/archive', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
+  try {
+    const { archiveGoal } = await import('../services/VisibilityPlanService');
+    const ok = await archiveGoal(req.params.tenantId, req.params.goalId);
+    if (!ok) return res.status(404).json({ success: false, error: 'not_found' });
+    res.json({ success: true });
+  } catch (error) {
+    handlePlanError(res, error, 'POST /visibility-requirements/goals/:goalId/archive');
+  }
+});
+
+/** POST /api/tenants/:tenantId/visibility-requirements/goals/:goalId/milestones */
+router.post('/:tenantId/visibility-requirements/goals/:goalId/milestones', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
+  try {
+    const { addMilestone } = await import('../services/VisibilityPlanService');
+    const b = req.body ?? {};
+    const ms = await addMilestone(req.params.tenantId, req.params.goalId, {
+      title: b.title,
+      target_date: b.target_date,
+      sort_order: b.sort_order,
+    });
+    if (!ms) return res.status(404).json({ success: false, error: 'goal_not_found' });
+    res.status(201).json({ success: true, data: ms });
+  } catch (error) {
+    handlePlanError(res, error, 'POST /visibility-requirements/goals/:goalId/milestones');
+  }
+});
+
+/** PATCH /api/tenants/:tenantId/visibility-requirements/goals/:goalId/milestones/:milestoneId */
+router.patch('/:tenantId/visibility-requirements/goals/:goalId/milestones/:milestoneId', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
+  try {
+    const { updateMilestone } = await import('../services/VisibilityPlanService');
+    const ms = await updateMilestone(req.params.tenantId, req.params.goalId, req.params.milestoneId, req.body ?? {});
+    if (!ms) return res.status(404).json({ success: false, error: 'not_found' });
+    res.json({ success: true, data: ms });
+  } catch (error) {
+    handlePlanError(res, error, 'PATCH /visibility-requirements/goals/:goalId/milestones/:milestoneId');
+  }
+});
+
+/** POST /api/tenants/:tenantId/visibility-requirements/constraints */
+router.post('/:tenantId/visibility-requirements/constraints', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
+  try {
+    const { createConstraint } = await import('../services/VisibilityPlanService');
+    const b = req.body ?? {};
+    const c = await createConstraint(req.params.tenantId, {
+      constraint_key: b.constraint_key,
+      constraint_value: b.constraint_value,
+      note: b.note,
+      source: b.source ?? 'merchant_declared',
+      evidence_ref: b.evidence_ref,
+    }, planActor(req));
+    res.status(201).json({ success: true, data: c });
+  } catch (error) {
+    handlePlanError(res, error, 'POST /visibility-requirements/constraints');
+  }
+});
+
+/** PATCH /api/tenants/:tenantId/visibility-requirements/constraints/:id */
+router.patch('/:tenantId/visibility-requirements/constraints/:id', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
+  try {
+    const { updateConstraint } = await import('../services/VisibilityPlanService');
+    const c = await updateConstraint(req.params.tenantId, req.params.id, req.body ?? {});
+    if (!c) return res.status(404).json({ success: false, error: 'not_found' });
+    res.json({ success: true, data: c });
+  } catch (error) {
+    handlePlanError(res, error, 'PATCH /visibility-requirements/constraints/:id');
+  }
+});
+
+/** POST /api/tenants/:tenantId/visibility-requirements/mode-preferences */
+router.post('/:tenantId/visibility-requirements/mode-preferences', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
+  try {
+    const { createModePreference } = await import('../services/VisibilityPlanService');
+    const b = req.body ?? {};
+    const p = await createModePreference(req.params.tenantId, {
+      surface_key: b.surface_key,
+      mode_key: b.mode_key,
+      strength: b.strength,
+      note: b.note,
+      source: b.source ?? 'merchant_declared',
+      evidence_ref: b.evidence_ref,
+    }, planActor(req));
+    res.status(201).json({ success: true, data: p });
+  } catch (error) {
+    handlePlanError(res, error, 'POST /visibility-requirements/mode-preferences');
+  }
+});
+
+/** PATCH /api/tenants/:tenantId/visibility-requirements/mode-preferences/:id */
+router.patch('/:tenantId/visibility-requirements/mode-preferences/:id', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
+  try {
+    const { updateModePreference } = await import('../services/VisibilityPlanService');
+    const p = await updateModePreference(req.params.tenantId, req.params.id, req.body ?? {});
+    if (!p) return res.status(404).json({ success: false, error: 'not_found' });
+    res.json({ success: true, data: p });
+  } catch (error) {
+    handlePlanError(res, error, 'PATCH /visibility-requirements/mode-preferences/:id');
   }
 });
 

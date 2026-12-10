@@ -3926,6 +3926,7 @@ model mkt_deliverables_list {
   updated_at                     DateTime                         @default(now()) @db.Timestamptz(6)
   delivery_status                String?                          @db.VarChar(20)
   delivered_at                   DateTime?                        @db.Timestamptz(6)
+  visibility_class               String                           @default("internal")
   mkt_deliverable_preview_tokens mkt_deliverable_preview_tokens[]
   mkt_deliverable_review_slot    mkt_deliverable_review_slot[]
   mkt_deliverable_section        mkt_deliverable_section[]
@@ -9048,6 +9049,76 @@ model decision_matrix_surfaces {
   created_at            DateTime                @default(now()) @db.Timestamptz(6)
   updated_at            DateTime                @default(now()) @db.Timestamptz(6)
   decision_matrix_cells decision_matrix_cells[]
+}
+
+model tenant_surface_goals {
+  id           String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id    String                  @db.VarChar(255)
+  surface_key  String
+  title        String?
+  status       String                  @default("declared")
+  progress     Int                     @default(0)
+  weight       Int                     @default(1)
+  target_date  DateTime?               @db.Date
+  parent_id    String?                 @db.Uuid
+  source       String
+  provenance   Json                    @default("{}")
+  declared_by  String?
+  created_at   DateTime                @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime                @default(now()) @db.Timestamptz(6)
+  parent       tenant_surface_goals?   @relation("goal_hierarchy", fields: [parent_id], references: [id], onDelete: SetNull)
+  children     tenant_surface_goals[]  @relation("goal_hierarchy")
+  milestones   tenant_goal_milestones[]
+
+  @@index([tenant_id, status], map: "idx_tsg_tenant_status")
+  @@index([parent_id], map: "idx_tsg_parent")
+}
+
+model tenant_goal_milestones {
+  id          String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  goal_id     String               @db.Uuid
+  title       String
+  status      String               @default("pending")
+  target_date DateTime?            @db.Date
+  sort_order  Int                  @default(0)
+  created_at  DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime             @default(now()) @db.Timestamptz(6)
+  goal        tenant_surface_goals @relation(fields: [goal_id], references: [id], onDelete: Cascade)
+
+  @@index([goal_id, sort_order], map: "idx_tgm_goal")
+}
+
+model tenant_constraints {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id        String   @db.VarChar(255)
+  constraint_key   String
+  constraint_value String?
+  note             String?
+  status           String   @default("active")
+  source           String
+  provenance       Json     @default("{}")
+  declared_by      String?
+  created_at       DateTime @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([tenant_id, status], map: "idx_tc_tenant")
+}
+
+model tenant_mode_preferences {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id   String   @db.VarChar(255)
+  surface_key String?
+  mode_key    String
+  strength    String   @default("preferred")
+  note        String?
+  status      String   @default("active")
+  source      String
+  provenance  Json     @default("{}")
+  declared_by String?
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([tenant_id, status], map: "idx_tmp_tenant")
 }
 
 model mv_refresh_flags {

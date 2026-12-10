@@ -50,6 +50,7 @@ import type { TipContext } from "@/lib/growth-tips/tipEngine";
 import CrmTenantWidget from '@/components/crm/CrmTenantWidget';
 import PlanSummaryWidget from '@/components/dashboard/PlanSummaryWidget';
 import VisibilityStateStrip from '@/components/dashboard/VisibilityStateStrip';
+import VisibilityPlanCard from '@/components/dashboard/VisibilityPlanCard';
 import { useMerchantGates } from '@/hooks/tenant-access/useCapabilityAccess';
 import { botService } from '@/services/BotService';
 import PublicBotWidget from '@/components/bot/PublicBotWidget';
@@ -519,6 +520,11 @@ export default function TenantDashboardV2({ tenantId }: TenantDashboardV2Props) 
             {/* Visibility state — live operational truth strip */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.33 }}>
               <VisibilityStateStrip tenantId={tenantId} />
+            </motion.div>
+
+            {/* Visibility plan — fit-gap recommendations from declared goals */}
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.335 }}>
+              <VisibilityPlanCard tenantId={tenantId} />
             </motion.div>
 
           </div>
