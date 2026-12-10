@@ -78,15 +78,15 @@ export const TIER_LIMITS: Record<SubscriptionTier, TierLimits> = {
   },
   presence: {
     name: 'Storefront',
-    maxSkus: 200, // Triad redesign: commerce surface, SKU parity across the triad
+    maxSkus: 200, // Packaging truth: presence ceiling (matrix §11, 2026-12-16)
   },
   discovery: {
-    name: 'SWIS',
-    maxSkus: 200, // Triad redesign: SWIS mode, SKU parity across the triad
+    name: 'Nearby',
+    maxSkus: 75, // Packaging truth (matrix §11, 2026-12-16): discovery ceiling is 75, not triad parity
   },
   storefront: {
     name: 'Storefront+',
-    maxSkus: 200,  // V2: Lower limit for storefront tier
+    maxSkus: 200,  // Packaging truth: storefront ceiling (matrix §11, 2026-12-16)
   },
   commitment: {
     name: 'Commitment',

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T12:52:14.140Z",
+  "generated_at": "2026-12-10T19:47:57.684Z",
   "env": "prd",
   "tiers": [
     {
@@ -9,7 +9,10 @@
       "price_monthly": 0,
       "is_active": true,
       "sort_order": 0,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 5,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "google_only",
@@ -18,7 +21,10 @@
       "price_monthly": 29,
       "is_active": false,
       "sort_order": 1,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 100,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "starter",
@@ -27,7 +33,10 @@
       "price_monthly": 49,
       "is_active": false,
       "sort_order": 2,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 250,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "chain_starter",
@@ -36,7 +45,10 @@
       "price_monthly": 499,
       "is_active": true,
       "sort_order": 7,
-      "tier_type": "organization"
+      "tier_type": "organization",
+      "max_skus": 2000,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "chain_professional",
@@ -45,7 +57,10 @@
       "price_monthly": 599.99,
       "is_active": true,
       "sort_order": 8,
-      "tier_type": "organization"
+      "tier_type": "organization",
+      "max_skus": 5000,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "chain_enterprise",
@@ -54,7 +69,10 @@
       "price_monthly": 999.99,
       "is_active": false,
       "sort_order": 9,
-      "tier_type": "organization"
+      "tier_type": "organization",
+      "max_skus": 7000,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "presence",
@@ -63,7 +81,10 @@
       "price_monthly": 29,
       "is_active": true,
       "sort_order": 10,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 200,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": 0
     },
     {
       "tier_key": "discovery",
@@ -72,7 +93,10 @@
       "price_monthly": 29,
       "is_active": true,
       "sort_order": 20,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 75,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": 50
     },
     {
       "tier_key": "storefront",
@@ -81,7 +105,10 @@
       "price_monthly": 59,
       "is_active": true,
       "sort_order": 30,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 200,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": 100
     },
     {
       "tier_key": "commitment",
@@ -90,7 +117,10 @@
       "price_monthly": 79,
       "is_active": true,
       "sort_order": 40,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 500,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "ecommerce",
@@ -99,7 +129,10 @@
       "price_monthly": 99,
       "is_active": true,
       "sort_order": 50,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 1000,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "omnichannel",
@@ -108,7 +141,10 @@
       "price_monthly": 149,
       "is_active": true,
       "sort_order": 60,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 2000,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "professional",
@@ -117,7 +153,10 @@
       "price_monthly": 199,
       "is_active": true,
       "sort_order": 70,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 2000,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "organization",
@@ -126,7 +165,10 @@
       "price_monthly": 399,
       "is_active": true,
       "sort_order": 80,
-      "tier_type": "organization"
+      "tier_type": "organization",
+      "max_skus": 5000,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "enterprise",
@@ -135,7 +177,10 @@
       "price_monthly": 499.99,
       "is_active": true,
       "sort_order": 90,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 10000,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "trial_google_only",
@@ -144,7 +189,10 @@
       "price_monthly": 0,
       "is_active": true,
       "sort_order": 101,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 100,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "trial_starter",
@@ -153,7 +201,10 @@
       "price_monthly": 0,
       "is_active": false,
       "sort_order": 102,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 250,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "trial_professional",
@@ -162,7 +213,10 @@
       "price_monthly": 0,
       "is_active": true,
       "sort_order": 103,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 500,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "trial_chain_starter",
@@ -171,7 +225,10 @@
       "price_monthly": 0,
       "is_active": true,
       "sort_order": 104,
-      "tier_type": "organization"
+      "tier_type": "organization",
+      "max_skus": 2000,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "expired_trial",
@@ -180,7 +237,10 @@
       "price_monthly": 0,
       "is_active": true,
       "sort_order": 105,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 0,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "trial_discovery",
@@ -189,7 +249,10 @@
       "price_monthly": 0,
       "is_active": true,
       "sort_order": 111,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": null,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "trial_storefront",
@@ -198,7 +261,10 @@
       "price_monthly": 0,
       "is_active": true,
       "sort_order": 112,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": null,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "trial_commitment",
@@ -207,7 +273,10 @@
       "price_monthly": 0,
       "is_active": true,
       "sort_order": 113,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": null,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "trial_ecommerce",
@@ -216,7 +285,10 @@
       "price_monthly": 0,
       "is_active": true,
       "sort_order": 114,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 1000,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "trial_omnichannel",
@@ -225,7 +297,10 @@
       "price_monthly": 0,
       "is_active": true,
       "sort_order": 115,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 2000,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     },
     {
       "tier_key": "seed_preview",
@@ -234,7 +309,10 @@
       "price_monthly": 0,
       "is_active": true,
       "sort_order": 999,
-      "tier_type": "individual"
+      "tier_type": "individual",
+      "max_skus": 20,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
     }
   ],
   "tier_features": {
@@ -933,6 +1011,10 @@
       },
       {
         "feature_key": "storefront_qr_store",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "testimonial_display",
         "is_enabled": true
       },
       {
@@ -2882,6 +2964,10 @@
         "is_enabled": false
       },
       {
+        "feature_key": "testimonial_display",
+        "is_enabled": true
+      },
+      {
         "feature_key": "wholesale_matching_disabled",
         "is_enabled": true
       },
@@ -4492,6 +4578,10 @@
         "is_enabled": true
       },
       {
+        "feature_key": "testimonial_display",
+        "is_enabled": true
+      },
+      {
         "feature_key": "wholesale_matching_disabled",
         "is_enabled": false
       },
@@ -5878,6 +5968,10 @@
         "is_enabled": true
       },
       {
+        "feature_key": "testimonial_display",
+        "is_enabled": true
+      },
+      {
         "feature_key": "wholesale_matching_disabled",
         "is_enabled": false
       },
@@ -6102,6 +6196,10 @@
       {
         "feature_key": "directory_entry_social_on",
         "is_enabled": false
+      },
+      {
+        "feature_key": "directory_entry_whatsapp_enabled",
+        "is_enabled": true
       },
       {
         "feature_key": "directory_entry_whatsapp_on",
@@ -6574,6 +6672,10 @@
       {
         "feature_key": "storefront_retail",
         "is_enabled": true
+      },
+      {
+        "feature_key": "testimonial_display",
+        "is_enabled": true
       }
     ],
     "discovery": [
@@ -6927,6 +7029,10 @@
       },
       {
         "feature_key": "storefront_policies",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "testimonial_display",
         "is_enabled": true
       },
       {
@@ -8293,6 +8399,10 @@
       },
       {
         "feature_key": "storefront_social",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "testimonial_display",
         "is_enabled": true
       },
       {
@@ -10018,6 +10128,10 @@
         "is_enabled": false
       },
       {
+        "feature_key": "testimonial_display",
+        "is_enabled": true
+      },
+      {
         "feature_key": "wholesale_matching_disabled",
         "is_enabled": true
       },
@@ -10041,6 +10155,10 @@
     "expired_trial": [
       {
         "feature_key": "storefront_policies",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "testimonial_display",
         "is_enabled": true
       }
     ],
@@ -10103,6 +10221,10 @@
       },
       {
         "feature_key": "storefront_policies",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "testimonial_display",
         "is_enabled": true
       }
     ],
@@ -11505,6 +11627,10 @@
       },
       {
         "feature_key": "storefront_social",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "testimonial_display",
         "is_enabled": true
       },
       {
@@ -13282,6 +13408,10 @@
         "is_enabled": true
       },
       {
+        "feature_key": "testimonial_display",
+        "is_enabled": true
+      },
+      {
         "feature_key": "unlimited_skus",
         "is_enabled": true
       },
@@ -13440,6 +13570,10 @@
         "is_enabled": false
       },
       {
+        "feature_key": "directory_entry_whatsapp_enabled",
+        "is_enabled": true
+      },
+      {
         "feature_key": "directory_entry_whatsapp_on",
         "is_enabled": true
       },
@@ -13553,6 +13687,10 @@
       },
       {
         "feature_key": "storefront_service",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "testimonial_display",
         "is_enabled": true
       },
       {
@@ -14862,6 +15000,10 @@
         "is_enabled": false
       },
       {
+        "feature_key": "testimonial_display",
+        "is_enabled": true
+      },
+      {
         "feature_key": "wholesale_matching_enabled",
         "is_enabled": true
       },
@@ -14917,6 +15059,14 @@
       },
       {
         "feature_key": "directory_entry_qr_on",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_whatsapp_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_whatsapp_on",
         "is_enabled": true
       },
       {
@@ -14997,6 +15147,10 @@
       },
       {
         "feature_key": "storefront_retail",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "testimonial_display",
         "is_enabled": true
       }
     ],
@@ -15335,6 +15489,10 @@
       },
       {
         "feature_key": "storefront_qr_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "testimonial_display",
         "is_enabled": true
       }
     ],
@@ -16444,6 +16602,10 @@
         "is_enabled": true
       },
       {
+        "feature_key": "testimonial_display",
+        "is_enabled": true
+      },
+      {
         "feature_key": "wholesale_matching_disabled",
         "is_enabled": true
       },
@@ -17182,6 +17344,10 @@
         "is_enabled": true
       },
       {
+        "feature_key": "testimonial_display",
+        "is_enabled": true
+      },
+      {
         "feature_key": "wholesale_matching_disabled",
         "is_enabled": false
       },
@@ -17336,6 +17502,10 @@
         "is_enabled": true
       },
       {
+        "feature_key": "testimonial_display",
+        "is_enabled": true
+      },
+      {
         "feature_key": "wholesale_matching_disabled",
         "is_enabled": false
       },
@@ -17467,6 +17637,10 @@
       },
       {
         "feature_key": "storefront_policies",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "testimonial_display",
         "is_enabled": true
       },
       {
@@ -17940,6 +18114,10 @@
         "is_enabled": true
       },
       {
+        "feature_key": "testimonial_display",
+        "is_enabled": true
+      },
+      {
         "feature_key": "wholesale_matching_disabled",
         "is_enabled": false
       },
@@ -17955,6 +18133,10 @@
     "trial_google_only": [
       {
         "feature_key": "storefront_policies",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "testimonial_display",
         "is_enabled": true
       }
     ],
@@ -18464,6 +18646,10 @@
         "is_enabled": true
       },
       {
+        "feature_key": "testimonial_display",
+        "is_enabled": true
+      },
+      {
         "feature_key": "wholesale_matching_disabled",
         "is_enabled": false
       },
@@ -18958,6 +19144,10 @@
         "is_enabled": true
       },
       {
+        "feature_key": "testimonial_display",
+        "is_enabled": true
+      },
+      {
         "feature_key": "wholesale_matching_disabled",
         "is_enabled": false
       },
@@ -19169,6 +19359,10 @@
       },
       {
         "feature_key": "storefront_qr_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "testimonial_display",
         "is_enabled": true
       }
     ],
@@ -19451,6 +19645,10 @@
       },
       {
         "feature_key": "storefront_qr_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "testimonial_display",
         "is_enabled": true
       },
       {
@@ -19833,6 +20031,9 @@
       "quickstart_product_on",
       "quickstart_wizard",
       "quickstart_wizard_ai"
+    ],
+    "reputation_options": [
+      "testimonial_display"
     ],
     "social_commerce_options": [
       "social_commerce_abandoned_cart",

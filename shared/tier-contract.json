@@ -95,6 +95,12 @@
     "chain_professional": "Chain Professional",
     "chain_enterprise": "Chain Enterprise"
   },
+  "sku_ceilings": {
+    "$comment": "Operator packaging decision 2026-12-16 (NARRATIVE_COPY_APPROVAL_MATRIX §11 verdict 1): product-count ceilings are packaging truth — presence 200 / discovery 75 / storefront 200. Enforcement: `subscription_tiers_list.max_skus` is the catalog cap (all creates, updates exempt); `pos_ingress_max_skus` (migration 380, NULL = inherit max_skus) meters POS-synced items; `gmc_egress_max_skus` meters Google-feed egress. `apps/api/src/utils/sku-capacity.ts` resolves these at runtime; this section is the fixture-side pin the DB-witness leg asserts. Only the triad is decided — other tiers' ceilings remain DB-sourced until ruled on.",
+    "presence": 200,
+    "discovery": 75,
+    "storefront": 200
+  },
   "tier_layers": {
     "$comment": "V3 layer model for the active tiers (tier-hierarchy.md 'Layer model'). Rendered into the generated tier-order table. Inactive-legacy and pseudo tiers carry no layer.",
     "gateway": [

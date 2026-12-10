@@ -29,7 +29,15 @@ import contract from '../../../../../shared/tier-contract.json';
 
 const WITNESS_PATH = path.resolve(process.cwd(), '../../shared/tier-contract-db-witness.json');
 
-interface WitnessRow { tier_key: string; is_active: boolean; sort_order: number; price_monthly: number }
+interface WitnessRow {
+  tier_key: string;
+  is_active: boolean;
+  sort_order: number;
+  price_monthly: number;
+  max_skus: number | null;
+  pos_ingress_max_skus: number | null;
+  gmc_egress_max_skus: number | null;
+}
 const witness = JSON.parse(readFileSync(WITNESS_PATH, 'utf8')) as {
   generated_at: string;
   env: string;
@@ -177,6 +185,33 @@ describe('0.2 witness — pricing parity (active class only; dormant rows await 
         continue;
       }
       expect(row.price_monthly, `${key}: DB $${row.price_monthly} vs fixture $${expected}`).toBe(expected);
+    }
+  });
+});
+
+describe('sku ceilings — packaging truth (matrix §11 verdict 1, 2026-12-16)', () => {
+  const ceilings = Object.fromEntries(
+    Object.entries(contract.sku_ceilings as Record<string, number>)
+      .filter(([k]) => !k.startsWith('$')),
+  );
+
+  it('fixture pins exactly the decided triad ceilings', () => {
+    expect(ceilings.presence).toBe(200);
+    expect(ceilings.discovery).toBe(75);
+    expect(ceilings.storefront).toBe(200);
+  });
+
+  it('DB max_skus matches the fixture ceilings (migration 392 applied)', () => {
+    for (const [key, expected] of Object.entries(ceilings)) {
+      const row = tierByKey.get(key);
+      expect(row, `ceiling tier '${key}' missing from DB`).toBeTruthy();
+      expect(row!.max_skus, `${key}: DB max_skus ${row!.max_skus} vs fixture ${expected}`).toBe(expected);
+    }
+  });
+
+  it('pos_ingress stays NULL (inherit max_skus) on the ceiling tiers', () => {
+    for (const key of Object.keys(ceilings)) {
+      expect(tierByKey.get(key)!.pos_ingress_max_skus, `${key} pos_ingress diverged from inherit`).toBeNull();
     }
   });
 });

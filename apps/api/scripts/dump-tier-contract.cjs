@@ -57,7 +57,8 @@ async function main() {
 
   const tiers = await q(`
     SELECT tier_key, display_name, name, price_monthly::float8 AS price_monthly,
-           is_active, sort_order, tier_type
+           is_active, sort_order, tier_type, max_skus,
+           pos_ingress_max_skus, gmc_egress_max_skus
     FROM subscription_tiers_list
     ORDER BY sort_order, tier_key
   `);
