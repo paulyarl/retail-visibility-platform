@@ -139,6 +139,8 @@ export interface VisibilityPlan {
   matrix_version: number | null;
   /** Surface/mode vocabulary for declaration UI — mirrors the matrix. */
   surfaces: Array<{ key: string; label: string }>;
+  modes: Array<{ key: string; label: string }>;
+  constraint_keys: ConstraintKey[];
   badges: VisibilityBadge[];
   /** Customer-visible deliverables — evidence for state/recommendations. */
   artifacts: PlanArtifact[];
@@ -226,6 +228,8 @@ export async function getVisibilityPlan(tenantId: string): Promise<VisibilityPla
     matrix_source: matrix.source,
     matrix_version: matrix.version ?? null,
     surfaces: matrix.surfaces.map((s) => ({ key: s.key, label: s.label })),
+    modes: matrix.modes.map((m) => ({ key: m.key, label: m.label })),
+    constraint_keys: CONSTRAINT_KEYS,
     badges: state?.badges ?? [],
     artifacts,
     requirements,

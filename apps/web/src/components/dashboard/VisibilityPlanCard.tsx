@@ -115,15 +115,20 @@ export default function VisibilityPlanCard({ tenantId }: VisibilityPlanCardProps
     <Card>
       <CardHeader className="pb-2 flex flex-row items-center justify-between">
         <CardTitle className="text-sm font-medium text-gray-500">Visibility plan</CardTitle>
-        {declarable.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setShowDeclare((v) => !v)}
-            className="text-xs text-indigo-600 hover:text-indigo-700"
-          >
-            {showDeclare ? 'Cancel' : 'Add goal'}
-          </button>
-        )}
+        <div className="flex items-center gap-3">
+          <Link href={`/t/${tenantId}/settings/visibility-plan`} className="text-xs text-gray-400 hover:text-gray-600">
+            Manage
+          </Link>
+          {declarable.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowDeclare((v) => !v)}
+              className="text-xs text-indigo-600 hover:text-indigo-700"
+            >
+              {showDeclare ? 'Cancel' : 'Add goal'}
+            </button>
+          )}
+        </div>
       </CardHeader>
       <CardContent className="space-y-3">
         {plan.recommendations.length === 0 && !showDeclare && (

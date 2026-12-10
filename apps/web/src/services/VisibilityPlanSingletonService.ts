@@ -109,6 +109,8 @@ export interface VisibilityPlanData {
   matrix_source: 'published' | 'contract_fallback';
   matrix_version: number | null;
   surfaces: Array<{ key: string; label: string }>;
+  modes: Array<{ key: string; label: string }>;
+  constraint_keys: string[];
   badges: VisibilityBadge[];
   artifacts: PlanArtifact[];
   requirements: RequirementsBundle;
@@ -161,33 +163,92 @@ class VisibilityPlanSingletonService extends TenantApiSingleton {
     }
   }
 
-  async declareGoal(
+  private async mutate<T>(
     tenantId: string,
-    input: { surface_key: string; title?: string; note?: string },
-  ): Promise<{ success: boolean; error?: string; issues?: string[] }> {
+    path: string,
+    method: 'POST' | 'PATCH',
+    body: Record<string, unknown>,
+  ): Promise<{ success: boolean; data?: T; error?: string; issues?: string[] }> {
     try {
-      const result = await this.makeDefaultRequest<{ success: boolean; error?: string; issues?: string[] }>(
-        `/api/tenants/${tenantId}/visibility-requirements/goals`,
+      const result = await this.makeDefaultRequest<{ success: boolean; data?: T; error?: string; issues?: string[] }>(
+        `/api/tenants/${tenantId}/visibility-requirements/${path}`,
         {
-          method: 'POST',
+          method,
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...input, source: 'merchant_declared' }),
+          body: JSON.stringify(body),
         },
         undefined,
         0,
       );
-      const ok = result.success && (result as any).data?.success !== false;
+      const payload = (result as any).data;
+      const ok = result.success && payload?.success !== false;
       if (ok) await this.invalidateServiceCaches(tenantId);
       return {
         success: ok,
-        error: (result as any).data?.error ?? (result as any).error,
-        issues: (result as any).data?.issues,
+        data: payload?.data,
+        error: payload?.error ?? (result as any).error,
+        issues: payload?.issues,
       };
     } catch (error) {
-      clientLogger.error('[VisibilityPlanService] Error declaring goal:', { detail: error });
+      clientLogger.error('[VisibilityPlanService] Mutation failed:', { detail: error });
       return { success: false };
     }
+  }
+
+  async declareGoal(
+    tenantId: string,
+    input: { surface_key: string; title?: string; note?: string },
+  ): Promise<{ success: boolean; error?: string; issues?: string[] }> {
+    const res = await this.mutate(tenantId, 'goals', 'POST', { ...input, source: 'merchant_declared' });
+    return { success: res.success, error: res.error, issues: res.issues };
+  }
+
+  async updateGoal(
+    tenantId: string,
+    goalId: string,
+    patch: { status?: GoalStatus; progress?: number; title?: string | null; target_date?: string | null },
+  ) {
+    return this.mutate(tenantId, `goals/${goalId}`, 'PATCH', patch);
+  }
+
+  async archiveGoal(tenantId: string, goalId: string) {
+    return this.mutate(tenantId, `goals/${goalId}/archive`, 'POST', {});
+  }
+
+  async addMilestone(tenantId: string, goalId: string, input: { title: string; target_date?: string }) {
+    return this.mutate(tenantId, `goals/${goalId}/milestones`, 'POST', input);
+  }
+
+  async updateMilestone(
+    tenantId: string,
+    goalId: string,
+    milestoneId: string,
+    patch: { status?: string; title?: string },
+  ) {
+    return this.mutate(tenantId, `goals/${goalId}/milestones/${milestoneId}`, 'PATCH', patch);
+  }
+
+  async createConstraint(
+    tenantId: string,
+    input: { constraint_key: string; constraint_value?: string; note?: string },
+  ) {
+    return this.mutate(tenantId, 'constraints', 'POST', { ...input, source: 'merchant_declared' });
+  }
+
+  async archiveConstraint(tenantId: string, id: string) {
+    return this.mutate(tenantId, `constraints/${id}`, 'PATCH', { status: 'archived' });
+  }
+
+  async createModePreference(
+    tenantId: string,
+    input: { surface_key?: string | null; mode_key: string; strength?: ModeStrength; note?: string },
+  ) {
+    return this.mutate(tenantId, 'mode-preferences', 'POST', { ...input, source: 'merchant_declared' });
+  }
+
+  async archiveModePreference(tenantId: string, id: string) {
+    return this.mutate(tenantId, `mode-preferences/${id}`, 'PATCH', { status: 'archived' });
   }
 }
 
