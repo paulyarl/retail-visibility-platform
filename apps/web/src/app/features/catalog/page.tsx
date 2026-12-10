@@ -1,0 +1,83 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import PublicChromeHeader from '@/components/PublicChromeHeader';
+import PublicFooter from '@/components/PublicFooter';
+import CatalogSections from '@/components/features/catalog/CatalogSections';
+
+export const metadata: Metadata = {
+  title: 'Catalog & Inventory Connection',
+  description:
+    'How a real-world assortment becomes structured product truth: POS sync, pricebook upload, manual entry, CSV import, and barcode scanning enrichment.',
+  openGraph: {
+    title: 'VisibleShelf Catalog & Inventory Connection',
+    description:
+      'How a real-world assortment becomes structured product truth: POS sync, pricebook upload, manual entry, CSV import, and barcode scanning enrichment.',
+    type: 'website',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'VisibleShelf' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'VisibleShelf Catalog & Inventory Connection',
+    description:
+      'How a real-world assortment becomes structured product truth: POS sync, pricebook upload, manual entry, CSV import, and barcode scanning enrichment.',
+    images: ['/opengraph-image'],
+  },
+};
+
+export default function CatalogFeaturePage() {
+  return (
+    <div className="vs-feature-catalog-page min-h-screen bg-neutral-50 text-neutral-900 flex flex-col">
+      <PublicChromeHeader />
+      <main className="flex-1">
+        <div className="border-b border-neutral-200 bg-white">
+          <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
+            <nav aria-label="Breadcrumb" className="text-sm text-neutral-600">
+              <Link href="/features" className="font-medium text-blue-700 hover:text-blue-800 hover:underline">
+                Features
+              </Link>
+              <span aria-hidden="true" className="mx-2">/</span>
+              <span className="text-neutral-900">Catalog</span>
+            </nav>
+          </div>
+        </div>
+
+        <section className="border-b-2 border-neutral-900 bg-white py-16">
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl">
+              <h1 className="text-balance text-5xl font-bold tracking-tight text-neutral-900 sm:text-6xl">
+                Connect your inventory once
+              </h1>
+              <p className="mt-5 text-xl text-neutral-600">
+                Your catalog becomes structured product truth — then every surface, search result, and product page renders from it.
+              </p>
+              <dl className="mt-8 grid max-w-xl grid-cols-2 border-2 border-neutral-900 bg-neutral-50 text-sm">
+                <div className="border-r border-neutral-300 p-3">
+                  <dt className="font-semibold text-neutral-900">Stage</dt>
+                  <dd className="mt-1 text-neutral-600">Connected</dd>
+                </div>
+                <div className="p-3">
+                  <dt className="font-semibold text-neutral-900">Input</dt>
+                  <dd className="mt-1 text-neutral-600">POS, pricebook, CSV, or scan</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <CatalogSections />
+
+        <section className="py-12 bg-neutral-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-xl font-bold text-neutral-900 mb-4">Related surfaces</h2>
+            <ul className="space-y-2 text-blue-700">
+              <li><Link className="hover:underline" href="/features/visibility">Visibility: Google, directory &amp; QR</Link></li>
+              <li><Link className="hover:underline" href="/features/storefront">Your owned storefront surface</Link></li>
+              <li><Link className="hover:underline" href="/features#pricing">Plans and pricing</Link></li>
+            </ul>
+          </div>
+        </section>
+      </main>
+      <PublicFooter />
+    </div>
+  );
+}

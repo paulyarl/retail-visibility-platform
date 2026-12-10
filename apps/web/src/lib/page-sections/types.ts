@@ -1,0 +1,64 @@
+/**
+ * Page-section registry — shared types.
+ * Spec: docs/SURFACE_PAGE_SECTION_REGISTRY_SPEC.md §2.3
+ */
+
+export type SurfaceKey = 'storefront' | 'directory' | 'place';
+export type PageKey = string;
+
+export interface SectionInstance {
+  key: string;
+  enabled?: boolean;
+  props?: Record<string, unknown>;
+}
+
+export interface PageConfig {
+  enabled?: boolean;
+  label?: string;
+  title?: string;
+  sections?: SectionInstance[];
+}
+
+export type SectionsConfig = Partial<Record<PageKey, PageConfig | SectionInstance[]>>;
+
+export interface SectionDataBag {
+  surface: SurfaceKey;
+  entity: any;
+  profile: any;
+  meta: any;
+  displayName: string;
+  slug: string;
+  description: string | null;
+  logoUrl: string | null;
+  bannerUrl: string | null;
+  category: string | null;
+  contact: {
+    address: string | null;
+    phone: string | null;
+    email: string | null;
+    website: string | null;
+  };
+  socialLinks: { platform: string; url: string }[];
+  categories?: { id: string; name: string; slug: string; productCount: number }[];
+  photos: any[];
+  galleryState?: {
+    canUseGallery?: boolean;
+    galleryDisplayMode?: string;
+    defaultGalleryLimit?: number;
+    canUseMagazineGallery?: boolean;
+  } | null;
+  reviews?: any[];
+  hours?: any;
+  mapLocation?: any;
+  pathFor: (p: string) => string;
+  layout: string;
+}
+
+export interface EditableFieldDef {
+  key: string;
+  label: string;
+  type: 'text' | 'textarea' | 'number' | 'items';
+  itemFields?: EditableFieldDef[];
+  max?: number;
+  placeholder?: string;
+}

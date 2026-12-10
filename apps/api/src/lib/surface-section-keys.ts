@@ -1,0 +1,158 @@
+/**
+ * Surface section/page allowlists — API mirror of the web registry.
+ * Spec: docs/SURFACE_PAGE_SECTION_REGISTRY_SPEC.md §2.5
+ * The API cannot import the web registry (TSX), so keys + editable-field
+ * allowlists are duplicated here. Keep in sync with
+ * apps/web/src/lib/page-sections/registry.tsx
+ */
+
+export type SurfaceKey = 'storefront' | 'directory' | 'place';
+
+export const PAGE_KEYS: Record<SurfaceKey, readonly string[]> = {
+  storefront: ['home', 'about', 'contact', 'pickup-delivery'],
+  directory: ['entry', 'about', 'photos', 'reviews'],
+  place: ['entry', 'about', 'photos'],
+} as const;
+
+/** Anchor pages may not be disabled. */
+export const ANCHOR_PAGES: Record<SurfaceKey, string> = {
+  storefront: 'home',
+  directory: 'entry',
+  place: 'entry',
+};
+
+/** Section key → pages it may appear on, per surface. */
+export const SECTION_PAGES: Record<SurfaceKey, Record<string, readonly string[]>> = {
+  storefront: {
+    hero: ['about', 'contact', 'pickup-delivery'],
+    story: ['about', 'home'],
+    'category-cards': ['about', 'home'],
+    gallery: ['about', 'home', 'contact'],
+    pillars: ['about', 'home'],
+    fulfillment: ['pickup-delivery', 'about', 'home'],
+    'find-us': ['about', 'contact', 'pickup-delivery'],
+    social: ['about', 'contact'],
+    hours: ['contact', 'about'],
+    map: ['contact'],
+  },
+  directory: {},
+  place: {},
+};
+
+/** Section key → editable prop field names + per-field string limits. */
+const TEXT_LIMITS = { title: 80, heading: 80, eyebrow: 40, tagline: 160, ctaLabel: 40, text: 500, icon: 20 } as const;
+
+export const SECTION_PROP_FIELDS: Record<SurfaceKey, Record<string, readonly string[]>> = {
+  storefront: {
+    hero: ['eyebrow', 'heading', 'tagline'],
+    story: ['heading'],
+    'category-cards': ['heading', 'maxCards'],
+    gallery: ['heading'],
+    pillars: ['eyebrow', 'heading', 'items'],
+    fulfillment: ['heading'],
+    'find-us': ['heading', 'ctaLabel'],
+    social: ['heading'],
+    hours: ['heading'],
+    map: ['heading'],
+  },
+  directory: {},
+  place: {},
+};
+
+interface SectionInstance {
+  key: string;
+  enabled?: boolean;
+  props?: Record<string, unknown>;
+}
+
+function clampString(value: unknown, max: number): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  return value.slice(0, max);
+}
+
+function sanitizeProps(surface: SurfaceKey, key: string, props: Record<string, unknown>): Record<string, unknown> {
+  const allowed = SECTION_PROP_FIELDS[surface]?.[key] || [];
+  const out: Record<string, unknown> = {};
+  for (const field of allowed) {
+    if (!(field in props)) continue;
+    const v = props[field];
+    if (field === 'items' && Array.isArray(v)) {
+      out.items = v.slice(0, 4).map((item: any) => ({
+        icon: clampString(item?.icon, TEXT_LIMITS.icon),
+        title: clampString(item?.title, TEXT_LIMITS.title),
+        text: clampString(item?.text, TEXT_LIMITS.text),
+      })).filter((i) => i.title);
+    } else if (field === 'maxCards' && typeof v === 'number') {
+      out.maxCards = Math.min(Math.max(Math.floor(v), 1), 8);
+    } else if (typeof v === 'string') {
+      const limit = (TEXT_LIMITS as Record<string, number>)[field] || 160;
+      out[field] = clampString(v, limit);
+    }
+  }
+  return out;
+}
+
+/**
+ * Validate + sanitize a SectionsConfig payload for a surface.
+ * Returns sanitized config or an error string.
+ */
+export function sanitizeSectionsConfig(
+  surface: SurfaceKey,
+  raw: unknown,
+): { ok: true; config: Record<string, { enabled?: boolean; label?: string; title?: string; sections?: SectionInstance[] }> } | { ok: false; error: string } {
+  if (raw === null || raw === undefined) return { ok: true, config: {} };
+  if (typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, error: 'sections must be an object keyed by page' };
+
+  const pageKeys = PAGE_KEYS[surface] || [];
+  const sectionPages = SECTION_PAGES[surface] || {};
+  const anchor = ANCHOR_PAGES[surface];
+  const out: Record<string, any> = {};
+
+  for (const [pageKey, pageVal] of Object.entries(raw as Record<string, unknown>)) {
+    if (!pageKeys.includes(pageKey)) {
+      return { ok: false, error: `unknown page '${pageKey}' for surface '${surface}'` };
+    }
+    // bare array shorthand → { sections }
+    const page: any = Array.isArray(pageVal) ? { sections: pageVal } : pageVal;
+    if (page === null || typeof page !== 'object') {
+      return { ok: false, error: `page '${pageKey}' must be an object or array` };
+    }
+    if (pageKey === anchor && page.enabled === false) {
+      return { ok: false, error: `anchor page '${anchor}' cannot be disabled` };
+    }
+
+    const cleaned: any = {};
+    if (typeof page.enabled === 'boolean') cleaned.enabled = page.enabled;
+    if (typeof page.label === 'string') cleaned.label = page.label.slice(0, 24);
+    if (typeof page.title === 'string') cleaned.title = page.title.slice(0, 80);
+
+    if (page.sections !== undefined) {
+      if (!Array.isArray(page.sections) || page.sections.length > 24) {
+        return { ok: false, error: `page '${pageKey}' sections must be an array (max 24)` };
+      }
+      const cleanedSections: SectionInstance[] = [];
+      for (const [i, inst] of page.sections.entries()) {
+        if (!inst || typeof inst !== 'object' || typeof inst.key !== 'string') {
+          return { ok: false, error: `section ${i} on '${pageKey}' missing key` };
+        }
+        const key = inst.key.slice(0, 60);
+        if (!(key in sectionPages)) {
+          return { ok: false, error: `unknown section '${key}' for surface '${surface}'` };
+        }
+        if (!sectionPages[key].includes(pageKey)) {
+          return { ok: false, error: `section '${key}' is not allowed on page '${pageKey}'` };
+        }
+        const entry: SectionInstance = { key };
+        if (typeof inst.enabled === 'boolean') entry.enabled = inst.enabled;
+        if (inst.props && typeof inst.props === 'object') {
+          entry.props = sanitizeProps(surface, key, inst.props);
+        }
+        cleanedSections.push(entry);
+      }
+      cleaned.sections = cleanedSections;
+    }
+    out[pageKey] = cleaned;
+  }
+
+  return { ok: true, config: out };
+}

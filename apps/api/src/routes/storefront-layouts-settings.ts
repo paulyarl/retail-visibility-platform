@@ -7,6 +7,7 @@ import { z } from 'zod';
 import StorefrontLayoutService from '../services/StorefrontLayoutService';
 import { invalidateEffectiveCapabilities } from '../services/EffectiveCapabilityResolver';
 import { generateStorefrontLayoutsSettingsId } from '../lib/id-generator';
+import { sanitizeSectionsConfig } from '../lib/surface-section-keys';
 import { logger } from '../logger';
 
 const router = Router();
@@ -14,6 +15,7 @@ const router = Router();
 const storefrontLayoutsSettingsSchema = z.object({
   layouts_enabled: z.boolean().optional(),
   storefront_layout: z.enum(['classic', 'editorial', 'immersive']).optional(),
+  sections: z.unknown().optional(),
 });
 
 const DEFAULT_LAYOUTS_SETTINGS = {
@@ -53,6 +55,7 @@ router.get('/:tenantId/storefront-layouts', authenticateToken, async (req, res) 
     const tierFilteredSettings = {
       layouts_enabled: !!rawSettings.layouts_enabled && tierState.enabled,
       storefront_layout: effectiveLayout,
+      sections: (rawSettings as any).sections ?? null,
     };
 
     res.json({
@@ -86,6 +89,22 @@ router.put('/:tenantId/storefront-layouts', authenticateToken, requireTenantAdmi
 
     const data = validationResult.data;
 
+    // Sections: surface allowlist + prop sanitation (spec §2.5). Stored
+    // config replaces the whole map — partial writes would leave stale
+    // page entries the editor can't see.
+    let sanitizedSections: Record<string, any> | undefined;
+    if ('sections' in data) {
+      const result = sanitizeSectionsConfig('storefront', data.sections);
+      if (!result.ok) {
+        return res.status(400).json({
+          success: false,
+          error: 'validation_error',
+          message: result.error,
+        });
+      }
+      sanitizedSections = result.config;
+    }
+
     if (data.storefront_layout) {
       const tierState = await StorefrontLayoutService.getInstance().resolveStorefrontLayoutState(tenantId);
       if (!tierState.enabled || !tierState.allowedLayouts.includes(data.storefront_layout)) {
@@ -101,12 +120,18 @@ router.put('/:tenantId/storefront-layouts', authenticateToken, requireTenantAdmi
       where: { tenant_id: tenantId },
     });
 
+    const writeData: Record<string, any> = {
+      ...(data.layouts_enabled !== undefined ? { layouts_enabled: data.layouts_enabled } : {}),
+      ...(data.storefront_layout !== undefined ? { storefront_layout: data.storefront_layout } : {}),
+      ...(sanitizedSections !== undefined ? { sections: sanitizedSections } : {}),
+    };
+
     let settings;
     if (existing) {
       settings = await prisma.tenant_storefront_layouts_settings.update({
         where: { tenant_id: tenantId },
         data: {
-          ...data,
+          ...writeData,
           updated_at: new Date(),
         },
       });
@@ -115,7 +140,7 @@ router.put('/:tenantId/storefront-layouts', authenticateToken, requireTenantAdmi
         data: {
           id: generateStorefrontLayoutsSettingsId(tenantId),
           tenant_id: tenantId,
-          ...data,
+          ...writeData,
         },
       });
     }
@@ -127,6 +152,7 @@ router.put('/:tenantId/storefront-layouts', authenticateToken, requireTenantAdmi
       settings: {
         layouts_enabled: settings.layouts_enabled,
         storefront_layout: settings.storefront_layout,
+        sections: settings.sections ?? null,
       },
     });
   } catch (error) {

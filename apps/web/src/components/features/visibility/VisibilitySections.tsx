@@ -1,0 +1,70 @@
+'use client';
+
+/**
+ * VisibilitySections — verbatim extraction from the /features monolith
+ * (HALLMARK_FEATURES_NARRATIVE_RESTRUCTURE_SPEC §10.2, Slice 1 batch C).
+ *
+ * Copy is verbatim-locked in this slice: the Google Integration Suite,
+ * QR Code Marketing, and Performance Analytics cards moved here unchanged
+ * from features/page.tsx. Narrative rewriting happens only after copy
+ * approval in Slice 3.
+ */
+export default function VisibilitySections() {
+  return (
+    <section className="py-16 bg-white border-b border-neutral-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 className="text-3xl font-bold text-neutral-900 mb-4 text-center">Where your products can appear</h2>
+        <p className="text-lg text-neutral-600 mb-8 text-center max-w-3xl mx-auto">
+          Everything you need to show up where shoppers look — and turn that discovery into visits and sales
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Google Integration */}
+          <div className="bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-200 rounded-lg p-6">
+            <div className="text-4xl mb-3"></div>
+            <h3 className="text-lg font-bold text-neutral-900 mb-2">Google Integration Suite</h3>
+            <ul className="space-y-1 text-sm text-neutral-700">
+              <li>• Google Shopping feeds</li>
+              <li>• Business Profile sync</li>
+              <li>• Google Maps integration</li>
+              <li>• Local SEO optimization</li>
+            </ul>
+            <div className="mt-3 pt-3 border-t border-green-300">
+              <span className="text-xs font-semibold text-green-800">Show up where shoppers search</span>
+            </div>
+          </div>
+
+          {/* QR Marketing */}
+          <div id="qr" className="bg-gradient-to-br from-purple-50 to-purple-100 border-2 border-purple-200 rounded-lg p-6">
+            <div className="text-4xl mb-3"></div>
+            <h3 className="text-lg font-bold text-neutral-900 mb-2">QR Code Marketing</h3>
+            <ul className="space-y-1 text-sm text-neutral-700">
+              <li>• High-res QR codes</li>
+              <li>• Print-ready formats</li>
+              <li>• Product-specific codes</li>
+              <li>• Trackable campaigns</li>
+            </ul>
+            <div className="mt-3 pt-3 border-t border-purple-300">
+              <span className="text-xs font-semibold text-purple-800">Bridge print to digital!</span>
+            </div>
+          </div>
+
+          {/* Analytics */}
+          <div className="bg-gradient-to-br from-amber-50 to-amber-100 border-2 border-amber-200 rounded-lg p-6">
+            <div className="text-4xl mb-3"></div>
+            <h3 className="text-lg font-bold text-neutral-900 mb-2">Performance Analytics</h3>
+            <ul className="space-y-1 text-sm text-neutral-700">
+              <li>• Impression tracking</li>
+              <li>• Click analytics</li>
+              <li>• Product performance</li>
+              <li>• ROI measurement</li>
+            </ul>
+            <div className="mt-3 pt-3 border-t border-amber-300">
+              <span className="text-xs font-semibold text-amber-800">Data-driven decisions!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

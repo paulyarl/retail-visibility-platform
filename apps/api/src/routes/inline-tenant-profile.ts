@@ -223,6 +223,9 @@ router.get("/public/tenant/:tenant_id", async (req, res) => {
         location_status: true,
         directory_visible: true,
         metadata: true,
+        tenant_storefront_layouts_settings: {
+          select: { sections: true, storefront_layout: true, layouts_enabled: true },
+        },
       }
     });
 
@@ -230,7 +233,16 @@ router.get("/public/tenant/:tenant_id", async (req, res) => {
       return res.status(404).json({ error: "tenant_not_found" });
     }
 
-    res.json(tenant);
+    // Sub-page/section config for public storefront pages (spec §2.5) —
+    // null when the tenant has never saved page config; clients merge
+    // defaults over it.
+    const { tenant_storefront_layouts_settings, ...rest } = tenant;
+    res.json({
+      ...rest,
+      storefront_pages: tenant_storefront_layouts_settings?.sections ?? null,
+      storefront_layout: tenant_storefront_layouts_settings?.storefront_layout ?? null,
+      storefront_layouts_enabled: tenant_storefront_layouts_settings?.layouts_enabled ?? null,
+    });
   } catch (error) {
     logger.error('[GET /public/tenant/:tenant_id] Error:', req.ctx, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
     res.status(500).json({ error: "failed_to_get_tenant" });

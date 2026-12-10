@@ -1,0 +1,64 @@
+/**
+ * Default page configs + config merging.
+ * Spec: docs/SURFACE_PAGE_SECTION_REGISTRY_SPEC.md §2.4
+ */
+
+import type { PageConfig, SectionInstance, SectionsConfig, SurfaceKey } from './types';
+
+export const DEFAULT_PAGE_CONFIGS: Record<SurfaceKey, Record<string, PageConfig>> = {
+  storefront: {
+    about: {
+      label: 'About Us',
+      sections: [
+        { key: 'hero' },
+        { key: 'story' },
+        { key: 'category-cards' },
+        { key: 'gallery' },
+        { key: 'pillars' },
+        { key: 'find-us' },
+        { key: 'social' },
+      ],
+    },
+    'pickup-delivery': {
+      label: 'Pickup & Delivery',
+      sections: [
+        { key: 'hero', props: { eyebrow: 'How to Get It' } },
+        { key: 'fulfillment' },
+        { key: 'find-us' },
+      ],
+    },
+    contact: {
+      label: 'Contact Us',
+      sections: [
+        { key: 'hero', props: { eyebrow: 'Get in Touch' } },
+        { key: 'find-us' },
+        { key: 'hours' },
+        { key: 'map' },
+        { key: 'social' },
+      ],
+    },
+  },
+  directory: {},
+  place: {},
+};
+
+/**
+ * Merge a stored page config over defaults.
+ * - absent config → defaults
+ * - bare SectionInstance[] shorthand → { sections }
+ * - unknown section keys are kept here and skipped at render time
+ */
+export function mergeWithDefaults(
+  surface: SurfaceKey,
+  pageKey: string,
+  stored: PageConfig | SectionInstance[] | null | undefined,
+): Required<Pick<PageConfig, 'enabled'>> & PageConfig {
+  const defaults = DEFAULT_PAGE_CONFIGS[surface]?.[pageKey] || {};
+  const normalized: PageConfig | undefined = Array.isArray(stored) ? { sections: stored } : stored ?? undefined;
+  return {
+    enabled: normalized?.enabled ?? defaults.enabled ?? true,
+    label: normalized?.label ?? defaults.label,
+    title: normalized?.title ?? defaults.title,
+    sections: normalized?.sections ?? defaults.sections ?? [],
+  };
+}

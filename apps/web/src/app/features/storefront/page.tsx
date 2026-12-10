@@ -1,0 +1,83 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import PublicChromeHeader from '@/components/PublicChromeHeader';
+import PublicFooter from '@/components/PublicFooter';
+import StorefrontSections from '@/components/features/storefront/StorefrontSections';
+
+export const metadata: Metadata = {
+  title: 'Storefront: Your Owned Product Surface',
+  description:
+    'A branded storefront rendered from structured catalog and business truth — product catalog with search, mobile-responsive design, and automatic SEO. No website developer needed.',
+  openGraph: {
+    title: 'VisibleShelf Storefront: Your Owned Product Surface',
+    description:
+      'A branded storefront rendered from structured catalog and business truth — product catalog with search, mobile-responsive design, and automatic SEO. No website developer needed.',
+    type: 'website',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'VisibleShelf' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'VisibleShelf Storefront: Your Owned Product Surface',
+    description:
+      'A branded storefront rendered from structured catalog and business truth — product catalog with search, mobile-responsive design, and automatic SEO. No website developer needed.',
+    images: ['/opengraph-image'],
+  },
+};
+
+export default function StorefrontFeaturePage() {
+  return (
+    <div className="vs-feature-storefront-page min-h-screen bg-neutral-50 text-neutral-900 flex flex-col">
+      <PublicChromeHeader />
+      <main className="flex-1">
+        <div className="border-b border-neutral-200 bg-white">
+          <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
+            <nav aria-label="Breadcrumb" className="text-sm text-neutral-600">
+              <Link href="/features" className="font-medium text-blue-700 hover:text-blue-800 hover:underline">
+                Features
+              </Link>
+              <span aria-hidden="true" className="mx-2">/</span>
+              <span className="text-neutral-900">Storefront</span>
+            </nav>
+          </div>
+        </div>
+
+        <section className="border-b-2 border-neutral-900 bg-white py-16">
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl">
+              <h1 className="text-balance text-5xl font-bold tracking-tight text-neutral-900 sm:text-6xl">
+                A storefront built from real product truth
+              </h1>
+              <p className="mt-5 text-xl text-neutral-600">
+                Not another website builder — your storefront renders from the same structured catalog and business truth that powers every other surface.
+              </p>
+              <dl className="mt-8 grid max-w-xl grid-cols-2 border-2 border-neutral-900 bg-neutral-50 text-sm">
+                <div className="border-r border-neutral-300 p-3">
+                  <dt className="font-semibold text-neutral-900">Stage</dt>
+                  <dd className="mt-1 text-neutral-600">Visible</dd>
+                </div>
+                <div className="p-3">
+                  <dt className="font-semibold text-neutral-900">Surface</dt>
+                  <dd className="mt-1 text-neutral-600">Merchant-owned</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <StorefrontSections />
+
+        <section className="py-12 bg-neutral-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-xl font-bold text-neutral-900 mb-4">Related surfaces</h2>
+            <ul className="space-y-2 text-blue-700">
+              <li><Link className="hover:underline" href="/features/catalog">Catalog &amp; inventory connection</Link></li>
+              <li><Link className="hover:underline" href="/features/visibility">Visibility: Google, directory &amp; QR</Link></li>
+              <li><Link className="hover:underline" href="/features/commerce">Commerce &amp; pickup</Link></li>
+            </ul>
+          </div>
+        </section>
+      </main>
+      <PublicFooter />
+    </div>
+  );
+}
