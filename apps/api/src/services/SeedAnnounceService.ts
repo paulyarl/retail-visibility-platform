@@ -654,7 +654,9 @@ export class SeedAnnounceService extends BaseService {
     await emailService.sendEmail({
       to: input.to,
       from: unifiedConfig.emailReplyTo,
-      fromName: platformName,
+      // No fromName qualifier — the provider merges EMAIL_FROM_NAME with it,
+      // and passing the full platform name renders "Visible Shelf Platform
+      // VisibleShelf". Omitting it renders the clean base name.
       replyTo: unifiedConfig.emailReplyTo,
       subject,
       html,
