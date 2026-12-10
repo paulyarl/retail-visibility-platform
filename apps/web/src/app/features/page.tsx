@@ -10,6 +10,7 @@ import PublicFooter from '@/components/PublicFooter';
 import { useUTM } from '@/hooks/useUTM';
 import { TIER_PRICING } from '@/lib/tiers/tier-features';
 import CapabilityComparisonMatrix from '@/components/subscription/CapabilityComparisonMatrix';
+import DecisionMatrixSection from '@/components/features/decision-matrix/DecisionMatrixSection';
 
 function CheckMark({ className = '' }: { className?: string }) {
   return (
@@ -408,6 +409,9 @@ export default function FeaturesPage() {
           </div>
         </div>
       </section>
+
+      {/* Decision matrix — surface × buying-mode selector (Slice 6.6) */}
+      <DecisionMatrixSection />
 
       {/* Pricing Section */}
       <section id="pricing" className="py-20 bg-neutral-50">
