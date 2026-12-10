@@ -1,0 +1,268 @@
+{
+  "summary": {
+    "fails": 18,
+    "reflex": 3,
+    "warns": 7,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 0,
+    "dismissed": 0,
+    "notes": 0,
+    "files": 6,
+    "render": "off"
+  },
+  "findings": [
+    {
+      "gate": "2a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\directory\\DirectoryHeader.tsx",
+      "line": 14,
+      "evidence": "purple-to-blue gradient (from-blue-600 to-indigo-700) on <header class=\"bg-gradient-to-br from-blue-600…\">",
+      "fix": "One anchor hue, solid ink"
+    },
+    {
+      "gate": "2a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\place\\PlaceHeader.tsx",
+      "line": 23,
+      "evidence": "purple-to-blue gradient (from-violet-600 to-indigo-700) on <header class=\"bg-gradient-to-br from-violet-6…\">",
+      "fix": "One anchor hue, solid ink"
+    },
+    {
+      "gate": "19",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\landing\\LandingHero.tsx",
+      "line": 224,
+      "evidence": "dash \"—\" in copy",
+      "fix": "A comma, a colon, a full stop or parentheses; never a dash"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PublicChromeHeader.tsx",
+      "line": 1,
+      "evidence": "no :focus-visible styling anywhere",
+      "fix": "A focus ring at 3:1 or better, instant"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\landing\\LandingHero.tsx",
+      "line": 1,
+      "evidence": "no :focus-visible styling anywhere",
+      "fix": "A focus ring at 3:1 or better, instant"
+    },
+    {
+      "gate": "27",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\landing\\LandingHero.tsx",
+      "line": 221,
+      "evidence": "motion utilities (animate-pulse) with no motion-reduce: or motion-safe: variant anywhere",
+      "fix": "Add motion-reduce: fallbacks, or put the motion behind motion-safe:"
+    },
+    {
+      "gate": "30a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PoweredByFooter.tsx",
+      "line": 18,
+      "evidence": "text opens with an emoji: \"⚡Powered by\"",
+      "fix": "One icon library, a custom SVG, or the word alone"
+    },
+    {
+      "gate": "33",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PublicFooter.tsx",
+      "line": 31,
+      "evidence": "<svg> without aria-hidden or aria-label",
+      "fix": "Add aria-hidden or an aria-label"
+    },
+    {
+      "gate": "33",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PublicFooter.tsx",
+      "line": 37,
+      "evidence": "<svg> without aria-hidden or aria-label",
+      "fix": "Add aria-hidden or an aria-label"
+    },
+    {
+      "gate": "33",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PublicFooter.tsx",
+      "line": 43,
+      "evidence": "<svg> without aria-hidden or aria-label",
+      "fix": "Add aria-hidden or an aria-label"
+    },
+    {
+      "gate": "33",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PublicFooter.tsx",
+      "line": 49,
+      "evidence": "<svg> without aria-hidden or aria-label",
+      "fix": "Add aria-hidden or an aria-label"
+    },
+    {
+      "gate": "33",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PublicFooter.tsx",
+      "line": 55,
+      "evidence": "<svg> without aria-hidden or aria-label",
+      "fix": "Add aria-hidden or an aria-label"
+    },
+    {
+      "gate": "33",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PublicFooter.tsx",
+      "line": 61,
+      "evidence": "<svg> without aria-hidden or aria-label",
+      "fix": "Add aria-hidden or an aria-label"
+    },
+    {
+      "gate": "33",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PublicFooter.tsx",
+      "line": 67,
+      "evidence": "<svg> without aria-hidden or aria-label",
+      "fix": "Add aria-hidden or an aria-label"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PublicChromeHeader.tsx",
+      "line": 30,
+      "evidence": "inline-style colour literal #d4d4d4",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PublicFooter.tsx",
+      "line": 21,
+      "evidence": "uppercase at 20px tracked 0.05em on <span class=\"text-xl font-extrabold tracking…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PublicFooter.tsx",
+      "line": 76,
+      "evidence": "\"Product\" uppercase at 14px tracked 0.05em on <h4 class=\"text-sm font-semibold text-neut…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PublicFooter.tsx",
+      "line": 95,
+      "evidence": "\"Company\" uppercase at 14px tracked 0.05em on <h4 class=\"text-sm font-semibold text-neut…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "26b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\PublicChromeHeader.tsx",
+      "line": 1,
+      "evidence": "no :active styling anywhere",
+      "fix": "All eight states; guard: not a form control, no aria-disabled anywhere"
+    },
+    {
+      "gate": "26b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\landing\\LandingHero.tsx",
+      "line": 1,
+      "evidence": "no :active styling anywhere",
+      "fix": "All eight states; guard: not a form control, no aria-disabled anywhere"
+    },
+    {
+      "gate": "26b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\landing\\LandingHero.tsx",
+      "line": 1,
+      "evidence": "no :disabled styling anywhere",
+      "fix": "All eight states; guard: not a form control, no aria-disabled anywhere"
+    },
+    {
+      "gate": "19",
+      "grade": "WARN",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PublicFooter.tsx",
+      "line": 134,
+      "evidence": "template footer line: \"All rights reserved\"",
+      "fix": "A stock line with no legal effect; cut it unless the owner wants it"
+    },
+    {
+      "gate": "28a",
+      "grade": "WARN",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PoweredByFooter.tsx",
+      "line": 21,
+      "evidence": "lazy-loaded first image (likely LCP)",
+      "fix": "fetchpriority=high on the LCP element"
+    },
+    {
+      "gate": "29",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\directory\\DirectoryHeader.tsx",
+      "line": 23,
+      "evidence": "glass: backdrop-blur-sm over bg-white/10 on <div class=\"relative bg-white/10 backdrop-b…\">",
+      "fix": "Solid or grained surface; elevation by lightness, shadows with offset and blur"
+    },
+    {
+      "gate": "29",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\place\\PlaceHeader.tsx",
+      "line": 32,
+      "evidence": "glass: backdrop-blur-sm over bg-white/10 on <div class=\"relative bg-white/10 backdrop-b…\">",
+      "fix": "Solid or grained surface; elevation by lightness, shadows with offset and blur"
+    },
+    {
+      "gate": "58",
+      "grade": "WARN",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\landing\\LandingHero.tsx",
+      "line": 223,
+      "evidence": "hero paragraph runs 23 words",
+      "fix": "One sentence, twelve words or fewer"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\PoweredByFooter.tsx",
+      "line": 13,
+      "evidence": "default palette instead of theme tokens: 11 distinct palette classes (bg-neutral-50 bg-neutral-900 border-neutral-200 b…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\PublicFooter.tsx",
+      "line": 29,
+      "evidence": "default palette instead of theme tokens: 6 distinct palette classes (border-neutral-200 bg-neutral-900 text-neutral-900…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    }
+  ]
+}

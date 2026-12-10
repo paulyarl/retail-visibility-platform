@@ -1,0 +1,228 @@
+{
+ "v": 1,
+ "at": "2026-12-10T12:46:01.590Z",
+ "scope": "page",
+ "summary": {
+  "fails": 17,
+  "reflex": 9,
+  "warns": 6
+ },
+ "files": {
+  "apps\\web\\src\\components\\PoweredByFooter.tsx": {
+   "handlers": [],
+   "links": [
+    "/",
+    "/legal",
+    "/place/about",
+    "/privacy",
+    "/support",
+    "/terms"
+   ],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps\\web\\src\\components\\place\\PlaceHeader.tsx": {
+   "handlers": [],
+   "links": [
+    "/",
+    "{platformUrl('/directory')}",
+    "{platformUrl('/place')}"
+   ],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps\\web\\src\\components\\directory\\DirectoryHeader.tsx": {
+   "handlers": [],
+   "links": [
+    "/",
+    "{platformUrl('/directory')}"
+   ],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  }
+ },
+ "wiring": {
+  "handlers": [],
+  "links": [
+   "/",
+   "/legal",
+   "/place/about",
+   "/privacy",
+   "/support",
+   "/terms",
+   "{platformUrl('/directory')}",
+   "{platformUrl('/place')}"
+  ],
+  "fields": [],
+  "hooks": [],
+  "ids": []
+ },
+ "scripts": {},
+ "pages": {
+  "http://localhost:3000/directory": {
+   "links": [
+    "/directory",
+    "/",
+    "/directory/products",
+    "/directory/baraka-international-market-inc?shelf=directory%2Fhome",
+    "/directory/african-international-market?shelf=directory%2Fhome",
+    "/directory/afro-caribbean-food-market?shelf=directory%2Fhome",
+    "/place/asiaw-kii-grocery-store?shelf=directory%2Fhome",
+    "/place/patel-brothers?shelf=directory%2Fhome",
+    "/place/global-grace-grocery-llc?shelf=directory%2Fhome",
+    "/place/zodin-asian-grocery?shelf=directory%2Fhome",
+    "/place/par-iang-asian-market?shelf=directory%2Fhome",
+    "/place/chin-hill-asian-grocery?shelf=directory%2Fhome",
+    "/place/la-fuente-supermarket?shelf=directory%2Fhome",
+    "/place/lyndon-c-piyay-market?shelf=directory%2Fhome",
+    "/place/tuingo-asian-grocery?shelf=directory%2Fhome",
+    "/place/saraga-international-greenwood?shelf=directory%2Fhome",
+    "/place/salai-mai?shelf=directory%2Fhome",
+    "/place/one-world-market-indy?shelf=directory%2Fhome",
+    "/place/citi-mart-grocery-store?shelf=directory%2Fhome",
+    "/place/grocery-hub-inc?shelf=directory%2Fhome",
+    "/place/punjab-market?shelf=directory%2Fhome",
+    "/place/international-food-halal-supermarket-bakery?shelf=directory%2Fhome",
+    "/place/chingitti-halal-market?shelf=directory%2Fhome",
+    "/place/lungdam-oriental-market-inc?shelf=directory%2Fhome",
+    "/place/golden-myanmar-asian-market?shelf=directory%2Fhome",
+    "/place/cho-cho-aung-asian-grocery-wholesale?shelf=directory%2Fhome",
+    "/place/hmung-asian-grocery?shelf=directory%2Fhome",
+    "/products/sid-vtz6coyc",
+    "/tenant/afro-caribbean-food-market",
+    "/products/sid-912tjoif",
+    "/products/sid-r86xkuh9",
+    "/shops/afro-caribbean-food-market",
+    "/directory/stores",
+    "/place/about",
+    "/directory/add-business?source=%2Fdirectory",
+    "/directory/suggest?source=%2Fdirectory",
+    "/terms",
+    "/privacy",
+    "/legal",
+    "/support"
+   ],
+   "fields": [
+    "unnamed text 1",
+    "#dir-sort",
+    "location",
+    "category",
+    "storeType",
+    "minRating",
+    "unnamed checkbox 1",
+    "#pageSize",
+    "q"
+   ],
+   "actions": [
+    "get /directory"
+   ],
+   "forms": [
+    {
+     "key": "form 1",
+     "attrs": [
+      "method=get"
+     ],
+     "fields": [
+      "unnamed text 1"
+     ],
+     "hidden": [],
+     "submits": 1,
+     "controls": [
+      "input[type=text]",
+      "button[type=button]",
+      "button[type=submit]"
+     ]
+    },
+    {
+     "key": "get /directory",
+     "attrs": [
+      "method=get",
+      "action=/directory"
+     ],
+     "fields": [
+      "q"
+     ],
+     "hidden": [],
+     "submits": 1,
+     "controls": [
+      "input[type=search][name=q]",
+      "button[type=submit]"
+     ]
+    }
+   ],
+   "hooked": [],
+   "headings": [
+    "find nearby stores and services",
+    "filters",
+    "location",
+    "categories",
+    "store types",
+    "minimum rating",
+    "hours",
+    "baraka international market inc.",
+    "african international market",
+    "afro-caribbean food market",
+    "asiaw kii grocery store",
+    "patel brothers",
+    "global grace grocery,llc",
+    "zodin asian grocery",
+    "par iang asian market",
+    "chin hill asian grocery",
+    "la fuente supermarket",
+    "lyndon & c piyay market",
+    "tuingo asian grocery",
+    "saraga international greenwood",
+    "salai mai",
+    "one world market - indy",
+    "citi mart grocery store",
+    "grocery hub inc",
+    "punjab market",
+    "international food halal supermarket & bakery",
+    "chingitti halal market أسواق شنقيط/ حلال--",
+    "lungdam oriental market inc.",
+    "golden myanmar asian market",
+    "cho cho aung asian grocery & wholesale",
+    "hmung asian grocery",
+    "free market report",
+    "browse by business categories",
+    "browse by store type",
+    "products near you",
+    "physical products",
+    "yellow onions, 2 lb bag",
+    "birds eye steamfresh broccoli florets, 10.8 oz",
+    "roma tomatoes, 1 lb",
+    "stores in this selection",
+    "featured stores",
+    "all featured stores(0 stores)",
+    "no featured stores found",
+    "recently viewed",
+    "no recently viewed items",
+    "own a local business?",
+    "how does this work?",
+    "own a business that's missing?",
+    "don't see a business you know?"
+   ],
+   "figures": [
+    "12244896",
+    "$2.99",
+    "$2.29",
+    "$1.99"
+   ],
+   "images": [
+    "image",
+    "tenant-logo-tid-m8ijkrnk-1777531249861.png",
+    "tenant-logo-tid-042hi7ju-1775060858943.png",
+    "tenant-logo-tid-mrsyk3w6-1767983710956.jpeg",
+    "logo-1765012405316.png"
+   ],
+   "controls": 71,
+   "words": 845
+  }
+ }
+}

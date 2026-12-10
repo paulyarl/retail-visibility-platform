@@ -38,6 +38,7 @@ import ProductSearch from '@/components/storefront/ProductSearch';
 import StorefrontMap from '@/components/storefront/StorefrontMap';
 import StorefrontActions from '@/components/products/StorefrontActions';
 import { StoreRatingDisplay } from '@/components/reviews/StoreRatingDisplay';
+import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicReviewsSection';
 import ContactInformationCollapsible from '@/components/storefront/ContactInformationCollapsible';
 import BusinessHoursCollapsible from '@/components/storefront/BusinessHoursCollapsible';
 import LastViewed from '@/components/directory/LastViewed';
@@ -365,6 +366,16 @@ function ShopProfileHeader({ shop, shopData, businessHours, optFlags }: {
             {/* Business Hours */}
             {businessHours && optFlags?.showHoursStatus !== false && (
               <BusinessHoursCollapsible businessHours={businessHours} />
+            )}
+
+            {/* Analyst-curated verbatim third-party reviews — same storefront
+                surface as /tenant/{slug}; self-hides when empty. */}
+            {shopData?.id && (
+              <CuratedPublicReviewsSection
+                slug={shopData.id}
+                surface="storefront"
+                businessName={shopData.name}
+              />
             )}
           </div>
 

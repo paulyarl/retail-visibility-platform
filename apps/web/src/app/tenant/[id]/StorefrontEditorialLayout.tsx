@@ -26,6 +26,7 @@ import CategoryMobileDropdown from '@/components/storefront/CategoryMobileDropdo
 
 // Reviews
 import { StoreRatingDisplay } from '@/components/reviews/StoreRatingDisplay';
+import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicReviewsSection';
 
 // Status panel
 import { StorefrontStatusPanel } from '@/components/storefront/StorefrontStatusPanel';
@@ -1151,6 +1152,22 @@ export default function StorefrontEditorialLayout({
             <div id="reviews-section" />
             <div className="max-w-2xl mx-auto">
               <StoreRatingDisplay tenantId={tenantId} showWriteReview={true} isPublic={true} />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Curated public reviews — independent of the first-party reviews
+          flag; the section self-hides when the tenant has no projections. */}
+      {!isProductsOnly && !storefrontStatus.shouldShowPanel && tenantId && (
+        <section className="bg-white dark:bg-neutral-900" aria-label="Customer reviews">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+            <div className="max-w-2xl mx-auto">
+              <CuratedPublicReviewsSection
+                slug={tenantId}
+                surface="storefront"
+                businessName={businessName}
+              />
             </div>
           </div>
         </section>

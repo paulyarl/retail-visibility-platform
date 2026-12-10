@@ -1,0 +1,35 @@
+{
+ "v": 1,
+ "at": "2026-12-10T12:32:00.813Z",
+ "scope": "page",
+ "summary": {
+  "fails": 8,
+  "reflex": 0,
+  "warns": 4
+ },
+ "files": {
+  "apps\\web\\src\\app\\place\\about\\PlaceAboutClient.tsx": {
+   "handlers": [],
+   "links": [
+    "/directory/add-business",
+    "{`/auth/signup?tier=${mode.key}`}"
+   ],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  }
+ },
+ "wiring": {
+  "handlers": [],
+  "links": [
+   "/directory/add-business",
+   "{`/auth/signup?tier=${mode.key}`}"
+  ],
+  "fields": [],
+  "hooks": [],
+  "ids": []
+ },
+ "scripts": {},
+ "pages": {}
+}

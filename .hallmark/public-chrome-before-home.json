@@ -1,0 +1,177 @@
+{
+ "v": 1,
+ "at": "2026-12-10T12:45:07.258Z",
+ "scope": "page",
+ "summary": {
+  "fails": 19,
+  "reflex": 4,
+  "warns": 5
+ },
+ "files": {
+  "apps\\web\\src\\components\\PublicChromeHeader.tsx": {
+   "handlers": [],
+   "links": [
+    "/",
+    "/auth/login"
+   ],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps\\web\\src\\components\\PublicFooter.tsx": {
+   "handlers": [],
+   "links": [
+    "/faq",
+    "/features",
+    "/features#pricing",
+    "/legal",
+    "/privacy",
+    "/support",
+    "/terms",
+    "https://www.facebook.com/shelfvisible",
+    "https://www.instagram.com/shelfvisible",
+    "https://www.linkedin.com/company/visibleshelf",
+    "https://www.pinterest.com/shelfvisible",
+    "https://www.threads.net/@shelfvisible",
+    "https://www.tiktok.com/@shelfvisible",
+    "https://x.com/shelfvisible"
+   ],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps\\web\\src\\components\\landing\\LandingHero.tsx": {
+   "handlers": [
+    "onClick={scrollToContent}"
+   ],
+   "links": [
+    "/",
+    "/auth/login",
+    "/auth/signup",
+    "/directory",
+    "/features",
+    "/features#pricing",
+    "/place/about",
+    "/support",
+    "/tenant/tid-25we5qgj",
+    "https://place-shelf.visibleshelf.com",
+    "https://placeshelf.store",
+    "https://visibleshelf.com/tenant/tid-25we5qgj"
+   ],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  }
+ },
+ "wiring": {
+  "handlers": [
+   "onClick={scrollToContent}"
+  ],
+  "links": [
+   "/",
+   "/auth/login",
+   "/auth/signup",
+   "/directory",
+   "/faq",
+   "/features",
+   "/features#pricing",
+   "/legal",
+   "/place/about",
+   "/privacy",
+   "/support",
+   "/tenant/tid-25we5qgj",
+   "/terms",
+   "https://place-shelf.visibleshelf.com",
+   "https://placeshelf.store",
+   "https://visibleshelf.com/tenant/tid-25we5qgj",
+   "https://www.facebook.com/shelfvisible",
+   "https://www.instagram.com/shelfvisible",
+   "https://www.linkedin.com/company/visibleshelf",
+   "https://www.pinterest.com/shelfvisible",
+   "https://www.threads.net/@shelfvisible",
+   "https://www.tiktok.com/@shelfvisible",
+   "https://x.com/shelfvisible"
+  ],
+  "fields": [],
+  "hooks": [],
+  "ids": []
+ },
+ "scripts": {},
+ "pages": {
+  "http://localhost:3000": {
+   "links": [
+    "/",
+    "/dashboard",
+    "/auth/login",
+    "/settings/scan",
+    "/directory",
+    "/features",
+    "/tenant/tid-25we5qgj",
+    "/support",
+    "/auth/signup",
+    "https://visibleshelf.com/tenant/tid-25we5qgj",
+    "/place/about",
+    "/features#pricing",
+    "https://place-shelf.visibleshelf.com/",
+    "https://placeshelf.store/",
+    "/auth/signup?utm_content=start_free",
+    "/place",
+    "/directory/add-business",
+    "/auth/signup?utm_content=postdemo",
+    "/auth/signup?tier=presence",
+    "https://www.facebook.com/shelfvisible",
+    "https://www.instagram.com/shelfvisible",
+    "https://www.tiktok.com/@shelfvisible",
+    "https://x.com/shelfvisible",
+    "https://www.pinterest.com/shelfvisible",
+    "https://www.linkedin.com/company/visibleshelf",
+    "https://www.threads.net/@shelfvisible",
+    "/faq",
+    "/legal",
+    "/privacy",
+    "/terms"
+   ],
+   "fields": [],
+   "actions": [],
+   "forms": [],
+   "hooked": [],
+   "headings": [
+    "make your products visible.",
+    "stocked shelves shouldn't be a secret",
+    "why we exist",
+    "what we believe",
+    "what you can expect",
+    "why retailers choose us",
+    "start today",
+    "your store, on a shelf shoppers browse",
+    "make your page yours — then connect your inventory",
+    "one store, three addresses",
+    "on the platform",
+    "on a subdomain",
+    "on your own web address",
+    "ready to open your storefront?",
+    "explore your growth path",
+    "sell with deposit checkout",
+    "need help? we are here for you",
+    "product",
+    "company"
+   ],
+   "figures": [
+    "$29",
+    "2026"
+   ],
+   "images": [
+    "logo-1765012405316.png",
+    "image",
+    "9eeqcYAAAAGSURBVAMAD34KhddToUcAAAAASUVORK5CYII=",
+    "9QUYRVAAAABklEQVQDACjQh4W3faCsAAAAAElFTkSuQmCC",
+    "+wXXw2AAAABklEQVQDAAQoaNFTruiMAAAAAElFTkSuQmCC"
+   ],
+   "controls": 23,
+   "words": 877
+  }
+ }
+}

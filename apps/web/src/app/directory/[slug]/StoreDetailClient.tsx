@@ -458,6 +458,7 @@ export default function StoreDetailClient({
             subscriptionEndsAt={tenantInfo?.subscriptionEndsAt ?? null}
           />
           <DirectoryEntryClassicLayout {...layoutProps} />
+          <div className="vs-classic">
           <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
             {websiteHref && (
               <div>
@@ -481,6 +482,7 @@ export default function StoreDetailClient({
             <GbpPostsSection slug={identifier} />
             <PlacePostsSection tenantId={listing.tenantId} />
             <GbpPhotoGallerySection slug={identifier} />
+          </div>
           </div>
           <PublicBotWidget
             tenantId={listing.tenantId}

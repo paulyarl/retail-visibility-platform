@@ -15,6 +15,7 @@ import FeaturedBucketsShowcase from '@/components/storefront/FeaturedBucketsShow
 import FlyerSection from '@/components/storefront/FlyerSection';
 import SmartProductCard from '@/components/products/SmartProductCard';
 import { StoreRatingDisplay } from '@/components/reviews/StoreRatingDisplay';
+import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicReviewsSection';
 import LastViewed from '@/components/directory/LastViewed';
 import StorefrontBadgeFilter from '@/components/storefront/StorefrontBadgeFilter';
 import { StorefrontRecommendations } from './StorefrontClient';
@@ -737,6 +738,22 @@ export default function StorefrontImmersiveLayout({
                   <PublicInquiryForm tenantId={tenantId} tenantName={businessName} sourceLabel="Storefront" intentOptions={['Products & availability', 'Orders & pickup', 'Hours & directions', 'Wholesale & bulk orders', 'Other']} />
                 </div>
               )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* CURATED PUBLIC REVIEWS — verbatim third-party projections;
+          the section self-hides on empty/disabled. */}
+      {!isProductsOnly && !storefrontStatus.shouldShowPanel && tenantId && (
+        <section className="bg-white dark:bg-neutral-950 py-10" aria-label="Customer reviews">
+          <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
+            <div className="max-w-2xl">
+              <CuratedPublicReviewsSection
+                slug={tenantId}
+                surface="storefront"
+                businessName={businessName}
+              />
             </div>
           </div>
         </section>

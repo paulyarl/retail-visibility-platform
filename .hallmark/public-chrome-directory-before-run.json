@@ -1,0 +1,305 @@
+{
+  "summary": {
+    "fails": 17,
+    "reflex": 9,
+    "warns": 6,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 0,
+    "dismissed": 0,
+    "notes": 0,
+    "files": 3,
+    "render": "ran",
+    "before": "before: recorded 42 links, 9 fields, 0 handlers, 0 test hooks, 0 script hooks and 1 rendered page(s) in .hallmark\\before.json; --kept checks a redesign against it"
+  },
+  "findings": [
+    {
+      "gate": "2a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\directory\\DirectoryHeader.tsx",
+      "line": 14,
+      "evidence": "purple-to-blue gradient (from-blue-600 to-indigo-700) on <header class=\"bg-gradient-to-br from-blue-600…\">",
+      "fix": "One anchor hue, solid ink"
+    },
+    {
+      "gate": "2a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\place\\PlaceHeader.tsx",
+      "line": 23,
+      "evidence": "purple-to-blue gradient (from-violet-600 to-indigo-700) on <header class=\"bg-gradient-to-br from-violet-6…\">",
+      "fix": "One anchor hue, solid ink"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] focus ring 2.58:1 against what is behind it on a.flex \"VisibleShelfBusine\"",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] focus ring 2.58:1 against what is behind it on a.flex \"Browse All\"",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] focus ring 2.58:1 against what is behind it on a.flex \"Home\"",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "30a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PoweredByFooter.tsx",
+      "line": 18,
+      "evidence": "text opens with an emoji: \"⚡Powered by\"",
+      "fix": "One icon library, a custom SVG, or the word alone"
+    },
+    {
+      "gate": "34",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[375px] div.flex.items-center runs 50px past the 375 screen, hidden only by the page's clip",
+      "fix": "Stack it under 60rem: drop the desktop column gap, widths and offsets on the phone"
+    },
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1280px] contrast 3.47:1 against the pixels behind < 4.5:1 on button.px-5.py-3 \"Search\"",
+      "fix": "Raise the contrast to threshold"
+    },
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1280px] contrast 2.35:1 against the pixels behind < 4.5:1 on span.mb-1.text-[10px] \"SPONSORED\"",
+      "fix": "Raise the contrast to threshold"
+    },
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1280px] contrast 3.30:1 against the pixels behind < 4.5:1 on span.text-sm.text-green-600 \"View all\"",
+      "fix": "Raise the contrast to threshold"
+    },
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1280px] contrast 4.41:1 against the pixels behind < 4.5:1 on p.text-xs.text-neutral-500 \"Kansas City, MO • 1093mi\"",
+      "fix": "Raise the contrast to threshold"
+    },
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1280px] contrast 3.30:1 against the pixels behind < 4.5:1 on p.text-xs.font-semibold \"Stock: 62\"",
+      "fix": "Raise the contrast to threshold"
+    },
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1280px] contrast 4.19:1 against the pixels behind < 4.5:1 on a.text-xs.text-neutral-500 \"Terms\"",
+      "fix": "Raise the contrast to threshold"
+    },
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] a field's edge is under 3:1 against what surrounds it: select.px-2 1.48:1, input.flex-1 1.27:1",
+      "fix": "Draw the field in --color-muted, or fill it a step off the surface it sits on"
+    },
+    {
+      "gate": "49a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[320px] control \"Show Metrics\" wraps to 2 lines (button.text-sm.text-gray-500)",
+      "fix": "Shorten the label or set nowrap"
+    },
+    {
+      "gate": "58",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] 237 words on one screen (from y=900)",
+      "fix": "One idea per screen: cut to about 80 words, make the section an object"
+    },
+    {
+      "gate": "73",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] text painted under another element: span.m_5add502a over \"IN\"; span.m_5add502a over \"IN\"; span.m_5add502a over…",
+      "fix": "Give the text its own space, or put it above what covers it on a surface of its own"
+    },
+    {
+      "gate": "3",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] equal columns of icon-above-heading tiles (div.grid)",
+      "fix": "Vary the widths, set the icon inline with the heading, or drop the icons"
+    },
+    {
+      "gate": "39b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] control height outside 44 to 52px: button.flex 38px, button.flex 36px, button.flex 36px",
+      "fix": "Marketing controls stand 44 to 52px; app UI 32 to 40px with a 44px hit target"
+    },
+    {
+      "gate": "44c",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] hero ends at 676px of a 900px screen",
+      "fix": "Fill the first screen with the visual or the headline, not with copy"
+    },
+    {
+      "gate": "49b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[320px] link \"Birds Eye Steamfresh Broccoli Fl\" wraps to 2 lines (a)",
+      "fix": "Shorten the label or set nowrap"
+    },
+    {
+      "gate": "49b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[320px] link \"Claim Your Listing\" wraps to 2 lines (a.text-xs.text-neutral-500)",
+      "fix": "Shorten the label or set nowrap"
+    },
+    {
+      "gate": "72",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] text crowds the edge of its box: div.animate-ping top 3px, bottom 3px; div.animate-ping top 3px, bottom 3px; d…",
+      "fix": "Pad the box: max(8px, 0.5em) at the sides, max(4px, 0.3em) above and below"
+    },
+    {
+      "gate": "75",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] text that strains the eye: span.m_5add502a at 9px, span.m_5add502a at 9px, span.m_5add502a at 9px, span.m_5add…",
+      "fix": "Running text 12px or more (16px for body), functional text 11px or more, multi-line prose leaded 1.3 or more"
+    },
+    {
+      "gate": "78",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] section heads render at 30px under a 72px hero head",
+      "fix": "h2 at --text-section (about 52px at 1440), item titles at --text-title (layout.md § 2)"
+    },
+    {
+      "gate": "79",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] 226px of nothing between the hero's last content (y 674) and the fold",
+      "fix": "Centre the content in the screen and grow the visual or the head (layout.md § 6); never fill it with copy"
+    },
+    {
+      "gate": "28a",
+      "grade": "WARN",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\PoweredByFooter.tsx",
+      "line": 21,
+      "evidence": "lazy-loaded first image (likely LCP)",
+      "fix": "fetchpriority=high on the LCP element"
+    },
+    {
+      "gate": "29",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\directory\\DirectoryHeader.tsx",
+      "line": 23,
+      "evidence": "glass: backdrop-blur-sm over bg-white/10 on <div class=\"relative bg-white/10 backdrop-b…\">",
+      "fix": "Solid or grained surface; elevation by lightness, shadows with offset and blur"
+    },
+    {
+      "gate": "29",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\place\\PlaceHeader.tsx",
+      "line": 32,
+      "evidence": "glass: backdrop-blur-sm over bg-white/10 on <div class=\"relative bg-white/10 backdrop-b…\">",
+      "fix": "Solid or grained surface; elevation by lightness, shadows with offset and blur"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\PoweredByFooter.tsx",
+      "line": 13,
+      "evidence": "default palette instead of theme tokens: 11 distinct palette classes (bg-neutral-50 bg-neutral-900 border-neutral-200 b…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "77",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] 2 sections, hero and footer included",
+      "fix": "A landing strip, not a page: six to nine sections, five on a thin prompt (layout.md § 3)"
+    },
+    {
+      "gate": "F19",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "http://localhost:3000/directory",
+      "line": 1,
+      "evidence": "[1440px] 4 font weights in running use (400, 500, 600, 700)",
+      "fix": "Three weights at most, display and body together, picked as extremes"
+    }
+  ]
+}
