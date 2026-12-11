@@ -24,8 +24,8 @@ import { prisma } from '../prisma';
  * the free tier, not a subscription_tiers_list row (D5).
  */
 const GATEWAY_PACKAGE_RUNGS: Record<string, { surfaceKey: string; surface: string; tagline: string; primary: boolean }> = {
-  discovery:    { surfaceKey: 'google',   surface: 'Third-party (Google)',          tagline: 'Put your products on Google',                        primary: false },
-  storefront:   { surfaceKey: 'platform', surface: 'Platform storefront',           tagline: 'A designed storefront that shows your work',         primary: true  },
+  discovery:    { surfaceKey: 'google',   surface: 'Google Search, Shopping, and Maps',          tagline: 'Put your products on Google',                        primary: false },
+  storefront:   { surfaceKey: 'platform', surface: 'Visible Shelf storefront',           tagline: 'A designed storefront that shows your work',         primary: true  },
   omnichannel:  { surfaceKey: 'commerce', surface: 'Storefront + checkout',         tagline: 'Sell with deposit checkout and pickup',              primary: false },
   professional: { surfaceKey: 'scale',    surface: 'Everything included',           tagline: 'Every tool, all included',                           primary: false },
 };

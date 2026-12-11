@@ -53,21 +53,32 @@ describe('/place/about connect ladder', () => {
   });
 
   it('surfaces merchant-controlled claim benefits before inventory', () => {
-    expect(html).toContain('Claiming puts you in control before inventory');
+    expect(html).toContain('Take control before you connect inventory');
     expect(html).toContain('Confirm what you carry');
     expect(html).toContain('Confirm how your store operates');
     expect(html).toContain('Describe your store in your words');
     expect(html).toContain('Choose your store categories');
   });
 
-  it('frames product-line confirmation as the middle layer, not inventory', () => {
-    expect(html).toContain('middle layer between a bare listing and live inventory');
-    expect(html).toContain('no stock-status claim');
+  it('frames product-line confirmation as useful detail before inventory', () => {
+    expect(html).toContain('before you connect inventory');
+    expect(html).toContain('without implying live stock');
   });
 
   it('frames category shelves as owner control rather than a placement unlock', () => {
-    expect(html).toContain('secondary shelves already assigned');
+    expect(html).toContain('secondary categories already assigned');
     expect(html).toContain('confirm, correct, or remove');
-    expect(html).toContain('primary and secondary categories');
+    expect(html).toContain('Choose your primary category');
+  });
+
+  it('avoids internal packaging and catalog jargon in merchant-facing copy', () => {
+    expect(html).not.toContain('pre-inventory layer');
+    expect(html).not.toContain('non-product attributes');
+    expect(html).not.toContain('free gateway');
+    expect(html).not.toContain('platform subdomain');
+    expect(html).not.toContain('fulfillment center');
+    expect(html).not.toContain('pre-seeded place page');
+    expect(html).not.toContain('stock-status claim');
+    expect(html).not.toContain('merchant-managed middle layer');
   });
 });

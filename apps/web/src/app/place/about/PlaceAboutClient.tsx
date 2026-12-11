@@ -42,24 +42,24 @@ function tierPrice(key: string): string {
 const GATEWAY_PACKAGE_RUNGS = [
   {
     key: 'discovery',
-    surface: 'Third-party (Google)',
+    surface: 'Google Search, Shopping, and Maps',
     image: '/assets/place/p02-google-visibility-hero.png',
     primary: false,
     badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800',
     icon: Search,
     title: 'Put your products on Google',
     description:
-      'Put your products on the map—literally. Connect your register or spreadsheet to Google so shoppers searching for specific items like "cassava flour", "halal ribeye", or specialty imports see your in-stock inventory on Google Maps.',
+      'Connect your register or spreadsheet to Google so shoppers searching for specific items like "cassava flour", "halal ribeye", or specialty imports see your in-stock products on Google Maps.',
     features: [
-      'Up to 75 products indexed for local search',
-      'Item-level "In-Stock Nearby" discovery',
-      'Google listing synchronization',
-      'Customer direction and phone call tracking',
+      'Up to 75 products on Google Search, Shopping, and Maps',
+      'Item-level "In-Stock Nearby" badges',
+      'Google listing sync',
+      'Directions and phone call tracking',
     ],
   },
   {
     key: 'storefront',
-    surface: 'VisibleShelf storefront',
+    surface: 'Visible Shelf storefront',
     image: '/assets/place/p01-clover-storefront-hero.png',
     primary: true,
     badgeColor: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:border-violet-800',
@@ -68,9 +68,9 @@ const GATEWAY_PACKAGE_RUNGS = [
     description:
       'A branded, browsable storefront on your Visible Shelf address — your aisles, your prices, gallery and hours. Checkout, a custom domain, and review management are add-ons you switch on when you need them.',
     features: [
-      'Branded mobile web app (installable PWA)',
-      'Gallery, hours & full catalog browse',
-      'Up to 200 inventory items',
+      'Mobile storefront shoppers can install',
+      'Gallery, hours & browsable inventory',
+      'Up to 200 products',
       'Checkout, custom domain, and review management as add-ons',
     ],
   },
@@ -83,12 +83,12 @@ const GATEWAY_PACKAGE_RUNGS = [
     icon: Store,
     title: 'Sell with deposit checkout and pickup',
     description:
-      'The full commerce surface — your storefront plus checkout built in. Shoppers pay a deposit and pick up at your counter, or pay in full. Your register stays the fulfillment point — no delivery fleet, no marketplace commission on in-store sales.',
+      'Your storefront plus checkout built in. Shoppers pay a deposit and pick up at your counter, or pay in full. No delivery fleet, no marketplace commission on in-store sales.',
     features: [
       'Deposit checkout and full online payment (Stripe)',
       'Branded storefront on your Visible Shelf address',
-      'Up to 2,000 inventory items',
-      'Pickup and local fulfillment built in',
+      'Up to 2,000 products',
+      'Pickup at your counter built in',
     ],
   },
   {
@@ -100,7 +100,7 @@ const GATEWAY_PACKAGE_RUNGS = [
     icon: Building2,
     title: 'Every tool, all included',
     description:
-      'The full toolset — your own domain, Google review management with AI-drafted responses, social posting, and every layout and design option.',
+      'Your own domain, Google review management with AI-drafted responses, social posting, and every layout and design option.',
     features: [
       'Everything in Get Sales',
       'Your own domain included',
@@ -115,25 +115,25 @@ const CLAIM_CONTROL_BENEFITS = [
     icon: Package,
     title: 'Confirm what you carry',
     description:
-      'Confirm the product lines and staples your store is known to carry, and add custom lines when the preset list misses one. This is the middle layer between a bare listing and live inventory: better discovery now, with no stock-status claim.',
+      'Confirm the product lines and staples your store is known to carry, and add one when the list misses it. This helps shoppers find the right store before you connect inventory — without implying live stock.',
   },
   {
     icon: ToggleRight,
     title: 'Confirm how your store operates',
     description:
-      'Confirm payment methods, accessibility, ownership, service options, and certifications — the non-product attributes shoppers use to decide whether your store fits. They render as facts you confirmed.',
+      'Confirm payment methods, accessibility, ownership, service options, and certifications — the details shoppers use to decide whether your store fits. They appear as facts you confirmed.',
   },
   {
     icon: FileText,
     title: 'Describe your store in your words',
     description:
-      'Choose the suggested narrative, adopt it as an editable template, or write your own description so the public page sounds like your business.',
+      'Start with the suggested description, edit it, or write your own so your public page sounds like your business.',
   },
   {
     icon: Tag,
     title: 'Choose your store categories',
     description:
-      'Manage your primary and secondary categories. Claiming lets you confirm, correct, or remove the secondary shelves already assigned to your listing.',
+      'Choose your primary category, then confirm, correct, or remove the secondary categories already assigned to your listing. The right shelves make your store easier to browse.',
   },
 ];
 
@@ -162,11 +162,11 @@ export default function PlaceAboutClient() {
             </p>
 
             <p className="vs-place-about-hero-support">
-              Claim your free listing in a few minutes and confirm the products or staples you carry —
-              no catalog required. A claimed page already carries your story, photos, hours, and a
-              WhatsApp button — some stores stop there, and it is a complete website. When you are ready,
-              approve the Clover or Square connection, send your NRS pricebook,
-              or add your items by hand. Shoppers can find you now, and richer product visibility can follow
+              Take ownership of your free listing in a few minutes and confirm the products or staples
+              you carry — no inventory connection required. Your page already carries your story, photos,
+              hours, and a WhatsApp button — some stores stop there, and it works as their website. When
+              you are ready, approve the Clover or Square connection, send your NRS pricebook,
+              or add your items by hand. Shoppers can find you now, and your products can appear on Google
               where eligible. <strong>No delivery fleet to manage and no marketplace commission.</strong>
             </p>
 
@@ -177,7 +177,7 @@ export default function PlaceAboutClient() {
                 onClick={() => trackPublicEvent('cta_click', { page: '/place/about', label: 'add_storefront_hero', destination: '/directory/add-business' })}
                 className="vs-place-about-secondary-action"
               >
-                Add a New Storefront
+                Add a missing store
               </Link>
             </div>
           </div>
@@ -202,7 +202,7 @@ export default function PlaceAboutClient() {
               </li>
               <li>
                 <Store className="w-5 h-5" aria-hidden="true" />
-                <span>Built for Independent Physical Retailers</span>
+                <span>Built for independent physical retailers</span>
               </li>
             </ul>
           </aside>
@@ -217,8 +217,8 @@ export default function PlaceAboutClient() {
               Claim your page. Connect your inventory. See it live.
             </h2>
             <p>
-              Only step one is required. A claimed page — story, photos, hours, contact buttons — is
-              already a working website; inventory and everything past it is optional growth.
+              Only step one is required. Your page — story, photos, hours, contact buttons — is already
+              a working website; inventory and everything after it are optional.
             </p>
           </div>
 
@@ -226,9 +226,9 @@ export default function PlaceAboutClient() {
             <li>
               <div className="vs-place-about-step-heading"><span className="vs-place-about-step-number" aria-hidden="true">1</span><h3>Claim your page</h3></div>
               <p>
-                Two minutes, no credit card. Your hours, phone, photos, categories, product-line and
-                store-feature confirmations, description, and a web address you control — before you
-                ever manage inventory.
+                Two minutes, no credit card. Take control of your hours, phone, photos, categories,
+                description, and web address — plus what you carry and how your store operates — before
+                you ever connect inventory.
               </p>
             </li>
 
@@ -236,9 +236,9 @@ export default function PlaceAboutClient() {
               <div className="vs-place-about-step-heading"><span className="vs-place-about-step-number" aria-hidden="true">2</span><h3>Connect your inventory</h3></div>
               <p>
                 Clover and Square sync straight from the register, NRS pricebooks upload in a click, and
-                with no register connection you can walk items through the item wizard — name, price, variants, photos —
-                or import a CSV you build yourself. You only need the one you have — it stocks your
-                first 5 products, free.
+                if you have neither, the item wizard walks you through name, price, variants, photos — or
+                you can import a CSV you build yourself. Use whichever you have; it stocks your first 5
+                products, free.
               </p>
             </li>
 
@@ -252,16 +252,14 @@ export default function PlaceAboutClient() {
           </ol>
 
           <p className="vs-place-about-system-narrative">
-            <strong>Local retail visibility starts before a merchant signs up.</strong>{' '}
-            VisibleShelf assembles what is publicly known about a business into a free listing. The
-            owner can claim that listing, correct the record, and control the pre-inventory facts
-            shoppers rely on — categories, product lines or staples, store features, and the public
-            description. When ready, the owner connects inventory through whichever path exists:
-            Clover, Square, an NRS pricebook, manual entry, or a merchant-built CSV. From there, the
-            same product truth can appear first on the merchant&apos;s page and then across
-            directory, Google, hosted storefront, or custom-address surfaces where enabled. Shopper
-            discovery can become a call, visit, inquiry, reservation, purchase, or pickup. The loop
-            is complete when the merchant can review what visibility produced.
+            <strong>Local discovery starts before you sign up.</strong>{' '}
+            Visible Shelf gathers public business information into a free listing. You can take ownership,
+            correct the record, and control the details shoppers rely on — categories, product lines or
+            staples, store features, and the public description. When ready, connect inventory whichever
+            way fits: Clover, Square, an NRS pricebook, the item wizard, or a CSV you build yourself.
+            Those products can appear first on your page, then in the directory, on Google, and on your
+            storefront. A shopper can call, visit, ask, reserve, buy, or pick up — and you can review
+            what followed.
           </p>
         </div>
       </section>
@@ -270,13 +268,13 @@ export default function PlaceAboutClient() {
         <div className="vs-place-about-container">
           <div className="vs-place-about-section-head">
             <h2 id="place-about-control-title">
-              Claiming puts you in control before inventory
+              Take control before you connect inventory
             </h2>
-            <p className="vs-place-about-section-fact">Included with a free claim</p>
+            <p className="vs-place-about-section-fact">Included free</p>
             <p>
-              The free claim is not just a verification badge. It puts the pre-inventory layer in your
-              hands — what you carry, how your store operates, how you describe it, and which category
-              shelves it belongs on.
+              Verifying ownership is not just a badge. It puts the details shoppers need in your hands —
+              what you carry, how your store operates, how you describe it, and which category shelves it
+              belongs on.
             </p>
           </div>
 
@@ -298,7 +296,7 @@ export default function PlaceAboutClient() {
             <h2 id="place-about-problem-title">
               Why local shoppers walk past your store to buy online
             </h2>
-            <p className="vs-place-about-section-fact">The local retail gap</p>
+            <p className="vs-place-about-section-fact">Why it happens</p>
             <p>
               Search engines treat physical stores like static pins on a map. When customers search for specific items,
               they find big e-commerce sites or national chains, even when you have the exact item on your shelf 2 blocks away.
@@ -307,29 +305,29 @@ export default function PlaceAboutClient() {
 
           <div className="vs-place-about-problem-table">
             <article>
-              <h3>1. The Generic Map Pin</h3>
+              <h3>1. The generic map pin</h3>
               <p>
                 Google, Yelp, and Apple Maps only know your store as a generic category label like &quot;Grocery&quot; or &quot;Convenience Store&quot;. They cannot see your unique inventory, imported goods, or fresh items.
               </p>
               <p className="vs-place-about-result">
-                Result: Little or no product-level search visibility
+                Result: shoppers can&apos;t search what you stock
               </p>
             </article>
 
             <article>
-              <h3>2. The Displaced Shopper</h3>
+              <h3>2. The shopper goes elsewhere</h3>
               <p>
-                When a local resident searches for a specialty ingredient, spice, or provision, search engines direct them to Amazon or order via DoorDash at a 30% markup because your stock isn&apos;t indexed.
+                When a local resident searches for a specialty ingredient, spice, or provision, search engines send them to Amazon or DoorDash at a 30% markup because Google can&apos;t see what you stock.
               </p>
               <p className="vs-place-about-result">
-                Result: Lost foot traffic and basket sales
+                Result: lost foot traffic and basket sales
               </p>
             </article>
 
             <article>
               <h3>3. The Visible Shelf</h3>
               <p>
-                By claiming your listing and putting your products on the map—from your register or spreadsheet to Google Search, Shopping, and Maps—your physical shelves become searchable on Google Maps and across the web. Local searchers see your in-stock items and drive to your store to buy.
+                Take ownership of your listing and connect your products. Your shelves become searchable on Google Maps and across the web, so nearby shoppers can see what you stock and come in to buy.
               </p>
               <p className="vs-place-about-result">
                 Result: Real customers through your front door
@@ -343,11 +341,10 @@ export default function PlaceAboutClient() {
               Every shelf you belong on — not just one dot on a map
             </h3>
             <p>
-              Google shows your store as a single pin under one category label. Our directory works both ways:
-              your page exposes <strong>every category shelf you qualify for</strong> — and each of those shelf
-              pages carries your business. A specialty grocer can surface under African Grocery, International
-              Foods, and Halal all at once, with no extra work. It&apos;s presence Google structurally can&apos;t
-              give you.
+              Google shows your store as one pin under one category. Visible Shelf lets your store appear on
+              <strong>every category shelf it belongs on</strong> — and each shelf page links back to your
+              business. A specialty grocer can appear under African Grocery, International Foods, and Halal
+              at the same time, with no extra work.
             </p>
           </aside>
         </div>
@@ -374,11 +371,11 @@ export default function PlaceAboutClient() {
               </ol>
               <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed text-base mb-6">
                 Connect your inventory — Clover or Square sync straight from the register, an NRS
-                pricebook uploads in a click, or you add items in the dashboard: the item wizard walks
-                you through name, price, variants, photos and categories, or you curate a spreadsheet
-                yourself and import it when it&apos;s ready — and your first 5 products land on your page
-                like the sample shelf. Pick the items customers constantly call to ask about, or the
-                specialty items chain supermarkets never stock.
+                pricebook uploads in a click, or you add items in the dashboard. If you add items yourself,
+                the item wizard walks you through name, price, variants, photos and categories; you can
+                also curate your own spreadsheet and import it when it&apos;s ready. Your first 5 products
+                land on your page like the sample shelf. Pick the items customers constantly call to ask
+                about, or the specialty items chain supermarkets never stock.
               </p>
               <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed text-base mb-8">
                 Shoppers searching those items nearby see your real prices and an{' '}
@@ -388,25 +385,25 @@ export default function PlaceAboutClient() {
                 <div className="flex items-start gap-3">
                   <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <span className="text-sm text-neutral-700 dark:text-neutral-300">
-                    <strong>Start before inventory:</strong> claiming lets you confirm the product lines you carry without a catalog; then connect on whichever you have — Clover, Square, NRS pricebook or manual entry (item wizard, or your own CSV) — and your first 5 slots are free.
+                    <strong>Start before inventory:</strong> verify your page first, confirm the product lines you carry, then connect on whichever you have — Clover, Square, NRS pricebook or manual entry (item wizard, or your own CSV) — and your first 5 slots are free.
                   </span>
                 </div>
                 <div className="flex items-start gap-3">
                   <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <span className="text-sm text-neutral-700 dark:text-neutral-300">
-                    <strong>Sample shelf above:</strong> those five items are illustrative — your catalog replaces them the moment you connect.
+                    <strong>Sample shelf above:</strong> those five items are illustrative — your products replace them the moment you connect.
                   </span>
                 </div>
                 <div className="flex items-start gap-3">
                   <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <span className="text-sm text-neutral-700 dark:text-neutral-300">
-                    <strong>Direct in-store foot traffic:</strong> Shoppers see the item is nearby and come in to purchase.
+                    <strong>Straight to your register:</strong> shoppers see the item is nearby and come in to buy it.
                   </span>
                 </div>
                 <div className="flex items-start gap-3">
                   <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <span className="text-sm text-neutral-700 dark:text-neutral-300">
-                    <strong>Expand anytime:</strong> Ready to bring whole aisles online? the Get Seen storefront carries up to 200 products; the Get Nearby discovery index covers up to 75.
+                    <strong>Expand anytime:</strong> ready to bring whole aisles online? Get Seen includes up to 200 product slots on your storefront; Get Nearby can put up to 75 products on Google.
                   </span>
                 </div>
               </div>
@@ -431,11 +428,11 @@ export default function PlaceAboutClient() {
             <span className="font-semibold text-neutral-900 dark:text-white">
               {CONNECT_CONNECTIVE_LINE}
             </span>{' '}
-            Your claimed listing is the free gateway — connect once, then choose where your products
+            Your free listing is the starting point — connect once, then choose where your products
             show up. The rest is a step up from here, not a replacement. Every option works with the
-            register you already run — Clover and Square sync your real catalog, NRS pricebooks
-            upload as a CSV, and a register with neither goes in by hand — the item wizard, or a CSV
-            you curate.
+            register you already run — Clover and Square sync your real inventory, NRS pricebooks upload
+            in a click, and if you have neither, add items yourself with the item wizard or a CSV you
+            curate.
           </p>
         </div>
 
@@ -519,9 +516,9 @@ export default function PlaceAboutClient() {
         </div>
 
         <p className="text-center text-xs text-neutral-500 dark:text-neutral-400 mt-8 max-w-2xl mx-auto">
-          Get Nearby indexes 75 products; Get Seen and above carry 200+, all on a platform
-          subdomain. Coupons, funnels, social commerce, wholesale matching, and chatbot are
-          add-ons on every package.
+          Get Nearby can put up to 75 products on Google. Get Seen and above include 200+ product
+          slots on your Visible Shelf address. Coupons, sales funnels, social commerce, wholesale
+          matching, and chatbot are add-ons on every package.
         </p>
       </section>
 
@@ -533,34 +530,33 @@ export default function PlaceAboutClient() {
               How listings stay useful and current
             </h2>
             <p className="text-neutral-600 dark:text-neutral-400 text-base leading-relaxed">
-              Listings begin with public business information and improve as owners claim,
-              correct, and enrich them.
+              Listings begin with public business information and improve as owners verify and correct them.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 border-2 border-neutral-900 bg-neutral-50">
             <div className="border-b md:border-b-0 md:border-r border-neutral-300 p-6">
-              <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Public record first</h3>
+              <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Public information first</h3>
               <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
                 We list local businesses from public information. No signup, no data entry, no action required.
               </p>
             </div>
             <div className="p-6">
-              <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Owner correction and enrichment</h3>
+              <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Owner corrections and updates</h3>
               <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                The platform fills gaps, assigns categories, and prepares your discovery surfaces — directory, Google, and storefront.
+                Owners can correct details, confirm categories, and add the story, photos, products, and store information shoppers need.
               </p>
             </div>
             <div className="border-t md:border-r border-neutral-300 p-6">
               <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Review before publication</h3>
               <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                If your store is missing, request a free listing. Confirm the email verification link; submissions are reviewed before being published.
+                If your store is missing, request a free listing. Click the email verification link; submissions are reviewed before publication.
               </p>
             </div>
             <div className="border-t border-neutral-300 p-6">
-              <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Useful through maintenance</h3>
+              <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Maintained, not static</h3>
               <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                This is not a static list. It becomes more accurate and more useful as merchants claim listings, update details, and connect their catalogs.
+                This is not a static list. It becomes more accurate and useful as owners update details and connect inventory.
               </p>
             </div>
           </div>
@@ -572,14 +568,14 @@ export default function PlaceAboutClient() {
         <div className="max-w-5xl mx-auto px-6">
           <div className="max-w-3xl mb-12">
             <h2 className="text-3xl font-extrabold tracking-tight mt-2 mb-4">
-              Your physical store is already a fulfillment center.
+              Your store is already built for pickup.
             </h2>
             <span className="text-xs font-bold text-violet-300">
-              The Retail Advantage
+              Why pickup works
             </span>
             <p className="text-slate-300 text-base leading-relaxed">
-              Third-party delivery apps burn millions on gig drivers, dark stores, and refrigerated vans,
-              then charge retailers 25% to 30% of their sales to pay for it. Physical retailers already have a superior model:
+              Delivery apps spend heavily on drivers, dark stores, and refrigerated vans, then charge
+              retailers 25% to 30% of sales to pay for it. Your store already has what pickup needs:
             </p>
           </div>
 
@@ -598,10 +594,10 @@ export default function PlaceAboutClient() {
             <div className="vs-place-about-advantage-row">
               <Users className="w-6 h-6" aria-hidden="true" />
               <div>
-                <h3>The Shopper is the Delivery Driver</h3>
+                <h3>Pickup brings the customer in</h3>
                 <p>
-                  When customers see your item online, they drive to your store, pick it up at your counter,
-                  and take it home themselves, without driver delays or damaged goods.
+                  When customers see your item online, they come to your store, pick it up at your counter,
+                  and take it home themselves — no driver delays or damaged goods.
                 </p>
               </div>
             </div>
@@ -609,10 +605,10 @@ export default function PlaceAboutClient() {
             <div className="vs-place-about-advantage-row">
               <Package className="w-6 h-6" aria-hidden="true" />
               <div>
-                <h3>Basket Expansion at Counter</h3>
+                <h3>Bigger baskets at the counter</h3>
                 <p>
-                  When a customer comes through your doors to buy the specific item they found online,
-                  they browse your aisles and add 2 to 3 more items to their physical basket.
+                  When a customer comes in for the item they found online, they browse your aisles and
+                  often add more to their basket.
                 </p>
               </div>
             </div>
@@ -627,20 +623,20 @@ export default function PlaceAboutClient() {
             How to claim your listing
           </h2>
           <p className="text-neutral-600 dark:text-neutral-400 text-base">
-            No credit card required. Claiming is free, straightforward, and gives you control over your presence.
+            No credit card. It is free, and it gives you control of what shoppers see.
           </p>
         </div>
 
         <ol className="vs-place-about-claim-steps">
           <li>
-            <div className="vs-place-about-step-heading"><span className="vs-place-about-step-number" aria-hidden="true">1</span><h3>Find Your Store</h3></div>
+            <div className="vs-place-about-step-heading"><span className="vs-place-about-step-number" aria-hidden="true">1</span><h3>Find your store</h3></div>
             <p>
-              Search by business name or address in the public directory to locate your pre-seeded place page.
+              Search by business name or address in the public directory to locate your existing Visible Shelf page.
             </p>
           </li>
 
           <li>
-            <div className="vs-place-about-step-heading"><span className="vs-place-about-step-number" aria-hidden="true">2</span><h3>Confirm Ownership</h3></div>
+            <div className="vs-place-about-step-heading"><span className="vs-place-about-step-number" aria-hidden="true">2</span><h3>Confirm ownership</h3></div>
             <p>
               Verify with a quick phone or email code. Once approved, your verified badge appears on the listing.
             </p>
@@ -659,7 +655,7 @@ export default function PlaceAboutClient() {
         <div className="mt-12">
           <TrialTermsCard />
           <p className="text-center text-sm text-neutral-500 dark:text-neutral-400 mt-4">
-            Claimed and wondering what happens next?{' '}
+            Just verified your listing?{' '}
             <Link href="/getting-started" className="text-blue-700 dark:text-blue-400 font-medium hover:underline">
               See the getting-started path
             </Link>
@@ -674,8 +670,8 @@ export default function PlaceAboutClient() {
             Ready to bring your physical shelves online?
           </h2>
           <p className="text-violet-100 text-base sm:text-lg mb-8 max-w-2xl mx-auto leading-relaxed">
-            Find your store&apos;s place page now. Claim it in a few minutes and start reaching the local customers
-            already searching for what is sitting on your shelves.
+            Find your store&apos;s Visible Shelf page now. Make it yours in a few minutes and start reaching
+            the local customers already searching for the products on your shelves.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <DirectoryBusinessSearch variant="hero" label="Find your store" />
@@ -684,7 +680,7 @@ export default function PlaceAboutClient() {
               onClick={() => trackPublicEvent('cta_click', { page: '/place/about', label: 'add_store_footer', destination: '/directory/add-business' })}
               className="vs-place-about-inverse-action"
             >
-              Add My Store
+              Add my store
             </Link>
           </div>
         </div>

@@ -14,8 +14,8 @@ const MODES: ShowcaseMode[] = ['hybrid', 'tabs', 'grid', 'slider'];
 // GATEWAY_PACKAGE_RUNGS (merchant-communication pivot — the Entry Presence
 // triad was retired; presence/commitment/ecommerce demoted).
 const PACKAGES = [
-  { id: 'discovery', surface: 'Third-party (Google)' },
-  { id: 'storefront', surface: 'Platform storefront' },
+  { id: 'discovery', surface: 'Google Search, Shopping, and Maps' },
+  { id: 'storefront', surface: 'Visible Shelf storefront' },
   { id: 'omnichannel', surface: 'Storefront + checkout' },
   { id: 'professional', surface: 'Everything included' },
 ];
