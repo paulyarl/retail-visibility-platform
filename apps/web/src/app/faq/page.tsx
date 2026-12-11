@@ -233,7 +233,7 @@ export default function FAQPage() {
     <div className="vs-faq-page min-h-screen bg-white flex flex-col">
       <PublicChromeHeader actions={
         <div className="flex items-center gap-3">
-          <Link prefetch={false} href="/features" className={chromeActionGhost} style={chromeActionShadow}>Features</Link>
+          <a href="/features" className={chromeActionGhost} style={chromeActionShadow}>Features</a>
           <a href="/auth/login" className={chromeActionGhost} style={chromeActionShadow}>Sign In</a>
         </div>
       } />

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import PublicChromeHeader from '@/components/PublicChromeHeader';
 import PublicFooter from '@/components/PublicFooter';
 import FeatureSubnav from '@/components/features/FeatureSubnav';
@@ -41,9 +40,9 @@ export default function CommerceFeaturePage() {
         <div className="border-b border-neutral-200 bg-white">
           <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
             <nav aria-label="Breadcrumb" className="text-sm text-neutral-600">
-              <Link prefetch={false} href="/features" className="font-medium text-blue-700 hover:text-blue-800 hover:underline">
+              <a href="/features" className="font-medium text-blue-700 hover:text-blue-800 hover:underline">
                 Features
-              </Link>
+              </a>
               <span aria-hidden="true" className="mx-2">/</span>
               <span className="text-neutral-900">Commerce &amp; Pickup</span>
             </nav>

@@ -705,14 +705,14 @@ function CTAButton() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.5, duration: 0.6 }}
     >
-      <Link prefetch={false} href="/features">
+      <a href="/features">
         <Button size="lg" className="shadow-lg hover:shadow-xl transition-colors duration-300 transform hover:scale-105">
           <span>Explore All Tiers</span>
           <svg aria-hidden="true" className="w-5 h-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
           </svg>
         </Button>
-      </Link>
+      </a>
     </motion.div>
   );
 }

@@ -47,9 +47,9 @@ export default async function MultiLocationFeaturePage() {
         <div className="border-b border-neutral-200 bg-white">
           <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
             <nav aria-label="Breadcrumb" className="text-sm text-neutral-600">
-              <Link prefetch={false} href="/features" className="font-semibold text-blue-700 hover:text-blue-800 hover:underline">
+              <a href="/features" className="font-semibold text-blue-700 hover:text-blue-800 hover:underline">
                 Features
-              </Link>
+              </a>
               <span aria-hidden="true" className="mx-2">/</span>
               <span className="text-neutral-900">Multi-Location</span>
             </nav>
@@ -168,7 +168,7 @@ export default async function MultiLocationFeaturePage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="text-xl font-bold text-neutral-900 mb-4">Related surfaces</h2>
             <ul className="space-y-2 text-blue-700">
-              <li><Link prefetch={false} className="hover:underline" href="/features">Features overview</Link></li>
+              <li><a className="hover:underline" href="/features">Features overview</a></li>
               <li><Link className="hover:underline" href="/features#pricing">Plans and pricing</Link></li>
               <li><Link className="hover:underline" href="/contact">Contact us about chain operation</Link></li>
             </ul>

@@ -79,11 +79,21 @@ export default function PublicChromeHeader({
 
         {showNav && navItems.length > 0 ? (
           <nav className="vs-public-nav" aria-label="Public navigation">
-            {navItems.map((item) => (
-              <Link key={`${item.href}:${item.label}`} href={item.href} prefetch={item.prefetch}>
-                {item.label}
-              </Link>
-            ))}
+            {navItems.map((item) =>
+              // prefetch === false means "MPA only": the segment-cache router
+              // under next@16.5.0 wedges on this target (navigateToUnknownRoute
+              // catches and returns state — silent NoOp), so the link must
+              // bypass the router entirely with a plain anchor.
+              item.prefetch === false ? (
+                <a key={`${item.href}:${item.label}`} href={item.href}>
+                  {item.label}
+                </a>
+              ) : (
+                <Link key={`${item.href}:${item.label}`} href={item.href}>
+                  {item.label}
+                </Link>
+              )
+            )}
           </nav>
         ) : null}
 

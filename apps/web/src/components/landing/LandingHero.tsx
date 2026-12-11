@@ -176,7 +176,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
           {/* Discoverability */}
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm text-white/60">
             <Link href="/place/about" className="hover:text-white transition-colors">How it works</Link>
-            <Link prefetch={false} href="/features" className="hover:text-white transition-colors">Features</Link>
+            <a href="/features" className="hover:text-white transition-colors">Features</a>
             <Link href="/directory" className="hover:text-white transition-colors">Browse the directory</Link>
             <Link href="/features#pricing" onClick={() => trackPublicEvent('pricing_anchor_click', { page: '/' })} className="hover:text-white transition-colors">Pricing</Link>
           </div>
