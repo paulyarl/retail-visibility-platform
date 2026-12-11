@@ -364,7 +364,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     >
                       {platformStats.activeRetailersFormatted}
                     </motion.p>
-                    <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">using the platform</p>
+                    <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">making their shelves visible</p>
                   </div>
                   <div className="h-10 w-10 sm:h-12 sm:w-12 bg-primary-100 rounded-lg flex items-center justify-center flex-shrink-0">
                     <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
