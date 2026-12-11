@@ -19,6 +19,10 @@ export const BANNED_PHRASES: readonly string[] = [
   'leveraging',
   'synergy',
   'robust',
+  'powerful',
+  'comprehensive',
+  'elevate',
+  'elevated',
   'empower',
   'empowered',
   'empowering',
@@ -27,6 +31,9 @@ export const BANNED_PHRASES: readonly string[] = [
   'cutting-edge',
   'state-of-the-art',
   'world-class',
+  'best-in-class',
+  'industry-leading',
+  'next-level',
   'game-changer',
   'game-changing',
   'revolutionary',
@@ -38,7 +45,24 @@ export const BANNED_PHRASES: readonly string[] = [
   'unlocking',
   'next-generation',
   'next-gen',
+  'ecosystem',
+  'headless',
+  'composable',
+  'api-first',
+  'provisioning',
+  'onboarding',
+  'digital presence',
+  'online visibility',
+  'excited to announce',
 ];
+
+/**
+ * §4 vocabulary rules that are deliberately NOT lint-enforced — too many
+ * legitimate collisions to survive a bare-word scan: 'platform' ("platform
+ * subdomain"), 'solution', 'tenant' (code identifiers), 'omnichannel' (a real
+ * tier key), 'instance'. These stay review-time guidance per
+ * docs/MERCHANT_VOICE_GUIDE.md §4 / §8 checklist.
+ */
 
 /** Word-boundary, case-insensitive matcher over BANNED_PHRASES. */
 export const BANNED_PHRASE_PATTERN: RegExp = new RegExp(

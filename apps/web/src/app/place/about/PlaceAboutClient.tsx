@@ -551,7 +551,7 @@ export default function PlaceAboutClient() {
         <div className="max-w-5xl mx-auto px-6">
           <div className="max-w-3xl mb-12">
             <h2 className="text-3xl font-extrabold tracking-tight mt-2 mb-4">
-              Your physical store is already a powerful fulfillment center.
+              Your physical store is already a fulfillment center.
             </h2>
             <span className="text-xs font-bold text-violet-300">
               The Retail Advantage

@@ -950,7 +950,7 @@ export default function OfferingsPage() {
               <div className="text-3xl mb-3">🔎</div>
               <h3 className="font-semibold text-neutral-900 mb-2">Product Search</h3>
               <p className="text-sm text-neutral-600">
-                Powerful search functionality on your storefront. Customers can instantly find products by name, brand, SKU, or description. Fast database-level search!
+                Search on your storefront. Customers can instantly find products by name, brand, SKU, or description. Fast database-level search!
               </p>
             </Card>
 

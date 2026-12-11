@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest --watch",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:banned-phrases": "vitest run src/lib/copy/banned-phrases.test.ts"
   },
   "dependencies": {
     "@auth0/nextjs-auth0": "~4.33.0",
