@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import directoryEnrichmentPublicService from '@/services/DirectoryEnrichmentPublicService';
+import { PUBLIC_PACKAGES } from '@/lib/tiers/public-pricing';
 import { Input, Alert } from '@/components/ui';
 import { Card, Button } from '@mantine/core';
 import PageHeader, { Icons } from '@/components/PageHeader';
@@ -24,7 +25,26 @@ const INQUIRY_OPTIONS = [
   { value: 'other', label: 'Something else' },
 ] as const;
 
-const TOPIC_CONFIG: Record<string, { inquiry: string; title: string; description: string; subject?: string }> = {
+const INQUIRY_DETAILS: Record<string, { label: string; options: string[] }> = {
+  packages: {
+    label: 'Which package are you considering?',
+    options: [...PUBLIC_PACKAGES.map((p) => p.displayName), 'Not sure yet'],
+  },
+  services: {
+    label: 'Which service?',
+    options: ['Managed+', 'Google listing management', 'Launch Pack', 'Design & layout help', 'Not sure yet'],
+  },
+  repair: {
+    label: 'Where is the damage?',
+    options: ['Google reviews', 'Yelp', 'Facebook', 'Multiple sites', 'Not sure'],
+  },
+  'multi-location': {
+    label: 'How many locations?',
+    options: ['2–5', '6–10', '11–25', '26+'],
+  },
+};
+
+const TOPIC_CONFIG: Record<string, { inquiry: string; title: string; description: string }> = {
   pos: {
     inquiry: 'pos',
     title: 'POS connection inquiries',
@@ -39,7 +59,6 @@ const TOPIC_CONFIG: Record<string, { inquiry: string; title: string; description
     inquiry: 'repair',
     title: 'Reputation repair',
     description: "A stale or damaged review profile is fixable. Tell us about your shop and we'll scope the cleanup together.",
-    subject: 'Reputation repair',
   },
   services: {
     inquiry: 'services',
@@ -68,8 +87,9 @@ export default function ContactPage() {
     email: '',
     phone: '',
     inquiryType: topicConfig?.inquiry ?? '',
+    inquiryDetail: '',
     posSystem: '',
-    subject: topicConfig?.subject ?? '',
+    subject: '',
     message: '',
   });
   const [submitting, setSubmitting] = useState(false);
@@ -94,9 +114,13 @@ export default function ContactPage() {
     const utmSource = searchParams?.get('utm_source');
     const device = getDeviceInfo();
     const inquiryLabel = INQUIRY_OPTIONS.find((o) => o.value === formData.inquiryType)?.label;
+    const subjectLine =
+      formData.inquiryType === 'other'
+        ? formData.subject || 'Something else'
+        : inquiryLabel ?? 'General';
     const noteLines = [
-      formData.inquiryType ? `Inquiry: ${inquiryLabel}` : '',
-      `Subject: ${formData.subject}`,
+      `Subject: ${subjectLine}`,
+      formData.inquiryDetail ? `Detail: ${formData.inquiryDetail}` : '',
       '',
       formData.message,
       utmSource ? `Source: ${utmSource}${utmCampaign ? ` / ${utmCampaign}` : ''}` : '',
@@ -130,7 +154,7 @@ export default function ContactPage() {
         });
       }
       setSuccess(true);
-      setFormData({ name: '', businessName: '', email: '', phone: '', inquiryType: topicConfig?.inquiry ?? '', posSystem: '', subject: topicConfig?.subject ?? '', message: '' });
+      setFormData({ name: '', businessName: '', email: '', phone: '', inquiryType: topicConfig?.inquiry ?? '', inquiryDetail: '', posSystem: '', subject: '', message: '' });
       setAltchaPayload(null);
     } catch (err) {
       setError('Failed to send message. Please try again.');
@@ -309,40 +333,65 @@ export default function ContactPage() {
                     </label>
                     <select
                       value={formData.inquiryType}
-                      onChange={(e) => setFormData({ ...formData, inquiryType: e.target.value })}
+                      onChange={(e) => setFormData({ ...formData, inquiryType: e.target.value, inquiryDetail: '', posSystem: '' })}
+                      required
                       className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                     >
                       {INQUIRY_OPTIONS.map((o) => (
-                        <option key={o.value} value={o.value}>{o.label}</option>
+                        <option key={o.value} value={o.value} disabled={o.value === ''}>
+                          {o.value === '' ? 'Select…' : o.label}
+                        </option>
                       ))}
                     </select>
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                      POS system
-                    </label>
-                    <select
-                      value={formData.posSystem}
-                      onChange={(e) => setFormData({ ...formData, posSystem: e.target.value })}
-                      className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    >
-                      <option value="">Select (optional)</option>
-                      <option value="clover">Clover</option>
-                      <option value="square">Square</option>
-                      <option value="nrs">NRS</option>
-                      <option value="other">Other</option>
-                      <option value="none">No POS yet</option>
-                    </select>
-                  </div>
+                  {formData.inquiryType === 'other' && (
+                    <Input
+                      label="Briefly, what is it about?"
+                      placeholder="What's this about?"
+                      value={formData.subject}
+                      onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                      required
+                    />
+                  )}
 
-                  <Input
-                    label="Subject"
-                    placeholder="What's this about?"
-                    value={formData.subject}
-                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    required
-                  />
+                  {INQUIRY_DETAILS[formData.inquiryType] && (
+                    <div>
+                      <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                        {INQUIRY_DETAILS[formData.inquiryType].label}
+                      </label>
+                      <select
+                        value={formData.inquiryDetail}
+                        onChange={(e) => setFormData({ ...formData, inquiryDetail: e.target.value })}
+                        className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                      >
+                        <option value="">Select (optional)</option>
+                        {INQUIRY_DETAILS[formData.inquiryType].options.map((o) => (
+                          <option key={o} value={o}>{o}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {formData.inquiryType === 'pos' && (
+                    <div>
+                      <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                        POS system
+                      </label>
+                      <select
+                        value={formData.posSystem}
+                        onChange={(e) => setFormData({ ...formData, posSystem: e.target.value })}
+                        className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                      >
+                        <option value="">Select (optional)</option>
+                        <option value="clover">Clover</option>
+                        <option value="square">Square</option>
+                        <option value="nrs">NRS</option>
+                        <option value="other">Other</option>
+                        <option value="none">No POS yet</option>
+                      </select>
+                    </div>
+                  )}
 
                   <div>
                     <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
