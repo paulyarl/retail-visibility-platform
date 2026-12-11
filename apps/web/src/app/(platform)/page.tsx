@@ -77,7 +77,7 @@ export default async function PlatformHomePage() {
           own, so this section sits on a quiet background and stays still
           (cards expand on click only) until the merchant asks. */}
       {!signedIn && (
-        <section className="bg-neutral-50">
+        <section className="bg-neutral-50 border-t-2 border-neutral-900">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
             <ServiceLayerStrip />
           </div>

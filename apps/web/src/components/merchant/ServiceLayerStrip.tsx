@@ -118,16 +118,16 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
                   handleCardClick(layer);
                 }
               }}
-              className={`relative flex flex-col rounded-xl border-2 cursor-pointer transition-colors duration-200 h-full ${
+              className={`relative flex flex-col rounded-none border-2 border-neutral-900 cursor-pointer transition-shadow duration-200 h-full bg-white ${
                 isExpanded
-                  ? 'border-teal-500 bg-white shadow-md ring-1 ring-teal-500/20 z-20'
-                  : 'border-slate-200 bg-white'
+                  ? 'shadow-[6px_6px_0_0_#171717] z-20'
+                  : 'shadow-[4px_4px_0_0_#e5e5e5]'
               }`}
             >
               <div className="p-4 flex flex-col h-full">
                 <div className="flex items-center gap-2 mb-3">
-                  <span className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-200 ${
-                    isExpanded ? 'bg-teal-500 text-white' : 'bg-teal-100 text-teal-700'
+                  <span className={`flex h-8 w-8 items-center justify-center rounded-none transition-colors duration-200 ${
+                    isExpanded ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-700'
                   }`}>
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
@@ -143,7 +143,7 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
                       transition={{ duration: 0.25 }}
-                      className="mt-4 pt-4 border-t border-slate-100 overflow-hidden"
+                      className="mt-4 pt-4 border-t border-neutral-200 overflow-hidden"
                     >
                       <p className="text-xs leading-relaxed text-slate-500 mb-4 italic">
                         {detail}
@@ -151,7 +151,7 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
                       <Link
                         href={href}
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-teal-700 hover:text-teal-900 group"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900 group"
                       >
                         Explore details
                         <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
@@ -161,7 +161,7 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
                 </AnimatePresence>
 
                 <div className="mt-auto pt-3 flex items-center justify-between">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-teal-600">{at}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700">{at}</p>
                   {isExpanded ? (
                     <X className="h-3 w-3 text-slate-400" aria-hidden="true" />
                   ) : (

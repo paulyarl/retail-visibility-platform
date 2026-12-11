@@ -33,7 +33,7 @@ export default function MerchantProofSection({
   const allComposite = proofs.every((p) => p.is_composite);
 
   return (
-    <section className="py-16 bg-white border-t border-neutral-100">
+    <section className="py-16 bg-white border-t-2 border-neutral-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-3xl font-bold text-neutral-900 mb-8">
           {allComposite ? 'What early stores get' : heading}
