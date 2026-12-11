@@ -58,7 +58,35 @@ export function NarrativeSpineBand() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
+  // Only auto-advance while the band is actually on screen. Otherwise the
+  // steps keep cycling in the periphery while a merchant reads the section
+  // below, which is exactly the "two animations stacked" busyness to avoid.
+  const [isInView, setIsInView] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { threshold: 0.35 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const startTimer = useCallback(() => {
     if (isPinned) return;
@@ -76,14 +104,19 @@ export function NarrativeSpineBand() {
     }
   }, []);
 
+  // Auto-advance only when the merchant can actually see the band, is not
+  // hovering/focused on it, has not pinned a step, and has not asked the
+  // OS for reduced motion.
+  const shouldCycle = isInView && !isPaused && !isPinned && !prefersReducedMotion;
+
   useEffect(() => {
-    if (!isPaused && !isPinned) {
+    if (shouldCycle) {
       startTimer();
     } else {
       stopTimer();
     }
     return () => stopTimer();
-  }, [isPaused, isPinned, startTimer, stopTimer]);
+  }, [shouldCycle, startTimer, stopTimer]);
 
   const handleMouseEnter = (index: number) => {
     if (isPinned) return;
@@ -103,6 +136,7 @@ export function NarrativeSpineBand() {
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="visibility-steps-title"
       className="border-y-2 border-neutral-900 bg-white"
     >
@@ -148,8 +182,9 @@ export function NarrativeSpineBand() {
                 activeIndex === i ? 'bg-white' : 'bg-neutral-50 hover:bg-white'
               }`}
             >
-              {/* Active Indicator (Progress Bar or Highlight) */}
-              {activeIndex === i && !isPinned && (
+              {/* Active Indicator (Progress Bar or Highlight). Shown only
+                  while auto-cycling, so it never animates off-screen. */}
+              {activeIndex === i && shouldCycle && (
                 <motion.div
                   className="absolute bottom-0 left-0 right-0 h-1 bg-blue-600 origin-left"
                   initial={{ scaleX: 0 }}
@@ -157,7 +192,7 @@ export function NarrativeSpineBand() {
                   transition={{ duration: CYCLE_MS / 1000, ease: 'linear' }}
                 />
               )}
-              {activeIndex === i && isPinned && (
+              {activeIndex === i && !shouldCycle && (
                 <div className="absolute bottom-0 left-0 right-0 h-1 bg-neutral-900" />
               )}
 

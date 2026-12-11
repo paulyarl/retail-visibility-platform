@@ -71,10 +71,16 @@ export default async function PlatformHomePage() {
       {!signedIn && <PlatformSummaryBand />}
       {!signedIn && <NarrativeSpineBand />}
       {/* Capability layers + real-merchant proof (merchant-comm pivot §11;
-          proof renders only when published merchant_proof_list rows exist) */}
+          proof renders only when published merchant_proof_list rows exist).
+          The neutral band + extra breathing room is the pattern interrupt:
+          the step band above ends on a hard black rule and moves on its
+          own, so this section sits on a quiet background and stays still
+          (cards expand on click only) until the merchant asks. */}
       {!signedIn && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <ServiceLayerStrip />
+        <section className="bg-neutral-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <ServiceLayerStrip />
+          </div>
         </section>
       )}
       {!signedIn && <MerchantProofSection />}
