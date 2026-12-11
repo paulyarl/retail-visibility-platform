@@ -30,7 +30,7 @@ const LAYERS = [
     does: 'Your products synced to Google Search & Shopping',
     at: 'Get Nearby',
     href: '/features/catalog',
-    detail: 'Syncing your POS keeps your visible inventory live. Shoppers searching Google see real products on your shelves, not just a map pin.',
+    detail: 'Syncing your register keeps your visible inventory live. Shoppers searching Google see real products on your shelves, not just a map pin.',
   },
   {
     icon: Store,

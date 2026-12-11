@@ -78,7 +78,7 @@ export default function GettingStartedPage() {
               className="mx-auto w-full max-w-2xl"
             />
             <figcaption className="mt-3 text-center text-xs text-neutral-500">
-              Typical timing — POS syncs vary by catalog size; a Launch Pack does the connecting for you.
+              Typical timing — Register syncs vary by catalog size; a Launch Pack does the connecting for you.
             </figcaption>
           </figure>
 

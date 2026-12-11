@@ -285,7 +285,7 @@ export default function MultiLocationSections() {
 
             <div className="bg-neutral-50 p-6 text-center">
               <p className="text-sm text-neutral-800 font-semibold mb-2">
-                  <strong>Platform advantage:</strong> checkout finds the nearest stocked location across your stores — one POS or spreadsheet connection per store.
+                  <strong>Platform advantage:</strong> checkout finds the nearest stocked location across your stores — one register or spreadsheet connection per store.
               </p>
               <p className="text-xs text-neutral-600">
                 Shoppers see availability across all your locations and choose their preferred store - driving traffic to your entire network.

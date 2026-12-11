@@ -60,7 +60,7 @@ export default function WhySections() {
                 </div>
                 <h4 className="font-bold text-orange-800 mb-2">Connectivity</h4>
                 <p className="text-sm text-neutral-600 mb-3">
-                  Linking POS inventory to Google requires deep platform integrations
+                  Linking register inventory to Google requires deep platform integrations
                 </p>
                 <div className="text-xs text-orange-700 bg-orange-50 rounded p-2">
                   Multiple platforms, APIs, and technical requirements
@@ -122,7 +122,7 @@ export default function WhySections() {
                 <ul className="space-y-2 text-sm text-purple-700">
                   <li className="flex items-start gap-2">
                     <span className="text-purple-600 mt-0.5">•</span>
-                    <span>POS integration + SEO infrastructure + Google Search, Shopping, and Maps</span>
+                    <span>Register sync + SEO infrastructure + Google Search, Shopping, and Maps</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-purple-600 mt-0.5">•</span>
@@ -198,7 +198,7 @@ export default function WhySections() {
                   Clover Ecosystem Access
                 </h4>
                 <p className="text-sm text-green-800 mb-4">
-                  Meet retailers where they already work — inside the POS they use every day.
+                  Meet retailers where they already work — at the register they use every day.
                 </p>
                 <ul className="space-y-2 text-sm text-green-700">
                   <li className="flex items-start gap-2">
@@ -315,7 +315,7 @@ export default function WhySections() {
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="text-sm text-green-700">Native POS integration with automated inventory sync</span>
+                    <span className="text-sm text-green-700">Native register integration with automated inventory sync</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-green-500 rounded-full"></div>
@@ -345,7 +345,7 @@ export default function WhySections() {
               <strong>VisibleShelf meets retailers where they are — and shows them where they could be.</strong>
             </p>
             <p className="text-neutral-300">
-              Every tier is powered by the same platform infrastructure and POS integrations.
+              Every tier is powered by the same platform infrastructure and register integrations.
               Retailers move up as their ambition grows — without ever changing systems.
             </p>
           </div>
@@ -363,7 +363,7 @@ export default function WhySections() {
                 </div>
                 <h4 className="font-semibold mb-2">Single Integration</h4>
                 <p className="text-neutral-300">
-                  One POS connection powers everything from Google visibility to e-commerce
+                  One register connection powers everything from Google visibility to e-commerce
                 </p>
               </div>
               <div className="bg-white/5 p-4">

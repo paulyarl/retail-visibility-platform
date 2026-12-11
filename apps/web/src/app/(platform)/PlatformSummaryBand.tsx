@@ -33,7 +33,7 @@ export default function PlatformSummaryBand() {
           already be in the directory.
         </p>
         <p className="text-base sm:text-lg text-neutral-600 mb-6 sm:mb-8 leading-relaxed max-w-2xl mx-auto">
-          Claim it, connect your inventory, from your POS or spreadsheet to Google Search, Shopping, and
+          Claim it, connect your inventory, from your register or spreadsheet to Google Search, Shopping, and
           Maps, and put your products
           on the map: on Google Maps, in the directory, and on your storefront, all pointing back
           to pickup or purchase at your counter. No developer, no enterprise budget, no months of

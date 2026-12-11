@@ -328,7 +328,7 @@ const TIPS: TipDefinition[] = [
     category: 'onboarding',
     priority: 'critical',
     title: 'Add your first products',
-    body: 'Your store is live but has no products yet. Add inventory from your POS or manually to start getting found on Google and the platform directory.',
+    body: 'Your store is live but has no products yet. Add inventory from your register or manually to start getting found on Google and the platform directory.',
     cta: 'Add products',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/items`,
     icon: 'Package',

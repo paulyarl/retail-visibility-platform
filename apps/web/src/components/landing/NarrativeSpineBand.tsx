@@ -34,7 +34,7 @@ const STAGES = [
   {
     label: 'Connected',
     headline: 'Connected to your real inventory.',
-    copy: 'Sync your catalog once. Connect your POS, spreadsheet, or e-commerce platform to keep your visible stock levels accurate.',
+    copy: 'Sync your catalog once. Connect your register, spreadsheet, or e-commerce platform to keep your visible stock levels accurate.',
   },
   {
     label: 'Visible',
@@ -65,7 +65,7 @@ export function NarrativeSpineBand() {
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % STAGES.length);
-    }, 3500);
+    }, 6000);
   }, [isPinned]);
 
   const stopTimer = useCallback(() => {
@@ -140,7 +140,7 @@ export function NarrativeSpineBand() {
                   className="absolute bottom-0 left-0 right-0 h-1 bg-blue-600 origin-left"
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
-                  transition={{ duration: 3.5, ease: 'linear' }}
+                  transition={{ duration: 6, ease: 'linear' }}
                 />
               )}
               {activeIndex === i && isPinned && (

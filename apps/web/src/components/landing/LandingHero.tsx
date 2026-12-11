@@ -137,7 +137,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
             <span className="inline-block w-[3px] h-[0.9em] ml-1 align-middle bg-white/70 motion-safe:animate-pulse" />
           </div>
           <p className="text-gray-300/90 mt-4 sm:mt-6 text-sm sm:text-base md:text-lg max-w-xl mx-auto">
-            Claim free, connect your POS or spreadsheet, and put your products on Google Maps,
+            Claim free, connect your register or spreadsheet, and put your products on Google Maps,
             in the directory, and on your storefront — all pointing to pickup at your counter.
           </p>
 
