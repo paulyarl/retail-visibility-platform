@@ -18,16 +18,26 @@ export default function MerchantProofSection({
   useEffect(() => {
     fetch('/api/public/merchant-proof?limit=6')
       .then((r) => (r.ok ? r.json() : { proofs: [] }))
-      .then((d) => setProofs(Array.isArray(d?.proofs) ? d.proofs : []))
+      .then((d) => {
+        const rows: MerchantProof[] = Array.isArray(d?.proofs) ? d.proofs : [];
+        // Composites are templated fill-in — drop them the moment a real
+        // published row exists (migration 399 / operator override of D6).
+        const real = rows.filter((p) => !p.is_composite);
+        setProofs(real.length > 0 ? real : rows);
+      })
       .catch(() => setProofs([]));
   }, []);
 
   if (proofs.length === 0) return null;
 
+  const allComposite = proofs.every((p) => p.is_composite);
+
   return (
     <section className="py-16 bg-white border-t border-neutral-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-neutral-900 mb-8 text-center">{heading}</h2>
+        <h2 className="text-3xl font-bold text-neutral-900 mb-8 text-center">
+          {allComposite ? 'What early stores get' : heading}
+        </h2>
         <MerchantProofStrip proofs={proofs} />
       </div>
     </section>

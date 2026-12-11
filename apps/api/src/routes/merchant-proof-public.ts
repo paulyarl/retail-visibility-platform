@@ -30,6 +30,7 @@ router.get('/public/merchant-proof', async (req, res) => {
         outcome_metric,
         founding_merchant,
         incentive_disclosed,
+        is_composite,
         disclosure_text
       FROM merchant_proof_list
       WHERE status = 'published'

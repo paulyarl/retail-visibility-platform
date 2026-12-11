@@ -3,7 +3,7 @@
 /**
  * /getting-started — the post-claim orientation page (merchant-comm pivot;
  * linked from /place/about and lifecycle surfaces). Plain-language path:
- * what claiming gave you, what connecting unlocks, where packages fit.
+ * what claiming gave you, what connecting adds, where packages fit.
  */
 import Link from 'next/link';
 import PublicChromeHeader, { chromeActionGhost, chromeActionPrimary, chromeActionShadow } from '@/components/PublicChromeHeader';

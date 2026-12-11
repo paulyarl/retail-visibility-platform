@@ -20,6 +20,7 @@ export interface MerchantProof {
   quote: string;
   founding_merchant?: boolean;
   incentive_disclosed?: boolean;
+  is_composite?: boolean;
   disclosure_text?: string | null;
 }
 
@@ -48,7 +49,7 @@ function Stars({ rating }: { rating: number }) {
 export default function MerchantProofStrip({ proofs, className = '' }: MerchantProofStripProps) {
   if (!proofs.length) return null;
 
-  const needsDisclosure = proofs.some((p) => p.incentive_disclosed || p.founding_merchant);
+  const needsDisclosure = proofs.some((p) => p.incentive_disclosed || p.founding_merchant || p.is_composite);
   const disclosureText = proofs.find((p) => p.disclosure_text)?.disclosure_text ?? DEFAULT_DISCLOSURE;
 
   return (
@@ -87,6 +88,11 @@ export default function MerchantProofStrip({ proofs, className = '' }: MerchantP
                 {p.founding_merchant && (
                   <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
                     Founding Merchant
+                  </span>
+                )}
+                {p.is_composite && (
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+                    Composite
                   </span>
                 )}
               </div>
