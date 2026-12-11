@@ -316,7 +316,7 @@ export const HOME_SECTION_RENDERERS: Record<string, (c: HomeSectionCtx) => React
     ),
 
   'last-viewed': (c) =>
-    !c.storefrontStatus.shouldShowPanel && c.showsRecentlyViewed && <LastViewed />,
+    !c.storefrontStatus.shouldShowPanel && c.showsRecentlyViewed && <LastViewed showEmptyState={false} />,
 };
 
 /** Renders the merged home section list; skips disabled + unknown keys. */

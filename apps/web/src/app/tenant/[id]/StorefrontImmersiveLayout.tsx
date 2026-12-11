@@ -735,12 +735,7 @@ export default function StorefrontImmersiveLayout({
     <>
       {/* RECENTLY VIEWED */}
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && showsRecentlyViewed && (
-        <section className="bg-white dark:bg-neutral-950 py-10" aria-label="Recently viewed">
-          <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
-            <h2 className="text-base font-semibold text-neutral-900 dark:text-white mb-4">Recently Viewed</h2>
-            <LastViewed />
-          </div>
-        </section>
+        <LastViewed showEmptyState={false} />
       )}
     </>
   ),

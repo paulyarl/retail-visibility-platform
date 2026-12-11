@@ -1156,11 +1156,7 @@ export default function StorefrontEditorialLayout({
   'last-viewed': (
     <>
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && showsRecentlyViewed && (
-        <section className="bg-white dark:bg-neutral-900" aria-label="Recently viewed">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <LastViewed />
-          </div>
-        </section>
+        <LastViewed showEmptyState={false} />
       )}
     </>
   ),
