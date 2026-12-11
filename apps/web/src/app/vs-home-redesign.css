@@ -288,6 +288,7 @@ section[aria-labelledby="platform-summary-title"] .grid > div {
   align-items: start;
   padding: 1.15rem !important;
   box-shadow: 5px 5px 0 var(--vs-shadow-paper) !important;
+  transition: transform .18s ease, box-shadow .18s ease;
 }
 section[aria-labelledby="platform-summary-title"] .grid > div > div:first-child {
   grid-row: 1 / span 2;
@@ -302,6 +303,23 @@ section[aria-labelledby="platform-summary-title"] .grid h3 {
 }
 section[aria-labelledby="platform-summary-title"] .grid p {
   max-width: 45ch;
+}
+section[aria-labelledby="platform-summary-title"] .grid > div:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--vs-shadow-paper) !important;
+}
+section[aria-labelledby="platform-summary-title"] .grid > div > a {
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  section[aria-labelledby="platform-summary-title"] > div {
+    grid-template-columns: 1fr;
+  }
+  section[aria-labelledby="platform-summary-title"] .grid {
+    grid-column: 1;
+    grid-row: auto;
+  }
 }
 
 .vs-visitor-flow {
