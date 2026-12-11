@@ -85,7 +85,7 @@ export default function CatalogFeaturePage() {
                 <TrackedLink href="/features#pricing" event="pricing_anchor_click" eventParams={{ page: '/features/catalog' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-white px-6 py-2.5 font-semibold text-neutral-900 hover:bg-neutral-50">
                   See plans and pricing
                 </TrackedLink>
-                <TrackedLink href="/contact" eventParams={{ page: '/features/catalog', label: 'ask_about_pos_connection' }} className="inline-flex min-h-11 items-center justify-center border-2 border-blue-700 bg-white px-6 py-2.5 font-semibold text-blue-700 hover:bg-blue-50">
+                <TrackedLink href="/contact?topic=pos" eventParams={{ page: '/features/catalog', label: 'ask_about_pos_connection' }} className="inline-flex min-h-11 items-center justify-center border-2 border-blue-700 bg-white px-6 py-2.5 font-semibold text-blue-700 hover:bg-blue-50">
                   Ask about POS connection
                 </TrackedLink>
               </div>

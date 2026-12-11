@@ -134,7 +134,7 @@ export default async function MultiLocationFeaturePage() {
                 Each location bills at its own package — Get Nearby ${TIER_PRICING.discovery}/mo ·
                 Get Seen ${TIER_PRICING.storefront}/mo · Get Sales ${TIER_PRICING.omnichannel}/mo.
                 Managed+ adds ${ADDON_PRICING.managed_plus_location}/mo per location.
-                Running 10 or more? <Link href="/contact" className="font-semibold text-blue-700 hover:underline">Talk to us</Link>.
+                Running 10 or more? <Link href="/contact?topic=multi-location" className="font-semibold text-blue-700 hover:underline">Talk to us</Link>.
               </p>
             </div>
           </div>
@@ -170,7 +170,7 @@ export default async function MultiLocationFeaturePage() {
             <ul className="space-y-2 text-blue-700">
               <li><a className="hover:underline" href="/features">Features overview</a></li>
               <li><Link className="hover:underline" href="/features#pricing">Plans and pricing</Link></li>
-              <li><Link className="hover:underline" href="/contact">Contact us about chain operation</Link></li>
+              <li><Link className="hover:underline" href="/contact?topic=multi-location">Contact us about chain operation</Link></li>
             </ul>
           </div>
         </section>

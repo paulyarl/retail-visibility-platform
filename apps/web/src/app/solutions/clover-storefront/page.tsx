@@ -102,7 +102,7 @@ export default function CloverStorefrontPage() {
             Start free trial
           </Link>
           <Link
-            href="/contact"
+            href="/contact?topic=pos"
             className="px-6 py-3 rounded-xl border border-white/20 font-semibold text-center hover:border-white/40 transition-colors"
           >
             Talk to us

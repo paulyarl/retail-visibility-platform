@@ -185,7 +185,7 @@ export default function ReputationSections() {
                 what's wrong, and put a response plan in place — scoped per shop.
               </p>
               <Link
-                href="/contact-sales"
+                href="/contact?topic=repair"
                 className="mt-4 inline-flex items-center border-2 border-neutral-900 bg-white px-4 py-2 text-sm font-semibold text-neutral-900 hover:bg-neutral-900 hover:text-white transition-colors"
               >
                 Talk to us about repair

@@ -14,15 +14,62 @@ import { getDeviceInfo } from '@/lib/device-info';
 
 
 
+const INQUIRY_OPTIONS = [
+  { value: '', label: 'Select (optional)' },
+  { value: 'pos', label: 'POS connection / inventory sync' },
+  { value: 'packages', label: 'Packages & pricing' },
+  { value: 'services', label: 'Done-for-you services' },
+  { value: 'repair', label: 'Reputation repair' },
+  { value: 'multi-location', label: 'Multiple locations / chain' },
+  { value: 'other', label: 'Something else' },
+] as const;
+
+const TOPIC_CONFIG: Record<string, { inquiry: string; title: string; description: string; subject?: string }> = {
+  pos: {
+    inquiry: 'pos',
+    title: 'POS connection inquiries',
+    description: 'Connecting Clover, Square, NRS, or another POS — or trying to get inventory syncing? This is the right form.',
+  },
+  sales: {
+    inquiry: 'packages',
+    title: 'Talk to us',
+    description: "Questions about packages, pricing, or which plan fits your shop — tell us about your store and we'll take it from there.",
+  },
+  repair: {
+    inquiry: 'repair',
+    title: 'Reputation repair',
+    description: "A stale or damaged review profile is fixable. Tell us about your shop and we'll scope the cleanup together.",
+    subject: 'Reputation repair',
+  },
+  services: {
+    inquiry: 'services',
+    title: 'Done-for-you services',
+    description: "Managed+, Google listing management, launch help — tell us what you'd like handed over.",
+  },
+  'multi-location': {
+    inquiry: 'multi-location',
+    title: 'Multi-location & chains',
+    description: "Running several shops or a chain? Tell us how many locations and what you need — we'll scope it together.",
+  },
+};
+
+const DEFAULT_HEADER = {
+  title: 'Contact us',
+  description: "Questions about packages, services, POS setup, or anything else — tell us about your store and we'll take it from there.",
+};
+
 export default function ContactPage() {
   const searchParams = useSearchParams();
+  const topicConfig = TOPIC_CONFIG[searchParams?.get('topic') ?? ''];
+  const header = topicConfig ?? DEFAULT_HEADER;
   const [formData, setFormData] = useState({
     name: '',
     businessName: '',
     email: '',
     phone: '',
+    inquiryType: topicConfig?.inquiry ?? '',
     posSystem: '',
-    subject: '',
+    subject: topicConfig?.subject ?? '',
     message: '',
   });
   const [submitting, setSubmitting] = useState(false);
@@ -46,7 +93,9 @@ export default function ContactPage() {
     const utmCampaign = searchParams?.get('utm_campaign');
     const utmSource = searchParams?.get('utm_source');
     const device = getDeviceInfo();
+    const inquiryLabel = INQUIRY_OPTIONS.find((o) => o.value === formData.inquiryType)?.label;
     const noteLines = [
+      formData.inquiryType ? `Inquiry: ${inquiryLabel}` : '',
       `Subject: ${formData.subject}`,
       '',
       formData.message,
@@ -81,7 +130,7 @@ export default function ContactPage() {
         });
       }
       setSuccess(true);
-      setFormData({ name: '', businessName: '', email: '', phone: '', posSystem: '', subject: '', message: '' });
+      setFormData({ name: '', businessName: '', email: '', phone: '', inquiryType: topicConfig?.inquiry ?? '', posSystem: '', subject: topicConfig?.subject ?? '', message: '' });
       setAltchaPayload(null);
     } catch (err) {
       setError('Failed to send message. Please try again.');
@@ -94,8 +143,8 @@ export default function ContactPage() {
     <div className="vs-contact-page min-h-screen bg-neutral-50 dark:bg-neutral-900">
       <PublicChromeHeader />
       <PageHeader
-        title="POS connection inquiries"
-        description="Connecting Clover, Square, NRS, or another POS — or trying to get inventory syncing? This is the right form."
+        title={header.title}
+        description={header.description}
         icon={Icons.Settings}
         backLink={{ href: '/', label: 'Back to Home' }}
       />
@@ -185,7 +234,7 @@ export default function ContactPage() {
                   <div className="h-3 w-3 rounded-full bg-blue-500"></div>
                   <div className="flex-1">
                     <h3 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Send us a message</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Tell us about your store and your POS setup — we'll take it from there</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Tell us about your store — we'll take it from there</p>
                   </div>
                 </div>
                 </div>
@@ -253,6 +302,21 @@ export default function ContactPage() {
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   />
+
+                  <div>
+                    <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                      What is this about?
+                    </label>
+                    <select
+                      value={formData.inquiryType}
+                      onChange={(e) => setFormData({ ...formData, inquiryType: e.target.value })}
+                      className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    >
+                      {INQUIRY_OPTIONS.map((o) => (
+                        <option key={o.value} value={o.value}>{o.label}</option>
+                      ))}
+                    </select>
+                  </div>
 
                   <div>
                     <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">

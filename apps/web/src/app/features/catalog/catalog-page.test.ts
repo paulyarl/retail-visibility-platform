@@ -13,7 +13,7 @@ describe('/features/catalog hero POS clarity', () => {
   });
 
   it('offers the POS inquiry form as an explicit catalog-page CTA', () => {
-    expect(source).toContain('href="/contact"');
+    expect(source).toContain('href="/contact?topic=pos"');
     expect(source).toContain("label: 'ask_about_pos_connection'");
     expect(source).toContain('Ask about POS connection');
 

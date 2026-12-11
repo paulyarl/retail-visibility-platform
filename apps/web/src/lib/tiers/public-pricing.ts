@@ -104,7 +104,7 @@ export const PUBLIC_PACKAGES: PublicPackage[] = [
     promise: 'Many locations without copying work — one org, per-location upgrades.',
     priceLabel: `$${TIER_PRICING.professional}/mo`,
     billing: 'monthly',
-    cta: { label: 'Talk to us', href: '/contact-sales' },
+    cta: { label: 'Talk to us', href: '/contact?topic=sales' },
   },
 ];
 

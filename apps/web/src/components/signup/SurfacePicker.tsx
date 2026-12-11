@@ -83,7 +83,7 @@ export default function SurfacePicker({ onPick }: { onPick: (tier: string) => vo
 
       <p className="text-center text-sm text-neutral-600 mt-6">
         Multiple locations or custom needs?{' '}
-        <Link href="/contact-sales" className="text-blue-700 font-medium hover:underline">
+        <Link href="/contact?topic=multi-location" className="text-blue-700 font-medium hover:underline">
           Talk to us
         </Link>
       </p>

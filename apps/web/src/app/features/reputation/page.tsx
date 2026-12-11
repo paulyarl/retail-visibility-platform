@@ -129,7 +129,7 @@ export default function ReputationFeaturePage() {
               <li><Link className="hover:underline" href="/features/visibility">Google, directory &amp; QR visibility</Link></li>
               <li><Link className="hover:underline" href="/features/storefront">Your owned storefront surface</Link></li>
               <li><Link className="hover:underline" href="/features#pricing">Plans and pricing</Link></li>
-              <li><Link className="hover:underline" href="/contact-sales">Talk to us about reputation repair</Link></li>
+              <li><Link className="hover:underline" href="/contact?topic=repair">Talk to us about reputation repair</Link></li>
             </ul>
           </div>
         </section>

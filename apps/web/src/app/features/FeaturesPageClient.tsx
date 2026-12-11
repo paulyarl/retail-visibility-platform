@@ -379,7 +379,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
                 Claim your free listing
               </Button>
             </a>
-            <Link href="/contact">
+            <Link href="/contact?topic=sales">
               <Button size="lg" variant="ghost" className="bg-transparent text-white border border-white hover:bg-white hover:text-primary-600">
                 Contact Sales
               </Button>
