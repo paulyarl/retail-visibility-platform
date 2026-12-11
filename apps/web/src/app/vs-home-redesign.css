@@ -1351,6 +1351,9 @@ body:has(.vs-support-page) {
   margin-bottom: 1.5rem;
 }
 .vs-pick-gateway:hover { border-color: var(--vs-ink); }
+@media (max-width: 640px) {
+  .vs-pick-gateway { flex-direction: column; align-items: flex-start; }
+}
 .vs-pick-gateway-body { display: flex; flex-direction: column; gap: .25rem; }
 .vs-pick-gateway-cta {
   flex-shrink: 0;
