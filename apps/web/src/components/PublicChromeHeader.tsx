@@ -9,10 +9,11 @@ import { usePlatformSettings } from '@/contexts/PlatformSettingsContext';
 export interface PublicChromeNavItem {
   href: string;
   label: string;
+  prefetch?: boolean;
 }
 
 const DEFAULT_NAV_ITEMS: PublicChromeNavItem[] = [
-  { href: '/features', label: 'Features' },
+  { href: '/features', label: 'Features', prefetch: false },
   { href: '/directory', label: 'Directory' },
   { href: '/tenant/tid-25we5qgj', label: 'Demo' },
   { href: '/support', label: 'Support' },
@@ -79,7 +80,7 @@ export default function PublicChromeHeader({
         {showNav && navItems.length > 0 ? (
           <nav className="vs-public-nav" aria-label="Public navigation">
             {navItems.map((item) => (
-              <Link key={`${item.href}:${item.label}`} href={item.href}>
+              <Link key={`${item.href}:${item.label}`} href={item.href} prefetch={item.prefetch}>
                 {item.label}
               </Link>
             ))}

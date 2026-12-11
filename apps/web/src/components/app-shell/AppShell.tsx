@@ -55,7 +55,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <PublicChromeHeader
       navItems={[
         { href: '#landing-content', label: 'Welcome' },
-        { href: '/features', label: 'Features' },
+        { href: '/features', label: 'Features', prefetch: false },
         { href: '/directory', label: 'Directory' },
         { href: '/tenant/tid-25we5qgj', label: 'Demo' },
         { href: '/support', label: 'Support' },

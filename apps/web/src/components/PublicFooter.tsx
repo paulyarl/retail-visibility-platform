@@ -51,7 +51,7 @@ export default function PublicFooter() {
           <div className="vs-public-footer-group">
             <h2 className="vs-public-footer-heading">Product</h2>
             <ul>
-              <li><Link href="/features">Features</Link></li>
+              <li><Link prefetch={false} href="/features">Features</Link></li>
               <li><Link href="/features#pricing">Pricing</Link></li>
               <li><Link href="/directory">Directory</Link></li>
             </ul>

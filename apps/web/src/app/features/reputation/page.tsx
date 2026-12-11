@@ -40,7 +40,7 @@ export default function ReputationFeaturePage() {
         <div className="border-b border-neutral-200 bg-white">
           <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
             <nav aria-label="Breadcrumb" className="text-sm text-neutral-600">
-              <Link href="/features" className="font-semibold text-blue-700 hover:text-blue-800 hover:underline">
+              <Link prefetch={false} href="/features" className="font-semibold text-blue-700 hover:text-blue-800 hover:underline">
                 Features
               </Link>
               <span aria-hidden="true" className="mx-2">/</span>

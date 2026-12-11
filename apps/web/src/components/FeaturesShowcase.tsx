@@ -705,7 +705,7 @@ function CTAButton() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.5, duration: 0.6 }}
     >
-      <Link href="/features">
+      <Link prefetch={false} href="/features">
         <Button size="lg" className="shadow-lg hover:shadow-xl transition-colors duration-300 transform hover:scale-105">
           <span>Explore All Tiers</span>
           <svg aria-hidden="true" className="w-5 h-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">

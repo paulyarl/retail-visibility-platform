@@ -1055,7 +1055,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                 Claim your free listing
               </Button>
             </Link>
-            <Link href={withUTM('/features')} target="_blank" rel="noopener noreferrer">
+            <Link prefetch={false} href={withUTM('/features')} target="_blank" rel="noopener noreferrer">
               <Button variant="outline" size="md">
                 See features &amp; pricing
               </Button>
