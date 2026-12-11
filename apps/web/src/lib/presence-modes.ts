@@ -1,33 +1,22 @@
 /**
- * Entry Presence gateway triad — shared copy for the claim success screen
+ * Published package ladder — shared copy for the claim success screen
  * (`DirectoryClaimClient` → ClaimUpgradeTeaser) and the dashboard handoff
  * (`TierUpgradeCard`). One copy source keeps both surfaces aligned with the
- * claim handoff spec (docs/LocalBiz/directory_presence_claim_handoff_spec.md).
+ * claim handoff spec (docs/LocalBiz/directory_presence_claim_handoff_spec.md)
+ * and the merchant-communication pivot (D1 — the Entry Presence triad was
+ * retired; presence/commitment/ecommerce demoted to inactive-legacy).
  */
 import type { UpgradeSolution, UpgradeTierOption } from '@/services/DirectoryPresenceUpgradeService';
 
 // Static fallback — renders only when no live upgrade options are available
 // (accept-response embed absent and no authenticated refresh). Prices are
 // launch-locked but DB-adjustable — render as "from $X/mo" (spec §2 caveat).
+// Mirrors ENTRY_PRESENCE_MODES in DirectoryPresenceUpgradeOptionsService.
 export const FALLBACK_PRESENCE_MODES: UpgradeTierOption[] = [
   {
-    tierKey: 'presence',
-    name: 'Storefront',
-    displayName: 'Storefront',
-    description: null,
-    priceMonthly: 29,
-    priceAnnual: 348,
-    sortOrder: 10,
-    billingType: 'subscription',
-    mode: 'commerce',
-    tagline: 'Sell with deposit checkout',
-    isPrimary: true,
-    newFeatures: [],
-  },
-  {
     tierKey: 'discovery',
-    name: 'Nearby',
-    displayName: 'Nearby',
+    name: 'Get Nearby',
+    displayName: 'Get Nearby',
     description: null,
     priceMonthly: 29,
     priceAnnual: 348,
@@ -40,31 +29,60 @@ export const FALLBACK_PRESENCE_MODES: UpgradeTierOption[] = [
   },
   {
     tierKey: 'storefront',
-    name: 'Storefront+',
-    displayName: 'Storefront+',
+    name: 'Get Seen',
+    displayName: 'Get Seen',
     description: null,
-    priceMonthly: 59,
-    priceAnnual: 708,
+    priceMonthly: 49,
+    priceAnnual: 588,
     sortOrder: 30,
     billingType: 'subscription',
     mode: 'platform',
-    tagline: 'Showcase your full catalog',
+    tagline: 'Showcase your catalog, manage Google reviews',
+    isPrimary: true,
+    newFeatures: [],
+  },
+  {
+    tierKey: 'omnichannel',
+    name: 'Get Sales',
+    displayName: 'Get Sales',
+    description: null,
+    priceMonthly: 149,
+    priceAnnual: 1788,
+    sortOrder: 60,
+    billingType: 'subscription',
+    mode: 'commerce',
+    tagline: 'Sell with deposit checkout and pickup',
+    isPrimary: false,
+    newFeatures: [],
+  },
+  {
+    tierKey: 'professional',
+    name: 'Get Scale',
+    displayName: 'Get Scale',
+    description: null,
+    priceMonthly: 199,
+    priceAnnual: 2388,
+    sortOrder: 70,
+    billingType: 'subscription',
+    mode: 'scale',
+    tagline: 'Many locations, one org',
     isPrimary: false,
     newFeatures: [],
   },
 ];
 
-// Curated per-mode unlock copy — must stay within each tier's actual feature
-// set (spec copy accuracy rules: no premium layout, no featured products;
-// hours/map/contact/QR/SNAP are already free). presence is the one mode with
-// native checkout — deposit-only, Stripe.
+// Curated per-package upgrade copy — must stay within each tier's actual
+// feature set (copy accuracy rules; reputation claims are GBP-scoped —
+// gbp_directory_reviews / gbp_ai_response — not the five-platform suite).
 export const MODE_UNLOCK_COPY: Record<string, string> = {
-  presence:
-    'Full directory chrome plus a hosted storefront with deposit checkout (Stripe). Upgrade to full payment and more gateways anytime as add-ons.',
   discovery:
     'Your products on Google — Merchant Center feed, Shopping and local inventory visibility, hosted on your platform subdomain.',
   storefront:
-    'A full, branded storefront browse experience with product catalog on your subdomain — add checkout anytime as an à-la-carte add-on.',
+    'A full, branded storefront on your subdomain plus Google review monitoring and AI-drafted responses — add checkout anytime as an à-la-carte add-on.',
+  omnichannel:
+    'Deposit checkout, full online payment, and pickup — on your own custom domain.',
+  professional:
+    'Multi-location baseline — one org, consolidated analytics, per-location upgrades.',
 };
 
 // Connect-state copy — the state gate (CONNECT_LADDER_COPY_SPEC §5).
@@ -87,15 +105,17 @@ export const CONNECT_GATE_COPY = {
   },
 } as const;
 
-// The one sentence that makes the triad read as three destinations reached
-// through one step, rather than three unrelated purchases.
-export const CONNECT_CONNECTIVE_LINE = 'All three start with connecting your inventory.';
+// The one sentence that makes the package row read as destinations reached
+// through one step, rather than unrelated purchases. ("Get Established" is
+// the deliberate exception — the design grant needs no catalog; it is a
+// one-time card, not a package rung.)
+export const CONNECT_CONNECTIVE_LINE = 'Every paid package starts with connecting your inventory.';
 
-// Register-level solutions advertised alongside the triad — mirrors
+// Register-level solutions advertised alongside the packages — mirrors
 // GATEWAY_UPGRADE_SOLUTIONS in DirectoryPresenceUpgradeOptionsService (the
 // API module isn't importable from web, so edit both). Sold as merchant
 // outcomes; the capability itself is tier/flag-gated in the capability
-// layer, so every mode can carry these as add-ons.
+// layer, so every package can carry these as add-ons.
 export const PRESENCE_SOLUTIONS: UpgradeSolution[] = [
   { key: 'clover_pos', label: 'Clover POS', tagline: 'Sync your real catalog from the register you already run' },
   { key: 'square_pos', label: 'Square POS', tagline: 'Same catalog sync if your register is Square' },
@@ -128,7 +148,7 @@ export const SOLUTION_SETTINGS_PATH: Record<string, string> = {
   flyers: '/settings/flyers',
 };
 
-/** Primary (recommended) mode first — mirrors the upgrade page's gateway sort. */
+/** Primary (recommended) package first — mirrors the upgrade page's gateway sort. */
 export function sortPresenceModes(modes: UpgradeTierOption[]): UpgradeTierOption[] {
   return [...modes].sort((a, b) => (b.isPrimary ? 1 : 0) - (a.isPrimary ? 1 : 0));
 }

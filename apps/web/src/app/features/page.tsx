@@ -9,6 +9,7 @@ import FeaturesShowcase from '@/components/FeaturesShowcase';
 import PublicFooter from '@/components/PublicFooter';
 import { useUTM } from '@/hooks/useUTM';
 import { TIER_PRICING } from '@/lib/tiers/tier-features';
+import { ADDON_PRICING } from '@/lib/tiers/public-pricing';
 import CapabilityComparisonMatrix from '@/components/subscription/CapabilityComparisonMatrix';
 import DecisionMatrixSection from '@/components/features/decision-matrix/DecisionMatrixSection';
 import { trackPublicEvent } from '@/lib/analytics';
@@ -48,15 +49,15 @@ const money = (key: string) => {
 };
 
 const tiers = [
-  // ── Entry Presence — where you're visible ──────────────────────────────
+  // ── Start: be findable ─────────────────────────────────────────────────
   {
-    name: 'Directory Presence',
+    name: 'Get Found',
     layer: 'presence',
     price: money('directory_presence'),
     period: '',
     tagline: 'A page that looks like a business',
     description: 'A verified, claimable listing built from public business information — hours, address, phone, reviews and a web address to share. Claim it free, then connect your inventory when you are ready.',
-    trial: 'Free',
+    trial: 'Free. No cost, always.',
     features: [
       'Listed in the VisibleShelf directory',
       'Verified name, address, phone & store hours',
@@ -73,29 +74,31 @@ const tiers = [
     color: 'from-emerald-500 to-teal-600'
   },
   {
-    name: 'Storefront',
+    // Not a subscription tier — Get Established is a one-time design grant
+    // on the free tier (D5): bsaas_catalog `established_storefront`.
+    name: 'Get Established',
     layer: 'presence',
-    price: money('presence'),
-    period: '/month',
-    tagline: 'Sell from your page — deposit checkout',
-    description: 'Your own storefront with deposit checkout, so an online browse can become a committed store visit.',
-    trial: '14-day free trial',
+    price: `$${ADDON_PRICING.established_storefront}`,
+    period: ' once',
+    tagline: 'A designed storefront, set up once',
+    description: 'A magazine-style storefront designed for you — editorial layouts, photo gallery, hours and your own platform address. No catalog required, no monthly bill.',
+    trial: 'One-time purchase',
     features: [
-      'Everything in Directory Presence',
-      'Owner-controlled page: logo, about, gallery, social',
-      'Editorial & immersive layouts',
-      'Deposit checkout on your own page',
-      'Connect inventory from your POS or by hand'
+      'Everything in Get Found',
+      'Editorial & immersive storefront layouts',
+      'Photo gallery & store profile',
+      'Hours, directions & contact blocks',
+      'Your own yourstore.visibleshelf.com address'
     ],
-    excluded: ['Full online payment', 'Delivery / shipping'],
-    commerceMode: 'Payments: deposit only',
-    cta: 'Start free trial',
+    excluded: ['Product catalog', 'Google product visibility', 'Any checkout'],
+    commerceMode: 'Payments: none',
+    cta: 'Get a storefront',
     popular: false,
-    badge: 'STOREFRONT',
-    color: 'from-blue-500 to-indigo-600'
+    badge: 'ONE-TIME',
+    color: 'from-teal-500 to-cyan-600'
   },
   {
-    name: 'Nearby',
+    name: 'Get Nearby',
     layer: 'presence',
     price: money('discovery'),
     period: '/month',
@@ -103,7 +106,7 @@ const tiers = [
     description: "Item-level Google visibility — connect your inventory once and your shelves appear in Search, Shopping and Maps / See What's In Store.",
     trial: '14-day free trial',
     features: [
-      'Everything in Directory Presence',
+      'Everything in Get Found',
       'Google Search indexing for products',
       'Google Shopping visibility',
       "Google Maps / See What's In Store",
@@ -113,94 +116,69 @@ const tiers = [
     excluded: ['Platform storefront', 'Any checkout'],
     commerceMode: 'Payments: none',
     cta: 'Start free trial',
-    popular: true,
+    popular: false,
     badge: 'GOOGLE',
     color: 'from-green-500 to-emerald-600'
   },
   {
-    name: 'Storefront+',
+    name: 'Get Seen',
     layer: 'presence',
     price: money('storefront'),
     period: '/month',
-    tagline: 'Your full catalog, browsable',
-    description: 'The branded storefront at full scale — shoppers browse your aisles, check prices, and contact you.',
+    tagline: 'Your full catalog, browsable — and your reviews managed',
+    description: 'The branded storefront at full scale — shoppers browse your aisles, check prices, and contact you — plus Google review monitoring with AI-drafted responses.',
     trial: '14-day free trial',
     features: [
-      'Everything in Nearby',
+      'Everything in Get Nearby',
       'Branded mobile web storefront (PWA)',
       'Platform search & full aisle browse',
       'Up to 200 products indexed',
-      'Store profile, hours & directions',
+      'Google review monitoring + AI-drafted responses',
       'Shopper inquiry / contact seller'
     ],
     excluded: ['Any checkout'],
     commerceMode: 'Payments: none',
     cta: 'Start free trial',
-    popular: false,
+    popular: true,
     badge: 'STOREFRONT',
     color: 'from-purple-500 to-indigo-600'
   },
-  // ── Commerce — how customers pay ───────────────────────────────────────
+  // ── Grow: sell and scale ───────────────────────────────────────────────
   {
-    name: 'Commitment',
-    layer: 'commerce',
-    price: money('commitment'),
-    period: '/month',
-    tagline: 'Take deposits for store pickup',
-    description: 'Deposit-based commerce for physical retailers — turn online item searches into committed store visits.',
-    trial: '14-day free trial',
-    features: [
-      'Everything in the presence tiers',
-      'Add to cart & checkout',
-      'Holding deposits (15% default, configurable)',
-      'Reserve / hold in store',
-      'Click & collect / BOPIS',
-      'Shopper notifications',
-      'Order analytics'
-    ],
-    excluded: ['Full online payment', 'Delivery / shipping'],
-    commerceMode: 'Payments: deposit only',
-    cta: 'Start free trial',
-    popular: false,
-    badge: 'DEPOSIT',
-    color: 'from-green-500 to-emerald-600'
-  },
-  {
-    name: 'E-commerce',
-    layer: 'commerce',
-    price: money('ecommerce'),
-    period: '/month',
-    tagline: 'In-store pickup & direct online checkout',
-    description: 'Complete online checkout for counter pickup and local orders without marketplace commissions.',
-    trial: '14-day free trial',
-    features: [
-      'Everything in the presence tiers',
-      'Fast online payment collection',
-      'In-store & curbside counter pickup',
-      'No marketplace commission on orders',
-      'Local fulfillment & shipping options',
-      'Order management dashboard'
-    ],
-    excluded: ['Deposit payment options'],
-    commerceMode: 'Payments: full payment only',
-    cta: 'Start free trial',
-    popular: false,
-    badge: 'CHECKOUT',
-    color: 'from-cyan-500 to-blue-600'
-  },
-  {
-    name: 'Omnichannel',
+    name: 'Get Sales',
     layer: 'commerce',
     price: money('omnichannel'),
     period: '/month',
     tagline: 'Every channel, unified at your counter',
-    description: 'Deposit reservations or full payment, counter pickup, and automated POS sync.',
+    description: 'Deposit reservations or full payment, counter pickup, your own custom domain, and automated POS sync.',
     trial: '14-day free trial',
     features: [
-      'Everything in the presence tiers',
-      'Flexible payment (deposit OR full payment)',
-      'In-store pickup & local fulfillment',
+      'Everything in Get Seen',
+      'Deposit checkout AND full online payment',
+      'In-store pickup & local fulfillment (BOPIS)',
+      'Custom domain included',
       'Advanced analytics',
+      'Order management dashboard'
+    ],
+    excluded: [],
+    commerceMode: 'Payments: deposit or full payment',
+    cta: 'Start free trial',
+    popular: false,
+    badge: 'COMMERCE',
+    color: 'from-indigo-500 to-purple-600'
+  },
+  {
+    name: 'Get Scale',
+    layer: 'commerce',
+    price: money('professional'),
+    period: '/month',
+    tagline: 'Many locations, one org',
+    description: 'An organization baseline for multi-location operators — consolidated analytics, brand control, and per-location upgrades instead of a separate setup per store.',
+    trial: '14-day free trial',
+    features: [
+      'Everything in Get Sales, for every location',
+      'Organization-level analytics & management',
+      'Per-location upgrades, not per-location rebuilds',
       'API access & custom integrations',
       'Priority directory placement'
     ],
@@ -208,8 +186,8 @@ const tiers = [
     commerceMode: 'Payments: deposit or full payment',
     cta: 'Start free trial',
     popular: false,
-    badge: 'OMNICHANNEL',
-    color: 'from-indigo-500 to-purple-600'
+    badge: 'MULTI-LOCATION',
+    color: 'from-amber-500 to-orange-600'
   }
 ];
 
@@ -373,7 +351,7 @@ export default function FeaturesPage() {
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckMark className="text-green-600" />
-                        <span>Platform directory & storefront (Storefront+)</span>
+                        <span>Platform directory & storefront (Get Seen)</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckMark className="text-green-600" />
@@ -475,8 +453,8 @@ export default function FeaturesPage() {
 
           <div className="space-y-14">
             {([
-              { layer: 'presence', title: 'Entry Presence: choose your visibility surface', blurb: 'Pick where you want to be found. Start free, then upgrade the surface you need.' },
-              { layer: 'commerce', title: 'Commerce: choose how customers pay', blurb: "Add selling when you're ready: deposits, full online payment, or both." },
+              { layer: 'presence', title: 'Start: be findable', blurb: 'Pick where shoppers meet your store. Start free, then upgrade the surface you need.' },
+              { layer: 'commerce', title: 'Grow: sell and scale', blurb: "Add selling when you're ready: deposits, full online payment, or both — then scale across locations." },
             ] as const).map(({ layer, title, blurb }) => (
               <div key={layer}>
                 <div className="text-center mb-6">
@@ -511,7 +489,11 @@ export default function FeaturesPage() {
                         </div>
                       )}
 
-                      <a href={tier.price === 'Free' ? '/directory' : withUTM('/auth/signup')} className="block mb-6">
+                      <a
+                        href={tier.price === 'Free' ? '/directory' : withUTM('/auth/signup')}
+                        onClick={() => trackPublicEvent('cta_click', { page: '/features', label: tier.name, destination: tier.price === 'Free' ? '/directory' : '/auth/signup' })}
+                        className="block mb-6"
+                      >
                         <Button className="w-full" variant={tier.popular ? 'primary' : 'secondary'}>
                           {tier.cta}
                         </Button>
@@ -566,32 +548,32 @@ export default function FeaturesPage() {
                 <div className="w-16 h-16 bg-neutral-900 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
                   2
                 </div>
-                <h4 className="font-semibold text-blue-600 mb-1">Starter</h4>
-                <p className="text-sm text-neutral-600">Own your listing</p>
+                <h4 className="font-semibold text-blue-600 mb-1">Get Nearby</h4>
+                <p className="text-sm text-neutral-600">Products on Google</p>
               </div>
               <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
                 <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
                   3
                 </div>
-                <h4 className="font-semibold text-green-600 mb-1">Discovery</h4>
-                <p className="text-sm text-neutral-600">Get found on Google</p>
+                <h4 className="font-semibold text-green-600 mb-1">Get Seen</h4>
+                <p className="text-sm text-neutral-600">Your storefront + reviews</p>
               </div>
               <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
                 <div className="w-16 h-16 bg-neutral-900 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
                   4
                 </div>
-                <h4 className="font-semibold text-purple-600 mb-1">Storefront</h4>
-                <p className="text-sm text-neutral-600">Open your store</p>
+                <h4 className="font-semibold text-purple-600 mb-1">Get Sales</h4>
+                <p className="text-sm text-neutral-600">Sell at your counter</p>
               </div>
               <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
                 <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
                   5
                 </div>
-                <h4 className="font-semibold text-amber-600 mb-1">Commerce</h4>
-                <p className="text-sm text-neutral-600">Start selling</p>
+                <h4 className="font-semibold text-amber-600 mb-1">Get Scale</h4>
+                <p className="text-sm text-neutral-600">Many locations, one org</p>
               </div>
             </div>
           </div>

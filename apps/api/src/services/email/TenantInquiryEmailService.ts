@@ -202,7 +202,7 @@ Inquiries inbox: ${inboxUrl}`;
     const shadowReasons: string[] = [];
     const now = Date.now();
 
-    const shadowTiers = (process.env.TENANT_SHADOW_TIERS || 'free,presence,discovery')
+    const shadowTiers = (process.env.TENANT_SHADOW_TIERS || 'directory_presence,google_only,discovery')
       .split(',').map((t) => t.trim().toLowerCase()).filter(Boolean);
     if (tenant?.subscription_tier && shadowTiers.includes(String(tenant.subscription_tier).toLowerCase())) {
       shadowReasons.push(`entry tier (${tenant.subscription_tier})`);

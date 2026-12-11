@@ -6,6 +6,13 @@
 import { prisma } from '../../prisma';
 import { logger } from '../../logger';
 import { unifiedConfig } from '../../config/unifiedConfig';
+import { TIER_LIMITS, LIMIT_TRIAL_BASE_TIERS, type SubscriptionTier } from '../../utils/tier-limits';
+
+/** Raw tier key → public display name ("directory_presence" → "Get Found"). */
+function tierDisplayName(tierKey: string): string {
+  const base = LIMIT_TRIAL_BASE_TIERS[tierKey] ?? tierKey;
+  return TIER_LIMITS[base as SubscriptionTier]?.name ?? base;
+}
 
 interface PlatformBranding {
   platformName: string;
@@ -392,7 +399,7 @@ export class InvoiceEmailService {
             <div class="details">
                 <div class="detail-row">
                     <span>Service Plan:</span>
-                    <span>${data.tier.charAt(0).toUpperCase() + data.tier.slice(1)}</span>
+                    <span>${tierDisplayName(data.tier)}</span>
                 </div>
                 ${data.paymentMethod ? `
                 <div class="payment-method">
@@ -471,7 +478,7 @@ Amount: ${formattedAmount}
 ${data.dueDate ? `Due Date: ${data.dueDate.toLocaleDateString('en-US')}` : ''}
 ${data.paymentDate ? `Paid Date: ${data.paymentDate.toLocaleDateString('en-US')}` : ''}
 
-Service Plan: ${data.tier}
+Service Plan: ${tierDisplayName(data.tier)}
 ${data.paymentMethod ? `Payment Method: ${data.paymentMethod}` : ''}
 
 Billing Period: ${data.billingPeriodStart.toLocaleDateString('en-US')} - ${data.billingPeriodEnd.toLocaleDateString('en-US')}

@@ -211,10 +211,10 @@ export default function WhatYouCanDo({ tier, tenantId }: WhatYouCanDoProps) {
               <span className="font-semibold text-sm">Want Even More?</span>
             </div>
             <h3 className="text-2xl font-bold text-neutral-900 mb-2">
-              Unlock These Awesome Features
+              More Features Are Waiting
             </h3>
             <p className="text-neutral-600 max-w-2xl mx-auto">
-              Upgrade your plan to get access to these powerful tools. They'll help you work smarter, not harder!
+              Upgrade your plan to get access to these tools for your business.
             </p>
           </div>
 
@@ -307,32 +307,32 @@ export default function WhatYouCanDo({ tier, tenantId }: WhatYouCanDoProps) {
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <h4 className="text-xl font-bold text-cyan-900">
-                    🚀 Add a Public Storefront? Upgrade to {TIER_DISPLAY_NAMES.presence}
+                    🚀 Add a Public Storefront? Upgrade to {TIER_DISPLAY_NAMES.storefront}
                   </h4>
                   <span className="px-2 py-0.5 bg-gradient-to-r from-cyan-200 to-blue-200 text-cyan-800 text-xs font-semibold rounded-full">
-                    ${TIER_PRICING.presence}/mo
+                    ${TIER_PRICING.storefront}/mo
                   </span>
                 </div>
                 <p className="text-cyan-800 text-sm mb-4">
                   You're crushing it with Google! Add a <strong>public storefront</strong> to reach even more customers directly.
                 </p>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
                   <div className="bg-white/70 rounded-lg p-3 border border-cyan-200">
                     <p className="text-cyan-900 text-sm font-semibold mb-1">✓ Public Storefront</p>
                     <p className="text-cyan-700 text-xs">Your own online store</p>
                   </div>
                   <div className="bg-white/70 rounded-lg p-3 border border-cyan-200">
-                    <p className="text-cyan-900 text-sm font-semibold mb-1">✓ Product Search</p>
-                    <p className="text-cyan-700 text-xs">Customers find what they need</p>
+                    <p className="text-cyan-900 text-sm font-semibold mb-1">✓ 200 Product Slots</p>
+                    <p className="text-cyan-700 text-xs">Your catalog, browsable</p>
                   </div>
                   <div className="bg-white/70 rounded-lg p-3 border border-cyan-200">
-                    <p className="text-cyan-900 text-sm font-semibold mb-1">✓ Up to 3 Locations</p>
-                    <p className="text-cyan-700 text-xs">Expand your reach</p>
+                    <p className="text-cyan-900 text-sm font-semibold mb-1">✓ Gallery &amp; Hours</p>
+                    <p className="text-cyan-700 text-xs">A page worth visiting</p>
                   </div>
                   <div className="bg-white/70 rounded-lg p-3 border border-cyan-200">
-                    <p className="text-cyan-900 text-sm font-semibold mb-1">✓ QR Codes</p>
-                    <p className="text-cyan-700 text-xs">Bridge online & in-store</p>
+                    <p className="text-cyan-900 text-sm font-semibold mb-1">✓ Platform Subdomain</p>
+                    <p className="text-cyan-700 text-xs">A real address to share</p>
                   </div>
                 </div>
 
@@ -340,7 +340,7 @@ export default function WhatYouCanDo({ tier, tenantId }: WhatYouCanDoProps) {
                   href={`/t/${tenantId}/settings/subscription`}
                   className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 text-white rounded-lg font-semibold hover:from-cyan-700 hover:to-blue-700 transition-all shadow-lg hover:shadow-xl"
                 >
-                  <span>Upgrade to Starter</span>
+                  <span>Upgrade to {TIER_DISPLAY_NAMES.storefront}</span>
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                   </svg>
@@ -364,28 +364,28 @@ export default function WhatYouCanDo({ tier, tenantId }: WhatYouCanDoProps) {
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <h4 className="text-xl font-bold text-blue-900">
-                    🚀 Ready to Go Live? Upgrade to {TIER_DISPLAY_NAMES.presence}
+                    🚀 Ready to Go Live? Upgrade to {TIER_DISPLAY_NAMES.storefront}
                   </h4>
                   <span className="px-2 py-0.5 bg-gradient-to-r from-blue-200 to-indigo-200 text-blue-800 text-xs font-semibold rounded-full">
-                    ${TIER_PRICING.presence}/mo
+                    ${TIER_PRICING.storefront}/mo
                   </span>
                 </div>
                 <p className="text-blue-800 text-sm mb-4">
-                  Your trial ends soon! Upgrade to <strong>{TIER_DISPLAY_NAMES.presence}</strong> to keep your storefront live and unlock more features.
+                  Your trial ends soon! Upgrade to <strong>{TIER_DISPLAY_NAMES.storefront}</strong> to keep your storefront live — or stay free on {TIER_DISPLAY_NAMES.directory_presence}, no cost, always.
                 </p>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
                   <div className="bg-white/70 rounded-lg p-3 border border-blue-200">
                     <p className="text-blue-900 text-sm font-semibold mb-1">✓ Keep Your Storefront</p>
-                    <p className="text-blue-700 text-xs">Stay live with 500 SKUs</p>
+                    <p className="text-blue-700 text-xs">Stay live with 200 products</p>
                   </div>
                   <div className="bg-white/70 rounded-lg p-3 border border-blue-200">
-                    <p className="text-blue-900 text-sm font-semibold mb-1">✓ Google Shopping</p>
-                    <p className="text-blue-700 text-xs">Reach more customers</p>
+                    <p className="text-blue-900 text-sm font-semibold mb-1">✓ Gallery &amp; Hours</p>
+                    <p className="text-blue-700 text-xs">A page worth visiting</p>
                   </div>
                   <div className="bg-white/70 rounded-lg p-3 border border-blue-200">
-                    <p className="text-blue-900 text-sm font-semibold mb-1">✓ Up to 3 Locations</p>
-                    <p className="text-blue-700 text-xs">Grow your business</p>
+                    <p className="text-blue-900 text-sm font-semibold mb-1">✓ Platform Subdomain</p>
+                    <p className="text-blue-700 text-xs">A real address to share</p>
                   </div>
                   <div className="bg-white/70 rounded-lg p-3 border border-blue-200">
                     <p className="text-blue-900 text-sm font-semibold mb-1">✓ QR Codes</p>
@@ -397,7 +397,7 @@ export default function WhatYouCanDo({ tier, tenantId }: WhatYouCanDoProps) {
                   href={`/t/${tenantId}/settings/subscription`}
                   className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg hover:shadow-xl"
                 >
-                  <span>Upgrade to Starter</span>
+                  <span>Upgrade to {TIER_DISPLAY_NAMES.storefront}</span>
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                   </svg>
@@ -408,7 +408,7 @@ export default function WhatYouCanDo({ tier, tenantId }: WhatYouCanDoProps) {
         </Card>
       )}
 
-      {/* Starter Tier Upgrade CTA - Show for Starter users */}
+      {/* Nearby Tier Upgrade CTA - next rung up the package ladder */}
       {tier.effective.level === 'discovery' && (
         <Card className="border-2 border-emerald-300 bg-gradient-to-br from-emerald-50 to-green-50">
           <CardContent className="pt-6">
@@ -421,32 +421,32 @@ export default function WhatYouCanDo({ tier, tenantId }: WhatYouCanDoProps) {
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <h4 className="text-xl font-bold text-emerald-900">
-                    🚀 Level Up to Professional
+                    🚀 Level Up to {TIER_DISPLAY_NAMES.storefront}
                   </h4>
                   <span className="px-2 py-0.5 bg-gradient-to-r from-emerald-200 to-green-200 text-emerald-800 text-xs font-semibold rounded-full">
-                    ${TIER_PRICING.professional}/mo
+                    ${TIER_PRICING.storefront}/mo
                   </span>
                 </div>
                 <p className="text-emerald-800 text-sm mb-4">
-                  Ready to grow? <strong>Professional</strong> gives you 10x more SKUs, advanced features, and up to 10 locations.
+                  Ready to grow? <strong>{TIER_DISPLAY_NAMES.storefront}</strong> adds a public storefront with nearly 3x the product slots, gallery, and hours.
                 </p>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
                   <div className="bg-white/70 rounded-lg p-3 border border-emerald-200">
-                    <p className="text-emerald-900 text-sm font-semibold mb-1">✓ 5,000 SKUs</p>
-                    <p className="text-emerald-700 text-xs">10x your catalog (vs 500)</p>
+                    <p className="text-emerald-900 text-sm font-semibold mb-1">✓ 200 Product Slots</p>
+                    <p className="text-emerald-700 text-xs">Up from 75 on Nearby</p>
                   </div>
                   <div className="bg-white/70 rounded-lg p-3 border border-emerald-200">
-                    <p className="text-emerald-900 text-sm font-semibold mb-1">✓ 10 Locations</p>
-                    <p className="text-emerald-700 text-xs">Expand your reach (vs 3)</p>
+                    <p className="text-emerald-900 text-sm font-semibold mb-1">✓ Public Storefront</p>
+                    <p className="text-emerald-700 text-xs">Your own online store</p>
                   </div>
                   <div className="bg-white/70 rounded-lg p-3 border border-emerald-200">
-                    <p className="text-emerald-900 text-sm font-semibold mb-1">✓ Google Business Profile</p>
-                    <p className="text-emerald-700 text-xs">Full integration & sync</p>
+                    <p className="text-emerald-900 text-sm font-semibold mb-1">✓ Gallery &amp; Hours</p>
+                    <p className="text-emerald-700 text-xs">A page worth visiting</p>
                   </div>
                   <div className="bg-white/70 rounded-lg p-3 border border-emerald-200">
-                    <p className="text-emerald-900 text-sm font-semibold mb-1">✓ Enhanced Branding</p>
-                    <p className="text-emerald-700 text-xs">Custom colors & logos</p>
+                    <p className="text-emerald-900 text-sm font-semibold mb-1">✓ Platform Subdomain</p>
+                    <p className="text-emerald-700 text-xs">A real address to share</p>
                   </div>
                 </div>
 
@@ -454,7 +454,7 @@ export default function WhatYouCanDo({ tier, tenantId }: WhatYouCanDoProps) {
                   href={`/t/${tenantId}/settings/subscription`}
                   className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-lg font-semibold hover:from-emerald-700 hover:to-green-700 transition-all shadow-lg hover:shadow-xl"
                 >
-                  <span>Upgrade to Professional</span>
+                  <span>Upgrade to {TIER_DISPLAY_NAMES.storefront}</span>
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                   </svg>
@@ -478,14 +478,14 @@ export default function WhatYouCanDo({ tier, tenantId }: WhatYouCanDoProps) {
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <h4 className="text-xl font-bold text-purple-900">
-                    🚀 Ready to Scale? Go Organization Tier
+                    🚀 Running Multiple Locations? Talk to Us
                   </h4>
                   <span className="px-2 py-0.5 bg-gradient-to-r from-purple-200 to-pink-200 text-purple-800 text-xs font-semibold rounded-full">
-                    UNLIMITED
+                    CUSTOM PRICING
                   </span>
                 </div>
                 <p className="text-purple-800 text-sm mb-4">
-                  Managing multiple locations? Organization tier gives you <strong>unlimited locations</strong> and powerful chain-wide management tools.
+                  Managing multiple locations? The organization plan adds chain-wide management tools and per-location pricing sized to your footprint.
                 </p>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
@@ -531,10 +531,10 @@ export default function WhatYouCanDo({ tier, tenantId }: WhatYouCanDoProps) {
                 </div>
 
                 <a
-                  href={`/t/${tenantId}/settings/subscription`}
+                  href="/contact"
                   className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all shadow-lg hover:shadow-xl"
                 >
-                  <span>Upgrade to Organization</span>
+                  <span>Talk to Us</span>
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                   </svg>

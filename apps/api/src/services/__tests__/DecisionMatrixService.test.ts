@@ -70,7 +70,7 @@ describe('buildContractFallback', () => {
   it('resolves display names and cents prices from the contract fixture', () => {
     const m = buildContractFallback();
     const nearby = m.cells.find((c) => c.tier_key === 'discovery');
-    expect(nearby?.offer?.name).toBe('Nearby');
+    expect(nearby?.offer?.name).toBe('Get Nearby');
     expect(nearby?.offer?.price_cents).toBe(2900);
     const gateway = m.cells.find((c) => c.tier_key === 'directory_presence');
     expect(gateway?.offer?.price_cents).toBe(0);

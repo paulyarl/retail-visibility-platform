@@ -11,9 +11,11 @@ interface TierComparisonTableProps {
   compact?: boolean;
 }
 
-export function TierComparisonTable({ 
-  tiers = ['discovery', 'storefront', 'commitment', 'professional', 'enterprise'],
-  compact = false 
+export function TierComparisonTable({
+  // Published package ladder (merchant-communication pivot D1) —
+  // commitment is demoted; organization/enterprise are unpublished.
+  tiers = ['discovery', 'storefront', 'omnichannel', 'professional'],
+  compact = false
 }: TierComparisonTableProps) {
   const [expandedFeatures, setExpandedFeatures] = useState<Set<string>>(new Set());
 
@@ -49,8 +51,8 @@ export function TierComparisonTable({
   const getTierColor = (tier: string) => {
     const colors = {
       discovery: 'blue',
-      storefront: 'purple', 
-      commitment: 'green',
+      storefront: 'purple',
+      omnichannel: 'rose',
       professional: 'amber',
       enterprise: 'red'
     };

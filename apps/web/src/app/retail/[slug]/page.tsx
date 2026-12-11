@@ -191,7 +191,7 @@ export default function RetailPreviewPage({ params }: RetailPreviewPageProps) {
             <div>
               <p className="font-semibold text-sm">This is a private preview of your business profile</p>
               <p className="text-blue-100 text-xs mt-0.5">
-                Shared by VisibleShelf. Claim your listing to make it live and unlock the full profile.
+                Shared by VisibleShelf. Claim your listing to make it live and complete the full profile.
               </p>
             </div>
           </div>

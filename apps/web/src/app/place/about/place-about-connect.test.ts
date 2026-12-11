@@ -46,7 +46,7 @@ describe('/place/about connect ladder', () => {
   });
 
   it('surfaces merchant-controlled claim benefits before inventory', () => {
-    expect(html).toContain('Claiming unlocks control before inventory');
+    expect(html).toContain('Claiming puts you in control before inventory');
     expect(html).toContain('Products &amp; staples — the merchant-managed middle layer');
     expect(html).toContain('Store features and non-product attributes');
     expect(html).toContain('Owner-optimized directory/place description');

@@ -1,48 +1,33 @@
 "use client";
 
 /**
- * SurfacePicker — the wizard's one-screen tier choice.
+ * SurfacePicker — the wizard's one-screen package choice.
  *
  * Replaces the 8-slide benefit deck for entrants who arrive without a
- * `?tier=`/`?lane=` param. Mirrors FeaturesShowcase's information architecture:
- * the free-claim gateway row, then the Entry Presence triad rendered as three
- * peer modes (not ladder rungs), then the growth ladder as compact rows.
+ * `?tier=`/`?lane=` param. Mirrors the merchant-communication pivot package
+ * model (D1/D5): the free Get Found claim row, the four published
+ * subscription packages, the one-time Get Established design card, and a
+ * "Talk to us" tail for org/enterprise.
  *
- * Triad copy mirrors ENTRY_PRESENCE_MODES (via FALLBACK_PRESENCE_MODES +
+ * Package copy mirrors ENTRY_PRESENCE_MODES (via FALLBACK_PRESENCE_MODES +
  * MODE_UNLOCK_COPY in lib/presence-modes.ts) — the same source the claim
- * screen and TierUpgradeCard read. Prices come from TIER_PRICING, never
- * hand-typed.
+ * screen and TierUpgradeCard read. Prices come from TIER_PRICING /
+ * ADDON_PRICING, never hand-typed.
  */
+import Link from 'next/link';
 import { TIER_DISPLAY_NAMES, TIER_PRICING } from '@/lib/tiers/tier-features';
+import { ADDON_PRICING } from '@/lib/tiers/public-pricing';
 import { FALLBACK_PRESENCE_MODES, MODE_UNLOCK_COPY } from '@/lib/presence-modes';
-
-const LADDER = [
-  {
-    tier: 'commitment',
-    blurb: 'Deposit-backed reservations that turn online item search into committed walk-in visits',
-  },
-  {
-    tier: 'ecommerce',
-    blurb: 'Full online checkout for counter pickup and local orders, no marketplace commissions',
-  },
-  {
-    tier: 'omnichannel',
-    blurb: 'Unified commerce — counter pickup, deposit reservations, and real-time in-store inventory sync',
-  },
-  {
-    tier: 'enterprise',
-    blurb: 'Multi-location store network with centralized inventory, API access, and dedicated onboarding',
-  },
-];
 
 export default function SurfacePicker({ onPick }: { onPick: (tier: string) => void }) {
   return (
     <div className="vs-picker">
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-bold mb-2">Pick the surface that fits</h2>
+        <h2 className="text-2xl font-bold mb-2">Pick the package that fits</h2>
         <p className="text-neutral-600">
-          All three paid modes start with connecting your inventory. Choose where your
-          customers already look. The rest is a step up from here, not a replacement.
+          Every paid package starts with connecting your inventory — or pay once for a
+          designed storefront and skip the catalog. The rest is a step up from here, not
+          a replacement.
         </p>
       </div>
 
@@ -81,21 +66,27 @@ export default function SurfacePicker({ onPick }: { onPick: (tier: string) => vo
         ))}
       </div>
 
-      <div className="vs-pick-ladder">
-        <p className="vs-pick-ladder-title">Or start higher on the ladder</p>
-        {LADDER.map(item => (
-          <button
-            key={item.tier}
-            type="button"
-            onClick={() => onPick(item.tier)}
-            className="vs-pick-row focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:scale-[0.99] disabled:opacity-50"
-          >
-            <span className="vs-pick-name">{TIER_DISPLAY_NAMES[item.tier]}</span>
-            <span className="vs-pick-row-price">${TIER_PRICING[item.tier]}/mo</span>
-            <span className="vs-pick-desc">{item.blurb}</span>
-          </button>
-        ))}
-      </div>
+      {/* Get Established — the one-time design card (D5). Not a tier: the
+          tenant is created on directory_presence and the BSaaS design grant
+          is purchased post-signup. */}
+      <button
+        type="button"
+        onClick={() => onPick('directory_presence')}
+        className="vs-pick-row focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:scale-[0.99] disabled:opacity-50 mt-3"
+      >
+        <span className="vs-pick-name">Get Established</span>
+        <span className="vs-pick-row-price">${ADDON_PRICING.established_storefront} once</span>
+        <span className="vs-pick-desc">
+          A designed storefront, set up once — no catalog, no monthly bill
+        </span>
+      </button>
+
+      <p className="text-center text-sm text-neutral-600 mt-6">
+        Multiple locations or custom needs?{' '}
+        <Link href="/contact-sales" className="text-blue-700 font-medium hover:underline">
+          Talk to us
+        </Link>
+      </p>
     </div>
   );
 }

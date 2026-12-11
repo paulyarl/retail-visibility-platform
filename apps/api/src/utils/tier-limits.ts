@@ -21,8 +21,9 @@ export type SubscriptionTier = 'directory_presence'|'google_only'|'presence'| 'd
  *   - here:  what SKU/location LIMIT does this trial tier proxy to?
  *   - there: how should this trial tier PRESENT to the frontend?
  *
- * They diverge on `expired_trial` on purpose. Here it proxies to `presence`
- * (whose `maxSkus` is legitimately 0 — directory mode, no catalog). There it is
+ * They diverge on `expired_trial` on purpose. Here it proxies to
+ * `directory_presence` (the free baseline — expired trials revert to free
+ * read-only). There it is
  * deliberately absent, so an expired trial presents as ITSELF rather than as a
  * free tier. Neither is stale; treating either as a copy of the other would
  * "fix" a deliberate design. See `TIER_CAPABILITY_CONTRACT_SPRINT_PLAN.md` H2.
@@ -49,7 +50,7 @@ export const LIMIT_TRIAL_BASE_TIERS: Record<string, SubscriptionTier> = {
   'trial_chain_starter': 'starter', // Use starter as base for chain trial
   'trial_chain_professional': 'professional',
   'trial_chain_enterprise': 'enterprise',
-  'expired_trial': 'presence', // Deprecated — expired_trial now maps to presence (free baseline)
+  'expired_trial': 'directory_presence', // Deprecated — repointed to directory_presence 2026-12-11 (pivot patch 0.5.1): expired trials revert to the free baseline
 };
 
 function resolveLimitBaseTier(tier: string): SubscriptionTier {
@@ -69,7 +70,7 @@ export interface TierLimits {
 
 export const TIER_LIMITS: Record<SubscriptionTier, TierLimits> = {
   directory_presence: {
-    name: 'Directory Presence',
+    name: 'Get Found',
     maxSkus: 5,
   },
   google_only: {
@@ -81,11 +82,11 @@ export const TIER_LIMITS: Record<SubscriptionTier, TierLimits> = {
     maxSkus: 200, // Packaging truth: presence ceiling (matrix §11, 2026-12-16)
   },
   discovery: {
-    name: 'Nearby',
+    name: 'Get Nearby',
     maxSkus: 75, // Packaging truth (matrix §11, 2026-12-16): discovery ceiling is 75, not triad parity
   },
   storefront: {
-    name: 'Storefront+',
+    name: 'Get Seen',
     maxSkus: 200,  // Packaging truth: storefront ceiling (matrix §11, 2026-12-16)
   },
   commitment: {
@@ -97,7 +98,7 @@ export const TIER_LIMITS: Record<SubscriptionTier, TierLimits> = {
     maxSkus: 1000, // V2: New tier
   },
   omnichannel: {
-    name: 'Omnichannel',
+    name: 'Get Sales',
     maxSkus: 2000, // V2: New tier
   },
   starter: {
@@ -105,7 +106,7 @@ export const TIER_LIMITS: Record<SubscriptionTier, TierLimits> = {
     maxSkus: 500,
   },
   professional: {
-    name: 'Professional',
+    name: 'Get Scale',
     maxSkus: 2000, // V2: Updated limit
   },
   enterprise: {

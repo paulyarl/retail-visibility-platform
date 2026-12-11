@@ -161,7 +161,7 @@ export default function CategoryViewClient({
         ]);
         setShelfIndex(mvCatData?.categories ?? []);
         if (catData) {
-          // Use centralized slug matching for robust comparison
+          // Use centralized slug matching for reliable comparison
           const currentCat = catData.categories?.find((c: any) => 
             slugsMatch(c.slug, decodedSlug)
           );

@@ -90,8 +90,8 @@ export default function TierUpgradeCard({ tenantId, isDirectoryPresence, hasInve
             </div>
           ) : (
             <p className="mt-3 text-xs text-neutral-600">
-              Three surfaces to grow into once your inventory is connected — products on
-              Google, a full catalog, and checkout.
+              Upgrade paths once your inventory is connected — products on Google, your own
+              storefront, checkout and pickup, or multi-location.
             </p>
           )}
           <p className="mt-3 text-xs text-neutral-500">

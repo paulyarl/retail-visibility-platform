@@ -109,16 +109,16 @@ export const TIER_BADGE_CLASSES: Record<string, string> = {
 // with the fixture's display_names. Keep this ordered by the customer-facing
 // tier ladder; the tenant filter uses the same order.
 export const TENANT_TIER_DISPLAY_NAMES: Record<string, string> = {
-  directory_presence: 'Directory Presence',
+  directory_presence: 'Get Found',
   google_only: 'Google-Only',
   presence: 'Storefront',
   starter: 'Starter',
-  discovery: 'Nearby',
-  storefront: 'Storefront+',
+  discovery: 'Get Nearby',
+  storefront: 'Get Seen',
   commitment: 'Commitment',
   ecommerce: 'E-commerce',
-  omnichannel: 'Omnichannel',
-  professional: 'Professional',
+  omnichannel: 'Get Sales',
+  professional: 'Get Scale',
   organization: 'Organization',
   enterprise: 'Enterprise',
   chain_starter: 'Chain Starter',

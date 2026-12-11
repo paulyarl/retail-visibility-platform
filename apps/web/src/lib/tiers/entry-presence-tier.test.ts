@@ -89,13 +89,14 @@ describe('V3.1 Entry Presence tier feature maps', () => {
   });
 
   describe('presence tier display and pricing', () => {
-    it('has display name "Storefront" (the + belongs to the $59 enhanced rung)', () => {
+    it('has display name "Storefront" (legacy; the $49 rung renders "Get Seen")', () => {
       expect(TIER_DISPLAY_NAMES.presence).toBe('Storefront');
-      expect(TIER_DISPLAY_NAMES.storefront).toBe('Storefront+');
+      expect(TIER_DISPLAY_NAMES.storefront).toBe('Get Seen');
     });
 
-    it('is priced at $29/month', () => {
+    it('is priced at $29/month; Get Seen repriced to $49 (pivot 2026-12-11)', () => {
       expect(TIER_PRICING.presence).toBe(29);
+      expect(TIER_PRICING.storefront).toBe(49);
     });
   });
 

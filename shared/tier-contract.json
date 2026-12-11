@@ -25,11 +25,8 @@
     "$comment": "D8. Phase 1.3's bidirectional check reads these: `active` needs order membership + display name + price; `inactive_legacy` needs order membership only; `pseudo_tiers` are exempt by rule (never in a purchasable path, zero keys).",
     "active": [
       "directory_presence",
-      "presence",
       "discovery",
       "storefront",
-      "commitment",
-      "ecommerce",
       "omnichannel",
       "professional",
       "organization",
@@ -37,7 +34,10 @@
     ],
     "inactive_legacy": [
       "google_only",
+      "presence",
       "starter",
+      "commitment",
+      "ecommerce",
       "chain_starter",
       "chain_professional",
       "chain_enterprise",
@@ -63,13 +63,13 @@
       "trial_chain_enterprise"
     ]
   },
-  "$pseudo_tiers_note": "Deliberately NOT in tier_order — a trial wrapper is a state, not a rung. `expired_trial` is deprecated (presentation returns it unmapped; limits proxy it to `presence`). See H2 in the sprint plan.",
+  "$pseudo_tiers_note": "Deliberately NOT in tier_order — a trial wrapper is a state, not a rung. `expired_trial` is deprecated (presentation returns it unmapped; limits proxy it to `directory_presence` — repointed from `presence` in the 2026-12-11 pivot, patch 0.5.1). See H2 in the sprint plan.",
   "pricing": {
-    "$comment": "0.4 is unresolved: the doc table lacks the `chain_*` / `google_only` / `trial` / `starter` rows that exist in code, and Phase 5.1's doc generation is gated on that decision. Only the documented active-tier prices are pinned here; the dormant rows are deliberately absent until 0.4 rules.",
+    "$comment": "0.4 is unresolved: the doc table lacks the `chain_*` / `google_only` / `trial` / `starter` rows that exist in code, and Phase 5.1's doc generation is gated on that decision. Only the documented active-tier prices are pinned here; the dormant rows are deliberately absent until 0.4 rules. Pivot amendment 2026-12-11 (D1): storefront repriced 59→49 ('Get Seen'); presence/commitment/ecommerce demoted to inactive_legacy but prices retained — one live ecommerce tenant still bills $99.",
     "directory_presence": 0,
     "presence": 29,
     "discovery": 29,
-    "storefront": 59,
+    "storefront": 49,
     "commitment": 79,
     "ecommerce": 99,
     "omnichannel": 149,
@@ -78,17 +78,17 @@
     "enterprise": 499
   },
   "display_names": {
-    "$comment": "Canonical TIER_DISPLAY_NAMES (web tier-features.ts is the reference copy). `custom` is absent by rule — the assigned tier has no catalog-facing name. Triad redesign (ENTRY_PRESENCE_TRIAD_REDESIGN_SPEC): `presence` renders 'Storefront' (the deposit-commerce surface — the 'Starter' collision with legacy `starter` is retired), `discovery` renders 'Nearby' (Google surface — 'SWIS' was the pre-rename name and lingers only as a legacy label), `storefront` renders 'Storefront+' (the enhanced storefront rung). `starter` keeps 'Starter' as the legacy-only holder.",
+    "$comment": "Canonical TIER_DISPLAY_NAMES (web tier-features.ts is the reference copy). `custom` is absent by rule — the assigned tier has no catalog-facing name. Pivot renames 2026-12-11 (D1/D4, MERCHANT_COMMUNICATION_PIVOT_EXECUTION_PLAN): the published ladder is a uniform 'Get X' set — directory_presence 'Get Found', discovery 'Get Nearby', storefront 'Get Seen', omnichannel 'Get Sales', professional 'Get Scale'. Demoted tiers (presence/commitment/ecommerce) keep historical names for legacy rendering. `starter` keeps 'Starter' as the legacy-only holder.",
     "google_only": "Google-Only",
-    "directory_presence": "Directory Presence",
+    "directory_presence": "Get Found",
     "presence": "Storefront",
     "starter": "Starter",
-    "discovery": "Nearby",
-    "storefront": "Storefront+",
+    "discovery": "Get Nearby",
+    "storefront": "Get Seen",
     "commitment": "Commitment",
     "ecommerce": "E-commerce",
-    "omnichannel": "Omnichannel",
-    "professional": "Professional",
+    "omnichannel": "Get Sales",
+    "professional": "Get Scale",
     "enterprise": "Enterprise",
     "organization": "Organization",
     "chain_starter": "Chain Starter",
@@ -96,24 +96,22 @@
     "chain_enterprise": "Chain Enterprise"
   },
   "sku_ceilings": {
-    "$comment": "Operator packaging decision 2026-12-16 (NARRATIVE_COPY_APPROVAL_MATRIX §11 verdict 1): product-count ceilings are packaging truth — presence 200 / discovery 75 / storefront 200. Enforcement: `subscription_tiers_list.max_skus` is the catalog cap (all creates, updates exempt); `pos_ingress_max_skus` (migration 380, NULL = inherit max_skus) meters POS-synced items; `gmc_egress_max_skus` meters Google-feed egress. `apps/api/src/utils/sku-capacity.ts` resolves these at runtime; this section is the fixture-side pin the DB-witness leg asserts. Only the triad is decided — other tiers' ceilings remain DB-sourced until ruled on.",
+    "$comment": "Operator packaging decision 2026-12-16 (NARRATIVE_COPY_APPROVAL_MATRIX §11 verdict 1): product-count ceilings are packaging truth — presence 200 / discovery 75 / storefront 200. Enforcement: `subscription_tiers_list.max_skus` is the catalog cap (all creates, updates exempt); `pos_ingress_max_skus` (migration 380, NULL = inherit max_skus) meters POS-synced items; `gmc_egress_max_skus` meters Google-feed egress. `apps/api/src/utils/sku-capacity.ts` resolves these at runtime; this section is the fixture-side pin the DB-witness leg asserts. Only the triad is decided — other tiers' ceilings remain DB-sourced until ruled on. Pivot 2026-12-11 (open item 1, locked): `directory_presence` ceiling = 5 — matches TIER_LIMITS.directory_presence.maxSkus (already 5 in code) and the spec's '5 free product slots' copy; 0 of 177 live free tenants currently have products, no grandfathering needed.",
+    "directory_presence": 5,
     "presence": 200,
     "discovery": 75,
     "storefront": 200
   },
   "tier_layers": {
-    "$comment": "V3 layer model for the active tiers (tier-hierarchy.md 'Layer model'). Rendered into the generated tier-order table. Inactive-legacy and pseudo tiers carry no layer.",
+    "$comment": "V3 layer model for the active tiers (tier-hierarchy.md 'Layer model'). Rendered into the generated tier-order table. Inactive-legacy and pseudo tiers carry no layer. Pivot 2026-12-11: presence/commitment/ecommerce removed on demotion to inactive_legacy.",
     "gateway": [
       "directory_presence"
     ],
     "entry_presence": [
-      "presence",
       "discovery",
       "storefront"
     ],
     "commerce": [
-      "commitment",
-      "ecommerce",
       "omnichannel"
     ],
     "scale": [
@@ -377,8 +375,17 @@
         "trial_chain_starter": "starter",
         "trial_chain_professional": "professional",
         "trial_chain_enterprise": "enterprise",
-        "expired_trial": "presence",
-        "$reason": "TIER_LIMITS has no chain_* rows — resolving a chain trial to its chain_* key would fall through to the 'discovery' 75-SKU default, so chain trials proxy to the display-twin's limits row. `expired_trial` proxies to `presence` for LIMITS only (maxSkus 0); presentation sites deliberately leave it unmapped so an expired trial presents as itself, not a claimable free tier."
+        "expired_trial": "directory_presence",
+        "$reason": "TIER_LIMITS has no chain_* rows — resolving a chain trial to its chain_* key would fall through to the 'discovery' 75-SKU default, so chain trials proxy to the display-twin's limits row. `expired_trial` proxies to `directory_presence` for LIMITS only (maxSkus 5 — repointed from `presence` 2026-12-11, pivot patch 0.5.1: expired trials revert to the free read-only baseline, matching 'Free. No cost, always.'); presentation sites deliberately leave it unmapped so an expired trial presents as itself, not a claimable free tier."
+      },
+      "stale_selected_tier": {
+        "trial_presence": "trial_discovery",
+        "trial_commitment": "trial_discovery",
+        "trial_ecommerce": "trial_discovery",
+        "presence": "trial_discovery",
+        "commitment": "trial_discovery",
+        "ecommerce": "trial_discovery",
+        "$reason": "Pivot 2026-12-11 (patch 0.5.2): stale stored references to demoted tiers — `trial_selected_tier` values, old links — resolve to the nearest surviving rung (`trial_discovery` = Get Nearby). Canonical `trial_<base>`→`<base>` convention is untouched; demoted trial wrappers stay in pseudo_tiers for coverage. This is REFERENCE RESOLUTION only, never a new-trial offer — commerce-intent refs landing on Nearby lose checkout, acceptable because these are stale references, not live flows."
       }
     },
     "not_mapped": {
@@ -468,6 +475,7 @@
       "apps/api/src/routes/bsaas-purchases.ts": "sale eligibility (D7) + trial-proxied tier lookups — tier-merge-contract"
     },
     "derived": {
+      "apps/web/src/lib/tiers/public-pricing.ts": "PUBLIC_PACKAGES/PUBLIC_ADDONS package model — derives prices from TIER_PRICING (pivot 2026-12-11, D1/D3/D5/D9)",
       "apps/web/src/services/TierFeatureService.ts": "imports the canonical maps — no independent copy",
       "apps/web/src/services/PublicTierFeatureService.ts": "imports the canonical maps — no independent copy",
       "apps/web/src/lib/tiers/index.ts": "re-export barrel",
@@ -515,7 +523,7 @@
     }
   },
   "capability_modules": {
-    "$comment": "Generated from the DB witness (scripts/sync-fixture-modules.cjs — do NOT hand-edit). Source: shared/tier-contract-db-witness.json (env=prd, generated_at=2026-12-10T22:23:43.197Z). tier-db-witness.test.ts asserts this block === witness.capability_features.",
+    "$comment": "Generated from the DB witness (scripts/sync-fixture-modules.cjs — do NOT hand-edit). Source: shared/tier-contract-db-witness.json (env=prd, generated_at=2026-12-11T09:58:15.562Z). tier-db-witness.test.ts asserts this block === witness.capability_features.",
     "barcode_scan_options": [
       "barcode_camera",
       "barcode_disabled",

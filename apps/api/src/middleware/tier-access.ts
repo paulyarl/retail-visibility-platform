@@ -284,13 +284,15 @@ export function getTierDisplayName(tier: string): string {
   const displayNames: Record<string, string> = {
     trial: 'Trial',
     google_only: 'Google-Only',
-    directory_presence: 'Directory Presence',
-    presence: 'Starter',
-    discovery: 'Discovery',
+    directory_presence: 'Get Found',
+    presence: 'Storefront',
+    discovery: 'Get Nearby',
     starter: 'Starter',
-    storefront: 'Storefront',
+    storefront: 'Get Seen',
     commitment: 'Commitment',
-    professional: 'Professional',
+    ecommerce: 'E-commerce',
+    omnichannel: 'Get Sales',
+    professional: 'Get Scale',
     enterprise: 'Enterprise',
     organization: 'Organization',
     chain_starter: 'Chain Starter',
@@ -308,10 +310,10 @@ export function getTierPricing(tier: string): number {
     trial: 0,
     google_only: 29,
     directory_presence: 0,
-    presence: 19,
+    presence: 29,
     discovery: 29,
     starter: 49,
-    storefront: 59,
+    storefront: 49,
     commitment: 79,  // V2 pricing
     ecommerce: 99,   // V2 new tier
     omnichannel: 149, // V2 new tier

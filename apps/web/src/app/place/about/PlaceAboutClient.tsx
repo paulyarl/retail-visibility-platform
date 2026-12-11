@@ -23,6 +23,7 @@ import {
   ToggleRight,
 } from 'lucide-react';
 import { TIER_DISPLAY_NAMES, TIER_PRICING } from '@/lib/tiers/tier-features';
+import { trackPublicEvent } from '@/lib/analytics';
 import { CONNECT_CONNECTIVE_LINE, PRESENCE_ADDONS } from '@/lib/presence-modes';
 import AddonsStrip from '@/components/AddonsStrip';
 
@@ -31,29 +32,12 @@ function tierPrice(key: string): string {
   return price === 0 ? 'Free' : `$${price}/mo`;
 }
 
-// The Entry Presence triad, in claim-upgrade order (presence → discovery →
-// storefront). Names and prices come from the tier ladder; the mode framing
-// mirrors ENTRY_PRESENCE_MODES in DirectoryPresenceUpgradeOptionsService so a
-// claimed tenant sees the same three choices here as on the claim screen.
+// The published package ladder (merchant-communication pivot, D1 — the
+// Entry Presence triad was retired; presence/commitment/ecommerce demoted).
+// Names and prices come from the tier ladder; the mode framing mirrors
+// ENTRY_PRESENCE_MODES in DirectoryPresenceUpgradeOptionsService so a
+// claimed tenant sees the same packages here as on the claim screen.
 const ENTRY_PRESENCE_MODES = [
-  {
-    key: 'presence',
-    surface: 'Platform storefront + checkout',
-    image: '/assets/place/p03-deposit-commerce-hero-v2.png',
-    primary: true,
-    badgeColor: 'bg-violet-100 text-violet-800 border-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:border-violet-800',
-    icon: Store,
-    title: 'Sell with deposit checkout',
-    description:
-      'An all-purpose storefront for your store and your products, with deposit checkout built in. Your register stays the fulfillment point — no delivery fleet to manage and no marketplace commission.',
-    features: [
-      'Deposit checkout (Stripe) built in',
-      'Branded mobile storefront for your whole catalog',
-      'Up to 200 inventory items',
-      'Full online payment as an add-on when you want it',
-      'No marketplace commission on orders',
-    ],
-  },
   {
     key: 'discovery',
     surface: 'Third-party (Google)',
@@ -73,19 +57,53 @@ const ENTRY_PRESENCE_MODES = [
   },
   {
     key: 'storefront',
-    surface: 'Platform in-house marketplace',
+    surface: 'Platform storefront + reviews',
     image: '/assets/place/p01-clover-storefront-hero.png',
-    primary: false,
+    primary: true,
     badgeColor: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:border-violet-800',
     icon: ShoppingBag,
-    title: 'Showcase your full catalog',
+    title: 'Showcase your catalog, manage Google reviews',
     description:
-      'The full storefront surface inside the marketplace — your aisles, your prices, your own address. Shoppers browse online and walk in; checkout, a custom domain, and fulfillment are add-ons you switch on when you need them.',
+      'A branded, browsable storefront on your subdomain — your aisles, your prices, your own address — plus Google review monitoring and AI-drafted responses. Checkout and a custom domain are add-ons you switch on when you need them.',
     features: [
       'Branded mobile web app (installable PWA)',
-      'Storefront layouts, options, and your own subdomain',
+      'Google review monitoring + AI-drafted responses',
       'Up to 200 inventory items',
       'Checkout, custom domain, and fulfillment as add-ons',
+    ],
+  },
+  {
+    key: 'omnichannel',
+    surface: 'Storefront + checkout',
+    image: '/assets/place/p03-deposit-commerce-hero-v2.png',
+    primary: false,
+    badgeColor: 'bg-violet-100 text-violet-800 border-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:border-violet-800',
+    icon: Store,
+    title: 'Sell with deposit checkout and pickup',
+    description:
+      'The full commerce surface — your storefront plus checkout built in. Shoppers pay a deposit and pick up at your counter, or pay in full. Your register stays the fulfillment point — no delivery fleet, no marketplace commission on in-store sales.',
+    features: [
+      'Deposit checkout and full online payment (Stripe)',
+      'Branded storefront on your own custom domain',
+      'Up to 2,000 inventory items',
+      'Pickup and local fulfillment built in',
+    ],
+  },
+  {
+    key: 'professional',
+    surface: 'Multi-location',
+    image: '/assets/place/p01-clover-storefront-hero.png',
+    primary: false,
+    badgeColor: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
+    icon: Building2,
+    title: 'Many locations, one org',
+    description:
+      'An organization baseline for multi-location operators — consolidated analytics, brand control, and per-location upgrades instead of a separate setup per store.',
+    features: [
+      'Everything in Get Sales, for every location',
+      'Organization-level analytics and management',
+      'Per-location upgrades, not per-location rebuilds',
+      'Up to 2,000 inventory items',
     ],
   },
 ];
@@ -148,6 +166,7 @@ export default function PlaceAboutClient() {
               <DirectoryBusinessSearch variant="hero" label="Find your store" />
               <Link
                 href="/directory/add-business"
+                onClick={() => trackPublicEvent('cta_click', { page: '/place/about', label: 'add_storefront_hero', destination: '/directory/add-business' })}
                 className="vs-place-about-secondary-action"
               >
                 Add a New Storefront
@@ -210,7 +229,7 @@ export default function PlaceAboutClient() {
               <p>
                 Clover and Square sync straight from the register, NRS pricebooks upload in a click, and
                 with no POS you can walk items through the item wizard — name, price, variants, photos —
-                or import a CSV you build yourself. You only need the one you have — it unlocks your
+                or import a CSV you build yourself. You only need the one you have — it stocks your
                 first 5 products, free.
               </p>
             </li>
@@ -243,7 +262,7 @@ export default function PlaceAboutClient() {
         <div className="vs-place-about-container">
           <div className="vs-place-about-section-head">
             <h2 id="place-about-control-title">
-              Claiming unlocks control before inventory
+              Claiming puts you in control before inventory
             </h2>
             <p className="vs-place-about-section-fact">Included with a free claim</p>
             <p>
@@ -372,7 +391,7 @@ export default function PlaceAboutClient() {
                 <div className="flex items-start gap-3">
                   <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <span className="text-sm text-neutral-700 dark:text-neutral-300">
-                    <strong>Expand anytime:</strong> Ready to bring whole aisles online? Storefront and presence surfaces carry up to 200 products; the discovery index covers up to 75.
+                    <strong>Expand anytime:</strong> Ready to bring whole aisles online? the Get Seen storefront carries up to 200 products; the Get Nearby discovery index covers up to 75.
                   </span>
                 </div>
               </div>
@@ -387,11 +406,11 @@ export default function PlaceAboutClient() {
         </div>
       </section>
 
-      {/* ─── Three Growth Tiers ─── */}
+      {/* ─── Published packages ─── */}
       <section className="vs-place-about-section vs-place-about-triad max-w-5xl mx-auto px-6 py-20">
         <div className="text-center max-w-2xl mx-auto mb-14">
           <h2 className="text-3xl font-bold tracking-tight mb-3">
-            Pick the surface that fits
+            Pick the package that fits
           </h2>
           <p className="text-neutral-600 dark:text-neutral-400 text-base">
             <span className="font-semibold text-neutral-900 dark:text-white">
@@ -412,7 +431,7 @@ export default function PlaceAboutClient() {
           <AddonsStrip items={PRESENCE_ADDONS} />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {ENTRY_PRESENCE_MODES.map((mode) => {
             const name = TIER_DISPLAY_NAMES[mode.key];
             return (
@@ -468,6 +487,7 @@ export default function PlaceAboutClient() {
 
                 <Link
                   href={`/auth/signup?tier=${mode.key}`}
+                  onClick={() => trackPublicEvent('cta_click', { page: '/place/about', label: `choose_${mode.key}`, destination: '/auth/signup' })}
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 vs-place-about-choice-button whitespace-nowrap font-semibold text-sm transition-colors"
                 >
                   Choose {name} <ArrowRight className="w-4 h-4" />
@@ -478,8 +498,9 @@ export default function PlaceAboutClient() {
         </div>
 
         <p className="text-center text-xs text-neutral-500 dark:text-neutral-400 mt-8 max-w-2xl mx-auto">
-          All three modes carry 200 product slots and a platform subdomain. Coupons, funnels, social
-          commerce, wholesale matching, and chatbot unlock on the tiers above.
+          Get Nearby indexes 75 products; Get Seen and above carry 200+, all on a platform
+          subdomain. Coupons, funnels, social commerce, wholesale matching, and chatbot are
+          add-ons on every package.
         </p>
       </section>
 
@@ -628,6 +649,7 @@ export default function PlaceAboutClient() {
             <DirectoryBusinessSearch variant="hero" label="Find your store" />
             <Link
               href="/directory/add-business"
+              onClick={() => trackPublicEvent('cta_click', { page: '/place/about', label: 'add_store_footer', destination: '/directory/add-business' })}
               className="vs-place-about-inverse-action"
             >
               Add My Store

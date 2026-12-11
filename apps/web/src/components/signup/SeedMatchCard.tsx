@@ -5,8 +5,9 @@
  *
  * Claim-first: the primary action routes to the seed's place page, which
  * resolves the right claim path itself (/c/{shortCode} vs #claim-inquiry).
- * The triad preview below is what claiming unlocks — a claimed seed IS a
- * directory_presence tenant whose upgrade surface is the three peer modes.
+ * The package preview below is what claiming activates — a claimed seed IS a
+ * directory_presence tenant whose upgrade surface is the published package
+ * ladder (merchant-communication pivot: the Entry Presence triad retired).
  * "Not my business" dismisses back to the generic form.
  */
 import { FALLBACK_PRESENCE_MODES } from '@/lib/presence-modes';
@@ -41,7 +42,7 @@ export default function SeedMatchCard({
       </p>
 
       <div className="vs-match-triad">
-        <p className="vs-match-triad-title">Claiming gives you three surfaces:</p>
+        <p className="vs-match-triad-title">Claiming opens your upgrade paths:</p>
         {FALLBACK_PRESENCE_MODES.map(mode => (
           <div key={mode.tierKey} className="vs-match-triad-row">
             <span className="vs-match-triad-name">

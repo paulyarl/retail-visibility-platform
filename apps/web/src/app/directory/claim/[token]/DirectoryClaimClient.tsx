@@ -1298,7 +1298,7 @@ export default function DirectoryClaimClient() {
 
 // ─── Claim upgrade teaser (claim handoff spec §2/§4) ──────────────────────
 //
-// Renders the three Entry Presence mode cards on the claim success screen.
+// Renders the published package cards on the claim success screen.
 // Live values come from the upgradeOptions embedded in the claim accept
 // response (or the authenticated refresh when a platform session exists);
 // the shared static fallback renders only when no options are available.
@@ -1337,7 +1337,7 @@ function ClaimUpgradeTeaser({ options, solutions, solutionHref, connectHref }: {
           </Text>
           <Grid gap="md">
             {sorted.map((mode) => (
-              <Grid.Col key={mode.tierKey} span={{ base: 12, md: 6, lg: 4 }}>
+              <Grid.Col key={mode.tierKey} span={{ base: 12, md: 6, lg: 3 }}>
                 <Card withBorder radius="md" padding="md" h="100%" style={{ minHeight: 220 }}>
                   <Stack gap="xs" align="center" ta="center">
                     <Group gap="xs" justify="center">

@@ -23,9 +23,9 @@ describe('getSKULimit', () => {
     // discovery ceiling is 75 — the triad-parity 200 was superseded.
     expect(getSKULimit('trial_discovery')).toBe(75);
     expect(getSKULimit('discovery')).toBe(75);
-    // deprecated → presence, whose cap is 200 under the triad parity redesign
-    // (was 0 when presence was directory-mode with no catalog).
-    expect(getSKULimit('expired_trial')).toBe(200);
+    // deprecated → directory_presence, the free baseline (5 product slots).
+    // Repointed from presence in pivot patch 0.5.1 (2026-12-11).
+    expect(getSKULimit('expired_trial')).toBe(5);
   });
 
   it('falls back to directory_presence for genuinely unknown or absent tiers', () => {

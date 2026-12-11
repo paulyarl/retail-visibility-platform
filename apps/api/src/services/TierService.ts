@@ -35,8 +35,9 @@ export const FEATURE_TRIAL_BASE_TIERS: Record<string, string> = {
   'trial_chain_starter': 'chain_starter',
   'trial_chain_professional': 'chain_professional',
   'trial_chain_enterprise': 'chain_enterprise',
-  // expired_trial is deprecated — new downgrades go to 'presence' (free baseline).
-  // Kept for backward compatibility with existing expired_trial tenants.
+  // expired_trial is deprecated — new downgrades go to 'directory_presence'
+  // (Get Found, free baseline). Kept for backward compatibility with
+  // existing expired_trial tenants.
 };
 
 function getBaseTierForTrial(tierKey: string): string | null {

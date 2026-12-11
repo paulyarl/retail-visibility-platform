@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { TIER_PRICING } from '@/lib/tiers/tier-features';
 import { PRESENCE_ADDONS } from '@/lib/presence-modes';
 import AddonsStrip from '@/components/AddonsStrip';
-import { MapPin, ShoppingBag, Search, Store, Handshake, ShoppingCart, Globe, Building2, Play } from 'lucide-react';
+import { MapPin, Search, Store, Globe, Building2, Play } from 'lucide-react';
 
 // Prices are read off the tier ladder rather than hand-typed, so the
 // showcase can't drift from TIER_PRICING when a price changes.
@@ -16,12 +16,14 @@ function tierPrice(id: string): string {
   return price === 0 ? 'Free' : `$${price}/mo`;
 }
 
-// Business journey stages aligned with tier progression.
-// `priority` drives layout: 0 = the free gateway strip, 1 = the Entry
-// Presence triad (three peer modes, not a ladder), 2 = the growth ladder
-// above it. Triad copy mirrors the claim-upgrade mode picker
-// (DirectoryPresenceUpgradeOptionsService ENTRY_PRESENCE_MODES) so a claimed
-// tenant sees the same three choices here as on the claim screen.
+// Business journey stages aligned with the published package ladder
+// (merchant-communication pivot, D1). `priority` drives layout: 0 = the
+// free gateway strip, 1 = the published package row (four rungs), 2 = the
+// growth ladder above it — currently empty: organization/enterprise are
+// unpublished "Talk to us" paths, not rendered cards.
+// Package copy mirrors the claim-upgrade options payload
+// (DirectoryPresenceUpgradeOptionsService ENTRY_PRESENCE_MODES) so a
+// claimed tenant sees the same packages here as on the claim screen.
 const businessJourney = [
   {
     id: 'directory_presence',
@@ -30,27 +32,12 @@ const businessJourney = [
     description: 'Hours, address, phone, a photo and your category — the minimum a shopper needs before deciding to walk in. Built from public information, so it may already be live.',
     subtext: 'The free gateway — no account, no card, no developer.',
     gradient: 'from-teal-500 to-emerald-600',
-    badge: 'Directory',
+    badge: 'Get Found',
     priority: 0,
     price: tierPrice('directory_presence'),
     cta: { href: '/directory/add-business', label: 'Claim your free listing' },
     upgradeTrigger: 'My listing is claimed — now I want shoppers to find my products when they search.',
-    nextEvolution: 'Entry Presence',
-  },
-  {
-    id: 'presence',
-    icon: <ShoppingBag className="h-8 w-8" aria-hidden="true" />,
-    mode: 'commerce',
-    surface: 'Platform storefront + checkout',
-    title: 'Sell with deposit checkout',
-    description: 'Connect your inventory and it fills in: an all-purpose storefront for your store and your products, with deposit checkout built in. Full online payment stays an add-on for when you want it.',
-    subtext: 'Commerce mode — the deposit-commerce surface of the triad.',
-    gradient: 'from-teal-500 to-cyan-600',
-    badge: 'Storefront',
-    priority: 1,
-    isPrimary: true,
-    price: tierPrice('presence'),
-    upgradeTrigger: 'Shoppers are reserving — now I want to take the full payment online.',
+    nextEvolution: 'Get Nearby',
   },
   {
     id: 'discovery',
@@ -59,9 +46,9 @@ const businessJourney = [
     surface: 'Third-party (Google)',
     title: 'Put your products on Google',
     description: 'Connect your inventory once and your catalog goes to Search, Shopping and Maps, so a searcher finds the product before they find a competitor.',
-    subtext: 'Nearby mode — products to Google, no hosted storefront.',
+    subtext: 'Get Nearby — products to Google, no hosted storefront.',
     gradient: 'from-blue-500 to-indigo-600',
-    badge: 'Nearby',
+    badge: 'Get Nearby',
     priority: 1,
     price: tierPrice('discovery'),
     upgradeTrigger: 'People are finding my products — now I want them to find my whole store.',
@@ -70,67 +57,44 @@ const businessJourney = [
     id: 'storefront',
     icon: <Store className="h-8 w-8" aria-hidden="true" />,
     mode: 'platform',
-    surface: 'Platform in-house marketplace',
-    title: 'Showcase your full catalog',
-    description: 'A branded, browsable storefront inside the marketplace — connect your inventory and shoppers can browse the whole catalog, inquire and contact you.',
-    subtext: 'Platform mode — hosted catalog, no Google feed, no checkout.',
+    surface: 'Platform storefront + reviews',
+    title: 'Showcase your catalog, manage Google reviews',
+    description: 'A branded, browsable storefront on your subdomain — connect your inventory and shoppers can browse the whole catalog — plus Google review monitoring and AI-drafted responses.',
+    subtext: 'Get Seen — hosted catalog and Google reviews, no checkout.',
     gradient: 'from-indigo-500 to-purple-600',
-    badge: 'Storefront+',
+    badge: 'Get Seen',
     priority: 1,
+    isPrimary: true,
     price: tierPrice('storefront'),
     upgradeTrigger: 'Shoppers are browsing — now I want them to commit to buying.',
   },
   {
-    id: 'commitment',
-    icon: <Handshake className="h-8 w-8" aria-hidden="true" />,
-    title: 'Capture Intent & Drive Foot Traffic',
-    description: 'Deposit-based reservations turn browsers into people who show up at your counter.',
-    subtext: 'Commitment commerce for physical retailers. Transaction closes in-store via Clover POS.',
-    gradient: 'from-purple-500 to-pink-600',
-    badge: 'Commitment',
-    priority: 2,
-    price: tierPrice('commitment'),
-    upgradeTrigger: 'Shoppers reserve and show up — now I want to close the full sale online.',
-    nextEvolution: 'E-commerce',
-  },
-  {
-    id: 'ecommerce',
-    icon: <ShoppingCart className="h-8 w-8" aria-hidden="true" />,
-    title: 'Sell Online — Fully & Simply',
-    description: 'Full checkout, payment collection, pickup, and delivery in one flow.',
-    subtext: 'Full online sales for digital-first retailers. Built for retailers ready to sell online.',
-    gradient: 'from-pink-500 to-rose-600',
-    badge: 'E-commerce',
-    priority: 2,
-    price: tierPrice('ecommerce'),
-    upgradeTrigger: 'I\'m selling online successfully — now I want to add physical pickup options.',
-    nextEvolution: 'Omnichannel',
-  },
-  {
     id: 'omnichannel',
     icon: <Globe className="h-8 w-8" aria-hidden="true" />,
-    title: 'Physical + Online — Unified Commerce',
-    description: 'Shoppers choose: pay in full for delivery OR deposit & pick up in store.',
-    subtext: 'Unified commerce for retailers with both physical and online presence.',
+    mode: 'commerce',
+    surface: 'Storefront + checkout',
+    title: 'Sell with deposit checkout and pickup',
+    description: 'Shoppers choose: pay a deposit and pick up in store, or pay in full — on your own custom domain.',
+    subtext: 'Get Sales — the full checkout surface: deposit, full payment, BOPIS.',
     gradient: 'from-rose-500 to-orange-600',
-    badge: 'Omnichannel',
-    priority: 2,
+    badge: 'Get Sales',
+    priority: 1,
     price: tierPrice('omnichannel'),
-    upgradeTrigger: 'I have a physical store AND online sales — I want to offer every way to buy.',
-    nextEvolution: 'Enterprise',
+    upgradeTrigger: 'Shoppers are buying — now I want the same setup across locations.',
   },
   {
-    id: 'enterprise',
+    id: 'professional',
     icon: <Building2 className="h-8 w-8" aria-hidden="true" />,
-    title: 'Complete Business Solution',
-    description: 'Multi-location tools, centralized inventory, custom contracts, and white-label options.',
-    subtext: 'For chains, franchises, and regional retailers with advanced needs.',
+    mode: 'scale',
+    surface: 'Multi-location',
+    title: 'Many locations, one org',
+    description: 'An organization baseline with consolidated analytics and brand control — add locations at your package rate instead of starting over.',
+    subtext: 'Get Scale — multi-location without copying work.',
     gradient: 'from-orange-500 to-amber-600',
-    badge: 'Enterprise',
-    priority: 2,
-    price: tierPrice('enterprise'),
-    upgradeTrigger: 'Growth, scale, and advanced business needs.',
-    nextEvolution: 'Ultimate Scale',
+    badge: 'Get Scale',
+    priority: 1,
+    price: tierPrice('professional'),
+    upgradeTrigger: 'My locations run on the same playbook — now I want to manage them as one.',
   },
 ];
 
@@ -277,10 +241,12 @@ function HybridMode({ stages, prefersReducedMotion, className }: any) {
         {/* Free gateway — the step before any tier */}
         <GatewayStrip stage={gateway} />
 
-        {/* Entry Presence triad — three peer modes, not a ladder */}
+        {/* Published package row — the four subscription rungs */}
         <TriadSection stages={triad} />
 
-        {/* Growth ladder above the triad */}
+        {/* Growth ladder above the packages — empty while org/enterprise
+            stay unpublished ("Talk to us"). */}
+        {growth.length > 0 && (
         <div className="mb-6 sm:mb-8">
           <h4 className="text-lg sm:text-xl font-bold text-neutral-900 mb-1 text-center">
             Grow into commerce and scale
@@ -320,6 +286,7 @@ function HybridMode({ stages, prefersReducedMotion, className }: any) {
             </div>
           </div>
         </div>
+        )}
 
         <CTAButton />
       </div>
@@ -340,7 +307,7 @@ function TabsMode({ stages, className }: any) {
           <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-neutral-900 mb-2">
             Explore Your Growth Path
           </h3>
-          <p className="text-sm sm:text-base text-neutral-600">Click each tier to see the business model it unlocks — all three presence surfaces start with connecting your inventory</p>
+          <p className="text-sm sm:text-base text-neutral-600">Click each package to see the business model it supports — every paid package starts with connecting your inventory</p>
         </div>
 
         {/* Free gateway — the step before any tier */}
@@ -399,6 +366,7 @@ function GridMode({ stages, className }: any) {
 
         <TriadSection stages={triad} />
 
+        {growth.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
           {growth.map((stage: any, index: number) => (
             <motion.div
@@ -411,6 +379,7 @@ function GridMode({ stages, className }: any) {
             </motion.div>
           ))}
         </div>
+        )}
 
         <CTAButton />
       </div>
@@ -548,10 +517,11 @@ function FeatureCard({ feature }: any) {
 }
 
 /**
- * The Entry Presence triad — three peer modes, rendered as a picker rather
- * than a ladder. Copy mirrors the claim-upgrade options payload
+ * The published package row — the four subscription rungs rendered as a
+ * picker (merchant-communication pivot: the Entry Presence triad was
+ * retired). Copy mirrors the claim-upgrade options payload
  * (`ENTRY_PRESENCE_MODES` in DirectoryPresenceUpgradeOptionsService): mode
- * surface, tagline, and which mode is primary.
+ * surface, tagline, and which package is primary.
  */
 function TriadSection({ stages }: { stages: any[] }) {
   if (!stages.length) return null;
@@ -560,16 +530,16 @@ function TriadSection({ stages }: { stages: any[] }) {
     <div className="mb-8">
       <div className="text-center mb-4 sm:mb-6">
         <h4 className="text-lg sm:text-xl md:text-2xl font-bold text-neutral-900 mb-2">
-          Pick the surface that fits
+          Pick the package that fits
         </h4>
         <p className="text-sm sm:text-base text-neutral-600 max-w-2xl mx-auto">
-          <span className="font-semibold text-neutral-900">All three start with connecting your
+          <span className="font-semibold text-neutral-900">Every paid package starts with connecting your
           inventory.</span>{' '}
           Choose where your customers already look — the rest is a step up from here, not a
           replacement.
         </p>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         {stages.map((stage: any) => (
           <TriadCard key={stage.id} feature={stage} />
         ))}

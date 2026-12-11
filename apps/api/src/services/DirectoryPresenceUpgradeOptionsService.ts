@@ -15,15 +15,18 @@
 import { prisma } from '../prisma';
 
 /**
- * V3.1 Entry Presence mode metadata.
- * When a gateway tenant asks for upgrade options, these three peer modes
- * are returned with surface labels so the frontend can render a mode picker
- * instead of a linear tier ladder.
+ * V3.1 → merchant-pivot package metadata.
+ * When a gateway tenant asks for upgrade options, these are the published
+ * subscription rungs (merchant-communication pivot D1) returned with
+ * surface labels so the frontend renders the same packages as marketing.
+ * "Get Established" is intentionally absent — it is a BSaaS design grant on
+ * the free tier, not a subscription_tiers_list row (D5).
  */
 const ENTRY_PRESENCE_MODES: Record<string, { mode: string; surface: string; tagline: string; primary: boolean }> = {
-  presence:   { mode: 'commerce', surface: 'Platform storefront + checkout',   tagline: 'Sell with deposit checkout',    primary: true  },
-  discovery:  { mode: 'google',   surface: 'Third-party (Google)',             tagline: 'Put your products on Google', primary: false },
-  storefront: { mode: 'platform', surface: 'Platform in-house marketplace',    tagline: 'Showcase your full catalog',  primary: false },
+  discovery:    { mode: 'google',   surface: 'Third-party (Google)',          tagline: 'Put your products on Google',                        primary: false },
+  storefront:   { mode: 'platform', surface: 'Platform storefront + reviews', tagline: 'Showcase your catalog, manage Google reviews',       primary: true  },
+  omnichannel:  { mode: 'commerce', surface: 'Storefront + checkout',         tagline: 'Sell with deposit checkout and pickup',              primary: false },
+  professional: { mode: 'scale',    surface: 'Multi-location',                tagline: 'Many locations, one org',                            primary: false },
 };
 
 /**
@@ -82,10 +85,10 @@ export interface UpgradeOptionsPayload {
 /**
  * Build the upgrade-options payload for a tenant.
  *
- * Gateway tenants (directory_presence) get the Entry Presence triad
- * (presence / discovery / storefront) with mode metadata; everyone else
- * gets the flat sort_order ladder. Never throws — returns an empty
- * payload when the tenant or its tier row is missing.
+ * Gateway tenants (directory_presence) get the published package rungs
+ * (discovery / storefront / omnichannel / professional) with mode
+ * metadata; everyone else gets the flat sort_order ladder. Never throws —
+ * returns an empty payload when the tenant or its tier row is missing.
  */
 export async function buildTenantUpgradeOptions(tenantId: string): Promise<UpgradeOptionsPayload> {
   const empty: UpgradeOptionsPayload = { currentTier: null, isGatewayUpgrade: false, upgradeOptions: [], solutions: [] };
@@ -118,17 +121,18 @@ export async function buildTenantUpgradeOptions(tenantId: string): Promise<Upgra
   const currentFeatureKeys = new Set(currentFeatures.map((f) => f.feature_key));
 
   // V3.1: Gateway special-case — when the current tier is directory_presence,
-  // return the Entry Presence triad as peer visibility modes with mode
-  // labels, not a flat sort_order ladder.
+  // return the published package rungs with mode labels, not a flat
+  // sort_order ladder (merchant-communication pivot: the Entry Presence
+  // triad was retired — presence/commitment/ecommerce demoted).
   const isGateway = currentTierKey === 'directory_presence';
 
   let upgradeTiers;
   if (isGateway) {
-    // Gateway: return exactly the three Entry Presence modes
+    // Gateway: return exactly the four published package rungs
     upgradeTiers = await prisma.subscription_tiers_list.findMany({
       where: {
         is_active: true,
-        tier_key: { in: ['presence', 'discovery', 'storefront'] },
+        tier_key: { in: ['discovery', 'storefront', 'omnichannel', 'professional'] },
       },
       orderBy: { sort_order: 'asc' },
       select: {

@@ -189,7 +189,7 @@ export default function DirectoryEnrichmentClient() {
             </Text>
             <Alert color="blue" variant="light" icon={<IconSparkles size={16} />} w="100%">
               Would you like to claim this listing to get a dashboard where you can manage
-              everything in one place? Claiming gives you full control and unlocks upgrade options.
+              everything in one place? Claiming gives you full control and opens upgrade options.
             </Alert>
             <Group>
               <Button component={Link} href={`/place/${context?.slug}`} leftSection={<IconCheck size={16} />}>

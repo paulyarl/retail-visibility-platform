@@ -37,16 +37,16 @@ Scale            professional | organization | enterprise
 <!-- BEGIN tier-contract:tier-order-table -->
 | # | Key | Display | Price/mo | Layer | Class |
 |---|-----|---------|----------|-------|-------|
-| 0 | `directory_presence` | Directory Presence | $0 | Gateway | active |
+| 0 | `directory_presence` | Get Found | $0 | Gateway | active |
 | 1 | `google_only` | Google-Only | — | — | inactive legacy |
-| 2 | `presence` | Storefront | $29 | Entry Presence | active |
+| 2 | `presence` | Storefront | $29 | — | inactive legacy |
 | 3 | `starter` | Starter | — | — | inactive legacy |
-| 4 | `discovery` | Nearby | $29 | Entry Presence | active |
-| 5 | `storefront` | Storefront+ | $59 | Entry Presence | active |
-| 6 | `commitment` | Commitment | $79 | Commerce | active |
-| 7 | `ecommerce` | E-commerce | $99 | Commerce | active |
-| 8 | `omnichannel` | Omnichannel | $149 | Commerce | active |
-| 9 | `professional` | Professional | $199 | Scale | active |
+| 4 | `discovery` | Get Nearby | $29 | Entry Presence | active |
+| 5 | `storefront` | Get Seen | $49 | Entry Presence | active |
+| 6 | `commitment` | Commitment | $79 | — | inactive legacy |
+| 7 | `ecommerce` | E-commerce | $99 | — | inactive legacy |
+| 8 | `omnichannel` | Get Sales | $149 | Commerce | active |
+| 9 | `professional` | Get Scale | $199 | Scale | active |
 | 10 | `organization` | Organization | $499 | Scale | active |
 | 11 | `enterprise` | Enterprise | $499 | Scale | active |
 | 12 | `chain_starter` | Chain Starter | — | — | inactive legacy |

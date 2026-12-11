@@ -266,3 +266,48 @@ Claim source: positioning (thesis), not a product claim. Evidence artifact: none
 Supplemental detail allowed in a second clause only: "with your Google Business
 Profile and local SEO kept in sync" — per spec rule that Google is one distribution
 surface, not the destination.
+
+---
+
+## 14. Merchant-communication pivot — package vocabulary + lifecycle inventory
+
+**Date:** 2026-12-17
+**Spec:** `docs/MERCHANT_COMMUNICATION_PIVOT_EXECUTION_PLAN.md` (D7 hybrid governance — banned phrases + definitions bind immediately via `apps/web/src/lib/copy/banned-phrases.test.ts`; this matrix remains the per-row approval gate for all marketing copy)
+
+### 14.1 Package vocabulary (binding now — enforced by code maps, not prose)
+
+| Slot | Value | Source |
+|---|---|---|
+| Package names | Get Found / Get Established / Get Nearby / Get Seen / Get Sales / Get Scale | `TIER_DISPLAY_NAMES` (synced from `shared/tier-contract.json`); card copy in `PUBLIC_PACKAGES` |
+| Free package phrasing | "Free. No cost, always." | D7 vocabulary rule — never "free forever" or "free trial" for the package |
+| Trial mechanism phrasing | "14-day trial" / "14-day trial of any paid package" | D8 — never "free trial" adjacent to the free package |
+| Add-on names | Launch Pack ($299 one-time) / Managed+ ($99/mo) / Get Established ($249 one-time, $99/yr Site Care) / custom domain ($10/mo) | `ADDON_PRICING` in `public-pricing.ts`; `bsaas_catalog` rows (migration 395) |
+| Sales-assisted path | "Talk to us" → `/contact` | organization/enterprise unpublished (locked decision) |
+
+### 14.2 Lifecycle / transactional copy inventory (claim-consistency check)
+
+Every surface a merchant touches that isn't a marketing page — these must speak the new vocabulary or they contradict it. Status after Phase 0 fixes:
+
+| Surface | File | Status |
+|---|---|---|
+| Claim-welcome email | `DirectoryClaimEmailService.ts` | subject/body ok; **VERIFY** "printable flyer + storefront QR — free for your first year" (dp bag has `directory_entry_qr_*` but no `flyer_*`/`storefront_qr_*` keys — is the offer real on Get Found?) |
+| Claim-denied email | `DirectoryClaimEmailService.ts` | ok — no tier claims |
+| Invoice plan name | `InvoiceEmailService.ts` | **FIXED** — was raw key (`Directory_presence`); now `tierDisplayName()` via `TIER_LIMITS` |
+| Trial-expiration email | — | **does not exist** — flagged: the D8 trial→Get Found transition has no email touchpoint; Phase 1/2 must add one that says "your page stays live on Get Found — no cost, always" |
+| Dashboard upgrade nudge | `WhatYouCanDo.tsx` | **FIXED** — was selling demoted `presence` ($29) + stale claims (500/5,000 SKUs, "unlimited"); now sells Get Seen ($49, 200 slots) + "Talk to Us" for org |
+| Inquiry shadow tiers | `TenantInquiryEmailService.ts` | **FIXED** — `TENANT_SHADOW_TIERS` default now `directory_presence,google_only,discovery` (was `free,presence,discovery` — `presence` demoted, `free` never a key) |
+| Signup wizard | `SurfacePicker`/`SeedMatchCard`/`TierRecap` | remapped in 0.6; copy rows still pending Phase 2 pass |
+| Upgrade prompts (`TierUpgradeCard`, `TierGate`, `TenantLimitBadge`) | components/{dashboard,tier} | names/prices resolve via maps — verify no stale claim text in Phase 2 row pass |
+| Platform onboarding emails (lead intake, intake portal) | `LeadIntakeEmailService`, `PlatformIntakeEmailService` | VERIFY — operator-facing mostly; check merchant-visible lines |
+
+### 14.3 Copy rows pending (Phase 1/2 drafts must pass through here)
+
+| Slot | Proposed | Claim source | Approver |
+|---|---|---|---|
+| `/features` PackageSelector taglines | per-card `tagline` in `PUBLIC_PACKAGES` — drafted from package promise; each claim must trace to a capability key | capability bag | operator |
+| Reputation claims anywhere | **GBP-scoped only**: "Google review monitoring + AI-drafted responses" (`gbp_directory_reviews`, `gbp_ai_response`). Requests/sentiment/benchmarking/multi-platform = roadmap or Launch Pack/Managed+ *service labor* — never entitlement copy | capability audit (gap sweep #2) | legal |
+| Profile-claiming breadth | GBP is the only integrated platform; FB/Yelp/Apple/Bing framed as guided/service work, not automation | gap sweep #3 | legal |
+| Deposit/commission language | "no commission on in-store sales" (verified true — `platform_fee_percentage` is 0.00); never "no fees"; if fee policy changes, the approved claim set must be re-verified | DB census | legal |
+| "85%+ completion rate" and similar stats | cite-or-strip per precedent; no source today | gap sweep #5 | measurement |
+| Founding Merchant proof strip | real rows only; `incentive_disclosed`/`founding_merchant` badge + footnote "Founding Merchants received complimentary setup" | D6 | legal |
+| SWIS references | SWIS = **See What's In Store** (the program); "In-Stock Nearby" is the consumer surface | §16.3 correction | operator |

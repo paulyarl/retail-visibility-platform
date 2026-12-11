@@ -1,0 +1,1 @@
+- [Spec Cycle Pattern: Vision → Gap Sweep → Patched Plan](project_spec_cycle_pattern.md) — Three-stage spec development pattern proven on Merchant Communication pivot

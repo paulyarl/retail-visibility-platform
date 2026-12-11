@@ -42,13 +42,14 @@ export const ONBOARDING_LANES: Record<string, OnboardingLaneDef> = {
   },
 
   /**
-   * Directory claim: owner claims their seed → opts into a triad mode on the
+   * Directory claim: owner claims their seed → opts into a package on the
    * claim-success screen → wizard (account creation) → onboarding → lands on
-   * the subscription upgrade surface carrying the mode they picked, where the
-   * live upgrade options take over.
+   * the subscription upgrade surface carrying the package they picked, where
+   * the live upgrade options take over. The preselect is Get Seen — the
+   * recommended package (pivot D1; `presence` is demoted).
    */
   directory_claim: {
-    tier: 'presence',
+    tier: 'storefront',
     exit: (tenantId) => `/t/${tenantId}/settings/subscription/upgrade?src=claim_wizard`,
   },
 };

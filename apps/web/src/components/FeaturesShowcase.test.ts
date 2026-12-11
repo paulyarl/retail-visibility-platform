@@ -9,13 +9,15 @@ const render = (mode: ShowcaseMode) =>
 
 const MODES: ShowcaseMode[] = ['hybrid', 'tabs', 'grid', 'slider'];
 
-// The Entry Presence triad, in claim-upgrade order (presence → discovery →
-// storefront), with the surface labels DirectoryPresenceUpgradeOptionsService
-// returns in ENTRY_PRESENCE_MODES.
-const TRIAD = [
-  { id: 'presence', surface: 'Platform storefront + checkout' },
+// The published package ladder, in claim-upgrade order, with the surface
+// labels DirectoryPresenceUpgradeOptionsService returns in
+// ENTRY_PRESENCE_MODES (merchant-communication pivot — the Entry Presence
+// triad was retired; presence/commitment/ecommerce demoted).
+const PACKAGES = [
   { id: 'discovery', surface: 'Third-party (Google)' },
-  { id: 'storefront', surface: 'Platform in-house marketplace' },
+  { id: 'storefront', surface: 'Platform storefront + reviews' },
+  { id: 'omnichannel', surface: 'Storefront + checkout' },
+  { id: 'professional', surface: 'Multi-location' },
 ];
 
 describe('FeaturesShowcase', () => {
@@ -29,51 +31,57 @@ describe('FeaturesShowcase', () => {
   it.each(MODES)('never starts the ladder at a paid rung in %s mode', (mode) => {
     const html = render(mode);
     const gateway = html.indexOf('Claim your free listing');
-    const firstPaid = html.indexOf(`$${TIER_PRICING.presence}/mo`);
+    const firstPaid = html.indexOf(`$${TIER_PRICING.discovery}/mo`);
     expect(gateway).toBeGreaterThan(-1);
     expect(firstPaid).toBeGreaterThan(gateway);
   });
 
-  it.each(['hybrid', 'grid'] as ShowcaseMode[])('renders the triad as a mode picker in %s mode', (mode) => {
+  it.each(['hybrid', 'grid'] as ShowcaseMode[])('renders the package row as a picker in %s mode', (mode) => {
     const html = render(mode);
-    expect(html).toContain('Pick the surface that fits');
+    expect(html).toContain('Pick the package that fits');
     expect(html).toContain('Recommended');
     expect(html).toContain('Clover POS');
     expect(html).toContain('Google Shopping feed');
     expect(html).toContain('Add-ons that run on what you already have');
-    for (const { id, surface } of TRIAD) {
+    for (const { id, surface } of PACKAGES) {
       expect(html).toContain(surface);
       expect(html).toContain(`$${TIER_PRICING[id]}/mo`);
     }
   });
 
-  it('renders one card per growth tier and no triad members among them', () => {
+  it('renders one card per package and no growth-ladder cards while org/enterprise stay unpublished', () => {
     const html = render('grid');
     // GridFeatureCard emits a "Mindset Shift" block per growth tier; the
-    // triad renders as TriadCard ("Retailer Growth Mindset") instead.
-    expect(html.match(/Mindset Shift/g)).toHaveLength(4);
-    expect(html.match(/Retailer Growth Mindset/g)).toHaveLength(3);
+    // packages render as TriadCard ("Retailer Growth Mindset") instead.
+    expect(html.match(/Mindset Shift/g) ?? []).toHaveLength(0);
+    expect(html.match(/Retailer Growth Mindset/g)).toHaveLength(4);
   });
 
   it('reads prices from TIER_PRICING rather than hardcoded strings', () => {
     const html = render('grid');
     for (const id of [
-      'presence',
       'discovery',
       'storefront',
-      'commitment',
-      'ecommerce',
       'omnichannel',
-      'enterprise',
+      'professional',
     ]) {
       expect(html).toContain(`$${TIER_PRICING[id]}/mo`);
     }
   });
 
-  it('uses the canonical tier names, not the retired marketing labels', () => {
+  it('never sells a demoted or unpublished tier', () => {
+    const html = render('grid');
+    for (const retired of ['Storefront+', 'Commitment', 'E-commerce', 'Enterprise', 'Omnichannel']) {
+      expect(html).not.toContain(retired);
+    }
+  });
+
+  it('uses the canonical package names, not the retired marketing labels', () => {
     const html = render('hybrid');
-    expect(html).toContain('Storefront+');
-    expect(html).toContain('Nearby');
+    expect(html).toContain('Get Seen');
+    expect(html).toContain('Get Nearby');
+    expect(html).toContain('Get Sales');
+    expect(html).toContain('Get Scale');
     expect(html).not.toContain('DISCOVERY');
   });
 

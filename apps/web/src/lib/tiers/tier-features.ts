@@ -233,15 +233,15 @@ export const FEATURE_TIER_MAP: Record<string, string> = {
 // NOTE: 'trial' is not a tier - it's a subscription status (trial, active, past_due, canceled)
 export const TIER_DISPLAY_NAMES: Record<string, string> = {
   google_only: 'Google-Only',
-  directory_presence: 'Directory Presence',
+  directory_presence: 'Get Found',
   presence: 'Storefront',
   starter: 'Starter',
-  discovery: 'Nearby',
-  storefront: 'Storefront+',
+  discovery: 'Get Nearby',
+  storefront: 'Get Seen',
   commitment: 'Commitment',
   ecommerce: 'E-commerce',
-  omnichannel: 'Omnichannel',
-  professional: 'Professional',
+  omnichannel: 'Get Sales',
+  professional: 'Get Scale',
   enterprise: 'Enterprise',
   organization: 'Organization',
   chain_starter: 'Chain Starter',
@@ -386,7 +386,7 @@ export const TIER_PRICING: Record<string, number> = {
   directory_presence: 0,
   presence: 29,
   discovery: 29,
-  storefront: 59,
+  storefront: 49,
   commitment: 79,  // V2 pricing
   ecommerce: 99,   // V2 new tier
   omnichannel: 149, // V2 new tier

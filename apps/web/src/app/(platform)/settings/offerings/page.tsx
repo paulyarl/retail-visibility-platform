@@ -942,7 +942,7 @@ export default function OfferingsPage() {
               <div className="text-3xl mb-3">📱</div>
               <h3 className="font-semibold text-neutral-900 mb-2">QR Code Marketing</h3>
               <p className="text-sm text-neutral-600">
-                Generate high-resolution QR codes for in-store marketing. Print on flyers, business cards, and store windows. Bridge print to digital seamlessly!
+                Generate high-resolution QR codes for in-store marketing. Print on flyers, business cards, and store windows. Bridge print to digital in one scan!
               </p>
             </Card>
 
@@ -994,7 +994,7 @@ export default function OfferingsPage() {
                 <div className="text-3xl mb-2">⬆️</div>
                 <h3 className="font-semibold text-neutral-900 mb-2">Upgrade Anytime</h3>
                 <p className="text-sm text-neutral-600">
-                  Need more SKUs or features? Upgrade instantly to unlock more capabilities. No contracts, no hassle.
+                  Need more SKUs or features? Upgrade instantly to get more capabilities. No contracts, no hassle.
                 </p>
               </div>
               
