@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1200" viewBox="0 0 960 600" fill="none">
+<title>Reputation hero illustration — Google review cards, drafted replies, and a star badge</title>
+<g stroke="#171717" opacity="0.18" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="920" cy="116" r="22"/><path transform="translate(920 116)" d="m0-9 2.7 7 7.4.4-5.7 4.8 1.9 7.2-6.3-4.1-6.3 4.1 1.9-7.2-5.7-4.8 7.4-.4z"/>
+<rect x="640" y="150" width="320" height="96"/>
+<g transform="translate(656 166)"><path d="m0-6 1.8 4.6 4.9.3-3.7 3.1 1.2 4.7-4.2-2.7-4.2 2.7 1.2-4.7-3.7-3.1 4.9-.3z"/><path transform="translate(15 0)" d="m0-6 1.8 4.6 4.9.3-3.7 3.1 1.2 4.7-4.2-2.7-4.2 2.7 1.2-4.7-3.7-3.1 4.9-.3z"/><path transform="translate(30 0)" d="m0-6 1.8 4.6 4.9.3-3.7 3.1 1.2 4.7-4.2-2.7-4.2 2.7 1.2-4.7-3.7-3.1 4.9-.3z"/><path transform="translate(45 0)" d="m0-6 1.8 4.6 4.9.3-3.7 3.1 1.2 4.7-4.2-2.7-4.2 2.7 1.2-4.7-3.7-3.1 4.9-.3z"/><path transform="translate(60 0)" d="m0-6 1.8 4.6 4.9.3-3.7 3.1 1.2 4.7-4.2-2.7-4.2 2.7 1.2-4.7-3.7-3.1 4.9-.3z"/></g>
+<path d="M656 192h210 M656 204h170 M656 216h120 M656 228h140"/>
+<rect x="664" y="270" width="296" height="96"/>
+<g transform="translate(680 286)"><path d="m0-6 1.8 4.6 4.9.3-3.7 3.1 1.2 4.7-4.2-2.7-4.2 2.7 1.2-4.7-3.7-3.1 4.9-.3z"/><path transform="translate(15 0)" d="m0-6 1.8 4.6 4.9.3-3.7 3.1 1.2 4.7-4.2-2.7-4.2 2.7 1.2-4.7-3.7-3.1 4.9-.3z"/><path transform="translate(30 0)" d="m0-6 1.8 4.6 4.9.3-3.7 3.1 1.2 4.7-4.2-2.7-4.2 2.7 1.2-4.7-3.7-3.1 4.9-.3z"/><path transform="translate(45 0)" d="m0-6 1.8 4.6 4.9.3-3.7 3.1 1.2 4.7-4.2-2.7-4.2 2.7 1.2-4.7-3.7-3.1 4.9-.3z"/><circle transform="translate(60 0)" r="5"/></g>
+<path d="M680 312h200 M680 324h160 M680 336h110 M680 348h135"/>
+<path d="M688 386l-20 30h32z"/>
+<rect x="680" y="416" width="280" height="110"/>
+<path d="M696 438h190 M696 450h160 M696 462h120 M696 474h145"/>
+<path d="M696 500h84 M852 500h60 M804 500l24-14"/>
+<circle cx="928" cy="471" r="14"/><path d="m921 471 5 5 9-10"/>
+<path d="M656 256v34 M672 256v22 M948 256v34"/>
+</g>
+</svg>

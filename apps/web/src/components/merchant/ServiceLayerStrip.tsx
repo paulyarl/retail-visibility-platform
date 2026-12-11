@@ -80,7 +80,7 @@ const LAYERS = [
     layer: 'Reputation',
     does: 'Google review management with AI-drafted responses',
     at: 'Get Seen (add-on) · Get Scale',
-    href: '/features#pricing',
+    href: '/features/reputation',
     detail: 'We monitor your Google reviews and draft responses for you, so you reply in seconds rather than after close.',
     accent: {
       chipIdle: 'bg-amber-50 text-amber-700',
