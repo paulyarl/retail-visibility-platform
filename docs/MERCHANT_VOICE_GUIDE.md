@@ -35,7 +35,7 @@ Before tone, understand the reader.
 | Dimension | Setting | In practice |
 |-----------|---------|-------------|
 | **Formality** | Professional, not stiff | "We'll help you claim your Google listing" — not "We facilitate the claiming process for your Google Business Profile" |
-| **Warmth** | Warm, not chummy | "Get Found puts your business on Google Maps — free, no card required" — not "Hey there! Ready to get discovered? 🎉" |
+| **Warmth** | Warm, not chummy | "Get Found puts your business on the map — free, no card required" — not "Hey there! Ready to get discovered? 🎉" |
 | **Directness** | High | "5 product slots on Get Found" — not "Unlock your product potential with our Found tier" |
 | **Authority** | Quiet confidence | The ladder speaks: Found → Nearby → Seen → Sales → Scale. No need to oversell. |
 | **Helpfulness** | Action-oriented | Every sentence answers "what do I do next?" or "what does this do for me?" |
@@ -53,11 +53,11 @@ Before tone, understand the reader.
 | $29 tier | **Get Nearby** | What it does: nearby shoppers find you |
 | $49 tier | **Get Seen** | What it adds: a designed storefront |
 | $149 tier | **Get Sales** | What it enables: take money online |
-| $199 tier | **Get Scale** | What it unlocks: multi-location |
+| $199 tier | **Get Scale** | What you get: multi-location |
 | One-time storefront | **Get Established** | Set up once, own it |
 | Google Business Profile | **Google listing** or **Google Maps listing** | What merchants call it |
 | Product catalog | **Your products** / **Your inventory** | Their mental model |
-| POS integration | **Works with your register** / **Connects to [Clover/Square/Toast]** | Concrete |
+| POS integration | **Works with your register** / **Connects to [Clover/Square/NRS]** | Concrete |
 | Online orders | **Take orders online** / **Deposits & payments** | Outcome, not feature |
 | Multi-location | **Multiple locations** / **Each additional location** | Plain |
 | Custom domain | **Your own domain** (e.g., `yourshop.com`) | Tangible |
@@ -122,7 +122,7 @@ Before tone, understand the reader.
 ## 6. Surface-Specific Guidance
 
 ### Marketing Pages (`/features`, `/why-visibleshelf`, homepage)
-- **Headlines:** Outcome + proof. "Get found on Google Maps — free." Not "Discover the power of local visibility."
+- **Headlines:** Outcome + proof. "Get found nearby — free." Not "Discover the power of local visibility."
 - **Bullets:** Capability → merchant benefit. "Google review monitoring + AI-drafted responses → never miss a review, reply in seconds."
 - **CTAs:** Action + low friction. "Start free — no card" / "Try Get Seen for 14 days"
 - **Proof:** Real merchants only. Name, business, photo, specific outcome. Disclosure on incentivized testimonials.
@@ -161,11 +161,11 @@ Each rung has a **one-liner** (headline), **three bullets** (what you get), and 
 
 | Package | One-Liner | 3 Bullets | Upgrade Hook |
 |---------|-----------|-----------|--------------|
-| **Get Found** | Free. Your business on Google Maps. | • Claim & verify your Google listing<br>• 5 product slots<br>• Basic hours & contact info | "Need more products or a storefront? Get Nearby — $29/mo." |
-| **Get Nearby** | Get found by nearby shoppers on Google. | • Everything in Get Found<br>• Unlimited products<br>• Google review monitoring + AI-drafted responses | "Want a designed storefront? Get Seen — $49/mo." |
-| **Get Seen** | A designed storefront that shows your work. | • Everything in Get Nearby<br>• Editorial & immersive layouts, gallery, hours<br>• Your Visible Shelf address (`you.visibleshelf.com`) | "Ready to take orders online? Get Sales — $149/mo." |
-| **Get Sales** | Take deposits & payments — online & in-store. | • Everything in Get Seen<br>• Deposits, full payments, QR ordering<br>• Works with your register (Clover, Square, Toast, more)<br>• Your own domain included | "Multiple locations? Get Scale — $199/mo + per-location." |
-| **Get Scale** | Run every location from one dashboard. | • Everything in Get Sales<br>• Multi-location inventory, orders, staff<br>• Per-location pricing: $29/$49/$149 each<br>• 10+ locations → custom plan | "Talk to us — we'll build a custom plan." |
+| **Get Found** | Free. Your business, listed. | • Claim & verify your listing<br>• 5 product slots<br>• Basic hours & contact info | "Need more products or a storefront? Get Nearby — $29/mo." |
+| **Get Nearby** | Get found by nearby shoppers on Google. | • Everything in Get Found<br>• 75 product slots<br>• Your products synced to Google | "Want a designed storefront? Get Seen — $49/mo." |
+| **Get Seen** | A designed storefront that shows your work. | • Everything in Get Nearby<br>• Designed layouts, gallery & hours<br>• Your Visible Shelf address (`you.visibleshelf.com`) | "Ready to take orders online? Get Sales — $149/mo." |
+| **Get Sales** | Take payments — online & in-store. | • Everything in Get Seen<br>• Full payments & QR ordering<br>• Works with your register (Clover, Square, NRS, more)<br>• Your own domain (+$10/mo) | "Multiple locations or the full toolset? Get Scale — $199/mo." |
+| **Get Scale** | Every tool, all included. | • Everything in Get Sales<br>• Your own domain included<br>• Google review management + AI-drafted responses<br>• Social posting & full design flexibility | "Multi-location or franchise? Talk to us — we'll build a custom plan." |
 | **Get Established** | One-time payment. A designed storefront, done. | • Editorial & immersive layouts, gallery, hours<br>• Your Visible Shelf address (`you.visibleshelf.com`)<br>• No catalog, no checkout, no subscription<br>• $99/yr Site Care keeps it current | "Need catalog & checkout later? Upgrade to Get Seen — $49/mo." |
 
 ---
@@ -205,6 +205,108 @@ Before merging copy changes, the author confirms:
 | `apps/web/src/lib/tiers/public-pricing.ts` | Single source: `PUBLIC_PRICING`, `PUBLIC_FEATURES`, `PUBLIC_PACKAGES` |
 | `src/lib/copy/banned-phrases.ts` | Enforced list + pattern test |
 | `MERCHANT_COMMUNICATION_PIVOT_EXECUTION_PLAN.md` | Historical context for current ladder (v2) |
+
+---
+
+## 11. Channel Adaptations
+
+The core voice (§3) holds everywhere. What changes per channel: **length, structure, visual pairing, and regulatory constraints**.
+
+### 11.1 Social Media (Organic)
+
+| Platform | Length | Structure | Visual Pairing | Voice Shift |
+|----------|--------|-----------|----------------|-------------|
+| **LinkedIn** | 150–300 chars | Hook → proof → CTA | Merchant photo + storefront screenshot | Slightly more professional; "merchant" not "you" |
+| **Instagram** | 125–200 chars (caption) | Visual-first; 1 insight + 1 action | Reel/carousel of merchant's store | Warm, visual; "Your storefront looks like this" |
+| **Facebook** | 200–400 chars | Community tone; question or tip | Local photo + map pin | Neighborly; "Shops on Main St are using..." |
+| **X / Threads** | ≤280 chars | One fact + link | None or single screenshot | Terse; "Get Found = free Google listing. No card." |
+| **TikTok / Reels** | 3–7 sec hook + 30–60 sec | Demo → outcome → "Link in bio" | Screen-recorded merchant flow | Show, don't tell. Zero marketing speak. |
+
+**Universal social rules:**
+- **Never** "We're excited to announce" — lead with what the merchant *gets*
+- **Tag the merchant** (with permission) — their name > our brand
+- **One CTA per post** — "Try Get Seen free" or "See how [Shop] set up their storefront"
+- **Hashtags:** 3–5 max, local + category (#independentretail #mainstreet #cloverpos)
+- **Comments:** Reply like support (§6) — peer expert, answer → context → next step
+
+### 11.2 Paid Social / Ads
+
+| Format | Headline | Primary Text | CTA |
+|--------|----------|--------------|-----|
+| **Static image** | "Free Google listing for your shop" | "Claim it in 5 min. No card. 5 products free forever." | "Get Found Free" |
+| **Carousel** | Card 1: "Get Found — Free"<br>Card 2: "Get Nearby — $29"<br>Card 3: "Get Seen — $49" | Each card: 1 outcome + 1 proof point | "Pick Your Package" |
+| **Video (15s)** | On-screen text: "Your shop on Google Maps" | VO: "Claim free. Add products. Get found." | "Start Free" |
+
+**Ad constraints:**
+- No "unlock," "seamless," "empower" — banned phrases apply to ads too
+- Price in creative = price on landing page (no "starting at")
+- Landing page must match ad promise exactly (message match)
+
+### 11.3 Email Marketing (Newsletters, Nurture, Announcements)
+
+| Type | Subject Line | Preview Text | Body Structure |
+|------|--------------|--------------|----------------|
+| **Weekly tip** | "One thing: [Specific tip]" | "Takes 2 min → more foot traffic" | Tip → why it works → 1-click action |
+| **Feature launch** | "New: [Merchant outcome]" | "[Package] merchants get this now" | What → who it's for → how to enable |
+| **Seasonal** | "Prepping for [Holiday/Season]?" | "Your storefront ready in 10 min" | Checklist → template link → upgrade nudge if gated |
+| **Re-engagement** | "Your storefront is waiting" | "Products saved. Pick up where you left off." | Direct login link → what's preserved → trial offer if eligible |
+
+**Email rules:**
+- **From name:** "Visible Shelf" (not "Team" or "Marketing")
+- **Reply-to:** monitored support address — merchants reply
+- **Unsubscribe:** one-click, honored instantly, no "sorry to see you go" theater
+- **Frequency:** ≤1/wk marketing; transactional separate (see §6)
+
+### 11.4 SMS / Push / In-App Notifications
+
+| Channel | Max Length | Template | Example |
+|---------|------------|----------|---------|
+| **SMS** | 160 chars | `[Action needed] [What] [Link]` | "Your Get Seen trial ends tomorrow. Upgrade to keep your storefront live: visib.ly/upgrade" |
+| **Push** | 90 chars | `[Package] [Event] → [Action]` | "Get Nearby: 3 new reviews → Reply in dashboard" |
+| **In-app banner** | 140 chars | `[Context] [Benefit] [CTA]` | "You're at 5/5 products. Get Seen adds 200 slots + storefront. $49/mo → Upgrade" |
+
+**Rules:**
+- **Opt-in only** — merchant chose this channel for this purpose
+- **Actionable** — every notification has a tap target that completes the task
+- **No marketing fluff** — "New blog post!" never qualifies
+- **Respect quiet hours** — 8pm–8am local (use `tenants.timezone`)
+
+### 11.5 Generated / AI-Assisted Communications
+
+**Scope:** Any merchant-facing text produced by LLM (support drafts, onboarding emails, review responses, social replies, chatbot).
+
+| Guardrail | Implementation |
+|-----------|----------------|
+| **Vocabulary lock** | Prompt includes §4 Use/Avoid tables as few-shot examples |
+| **Banned phrases** | Post-generation filter runs `banned-phrases.ts` patterns — reject + regenerate on hit |
+| **Price/limit accuracy** | Prompt injects current `PUBLIC_PRICING` + `PUBLIC_FEATURES` as context; generation validates against them |
+| **Merchant name / business** | Variable injection — never "valued customer" or "dear merchant" |
+| **Tone check** | Output scored on §3 dimensions (automated rubric) — <0.8 threshold = regenerate |
+| **Human review gate** | **All generated comms require human approval before send** — no auto-send |
+| **Disclosure** | AI-drafted review responses (Launch Pack/Managed+) carry: "Drafted with AI — reviewed by our team" |
+| **Fallback** | If generation fails validation 3× → template fallback (pre-approved human copy) |
+
+**Prompt template (reference for engineers):**
+```
+You are Visible Shelf writing to [merchant_name] at [business_name].
+Voice: Professional, warm, direct, humble. Merchant vocabulary only (§4).
+Package: [current_package]. Price: [current_price]. Limits: [current_limits].
+Task: [specific_task — e.g., "trial ending tomorrow email"].
+Constraints: ≤[char_limit] chars. One CTA: [specific_action]. No banned phrases.
+Context: [relevant_merchant_state — e.g., "5 products added, storefront published"].
+Output: Subject line + body. No preamble.
+```
+
+### 11.6 Partner / Co-Marketing (POS, Agency, Chamber of Commerce)
+
+| Scenario | Voice Adjustment |
+|----------|------------------|
+| **POS co-branded landing page** | Lead with "Works with [Clover/Square/Toast]" — their brand first, ours second |
+| **Agency partner portal** | More technical — "API," "webhook," "white-label" acceptable here only |
+| **Chamber / local org email** | Community tone — "Main Street shops in [City] get..." — local proof, local CTA |
+| **Joint webinar** | "How [Shop] increased foot traffic 23% with Google + storefront" — case study format |
+
+**Rule:** Partner surfaces may use *their* vocabulary for *their* concepts. We don't translate "POS" to "register" on a Clover page. But **our** product names, prices, and claims stay governed by this guide.
 
 ---
 
