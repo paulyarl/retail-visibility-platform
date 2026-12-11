@@ -10,6 +10,7 @@ import PublicFooter from '@/components/PublicFooter';
 import { useUTM } from '@/hooks/useUTM';
 import CapabilityComparisonMatrix from '@/components/subscription/CapabilityComparisonMatrix';
 import DecisionMatrixSection from '@/components/features/decision-matrix/DecisionMatrixSection';
+import type { PublicMatrix } from '@/components/features/decision-matrix/DecisionMatrixGrid';
 import PackageSelector from '@/components/merchant/PackageSelector';
 import AddOnsStrip from '@/components/merchant/AddOnsStrip';
 import ServiceLayerStrip from '@/components/merchant/ServiceLayerStrip';
@@ -30,7 +31,7 @@ function CheckMark({ className = '' }: { className?: string }) {
 
 
 
-export default function FeaturesPageClient() {
+export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicMatrix | null }) {
   const { withUTM } = useUTM();
   const [matrixOpen, setMatrixOpen] = useState(false);
 
@@ -252,7 +253,7 @@ export default function FeaturesPageClient() {
       </section>
 
       {/* Decision matrix — surface × buying-mode selector (Slice 6.6) */}
-      <DecisionMatrixSection />
+      <DecisionMatrixSection matrix={matrix} />
 
       {/* Capability layers → where each becomes part of the deal */}
       <section className="py-12 bg-white">

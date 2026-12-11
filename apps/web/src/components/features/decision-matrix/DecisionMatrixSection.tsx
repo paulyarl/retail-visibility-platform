@@ -1,33 +1,15 @@
 /**
- * DecisionMatrixSection — server wrapper for the public decision matrix
- * (Slice 6.6). Fetches /api/public/decision-matrix (published release or
- * contract-derived fallback) and renders the interactive grid. On fetch
- * failure the section renders nothing — pricing must never break.
+ * DecisionMatrixSection — shell for the public decision matrix (Slice 6.6).
+ * Receives the published/contract-fallback matrix snapshot fetched by the
+ * server page (this component must stay synchronous: it is imported into the
+ * client island, and an async component inside a client boundary never
+ * resolves — hydration stalls and every sibling motion element stays at
+ * opacity 0). Renders nothing on empty data — pricing must never break.
  */
 
 import DecisionMatrixGrid, { type PublicMatrix } from './DecisionMatrixGrid';
 
-async function getMatrix(): Promise<PublicMatrix | null> {
-  const base =
-    process.env.NEXT_PUBLIC_API_BASE_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    process.env.API_BASE_URL ||
-    process.env.API_URL;
-  if (!base) return null;
-  try {
-    const res = await fetch(`${base.replace(/\/+$/, '')}/api/public/decision-matrix`, {
-      next: { revalidate: 300 },
-    });
-    if (!res.ok) return null;
-    const body = await res.json();
-    return body?.matrix ?? null;
-  } catch {
-    return null;
-  }
-}
-
-export default async function DecisionMatrixSection() {
-  const matrix = await getMatrix();
+export default function DecisionMatrixSection({ matrix }: { matrix: PublicMatrix | null }) {
   if (!matrix || !matrix.surfaces?.length || !matrix.modes?.length) return null;
 
   return (
