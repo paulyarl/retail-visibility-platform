@@ -140,7 +140,7 @@ export function NarrativeSpineBand() {
       aria-labelledby="visibility-steps-title"
       className="border-y-2 border-neutral-900 bg-white"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
         {/* Visible heading + context: merchants landing mid-scroll need to
             know what this is and how it works before the steps start moving.
             (Guide §6: outcome first, say what happens next.) */}
