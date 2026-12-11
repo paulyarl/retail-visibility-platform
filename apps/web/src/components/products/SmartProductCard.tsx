@@ -202,32 +202,32 @@ const getStorefrontBadgeStyle = (typeId: string): string => {
   switch (typeId) {
     // Merchant-controlled types
     case 'store_selection':
-      return 'bg-amber-400 text-neutral-900 border-neutral-900';
+      return 'bg-amber-400 text-neutral-900';
     case 'new_arrival':
-      return 'bg-green-700 text-white border-neutral-900';
+      return 'bg-green-700 text-white';
     case 'seasonal':
-      return 'bg-orange-700 text-white border-neutral-900';
+      return 'bg-orange-700 text-white';
     case 'sale':
-      return 'bg-red-700 text-white border-neutral-900';
+      return 'bg-red-700 text-white';
     case 'staff_pick':
-      return 'bg-purple-700 text-white border-neutral-900';
+      return 'bg-purple-700 text-white';
     case 'clearance':
-      return 'bg-yellow-400 text-neutral-900 border-neutral-900';
+      return 'bg-yellow-400 text-neutral-900';
     case 'featured':
-      return 'bg-indigo-700 text-white border-neutral-900';
+      return 'bg-indigo-700 text-white';
       
     // Platform-controlled types (algorithmic)
     case 'trending':
-      return 'bg-pink-700 text-white border-neutral-900';
+      return 'bg-pink-700 text-white';
     case 'recommended':
-      return 'bg-teal-700 text-white border-neutral-900';
+      return 'bg-teal-700 text-white';
     case 'bestseller':
-      return 'bg-amber-400 text-neutral-900 border-neutral-900';
+      return 'bg-amber-400 text-neutral-900';
     case 'random_featured':
-      return 'bg-cyan-700 text-white border-neutral-900';
+      return 'bg-cyan-700 text-white';
       
     default:
-      return 'bg-blue-700 text-white border-neutral-900';
+      return 'bg-blue-700 text-white';
   }
 };
 

@@ -8,8 +8,8 @@ describe('LandingHero chrome ownership', () => {
     const html = renderToStaticMarkup(createElement(LandingHero, { businessCount: 61 }));
 
     expect(html).not.toContain('<nav');
-    expect(html).toContain('Make your products visible.');
-    expect(html).toContain('Find your page');
+    expect(html).toContain('Your shelf, made visible.');
+    expect(html).toContain('Claim your free listing');
     expect(html).toContain('See a live storefront');
     expect(html).toContain('How it works');
   });
