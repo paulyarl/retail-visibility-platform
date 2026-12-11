@@ -3503,13 +3503,25 @@ export class MarketingCampaignService extends BaseService {
         // shown → dead (review) and all pre-intake recovery stages → dead.
         // An invalid transition (e.g. already paid) throws here — the
         // operator should handle paid campaigns via refund + manual stage.
-        return await this.transitionStage({
+        const transitioned = await this.transitionStage({
           campaignId,
           toStage: 'dead',
           notes: verificationNote,
           triggerType: 'manual',
           changedBy,
         }, ctx);
+
+        // "Dead" is also the seed-silencing click: a confirmed-closed
+        // business must not keep a live directory seed publishing stale NAP
+        // to public shelf pages. Runs only on confirmed_closed — 'lost' /
+        // 'resolved_and_closed' campaigns keep their seeds.
+        const presenceRetirement = await this.retirePresenceForClosedCampaign(
+          campaignId, changedBy, ctx,
+        );
+
+        return transitioned && typeof transitioned === 'object'
+          ? { ...transitioned, presence_retirement: presenceRetirement }
+          : transitioned;
       }
 
       logger.info('Operating status verification recorded', ctx, { campaignId, outcome });
@@ -3518,6 +3530,96 @@ export class MarketingCampaignService extends BaseService {
       logger.error('Failed to record operating status verification', ctx, { error: (error as Error).message, campaignId, outcome });
       throw this.handleError(error, ctx);
     }
+  }
+
+  /**
+   * Retire the directory presence + queue rows tied to a campaign whose
+   * business is confirmed permanently closed. Invoked from
+   * verifyOperatingStatus(confirmed_closed) so the "dead" click is also the
+   * seed-silencing click.
+   *
+   * - Seeds linked via directory_seed_campaign_links on this campaign OR its
+   *   children (parent_campaign_id) are suppressed through
+   *   DirectoryPresenceSeedService.updateStatus — which also flips the
+   *   listing's is_published off. 'claimed' seeds are skipped and reported:
+   *   unpublishing a customer-owned listing is a support decision, not an
+   *   automated side effect.
+   * - Prospect-queue rows stamped processed_campaign_id = this campaign are
+   *   dismissed with reason 'unverified_closed' (idempotent).
+   */
+  private async retirePresenceForClosedCampaign(
+    campaignId: string,
+    changedBy: string | undefined,
+    ctx?: RequestCtx,
+  ): Promise<{
+    suppressedSeedIds: string[];
+    skippedClaimedSeedIds: string[];
+    dismissedQueueEntryIds: string[];
+    errors: string[];
+  }> {
+    const result = {
+      suppressedSeedIds: [] as string[],
+      skippedClaimedSeedIds: [] as string[],
+      dismissedQueueEntryIds: [] as string[],
+      errors: [] as string[],
+    };
+
+    const seedRows = await this.prisma.$queryRaw<{ id: string; status: string }[]>`
+      SELECT DISTINCT dps.id, dps.status
+      FROM directory_seed_campaign_links dscl
+      JOIN directory_presence_seeds dps ON dps.id = dscl.seed_id
+      WHERE dscl.campaign_id IN (
+        SELECT id FROM mkt_campaigns_list WHERE id = ${campaignId} OR parent_campaign_id = ${campaignId}
+      )
+    `;
+
+    if (seedRows.length > 0) {
+      const { default: directoryPresenceSeedService } = await import('./DirectoryPresenceSeedService.js');
+      for (const seed of seedRows) {
+        if (seed.status === 'claimed') {
+          result.skippedClaimedSeedIds.push(seed.id);
+          continue;
+        }
+        if (seed.status === 'suppressed') continue;
+        try {
+          await directoryPresenceSeedService.updateStatus(seed.id, 'suppressed', {
+            actorType: 'user',
+            actorId: changedBy,
+          });
+          result.suppressedSeedIds.push(seed.id);
+        } catch (err) {
+          result.errors.push(`seed ${seed.id}: ${(err as Error).message}`);
+        }
+      }
+    }
+
+    const queueRows = await this.prisma.mkt_prospect_queue.findMany({
+      where: { processed_campaign_id: campaignId, status: { not: 'dismissed' } },
+      select: { id: true },
+    });
+    if (queueRows.length > 0) {
+      const { default: MarketingProspectQueueService } = await import('./MarketingProspectQueueService.js');
+      for (const row of queueRows) {
+        try {
+          await MarketingProspectQueueService.dismiss(
+            { queueEntryId: row.id, reason: 'unverified_closed' },
+            ctx,
+          );
+          result.dismissedQueueEntryIds.push(row.id);
+        } catch (err) {
+          result.errors.push(`queue ${row.id}: ${(err as Error).message}`);
+        }
+      }
+    }
+
+    logger.info('Closed-campaign presence retired', ctx, {
+      campaignId,
+      suppressedSeeds: result.suppressedSeedIds.length,
+      skippedClaimedSeeds: result.skippedClaimedSeedIds.length,
+      dismissedQueueEntries: result.dismissedQueueEntryIds.length,
+      errors: result.errors.length,
+    });
+    return result;
   }
 
   // ====================

@@ -1643,7 +1643,7 @@ export default function CampaignDetailClient({
                           <span className="text-xs font-medium text-amber-800 dark:text-amber-300">Call outcome</span>
                           <div className="mt-1 flex flex-wrap gap-2">
                             {([
-                              { value: 'confirmed_closed', label: 'Confirmed permanently closed', hint: 'Transitions campaign to Dead' },
+                              { value: 'confirmed_closed', label: 'Confirmed permanently closed', hint: 'Transitions campaign to Dead and silences linked seeds' },
                               { value: 'still_open', label: 'Still open (Google label wrong)', hint: 'Records a note only' },
                               { value: 'no_answer', label: 'No answer', hint: 'Records a note only' },
                             ] as { value: OperatingStatusOutcome; label: string; hint: string }[]).map((opt) => (
@@ -1690,7 +1690,7 @@ export default function CampaignDetailClient({
                         )}
                         {verifyOutcome === 'confirmed_closed' && (
                           <p className="text-xs text-amber-800 dark:text-amber-300">
-                            This will transition the campaign to <strong>Dead</strong> and stamp a timestamped note. The campaign can be resurrected later if the business reopens.
+                            This will transition the campaign to <strong>Dead</strong>, suppress any linked directory seeds (unpublishing their listings), and dismiss the prospect-queue row. Claimed seeds are left untouched. The campaign can be resurrected later if the business reopens.
                           </p>
                         )}
                         <div className="flex items-center gap-2">
