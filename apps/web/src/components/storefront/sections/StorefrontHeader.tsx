@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import DirectoryActions from '@/components/directory/DirectoryActions';
 import GBPCategoryBadges from '@/components/shared/GBPCategoryBadges';
@@ -32,7 +33,7 @@ interface StorefrontHeaderProps {
   showsStorefrontActions: boolean;
   showsSocialMedia: boolean;
   cartTotalItems: number;
-  handleViewCart: () => void;
+  handleViewCart?: () => void;
   currentUrl: string;
   primaryColor?: string;
   shippingText?: string;
@@ -66,6 +67,11 @@ export function StorefrontHeader({
   shippingText,
   nav,
 }: StorefrontHeaderProps) {
+  // Server-rendered sub-pages (shop/about/contact/pickup-delivery/services)
+  // can't pass a handler across the RSC boundary — default to the same /carts
+  // navigation the home page wires up.
+  const router = useRouter();
+  const onViewCart = handleViewCart ?? (() => router.push('/carts'));
   if (layoutVariant === 'immersive') {
     return (
       <ImmersiveHeader
@@ -75,7 +81,7 @@ export function StorefrontHeader({
         logoUrl={logoUrl}
         storefrontStatus={storefrontStatus}
         cartTotalItems={cartTotalItems}
-        handleViewCart={handleViewCart}
+        handleViewCart={onViewCart}
         showsHoursStatus={showsHoursStatus}
         hoursStatus={hoursStatus}
         showsAnimatedHours={showsAnimatedHours}
@@ -104,7 +110,7 @@ export function StorefrontHeader({
         showsStorefrontActions={showsStorefrontActions}
         hoursStatus={hoursStatus}
         cartTotalItems={cartTotalItems}
-        handleViewCart={handleViewCart}
+        handleViewCart={onViewCart}
         currentUrl={currentUrl}
         nav={nav}
       />
@@ -130,7 +136,7 @@ export function StorefrontHeader({
       showsStorefrontActions={showsStorefrontActions}
       hoursStatus={hoursStatus}
       cartTotalItems={cartTotalItems}
-      handleViewCart={handleViewCart}
+      handleViewCart={onViewCart}
       currentUrl={currentUrl}
       showsSocialMedia={showsSocialMedia}
       nav={nav}

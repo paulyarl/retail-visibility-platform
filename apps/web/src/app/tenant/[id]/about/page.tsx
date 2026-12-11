@@ -65,7 +65,6 @@ export default async function TenantAboutPage({ params }: AboutPageProps) {
           showsStorefrontActions={false}
           showsSocialMedia={true}
           cartTotalItems={0}
-          handleViewCart={() => {}}
           currentUrl={`${storefrontOrigin}${sp('/about')}`}
           nav={nav}
         />

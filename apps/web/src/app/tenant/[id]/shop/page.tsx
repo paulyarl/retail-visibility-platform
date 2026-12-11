@@ -65,7 +65,6 @@ export default async function TenantShopPage({ params }: ShopPageProps) {
           showsStorefrontActions={false}
           showsSocialMedia={true}
           cartTotalItems={0}
-          handleViewCart={() => {}}
           currentUrl={`${storefrontOrigin}${sp('/shop')}`}
           nav={nav}
         />

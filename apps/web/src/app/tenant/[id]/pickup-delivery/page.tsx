@@ -65,7 +65,6 @@ export default async function TenantPickupDeliveryPage({ params }: PickupDeliver
           showsStorefrontActions={false}
           showsSocialMedia={true}
           cartTotalItems={0}
-          handleViewCart={() => {}}
           currentUrl={`${storefrontOrigin}${sp('/pickup-delivery')}`}
           nav={nav}
         />

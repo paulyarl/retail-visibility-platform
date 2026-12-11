@@ -65,7 +65,6 @@ export default async function TenantContactPage({ params }: ContactPageProps) {
           showsStorefrontActions={false}
           showsSocialMedia={true}
           cartTotalItems={0}
-          handleViewCart={() => {}}
           currentUrl={`${storefrontOrigin}${sp('/contact')}`}
           nav={nav}
         />

@@ -144,7 +144,6 @@ export default async function TenantServicesPage({ params }: ServicesPageProps) 
           showsStorefrontActions={false}
           showsSocialMedia={true}
           cartTotalItems={0}
-          handleViewCart={() => {}}
           currentUrl={`${storefrontOrigin}${sp('/services')}`}
         />
 
