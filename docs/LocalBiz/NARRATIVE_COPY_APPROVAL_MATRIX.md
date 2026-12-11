@@ -221,3 +221,48 @@ Product-truth claims audited against code; rhetorical moat/thesis claims conform
 | product ceilings | APPROVED: standardize as packaging truth — presence 200 / discovery 75 / storefront 200 | operator | 2026-12-16 | enforcement backlog item required; diverges from agent strip recommendation |
 | address-model paragraph | APPROVED as drafted | operator | 2026-12-16 | grounded in resolveStorefrontCanonical |
 | product-anatomy paragraph | APPROVED as drafted | operator | 2026-12-16 | "feeds Google" reads discovery-tier boundary |
+
+## 13. Platform category anchor — "what it is" line — DRAFT FOR OPERATOR REVIEW (not published)
+
+**Gap identified 2026-12-10:** every surface leads with outcomes ("make your physical
+shelves visible", "connect your inventory once") but nothing names the category in
+plain terms. A first-time visitor must assemble "it's my store's website plus local
+visibility" from the parts. Per spec §10.3 the fix must not collapse to "another
+website builder" — the category is named in service of the differentiator. One line,
+placed strategically (dot-connector), not repeated across surfaces.
+
+### 13.1 Candidate anchor lines (pick one, or edit)
+
+| # | Proposed `[new]` | Notes |
+|---|---|---|
+| A | **"Your store's website — one that runs on your real inventory and shows up everywhere nearby shoppers look."** | category + differentiator + bridge, no brand names |
+| B | **"Put plainly: VisibleShelf is your store's website, powered by your actual shelves — with Google, maps, and your own listing kept in sync."** | names Google/maps explicitly (GBP/SEO support clause) |
+| C | **"Think of it as your store's website — except the shelves on it are real, and so is the foot traffic it sends."** | most editorial; risk of reading as clever over clear |
+| D | **"Your store's website — as light as a page with your story, photos and a WhatsApp button, or as full as a live catalog that shows up everywhere nearby shoppers look."** | **spectrum-aware (recommended)**: covers presence-only merchants (magazine-style page, about, WhatsApp, media) AND catalog merchants; matches the Entry Presence → catalog tier ladder |
+
+**Operator correction 2026-12-10:** not all merchants want a product-catalog site —
+some want a simple magazine-style presence (about, WhatsApp, photos, videos).
+Candidates A–C overclaim catalog-first for that segment; D frames the shape ladder
+(presence → catalog → visibility → commerce) instead of the top rung only.
+
+**APPROVED + MOUNTED 2026-12-10 — candidate D:**
+- `/features` hub intro — appended as the plain-category restatement after the
+  "built by retailers" bridge sentence.
+- `/why-visibleshelf` hero — second supporting line under the barriers lead.
+- `/place/about` relaxed to match (operator direction: "inclusive of products and
+  websites"): hero support now names the presence-only end state ("some stores stop
+  there, and it is a complete website"); ladder intro changed to "only step one is
+  required… inventory and everything past it is optional growth"; proof list gained
+  a "real page from day one — story, photos, WhatsApp" bullet.
+
+### 13.2 Placement slots (one or two max — do not repeat everywhere)
+
+| Page | Slot | Current | Action | Approver |
+|---|---|---|---|---|
+| `/features` hub | intro block, after the "built by retailers" bridge sentence | "VisibleShelf is built by retailers for retailers: the bridge between physical shelves and local search…" | append chosen line as the plain-category restatement, or fold into that sentence | operator |
+| `/why-visibleshelf` | hero supporting line or first WhySections lead | "The barriers local stores face, why this position is difficult to copy, and what guides the platform." | add chosen line before/under it — the page answers "why", this answers "what" first | operator |
+
+Claim source: positioning (thesis), not a product claim. Evidence artifact: none needed.
+Supplemental detail allowed in a second clause only: "with your Google Business
+Profile and local SEO kept in sync" — per spec rule that Google is one distribution
+surface, not the destination.

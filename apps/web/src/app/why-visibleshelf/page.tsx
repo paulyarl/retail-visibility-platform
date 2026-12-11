@@ -60,6 +60,9 @@ export default function WhyVisibleShelfPage() {
               <p className="mt-5 text-xl text-neutral-600">
                 The barriers local stores face, why this position is difficult to copy, and what guides the platform.
               </p>
+              <p className="mt-3 text-lg font-medium text-neutral-900">
+                Your store&rsquo;s website — as light as a page with your story, photos and a WhatsApp button, or as full as a live catalog that shows up everywhere nearby shoppers look.
+              </p>
               <div className="vs-feature-hero-cta mt-8 flex flex-wrap items-center gap-4">
                 <Link href="/directory" className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
                   Browse the directory

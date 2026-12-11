@@ -264,9 +264,12 @@ export default function FeaturesPage() {
               supermarket. Your physical store is already the fulfillment center: pickup at the counter,
               no delivery fleet to manage, no marketplace commission on in-store sales.
             </p>
-            <p className="text-neutral-600 leading-relaxed mb-6">
+            <p className="text-neutral-600 leading-relaxed mb-4">
               VisibleShelf is built by retailers for retailers: the bridge between physical shelves and
               local search, without an expensive e-commerce agency.
+            </p>
+            <p className="text-lg text-neutral-900 font-medium leading-relaxed mb-6">
+              Your store&rsquo;s website — as light as a page with your story, photos and a WhatsApp button, or as full as a live catalog that shows up everywhere nearby shoppers look.
             </p>
             <Link
               href="/why-visibleshelf"

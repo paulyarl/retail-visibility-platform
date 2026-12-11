@@ -137,7 +137,9 @@ export default function PlaceAboutClient() {
 
             <p className="vs-place-about-hero-support">
               Claim your free listing in a few minutes and confirm the products or staples you carry —
-              no catalog required. When you are ready, approve the Clover or Square connection, send your NRS pricebook,
+              no catalog required. A claimed page already carries your story, photos, hours, and a
+              WhatsApp button — some stores stop there, and it is a complete website. When you are ready,
+              approve the Clover or Square connection, send your NRS pricebook,
               or add your items by hand. Shoppers can find you now, and richer product visibility can follow
               where eligible. <strong>No delivery fleet to manage and no marketplace commission.</strong>
             </p>
@@ -155,6 +157,10 @@ export default function PlaceAboutClient() {
 
           <aside className="vs-place-about-hero-proof" aria-label="Visibility facts">
             <ul>
+              <li>
+                <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
+                <span>A real page from day one — story, photos, WhatsApp</span>
+              </li>
               <li>
                 <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                 <span>Start with five free product slots</span>
@@ -184,7 +190,8 @@ export default function PlaceAboutClient() {
               Claim your page. Connect your inventory. See it live.
             </h2>
             <p>
-              One path, three steps. Everything past step three is optional — many stores never need it.
+              Only step one is required. A claimed page — story, photos, hours, contact buttons — is
+              already a working website; inventory and everything past it is optional growth.
             </p>
           </div>
 
