@@ -50,7 +50,7 @@ export default function MultiLocationSections() {
               <div className="space-y-3 text-sm">
                 <div className="flex items-start gap-2">
                   <CheckMark className="text-blue-700" />
-                  <span>Direct tier selection (Discovery Enterprise)</span>
+                  <span>Direct package selection — Get Nearby through Get Scale</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckMark className="text-blue-700" />
@@ -79,7 +79,7 @@ export default function MultiLocationSections() {
             <div className="bg-white border-2 border-purple-500 p-6 vs-feature-hard-shadow relative">
               <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                 <span className="border-2 border-neutral-900 bg-white text-neutral-900 px-4 py-1 rounded-full text-sm font-bold tracking-wide">
-                  ENTERPRISE
+                  ORG ACCOUNT
                 </span>
               </div>
               <div className="text-center mb-4 mt-2">
@@ -95,7 +95,7 @@ export default function MultiLocationSections() {
               <div className="space-y-3 text-sm">
                 <div className="flex items-start gap-2">
                   <CheckMark className="text-purple-600" />
-                  <span>Set baseline tier for all locations</span>
+                  <span>Set a baseline package for all locations</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckMark className="text-purple-600" />
@@ -103,11 +103,11 @@ export default function MultiLocationSections() {
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckMark className="text-purple-600" />
-                  <span>Unified billing and management</span>
+                  <span>Per-location billing — each store pays its own package rate</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckMark className="text-purple-600" />
-                  <span>Consolidated analytics across all locations</span>
+                  <span>Cross-location product search for shoppers</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckMark className="text-purple-600" />
@@ -137,17 +137,17 @@ export default function MultiLocationSections() {
                   Downward Inheritance
                 </h4>
                 <p className="text-sm text-purple-800 mb-4">
-                  All locations automatically receive the organization's baseline tier features.
+                  All locations automatically receive the organization's baseline package.
                 </p>
                 <div className="bg-white p-4">
                   <div className="text-sm space-y-2">
                     <div className="flex justify-between">
                       <span>Org sets baseline:</span>
-                      <span className="font-semibold">Storefront</span>
+                      <span className="font-semibold">Get Seen</span>
                     </div>
                     <div className="flex justify-between">
                       <span>All locations get:</span>
-                      <span className="font-semibold text-green-700">Storefront features</span>
+                      <span className="font-semibold text-green-700">Get Seen</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Individual upgrades:</span>
@@ -172,15 +172,15 @@ export default function MultiLocationSections() {
                   <div className="text-sm space-y-2">
                     <div className="flex justify-between">
                       <span>Org baseline:</span>
-                      <span className="font-semibold">Storefront</span>
+                      <span className="font-semibold">Get Seen</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Flagship upgrades to:</span>
-                      <span className="font-semibold text-amber-800">Professional</span>
+                      <span className="font-semibold text-amber-800">Get Sales</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Other locations stay at:</span>
-                      <span className="font-semibold">Storefront</span>
+                      <span className="font-semibold">Get Seen</span>
                     </div>
                   </div>
                 </div>
@@ -197,7 +197,7 @@ export default function MultiLocationSections() {
                   <div className="w-20 h-20 bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-700 font-bold mb-2">
                     ORG
                   </div>
-                  <p className="text-xs font-semibold">Storefront Tier</p>
+                  <p className="text-xs font-semibold">Get Seen</p>
                   <p className="text-xs text-neutral-600">Baseline</p>
                 </div>
                 <div className="hidden lg:block text-2xl text-purple-600">↓</div>
@@ -206,28 +206,28 @@ export default function MultiLocationSections() {
                     <div className="w-16 h-16 bg-purple-300 flex items-center justify-center text-white font-bold mb-2">
                       A
                     </div>
-                    <p className="text-xs font-semibold">Storefront</p>
+                    <p className="text-xs font-semibold">Get Seen</p>
                     <p className="text-xs text-neutral-600">Baseline</p>
                   </div>
                   <div className="text-center">
                     <div className="w-16 h-16 bg-purple-300 flex items-center justify-center text-white font-bold mb-2">
                       B
                     </div>
-                    <p className="text-xs font-semibold">Storefront</p>
+                    <p className="text-xs font-semibold">Get Seen</p>
                     <p className="text-xs text-neutral-600">Baseline</p>
                   </div>
                   <div className="text-center">
                     <div className="w-16 h-16 bg-amber-500 flex items-center justify-center text-white font-bold mb-2">
                       C
                     </div>
-                    <p className="text-xs font-semibold">Professional</p>
+                    <p className="text-xs font-semibold">Get Sales</p>
                     <p className="text-xs text-amber-800">Upgraded</p>
                   </div>
                   <div className="text-center">
                     <div className="w-16 h-16 bg-purple-300 flex items-center justify-center text-white font-bold mb-2">
                       D
                     </div>
-                    <p className="text-xs font-semibold">Storefront</p>
+                    <p className="text-xs font-semibold">Get Seen</p>
                     <p className="text-xs text-neutral-600">Baseline</p>
                   </div>
                 </div>
@@ -285,8 +285,7 @@ export default function MultiLocationSections() {
 
             <div className="bg-neutral-50 p-6 text-center">
               <p className="text-sm text-neutral-800 font-semibold mb-2">
-                  <strong>Platform Advantage:</strong> Even large retailers struggle with multi-location inventory visibility.
-                VisibleShelf delivers it natively through a single POS integration.
+                  <strong>Platform advantage:</strong> checkout finds the nearest stocked location across your stores — one POS or spreadsheet connection per store.
               </p>
               <p className="text-xs text-neutral-600">
                 Shoppers see availability across all your locations and choose their preferred store - driving traffic to your entire network.

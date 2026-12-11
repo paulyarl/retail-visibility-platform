@@ -11,6 +11,9 @@ import MerchantProofSection from '@/components/merchant/MerchantProofSection';
 import TrialTermsCard from '@/components/merchant/TrialTermsCard';
 import PackageSelector from '@/components/merchant/PackageSelector';
 import AddOnsStrip from '@/components/merchant/AddOnsStrip';
+import { cookies } from 'next/headers';
+import { TIER_PRICING } from '@/lib/tiers/tier-features';
+import { ADDON_PRICING } from '@/lib/tiers/public-pricing';
 
 export const metadata: Metadata = {
   title: 'Multi-Location & Chains',
@@ -32,7 +35,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function MultiLocationFeaturePage() {
+export default async function MultiLocationFeaturePage() {
+  const store = await cookies();
+  const signedIn = store
+    .getAll()
+    .some(({ name }) => name.startsWith('auth0') || name.startsWith('appSession'));
   return (
     <div className="vs-feature-multi-location-page min-h-screen bg-neutral-50 text-neutral-900 flex flex-col">
       <PublicChromeHeader />
@@ -61,7 +68,7 @@ export default function MultiLocationFeaturePage() {
           <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
               <h1 className="text-balance text-5xl font-bold tracking-tight text-neutral-900 sm:text-7xl">
-                Operate many locations without copying work
+                Operate many locations without copying work — or start with one and scale when you're ready
               </h1>
               <p className="mt-5 text-xl text-neutral-600">
                 Organization accounts, inheritance, upgrades, and propagation — manage a chain as a system, not as copies.
@@ -77,9 +84,15 @@ export default function MultiLocationFeaturePage() {
                 </div>
               </dl>
               <div className="vs-feature-hero-cta mt-8 flex flex-wrap items-center gap-4">
-                <TrackedLink href="/contact" eventParams={{ page: '/features/multi-location', label: 'contact_sales' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
-                  Contact Sales
-                </TrackedLink>
+                {signedIn ? (
+                  <TrackedLink href="/settings/organization" eventParams={{ page: '/features/multi-location', label: 'add_location' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
+                    Add a location to your org
+                  </TrackedLink>
+                ) : (
+                  <TrackedLink href="/auth/signup?package=seen" eventParams={{ page: '/features/multi-location', label: 'start_seen_scale_later' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
+                    Start with Get Seen, scale later
+                  </TrackedLink>
+                )}
                 <TrackedLink href="/features#pricing" event="pricing_anchor_click" eventParams={{ page: '/features/multi-location' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-white px-6 py-2.5 font-semibold text-neutral-900 hover:bg-neutral-50">
                   See plans and pricing
                 </TrackedLink>
@@ -98,17 +111,33 @@ export default function MultiLocationFeaturePage() {
 
         <MultiLocationSections />
 
+        {/* Single-store growth framing + per-location pricing (spec §10.1, D4) */}
         <section className="border-t border-neutral-200 bg-white py-14">
-          <figure className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <img
-              src="/images/marketing/illustrations/ill-08-multi-location.svg"
-              alt="Growth path: one store becomes two, then joins an organization where each location keeps its own package"
-              className="mx-auto w-full max-w-2xl"
-            />
-            <figcaption className="mt-3 text-center text-xs text-neutral-500">
-              Single store today — add a location when you open one; each location keeps its own package.
-            </figcaption>
-          </figure>
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <figure>
+              <img
+                src="/images/marketing/illustrations/ill-08-multi-location.svg"
+                alt="Growth path: one store becomes two, then joins an organization where each location keeps its own package"
+                className="mx-auto w-full max-w-2xl"
+              />
+              <figcaption className="mt-3 text-center text-xs text-neutral-500">
+                Single store today — add a location when you open one; each location keeps its own package.
+              </figcaption>
+            </figure>
+            <p className="mt-8 text-center text-lg text-neutral-700">
+              Single store today? Same platform. When you open location #2, just add it to your org —
+              the baseline package applies automatically, and any location can upgrade on its own.
+            </p>
+            <div className="mt-6 rounded-2xl border border-neutral-200 bg-neutral-50 p-5 text-sm text-neutral-700">
+              <p className="font-semibold text-neutral-900 text-center">Per-location pricing</p>
+              <p className="mt-2 text-center leading-relaxed">
+                Each location bills at its own package — Get Nearby ${TIER_PRICING.discovery}/mo ·
+                Get Seen ${TIER_PRICING.storefront}/mo · Get Sales ${TIER_PRICING.omnichannel}/mo.
+                Managed+ adds ${ADDON_PRICING.managed_plus_location}/mo per location.
+                Running 10 or more? <Link href="/contact" className="font-semibold text-blue-700 hover:underline">Talk to us</Link>.
+              </p>
+            </div>
+          </div>
         </section>
 
         {/* §14.1 standard tail — layers → proof → trial terms → packages + add-ons */}

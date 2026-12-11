@@ -26,7 +26,8 @@ import { TIER_PRICING } from './tier-features';
  */
 export const ADDON_PRICING = {
   launch_pack: 299, // one-time
-  managed_plus: 99, // monthly (+$29/location rule lives in the SKU)
+  managed_plus: 99, // monthly (per-location rate below is the +$29/location rule from D4)
+  managed_plus_location: 29, // monthly per additional location (D4)
   established_storefront: 249, // one-time
   established_storefront_annual: 99, // yearly
   custom_domain_addon: 10, // monthly (D9 — add-on below Scale; included on Get Scale via storefront_domains_flexible)
@@ -137,7 +138,7 @@ export const PUBLIC_ADDONS = [
     key: 'multi_location',
     displayName: 'Multi-Location',
     priceLabel: 'Per location',
-    blurb: 'Org baseline + per-location upgrades, consolidated analytics, brand control.',
+    blurb: 'Org baseline + per-location upgrades, cross-location shopper search, brand control.',
   },
 ] as const;
 

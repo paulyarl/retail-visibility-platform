@@ -13,6 +13,7 @@ const LINKS = [
   { href: '/features/commerce', label: 'Commerce' },
   { href: '/features/multi-location', label: 'Multi-location' },
   { href: '/why-visibleshelf', label: 'Why VisibleShelf' },
+  { href: '/getting-started', label: 'Getting started' },
 ] as const;
 
 export default function FeatureSubnav({ current }: { current: string }) {

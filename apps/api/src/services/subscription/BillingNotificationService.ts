@@ -1008,8 +1008,8 @@ Thank you for your business!`;
 
       case 'subscription_canceled':
         return {
-          title: `Subscription canceled — ${tenantName} downgraded to presence`,
-          description: `Tenant "${tenantName}" has been downgraded to the free presence tier after grace period expiry. Reason: ${data.reason || 'Grace period expired'}. The tenant retains its free place entry but loses paid capabilities.\n\nIf the tenant adds a payment method, the subscription can be reactivated into any tier.\n\nBilling settings: ${billingUrl}`,
+          title: `Subscription canceled — ${tenantName} downgraded to free tier`,
+          description: `Tenant "${tenantName}" has been downgraded to the free directory_presence tier after grace period expiry. Reason: ${data.reason || 'Grace period expired'}. The tenant retains its free directory listing but loses paid capabilities.\n\nIf the tenant adds a payment method, the subscription can be reactivated into any tier.\n\nBilling settings: ${billingUrl}`,
           priority: 'urgent',
         };
 
@@ -1226,7 +1226,7 @@ Thank you for your business!`;
       case 'trial_expired':
         return {
           title: 'Trial expired',
-          body: `Your trial for ${tenantName} has expired. Upgrade to a paid plan to continue using all features.`,
+          body: `Your trial for ${tenantName} has ended. Your listing stays live — free, always. Upgrade anytime to restore full editing.`,
           icon: '⌛',
         };
       case 'bsaas_purchase_success':
