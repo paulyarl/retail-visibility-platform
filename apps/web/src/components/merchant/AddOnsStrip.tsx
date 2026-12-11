@@ -23,7 +23,7 @@ export default function AddOnsStrip({ className = '' }: AddOnsStripProps) {
         {PUBLIC_ADDONS.map((addon) => (
           <div
             key={addon.key}
-            className="rounded-xl border border-slate-200 bg-slate-50 p-4"
+            className="rounded-xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200 hover:border-teal-400 hover:shadow-md hover:bg-white"
           >
             <div className="flex items-baseline justify-between gap-2">
               <h4 className="text-sm font-semibold text-slate-900">{addon.displayName}</h4>

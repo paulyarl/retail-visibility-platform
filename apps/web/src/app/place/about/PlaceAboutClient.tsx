@@ -23,6 +23,8 @@ import {
   ToggleRight,
 } from 'lucide-react';
 import { TIER_DISPLAY_NAMES, TIER_PRICING } from '@/lib/tiers/tier-features';
+import MerchantAddOnsStrip from '@/components/merchant/AddOnsStrip';
+import TrialTermsCard from '@/components/merchant/TrialTermsCard';
 import { trackPublicEvent } from '@/lib/analytics';
 import { CONNECT_CONNECTIVE_LINE, PRESENCE_ADDONS } from '@/lib/presence-modes';
 import AddonsStrip from '@/components/AddonsStrip';
@@ -47,7 +49,7 @@ const ENTRY_PRESENCE_MODES = [
     icon: Search,
     title: 'Put your products on Google',
     description:
-      'Put your products on the map—literally. Connect Clover POS or your catalog to Google so shoppers searching for specific items like "cassava flour", "halal ribeye", or specialty imports see your in-stock inventory on Google Maps.',
+      'Put your products on the map—literally. Connect your POS or spreadsheet to Google so shoppers searching for specific items like "cassava flour", "halal ribeye", or specialty imports see your in-stock inventory on Google Maps.',
     features: [
       'Up to 75 products indexed for local search',
       'Item-level "In-Stock Nearby" discovery',
@@ -57,7 +59,7 @@ const ENTRY_PRESENCE_MODES = [
   },
   {
     key: 'storefront',
-    surface: 'Platform storefront + reviews',
+    surface: 'Platform storefront',
     image: '/assets/place/p01-clover-storefront-hero.png',
     primary: true,
     badgeColor: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:border-violet-800',
@@ -91,7 +93,7 @@ const ENTRY_PRESENCE_MODES = [
   },
   {
     key: 'professional',
-    surface: 'Multi-location',
+    surface: 'Everything included',
     image: '/assets/place/p01-clover-storefront-hero.png',
     primary: false,
     badgeColor: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
@@ -321,7 +323,7 @@ export default function PlaceAboutClient() {
             <article>
               <h3>3. The Visible Shelf</h3>
               <p>
-                By claiming your listing and putting your products on the map—from Clover POS to Google Search, Shopping, and Maps—your physical shelves become searchable on Google Maps and across the web. Local searchers see your in-stock items and drive to your store to buy.
+                By claiming your listing and putting your products on the map—from your POS or spreadsheet to Google Search, Shopping, and Maps—your physical shelves become searchable on Google Maps and across the web. Local searchers see your in-stock items and drive to your store to buy.
               </p>
               <p className="vs-place-about-result">
                 Result: Real customers through your front door
@@ -429,6 +431,12 @@ export default function PlaceAboutClient() {
             Add-ons that run on what you already have
           </p>
           <AddonsStrip items={PRESENCE_ADDONS} />
+        </div>
+
+        {/* Service add-ons — Launch Pack / Managed+ / Design Pack / domain
+            (merchant-comm pivot D3/D9) */}
+        <div className="max-w-5xl mx-auto mb-14">
+          <MerchantAddOnsStrip />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -633,6 +641,17 @@ export default function PlaceAboutClient() {
             </p>
           </li>
         </ol>
+
+        {/* D8 trial terms, stated where the paid choice is made */}
+        <div className="mt-12">
+          <TrialTermsCard />
+          <p className="text-center text-sm text-neutral-500 dark:text-neutral-400 mt-4">
+            Claimed and wondering what happens next?{' '}
+            <Link href="/getting-started" className="text-blue-700 dark:text-blue-400 font-medium hover:underline">
+              See the getting-started path
+            </Link>
+          </p>
+        </div>
       </section>
 
       {/* ─── Final CTA Banner ─── */}

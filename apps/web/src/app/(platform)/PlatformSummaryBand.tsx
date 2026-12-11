@@ -33,7 +33,7 @@ export default function PlatformSummaryBand() {
           already be in the directory.
         </p>
         <p className="text-base sm:text-lg text-neutral-600 mb-6 sm:mb-8 leading-relaxed max-w-2xl mx-auto">
-          Claim it, connect your inventory, from Clover POS to Google Search, Shopping, and
+          Claim it, connect your inventory, from your POS or spreadsheet to Google Search, Shopping, and
           Maps, and put your products
           on the map: on Google Maps, in the directory, and on your storefront, all pointing back
           to pickup or purchase at your counter. No developer, no enterprise budget, no months of
@@ -53,9 +53,9 @@ export default function PlatformSummaryBand() {
                 <path d="M3.5 19.6h17" />
               </svg>
             </div>
-            <h3 className="font-bold text-neutral-900 mb-1 sm:mb-2 text-base sm:text-lg">Why we exist</h3>
+            <h3 className="font-bold text-neutral-900 mb-1 sm:mb-2 text-base sm:text-lg">The problem we solve</h3>
             <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-              Put your products, not just your business, on the map with discovery and selling tools that used to be reserved for big chains.
+              Your products on Google Maps. Your storefront on your domain. Pickup at your counter.
             </p>
           </motion.div>
           <motion.div
@@ -71,9 +71,9 @@ export default function PlatformSummaryBand() {
                 <path d="M9.8 20.2v-5.6h4.4v5.6" />
               </svg>
             </div>
-            <h3 className="font-bold text-neutral-900 mb-1 sm:mb-2 text-base sm:text-lg">What we believe</h3>
+            <h3 className="font-bold text-neutral-900 mb-1 sm:mb-2 text-base sm:text-lg">How it should work</h3>
             <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-              Buying from the shop down the street should be as easy as buying from a national chain.
+              Local shopping as easy as Amazon. No delivery fleet. No 30% commission.
             </p>
           </motion.div>
           <motion.div
@@ -88,9 +88,9 @@ export default function PlatformSummaryBand() {
                 <path d="m9.2 11.4 2 2 3.6-3.9" />
               </svg>
             </div>
-            <h3 className="font-bold text-neutral-900 mb-1 sm:mb-2 text-base sm:text-lg">What you can expect</h3>
+            <h3 className="font-bold text-neutral-900 mb-1 sm:mb-2 text-base sm:text-lg">What you get</h3>
             <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-              Start free, stay in control: claim your listing at no cost, turn on only what you need, and pay when you're ready to grow.
+              Start free. Upgrade when it pays. Cancel anytime.
             </p>
           </motion.div>
         </div>

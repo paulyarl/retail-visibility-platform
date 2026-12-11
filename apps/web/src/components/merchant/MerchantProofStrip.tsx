@@ -57,7 +57,7 @@ export default function MerchantProofStrip({ proofs, className = '' }: MerchantP
         {proofs.map((p, i) => (
           <figure
             key={`${p.business_name}-${i}`}
-            className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+            className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 hover:border-teal-400 hover:shadow-md"
           >
             <blockquote className="flex-1 text-sm leading-relaxed text-slate-700">
               &ldquo;{p.quote}&rdquo;

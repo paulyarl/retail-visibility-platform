@@ -5,6 +5,8 @@ import { NarrativeSpineBand } from '@/components/landing/NarrativeSpineBand';
 import { platformOrigin } from '@/lib/storefront-routing';
 import PlatformSummaryBand from './PlatformSummaryBand';
 import PlatformHomeClient from './PlatformHomeClient';
+import ServiceLayerStrip from '@/components/merchant/ServiceLayerStrip';
+import MerchantProofSection from '@/components/merchant/MerchantProofSection';
 
 export const metadata: Metadata = {
   // Self-canonical — the apex is the canonical host (www 301s here), so any
@@ -68,6 +70,14 @@ export default async function PlatformHomePage() {
       {!signedIn && <LandingHero businessCount={businessCount} />}
       {!signedIn && <PlatformSummaryBand />}
       {!signedIn && <NarrativeSpineBand />}
+      {/* Capability layers + real-merchant proof (merchant-comm pivot §11;
+          proof renders only when published merchant_proof_list rows exist) */}
+      {!signedIn && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <ServiceLayerStrip />
+        </section>
+      )}
+      {!signedIn && <MerchantProofSection />}
       <PlatformHomeClient introRendered={!signedIn} />
     </>
   );

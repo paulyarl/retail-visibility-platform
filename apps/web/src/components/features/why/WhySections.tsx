@@ -122,7 +122,7 @@ export default function WhySections() {
                 <ul className="space-y-2 text-sm text-purple-700">
                   <li className="flex items-start gap-2">
                     <span className="text-purple-600 mt-0.5">•</span>
-                    <span>Clover integration + SEO infrastructure + Google Search, Shopping, and Maps</span>
+                    <span>POS integration + SEO infrastructure + Google Search, Shopping, and Maps</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-purple-600 mt-0.5">•</span>

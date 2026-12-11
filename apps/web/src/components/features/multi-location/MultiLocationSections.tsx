@@ -286,7 +286,7 @@ export default function MultiLocationSections() {
             <div className="bg-neutral-50 p-6 text-center">
               <p className="text-sm text-neutral-800 font-semibold mb-2">
                   <strong>Platform Advantage:</strong> Even large retailers struggle with multi-location inventory visibility.
-                VisibleShelf delivers it natively through a single Clover integration.
+                VisibleShelf delivers it natively through a single POS integration.
               </p>
               <p className="text-xs text-neutral-600">
                 Shoppers see availability across all your locations and choose their preferred store - driving traffic to your entire network.

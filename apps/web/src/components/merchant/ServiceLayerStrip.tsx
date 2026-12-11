@@ -58,7 +58,7 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
         {LAYERS.map(({ icon: Icon, layer, does, at }) => (
           <div
             key={layer}
-            className="rounded-xl border border-slate-200 bg-white p-4 text-left"
+            className="rounded-xl border border-slate-200 bg-white p-4 text-left transition-all duration-200 hover:border-teal-400 hover:shadow-md"
           >
             <div className="flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 text-teal-700">

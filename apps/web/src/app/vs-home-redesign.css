@@ -426,7 +426,14 @@ section[aria-labelledby="platform-summary-title"] .grid p {
   color: var(--vs-ink) !important;
   border: 2px solid var(--vs-ink) !important;
   border-radius: 0 !important;
+  box-shadow: 5px 5px 0 var(--vs-ink) !important;
+  font-weight: 700 !important;
   white-space: nowrap;
+}
+.vs-directory-panel a[href="/place"]:hover,
+.vs-directory-panel .mantine-Button-root[data-variant="gradient"]:hover {
+  transform: translate(1px, 1px) !important;
+  box-shadow: 3px 3px 0 var(--vs-ink) !important;
 }
 
 .vs-claim-band,

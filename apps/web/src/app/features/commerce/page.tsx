@@ -116,7 +116,7 @@ export default function CommerceFeaturePage() {
                   Ready to bring your physical shelves online?
                 </h2>
                 <p className="mt-5 max-w-3xl text-xl text-blue-100">
-                  Your store may already be listed in our directory. Claim it free in a few minutes, connect your inventory, from Clover POS to Google Search, Shopping, and Maps, and put your products on the map for nearby shoppers.
+                  Your store may already be listed in our directory. Claim it free in a few minutes, connect your inventory — Clover, Square, NRS pricebook, or your own spreadsheet — to Google Search, Shopping, and Maps, and put your products on the map for nearby shoppers.
                 </p>
               </div>
               <CommerceCta />

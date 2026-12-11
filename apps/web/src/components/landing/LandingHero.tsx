@@ -6,18 +6,12 @@ import { Check } from "lucide-react";
 import { ShelfShader } from "./ShelfShader";
 import { trackPublicEvent } from "@/lib/analytics";
 
-// The H1 sets the subject — products. Every beat below is a predicate on that
-// same subject, carried by pronouns ("they", "them"), so the rotation reads as
-// one sentence unfolding rather than five unrelated headlines. The earlier
-// version switched subjects on beats 1–3 (page, "it", inventory), which is
-// what made it feel jumpy against a governing subject.
+// The H1 sets the subject — products. The rotation is the three-step motion
+// of the pivot narrative (merchant-comm spec §11.1): claim → connect → map.
 const CAPABILITIES = [
-  "Find the page that shows them.",
-  "Claim it, and they're yours.",
-  "Connect them in minutes.",
-  "Put them on the map.",
-  "On your own website.",
-  "On Google.",
+  "Claim your free listing.",
+  "Connect your inventory.",
+  "Put your products on the map.",
 ];
 
 const BASE_TEXT = "Your shelves, visible where neighbors search";
@@ -143,8 +137,8 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
             <span className="inline-block w-[3px] h-[0.9em] ml-1 align-middle bg-white/70 motion-safe:animate-pulse" />
           </div>
           <p className="text-gray-300/90 mt-4 sm:mt-6 text-sm sm:text-base md:text-lg max-w-xl mx-auto">
-            Claim your free listing, connect your inventory, and put your products on the map—so
-            nearby shoppers find what is already on your shelves.
+            Claim free, connect your POS or spreadsheet, and put your products on Google Maps,
+            in the directory, and on your storefront — all pointing to pickup at your counter.
           </p>
 
           {/* CTA buttons — claim is the primary top-of-funnel action */}

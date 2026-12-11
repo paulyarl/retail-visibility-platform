@@ -8,11 +8,16 @@ import { Badge } from '@/components/ui';
 import FeaturesShowcase from '@/components/FeaturesShowcase';
 import PublicFooter from '@/components/PublicFooter';
 import { useUTM } from '@/hooks/useUTM';
-import { TIER_PRICING } from '@/lib/tiers/tier-features';
-import { ADDON_PRICING } from '@/lib/tiers/public-pricing';
 import CapabilityComparisonMatrix from '@/components/subscription/CapabilityComparisonMatrix';
 import DecisionMatrixSection from '@/components/features/decision-matrix/DecisionMatrixSection';
+import PackageSelector from '@/components/merchant/PackageSelector';
+import AddOnsStrip from '@/components/merchant/AddOnsStrip';
+import ServiceLayerStrip from '@/components/merchant/ServiceLayerStrip';
+import MerchantProofSection from '@/components/merchant/MerchantProofSection';
+import TrialTermsCard from '@/components/merchant/TrialTermsCard';
+import CapabilityMatrixModal from '@/components/merchant/CapabilityMatrixModal';
 import { trackPublicEvent } from '@/lib/analytics';
+import { useState } from 'react';
 
 function CheckMark({ className = '' }: { className?: string }) {
   return (
@@ -22,177 +27,12 @@ function CheckMark({ className = '' }: { className?: string }) {
   );
 }
 
-function CrossMark({ className = '' }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" className={`mt-0.5 h-4 w-4 flex-shrink-0 ${className}`} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-      <path d="m5 5 10 10M15 5 5 15" />
-    </svg>
-  );
-}
-
-function StarMark({ className = '' }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" className={`mt-0.5 h-4 w-4 flex-shrink-0 ${className}`} viewBox="0 0 20 20" fill="currentColor">
-      <path d="m10 2.4 2.3 4.7 5.2.8-3.8 3.7.9 5.2L10 14.2l-4.6 2.6.9-5.2-3.8-3.7 5.2-.8L10 2.4Z" />
-    </svg>
-  );
-}
 
 
-// Contract-derived. Names follow TIER_DISPLAY_NAMES and prices follow
-// TIER_PRICING (apps/web/src/lib/tiers/tier-features.ts) — never hand-type a
-// price here; the fixture is the source of truth and the contract suites fail
-// on drift. The ladder reads: claim connect be found sell.
-const money = (key: string) => {
-  const value = TIER_PRICING[key] ?? 0;
-  return value === 0 ? 'Free' : `$${value}`;
-};
-
-const tiers = [
-  // ── Start: be findable ─────────────────────────────────────────────────
-  {
-    name: 'Get Found',
-    layer: 'presence',
-    price: money('directory_presence'),
-    period: '',
-    tagline: 'A page that looks like a business',
-    description: 'A verified, claimable listing built from public business information — hours, address, phone, reviews and a web address to share. Claim it free, then connect your inventory when you are ready.',
-    trial: 'Free. No cost, always.',
-    features: [
-      'Listed in the VisibleShelf directory',
-      'Verified name, address, phone & store hours',
-      'Claim your listing and correct your details',
-      '5 free product slots for signature items',
-      'Directory QR code',
-      'SNAP/EBT visibility badge when sourced'
-    ],
-    excluded: ['Owner branding & layouts', 'Google visibility', 'Platform storefront', 'Any checkout'],
-    commerceMode: 'Payments: none',
-    cta: 'Claim your free listing',
-    popular: false,
-    badge: 'START FREE',
-    color: 'from-emerald-500 to-teal-600'
-  },
-  {
-    // Not a subscription tier — Get Established is a one-time design grant
-    // on the free tier (D5): bsaas_catalog `established_storefront`.
-    name: 'Get Established',
-    layer: 'presence',
-    price: `$${ADDON_PRICING.established_storefront}`,
-    period: ' once',
-    tagline: 'A designed storefront, set up once',
-    description: 'A magazine-style storefront designed for you — editorial layouts, photo gallery, hours and your own platform address. No catalog required, no monthly bill.',
-    trial: 'One-time purchase',
-    features: [
-      'Everything in Get Found',
-      'Editorial & immersive storefront layouts',
-      'Photo gallery & store profile',
-      'Hours, directions & contact blocks',
-      'Your own yourstore.visibleshelf.com address'
-    ],
-    excluded: ['Product catalog', 'Google product visibility', 'Any checkout'],
-    commerceMode: 'Payments: none',
-    cta: 'Get a storefront',
-    popular: false,
-    badge: 'ONE-TIME',
-    color: 'from-teal-500 to-cyan-600'
-  },
-  {
-    name: 'Get Nearby',
-    layer: 'presence',
-    price: money('discovery'),
-    period: '/month',
-    tagline: 'Your products on Google',
-    description: "Item-level Google visibility — connect your inventory once and your shelves appear in Search, Shopping and Maps / See What's In Store.",
-    trial: '14-day free trial',
-    features: [
-      'Everything in Get Found',
-      'Google Search indexing for products',
-      'Google Shopping visibility',
-      "Google Maps / See What's In Store",
-      'Up to 75 products indexed',
-      'Directory QR codes'
-    ],
-    excluded: ['Platform storefront', 'Any checkout'],
-    commerceMode: 'Payments: none',
-    cta: 'Start free trial',
-    popular: false,
-    badge: 'GOOGLE',
-    color: 'from-green-500 to-emerald-600'
-  },
-  {
-    name: 'Get Seen',
-    layer: 'presence',
-    price: money('storefront'),
-    period: '/month',
-    tagline: 'A designed storefront that shows your work',
-    description: 'The branded storefront at full scale — shoppers browse your aisles, check prices, and contact you.',
-    trial: '14-day free trial',
-    features: [
-      'Everything in Get Nearby',
-      'Branded mobile web storefront (PWA)',
-      'Platform search & full aisle browse',
-      'Up to 200 products indexed',
-      'Review management & custom domain as add-ons',
-      'Shopper inquiry / contact seller'
-    ],
-    excluded: ['Any checkout'],
-    commerceMode: 'Payments: none',
-    cta: 'Start free trial',
-    popular: true,
-    badge: 'STOREFRONT',
-    color: 'from-purple-500 to-indigo-600'
-  },
-  // ── Grow: sell and scale ───────────────────────────────────────────────
-  {
-    name: 'Get Sales',
-    layer: 'commerce',
-    price: money('omnichannel'),
-    period: '/month',
-    tagline: 'Every channel, unified at your counter',
-    description: 'Deposit reservations or full payment, counter pickup, QR ordering, and automated POS sync.',
-    trial: '14-day free trial',
-    features: [
-      'Everything in Get Seen',
-      'Deposit checkout AND full online payment',
-      'In-store pickup & local fulfillment (BOPIS)',
-      `Custom domain available (+$${ADDON_PRICING.custom_domain_addon}/mo)`,
-      'Advanced analytics',
-      'Order management dashboard'
-    ],
-    excluded: [],
-    commerceMode: 'Payments: deposit or full payment',
-    cta: 'Start free trial',
-    popular: false,
-    badge: 'COMMERCE',
-    color: 'from-indigo-500 to-purple-600'
-  },
-  {
-    name: 'Get Scale',
-    layer: 'commerce',
-    price: money('professional'),
-    period: '/month',
-    tagline: 'Every tool, all included',
-    description: 'The full toolset — your own domain, Google review management with AI-drafted responses, social posting, and every layout and design option.',
-    trial: '14-day free trial',
-    features: [
-      'Everything in Get Sales',
-      'Your own domain included',
-      'Google review management + AI-drafted responses',
-      'Social posting & full design flexibility',
-      'Advanced analytics'
-    ],
-    excluded: [],
-    commerceMode: 'Payments: deposit or full payment',
-    cta: 'Talk to us',
-    popular: false,
-    badge: 'EVERYTHING',
-    color: 'from-amber-500 to-orange-600'
-  }
-];
 
 export default function FeaturesPage() {
   const { withUTM } = useUTM();
+  const [matrixOpen, setMatrixOpen] = useState(false);
 
   return (
     <div className="vs-features-page min-h-screen bg-white flex flex-col">
@@ -216,7 +56,7 @@ export default function FeaturesPage() {
               Make your physical shelves visible.
             </h1>
             <p className="text-xl text-neutral-600 mb-8 max-w-3xl mx-auto">
-              When nearby shoppers search for what you carry, they should find your store, not just a supermarket. Start with a free listing, connect your Clover POS or catalog to Google Search, Shopping, and Maps, and put your products on the map before pickup at your counter. From first listing to full local commerce.
+              When nearby shoppers search for what you carry, they should find your store, not just a supermarket. Start with a free listing, connect your inventory — Clover, Square, NRS pricebook, or your own spreadsheet — to Google Search, Shopping, and Maps, and put your products on the map before pickup at your counter. From first listing to full local commerce.
             </p>
             <div className="flex items-center justify-center gap-4">
               <a href={withUTM('/directory')} onClick={() => trackPublicEvent('cta_click', { page: '/features', label: 'claim_free_listing', destination: '/directory' })}>
@@ -317,6 +157,10 @@ export default function FeaturesPage() {
         <FeaturesShowcase mode="hybrid" />
       </section>
 
+      {/* Real-merchant proof — renders only when published
+          merchant_proof_list rows exist (D6; no composites) */}
+      <MerchantProofSection />
+
       {/* 14-Day Trial Section */}
       <section className="py-16 bg-neutral-50">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -326,7 +170,7 @@ export default function FeaturesPage() {
               <div className="flex-1">
                 <h2 className="text-3xl font-bold text-neutral-900 mb-3">14-Day Free Trial</h2>
                 <p className="text-lg text-neutral-700 mb-6">
-                  Try any tier with full access to its features. No credit card required.
+                  Try your chosen package with full access to its features. No credit card required.
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
@@ -343,7 +187,7 @@ export default function FeaturesPage() {
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckMark className="text-green-600" />
-                        <span>Clover POS integration & automatic sync</span>
+                        <span>POS integration & automatic sync</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckMark className="text-green-600" />
@@ -381,11 +225,11 @@ export default function FeaturesPage() {
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="text-neutral-400 mt-0.5">•</span>
-                        <span>Cancel during the trial with no charges</span>
+                        <span>No card on file — nothing to cancel</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="text-neutral-400 mt-0.5">•</span>
-                        <span>If you don't upgrade, your account moves into read-only visibility mode: your storefront, directory, and Google listings stay online, but you can't add or update products or sync new changes until you choose a paid plan.</span>
+                        <span>When the trial ends you keep Get Found: your listing stays online in read-only mode — free, no cost, always — but you can't add or update products until you choose a paid plan.</span>
                       </li>
                     </ul>
                   </div>
@@ -405,6 +249,16 @@ export default function FeaturesPage() {
       {/* Decision matrix — surface × buying-mode selector (Slice 6.6) */}
       <DecisionMatrixSection />
 
+      {/* Capability layers → where each becomes part of the deal */}
+      <section className="py-12 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
+            What each layer does for you
+          </h2>
+          <ServiceLayerStrip />
+        </div>
+      </section>
+
       {/* Pricing Section */}
       <section id="pricing" className="py-20 bg-neutral-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -416,104 +270,22 @@ export default function FeaturesPage() {
               Choose the plan that's right for your business. Individual locations or multi-location chains.
             </p>
 
-            {/* Trial Benefits */}
-            <div className="inline-flex items-center gap-6 bg-white border border-primary-200 px-6 py-4 ">
-              <div className="flex items-center gap-2">
-                <svg aria-hidden="true" className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-                <span className="text-sm font-medium text-neutral-900">14-Day Free Trial</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <svg aria-hidden="true" className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-                <span className="text-sm font-medium text-neutral-900">No Credit Card Required</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <svg aria-hidden="true" className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-                <span className="text-sm font-medium text-neutral-900">Cancel Anytime</span>
-              </div>
-            </div>
+            {/* Trial terms — the D8 vocabulary, one source */}
+            <TrialTermsCard className="mx-auto max-w-4xl" />
+            <button
+              type="button"
+              onClick={() => setMatrixOpen(true)}
+              className="mt-6 text-sm font-semibold text-teal-700 underline-offset-4 hover:underline"
+            >
+              Compare every capability across packages
+            </button>
           </div>
 
-          {/* Plan Type Tabs */}
-          <div className="flex justify-center mb-8">
-            <div className="inline-flex flex-wrap justify-center bg-white border border-neutral-200 p-1">
-              <button className="px-4 sm:px-6 py-2 bg-neutral-900 text-white font-medium text-sm whitespace-nowrap">
-                Individual Location
-              </button>
-              <button className="px-4 sm:px-6 py-2 text-neutral-600 hover:text-neutral-900 font-medium text-sm whitespace-nowrap">
-                Multi-Location Chain
-              </button>
-            </div>
-          </div>
+          {/* Package selector — PUBLIC_PACKAGES-driven; the hand-rolled
+              tier grid was retired in the merchant-communication pivot (P2). */}
+          <PackageSelector source="/features" />
 
-          <div className="space-y-14">
-            {([
-              { layer: 'presence', title: 'Start: be findable', blurb: 'Pick where shoppers meet your store. Start free, then upgrade the surface you need.' },
-              { layer: 'commerce', title: 'Grow: sell and scale', blurb: "Add selling when you're ready: deposits, full online payment, or both — then scale across locations." },
-            ] as const).map(({ layer, title, blurb }) => (
-              <div key={layer}>
-                <div className="text-center mb-6">
-                  <h3 className="text-2xl font-bold text-neutral-900 mb-2">{title}</h3>
-                  <p className="text-neutral-600 max-w-2xl mx-auto">{blurb}</p>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {tiers.filter((t) => t.layer === layer).map((tier, index) => (
-                    <motion.div
-                      key={tier.name}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: index * 0.1 }}
-                      className={`bg-white  p-8 ${
-                        tier.popular ? 'ring-2 ring-primary-600 vs-feature-hard-shadow scale-105' : 'border border-neutral-200'
-                      }`}
-                    >
-                      {tier.popular && (
-                        <Badge variant="outline" className="mb-4 border-2 border-neutral-900 text-neutral-900 font-bold tracking-wide uppercase">Most Popular</Badge>
-                      )}
-                      <h3 className="text-2xl font-bold text-neutral-900 mb-2">{tier.name}</h3>
-                      <p className="text-neutral-600 mb-4">{tier.description}</p>
-                      <div className="mb-6">
-                        <span className="text-5xl font-bold text-neutral-900">{tier.price}</span>
-                        <span className="text-neutral-600">{tier.period}</span>
-                      </div>
-
-                      {tier.commerceMode && (
-                        <div className="mb-4 p-3 bg-neutral-50 border border-blue-200">
-                          <div className="text-sm text-blue-700">{tier.commerceMode}</div>
-                        </div>
-                      )}
-
-                      <a
-                        href={tier.price === 'Free' ? '/directory' : withUTM('/auth/signup')}
-                        onClick={() => trackPublicEvent('cta_click', { page: '/features', label: tier.name, destination: tier.price === 'Free' ? '/directory' : '/auth/signup' })}
-                        className="block mb-6"
-                      >
-                        <Button className="w-full" variant={tier.popular ? 'primary' : 'secondary'}>
-                          {tier.cta}
-                        </Button>
-                      </a>
-                      <ul className="space-y-3">
-                        {tier.features.map((feature: any, idx: number) => (
-                          <li key={idx} className="flex items-start text-sm text-neutral-700">
-                            <svg aria-hidden="true" className="w-5 h-5 text-primary-600 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                            </svg>
-                            {typeof feature === 'object' ? feature.featureName || feature.featureKey : feature}
-                          </li>
-                        ))}
-                      </ul>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
+          <AddOnsStrip className="mt-12" />
         </div>
       </section>
 
@@ -557,7 +329,7 @@ export default function FeaturesPage() {
                   3
                 </div>
                 <h4 className="font-semibold text-green-600 mb-1">Get Seen</h4>
-                <p className="text-sm text-neutral-600">Your storefront + reviews</p>
+                <p className="text-sm text-neutral-600">Your storefront, designed</p>
               </div>
               <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
@@ -573,7 +345,7 @@ export default function FeaturesPage() {
                   5
                 </div>
                 <h4 className="font-semibold text-amber-600 mb-1">Get Scale</h4>
-                <p className="text-sm text-neutral-600">Many locations, one org</p>
+                <p className="text-sm text-neutral-600">Every tool, all included</p>
               </div>
             </div>
           </div>
@@ -587,7 +359,7 @@ export default function FeaturesPage() {
             Ready to bring your physical shelves online?
           </h2>
           <p className="text-xl text-neutral-300 mb-8 max-w-2xl mx-auto">
-            Your store may already be listed in our directory. Claim it free in a few minutes, connect your inventory, from Clover POS to Google Search, Shopping, and Maps, and put your products on the map for nearby shoppers.
+            Your store may already be listed in our directory. Claim it free in a few minutes, connect your inventory — Clover, Square, NRS pricebook, or your own spreadsheet — to Google Search, Shopping, and Maps, and put your products on the map for nearby shoppers.
           </p>
           <div className="flex items-center justify-center gap-4 flex-wrap">
             <a href={withUTM('/directory')}>
@@ -603,6 +375,8 @@ export default function FeaturesPage() {
           </div>
         </div>
       </section>
+
+      <CapabilityMatrixModal isOpen={matrixOpen} onClose={() => setMatrixOpen(false)} />
 
       <PublicFooter />
     </div>

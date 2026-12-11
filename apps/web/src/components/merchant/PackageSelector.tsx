@@ -30,7 +30,7 @@ interface PackageSelectorProps {
 }
 
 const CARD =
-  'relative flex flex-col rounded-2xl border bg-white p-5 shadow-sm transition-shadow hover:shadow-md';
+  'relative flex flex-col rounded-2xl border bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md hover:border-teal-400';
 const NORMAL_BORDER = 'border-slate-200';
 const HIGHLIGHT_BORDER = 'border-teal-500 ring-1 ring-teal-500';
 const ONETIME_BORDER = 'border-dashed border-amber-300 bg-amber-50/40';

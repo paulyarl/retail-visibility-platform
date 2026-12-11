@@ -159,6 +159,7 @@ import organizationCommerceSettingsRoutes from '../routes/organization-commerce-
 
 // Social
 import socialProofRoutes from '../routes/social-proof';
+import merchantProofPublicRoutes from '../routes/merchant-proof-public';
 import socialPixelRoutes from '../routes/social-pixels';
 import shippingRateRoutes from '../routes/shipping-rates';
 import returnsRoutes from '../routes/returns';
@@ -1254,6 +1255,13 @@ export const routeRegistry: RouteEntry[] = [
     domain: 'social',
     authLevel: 'public',
     comment: 'Social Proof / UGC at /api/public/social-proof',
+  },
+  {
+    path: '/api',
+    router: merchantProofPublicRoutes,
+    domain: 'public',
+    authLevel: 'public',
+    comment: 'Merchant proof testimonials at /api/public/merchant-proof (pivot D6)',
   },
   {
     path: '/api',

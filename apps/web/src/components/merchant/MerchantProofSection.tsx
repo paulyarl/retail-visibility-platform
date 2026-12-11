@@ -1,0 +1,35 @@
+'use client';
+
+/**
+ * MerchantProofSection — fetches published proof rows and renders the
+ * "What merchants say" section only when real merchant_proof_list rows
+ * exist (D6). Safe to drop into any marketing page — silent when empty.
+ */
+import { useEffect, useState } from 'react';
+import MerchantProofStrip, { type MerchantProof } from './MerchantProofStrip';
+
+export default function MerchantProofSection({
+  heading = 'What merchants say',
+}: {
+  heading?: string;
+}) {
+  const [proofs, setProofs] = useState<MerchantProof[]>([]);
+
+  useEffect(() => {
+    fetch('/api/public/merchant-proof?limit=6')
+      .then((r) => (r.ok ? r.json() : { proofs: [] }))
+      .then((d) => setProofs(Array.isArray(d?.proofs) ? d.proofs : []))
+      .catch(() => setProofs([]));
+  }, []);
+
+  if (proofs.length === 0) return null;
+
+  return (
+    <section className="py-16 bg-white border-t border-neutral-100">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 className="text-3xl font-bold text-neutral-900 mb-8 text-center">{heading}</h2>
+        <MerchantProofStrip proofs={proofs} />
+      </div>
+    </section>
+  );
+}

@@ -59,7 +59,7 @@ export default function CapabilityMatrixModal({ isOpen, onClose }: CapabilityMat
           </thead>
           <tbody>
             {CAPABILITY_MATRIX.map((row) => (
-              <tr key={row.label} className="border-b border-slate-100">
+              <tr key={row.label} className="border-b border-slate-100 transition-colors hover:bg-slate-50">
                 <td className="py-2.5 pr-3 text-slate-700">
                   {row.label}
                   {row.label === 'Product slots' && (

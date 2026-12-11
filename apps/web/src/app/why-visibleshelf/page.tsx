@@ -5,6 +5,8 @@ import PublicFooter from '@/components/PublicFooter';
 import FeatureSubnav from '@/components/features/FeatureSubnav';
 import WhySections from '@/components/features/why/WhySections';
 import FlowFigure from '@/components/features/FlowFigure';
+import ServiceLayerStrip from '@/components/merchant/ServiceLayerStrip';
+import MerchantProofSection from '@/components/merchant/MerchantProofSection';
 
 export const metadata: Metadata = {
   title: 'Why VisibleShelf',
@@ -75,6 +77,18 @@ export default function WhyVisibleShelfPage() {
           </div>
         </section>
 
+        {/* tl;dr — the plain-language summary for merchants who won't
+            read the barriers analysis (merchant-comm pivot) */}
+        <section className="border-b border-neutral-200 bg-white py-12">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-3">tl;dr</p>
+            <p className="text-xl leading-relaxed text-neutral-900">
+              Shoppers nearby search for products, not store names. If your catalog isn&rsquo;t online, they buy from whoever is.
+              VisibleShelf puts your real inventory where they look — starting with a free listing, no card required.
+            </p>
+          </div>
+        </section>
+
         <FlowFigure
           src="/images/marketing/hero-art/why-visibleshelf-flow.svg"
           alt="Diagram: scattered store nodes resolving into a connected network"
@@ -84,6 +98,18 @@ export default function WhyVisibleShelfPage() {
         />
 
         <WhySections />
+
+        {/* What each capability layer does — and which package brings it */}
+        <section className="border-t-2 border-neutral-900 bg-white py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-3xl font-bold text-neutral-900 mb-8 text-center">
+              What you get, layer by layer
+            </h2>
+            <ServiceLayerStrip />
+          </div>
+        </section>
+
+        <MerchantProofSection />
 
         <section className="border-t-2 border-neutral-900 py-24 bg-neutral-50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

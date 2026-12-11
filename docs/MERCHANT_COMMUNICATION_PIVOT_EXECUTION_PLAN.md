@@ -107,14 +107,17 @@ New files per spec Appendix A, all registered in `surface_files` (0.3). Note: sp
 - [x] `/auth/signup?package=` / `?addon=` param wiring — `?package=` maps via `PUBLIC_PACKAGES[].tierKey` (established→`directory_presence`, `?tier=` still wins); `?addon=` list + `packageKey` persist into `Phase1Data` (`requestedAddons`, `packageKey` fields added) for post-signup upsell.
 - [x] **Signup wizard realignment** — SurfacePicker already on the package model post-0.6; `MODE_UNLOCK_COPY`/taglines corrected to truth (reviews→add-on on Seen; Scale→"Every tool, all included"); `TierRecap` now shows D8 terms ("14-day free trial · no card required · ends as Get Found" / "Free. No cost, always."). **Bonus truth-sweep 2026-12-17**: fixed live false claims — Seen cards everywhere claimed "Google review monitoring + AI-drafted responses" but `gbp_management` keys live only on professional/enterprise (reframed as add-on — purchasable via GBP SKUs); Sales "custom domain included" → +$10/mo add-on; Scale "Multi-location"/"per-location" claims → verified-keys copy on `/features`, `/place/about`, `FeaturesShowcase`, `ENTRY_PRESENCE_MODES`, `FALLBACK_PRESENCE_MODES`.
 
-## 3. Phase 2 — Core Pages (spec §17 Phase 2)
+## 3. Phase 2 — Core Pages (spec §17 Phase 2) — ✅ DONE (2026-12-17)
 
-- [ ] `/features` — five packages + AddOnsStrip + modal + proof + service layers
-- [ ] `/place/about` — triad → PackageSelector + AddOnsStrip; TrialTermsCard; link /getting-started
-- [ ] `/why-visibleshelf` — tl;dr, proof, service layers (verify-first holds from matrix §10 apply)
-- [ ] Homepage — `LandingHero` 3 phrases, `PlatformSummaryBand` pillar renames, strips
-- [ ] **POS-neutral sweep** — "Connect your way" pattern repo-wide; FeatureSubnav badges "Clover integration"→"POS integration"; catalog reorder Clover/Square/NRS/Manual/CSV as peers
-- [ ] Profile-claiming language — "Google, Facebook, Yelp, Apple Maps, Bing" — **verify which platforms are actually claimable today** before copy publishes (GBP is real; FB/Yelp/Apple/Bing claiming depth needs an audit row in 0.2)
+- [x] `/features` — ✅ PackageSelector (5 rungs + Established card) + AddOnsStrip + CapabilityMatrixModal + ServiceLayerStrip + MerchantProofSection; dead `tiers` array removed. New public endpoint `GET /api/public/merchant-proof` (`routes/merchant-proof-public.ts`, `$queryRaw`, published rows only) mounted at `/api`.
+- [x] `/place/about` — ✅ image-rich cards kept (they mirror the claim-upgrade contract); labels corrected, `TrialTermsCard` + service `AddOnsStrip` + `/getting-started` link added. `getting-started/page.tsx` created (3-step + TrialTermsCard + PackageSelector; Phase-3 item pulled forward because the link needed a real page).
+- [x] `/why-visibleshelf` — ✅ tl;dr block after hero + ServiceLayerStrip section + `MerchantProofSection` (shared fetch component, extracted from `/features`; renders nothing without real proof rows — D6).
+- [x] Homepage — ✅ spec §11 verbatim: `LandingHero` CAPABILITIES → 3 phrases ("Claim your free listing." / "Connect your inventory." / "Put your products on the map.") + new subcopy; `PlatformSummaryBand` pillars renamed (The problem we solve / How it should work / What you get) with §11.3 body copy; ServiceLayerStrip + MerchantProofSection between NarrativeSpineBand and PlatformHomeClient.
+- [x] **POS-neutral sweep** — ✅ catalog paths already peers (Clover/Square/NRS/wizard/CSV/QuickStart); FeatureSubnav had no Clover badge. Fixed Clover-first phrasing per spec §124/§128: `/features` hero + closing CTA + bullet, `/features/commerce` CTA, `PlaceAboutClient` (2 hits), `PlatformSummaryBand`, `MultiLocationSections`, `WhySections` → "Clover, Square, NRS pricebook, or your own spreadsheet" / "POS integration".
+- [x] Profile-claiming language — ✅ verified: marketing surfaces claim no multi-platform claiming; "Google, Yelp, and Apple Maps" line in `PlaceAboutClient` is problem-description (they see only a category label — true), GBP scoped correctly elsewhere.
+- [x] **Hover states** — all new cards carry the directory convention (`transition-all duration-200`, border→teal-400 + shadow-md); CapabilityMatrixModal rows `hover:bg-slate-50`.
+- **Gate:** `checkweb` + `checkapi` exit 0; 124 files / 943 tests green (banned-phrase, price, surface guards all pass).
+- **Deferred note:** `MultiLocationSections` still contains unverified "multi-location inventory visibility" claims — whole page needs D4 machinery (Phase 4); made POS-neutral only.
 
 ## 4. Phase 3 — Feature Pages + Onboarding (spec §17 Phase 3)
 
