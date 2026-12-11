@@ -24,9 +24,9 @@ import { prisma } from '../prisma';
  */
 const ENTRY_PRESENCE_MODES: Record<string, { mode: string; surface: string; tagline: string; primary: boolean }> = {
   discovery:    { mode: 'google',   surface: 'Third-party (Google)',          tagline: 'Put your products on Google',                        primary: false },
-  storefront:   { mode: 'platform', surface: 'Platform storefront + reviews', tagline: 'Showcase your catalog, manage Google reviews',       primary: true  },
+  storefront:   { mode: 'platform', surface: 'Platform storefront',           tagline: 'A designed storefront that shows your work',         primary: true  },
   omnichannel:  { mode: 'commerce', surface: 'Storefront + checkout',         tagline: 'Sell with deposit checkout and pickup',              primary: false },
-  professional: { mode: 'scale',    surface: 'Multi-location',                tagline: 'Many locations, one org',                            primary: false },
+  professional: { mode: 'scale',    surface: 'Everything included',           tagline: 'Every tool, all included',                           primary: false },
 };
 
 /**

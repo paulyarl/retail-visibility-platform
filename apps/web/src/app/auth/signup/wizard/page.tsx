@@ -11,6 +11,7 @@ import { tenantManagementService } from '@/services/TenantManagementService';
 import { clientLogger } from '@/lib/client-logger';
 import { BUSINESS_TYPES } from '@/lib/onboarding/business-types';
 import { ONBOARDING_LANES, parseLaneFromSearch, laneFromPhase1, laneExit, LaneState } from '@/lib/onboarding/lanes';
+import { PUBLIC_PACKAGES } from '@/lib/tiers/public-pricing';
 import { useSeedMatch } from '@/lib/signup/useSeedMatch';
 import SurfacePicker from '@/components/signup/SurfacePicker';
 import TierRecap from '@/components/signup/TierRecap';
@@ -60,11 +61,24 @@ export default function SignupWizardPage() {
     // explicit tier override — `?tier=` wins over the lane's default.
     let urlTier = '';
     let urlEmail = '';
+    let urlPackage = '';
+    let urlAddons: string[] = [];
     let lane: LaneState | null = null;
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       urlTier = params.get('tier') || '';
       urlEmail = params.get('email') || '';
+      // `?package=` is the marketing-vocabulary entry (PUBLIC_PACKAGES keys:
+      // found|established|nearby|seen|sales|scale) — mapped to a tier key.
+      // `?tier=` still wins when both are present.
+      urlPackage = params.get('package') || '';
+      urlAddons = (params.get('addon') || '').split(',').map(s => s.trim()).filter(Boolean);
+      if (!urlTier && urlPackage) {
+        const pkg = PUBLIC_PACKAGES.find(p => p.key === urlPackage);
+        // established has tierKey:null — it is a directory_presence tenant
+        // plus a post-signup BSaaS design grant (D5).
+        urlTier = pkg ? (pkg.tierKey ?? 'directory_presence') : '';
+      }
       lane = parseLaneFromSearch(window.location.search);
       if (!urlTier && lane && ONBOARDING_LANES[lane.id]?.tier) {
         urlTier = ONBOARDING_LANES[lane.id].tier!;
@@ -82,6 +96,8 @@ export default function SignupWizardPage() {
       utmContent: utmParams.utm_content,
       utmTerm: utmParams.utm_term,
       ...(lane ? { lane } : {}),
+      ...(urlPackage ? { packageKey: urlPackage } : {}),
+      ...(urlAddons.length ? { requestedAddons: urlAddons } : {}),
     };
     onboardingStateService.savePhase1(attribution);
 

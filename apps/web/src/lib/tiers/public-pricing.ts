@@ -29,7 +29,8 @@ export const ADDON_PRICING = {
   managed_plus: 99, // monthly (+$29/location rule lives in the SKU)
   established_storefront: 249, // one-time
   established_storefront_annual: 99, // yearly
-  custom_domain_addon: 10, // monthly (D9 — Get Seen add-on; included in Get Sales)
+  custom_domain_addon: 10, // monthly (D9 — add-on below Scale; included on Get Scale via storefront_domains_flexible)
+  design_layouts_pack: 10, // monthly (decision 2026-12-17 — Seen add-on; included on Sales/Scale via storefront_layouts_flexible)
 } as const;
 
 export type PublicPackageKey = 'found' | 'established' | 'nearby' | 'seen' | 'sales' | 'scale';
@@ -127,6 +128,12 @@ export const PUBLIC_ADDONS = [
     blurb: 'Your storefront on your own domain — verified and secured by the platform.',
   },
   {
+    key: 'design_layouts_pack',
+    displayName: 'Design Pack',
+    priceLabel: `$${ADDON_PRICING.design_layouts_pack}/mo`,
+    blurb: 'Editorial and immersive storefront layouts — the same designs the Get Established service ships.',
+  },
+  {
     key: 'multi_location',
     displayName: 'Multi-Location',
     priceLabel: 'Per location',
@@ -137,3 +144,85 @@ export const PUBLIC_ADDONS = [
 export function publicPackage(key: PublicPackageKey): PublicPackage {
   return PUBLIC_PACKAGES.find((p) => p.key === key)!;
 }
+
+/**
+ * PUBLIC_FEATURES — per-package feature bullets (card + matrix copy).
+ * Every claim verified against the prd tier_features_list witness
+ * (2026-12-17): "add-on" annotations only where the capability is
+ * purchasable à-la-carte (any non-directory_presence tier is open-market —
+ * bsaas-purchases checkCapabilityEngagement).
+ */
+export const PUBLIC_FEATURES: Record<PublicPackageKey, string[]> = {
+  found: [
+    'Claimed directory listing',
+    '5 product slots',
+    'Hours & contact info',
+  ],
+  established: [
+    'Editorial & immersive layouts (design service)',
+    'Gallery, hours & Visible Shelf address',
+    'No catalog, no checkout, no subscription',
+    `$${ADDON_PRICING.established_storefront_annual}/yr Site Care keeps it current`,
+  ],
+  nearby: [
+    'Everything in Get Found',
+    '75 product slots',
+    'Products synced to Google',
+  ],
+  seen: [
+    'Everything in Get Nearby',
+    'Designed storefront, gallery & hours',
+    '200 products',
+    'Checkout, domain & reviews as add-ons',
+  ],
+  sales: [
+    'Everything in Get Seen',
+    'Deposits, full payments & QR ordering',
+    'Works with your register (Clover, Square, NRS)',
+    '2,000 products',
+  ],
+  scale: [
+    'Everything in Get Sales',
+    'Your own domain included',
+    'Google review management + AI-drafted responses',
+    'Social posting & full design flexibility',
+  ],
+};
+
+/**
+ * CAPABILITY_MATRIX — the comparison table behind CapabilityMatrixModal.
+ * `yes` = included, `addon` = purchasable à-la-carte on that package,
+ * `no` = not available. Rows verified against the prd witness.
+ */
+export type MatrixCell = 'yes' | 'addon' | 'no';
+export interface MatrixRow {
+  label: string;
+  cells: Record<PublicPackageKey, MatrixCell>;
+}
+
+const Y: MatrixCell = 'yes';
+const A: MatrixCell = 'addon';
+const N: MatrixCell = 'no';
+
+export const CAPABILITY_MATRIX: MatrixRow[] = [
+  { label: 'Directory listing & claim',        cells: { found: Y, established: Y, nearby: Y, seen: Y, sales: Y, scale: Y } },
+  { label: 'Product slots',                    cells: { found: Y, established: Y, nearby: Y, seen: Y, sales: Y, scale: Y } }, // counts rendered per-tier by the modal
+  { label: 'Products synced to Google',        cells: { found: N, established: N, nearby: Y, seen: Y, sales: Y, scale: Y } },
+  { label: 'Designed storefront',              cells: { found: N, established: Y, nearby: N, seen: Y, sales: Y, scale: Y } },
+  { label: 'Editorial & immersive layouts',    cells: { found: N, established: Y, nearby: N, seen: A, sales: Y, scale: Y } },
+  { label: 'Checkout (deposits & payments)',   cells: { found: N, established: N, nearby: N, seen: A, sales: Y, scale: Y } },
+  { label: 'QR ordering',                      cells: { found: N, established: N, nearby: N, seen: A, sales: Y, scale: Y } },
+  { label: 'Your own domain',                  cells: { found: N, established: N, nearby: A, seen: A, sales: A, scale: Y } },
+  { label: 'Google review management + AI',    cells: { found: N, established: N, nearby: A, seen: A, sales: A, scale: Y } },
+  { label: 'Social posting',                   cells: { found: N, established: N, nearby: N, seen: N, sales: Y, scale: Y } },
+];
+
+/** Slot counts per package — separate row render, not a bool cell. */
+export const PACKAGE_SLOT_COUNTS: Record<PublicPackageKey, number> = {
+  found: 5,
+  established: 5,
+  nearby: 75,
+  seen: 200,
+  sales: 2000,
+  scale: 2000,
+};

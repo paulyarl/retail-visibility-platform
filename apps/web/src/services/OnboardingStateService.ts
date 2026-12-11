@@ -41,6 +41,12 @@ export interface Phase1Data {
   utmContent?: string;
   utmTerm?: string;
 
+  // Marketing-package entrance params (merchant-comm pivot): the
+  // `?package=` vocabulary the entrant arrived with and any `?addon=` list —
+  // persisted so post-signup upsell can complete the purchase they asked for.
+  packageKey?: string;
+  requestedAddons?: string[];
+
   // Onboarding lane — which entrance channel this signup arrived through
   // (see lib/onboarding/lanes.ts). Drives the post-tenant-creation exit.
   lane?: { id: string; params: Record<string, string> };

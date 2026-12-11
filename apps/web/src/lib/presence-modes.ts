@@ -37,7 +37,7 @@ export const FALLBACK_PRESENCE_MODES: UpgradeTierOption[] = [
     sortOrder: 30,
     billingType: 'subscription',
     mode: 'platform',
-    tagline: 'Showcase your catalog, manage Google reviews',
+    tagline: 'A designed storefront that shows your work',
     isPrimary: true,
     newFeatures: [],
   },
@@ -65,7 +65,7 @@ export const FALLBACK_PRESENCE_MODES: UpgradeTierOption[] = [
     sortOrder: 70,
     billingType: 'subscription',
     mode: 'scale',
-    tagline: 'Many locations, one org',
+    tagline: 'Every tool, all included',
     isPrimary: false,
     newFeatures: [],
   },
@@ -78,11 +78,11 @@ export const MODE_UNLOCK_COPY: Record<string, string> = {
   discovery:
     'Your products on Google — Merchant Center feed, Shopping and local inventory visibility, hosted on your platform subdomain.',
   storefront:
-    'A full, branded storefront on your subdomain plus Google review monitoring and AI-drafted responses — add checkout anytime as an à-la-carte add-on.',
+    'A designed storefront on your Visible Shelf address — gallery, hours and your browsable catalog. Checkout, custom domain and review management are à-la-carte add-ons.',
   omnichannel:
-    'Deposit checkout, full online payment, and pickup — on your own custom domain.',
+    'Deposit checkout, full online payment, QR ordering and pickup — works with your register (Clover, Square, NRS).',
   professional:
-    'Multi-location baseline — one org, consolidated analytics, per-location upgrades.',
+    'Every tool included — your own domain, Google review management, social posting and full design flexibility.',
 };
 
 // Connect-state copy — the state gate (CONNECT_LADDER_COPY_SPEC §5).

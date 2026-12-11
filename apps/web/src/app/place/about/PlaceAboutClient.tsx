@@ -62,14 +62,14 @@ const ENTRY_PRESENCE_MODES = [
     primary: true,
     badgeColor: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:border-violet-800',
     icon: ShoppingBag,
-    title: 'Showcase your catalog, manage Google reviews',
+    title: 'A designed storefront that shows your work',
     description:
-      'A branded, browsable storefront on your subdomain — your aisles, your prices, your own address — plus Google review monitoring and AI-drafted responses. Checkout and a custom domain are add-ons you switch on when you need them.',
+      'A branded, browsable storefront on your Visible Shelf address — your aisles, your prices, gallery and hours. Checkout, a custom domain, and review management are add-ons you switch on when you need them.',
     features: [
       'Branded mobile web app (installable PWA)',
-      'Google review monitoring + AI-drafted responses',
+      'Gallery, hours & full catalog browse',
       'Up to 200 inventory items',
-      'Checkout, custom domain, and fulfillment as add-ons',
+      'Checkout, custom domain, and review management as add-ons',
     ],
   },
   {
@@ -84,7 +84,7 @@ const ENTRY_PRESENCE_MODES = [
       'The full commerce surface — your storefront plus checkout built in. Shoppers pay a deposit and pick up at your counter, or pay in full. Your register stays the fulfillment point — no delivery fleet, no marketplace commission on in-store sales.',
     features: [
       'Deposit checkout and full online payment (Stripe)',
-      'Branded storefront on your own custom domain',
+      'Branded storefront on your Visible Shelf address',
       'Up to 2,000 inventory items',
       'Pickup and local fulfillment built in',
     ],
@@ -96,14 +96,14 @@ const ENTRY_PRESENCE_MODES = [
     primary: false,
     badgeColor: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
     icon: Building2,
-    title: 'Many locations, one org',
+    title: 'Every tool, all included',
     description:
-      'An organization baseline for multi-location operators — consolidated analytics, brand control, and per-location upgrades instead of a separate setup per store.',
+      'The full toolset — your own domain, Google review management with AI-drafted responses, social posting, and every layout and design option.',
     features: [
-      'Everything in Get Sales, for every location',
-      'Organization-level analytics and management',
-      'Per-location upgrades, not per-location rebuilds',
-      'Up to 2,000 inventory items',
+      'Everything in Get Sales',
+      'Your own domain included',
+      'Google review management + AI-drafted responses',
+      'Social posting & full design flexibility',
     ],
   },
 ];

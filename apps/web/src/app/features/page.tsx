@@ -125,15 +125,15 @@ const tiers = [
     layer: 'presence',
     price: money('storefront'),
     period: '/month',
-    tagline: 'Your full catalog, browsable — and your reviews managed',
-    description: 'The branded storefront at full scale — shoppers browse your aisles, check prices, and contact you — plus Google review monitoring with AI-drafted responses.',
+    tagline: 'A designed storefront that shows your work',
+    description: 'The branded storefront at full scale — shoppers browse your aisles, check prices, and contact you.',
     trial: '14-day free trial',
     features: [
       'Everything in Get Nearby',
       'Branded mobile web storefront (PWA)',
       'Platform search & full aisle browse',
       'Up to 200 products indexed',
-      'Google review monitoring + AI-drafted responses',
+      'Review management & custom domain as add-ons',
       'Shopper inquiry / contact seller'
     ],
     excluded: ['Any checkout'],
@@ -150,13 +150,13 @@ const tiers = [
     price: money('omnichannel'),
     period: '/month',
     tagline: 'Every channel, unified at your counter',
-    description: 'Deposit reservations or full payment, counter pickup, your own custom domain, and automated POS sync.',
+    description: 'Deposit reservations or full payment, counter pickup, QR ordering, and automated POS sync.',
     trial: '14-day free trial',
     features: [
       'Everything in Get Seen',
       'Deposit checkout AND full online payment',
       'In-store pickup & local fulfillment (BOPIS)',
-      'Custom domain included',
+      `Custom domain available (+$${ADDON_PRICING.custom_domain_addon}/mo)`,
       'Advanced analytics',
       'Order management dashboard'
     ],
@@ -172,21 +172,21 @@ const tiers = [
     layer: 'commerce',
     price: money('professional'),
     period: '/month',
-    tagline: 'Many locations, one org',
-    description: 'An organization baseline for multi-location operators — consolidated analytics, brand control, and per-location upgrades instead of a separate setup per store.',
+    tagline: 'Every tool, all included',
+    description: 'The full toolset — your own domain, Google review management with AI-drafted responses, social posting, and every layout and design option.',
     trial: '14-day free trial',
     features: [
-      'Everything in Get Sales, for every location',
-      'Organization-level analytics & management',
-      'Per-location upgrades, not per-location rebuilds',
-      'API access & custom integrations',
-      'Priority directory placement'
+      'Everything in Get Sales',
+      'Your own domain included',
+      'Google review management + AI-drafted responses',
+      'Social posting & full design flexibility',
+      'Advanced analytics'
     ],
     excluded: [],
     commerceMode: 'Payments: deposit or full payment',
-    cta: 'Start free trial',
+    cta: 'Talk to us',
     popular: false,
-    badge: 'MULTI-LOCATION',
+    badge: 'EVERYTHING',
     color: 'from-amber-500 to-orange-600'
   }
 ];

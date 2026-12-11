@@ -14,6 +14,11 @@ export default function TierRecap({ tier, onChange }: { tier: string; onChange: 
     : price != null
       ? `$${price}/mo`
       : '';
+  // D8 trial terms, stated where the choice is confirmed: paid packages
+  // start on a no-card 14-day trial that ends as Get Found read-only.
+  const termsLine = tier === 'directory_presence'
+    ? 'Free. No cost, always.'
+    : '14-day free trial · no card required · ends as Get Found (free, always)';
 
   return (
     <div className="vs-recap">
@@ -23,6 +28,7 @@ export default function TierRecap({ tier, onChange }: { tier: string; onChange: 
           {name}
           {priceLine ? <span className="vs-recap-price">{priceLine}</span> : null}
         </p>
+        <p className="text-xs text-neutral-500 mt-0.5">{termsLine}</p>
       </div>
       <button type="button" onClick={onChange} className="vs-recap-change focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:scale-[0.99] disabled:opacity-50">
         Change

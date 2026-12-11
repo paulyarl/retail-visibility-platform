@@ -96,16 +96,16 @@ The spec's Phase 1 builds components first, but `PUBLIC_PRICING` must equal `TIE
 
 New files per spec Appendix A, all registered in `surface_files` (0.3). Note: spec's `ThreePackageSelector` becomes `PackageSelector` — renders 5 subscription rungs + the Get Established one-time card (visually distinct, "One-time payment" badge, per spec §2.5's add-on card style rule).
 
-- [ ] `apps/web/src/lib/tiers/public-pricing.ts` — `PUBLIC_PRICING` + `PUBLIC_FEATURES` + `PUBLIC_PACKAGES` (5 subscription entries + `established` one-time/annual entry) derived from Appendix C (feature columns expanded to 5). **Constant, not literals** — the `no-hardcoded-tier-prices` guard forbids `$49` strings in components; the constant satisfies spec §3's "real dollars" intent without weakening the single-source rule.
-- [ ] `components/merchant/PackageSelector.tsx` (+ILL-01, redrawn for 5 halos + distinct one-time card)
-- [ ] `components/merchant/AddOnsStrip.tsx` (+ILL-02)
-- [ ] `components/merchant/MerchantProofStrip.tsx` — renders only when real `merchant_proof` rows exist (graceful empty state); no composites per D6; `incentive_disclosed` flag + Founding Merchant badge rendering
-- [ ] `components/merchant/TrialTermsCard.tsx` (+ILL-05) — copy per D8 (no-card trial of chosen package → Get Found read-only); gated on 0.2 expired_trial verdict
-- [ ] `components/merchant/CapabilityMatrixModal.tsx`
-- [ ] `components/merchant/ServiceLayerStrip.tsx` (+ILL-10) — layer badges: Presence→Found, Catalog→Nearby+, Storefront→Seen+, Reputation→Seen+, Commerce→Sales, Multi-Loc→Scale
-- [ ] `components/commerce/CommerceFAQ.tsx` (+ILL-06/07) — gated on 0.2 deposit-stats verdict
-- [ ] `/auth/signup?package=` / `?addon=` param wiring (signup page already accepts `searchParams`; package values: `found|nearby|seen|sales|scale`)
-- [ ] **Signup wizard realignment** — `SurfacePicker` reframed from "pick a surface" (gateway + triad + higher-ladder rows) to the package model: Get Found claim card + package selector (incl. Established one-time card); `MODE_UNLOCK_COPY` and ladder blurbs rewritten through the matrix (0.12); "Recommended" badge logic re-pointed (was `presence`-primary); `TierRecap` shows chosen package + add-ons incl. trial terms summary (D8)
+- [x] `apps/web/src/lib/tiers/public-pricing.ts` — `PUBLIC_PACKAGES`/`PUBLIC_ADDONS`/`ADDON_PRICING` (shipped 0.3) + **PUBLIC_FEATURES + CAPABILITY_MATRIX + PACKAGE_SLOT_COUNTS** added 2026-12-17 — every cell witness-verified vs prd tier bags; add-on cells only where à-la-carte purchasable (non-dp tiers are open-market).
+- [x] `components/merchant/PackageSelector.tsx` — 5 subscription rungs + Established one-time card (distinct dashed/amber card, "One-time payment" badge); per-card `cta_click` tracking; `highlight`/`showEstablished` props.
+- [x] `components/merchant/AddOnsStrip.tsx` — PUBLIC_ADDONS band incl. `design_layouts_pack` (398).
+- [x] `components/merchant/MerchantProofStrip.tsx` — props-driven off `merchant_proof_list` rows only; empty → renders null (D6); Founding Merchant badge + incentive disclosure footnote. **Phase 2 wiring needs a public proof endpoint.**
+- [x] `components/merchant/TrialTermsCard.tsx` — D8 copy (14 days / no card / ends as Get Found).
+- [x] `components/merchant/CapabilityMatrixModal.tsx` — ui/Modal + CAPABILITY_MATRIX table (✓ / +add-on / —, slot counts rendered from PACKAGE_SLOT_COUNTS).
+- [x] `components/merchant/ServiceLayerStrip.tsx` — six layer badges (Presence→Found, Catalog→Nearby, Storefront→Seen, Reputation→Seen add-on·Scale, Commerce→Sales, Multi-Loc→Scale talk-to-us).
+- [x] `components/commerce/CommerceFAQ.tsx` — 5 verified answers (register neutrality, no-commission, deposits, POS migration, QR pickup); zero unsourced stats.
+- [x] `/auth/signup?package=` / `?addon=` param wiring — `?package=` maps via `PUBLIC_PACKAGES[].tierKey` (established→`directory_presence`, `?tier=` still wins); `?addon=` list + `packageKey` persist into `Phase1Data` (`requestedAddons`, `packageKey` fields added) for post-signup upsell.
+- [x] **Signup wizard realignment** — SurfacePicker already on the package model post-0.6; `MODE_UNLOCK_COPY`/taglines corrected to truth (reviews→add-on on Seen; Scale→"Every tool, all included"); `TierRecap` now shows D8 terms ("14-day free trial · no card required · ends as Get Found" / "Free. No cost, always."). **Bonus truth-sweep 2026-12-17**: fixed live false claims — Seen cards everywhere claimed "Google review monitoring + AI-drafted responses" but `gbp_management` keys live only on professional/enterprise (reframed as add-on — purchasable via GBP SKUs); Sales "custom domain included" → +$10/mo add-on; Scale "Multi-location"/"per-location" claims → verified-keys copy on `/features`, `/place/about`, `FeaturesShowcase`, `ENTRY_PRESENCE_MODES`, `FALLBACK_PRESENCE_MODES`.
 
 ## 3. Phase 2 — Core Pages (spec §17 Phase 2)
 

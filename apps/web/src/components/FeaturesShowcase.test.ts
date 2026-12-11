@@ -15,9 +15,9 @@ const MODES: ShowcaseMode[] = ['hybrid', 'tabs', 'grid', 'slider'];
 // triad was retired; presence/commitment/ecommerce demoted).
 const PACKAGES = [
   { id: 'discovery', surface: 'Third-party (Google)' },
-  { id: 'storefront', surface: 'Platform storefront + reviews' },
+  { id: 'storefront', surface: 'Platform storefront' },
   { id: 'omnichannel', surface: 'Storefront + checkout' },
-  { id: 'professional', surface: 'Multi-location' },
+  { id: 'professional', surface: 'Everything included' },
 ];
 
 describe('FeaturesShowcase', () => {
