@@ -624,6 +624,16 @@ export default function CampaignDetailClient({
     }
   }, [activeTab, fetchDeliverables]);
 
+  // ?tab=audits#audit-<id> deep links (signal inventory detection history)
+  // — audits render after the client-side fetch, so the fragment can't
+  // scroll natively; do it once the tab's cards exist.
+  useEffect(() => {
+    if (activeTab !== 'audits' || !campaign) return;
+    const hash = window.location.hash;
+    if (!hash.startsWith('#audit-')) return;
+    document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [activeTab, campaign]);
+
   // Generate Deliverable modal — resolve signal-derived eligible types and
   // source-material readiness on open (spec §8, §9.1).
   useEffect(() => {
@@ -2175,7 +2185,8 @@ export default function CampaignDetailClient({
                 ) : (
                   <div className="space-y-3">
                     {(campaign.audits ?? []).map((audit: Audit) => (
-                      <div key={audit.id}>
+                      <div key={audit.id} id={`audit-${audit.id}`}
+                        className="scroll-mt-4 rounded-lg [:target]:p-2 [:target]:ring-2 [:target]:ring-blue-400/70">
                         {audit.inherited && (
                           <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-purple-600 dark:text-purple-400">
                             Inherited from primary sibling

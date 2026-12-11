@@ -475,7 +475,18 @@ function EvidencePanel({ row }: { row: SignalCaptureRow }) {
             {[...ev.occurrences].reverse().map((o, i) => (
               <li key={`${o.audit_id}-${i}`} className="flex flex-wrap items-center gap-x-2">
                 <span className="text-gray-500 dark:text-gray-400">{fmtDate(o.seen_at)}</span>
-                <span className="font-mono text-[10px] text-gray-400 dark:text-gray-500" title="Audit id">{o.audit_id.slice(0, 18)}…</span>
+                {/* A capture row is per-campaign, so every sighting resolves to
+                    this row's campaign — link straight to its Audits tab. */}
+                {row.mkt_campaigns_list ? (
+                  <Link
+                    href={`/settings/admin/marketing-ops/campaigns/${row.campaign_id}?tab=audits#audit-${o.audit_id}`}
+                    className="font-mono text-[10px] text-blue-600 dark:text-blue-400 hover:underline"
+                    title={`Open audit ${o.audit_id} on this campaign's Audits tab`}>
+                    {o.audit_id.slice(0, 18)}…
+                  </Link>
+                ) : (
+                  <span className="font-mono text-[10px] text-gray-400 dark:text-gray-500" title="Audit id">{o.audit_id.slice(0, 18)}…</span>
+                )}
                 <span className="text-[10px] text-gray-400 dark:text-gray-500">{o.lane === 'model_emitted' ? 'analyst' : o.lane} · {o.quality}</span>
               </li>
             ))}
