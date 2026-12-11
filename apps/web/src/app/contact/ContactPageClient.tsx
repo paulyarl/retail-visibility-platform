@@ -94,8 +94,8 @@ export default function ContactPage() {
     <div className="vs-contact-page min-h-screen bg-neutral-50 dark:bg-neutral-900">
       <PublicChromeHeader />
       <PageHeader
-        title="POS integration inquiries"
-        description="Connecting Clover, Square, or another POS — or getting your inventory syncing? This is the right form."
+        title="POS connection inquiries"
+        description="Connecting Clover, Square, NRS, or another POS — or trying to get inventory syncing? This is the right form."
         icon={Icons.Settings}
         backLink={{ href: '/', label: 'Back to Home' }}
       />
@@ -266,6 +266,7 @@ export default function ContactPage() {
                       <option value="">Select (optional)</option>
                       <option value="clover">Clover</option>
                       <option value="square">Square</option>
+                      <option value="nrs">NRS</option>
                       <option value="other">Other</option>
                       <option value="none">No POS yet</option>
                     </select>

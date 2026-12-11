@@ -64,7 +64,9 @@ export default function CatalogFeaturePage() {
                 Connect your inventory once
               </h1>
               <p className="mt-5 text-xl text-neutral-600">
-                Your catalog becomes structured product truth — then every surface, search result, and product page renders from it.
+                Connect Clover POS or Square POS, upload an NRS pricebook, import a CSV, scan items,
+                or add them by hand. Your inventory becomes one product list — ready for your page,
+                the directory, and Google.
               </p>
               <dl className="mt-8 grid max-w-xl grid-cols-2 border-2 border-neutral-900 bg-neutral-50 text-sm">
                 <div className="border-r border-neutral-300 p-3">
@@ -73,7 +75,7 @@ export default function CatalogFeaturePage() {
                 </div>
                 <div className="p-3">
                   <dt className="font-semibold text-neutral-900">Input</dt>
-                  <dd className="mt-1 text-neutral-600">Register, pricebook, CSV, or scan</dd>
+                  <dd className="mt-1 text-neutral-600">Clover POS, Square POS, NRS pricebook, CSV, scan, or manual entry</dd>
                 </div>
               </dl>
               <div className="vs-feature-hero-cta mt-8 flex flex-wrap items-center gap-4">
@@ -82,6 +84,9 @@ export default function CatalogFeaturePage() {
                 </TrackedLink>
                 <TrackedLink href="/features#pricing" event="pricing_anchor_click" eventParams={{ page: '/features/catalog' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-white px-6 py-2.5 font-semibold text-neutral-900 hover:bg-neutral-50">
                   See plans and pricing
+                </TrackedLink>
+                <TrackedLink href="/contact" eventParams={{ page: '/features/catalog', label: 'ask_about_pos_connection' }} className="inline-flex min-h-11 items-center justify-center border-2 border-blue-700 bg-white px-6 py-2.5 font-semibold text-blue-700 hover:bg-blue-50">
+                  Ask about POS connection
                 </TrackedLink>
               </div>
             </div>
