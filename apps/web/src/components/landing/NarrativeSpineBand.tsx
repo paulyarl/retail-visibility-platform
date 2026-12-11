@@ -103,11 +103,24 @@ export function NarrativeSpineBand() {
 
   return (
     <section
-      aria-label="How VisibleShelf works, step by step"
+      aria-labelledby="visibility-steps-title"
       className="border-y-2 border-neutral-900 bg-white"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-        <h2 className="sr-only">How VisibleShelf works, step by step</h2>
+        {/* Visible heading + context: merchants landing mid-scroll need to
+            know what this is and how it works before the steps start moving.
+            (Guide §6: outcome first, say what happens next.) */}
+        <h2
+          id="visibility-steps-title"
+          className="text-2xl sm:text-3xl md:text-4xl font-bold text-neutral-900 leading-tight mb-3"
+        >
+          How shoppers find you, in six steps
+        </h2>
+        <p className="text-base sm:text-lg text-neutral-600 leading-relaxed max-w-2xl mb-8">
+          From a listing built from public information to a sale at your
+          counter. The steps play on their own — hover or tap any step to
+          stop on it and read it in full.
+        </p>
 
         {/* Headline with dynamic emphasis */}
         <p className="text-lg sm:text-xl md:text-2xl font-bold text-neutral-400 leading-snug mb-8 transition-colors duration-500">

@@ -79,7 +79,25 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
   };
 
   return (
-    <section className={className} aria-label="What each layer does">
+    <section
+      className={className}
+      aria-labelledby="capability-layers-title"
+    >
+      {/* Visible heading + context (guide §6: outcome first, what happens
+          next). Cards ask for hover/click, so the hint says so up front
+          instead of letting the spotlight read as page breakage. */}
+      <div className="mb-6">
+        <h2
+          id="capability-layers-title"
+          className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 leading-tight mb-3"
+        >
+          What you get, layer by layer
+        </h2>
+        <p className="max-w-2xl text-base sm:text-lg leading-relaxed text-slate-600">
+          Each layer is a package above. Click any card to see what it does
+          for your shop — hover to compare.
+        </p>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 relative">
         {LAYERS.map(({ icon: Icon, layer, does, at, detail, href }) => {
           const isHovered = hoveredLayer === layer;
