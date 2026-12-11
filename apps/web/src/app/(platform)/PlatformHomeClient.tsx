@@ -1129,6 +1129,31 @@ function Home({ introRendered }: { introRendered: boolean }) {
           </div>
         )}
 
+        {/* Network motif — compact illustrative flow routing to the depth page;
+            spec §4.9 for `/`: compact motif only, never displacing live proof. */}
+        {!isAuthenticated && !authLoading && (
+          <div className="my-8 sm:my-12">
+            <Link href="/why-visibleshelf" className="group block border-2 border-neutral-900 bg-white p-4 sm:p-6 hover:bg-neutral-50">
+              <div className="flex items-center gap-5 sm:gap-8">
+                <img
+                  src="/images/marketing/hero-art/why-visibleshelf-flow.svg"
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none h-24 w-auto flex-shrink-0 select-none sm:h-32"
+                />
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">Illustrative flow</p>
+                  <h3 className="mt-1 text-lg sm:text-xl font-bold text-neutral-900">From scattered to connected</h3>
+                  <p className="mt-1 text-sm text-neutral-600">
+                    Fragmented public records resolve into a connected network of local stores.{' '}
+                    <span className="font-semibold text-blue-700 group-hover:underline">Why VisibleShelf →</span>
+                  </p>
+                </div>
+              </div>
+            </Link>
+          </div>
+        )}
+
         {/* Help Desk Support CTA — closes the visitor flow, after the pitch
             and the tiers, where a support ask belongs. */}
         {!isAuthenticated && !authLoading && (
