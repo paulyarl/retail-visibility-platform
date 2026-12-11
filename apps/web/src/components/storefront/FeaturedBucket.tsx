@@ -6,7 +6,7 @@ import { useStorefrontPath } from '@/components/storefront/StorefrontUrlContext'
 
 interface FeaturedBucketProps {
   title: string;
-  icon: string;
+  icon?: React.ComponentType<{ className?: string }>;
   gradient: string;
   products: any[];
   totalCount: number;
@@ -29,7 +29,7 @@ interface FeaturedBucketProps {
  */
 export default function FeaturedBucket({ 
   title, 
-  icon, 
+  icon: Icon, 
   gradient, 
   products, 
   totalCount, 
@@ -74,7 +74,7 @@ export default function FeaturedBucket({
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <div className={`w-10 h-10 rounded-lg bg-gradient-to-r ${gradient} flex items-center justify-center text-white`}>
-            <span className="text-lg">{icon}</span>
+            {Icon ? <Icon className="w-5 h-5" /> : null}
           </div>
           <div>
             <h2 className="text-2xl font-bold text-gray-900">{title}</h2>
@@ -88,9 +88,9 @@ export default function FeaturedBucket({
         {totalCount > productsPerPage && (
           <a
             href={sp(`/?featured=${bucketType}&products_only=true`)}
-            className="text-blue-600 hover:text-blue-700 font-medium text-sm"
+            className="text-blue-600 hover:text-blue-700 active:text-blue-800 font-medium text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            View All →
+            View all
           </a>
         )}
       </div>
@@ -208,7 +208,7 @@ export default function FeaturedBucket({
           <button
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage === 1}
-            className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
             Previous
           </button>
@@ -218,10 +218,10 @@ export default function FeaturedBucket({
               <button
                 key={page}
                 onClick={() => handlePageChange(page)}
-                className={`px-3 py-2 text-sm font-medium rounded-md ${
+                className={`px-3 py-2 text-sm font-medium rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                   currentPage === page
-                    ? 'bg-blue-600 text-white'
-                    : 'text-gray-500 bg-white border border-gray-300 hover:bg-gray-50'
+                    ? 'bg-blue-600 text-white active:bg-blue-700'
+                    : 'text-gray-500 bg-white border border-gray-300 hover:bg-gray-50 active:bg-gray-100'
                 }`}
               >
                 {page}
@@ -232,7 +232,7 @@ export default function FeaturedBucket({
           <button
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
-            className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
             Next
           </button>

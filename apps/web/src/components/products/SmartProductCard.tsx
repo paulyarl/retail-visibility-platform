@@ -7,7 +7,7 @@ import { PriceDisplay } from './PriceDisplay';
 import { AddToCartButton } from './AddToCartButton';
 import { useTenantPaymentOptional } from '@/contexts/TenantPaymentContext';
 import { usePublicCommerceCapability, usePublicPaymentGatewayCapability } from '@/hooks/tenant-access/usePublicCapabilityAccess';
-import { Star, Sparkles, Calendar, Tag, Award, Download, Globe, Package } from 'lucide-react';
+import { Star, Sparkles, Calendar, Tag, Award, Download, Globe, Package, Images, Video, Eye, Heart } from 'lucide-react';
 import { VariantBadge, PriceRangeDisplay } from '@/components/variants';
 import { ProductTypeBadge } from './ProductTypeBadge';
 import type { PriceRange, AvailableAttributes } from '@/types/variants';
@@ -149,44 +149,44 @@ function TypeMetadataRow({ product, compact = false }: { product: ProductData; c
       {displayItems.map((item, i) => (
         <span key={i} className="flex items-center gap-1">
           {item.icon === 'file' && (
-            <svg className={iconSize} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <svg aria-hidden="true" className={iconSize} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
             </svg>
           )}
           {item.icon === 'download' && (
-            <svg className={iconSize} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <svg aria-hidden="true" className={iconSize} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
             </svg>
           )}
           {item.icon === 'check' && (
-            <svg className={iconSize} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <svg aria-hidden="true" className={iconSize} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           )}
           {item.icon === 'clock' && (
-            <svg className={iconSize} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <svg aria-hidden="true" className={iconSize} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           )}
           {item.icon === 'pin' && (
-            <svg className={iconSize} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <svg aria-hidden="true" className={iconSize} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
             </svg>
           )}
           {item.icon === 'area' && (
-            <svg className={iconSize} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <svg aria-hidden="true" className={iconSize} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
             </svg>
           )}
           {item.icon === 'user' && (
-            <svg className={iconSize} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <svg aria-hidden="true" className={iconSize} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
             </svg>
           )}
           {item.icon === 'box' && (
-            <svg className={iconSize} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <svg aria-hidden="true" className={iconSize} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
             </svg>
           )}
@@ -754,7 +754,7 @@ export default function SmartProductCard({
     const primaryType = sortedTypes[0]; // Use first (highest priority) for gradient border
     
     return (
-      <div className={`group relative bg-white dark:bg-neutral-800 rounded-xl overflow-hidden hover:shadow-2xl transition-all duration-300 ${className}`}>
+      <div className={`group relative bg-white dark:bg-neutral-800 rounded-xl overflow-hidden hover:shadow-2xl transition-shadow duration-300 ${className}`}>
         {/* Featured Badges - Support Multiple */}
         <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
           {sortedTypes.slice(0, 3).map((typeId, index) => (
@@ -785,12 +785,12 @@ export default function SmartProductCard({
                 src={product.imageUrl}
                 alt={displayTitle}
                 fill
-                className="object-cover group-hover:scale-110 transition-transform duration-500"
+                className="object-cover"
                 sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center text-neutral-400">
-                <svg className="w-20 h-20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg aria-hidden="true" className="w-20 h-20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
               </div>
@@ -811,7 +811,7 @@ export default function SmartProductCard({
           <div className="p-5">
             <div className="flex items-center justify-between mb-2">
               {displayBrand && (
-                <p className="text-xs font-medium text-neutral-600 dark:text-neutral-400 uppercase tracking-wide">
+                <p className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
                   {displayBrand}
                 </p>
               )}
@@ -841,7 +841,7 @@ export default function SmartProductCard({
                   />
                 ) : (
                   <div className="w-6 h-6 bg-neutral-200 dark:bg-neutral-600 rounded-lg flex items-center justify-center">
-                    <svg className="w-3 h-3 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-3 h-3 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
                   </div>
@@ -856,7 +856,7 @@ export default function SmartProductCard({
                   </p>
                 </div>
                 <div className="text-neutral-400 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                   </svg>
                 </div>
@@ -887,7 +887,7 @@ export default function SmartProductCard({
               {/* Brand and Rating Row */}
               <div className="flex items-center justify-between">
                 {displayBrand && (
-                  <p className="text-xs font-medium text-neutral-600 dark:text-neutral-400 uppercase tracking-wide">
+                  <p className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
                     {displayBrand}
                   </p>
                 )}
@@ -916,12 +916,12 @@ export default function SmartProductCard({
                 <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
                   {product.hasGallery && (
                     <span className="flex items-center gap-1">
-                      📷 Gallery
+                      <Images className="w-3.5 h-3.5" aria-hidden="true" /> Gallery
                     </span>
                   )}
                   {product.videoUrl && (
                     <span className="flex items-center gap-1">
-                      🎥 Video
+                      <Video className="w-3.5 h-3.5" aria-hidden="true" /> Video
                     </span>
                   )}
                 </div>
@@ -932,12 +932,12 @@ export default function SmartProductCard({
                 <div className="flex items-center gap-3 text-xs text-neutral-500 dark:text-neutral-400">
                   {product.viewCount && (
                     <span className="flex items-center gap-1">
-                      👁️ {product.viewCount.toLocaleString()} views
+                      <Eye className="w-3.5 h-3.5" aria-hidden="true" /> {product.viewCount.toLocaleString()} views
                     </span>
                   )}
                   {product.wishlistCount && (
                     <span className="flex items-center gap-1">
-                      ❤️ {product.wishlistCount.toLocaleString()}
+                      <Heart className="w-3.5 h-3.5" aria-hidden="true" /> {product.wishlistCount.toLocaleString()}
                     </span>
                   )}
                 </div>
@@ -1037,7 +1037,7 @@ export default function SmartProductCard({
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center text-neutral-400">
-                <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg aria-hidden="true" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
               </div>
@@ -1086,18 +1086,18 @@ export default function SmartProductCard({
               {(product.hasGallery || product.videoUrl) && (
                 <div className="flex items-center gap-1 text-xs text-neutral-500">
                   {product.hasGallery && (
-                    <span>📷</span>
+                    <span aria-label="Has photo gallery"><Images className="w-3.5 h-3.5" aria-hidden="true" /></span>
                   )}
                   {product.videoUrl && (
-                    <span>🎥</span>
+                    <span aria-label="Has video"><Video className="w-3.5 h-3.5" aria-hidden="true" /></span>
                   )}
                 </div>
               )}
-              
+
               {/* Engagement */}
               {product.viewCount && !product.hasGallery && !product.videoUrl && (
-                <span className="text-xs text-neutral-500">
-                  👁️ {product.viewCount > 999 ? `${(product.viewCount / 1000).toFixed(1)}k` : product.viewCount}
+                <span className="flex items-center gap-1 text-xs text-neutral-500">
+                  <Eye className="w-3.5 h-3.5" aria-hidden="true" /> {product.viewCount > 999 ? `${(product.viewCount / 1000).toFixed(1)}k` : product.viewCount}
                 </span>
               )}
             </div>
@@ -1116,7 +1116,7 @@ export default function SmartProductCard({
                   />
                 ) : (
                   <div className="w-4 h-4 bg-neutral-200 dark:bg-neutral-600 rounded flex items-center justify-center">
-                    <svg className="w-2 h-2 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-2 h-2 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
                   </div>
@@ -1169,7 +1169,7 @@ export default function SmartProductCard({
             <div className="flex items-center gap-2 mt-1 text-xs text-neutral-600 dark:text-neutral-400">
               {showCategory && (product.categoryName || product.productCategory) && (
                 <span className="flex items-center gap-1">
-                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg aria-hidden="true" className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                   </svg>
                   {product.categoryName || (typeof product.productCategory === 'string' ? product.productCategory : productCategory)}
@@ -1200,7 +1200,7 @@ export default function SmartProductCard({
                         ? 'text-amber-600 dark:text-amber-400' 
                         : 'text-green-600 dark:text-green-400'
                   }`}>
-                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg aria-hidden="true" className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                     </svg>
                     {product.stock === 0 
@@ -1263,7 +1263,7 @@ export default function SmartProductCard({
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center text-neutral-400">
-              <svg className="w-16 h-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg aria-hidden="true" className="w-16 h-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
             </div>
@@ -1325,7 +1325,7 @@ export default function SmartProductCard({
                       />
                     ) : (
                       <div className="w-5 h-5 bg-neutral-200 dark:bg-neutral-600 rounded-lg flex items-center justify-center">
-                        <svg className="w-2.5 h-2.5 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg aria-hidden="true" className="w-2.5 h-2.5 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                         </svg>
                       </div>
@@ -1447,11 +1447,11 @@ export default function SmartProductCard({
               alt={displayTitle}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              className="object-cover group-hover:scale-105 transition-transform duration-300"
+              className="object-cover"
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center text-neutral-400">
-              <svg className="w-16 h-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg aria-hidden="true" className="w-16 h-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
             </div>
@@ -1488,7 +1488,7 @@ export default function SmartProductCard({
 
         {/* Hover overlay: Quick Add + Quick View */}
         {(showQuickAdd || showQuickView) && (
-          <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/60 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300 flex items-center justify-center gap-2 z-20">
+          <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/60 to-transparent translate-y-full group-hover:translate-y-0 group-focus-within:translate-y-0 motion-safe:transition-transform motion-safe:duration-300 flex items-center justify-center gap-2 z-20">
             {showQuickView && (
               <Link
                 href={productHref}
@@ -1496,7 +1496,7 @@ export default function SmartProductCard({
                 aria-label="Quick view"
                 title="Quick view"
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                   <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                 </svg>
@@ -1519,7 +1519,7 @@ export default function SmartProductCard({
                 href={productHref}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 text-neutral-700 text-xs font-medium hover:bg-white transition-colors"
               >
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg aria-hidden="true" className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                   <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                 </svg>

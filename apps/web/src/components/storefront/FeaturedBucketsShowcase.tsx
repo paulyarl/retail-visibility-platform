@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from 'react';
+import { Star, Sparkles, CalendarDays, Tag, Users, Flame, Crown, TrendingUp, Trophy, Medal, Shuffle } from 'lucide-react';
 import FeaturedBucket from './FeaturedBucket';
 import { useStorefrontPath } from '@/components/storefront/StorefrontUrlContext';
 
@@ -71,7 +72,7 @@ export default function FeaturedBucketsShowcase({
           return {
             key: 'storeSelection',
             title: 'Featured Products',
-            icon: '⭐',
+            icon: Star,
             gradient: 'from-blue-500 to-cyan-500',
             products: getProductsForType(type)
           };
@@ -79,7 +80,7 @@ export default function FeaturedBucketsShowcase({
           return {
             key: 'newArrival',
             title: 'New Arrivals',
-            icon: '✨',
+            icon: Sparkles,
             gradient: 'from-green-500 to-emerald-500',
             products: getProductsForType(type)
           };
@@ -87,7 +88,7 @@ export default function FeaturedBucketsShowcase({
           return {
             key: 'seasonal',
             title: 'Seasonal Specials',
-            icon: '🗓️',
+            icon: CalendarDays,
             gradient: 'from-orange-500 to-red-500',
             products: getProductsForType(type)
           };
@@ -95,7 +96,7 @@ export default function FeaturedBucketsShowcase({
           return {
             key: 'sale',
             title: 'Sale Items',
-            icon: '🏷️',
+            icon: Tag,
             gradient: 'from-red-500 to-pink-500',
             products: getProductsForType(type)
           };
@@ -103,7 +104,7 @@ export default function FeaturedBucketsShowcase({
           return {
             key: 'staffPick',
             title: 'Staff Picks',
-            icon: '👥',
+            icon: Users,
             gradient: 'from-purple-500 to-indigo-500',
             products: getProductsForType(type)
           };
@@ -111,7 +112,7 @@ export default function FeaturedBucketsShowcase({
           return {
             key: 'clearance',
             title: 'Clearance',
-            icon: '🔥',
+            icon: Flame,
             gradient: 'from-yellow-500 to-orange-500',
             products: getProductsForType(type)
           };
@@ -119,7 +120,7 @@ export default function FeaturedBucketsShowcase({
           return {
             key: 'featured',
             title: 'Premium Featured',
-            icon: '👑',
+            icon: Crown,
             gradient: 'from-indigo-500 to-purple-500',
             products: getProductsForType(type)
           };
@@ -129,7 +130,7 @@ export default function FeaturedBucketsShowcase({
           return {
             key: 'trending',
             title: 'Trending Now',
-            icon: '📈',
+            icon: TrendingUp,
             gradient: 'from-pink-500 to-rose-500',
             products: getProductsForType(type)
           };
@@ -137,7 +138,7 @@ export default function FeaturedBucketsShowcase({
           return {
             key: 'recommended',
             title: 'Recommended',
-            icon: '🏆',
+            icon: Trophy,
             gradient: 'from-teal-500 to-cyan-500',
             products: getProductsForType(type)
           };
@@ -145,7 +146,7 @@ export default function FeaturedBucketsShowcase({
           return {
             key: 'bestseller',
             title: 'Bestsellers',
-            icon: '🥇',
+            icon: Medal,
             gradient: 'from-amber-500 to-yellow-500',
             products: getProductsForType(type)
           };
@@ -153,7 +154,7 @@ export default function FeaturedBucketsShowcase({
           return {
             key: 'randomFeatured',
             title: 'Discover',
-            icon: '✨',
+            icon: Shuffle,
             gradient: 'from-cyan-500 to-blue-500',
             products: getProductsForType(type)
           };
@@ -162,7 +163,7 @@ export default function FeaturedBucketsShowcase({
           return {
             key: type,
             title: type.charAt(0).toUpperCase() + type.slice(1).replace(/_/g, ' '),
-            icon: '⭐',
+            icon: Star,
             gradient: 'from-blue-500 to-cyan-500',
             products: getProductsForType(type)
           };
@@ -202,13 +203,13 @@ export default function FeaturedBucketsShowcase({
             <button
               key={bucket.key || bucket.bucketType}
               onClick={() => setActiveTab(index)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                 index === activeTab
                   ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900'
                   : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-700'
               }`}
             >
-              <span>{bucket.icon || '⭐'}</span>
+              {bucket.icon && <bucket.icon className="w-4 h-4" />}
               {bucket.title || 'Featured Products'}
               <span className="text-xs opacity-60">({bucket.totalCount || 0})</span>
             </button>
@@ -219,7 +220,7 @@ export default function FeaturedBucketsShowcase({
         <FeaturedBucket
           key={activeBucket.key || activeBucket.bucketType}
           title={activeBucket.title || 'Featured Products'}
-          icon={activeBucket.icon || '⭐'}
+          icon={activeBucket.icon || Star}
           gradient={activeBucket.gradient || 'from-blue-500 to-cyan-500'}
           products={activeBucket.products || []}
           totalCount={activeBucket.totalCount || 0}
@@ -245,7 +246,7 @@ export default function FeaturedBucketsShowcase({
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <div className={`w-8 h-8 rounded-lg bg-gradient-to-r ${bucket.gradient || 'from-blue-500 to-cyan-500'} flex items-center justify-center text-white`}>
-                  <span className="text-base">{bucket.icon || '⭐'}</span>
+                  {bucket.icon && <bucket.icon className="w-4 h-4" />}
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-gray-900 dark:text-white">{bucket.title || 'Featured Products'}</h2>
@@ -255,9 +256,9 @@ export default function FeaturedBucketsShowcase({
               {bucket.totalCount > 3 && (
                 <a
                   href={sp(`/?featured=${bucket.bucketType}&products_only=true`)}
-                  className="text-blue-600 hover:text-blue-700 font-medium text-sm"
+                  className="text-blue-600 hover:text-blue-700 active:text-blue-800 font-medium text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                 >
-                  View All →
+                  View all
                 </a>
               )}
             </div>
@@ -274,7 +275,6 @@ export default function FeaturedBucketsShowcase({
                 >
                   <FeaturedBucket
                     title=""
-                    icon=""
                     gradient=""
                     products={[product]}
                     totalCount={1}
@@ -302,7 +302,7 @@ export default function FeaturedBucketsShowcase({
         <FeaturedBucket
           key={bucket.key || bucket.bucketType}
           title={bucket.title || 'Featured Products'}
-          icon={bucket.icon || '⭐'}
+          icon={bucket.icon || Star}
           gradient={bucket.gradient || 'from-blue-500 to-cyan-500'}
           products={bucket.products || []}
           totalCount={bucket.totalCount || 0}
