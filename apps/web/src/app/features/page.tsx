@@ -296,30 +296,36 @@ export default function FeaturesPage() {
             <Link
               href="/features/catalog"
               onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/catalog' })}
-              className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50"
+              className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50"
             >
-              <h3 className="text-lg font-bold text-neutral-900 mb-2">Connected Catalog</h3>
-              <p className="text-sm text-neutral-700">POS sync, pricebook upload, item wizard, CSV import, and barcode scanning. Connect your inventory once.</p>
+              <img src="/images/marketing/hero-art/catalog-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-catalog" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
+              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Connected Catalog</h3>
+              <p className="relative text-sm text-neutral-700">POS sync, pricebook upload, item wizard, CSV import, and barcode scanning. Connect your inventory once.</p>
             </Link>
-            <Link href="/features/visibility" id="qr" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/visibility' })} className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <h3 className="text-lg font-bold text-neutral-900 mb-2">Local Visibility</h3>
-              <p className="text-sm text-neutral-700">Google Search, Shopping, and Maps surfaces, Business Profile sync, directory presence, and QR codes, so shoppers find you where they search.</p>
+            <Link href="/features/visibility" id="qr" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/visibility' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+              <img src="/images/marketing/hero-art/visibility-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-visibility" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
+              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Local Visibility</h3>
+              <p className="relative text-sm text-neutral-700">Google Search, Shopping, and Maps surfaces, Business Profile sync, directory presence, and QR codes, so shoppers find you where they search.</p>
             </Link>
-            <Link href="/features/storefront" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/storefront' })} className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <h3 className="text-lg font-bold text-neutral-900 mb-2">Storefront &amp; Addresses</h3>
-              <p className="text-sm text-neutral-700">A product catalog with search, store maps, and SEO on your VisibleShelf page, a subdomain, or your own domain.</p>
+            <Link href="/features/storefront" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/storefront' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+              <img src="/images/marketing/hero-art/storefront-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-storefront" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
+              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Storefront &amp; Addresses</h3>
+              <p className="relative text-sm text-neutral-700">A product catalog with search, store maps, and SEO on your VisibleShelf page, a subdomain, or your own domain.</p>
             </Link>
-            <Link href="/features/commerce" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/commerce' })} className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <h3 className="text-lg font-bold text-neutral-900 mb-2">Commerce &amp; Pickup</h3>
-              <p className="text-sm text-neutral-700">Commitment commerce, holding deposits, shopper payment choice, and pickup-oriented checkout.</p>
+            <Link href="/features/commerce" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/commerce' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+              <img src="/images/marketing/hero-art/commerce-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-commerce" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
+              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Commerce &amp; Pickup</h3>
+              <p className="relative text-sm text-neutral-700">Commitment commerce, holding deposits, shopper payment choice, and pickup-oriented checkout.</p>
             </Link>
-            <Link href="/features/multi-location" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/multi-location' })} className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <h3 className="text-lg font-bold text-neutral-900 mb-2">Multi-location Scale</h3>
-              <p className="text-sm text-neutral-700">Organization accounts, inheritance, upgrades, and propagation, so you operate many locations without copying work store by store.</p>
+            <Link href="/features/multi-location" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/multi-location' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+              <img src="/images/marketing/hero-art/multi-location-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-multi-location" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
+              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Multi-location Scale</h3>
+              <p className="relative text-sm text-neutral-700">Organization accounts, inheritance, upgrades, and propagation, so you operate many locations without copying work store by store.</p>
             </Link>
-            <Link href="#capabilities" onClick={() => trackPublicEvent('section_anchor_click', { page: '/features', anchor: '#capabilities' })} className="block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <h3 className="text-lg font-bold text-neutral-900 mb-2">Measurement &amp; Operations</h3>
-              <p className="text-sm text-neutral-700">The capability matrix and tier progression below: what each plan includes, grouped by journey stage, surface, and tier.</p>
+            <Link href="#capabilities" onClick={() => trackPublicEvent('section_anchor_click', { page: '/features', anchor: '#capabilities' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+              <img src="/images/marketing/hero-art/why-visibleshelf-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-measurement" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
+              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Measurement &amp; Operations</h3>
+              <p className="relative text-sm text-neutral-700">The capability matrix and tier progression below: what each plan includes, grouped by journey stage, surface, and tier.</p>
             </Link>
           </div>
         </div>

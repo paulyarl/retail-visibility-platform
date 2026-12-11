@@ -5,6 +5,7 @@ import PublicFooter from '@/components/PublicFooter';
 import TrackedLink from '@/components/analytics/TrackedLink';
 import FeatureSubnav from '@/components/features/FeatureSubnav';
 import VisibilitySections from '@/components/features/visibility/VisibilitySections';
+import FlowFigure from '@/components/features/FlowFigure';
 
 export const metadata: Metadata = {
   title: 'Visibility: Google, Directory & QR',
@@ -81,6 +82,14 @@ export default function VisibilityFeaturePage() {
             </div>
           </div>
         </section>
+
+        <FlowFigure
+          src="/images/marketing/hero-art/visibility-flow.svg"
+          alt="Diagram: one product record fanning out to map, results list, storefront and QR surfaces"
+          heading="One record, every surface"
+          lead="The connected catalog can render on Google Search, Shopping and Maps, in the VisibleShelf directory, and through QR entry points."
+          caption="Illustrative flow — a simplification of the surface fan-out."
+        />
 
         <VisibilitySections />
 

@@ -5,6 +5,7 @@ import PublicFooter from '@/components/PublicFooter';
 import TrackedLink from '@/components/analytics/TrackedLink';
 import FeatureSubnav from '@/components/features/FeatureSubnav';
 import StorefrontSections from '@/components/features/storefront/StorefrontSections';
+import FlowFigure from '@/components/features/FlowFigure';
 
 export const metadata: Metadata = {
   title: 'Storefront: Your Owned Product Surface',
@@ -81,6 +82,14 @@ export default function StorefrontFeaturePage() {
             </div>
           </div>
         </section>
+
+        <FlowFigure
+          src="/images/marketing/hero-art/storefront-flow.svg"
+          alt="Diagram: storefront facade above three address labels"
+          heading="One truth, three addresses"
+          lead="Your storefront renders from the same catalog — on your VisibleShelf page, a subdomain, or your own domain."
+          caption="Illustrative flow — a simplification of address resolution."
+        />
 
         <StorefrontSections />
 

@@ -4,6 +4,7 @@ import PublicChromeHeader from '@/components/PublicChromeHeader';
 import PublicFooter from '@/components/PublicFooter';
 import FeatureSubnav from '@/components/features/FeatureSubnav';
 import CommerceModelSections from '@/components/features/commerce/CommerceModelSections';
+import FlowFigure from '@/components/features/FlowFigure';
 import CommerceCta from './CommerceCta';
 
 export const metadata: Metadata = {
@@ -96,6 +97,14 @@ export default function CommerceFeaturePage() {
             </div>
           </div>
         </section>
+
+        <FlowFigure
+          src="/images/marketing/hero-art/commerce-flow.svg"
+          alt="Diagram: discovery, reserve, payment and pickup steps in sequence"
+          heading="From discovery to counter"
+          lead="Shoppers find, reserve, and pay — you hand it over at the counter."
+          caption="Illustrative flow — a simplification of the shopper journey."
+        />
 
         <CommerceModelSections />
 

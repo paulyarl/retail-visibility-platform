@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="900" viewBox="590 110 370 450" fill="none">
+<title>Storefront hero illustration</title>
+<g stroke="#171717" opacity="0.85" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M650 170V130H960 M650 170H960 M650 170L612 226H960 M612 226V240 Q641 266 670 240 Q699 266 728 240 Q757 266 786 240 Q815 266 844 240 Q873 266 902 240 Q931 266 960 240 M702 170L670 226V240 M754 170L728 226V240 M806 170L786 226V240 M858 170L844 226V240 M910 170L902 226V240 M640 256V354H960"/>
+<rect x="664" y="278" width="64" height="76"/><path d="M712 316h5"/>
+<rect x="752" y="278" width="184" height="52"/><path d="M844 278v52 M776 306h44 M868 306h44"/>
+<rect x="640" y="374" width="320" height="48"/><path d="M664 398H936"/>
+<rect x="640" y="434" width="320" height="48"/><path d="M664 458H936"/>
+<rect x="640" y="494" width="320" height="48"/><path d="M664 518H936"/>
+</g></svg>

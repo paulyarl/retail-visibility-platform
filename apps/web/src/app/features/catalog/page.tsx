@@ -5,6 +5,7 @@ import PublicFooter from '@/components/PublicFooter';
 import TrackedLink from '@/components/analytics/TrackedLink';
 import FeatureSubnav from '@/components/features/FeatureSubnav';
 import CatalogSections from '@/components/features/catalog/CatalogSections';
+import FlowFigure from '@/components/features/FlowFigure';
 
 export const metadata: Metadata = {
   title: 'Catalog & Inventory Connection',
@@ -81,6 +82,14 @@ export default function CatalogFeaturePage() {
             </div>
           </div>
         </section>
+
+        <FlowFigure
+          src="/images/marketing/hero-art/catalog-flow.svg"
+          alt="Diagram: register, document and barcode feeds converging into one ruled product table"
+          heading="Every input becomes one record"
+          lead="POS sync, pricebook upload, CSV import, or a barcode scan — each normalizes into the same structured product truth."
+          caption="Illustrative flow — a simplification of the ingestion pipeline."
+        />
 
         <CatalogSections />
 

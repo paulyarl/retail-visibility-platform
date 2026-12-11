@@ -5,6 +5,7 @@ import PublicFooter from '@/components/PublicFooter';
 import TrackedLink from '@/components/analytics/TrackedLink';
 import FeatureSubnav from '@/components/features/FeatureSubnav';
 import MultiLocationSections from '@/components/features/multi-location/MultiLocationSections';
+import FlowFigure from '@/components/features/FlowFigure';
 
 export const metadata: Metadata = {
   title: 'Multi-Location & Chains',
@@ -81,6 +82,14 @@ export default function MultiLocationFeaturePage() {
             </div>
           </div>
         </section>
+
+        <FlowFigure
+          src="/images/marketing/hero-art/multi-location-flow.svg"
+          alt="Diagram: organization node branching into three storefronts"
+          heading="Set once, inherit everywhere"
+          lead="Organization settings propagate down to every location — no copying work store by store."
+          caption="Illustrative flow — a simplification of org-level propagation."
+        />
 
         <MultiLocationSections />
 

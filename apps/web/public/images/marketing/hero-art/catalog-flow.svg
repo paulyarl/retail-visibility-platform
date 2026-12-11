@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="740" viewBox="590 110 370 370" fill="none" role="img" aria-labelledby="title desc">
+<title id="title">Catalog feed convergence</title><desc id="desc">Register, document and barcode feeds converge into a unified product table.</desc>
+<g stroke="#171717" stroke-opacity=".85" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<!-- Unified product table; 24-unit interior inset -->
+<rect x="612" y="208" width="158" height="184"/>
+<path d="M636 232H746V368H636Z M636 254H746 M636 282H746 M636 310H746 M636 338H746 M666 232V368 M714 232V368"/>
+<path d="M644 243h14 M674 243h30 M722 243h16"/>
+<g stroke-width="1.2">
+<path d="M644 263h14v10h-14z M674 264h30 M674 271h19 M722 268h15 M644 291h14v10h-14z M674 292h26 M674 299h19 M722 296h15 M644 319h14v10h-14z M674 320h30 M674 327h17 M722 324h15 M644 347h14v10h-14z M674 348h24 M674 355h19 M722 352h15"/>
+</g>
+<!-- Three parallel incoming feeds, interrupted by source glyphs -->
+<path d="M960 168H918 M854 168H826Q810 168 810 184V284Q810 300 794 300H770 M960 300H918 M854 300H810 M960 432H918 M854 432H826Q810 432 810 416V316Q810 300 794 300"/>
+<!-- Register -->
+<path d="M864 157h40l8 22v9h-56v-9z M856 179h56 M874 184h20 M870 157v-18h28v18 M876 145h16 M868 165h4 M879 165h4 M890 165h4 M868 172h4 M879 172h4 M890 172h4"/>
+<!-- Document / table -->
+<path d="M866 273h28l12 12v42h-40z M894 273v12h12 M874 292h24v25h-24z M874 300h24 M874 308h24 M883 292v25"/>
+<!-- Barcode -->
+<path d="M858 418v-9h9 M905 409h9v9 M858 446v9h9 M905 455h9v-9 M866 418v28 M871 418v28 M878 418v28 M882 418v28 M889 418v28 M896 418v28 M900 418v28 M906 418v28"/>
+</g>
+</svg>

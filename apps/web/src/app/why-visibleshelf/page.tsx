@@ -4,6 +4,7 @@ import PublicChromeHeader from '@/components/PublicChromeHeader';
 import PublicFooter from '@/components/PublicFooter';
 import FeatureSubnav from '@/components/features/FeatureSubnav';
 import WhySections from '@/components/features/why/WhySections';
+import FlowFigure from '@/components/features/FlowFigure';
 
 export const metadata: Metadata = {
   title: 'Why VisibleShelf',
@@ -70,6 +71,14 @@ export default function WhyVisibleShelfPage() {
             </div>
           </div>
         </section>
+
+        <FlowFigure
+          src="/images/marketing/hero-art/why-visibleshelf-flow.svg"
+          alt="Diagram: scattered store nodes resolving into a connected network"
+          heading="From scattered to connected"
+          lead="Fragmented public records resolve into a connected network of local stores."
+          caption="Illustrative flow — a simplification of the network effect."
+        />
 
         <WhySections />
 
