@@ -139,7 +139,29 @@ export default function CommerceFeaturePage() {
         </section>
 
         <section className="border-t border-neutral-200 bg-white py-16">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-10 md:grid-cols-2 mb-12">
+              <figure>
+                <img
+                  src="/images/marketing/illustrations/ill-06-deposit-flow.svg"
+                  alt="Deposit flow: the shopper pays a deposit online, the item is reserved, and the balance is paid at pickup"
+                  className="mx-auto w-full max-w-md"
+                />
+                <figcaption className="mt-3 text-center text-xs text-neutral-500">
+                  Deposits — reserve online, balance at the counter.
+                </figcaption>
+              </figure>
+              <figure>
+                <img
+                  src="/images/marketing/illustrations/ill-07-return-flow.svg"
+                  alt="Return flow: a returned item refunds to the original payment, deposit and balance together"
+                  className="mx-auto w-full max-w-md"
+                />
+                <figcaption className="mt-3 text-center text-xs text-neutral-500">
+                  Returns — refund back to the original payment.
+                </figcaption>
+              </figure>
+            </div>
             <CommerceFAQ />
           </div>
         </section>

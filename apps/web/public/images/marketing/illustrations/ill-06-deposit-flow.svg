@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 160" fill="none" role="img" aria-labelledby="title desc">
+<title id="title">Deposit flow</title><desc id="desc">The shopper pays a deposit online, the item is reserved, and the balance is paid at pickup.</desc>
+<g stroke="#171717" stroke-opacity=".85" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<!-- Shopper card paying deposit -->
+<rect x="28" y="54" width="70" height="46" rx="4"/>
+<path d="M28 66h70 M38 88h24 M74 88h14"/>
+<circle cx="50" cy="40" r="10"/>
+<!-- Arrow to reserve tag -->
+<path d="M112 77h50 M148 69l14 8-14 8"/>
+<!-- Reserved item -->
+<rect x="176" y="48" width="90" height="58" rx="4"/>
+<path d="M176 62h90 M190 78h34 M190 88h52"/>
+<path d="M236 34l6 8h-12z M233 42h6"/>
+<path d="M188 118h66 M190 124h48"/>
+<!-- Arrow to store -->
+<path d="M282 77h50 M318 69l14 8-14 8"/>
+<!-- Storefront -->
+<path d="M346 52l8-12h44l8 12v10h-60z M346 62v44h60V62 M366 106V84h20v22"/>
+<!-- Balance paid at pickup -->
+<circle cx="470" cy="60" r="12"/>
+<path d="M464 60h12 M470 54v12"/>
+<path d="M446 96h48 M452 106h36"/>
+<!-- Hand-off arrow -->
+<path d="M406 84h32 M430 76l10 8-10 8"/>
+</g>
+</svg>

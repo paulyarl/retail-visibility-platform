@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" fill="none" role="img" aria-labelledby="title desc">
+<title id="title">Four paths, one catalog</title><desc id="desc">Register, pricebook, spreadsheet and scan feeds each converge into the same product database.</desc>
+<g stroke="#171717" stroke-opacity=".85" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<!-- Four equal source cards -->
+<rect x="20" y="18" width="88" height="34" rx="2"/>
+<rect x="20" y="62" width="88" height="34" rx="2"/>
+<rect x="20" y="106" width="88" height="34" rx="2"/>
+<rect x="20" y="150" width="88" height="34" rx="2"/>
+<!-- Card glyphs: register -->
+<path d="M32 30h26l4 10v6H28v-6z M30 36h30 M40 40h8"/>
+<path d="M66 30h22 M66 36h14 M66 42h20"/>
+<!-- Card glyphs: NRS document -->
+<path d="M32 74h18l8 8v10H32z M50 74v8h8 M38 84h14 M38 88h14"/>
+<path d="M66 76h22 M66 82h14 M66 88h20"/>
+<!-- Card glyphs: spreadsheet grid -->
+<path d="M32 116h24v16H32z M40 116v16 M48 116v16 M32 124h24"/>
+<path d="M66 120h22 M66 126h14 M66 132h20"/>
+<!-- Card glyphs: barcode -->
+<path d="M30 162v16 M35 162v16 M40 162v16 M44 162v16 M50 162v16 M56 162v16"/>
+<path d="M66 164h22 M66 170h14 M66 176h20"/>
+<!-- Converging feed lines into the cylinder -->
+<path d="M108 35h60q20 0 20 15v36q0 15 20 15h40"/>
+<path d="M108 79h80q28 0 28 15v0q0 7 32 7"/>
+<path d="M108 123h60q20 0 20-15v-4q0-3 60-3"/>
+<path d="M108 167h40q20 0 20-20v-32q0-14 80-14"/>
+<!-- Single product database cylinder -->
+<path d="M248 76h96v52q0 10-48 10t-48-10z"/>
+<ellipse cx="296" cy="76" rx="48" ry="10"/>
+<path d="M248 102q0 10 48 10t48-10"/>
+<!-- Item rows inside the cylinder -->
+<g stroke-width="1.2">
+<path d="M268 90h20 M294 90h32"/>
+<path d="M268 106h14 M294 106h24"/>
+<path d="M268 120h18 M294 120h28"/>
+</g>
+</g>
+</svg>

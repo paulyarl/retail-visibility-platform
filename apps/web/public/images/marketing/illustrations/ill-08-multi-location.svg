@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 170" fill="none" role="img" aria-labelledby="title desc">
+<title id="title">Multi-location growth</title><desc id="desc">One store becomes two, then joins an organization where each location keeps its own package.</desc>
+<g stroke="#171717" stroke-opacity=".85" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<!-- Single store -->
+<path d="M44 66l10-14h44l10 14v12H44z M44 78v52h64V78 M66 130v-26h20v26"/>
+<path d="M76 44h12"/>
+<!-- Growth arrow -->
+<path d="M124 104h44 M158 96l14 8-14 8"/>
+<!-- Second store joins -->
+<path d="M184 74l8-12h34l8 12v10h-50z M184 84v40h50V84 M198 124v-20h14v20"/>
+<path d="M248 88l8-12h34l8 12v10h-50z M248 98v26h50V98 M262 124v-14h14v14"/>
+<path d="M209 56v-12 M298 66v-12"/>
+<!-- Arrow to org -->
+<path d="M312 104h40 M344 96l14 8-14 8"/>
+<!-- Organization building with per-location tags -->
+<path d="M372 46h84v84h-84z M372 62h84 M386 78h10 M406 78h10 M426 78h10 M386 96h10 M406 96h10 M426 96h10 M404 130v-20h20v20"/>
+<path d="M372 34h40 M456 34v12"/>
+<!-- Per-location price tags -->
+<rect x="352" y="140" width="40" height="16" rx="8"/>
+<path d="M360 148h10 M376 148h8"/>
+<rect x="400" y="140" width="40" height="16" rx="8"/>
+<path d="M408 148h10 M424 148h8"/>
+<rect x="448" y="140" width="40" height="16" rx="8"/>
+<path d="M456 148h10 M472 148h8"/>
+</g>
+</svg>

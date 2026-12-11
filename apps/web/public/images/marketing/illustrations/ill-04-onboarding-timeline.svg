@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 140" fill="none" role="img" aria-labelledby="title desc">
+<title id="title">Onboarding timeline</title><desc id="desc">Claim the listing in about two minutes, connect the catalog in five to fifteen minutes, then the store is live.</desc>
+<g stroke="#171717" stroke-opacity=".85" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<!-- Timeline spine -->
+<path d="M40 70h480"/>
+<!-- Node 1: claim -->
+<circle cx="90" cy="70" r="16"/>
+<path d="M90 62c-3.4 0-6 2.7-6 6 0 4.2 6 7.4 6 7.4s6-3.2 6-7.4c0-3.3-2.6-6-6-6z M87.8 68h4.4"/>
+<!-- Node 2: connect -->
+<circle cx="280" cy="70" r="16"/>
+<path d="M274 66h8v10h-8z M282 68h6 M282 72h6 M278 76v6 M288 63l3-5 M293 60h8v4h-8z"/>
+<!-- Node 3: live -->
+<circle cx="470" cy="70" r="16"/>
+<path d="M463 70l5 5 9-10"/>
+<!-- Duration ticks between nodes -->
+<path d="M130 64v12 M160 64v12 M190 64v12 M220 64v12 M250 64v12"/>
+<path d="M330 64v12 M360 64v12 M390 64v12 M420 64v12"/>
+<!-- Labels -->
+<g stroke-width="1.1">
+<path d="M72 112h12 M90 112h18 M114 112h8"/>
+<path d="M252 112h14 M272 112h20 M298 112h10"/>
+<path d="M446 112h16 M468 112h20"/>
+</g>
+<!-- Small time badges -->
+<rect x="66" y="26" width="48" height="16" rx="8"/>
+<path d="M76 34h8 M90 34h12"/>
+<rect x="248" y="26" width="64" height="16" rx="8"/>
+<path d="M258 34h10 M274 34h16 M296 34h8"/>
+<rect x="446" y="26" width="48" height="16" rx="8"/>
+<path d="M456 34h10 M472 34h12"/>
+</g>
+</svg>

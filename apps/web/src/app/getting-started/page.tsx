@@ -71,6 +71,17 @@ export default function GettingStartedPage() {
             ))}
           </ol>
 
+          <figure className="mt-12">
+            <img
+              src="/images/marketing/illustrations/ill-04-onboarding-timeline.svg"
+              alt="Onboarding timeline: claim your listing in about two minutes, connect your catalog in five to fifteen minutes, then your store is live"
+              className="mx-auto w-full max-w-2xl"
+            />
+            <figcaption className="mt-3 text-center text-xs text-neutral-500">
+              Typical timing — POS syncs vary by catalog size; a Launch Pack does the connecting for you.
+            </figcaption>
+          </figure>
+
           <div className="mt-10">
             <TrialTermsCard />
           </div>

@@ -224,6 +224,17 @@ export default function CatalogSections() {
           <p className="mt-6 text-center text-sm text-neutral-600">
             Whichever path you choose, your first 5 product slots are free.
           </p>
+
+          <figure className="mt-10">
+            <img
+              src="/images/marketing/illustrations/ill-03-four-paths.svg"
+              alt="Four equal input paths — register, pricebook, spreadsheet and scan — each converging into the same product database"
+              className="mx-auto w-full max-w-2xl"
+            />
+            <figcaption className="mt-3 text-center text-xs text-neutral-500">
+              Illustrative — every path normalizes into the same product record.
+            </figcaption>
+          </figure>
         </div>
       </section>
       

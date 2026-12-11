@@ -98,6 +98,19 @@ export default function MultiLocationFeaturePage() {
 
         <MultiLocationSections />
 
+        <section className="border-t border-neutral-200 bg-white py-14">
+          <figure className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <img
+              src="/images/marketing/illustrations/ill-08-multi-location.svg"
+              alt="Growth path: one store becomes two, then joins an organization where each location keeps its own package"
+              className="mx-auto w-full max-w-2xl"
+            />
+            <figcaption className="mt-3 text-center text-xs text-neutral-500">
+              Single store today — add a location when you open one; each location keeps its own package.
+            </figcaption>
+          </figure>
+        </section>
+
         {/* §14.1 standard tail — layers → proof → trial terms → packages + add-ons */}
         <section className="border-t-2 border-neutral-900 bg-white py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
