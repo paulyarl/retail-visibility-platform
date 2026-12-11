@@ -119,12 +119,13 @@ New files per spec Appendix A, all registered in `surface_files` (0.3). Note: sp
 - **Gate:** `checkweb` + `checkapi` exit 0; 124 files / 943 tests green (banned-phrase, price, surface guards all pass).
 - **Deferred note:** `MultiLocationSections` still contains unverified "multi-location inventory visibility" claims — whole page needs D4 machinery (Phase 4); made POS-neutral only.
 
-## 4. Phase 3 — Feature Pages + Onboarding (spec §17 Phase 3)
+## 4. Phase 3 — Feature Pages + Onboarding (spec §17 Phase 3) — ✅ DONE (2026-12-17)
 
-- [ ] Standard template on all 5 `/features/*` pages (Hero → FlowFigure → Sections → ServiceLayerStrip → MerchantProofStrip → TrialTermsCard → Selector+AddOns → Related)
-- [ ] `/getting-started` page (+ILL-04)
-- [ ] ILL-03 four-paths on `/features/catalog`
-- [ ] Remaining illustrations
+- [x] Standard template on all 5 `/features/*` pages — §14.1 tail (ServiceLayerStrip → MerchantProofSection → TrialTermsCard → PackageSelector + AddOnsStrip) inserted between Sections and Related/CTA on catalog, visibility, storefront, multi-location, commerce (+ CommerceFAQ on commerce).
+- [x] `/getting-started` page (+ILL-04) — shipped in Phase 2.
+- [x] ILL-03 four-paths on `/features/catalog` — under the paths table.
+- [x] Illustrations — new `public/images/marketing/illustrations/`: ILL-01 (package halos → `/features` pricing), ILL-03, ILL-04 (getting-started), ILL-05 (trial states → inside TrialTermsCard), ILL-06/07 (deposit + return flows → commerce FAQ), ILL-08 (multi-location growth). ILL-02 resolved as per-add-on lucide glyphs in AddOnsStrip (data-driven, matches the real catalog); ILL-10 already satisfied (ServiceLayerStrip lucide icons). **ILL-09 avatars deferred** — no merchant_proof_list rows exist yet; the strip renders nothing until real proof lands.
+- **Gate:** `checkweb` exit 0; 124 files / 943 tests green.
 
 ## 5. Phase 4 — Multi-Location + Polish (spec §17 Phase 4)
 

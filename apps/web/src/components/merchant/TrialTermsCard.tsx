@@ -48,6 +48,11 @@ export default function TrialTermsCard({ className = '' }: TrialTermsCardProps) 
           </div>
         ))}
       </div>
+      <img
+        src="/images/marketing/illustrations/ill-05-trial-state.svg"
+        alt="Trial flow: an active trial either upgrades to a paid package or settles into the free read-only listing; export always stays available"
+        className="mx-auto mt-5 w-full max-w-md"
+      />
     </section>
   );
 }

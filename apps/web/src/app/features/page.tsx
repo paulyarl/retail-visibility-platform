@@ -281,6 +281,12 @@ export default function FeaturesPage() {
             </button>
           </div>
 
+          <img
+            src="/images/marketing/illustrations/ill-01-package-comparison.svg"
+            alt="Packages grow in rings: Get Found is the map pin, Get Seen adds the storefront and review stars, Get Sales adds checkout"
+            className="mx-auto mb-10 w-full max-w-2xl"
+          />
+
           {/* Package selector — PUBLIC_PACKAGES-driven; the hand-rolled
               tier grid was retired in the merchant-communication pivot (P2). */}
           <PackageSelector source="/features" />
