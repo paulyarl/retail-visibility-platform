@@ -142,7 +142,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
             <Link href="/features/commerce" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/commerce' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
               <img src="/images/marketing/hero-art/commerce-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-commerce" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
               <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Commerce &amp; Pickup</h3>
-              <p className="relative text-sm text-neutral-700">Commitment commerce, holding deposits, shopper payment choice, and pickup-oriented checkout.</p>
+              <p className="relative text-sm text-neutral-700">Deposit checkout, full online payment, pickup, delivery or shipping, and order management.</p>
             </Link>
             <Link href="/features/multi-location" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/multi-location' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
               <img src="/images/marketing/hero-art/multi-location-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-multi-location" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />

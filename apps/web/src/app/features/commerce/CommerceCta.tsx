@@ -23,11 +23,11 @@ export default function CommerceCta({ variant = 'dark' }: { variant?: 'dark' | '
         Claim your free listing
       </a>
       <Link
-        href="/contact"
-        onClick={() => trackPublicEvent('cta_click', { page: '/features/commerce', label: 'contact_sales', destination: '/contact' })}
+        href="/features#pricing"
+        onClick={() => trackPublicEvent('cta_click', { page: '/features/commerce', label: 'see_get_sales_pricing', destination: '/features#pricing' })}
         className={`inline-flex min-h-11 items-center border-2 px-5 py-2 text-sm font-semibold transition-colors active:translate-y-px vs-feature-focus-visible ${secondaryClasses}`}
       >
-        Contact Sales
+        See Get Sales pricing
       </Link>
     </div>
   );

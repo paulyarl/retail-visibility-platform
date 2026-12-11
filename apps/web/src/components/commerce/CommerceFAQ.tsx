@@ -2,9 +2,9 @@
 
 /**
  * CommerceFAQ — objection-handling FAQ for the commerce surfaces
- * (merchant-comm pivot, Phase 1). Every answer is claim-verified:
- * no stats, no fee percentages, no invented adoption numbers — the
- * "85% completion" class of claims stays out until sourced (0.9 audit).
+ * (merchant-comm pivot, Phase 1). Every answer is claim-verified against
+ * implemented behavior — unsourced stats and invented adoption numbers stay
+ * out until sourced (0.9 audit).
  */
 import {
   Accordion,
@@ -15,29 +15,29 @@ import {
 
 const FAQ_ITEMS = [
   {
-    question: 'Do I have to replace my register?',
+    question: 'Do I need a separate e-commerce site?',
     answer:
-      'No. Visible Shelf connects to the register you already run — Clover, Square, and NRS are supported — and syncs your catalog from it. Your register stays the fulfillment point.',
+      'No. Get Sales adds checkout to the VisibleShelf storefront and product catalog you already control, so shoppers can act where they find your products.',
   },
   {
     question: 'Does VisibleShelf take a commission on my sales?',
     answer:
-      'No commission on in-store sales. Shoppers pay a deposit or pay in full online, then pick up at your counter — the sale is yours.',
+      'No marketplace commission on in-store sales. If a deposit order is abandoned and forfeited, the current split is 80% retailer compensation and 20% platform fee.',
   },
   {
     question: 'Can shoppers reserve with a deposit instead of paying in full?',
     answer:
-      'Yes. On Get Sales and above, checkout supports deposits or full payment — you choose which options to offer, and deposit terms (percentage, minimums) are yours to set.',
+      'Yes. Get Sales supports deposits, full online payment, or both. You choose which options to offer, and deposit terms such as percentage, minimum, and maximum are yours to set.',
   },
   {
-    question: 'What happens to my catalog if I switch registers?',
+    question: 'Can I offer delivery or shipping?',
     answer:
-      'Your catalog lives on VisibleShelf, not inside any one register. Reconnect the new register and re-map items — your storefront, photos, and product pages stay put.',
+      'Yes, when you enable them. Pickup is the core local flow; delivery and shipping can be configured with your own instructions, fees, and availability.',
   },
   {
-    question: 'How do shoppers order for pickup?',
+    question: 'Where do I see and fulfill orders?',
     answer:
-      'From your storefront — they browse, pay a deposit or pay in full, and get a QR code for counter pickup. You see the order on your dashboard and fulfill from the register as usual.',
+      'Orders appear in your merchant dashboard with customer details, items, payment state, fulfillment method, and status together. Staff can review, fulfill, refund, or archive orders there.',
   },
 ];
 
