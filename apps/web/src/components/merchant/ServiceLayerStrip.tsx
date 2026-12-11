@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, Package, Store, Star, CreditCard, Building2, ChevronRight, X } from 'lucide-react';
+import { MapPin, Package, Store, Star, CreditCard, Building2, ChevronRight, X, MousePointerClick } from 'lucide-react';
 import Link from 'next/link';
 
 /**
@@ -22,6 +22,13 @@ interface ServiceLayerStripProps {
 // / "your products", concrete register names (Clover, Square, NRS), outcome
 // first. Internal words — dashboard, bridge the gap, scale your operation —
 // stay out of merchant-facing detail copy.
+//
+// Hue: `accent` is the ONLY color knob per card. Values stay inside the
+// page's own palette (theme --primary blue family in globals.css, plus its
+// semantic companions) so the row reads as one system with a distinct tint
+// per layer — matching the blue/green/amber pillars in PlatformSummaryBand —
+// instead of off-palette teal. To retune a card, change its three classes;
+// Tailwind scans this file, so full class names must stay literal.
 const LAYERS = [
   {
     icon: MapPin,
@@ -30,6 +37,13 @@ const LAYERS = [
     at: 'Get Found',
     href: '/features/visibility',
     detail: 'You claim your listing free and verify your hours, address, and phone. Shoppers find the right details first time.',
+    accent: {
+      chipIdle: 'bg-blue-50 text-blue-700',
+      chipActive: 'bg-blue-600 text-white',
+      text: 'text-blue-700',
+      border: 'border-blue-600',
+      shadow: 'shadow-[6px_6px_0_0_#2563eb]',
+    },
   },
   {
     icon: Package,
@@ -38,6 +52,13 @@ const LAYERS = [
     at: 'Get Nearby',
     href: '/features/catalog',
     detail: 'Connect your register (Clover, Square, NRS) or a spreadsheet — your inventory stays in sync automatically.',
+    accent: {
+      chipIdle: 'bg-indigo-50 text-indigo-700',
+      chipActive: 'bg-indigo-600 text-white',
+      text: 'text-indigo-700',
+      border: 'border-indigo-600',
+      shadow: 'shadow-[6px_6px_0_0_#4f46e5]',
+    },
   },
   {
     icon: Store,
@@ -46,6 +67,13 @@ const LAYERS = [
     at: 'Get Seen',
     href: '/features/storefront',
     detail: 'Your storefront at your Visible Shelf address (you.visibleshelf.com) — your hours, photos, and products in one place.',
+    accent: {
+      chipIdle: 'bg-sky-50 text-sky-700',
+      chipActive: 'bg-sky-600 text-white',
+      text: 'text-sky-700',
+      border: 'border-sky-600',
+      shadow: 'shadow-[6px_6px_0_0_#0284c7]',
+    },
   },
   {
     icon: Star,
@@ -54,6 +82,13 @@ const LAYERS = [
     at: 'Get Seen (add-on) · Get Scale',
     href: '/features#pricing',
     detail: 'We monitor your Google reviews and draft responses for you, so you reply in seconds rather than after close.',
+    accent: {
+      chipIdle: 'bg-amber-50 text-amber-700',
+      chipActive: 'bg-amber-500 text-white',
+      text: 'text-amber-700',
+      border: 'border-amber-500',
+      shadow: 'shadow-[6px_6px_0_0_#f59e0b]',
+    },
   },
   {
     icon: CreditCard,
@@ -62,6 +97,13 @@ const LAYERS = [
     at: 'Get Sales',
     href: '/features/commerce',
     detail: 'Take deposits or full payments online, and let shoppers order with a QR code before picking up at your counter.',
+    accent: {
+      chipIdle: 'bg-green-50 text-green-700',
+      chipActive: 'bg-green-600 text-white',
+      text: 'text-green-700',
+      border: 'border-green-600',
+      shadow: 'shadow-[6px_6px_0_0_#16a34a]',
+    },
   },
   {
     icon: Building2,
@@ -70,6 +112,13 @@ const LAYERS = [
     at: 'Get Scale — talk to us',
     href: '/features/multi-location',
     detail: 'Multiple locations, one operation — your inventory and listings for every store in one place.',
+    accent: {
+      chipIdle: 'bg-primary-50 text-primary-700',
+      chipActive: 'bg-primary-700 text-white',
+      text: 'text-primary-700',
+      border: 'border-primary-700',
+      shadow: 'shadow-[6px_6px_0_0_#1967d2]',
+    },
   },
 ] as const;
 
@@ -95,9 +144,17 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
         >
           What you get, layer by layer
         </h2>
-        <p className="max-w-2xl text-base sm:text-lg leading-relaxed text-slate-600">
-          Each layer is part of a package. Click any card to see what it
-          does for your shop.
+        <p className="max-w-2xl text-base sm:text-lg leading-relaxed text-slate-600 mb-4">
+          Each layer is part of a package.
+        </p>
+        {/* Engagement prompt, styled as a cue — not body copy. Bold,
+            accent-colored, with a click affordance so the cards read as
+            tappable at a glance. */}
+        <p className="flex items-center gap-2 text-sm sm:text-base font-bold text-teal-700">
+          <MousePointerClick className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="underline decoration-teal-300 decoration-2 underline-offset-4">
+            Click any card to see what it does for your shop
+          </span>
         </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 relative">

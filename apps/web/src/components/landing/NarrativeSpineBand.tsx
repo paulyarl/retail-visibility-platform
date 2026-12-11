@@ -150,10 +150,27 @@ export function NarrativeSpineBand() {
         >
           How shoppers find you, in six steps
         </h2>
-        <p className="text-base sm:text-lg text-neutral-600 leading-relaxed max-w-2xl mb-8">
+        <p className="text-base sm:text-lg text-neutral-600 leading-relaxed max-w-2xl mb-4">
           From a listing built from public information to a sale at your
-          counter. The steps play on their own — hover or tap any step to
-          stop on it and read it in full.
+          counter.
+        </p>
+        {/* Engagement prompt, styled as a cue — not body copy. Bold,
+            accent-colored, with a pointer affordance so the tabs read as
+            tappable at a glance. */}
+        <p className="flex items-center gap-2 text-sm sm:text-base font-bold text-blue-700 mb-8">
+          <svg
+            className="h-4 w-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            stroke="none"
+            aria-hidden="true"
+          >
+            <path d="M9 11.24V5.5a2.5 2.5 0 0 1 5 0v5.74c1.21-.81 2-2.18 2-3.74a4 4 0 1 0-8 0c0 1.56.79 2.93 2 3.74Z" opacity=".35" />
+            <path d="M13.5 9V5.5a1.5 1.5 0 0 0-3 0v5.94l-1.1-1.65A1.5 1.5 0 0 0 6.9 11.1l3.5 6.1c1.02 1.78 2.86 2.8 4.92 2.8 3.07 0 5.18-2.22 5.18-5.2 0-2.06-.85-3.9-2.28-5.23A4.5 4.5 0 0 0 13.5 9Z" />
+          </svg>
+          <span className="underline decoration-blue-300 decoration-2 underline-offset-4">
+            Hover or tap any step to stop on it and read it in full
+          </span>
         </p>
 
         {/* Headline with dynamic emphasis */}
