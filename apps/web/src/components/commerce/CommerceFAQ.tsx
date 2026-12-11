@@ -20,7 +20,7 @@ const FAQ_ITEMS = [
       'No. Visible Shelf connects to the register you already run — Clover, Square, and NRS are supported — and syncs your catalog from it. Your register stays the fulfillment point.',
   },
   {
-    question: 'Does the platform take a commission on my sales?',
+    question: 'Does VisibleShelf take a commission on my sales?',
     answer:
       'No commission on in-store sales. Shoppers pay a deposit or pay in full online, then pick up at your counter — the sale is yours.',
   },
@@ -30,9 +30,9 @@ const FAQ_ITEMS = [
       'Yes. On Get Sales and above, checkout supports deposits or full payment — you choose which options to offer, and deposit terms (percentage, minimums) are yours to set.',
   },
   {
-    question: 'What happens to my catalog if I switch POS systems?',
+    question: 'What happens to my catalog if I switch registers?',
     answer:
-      'Your catalog lives on the platform, not inside any one register. Reconnect the new register and re-map items — your storefront, photos, and product pages stay put.',
+      'Your catalog lives on VisibleShelf, not inside any one register. Reconnect the new register and re-map items — your storefront, photos, and product pages stay put.',
   },
   {
     question: 'How do shoppers order for pickup?',

@@ -62,7 +62,7 @@ export const FEATURE_MAPPING: FeatureMapping[] = [
 
   // GOOGLE VISIBILITY
   {
-    marketingBenefit: 'Full Google Business Profile Integration',
+    marketingBenefit: 'Full Google Listing Integration',
     adminFeatures: [
       'gmb_category_sync',
       'business_hours_automation',

@@ -261,7 +261,7 @@ export const FEATURE_DISPLAY_NAMES: Record<string, string> = {
   'category_quick_start': 'Category Quick Start',
   'image_finder': 'Product Image Finder',
   'barcode_scan': 'Product Scanning',  // DEPRECATED: superseded by barcode_scan_options capability
-  'gbp_integration': 'Google Business Profile Integration',
+  'gbp_integration': 'Google Listing Integration',
   'api_access': 'API Access',
   'white_label': 'White Label Branding',
   'custom_domain': 'Custom Domain',
@@ -336,13 +336,13 @@ export const FEATURE_DISPLAY_NAMES: Record<string, string> = {
   'integration_enabled': 'Integrations Enabled',
   'integration_clover': 'Clover POS Integration',
   'integration_square': 'Square POS Integration',
-  'integration_gbp': 'Google Business Profile',
+  'integration_gbp': 'Google Listing',
   'integration_google_shopping': 'Google Shopping Feed',
   'integration_google_merchant_center': 'Google Merchant Center',
   'integration_gmc_sync': 'Advanced GMC Sync',
   'integration_propagation_gbp': 'GBP Propagation',
   'integration_flexible': 'Integration Flexible Mode',
-  'integration_pos_enabled': 'POS Integrations',
+  'integration_pos_enabled': 'Register Integrations',
   'integration_google_enabled': 'Google Integrations',
 
   // Commerce types

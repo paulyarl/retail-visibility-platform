@@ -219,7 +219,7 @@ router.get('/:tenantId/content/summary', authenticateToken, checkTenantAccess, a
         return {
           key: 'posts_updates',
           label: 'Posts & updates',
-          rendersOn: ['Google Business Profile', 'Meta', 'Directory listing'],
+          rendersOn: ['Google listing', 'Meta', 'Directory listing'],
           state: postsTotal > 0 ? 'active' : 'empty',
           metrics: { published: gbpPublished + socialPublished + placePostCount, scheduled: gbpScheduled },
           freshness: iso(lastPostAt),
@@ -235,14 +235,14 @@ router.get('/:tenantId/content/summary', authenticateToken, checkTenantAccess, a
         const scheduled = gbpByStatus.find((r) => r.status === 'SCHEDULED')?._count ?? 0;
         return {
           key: 'google_gbp',
-          label: 'Google (GBP)',
-          rendersOn: ['Google Business Profile'],
+          label: 'Google listing',
+          rendersOn: ['Google listing'],
           state: !gbpGranted ? 'locked' : published + scheduled > 0 ? 'active' : 'empty',
           metrics: { published, scheduled },
           freshness: iso(gbpLastPublished._max.published_at),
           capability: { enabled: gbpGranted, flexible: gbpFlexible },
           editorHref: '/settings/gbp-category',
-          nudge: gbpGranted ? staleNudge('GBP post', gbpLastPublished._max.published_at) : 'Unlock GBP posting and profile sync',
+          nudge: gbpGranted ? staleNudge('Google listing post', gbpLastPublished._max.published_at) : 'Add Google listing posting and profile sync',
         } as ContentChannelCard;
       })(),
       (() => {

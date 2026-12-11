@@ -74,7 +74,7 @@ router.get('/:slug/market-intel/full', requireCustomerAuth, async (req: Request,
       return res.status(402).json({
         success: false,
         error: 'unlock_required',
-        message: 'Unlock the full report to view this content.',
+        message: 'Get the full report to view this content.',
       });
     }
 
@@ -110,7 +110,7 @@ router.get('/:slug/market-intel/report.pdf', requireCustomerAuth, async (req: Re
       return res.status(402).json({
         success: false,
         error: 'unlock_required',
-        message: 'Unlock the full report to download the PDF.',
+        message: 'Get the full report to download the PDF.',
       });
     }
 

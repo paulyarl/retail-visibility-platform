@@ -232,7 +232,7 @@ function getBenefitDescription(benefit: string): string {
     'Real-Time Inventory Management': 'Centralized inventory tracking with live updates and stock availability indicators',
     'SKU Scanning + Inventory Intelligence': 'Complete product data capture with nutrition facts, allergens, and analytics',
     'Quick Start Wizard': 'Generate 50-100 realistic products in minutes with auto-categorization',
-    'Full Google Business Profile Integration': 'Complete GMB sync with categories, hours, photos, and products',
+    'Full Google Listing Integration': 'Complete Google listing sync with categories, hours, photos, and products',
     'Google Search & Shopping Optimization': 'SEO-optimized pages that appear in Google Search and Shopping',
     'Google Maps, Search & Shopping': 'Live inventory shown across Google Maps, Search, and Shopping',
     'Branded Public Storefront': 'Complete branded store presence hosted on the platform',

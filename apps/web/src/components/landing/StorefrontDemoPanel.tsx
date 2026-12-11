@@ -33,7 +33,7 @@ interface DemoDoor {
 const DOORS: DemoDoor[] = [
   {
     key: 'platform',
-    label: 'On the platform',
+    label: 'On VisibleShelf',
     hint: 'visibleshelf.com/tenant/your-store',
     url: `${PLATFORM_ORIGIN}/tenant/${DEMO_TENANT_ID}`,
   },
@@ -124,9 +124,9 @@ export function StorefrontDemoPanel() {
               One store, three addresses
             </h2>
             <p className="text-lg md:text-xl text-white/90 max-w-2xl mx-auto">
-              The same storefront on the platform, on its own subdomain, and on
+              The same storefront on VisibleShelf, on its own subdomain, and on
               its own domain. Scan any code — the same store opens on your
-              phone. Start on the platform, grow into your own address.
+              phone. Start on VisibleShelf, grow into your own address.
             </p>
           </div>
 

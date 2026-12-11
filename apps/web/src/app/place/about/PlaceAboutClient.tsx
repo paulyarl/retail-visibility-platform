@@ -53,13 +53,13 @@ const ENTRY_PRESENCE_MODES = [
     features: [
       'Up to 75 products indexed for local search',
       'Item-level "In-Stock Nearby" discovery',
-      'Google Business Profile synchronization',
+      'Google listing synchronization',
       'Customer direction and phone call tracking',
     ],
   },
   {
     key: 'storefront',
-    surface: 'Platform storefront',
+    surface: 'VisibleShelf storefront',
     image: '/assets/place/p01-clover-storefront-hero.png',
     primary: true,
     badgeColor: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:border-violet-800',
@@ -127,7 +127,7 @@ const CLAIM_CONTROL_BENEFITS = [
     icon: FileText,
     title: 'Owner-optimized directory/place description',
     description:
-      'Choose the platform-written narrative, adopt it as an editable template, or write your own description so the public page sounds like your business.',
+      'Choose the suggested narrative, adopt it as an editable template, or write your own description so the public page sounds like your business.',
   },
   {
     icon: Tag,
@@ -230,7 +230,7 @@ export default function PlaceAboutClient() {
               <div className="vs-place-about-step-heading"><span className="vs-place-about-step-number" aria-hidden="true">2</span><h3>Connect your inventory</h3></div>
               <p>
                 Clover and Square sync straight from the register, NRS pricebooks upload in a click, and
-                with no POS you can walk items through the item wizard — name, price, variants, photos —
+                with no register connection you can walk items through the item wizard — name, price, variants, photos —
                 or import a CSV you build yourself. You only need the one you have — it stocks your
                 first 5 products, free.
               </p>
@@ -420,7 +420,7 @@ export default function PlaceAboutClient() {
             </span>{' '}
             Your claimed listing is the free gateway — connect once, then choose where your products
             show up. The rest is a step up from here, not a replacement. Every option works with the
-            register you already run — Clover POS and Square sync your real catalog, NRS pricebooks
+            register you already run — Clover and Square sync your real catalog, NRS pricebooks
             upload as a CSV, and a register with neither goes in by hand — the item wizard, or a CSV
             you curate.
           </p>

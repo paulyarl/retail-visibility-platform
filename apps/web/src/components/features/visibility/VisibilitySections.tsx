@@ -30,7 +30,7 @@ export default function VisibilitySections() {
               <li>• Local SEO optimization</li>
             </ul>
               <p className="text-xs text-neutral-600 mt-4 border-t border-neutral-200 pt-3">
-                Google visibility is controlled by Google and by your settings. Reviews, posts, and photos on your Google Business Profile follow your entitlement and display choices; platform pages are separate from your Google listing.
+                Google visibility is controlled by Google and by your settings. Reviews, posts, and photos on your Google listing follow your entitlement and display choices; your VisibleShelf pages are separate from your Google listing.
               </p>
             <div className="mt-3 pt-3 border-t border-green-300">
               <span className="text-xs font-semibold text-green-800">Show up where shoppers search</span>

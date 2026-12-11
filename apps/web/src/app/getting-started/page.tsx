@@ -73,8 +73,8 @@ export default function GettingStartedPage() {
 
           <figure className="mt-12">
             <img
-              src="/images/marketing/illustrations/ill-04-onboarding-timeline.svg"
-              alt="Onboarding timeline: claim your listing in about two minutes, connect your catalog in five to fifteen minutes, then your store is live"
+              src="/images/marketing/illustrations/ill-04-setup-timeline.svg"
+              alt="Setup timeline: claim your listing in about two minutes, connect your catalog in five to fifteen minutes, then your store is live"
               className="mx-auto w-full max-w-2xl"
             />
             <figcaption className="mt-3 text-center text-xs text-neutral-500">

@@ -11,11 +11,11 @@ import MerchantProofSection from '@/components/merchant/MerchantProofSection';
 export const metadata: Metadata = {
   title: 'Why VisibleShelf',
   description:
-    'Why local retail visibility is hard, why the position is difficult to copy, and what guides the platform: the four barriers, network effects, and the middle-market gap.',
+    'Why local retail visibility is hard, why the position is difficult to copy, and what guides VisibleShelf: the four barriers, network effects, and the middle-market gap.',
   openGraph: {
     title: 'Why VisibleShelf',
     description:
-      'Why local retail visibility is hard, why the position is difficult to copy, and what guides the platform.',
+      'Why local retail visibility is hard, why the position is difficult to copy, and what guides VisibleShelf.',
     type: 'website',
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'VisibleShelf' }],
   },
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Why VisibleShelf',
     description:
-      'Why local retail visibility is hard, why the position is difficult to copy, and what guides the platform.',
+      'Why local retail visibility is hard, why the position is difficult to copy, and what guides VisibleShelf.',
     images: ['/opengraph-image'],
   },
 };
@@ -60,7 +60,7 @@ export default function WhyVisibleShelfPage() {
                 Why local retail visibility is hard
               </h1>
               <p className="mt-5 text-xl text-neutral-600">
-                The barriers local stores face, why this position is difficult to copy, and what guides the platform.
+                The barriers local stores face, why this position is difficult to copy, and what guides VisibleShelf.
               </p>
               <p className="mt-3 text-lg font-medium text-neutral-900">
                 Your store&rsquo;s website — as light as a page with your story, photos and a WhatsApp button, or as full as a live catalog that shows up everywhere nearby shoppers look.
@@ -115,7 +115,7 @@ export default function WhyVisibleShelfPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="text-xl font-bold text-neutral-900 mb-4">Keep exploring</h2>
             <ul className="space-y-2 text-blue-700">
-              <li><Link className="hover:underline" href="/place/about">How the platform works</Link></li>
+              <li><Link className="hover:underline" href="/place/about">How VisibleShelf works</Link></li>
               <li><Link className="hover:underline" href="/directory">Browse the directory</Link></li>
               <li><Link className="hover:underline" href="/features">Features overview</Link></li>
             </ul>

@@ -139,7 +139,7 @@ export default function CatalogSections() {
               foundation, scanning completes it.
             </p>
             <p className="text-sm text-neutral-600">
-              Already have your own product data? POS sync, NRS pricebook, the item wizard, and a
+              Already have your own product data? Register sync, NRS pricebook, the item wizard, and a
               merchant-built CSV are peer paths, covered below.
             </p>
           </div>
@@ -181,12 +181,12 @@ export default function CatalogSections() {
             {[
               {
                 path: 'Clover POS',
-                bring: 'A Clover register connection: items and stock sync straight from the POS.',
+                bring: 'A Clover register connection: items and stock sync straight from the register.',
                 freshness: 'Automatic sync',
               },
               {
                 path: 'Square POS',
-                bring: 'A Square register connection: items and stock sync straight from the POS.',
+                bring: 'A Square register connection: items and stock sync straight from the register.',
                 freshness: 'Automatic sync',
               },
               {
@@ -196,7 +196,7 @@ export default function CatalogSections() {
               },
               {
                 path: 'Item wizard / manual entry',
-                bring: 'Walk items through name, price, variants, and photos, no POS required.',
+                bring: 'Walk items through name, price, variants, and photos, no register required.',
                 freshness: 'As you enter',
               },
               {

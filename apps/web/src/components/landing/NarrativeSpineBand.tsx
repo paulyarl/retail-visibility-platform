@@ -1,12 +1,3 @@
-/**
- * Narrative spine band — the six-stage visibility model as one compact
- * specification rail (parent spec §7.1 slot 2, matrix §2).
- *
- * Static markup on purpose: this renders in the server HTML for signed-out
- * visitors and again inside the stale-cookie fallback in PlatformHomeClient,
- * so it must not depend on framer-motion or client providers.
- */
-
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -16,40 +7,50 @@ import { motion, AnimatePresence } from 'framer-motion';
  * Narrative spine band — the six-stage visibility model as an interactive
  * specification rail (parent spec §7.1 slot 2, matrix §2).
  *
- * Updated to a client component with auto-cycle, hover reveal, and click pin.
- * Server-rendered initial state ensures SEO and fallback are preserved.
+ * Client component: stages auto-advance, hover previews a stage, and click
+ * pins it until the reader plays the sequence again. The first stage renders
+ * server-side, so signed-out visitors and crawlers still get the full band
+ * in the initial HTML (including inside the stale-cookie fallback in
+ * PlatformHomeClient).
+ *
+ * Copy follows MERCHANT_VOICE_GUIDE.md: merchant words ("register", "your
+ * inventory", "your counter"), outcome first, no internal terms.
  */
+
+/** Milliseconds per stage while auto-advancing. Long enough to read the
+ *  sentence copy (~20 words) before the next stage replaces it. */
+const CYCLE_MS = 8000;
 
 const STAGES = [
   {
     label: 'Found',
     headline: 'Found from public evidence.',
-    copy: 'Your shelf already has a public trail. VisibleShelf assembles public business information into a listing you can claim.',
+    copy: 'Your shop is already in public listings. VisibleShelf turns that information into a listing you can claim free — no card required.',
   },
   {
     label: 'Claimed',
     headline: 'Claimed by you.',
-    copy: 'Verify the details and take ownership. Claiming your listing secures your business and connects your real inventory.',
+    copy: 'You verify your hours, address, and phone — then you control what shoppers see. Claiming stays free on Get Found.',
   },
   {
     label: 'Connected',
     headline: 'Connected to your real inventory.',
-    copy: 'Sync your catalog once. Connect your register, spreadsheet, or e-commerce platform to keep your visible stock levels accurate.',
+    copy: 'Connect your register (Clover, Square, NRS) or a spreadsheet once — your inventory stays in sync automatically.',
   },
   {
     label: 'Visible',
     headline: 'Visible where nearby shoppers search.',
-    copy: 'Show up where it matters. Your products appear in the directory, on Google Search, Shopping, and Maps, and on your own storefront.',
+    copy: 'Nearby shoppers find your products in the directory and on your own storefront, plus Google Search, Shopping, and Maps.',
   },
   {
     label: 'Chosen',
     headline: 'Chosen at your counter.',
-    copy: 'Drive real-world traffic. Shoppers find exactly what they need and choose to visit your store for pickup or purchase.',
+    copy: 'Shoppers find what they need online, then walk in and pick it up at your counter.',
   },
   {
     label: 'Measured',
     headline: 'Measured as demand.',
-    copy: 'Understand discovery. The visibility loop helps you see what shoppers are searching for and what your shelf is producing.',
+    copy: 'You can see what nearby shoppers searched for and did next — and spot what is in demand on your shelves.',
   },
 ] as const;
 
@@ -65,7 +66,7 @@ export function NarrativeSpineBand() {
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % STAGES.length);
-    }, 6000);
+    }, CYCLE_MS);
   }, [isPinned]);
 
   const stopTimer = useCallback(() => {
@@ -102,11 +103,11 @@ export function NarrativeSpineBand() {
 
   return (
     <section
-      aria-label="The VisibleShelf visibility loop"
+      aria-label="How VisibleShelf works, step by step"
       className="border-y-2 border-neutral-900 bg-white"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-        <h2 className="sr-only">The Visibility Loop</h2>
+        <h2 className="sr-only">How VisibleShelf works, step by step</h2>
 
         {/* Headline with dynamic emphasis */}
         <p className="text-lg sm:text-xl md:text-2xl font-bold text-neutral-400 leading-snug mb-8 transition-colors duration-500">
@@ -140,7 +141,7 @@ export function NarrativeSpineBand() {
                   className="absolute bottom-0 left-0 right-0 h-1 bg-blue-600 origin-left"
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
-                  transition={{ duration: 6, ease: 'linear' }}
+                  transition={{ duration: CYCLE_MS / 1000, ease: 'linear' }}
                 />
               )}
               {activeIndex === i && isPinned && (
@@ -183,11 +184,10 @@ export function NarrativeSpineBand() {
             onClick={() => setIsPinned(false)}
             className="mt-6 text-xs font-semibold text-neutral-400 hover:text-blue-600 flex items-center gap-1.5 transition-colors"
           >
-            <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-              <path d="M21 3v5h-5" />
+            <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+              <path d="M8 5.14v13.72c0 .8.87 1.3 1.56.89l10.5-6.86a1.04 1.04 0 0 0 0-1.78L9.56 4.25A1.04 1.04 0 0 0 8 5.14Z" />
             </svg>
-            Resume auto-cycle
+            Play the steps again
           </button>
         )}
       </div>

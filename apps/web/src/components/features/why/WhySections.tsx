@@ -189,13 +189,13 @@ export default function WhySections() {
                 </ul>
               </div>
 
-              {/* Clover Ecosystem */}
+              {/* Clover register */}
               <div className="p-6 bg-green-50 ">
                 <h4 className="font-semibold text-green-900 mb-4 flex items-center gap-2">
                   <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                   </svg>
-                  Clover Ecosystem Access
+                  Works with Your Register
                 </h4>
                 <p className="text-sm text-green-800 mb-4">
                   Meet retailers where they already work — at the register they use every day.
@@ -248,7 +248,7 @@ export default function WhySections() {
                 </div>
                 <h4 className="font-semibold text-neutral-900 mb-2">More Shoppers</h4>
                 <p className="text-sm text-neutral-600">
-                  Better selection attracts more shoppers to the platform
+                  Better selection attracts more shoppers to VisibleShelf
                 </p>
               </div>
 
@@ -268,7 +268,7 @@ export default function WhySections() {
 
             <div className="bg-neutral-50 p-6 text-center">
               <p className="text-sm text-neutral-800 font-semibold">
-                  <strong>The network effect:</strong> each new retailer adds more choice for shoppers. More shopper activity improves search and insights, which makes the platform more useful for the next retailer.
+                  <strong>The network effect:</strong> each new retailer adds more choice for shoppers. More shopper activity improves search and insights, which makes VisibleShelf more useful for the next retailer.
               </p>
             </div>
           </div>
@@ -338,7 +338,7 @@ export default function WhySections() {
             <section className="py-20 bg-neutral-900 text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-5xl font-bold mb-6">
-            What guides the platform
+            What guides VisibleShelf
           </h2>
           <div className="text-xl mb-8 space-y-4">
             <p className="text-neutral-200">

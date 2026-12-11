@@ -489,7 +489,7 @@ async function checkCapabilityEngagement(
     if (!(await hasGrantEngagement(tenantId, capabilityTypeId))) {
       return {
         eligible: false,
-        reason: `Your current plan doesn't include any features in the ${capabilityKey.replace(/_options$/, '').replace(/_/g, ' ')} category. Upgrade your plan to unlock this feature.`,
+        reason: `Your current plan doesn't include any features in the ${capabilityKey.replace(/_options$/, '').replace(/_/g, ' ')} category. Upgrade your plan to add this feature.`,
         capabilityKey,
       };
     }
@@ -844,7 +844,7 @@ function evalCapabilityEngagement(
     if (!ctx.engagedCapTypeIds.has(capabilityTypeId)) {
       return {
         eligible: false,
-        reason: `Your current plan doesn't include any features in the ${domainLabel} category. Upgrade your plan to unlock this feature.`,
+        reason: `Your current plan doesn't include any features in the ${domainLabel} category. Upgrade your plan to add this feature.`,
         capabilityKey,
       };
     }

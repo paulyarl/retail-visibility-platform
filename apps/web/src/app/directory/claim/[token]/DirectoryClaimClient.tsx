@@ -729,7 +729,7 @@ export default function DirectoryClaimClient() {
             <Stack align="center" gap="sm" ta="center">
               <Text size="sm" c="dimmed">
                 You can track your claim and access your account dashboard while you wait.
-                Once approved, your Google Business Profile tools will appear there.
+                Once approved, your Google listing tools will appear there.
               </Text>
               <Group gap="sm">
                 <Button component={Link} href="/account" variant="gradient" style={{ color: 'white' }} rightSection={<IconArrowRight size={16} />}>
@@ -1377,7 +1377,7 @@ function ClaimUpgradeTeaser({ options, solutions, solutionHref, connectHref }: {
             </Text>
           </Card>
           <Text size="xs" c="dimmed" ta="center">
-            Every option can add the others&apos; capabilities — POS sync, coupons, funnels
+            Every option can add the others&apos; capabilities — register sync, coupons, funnels
             and social selling — as add-ons whenever you&apos;re ready. No plan switch, no rebuild.
           </Text>
         </>

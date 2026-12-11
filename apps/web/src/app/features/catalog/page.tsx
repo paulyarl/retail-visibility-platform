@@ -15,11 +15,11 @@ import AddOnsStrip from '@/components/merchant/AddOnsStrip';
 export const metadata: Metadata = {
   title: 'Catalog & Inventory Connection',
   description:
-    'How a real-world assortment becomes structured product truth: POS sync, pricebook upload, manual entry, CSV import, and barcode scanning enrichment.',
+    'How a real-world assortment becomes structured product truth: Register sync, pricebook upload, manual entry, CSV import, and barcode scanning enrichment.',
   openGraph: {
     title: 'VisibleShelf Catalog & Inventory Connection',
     description:
-      'How a real-world assortment becomes structured product truth: POS sync, pricebook upload, manual entry, CSV import, and barcode scanning enrichment.',
+      'How a real-world assortment becomes structured product truth: Register sync, pricebook upload, manual entry, CSV import, and barcode scanning enrichment.',
     type: 'website',
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'VisibleShelf' }],
   },
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'VisibleShelf Catalog & Inventory Connection',
     description:
-      'How a real-world assortment becomes structured product truth: POS sync, pricebook upload, manual entry, CSV import, and barcode scanning enrichment.',
+      'How a real-world assortment becomes structured product truth: Register sync, pricebook upload, manual entry, CSV import, and barcode scanning enrichment.',
     images: ['/opengraph-image'],
   },
 };
@@ -73,7 +73,7 @@ export default function CatalogFeaturePage() {
                 </div>
                 <div className="p-3">
                   <dt className="font-semibold text-neutral-900">Input</dt>
-                  <dd className="mt-1 text-neutral-600">POS, pricebook, CSV, or scan</dd>
+                  <dd className="mt-1 text-neutral-600">Register, pricebook, CSV, or scan</dd>
                 </div>
               </dl>
               <div className="vs-feature-hero-cta mt-8 flex flex-wrap items-center gap-4">
@@ -92,7 +92,7 @@ export default function CatalogFeaturePage() {
           src="/images/marketing/hero-art/catalog-flow.svg"
           alt="Diagram: register, document and barcode feeds converging into one ruled product table"
           heading="Every input becomes one record"
-          lead="POS sync, pricebook upload, CSV import, or a barcode scan — each normalizes into the same structured product truth."
+          lead="Register sync, pricebook upload, CSV import, or a barcode scan — each normalizes into the same structured product truth."
           caption="Illustrative flow — a simplification of the ingestion pipeline."
         />
 

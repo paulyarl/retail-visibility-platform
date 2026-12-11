@@ -116,11 +116,11 @@ export default function StorefrontSections() {
             </li>
             <li className="border-l-4 border-neutral-900 pl-4">
               <strong className="text-neutral-900">Your own domain</strong>
-              <span className="text-neutral-700"> — yourstore.com, verified and secured by the platform. One active custom domain per store, available as an add-on or with your plan.</span>
+              <span className="text-neutral-700"> — yourstore.com, verified and secured by VisibleShelf. One active custom domain per store, available as an add-on or with your plan.</span>
             </li>
           </ol>
           <p className="text-neutral-700 mb-4">Your products follow the address — the same catalog serves every level, and links you have already shared keep working when you move up.</p>
-          <p className="text-sm text-neutral-600 border-t border-neutral-200 pt-4">Selling through Google Shopping requires a domain you control: the platform page alone does not qualify, a subdomain or custom domain does.</p>
+          <p className="text-sm text-neutral-600 border-t border-neutral-200 pt-4">Selling through Google Shopping requires a domain you control: a VisibleShelf page alone does not qualify, a subdomain or custom domain does.</p>
         </div>
       </section>
 

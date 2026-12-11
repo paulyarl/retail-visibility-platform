@@ -105,7 +105,7 @@ export default function ContentComposer({
             </label>
             <label className={`inline-flex items-center gap-2 border rounded-full px-3 py-1.5 text-sm ${gbpEnabled ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed'} ${gbp && gbpEnabled ? 'bg-blue-50 border-blue-300 text-blue-700' : 'border-gray-200 text-gray-600'}`}>
               <input type="checkbox" className="sr-only" checked={gbp && gbpEnabled} disabled={!gbpEnabled} onChange={() => setGbp(!gbp)} />
-              Google Business Profile{!gbpEnabled ? ' 🔒' : ''}
+              Google listing{!gbpEnabled ? ' 🔒' : ''}
             </label>
             {META_DESTINATIONS.map((d) => (
               <label key={d.key} className={`inline-flex items-center gap-2 border rounded-full px-3 py-1.5 text-sm ${socialEnabled ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed'} ${meta.has(d.key) && socialEnabled ? 'bg-blue-50 border-blue-300 text-blue-700' : 'border-gray-200 text-gray-600'}`}>

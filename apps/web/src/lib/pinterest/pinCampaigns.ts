@@ -74,7 +74,7 @@ export const P0_PINS: PinterestPin[] = [
     destinationPath: '/solutions/google-visibility',
     board: 'Get Found on Google',
     description:
-      'Connect your Google Business Profile and product catalog so shoppers find you on Search, Maps, and Shopping. No agency required.',
+      'Connect your Google listing and product catalog so shoppers find you on Search, Maps, and Shopping. No agency required.',
     hashtags: [
       '#GoogleVisibility',
       '#LocalSEO',

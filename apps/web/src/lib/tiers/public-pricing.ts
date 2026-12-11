@@ -126,7 +126,7 @@ export const PUBLIC_ADDONS = [
     key: 'custom_domain_addon',
     displayName: 'Custom Domain',
     priceLabel: `$${ADDON_PRICING.custom_domain_addon}/mo`,
-    blurb: 'Your storefront on your own domain — verified and secured by the platform.',
+    blurb: 'Your storefront on your own domain — verified and secured by VisibleShelf.',
   },
   {
     key: 'design_layouts_pack',

@@ -44,8 +44,8 @@ export const CONTENT_MAPPINGS: ContentMapping[] = [
 
   // GOOGLE VISIBILITY
   {
-    marketingTerm: 'Full Google Business Profile Integration',
-    adminTerm: 'Full Google Business Profile & Shopping suite',
+    marketingTerm: 'Full Google Listing Integration',
+    adminTerm: 'Full Google Listing & Shopping suite',
     description: 'Complete GMB sync with categories, hours, photos, and products',
     category: 'google-visibility',
     tier: ['discovery', 'storefront', 'commitment', 'ecommerce', 'omnichannel', 'organization', 'enterprise']
@@ -69,7 +69,7 @@ export const CONTENT_MAPPINGS: ContentMapping[] = [
   {
     marketingTerm: 'Branded Public Storefront',
     adminTerm: 'Branded storefront page',
-    description: 'Complete branded store presence hosted on the platform',
+    description: 'Complete branded store presence hosted on VisibleShelf',
     category: 'platform-presence',
     tier: ['storefront', 'commitment', 'ecommerce', 'omnichannel', 'organization', 'enterprise']
   },

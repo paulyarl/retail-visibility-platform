@@ -168,7 +168,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
           {/* Trust strip */}
           <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-white/70">
             {typeof businessCount === "number" && businessCount > 0 && (
-              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5" aria-hidden="true" />{businessCount.toLocaleString()} retailers on the platform</span>
+              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5" aria-hidden="true" />{businessCount.toLocaleString()} retailers on VisibleShelf</span>
             )}
             <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5" aria-hidden="true" />Built by retailers, for retailers</span>
           </div>
@@ -183,7 +183,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
 
           {/* Three-doors awareness — same store on every surface. */}
           <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-white/50">
-            <span>Use your catalog on the platform, your subdomain, or your own domain.</span>
+            <span>Use your catalog on VisibleShelf, your subdomain, or your own domain.</span>
             <Link href="/tenant/tid-25we5qgj" className="hover:text-white transition-colors">platform</Link>
             <a href="https://place-shelf.visibleshelf.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">subdomain</a>
             <a href="https://placeshelf.store" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">your own address</a>

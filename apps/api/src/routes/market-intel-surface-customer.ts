@@ -56,7 +56,7 @@ router.get('/category/:categorySlug/market-intel/full', requireCustomerAuth, asy
       return res.status(402).json({
         success: false,
         error: 'unlock_required',
-        message: 'Unlock the full category report to view this content.',
+        message: 'Get the full category report to view this content.',
       });
     }
 
@@ -264,7 +264,7 @@ router.get('/city/:citySlug/market-intel/full', requireCustomerAuth, async (req:
       return res.status(402).json({
         success: false,
         error: 'unlock_required',
-        message: 'Unlock the full city report to view this content.',
+        message: 'Get the full city report to view this content.',
       });
     }
 

@@ -15,6 +15,10 @@ interface ServiceLayerStripProps {
   className?: string;
 }
 
+// Copy follows MERCHANT_VOICE_GUIDE.md: "register" not "POS", "your inventory"
+// / "your products", concrete register names (Clover, Square, NRS), outcome
+// first. Internal words — dashboard, bridge the gap, scale your operation —
+// stay out of merchant-facing detail copy.
 const LAYERS = [
   {
     icon: MapPin,
@@ -22,7 +26,7 @@ const LAYERS = [
     does: 'A real listing shoppers can find and verify',
     at: 'Get Found',
     href: '/features/visibility',
-    detail: 'We verify your public data and claim your place in the directory. You own the listing that shoppers find first.',
+    detail: 'You claim your listing free and verify your hours, address, and phone. Shoppers find the right details first time.',
   },
   {
     icon: Package,
@@ -30,7 +34,7 @@ const LAYERS = [
     does: 'Your products synced to Google Search & Shopping',
     at: 'Get Nearby',
     href: '/features/catalog',
-    detail: 'Syncing your register keeps your visible inventory live. Shoppers searching Google see real products on your shelves, not just a map pin.',
+    detail: 'Connect your register (Clover, Square, NRS) or a spreadsheet — your inventory stays in sync automatically.',
   },
   {
     icon: Store,
@@ -38,7 +42,7 @@ const LAYERS = [
     does: 'A designed storefront — layouts, gallery, hours',
     at: 'Get Seen',
     href: '/features/storefront',
-    detail: 'Launch a product-first storefront on your own domain. Designed for high-speed browsing and one-tap directions to your counter.',
+    detail: 'Your storefront at your Visible Shelf address (you.visibleshelf.com) — your hours, photos, and products in one place.',
   },
   {
     icon: Star,
@@ -46,7 +50,7 @@ const LAYERS = [
     does: 'Google review management with AI-drafted responses',
     at: 'Get Seen (add-on) · Get Scale',
     href: '/features#pricing',
-    detail: 'Management for reviews and photos. AI-assisted drafts help you respond to every customer without the manual work.',
+    detail: 'We monitor your Google reviews and draft responses for you, so you reply in seconds rather than after close.',
   },
   {
     icon: CreditCard,
@@ -54,7 +58,7 @@ const LAYERS = [
     does: 'Deposits, full payments, QR ordering, counter pickup',
     at: 'Get Sales',
     href: '/features/commerce',
-    detail: 'Accept deposits or full payments for pickup. QR codes at your counter bridge the gap between discovery and sale.',
+    detail: 'Take deposits or full payments online, and let shoppers order with a QR code before picking up at your counter.',
   },
   {
     icon: Building2,
@@ -62,7 +66,7 @@ const LAYERS = [
     does: 'Multiple locations, one operation',
     at: 'Get Scale — talk to us',
     href: '/features/multi-location',
-    detail: 'Scale your operation without the complexity. Manage multiple stores, inventories, and visibility from a single dashboard.',
+    detail: 'Multiple locations, one operation — your inventory and listings for every store in one place.',
   },
 ] as const;
 

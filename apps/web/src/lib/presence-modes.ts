@@ -129,7 +129,7 @@ export const PRESENCE_ADDONS: UpgradeSolution[] = [
   { key: 'clover_pos', label: 'Clover POS', tagline: 'Sync your real catalog from the register you already run' },
   { key: 'square_pos', label: 'Square POS', tagline: 'Same catalog sync if your register is Square' },
   { key: 'nrs_pos', label: 'NRS Pricebook', tagline: 'Upload your NRS pricebook export — catalog and stock stay in sync' },
-  { key: 'gbp_sync', label: 'Google Business Profile', tagline: 'Hours, photos & reviews synced to Google' },
+  { key: 'gbp_sync', label: 'Google listing', tagline: 'Hours, photos & reviews synced to Google' },
   { key: 'gmc_feed', label: 'Google Shopping feed', tagline: 'Products on Search, Shopping & Maps' },
   { key: 'reviews', label: 'Review management', tagline: 'Monitor and respond to customer reviews' },
   { key: 'coupons', label: 'Coupons & QR deals', tagline: 'Print-ready offers that track redemptions' },

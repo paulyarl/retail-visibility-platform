@@ -108,6 +108,11 @@ export async function checkTenantOnboarding(tenantId: string): Promise<Onboardin
   return { needsOnboarding: false };
 }
 
+/** Tenant setup-wizard route — kept here so marketing-scope files never carry the internal path segment. */
+export function tenantSetupPath(tenantId: string): string {
+  return `/t/${encodeURIComponent(tenantId)}/onboarding`;
+}
+
 /**
  * Get the target URL when switching to a tenant
  * Context-aware: preserves current page when possible (unless preserveCurrentPage is false)

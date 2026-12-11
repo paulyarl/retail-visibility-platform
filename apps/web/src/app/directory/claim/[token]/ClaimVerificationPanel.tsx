@@ -212,7 +212,7 @@ export default function ClaimVerificationPanel({
           <Text size="sm" c="dimmed" mt={4}>
             Before claiming, please review the categories and attributes we have on file.
             Your confirmation becomes the official record for your listing — the business
-            owner, not the platform, attests that this information is accurate.
+            owner, not VisibleShelf, attests that this information is accurate.
           </Text>
         </div>
 

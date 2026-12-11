@@ -30,11 +30,11 @@ const propagationTypes = [
   },
   {
     icon: '🔄',
-    title: 'GBP Category Sync',
+    title: 'Google Listing Category Sync',
     status: 'ACTIVE',
     statusColor: 'bg-green-100 text-green-800',
     bgColor: 'bg-indigo-100',
-    description: 'Sync product categories to Google Business Profile with strategic testing',
+    description: 'Sync product categories to your Google listing with strategic testing',
     benefits: [
       'Test on 1 location first',
       'Sync to all with one click',

@@ -88,7 +88,7 @@ export function metricSummary(card: ContentChannelCard): string {
 export function channelResultLabel(channel: string): string {
   const key = channel.startsWith('meta:') ? channel.slice(5) : channel;
   const labels: Record<string, string> = {
-    gbp: 'Google Business Profile',
+    gbp: 'Google listing',
     place: 'Directory listing',
     linkedin: 'LinkedIn',
     meta_facebook: 'Facebook',

@@ -37,7 +37,7 @@ const faqs = [
       {
         question: "Why now, and what makes VisibleShelf different?",
         answer:
-          "Modern POS integrations, structured product data, and local search have made this kind of connection practical for smaller retailers. VisibleShelf focuses on that specific job: turning in-store inventory into accurate online visibility without asking a small team to maintain several disconnected systems."
+          "Register sync, structured product data, and local search have made this kind of connection practical for smaller retailers. VisibleShelf focuses on that specific job: turning in-store inventory into products shoppers can find on Google — without asking a small team to maintain several disconnected systems."
       },
       {
         question: "Why do I only see big chains when I search for products on Google Maps?",
@@ -83,7 +83,7 @@ const faqs = [
         answer: "Yes. Billing problems do not cause immediate deletion. Inventory, photos, and settings remain intact during Past Due or Canceled status, and data is preserved for at least 90 days after cancellation. You can reactivate without re-entering everything during that period."
       },
       {
-        question: "What happens to my product landing pages if I can't pay?",
+        question: "What happens to my product pages if I can't pay?",
         answer: "Public pages remain live during the initial grace period. If billing remains unresolved and the account becomes read-only, pages can remain visible for a period of time, but product editing and new updates pause until the account is reactivated."
       },
       {
@@ -101,7 +101,7 @@ const faqs = [
       },
       {
         question: "Is Clover and Square integration really included, or is it another paid app?",
-        answer: "Clover and Square support is built into the platform rather than installed as a separate marketplace app. Availability depends on the plan you choose, but the connection flow is part of VisibleShelf and does not require another vendor just to link the systems."
+        answer: "Clover and Square support is built into VisibleShelf rather than installed as a separate marketplace app. Availability depends on the plan you choose, but the connection flow is part of VisibleShelf and does not require another vendor just to link the systems."
       },
       {
         question: "What happens when I connect my POS?",
@@ -133,7 +133,7 @@ const faqs = [
       },
       {
         question: "How does multi-location propagation work for chains?",
-        answer: "Multi-location tools let you prepare changes in one place and push approved updates to selected locations. Depending on the plan, that can include products, categories, hours, branding, and Google Business Profile settings while still leaving room for local differences."
+        answer: "Multi-location tools let you prepare changes in one place and push approved updates to selected locations. Depending on the plan, that can include products, categories, hours, branding, and Google listing settings while still leaving room for local differences."
       },
       {
         question: "What are Smart Business Hours and why do they matter?",
@@ -141,7 +141,7 @@ const faqs = [
       },
       {
         question: "How do Smart Categories keep me in sync with Google?",
-        answer: "VisibleShelf maps products and business categories toward Google-supported taxonomy where possible. If something drifts or needs attention, the platform surfaces the issue so you can correct it without manually studying Google's category system."
+        answer: "VisibleShelf maps products and business categories toward Google-supported taxonomy where possible. If something drifts or needs attention, VisibleShelf surfaces the issue so you can correct it without manually studying Google's category system."
       },
       {
         question: "Can I manage inventory for multiple locations from one place?",
@@ -190,7 +190,7 @@ const faqs = [
       },
       {
         question: "How do I connect Google Merchant Center?",
-        answer: "Open Settings, add your Google Merchant Center ID, and start the connection. VisibleShelf prepares the product feed and sync status is reported back in the platform. Google review and approval timing are controlled by Google."
+        answer: "Open Settings, add your Google Merchant Center ID, and start the connection. VisibleShelf prepares the product feed and sync status is reported back in your dashboard. Google review and approval timing are controlled by Google."
       },
       {
         question: "Can I bulk upload inventory?",

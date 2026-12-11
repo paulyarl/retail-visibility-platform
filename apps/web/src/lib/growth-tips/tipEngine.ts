@@ -123,15 +123,13 @@ function isEnterprise(level: TierInfo['level']): boolean {
 
 function nextTierName(level: TierInfo['level']): string | null {
   const map: Partial<Record<TierInfo['level'], string>> = {
-    'google_only': 'Storefront',
-    'starter': 'Storefront',
-    'discovery': 'Storefront',
-    'storefront': 'Commitment',
-    'commitment': 'E-commerce',
-    'ecommerce': 'Omnichannel',
-    'omnichannel': 'Enterprise',
-    'professional': 'Enterprise',
-    'organization': 'Enterprise',
+    'google_only': 'Get Seen',
+    'starter': 'Get Seen',
+    'discovery': 'Get Seen',
+    'storefront': 'Get Sales',
+    'commitment': 'Get Sales',
+    'ecommerce': 'Get Sales',
+    'omnichannel': 'Get Scale',
   };
   return map[level] ?? null;
 }
@@ -478,9 +476,8 @@ const TIPS: TipDefinition[] = [
     }) as unknown as string,
     body: ((ctx: TipContext) => {
       const next = nextTierName(ctx.tierLevel);
-      if (next === 'Commitment') return 'Shoppers are browsing your store — but can\'t act on it. Add deposit checkout to capture intent and drive foot traffic to your physical store.';
-      if (next === 'E-commerce') return 'Shoppers are browsing your store — but can\'t act on it. Add full online checkout to start selling to shoppers who want to buy completely online.';
-      if (next === 'Omnichannel') return 'You\'re successfully using deposit commerce. Now add full online payment and delivery to sell to shoppers who want to buy completely online.';
+      if (next === 'Get Sales') return 'Shoppers are browsing your store — but can\'t act on it. Get Sales adds checkout — deposits, full payments, and QR ordering — so browsers become buyers.';
+      if (next === 'Get Seen') return 'Shoppers are finding you — give them a storefront worth landing on. Get Seen adds a designed storefront with your hours, gallery, and platform address.';
       return 'Shoppers are browsing — now give them a way to buy. Upgrade to start converting browsers into customers.';
     }) as unknown as string,
     cta: 'Explore upgrade',
@@ -501,7 +498,7 @@ const TIPS: TipDefinition[] = [
     category: 'engagement',
     priority: 'medium',
     title: 'Enable shopper inquiries',
-    body: 'Your Storefront tier includes shopper inquiry / contact seller. Make sure it\'s enabled so browsers can reach out about products they\'re interested in.',
+    body: 'Your Get Seen plan includes shopper inquiry / contact seller. Make sure it\'s enabled so browsers can reach out about products they\'re interested in.',
     cta: 'Check settings',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/storefront`,
     icon: 'MessageSquare',
@@ -532,9 +529,9 @@ const TIPS: TipDefinition[] = [
     id: 'ecommerce-to-omnichannel',
     category: 'upgrade',
     priority: 'high',
-    title: 'Add physical pickup options with Omnichannel',
-    body: 'You\'re selling online successfully — now add deposit/pickup options for local customers. Upgrade to Omnichannel to offer both full payment with delivery AND deposit with in-store pickup.',
-    cta: 'Explore Omnichannel',
+    title: 'Add physical pickup options with Get Sales',
+    body: 'You\'re selling online successfully — now add deposit/pickup options for local customers. Get Sales offers both full payment with delivery AND deposit with in-store pickup.',
+    cta: 'Explore Get Sales',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'ArrowUpCircle',
     gradient: 'from-violet-600 to-purple-700',
@@ -556,7 +553,7 @@ const TIPS: TipDefinition[] = [
     category: 'onboarding',
     priority: 'critical',
     title: 'Configure your deposit checkout',
-    body: 'Your Commitment tier includes deposit commerce — shoppers pay a 15% holding deposit (adjustable by the store) to reserve items. Configure your deposit settings to start capturing intent and driving foot traffic.',
+    body: 'Your plan includes deposit commerce — shoppers pay a 15% holding deposit (adjustable by the store) to reserve items. Configure your deposit settings to start capturing intent and driving foot traffic.',
     cta: 'Configure checkout',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/commerce`,
     icon: 'ShoppingCart',
@@ -569,9 +566,9 @@ const TIPS: TipDefinition[] = [
     id: 'commitment-to-omnichannel',
     category: 'upgrade',
     priority: 'high',
-    title: 'Add full online payment with Omnichannel',
-    body: 'Shoppers are reserving and showing up — but some want to pay fully online. Upgrade to Omnichannel to offer both deposit/pickup AND full payment/delivery, letting shoppers choose their path.',
-    cta: 'Explore Omnichannel',
+    title: 'Add full online payment with Get Sales',
+    body: 'Shoppers are reserving and showing up — but some want to pay fully online. Get Sales offers both deposit/pickup AND full payment/delivery, letting shoppers choose their path.',
+    cta: 'Explore Get Sales',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'ArrowUpCircle',
     gradient: 'from-violet-600 to-purple-700',
@@ -620,9 +617,9 @@ const TIPS: TipDefinition[] = [
     id: 'omnichannel-to-enterprise',
     category: 'upgrade',
     priority: 'medium',
-    title: 'Need multi-location support? Consider Enterprise',
-    body: 'Enterprise adds multi-location management, advanced analytics, API access, dedicated support, and white-label options — everything for scaling your retail business.',
-    cta: 'Explore Enterprise',
+    title: 'Need multi-location support? Consider Get Scale',
+    body: 'Get Scale adds every tool — your own domain included, Google review management with AI-drafted responses, social posting, and multi-location support for growing retailers.',
+    cta: 'Explore Get Scale',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'Building2',
     gradient: 'from-slate-700 to-gray-800',
@@ -790,7 +787,7 @@ const TIPS: TipDefinition[] = [
     category: 'optimization',
     priority: 'medium',
     title: 'Verify your Google integration',
-    body: 'Ensure your Google Business Profile and Google Shopping feeds are synced. This powers your Google Search visibility, Maps listing, and Shopping ads.',
+    body: 'Ensure your Google listing and Google Shopping feeds are synced. This powers your Google Search visibility, Maps listing, and Shopping ads.',
     cta: 'Check integration',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/integrations/google`,
     icon: 'Globe',
@@ -812,8 +809,8 @@ const TIPS: TipDefinition[] = [
     id: 'enterprise-api-access',
     category: 'optimization',
     priority: 'low',
-    title: 'Leverage your API access',
-    body: 'Your Enterprise tier includes API access for custom integrations. Build custom workflows, sync with external systems, and automate your operations.',
+    title: 'Put your API access to work',
+    body: 'Your plan includes API access for custom integrations. Build custom workflows, sync with external systems, and automate your operations.',
     cta: 'API docs',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/integrations`,
     icon: 'Code',
@@ -827,7 +824,7 @@ const TIPS: TipDefinition[] = [
     category: 'optimization',
     priority: 'medium',
     title: 'Manage multiple locations',
-    body: 'Your Enterprise tier supports multi-location management. Add and manage all your store locations from a single dashboard with unified billing.',
+    body: 'Your plan supports multi-location management. Add and manage all your store locations from a single dashboard — each location bills at its own package.',
     cta: 'Manage locations',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/organization`,
     icon: 'Building2',

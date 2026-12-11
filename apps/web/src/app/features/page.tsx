@@ -121,7 +121,7 @@ export default function FeaturesPage() {
             >
               <img src="/images/marketing/hero-art/catalog-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-catalog" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
               <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Connected Catalog</h3>
-              <p className="relative text-sm text-neutral-700">POS sync, pricebook upload, item wizard, CSV import, and barcode scanning. Connect your inventory once.</p>
+              <p className="relative text-sm text-neutral-700">Register sync, pricebook upload, item wizard, CSV import, and barcode scanning. Connect your inventory once.</p>
             </Link>
             <Link href="/features/visibility" id="qr" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/visibility' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
               <img src="/images/marketing/hero-art/visibility-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-visibility" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
@@ -187,7 +187,7 @@ export default function FeaturesPage() {
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckMark className="text-green-600" />
-                        <span>POS integration & automatic sync</span>
+                        <span>Register integration & automatic sync</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckMark className="text-green-600" />

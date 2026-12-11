@@ -493,7 +493,7 @@ router.post('/inquiries/:inquiryId/create-faq', async (req: Request, res: Respon
     if (!hasKbSync) {
       return res.status(403).json({
         error: 'capability_required',
-        message: 'Inquiry-to-FAQ curation requires a higher tier. Upgrade to unlock FAQ knowledge base features.',
+        message: 'Inquiry-to-FAQ curation requires a higher tier. Upgrade to add FAQ knowledge base features.',
         capability: 'faq_kb_auto_sync',
       });
     }

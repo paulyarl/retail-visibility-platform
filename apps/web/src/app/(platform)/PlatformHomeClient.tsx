@@ -25,6 +25,7 @@ import { SubscriptionStatusGuide } from "@/components/subscription/SubscriptionS
 import { trackBehaviorClient } from '@/utils/behaviorTracking';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import { clientLogger } from '@/lib/client-logger';
+import { tenantSetupPath } from '@/lib/tenant-navigation';
 
 const LandingHero = dynamic(
   () => import("@/components/landing/LandingHero").then((m) => m.LandingHero),
@@ -756,7 +757,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     </div>
                   </div>
                   <div className="space-y-3 sm:space-y-4">
-                    <Link href={selectedTenantId ? `/t/${selectedTenantId}/onboarding` : "/tenants"} className="flex items-start gap-3 p-3 sm:p-4 rounded-lg hover:bg-neutral-50 transition-colors cursor-pointer group">
+                    <Link href={selectedTenantId ? tenantSetupPath(selectedTenantId) : "/tenants"} className="flex items-start gap-3 p-3 sm:p-4 rounded-lg hover:bg-neutral-50 transition-colors cursor-pointer group">
                       <div className="h-7 w-7 sm:h-6 sm:w-6 rounded-full bg-primary-600 text-white flex items-center justify-center text-sm font-medium flex-shrink-0 group-hover:scale-110 transition-transform">
                         1
                       </div>
@@ -819,7 +820,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-neutral-900 text-sm sm:text-base">Connect your inventory</p>
-                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Sync from Clover POS, upload a pricebook, or add twenty items by hand — your real shelves, not a placeholder</p>
+                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Sync from Clover, upload a pricebook, or add twenty items by hand — your real shelves, not a placeholder</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-3">

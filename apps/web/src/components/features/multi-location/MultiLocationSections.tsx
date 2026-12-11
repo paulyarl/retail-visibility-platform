@@ -238,7 +238,7 @@ export default function MultiLocationSections() {
           {/* Multi-Location Shopper Experience */}
           <div className="bg-white border-2 border-neutral-900 p-8 vs-feature-hard-shadow">
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
-              Seamless Multi-Location Shopping Experience
+              One Search, Every Location
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
