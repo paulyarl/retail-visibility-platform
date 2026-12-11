@@ -134,7 +134,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
           </h1>
           <div className="mt-2 sm:mt-3 text-lg sm:text-2xl md:text-3xl font-medium text-white/80 min-h-[1.5em]">
             {animatedSuffix}
-            <span className="inline-block w-[3px] h-[0.9em] ml-1 align-middle bg-white/70 motion-safe:animate-pulse" />
+            <span className="inline-block w-[3px] h-[0.9em] ml-1 align-middle bg-current opacity-70 motion-safe:animate-pulse" />
           </div>
           <p className="text-gray-300/90 mt-4 sm:mt-6 text-sm sm:text-base md:text-lg max-w-xl mx-auto">
             Claim free, connect your register or spreadsheet, and put your products on Google Maps,
