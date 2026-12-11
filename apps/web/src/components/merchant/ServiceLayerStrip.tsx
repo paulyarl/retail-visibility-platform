@@ -149,16 +149,16 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
         </p>
         {/* Engagement prompt, styled as a cue — not body copy. Bold,
             accent-colored, with a click affordance so the cards read as
-            tappable at a glance. */}
-        <p className="flex items-center gap-2 text-sm sm:text-base font-bold text-teal-700">
+            tappable at a glance. Hue = page primary (see LAYERS note). */}
+        <p className="flex items-center gap-2 text-sm sm:text-base font-bold text-primary-700">
           <MousePointerClick className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="underline decoration-teal-300 decoration-2 underline-offset-4">
+          <span className="underline decoration-primary-300 decoration-2 underline-offset-4">
             Click any card to see what it does for your shop
           </span>
         </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 relative">
-        {LAYERS.map(({ icon: Icon, layer, does, at, detail, href }) => {
+        {LAYERS.map(({ icon: Icon, layer, does, at, detail, href, accent }) => {
           const isExpanded = expandedLayer === layer;
 
           return (
@@ -175,16 +175,19 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
                   handleCardClick(layer);
                 }
               }}
-              className={`relative flex flex-col rounded-none border-2 border-neutral-900 cursor-pointer transition-shadow duration-200 h-full bg-white ${
+              // Boxy on purpose: square corners + 2px black border + hard
+              // offset shadow, matching the steps rail and pillar cards.
+              // Expanded state swaps the neutral shadow for the card's hue.
+              className={`relative flex flex-col rounded-none border-2 cursor-pointer transition-shadow duration-200 h-full bg-white ${
                 isExpanded
-                  ? 'shadow-[6px_6px_0_0_#171717] z-20'
-                  : 'shadow-[4px_4px_0_0_#e5e5e5]'
+                  ? `${accent.border} ${accent.shadow} z-20`
+                  : 'border-neutral-900 shadow-[4px_4px_0_0_#e5e5e5]'
               }`}
             >
               <div className="p-4 flex flex-col h-full">
                 <div className="flex items-center gap-2 mb-3">
                   <span className={`flex h-8 w-8 items-center justify-center rounded-none transition-colors duration-200 ${
-                    isExpanded ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-700'
+                    isExpanded ? accent.chipActive : accent.chipIdle
                   }`}>
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
@@ -208,7 +211,7 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
                       <Link
                         href={href}
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900 group"
+                        className={`inline-flex items-center gap-1 text-xs font-bold ${accent.text} group`}
                       >
                         Explore details
                         <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
@@ -218,7 +221,7 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
                 </AnimatePresence>
 
                 <div className="mt-auto pt-3 flex items-center justify-between">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700">{at}</p>
+                  <p className={`text-[10px] font-bold uppercase tracking-wider ${accent.text}`}>{at}</p>
                   {isExpanded ? (
                     <X className="h-3 w-3 text-slate-400" aria-hidden="true" />
                   ) : (
