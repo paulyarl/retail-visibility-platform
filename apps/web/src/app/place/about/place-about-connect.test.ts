@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import PlaceAboutClient from './PlaceAboutClient';
-import { CONNECT_CONNECTIVE_LINE } from '@/lib/presence-modes';
+import { CONNECT_CONNECTIVE_LINE } from '@/lib/package-ladder';
 
 const html = renderToStaticMarkup(createElement(PlaceAboutClient));
 

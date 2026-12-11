@@ -20,10 +20,10 @@ export const TIER_FEATURES = {
     'storefront_retail',
     'directory_visibility_snap_ebt',
   ],
-  // Entry Presence triad — commerce surface (display: "Storefront", $39).
-  // Clean key `presence` — does NOT inherit google_only or legacy starter feature bag.
+  // Legacy V3.1 Entry Presence tier — demoted to inactive_legacy in the
+  // merchant-communication pivot (D1); bag retained for legacy rendering only.
   // Deposit commerce + payment_gateway_stripe live in its tier_features_list
-  // bag (DB leg) — see ENTRY_PRESENCE_TRIAD_REDESIGN_SPEC.
+  // bag (DB leg) — see ENTRY_PRESENCE_TRIAD_REDESIGN_SPEC (historical).
   presence: [
     'directory_entry_enabled',
     'directory_entry_layout_classic',

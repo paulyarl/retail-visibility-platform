@@ -8,10 +8,14 @@
  * Free-tier upgrades are instant; paid-tier upgrades go through Stripe via
  * SubscriptionBillingService.subscribe.
  *
- * V3.1: When the current tier is `directory_presence` (the free gateway), the
- * GET handler returns the Entry Presence triad — `presence`, `discovery`,
- * `storefront` — as peer visibility modes with mode labels, instead of a flat
- * sort_order ladder. Presence (display: "Starter") is the primary CTA.
+ * Merchant-communication pivot (D1): when the current tier is
+ * `directory_presence` (the free gateway), the GET handler returns the
+ * published package rungs — `discovery` (Get Nearby), `storefront` (Get
+ * Seen), `omnichannel` (Get Sales), `professional` (Get Scale) — as peer
+ * visibility surfaces with surface labels, instead of a flat sort_order
+ * ladder. Storefront is the primary CTA. (The V3.1 Entry Presence triad —
+ * presence/discovery/storefront — was retired in the pivot; presence is
+ * inactive_legacy and must never be a new-upgrade target.)
  *
  * The option-building logic lives in DirectoryPresenceUpgradeOptionsService
  * and is shared with the claim accept response (claim handoff spec — the
@@ -79,8 +83,9 @@ router.get('/:tenantId/upgrade/options', authenticateToken, checkTenantAccess, a
  * POST /api/tenant/:tenantId/upgrade
  * Body: { targetTier: string, billingCycle?: 'monthly'|'annual', paymentMethodId?: string }
  *
- * V3.1 rules:
- * - From directory_presence (gateway), only presence/discovery/storefront are valid targets.
+ * Gateway rules (pivot-aligned):
+ * - From directory_presence (gateway), only the published package tiers —
+ *   discovery/storefront/omnichannel/professional — are valid targets.
  * - Paid tiers require a paymentMethodId — no free short-circuit to paid.
  * - Free tiers (billing_type = 'none') upgrade instantly via updateTenantTier.
  * - Paid tiers go through Stripe via SubscriptionBillingService.subscribe.
@@ -119,7 +124,7 @@ router.post('/:tenantId/upgrade', authenticateToken, checkTenantAccess, async (r
       return res.status(404).json({ error: 'tier_not_found' });
     }
 
-    // V3.1: Load current tenant tier to enforce gateway rules
+    // Load current tenant tier to enforce gateway rules
     const currentTenant = await prisma.tenants.findUnique({
       where: { id: tenantId },
       select: { subscription_tier: true },
@@ -127,17 +132,20 @@ router.post('/:tenantId/upgrade', authenticateToken, checkTenantAccess, async (r
     const currentTierKey = currentTenant?.subscription_tier;
     const isGatewayUpgrade = currentTierKey === 'directory_presence';
 
-    // V3.1: From the gateway, only the three Entry Presence modes are valid
-    // upgrade targets. This prevents flipping to arbitrary tiers bypassing
-    // the mode picker.
-    if (isGatewayUpgrade && !['presence', 'discovery', 'storefront'].includes(targetTier)) {
+    // From the gateway, only the published package rungs are valid upgrade
+    // targets. This prevents flipping to arbitrary tiers bypassing the
+    // package picker — and must mirror the rungs offered by
+    // buildTenantUpgradeOptions (pivot alignment: the retired V3.1 triad
+    // list presence/discovery/storefront rejected omnichannel/professional
+    // selections while still permitting demoted presence).
+    if (isGatewayUpgrade && !['discovery', 'storefront', 'omnichannel', 'professional'].includes(targetTier)) {
       return res.status(400).json({ error: 'invalid_gateway_upgrade_target' });
     }
 
     const billingService = getSubscriptionBillingService();
     const priceMonthly = Number(targetTierRow.price_monthly);
 
-    // V3.1: directory_presence is a free gateway (billing_type = 'none').
+    // directory_presence is a free gateway (billing_type = 'none').
     // It cannot self-serve flip into a paid tier without a payment method.
     // Free-tier upgrade (price === 0) is only allowed for tiers with
     // billing_type = 'none' (e.g., directory_presence itself).

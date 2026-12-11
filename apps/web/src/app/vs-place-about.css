@@ -205,7 +205,7 @@
 .vs-place-about-control,
 .vs-place-about-problem,
 .vs-place-about-connect,
-.vs-place-about-triad,
+.vs-place-about-packages,
 .vs-place-about-claim {
   border-bottom: 1px solid var(--vs-rule);
 }
@@ -350,7 +350,7 @@
 }
 
 /* Triad cards remain peer choices, but become square specification cards. */
-.vs-place-about-triad > div:first-child,
+.vs-place-about-packages > div:first-child,
 .vs-place-about-provenance div[class*="text-center"],
 .vs-place-about-claim > div:first-child {
   margin-inline: 0 !important;
@@ -358,14 +358,14 @@
   text-align: left !important;
 }
 
-.vs-place-about-triad .grid > div {
+.vs-place-about-packages .grid > div {
   background: var(--vs-plate) !important;
   border: 2px solid var(--vs-ink) !important;
   border-radius: 0 !important;
   box-shadow: 8px 8px 0 var(--vs-shadow-paper) !important;
 }
 
-.vs-place-about-triad img {
+.vs-place-about-packages img {
   border-color: var(--vs-rule) !important;
 }
 
@@ -383,7 +383,7 @@
 }
 
 .vs-place-about-connect [class*="text-[11px]"],
-.vs-place-about-triad [class*="text-[11px]"] {
+.vs-place-about-packages [class*="text-[11px]"] {
   font-size: 0.75rem !important;
   line-height: 1.4 !important;
 }
@@ -549,7 +549,7 @@
 }
 
 @media (max-width: 1023px) {
-  .vs-place-about-triad div[class*="md:grid-cols-3"] {
+  .vs-place-about-packages div[class*="md:grid-cols-3"] {
     grid-template-columns: 1fr !important;
   }
 }
@@ -632,7 +632,7 @@
 
 
 
-.vs-place-about-triad > p {
+.vs-place-about-packages > p {
   color: var(--vs-ink-2) !important;
 }
 

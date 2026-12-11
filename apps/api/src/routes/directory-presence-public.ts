@@ -782,7 +782,7 @@ router.post('/claim/:token/accept', optionalAuth, optionalCustomerAuth, async (r
       requiresPasswordSetup: result.requiresPasswordSetup,
       platformUserId: result.platformUserId,
       // Gateway upgrade preview (claim handoff spec) — embedded so the
-      // success screen can render Entry Presence mode cards without a
+      // success screen can render package rung cards without a
       // platform (Auth0) session.
       currentTier: result.currentTier,
       isGatewayUpgrade: result.isGatewayUpgrade,

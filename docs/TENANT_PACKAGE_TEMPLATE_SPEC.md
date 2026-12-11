@@ -209,6 +209,22 @@ Minute-one rendering. A merchant who connects nothing yet still sees a storefron
 
 `CLOVER_DEMO` proved both halves of the design: the stamping mechanism works, and uncontrolled demo data is a support incident. The differences here: samples are (a) explicitly visible to the merchant as samples, (b) applied once at a chosen moment, never silently, (c) covered by S6/S7 tests, and (d) never written by any sync path — user-initiated template application is the only writer.
 
+### 6.4 Narrative alignment — `/place/about` copy review (required before Phase 2 ships)
+
+Templates change what a merchant should *expect* at the claim moment, and `/place/about` is the canonical pre-claim system story — the surface that sets those expectations. Today its promise chain is claim → connect → live, where "connect" is framed as work the merchant does from scratch. Once templating is in the pipeline, that framing undersells reality and mis-sets expectations in both directions:
+
+- **Under-promise:** a claimed merchant picking a package doesn't start empty — the storefront/directory presence arrives preconfigured with the package's optimal setup and a labeled sample catalog. "Your store starts assembled, not blank" is a genuinely different expectation than "connect your inventory" as a cold start, and it is a conversion-relevant accelerant: the claim screen can honestly say the heavy lifting is already done.
+- **Over-promise risk:** the same copy must not imply the sample catalog *is* their inventory, or that connecting POS/CSV is optional cleanup rather than the core loop. The Found → Claimed → **Connected** → Visible chain still gates on real inventory; samples are scaffolding, labeled as such, and the connective line ("Every paid package starts with connecting your inventory") remains true.
+
+**Required review** (Phase 2 gate, alongside the triad automation landing): sweep `PlaceAboutClient` and the claim success screen copy so that —
+
+1. the post-claim expectation names the assembled-start explicitly ("your package arrives configured — sample products show you how it looks before your real catalog is connected" — final wording through the `NARRATIVE_COPY_APPROVAL_MATRIX` per pivot D7, not written ad hoc here);
+2. sample/illustrative labeling language matches whatever the template actually renders (the narrative spec's rule that illustrative shelves must be labeled illustrative applies to product copy describing them, not just the shelf itself);
+3. the connect ladder stays the causal spine — templates compress the timeline, they do not remove the Connected stage;
+4. banned-phrase lint stays green (the sweep touches files already in the lint's scope list).
+
+This review is cheap precisely because the templates are frozen: copy can make hard promises about day-one state because S1–S9 make that state a tested invariant. That is the accelerant the copy should cash in.
+
 ---
 
 ## 7. Admin control cockpit
@@ -273,6 +289,7 @@ D3's Launch Pack ($299 "we set up your store") and Managed+ are fulfillment-trac
 
 - `get_found`, `get_seen`, `get_sales`, `get_scale` templates
 - Post-claim application surface (Path B) + operator dry-run UI (Path C) + **triad-selection automation (Path E)** — the claim-success upgrade transaction applies the template as one motion
+- **`/place/about` copy review gate (§6.4)** — expectation-setting sweep ships with or before Path E
 - "Replace sample catalog" merchant affordance + sample-editing conversion semantics
 - `get_established` template (no catalog; validates the additive-grant model against D5's locked capability set)
 
@@ -281,6 +298,12 @@ D3's Launch Pack ($299 "we set up your store") and Managed+ are fulfillment-trac
 - Category variants: template = (package × category) — restaurant / retail / services sample catalogs and module configs. Variant resolution: category-specific template where one exists, base package template otherwise.
 - Analytics: `applied_template` cohort conversion tracking (does templated onboarding measurably accelerate time-to-first-real-product / upgrade).
 - `talk_to_us` operator-assisted template, if the sales motion wants it.
+
+### Related migration-alignment debt (flagged during the pivot fit review, 2026-12-17)
+
+The triad → package-ladder rename sweep shipped with this spec's review (identifiers, wire field `mode`→`surfaceKey`, validation bug fix, trial-enum alignment), but one item is **logic debt, not naming debt** and needs its own product decision before templates lean on it:
+
+- **`GrowthTipService` / `apps/web/src/lib/growth-tips/tipEngine.ts` still encode the retired "Entry Presence + Commerce dual triads" growth path** from `PLATFORM_STRATEGY_V3`, with `presence` / `commitment` in their tier-progression lists. Post-pivot those tiers are `inactive_legacy` — any growth tip or next-step nudge that routes a merchant toward them is steering into a dead rung. The correct fix is a product decision (what *is* the canonical growth path now — presumably Get Found → Nearby → Seen → Sales → Scale with the connect ladder as the activation spine), then a rebuild of the progression lists, not a sweep. Interacts with this spec directly: Paths D/E automate template application on exactly these upgrade motions, so the growth-path engine and the template system must agree on what the ladder *is* — otherwise the platform nudges merchants toward one ladder while templating them onto another. **Recommendation: spec the growth-path realignment before Phase 2 ships**, and add the agreed ladder as an S9-adjacent smoke assertion (the template's assumed upgrade path must match the platform's rendered growth path).
 
 ### Explicitly out of scope
 

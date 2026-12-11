@@ -10,7 +10,7 @@
  * ladder (merchant-communication pivot: the Entry Presence triad retired).
  * "Not my business" dismisses back to the generic form.
  */
-import { FALLBACK_PRESENCE_MODES } from '@/lib/presence-modes';
+import { FALLBACK_PACKAGE_RUNGS } from '@/lib/package-ladder';
 import { TIER_PRICING } from '@/lib/tiers/tier-features';
 import type { SeedMatch } from '@/lib/signup/useSeedMatch';
 
@@ -41,16 +41,16 @@ export default function SeedMatchCard({
         We’ll verify it’s your business. Usually a quick call or a document.
       </p>
 
-      <div className="vs-match-triad">
-        <p className="vs-match-triad-title">Claiming opens your upgrade paths:</p>
-        {FALLBACK_PRESENCE_MODES.map(mode => (
-          <div key={mode.tierKey} className="vs-match-triad-row">
-            <span className="vs-match-triad-name">
+      <div className="vs-match-packages">
+        <p className="vs-match-packages-title">Claiming opens your upgrade paths:</p>
+        {FALLBACK_PACKAGE_RUNGS.map(mode => (
+          <div key={mode.tierKey} className="vs-match-packages-row">
+            <span className="vs-match-packages-name">
               {mode.displayName}
               {mode.isPrimary ? ' (recommended)' : ''}
             </span>
-            <span className="vs-match-triad-tag">{mode.tagline}</span>
-            <span className="vs-match-triad-price">${TIER_PRICING[mode.tierKey]}/mo</span>
+            <span className="vs-match-packages-tag">{mode.tagline}</span>
+            <span className="vs-match-packages-price">${TIER_PRICING[mode.tierKey]}/mo</span>
           </div>
         ))}
       </div>

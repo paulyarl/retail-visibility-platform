@@ -1,5 +1,7 @@
 /**
- * Published package ladder — shared copy for the claim success screen
+ * Published package ladder (renamed from presence-modes.ts in the pivot
+ * alignment sweep — the V3.1 Entry Presence triad it was named for was
+ * retired in pivot D1) — shared copy for the claim success screen
  * (`DirectoryClaimClient` → ClaimUpgradeTeaser) and the dashboard handoff
  * (`TierUpgradeCard`). One copy source keeps both surfaces aligned with the
  * claim handoff spec (docs/LocalBiz/directory_presence_claim_handoff_spec.md)
@@ -11,8 +13,8 @@ import type { UpgradeSolution, UpgradeTierOption } from '@/services/DirectoryPre
 // Static fallback — renders only when no live upgrade options are available
 // (accept-response embed absent and no authenticated refresh). Prices are
 // launch-locked but DB-adjustable — render as "from $X/mo" (spec §2 caveat).
-// Mirrors ENTRY_PRESENCE_MODES in DirectoryPresenceUpgradeOptionsService.
-export const FALLBACK_PRESENCE_MODES: UpgradeTierOption[] = [
+// Mirrors GATEWAY_PACKAGE_RUNGS in DirectoryPresenceUpgradeOptionsService.
+export const FALLBACK_PACKAGE_RUNGS: UpgradeTierOption[] = [
   {
     tierKey: 'discovery',
     name: 'Get Nearby',
@@ -22,7 +24,7 @@ export const FALLBACK_PRESENCE_MODES: UpgradeTierOption[] = [
     priceAnnual: 348,
     sortOrder: 20,
     billingType: 'subscription',
-    mode: 'google',
+    surfaceKey: 'google',
     tagline: 'Put your products on Google',
     isPrimary: false,
     newFeatures: [],
@@ -36,7 +38,7 @@ export const FALLBACK_PRESENCE_MODES: UpgradeTierOption[] = [
     priceAnnual: 588,
     sortOrder: 30,
     billingType: 'subscription',
-    mode: 'platform',
+    surfaceKey: 'platform',
     tagline: 'A designed storefront that shows your work',
     isPrimary: true,
     newFeatures: [],
@@ -50,7 +52,7 @@ export const FALLBACK_PRESENCE_MODES: UpgradeTierOption[] = [
     priceAnnual: 1788,
     sortOrder: 60,
     billingType: 'subscription',
-    mode: 'commerce',
+    surfaceKey: 'commerce',
     tagline: 'Sell with deposit checkout and pickup',
     isPrimary: false,
     newFeatures: [],
@@ -64,7 +66,7 @@ export const FALLBACK_PRESENCE_MODES: UpgradeTierOption[] = [
     priceAnnual: 2388,
     sortOrder: 70,
     billingType: 'subscription',
-    mode: 'scale',
+    surfaceKey: 'scale',
     tagline: 'Every tool, all included',
     isPrimary: false,
     newFeatures: [],
@@ -74,7 +76,7 @@ export const FALLBACK_PRESENCE_MODES: UpgradeTierOption[] = [
 // Curated per-package upgrade copy — must stay within each tier's actual
 // feature set (copy accuracy rules; reputation claims are GBP-scoped —
 // gbp_directory_reviews / gbp_ai_response — not the five-platform suite).
-export const MODE_UNLOCK_COPY: Record<string, string> = {
+export const PACKAGE_UNLOCK_COPY: Record<string, string> = {
   discovery:
     'Your products on Google — Merchant Center feed, Shopping and local inventory visibility, hosted on your platform subdomain.',
   storefront:
@@ -116,7 +118,7 @@ export const CONNECT_CONNECTIVE_LINE = 'Every paid package starts with connectin
 // API module isn't importable from web, so edit both). Sold as merchant
 // outcomes; the capability itself is tier/flag-gated in the capability
 // layer, so every package can carry these as add-ons.
-export const PRESENCE_SOLUTIONS: UpgradeSolution[] = [
+export const GATEWAY_UPGRADE_SOLUTIONS: UpgradeSolution[] = [
   { key: 'clover_pos', label: 'Clover POS', tagline: 'Sync your real catalog from the register you already run' },
   { key: 'square_pos', label: 'Square POS', tagline: 'Same catalog sync if your register is Square' },
 ];
@@ -125,7 +127,7 @@ export const PRESENCE_SOLUTIONS: UpgradeSolution[] = [
 // every entry is a real capability surface, sold as an outcome, not a tier
 // feature. Add new entries here; the strip renders on the claim teaser,
 // the upgrade page, and the public features triad.
-export const PRESENCE_ADDONS: UpgradeSolution[] = [
+export const PACKAGE_ADDONS: UpgradeSolution[] = [
   { key: 'clover_pos', label: 'Clover POS', tagline: 'Sync your real catalog from the register you already run' },
   { key: 'square_pos', label: 'Square POS', tagline: 'Same catalog sync if your register is Square' },
   { key: 'nrs_pos', label: 'NRS Pricebook', tagline: 'Upload your NRS pricebook export — catalog and stock stay in sync' },
@@ -149,6 +151,6 @@ export const SOLUTION_SETTINGS_PATH: Record<string, string> = {
 };
 
 /** Primary (recommended) package first — mirrors the upgrade page's gateway sort. */
-export function sortPresenceModes(modes: UpgradeTierOption[]): UpgradeTierOption[] {
-  return [...modes].sort((a, b) => (b.isPrimary ? 1 : 0) - (a.isPrimary ? 1 : 0));
+export function sortPackageRungs(rungs: UpgradeTierOption[]): UpgradeTierOption[] {
+  return [...rungs].sort((a, b) => (b.isPrimary ? 1 : 0) - (a.isPrimary ? 1 : 0));
 }

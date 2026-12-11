@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
 import { TIER_PRICING } from '@/lib/tiers/tier-features';
-import { PRESENCE_ADDONS } from '@/lib/presence-modes';
+import { PACKAGE_ADDONS } from '@/lib/package-ladder';
 import AddonsStrip from '@/components/AddonsStrip';
 import { MapPin, Search, Store, Globe, Building2, Play } from 'lucide-react';
 
@@ -22,7 +22,7 @@ function tierPrice(id: string): string {
 // growth ladder above it — currently empty: organization/enterprise are
 // unpublished "Talk to us" paths, not rendered cards.
 // Package copy mirrors the claim-upgrade options payload
-// (DirectoryPresenceUpgradeOptionsService ENTRY_PRESENCE_MODES) so a
+// (DirectoryPresenceUpgradeOptionsService GATEWAY_PACKAGE_RUNGS) so a
 // claimed tenant sees the same packages here as on the claim screen.
 const businessJourney = [
   {
@@ -42,7 +42,7 @@ const businessJourney = [
   {
     id: 'discovery',
     icon: <Search className="h-8 w-8" aria-hidden="true" />,
-    mode: 'google',
+    surfaceKey: 'google',
     surface: 'Third-party (Google)',
     title: 'Put your products on Google',
     description: 'Connect your inventory once and your catalog goes to Search, Shopping and Maps, so a searcher finds the product before they find a competitor.',
@@ -56,7 +56,7 @@ const businessJourney = [
   {
     id: 'storefront',
     icon: <Store className="h-8 w-8" aria-hidden="true" />,
-    mode: 'platform',
+    surfaceKey: 'platform',
     surface: 'Platform storefront',
     title: 'A designed storefront that shows your work',
     description: 'A branded, browsable storefront on your Visible Shelf address — connect your inventory and shoppers can browse the whole catalog, gallery and hours.',
@@ -71,7 +71,7 @@ const businessJourney = [
   {
     id: 'omnichannel',
     icon: <Globe className="h-8 w-8" aria-hidden="true" />,
-    mode: 'commerce',
+    surfaceKey: 'commerce',
     surface: 'Storefront + checkout',
     title: 'Sell with deposit checkout and pickup',
     description: 'Shoppers choose: pay a deposit and pick up in store, or pay in full — deposits, full payments and QR ordering.',
@@ -85,7 +85,7 @@ const businessJourney = [
   {
     id: 'professional',
     icon: <Building2 className="h-8 w-8" aria-hidden="true" />,
-    mode: 'scale',
+    surfaceKey: 'scale',
     surface: 'Everything included',
     title: 'Every tool, all included',
     description: 'Your own domain, Google review management with AI-drafted responses, social posting, and every layout and design option.',
@@ -218,7 +218,7 @@ function SliderMode({ stages, prefersReducedMotion, className }: any) {
 // ==================== MODE 2: HYBRID (RECOMMENDED) ====================
 function HybridMode({ stages, prefersReducedMotion, className }: any) {
   const gateway = stages.find((s: any) => s.priority === 0);
-  const triad = stages.filter((s: any) => s.priority === 1);
+  const packageRungs = stages.filter((s: any) => s.priority === 1);
   const growth = stages.filter((s: any) => s.priority === 2);
   const [isPaused, setIsPaused] = useState(false);
   const duplicatedGrowth = [...growth, ...growth];
@@ -242,7 +242,7 @@ function HybridMode({ stages, prefersReducedMotion, className }: any) {
         <GatewayStrip stage={gateway} />
 
         {/* Published package row — the four subscription rungs */}
-        <TriadSection stages={triad} />
+        <PackageRungsSection stages={packageRungs} />
 
         {/* Growth ladder above the packages — empty while org/enterprise
             stay unpublished ("Talk to us"). */}
@@ -349,7 +349,7 @@ function TabsMode({ stages, className }: any) {
 // ==================== MODE 4: GRID ====================
 function GridMode({ stages, className }: any) {
   const gateway = stages.find((s: any) => s.priority === 0);
-  const triad = stages.filter((s: any) => s.priority === 1);
+  const packageRungs = stages.filter((s: any) => s.priority === 1);
   const growth = stages.filter((s: any) => s.priority === 2);
 
   return (
@@ -364,7 +364,7 @@ function GridMode({ stages, className }: any) {
 
         <GatewayStrip stage={gateway} />
 
-        <TriadSection stages={triad} />
+        <PackageRungsSection stages={packageRungs} />
 
         {growth.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
@@ -520,10 +520,10 @@ function FeatureCard({ feature }: any) {
  * The published package row — the four subscription rungs rendered as a
  * picker (merchant-communication pivot: the Entry Presence triad was
  * retired). Copy mirrors the claim-upgrade options payload
- * (`ENTRY_PRESENCE_MODES` in DirectoryPresenceUpgradeOptionsService): mode
- * surface, tagline, and which package is primary.
+ * (`GATEWAY_PACKAGE_RUNGS` in DirectoryPresenceUpgradeOptionsService): surface
+ * key, tagline, and which package is primary.
  */
-function TriadSection({ stages }: { stages: any[] }) {
+function PackageRungsSection({ stages }: { stages: any[] }) {
   if (!stages.length) return null;
 
   return (
@@ -541,20 +541,20 @@ function TriadSection({ stages }: { stages: any[] }) {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         {stages.map((stage: any) => (
-          <TriadCard key={stage.id} feature={stage} />
+          <PackageRungCard key={stage.id} feature={stage} />
         ))}
       </div>
       <div className="text-center mt-6">
         <p className="text-sm font-semibold text-neutral-900 mb-2">
           Add-ons that run on what you already have
         </p>
-        <AddonsStrip items={PRESENCE_ADDONS} className="max-w-4xl mx-auto" />
+        <AddonsStrip items={PACKAGE_ADDONS} className="max-w-4xl mx-auto" />
       </div>
     </div>
   );
 }
 
-function TriadCard({ feature }: any) {
+function PackageRungCard({ feature }: any) {
   return (
     <div className={`relative rounded-2xl overflow-hidden shadow-lg bg-gradient-to-br ${feature.gradient} p-5 sm:p-6 flex flex-col`}>
       <div className="relative z-10 text-white flex flex-col h-full">

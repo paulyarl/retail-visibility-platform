@@ -188,7 +188,7 @@ export interface ClaimResult {
   requiresPasswordSetup?: boolean;
   /** The platform user ID that was created or linked */
   platformUserId?: string;
-  /** Gateway upgrade preview (claim handoff spec) — embedded so the success screen can render Entry Presence mode cards without a platform (Auth0) session */
+  /** Gateway upgrade preview (claim handoff spec) — embedded so the success screen can render package rung cards without a platform (Auth0) session */
   currentTier?: UpgradeOptionsPayload['currentTier'];
   isGatewayUpgrade?: boolean;
   upgradeOptions?: UpgradeOptionsPayload['upgradeOptions'];
@@ -1520,7 +1520,7 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
     });
 
     // Embed the gateway upgrade preview so the claim success screen can
-    // render the Entry Presence mode cards without a platform (Auth0)
+    // render the package rung cards without a platform (Auth0)
     // session (claim handoff spec). A failure here must never fail the claim.
     let upgradePreview: UpgradeOptionsPayload | null = null;
     try {

@@ -9,15 +9,15 @@
  * subscription packages, the one-time Get Established design card, and a
  * "Talk to us" tail for org/enterprise.
  *
- * Package copy mirrors ENTRY_PRESENCE_MODES (via FALLBACK_PRESENCE_MODES +
- * MODE_UNLOCK_COPY in lib/presence-modes.ts) — the same source the claim
+ * Package copy mirrors GATEWAY_PACKAGE_RUNGS (via FALLBACK_PACKAGE_RUNGS +
+ * PACKAGE_UNLOCK_COPY in lib/package-ladder.ts) — the same source the claim
  * screen and TierUpgradeCard read. Prices come from TIER_PRICING /
  * ADDON_PRICING, never hand-typed.
  */
 import Link from 'next/link';
 import { TIER_DISPLAY_NAMES, TIER_PRICING } from '@/lib/tiers/tier-features';
 import { ADDON_PRICING } from '@/lib/tiers/public-pricing';
-import { FALLBACK_PRESENCE_MODES, MODE_UNLOCK_COPY } from '@/lib/presence-modes';
+import { FALLBACK_PACKAGE_RUNGS, PACKAGE_UNLOCK_COPY } from '@/lib/package-ladder';
 
 export default function SurfacePicker({ onPick }: { onPick: (tier: string) => void }) {
   return (
@@ -46,8 +46,8 @@ export default function SurfacePicker({ onPick }: { onPick: (tier: string) => vo
         <span className="vs-pick-gateway-cta">Claim your free listing</span>
       </button>
 
-      <div className="vs-pick-triad">
-        {FALLBACK_PRESENCE_MODES.map(mode => (
+      <div className="vs-pick-packages">
+        {FALLBACK_PACKAGE_RUNGS.map(mode => (
           <button
             key={mode.tierKey}
             type="button"
@@ -60,7 +60,7 @@ export default function SurfacePicker({ onPick }: { onPick: (tier: string) => vo
               {mode.isPrimary && <span className="vs-pick-badge">Recommended</span>}
             </span>
             <span className="vs-pick-tagline">{mode.tagline}</span>
-            <span className="vs-pick-desc">{MODE_UNLOCK_COPY[mode.tierKey]}</span>
+            <span className="vs-pick-desc">{PACKAGE_UNLOCK_COPY[mode.tierKey]}</span>
             <span className="vs-pick-price">${TIER_PRICING[mode.tierKey]}/mo</span>
           </button>
         ))}

@@ -52,7 +52,7 @@ const MARKETING_SCOPE: readonly string[] = [
   'components/features',
   'components/FeaturesShowcase.tsx',
   'components/tiers',
-  'lib/presence-modes.ts',
+  'lib/package-ladder.ts',
   'lib/tiers/public-pricing.ts',
 ];
 

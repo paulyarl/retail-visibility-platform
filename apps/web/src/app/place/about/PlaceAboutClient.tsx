@@ -26,7 +26,7 @@ import { TIER_DISPLAY_NAMES, TIER_PRICING } from '@/lib/tiers/tier-features';
 import MerchantAddOnsStrip from '@/components/merchant/AddOnsStrip';
 import TrialTermsCard from '@/components/merchant/TrialTermsCard';
 import { trackPublicEvent } from '@/lib/analytics';
-import { CONNECT_CONNECTIVE_LINE, PRESENCE_ADDONS } from '@/lib/presence-modes';
+import { CONNECT_CONNECTIVE_LINE, PACKAGE_ADDONS } from '@/lib/package-ladder';
 import AddonsStrip from '@/components/AddonsStrip';
 
 function tierPrice(key: string): string {
@@ -37,9 +37,9 @@ function tierPrice(key: string): string {
 // The published package ladder (merchant-communication pivot, D1 — the
 // Entry Presence triad was retired; presence/commitment/ecommerce demoted).
 // Names and prices come from the tier ladder; the mode framing mirrors
-// ENTRY_PRESENCE_MODES in DirectoryPresenceUpgradeOptionsService so a
+// GATEWAY_PACKAGE_RUNGS in DirectoryPresenceUpgradeOptionsService so a
 // claimed tenant sees the same packages here as on the claim screen.
-const ENTRY_PRESENCE_MODES = [
+const GATEWAY_PACKAGE_RUNGS = [
   {
     key: 'discovery',
     surface: 'Third-party (Google)',
@@ -409,7 +409,7 @@ export default function PlaceAboutClient() {
       </section>
 
       {/* ─── Published packages ─── */}
-      <section className="vs-place-about-section vs-place-about-triad max-w-5xl mx-auto px-6 py-20">
+      <section className="vs-place-about-section vs-place-about-packages max-w-5xl mx-auto px-6 py-20">
         <div className="text-center max-w-2xl mx-auto mb-14">
           <h2 className="text-3xl font-bold tracking-tight mb-3">
             Pick the package that fits
@@ -430,7 +430,7 @@ export default function PlaceAboutClient() {
           <p className="text-sm font-semibold text-neutral-900 dark:text-white mb-2">
             Add-ons that run on what you already have
           </p>
-          <AddonsStrip items={PRESENCE_ADDONS} />
+          <AddonsStrip items={PACKAGE_ADDONS} />
         </div>
 
         {/* Service add-ons — Launch Pack / Managed+ / Design Pack / domain
@@ -440,7 +440,7 @@ export default function PlaceAboutClient() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {ENTRY_PRESENCE_MODES.map((mode) => {
+          {GATEWAY_PACKAGE_RUNGS.map((mode) => {
             const name = TIER_DISPLAY_NAMES[mode.key];
             return (
               <div

@@ -6,7 +6,7 @@ import { Sparkles, ArrowRight } from 'lucide-react';
 import directoryPresenceUpgradeService, {
   type UpgradeTierOption,
 } from '@/services/DirectoryPresenceUpgradeService';
-import { CONNECT_GATE_COPY, FALLBACK_PRESENCE_MODES, MODE_UNLOCK_COPY, PRESENCE_SOLUTIONS, sortPresenceModes } from '@/lib/presence-modes';
+import { CONNECT_GATE_COPY, FALLBACK_PACKAGE_RUNGS, PACKAGE_UNLOCK_COPY, GATEWAY_UPGRADE_SOLUTIONS, sortPackageRungs } from '@/lib/package-ladder';
 
 interface TierUpgradeCardProps {
   tenantId: string;
@@ -21,7 +21,7 @@ interface TierUpgradeCardProps {
  * upgrade path. Hidden for all other tiers.
  *
  * Copy aligned with the claim success screen (claim handoff spec follow-up):
- * the same Entry Presence mode triad from the shared presence-modes copy —
+ * the same package rungs from the shared package-ladder copy —
  * live display names + prices from the upgrade options endpoint when an
  * Auth0 session resolves them, the shared static fallback otherwise.
  */
@@ -44,7 +44,7 @@ export default function TierUpgradeCard({ tenantId, isDirectoryPresence, hasInve
   if (!isDirectoryPresence) return null;
 
   const isLive = Array.isArray(options) && options.length > 0;
-  const modes = sortPresenceModes(isLive ? options : FALLBACK_PRESENCE_MODES);
+  const modes = sortPackageRungs(isLive ? options : FALLBACK_PACKAGE_RUNGS);
   // CONNECT_LADDER_COPY_SPEC §5 — connection is a state, not a tier. When the
   // connection state is unknown, State A is the safe default: "connect" is
   // never wrong advice for a tenant with no catalog.
@@ -83,7 +83,7 @@ export default function TierUpgradeCard({ tenantId, isDirectoryPresence, hasInve
                     {isLive ? `$${mode.priceMonthly}/mo` : `from $${mode.priceMonthly}/mo`}
                   </div>
                   <p className="text-xs text-neutral-600 mt-1">
-                    {MODE_UNLOCK_COPY[mode.tierKey] ?? ''}
+                    {PACKAGE_UNLOCK_COPY[mode.tierKey] ?? ''}
                   </p>
                 </div>
               ))}
@@ -96,7 +96,7 @@ export default function TierUpgradeCard({ tenantId, isDirectoryPresence, hasInve
           )}
           <p className="mt-3 text-xs text-neutral-500">
             Runs on the register you already have —{' '}
-            {PRESENCE_SOLUTIONS.map((s) => s.label).join(' and ')} sync your real catalog
+            {GATEWAY_UPGRADE_SOLUTIONS.map((s) => s.label).join(' and ')} sync your real catalog
             as add-ons.
           </p>
           <div className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-blue-700">

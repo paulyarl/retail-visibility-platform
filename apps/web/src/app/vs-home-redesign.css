@@ -1398,14 +1398,14 @@ body:has(.vs-support-page) {
   color: var(--vs-white);
 }
 
-.vs-pick-triad {
+.vs-pick-packages {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
   margin-bottom: 1.5rem;
 }
 @media (max-width: 720px) {
-  .vs-pick-triad { grid-template-columns: 1fr; }
+  .vs-pick-packages { grid-template-columns: 1fr; }
 }
 .vs-pick-card {
   display: flex;
@@ -1559,12 +1559,12 @@ body:has(.vs-support-page) {
   color: var(--vs-muted);
   margin-top: .6rem;
 }
-.vs-match-triad {
+.vs-match-packages {
   border-top: 1px solid var(--vs-rule);
   margin-top: 1rem;
   padding-top: .75rem;
 }
-.vs-match-triad-title {
+.vs-match-packages-title {
   font-family: var(--vs-font-mono);
   font-size: .62rem;
   letter-spacing: .1em;
@@ -1572,7 +1572,7 @@ body:has(.vs-support-page) {
   color: var(--vs-muted);
   margin-bottom: .4rem;
 }
-.vs-match-triad-row {
+.vs-match-packages-row {
   display: grid;
   grid-template-columns: auto 1fr auto;
   gap: .6rem;
@@ -1580,9 +1580,9 @@ body:has(.vs-support-page) {
   font-size: .78rem;
   padding: .2rem 0;
 }
-.vs-match-triad-name { font-weight: 700; color: var(--vs-ink); }
-.vs-match-triad-tag { color: var(--vs-muted); }
-.vs-match-triad-price { font-weight: 600; color: var(--vs-ink); white-space: nowrap; }
+.vs-match-packages-name { font-weight: 700; color: var(--vs-ink); }
+.vs-match-packages-tag { color: var(--vs-muted); }
+.vs-match-packages-price { font-weight: 600; color: var(--vs-ink); white-space: nowrap; }
 .vs-match-dismiss {
   font-size: .78rem;
   color: var(--vs-muted);

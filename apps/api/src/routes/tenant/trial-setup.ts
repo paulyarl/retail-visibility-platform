@@ -12,9 +12,16 @@ import { TRIAL_CONFIG } from '../../config/tenant-limits';
 import { TenantService } from '../../services/TenantService';
 import { checkTierFeatureAccess, isValidTier } from '../../services/TierService';
 
-// Schema for trial setup request
+// Schema for trial setup request.
+// Merchant-communication pivot (D1/D8): trials are offered only for the
+// published ladder + the active unpublished org/enterprise rungs. Demoted
+// legacy trial keys (trial_google_only/starter/commitment/chain_starter)
+// are deliberately absent — the pivot's stale-reference resolution maps
+// them to trial_discovery for EXISTING references only; they must never be
+// startable as new trials. trial_omnichannel was missing here entirely,
+// which made the D8 no-card trial of Get Sales unrequestable on this path.
 const trialSetupSchema = z.object({
-  trialTier: z.enum(['trial_google_only', 'trial_discovery', 'trial_starter', 'trial_storefront','trial_commitment', 'trial_professional', 'trial_chain_starter']),
+  trialTier: z.enum(['trial_discovery', 'trial_storefront', 'trial_omnichannel', 'trial_professional', 'trial_organization', 'trial_enterprise']),
   paymentMethodId: z.string().optional(), // For future payment integration
 });
 
@@ -243,7 +250,7 @@ router.post('/:tenantId/trial-setup', async (req: any, res: any) => {
 
     // Validate request body
     const trialSetupSchema = z.object({
-      trialTier: z.enum(['trial_google_only', 'trial_discovery', 'trial_starter', 'trial_storefront','trial_commitment', 'trial_professional', 'trial_chain_starter']),
+      trialTier: z.enum(['trial_discovery', 'trial_storefront', 'trial_omnichannel', 'trial_professional', 'trial_organization', 'trial_enterprise']),
       paymentMethodId: z.string().optional(),
     });
 

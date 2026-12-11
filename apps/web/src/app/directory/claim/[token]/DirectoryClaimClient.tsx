@@ -50,7 +50,7 @@ import directoryClaimPublicService, {
 } from '@/services/DirectoryClaimPublicService';
 import directoryPresenceUpgradeService from '@/services/DirectoryPresenceUpgradeService';
 import type { UpgradeSolution, UpgradeTierOption } from '@/services/DirectoryPresenceUpgradeService';
-import { CONNECT_CONNECTIVE_LINE, CONNECT_GATE_COPY, FALLBACK_PRESENCE_MODES, MODE_UNLOCK_COPY, PRESENCE_ADDONS, SOLUTION_SETTINGS_PATH, sortPresenceModes } from '@/lib/presence-modes';
+import { CONNECT_CONNECTIVE_LINE, CONNECT_GATE_COPY, FALLBACK_PACKAGE_RUNGS, PACKAGE_UNLOCK_COPY, PACKAGE_ADDONS, SOLUTION_SETTINGS_PATH, sortPackageRungs } from '@/lib/package-ladder';
 import AddonsStrip from '@/components/AddonsStrip';
 import customerAuthService from '@/services/CustomerAuthService';
 import { useCustomerAuth } from '@/contexts/CustomerAuthContext';
@@ -1304,7 +1304,7 @@ export default function DirectoryClaimClient() {
 // the shared static fallback renders only when no options are available.
 function ClaimUpgradeTeaser({ options, solutions, solutionHref, connectHref }: { options?: UpgradeTierOption[]; solutions?: UpgradeSolution[]; solutionHref?: (key: string) => string | null; connectHref?: string | null }) {
   const isFallback = !options || options.length === 0;
-  const sorted = sortPresenceModes(isFallback ? FALLBACK_PRESENCE_MODES : options);
+  const sorted = sortPackageRungs(isFallback ? FALLBACK_PACKAGE_RUNGS : options);
   // CONNECT_LADDER_COPY_SPEC §5 — the claim moment is always State A: a freshly
   // claimed seed has no inventory, so no connection signal is needed here.
   const [showModes, setShowModes] = useState(false);
@@ -1341,9 +1341,9 @@ function ClaimUpgradeTeaser({ options, solutions, solutionHref, connectHref }: {
                 <Card withBorder radius="md" padding="md" h="100%" style={{ minHeight: 220 }}>
                   <Stack gap="xs" align="center" ta="center">
                     <Group gap="xs" justify="center">
-                      {mode.mode && (
+                      {mode.surfaceKey && (
                         <Badge variant="light" color={mode.isPrimary ? 'blue' : 'gray'}>
-                          {mode.mode}
+                          {mode.surfaceKey}
                         </Badge>
                       )}
                       {mode.isPrimary && (
@@ -1360,7 +1360,7 @@ function ClaimUpgradeTeaser({ options, solutions, solutionHref, connectHref }: {
                       {isFallback ? `from $${mode.priceMonthly}/mo` : `$${mode.priceMonthly}/mo`}
                     </Text>
                     <Text size="sm" c="dimmed">
-                      {MODE_UNLOCK_COPY[mode.tierKey] ?? ''}
+                      {PACKAGE_UNLOCK_COPY[mode.tierKey] ?? ''}
                     </Text>
                   </Stack>
                 </Card>
@@ -1371,9 +1371,9 @@ function ClaimUpgradeTeaser({ options, solutions, solutionHref, connectHref }: {
             <Text size="sm" ta="center" fw={600}>
               Add-ons that run on what you already have
             </Text>
-            <AddonsStrip items={PRESENCE_ADDONS} hrefFor={solutionHref} className="mt-2" />
+            <AddonsStrip items={PACKAGE_ADDONS} hrefFor={solutionHref} className="mt-2" />
             <Text size="xs" c="dimmed" ta="center" mt={6}>
-              {PRESENCE_ADDONS[0]?.tagline} — every option can add these as add-ons.
+              {PACKAGE_ADDONS[0]?.tagline} — every option can add these as add-ons.
             </Text>
           </Card>
           <Text size="xs" c="dimmed" ta="center">

@@ -10,7 +10,7 @@ import directoryPresenceUpgradeService, {
   UpgradeTierOption,
 } from '@/services/DirectoryPresenceUpgradeService';
 import customerPaymentMethodsService from '@/services/CustomerPaymentMethodsService';
-import { PRESENCE_ADDONS, SOLUTION_SETTINGS_PATH } from '@/lib/presence-modes';
+import { PACKAGE_ADDONS, SOLUTION_SETTINGS_PATH } from '@/lib/package-ladder';
 import AddonsStrip from '@/components/AddonsStrip';
 import { ArrowLeft, Check, Loader2, Sparkles, CreditCard, AlertCircle } from 'lucide-react';
 
@@ -237,7 +237,7 @@ export default function TierUpgradePage() {
   const upgradeTiers = options?.upgradeOptions ?? [];
   const isGateway = options?.isGatewayUpgrade === true;
 
-  // V3.1: sort gateway options so primary (presence) is first
+  // Sort gateway options so the primary rung (storefront / Get Seen) is first
   const sortedTiers = isGateway
     ? [...upgradeTiers].sort((a, b) => (b.isPrimary ? 1 : 0) - (a.isPrimary ? 1 : 0))
     : upgradeTiers;
@@ -338,8 +338,8 @@ export default function TierUpgradePage() {
                       : 'border-gray-200'
                   }`}
                 >
-                  {/* V3.1 mode badge */}
-                  {isGateway && tier.mode && (
+                  {/* surface badge (gateway package rungs) */}
+                  {isGateway && tier.surfaceKey && (
                     <div className="mb-3">
                       <span
                         className={`inline-block text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded ${
@@ -348,7 +348,7 @@ export default function TierUpgradePage() {
                             : 'bg-gray-100 text-gray-600'
                         }`}
                       >
-                        {tier.mode}
+                        {tier.surfaceKey}
                       </span>
                       {tier.isPrimary && (
                         <span className="ml-2 text-xs font-medium text-blue-600">
@@ -455,11 +455,11 @@ export default function TierUpgradePage() {
                 options?.solutions?.length
                   ? [
                       ...options.solutions,
-                      ...PRESENCE_ADDONS.filter(
+                      ...PACKAGE_ADDONS.filter(
                         (a) => !options.solutions!.some((s) => s.key === a.key),
                       ),
                     ]
-                  : PRESENCE_ADDONS
+                  : PACKAGE_ADDONS
               }
               hrefFor={(key) => `/t/${tenantId}${SOLUTION_SETTINGS_PATH[key] ?? '/settings/integrations'}`}
               className="mt-2"

@@ -11,7 +11,7 @@ const MODES: ShowcaseMode[] = ['hybrid', 'tabs', 'grid', 'slider'];
 
 // The published package ladder, in claim-upgrade order, with the surface
 // labels DirectoryPresenceUpgradeOptionsService returns in
-// ENTRY_PRESENCE_MODES (merchant-communication pivot — the Entry Presence
+// GATEWAY_PACKAGE_RUNGS (merchant-communication pivot — the Entry Presence
 // triad was retired; presence/commitment/ecommerce demoted).
 const PACKAGES = [
   { id: 'discovery', surface: 'Third-party (Google)' },
