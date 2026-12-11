@@ -3318,6 +3318,19 @@ export class MarketingCampaignService extends BaseService {
         await this.recordEscalatedPlatformResolved(campaign, ctx);
       }
 
+      // Dead-click seed silencing: ANY transition into `dead` — the stage
+      // pipeline, verifyOperatingStatus(confirmed_closed), or an automated
+      // cascade — retires the directory presence + queue rows tied to this
+      // campaign, so a dead prospect cannot keep a live seed publishing
+      // stale NAP. Idempotent: already-suppressed seeds and dismissed
+      // queue rows are skipped inside the helper.
+      if (toStage === 'dead') {
+        const presenceRetirement = await this.retirePresenceForClosedCampaign(
+          campaignId, changedBy, ctx,
+        );
+        (updated as any).presence_retirement = presenceRetirement;
+      }
+
       logger.info('Campaign stage transitioned', ctx, { campaignId, fromStage, toStage, triggerType });
       return updated;
     } catch (error) {
@@ -3503,25 +3516,16 @@ export class MarketingCampaignService extends BaseService {
         // shown → dead (review) and all pre-intake recovery stages → dead.
         // An invalid transition (e.g. already paid) throws here — the
         // operator should handle paid campaigns via refund + manual stage.
-        const transitioned = await this.transitionStage({
+        // transitionStage retires presence for ANY transition into `dead`
+        // (see the toStage === 'dead' hook there) and attaches the result
+        // as presence_retirement on the returned campaign.
+        return await this.transitionStage({
           campaignId,
           toStage: 'dead',
           notes: verificationNote,
           triggerType: 'manual',
           changedBy,
         }, ctx);
-
-        // "Dead" is also the seed-silencing click: a confirmed-closed
-        // business must not keep a live directory seed publishing stale NAP
-        // to public shelf pages. Runs only on confirmed_closed — 'lost' /
-        // 'resolved_and_closed' campaigns keep their seeds.
-        const presenceRetirement = await this.retirePresenceForClosedCampaign(
-          campaignId, changedBy, ctx,
-        );
-
-        return transitioned && typeof transitioned === 'object'
-          ? { ...transitioned, presence_retirement: presenceRetirement }
-          : transitioned;
       }
 
       logger.info('Operating status verification recorded', ctx, { campaignId, outcome });
