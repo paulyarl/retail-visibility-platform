@@ -183,9 +183,11 @@ section[aria-labelledby="platform-summary-title"] .grid > div > div:first-child 
   border-radius: 0 !important;
 }
 .vs-home-redesign main .mantine-Button-root[data-variant="outline"] {
-  border: 1px solid var(--vs-ink) !important;
+  background: var(--vs-plate) !important;
+  border: 2px solid var(--vs-ink) !important;
   border-radius: 0 !important;
   color: var(--vs-ink) !important;
+  box-shadow: 3px 3px 0 var(--vs-ink) !important;
 }
 
 section[aria-label="VisibleShelf landing hero"] a:focus-visible,
@@ -426,14 +428,9 @@ section[aria-labelledby="platform-summary-title"] .grid p {
   color: var(--vs-ink) !important;
   border: 2px solid var(--vs-ink) !important;
   border-radius: 0 !important;
-  box-shadow: 5px 5px 0 var(--vs-ink) !important;
+  box-shadow: 3px 3px 0 var(--vs-ink) !important;
   font-weight: 700 !important;
   white-space: nowrap;
-}
-.vs-directory-panel a[href="/place"]:hover,
-.vs-directory-panel .mantine-Button-root[data-variant="gradient"]:hover {
-  transform: translate(1px, 1px) !important;
-  box-shadow: 3px 3px 0 var(--vs-ink) !important;
 }
 
 .vs-claim-band,
@@ -595,6 +592,7 @@ section[aria-labelledby="platform-summary-title"] .grid p {
   color: var(--vs-ink) !important;
   border: 2px solid var(--vs-ink) !important;
   border-radius: 0 !important;
+  box-shadow: 3px 3px 0 var(--vs-ink) !important;
 }
 .vs-growth-showcase button.bg-white *,
 .vs-growth-showcase a button.bg-white * {
@@ -809,6 +807,13 @@ section[aria-labelledby="platform-summary-title"] .grid p {
   background: var(--vs-blue) !important;
   border: 2px solid var(--vs-ink) !important;
   box-shadow: 4px 4px 0 var(--vs-ink) !important;
+}
+.vs-features-page .mantine-Button-root[data-variant="filled"]:hover,
+.vs-features-page .mantine-Button-root:not([data-variant]):hover,
+.vs-features-page button.bg-white:hover,
+.vs-features-page a button.bg-white:hover {
+  transform: translate(1px, 1px) !important;
+  box-shadow: 2px 2px 0 var(--vs-ink) !important;
 }
 .vs-features-page section[class*="bg-primary-600"] .mantine-Button-root[data-variant="secondary"] {
   background: var(--vs-plate) !important;
@@ -1800,11 +1805,24 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
 .vs-home-redesign main .mantine-Button-root {
   border-radius: 0 !important;
 }
-.vs-home-redesign main .mantine-Button-root[data-variant="gradient"] {
+.vs-home-redesign main .mantine-Button-root[data-variant="gradient"],
+.vs-home-redesign main .mantine-Button-root[data-variant="primary"],
+.vs-home-redesign main .mantine-Button-root[data-variant="filled"] {
   background: var(--vs-blue) !important;
   color: var(--vs-white) !important;
   border: 2px solid var(--vs-ink) !important;
   box-shadow: 3px 3px 0 var(--vs-ink) !important;
+}
+/* Press: every hard-shadow CTA sinks into the paper on hover. */
+.vs-home-redesign main .mantine-Button-root[data-variant="gradient"]:hover,
+.vs-home-redesign main .mantine-Button-root[data-variant="primary"]:hover,
+.vs-home-redesign main .mantine-Button-root[data-variant="filled"]:hover,
+.vs-home-redesign main .mantine-Button-root[data-variant="outline"]:hover,
+.vs-directory-panel a[href="/place"]:hover,
+.vs-growth-showcase button.bg-white:hover,
+.vs-growth-showcase button.text-white:hover {
+  transform: translate(1px, 1px) !important;
+  box-shadow: 1px 1px 0 var(--vs-ink) !important;
 }
 
 /* Last-mile control and support-state corrections. */

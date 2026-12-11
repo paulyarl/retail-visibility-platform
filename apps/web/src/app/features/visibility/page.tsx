@@ -6,6 +6,11 @@ import TrackedLink from '@/components/analytics/TrackedLink';
 import FeatureSubnav from '@/components/features/FeatureSubnav';
 import VisibilitySections from '@/components/features/visibility/VisibilitySections';
 import FlowFigure from '@/components/features/FlowFigure';
+import ServiceLayerStrip from '@/components/merchant/ServiceLayerStrip';
+import MerchantProofSection from '@/components/merchant/MerchantProofSection';
+import TrialTermsCard from '@/components/merchant/TrialTermsCard';
+import PackageSelector from '@/components/merchant/PackageSelector';
+import AddOnsStrip from '@/components/merchant/AddOnsStrip';
 
 export const metadata: Metadata = {
   title: 'Visibility: Google, Directory & QR',
@@ -92,6 +97,30 @@ export default function VisibilityFeaturePage() {
         />
 
         <VisibilitySections />
+
+        {/* §14.1 standard tail — layers → proof → trial terms → packages + add-ons */}
+        <section className="border-t-2 border-neutral-900 bg-white py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-3xl font-bold text-neutral-900 mb-8 text-center">What you get, layer by layer</h2>
+            <ServiceLayerStrip />
+          </div>
+        </section>
+
+        <MerchantProofSection />
+
+        <section className="border-t border-neutral-200 bg-white py-16">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <TrialTermsCard />
+          </div>
+        </section>
+
+        <section className="border-t-2 border-neutral-900 bg-neutral-50 py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-3xl font-bold text-neutral-900 mb-8 text-center">Pick the package that fits</h2>
+            <PackageSelector source="/features/visibility" />
+            <AddOnsStrip className="mt-8" />
+          </div>
+        </section>
 
         <section className="border-t-2 border-neutral-900 py-24 bg-neutral-50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

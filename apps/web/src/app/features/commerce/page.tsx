@@ -6,6 +6,12 @@ import FeatureSubnav from '@/components/features/FeatureSubnav';
 import CommerceModelSections from '@/components/features/commerce/CommerceModelSections';
 import FlowFigure from '@/components/features/FlowFigure';
 import CommerceCta from './CommerceCta';
+import ServiceLayerStrip from '@/components/merchant/ServiceLayerStrip';
+import MerchantProofSection from '@/components/merchant/MerchantProofSection';
+import TrialTermsCard from '@/components/merchant/TrialTermsCard';
+import PackageSelector from '@/components/merchant/PackageSelector';
+import AddOnsStrip from '@/components/merchant/AddOnsStrip';
+import CommerceFAQ from '@/components/commerce/CommerceFAQ';
 
 export const metadata: Metadata = {
   title: 'Commerce & Pickup',
@@ -107,6 +113,36 @@ export default function CommerceFeaturePage() {
         />
 
         <CommerceModelSections />
+
+        {/* §14.1 standard tail — layers → proof → trial terms → packages + add-ons */}
+        <section className="border-t-2 border-neutral-900 bg-white py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-3xl font-bold text-neutral-900 mb-8 text-center">What you get, layer by layer</h2>
+            <ServiceLayerStrip />
+          </div>
+        </section>
+
+        <MerchantProofSection />
+
+        <section className="border-t border-neutral-200 bg-white py-16">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <TrialTermsCard />
+          </div>
+        </section>
+
+        <section className="border-t-2 border-neutral-900 bg-neutral-50 py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-3xl font-bold text-neutral-900 mb-8 text-center">Pick the package that fits</h2>
+            <PackageSelector source="/features/commerce" />
+            <AddOnsStrip className="mt-8" />
+          </div>
+        </section>
+
+        <section className="border-t border-neutral-200 bg-white py-16">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <CommerceFAQ />
+          </div>
+        </section>
 
         <section className="border-t-2 border-neutral-900 bg-blue-700 py-24">
           <div className="vs-feature-cta-band max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
