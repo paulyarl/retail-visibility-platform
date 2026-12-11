@@ -72,14 +72,14 @@ section[aria-label="VisibleShelf landing hero"] .max-w-3xl > p:nth-of-type(2) {
 section[aria-label="VisibleShelf landing hero"] .max-w-3xl .mt-6 {
   justify-content: flex-start !important;
 }
-section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href="/directory"][class*="rounded-xl"],
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href="/directory"][class*="rounded-none"],
 section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href^="https://visibleshelf.com/tenant/"] {
   border-radius: 0 !important;
   border: 2px solid var(--vs-ink) !important;
   box-shadow: 5px 5px 0 var(--vs-ink) !important;
   backdrop-filter: none !important;
 }
-section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href="/directory"][class*="rounded-xl"] {
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href="/directory"][class*="rounded-none"] {
   background: var(--vs-blue) !important;
   color: var(--vs-white) !important;
 }
@@ -87,7 +87,7 @@ section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href^="https://visi
   background: var(--vs-plate) !important;
   color: var(--vs-ink) !important;
 }
-section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href="/directory"][class*="rounded-xl"]:hover,
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href="/directory"][class*="rounded-none"]:hover,
 section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href^="https://visibleshelf.com/tenant/"]:hover {
   transform: translate(1px,1px);
   box-shadow: 3px 3px 0 var(--vs-ink) !important;
@@ -102,7 +102,7 @@ section[aria-label="VisibleShelf landing hero"] .max-w-3xl [class*="text-white"]
 section[aria-label="VisibleShelf landing hero"] .max-w-3xl [class*="text-gray-300"] {
   color: var(--vs-ink-2) !important;
 }
-section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href="/directory"][class*="rounded-xl"] * {
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href="/directory"][class*="rounded-none"] * {
   color: var(--vs-white) !important;
 }
 section[aria-label="VisibleShelf landing hero"] .max-w-3xl a:not([href="/directory"]):not([href^="https://visibleshelf.com/tenant/"]) {

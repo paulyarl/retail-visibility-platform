@@ -382,6 +382,40 @@
   color: var(--vs-ink) !important;
 }
 
+.vs-place-about-connect-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.vs-place-about-connect-progress li {
+  align-items: center;
+  background: var(--vs-plate);
+  border: 1px solid var(--vs-rule);
+  color: var(--vs-muted);
+  display: inline-flex;
+  font-size: 0.75rem;
+  font-weight: 600;
+  gap: 0.45rem;
+  line-height: 1.2;
+  min-height: 2rem;
+  padding: 0.35rem 0.65rem;
+}
+
+.vs-place-about-connect-progress li[aria-current="step"] {
+  background: var(--vs-module-soft);
+  border-color: var(--vs-module-accent);
+  color: var(--vs-module-accent-strong);
+  font-weight: 700;
+}
+
+.vs-place-about-connect-progress svg {
+  flex-shrink: 0;
+}
+
 .vs-place-about-connect [class*="text-[11px]"],
 .vs-place-about-packages [class*="text-[11px]"] {
   font-size: 0.75rem !important;

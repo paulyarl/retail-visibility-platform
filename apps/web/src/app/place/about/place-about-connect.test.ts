@@ -41,16 +41,23 @@ describe('/place/about connect ladder', () => {
     expect(html).toContain('This is what connecting looks like.');
   });
 
+  it('keeps the connect preview visually anchored in all three ladder steps', () => {
+    expect(html).toContain('Step 1 — Claim your page');
+    expect(html).toContain('Step 2 — Connect Preview');
+    expect(html).toContain('Step 3 — See it live');
+    expect(html).toContain('aria-current="step"');
+  });
+
   it('keeps page-live and Google-live as two moments', () => {
     expect(html).toContain('Products on your page in minutes. On Google in days to weeks');
   });
 
   it('surfaces merchant-controlled claim benefits before inventory', () => {
     expect(html).toContain('Claiming puts you in control before inventory');
-    expect(html).toContain('Products &amp; staples — the merchant-managed middle layer');
-    expect(html).toContain('Store features and non-product attributes');
-    expect(html).toContain('Owner-optimized directory/place description');
-    expect(html).toContain('Multiple-category management');
+    expect(html).toContain('Confirm what you carry');
+    expect(html).toContain('Confirm how your store operates');
+    expect(html).toContain('Describe your store in your words');
+    expect(html).toContain('Choose your store categories');
   });
 
   it('frames product-line confirmation as the middle layer, not inventory', () => {

@@ -113,28 +113,34 @@ const GATEWAY_PACKAGE_RUNGS = [
 const CLAIM_CONTROL_BENEFITS = [
   {
     icon: Package,
-    title: 'Products & staples — the merchant-managed middle layer',
+    title: 'Confirm what you carry',
     description:
       'Confirm the product lines and staples your store is known to carry, and add custom lines when the preset list misses one. This is the middle layer between a bare listing and live inventory: better discovery now, with no stock-status claim.',
   },
   {
     icon: ToggleRight,
-    title: 'Store features and non-product attributes',
+    title: 'Confirm how your store operates',
     description:
       'Confirm payment methods, accessibility, ownership, service options, and certifications — the non-product attributes shoppers use to decide whether your store fits. They render as facts you confirmed.',
   },
   {
     icon: FileText,
-    title: 'Owner-optimized directory/place description',
+    title: 'Describe your store in your words',
     description:
       'Choose the suggested narrative, adopt it as an editable template, or write your own description so the public page sounds like your business.',
   },
   {
     icon: Tag,
-    title: 'Multiple-category management',
+    title: 'Choose your store categories',
     description:
       'Manage your primary and secondary categories. Claiming lets you confirm, correct, or remove the secondary shelves already assigned to your listing.',
   },
+];
+
+const CONNECT_PREVIEW_STEPS = [
+  { label: 'Step 1 — Claim your page', icon: Store, current: false },
+  { label: 'Step 2 — Connect Preview', icon: Package, current: true },
+  { label: 'Step 3 — See it live', icon: Search, current: false },
 ];
 
 export default function PlaceAboutClient() {
@@ -355,10 +361,17 @@ export default function PlaceAboutClient() {
               <h2 className="text-3xl font-bold tracking-tight mb-4">
                 This is what connecting looks like.
               </h2>
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800 text-violet-800 dark:text-violet-300 text-xs font-semibold mb-4">
-                <Package className="w-3.5 h-3.5" aria-hidden="true" />
-                Step 2 — Connect Preview
-              </div>
+              <ol className="vs-place-about-connect-progress" aria-label="Claim, connect, and live progress">
+                {CONNECT_PREVIEW_STEPS.map((step) => {
+                  const Icon = step.icon;
+                  return (
+                    <li key={step.label} aria-current={step.current ? 'step' : undefined}>
+                      <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{step.label}</span>
+                    </li>
+                  );
+                })}
+              </ol>
               <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed text-base mb-6">
                 Connect your inventory — Clover or Square sync straight from the register, an NRS
                 pricebook uploads in a click, or you add items in the dashboard: the item wizard walks
