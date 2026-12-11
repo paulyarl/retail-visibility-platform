@@ -32,7 +32,7 @@ The one tier surface rendered in five layout modes on `/` (mode from `platformPu
 
 - **`priority` drives layout, not sort order**: `0` = the free gateway strip (`GatewayStrip`), `1` = the Entry Presence triad (three **peer** modes, rendered by `TriadSection` as a picker — not a ladder), `2` = the growth ladder above it. Every mode renders `GatewayStrip`; tier card lists filter `priority !== 0`, so the ladder never starts at a price.
 - **Triad copy mirrors the claim-upgrade payload.** `ENTRY_PRESENCE_MODES` in `apps/api/src/services/DirectoryPresenceUpgradeOptionsService.ts` (mode / surface / tagline / `isPrimary`) is the source for the three triad cards — a claimed tenant must see the same three choices on the claim screen and here. The copy is duplicated (the API module isn't importable from web), so **edit both**; `FeaturesShowcase.test.ts` pins the three surface labels.
-- **Prices come from `TIER_PRICING`** via `tierPrice()`, never hand-typed strings — `presence` is $39 ("Storefront+"), `discovery` $29 ("SWIS"), `storefront` $59. Display names follow `TIER_DISPLAY_NAMES`; badges are proper-case with CSS `uppercase`.
+- **Prices come from `TIER_PRICING`** via `tierPrice()`, never hand-typed strings — `presence` is $29 ("Storefront"), `discovery` $29 ("Nearby"), `storefront` $59 ("Storefront+"). Display names follow `TIER_DISPLAY_NAMES`; badges are proper-case with CSS `uppercase`.
 
 ### DB rescue utility (`apps/api/scripts/db-rescue.cjs`)
 

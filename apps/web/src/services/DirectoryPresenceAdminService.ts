@@ -3306,6 +3306,29 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     return (data as any)?.requests ?? [];
   }
 
+  /** POST /api/admin/directory-presence/presence-seeds/:id/claim-requests — operator-filed
+   *  claim request (operator presence: worksheet pre-satisfied via in_person/phone). */
+  async fileClaimRequestForSeed(
+    seedId: string,
+    input: {
+      method: 'in_person' | 'phone';
+      notes?: string;
+      customerEmail?: string;
+      customerName?: string;
+      customerPhone?: string;
+    },
+  ): Promise<{ success: boolean; requestId?: string; message?: string; error?: string }> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(seedId)}/claim-requests`,
+      { method: 'POST', body: JSON.stringify(input) },
+      undefined,
+      0,
+    );
+    const error = typeof result.error === 'string' ? result.error : result.error?.message;
+    const data = result.data?.data ?? result.data;
+    return { success: result.success, requestId: data?.requestId, message: data?.message, error };
+  }
+
   /** POST /api/admin/directory-presence/claim-requests/:id/approve */
   async approveClaimRequest(id: string): Promise<{ success: boolean; error?: string }> {
     const result = await this.makeDefaultRequest<any>(

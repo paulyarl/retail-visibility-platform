@@ -207,10 +207,53 @@ function PresenceSeedsContent() {
         fetchClaimRequests();
         fetchSeeds();
       } else {
-        setActionError(result.error || 'Failed to approve claim request');
+        setActionError(
+          result.error === 'verification_required'
+            ? 'Verification required — record a verification method (Verify) or review a proof file before approving.'
+            : result.error || 'Failed to approve claim request'
+        );
       }
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to approve claim request');
+    } finally {
+      setClaimActionId(null);
+    }
+  };
+
+  const handleFileClaimForOwner = async (seed: DirectoryPresenceSeedSummary) => {
+    const method = window.prompt('Verification method with the owner present — type "in_person" or "phone":');
+    if (!method) return;
+    if (method !== 'in_person' && method !== 'phone') {
+      setActionError('Method must be "in_person" or "phone".');
+      return;
+    }
+    const customerEmail = window.prompt('Owner email (optional — prefills their account link):') || undefined;
+    const notes = window.prompt('Verification notes (optional):') || undefined;
+    setClaimActionId(seed.id);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      const result = await directoryPresenceAdminService.fileClaimRequestForSeed(seed.id, {
+        method,
+        notes,
+        customerEmail,
+      });
+      if (result.success) {
+        setActionSuccess(
+          result.message === 'already_pending'
+            ? 'A pending claim request already exists for this listing.'
+            : 'Claim request filed with operator verification. Approve it under Pending Claim Requests once the owner signs in.',
+        );
+        fetchClaimRequests();
+      } else {
+        setActionError(
+          result.error === 'no_live_claim_token'
+            ? 'No live claim token for this listing — generate a claim invite first.'
+            : result.error || 'Failed to file claim request'
+        );
+      }
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to file claim request');
     } finally {
       setClaimActionId(null);
     }
@@ -984,6 +1027,16 @@ function PresenceSeedsContent() {
                             title="Generate claim invite"
                           >
                             <Send className="inline w-4 h-4" />
+                          </button>
+                        )}
+                      {(seed.status === 'published' || seed.status === 'invited') &&
+                        seed.hasClaimToken && (
+                          <button
+                            onClick={() => handleFileClaimForOwner(seed)}
+                            className="text-xs text-emerald-600 hover:text-emerald-800 font-medium"
+                            title="File claim request for owner (operator verification)"
+                          >
+                            <UserCheck className="inline w-4 h-4" />
                           </button>
                         )}
                       <Link

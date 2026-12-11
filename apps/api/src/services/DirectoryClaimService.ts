@@ -1806,9 +1806,11 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
         dcr.customer_email,
         dcr.customer_name,
         dcr.status,
+        dcr.verification_method,
         dct.expires_at,
         dct.consumed_at,
         dct.single_use,
+        dct.bound_email,
         dps.status AS seed_status
       FROM directory_claim_requests dcr
       JOIN directory_claim_tokens dct ON dct.id = dcr.token_id
@@ -1840,6 +1842,29 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
 
     if (now > expiresAt) {
       return { success: false, tenantId: r.tenant_id, seedId: r.seed_id, message: 'token_expired' };
+    }
+
+    // Minimum-verification gate: operator approval previously required only
+    // status='pending' — anyone could file a claim to someone else's seed
+    // and be approved on a bare request. Approval now refuses unless at
+    // least one evidence leg holds:
+    //   1. verification worksheet saved (phone/email/website/in_person/
+    //      document/other — an operator live with the owner satisfies this
+    //      via 'in_person' or 'phone'), OR
+    //   2. ≥1 proof attachment on the request, OR
+    //   3. claimant email matches the token's bound email (equivalent to
+    //      the OTP proof without OTP configured).
+    if (!r.verification_method) {
+      const evidence = await prisma.$queryRaw<any[]>`
+        SELECT
+          (SELECT COUNT(*)::int FROM directory_claim_attachments
+            WHERE claim_request_id = ${requestId}) AS attachments
+      `;
+      const boundMatch = !!r.bound_email
+        && String(r.customer_email || '').toLowerCase() === String(r.bound_email).toLowerCase();
+      if (!(Number(evidence[0]?.attachments) > 0) && !boundMatch) {
+        return { success: false, tenantId: r.tenant_id, seedId: r.seed_id, message: 'verification_required' };
+      }
     }
 
     // Consume the token
@@ -2125,6 +2150,104 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
     });
 
     return { success: true, message: 'saved' };
+  }
+
+  /**
+   * Operator-filed claim request — the operator-presence path.
+   *
+   * When the operator is live with the owner (in person or on the phone), the
+   * operator's verification IS the evidence: this creates the pending request
+   * with the worksheet pre-satisfied, skipping the migration-358 proof-of-
+   * inbox round-trip that would otherwise make the owner click an emailed
+   * link while the operator is standing right there.
+   *
+   * The floor stays at identity binding — this files the request only. The
+   * owner still authenticates before approve writes the user_tenants OWNER
+   * row; no claim is ever bound to a principal who never logged in.
+   */
+  async fileClaimRequestForSeed(input: {
+    seedId: string;
+    adminUserId: string;
+    method: 'in_person' | 'phone';
+    notes?: string;
+    customerEmail?: string;
+    customerName?: string;
+    customerPhone?: string;
+  }): Promise<{ success: boolean; message: string; requestId?: string }> {
+    const seeds = await prisma.$queryRaw<any[]>`
+      SELECT id, tenant_id, status
+      FROM directory_presence_seeds
+      WHERE id = ${input.seedId} LIMIT 1
+    `;
+    if (!seeds[0]) {
+      return { success: false, message: 'seed_not_found' };
+    }
+    if (seeds[0].status === 'claimed') {
+      return { success: false, message: 'already_claimed' };
+    }
+
+    const tokens = await prisma.$queryRaw<any[]>`
+      SELECT id FROM directory_claim_tokens
+      WHERE seed_id = ${input.seedId}
+        AND consumed_at IS NULL
+        AND expires_at > now()
+      ORDER BY created_at DESC
+      LIMIT 1
+    `;
+    if (!tokens[0]) {
+      return { success: false, message: 'no_live_claim_token' };
+    }
+
+    // One pending request per token — reuse rather than duplicate.
+    const existing = await prisma.$queryRaw<any[]>`
+      SELECT id FROM directory_claim_requests
+      WHERE token_id = ${tokens[0].id} AND status = 'pending' LIMIT 1
+    `;
+    if (existing[0]) {
+      return { success: true, message: 'already_pending', requestId: existing[0].id };
+    }
+
+    const requestId = generateDirectoryClaimRequestId(seeds[0].tenant_id);
+    await prisma.$executeRaw`
+      INSERT INTO directory_claim_requests (
+        id, seed_id, tenant_id, token_id,
+        customer_id, customer_email, customer_name,
+        claimant_phone,
+        status, submitted_at,
+        verification_method, verification_notes,
+        verification_completed_at, verification_completed_by
+      ) VALUES (
+        ${requestId},
+        ${input.seedId},
+        ${seeds[0].tenant_id},
+        ${tokens[0].id},
+        ${null},
+        ${input.customerEmail || null},
+        ${input.customerName || null},
+        ${input.customerPhone || null},
+        'pending',
+        now(),
+        ${input.method},
+        ${input.notes || null},
+        now(),
+        ${input.adminUserId}
+      )
+    `;
+
+    audit({
+      actor: input.adminUserId,
+      actorType: 'user',
+      action: 'directory_claim.operator_file_request',
+      payload: {
+        requestId,
+        seedId: input.seedId,
+        tenantId: seeds[0].tenant_id,
+        method: input.method,
+        customerEmail: input.customerEmail || null,
+      },
+    });
+
+    return { success: true, message: 'filed', requestId };
   }
 
   /**

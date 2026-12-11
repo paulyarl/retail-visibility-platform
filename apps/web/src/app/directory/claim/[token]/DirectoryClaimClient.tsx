@@ -755,16 +755,25 @@ export default function DirectoryClaimClient() {
 
     // Session-aware hrefs (claim handoff spec): /t/{tenantId}/* pages are
     // server-gated on a platform (Auth0) session. A freshly-claimed owner
-    // usually has none (customer JWT only), so route through /auth/login
-    // preserving the destination — the /t/[tenantId] layout hardcodes its
-    // own returnTo to the dashboard and would drop the upgrade context.
+    // usually has none (customer JWT only) — for action CTAs that requires a
+    // platform account, so route through the signup wizard on the
+    // directory_claim lane (preselects the primary mode; the lane exit lands
+    // on the upgrade surface). The email they claimed with is the identity
+    // join — prefilled on the form. The dashboard CTA keeps /auth/login: a
+    // no-session owner may still hold an Auth0 or credentials login.
     const upgradePath = tenantId
       ? `/t/${tenantId}/settings/subscription/upgrade?src=claim_success`
       : null;
     const dashboardPath = tenantId ? `/t/${tenantId}/dashboard` : '/account';
     const withReturnTo = (path: string) => `/auth/login?returnTo=${encodeURIComponent(path)}`;
+    const wizardHref = (tier?: string) => {
+      const p = new URLSearchParams({ lane: 'directory_claim' });
+      if (tier) p.set('tier', tier);
+      if (customer?.email) p.set('email', customer.email);
+      return `/auth/signup/wizard?${p.toString()}`;
+    };
     const upgradeHref = upgradePath
-      ? (hasPlatformSession ? upgradePath : withReturnTo(upgradePath))
+      ? (hasPlatformSession ? upgradePath : wizardHref())
       : null;
     const dashboardHref = hasPlatformSession ? dashboardPath : withReturnTo(dashboardPath);
     // Same session-aware routing for the POS connect links — a freshly
@@ -772,7 +781,7 @@ export default function DirectoryClaimClient() {
     const solutionHref = (key: string) => {
       if (!tenantId) return null;
       const p = `/t/${tenantId}${SOLUTION_SETTINGS_PATH[key] ?? '/settings/integrations'}`;
-      return hasPlatformSession ? p : withReturnTo(p);
+      return hasPlatformSession ? p : wizardHref();
     };
 
     return (
@@ -850,7 +859,7 @@ export default function DirectoryClaimClient() {
                     tenantId
                       ? hasPlatformSession
                         ? `/t/${tenantId}/items/create`
-                        : withReturnTo(`/t/${tenantId}/items/create`)
+                        : wizardHref()
                       : null
                   }
                 />
@@ -875,7 +884,7 @@ export default function DirectoryClaimClient() {
                     {tenantId && (
                       <Button
                         component={Link}
-                        href={hasPlatformSession ? `/t/${tenantId}/items/create` : withReturnTo(`/t/${tenantId}/items/create`)}
+                        href={hasPlatformSession ? `/t/${tenantId}/items/create` : wizardHref()}
                         size="xs"
                         variant="light"
                         mt="xs"
@@ -946,7 +955,10 @@ export default function DirectoryClaimClient() {
                 </Group>
 
                 <Text size="xs" c="dimmed" ta="center">
-                  You&apos;ll sign in with your account email. Your dashboard is at{' '}
+                  {hasPlatformSession
+                    ? <>You&apos;ll sign in with your account email.</>
+                    : <>Creating your dashboard account — use the email you claimed with{customer?.email ? <> (<strong>{customer.email}</strong>)</> : ''}.</>}
+                  {' '}Your dashboard is at{' '}
                   <strong>{tenantId ? `/t/${tenantId}/dashboard` : 'your account'}</strong>.
                 </Text>
               </>

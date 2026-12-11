@@ -12,20 +12,13 @@ import { usePlatformSettings } from '@/contexts/PlatformSettingsContext';
 import Image from 'next/image';
 import { clientLogger } from '@/lib/client-logger';
 import { laneFromPhase1, laneExit } from '@/lib/onboarding/lanes';
+import { BUSINESS_TYPES } from '@/lib/onboarding/business-types';
 
 const ONBOARDING_STEPS = [
   { id: 'welcome', title: 'Welcome to VisibleShelf!', description: 'Let\'s get your account set up' },
   { id: 'profile', title: 'Your Profile', description: 'Tell us a bit about yourself' },
   { id: 'business', title: 'Your Business', description: 'What type of business do you have?' },
   { id: 'complete', title: 'All Set!', description: 'You\'re ready to start' },
-];
-
-const BUSINESS_TYPES = [
-  { id: 'retail', label: 'Retail Store', icon: '🏪' },
-  { id: 'restaurant', label: 'Restaurant/Food Service', icon: '🍽️' },
-  { id: 'service', label: 'Service Business', icon: '🔧' },
-  { id: 'ecommerce', label: 'E-commerce', icon: '🛒' },
-  { id: 'other', label: 'Other', icon: '📦' },
 ];
 
 function OnboardingContent() {
@@ -121,14 +114,15 @@ function OnboardingContent() {
       const result = await userManagementService.completeOnboarding(formData);
 
       if (result.success) {
-        setSavedProfile(result.user);
-        
-        // Mark phase 1 complete and prepare for phase 2
-        if (result.tenant) {
-          setSavedProfile({ ...result.user, tenant: result.tenant });
-          onboardingStateService.completePhase1(
-            result.tenant.id
-          );
+        // Mark phase 1 complete and prepare for phase 2. When the API reports
+        // no tenant (e.g. a directory-claim owner whose user_tenants row
+        // already exists), resolve the tenant they already hold so the
+        // continue buttons route to it instead of /tenants.
+        const tenant = result.tenant
+          ?? (user?.tenants?.length ? user.tenants[0] : null);
+        setSavedProfile(tenant ? { ...result.user, tenant } : result.user);
+        if (tenant) {
+          onboardingStateService.completePhase1(tenant.id);
         }
         setCurrentStep(ONBOARDING_STEPS.length - 1); // Show complete step
       } else {
@@ -160,7 +154,7 @@ function OnboardingContent() {
       ?? `/t/${tenantId}/onboarding${fromPhase1 ? '?fromPhase1=true' : ''}`;
 
   const handleGoToTenants = () => {
-    const tenantId = searchParams.get('tenantId') || savedProfile?.tenant?.id;
+    const tenantId = searchParams.get('tenantId') || savedProfile?.tenant?.id || user?.tenants?.[0]?.id;
     if (tenantId) {
       router.replace(postTenantDest(tenantId));
     } else {
@@ -175,7 +169,7 @@ function OnboardingContent() {
   };
 
   const handleContinueToAdvancedProfile = () => {
-    const tenantId = savedProfile?.tenant?.id;
+    const tenantId = savedProfile?.tenant?.id ?? user?.tenants?.[0]?.id;
     if (tenantId) {
       // Phase 1 already marked complete, just navigate
       router.push(postTenantDest(tenantId, true));
@@ -203,7 +197,7 @@ function OnboardingContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-50 via-white to-neutral-50 flex items-center justify-center p-4">
+    <div className="vs-auth-page min-h-screen bg-gradient-to-br from-primary-50 via-white to-neutral-50 flex items-center justify-center p-4">
       {/* Background Pattern */}
       <div className="absolute inset-0 bg-grid-pattern opacity-5" />
 
@@ -370,7 +364,7 @@ function OnboardingContent() {
                     label="Business Name"
                     value={formData.businessName}
                     onChange={(e) => setFormData(prev => ({ ...prev, businessName: e.target.value }))}
-                    placeholder="My Awesome Store"
+                    placeholder="Your business name"
                   />
                   <div>
                     <label className="block text-sm font-medium text-neutral-700 mb-2">
@@ -379,17 +373,16 @@ function OnboardingContent() {
                     <div className="grid grid-cols-2 gap-2">
                       {BUSINESS_TYPES.map((type) => (
                         <button
-                          key={type.id}
+                          key={type.value}
                           type="button"
-                          onClick={() => setFormData(prev => ({ ...prev, businessType: type.id }))}
+                          onClick={() => setFormData(prev => ({ ...prev, businessType: type.value }))}
                           className={`p-3 rounded-lg border-2 text-left transition-colors ${
-                            formData.businessType === type.id
+                            formData.businessType === type.value
                               ? 'border-primary-600 bg-primary-50'
                               : 'border-neutral-200 hover:border-neutral-300'
                           }`}
                         >
-                          <span className="text-2xl">{type.icon}</span>
-                          <p className="text-sm font-medium text-neutral-900 mt-1">{type.label}</p>
+                          <p className="text-sm font-medium text-neutral-900">{type.label}</p>
                         </button>
                       ))}
                     </div>
@@ -467,7 +460,7 @@ function OnboardingContent() {
                           <div className="flex-1 min-w-0">
                             <p className="text-xs text-neutral-500 uppercase tracking-wide">Type</p>
                             <p className="text-sm font-medium text-neutral-900">
-                              {BUSINESS_TYPES.find(t => t.id === formData.businessType)?.label || 'Not set'}
+                              {BUSINESS_TYPES.find(t => t.value === formData.businessType)?.label || 'Not set'}
                             </p>
                           </div>
                         </div>

@@ -1070,6 +1070,7 @@ router.get('/places/search', async (req: Request, res: Response) => {
         dll.attributes, dll.public_disclaimer,
         ${productMatchExpr} AS product_match,
         dps.category, dps.city as seed_city, dps.state as seed_state,
+        dps.status AS seed_status,
         pc.slug AS category_slug, pc.icon_emoji
       FROM directory_presence_seeds dps
       JOIN directory_listings_list dll ON dll.id = dps.listing_id
@@ -1103,6 +1104,9 @@ router.get('/places/search', async (req: Request, res: Response) => {
       productMatch: row.product_match === true,
       publicDisclaimer: row.public_disclaimer,
       category: row.category,
+      /** Seed lifecycle status — lets callers (e.g. the signup wizard's seed
+       *  match) distinguish claimable listings from already-claimed ones. */
+      seedStatus: row.seed_status,
       categorySlug: row.category_slug || (row.category || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-'),
       iconEmoji: row.icon_emoji || null,
     }));

@@ -1112,7 +1112,6 @@ body:has(.vs-support-page) {
   width: 100%;
 }
 .vs-auth-page .bg-white.rounded-xl,
-.vs-signup-wizard > div > .bg-white.rounded-xl,
 .vs-add-business-page .container > .bg-white,
 .vs-contact-page .mantine-Card-root,
 .vs-support-page div[class*="bg-white"][class*="rounded-xl"] {
@@ -1156,7 +1155,6 @@ body:has(.vs-support-page) {
 }
 
 .vs-auth-page button[type="submit"],
-.vs-signup-wizard button[class*="bg-primary-600"],
 .vs-add-business-page button[type="submit"],
 .vs-contact-page button[type="submit"],
 .vs-support-page button[type="submit"] {
@@ -1168,14 +1166,12 @@ body:has(.vs-support-page) {
   min-height: 44px;
 }
 .vs-auth-page button[type="submit"]:hover,
-.vs-signup-wizard button[class*="bg-primary-600"]:hover,
 .vs-add-business-page button[type="submit"]:hover,
 .vs-contact-page button[type="submit"]:hover,
 .vs-support-page button[type="submit"]:hover {
   background: var(--vs-blue-dark) !important;
 }
 .vs-auth-page button:not([type="submit"]),
-.vs-signup-wizard button[class*="border-neutral-300"],
 .vs-add-business-page button:not([type="submit"]),
 .vs-contact-page a,
 .vs-support-page a,
@@ -1183,7 +1179,6 @@ body:has(.vs-support-page) {
   border-radius: 0 !important;
 }
 .vs-auth-page .inline-flex.bg-primary-600,
-.vs-signup-wizard .inline-flex.bg-primary-600,
 .vs-support-page [class*="bg-gradient"],
 .vs-contact-page [class*="bg-gradient"] {
   background: var(--vs-blue) !important;
@@ -1200,13 +1195,13 @@ body:has(.vs-support-page) {
   text-underline-offset: 3px;
 }
 .vs-auth-page .shadow-lg,
-.vs-signup-wizard .shadow-lg,
 .vs-add-business-page .shadow-sm,
 .vs-contact-page .mantine-Card-root {
   box-shadow: 6px 6px 0 var(--vs-shadow-paper) !important;
 }
 
-/* Signup wizard: progress as a specification index, not a marketing stepper. */
+/* Signup wizard — markup-level Terrazzo classes. Progress reads as a
+   specification index, not a marketing stepper. */
 .vs-signup-wizard {
   display: block !important;
 }
@@ -1215,46 +1210,354 @@ body:has(.vs-support-page) {
   margin-left: auto !important;
   margin-right: auto !important;
 }
-.vs-signup-wizard .rounded-full {
-  border-radius: 0 !important;
+
+.vs-spec-index {
+  font-family: var(--vs-font-mono);
+  font-size: .72rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--vs-muted);
+  text-align: center;
+  margin-bottom: 1.25rem;
 }
-.vs-signup-wizard [title^="Step"] {
-  border: 1px solid var(--vs-ink) !important;
-  box-shadow: none !important;
+.vs-spec-index {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
 }
-.vs-signup-wizard [title^="Step"].bg-primary-600,
-.vs-signup-wizard [title^="Step"][class*="bg-primary-600"] {
-  background: var(--vs-blue) !important;
-}
-.vs-signup-wizard .aspect-video {
-  border: 1px solid var(--vs-ink);
-  background: var(--vs-plate) !important;
-  border-radius: 0 !important;
-  box-shadow: 5px 5px 0 var(--vs-shadow-paper);
+.vs-spec-hairline {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1px;
+  background: var(--vs-rule);
 }
 
-/* Acquisition page composition corrections. */
-.vs-signup-wizard .bg-primary-50 {
-  background: var(--vs-blue-50) !important;
-  border: 1px solid var(--vs-ink) !important;
-  border-left-width: 6px !important;
+/* Shared interaction states for the new wizard controls — a focus ring at
+   3:1 contrast, instant; active/disabled complete the state set. */
+.vs-pick-gateway:focus-visible,
+.vs-pick-card:focus-visible,
+.vs-pick-row:focus-visible,
+.vs-btn-primary:focus-visible,
+.vs-btn-ghost:focus-visible,
+.vs-match-cta:focus-visible,
+.vs-match-dismiss:focus-visible,
+.vs-recap-change:focus-visible {
+  outline: 3px solid var(--vs-blue);
+  outline-offset: 1px;
 }
-.vs-signup-wizard .bg-primary-50 p {
-  color: var(--vs-ink) !important;
+.vs-btn-primary:active:not(:disabled),
+.vs-btn-ghost:active:not(:disabled),
+.vs-pick-card:active:not(:disabled),
+.vs-pick-row:active:not(:disabled),
+.vs-pick-gateway:active:not(:disabled),
+.vs-match-cta:active {
+  transform: translate(1px, 1px);
 }
-.vs-signup-wizard button[class*="border-neutral-300"] {
-  background: var(--vs-plate) !important;
-  color: var(--vs-ink) !important;
-  border: 1px solid var(--vs-ink) !important;
+.vs-btn-primary:disabled,
+.vs-btn-ghost:disabled,
+.vs-pick-card:disabled,
+.vs-pick-row:disabled,
+.vs-pick-gateway:disabled {
+  opacity: .45;
+  box-shadow: none;
+  cursor: not-allowed;
 }
-.vs-signup-wizard button:disabled {
-  opacity: .45 !important;
-  box-shadow: none !important;
-  background: var(--vs-shadow-paper) !important;
-  color: var(--vs-muted) !important;
-  border-color: var(--vs-rule) !important;
-  cursor: not-allowed !important;
+
+.vs-logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  background: var(--vs-blue);
+  border: 2px solid var(--vs-ink);
+  box-shadow: 4px 4px 0 var(--vs-shadow-paper);
+  margin: 0 auto 1rem;
 }
+
+.vs-signup-card {
+  background: var(--vs-plate);
+  border: 2px solid var(--vs-ink);
+  box-shadow: 6px 6px 0 var(--vs-shadow-paper);
+  padding: 2rem;
+}
+@media (max-width: 640px) {
+  .vs-signup-card { padding: 1.25rem; }
+}
+
+.vs-btn-primary {
+  display: inline-block;
+  background: var(--vs-blue);
+  color: var(--vs-white);
+  border: 2px solid var(--vs-ink);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--vs-ink);
+  padding: .55rem 1.5rem;
+  min-height: 44px;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.vs-btn-primary:hover { background: var(--vs-blue-dark); }
+.vs-btn-primary:disabled {
+  box-shadow: none;
+  background: var(--vs-shadow-paper);
+  color: var(--vs-muted);
+  border-color: var(--vs-rule);
+  cursor: not-allowed;
+}
+.vs-btn-ghost {
+  display: inline-block;
+  background: var(--vs-plate);
+  color: var(--vs-ink);
+  border: 1px solid var(--vs-ink);
+  border-radius: 0;
+  padding: .55rem 1.5rem;
+  min-height: 44px;
+  font-size: .875rem;
+  font-weight: 500;
+}
+.vs-btn-ghost:hover { background: var(--vs-shadow-paper); }
+
+.vs-note {
+  background: var(--vs-plate);
+  border: 1px solid var(--vs-ink);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+.vs-note-accent {
+  background: var(--vs-blue-50);
+  border-left-width: 6px;
+  border-left-color: var(--vs-blue);
+}
+
+.vs-field-hint {
+  font-size: .75rem;
+  color: var(--vs-muted);
+  margin-top: .375rem;
+}
+
+/* Surface picker — gateway row, triad, growth ladder. */
+.vs-pick-gateway {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  text-align: left;
+  background: var(--vs-paper);
+  border: 2px dashed var(--vs-rule);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.vs-pick-gateway:hover { border-color: var(--vs-ink); }
+.vs-pick-gateway-body { display: flex; flex-direction: column; gap: .25rem; }
+.vs-pick-gateway-cta {
+  flex-shrink: 0;
+  color: var(--vs-blue);
+  font-size: .8rem;
+  font-weight: 700;
+  border: 2px solid var(--vs-blue);
+  padding: .4rem .75rem;
+}
+.vs-pick-gateway:hover .vs-pick-gateway-cta {
+  background: var(--vs-blue);
+  color: var(--vs-white);
+}
+
+.vs-pick-triad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+@media (max-width: 720px) {
+  .vs-pick-triad { grid-template-columns: 1fr; }
+}
+.vs-pick-card {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  text-align: left;
+  background: var(--vs-plate);
+  border: 2px solid var(--vs-ink);
+  padding: 1rem 1.125rem;
+}
+.vs-pick-card:hover { border-color: var(--vs-blue); }
+.vs-pick-card[data-primary] {
+  border-color: var(--vs-blue);
+  box-shadow: 5px 5px 0 var(--vs-ink);
+}
+.vs-pick-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.vs-pick-badge {
+  font-family: var(--vs-font-mono);
+  font-size: .62rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--vs-blue);
+  border: 1px solid var(--vs-blue);
+  padding: .1rem .4rem;
+}
+.vs-pick-name {
+  font-family: var(--vs-font-display);
+  font-weight: 700;
+  color: var(--vs-ink);
+  font-size: .95rem;
+}
+.vs-pick-tagline {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--vs-ink-2);
+}
+.vs-pick-desc {
+  font-size: .78rem;
+  line-height: 1.45;
+  color: var(--vs-muted);
+  display: block;
+}
+.vs-pick-price {
+  margin-top: auto;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--vs-ink);
+}
+
+.vs-pick-ladder { border-top: 1px solid var(--vs-rule); padding-top: 1rem; }
+.vs-pick-ladder-title {
+  font-family: var(--vs-font-mono);
+  font-size: .68rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--vs-muted);
+  margin-bottom: .5rem;
+}
+.vs-pick-row {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) auto 1fr;
+  align-items: baseline;
+  gap: .75rem;
+  width: 100%;
+  text-align: left;
+  padding: .6rem .25rem;
+  border-bottom: 1px solid var(--vs-rule);
+}
+.vs-pick-row:last-child { border-bottom: 0; }
+.vs-pick-row:hover .vs-pick-name { color: var(--vs-blue); }
+.vs-pick-row-price { font-size: .8rem; font-weight: 700; color: var(--vs-ink); white-space: nowrap; }
+@media (max-width: 640px) {
+  .vs-pick-row { grid-template-columns: 1fr auto; }
+  .vs-pick-row .vs-pick-desc { grid-column: 1 / -1; }
+}
+
+/* Chosen-surface recap above the form. */
+.vs-recap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid var(--vs-ink);
+  border-left: 6px solid var(--vs-blue);
+  background: var(--vs-plate);
+  padding: .65rem 1rem;
+  margin-bottom: 1.5rem;
+}
+.vs-recap-label {
+  font-family: var(--vs-font-mono);
+  font-size: .62rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--vs-muted);
+}
+.vs-recap-value { font-weight: 700; color: var(--vs-ink); font-size: .95rem; }
+.vs-recap-price { color: var(--vs-muted); font-weight: 500; margin-left: .5rem; }
+.vs-recap-change {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--vs-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+/* Seed match — claim-first card. */
+.vs-match-card {
+  background: var(--vs-plate);
+  border: 2px solid var(--vs-ink);
+  box-shadow: 5px 5px 0 var(--vs-shadow-paper);
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.vs-match-kicker {
+  font-family: var(--vs-font-mono);
+  font-size: .68rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--vs-blue);
+  margin-bottom: .4rem;
+}
+.vs-match-name {
+  font-family: var(--vs-font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--vs-ink);
+}
+.vs-match-addr { font-size: .85rem; color: var(--vs-muted); }
+.vs-match-note { font-size: .78rem; color: var(--vs-muted); font-style: italic; margin-top: .25rem; }
+.vs-match-cta {
+  display: inline-block;
+  background: var(--vs-blue);
+  color: var(--vs-white) !important;
+  border: 2px solid var(--vs-ink);
+  box-shadow: 4px 4px 0 var(--vs-ink);
+  padding: .55rem 1.25rem;
+  margin-top: .9rem;
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+.vs-match-cta:hover { background: var(--vs-blue-dark); }
+.vs-match-verify {
+  font-size: .78rem;
+  color: var(--vs-muted);
+  margin-top: .6rem;
+}
+.vs-match-triad {
+  border-top: 1px solid var(--vs-rule);
+  margin-top: 1rem;
+  padding-top: .75rem;
+}
+.vs-match-triad-title {
+  font-family: var(--vs-font-mono);
+  font-size: .62rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--vs-muted);
+  margin-bottom: .4rem;
+}
+.vs-match-triad-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: .6rem;
+  align-items: baseline;
+  font-size: .78rem;
+  padding: .2rem 0;
+}
+.vs-match-triad-name { font-weight: 700; color: var(--vs-ink); }
+.vs-match-triad-tag { color: var(--vs-muted); }
+.vs-match-triad-price { font-weight: 600; color: var(--vs-ink); white-space: nowrap; }
+.vs-match-dismiss {
+  font-size: .78rem;
+  color: var(--vs-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-top: .9rem;
+}
+.vs-match-dismiss:hover { color: var(--vs-ink); }
 .vs-add-business-page .container {
   max-width: 46rem !important;
 }

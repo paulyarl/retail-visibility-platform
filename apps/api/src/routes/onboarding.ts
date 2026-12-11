@@ -177,6 +177,16 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
       });
     }
 
+    // Existing-tenant case (e.g. a directory-claim owner completing platform
+    // onboarding): return the tenant they already hold so the caller routes
+    // to it rather than falling through to an add-new-location surface.
+    if (!tenant && existingTenant) {
+      tenant = await prisma.tenants.findUnique({
+        where: { id: existingTenant.tenant_id },
+        select: { id: true, name: true },
+      });
+    }
+
     res.json({
       success: true,
       user: {

@@ -42,19 +42,20 @@ export const ONBOARDING_LANES: Record<string, OnboardingLaneDef> = {
   },
 
   /**
-   * Directory claim: owner clicks a claim link → verifies → tenant lands on
-   * presence and goes to the dashboard. Wired when the claim flow opts into
-   * the wizard path (today it authenticates inline via returnTo).
+   * Directory claim: owner claims their seed → opts into a triad mode on the
+   * claim-success screen → wizard (account creation) → onboarding → lands on
+   * the subscription upgrade surface carrying the mode they picked, where the
+   * live upgrade options take over.
    */
   directory_claim: {
     tier: 'presence',
-    exit: (tenantId) => `/t/${tenantId}/dashboard`,
+    exit: (tenantId) => `/t/${tenantId}/settings/subscription/upgrade?src=claim_wizard`,
   },
 };
 
 /** Params the wizard consumes itself — never passed through as lane params. */
 const RESERVED_PARAMS = new Set([
-  'lane', 'tier', 'ref',
+  'lane', 'tier', 'ref', 'email',
   'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
 ]);
 

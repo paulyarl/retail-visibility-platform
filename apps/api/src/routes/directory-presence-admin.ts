@@ -3015,6 +3015,55 @@ router.post('/presence-seeds/:id/campaign-links/:campaignId/sync', requirePlatfo
 // Claim Requests (operator approval flow — Migration 246)
 // ====================
 
+/** POST /api/admin/directory/presence-seeds/:id/claim-requests — operator-filed
+ *  claim request (operator presence path). When the operator is live with the
+ *  owner, their verification IS the evidence: files the pending request with
+ *  the worksheet pre-satisfied, skipping the proof-of-inbox round-trip. The
+ *  owner still authenticates before approve binds the claim. */
+const operatorFileSchema = z.object({
+  method: z.enum(['in_person', 'phone']),
+  notes: z.string().max(2000).optional(),
+  customerEmail: z.string().email().optional(),
+  customerName: z.string().max(200).optional(),
+  customerPhone: z.string().max(40).optional(),
+});
+
+router.post('/presence-seeds/:id/claim-requests', requirePlatformAdmin, async (req: Request, res: Response) => {
+  try {
+    const validation = operatorFileSchema.safeParse(req.body);
+    if (!validation.success) {
+      return res.status(400).json({ error: 'validation_error', details: validation.error.issues });
+    }
+
+    const adminUserId = (req as any).user?.userId || (req as any).user?.id;
+    const result = await DirectoryClaimService.fileClaimRequestForSeed({
+      seedId: req.params.id,
+      adminUserId,
+      method: validation.data.method,
+      notes: validation.data.notes,
+      customerEmail: validation.data.customerEmail,
+      customerName: validation.data.customerName,
+      customerPhone: validation.data.customerPhone,
+    });
+
+    if (!result.success) {
+      const statusMap: Record<string, number> = {
+        seed_not_found: 404,
+        already_claimed: 409,
+        no_live_claim_token: 409,
+      };
+      return res.status(statusMap[result.message] || 400).json({ error: result.message });
+    }
+
+    res.json({ success: true, requestId: result.requestId, message: result.message });
+  } catch (error: any) {
+    logger.error('[POST /api/admin/directory/presence-seeds/:id/claim-requests] Error:', undefined, {
+      error: { name: error?.name || 'Error', message: error?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
 /** GET /api/admin/directory/claim-requests — list claim requests (default: pending) */
 router.get('/claim-requests', requirePlatformStaff, async (req: Request, res: Response) => {
   try {
@@ -3047,6 +3096,7 @@ router.post('/claim-requests/:id/approve', requirePlatformAdmin, async (req: Req
         request_already_reviewed: 409,
         already_claimed: 409,
         token_expired: 410,
+        verification_required: 409,
       };
       return res.status(statusMap[result.message] || 400).json({ error: result.message });
     }

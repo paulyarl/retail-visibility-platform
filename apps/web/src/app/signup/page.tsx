@@ -1,25 +1,21 @@
-"use client";
-
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 
 /**
- * Redirect page for /signup -> /auth/signup
- * Maintains backwards compatibility with old links
+ * Redirect page for /signup -> /auth/signup/wizard
+ * Maintains backwards compatibility with old links; forwards the query
+ * string (?tier=, ?lane=, UTM/ref attribution) to the wizard.
  */
-export default function SignupRedirectPage() {
-  const router = useRouter();
-
-  useEffect(() => {
-    router.replace(`/auth/signup${window.location.search}`);
-  }, [router]);
-
-  return (
-    <div className="min-h-screen bg-neutral-50 flex items-center justify-center">
-      <div className="text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
-        <p className="text-neutral-600">Redirecting to signup...</p>
-      </div>
-    </div>
-  );
+export default async function SignupRedirectPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const qs = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (typeof value === 'string') qs.set(key, value);
+    else if (Array.isArray(value)) value.forEach(v => qs.append(key, v));
+  }
+  const search = qs.toString();
+  permanentRedirect(`/auth/signup/wizard${search ? `?${search}` : ''}`);
 }

@@ -18,9 +18,16 @@ export interface Phase1Data {
   // Initial business info
   businessName: string;
   businessType: string;
-  
+  /** Store city — powers the wizard's seed match and feeds phase-2 address data. */
+  city?: string;
+
   // Tier preference
   preferredTier?: string;
+
+  /** Matched directory seed the owner may claim (set when the wizard's seed
+   *  match routes them to the claim path). Onboarding re-surfaces the
+   *  unclaimed listing if they never finish the claim. */
+  seedRef?: { slug: string; listingId: string; businessName: string };
   
   // Created tenant (after phase 1 completion)
   tenantId?: string;
