@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Paper, Text, Group, Badge, Button, Stack, Divider, Alert,
-  Loader, Select, TextInput, Tooltip,
+  Loader, Select, Tooltip,
   ThemeIcon, Box,
 } from '@mantine/core';
 import {
@@ -213,10 +213,15 @@ export default function CoverageClient() {
   const filteredCategories = useMemo(() => {
     if (!coverage) return [];
     return coverage.categories.filter((c) => {
-      if (categoryFilter && !c.category_name.toLowerCase().includes(categoryFilter.toLowerCase())) return false;
+      if (categoryFilter && c.category_key !== categoryFilter) return false;
       return true;
     });
   }, [coverage, categoryFilter]);
+
+  const categoryOptions = useMemo(
+    () => (coverage?.categories ?? []).map((c) => ({ value: c.category_key, label: c.category_name })),
+    [coverage],
+  );
 
   // All cities from coverage data (for the city dimension in emerging/competitive).
   const allCities = coverage?.cities ?? [];
@@ -309,10 +314,13 @@ export default function CoverageClient() {
 
       {/* ─── Filters ─── */}
       <Group gap="sm">
-        <TextInput
-          placeholder="Filter by category…"
-          value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
+        <Select
+          placeholder="Filter by category"
+          value={categoryFilter || null}
+          onChange={(v) => setCategoryFilter(v ?? '')}
+          data={categoryOptions}
+          searchable
+          clearable
           style={{ width: 250 }}
         />
         <Select
