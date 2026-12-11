@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Pagination } from '@/components/ui';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { Star, Sparkles, CalendarDays, Tag, Users, Flame, Crown, TrendingUp, Trophy, Medal } from 'lucide-react';
 
 import ProductSearch from '@/components/storefront/ProductSearch';
 import ProductCategorySidebar from '@/components/storefront/ProductCategorySidebar';
@@ -145,7 +146,7 @@ function ClassicProductSection({
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium ${style.bgClass} ${style.textClass} ${style.borderClass} ${style.hoverClass} transition-colors whitespace-nowrap`}
                     title={`Jump to ${style.label}`}
                   >
-                    <span>{style.icon}</span>
+                    <style.icon className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{style.label} ({count})</span>
                   </button>
                 );
@@ -206,7 +207,7 @@ function ClassicProductSection({
                     <p className="text-lg text-neutral-600 dark:text-neutral-400">
                       Browse our complete catalog of {totalItems} products
                       {search && ` matching "${search}"`}
-                      {category && ` in ${categories.find((c: any) => c.slug === category)?.name || category}`} aisle
+                      {category && ` in the ${categories.find((c: any) => c.slug === category)?.name || category} aisle`}
                     </p>
                     {showShareButtons && (
                       <div className="mt-3">
@@ -379,7 +380,7 @@ function EditorialProductSection({
                 <div className="md:col-span-3 md:row-span-2">
                   <div className="relative h-full min-h-[320px] md:min-h-[460px] rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-800 group">
                     {spotlightProducts[0].imageUrl || spotlightProducts[0].image_url ? (
-                      <Image src={spotlightProducts[0].imageUrl || spotlightProducts[0].image_url} alt={spotlightProducts[0].name || 'Featured product'} fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="(max-width: 768px) 100vw, 60vw" />
+                      <Image src={spotlightProducts[0].imageUrl || spotlightProducts[0].image_url} alt={spotlightProducts[0].name || 'Featured product'} fill className="object-cover" sizes="(max-width: 768px) 100vw, 60vw" />
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center">
                         <svg className="w-16 h-16 text-neutral-300 dark:text-neutral-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
@@ -406,7 +407,7 @@ function EditorialProductSection({
                 {spotlightProducts.slice(1, 3).map((product: any, idx: number) => (
                   <div key={product.id || idx} className="relative h-48 md:h-auto md:flex-1 md:min-h-[220px] rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-800 group">
                     {product.imageUrl || product.image_url ? (
-                      <Image src={product.imageUrl || product.image_url} alt={product.name || 'Featured product'} fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="(max-width: 768px) 100vw, 40vw" />
+                      <Image src={product.imageUrl || product.image_url} alt={product.name || 'Featured product'} fill className="object-cover" sizes="(max-width: 768px) 100vw, 40vw" />
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center">
                         <svg className="w-12 h-12 text-neutral-300 dark:text-neutral-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
@@ -634,7 +635,7 @@ function ImmersiveProductSection({
         <section className="bg-neutral-50 dark:bg-neutral-900 border-b border-neutral-100 dark:border-neutral-800">
           <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-neutral-900 dark:text-white uppercase tracking-wide">Trending Now</h2>
+              <h2 className="text-sm font-semibold text-neutral-900 dark:text-white">Trending Now</h2>
               <Link href={sp('/?featured=true&products_only=true')} className="text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline">View all</Link>
             </div>
             <EnhancedProductDisplay
@@ -811,16 +812,16 @@ function ImmersiveProductSection({
 
 function getFeaturedButtonStyle(type: string) {
   const styles: Record<string, any> = {
-    bestseller: { bgClass: 'bg-yellow-100 dark:bg-yellow-900/30', textClass: 'text-yellow-700 dark:text-yellow-300', borderClass: 'border-yellow-300 dark:border-yellow-600', hoverClass: 'hover:bg-yellow-200 dark:hover:bg-yellow-900/50', icon: '🏆', label: 'Bestsellers' },
-    clearance: { bgClass: 'bg-pink-100 dark:bg-pink-900/30', textClass: 'text-pink-700 dark:text-pink-300', borderClass: 'border-pink-300 dark:border-pink-600', hoverClass: 'hover:bg-pink-200 dark:hover:bg-pink-900/50', icon: '🏷️', label: 'Clearance' },
-    featured: { bgClass: 'bg-indigo-100 dark:bg-indigo-900/30', textClass: 'text-indigo-700 dark:text-indigo-300', borderClass: 'border-indigo-300 dark:border-indigo-600', hoverClass: 'hover:bg-indigo-200 dark:hover:bg-indigo-900/50', icon: '⭐', label: 'Featured' },
-    new_arrival: { bgClass: 'bg-green-100 dark:bg-green-900/30', textClass: 'text-green-700 dark:text-green-300', borderClass: 'border-green-300 dark:border-green-600', hoverClass: 'hover:bg-green-200 dark:hover:bg-green-900/50', icon: '✨', label: 'New Arrivals' },
-    recommended: { bgClass: 'bg-cyan-100 dark:bg-cyan-900/30', textClass: 'text-cyan-700 dark:text-cyan-300', borderClass: 'border-cyan-300 dark:border-cyan-600', hoverClass: 'hover:bg-cyan-200 dark:hover:bg-cyan-900/50', icon: '👍', label: 'Recommended' },
-    sale: { bgClass: 'bg-red-100 dark:bg-red-900/30', textClass: 'text-red-700 dark:text-red-300', borderClass: 'border-red-300 dark:border-red-600', hoverClass: 'hover:bg-red-200 dark:hover:bg-red-900/50', icon: '💰', label: 'Sale Items' },
-    seasonal: { bgClass: 'bg-orange-100 dark:bg-orange-900/30', textClass: 'text-orange-700 dark:text-orange-300', borderClass: 'border-orange-300 dark:border-orange-600', hoverClass: 'hover:bg-orange-200 dark:hover:bg-orange-900/50', icon: '🎃', label: 'Seasonal' },
-    staff_pick: { bgClass: 'bg-amber-100 dark:bg-amber-900/30', textClass: 'text-amber-700 dark:text-amber-300', borderClass: 'border-amber-300 dark:border-amber-600', hoverClass: 'hover:bg-amber-200 dark:hover:bg-amber-900/50', icon: '⭐', label: 'Staff Picks' },
-    store_selection: { bgClass: 'bg-purple-100 dark:bg-purple-900/30', textClass: 'text-purple-700 dark:text-purple-300', borderClass: 'border-purple-300 dark:border-purple-600', hoverClass: 'hover:bg-purple-200 dark:hover:bg-purple-900/50', icon: '🏪', label: 'Store Selection' },
-    trending: { bgClass: 'bg-rose-100 dark:bg-rose-900/30', textClass: 'text-rose-700 dark:text-rose-300', borderClass: 'border-rose-300 dark:border-rose-600', hoverClass: 'hover:bg-rose-200 dark:hover:bg-rose-900/50', icon: '🔥', label: 'Trending' },
+    bestseller: { bgClass: 'bg-yellow-100 dark:bg-yellow-900/30', textClass: 'text-yellow-700 dark:text-yellow-300', borderClass: 'border-yellow-300 dark:border-yellow-600', hoverClass: 'hover:bg-yellow-200 dark:hover:bg-yellow-900/50', icon: Medal, label: 'Bestsellers' },
+    clearance: { bgClass: 'bg-pink-100 dark:bg-pink-900/30', textClass: 'text-pink-700 dark:text-pink-300', borderClass: 'border-pink-300 dark:border-pink-600', hoverClass: 'hover:bg-pink-200 dark:hover:bg-pink-900/50', icon: Flame, label: 'Clearance' },
+    featured: { bgClass: 'bg-indigo-100 dark:bg-indigo-900/30', textClass: 'text-indigo-700 dark:text-indigo-300', borderClass: 'border-indigo-300 dark:border-indigo-600', hoverClass: 'hover:bg-indigo-200 dark:hover:bg-indigo-900/50', icon: Crown, label: 'Featured' },
+    new_arrival: { bgClass: 'bg-green-100 dark:bg-green-900/30', textClass: 'text-green-700 dark:text-green-300', borderClass: 'border-green-300 dark:border-green-600', hoverClass: 'hover:bg-green-200 dark:hover:bg-green-900/50', icon: Sparkles, label: 'New Arrivals' },
+    recommended: { bgClass: 'bg-cyan-100 dark:bg-cyan-900/30', textClass: 'text-cyan-700 dark:text-cyan-300', borderClass: 'border-cyan-300 dark:border-cyan-600', hoverClass: 'hover:bg-cyan-200 dark:hover:bg-cyan-900/50', icon: Trophy, label: 'Recommended' },
+    sale: { bgClass: 'bg-red-100 dark:bg-red-900/30', textClass: 'text-red-700 dark:text-red-300', borderClass: 'border-red-300 dark:border-red-600', hoverClass: 'hover:bg-red-200 dark:hover:bg-red-900/50', icon: Tag, label: 'Sale Items' },
+    seasonal: { bgClass: 'bg-orange-100 dark:bg-orange-900/30', textClass: 'text-orange-700 dark:text-orange-300', borderClass: 'border-orange-300 dark:border-orange-600', hoverClass: 'hover:bg-orange-200 dark:hover:bg-orange-900/50', icon: CalendarDays, label: 'Seasonal' },
+    staff_pick: { bgClass: 'bg-amber-100 dark:bg-amber-900/30', textClass: 'text-amber-700 dark:text-amber-300', borderClass: 'border-amber-300 dark:border-amber-600', hoverClass: 'hover:bg-amber-200 dark:hover:bg-amber-900/50', icon: Users, label: 'Staff Picks' },
+    store_selection: { bgClass: 'bg-purple-100 dark:bg-purple-900/30', textClass: 'text-purple-700 dark:text-purple-300', borderClass: 'border-purple-300 dark:border-purple-600', hoverClass: 'hover:bg-purple-200 dark:hover:bg-purple-900/50', icon: Star, label: 'Store Selection' },
+    trending: { bgClass: 'bg-rose-100 dark:bg-rose-900/30', textClass: 'text-rose-700 dark:text-rose-300', borderClass: 'border-rose-300 dark:border-rose-600', hoverClass: 'hover:bg-rose-200 dark:hover:bg-rose-900/50', icon: TrendingUp, label: 'Trending' },
   };
-  return styles[type] || { bgClass: 'bg-blue-100 dark:bg-blue-900/30', textClass: 'text-blue-700 dark:text-blue-300', borderClass: 'border-blue-300 dark:border-blue-600', hoverClass: 'hover:bg-blue-200 dark:hover:bg-blue-900/50', icon: '⭐', label: type.charAt(0).toUpperCase() + type.slice(1).replace(/_/g, ' ') };
+  return styles[type] || { bgClass: 'bg-blue-100 dark:bg-blue-900/30', textClass: 'text-blue-700 dark:text-blue-300', borderClass: 'border-blue-300 dark:border-blue-600', hoverClass: 'hover:bg-blue-200 dark:hover:bg-blue-900/50', icon: Star, label: type.charAt(0).toUpperCase() + type.slice(1).replace(/_/g, ' ') };
 }

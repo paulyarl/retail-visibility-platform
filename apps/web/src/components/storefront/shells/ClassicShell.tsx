@@ -23,9 +23,9 @@ export function ClassicShell({ children, businessName, homeHref }: ClassicShellP
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
           <a
             href={homeHref}
-            className="text-sm text-primary-600 dark:text-primary-400 hover:underline"
+            className="text-sm text-primary-600 dark:text-primary-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 rounded active:text-primary-800 dark:active:text-primary-300"
           >
-            ← Back to {businessName}
+            Back to {businessName}
           </a>
         </div>
       </footer>

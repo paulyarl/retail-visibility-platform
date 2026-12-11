@@ -118,7 +118,7 @@ export function ProductsSubPageSection({ data }: { data: SectionDataBag }) {
                   <img
                     src={p.imageUrl}
                     alt={p.name || p.title || 'Product'}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    className="w-full h-full object-cover"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm">

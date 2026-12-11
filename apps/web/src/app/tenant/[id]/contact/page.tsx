@@ -45,6 +45,7 @@ export default async function TenantContactPage({ params }: ContactPageProps) {
   return (
     <ProductSingletonProvider>
       <TenantPaymentProvider tenantId={resolvedTenantId}>
+        <div className={layout === 'classic' ? 'vs-classic' : undefined}>
         <StorefrontHeader
           tenantId={resolvedTenantId}
           tenant={tenant}
@@ -81,6 +82,7 @@ export default async function TenantContactPage({ params }: ContactPageProps) {
             <SectionRenderer surface="storefront" layout={layout} sections={bodySections} data={bag} />
           </div>
         </StorefrontShell>
+        </div>
       </TenantPaymentProvider>
       <PublicBotWidget
         tenantId={resolvedTenantId}

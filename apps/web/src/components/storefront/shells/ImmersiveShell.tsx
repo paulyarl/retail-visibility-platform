@@ -23,9 +23,9 @@ export function ImmersiveShell({ children, businessName, homeHref }: ImmersiveSh
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
           <a
             href={homeHref}
-            className="text-sm text-neutral-400 hover:text-white transition-colors"
+            className="text-sm text-neutral-400 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 rounded active:text-white"
           >
-            ← Back to {businessName}
+            Back to {businessName}
           </a>
         </div>
       </footer>

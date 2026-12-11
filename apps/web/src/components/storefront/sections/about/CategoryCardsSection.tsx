@@ -15,7 +15,7 @@ export function CategoryCardsSection({ data, props }: { data: SectionDataBag; pr
           <a
             key={cat.id}
             href={data.pathFor(`/?category=${encodeURIComponent(cat.slug)}`)}
-            className="group rounded-lg border border-neutral-200 dark:border-neutral-700 p-4 hover:border-primary-400 dark:hover:border-primary-600 hover:shadow-sm transition-all"
+            className="group rounded-lg border border-neutral-200 dark:border-neutral-700 p-4 hover:border-primary-400 dark:hover:border-primary-600 hover:shadow-sm transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 active:bg-neutral-50 dark:active:bg-neutral-700/50"
           >
             <Package className="h-5 w-5 text-primary-600 mb-2" />
             <p className="font-semibold text-neutral-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400">
@@ -28,7 +28,7 @@ export function CategoryCardsSection({ data, props }: { data: SectionDataBag; pr
       <div className="mt-6 text-center">
         <a
           href={data.pathFor('/')}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-700 transition-colors"
+          className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 active:bg-primary-800"
         >
           Browse All Products
           <ArrowRight className="h-4 w-4" />

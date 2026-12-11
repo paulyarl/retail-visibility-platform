@@ -66,7 +66,7 @@ export function HeroEditorialSection({ data, props }: { data: SectionDataBag; pr
     <div className="border-b border-neutral-200 dark:border-neutral-800">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 grid gap-10 sm:grid-cols-[1fr_auto] sm:items-center">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-600 dark:text-primary-400">
+          <span className="text-sm font-medium text-primary-600 dark:text-primary-400">
             {eyebrow}
           </span>
           <h1 className="mt-4 font-serif text-4xl sm:text-5xl leading-tight text-neutral-900 dark:text-white">
@@ -111,7 +111,7 @@ export function HeroImmersiveSection({ data, props }: { data: SectionDataBag; pr
         <div className="mb-6">
           <LogoMark data={data} sizeClass="h-24" textClass="text-4xl" />
         </div>
-        <span className="text-xs font-semibold uppercase tracking-[0.25em] text-primary-400">
+        <span className="text-sm font-medium text-primary-400">
           {eyebrow}
         </span>
         <h1 className="mt-4 text-4xl sm:text-5xl font-bold text-white tracking-tight">{heading}</h1>

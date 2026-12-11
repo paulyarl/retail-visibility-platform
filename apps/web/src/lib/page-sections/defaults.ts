@@ -33,7 +33,7 @@ export const DEFAULT_PAGE_CONFIGS: Record<SurfaceKey, Record<string, PageConfig>
     shop: {
       label: 'Shop',
       sections: [
-        { key: 'hero', props: { eyebrow: 'Shop' } },
+        { key: 'hero', props: { eyebrow: 'Shop', heading: 'Shop' } },
         { key: 'category-cards' },
         { key: 'products' },
         { key: 'coupons' },
@@ -44,7 +44,7 @@ export const DEFAULT_PAGE_CONFIGS: Record<SurfaceKey, Record<string, PageConfig>
     about: {
       label: 'About Us',
       sections: [
-        { key: 'hero' },
+        { key: 'hero', props: { eyebrow: 'Our Story', heading: 'About Us' } },
         { key: 'story' },
         { key: 'category-cards' },
         { key: 'gallery' },
@@ -56,7 +56,7 @@ export const DEFAULT_PAGE_CONFIGS: Record<SurfaceKey, Record<string, PageConfig>
     'pickup-delivery': {
       label: 'Pickup & Delivery',
       sections: [
-        { key: 'hero', props: { eyebrow: 'How to Get It' } },
+        { key: 'hero', props: { eyebrow: 'How to Get It', heading: 'Pickup & Delivery' } },
         { key: 'fulfillment' },
         { key: 'find-us' },
       ],
@@ -64,7 +64,7 @@ export const DEFAULT_PAGE_CONFIGS: Record<SurfaceKey, Record<string, PageConfig>
     contact: {
       label: 'Contact Us',
       sections: [
-        { key: 'hero', props: { eyebrow: 'Get in Touch' } },
+        { key: 'hero', props: { eyebrow: 'Get in Touch', heading: 'Contact Us' } },
         { key: 'find-us' },
         { key: 'hours' },
         { key: 'map' },

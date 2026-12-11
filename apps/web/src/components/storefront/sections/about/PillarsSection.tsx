@@ -27,7 +27,7 @@ export function PillarsSection({ data, props }: { data: SectionDataBag; props: R
 
   return (
     <section className="rounded-xl bg-primary-700 dark:bg-primary-900 p-6 sm:p-8">
-      <p className="text-center text-xs font-semibold tracking-widest uppercase text-primary-200 mb-1">{eyebrow}</p>
+      <p className="text-center text-sm font-medium text-primary-200 mb-1">{eyebrow}</p>
       <h2 className="text-xl font-bold text-white text-center mb-6">{heading}</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {items.map((item, i) => {
