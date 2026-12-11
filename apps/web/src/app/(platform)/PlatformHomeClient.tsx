@@ -386,7 +386,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     >
                       {platformStats.productsListedFormatted}
                     </motion.p>
-                    <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">live across the platform</p>
+                    <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">products live on shelves shoppers can see</p>
                   </div>
                   <div className="h-12 w-12 bg-success rounded-lg flex items-center justify-center">
                     <svg aria-hidden="true" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -399,7 +399,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
               <AnimatedCard delay={0.2} className="p-4 sm:p-5 md:p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs sm:text-sm font-medium text-neutral-600">Avg. Catalog Size</p>
+                    <p className="text-xs sm:text-sm font-medium text-neutral-600">Avg. products per shop</p>
                     <motion.p
                       className="text-2xl sm:text-3xl font-bold text-neutral-900 mt-1 sm:mt-2"
                       initial={{ scale: 0.5 }}
@@ -410,7 +410,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                         ? Math.round(platformStats.productsListed / platformStats.activeRetailers).toLocaleString()
                         : '—'}
                     </motion.p>
-                    <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">products per retailer</p>
+                    <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">products live per shop</p>
                   </div>
                   <div className="h-10 w-10 sm:h-12 sm:w-12 bg-info rounded-lg flex items-center justify-center flex-shrink-0">
                     <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -797,7 +797,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     <div className="h-3 w-3 rounded-full bg-orange-500"></div>
                     <div className="flex-1">
                       <h3 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Why retailers choose us</h3>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">One catalog, everywhere shoppers look</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">Your inventory, everywhere shoppers look</p>
                     </div>
                   </div>
                   <div className="space-y-3 sm:space-y-4">

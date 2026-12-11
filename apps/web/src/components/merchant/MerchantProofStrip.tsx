@@ -69,11 +69,11 @@ export default function MerchantProofStrip({ proofs, className = '' }: MerchantP
                 <img
                   src={p.photo_url}
                   alt=""
-                  className="h-10 w-10 rounded-full object-cover"
+                  className="h-10 w-10 rounded-none border border-neutral-900 object-cover"
                   loading="lazy"
                 />
               ) : (
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-sm font-semibold text-blue-800">
+                <span className="flex h-10 w-10 items-center justify-center rounded-none border border-neutral-900 bg-blue-50 text-sm font-semibold text-blue-800">
                   {p.business_name.charAt(0)}
                 </span>
               )}
@@ -86,12 +86,12 @@ export default function MerchantProofStrip({ proofs, className = '' }: MerchantP
               <div className="ml-auto flex flex-col items-end gap-1">
                 {p.rating != null && <Stars rating={p.rating} />}
                 {p.founding_merchant && (
-                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
+                  <span className="rounded-none border border-neutral-900 bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
                     Founding Merchant
                   </span>
                 )}
                 {p.is_composite && (
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+                  <span className="rounded-none border border-neutral-900 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
                     Composite
                   </span>
                 )}
