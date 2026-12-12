@@ -638,7 +638,7 @@ export default function PackageTemplatesPage() {
           <CardHeader>
             <CardTitle>Never-templated tenants</CardTitle>
             <CardDescription>
-              {coverageTotal} active location{coverageTotal === 1 ? '' : 's'} with no template application (includes expired/canceled subscriptions — the listing is still live) — the acceleration target list
+              {coverageTotal} tenant{coverageTotal === 1 ? '' : 's'} with no template application — includes pending/inactive locations (a template is about the tenant's shape, not location status); archived/closed excluded
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -680,7 +680,12 @@ export default function PackageTemplatesPage() {
                           ) : ''}
                         </td>
                         <td className="py-2 pr-4 font-mono">{row.subscription_tier}</td>
-                        <td className="py-2 pr-4">{row.subscription_status}</td>
+                        <td className="py-2 pr-4">
+                          {row.subscription_status}
+                          {row.location_status && row.location_status !== 'active' && (
+                            <span className="text-neutral-400"> · {row.location_status}</span>
+                          )}
+                        </td>
                         <td className="py-2 pr-4 whitespace-nowrap">{new Date(row.created_at).toLocaleDateString()}</td>
                         <td className="py-2 pr-4">
                           {pkg ? (
@@ -700,7 +705,7 @@ export default function PackageTemplatesPage() {
                     );
                   })}
                   {coverage.length === 0 && !loading && (
-                    <tr><td colSpan={6} className="py-6 text-center text-neutral-400">Every active tenant has a template application</td></tr>
+                    <tr><td colSpan={6} className="py-6 text-center text-neutral-400">Every tenant has a template application</td></tr>
                   )}
                 </tbody>
               </table>

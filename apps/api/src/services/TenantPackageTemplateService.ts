@@ -743,9 +743,14 @@ export class TenantPackageTemplateService {
   }
 
   /**
-   * Cockpit §7.2 — coverage: active tenants with NO application, the
+   * Cockpit §7.2 — coverage: tenants with NO application, the
    * acceleration target list. Ledger anti-join, segmented by tier.
+   * A template is about the tenant's shape, not location liveness —
+   * pending/inactive locations are listed; only archived/closed
+   * tombstones are excluded.
    */
+  private static readonly COVERAGE_STATUS_CLAUSE =
+    `(t.location_status IS NULL OR t.location_status NOT IN ('archived','closed'))`;
   static async coverage(filters: { tier?: string; limit?: number; offset?: number } = {}): Promise<{
     rows: Record<string, unknown>[];
     byTier: { subscription_tier: string; count: number }[];
@@ -759,16 +764,17 @@ export class TenantPackageTemplateService {
       params.push(filters.tier);
       tierClause = `AND t.subscription_tier = $${params.length}`;
     }
+    const statusClause = TenantPackageTemplateService.COVERAGE_STATUS_CLAUSE;
     const antiJoin = `
         FROM tenants t
-       WHERE t.location_status = 'active'
+       WHERE ${statusClause}
          AND NOT EXISTS (SELECT 1 FROM tenant_template_applications a
                           WHERE a.tenant_id = t.id)
          ${tierClause}`;
     const byTier = await prisma.$queryRawUnsafe<{ subscription_tier: string; count: bigint }[]>(
       `SELECT t.subscription_tier, count(*) AS count
          FROM tenants t
-        WHERE t.location_status = 'active'
+        WHERE ${statusClause}
           AND NOT EXISTS (SELECT 1 FROM tenant_template_applications a
                            WHERE a.tenant_id = t.id)
         GROUP BY t.subscription_tier ORDER BY count DESC`,
@@ -776,7 +782,7 @@ export class TenantPackageTemplateService {
     const totalRows = await prisma.$queryRawUnsafe<{ total: bigint }[]>(
       `SELECT count(*) AS total ${antiJoin}`, ...params);
     const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
-      `SELECT t.id, t.name, t.slug, t.subscription_tier, t.subscription_status, t.created_at,
+      `SELECT t.id, t.name, t.slug, t.subscription_tier, t.subscription_status, t.location_status, t.created_at,
               COALESCE(dsl.primary_category, dps.category) AS primary_category,
               -- Union all three sources — the seed card's secondaries
               -- live on the stub listing (richest); dsl and the
@@ -807,7 +813,7 @@ export class TenantPackageTemplateService {
          LEFT JOIN directory_presence_seeds dps ON dps.tenant_id = t.id
          LEFT JOIN directory_seed_campaign_links cl
            ON cl.seed_id = dps.id AND cl.link_role = 'primary'
-       WHERE t.location_status = 'active'
+       WHERE ${statusClause}
          AND NOT EXISTS (SELECT 1 FROM tenant_template_applications a
                           WHERE a.tenant_id = t.id)
          ${tierClause}

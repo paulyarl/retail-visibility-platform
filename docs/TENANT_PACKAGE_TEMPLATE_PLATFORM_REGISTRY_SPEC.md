@@ -426,3 +426,7 @@ Row checkboxes on the registry matrix (selectable: `draft`, `in_review`, `approv
 ### 16.6 Route-shadow fix (unrelated to templates but shipped in the same block)
 
 `GET /api/admin/presence-seeds/owner-invite-status` was registered *after* `GET /presence-seeds/:id` — Express routed it to the seed-detail handler, so the static endpoint was unreachable (the owner-invite modal silently failed). Moved above the param route; caught by CI `route-lint`, not by runtime.
+
+### 16.7 Coverage gate — location status is not the criterion
+
+The §7.2 coverage query's `location_status = 'active'` predicate hid real tenants whose location hadn't gone live yet (measured: 8 `pending` + 9 `inactive` untemplated tenants on prd, including the professional references in the capture dropdown). A template is about the tenant's **shape** — tier, categories, config — not whether the listing is live. The gate is now `location_status NOT IN ('archived','closed')` (NULL tolerated) across the rows, total, and byTier counts; rows carry `location_status` so the UI can badge non-live entries. The cohort-analytics baseline keeps `active` deliberately — it measures time-to-first-item on live locations. This also enables the **golden-tenant pattern**: a platform-owned tenant can stay `pending` forever, curated to perfection, and serve as the capture reference (fan-out turns its full shelf set into drafts in one pass).

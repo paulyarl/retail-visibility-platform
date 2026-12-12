@@ -49,6 +49,8 @@ export interface CoverageRow {
   slug: string | null;
   subscription_tier: string | null;
   subscription_status: string | null;
+  /** Location liveness — coverage lists pending/inactive too (archived/closed excluded). */
+  location_status: string | null;
   primary_category: string | null;
   secondary_categories: string[] | null;
   created_at: string;
