@@ -44,6 +44,7 @@ async function destroyTenant(id: string) {
     `DELETE FROM tenant_directory_entry_settings WHERE tenant_id = $1`,
     id,
   );
+  await prisma.directory_listings_list.deleteMany({ where: { tenant_id: id } }).catch(() => {});
   await prisma.tenants.delete({ where: { id } }).catch(() => {});
 }
 
@@ -358,6 +359,75 @@ describeIf('package-template E2E (R1/R2 — TEMPLATE_E2E gated)', () => {
         expect(ledger).toHaveLength(1);
         expect(ledger[0].source).toBe('rung_selection');
         expect(await TenantPackageTemplateService.hasApplied(id, 'get_nearby')).toBe(true);
+      } finally {
+        await destroyTenant(id);
+      }
+    });
+  });
+
+  describe('§7.3 — category-variant resolution', () => {
+    it('services-category tenant gets the services sample catalog', { timeout: 60_000 }, async () => {
+      const id = `tpl-e2e-d-${nanoid(6)}`;
+      await createTenant(id);
+      try {
+        // A listing whose primary_category maps to the 'services' group —
+        // apply must resolve get_nearby/services in place of the base.
+        await prisma.directory_listings_list.create({
+          data: {
+            id: `lst-e2e-${nanoid(8)}`,
+            tenant_id: id,
+            business_name: `E2E Salon ${id}`,
+            primary_category: 'Hair Salon',
+            secondary_categories: [],
+            updated_at: new Date(),
+          },
+        });
+
+        const result = await TenantPackageTemplateService.apply(id, 'get_nearby', {
+          source: 'operator',
+        });
+
+        // The services variant ships 8 service-shaped items, zero retail ones.
+        const items = await prisma.inventory_items.findMany({
+          where: { tenant_id: id, source: 'TEMPLATE_DEMO' },
+          select: { name: true, category_path: true },
+        });
+        expect(items.length).toBe(8);
+        expect(items.some((i) => i.name === 'Signature Haircut')).toBe(true);
+        expect(items.every((i) => i.category_path[0] === 'services')).toBe(true);
+
+        // Ledger records the variant inside the stored diff.
+        const ledger = await prisma.$queryRawUnsafe<{ diff: any }[]>(
+          `SELECT diff FROM tenant_template_applications WHERE tenant_id = $1`,
+          id,
+        );
+        expect(ledger[0].diff.variant).toBe('services');
+        void result;
+      } finally {
+        await destroyTenant(id);
+      }
+    });
+
+    it('uncategorized tenant falls back to the base template', { timeout: 60_000 }, async () => {
+      const id = `tpl-e2e-e-${nanoid(6)}`;
+      await createTenant(id);
+      try {
+        // No listing row → no category → base get_nearby resolves.
+        const result = await TenantPackageTemplateService.apply(id, 'get_nearby', {
+          source: 'operator',
+        });
+        const items = await prisma.inventory_items.findMany({
+          where: { tenant_id: id, source: 'TEMPLATE_DEMO' },
+          select: { name: true, category_path: true },
+        });
+        expect(items.length).toBe(8);
+        expect(items.every((i) => i.category_path[0] !== 'services')).toBe(true);
+        const ledger = await prisma.$queryRawUnsafe<{ diff: any }[]>(
+          `SELECT diff FROM tenant_template_applications WHERE tenant_id = $1`,
+          id,
+        );
+        expect(ledger[0].diff.variant).toBeUndefined();
+        void result;
       } finally {
         await destroyTenant(id);
       }
