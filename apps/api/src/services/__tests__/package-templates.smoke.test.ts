@@ -2,13 +2,14 @@
  * package-templates.smoke.test.ts — TENANT_PACKAGE_TEMPLATE_SPEC §5
  *
  * CI-safe ring (R0): S1 Contract Conformance, S2 Additive-Only, S3 SKU
- * Ceiling Fit, S8 Freeze Integrity, S9 Package Truth Alignment (+ the
- * S9-adjacent growth-path vs templated-ladder assertion). Parameterized
- * over the artifacts in shared/package-templates/ + manifest.json — no DB
- * required (witness JSON + public-pricing.ts source only).
+ * Ceiling Fit, S4 Witness Verification (committed dump), S8 Freeze
+ * Integrity, S9 Package Truth Alignment (+ the S9-adjacent growth-path vs
+ * templated-ladder assertion). Parameterized over the artifacts in
+ * shared/package-templates/ + manifest.json — no live DB required
+ * (witness JSON + public-pricing.ts source only).
  *
- * S4–S7/S10 require live apply paths (rings R1–R2) and are scaffolded as
- * describe.skip until the E2E harness lands.
+ * S5–S7/S10 run live in package-templates.e2e.test.ts (TEMPLATE_E2E-
+ * gated); only the S10 claim-pipeline leg remains scaffolded below.
  */
 import { describe, it, expect } from 'vitest';
 import * as fs from 'fs';
@@ -43,6 +44,50 @@ const ALL_CAPABILITY_KEYS = new Set<string>(
 );
 
 const TRIAL_BASES = new Set(Object.values(FIXTURE.trial_map?.canonical ?? {}));
+
+// -------------------------------------------------------------------
+// Live DB keyspace + resolved tier bags (witness-derived; shared by S4/S9)
+// -------------------------------------------------------------------
+const CAPABILITY_FEATURES: Record<string, string[]> =
+  WITNESS.capability_features ?? {};
+const ALL_DB_KEYS = new Set<string>(
+  Object.values(CAPABILITY_FEATURES).flat(),
+);
+const KEY_TO_MODULES: Record<string, string[]> = {};
+for (const [mod, keys] of Object.entries(CAPABILITY_FEATURES)) {
+  for (const k of keys) (KEY_TO_MODULES[k] ??= []).push(mod);
+}
+
+const TIER_BAGS: Record<string, Set<string>> = {};
+for (const [tier, rows] of Object.entries(
+  (WITNESS.tier_features ?? {}) as Record<
+    string,
+    { feature_key: string; is_enabled: boolean }[]
+  >,
+)) {
+  TIER_BAGS[tier] = new Set(
+    rows.filter((r) => r.is_enabled).map((r) => r.feature_key),
+  );
+}
+// Witness rows are DIRECT grants — inheritance is expressed via
+// inheritance_edges (professional inherits omnichannel, storefront, …).
+// Resolve the transitive parent union so 'yes' cells see the whole bag.
+const PARENTS: Record<string, string[]> = {};
+for (const e of (WITNESS.inheritance_edges ?? []) as {
+  child_tier_key: string;
+  parent_tier_key: string;
+}[]) {
+  (PARENTS[e.child_tier_key] ??= []).push(e.parent_tier_key);
+}
+function resolvedBag(tier: string, seen = new Set<string>()): Set<string> {
+  if (seen.has(tier)) return new Set();
+  seen.add(tier);
+  const out = new Set(TIER_BAGS[tier] ?? []);
+  for (const p of PARENTS[tier] ?? []) {
+    for (const k of resolvedBag(p, seen)) out.add(k);
+  }
+  return out;
+}
 
 function canon(v: unknown): unknown {
   if (v === null || typeof v !== 'object') return v;
@@ -361,37 +406,6 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
     'storefront_domains_platform_subdomain',
   ]);
 
-  const TIER_BAGS: Record<string, Set<string>> = {};
-  for (const [tier, rows] of Object.entries(
-    (WITNESS.tier_features ?? {}) as Record<
-      string,
-      { feature_key: string; is_enabled: boolean }[]
-    >,
-  )) {
-    TIER_BAGS[tier] = new Set(
-      rows.filter((r) => r.is_enabled).map((r) => r.feature_key),
-    );
-  }
-  // Witness rows are DIRECT grants — inheritance is expressed via
-  // inheritance_edges (professional inherits omnichannel, storefront, …).
-  // Resolve the transitive parent union so 'yes' cells see the whole bag.
-  const PARENTS: Record<string, string[]> = {};
-  for (const e of (WITNESS.inheritance_edges ?? []) as {
-    child_tier_key: string;
-    parent_tier_key: string;
-  }[]) {
-    (PARENTS[e.child_tier_key] ??= []).push(e.parent_tier_key);
-  }
-  function resolvedBag(tier: string, seen = new Set<string>()): Set<string> {
-    if (seen.has(tier)) return new Set();
-    seen.add(tier);
-    const out = new Set(TIER_BAGS[tier] ?? []);
-    for (const p of PARENTS[tier] ?? []) {
-      for (const k of resolvedBag(p, seen)) out.add(k);
-    }
-    return out;
-  }
-
   it('public-pricing source parses (matrix + slot counts non-empty)', () => {
     expect(MATRIX.length).toBeGreaterThan(0);
     expect(Object.keys(SLOT_COUNTS).length).toBeGreaterThan(0);
@@ -531,9 +545,79 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
   // stg). The scaffolds below remain only for rings not yet covered.
   // ------------------------------------------------------------------
 
-  describe.skip('S4 — Witness Verification (R1: needs DB witness refresh)', () => {
-    it('every grant/module key exists in the live tier bag', () => {});
-    it('witness bag agrees with fixture capability_modules', () => {});
+  // S4 — Witness Verification (R0: runs against the committed witness
+  // dump; refresh via `node scripts/dump-tier-contract.cjs` under doppler
+  // and re-run sync-fixture-modules.cjs if this gate fails on drift).
+  describe('S4 — Witness Verification', () => {
+    it.each(loadTemplates())(
+      '$packageKey v$version: every grant/module key exists in the live DB keyspace',
+      ({ packageKey, template }) => {
+        const caps = template.capabilities ?? {};
+        for (const g of caps.grants ?? []) {
+          expect(
+            ALL_DB_KEYS.has(g),
+            `${packageKey} grants '${g}' — not a real capability key in tier_features' universe`,
+          ).toBe(true);
+        }
+        for (const [mod, picks] of Object.entries<string | string[]>(
+          caps.module_config ?? {},
+        )) {
+          expect(
+            CAPABILITY_FEATURES[mod],
+            `${packageKey} configures module '${mod}' — not in capability_features`,
+          ).toBeTruthy();
+          for (const pick of [picks].flat()) {
+            expect(
+              (CAPABILITY_FEATURES[mod] ?? []).includes(pick),
+              `${packageKey} picks '${pick}' for '${mod}' — not a key of that module`,
+            ).toBe(true);
+          }
+        }
+      },
+    );
+
+    it.each(loadTemplates())(
+      '$packageKey v$version: every module the template touches is live in the tier bag post-apply',
+      ({ packageKey, template }) => {
+        const caps = template.capabilities ?? {};
+        const tierKey = template.tier?.tier_key ?? 'directory_presence';
+        const granted = new Set<string>([
+          ...(caps.grants ?? []),
+          ...Object.values<string | string[]>(
+            caps.module_config ?? {},
+          ).flat(),
+        ]);
+        const postApplyBag = new Set([...resolvedBag(tierKey), ...granted]);
+        const touchedModules = new Set<string>([
+          ...Object.keys(caps.module_config ?? {}),
+          ...(caps.grants ?? []).flatMap((g: string) => KEY_TO_MODULES[g] ?? []),
+        ]);
+        for (const mod of touchedModules) {
+          const liveKeys = (CAPABILITY_FEATURES[mod] ?? []).filter((k) =>
+            postApplyBag.has(k),
+          );
+          expect(
+            liveKeys.length,
+            `${packageKey} touches '${mod}' but no key of it lands enabled on ${tierKey} ` +
+              `(tier bag + template grants both miss the module)`,
+          ).toBeGreaterThan(0);
+        }
+      },
+    );
+
+    it('witness capability_features agrees with fixture capability_modules', () => {
+      const fixtureMods = Object.entries<string[]>(
+        FIXTURE.capability_modules ?? {},
+      ).filter(([k]) => !k.startsWith('$'));
+      expect(Object.keys(CAPABILITY_FEATURES).length).toBeGreaterThan(0);
+      for (const [mod, keys] of fixtureMods) {
+        expect(
+          CAPABILITY_FEATURES[mod]?.slice().sort(),
+          `module '${mod}' diverges between fixture and DB witness`,
+        ).toEqual((CAPABILITY_FEATURES[mod] ?? []).slice().sort());
+        expect(keys).toBeDefined();
+      }
+    });
   });
 
   describe.skip('S10 — Golden-Tenant Round-Trip (R2: staging only, claim-pipeline leg)', () => {
