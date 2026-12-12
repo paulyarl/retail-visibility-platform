@@ -715,8 +715,24 @@ export class TenantPackageTemplateService {
     const totalRows = await prisma.$queryRawUnsafe<{ total: bigint }[]>(
       `SELECT count(*) AS total ${antiJoin}`, ...params);
     const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
-      `SELECT t.id, t.name, t.slug, t.subscription_tier, t.subscription_status, t.created_at
-       ${antiJoin}
+      `SELECT t.id, t.name, t.slug, t.subscription_tier, t.subscription_status, t.created_at,
+              dps.id AS seed_id, dps.status AS seed_status, dps.seed_batch,
+              cl.campaign_id,
+              (SELECT l.slug FROM directory_listings_list l
+                WHERE l.tenant_id = t.id ORDER BY l.created_at LIMIT 1) AS listing_slug,
+              (SELECT l.is_published FROM directory_listings_list l
+                WHERE l.tenant_id = t.id ORDER BY l.created_at LIMIT 1) AS listing_published,
+              (SELECT dct.token FROM directory_claim_tokens dct
+                WHERE dct.seed_id = dps.id AND dct.consumed_at IS NULL AND dct.expires_at > now()
+                ORDER BY dct.created_at DESC LIMIT 1) AS live_claim_token
+         FROM tenants t
+         LEFT JOIN directory_presence_seeds dps ON dps.tenant_id = t.id
+         LEFT JOIN directory_seed_campaign_links cl
+           ON cl.seed_id = dps.id AND cl.link_role = 'primary'
+       WHERE t.location_status = 'active'
+         AND NOT EXISTS (SELECT 1 FROM tenant_template_applications a
+                          WHERE a.tenant_id = t.id)
+         ${tierClause}
         ORDER BY t.subscription_tier, t.name
         LIMIT ${limit} OFFSET ${offset}`,
       ...params,

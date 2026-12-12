@@ -49,6 +49,15 @@ export interface CoverageRow {
   subscription_tier: string | null;
   subscription_status: string | null;
   created_at: string;
+  /** Seed lineage — present only for directory_presence stubs. */
+  seed_id: string | null;
+  seed_status: string | null;
+  seed_batch: string | null;
+  campaign_id: string | null;
+  listing_slug: string | null;
+  listing_published: boolean | null;
+  /** Live (unconsumed, unexpired) claim token, when one exists. */
+  live_claim_token: string | null;
 }
 
 export interface CoverageResponse {

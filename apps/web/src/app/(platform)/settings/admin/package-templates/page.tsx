@@ -16,9 +16,10 @@ import { Badge } from '@/components/ui';
 import { Modal, ModalFooter } from '@/components/ui';
 import { Select } from '@/components/ui';
 import { Button } from '@mantine/core';
-import { Package, RefreshCw, Eye, Play } from 'lucide-react';
+import { Package, RefreshCw, Eye, Play, ExternalLink, Link2, LayoutDashboard, Megaphone, Sprout } from 'lucide-react';
 import { notifications } from '@mantine/notifications';
 import { clientLogger } from '@/lib/client-logger';
+import directoryPresenceAdminService from '@/services/DirectoryPresenceAdminService';
 import {
   packageTemplatesAdminService,
   type LedgerRow,
@@ -150,6 +151,35 @@ export default function PackageTemplatesPage() {
     applying: boolean;
     applied: boolean;
   } | null>(null);
+
+  // coverage row actions modal (seeds get seed/campaign/claim actions;
+  // real tenants get the tenant dashboard)
+  const [actionsRow, setActionsRow] = useState<CoverageRow | null>(null);
+  const [mintingClaim, setMintingClaim] = useState(false);
+
+  const copyClaimLink = async (row: CoverageRow) => {
+    try {
+      let token = row.live_claim_token;
+      if (!token && row.seed_id) {
+        setMintingClaim(true);
+        const invite = await directoryPresenceAdminService.inviteSeed(row.seed_id);
+        token = invite?.token ?? null;
+        setActionsRow((r) => (r ? { ...r, live_claim_token: token } : r));
+      }
+      if (!token) {
+        notifications.show({ color: 'red', message: 'No claim token available for this tenant' });
+        return;
+      }
+      const url = `${window.location.origin}/place/claim/${token}`;
+      await navigator.clipboard.writeText(url);
+      notifications.show({ color: 'green', message: 'Claim link copied to clipboard' });
+    } catch (err) {
+      clientLogger.error('Failed to mint/copy claim link:', { detail: err });
+      notifications.show({ color: 'red', message: 'Failed to get claim link' });
+    } finally {
+      setMintingClaim(false);
+    }
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -338,7 +368,12 @@ export default function PackageTemplatesPage() {
                     return (
                       <tr key={row.id} className="border-b border-neutral-100">
                         <td className="py-2 pr-4">
-                          <Link href={`/t/${row.id}/dashboard`} className="text-blue-700 hover:underline">{row.name}</Link>
+                          <button
+                            onClick={() => setActionsRow(row)}
+                            className="text-blue-700 hover:underline text-left"
+                          >
+                            {row.name}
+                          </button>
                           <div className="text-xs text-neutral-400 font-mono">{row.slug}</div>
                         </td>
                         <td className="py-2 pr-4 font-mono">{row.subscription_tier}</td>
@@ -501,6 +536,90 @@ export default function PackageTemplatesPage() {
           )}
         </div>
       )}
+
+      {/* Coverage row actions — seeds get claim-pipeline surfaces, real
+          tenants get the tenant dashboard. */}
+      <Modal
+        isOpen={actionsRow !== null}
+        onClose={() => setActionsRow(null)}
+        title={actionsRow?.name ?? ''}
+        size="md"
+      >
+        {actionsRow && (
+          <div className="space-y-4">
+            <div className="text-sm text-neutral-500 font-mono">
+              {actionsRow.subscription_tier} · {actionsRow.subscription_status}
+              {actionsRow.seed_status ? ` · seed ${actionsRow.seed_status}` : ''}
+            </div>
+            {actionsRow.seed_batch && (
+              <div className="text-xs text-neutral-400 font-mono">batch {actionsRow.seed_batch}</div>
+            )}
+
+            <div className="flex flex-col gap-2">
+              {suggestedPackage(actionsRow.subscription_tier) && (
+                <Button
+                  variant="light"
+                  leftSection={<Eye size={14} />}
+                  onClick={() => {
+                    const row = actionsRow;
+                    setActionsRow(null);
+                    void openDryRun(row.id, row.name, suggestedPackage(row.subscription_tier)!);
+                  }}
+                >
+                  Dry-run {suggestedPackage(actionsRow.subscription_tier)}
+                </Button>
+              )}
+
+              {actionsRow.seed_id && (
+                <Link href={`/settings/admin/directory/presence-seeds/${actionsRow.seed_id}`}>
+                  <Button variant="subtle" fullWidth leftSection={<Sprout size={14} />}>
+                    Open seed detail
+                  </Button>
+                </Link>
+              )}
+
+              {actionsRow.campaign_id && (
+                <Link href={`/settings/admin/marketing-ops/campaigns/${actionsRow.campaign_id}`}>
+                  <Button variant="subtle" fullWidth leftSection={<Megaphone size={14} />}>
+                    Open campaign
+                  </Button>
+                </Link>
+              )}
+
+              {actionsRow.listing_slug && actionsRow.listing_published && (
+                <a href={`/place/${actionsRow.listing_slug}`} target="_blank" rel="noreferrer">
+                  <Button variant="subtle" fullWidth leftSection={<ExternalLink size={14} />}>
+                    View live listing
+                  </Button>
+                </a>
+              )}
+
+              {actionsRow.seed_id && (
+                <Button
+                  variant="subtle"
+                  leftSection={<Link2 size={14} />}
+                  loading={mintingClaim}
+                  onClick={() => void copyClaimLink(actionsRow)}
+                >
+                  {actionsRow.live_claim_token ? 'Copy claim link' : 'Mint + copy claim link'}
+                </Button>
+              )}
+
+              {!actionsRow.seed_id && (
+                <Link href={`/t/${actionsRow.id}/dashboard`}>
+                  <Button variant="subtle" fullWidth leftSection={<LayoutDashboard size={14} />}>
+                    Open tenant dashboard
+                  </Button>
+                </Link>
+              )}
+            </div>
+
+            <ModalFooter>
+              <Button variant="subtle" onClick={() => setActionsRow(null)}>Close</Button>
+            </ModalFooter>
+          </div>
+        )}
+      </Modal>
 
       <Modal
         isOpen={modal !== null}
