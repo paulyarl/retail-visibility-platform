@@ -8,6 +8,7 @@ import { Pagination } from '@mantine/core';
 import { ChevronRight, X } from 'lucide-react';
 import PageHeader, { Icons } from '@/components/PageHeader';
 import { platformHomeService } from '@/services/PlatformHomeSingletonService';
+import { packageTemplatesAdminService } from '@/services/PackageTemplatesAdminService';
 import { clientLogger } from '@/lib/client-logger';
 
 type Tenant = {
@@ -370,6 +371,8 @@ function AdminTenantsPageContent() {
   const searchParams = useSearchParams();
 
   const [tenants, setTenants] = useState<Tenant[]>([]);
+  // tenantId → latest applied package template (§7 cockpit ledger join)
+  const [templateByTenant, setTemplateByTenant] = useState<Map<string, { packageKey: string; version: number }>>(new Map());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
@@ -393,8 +396,19 @@ function AdminTenantsPageContent() {
     try {
       setLoading(true);
       setError(null);
-      const data = await platformHomeService.getTenants();
+      const [data, ledgerRes] = await Promise.all([
+        platformHomeService.getTenants(),
+        // Template ledger — newest application per tenant drives the badge.
+        packageTemplatesAdminService.getLedger({ limit: 500 }),
+      ]);
       setTenants(data || []);
+      const byTenant = new Map<string, { packageKey: string; version: number }>();
+      for (const row of ledgerRes?.ledger ?? []) {
+        if (!byTenant.has(row.tenant_id)) {
+          byTenant.set(row.tenant_id, { packageKey: row.package_key, version: row.version });
+        }
+      }
+      setTemplateByTenant(byTenant);
     } catch (err) {
       setError("Failed to load tenants");
       clientLogger.error('Admin tenants page error:', { detail: err });
@@ -661,6 +675,7 @@ function AdminTenantsPageContent() {
                         <th className="px-4 py-3 text-left text-sm font-medium text-neutral-600">Name</th>
                         <th className="px-4 py-3 text-left text-sm font-medium text-neutral-600">ID</th>
                         <th className="px-4 py-3 text-left text-sm font-medium text-neutral-600">Subscription Tier</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-neutral-600">Template</th>
                         <th className="px-4 py-3 text-left text-sm font-medium text-neutral-600">Subscription Status</th>
                         <th className="px-4 py-3 text-left text-sm font-medium text-neutral-600">Location Status</th>
                         <th className="px-4 py-3 text-left text-sm font-medium text-neutral-600">Organization</th>
@@ -706,6 +721,21 @@ function AdminTenantsPageContent() {
                               </td>
                               <td className="whitespace-nowrap px-4 py-3 align-top">
                                 <Badge className={tierInfo.color}>{tenantTier}</Badge>
+                              </td>
+                              <td className="whitespace-nowrap px-4 py-3 align-top">
+                                {templateByTenant.has(tenant.id) ? (
+                                  <Link
+                                    href="/settings/admin/package-templates"
+                                    title="Applied package template — open cockpit"
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    <Badge className="bg-indigo-50 text-indigo-700 border-indigo-200">
+                                      {templateByTenant.get(tenant.id)!.packageKey} v{templateByTenant.get(tenant.id)!.version}
+                                    </Badge>
+                                  </Link>
+                                ) : (
+                                  <span className="text-xs text-neutral-300">—</span>
+                                )}
                               </td>
                               <td className="whitespace-nowrap px-4 py-3 align-top">
                                 <div className="flex flex-col items-start gap-1">

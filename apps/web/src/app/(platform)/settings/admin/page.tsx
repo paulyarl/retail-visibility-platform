@@ -10,6 +10,7 @@ import { useAccessControl, AccessPresets } from '@/lib/auth/useAccessControl';
 import AccessDenied from '@/components/AccessDenied';
 import SubscriptionUsageBadge from '@/components/subscription/SubscriptionUsageBadge';
 import { useAdminDashboardData } from '@/hooks/useAdminDashboardData';
+import { packageTemplatesAdminService } from '@/services/PackageTemplatesAdminService';
 import { trackBehaviorClient } from '@/utils/behaviorTracking';
 import { clearCachesWithConfirmation } from '@/utils/clearAllCaches';
 import { TenantContextSwitcher } from '@/components/admin/TenantContextSwitcher';
@@ -45,6 +46,22 @@ export default function AdminDashboardPage() {
 
   // Use admin dashboard data hook - only fetches tenants and sync stats
   const { tenants, loading: adminDataLoading, error: adminDataError } = useAdminDashboardData();
+
+  // Package-template coverage (§7 cockpit summary — applications + never-templated)
+  const [templateStats, setTemplateStats] = useState<{ applications: number; untemplated: number } | null>(null);
+  useEffect(() => {
+    if (!hasAccess || !isPlatformAdmin) return;
+    (async () => {
+      const [ledgerRes, coverageRes] = await Promise.all([
+        packageTemplatesAdminService.getLedger({ limit: 1 }),
+        packageTemplatesAdminService.getCoverage(),
+      ]);
+      setTemplateStats({
+        applications: ledgerRes?.total ?? 0,
+        untemplated: coverageRes?.total ?? 0,
+      });
+    })();
+  }, [hasAccess, isPlatformAdmin]);
 
   // Track admin panel access
   useEffect(() => {
@@ -1439,7 +1456,7 @@ export default function AdminDashboardPage() {
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-6">
             {/* System Overview */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <AnimatedCard delay={0} hover={false}>
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
@@ -1492,6 +1509,35 @@ export default function AdminDashboardPage() {
                 <div className="h-12 w-12 bg-emerald-100 dark:bg-emerald-900 rounded-lg flex items-center justify-center">
                   <svg className="w-6 h-6 text-emerald-600 dark:text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+                </div>
+              </div>
+            </CardContent>
+          </AnimatedCard>
+
+          <AnimatedCard delay={0.3} hover={false}>
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <Link href="/settings/admin/package-templates" className="group">
+                  <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400 group-hover:text-indigo-600">
+                    Package Templates
+                  </p>
+                  {templateStats === null ? (
+                    <Spinner size="sm" className="mt-2" />
+                  ) : (
+                    <>
+                      <p className="text-3xl font-bold text-neutral-900 dark:text-neutral-100 mt-1">
+                        {templateStats.applications}
+                      </p>
+                      <p className="text-xs text-neutral-500 mt-0.5">
+                        applied · {templateStats.untemplated} to go
+                      </p>
+                    </>
+                  )}
+                </Link>
+                <div className="h-12 w-12 bg-indigo-100 dark:bg-indigo-900 rounded-lg flex items-center justify-center">
+                  <svg className="w-6 h-6 text-indigo-600 dark:text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                   </svg>
                 </div>
               </div>
