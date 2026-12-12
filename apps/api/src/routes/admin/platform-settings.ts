@@ -7,6 +7,10 @@ const router = Router();
 
 // Auth: authenticateToken + requireAdmin applied at mount level in admin.routes.ts
 
+function userId(req: Request): string {
+  return (req as any).user?.userId || (req as any).user?.id || 'unknown';
+}
+
 // Schema for rate limiting configuration
 const rateLimitConfigSchema = z.object({
   route_type: z.string(),
@@ -51,16 +55,18 @@ router.get('/', async (req: Request, res: Response) => {
       updatedAt: string;
     }>;
 
-    // Migration-402 column — read defensively so a pre-migration env still serves.
+    // Migration-402/403 columns — read defensively so pre-migration envs still serve.
     let templateFourEyesRequired = true;
+    let updatedBy: string | null = null;
     try {
       const fe = (await basePrisma.$queryRaw`
-        SELECT template_four_eyes_required AS req
+        SELECT template_four_eyes_required AS req, updated_by AS "updatedBy"
         FROM platform_settings_list
         WHERE id = 1
-      `) as Array<{ req: boolean }>;
+      `) as Array<{ req: boolean; updatedBy: string | null }>;
       templateFourEyesRequired = fe[0]?.req ?? true;
-    } catch { /* column absent pre-402 — default strict */ }
+      updatedBy = fe[0]?.updatedBy ?? null;
+    } catch { /* columns absent pre-402/403 — default strict */ }
 
     // Default settings if no configurations exist
     const defaultConfigs = [
@@ -77,7 +83,7 @@ router.get('/', async (req: Request, res: Response) => {
       rateLimitingEnabled: platformSettings[0]?.rate_limiting_enabled ?? true,
       templateFourEyesRequired,
       updatedAt: platformSettings[0]?.updatedAt || new Date().toISOString(),
-      updatedBy: req.user?.email || 'admin', // Use authenticated user instead of database field
+      updatedBy: updatedBy ?? 'system',
       rateLimitConfigurations: configs,
     };
 
@@ -141,10 +147,17 @@ router.put('/', async (req: Request, res: Response) => {
     if (templateFourEyesRequired !== undefined) {
       await basePrisma.$executeRaw`
         UPDATE platform_settings_list
-        SET template_four_eyes_required = ${templateFourEyesRequired}, updated_at = NOW()
+        SET template_four_eyes_required = ${templateFourEyesRequired}
         WHERE id = 1
       `;
     }
+
+    // Stamp provenance for the change (migration 403)
+    await basePrisma.$executeRaw`
+      UPDATE platform_settings_list
+      SET updated_by = ${userId(req)}, updated_at = NOW()
+      WHERE id = 1
+    `;
 
     // Get updated settings to return
     const platformSettings = (await basePrisma.$queryRaw`
@@ -162,7 +175,7 @@ router.put('/', async (req: Request, res: Response) => {
       rateLimitingEnabled: platformSettings[0]?.rate_limiting_enabled ?? true,
       templateFourEyesRequired,
       updatedAt: platformSettings[0]?.updatedAt || new Date().toISOString(),
-      updatedBy: req.user?.email || 'admin',
+      updatedBy: userId(req),
       rateLimitConfigurations: rateLimitConfigurations || [],
     };
 
@@ -244,6 +257,7 @@ router.put('/payment', async (req: Request, res: Response) => {
         minimum_payment_amount = ${minimumPaymentAmount.amount},
         minimum_payment_currency = ${minimumPaymentAmount.currency},
         minimum_payment_display = ${minimumPaymentAmount.displayAmount},
+        updated_by = ${userId(req)},
         updated_at = NOW()
       WHERE id = 1
     `;
@@ -266,7 +280,7 @@ router.put('/payment', async (req: Request, res: Response) => {
       minimumPaymentAmount,
       platformFeePercentage,
       updatedAt: new Date().toISOString(),
-      updatedBy: req.user?.email || 'admin',
+      updatedBy: userId(req),
     });
   } catch (error) {
     logger.error('[PUT /api/admin/platform-settings/payment] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
