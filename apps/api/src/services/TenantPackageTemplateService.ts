@@ -1062,14 +1062,15 @@ export class TenantPackageTemplateService {
       });
       sample_catalog = {
         source_stamp: 'TEMPLATE_DEMO',
+        // S3: demo items are free — donor prices are stripped, and the
+        // donor's CDN image_url is dropped (it's not a template asset).
         items: items.map((i) => ({
           name: i.name,
           title: i.title,
-          price: Number(i.price),
-          price_cents: i.price_cents,
+          price: 0,
+          price_cents: 0,
           category_path: i.category_path,
           description: i.description ?? undefined,
-          image_url: i.image_url ?? undefined,
           stock: 0,
           track_inventory: false,
           availability: 'in_stock',
