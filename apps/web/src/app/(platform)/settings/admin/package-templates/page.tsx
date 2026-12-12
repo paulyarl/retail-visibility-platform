@@ -8,17 +8,18 @@
  * backend service — template content itself is repo-managed (§7.6).
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import PageHeader, { Icons } from '@/components/PageHeader';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui';
 import { Badge } from '@/components/ui';
 import { Modal, ModalFooter } from '@/components/ui';
 import { Select } from '@/components/ui';
-import { Button, TextInput, Checkbox } from '@mantine/core';
-import { Package, RefreshCw, Eye, Play, ExternalLink, Link2, LayoutDashboard, Megaphone, Sprout, Camera } from 'lucide-react';
+import { Button, TextInput, Checkbox, Textarea } from '@mantine/core';
+import { Package, RefreshCw, Eye, Play, ExternalLink, Link2, LayoutDashboard, Megaphone, Sprout, Camera, Send, CheckCircle2, XCircle, RotateCcw, Download, Upload, FileDiff, Trash2, Plus, ShieldCheck } from 'lucide-react';
 import { notifications } from '@mantine/notifications';
 import { clientLogger } from '@/lib/client-logger';
+import { getErrorMessage } from '@/providers/base/FlexibleApiSingleton';
 import directoryPresenceAdminService from '@/services/DirectoryPresenceAdminService';
 import {
   packageTemplatesAdminService,
@@ -28,9 +29,13 @@ import {
   type ApplyResult,
   type AnalyticsResponse,
   type CaptureResponse,
+  type RegistryVersion,
+  type RegistryDriftRow,
+  type RegistryDiff,
+  type ValidationReport,
 } from '@/services/PackageTemplatesAdminService';
 
-type Tab = 'ledger' | 'coverage' | 'distribution' | 'analytics';
+type Tab = 'ledger' | 'coverage' | 'distribution' | 'analytics' | 'registry';
 
 const SOURCE_LABELS: Record<string, string> = {
   signup: 'Signup',
@@ -65,6 +70,22 @@ function suggestedPackage(tier: string | null | undefined): string | null {
     expired_trial: 'get_found',
   };
   return map[base] ?? null;
+}
+
+const STATUS_BADGES: Record<string, { label: string; cls: string }> = {
+  draft: { label: 'draft', cls: 'border-neutral-300 text-neutral-600' },
+  in_review: { label: 'in review', cls: 'border-amber-400 text-amber-700 bg-amber-50' },
+  approved: { label: 'approved', cls: 'border-blue-400 text-blue-700 bg-blue-50' },
+  superseded: { label: 'superseded', cls: 'border-neutral-300 text-neutral-400' },
+  retired: { label: 'retired', cls: 'border-neutral-300 text-neutral-400 line-through' },
+};
+
+function registryLabel(v: Pick<RegistryVersion, 'package_key' | 'category' | 'version'>): string {
+  return `${v.package_key}${v.category ? `.${v.category}` : ''} v${v.version}`;
+}
+
+function errMsg(err: unknown): string {
+  return getErrorMessage(err as { status: number; message: string; code: string }) || 'Request failed';
 }
 
 function diffSummary(row: LedgerRow): string {
@@ -158,8 +179,7 @@ export default function PackageTemplatesPage() {
   const [actionsRow, setActionsRow] = useState<CoverageRow | null>(null);
   const [mintingClaim, setMintingClaim] = useState(false);
 
-  // golden-tenant capture (§2.3) — produces the draft artifact JSON; the
-  // repo write stays operator-side (committed files, §7.6)
+  // golden-tenant capture (§2.3) — writes a status='draft' registry row
   const [capture, setCapture] = useState<{
     tenantId: string;
     packageKey: string;
@@ -168,6 +188,18 @@ export default function PackageTemplatesPage() {
     busy: boolean;
     result: CaptureResponse | null;
   } | null>(null);
+
+  // ── Registry tab state ────────────────────────────────────────────
+  const [registry, setRegistry] = useState<RegistryVersion[]>([]);
+  const [drift, setDrift] = useState<RegistryDriftRow[]>([]);
+  const [regDetail, setRegDetail] = useState<RegistryVersion | null>(null);
+  const [regBusy, setRegBusy] = useState(false);
+  const [regValidation, setRegValidation] = useState<ValidationReport | null>(null);
+  const [regDiff, setRegDiff] = useState<{ from: { id: string; label: string }; to: { id: string; label: string }; diff: RegistryDiff } | null>(null);
+  const [regMode, setRegMode] = useState<'' | 'reject' | 'rollback'>('');
+  const [regNote, setRegNote] = useState('');
+  const [newDraft, setNewDraft] = useState<{ packageKey: string; category: string; content: string; busy: boolean } | null>(null);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
 
   const openCapture = (tenantId = '') =>
     setCapture({ tenantId, packageKey: 'get_nearby', variant: '', includeSamples: true, busy: false, result: null });
@@ -216,7 +248,7 @@ export default function PackageTemplatesPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [ledgerRes, coverageRes, distRes, analyticsRes] = await Promise.all([
+      const [ledgerRes, coverageRes, distRes, analyticsRes, registryRes, driftRes] = await Promise.all([
         packageTemplatesAdminService.getLedger({
           package: filterPackage || undefined,
           source: filterSource || undefined,
@@ -224,6 +256,8 @@ export default function PackageTemplatesPage() {
         packageTemplatesAdminService.getCoverage(coverageTier || undefined),
         packageTemplatesAdminService.getDistribution(),
         packageTemplatesAdminService.getAnalytics(),
+        packageTemplatesAdminService.listRegistry().catch(() => []),
+        packageTemplatesAdminService.getDrift().catch(() => []),
       ]);
       if (ledgerRes) {
         setLedger(ledgerRes.ledger);
@@ -237,6 +271,8 @@ export default function PackageTemplatesPage() {
       }
       if (distRes) setDistribution(distRes.distribution);
       if (analyticsRes) setAnalytics(analyticsRes);
+      setRegistry(registryRes);
+      setDrift(driftRes);
     } catch (err) {
       clientLogger.error('Failed to load package templates cockpit:', { detail: err });
       notifications.show({ color: 'red', message: 'Failed to load package templates data' });
@@ -264,6 +300,116 @@ export default function PackageTemplatesPage() {
     } else {
       notifications.show({ color: 'red', message: 'Apply failed — see API error log' });
       setModal({ ...modal, applying: false });
+    }
+  };
+
+  // ── Registry actions ───────────────────────────────────────────────
+  const openRegDetail = async (v: RegistryVersion) => {
+    setRegValidation(null);
+    setRegDiff(null);
+    setRegMode('');
+    setRegNote('');
+    setRegDetail(v);
+    // listRegistry rows lack content — fetch the full version for the viewer
+    const full = await packageTemplatesAdminService.getVersion(v.id).catch(() => null);
+    if (full) setRegDetail(full);
+  };
+
+  const regAction = async (fn: () => Promise<unknown>, okMsg: string) => {
+    setRegBusy(true);
+    try {
+      await fn();
+      notifications.show({ color: 'green', message: okMsg });
+      setRegDetail(null);
+      setRegMode('');
+      setRegNote('');
+      setRegValidation(null);
+      setRegDiff(null);
+      void load();
+    } catch (err) {
+      notifications.show({ color: 'red', message: errMsg(err) });
+    } finally {
+      setRegBusy(false);
+    }
+  };
+
+  const runRegValidate = async (id: string) => {
+    setRegBusy(true);
+    try {
+      setRegValidation(await packageTemplatesAdminService.validateVersion(id));
+    } catch (err) {
+      notifications.show({ color: 'red', message: errMsg(err) });
+    } finally {
+      setRegBusy(false);
+    }
+  };
+
+  const runRegDiff = async (v: RegistryVersion) => {
+    const current = registry.find(
+      (r) => r.package_key === v.package_key && r.category === v.category && r.is_current,
+    );
+    if (!current || current.id === v.id) {
+      notifications.show({ color: 'yellow', message: 'No serving version to diff against' });
+      return;
+    }
+    setRegBusy(true);
+    try {
+      setRegDiff(await packageTemplatesAdminService.getRegistryDiff(current.id, v.id));
+    } catch (err) {
+      notifications.show({ color: 'red', message: errMsg(err) });
+    } finally {
+      setRegBusy(false);
+    }
+  };
+
+  const exportVersion = async (v: RegistryVersion) => {
+    try {
+      const bundle = await packageTemplatesAdminService.exportBundle(v.id);
+      if (!bundle) throw new Error('export failed');
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${v.package_key}${v.category ? `.${v.category}` : ''}-v${v.version}.bundle.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch (err) {
+      notifications.show({ color: 'red', message: errMsg(err) });
+    }
+  };
+
+  const importBundleFile = async (file: File) => {
+    try {
+      const bundle = JSON.parse(await file.text());
+      const row = await packageTemplatesAdminService.importBundle(bundle);
+      notifications.show({ color: 'green', message: `Imported ${registryLabel(row)} — approved with pin preserved` });
+      void load();
+    } catch (err) {
+      notifications.show({ color: 'red', message: errMsg(err) });
+    }
+  };
+
+  const createDraft = async () => {
+    if (!newDraft) return;
+    let content: Record<string, unknown>;
+    try {
+      content = JSON.parse(newDraft.content);
+    } catch {
+      notifications.show({ color: 'red', message: 'Content is not valid JSON' });
+      return;
+    }
+    setNewDraft({ ...newDraft, busy: true });
+    try {
+      const row = await packageTemplatesAdminService.createDraft({
+        package_key: newDraft.packageKey,
+        category: newDraft.category || undefined,
+        content,
+      });
+      notifications.show({ color: 'green', message: `Draft ${registryLabel(row)} created` });
+      setNewDraft(null);
+      void load();
+    } catch (err) {
+      notifications.show({ color: 'red', message: errMsg(err) });
+      setNewDraft({ ...newDraft, busy: false });
     }
   };
 
@@ -302,7 +448,7 @@ export default function PackageTemplatesPage() {
       />
 
       <div className="flex gap-2 border-b border-neutral-200">
-        {(['ledger', 'coverage', 'distribution', 'analytics'] as Tab[]).map((t) => (
+        {(['registry', 'ledger', 'coverage', 'distribution', 'analytics'] as Tab[]).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -310,7 +456,7 @@ export default function PackageTemplatesPage() {
               tab === t ? 'border-blue-600 text-blue-700' : 'border-transparent text-neutral-500 hover:text-neutral-800'
             }`}
           >
-            {t === 'ledger' ? 'Fleet ledger' : t === 'coverage' ? 'Coverage (untemplated)' : t === 'distribution' ? 'Version distribution' : 'Analytics'}
+            {t === 'registry' ? 'Registry' : t === 'ledger' ? 'Fleet ledger' : t === 'coverage' ? 'Coverage (untemplated)' : t === 'distribution' ? 'Version distribution' : 'Analytics'}
           </button>
         ))}
       </div>
@@ -574,6 +720,105 @@ export default function PackageTemplatesPage() {
         </div>
       )}
 
+      {tab === 'registry' && (
+        <div className="space-y-6">
+          {drift.some((d) => !d.in_sync) && (
+            <div className="rounded border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <div className="font-medium mb-1">Serving pin drift — DB pointer differs from the bundled manifest pin</div>
+              {drift.filter((d) => !d.in_sync).map((d) => (
+                <div key={`${d.package_key}.${d.category}`} className="font-mono text-xs">
+                  {d.package_key}{d.category ? `.${d.category}` : ''} v{d.version}: db {d.db_sha256.slice(0, 12)}… vs repo {d.repo_pin ? `${d.repo_pin.slice(0, 12)}…` : '(no pin)'}
+                </div>
+              ))}
+            </div>
+          )}
+          <Card>
+            <CardHeader>
+              <CardTitle>Template registry</CardTitle>
+              <CardDescription>
+                Authoritative version registry — draft → in review → approved, with a per-env serving pointer.
+                Approve is four-eyes (approver ≠ author); publish moves the pointer, rollback moves it back.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex gap-3 mb-4">
+                <Button
+                  size="xs"
+                  variant="light"
+                  leftSection={<Plus size={12} />}
+                  onClick={() => setNewDraft({ packageKey: packages[0]?.packageKey ?? 'get_found', category: '', content: '{\n  "meta": {\n    "package_key": ""\n  },\n  "tier": null,\n  "capabilities": { "grant": [] },\n  "settings": {},\n  "sample_catalog": []\n}', busy: false })}
+                >
+                  New draft
+                </Button>
+                <Button
+                  size="xs"
+                  variant="light"
+                  leftSection={<Upload size={12} />}
+                  onClick={() => importInputRef.current?.click()}
+                >
+                  Import bundle
+                </Button>
+                <input
+                  ref={importInputRef}
+                  type="file"
+                  accept=".json,application/json"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void importBundleFile(f);
+                    e.target.value = '';
+                  }}
+                />
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-neutral-500 border-b">
+                      <th className="py-2 pr-4">Package</th>
+                      <th className="py-2 pr-4">Version</th>
+                      <th className="py-2 pr-4">Status</th>
+                      <th className="py-2 pr-4">Source</th>
+                      <th className="py-2 pr-4">Author</th>
+                      <th className="py-2 pr-4">Approver</th>
+                      <th className="py-2 pr-4">Serving</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {registry.map((v) => {
+                      const badge = STATUS_BADGES[v.status] ?? STATUS_BADGES.draft;
+                      return (
+                        <tr
+                          key={v.id}
+                          className="border-b border-neutral-100 cursor-pointer hover:bg-neutral-50"
+                          onClick={() => void openRegDetail(v)}
+                        >
+                          <td className="py-2 pr-4 font-mono">
+                            {v.package_key}{v.category ? <span className="text-neutral-400">.{v.category}</span> : ''}
+                          </td>
+                          <td className="py-2 pr-4 font-mono">v{v.version}</td>
+                          <td className="py-2 pr-4">
+                            <span className={`inline-block rounded border px-1.5 py-0.5 text-xs ${badge.cls}`}>{badge.label}</span>
+                          </td>
+                          <td className="py-2 pr-4 text-xs">{v.source}{v.source_tenant ? ` (${v.source_tenant})` : ''}</td>
+                          <td className="py-2 pr-4 text-xs">{v.created_by ?? '—'}</td>
+                          <td className="py-2 pr-4 text-xs">{v.approved_by ?? '—'}</td>
+                          <td className="py-2 pr-4">
+                            {v.is_current && <Badge>serving</Badge>}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    {registry.length === 0 && !loading && (
+                      <tr><td colSpan={7} className="py-6 text-center text-neutral-400">Registry empty — migration 401 not applied on this env</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
       {/* Coverage row actions — seeds get claim-pipeline surfaces, real
           tenants get the tenant dashboard. */}
       <Modal
@@ -666,12 +911,12 @@ export default function PackageTemplatesPage() {
         )}
       </Modal>
 
-      {/* Golden-tenant capture (§2.3) — emits the draft artifact; the repo
-          write + promote/publish gate stay operator-side. */}
+      {/* Golden-tenant capture (§2.3) — writes a status='draft' registry
+          row; it then moves through the normal review pipeline. */}
       <Modal
         isOpen={capture !== null}
         onClose={() => setCapture(null)}
-        title={capture?.result ? `Draft → ${capture.result.file}` : 'Capture reference tenant as draft'}
+        title={capture?.result ? `Draft captured — ${registryLabel(capture.result.draft)}` : 'Capture reference tenant as draft'}
         size="lg"
       >
         {capture && (
@@ -719,11 +964,13 @@ export default function PackageTemplatesPage() {
             ) : (
               <>
                 <div className="text-sm text-neutral-600 space-y-1">
-                  <p>Save the JSON below as <code className="font-mono text-xs">{capture.result.file}</code>, then
-                  register it in <code className="font-mono text-xs">manifest.json</code> at this slot:</p>
-                  <pre className="text-xs bg-neutral-50 border rounded p-2 overflow-x-auto">{JSON.stringify(capture.result.manifest_patch, null, 2)}</pre>
-                  <p className="text-xs text-neutral-500">Then review → <code className="font-mono">node scripts/promote-package-templates.cjs</code> → publish.
-                  (Or run <code className="font-mono">scripts/capture-template-draft.ts</code> to do file+manifest in one step.)</p>
+                  <p>
+                    <code className="font-mono text-xs">{registryLabel(capture.result.draft)}</code> captured
+                    as a registry <b>draft</b> — it is now in the review queue.
+                  </p>
+                  <p className="text-xs text-neutral-500">
+                    Next: validate → submit → a different admin approves (four-eyes) → publish. Manage it on the Registry tab.
+                  </p>
                 </div>
                 <div className="relative">
                   <Button
@@ -731,18 +978,29 @@ export default function PackageTemplatesPage() {
                     variant="light"
                     className="absolute top-2 right-2 z-10"
                     onClick={() => {
-                      void navigator.clipboard.writeText(JSON.stringify(capture.result!.template, null, 2));
-                      notifications.show({ color: 'green', message: 'Draft JSON copied' });
+                      void navigator.clipboard.writeText(JSON.stringify(capture.result!.draft.content ?? {}, null, 2));
+                      notifications.show({ color: 'green', message: 'Draft content copied' });
                     }}
                   >
                     Copy JSON
                   </Button>
                   <pre className="text-xs bg-neutral-50 border rounded p-3 max-h-96 overflow-auto">
-                    {JSON.stringify(capture.result.template, null, 2)}
+                    {JSON.stringify(capture.result.draft.content ?? {}, null, 2)}
                   </pre>
                 </div>
                 <ModalFooter>
                   <Button variant="subtle" onClick={() => setCapture(null)}>Close</Button>
+                  <Button
+                    variant="light"
+                    onClick={() => {
+                      const d = capture.result!.draft;
+                      setCapture(null);
+                      setTab('registry');
+                      void openRegDetail(d);
+                    }}
+                  >
+                    Open in Registry
+                  </Button>
                 </ModalFooter>
               </>
             )}
@@ -772,6 +1030,196 @@ export default function PackageTemplatesPage() {
                   Apply template
                 </Button>
               )}
+            </ModalFooter>
+          </div>
+        )}
+      </Modal>
+
+      {/* Registry version detail — provenance, validation, diff, and the
+          lifecycle actions for its status. */}
+      <Modal
+        isOpen={regDetail !== null}
+        onClose={() => setRegDetail(null)}
+        title={regDetail ? registryLabel(regDetail) : ''}
+        size="lg"
+      >
+        {regDetail && (
+          <div className="space-y-4 text-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={`inline-block rounded border px-1.5 py-0.5 text-xs ${STATUS_BADGES[regDetail.status]?.cls ?? ''}`}>
+                {STATUS_BADGES[regDetail.status]?.label ?? regDetail.status}
+              </span>
+              {regDetail.is_current && <Badge>serving this env</Badge>}
+              <Badge variant="outline">{regDetail.source}</Badge>
+              <span className="text-xs text-neutral-400 font-mono">{regDetail.id}</span>
+            </div>
+
+            <dl className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-1 text-xs">
+              <dt className="text-neutral-500">Author</dt>
+              <dd className="col-span-2 font-mono">{regDetail.created_by ?? '—'}{regDetail.created_at ? ` · ${new Date(regDetail.created_at).toLocaleString()}` : ''}</dd>
+              <dt className="text-neutral-500">Submitted</dt>
+              <dd className="col-span-2 font-mono">{regDetail.submitted_by ? `${regDetail.submitted_by} · ${new Date(regDetail.submitted_at!).toLocaleString()}` : '—'}</dd>
+              <dt className="text-neutral-500">Approved</dt>
+              <dd className="col-span-2 font-mono">{regDetail.approved_by ? `${regDetail.approved_by} · ${new Date(regDetail.approved_at!).toLocaleString()}` : '—'}</dd>
+              <dt className="text-neutral-500">sha256</dt>
+              <dd className="col-span-2 font-mono truncate">{regDetail.sha256}</dd>
+            </dl>
+
+            {regDetail.rejection_note && (
+              <div className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-amber-800 text-xs">
+                Rejected: {regDetail.rejection_note}
+              </div>
+            )}
+
+            {regValidation && (
+              <div className={`rounded border px-3 py-2 text-xs ${regValidation.errors.length ? 'border-red-200 bg-red-50 text-red-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`}>
+                {regValidation.errors.length === 0 && <div>Validation clean</div>}
+                {regValidation.errors.map((e, i) => <div key={i}>{e}</div>)}
+                {regValidation.warnings.map((w, i) => <div key={`w${i}`} className="text-amber-700">{w}</div>)}
+              </div>
+            )}
+
+            {regDiff && (
+              <div className="rounded border px-3 py-2 text-xs space-y-1">
+                <div className="font-medium">{regDiff.from.label} → {regDiff.to.label}</div>
+                {Object.keys(regDiff.diff).length === 0 && <div className="text-neutral-500">Identical content</div>}
+                {Object.entries(regDiff.diff).map(([section]) => (
+                  <div key={section} className="font-mono">changed: {section}</div>
+                ))}
+              </div>
+            )}
+
+            {(regMode === 'reject' || regMode === 'rollback') && (
+              <Textarea
+                label={regMode === 'reject' ? 'Rejection note (required)' : 'Rollback reason (required, audited)'}
+                value={regNote}
+                onChange={(e) => setRegNote(e.currentTarget.value)}
+                minRows={2}
+              />
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              <Button size="xs" variant="light" leftSection={<ShieldCheck size={12} />} loading={regBusy} onClick={() => void runRegValidate(regDetail.id)}>
+                Validate
+              </Button>
+              <Button size="xs" variant="light" leftSection={<FileDiff size={12} />} loading={regBusy} onClick={() => void runRegDiff(regDetail)}>
+                Diff vs serving
+              </Button>
+              {regDetail.status === 'approved' && (
+                <Button size="xs" variant="light" leftSection={<Download size={12} />} onClick={() => void exportVersion(regDetail)}>
+                  Export bundle
+                </Button>
+              )}
+            </div>
+
+            <ModalFooter>
+              <Button variant="subtle" onClick={() => setRegDetail(null)}>Close</Button>
+              {regDetail.status === 'draft' && (
+                <>
+                  <Button size="xs" variant="subtle" color="red" leftSection={<Trash2 size={12} />} loading={regBusy}
+                    onClick={() => void regAction(() => packageTemplatesAdminService.discardDraft(regDetail.id), 'Draft discarded')}>
+                    Discard
+                  </Button>
+                  <Button size="xs" leftSection={<Send size={12} />} loading={regBusy}
+                    onClick={() => void regAction(() => packageTemplatesAdminService.submit(regDetail.id), 'Submitted for review')}>
+                    Submit for review
+                  </Button>
+                </>
+              )}
+              {regDetail.status === 'in_review' && regMode !== 'reject' && (
+                <>
+                  <Button size="xs" variant="subtle" color="red" onClick={() => setRegMode('reject')}>
+                    Reject…
+                  </Button>
+                  <Button size="xs" leftSection={<CheckCircle2 size={12} />} loading={regBusy}
+                    onClick={() => void regAction(() => packageTemplatesAdminService.approve(regDetail.id), 'Approved — pin stamped')}>
+                    Approve
+                  </Button>
+                </>
+              )}
+              {regDetail.status === 'in_review' && regMode === 'reject' && (
+                <Button size="xs" color="red" leftSection={<XCircle size={12} />} loading={regBusy} disabled={!regNote.trim()}
+                  onClick={() => void regAction(() => packageTemplatesAdminService.reject(regDetail.id, regNote.trim()), 'Rejected — returned to draft')}>
+                  Confirm reject
+                </Button>
+              )}
+              {regDetail.status === 'approved' && regMode !== 'rollback' && (
+                <>
+                  {!regDetail.is_current && (
+                    <>
+                      <Button size="xs" variant="subtle" color="red" leftSection={<Trash2 size={12} />} loading={regBusy}
+                        onClick={() => void regAction(() => packageTemplatesAdminService.retire(regDetail.id), 'Retired')}>
+                        Retire
+                      </Button>
+                      <Button size="xs" leftSection={<Play size={12} />} loading={regBusy}
+                        onClick={() => void regAction(() => packageTemplatesAdminService.publish(regDetail.id), 'Published — serving pointer moved')}>
+                        Publish (set serving)
+                      </Button>
+                    </>
+                  )}
+                  {regDetail.is_current && (
+                    <Button size="xs" variant="subtle" color="orange" leftSection={<RotateCcw size={12} />} onClick={() => setRegMode('rollback')}>
+                      Roll back…
+                    </Button>
+                  )}
+                </>
+              )}
+              {regDetail.status === 'approved' && regDetail.is_current && regMode === 'rollback' && (
+                <Button size="xs" color="orange" leftSection={<RotateCcw size={12} />} loading={regBusy} disabled={!regNote.trim()}
+                  onClick={() => void regAction(
+                    () => packageTemplatesAdminService.rollback(regDetail.package_key, { category: regDetail.category || undefined, reason: regNote.trim() }),
+                    'Rolled back — pointer moved to prior approved version',
+                  )}>
+                  Confirm rollback
+                </Button>
+              )}
+            </ModalFooter>
+
+            {regDetail.content && (
+              <details className="text-xs">
+                <summary className="cursor-pointer text-neutral-500">Content JSON</summary>
+                <pre className="bg-neutral-50 border rounded p-3 mt-1 max-h-80 overflow-auto">
+                  {JSON.stringify(regDetail.content, null, 2)}
+                </pre>
+              </details>
+            )}
+          </div>
+        )}
+      </Modal>
+
+      {/* Authored draft — paste artifact JSON into a draft row. */}
+      <Modal
+        isOpen={newDraft !== null}
+        onClose={() => setNewDraft(null)}
+        title="New template draft"
+        size="lg"
+      >
+        {newDraft && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <Select value={newDraft.packageKey} onChange={(e) => setNewDraft({ ...newDraft, packageKey: e.target.value })}>
+                {packages.map((p) => <option key={p.packageKey} value={p.packageKey}>{p.packageKey}</option>)}
+              </Select>
+              <TextInput
+                label="Variant (optional)"
+                description="§7.3 category — e.g. services, restaurant"
+                value={newDraft.category}
+                onChange={(e) => setNewDraft({ ...newDraft, category: e.currentTarget.value.trim() })}
+              />
+            </div>
+            <Textarea
+              label="Template content (JSON)"
+              description="meta.package_key/version/status are stamped by the service — shape errors surface at submit/validate"
+              value={newDraft.content}
+              onChange={(e) => setNewDraft({ ...newDraft, content: e.currentTarget.value })}
+              minRows={14}
+              classNames={{ input: 'font-mono text-xs' }}
+            />
+            <ModalFooter>
+              <Button variant="subtle" onClick={() => setNewDraft(null)}>Cancel</Button>
+              <Button loading={newDraft.busy} onClick={() => void createDraft()}>
+                Create draft
+              </Button>
             </ModalFooter>
           </div>
         )}

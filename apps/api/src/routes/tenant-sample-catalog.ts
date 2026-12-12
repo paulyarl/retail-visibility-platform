@@ -45,7 +45,7 @@ router.post(
 
     let resolution;
     try {
-      resolution = TenantPackageTemplateService.resolveCurrent(packageKey);
+      resolution = await TenantPackageTemplateService.resolveCurrent(packageKey);
     } catch {
       return res.status(404).json({ error: 'unknown_package' });
     }

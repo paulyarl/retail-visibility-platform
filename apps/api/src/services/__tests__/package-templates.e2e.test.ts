@@ -176,7 +176,7 @@ describeIf('package-template E2E (R1/R2 — TEMPLATE_E2E gated)', () => {
     });
 
     it('a real item in a sample category skips only that category', async () => {
-      const template = TenantPackageTemplateService.resolveCurrent('get_nearby').template;
+      const template = (await TenantPackageTemplateService.resolveCurrent('get_nearby')).template;
       const firstCategory = template.sample_catalog!.items[0].category_path[0];
       // B already applied (previous test) — delete its samples, add a real
       // item in the first sample category, re-apply after clearing ledger.
@@ -276,7 +276,7 @@ describeIf('package-template E2E (R1/R2 — TEMPLATE_E2E gated)', () => {
       // same hook; this asserts the claim-time contract end-to-end.
       const id = `tpl-e2e-c-${nanoid(6)}`;
       await createTenant(id);
-      const template = TenantPackageTemplateService.resolveCurrent('get_nearby').template;
+      const template = (await TenantPackageTemplateService.resolveCurrent('get_nearby')).template;
       try {
         const trialEndsAt = new Date(Date.now() + 14 * 24 * 3600 * 1000);
         await prisma.tenants.update({

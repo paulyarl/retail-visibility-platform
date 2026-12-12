@@ -199,8 +199,71 @@ export class TenantPackageTemplateService {
     return categoryGroup(listing?.primary_category);
   }
 
-  /** Resolve the current approved template for a package (bundled manifest). */
-  static resolveCurrent(packageKey: string, category?: string | null): TemplateResolution {
+  /** Manifest pin map for the drift card: "pkg[.cat]" → { version → pin }. */
+  static manifestPins(): Record<string, Record<string, string>> {
+    const manifest = loadManifest();
+    const out: Record<string, Record<string, string>> = {};
+    for (const [pkg, entry] of Object.entries(manifest.packages)) {
+      out[pkg] = { ...entry.versions };
+      for (const [cat, variant] of Object.entries(entry.variants ?? {})) {
+        out[`${pkg}.${cat}`] = { ...variant.versions };
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Resolve the serving template — platform-registry spec §6 dual-read:
+   * 1. env current pointer → approved version row
+   * 2. latest approved version for the slot (pointer missing)
+   * 3. bundled manifest artifact (fresh env / not yet seeded)
+   */
+  static async resolveCurrent(packageKey: string, category?: string | null): Promise<TemplateResolution> {
+    const cat = category ?? '';
+    const pointed = await prisma.$queryRawUnsafe<
+      { id: string; version: number; content: unknown; sha256: string; status: string }[]
+    >(
+      `SELECT v.id, v.version, v.content, v.sha256, v.status
+         FROM tenant_package_template_current c
+         JOIN tenant_package_template_versions v ON v.id = c.version_id
+        WHERE c.package_key = $1 AND c.category = $2
+        LIMIT 1`,
+      packageKey, cat,
+    ).catch(() => []); // table absent pre-401 → manifest path
+    // The pointer is authoritative: serve whatever it references, even if a
+    // newer draft's approve() superseded the still-serving row mid-pipeline.
+    if (pointed[0] && pointed[0].status !== 'retired') {
+      return {
+        template: pointed[0].content as PackageTemplate,
+        version: pointed[0].version,
+        sha256: pointed[0].sha256,
+        packageKey,
+        ...(cat ? { category: cat } : {}),
+      };
+    }
+    const latest = await prisma.$queryRawUnsafe<
+      { id: string; version: number; content: unknown; sha256: string }[]
+    >(
+      `SELECT id, version, content, sha256
+         FROM tenant_package_template_versions
+        WHERE package_key = $1 AND category = $2 AND status = 'approved'
+        ORDER BY version DESC LIMIT 1`,
+      packageKey, cat,
+    ).catch(() => []);
+    if (latest[0]) {
+      return {
+        template: latest[0].content as PackageTemplate,
+        version: latest[0].version,
+        sha256: latest[0].sha256,
+        packageKey,
+        ...(cat ? { category: cat } : {}),
+      };
+    }
+    return this.resolveFromManifest(packageKey, category);
+  }
+
+  /** Resolve the bundled-manifest template (repo baseline / fresh env). */
+  static resolveFromManifest(packageKey: string, category?: string | null): TemplateResolution {
     const manifest = loadManifest();
     const entry = manifest.packages[packageKey];
     if (!entry) {
@@ -474,7 +537,7 @@ export class TenantPackageTemplateService {
   static async apply(tenantId: string, packageKey: string, options: ApplyOptions): Promise<ApplyResult> {
     // §7.3: resolve the tenant's category variant where one exists.
     const category = await this.tenantCategoryKey(tenantId);
-    const { template, version, category: resolvedVariant } = this.resolveCurrent(packageKey, category);
+    const { template, version, category: resolvedVariant } = await this.resolveCurrent(packageKey, category);
 
     // Env gate (spec §4.5/S10): draft artifacts apply on local/stg only —
     // production requires 'approved' or 'superseded'. Dry-run is always safe.
@@ -843,7 +906,7 @@ export class TenantPackageTemplateService {
     for (const [packageKey, entry] of Object.entries(manifest.packages)) {
       let status = 'unpublished';
       try {
-        status = this.resolveCurrent(packageKey).template.meta.status;
+        status = this.resolveFromManifest(packageKey).template.meta.status;
       } catch { /* artifact missing — reported as unpublished */ }
       out.push({ packageKey, current: entry.current, status });
     }

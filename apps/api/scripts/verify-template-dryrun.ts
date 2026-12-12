@@ -13,7 +13,7 @@ async function main() {
     process.exit(1);
   }
 
-  const r = TenantPackageTemplateService.resolveCurrent(packageKey);
+  const r = await TenantPackageTemplateService.resolveCurrent(packageKey);
   console.log(
     `resolved: ${r.packageKey} v${r.version} tier=${r.template.tier.tier_key} ` +
       `trial=${r.template.tier.trial} grants=${r.template.capabilities.grants.length} ` +

@@ -142,7 +142,7 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
       let initialTier = 'discovery';
       if (packageKey) {
         try {
-          const { template } = TenantPackageTemplateService.resolveCurrent(packageKey);
+          const { template } = await TenantPackageTemplateService.resolveCurrent(packageKey);
           if (template.tier?.tier_key) {
             initialTier = template.tier.trial ? `trial_${template.tier.tier_key}` : template.tier.tier_key;
           }

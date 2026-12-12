@@ -19,6 +19,7 @@
 import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { TenantPackageTemplateService } from '../../services/TenantPackageTemplateService';
+import { TemplateRegistryService } from '../../services/TemplateRegistryService';
 import { audit } from '../../audit';
 import { logger } from '../../logger';
 
@@ -191,6 +192,8 @@ router.post('/tenants/:tenantId/apply', async (req: Request, res: Response) => {
 });
 
 // ── Golden-tenant capture (§2.3) ───────────────────────────────────────
+// Platform-registry: writes a status='draft' registry row (source='captured')
+// instead of emitting repo JSON — the row is the reviewable artifact.
 router.post('/capture', async (req: Request, res: Response) => {
   const parsed = captureSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -198,24 +201,180 @@ router.post('/capture', async (req: Request, res: Response) => {
   }
   try {
     const { tenant_id, package_key, variant, include_samples } = parsed.data;
-    const draft = await TenantPackageTemplateService.captureAsDraft(tenant_id, package_key, {
-      includeSampleCatalog: include_samples ?? true,
+    const draft = await TemplateRegistryService.captureToDraft({
+      tenantId: tenant_id,
+      packageKey: package_key,
+      variant,
+      includeSamples: include_samples,
+      actor: userId(req),
     });
-    const slot = TenantPackageTemplateService.describeDraftSlot(package_key, variant);
-    draft.meta.version = slot.version;
-    if (variant) (draft.meta as Record<string, unknown>).category = variant;
     audit({
       actor: userId(req),
       actorType: 'user',
       action: 'package_template_capture',
-      payload: { tenantId: tenant_id, packageKey: package_key, variant: variant ?? null, version: slot.version },
+      payload: { tenantId: tenant_id, packageKey: package_key, variant: variant ?? null, versionId: draft.id },
     });
-    res.json({ file: slot.file, manifest_patch: slot.manifestPatch, template: draft });
+    res.json({ draft });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     logger.error('[Admin package-templates] capture failed', undefined, { error: msg });
     res.status(msg.includes('not found') ? 404 : 500).json({ error: msg });
   }
+});
+
+// ── Registry lifecycle (platform-registry spec §7) ──────────────────────
+const draftSchema = z.object({
+  package_key: z.string().regex(/^[a-z][a-z0-9_]*$/),
+  category: z.string().regex(/^[a-z][a-z0-9_]*$/).optional(),
+  content: z.record(z.string(), z.unknown()),
+});
+const patchSchema = z.object({ content: z.record(z.string(), z.unknown()) });
+const rejectSchema = z.object({ note: z.string().min(1) });
+const rollbackSchema = z.object({
+  category: z.string().regex(/^[a-z][a-z0-9_]*$/).optional(),
+  reason: z.string().min(1),
+  to_version_id: z.string().optional(),
+});
+
+function registryError(res: Response, err: unknown) {
+  const msg = err instanceof Error ? err.message : String(err);
+  const validation = (err as { validation?: unknown }).validation;
+  if (validation) return res.status(422).json({ error: 'validation_failed', validation });
+  const status = msg.includes('not_found') || msg.includes('not found') ? 404
+    : msg.includes('four_eyes') ? 403
+    : msg === 'validation_failed' ? 422
+    : 409; // state-guard failures (wrong status, current-version, no prior)
+  return res.status(status).json({ error: msg });
+}
+
+router.get('/registry', async (_req: Request, res: Response) => {
+  try {
+    res.json({ versions: await TemplateRegistryService.listRegistry() });
+  } catch (err) { registryError(res, err); }
+});
+
+router.get('/registry/drift', async (_req: Request, res: Response) => {
+  try {
+    res.json({ drift: await TemplateRegistryService.driftReport() });
+  } catch (err) { registryError(res, err); }
+});
+
+router.get('/registry/diff', async (req: Request, res: Response) => {
+  try {
+    const from = await TemplateRegistryService.getVersion(String(req.query.from));
+    const to = await TemplateRegistryService.getVersion(String(req.query.to));
+    if (!from || !to) return res.status(404).json({ error: 'version_not_found' });
+    res.json({ from: { id: from.id, label: `${from.package_key}${from.category ? `.${from.category}` : ''} v${from.version}` },
+               to: { id: to.id, label: `${to.package_key}${to.category ? `.${to.category}` : ''} v${to.version}` },
+               diff: TemplateRegistryService.diffContents(from.content, to.content) });
+  } catch (err) { registryError(res, err); }
+});
+
+router.get('/registry/export', async (req: Request, res: Response) => {
+  try {
+    res.json({ bundle: await TemplateRegistryService.exportBundle(String(req.query.id)) });
+  } catch (err) { registryError(res, err); }
+});
+
+router.post('/registry/import', async (req: Request, res: Response) => {
+  try {
+    const row = await TemplateRegistryService.importBundle(req.body?.bundle ?? req.body, userId(req));
+    audit({ actor: userId(req), actorType: 'user', action: 'package_template_import',
+            payload: { versionId: row.id, packageKey: row.package_key, category: row.category, version: row.version } });
+    res.json({ version: row });
+  } catch (err) { registryError(res, err); }
+});
+
+router.post('/registry/drafts', async (req: Request, res: Response) => {
+  const parsed = draftSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid_draft' });
+  try {
+    const row = await TemplateRegistryService.createDraft({
+      packageKey: parsed.data.package_key,
+      category: parsed.data.category,
+      content: parsed.data.content,
+      actor: userId(req),
+    });
+    audit({ actor: userId(req), actorType: 'user', action: 'package_template_draft_create',
+            payload: { versionId: row.id, packageKey: row.package_key, version: row.version } });
+    res.status(201).json({ draft: row });
+  } catch (err) { registryError(res, err); }
+});
+
+router.patch('/registry/drafts/:id', async (req: Request, res: Response) => {
+  const parsed = patchSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid_draft' });
+  try {
+    const row = await TemplateRegistryService.updateDraft(req.params.id, parsed.data.content, userId(req));
+    audit({ actor: userId(req), actorType: 'user', action: 'package_template_draft_edit',
+            payload: { versionId: row.id } });
+    res.json({ draft: row });
+  } catch (err) { registryError(res, err); }
+});
+
+router.delete('/registry/drafts/:id', async (req: Request, res: Response) => {
+  try {
+    await TemplateRegistryService.discardDraft(req.params.id);
+    audit({ actor: userId(req), actorType: 'user', action: 'package_template_draft_discard',
+            payload: { versionId: req.params.id } });
+    res.json({ ok: true });
+  } catch (err) { registryError(res, err); }
+});
+
+router.get('/registry/:id', async (req: Request, res: Response) => {
+  try {
+    const row = await TemplateRegistryService.getVersion(req.params.id);
+    if (!row) return res.status(404).json({ error: 'version_not_found' });
+    res.json({ version: row });
+  } catch (err) { registryError(res, err); }
+});
+
+router.post('/registry/:id/validate', async (req: Request, res: Response) => {
+  try {
+    res.json(await TemplateRegistryService.validateDraft(req.params.id));
+  } catch (err) { registryError(res, err); }
+});
+
+// Lifecycle transitions — one handler shape; the service owns state guards.
+const transition = (
+  verb: 'submit' | 'approve' | 'publish' | 'retire',
+  fn: (id: string, actor: string) => Promise<unknown>,
+) => async (req: Request, res: Response) => {
+  try {
+    const row = await fn(req.params.id, userId(req));
+    audit({ actor: userId(req), actorType: 'user', action: `package_template_${verb}`,
+            payload: { versionId: req.params.id } });
+    res.json({ version: row });
+  } catch (err) { registryError(res, err); }
+};
+
+router.post('/registry/:id/submit', transition('submit', (id, a) => TemplateRegistryService.submit(id, a)));
+router.post('/registry/:id/approve', transition('approve', (id, a) => TemplateRegistryService.approve(id, a)));
+router.post('/registry/:id/publish', transition('publish', (id, a) => TemplateRegistryService.publish(id, a)));
+router.post('/registry/:id/retire', transition('retire', (id, a) => TemplateRegistryService.retire(id, a)));
+
+router.post('/registry/:id/reject', async (req: Request, res: Response) => {
+  const parsed = rejectSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'rejection_note required' });
+  try {
+    const row = await TemplateRegistryService.reject(req.params.id, userId(req), parsed.data.note);
+    audit({ actor: userId(req), actorType: 'user', action: 'package_template_reject',
+            payload: { versionId: req.params.id } });
+    res.json({ version: row });
+  } catch (err) { registryError(res, err); }
+});
+
+router.post('/registry/:packageKey/rollback', async (req: Request, res: Response) => {
+  const parsed = rollbackSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'rollback reason required' });
+  try {
+    const row = await TemplateRegistryService.rollback(
+      req.params.packageKey, parsed.data.category ?? '', userId(req), parsed.data.reason, parsed.data.to_version_id,
+    );
+    audit({ actor: userId(req), actorType: 'user', action: 'package_template_rollback',
+            payload: { packageKey: req.params.packageKey, category: parsed.data.category ?? '', toVersionId: row.id, reason: parsed.data.reason } });
+    res.json({ version: row });
+  } catch (err) { registryError(res, err); }
 });
 
 export default router;

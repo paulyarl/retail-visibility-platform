@@ -133,11 +133,61 @@ export interface ApplyResult {
   warnings: string[];
 }
 
+export interface RegistryVersion {
+  id: string;
+  template_id?: string;
+  package_key: string;
+  category: string;
+  version: number;
+  status: 'draft' | 'in_review' | 'approved' | 'retired' | 'superseded';
+  source: 'authored' | 'captured' | 'imported';
+  content?: Record<string, unknown>;
+  sha256: string;
+  created_by: string | null;
+  created_at: string;
+  submitted_by: string | null;
+  submitted_at: string | null;
+  approved_by: string | null;
+  approved_at: string | null;
+  rejection_note: string | null;
+  source_tenant?: string | null;
+  /** Set when this version is the env's serving pointer. */
+  is_current?: boolean;
+}
+
+export interface RegistryDriftRow {
+  package_key: string;
+  category: string;
+  version: number;
+  db_sha256: string;
+  repo_pin: string | null;
+  in_sync: boolean;
+}
+
+/** Section-level diff (tier / capabilities / settings / sample_catalog). */
+export type RegistryDiff = Record<string, { from: unknown; to: unknown }>;
+
+/** Flat report from the API's TemplateValidationService (S1–S9 rings
+ *  fold into errors[]/warnings[] with ring prefixes). */
+export interface ValidationReport {
+  errors: string[];
+  warnings: string[];
+}
+
+export interface ExportBundle {
+  package_key: string;
+  category: string;
+  version: number;
+  content: Record<string, unknown>;
+  sha256: string;
+  exported_from: string;
+  exported_at: string;
+  signature: string;
+}
+
 export interface CaptureResponse {
-  /** repo-relative artifact path, e.g. shared/package-templates/get_nearby/v2.json */
-  file: string;
-  manifest_patch: Record<string, unknown>;
-  template: Record<string, unknown>;
+  /** The draft registry row the capture wrote (source='captured'). */
+  draft: RegistryVersion;
 }
 
 export class PackageTemplatesAdminService extends AdminApiSingleton {
@@ -240,9 +290,9 @@ export class PackageTemplatesAdminService extends AdminApiSingleton {
     return response?.data ?? null;
   }
 
-  /** Golden-tenant capture (§2.3): snapshot a reference tenant → draft
-   *  artifact JSON + target file path + manifest patch. The repo write is
-   *  operator-side — artifacts are committed files. */
+  /** Golden-tenant capture (§2.3): snapshot a reference tenant → a
+   *  status='draft' registry row (source='captured') that enters the
+   *  normal submit → approve → publish lifecycle. */
   async capture(input: {
     tenant_id: string;
     package_key: string;
@@ -258,6 +308,108 @@ export class PackageTemplatesAdminService extends AdminApiSingleton {
       },
     );
     return response?.data ?? null;
+  }
+
+  // ── Registry (platform-registry spec) ─────────────────────────────────
+
+  private post(path: string, body?: unknown) {
+    return this.makeDefaultRequest<{ version?: RegistryVersion; draft?: RegistryVersion } & Record<string, unknown>>(
+      path,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      },
+    );
+  }
+
+  async listRegistry(): Promise<RegistryVersion[]> {
+    const r = await this.makeDefaultRequest<{ versions: RegistryVersion[] }>(
+      '/api/admin/package-templates/registry', {}, 'pkg-tpl-registry', 15 * 1000,
+    );
+    return r?.data?.versions ?? [];
+  }
+
+  async getVersion(id: string): Promise<RegistryVersion | null> {
+    const r = await this.makeDefaultRequest<{ version: RegistryVersion }>(
+      `/api/admin/package-templates/registry/${encodeURIComponent(id)}`,
+    );
+    return r?.data?.version ?? null;
+  }
+
+  async getDrift(): Promise<RegistryDriftRow[]> {
+    const r = await this.makeDefaultRequest<{ drift: RegistryDriftRow[] }>(
+      '/api/admin/package-templates/registry/drift', {}, 'pkg-tpl-registry-drift', 15 * 1000,
+    );
+    return r?.data?.drift ?? [];
+  }
+
+  async getRegistryDiff(from: string, to: string): Promise<{ from: { id: string; label: string }; to: { id: string; label: string }; diff: RegistryDiff } | null> {
+    const r = await this.makeDefaultRequest<{ from: { id: string; label: string }; to: { id: string; label: string }; diff: RegistryDiff }>(
+      `/api/admin/package-templates/registry/diff?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
+    );
+    return r?.data ?? null;
+  }
+
+  async createDraft(input: { package_key: string; category?: string; content: Record<string, unknown> }): Promise<RegistryVersion> {
+    const r = await this.post('/api/admin/package-templates/registry/drafts', input);
+    this.clearCache?.();
+    return r!.data!.draft!;
+  }
+
+  async updateDraft(id: string, content: Record<string, unknown>): Promise<RegistryVersion> {
+    const r = await this.makeDefaultRequest<{ draft: RegistryVersion }>(
+      `/api/admin/package-templates/registry/drafts/${encodeURIComponent(id)}`,
+      { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content }) },
+    );
+    this.clearCache?.();
+    return r!.data!.draft;
+  }
+
+  async discardDraft(id: string): Promise<void> {
+    await this.makeDefaultRequest(
+      `/api/admin/package-templates/registry/drafts/${encodeURIComponent(id)}`,
+      { method: 'DELETE' },
+    );
+    this.clearCache?.();
+  }
+
+  async validateVersion(id: string): Promise<ValidationReport | null> {
+    const r = await this.post(`/api/admin/package-templates/registry/${encodeURIComponent(id)}/validate`);
+    return (r?.data as unknown as ValidationReport) ?? null;
+  }
+
+  private async transition(id: string, verb: string, body?: unknown): Promise<RegistryVersion> {
+    const r = await this.post(`/api/admin/package-templates/registry/${encodeURIComponent(id)}/${verb}`, body);
+    this.clearCache?.();
+    return r!.data!.version!;
+  }
+
+  submit(id: string) { return this.transition(id, 'submit'); }
+  approve(id: string) { return this.transition(id, 'approve'); }
+  reject(id: string, note: string) { return this.transition(id, 'reject', { note }); }
+  publish(id: string) { return this.transition(id, 'publish'); }
+  retire(id: string) { return this.transition(id, 'retire'); }
+
+  async rollback(packageKey: string, input: { category?: string; reason: string; to_version_id?: string }): Promise<RegistryVersion> {
+    const r = await this.post(
+      `/api/admin/package-templates/registry/${encodeURIComponent(packageKey)}/rollback`, input,
+    );
+    this.clearCache?.();
+    return r!.data!.version!;
+  }
+
+  async exportBundle(id: string): Promise<ExportBundle | null> {
+    const r = await this.makeDefaultRequest<{ bundle: ExportBundle }>(
+      `/api/admin/package-templates/registry/export?id=${encodeURIComponent(id)}`,
+    );
+    return r?.data?.bundle ?? null;
+  }
+
+  async importBundle(bundle: ExportBundle): Promise<RegistryVersion> {
+    const r = await this.post('/api/admin/package-templates/registry/import', { bundle });
+    this.clearCache?.();
+    return r!.data!.version!;
   }
 }
 

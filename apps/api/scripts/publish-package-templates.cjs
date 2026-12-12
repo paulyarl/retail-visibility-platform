@@ -41,11 +41,16 @@ async function main() {
   // Publishes one lineage (base or §7.3 variant). artifactKey is the
   // witness key — 'get_nearby' for base, 'get_nearby.services' for a
   // variant; dir is the artifact folder; versions is the manifest pin map.
+  // Registry model (migration 401): package_key + category columns —
+  // the dotted artifactKey splits back into (package_key, category).
   async function publishLineage(artifactKey, dir, versions) {
-    const templateId = `tpt_${artifactKey}`;
+    const dot = artifactKey.indexOf('.');
+    const packageKey = dot >= 0 ? artifactKey.slice(0, dot) : artifactKey;
+    const category = dot >= 0 ? artifactKey.slice(dot + 1) : '';
+    const templateId = `tpt_${packageKey}`;
     await prisma.$executeRaw`
       INSERT INTO tenant_package_templates (id, package_key)
-      VALUES (${templateId}, ${artifactKey})
+      VALUES (${templateId}, ${packageKey})
       ON CONFLICT (package_key) DO NOTHING`;
 
     for (const [versionStr, expectedHash] of Object.entries(versions)) {
@@ -68,17 +73,18 @@ async function main() {
         continue;
       }
 
-      const versionId = `tptv_${artifactKey}_v${version}`;
+      const versionId = `tptv_${packageKey}${category ? `_${category}` : ''}_v${version}`;
       await prisma.$executeRaw`
         INSERT INTO tenant_package_template_versions
-          (id, template_id, package_key, version, status, content, sha256, approved_at, approved_by)
+          (id, template_id, package_key, category, version, status, content, sha256, approved_at, approved_by, source)
         VALUES (
-          ${versionId}, ${templateId}, ${artifactKey}, ${version},
+          ${versionId}, ${templateId}, ${packageKey}, ${category}, ${version},
           ${template.meta.status}, ${JSON.stringify(template)}::jsonb, ${hash},
           ${template.meta.approved_at ? new Date(template.meta.approved_at) : null},
-          ${template.meta.approved_by}
+          ${template.meta.approved_by},
+          'authored'
         )
-        ON CONFLICT (package_key, version) DO NOTHING`;
+        ON CONFLICT (package_key, category, version) DO NOTHING`;
       results.push(`${artifactKey} v${version}: published (${hash.slice(0, 19)}…)`);
     }
   }

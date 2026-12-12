@@ -36,7 +36,7 @@ async function main() {
   for (const pkg of packages) {
     let template;
     try {
-      template = TenantPackageTemplateService.resolveCurrent(pkg).template;
+      template = (await TenantPackageTemplateService.resolveCurrent(pkg)).template;
     } catch (e) {
       console.log(`\n=== ${pkg}: RESOLVE FAILED — ${e instanceof Error ? e.message : e}`);
       continue;

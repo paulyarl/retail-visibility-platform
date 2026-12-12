@@ -1,0 +1,461 @@
+/**
+ * TemplateRegistryService — the platform-native lifecycle engine
+ * (TENANT_PACKAGE_TEMPLATE_PLATFORM_REGISTRY_SPEC). The DB registry is
+ * authoritative for serving; version rows are immutable once approved;
+ * 'current' is a per-env pointer row, never a version flag.
+ *
+ * State machine: draft → in_review → approved → (serving pointer)
+ *                draft ⇄ rejected→draft; approved → superseded | retired
+ * SOP controls: four-eyes approve (creator ≠ approver), validation gates
+ * at submit + approve, every transition audited by the route layer.
+ *
+ * Tables are raw-SQL (not in schema.prisma — ledger convention).
+ */
+import * as crypto from 'crypto';
+import { customAlphabet } from 'nanoid';
+import { prisma } from '../prisma';
+import { TenantPackageTemplateService } from './TenantPackageTemplateService';
+import { TemplateValidationService, canonicalHash } from './TemplateValidationService';
+
+const nanoid = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 12);
+
+export interface RegistryRow {
+  id: string;
+  package_key: string;
+  category: string;
+  version: number;
+  status: string;
+  sha256: string;
+  created_by: string | null;
+  source: string;
+  source_tenant: string | null;
+  submitted_by: string | null;
+  submitted_at: string | null;
+  approved_by: string | null;
+  approved_at: string | null;
+  rejection_note: string | null;
+  created_at: string;
+  is_current: boolean;
+}
+
+function versionId(packageKey: string, category: string, version: number): string {
+  return `tptv_${packageKey}${category ? `_${category}` : ''}_v${version}`;
+}
+
+export class TemplateRegistryService {
+  // ── reads ───────────────────────────────────────────────────────────
+  static async listRegistry(): Promise<RegistryRow[]> {
+    return prisma.$queryRawUnsafe<RegistryRow[]>(
+      `SELECT v.id, v.package_key, v.category, v.version, v.status, v.sha256,
+              v.created_by, v.source, v.source_tenant, v.submitted_by,
+              v.submitted_at, v.approved_by, v.approved_at, v.rejection_note,
+              v.created_at,
+              (c.version_id = v.id) AS is_current
+         FROM tenant_package_template_versions v
+         LEFT JOIN tenant_package_template_current c
+           ON c.package_key = v.package_key AND c.category = v.category
+        ORDER BY v.package_key, v.category, v.version DESC`,
+    );
+  }
+
+  static async getVersion(id: string): Promise<(RegistryRow & { content: unknown }) | null> {
+    const rows = await prisma.$queryRawUnsafe<(RegistryRow & { content: unknown })[]>(
+      `SELECT v.*, (c.version_id = v.id) AS is_current
+         FROM tenant_package_template_versions v
+         LEFT JOIN tenant_package_template_current c
+           ON c.package_key = v.package_key AND c.category = v.category
+        WHERE v.id = $1 LIMIT 1`,
+      id,
+    );
+    return rows[0] ?? null;
+  }
+
+  /** Structured diff between two version contents (review + rollback preview). */
+  static diffContents(a: unknown, b: unknown): Record<string, unknown> {
+    const A = (a ?? {}) as Record<string, any>;
+    const B = (b ?? {}) as Record<string, any>;
+    const diff: Record<string, unknown> = {};
+    for (const section of ['tier', 'capabilities', 'settings', 'sample_catalog']) {
+      const sa = JSON.stringify(A[section] ?? null);
+      const sb = JSON.stringify(B[section] ?? null);
+      if (sa !== sb) {
+        diff[section] = { from: A[section] ?? null, to: B[section] ?? null };
+      }
+    }
+    return diff;
+  }
+
+  /** DB current vs bundled manifest pins — the drift card (§10). */
+  static async driftReport(): Promise<Record<string, unknown>[]> {
+    const rows = await prisma.$queryRawUnsafe<
+      { package_key: string; category: string; version: number; sha256: string }[]
+    >(
+      `SELECT v.package_key, v.category, v.version, v.sha256
+         FROM tenant_package_template_current c
+         JOIN tenant_package_template_versions v ON v.id = c.version_id`,
+    );
+    const manifest = TenantPackageTemplateService.manifestPins();
+    return rows.map((r) => {
+      const key = r.category ? `${r.package_key}.${r.category}` : r.package_key;
+      const repo = manifest[key]?.[String(r.version)] ?? null;
+      return {
+        package_key: r.package_key,
+        category: r.category,
+        version: r.version,
+        db_sha256: r.sha256,
+        repo_pin: repo,
+        in_sync: repo === r.sha256,
+      };
+    });
+  }
+
+  // ── draft lifecycle ─────────────────────────────────────────────────
+  /** Next free version for a slot: max(DB versions, manifest versions) + 1. */
+  static async nextVersion(packageKey: string, category = ''): Promise<number> {
+    const rows = await prisma.$queryRawUnsafe<{ v: number }[]>(
+      `SELECT max(version)::int AS v FROM tenant_package_template_versions
+        WHERE package_key = $1 AND category = $2`,
+      packageKey, category,
+    );
+    const dbMax = rows[0]?.v ?? 0;
+    const manifestMax = TenantPackageTemplateService.describeDraftSlot(packageKey, category || null).version - 1;
+    return Math.max(dbMax, manifestMax) + 1;
+  }
+
+  static async createDraft(input: {
+    packageKey: string;
+    category?: string;
+    content: unknown;
+    actor: string;
+    source?: 'authored' | 'captured';
+    sourceTenant?: string;
+  }): Promise<RegistryRow> {
+    const category = input.category ?? '';
+    const version = await this.nextVersion(input.packageKey, category);
+    const content = JSON.parse(JSON.stringify(input.content));
+    content.meta = {
+      ...(content.meta ?? {}),
+      package_key: input.packageKey,
+      version,
+      status: 'draft',
+      approved_at: null,
+      approved_by: null,
+      sha256: null,
+      ...(category ? { category } : {}),
+    };
+    const id = versionId(input.packageKey, category, version);
+    // Unique-slot collision guard — (pkg, cat, version) is unique-indexed;
+    // a collision means a version was authored outside the registry.
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO tenant_package_templates (id, package_key) VALUES ($1, $2)
+        ON CONFLICT (package_key) DO NOTHING`,
+      `tpt_${input.packageKey}`, input.packageKey,
+    );
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO tenant_package_template_versions
+         (id, template_id, package_key, category, version, status, content, sha256,
+          created_by, source, source_tenant)
+       VALUES ($1, $2, $3, $4, $5, 'draft', $6::jsonb, 'pending', $7, $8, $9)`,
+      id, `tpt_${input.packageKey}`, input.packageKey, category, version,
+      JSON.stringify(content), input.actor, input.source ?? 'authored', input.sourceTenant ?? null,
+    );
+    return (await this.getVersion(id))!;
+  }
+
+  static async updateDraft(id: string, content: unknown, actor: string): Promise<RegistryRow> {
+    const row = await this.getVersion(id);
+    if (!row) throw new Error('version_not_found');
+    if (row.status !== 'draft') throw new Error('not_editable — only drafts may be edited');
+    const next = JSON.parse(JSON.stringify(content));
+    next.meta = { ...(next.meta ?? {}), package_key: row.package_key, version: row.version, status: 'draft' };
+    if (row.category) next.meta.category = row.category;
+    await prisma.$executeRawUnsafe(
+      `UPDATE tenant_package_template_versions SET content = $2::jsonb WHERE id = $1`,
+      id, JSON.stringify(next),
+    );
+    return (await this.getVersion(id))!;
+  }
+
+  static async submit(id: string, actor: string): Promise<RegistryRow> {
+    const row = await this.getVersion(id);
+    if (!row) throw new Error('version_not_found');
+    if (row.status !== 'draft') throw new Error(`cannot submit from status '${row.status}'`);
+    const result = await TemplateValidationService.validate(row.content, { category: row.category || null });
+    if (result.errors.length) {
+      const err = new Error('validation_failed') as Error & { validation: unknown };
+      err.validation = result;
+      throw err;
+    }
+    await prisma.$executeRawUnsafe(
+      `UPDATE tenant_package_template_versions
+          SET status = 'in_review', submitted_by = $2, submitted_at = now(), rejection_note = NULL
+        WHERE id = $1`,
+      id, actor,
+    );
+    return (await this.getVersion(id))!;
+  }
+
+  /** Re-validate without transition — the "check this draft" button. */
+  static async validateDraft(id: string) {
+    const row = await this.getVersion(id);
+    if (!row) throw new Error('version_not_found');
+    return TemplateValidationService.validate(row.content, { category: row.category || null });
+  }
+
+  static async approve(id: string, actor: string): Promise<RegistryRow> {
+    const row = await this.getVersion(id);
+    if (!row) throw new Error('version_not_found');
+    if (row.status !== 'in_review') throw new Error(`cannot approve from status '${row.status}'`);
+    // Four-eyes (§3): the author cannot approve their own draft.
+    if (row.created_by && row.created_by === actor) {
+      throw new Error('four_eyes — approver must differ from author');
+    }
+    const result = await TemplateValidationService.validate(row.content, { category: row.category || null });
+    if (result.errors.length) {
+      const err = new Error('validation_failed') as Error & { validation: unknown };
+      err.validation = result;
+      throw err;
+    }
+    const content = JSON.parse(JSON.stringify(row.content));
+    content.meta = {
+      ...(content.meta ?? {}),
+      status: 'approved',
+      approved_at: new Date().toISOString(),
+      approved_by: actor,
+      sha256: null, // stamped below after hashing the canonical content
+    };
+    const hash = canonicalHash(content);
+    content.meta.sha256 = hash;
+    await prisma.$transaction(async (tx) => {
+      // Exactly one approved per (pkg, cat) — supersede the incumbent.
+      await tx.$executeRawUnsafe(
+        `UPDATE tenant_package_template_versions SET status = 'superseded'
+          WHERE package_key = $1 AND category = $2 AND status = 'approved' AND id <> $3`,
+        row.package_key, row.category, id,
+      );
+      await tx.$executeRawUnsafe(
+        `UPDATE tenant_package_template_versions
+            SET status = 'approved', content = $2::jsonb, sha256 = $3, approved_at = now(), approved_by = $4
+          WHERE id = $1`,
+        id, JSON.stringify(content), hash, actor,
+      );
+    });
+    return (await this.getVersion(id))!;
+  }
+
+  static async reject(id: string, actor: string, note: string): Promise<RegistryRow> {
+    const row = await this.getVersion(id);
+    if (!row) throw new Error('version_not_found');
+    if (row.status !== 'in_review') throw new Error(`cannot reject from status '${row.status}'`);
+    if (!note?.trim()) throw new Error('rejection_note required');
+    await prisma.$executeRawUnsafe(
+      `UPDATE tenant_package_template_versions
+          SET status = 'draft', rejection_note = $2 WHERE id = $1`,
+      id, note.trim(),
+    );
+    return (await this.getVersion(id))!;
+  }
+
+  static async discardDraft(id: string): Promise<void> {
+    const row = await this.getVersion(id);
+    if (!row) throw new Error('version_not_found');
+    if (row.status !== 'draft') throw new Error('only drafts may be discarded');
+    await prisma.$executeRawUnsafe(`DELETE FROM tenant_package_template_versions WHERE id = $1`, id);
+  }
+
+  // ── serving pointer ─────────────────────────────────────────────────
+  private static async setPointerIn(
+    tx: { $executeRawUnsafe: (q: string, ...p: unknown[]) => Promise<unknown> },
+    packageKey: string, category: string, vid: string, actor: string, action: string, reason: string | null,
+  ) {
+    await tx.$executeRawUnsafe(
+      `INSERT INTO tenant_package_template_current (package_key, category, version_id, set_by, reason)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (package_key, category)
+       DO UPDATE SET version_id = $3, set_by = $4, set_at = now(), reason = $5`,
+      packageKey, category, vid, actor, reason,
+    );
+    await tx.$executeRawUnsafe(
+      `INSERT INTO tenant_package_template_current_history
+         (id, package_key, category, version_id, set_by, reason, action)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      `tptrh-${nanoid()}`, packageKey, category, vid, actor, reason, action,
+    );
+  }
+
+  private static async setPointer(
+    packageKey: string, category: string, vid: string, actor: string, action: string, reason: string | null,
+  ) {
+    await prisma.$transaction(async (tx) => {
+      await this.setPointerIn(tx, packageKey, category, vid, actor, action, reason);
+    });
+  }
+
+  static async publish(id: string, actor: string): Promise<RegistryRow> {
+    const row = await this.getVersion(id);
+    if (!row) throw new Error('version_not_found');
+    if (row.status !== 'approved') throw new Error('only approved versions publish');
+    await this.setPointer(row.package_key, row.category, id, actor, 'publish', 'publish');
+    return (await this.getVersion(id))!;
+  }
+
+  static async rollback(
+    packageKey: string, category: string, actor: string, reason: string, toVersionId?: string,
+  ): Promise<RegistryRow> {
+    if (!reason?.trim()) throw new Error('rollback reason required');
+    let targetId = toVersionId;
+    if (!targetId) {
+      // Pointer history's previous entry for this slot — the previously
+      // served version is 'superseded' by then (approve() demotes it), so
+      // eligible targets are approved|superseded, newest first.
+      const prev = await prisma.$queryRawUnsafe<{ version_id: string }[]>(
+        `SELECT h.version_id FROM tenant_package_template_current_history h
+          JOIN tenant_package_template_versions v ON v.id = h.version_id
+         WHERE h.package_key = $1 AND h.category = $2 AND v.status IN ('approved','superseded')
+           AND h.version_id <> (SELECT c.version_id FROM tenant_package_template_current c
+                                  WHERE c.package_key = $1 AND c.category = $2)
+         ORDER BY h.set_at DESC LIMIT 1`,
+        packageKey, category,
+      );
+      targetId = prev[0]?.version_id;
+      if (!targetId) {
+        // Fallback: latest non-current superseded version in the slot.
+        const alt = await prisma.$queryRawUnsafe<{ id: string }[]>(
+          `SELECT v.id FROM tenant_package_template_versions v
+             LEFT JOIN tenant_package_template_current c
+               ON c.package_key = v.package_key AND c.category = v.category
+            WHERE v.package_key = $1 AND v.category = $2 AND v.status = 'superseded'
+              AND (c.version_id IS NULL OR c.version_id <> v.id)
+            ORDER BY v.version DESC LIMIT 1`,
+          packageKey, category,
+        );
+        targetId = alt[0]?.id;
+      }
+    }
+    if (!targetId) throw new Error('no_prior_version — nothing to roll back to');
+    const target = await this.getVersion(targetId);
+    if (!target || !['approved', 'superseded'].includes(target.status)) {
+      throw new Error('rollback target must be an approved or superseded version');
+    }
+    // Atomic: demote the incumbent approved (one-approved index), restore
+    // the target to approved, then move the pointer — the invariant holds
+    // at every point inside the transaction.
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRawUnsafe(
+        `UPDATE tenant_package_template_versions SET status = 'superseded'
+          WHERE package_key = $1 AND category = $2 AND status = 'approved' AND id <> $3`,
+        packageKey, category, targetId,
+      );
+      if (target.status !== 'approved') {
+        await tx.$executeRawUnsafe(
+          `UPDATE tenant_package_template_versions SET status = 'approved' WHERE id = $1`,
+          targetId,
+        );
+      }
+      await this.setPointerIn(tx, packageKey, category, targetId, actor, 'rollback', `rollback:${reason.trim()}`);
+    });
+    return (await this.getVersion(targetId))!;
+  }
+
+  static async retire(id: string, actor: string): Promise<RegistryRow> {
+    const row = await this.getVersion(id);
+    if (!row) throw new Error('version_not_found');
+    if (!['approved', 'superseded'].includes(row.status)) {
+      throw new Error(`cannot retire from status '${row.status}'`);
+    }
+    if (row.is_current) throw new Error('cannot retire the serving version — publish or roll back first');
+    await prisma.$executeRawUnsafe(
+      `UPDATE tenant_package_template_versions SET status = 'retired' WHERE id = $1`, id,
+    );
+    return (await this.getVersion(id))!;
+  }
+
+  // ── capture → draft row ─────────────────────────────────────────────
+  static async captureToDraft(input: {
+    tenantId: string; packageKey: string; variant?: string; includeSamples?: boolean; actor: string;
+  }): Promise<RegistryRow> {
+    const draft = await TenantPackageTemplateService.captureAsDraft(input.tenantId, input.packageKey, {
+      includeSampleCatalog: input.includeSamples ?? true,
+    });
+    return this.createDraft({
+      packageKey: input.packageKey,
+      category: input.variant,
+      content: draft,
+      actor: input.actor,
+      source: 'captured',
+      sourceTenant: input.tenantId,
+    });
+  }
+
+  // ── cross-env bundle (§8) ───────────────────────────────────────────
+  private static bundleSecret(): string {
+    const secret = process.env.TEMPLATE_BUNDLE_SECRET;
+    if (!secret) throw new Error('TEMPLATE_BUNDLE_SECRET not configured');
+    return secret;
+  }
+
+  static async exportBundle(id: string): Promise<Record<string, unknown>> {
+    const row = await this.getVersion(id);
+    if (!row) throw new Error('version_not_found');
+    if (row.status !== 'approved') throw new Error('only approved versions export');
+    const payload = {
+      package_key: row.package_key,
+      category: row.category,
+      version: row.version,
+      content: row.content,
+      sha256: row.sha256,
+      exported_from: process.env.APP_ENV ?? 'unknown',
+      exported_at: new Date().toISOString(),
+    };
+    const canonical = JSON.stringify(payload, Object.keys(payload).sort());
+    const signature = crypto.createHmac('sha256', this.bundleSecret()).update(canonical).digest('hex');
+    return { ...payload, signature };
+  }
+
+  static async importBundle(bundle: Record<string, unknown>, actor: string): Promise<RegistryRow> {
+    const { signature, ...payload } = bundle as { signature?: string } & Record<string, unknown>;
+    if (!signature) throw new Error('bundle_signature_missing');
+    const canonical = JSON.stringify(payload, Object.keys(payload).sort());
+    const expected = crypto.createHmac('sha256', this.bundleSecret()).update(canonical).digest('hex');
+    if (signature !== expected) throw new Error('bundle_signature_invalid');
+    if (canonicalHash(payload.content) !== payload.sha256) {
+      throw new Error('bundle_hash_mismatch — content does not match its pinned sha256');
+    }
+    const packageKey = payload.package_key as string;
+    const category = (payload.category as string) ?? '';
+    const version = payload.version as number;
+
+    // Idempotent: same (pkg, cat, version) with same hash → already imported.
+    const existing = await prisma.$queryRawUnsafe<{ id: string; sha256: string }[]>(
+      `SELECT id, sha256 FROM tenant_package_template_versions
+        WHERE package_key = $1 AND category = $2 AND version = $3`,
+      packageKey, category, version,
+    );
+    if (existing.length) {
+      if (existing[0].sha256 !== payload.sha256) {
+        throw new Error('version_conflict — slot already holds a different version');
+      }
+      return (await this.getVersion(existing[0].id))!;
+    }
+
+    const id = versionId(packageKey, category, version);
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO tenant_package_templates (id, package_key) VALUES ($1, $2)
+        ON CONFLICT (package_key) DO NOTHING`,
+      `tpt_${packageKey}`, packageKey,
+    );
+    // Imported bundles land approved with the pin preserved — the target env
+    // never re-hashes or re-approves (§8).
+    const content = payload.content;
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO tenant_package_template_versions
+         (id, template_id, package_key, category, version, status, content, sha256,
+          created_by, source, approved_at, approved_by)
+       VALUES ($1, $2, $3, $4, $5, 'approved', $6::jsonb, $7, $8, 'imported', now(), $9)`,
+      id, `tpt_${packageKey}`, packageKey, category, version,
+      JSON.stringify(content), payload.sha256, actor, 'bundle-import',
+    );
+    const row = (await this.getVersion(id))!;
+    return row;
+  }
+}
