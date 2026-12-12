@@ -86,6 +86,27 @@ export interface TenantTemplateDetail {
   };
 }
 
+export interface CohortRow {
+  package_key: string;
+  source: string;
+  applications: number;
+  samples_inserted: number;
+  samples_remaining: number;
+  avg_hours_to_first_real: number | null;
+  median_hours_to_first_real: number | null;
+  tenants_with_real_item: number;
+}
+
+export interface AnalyticsResponse {
+  cohorts: CohortRow[];
+  baseline: {
+    tenants: number;
+    avg_hours_to_first_item: number | null;
+    median_hours_to_first_item: number | null;
+    tenants_with_real_item: number;
+  } | null;
+}
+
 export interface ApplyDiff {
   capabilities_added: string[];
   capabilities_skipped: { key: string; reason: string }[];
@@ -143,6 +164,16 @@ export class PackageTemplatesAdminService extends AdminApiSingleton {
       `/api/admin/package-templates/coverage${qs}`,
       {},
       `pkg-tpl-coverage-${tier ?? 'all'}`,
+      30 * 1000,
+    );
+    return response?.data ?? null;
+  }
+
+  async getAnalytics(): Promise<AnalyticsResponse | null> {
+    const response = await this.makeDefaultRequest<AnalyticsResponse>(
+      '/api/admin/package-templates/analytics',
+      {},
+      'pkg-tpl-analytics',
       30 * 1000,
     );
     return response?.data ?? null;

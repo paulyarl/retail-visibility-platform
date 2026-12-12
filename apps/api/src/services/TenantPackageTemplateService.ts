@@ -703,6 +703,66 @@ export class TenantPackageTemplateService {
     };
   }
 
+  /**
+   * Phase 3 cohort analytics (§7.3): does templated onboarding measurably
+   * accelerate time-to-first-real-product? Per package × source cohort:
+   * applications, samples inserted vs remaining, and median/avg hours from
+   * application to the tenant's first non-demo item. Baseline = the
+   * never-templated active population measured from tenant creation.
+   */
+  static async cohortAnalytics(): Promise<{
+    cohorts: Record<string, unknown>[];
+    baseline: Record<string, unknown> | null;
+  }> {
+    const cohorts = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
+      `SELECT
+         a.package_key,
+         a.source,
+         count(*)::int AS applications,
+         sum(coalesce((a.diff->>'sample_items_inserted')::int, 0))::int AS samples_inserted,
+         sum(rem.demo_remaining)::int AS samples_remaining,
+         round(avg(ttf.hours)::numeric, 1) AS avg_hours_to_first_real,
+         round(percentile_cont(0.5) WITHIN GROUP (ORDER BY ttf.hours)::numeric, 1) AS median_hours_to_first_real,
+         count(ttf.hours)::int AS tenants_with_real_item
+       FROM tenant_template_applications a
+       LEFT JOIN LATERAL (
+         SELECT EXTRACT(EPOCH FROM (min(i.created_at) - a.applied_at)) / 3600.0 AS hours
+           FROM inventory_items i
+          WHERE i.tenant_id = a.tenant_id
+            AND i.source <> 'TEMPLATE_DEMO'
+            AND i.created_at >= a.applied_at
+       ) ttf ON true
+       LEFT JOIN LATERAL (
+         SELECT count(*)::int AS demo_remaining
+           FROM inventory_items d
+          WHERE d.tenant_id = a.tenant_id AND d.source = 'TEMPLATE_DEMO'
+       ) rem ON true
+       GROUP BY a.package_key, a.source
+       ORDER BY a.package_key, a.source`,
+    );
+    const baselineRows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
+      `SELECT
+         count(*)::int AS tenants,
+         round(avg(ttf.hours)::numeric, 1) AS avg_hours_to_first_item,
+         round(percentile_cont(0.5) WITHIN GROUP (ORDER BY ttf.hours)::numeric, 1) AS median_hours_to_first_item,
+         count(ttf.hours)::int AS tenants_with_real_item
+       FROM tenants t
+       LEFT JOIN LATERAL (
+         SELECT EXTRACT(EPOCH FROM (min(i.created_at) - t.created_at)) / 3600.0 AS hours
+           FROM inventory_items i
+          WHERE i.tenant_id = t.id
+            AND i.source <> 'TEMPLATE_DEMO'
+            AND i.created_at >= t.created_at
+       ) ttf ON true
+       WHERE t.location_status = 'active'
+         AND NOT EXISTS (
+           SELECT 1 FROM tenant_template_applications a
+            WHERE a.tenant_id = t.id
+         )`,
+    );
+    return { cohorts, baseline: baselineRows[0] ?? null };
+  }
+
   /** Manifest view for the cockpit: every package + its current version + status. */
   static listPackages(): { packageKey: string; current: number; status: string }[] {
     const manifest = loadManifest();

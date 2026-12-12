@@ -6,6 +6,7 @@
  * GET  /api/admin/package-templates                       — fleet ledger (§7.1) + package list
  * GET  /api/admin/package-templates/coverage              — never-templated tenants (§7.2)
  * GET  /api/admin/package-templates/distribution          — version distribution (§7.4)
+ * GET  /api/admin/package-templates/analytics             — cohort acceleration (Phase 3)
  * GET  /api/admin/package-templates/tenants/:tenantId     — per-tenant history + sample status (§7.3)
  * POST /api/admin/package-templates/tenants/:tenantId/dry-run { package_key }
  * POST /api/admin/package-templates/tenants/:tenantId/apply   { package_key, skip_samples? }
@@ -85,6 +86,18 @@ router.get('/distribution', async (_req: Request, res: Response) => {
     });
   } catch (err) {
     logger.error('[Admin package-templates] distribution failed', undefined, {
+      error: err instanceof Error ? err.message : String(err),
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
+// ── Cohort analytics (Phase 3 — acceleration metrics) ─────────────────
+router.get('/analytics', async (_req: Request, res: Response) => {
+  try {
+    res.json(await TenantPackageTemplateService.cohortAnalytics());
+  } catch (err) {
+    logger.error('[Admin package-templates] analytics failed', undefined, {
       error: err instanceof Error ? err.message : String(err),
     });
     res.status(500).json({ error: 'internal_error' });

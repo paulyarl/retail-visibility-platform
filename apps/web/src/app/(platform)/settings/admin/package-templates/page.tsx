@@ -25,9 +25,10 @@ import {
   type CoverageRow,
   type DistributionRow,
   type ApplyResult,
+  type AnalyticsResponse,
 } from '@/services/PackageTemplatesAdminService';
 
-type Tab = 'ledger' | 'coverage' | 'distribution';
+type Tab = 'ledger' | 'coverage' | 'distribution' | 'analytics';
 
 const SOURCE_LABELS: Record<string, string> = {
   signup: 'Signup',
@@ -116,6 +117,7 @@ export default function PackageTemplatesPage() {
   const [coverageByTier, setCoverageByTier] = useState<{ subscription_tier: string; count: number }[]>([]);
   const [coverageTier, setCoverageTier] = useState('');
   const [distribution, setDistribution] = useState<DistributionRow[]>([]);
+  const [analytics, setAnalytics] = useState<AnalyticsResponse | null>(null);
   const [filterPackage, setFilterPackage] = useState('');
   const [filterSource, setFilterSource] = useState('');
 
@@ -133,13 +135,14 @@ export default function PackageTemplatesPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [ledgerRes, coverageRes, distRes] = await Promise.all([
+      const [ledgerRes, coverageRes, distRes, analyticsRes] = await Promise.all([
         packageTemplatesAdminService.getLedger({
           package: filterPackage || undefined,
           source: filterSource || undefined,
         }),
         packageTemplatesAdminService.getCoverage(coverageTier || undefined),
         packageTemplatesAdminService.getDistribution(),
+        packageTemplatesAdminService.getAnalytics(),
       ]);
       if (ledgerRes) {
         setLedger(ledgerRes.ledger);
@@ -152,6 +155,7 @@ export default function PackageTemplatesPage() {
         setCoverageByTier(coverageRes.byTier);
       }
       if (distRes) setDistribution(distRes.distribution);
+      if (analyticsRes) setAnalytics(analyticsRes);
     } catch (err) {
       clientLogger.error('Failed to load package templates cockpit:', { detail: err });
       notifications.show({ color: 'red', message: 'Failed to load package templates data' });
@@ -212,7 +216,7 @@ export default function PackageTemplatesPage() {
       />
 
       <div className="flex gap-2 border-b border-neutral-200">
-        {(['ledger', 'coverage', 'distribution'] as Tab[]).map((t) => (
+        {(['ledger', 'coverage', 'distribution', 'analytics'] as Tab[]).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -220,7 +224,7 @@ export default function PackageTemplatesPage() {
               tab === t ? 'border-blue-600 text-blue-700' : 'border-transparent text-neutral-500 hover:text-neutral-800'
             }`}
           >
-            {t === 'ledger' ? 'Fleet ledger' : t === 'coverage' ? 'Coverage (untemplated)' : 'Version distribution'}
+            {t === 'ledger' ? 'Fleet ledger' : t === 'coverage' ? 'Coverage (untemplated)' : t === 'distribution' ? 'Version distribution' : 'Analytics'}
           </button>
         ))}
       </div>
@@ -386,6 +390,93 @@ export default function PackageTemplatesPage() {
             </table>
           </CardContent>
         </Card>
+      )}
+
+      {tab === 'analytics' && (
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Applied-template cohorts</CardTitle>
+              <CardDescription>
+                Time-to-first-real-product per package × source — the acceleration metric (§7.3).
+                Hours measured from application to the tenant&apos;s first non-demo item.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-neutral-500 border-b">
+                    <th className="py-2 pr-4">Package</th>
+                    <th className="py-2 pr-4">Source</th>
+                    <th className="py-2 pr-4">Tenants</th>
+                    <th className="py-2 pr-4">First real item (median h)</th>
+                    <th className="py-2 pr-4">First real item (avg h)</th>
+                    <th className="py-2 pr-4">Activated</th>
+                    <th className="py-2 pr-4">Samples replaced</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(analytics?.cohorts ?? []).map((row) => {
+                    const replaced = row.samples_inserted - row.samples_remaining;
+                    const rate = row.samples_inserted > 0
+                      ? Math.round((replaced / row.samples_inserted) * 100)
+                      : null;
+                    return (
+                      <tr key={`${row.package_key}-${row.source}`} className="border-b border-neutral-100">
+                        <td className="py-2 pr-4 font-mono">{row.package_key}</td>
+                        <td className="py-2 pr-4">{SOURCE_LABELS[row.source] ?? row.source}</td>
+                        <td className="py-2 pr-4 font-mono">{row.applications}</td>
+                        <td className="py-2 pr-4 font-mono">{row.median_hours_to_first_real ?? '—'}</td>
+                        <td className="py-2 pr-4 font-mono">{row.avg_hours_to_first_real ?? '—'}</td>
+                        <td className="py-2 pr-4 font-mono">{row.tenants_with_real_item}/{row.applications}</td>
+                        <td className="py-2 pr-4 font-mono">
+                          {rate === null ? '—' : `${replaced}/${row.samples_inserted} (${rate}%)`}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {(analytics?.cohorts ?? []).length === 0 && !loading && (
+                    <tr><td colSpan={7} className="py-6 text-center text-neutral-400">No applications recorded yet</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </CardContent>
+          </Card>
+
+          {analytics?.baseline && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Baseline — never-templated tenants</CardTitle>
+                <CardDescription>
+                  The comparison population (§7.2): hours from tenant creation to first real item.
+                  Templated cohorts accelerating past this line is the metric working.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                  <div>
+                    <div className="text-neutral-500">Tenants</div>
+                    <div className="font-mono text-lg">{analytics.baseline.tenants}</div>
+                  </div>
+                  <div>
+                    <div className="text-neutral-500">Median hours</div>
+                    <div className="font-mono text-lg">{analytics.baseline.median_hours_to_first_item ?? '—'}</div>
+                  </div>
+                  <div>
+                    <div className="text-neutral-500">Avg hours</div>
+                    <div className="font-mono text-lg">{analytics.baseline.avg_hours_to_first_item ?? '—'}</div>
+                  </div>
+                  <div>
+                    <div className="text-neutral-500">With a real item</div>
+                    <div className="font-mono text-lg">
+                      {analytics.baseline.tenants_with_real_item}/{analytics.baseline.tenants}
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
       )}
 
       <Modal
