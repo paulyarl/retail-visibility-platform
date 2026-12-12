@@ -233,6 +233,8 @@ POST   /registry/:id/retire               — approved → retired (non-current 
 GET    /registry/export?package_key=&version=  — signed export bundle (§8)
 POST   /registry/import                   — import signed bundle (§8; hash must match payload)
 GET    /registry/drift                    — DB-current vs bundled-manifest comparison (§10)
+GET    /tenant-categories?tenant_id=      — a tenant's live category shelves (§16.1); capture-modal lookup
+POST   /capture  { …, fan_out: true }     — one draft per category shelf (§16.3) instead of a single variant
 ```
 
 All writes audit. Reads are `requirePlatformUser`; transitions are `requirePlatformAdmin` with the four-eyes check inside `approve` (`row.created_by !== actor`, gated by the §15 platform switch).
@@ -277,7 +279,7 @@ Either way the contract-test layer never weakens: it pins the *shape and baselin
 
 Row click → version detail modal: content viewer (structured sections, not raw JSON), **diff vs currently-serving**, provenance (author/captured-from-tenant/submitter), validation status, and the role-appropriate action buttons (Submit / Approve / Reject / Publish / Rollback / Retire). Approve and Publish render the sha256 + the diff in the confirm step — the operator signs off on what they're pinning, matching today's "review the artifact" SOP.
 
-Capture flow stays where it is (coverage-row modal + header button) but writes a draft **row** instead of emitting JSON — the result view becomes the draft's registry detail, not a file handoff.
+Capture flow stays where it is (coverage-row modal + header button) but writes a draft **row** instead of emitting JSON — the result view becomes the draft's registry detail, not a file handoff. As built, the modal is a tier → tenant → category narrowing (§16.2) and the matrix carries row checkboxes + an "Advance" bulk pipeline (§16.4).
 
 ---
 
@@ -389,3 +391,38 @@ Nothing in the operator path. The surviving scripts turn into developer tooling 
 **Approve→supersede / rollback interplay (design fix from implementation).** Approving a v2 supersedes the incumbent approved v1 — but the pointer is served *regardless of the pointed row's status*, so the still-serving v1 keeps resolving until publish moves the pointer (no serving gap, no premature resolution of the not-yet-published v2). Rollback re-approves its target **inside the same transaction** as the pointer move: exactly one approved per `(package_key, category)` is preserved, and a rollback target always exists to point at.
 
 **Other invariant guards (server-enforced):** versions immutable once `in_review`; validation re-runs at approve (a draft can sit in review while the tier contract moves); `retire`/`discard` refuse the serving row; `serving` is a pointer table (`tenant_package_template_current`), never a status on the version row.
+
+---
+
+## 16. Post-implementation deltas (as built, after §15)
+
+### 16.1 Tenant category shelves — resolution contract
+
+A tenant's §7.3 slot vocabulary is resolved by `TenantPackageTemplateService.tenantCategories(tenantId)` and carried on every coverage row as `primary_category` / `secondary_categories`:
+
+- **Primary** — `COALESCE(directory_settings_list.primary_category, directory_presence_seeds.category)`. Seeds carry `category` directly; real tenants carry `primary_category` on their settings row.
+- **Secondaries** — union (deduped, sorted) of **three** sources: `dsl.secondary_categories` ∪ `mkt_prospect_queue.business_snapshot.secondary_categories` (scan-suggested labels, linked `q.seed_id = dps.id`) ∪ `directory_listings_list.secondary_categories`. The **stub listing is the richest source** for seeds — it's what the seed card renders and what the public listing page serves as live category links (measured 8 vs 1 on the Saraga seed). A COALESCE chain would have hidden it; unioning is deliberate so no source shadows another.
+
+`GET /tenant-categories?tenant_id=` exposes the resolver — the capture modal calls it on selection for tenants outside the coverage list (e.g. already-templated enterprise tenants), so every selectable tenant suggests its real shelves.
+
+### 16.2 Capture modal — tier → tenant → category
+
+- **Tier Select** narrows the tenant list to that tier and prefills the package via `suggestedPackage(tier)` — the same `TIER_TO_PACKAGE` map the coverage dry-run uses. Overridable: cross-tier captures are legitimate.
+- **Variant field starts empty** — the tenant's primary renders as ghost-text `placeholder`, not a value. `Autocomplete` filters options by typed text, so a prefilled value collapses the suggestion list to itself; empty-start keeps click-in → full list → pick. An × button clears typed values back to the full list.
+- **Suggestion order**: tenant's own categories (primary first, then secondaries) → the package's manifest variant keys + registry categories in use → the global vocabulary (all manifest variants ∪ all registry categories) — non-tenant sources sorted alphabetically. Free text still creates a new slot.
+
+### 16.3 Fan-out capture
+
+`POST /capture { fan_out: true }` → `TemplateRegistryService.captureFanOut`: the tenant's config is snapshotted **once** via `captureAsDraft`, then one `source='captured'` draft is written per slugified category — primary + every secondary each land as their own variant-slot draft. Slugs failing the `^[a-z][a-z0-9_]*$` slot format are skipped; a tenant with zero categories falls back to a single base-slot draft. Response `{ drafts, categories }`; the audit entry records `fanOut`, the category set, and all version ids. Motivation: when the reference is a *perfect* seed, each of its live public category shelves deserves its own template slot in one pass instead of N manual captures.
+
+### 16.4 Bulk lifecycle on the matrix
+
+Row checkboxes on the registry matrix (selectable: `draft`, `in_review`, `approved`; header select-all scopes to the filtered set). **Advance** applies the *next legal transition* per selected row — `draft→submit`, `in_review→approve`, `approved→publish` — so a same-source batch walks the lifecycle in three clicks while validation, four-eyes, and the one-serving-pointer invariant stay enforced per row server-side. Per-row failures are collected and reported; the rest advance. **Discard drafts** handles batch cleanup. Selection clears and the matrix reloads after each run.
+
+### 16.5 Capture sanitization (S3 conformance fix)
+
+`captureAsDraft` originally copied the donor's real `price`/`price_cents` (and CDN `image_url`) into `TEMPLATE_DEMO` samples — S3 correctly rejected every item (demo samples must be free; donor prices seeded into other tenants are a lie). Samples now capture with `price: 0, price_cents: 0` and **no** `image_url` — names/titles/`category_path` survive as the useful reference shape. Any draft captured before this fix carries the donor prices in its content and fails S3 at submit — discard and re-capture.
+
+### 16.6 Route-shadow fix (unrelated to templates but shipped in the same block)
+
+`GET /api/admin/presence-seeds/owner-invite-status` was registered *after* `GET /presence-seeds/:id` — Express routed it to the seed-detail handler, so the static endpoint was unreachable (the owner-invite modal silently failed). Moved above the param route; caught by CI `route-lint`, not by runtime.
