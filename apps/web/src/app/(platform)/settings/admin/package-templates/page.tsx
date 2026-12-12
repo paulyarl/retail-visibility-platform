@@ -206,13 +206,18 @@ export default function PackageTemplatesPage() {
       .map(categorySlug))];
   };
   // The platform's whole category vocabulary — every manifest variant +
-  // every category used in the registry. Fallback suggestions so the field
-  // always offers real options even when the tenant has no categories and
-  // the package has no slots yet.
+  // every category used in the registry + every real tenant shelf
+  // (coverage/lookup display names, slugified). Fallback suggestions so
+  // the field always offers real options even when the tenant has no
+  // categories and the package has no slots yet.
   const allCategoryOptions = (): string[] => [
     ...new Set([
       ...packages.flatMap((p) => p.variants ?? []),
       ...registry.map((r) => r.category).filter((c): c is string => !!c),
+      ...Object.values(tenantCategories.current)
+        .flatMap((t) => [t.primary, ...(t.secondaries ?? [])])
+        .filter((c): c is string => !!c)
+        .map(categorySlug),
     ]),
   ];
   const tenantsLoaded = useRef(false);
@@ -1484,7 +1489,7 @@ export default function PackageTemplatesPage() {
               </Select>
               <Autocomplete
                 label="Variant (optional)"
-                description="§7.3 category — known slots suggested; a new name creates a new slot"
+                description="§7.3 category — all platform categories suggested (slots, registry, tenant shelves); a new name creates a new slot"
                 value={newDraft.category}
                 onChange={(v) => setNewDraft({ ...newDraft, category: v.trim() })}
                 limit={30}
