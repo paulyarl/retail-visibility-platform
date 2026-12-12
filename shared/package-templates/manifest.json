@@ -5,13 +5,13 @@
     "get_found": {
       "current": 1,
       "versions": {
-        "1": "PENDING"
+        "1": "sha256:523f3b2b0684a9ad746223fcde55ff9c19a2abb67725e9649a3c8cf4da601cbc"
       }
     },
     "get_established": {
       "current": 1,
       "versions": {
-        "1": "PENDING"
+        "1": "sha256:fece82b8256147e5a7d3f53d25f8f41a5b19646b87f5f61794c1f229614213d8"
       }
     },
     "get_nearby": {
@@ -23,19 +23,19 @@
     "get_seen": {
       "current": 1,
       "versions": {
-        "1": "PENDING"
+        "1": "sha256:9433002b0f8b54877433c2a8dfc5f9ec8e3fa898988de64603011fff3ef2f68f"
       }
     },
     "get_sales": {
       "current": 1,
       "versions": {
-        "1": "PENDING"
+        "1": "sha256:b1f1099d4d6250cc830062ad3cb6a90d1655b7dddfc2595a5033cfb318079474"
       }
     },
     "get_scale": {
       "current": 1,
       "versions": {
-        "1": "PENDING"
+        "1": "sha256:55d9430d28459759bd3f4953b2bfbc27e405e6248f64c885d26d0c2e76c4f0a3"
       }
     }
   }

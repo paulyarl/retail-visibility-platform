@@ -2,11 +2,11 @@
   "meta": {
     "package_key": "get_sales",
     "version": 1,
-    "status": "draft",
-    "approved_at": null,
-    "approved_by": null,
-    "sha256": null,
-    "notes": "v1 draft \u2014 Get Sales (omnichannel, $149). Commerce-enabled: full-payment + pickup/delivery + coupons/chatbot picks materialized via module_config. Grants strictly additive: directory promotion to featured. (S9 pass: editorial/immersive layouts marketed on this rung resolve through tier inheritance \u2014 ecommerce lineage \u2014 no grant needed; checkout/QR/social covered by the bag.)"
+    "status": "approved",
+    "approved_at": "2026-12-12T09:27:57.838Z",
+    "approved_by": "pauly",
+    "sha256": "sha256:b1f1099d4d6250cc830062ad3cb6a90d1655b7dddfc2595a5033cfb318079474",
+    "notes": "v1 draft — Get Sales (omnichannel, $149). Commerce-enabled: full-payment + pickup/delivery + coupons/chatbot picks materialized via module_config. Grants strictly additive: directory promotion to featured. (S9 pass: editorial/immersive layouts marketed on this rung resolve through tier inheritance — ecommerce lineage — no grant needed; checkout/QR/social covered by the bag.)"
   },
   "tier": {
     "tier_key": "omnichannel",
@@ -56,7 +56,7 @@
           "gifts",
           "baskets"
         ],
-        "description": "Curated local goods in one basket \u2014 the promo candidate.",
+        "description": "Curated local goods in one basket — the promo candidate.",
         "image_url": "/images/template/gift-basket.png",
         "stock": 0,
         "track_inventory": false,
@@ -136,7 +136,7 @@
           "grocery",
           "breakfast"
         ],
-        "description": "House-mixed granola \u2014 shows breakfast-aisle breadth.",
+        "description": "House-mixed granola — shows breakfast-aisle breadth.",
         "image_url": "/images/template/granola.png",
         "stock": 0,
         "track_inventory": false,
@@ -160,8 +160,8 @@
         "brand": "Sample"
       },
       {
-        "name": "Seasonal Candle \u2014 Cedar",
-        "title": "Seasonal Candle \u2014 Cedar",
+        "name": "Seasonal Candle — Cedar",
+        "title": "Seasonal Candle — Cedar",
         "price": 0,
         "price_cents": 0,
         "category_path": [
@@ -232,7 +232,7 @@
           "toys",
           "puzzles"
         ],
-        "description": "Durable wooden puzzle \u2014 shows toys category coverage.",
+        "description": "Durable wooden puzzle — shows toys category coverage.",
         "image_url": "/images/template/puzzle.png",
         "stock": 0,
         "track_inventory": false,
@@ -264,7 +264,7 @@
           "personal-care",
           "skincare"
         ],
-        "description": "Beeswax + shea \u2014 small-ticket add-on demo.",
+        "description": "Beeswax + shea — small-ticket add-on demo.",
         "image_url": "/images/template/lip-balm.png",
         "stock": 0,
         "track_inventory": false,

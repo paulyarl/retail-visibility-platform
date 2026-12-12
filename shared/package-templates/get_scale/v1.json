@@ -2,11 +2,11 @@
   "meta": {
     "package_key": "get_scale",
     "version": 1,
-    "status": "draft",
-    "approved_at": null,
-    "approved_by": null,
-    "sha256": null,
-    "notes": "v1 draft \u2014 Get Scale (professional, $199). Professional's bag is all _flexible sentinels, so the template materializes the optimal concrete picks: social posting (meta/instagram/scheduler), interactive maps, shipping fulfillment, targeted coupons, custom-theme + after-hours chatbot, staff-pick/bestseller featured, premium directory promotion, custom domain (storefront_domains_flexible \u2192 custom_domain), GBP review management + AI responses (gbp_management_flexible \u2192 directory_reviews + ai_response). (S9 pass: layouts already resolve via tier inheritance; domain + GBP review mgmt were the marketed-\\yes\\ gaps.)"
+    "status": "approved",
+    "approved_at": "2026-12-12T09:27:57.838Z",
+    "approved_by": "pauly",
+    "sha256": "sha256:55d9430d28459759bd3f4953b2bfbc27e405e6248f64c885d26d0c2e76c4f0a3",
+    "notes": "v1 draft — Get Scale (professional, $199). Professional's bag is all _flexible sentinels, so the template materializes the optimal concrete picks: social posting (meta/instagram/scheduler), interactive maps, shipping fulfillment, targeted coupons, custom-theme + after-hours chatbot, staff-pick/bestseller featured, premium directory promotion, custom domain (storefront_domains_flexible → custom_domain), GBP review management + AI responses (gbp_management_flexible → directory_reviews + ai_response). (S9 pass: layouts already resolve via tier inheritance; domain + GBP review mgmt were the marketed-\\yes\\ gaps.)"
   },
   "tier": {
     "tier_key": "professional",
@@ -224,8 +224,8 @@
         "brand": "Sample"
       },
       {
-        "name": "Seasonal Candle \u2014 Cedar",
-        "title": "Seasonal Candle \u2014 Cedar",
+        "name": "Seasonal Candle — Cedar",
+        "title": "Seasonal Candle — Cedar",
         "price": 0,
         "price_cents": 0,
         "category_path": [
@@ -264,7 +264,7 @@
           "home",
           "textiles"
         ],
-        "description": "Woven wool throw \u2014 a higher-ticket demo line.",
+        "description": "Woven wool throw — a higher-ticket demo line.",
         "image_url": "/images/template/blanket.png",
         "stock": 0,
         "track_inventory": false,
