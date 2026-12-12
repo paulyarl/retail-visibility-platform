@@ -220,6 +220,51 @@ export class TenantPackageTemplateService {
       }
     }
 
+    // 1b. Module picks — spec §2: "a selection grants the chosen key via
+    // tfp and records the pick in settings; it does NOT veto siblings".
+    // Tier-bag keys are defaults, not choices — a module counts as
+    // tenant-customized only when the tenant holds a concrete
+    // (non-sentinel) purchase/template row in it.
+    const moduleConfig = template.capabilities?.module_config ?? {};
+    const addedSet = new Set(capabilities_added);
+    if (Object.keys(moduleConfig).length > 0) {
+      const purchaseKeys = new Set(
+        (
+          await prisma.tenant_feature_purchases.findMany({
+            where: { tenant_id: tenantId, status: 'active' },
+            select: { feature_key: true },
+          })
+        ).map((p) => p.feature_key),
+      );
+      const moduleMap = await this.moduleKeyMap();
+      for (const [mod, picksRaw] of Object.entries(moduleConfig)) {
+        const picks = Array.isArray(picksRaw) ? picksRaw : [picksRaw];
+        const moduleKeys = moduleMap.get(mod);
+        if (!moduleKeys) {
+          for (const key of picks) {
+            if (!addedSet.has(key)) {
+              capabilities_skipped.push({ key, reason: 'not_applicable' });
+            }
+          }
+          continue;
+        }
+        const tenantChose = [...purchaseKeys].some(
+          (k) => moduleKeys.has(k) && !/_flexible$|_disabled$/.test(k),
+        );
+        for (const key of picks) {
+          if (addedSet.has(key)) continue;
+          if (/_disabled$/.test(key)) {
+            capabilities_skipped.push({ key, reason: 'vetoed' });
+          } else if (tenantChose || enabledKeys.has(key)) {
+            capabilities_skipped.push({ key, reason: 'already_exists' });
+          } else {
+            capabilities_added.push(key);
+            addedSet.add(key);
+          }
+        }
+      }
+    }
+
     // 2. Settings — "<table>.<column>" fill-in (tenant-customized wins)
     const settings_written: Record<string, unknown> = {};
     const settings_skipped: ApplyDiff['settings_skipped'] = [];
@@ -279,6 +324,28 @@ export class TenantPackageTemplateService {
       sample_items_skipped,
       tier_changed,
     };
+  }
+
+  /** capability_type key → its feature keys (module → option keyspace). */
+  private static moduleKeyMapCache?: Map<string, Set<string>>;
+  private static async moduleKeyMap(): Promise<Map<string, Set<string>>> {
+    if (this.moduleKeyMapCache) return this.moduleKeyMapCache;
+    const links = await prisma.capability_features_list.findMany({
+      where: { is_active: true },
+      select: {
+        capability_type_list: { select: { key: true } },
+        features_list: { select: { key: true, is_active: true } },
+      },
+    });
+    const map = new Map<string, Set<string>>();
+    for (const l of links) {
+      const mod = l.capability_type_list?.key;
+      const key = l.features_list?.key;
+      if (!mod || !key || l.features_list?.is_active === false) continue;
+      (map.get(mod) ?? map.set(mod, new Set()).get(mod)!).add(key);
+    }
+    this.moduleKeyMapCache = map;
+    return map;
   }
 
   /** Read a "<table>.<column>" or "metadata.<key>" setting. */

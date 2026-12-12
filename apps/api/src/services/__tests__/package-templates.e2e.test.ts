@@ -265,4 +265,102 @@ describeIf('package-template E2E (R1/R2 — TEMPLATE_E2E gated)', () => {
       expect(draft.sample_catalog).toBeTruthy();
     });
   });
+
+  describe('S10 — claim-pipeline leg (golden round-trip)', () => {
+    it('rung selection at claim lands golden config on the claimed tenant', { timeout: 60_000 }, async () => {
+      // Replicates src/routes/tenant/trial-setup.ts verbatim: a claimed
+      // directory_presence tenant picks Get Nearby → tier flips to
+      // trial_discovery → post-commit autoApply fires. The upgrade route's
+      // paid path substitutes subscribe(), but the template motion is the
+      // same hook; this asserts the claim-time contract end-to-end.
+      const id = `tpl-e2e-c-${nanoid(6)}`;
+      await createTenant(id);
+      const template = TenantPackageTemplateService.resolveCurrent('get_nearby').template;
+      try {
+        const trialEndsAt = new Date(Date.now() + 14 * 24 * 3600 * 1000);
+        await prisma.tenants.update({
+          where: { id },
+          data: {
+            subscription_tier: 'trial_discovery',
+            subscription_status: 'trial',
+            trial_ends_at: trialEndsAt,
+            updated_at: new Date(),
+          },
+        });
+        await TenantPackageTemplateService.autoApply(
+          id, 'directory_presence', 'trial_discovery', 'rung_selection',
+        );
+
+        // Golden config resolved: every grant, setting, and sample the
+        // template declares is present on the claimed tenant.
+        const grants = await prisma.tenant_feature_purchases.findMany({
+          where: { tenant_id: id, source: 'template' },
+        });
+        const grantKeys = new Set(grants.map((g) => g.feature_key));
+        for (const key of template.capabilities?.grants ?? []) {
+          expect(grantKeys.has(key), `grant '${key}' missing post-claim`).toBe(true);
+        }
+        for (const [mod, picks] of Object.entries<string | string[]>(
+          template.capabilities?.module_config ?? {},
+        )) {
+          void mod;
+          for (const pick of [picks].flat()) {
+            expect(grantKeys.has(pick), `module pick '${pick}' missing`).toBe(true);
+          }
+        }
+
+        // Settings are "<table>.<column>" targets — verify each column
+        // holds the template's value post-apply.
+        for (const [key, value] of Object.entries(template.settings ?? {})) {
+          const dot = key.indexOf('.');
+          const table = key.slice(0, dot);
+          const column = key.slice(dot + 1);
+          if (table === 'metadata') {
+            const t = await prisma.tenants.findUnique({
+              where: { id },
+              select: { metadata: true },
+            });
+            expect(
+              (t?.metadata as Record<string, unknown>)?.[column],
+              `metadata.${column} missing`,
+            ).toEqual(value);
+          } else {
+            const rows = await prisma.$queryRawUnsafe<{ v: unknown }[]>(
+              `SELECT "${column}" AS v FROM ${table} WHERE tenant_id = $1`,
+              id,
+            );
+            const got = rows[0]?.v;
+            // Scalars are stored as-is; objects are stored JSON-encoded.
+            const expected =
+              typeof value === 'object' ? JSON.stringify(value) : value;
+            const normalized =
+              typeof got === 'object' && got !== null
+                ? JSON.stringify(got)
+                : got;
+            expect(normalized, `setting '${key}' missing or wrong`).toEqual(
+              expected,
+            );
+          }
+        }
+
+        const items = await prisma.inventory_items.findMany({
+          where: { tenant_id: id, source: 'TEMPLATE_DEMO' },
+        });
+        expect(items.length).toBe(template.sample_catalog?.items?.length ?? 0);
+
+        // Ledger attribution: rung selection, not subscription_activation.
+        const ledger = await prisma.$queryRawUnsafe<
+          { package_key: string; source: string }[]
+        >(
+          `SELECT package_key, source FROM tenant_template_applications WHERE tenant_id = $1`,
+          id,
+        );
+        expect(ledger).toHaveLength(1);
+        expect(ledger[0].source).toBe('rung_selection');
+        expect(await TenantPackageTemplateService.hasApplied(id, 'get_nearby')).toBe(true);
+      } finally {
+        await destroyTenant(id);
+      }
+    });
+  });
 });
