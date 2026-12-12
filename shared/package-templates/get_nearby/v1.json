@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "package_key": "get_nearby",
+    "version": 1,
+    "status": "draft",
+    "approved_at": null,
+    "approved_by": null,
+    "sha256": null,
+    "notes": "v1 proof vertical — Get Nearby (discovery). Conservative grant set: QuickStart AI keys demonstrate the additive-grant write path on a module already in discovery's bag; module_config records the optimal selections; settings land real tenant_*_settings columns; sample catalog fits the 75-SKU ceiling with >20% headroom."
+  },
+  "tier": {
+    "tier_key": "discovery",
+    "trial": true
+  },
+  "capabilities": {
+    "grants": [
+      "quickstart_ai_enabled",
+      "quickstart_ai_on",
+      "quickstart_wizard_ai"
+    ],
+    "module_config": {
+      "quickstart_options": ["quickstart_wizard_ai"],
+      "faq_options": ["faq_kb_auto_sync"]
+    }
+  },
+  "settings": {
+    "tenant_directory_entry_settings.directory_entry_layout": "classic",
+    "metadata.notification_defaults": {
+      "email": true,
+      "push": false
+    }
+  },
+  "sample_catalog": {
+    "source_stamp": "TEMPLATE_DEMO",
+    "items": [
+      {
+        "name": "Neighborhood Blend Coffee 12oz",
+        "title": "Neighborhood Blend Coffee 12oz",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["grocery", "coffee-tea"],
+        "description": "House-roasted medium blend — the kind of everyday staple nearby shoppers search for.",
+        "image_url": "/images/template/coffee-12oz.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Local Honey Jar 16oz",
+        "title": "Local Honey Jar 16oz",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["grocery", "pantry"],
+        "description": "Raw honey from nearby hives — a signature local product shoppers seek out.",
+        "image_url": "/images/template/honey-16oz.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Handmade Greeting Card",
+        "title": "Handmade Greeting Card",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["gifts", "cards"],
+        "description": "Locally printed card — shows how small goods render in the directory.",
+        "image_url": "/images/template/card.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Fresh Sourdough Loaf",
+        "title": "Fresh Sourdough Loaf",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["grocery", "bakery"],
+        "description": "Baked this morning — freshness signals are what nearby searchers respond to.",
+        "image_url": "/images/template/sourdough.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Seasonal Candle — Cedar",
+        "title": "Seasonal Candle — Cedar",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["home", "candles"],
+        "description": "Small-batch candle — demonstrates seasonal/gift catalog breadth.",
+        "image_url": "/images/template/candle.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Organic Dog Treats Bag",
+        "title": "Organic Dog Treats Bag",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["pets", "treats"],
+        "description": "Pet staples pull repeat local searches — a good demo of category coverage.",
+        "image_url": "/images/template/dog-treats.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Cold-Pressed Juice 12oz",
+        "title": "Cold-Pressed Juice 12oz",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["grocery", "beverages"],
+        "description": "Grab-and-go favorite — the classic nearby-search item.",
+        "image_url": "/images/template/juice.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Hand-Poured Soap Bar",
+        "title": "Hand-Poured Soap Bar",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["personal-care", "soap"],
+        "description": "Artisan body care — shows non-food categories render just as well.",
+        "image_url": "/images/template/soap.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      }
+    ]
+  }
+}

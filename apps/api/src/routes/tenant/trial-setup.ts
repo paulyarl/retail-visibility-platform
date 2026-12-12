@@ -300,6 +300,17 @@ router.post('/:tenantId/trial-setup', async (req: any, res: any) => {
       },
     });
 
+    // Path D (TENANT_PACKAGE_TEMPLATE_SPEC §3.4): trial start is the in-app
+    // trigger (D8 no-card → no Stripe invoice event). Fire-and-forget.
+    try {
+      const { TenantPackageTemplateService } = await import('../../services/TenantPackageTemplateService');
+      TenantPackageTemplateService.autoApply(
+        tenantId,
+        rawTenant?.subscription_tier ?? 'directory_presence',
+        validatedTier,
+      ).catch(() => {});
+    } catch { /* non-blocking by contract */ }
+
     // Calculate effective expiration for trial response
     const effectiveExpiration = updatedTenant.manual_subscription_control 
       ? {

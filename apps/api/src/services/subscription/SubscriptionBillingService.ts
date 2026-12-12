@@ -1033,6 +1033,13 @@ export class SubscriptionBillingService {
       metadata.stripeSubscriptionId = stripeSubscriptionId;
     }
 
+    // Path D (TENANT_PACKAGE_TEMPLATE_SPEC §3.4): capture the outgoing tier so
+    // the template hook can enforce the up-only direction guard.
+    const prior = await prisma.tenants.findUnique({
+      where: { id: tenantId },
+      select: { subscription_tier: true },
+    });
+
     await prisma.tenants.update({
       where: { id: tenantId },
       data: {
@@ -1044,6 +1051,15 @@ export class SubscriptionBillingService {
         ...(Object.keys(metadata).length > 0 && { metadata }),
       },
     });
+
+    // Path D: fire-and-forget package-template application (post-commit,
+    // non-blocking — billing correctness never depends on it).
+    const { TenantPackageTemplateService } = await import('../TenantPackageTemplateService');
+    TenantPackageTemplateService.autoApply(
+      tenantId,
+      prior?.subscription_tier ?? 'directory_presence',
+      tier,
+    ).catch(() => {});
   }
 
   /**

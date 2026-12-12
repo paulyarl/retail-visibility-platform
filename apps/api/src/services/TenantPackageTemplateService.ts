@@ -1,0 +1,614 @@
+/**
+ * TenantPackageTemplateService — TENANT_PACKAGE_TEMPLATE_SPEC
+ *
+ * Package templates: versioned, frozen, smoke-tested configuration bundles
+ * keyed to a published package (get_nearby / get_seen / …), applied to
+ * tenants with fill-in semantics. Sources of truth:
+ *   - artifacts: shared/package-templates/<pkg>/v<N>.json + manifest.json
+ *   - ledger:    tenant_template_applications (raw SQL — client regen after
+ *                migration 400 adds the Prisma models)
+ *   - grants:    tenant_feature_purchases rows with source='template'
+ *   - samples:   inventory_items rows with source='TEMPLATE_DEMO'
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import { prisma } from '../prisma';
+import { logger } from '../logger';
+import { generateItemId } from '../lib/id-generator';
+import { customAlphabet } from 'nanoid';
+
+// ---------------------------------------------------------------------------
+// Types (mirror the spec contracts)
+// ---------------------------------------------------------------------------
+
+export interface PackageTemplateItem {
+  name: string;
+  title?: string;
+  price: number;
+  price_cents: number;
+  category_path: string[];
+  description?: string;
+  image_url?: string;
+  stock: number;
+  track_inventory: boolean;
+  availability: string;
+  brand?: string;
+  sku?: string;
+}
+
+export interface PackageTemplate {
+  meta: {
+    package_key: string;
+    version: number;
+    status: 'draft' | 'approved' | 'superseded' | 'retired';
+    approved_at: string | null;
+    approved_by: string | null;
+    sha256: string | null;
+    notes?: string;
+  };
+  tier: { tier_key: string | null; trial: boolean };
+  capabilities: {
+    grants: string[];
+    module_config: Record<string, string | string[]>;
+  };
+  settings: Record<string, unknown>;
+  sample_catalog?: { source_stamp: string; items: PackageTemplateItem[] };
+}
+
+export interface TemplateResolution {
+  template: PackageTemplate;
+  version: number;
+  sha256: string;
+  packageKey: string;
+}
+
+export type TemplateApplySource =
+  | 'signup'
+  | 'claim'
+  | 'operator'
+  | 'subscription_activation'
+  | 'rung_selection';
+
+export interface ApplyOptions {
+  dryRun?: boolean;
+  source: TemplateApplySource;
+  appliedBy?: string;
+  skipSamples?: boolean;
+}
+
+export interface ApplyDiff {
+  capabilities_added: string[];
+  capabilities_skipped: { key: string; reason: 'already_exists' | 'vetoed' | 'not_applicable' }[];
+  settings_written: Record<string, unknown>;
+  settings_skipped: { key: string; reason: 'tenant_customized' | 'not_applicable' }[];
+  sample_items_inserted: number;
+  sample_items_inserted_categories: string[];
+  sample_items_skipped: { category_path: string[]; reason: 'real_items_exist' | 'opt_out' }[];
+  tier_changed: { from: string; to: string } | null;
+}
+
+export interface ApplyResult {
+  diff: ApplyDiff;
+  ledgerId?: string;
+  warnings: string[];
+}
+
+interface Manifest {
+  version: number;
+  packages: Record<string, { current: number; versions: Record<string, string> }>;
+}
+
+// ---------------------------------------------------------------------------
+// Artifact loading — build-time truth (§4.5: bundled, no runtime DB read)
+// ---------------------------------------------------------------------------
+
+const REPO_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
+const TEMPLATES_DIR = path.join(REPO_ROOT, 'shared', 'package-templates');
+const TIER_CONTRACT_PATH = path.join(REPO_ROOT, 'shared', 'tier-contract.json');
+
+let _manifest: Manifest | null = null;
+let _trialMap: Record<string, string> | null = null;
+
+function loadManifest(): Manifest {
+  if (!_manifest) {
+    _manifest = JSON.parse(fs.readFileSync(path.join(TEMPLATES_DIR, 'manifest.json'), 'utf-8'));
+  }
+  return _manifest as Manifest;
+}
+
+/** trial_<base> → base, from the fixture's canonical map (pseudo tiers aren't in tier_order) */
+function baseTier(tierKey: string): string {
+  if (!_trialMap) {
+    try {
+      const contract = JSON.parse(fs.readFileSync(TIER_CONTRACT_PATH, 'utf-8'));
+      _trialMap = contract?.trial_map?.canonical ?? {};
+    } catch {
+      _trialMap = {};
+    }
+  }
+  return _trialMap![tierKey] ?? tierKey;
+}
+
+const TIER_ORDER = [
+  'directory_presence', 'google_only', 'presence', 'starter', 'discovery',
+  'storefront', 'commitment', 'ecommerce', 'omnichannel', 'professional',
+  'organization', 'enterprise', 'chain_starter', 'chain_professional',
+  'chain_enterprise', 'custom',
+];
+
+function tierIndex(tierKey: string): number {
+  return TIER_ORDER.indexOf(baseTier(tierKey));
+}
+
+/** tier_key → package_key (published ladder only; org/enterprise → null, Phase 3) */
+const TIER_TO_PACKAGE: Record<string, string> = {
+  directory_presence: 'get_found',
+  discovery: 'get_nearby',
+  storefront: 'get_seen',
+  omnichannel: 'get_sales',
+  professional: 'get_scale',
+};
+
+const nanoid = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 12);
+
+// ---------------------------------------------------------------------------
+// Service
+// ---------------------------------------------------------------------------
+
+export class TenantPackageTemplateService {
+  /** Resolve the current approved template for a package (bundled manifest). */
+  static resolveCurrent(packageKey: string): TemplateResolution {
+    const manifest = loadManifest();
+    const entry = manifest.packages[packageKey];
+    if (!entry) {
+      throw new Error(`Unknown package template: ${packageKey}`);
+    }
+    const version = entry.current;
+    const file = path.join(TEMPLATES_DIR, packageKey, `v${version}.json`);
+    const template = JSON.parse(fs.readFileSync(file, 'utf-8')) as PackageTemplate;
+    return {
+      template,
+      version,
+      sha256: entry.versions[String(version)] ?? '',
+      packageKey,
+    };
+  }
+
+  /** Effective feature keys for a tenant: tier bag ∪ active template/purchase grants. */
+  private static async effectiveFeatureKeys(tenantId: string, tierKey: string): Promise<Set<string>> {
+    const keys = new Set<string>();
+    const tierRow = await prisma.subscription_tiers_list.findUnique({
+      where: { tier_key: baseTier(tierKey) },
+      select: { id: true },
+    });
+    if (tierRow) {
+      const bag = await prisma.tier_features_list.findMany({
+        where: { tier_id: tierRow.id, is_enabled: true },
+        select: { feature_key: true },
+      });
+      bag.forEach((f) => keys.add(f.feature_key));
+    }
+    const purchases = await prisma.tenant_feature_purchases.findMany({
+      where: { tenant_id: tenantId, status: 'active' },
+      select: { feature_key: true },
+    });
+    purchases.forEach((p) => keys.add(p.feature_key));
+    return keys;
+  }
+
+  /**
+   * Compute the fill-in diff without writing (dry-run core + apply core).
+   */
+  private static async computeDiff(
+    tenantId: string,
+    tenantTier: string,
+    template: PackageTemplate,
+    skipSamples?: boolean,
+  ): Promise<ApplyDiff> {
+    const enabledKeys = await this.effectiveFeatureKeys(tenantId, tenantTier);
+
+    // 1. Capability grants — additive only
+    const capabilities_added: string[] = [];
+    const capabilities_skipped: ApplyDiff['capabilities_skipped'] = [];
+    for (const key of template.capabilities?.grants ?? []) {
+      if (/_disabled$/.test(key)) {
+        capabilities_skipped.push({ key, reason: 'vetoed' });
+      } else if (enabledKeys.has(key)) {
+        capabilities_skipped.push({ key, reason: 'already_exists' });
+      } else {
+        capabilities_added.push(key);
+      }
+    }
+
+    // 2. Settings — "<table>.<column>" fill-in (tenant-customized wins)
+    const settings_written: Record<string, unknown> = {};
+    const settings_skipped: ApplyDiff['settings_skipped'] = [];
+    for (const [key, value] of Object.entries(template.settings ?? {})) {
+      const current = await this.readSetting(tenantId, key);
+      if (current === undefined || current === null || current === '') {
+        settings_written[key] = value;
+      } else {
+        settings_skipped.push({ key, reason: 'tenant_customized' });
+      }
+    }
+
+    // 3. Sample catalog — per-category skip where real items exist
+    let sample_items_inserted = 0;
+    let sample_items_inserted_categories: string[] = [];
+    let sample_items_skipped: ApplyDiff['sample_items_skipped'] = [];
+    const items = template.sample_catalog?.items ?? [];
+    if (skipSamples || items.length === 0) {
+      if (skipSamples && items.length > 0) {
+        sample_items_skipped = items.map((i) => ({
+          category_path: i.category_path,
+          reason: 'opt_out' as const,
+        }));
+      }
+    } else {
+      const realPaths = (
+        await prisma.inventory_items.findMany({
+          where: { tenant_id: tenantId, source: { not: 'TEMPLATE_DEMO' as never } },
+          select: { category_path: true },
+        })
+      ).flatMap((i) => i.category_path);
+      const realCategories = new Set(realPaths);
+      const toInsert = items.filter((i) => !i.category_path.some((c) => realCategories.has(c)));
+      sample_items_inserted = toInsert.length;
+      sample_items_inserted_categories = toInsert.flatMap((i) => i.category_path);
+      sample_items_skipped = items
+        .filter((i) => i.category_path.some((c) => realCategories.has(c)))
+        .map((i) => ({ category_path: i.category_path, reason: 'real_items_exist' as const }));
+    }
+
+    // 4. Tier change — only upward, never downgrade (§2.1 rule 6)
+    let tier_changed: ApplyDiff['tier_changed'] = null;
+    if (template.tier?.tier_key) {
+      const to = template.tier.trial ? `trial_${template.tier.tier_key}` : template.tier.tier_key;
+      if (tierIndex(template.tier.tier_key) > tierIndex(tenantTier) && to !== tenantTier) {
+        tier_changed = { from: tenantTier, to };
+      }
+    }
+
+    return {
+      capabilities_added,
+      capabilities_skipped,
+      settings_written,
+      settings_skipped,
+      sample_items_inserted,
+      sample_items_inserted_categories,
+      sample_items_skipped,
+      tier_changed,
+    };
+  }
+
+  /** Read a "<table>.<column>" or "metadata.<key>" setting. */
+  private static async readSetting(tenantId: string, key: string): Promise<unknown> {
+    const dot = key.indexOf('.');
+    if (dot < 0) return undefined;
+    const table = key.slice(0, dot);
+    const column = key.slice(dot + 1);
+    if (!/^[a-z][a-z0-9_]*$/.test(table) || !/^[a-zA-Z][a-zA-Z0-9_]*$/.test(column)) return undefined;
+
+    if (table === 'metadata') {
+      const t = await prisma.tenants.findUnique({
+        where: { id: tenantId },
+        select: { metadata: true },
+      });
+      return (t?.metadata as Record<string, unknown> | null)?.[column];
+    }
+    if (!/^tenant_\w+_settings$/.test(table)) return undefined; // whitelist shape
+    const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
+      `SELECT "${column}" AS v FROM ${table} WHERE tenant_id = $1 LIMIT 1`,
+      tenantId,
+    );
+    return rows[0]?.v;
+  }
+
+  /** Write a "<table>.<column>" or "metadata.<key>" setting (fill-in caller guarantees absence). */
+  private static async writeSetting(tenantId: string, key: string, value: unknown): Promise<void> {
+    const dot = key.indexOf('.');
+    const table = key.slice(0, dot);
+    const column = key.slice(dot + 1);
+
+    if (table === 'metadata') {
+      const t = await prisma.tenants.findUnique({ where: { id: tenantId }, select: { metadata: true } });
+      const metadata = { ...((t?.metadata as Record<string, unknown>) ?? {}), [column]: value };
+      await prisma.tenants.update({
+        where: { id: tenantId },
+        data: { metadata: metadata as never },
+      });
+      return;
+    }
+    if (!/^tenant_\w+_settings$/.test(table)) return;
+
+    const exists = await prisma.$queryRawUnsafe<{ id: string }[]>(
+      `SELECT id FROM ${table} WHERE tenant_id = $1 LIMIT 1`,
+      tenantId,
+    );
+    const jsonValue = typeof value === 'object' ? JSON.stringify(value) : String(value);
+    const param = typeof value === 'boolean' || typeof value === 'number' ? value : jsonValue;
+    if (exists.length > 0) {
+      await prisma.$executeRawUnsafe(
+        `UPDATE ${table} SET "${column}" = $2 WHERE tenant_id = $1`,
+        tenantId,
+        param,
+      );
+    } else {
+      await prisma.$executeRawUnsafe(
+        `INSERT INTO ${table} (id, tenant_id, "${column}") VALUES (gen_random_uuid()::text, $1, $2)`,
+        tenantId,
+        param,
+      );
+    }
+  }
+
+  /**
+   * Apply a package template to a tenant with fill-in semantics.
+   * Returns the written diff + ledger id. Idempotent per (tenant, package).
+   */
+  static async apply(tenantId: string, packageKey: string, options: ApplyOptions): Promise<ApplyResult> {
+    const { template, version } = this.resolveCurrent(packageKey);
+    const tenant = await prisma.tenants.findUnique({
+      where: { id: tenantId },
+      select: { subscription_tier: true },
+    });
+    if (!tenant) throw new Error(`Tenant not found: ${tenantId}`);
+    const tenantTier = tenant.subscription_tier ?? 'directory_presence';
+
+    const diff = await this.computeDiff(tenantId, tenantTier, template, options.skipSamples);
+    const warnings: string[] = [];
+    if (diff.capabilities_skipped.length) {
+      warnings.push(`${diff.capabilities_skipped.length} grant(s) skipped`);
+    }
+    if (diff.settings_skipped.length) {
+      warnings.push(`${diff.settings_skipped.length} setting(s) kept (tenant customized)`);
+    }
+
+    if (options.dryRun) {
+      return { diff, warnings };
+    }
+
+    // Idempotency: ledger unique (tenant_id, package_key)
+    const existing = await prisma.$queryRawUnsafe<{ id: string }[]>(
+      `SELECT id FROM tenant_template_applications WHERE tenant_id = $1 AND package_key = $2 LIMIT 1`,
+      tenantId,
+      packageKey,
+    );
+    if (existing.length > 0) {
+      return { diff, warnings: [...warnings, 'already applied — ledger row exists'], ledgerId: existing[0].id };
+    }
+
+    // --- writes ---
+    // 1. Capability grants → tenant_feature_purchases (source='template')
+    if (diff.capabilities_added.length) {
+      await prisma.tenant_feature_purchases.createMany({
+        data: diff.capabilities_added.map((feature_key) => ({
+          tenant_id: tenantId,
+          feature_key,
+          source: 'template',
+          status: 'active',
+          metadata: { package_key: packageKey, version, applied_path: options.source } as never,
+        })),
+        skipDuplicates: true,
+      });
+    }
+
+    // 2. Settings writes
+    for (const [key, value] of Object.entries(diff.settings_written)) {
+      await this.writeSetting(tenantId, key, value);
+    }
+
+    // 3. Sample items
+    if (diff.sample_items_inserted > 0 && template.sample_catalog) {
+      const realCats = new Set(diff.sample_items_inserted_categories);
+      const toInsert = template.sample_catalog.items.filter((i) =>
+        i.category_path.some((c) => realCats.has(c)),
+      );
+      const now = new Date();
+      await prisma.inventory_items.createMany({
+        data: toInsert.map((item) => ({
+          id: generateItemId(),
+          tenant_id: tenantId,
+          sku: item.sku ?? `tmpl-${packageKey}-${nanoid(6)}`,
+          name: item.name,
+          title: item.title ?? item.name,
+          brand: item.brand ?? 'Sample',
+          price: item.price,
+          price_cents: item.price_cents,
+          currency: 'USD',
+          category_path: item.category_path,
+          description: item.description ?? null,
+          image_url: item.image_url ?? null,
+          stock: item.stock,
+          track_inventory: item.track_inventory,
+          availability: item.availability as never,
+          source: 'TEMPLATE_DEMO' as never,
+          updated_at: now,
+        })),
+      });
+    }
+
+    // 4. Tier change
+    if (diff.tier_changed) {
+      await prisma.tenants.update({
+        where: { id: tenantId },
+        data: {
+          subscription_tier: diff.tier_changed.to,
+          ...(diff.tier_changed.to.startsWith('trial_')
+            ? {
+                subscription_status: 'trial',
+                trial_ends_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+              }
+            : { subscription_status: 'active' }),
+          status_changed_at: new Date(),
+        },
+      });
+    }
+
+    // 5. Ledger row
+    const ledgerId = `tapp-${nanoid()}`;
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO tenant_template_applications
+         (id, tenant_id, package_key, version, source, applied_by, diff)
+       VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)`,
+      ledgerId,
+      tenantId,
+      packageKey,
+      version,
+      options.source,
+      options.appliedBy ?? null,
+      JSON.stringify(diff),
+    );
+
+    return { diff, warnings, ledgerId };
+  }
+
+  /** Dry-run — compute the diff without writing. */
+  static async dryRun(tenantId: string, packageKey: string): Promise<ApplyResult> {
+    return this.apply(tenantId, packageKey, { dryRun: true, source: 'operator' });
+  }
+
+  /** Whether this package was already applied to the tenant. */
+  static async hasApplied(tenantId: string, packageKey: string): Promise<boolean> {
+    const rows = await prisma.$queryRawUnsafe<{ id: string }[]>(
+      `SELECT id FROM tenant_template_applications WHERE tenant_id = $1 AND package_key = $2 LIMIT 1`,
+      tenantId,
+      packageKey,
+    );
+    return rows.length > 0;
+  }
+
+  /** Application history for a tenant (cockpit/support). */
+  static async getHistory(tenantId: string) {
+    return prisma.$queryRawUnsafe<
+      { id: string; package_key: string; version: number; source: string; applied_by: string | null; diff: unknown; applied_at: Date }[]
+    >(
+      `SELECT id, package_key, version, source, applied_by, diff, applied_at
+         FROM tenant_template_applications WHERE tenant_id = $1 ORDER BY applied_at DESC`,
+      tenantId,
+    );
+  }
+
+  /** Merchant action — delete all sample items for the tenant. */
+  static async replaceSampleCatalog(tenantId: string): Promise<{ deleted: number }> {
+    const result = await prisma.inventory_items.deleteMany({
+      where: { tenant_id: tenantId, source: 'TEMPLATE_DEMO' as never },
+    });
+    return { deleted: result.count };
+  }
+
+  /** Editing a sample converts it to merchant-owned data (source → MANUAL). */
+  static async convertSampleToReal(itemId: string, merchantEdits: Record<string, unknown>) {
+    return prisma.inventory_items.update({
+      where: { id: itemId },
+      data: { ...merchantEdits, source: 'MANUAL' as never },
+    });
+  }
+
+  /**
+   * Golden-tenant capture (§2.3): snapshot a tenant's configuration into a
+   * draft template artifact. Billing-coupled grants are stripped; settings
+   * capture non-default values only; samples are sanitized.
+   */
+  static async captureAsDraft(
+    tenantId: string,
+    packageKey: string,
+    opts: { includeSampleCatalog?: boolean } = {},
+  ): Promise<PackageTemplate> {
+    const tenant = await prisma.tenants.findUnique({
+      where: { id: tenantId },
+      select: { subscription_tier: true, metadata: true },
+    });
+    if (!tenant) throw new Error(`Tenant not found: ${tenantId}`);
+    const base = baseTier(tenant.subscription_tier ?? 'directory_presence');
+
+    // Non-tier, non-billing capability keys → grants
+    const purchases = await prisma.tenant_feature_purchases.findMany({
+      where: { tenant_id: tenantId, status: 'active', source: { in: ['template', 'comp', 'addon'] } },
+      select: { feature_key: true, source: true },
+    });
+    const grants = purchases.map((p) => p.feature_key);
+
+    // Settings: tenants.metadata only for v1 (domain tables require a
+    // non-default scan per column — Phase 2 may widen)
+    const settings: Record<string, unknown> = {};
+    const md = (tenant.metadata as Record<string, unknown>) ?? {};
+    for (const [k, v] of Object.entries(md)) {
+      settings[`metadata.${k}`] = v;
+    }
+
+    const includeSamples = opts.includeSampleCatalog ?? true;
+    let sample_catalog: PackageTemplate['sample_catalog'];
+    if (includeSamples) {
+      const items = await prisma.inventory_items.findMany({
+        where: { tenant_id: tenantId, item_status: 'active' as never },
+        take: 12,
+      });
+      sample_catalog = {
+        source_stamp: 'TEMPLATE_DEMO',
+        items: items.map((i) => ({
+          name: i.name,
+          title: i.title,
+          price: Number(i.price),
+          price_cents: i.price_cents,
+          category_path: i.category_path,
+          description: i.description ?? undefined,
+          image_url: i.image_url ?? undefined,
+          stock: 0,
+          track_inventory: false,
+          availability: 'in_stock',
+          brand: 'Sample',
+        })),
+      };
+    }
+
+    return {
+      meta: {
+        package_key: packageKey,
+        version: 0,
+        status: 'draft',
+        approved_at: null,
+        approved_by: null,
+        sha256: null,
+        notes: `Captured from tenant ${tenantId}`,
+      },
+      tier: { tier_key: base, trial: true },
+      capabilities: { grants, module_config: {} },
+      settings,
+      sample_catalog,
+    };
+  }
+
+  /**
+   * Path D/E automatic application (§3.4): called post-commit on tier change.
+   * Guards: direction (up-only), package mapping, once-per-package. Fire-and-
+   * forget by contract — never throws into the billing path.
+   */
+  static async autoApply(tenantId: string, oldTier: string, newTier: string): Promise<void> {
+    try {
+      if (tierIndex(newTier) <= tierIndex(oldTier)) return; // downgrades/expiry never trigger
+      const packageKey = TIER_TO_PACKAGE[baseTier(newTier)];
+      if (!packageKey) return;
+      const manifest = loadManifest();
+      if (!manifest.packages[packageKey]) return; // template not published yet
+      if (await this.hasApplied(tenantId, packageKey)) return;
+      const result = await this.apply(tenantId, packageKey, {
+        source: 'subscription_activation',
+        appliedBy: 'system',
+      });
+      logger.info('[PackageTemplate] auto-applied', undefined, {
+        tenantId,
+        packageKey,
+        ledgerId: result.ledgerId,
+      });
+    } catch (err) {
+      // Non-blocking by contract — degradation target is bare onboarding.
+      logger.error('[PackageTemplate] auto-apply failed', undefined, {
+        tenantId,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+}
+
+export default TenantPackageTemplateService;

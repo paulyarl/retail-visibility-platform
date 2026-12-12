@@ -1,0 +1,7 @@
+{
+  "presets": {
+    "gitbash": {
+      "shell": "C:\\Program Files\\Git\\bin\\bash.exe"
+    }
+  }
+}

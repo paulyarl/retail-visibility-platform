@@ -1,0 +1,245 @@
+/**
+ * package-templates.smoke.test.ts — TENANT_PACKAGE_TEMPLATE_SPEC §5
+ *
+ * CI-safe ring (R0): S1 Contract Conformance, S2 Additive-Only, S3 SKU
+ * Ceiling Fit, S8 Freeze Integrity. Parameterized over the artifacts in
+ * shared/package-templates/ + manifest.json — no DB required.
+ *
+ * S4–S7/S9/S10 require the DB witness or live apply paths (rings R1–R2)
+ * and are scaffolded as describe.skip until the E2E harness lands.
+ */
+import { describe, it, expect } from 'vitest';
+import * as fs from 'fs';
+import * as path from 'path';
+import * as crypto from 'crypto';
+
+const REPO_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const TEMPLATES_DIR = path.join(REPO_ROOT, 'shared', 'package-templates');
+const FIXTURE = JSON.parse(
+  fs.readFileSync(path.join(REPO_ROOT, 'shared', 'tier-contract.json'), 'utf-8'),
+);
+const MANIFEST = JSON.parse(
+  fs.readFileSync(path.join(TEMPLATES_DIR, 'manifest.json'), 'utf-8'),
+);
+
+/** Flatten every capability key across all modules in the fixture. */
+const ALL_CAPABILITY_KEYS = new Set<string>(
+  Object.entries(FIXTURE.capability_modules ?? {})
+    .filter(([k]) => !k.startsWith('$'))
+    .flatMap(([, keys]) => keys as string[]),
+);
+
+const TRIAL_BASES = new Set(Object.values(FIXTURE.trial_map?.canonical ?? {}));
+
+function canonicalHash(template: unknown): string {
+  const canonical = JSON.stringify(template, Object.keys(template as object).sort());
+  return 'sha256:' + crypto.createHash('sha256').update(canonical).digest('hex');
+}
+
+interface TemplateUnderTest {
+  packageKey: string;
+  version: number;
+  template: any;
+  manifestHash: string;
+  isCurrent: boolean;
+}
+
+function loadTemplates(): TemplateUnderTest[] {
+  const out: TemplateUnderTest[] = [];
+  for (const [packageKey, entry] of Object.entries<any>(MANIFEST.packages)) {
+    for (const [versionStr, hash] of Object.entries<string>(entry.versions)) {
+      const version = Number(versionStr);
+      const file = path.join(TEMPLATES_DIR, packageKey, `v${version}.json`);
+      const template = JSON.parse(fs.readFileSync(file, 'utf-8'));
+      out.push({
+        packageKey,
+        version,
+        template,
+        manifestHash: hash,
+        isCurrent: entry.current === version,
+      });
+    }
+  }
+  return out;
+}
+
+const TEMPLATES = loadTemplates();
+
+describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () => {
+  it('manifest lists at least one template', () => {
+    expect(TEMPLATES.length).toBeGreaterThan(0);
+  });
+
+  describe.each(TEMPLATES.map((t) => [t.packageKey, t] as const))(
+    'S1 — Contract Conformance: %s',
+    (_name, { template, version, isCurrent, manifestHash }) => {
+      it('meta is internally consistent', () => {
+        expect(template.meta.version).toBe(version);
+        expect(['draft', 'approved', 'superseded', 'retired']).toContain(template.meta.status);
+        // 'approved' is the promotable status — requires hash + approver
+        if (template.meta.status === 'approved') {
+          expect(template.meta.approved_by).toBeTruthy();
+          expect(template.meta.sha256).toBeTruthy();
+        }
+        if (isCurrent) {
+          // manifest.current is the resolved production version. It may point
+          // at a draft only while that version's hash is still PENDING (pre-
+          // freeze dev loop); once frozen, current must be 'approved'.
+          if (manifestHash === 'PENDING') {
+            expect(template.meta.status).toBe('draft');
+          } else {
+            expect(template.meta.status).toBe('approved');
+          }
+        }
+      });
+
+      it('tier is a real, active contract tier', () => {
+        const tier = template.tier?.tier_key;
+        if (tier == null) return; // free-tier package templates (get_found) — no tier change
+        expect(FIXTURE.tier_order).toContain(tier);
+        expect(FIXTURE.tier_classes.active).toContain(tier);
+        if (template.tier.trial === true) {
+          expect(TRIAL_BASES.has(tier)).toBe(true);
+        }
+      });
+
+      it('every grant is a valid capability key', () => {
+        for (const grant of template.capabilities?.grants ?? []) {
+          expect(
+            ALL_CAPABILITY_KEYS.has(grant),
+            `grant "${grant}" is not a fixture capability key`,
+          ).toBe(true);
+        }
+      });
+
+      it('every module_config selection is valid for its module', () => {
+        for (const [module, selections] of Object.entries<string | string[]>(
+          template.capabilities?.module_config ?? {},
+        )) {
+          const moduleKeys = FIXTURE.capability_modules[module];
+          expect(moduleKeys, `module_config references unknown module "${module}"`).toBeTruthy();
+          for (const sel of Array.isArray(selections) ? selections : [selections]) {
+            expect(
+              (moduleKeys as string[]).includes(sel),
+              `selection "${sel}" not valid for module "${module}"`,
+            ).toBe(true);
+          }
+        }
+      });
+
+      it('settings keys use "<table>.<column>" or "metadata.<key>" form', () => {
+        for (const key of Object.keys(template.settings ?? {})) {
+          expect(key).toMatch(/^(metadata|tenant_[a-z0-9_]+_settings)\.[a-zA-Z0-9_]+$/);
+        }
+      });
+    },
+  );
+
+  describe.each(TEMPLATES.map((t) => [t.packageKey, t] as const))(
+    'S2 — Additive-Only: %s',
+    (_name, { template }) => {
+      const SENTINEL_SUFFIXES = ['_disabled', '_flexible', '_paid'];
+
+      it('grants contain no veto/sentinel keys', () => {
+        for (const grant of template.capabilities?.grants ?? []) {
+          for (const suffix of SENTINEL_SUFFIXES) {
+            expect(
+              grant.endsWith(suffix),
+              `grant "${grant}" carries forbidden sentinel ${suffix}`,
+            ).toBe(false);
+          }
+        }
+      });
+
+      it('grants carry no billing-coupled SKU keys', () => {
+        // Template grants must never write bsaas-bound keys — the real purchase
+        // row does that (spec §2.2: revenue events vs config evidence).
+        for (const grant of template.capabilities?.grants ?? []) {
+          expect(grant).not.toMatch(/^bsaas_/);
+          expect(grant).not.toMatch(/_addon(_|$)/);
+        }
+      });
+    },
+  );
+
+  describe.each(TEMPLATES.map((t) => [t.packageKey, t] as const))(
+    'S3 — SKU Ceiling Fit: %s',
+    (_name, { template }) => {
+      it('sample catalog fits the tier ceiling with 20% headroom', () => {
+        const tierKey = template.tier?.tier_key;
+        const ceiling = tierKey ? FIXTURE.sku_ceilings?.[tierKey] : undefined;
+        const items = template.sample_catalog?.items ?? [];
+        if (ceiling == null) {
+          // No ceiling known (free-tier package) — samples must be absent or tiny
+          expect(items.length).toBeLessThanOrEqual(5);
+          return;
+        }
+        const headroom = Math.ceil(ceiling * 0.2);
+        expect(items.length).toBeLessThanOrEqual(ceiling - headroom);
+      });
+
+      it('sample items obey the demo-shape contract', () => {
+        for (const item of template.sample_catalog?.items ?? []) {
+          expect(item.price).toBe(0);
+          expect(item.price_cents).toBe(0);
+          expect(item.track_inventory).toBe(false);
+          expect(item.availability).toBe('in_stock');
+          expect(item.image_url).toMatch(/^\/images\/template\//);
+          expect(Array.isArray(item.category_path)).toBe(true);
+          expect(item.category_path.length).toBeGreaterThan(0);
+          expect(item.name).toBeTruthy();
+        }
+      });
+
+      it('sample catalog stamps TEMPLATE_DEMO', () => {
+        if (template.sample_catalog?.items?.length) {
+          expect(template.sample_catalog.source_stamp).toBe('TEMPLATE_DEMO');
+        }
+      });
+    },
+  );
+
+  describe.each(TEMPLATES.map((t) => [t.packageKey, t] as const))(
+    'S8 — Freeze Integrity: %s',
+    (_name, { template, manifestHash }) => {
+      it('hash-pin holds for approved versions', () => {
+        if (manifestHash === 'PENDING' || template.meta.status === 'draft') {
+          // Unapproved artifacts are not yet pinned — skip by design (R0 still
+          // exercises S1–S3 on them)
+          return;
+        }
+        expect(canonicalHash(template)).toBe(manifestHash);
+        expect(template.meta.sha256).toBe(manifestHash);
+      });
+    },
+  );
+
+  // ------------------------------------------------------------------
+  // E2E rings — scaffolded, skipped until the R1/R2 harness lands.
+  // ------------------------------------------------------------------
+
+  describe.skip('S4 — Witness Verification (R1: needs DB witness refresh)', () => {
+    it('every grant/module key exists in the live tier bag', () => {});
+    it('witness bag agrees with fixture capability_modules', () => {});
+  });
+
+  describe.skip('S5 — Application E2E (R1/R2: throwaway tenant)', () => {
+    it('apply() lands grants, settings, samples, ledger row', () => {});
+    it('resolved capability state matches template', () => {});
+  });
+
+  describe.skip('S6 — Fill-in Safety (R1/R2)', () => {
+    it('second apply is a no-op (idempotent)', () => {});
+    it('tenant-customized settings win', () => {});
+    it('real items in a category skip that category only', () => {});
+  });
+
+  describe.skip('S7 — Sample Isolation (R1/R2)', () => {
+    it('samples have no POS mapping rows', () => {});
+    it('replaceSampleCatalog deletes only TEMPLATE_DEMO rows', () => {});
+  });
+
+  describe.skip('S10 — Golden-Tenant Round-Trip (R2: staging only)', () => {
+    it('captureAsDraft → draft artifact → apply via claim pipeline → golden config', () => {});
+  });
+});

@@ -6,6 +6,7 @@ import { USER_ROLES } from '../config/role-groups';
 import { TRIAL_CONFIG } from '../config/tenant-limits';
 import { generateTenantId, generateUserTenantId } from '../lib/id-generator';
 import slugSingletonService from '../services/SlugSingletonService';
+import { TenantPackageTemplateService } from '../services/TenantPackageTemplateService';
 import { logger } from '../logger';
 
 const router = Router();
@@ -17,7 +18,7 @@ const router = Router();
  */
 router.post('/', optionalAuth, async (req: Request, res: Response) => {
   try {
-    const { firstName, lastName, businessName, businessType, phone, referral, utm_source, utm_medium, utm_campaign, utm_content, utm_term } = req.body;
+    const { firstName, lastName, businessName, businessType, phone, referral, utm_source, utm_medium, utm_campaign, utm_content, utm_term, packageKey } = req.body;
     
     // Get user from session (set by auth middleware) or try to get from Auth0
     let userId = req.user?.id;
@@ -134,7 +135,21 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
       const trial_ends_at = new Date();
       trial_ends_at.setDate(trial_ends_at.getDate() + TRIAL_CONFIG.durationDays);
 
-      // Create tenant with the business name
+      // Create tenant with the business name.
+      // Path A (TENANT_PACKAGE_TEMPLATE_SPEC §3.1): when the signup wizard
+      // carries a packageKey, the tenant starts on that package's trial
+      // (trial_<base> per D8) and the template applies post-create.
+      let initialTier = 'discovery';
+      if (packageKey) {
+        try {
+          const { template } = TenantPackageTemplateService.resolveCurrent(packageKey);
+          if (template.tier?.tier_key) {
+            initialTier = template.tier.trial ? `trial_${template.tier.tier_key}` : template.tier.tier_key;
+          }
+        } catch {
+          // Unknown packageKey → default onboarding tier; template apply is skipped below too.
+        }
+      }
       const tenantId = generateTenantId();
       const tenantSlug = await slugSingletonService.generateSlug(businessName, {}, tenantId);
       tenant = await prisma.tenants.create({
@@ -143,12 +158,27 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
           name: businessName,
           slug: tenantSlug,
           created_by: userId,
-          subscription_tier: 'discovery',
+          subscription_tier: initialTier,
           subscription_status: 'trial',
           trial_ends_at: trial_ends_at,
           location_status: 'active',
         },
       });
+
+      // Path A: apply the package template (fill-in semantics). Failure is
+      // non-blocking — bare onboarding is the degradation target (§3.4).
+      if (packageKey) {
+        try {
+          await TenantPackageTemplateService.apply(tenantId, packageKey, {
+            source: 'signup',
+            appliedBy: userId,
+          });
+        } catch (tplErr) {
+          logger.error('[Onboarding] package template apply failed', undefined, {
+            tenantId, packageKey, error: tplErr instanceof Error ? tplErr.message : String(tplErr),
+          });
+        }
+      }
 
       // Link user to tenant
       // const userTenantId = generateUserTenantId(userId, tenantId);
