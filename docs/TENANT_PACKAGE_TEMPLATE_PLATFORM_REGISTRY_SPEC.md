@@ -80,14 +80,14 @@ Existing middleware roles map onto the workflow (`isPlatformUser` = staff read t
 | Capture a tenant → draft | `requirePlatformUser` | writes `created_by` |
 | Author/edit draft content | `requirePlatformUser` | `created_by` stamps; edits append `edit_events` |
 | Submit draft for review | `requirePlatformUser` | validation suite must pass at submit |
-| **Approve** | `requirePlatformAdmin` | **four-eyes: approver ≠ author** (server-enforced) |
+| **Approve** | `requirePlatformAdmin` | **four-eyes: approver ≠ author** (server-enforced, gated by the platform switch — §15) |
 | Reject (→ draft with note) | `requirePlatformAdmin` | `rejection_note` required |
 | Publish to **stg** registry | `requirePlatformAdmin` | — |
 | Publish to **prd** registry | `requirePlatformAdmin` | confirm modal shows sha256 + diff vs current prd version |
 | Rollback current pointer | `requirePlatformAdmin` | audit event; reason required |
 | Retire version | `requirePlatformAdmin` | never the current version |
 
-Every transition writes an audit event (`package_template_<verb>`) with actor — the existing `audit()` channel — and the version row records `created_by`, `submitted_by`, `approved_by` separately. The four-eyes rule is the core SOP control: **the person who assembled the draft cannot approve it.**
+Every transition writes an audit event (`package_template_<verb>`) with actor — the existing `audit()` channel — and the version row records `created_by`, `submitted_by`, `approved_by` separately. The four-eyes rule is the core SOP control: **the person who assembled the draft cannot approve it.** In production posture it is non-negotiable; during implementation/testing phases an operator can relax it via the platform governance switch (§15) — relaxed approvals are permanently stamped `four_eyes_waived` in the hashed content.
 
 ---
 
@@ -200,7 +200,10 @@ The smoke suite keeps running the same logic in CI against bundled artifacts —
 ```ts
 resolveCurrent(packageKey, category?):
   1. DB: join tenant_package_template_current → versions
-     where package_key=? and category=? and status='approved'   → serve
+     where package_key=? and category=?                          → serve
+     (pointer is authoritative regardless of the pointed row's status —
+      a still-serving version stays live while it is 'superseded'
+      mid-pipeline; see §15)
   2. DB: latest status='approved' for (package_key, category)   → serve (pointer missing but an approved row exists)
   3. Repo: bundled artifact via manifest (current version)      → serve (fresh env / not yet migrated)
   4. throw unknown_package
@@ -232,7 +235,7 @@ POST   /registry/import                   — import signed bundle (§8; hash mu
 GET    /registry/drift                    — DB-current vs bundled-manifest comparison (§10)
 ```
 
-All writes audit. Reads are `requirePlatformUser`; transitions are `requirePlatformAdmin` with the four-eyes check inside `approve` (`row.created_by !== actor`).
+All writes audit. Reads are `requirePlatformUser`; transitions are `requirePlatformAdmin` with the four-eyes check inside `approve` (`row.created_by !== actor`, gated by the §15 platform switch).
 
 ---
 
@@ -371,3 +374,18 @@ Nothing in the operator path. The surviving scripts turn into developer tooling 
 3. **Draft expiry** — drafts auto-retire after N days untouched? Recommend no (audit noise > clutter risk), revisit if the draft list grows.
 4. **`talk_to_us` package** — unchanged by this spec; still Phase 3+ product call.
 5. **Bundle secret transport** — `TEMPLATE_BUNDLE_SECRET` in Doppler on both envs; rotation is an env change. Alternative: asymmetric signing keys per env — overkill until the payload carries more than template content.
+
+---
+
+## 15. Security controls (as built — migrations 402–403)
+
+**Four-eyes as a live platform switch (migration 402).** `platform_settings_list.template_four_eyes_required boolean NOT NULL DEFAULT true` backs a "Package Template Governance" card on `/settings/admin/platform` (`platform-settings` GET/PUT). `TemplateRegistryService.approve` reads the column per request — **flipping the switch takes effect immediately, no deploy or restart**. Strict (`true`) is the default and production posture; `false` allows self-approval for implementation/testing phases. Relaxed approvals stamp `four_eyes_waived: true` into `meta` of the approved content *before* hashing — the waiver is inside the pin, permanently queryable, and can't be edited away post-approval.
+
+- The `TEMPLATE_FOUR_EYES` env flag (`on`/`off`, default `on`) survives only as the pre-migration-402 fallback — the DB column is authoritative once applied. (Set `off` on stg+prd via Doppler during the implementation phase; now redundant — the UI switch governs.)
+- `TemplateRegistryService.fourEyesRequiredOverride` is the test seam: `verify-template-lifecycle.ts` pins `true` so its four-eyes leg exercises strict mode without mutating the shared settings row.
+
+**Settings provenance (migration 403).** `platform_settings_list.updated_by varchar(255)` — PUTs stamp the acting `userId`; the page's "Last updated by" line reads the persisted value instead of echoing the requester.
+
+**Approve→supersede / rollback interplay (design fix from implementation).** Approving a v2 supersedes the incumbent approved v1 — but the pointer is served *regardless of the pointed row's status*, so the still-serving v1 keeps resolving until publish moves the pointer (no serving gap, no premature resolution of the not-yet-published v2). Rollback re-approves its target **inside the same transaction** as the pointer move: exactly one approved per `(package_key, category)` is preserved, and a rollback target always exists to point at.
+
+**Other invariant guards (server-enforced):** versions immutable once `in_review`; validation re-runs at approve (a draft can sit in review while the tier contract moves); `retire`/`discard` refuse the serving row; `serving` is a pointer table (`tenant_package_template_current`), never a status on the version row.
