@@ -279,7 +279,7 @@ export default function PackageTemplatesPage() {
   };
 
   const openCapture = (tenantId = '', category = '') => {
-    setCapture({ tenantId, packageKey: 'get_nearby', variant: categorySlug(category), fanOut: false, includeSamples: true, busy: false, result: null });
+    setCapture({ tenantId, packageKey: 'get_nearby', variant: '', fanOut: false, includeSamples: true, busy: false, result: null });
     if (!tenantsLoaded.current) {
       tenantsLoaded.current = true;
       void platformHomeService.getTenants().then((list) => {
@@ -1120,10 +1120,6 @@ export default function PackageTemplatesPage() {
                     // Prefill the natural package for the tenant's tier —
                     // overridable: cross-tier captures are legitimate.
                     packageKey: (v && suggestedPackage(tenantTiers.current[v])) || capture.packageKey,
-                    // Prefill the §7.3 variant from the tenant's primary category
-                    // — most captures become a category slot; still editable,
-                    // and secondaries appear in the suggestions.
-                    variant: (v ? tenantCategoryOptions(v)[0] : undefined) ?? capture.variant,
                   })}
                 />
                 <div className="grid grid-cols-2 gap-3">
@@ -1140,6 +1136,7 @@ export default function PackageTemplatesPage() {
                       : '§7.3 category — the tenant\'s categories + known slots suggested; a new name creates a new slot'}
                     disabled={capture.fanOut}
                     value={capture.variant}
+                    placeholder={tenantCategoryOptions(capture.tenantId)[0] ?? 'category_slot'}
                     onChange={(v) => setCapture({ ...capture, variant: v.trim() })}
                     limit={30}
                     // Autocomplete filters options by the field value — a
