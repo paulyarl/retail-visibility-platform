@@ -348,6 +348,19 @@ export class TenantPackageTemplateService {
    */
   static async apply(tenantId: string, packageKey: string, options: ApplyOptions): Promise<ApplyResult> {
     const { template, version } = this.resolveCurrent(packageKey);
+
+    // Env gate (spec §4.5/S10): draft artifacts apply on local/stg only —
+    // production requires 'approved' or 'superseded'. Dry-run is always safe.
+    const isProd =
+      process.env.NODE_ENV === 'production' ||
+      (process.env.SENTRY_ENVIRONMENT ?? '').startsWith('prod');
+    if (!options.dryRun && isProd && !['approved', 'superseded'].includes(template.meta.status)) {
+      throw new Error(
+        `Template ${packageKey} v${version} is '${template.meta.status}' — ` +
+          `production apply requires an approved version`,
+      );
+    }
+
     const tenant = await prisma.tenants.findUnique({
       where: { id: tenantId },
       select: { subscription_tier: true },

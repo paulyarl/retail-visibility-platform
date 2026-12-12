@@ -2,10 +2,10 @@
   "meta": {
     "package_key": "get_nearby",
     "version": 1,
-    "status": "draft",
-    "approved_at": null,
-    "approved_by": null,
-    "sha256": null,
+    "status": "approved",
+    "approved_at": "2026-12-12T00:00:00Z",
+    "approved_by": "pauly",
+    "sha256": "sha256:d9b3be0c6a684a5503183af24032f728d44883e8414ff00be7a71e143fd1ffc1",
     "notes": "v1 proof vertical — Get Nearby (discovery). Conservative grant set: QuickStart AI keys demonstrate the additive-grant write path on a module already in discovery's bag; module_config records the optimal selections; settings land real tenant_*_settings columns; sample catalog fits the 75-SKU ceiling with >20% headroom."
   },
   "tier": {
@@ -19,8 +19,12 @@
       "quickstart_wizard_ai"
     ],
     "module_config": {
-      "quickstart_options": ["quickstart_wizard_ai"],
-      "faq_options": ["faq_kb_auto_sync"]
+      "quickstart_options": [
+        "quickstart_wizard_ai"
+      ],
+      "faq_options": [
+        "faq_kb_auto_sync"
+      ]
     }
   },
   "settings": {
@@ -38,7 +42,10 @@
         "title": "Neighborhood Blend Coffee 12oz",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["grocery", "coffee-tea"],
+        "category_path": [
+          "grocery",
+          "coffee-tea"
+        ],
         "description": "House-roasted medium blend — the kind of everyday staple nearby shoppers search for.",
         "image_url": "/images/template/coffee-12oz.png",
         "stock": 0,
@@ -51,7 +58,10 @@
         "title": "Local Honey Jar 16oz",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["grocery", "pantry"],
+        "category_path": [
+          "grocery",
+          "pantry"
+        ],
         "description": "Raw honey from nearby hives — a signature local product shoppers seek out.",
         "image_url": "/images/template/honey-16oz.png",
         "stock": 0,
@@ -64,7 +74,10 @@
         "title": "Handmade Greeting Card",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["gifts", "cards"],
+        "category_path": [
+          "gifts",
+          "cards"
+        ],
         "description": "Locally printed card — shows how small goods render in the directory.",
         "image_url": "/images/template/card.png",
         "stock": 0,
@@ -77,7 +90,10 @@
         "title": "Fresh Sourdough Loaf",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["grocery", "bakery"],
+        "category_path": [
+          "grocery",
+          "bakery"
+        ],
         "description": "Baked this morning — freshness signals are what nearby searchers respond to.",
         "image_url": "/images/template/sourdough.png",
         "stock": 0,
@@ -90,7 +106,10 @@
         "title": "Seasonal Candle — Cedar",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["home", "candles"],
+        "category_path": [
+          "home",
+          "candles"
+        ],
         "description": "Small-batch candle — demonstrates seasonal/gift catalog breadth.",
         "image_url": "/images/template/candle.png",
         "stock": 0,
@@ -103,7 +122,10 @@
         "title": "Organic Dog Treats Bag",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["pets", "treats"],
+        "category_path": [
+          "pets",
+          "treats"
+        ],
         "description": "Pet staples pull repeat local searches — a good demo of category coverage.",
         "image_url": "/images/template/dog-treats.png",
         "stock": 0,
@@ -116,7 +138,10 @@
         "title": "Cold-Pressed Juice 12oz",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["grocery", "beverages"],
+        "category_path": [
+          "grocery",
+          "beverages"
+        ],
         "description": "Grab-and-go favorite — the classic nearby-search item.",
         "image_url": "/images/template/juice.png",
         "stock": 0,
@@ -129,7 +154,10 @@
         "title": "Hand-Poured Soap Bar",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["personal-care", "soap"],
+        "category_path": [
+          "personal-care",
+          "soap"
+        ],
         "description": "Artisan body care — shows non-food categories render just as well.",
         "image_url": "/images/template/soap.png",
         "stock": 0,

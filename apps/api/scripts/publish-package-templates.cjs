@@ -18,8 +18,19 @@ const crypto = require('crypto');
 const prisma = new PrismaClient();
 const TEMPLATES_DIR = path.resolve(__dirname, '..', '..', '..', 'shared', 'package-templates');
 
+function canon(v) {
+  if (v === null || typeof v !== 'object') return v;
+  if (Array.isArray(v)) return v.map(canon);
+  return Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])]));
+}
+// The pin covers behavioral content — approval-stamp fields (status,
+// approved_at, approved_by, sha256) are excluded so the hash survives the
+// draft → approved → superseded lifecycle.
+const STAMP_FIELDS = ['status', 'approved_at', 'approved_by', 'sha256'];
 function canonicalHash(template) {
-  const canonical = JSON.stringify(template, Object.keys(template).sort());
+  const content = JSON.parse(JSON.stringify(template));
+  if (content.meta) STAMP_FIELDS.forEach((f) => delete content.meta[f]);
+  const canonical = JSON.stringify(canon(content));
   return 'sha256:' + crypto.createHash('sha256').update(canonical).digest('hex');
 }
 

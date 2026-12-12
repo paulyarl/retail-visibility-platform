@@ -31,8 +31,22 @@ const ALL_CAPABILITY_KEYS = new Set<string>(
 
 const TRIAL_BASES = new Set(Object.values(FIXTURE.trial_map?.canonical ?? {}));
 
+function canon(v: unknown): unknown {
+  if (v === null || typeof v !== 'object') return v;
+  if (Array.isArray(v)) return v.map(canon);
+  return Object.fromEntries(
+    Object.keys(v as object)
+      .sort()
+      .map((k) => [k, canon((v as Record<string, unknown>)[k])]),
+  );
+}
+// Stamp fields excluded — the pin covers behavioral content and must survive
+// draft → approved → superseded transitions.
+const STAMP_FIELDS = ['status', 'approved_at', 'approved_by', 'sha256'];
 function canonicalHash(template: unknown): string {
-  const canonical = JSON.stringify(template, Object.keys(template as object).sort());
+  const content = JSON.parse(JSON.stringify(template));
+  if (content.meta) STAMP_FIELDS.forEach((f) => delete content.meta[f]);
+  const canonical = JSON.stringify(canon(content));
   return 'sha256:' + crypto.createHash('sha256').update(canonical).digest('hex');
 }
 
@@ -208,7 +222,8 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
           // exercises S1–S3 on them)
           return;
         }
-        expect(canonicalHash(template)).toBe(manifestHash);
+        const computed = canonicalHash(template);
+        expect(computed).toBe(manifestHash);
         expect(template.meta.sha256).toBe(manifestHash);
       });
     },
