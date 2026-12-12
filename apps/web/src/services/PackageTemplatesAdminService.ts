@@ -241,6 +241,19 @@ export class PackageTemplatesAdminService extends AdminApiSingleton {
     return response?.data ?? null;
   }
 
+  /** Any tenant's live category shelves — dsl ∪ queue-snapshot ∪ stub
+   *  listing — for capture-variant suggestions on tenants outside the
+   *  coverage list (e.g. already-templated enterprise tenants). */
+  async getTenantCategories(tenantId: string): Promise<{ primary: string | null; secondaries: string[] } | null> {
+    const response = await this.makeDefaultRequest<{ primary: string | null; secondaries: string[] }>(
+      `/api/admin/package-templates/tenant-categories?tenant_id=${encodeURIComponent(tenantId)}`,
+      {},
+      `pkg-tpl-tenant-cats-${tenantId}`,
+      30 * 1000,
+    );
+    return response?.data ?? null;
+  }
+
   async getAnalytics(): Promise<AnalyticsResponse | null> {
     const response = await this.makeDefaultRequest<AnalyticsResponse>(
       '/api/admin/package-templates/analytics',

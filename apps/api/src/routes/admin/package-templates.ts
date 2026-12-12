@@ -74,6 +74,23 @@ router.get('/', async (req: Request, res: Response) => {
   }
 });
 
+// ── Tenant categories (§7.3 slot vocabulary) ──────────────────────────
+// Any tenant's live category shelves — the same dsl ∪ queue-snapshot ∪
+// stub-listing union coverage rows carry. The capture modal looks this
+// up on selection so tenants outside coverage still suggest theirs.
+router.get('/tenant-categories', async (req: Request, res: Response) => {
+  try {
+    const tenantId = typeof req.query.tenant_id === 'string' ? req.query.tenant_id : '';
+    if (!tenantId) return res.status(400).json({ error: 'tenant_id required' });
+    res.json(await TenantPackageTemplateService.tenantCategories(tenantId));
+  } catch (err) {
+    logger.error('[Admin package-templates] tenant-categories failed', undefined, {
+      error: err instanceof Error ? err.message : String(err),
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
 // ── Coverage (§7.2) ────────────────────────────────────────────────────
 router.get('/coverage', async (req: Request, res: Response) => {
   try {

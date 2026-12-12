@@ -1138,13 +1138,28 @@ export default function PackageTemplatesPage() {
                     ? tenantOptions.filter((o) => tenantTiers.current[o.value] === capture.tierFilter)
                     : tenantOptions}
                   value={capture.tenantId || null}
-                  onChange={(v) => setCapture({
-                    ...capture,
-                    tenantId: v ?? '',
-                    // Prefill the natural package for the tenant's tier —
-                    // overridable: cross-tier captures are legitimate.
-                    packageKey: (v && suggestedPackage(tenantTiers.current[v])) || capture.packageKey,
-                  })}
+                  onChange={(v) => {
+                    setCapture({
+                      ...capture,
+                      tenantId: v ?? '',
+                      // Prefill the natural package for the tenant's tier —
+                      // overridable: cross-tier captures are legitimate.
+                      packageKey: (v && suggestedPackage(tenantTiers.current[v])) || capture.packageKey,
+                    });
+                    // Non-coverage tenants (e.g. already-templated) have no
+                    // map entry — resolve their shelves from the API union.
+                    if (v && !tenantCategoryOptions(v).length) {
+                      void packageTemplatesAdminService.getTenantCategories(v).then((cats) => {
+                        if (!cats) return;
+                        const prev = tenantCategories.current[v] ?? { secondaries: [] };
+                        tenantCategories.current[v] = {
+                          primary: cats.primary ?? prev.primary,
+                          secondaries: cats.secondaries.length ? cats.secondaries : prev.secondaries,
+                        };
+                        setCapture((c) => (c ? { ...c } : c));
+                      });
+                    }
+                  }}
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <Select
