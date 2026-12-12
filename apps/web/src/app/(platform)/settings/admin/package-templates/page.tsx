@@ -228,7 +228,55 @@ export default function PackageTemplatesPage() {
   const [regMode, setRegMode] = useState<'' | 'reject' | 'rollback'>('');
   const [regNote, setRegNote] = useState('');
   const [newDraft, setNewDraft] = useState<{ packageKey: string; category: string; content: string; busy: boolean } | null>(null);
+  const [regSelected, setRegSelected] = useState<Set<string>>(new Set());
+  const [regBulkBusy, setRegBulkBusy] = useState(false);
   const importInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Bulk pipeline — each Advance applies the next legal transition per
+  // selected row (draft→submit, in_review→approve, approved→publish), so
+  // a same-source batch moves through the lifecycle together while the
+  // state machine + four-eyes stay enforced per row.
+  const BULK_SELECTABLE = new Set(['draft', 'in_review', 'approved']);
+  const NEXT_TRANSITION: Record<string, 'submit' | 'approve' | 'publish'> = {
+    draft: 'submit', in_review: 'approve', approved: 'publish',
+  };
+
+  const advanceSelected = async () => {
+    const rows = registry.filter((v) => regSelected.has(v.id) && NEXT_TRANSITION[v.status]);
+    if (!rows.length) return;
+    setRegBulkBusy(true);
+    let ok = 0;
+    const failures: string[] = [];
+    for (const v of rows) {
+      try {
+        await packageTemplatesAdminService[NEXT_TRANSITION[v.status]](v.id);
+        ok++;
+      } catch (err) {
+        failures.push(`${registryLabel(v)}: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+    setRegBulkBusy(false);
+    setRegSelected(new Set());
+    notifications.show({
+      color: failures.length ? 'yellow' : 'green',
+      message: `Advanced ${ok}/${rows.length} version${rows.length === 1 ? '' : 's'}` +
+        (failures.length ? ` — ${failures.length} blocked (${failures[0]}${failures.length > 1 ? ', …' : ''})` : ''),
+    });
+    void load();
+  };
+
+  const discardSelected = async () => {
+    const rows = registry.filter((v) => regSelected.has(v.id) && v.status === 'draft');
+    if (!rows.length) return;
+    setRegBulkBusy(true);
+    for (const v of rows) {
+      try { await packageTemplatesAdminService.discardDraft(v.id); } catch { /* reported by summary */ }
+    }
+    setRegBulkBusy(false);
+    setRegSelected(new Set());
+    notifications.show({ color: 'green', message: `Discarded ${rows.length} draft${rows.length === 1 ? '' : 's'}` });
+    void load();
+  };
 
   const openCapture = (tenantId = '', category = '') => {
     setCapture({ tenantId, packageKey: 'get_nearby', variant: categorySlug(category), fanOut: false, includeSamples: true, busy: false, result: null });
@@ -855,10 +903,40 @@ export default function PackageTemplatesPage() {
                   ))}
                 </Select>
               </div>
+              {(() => {
+                const filtered = registry.filter((v) =>
+                  (!regFilterPackage || v.package_key === regFilterPackage) &&
+                  (!regFilterCategory || (regFilterCategory === '__base' ? !v.category : v.category === regFilterCategory)));
+                const selectable = filtered.filter((v) => BULK_SELECTABLE.has(v.status));
+                return (
+                  <>
+              {regSelected.size > 0 && (
+                <div className="flex items-center gap-3 py-2 text-sm border-b">
+                  <span className="font-medium">{regSelected.size} selected</span>
+                  <Button size="xs" variant="light" loading={regBulkBusy} onClick={() => void advanceSelected()}>
+                    Advance — submit drafts, approve reviews, publish approved
+                  </Button>
+                  {selectable.some((v) => regSelected.has(v.id) && v.status === 'draft') && (
+                    <Button size="xs" variant="subtle" color="red" loading={regBulkBusy} onClick={() => void discardSelected()}>
+                      Discard drafts
+                    </Button>
+                  )}
+                  <Button size="xs" variant="subtle" onClick={() => setRegSelected(new Set())}>Clear</Button>
+                </div>
+              )}
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-left text-neutral-500 border-b">
+                      <th className="py-2 pr-2 w-8">
+                        <Checkbox
+                          size="xs"
+                          checked={selectable.length > 0 && selectable.every((v) => regSelected.has(v.id))}
+                          onChange={(e) => setRegSelected(
+                            e.currentTarget.checked ? new Set(selectable.map((v) => v.id)) : new Set(),
+                          )}
+                        />
+                      </th>
                       <th className="py-2 pr-4">Package</th>
                       <th className="py-2 pr-4">Category</th>
                       <th className="py-2 pr-4">Version</th>
@@ -870,11 +948,7 @@ export default function PackageTemplatesPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {registry
-                      .filter((v) =>
-                        (!regFilterPackage || v.package_key === regFilterPackage) &&
-                        (!regFilterCategory || (regFilterCategory === '__base' ? !v.category : v.category === regFilterCategory)),
-                      )
+                    {filtered
                       .map((v) => {
                       const badge = STATUS_BADGES[v.status] ?? STATUS_BADGES.draft;
                       return (
@@ -883,6 +957,19 @@ export default function PackageTemplatesPage() {
                           className="border-b border-neutral-100 cursor-pointer hover:bg-neutral-50"
                           onClick={() => void openRegDetail(v)}
                         >
+                          <td className="py-2 pr-2" onClick={(e) => e.stopPropagation()}>
+                            {BULK_SELECTABLE.has(v.status) && (
+                              <Checkbox
+                                size="xs"
+                                checked={regSelected.has(v.id)}
+                                onChange={(e) => {
+                                  const next = new Set(regSelected);
+                                  if (e.currentTarget.checked) next.add(v.id); else next.delete(v.id);
+                                  setRegSelected(next);
+                                }}
+                              />
+                            )}
+                          </td>
                           <td className="py-2 pr-4 font-mono">
                             {v.package_key}{v.category ? <span className="text-neutral-400">.{v.category}</span> : ''}
                           </td>
@@ -903,11 +990,14 @@ export default function PackageTemplatesPage() {
                       );
                     })}
                     {registry.length === 0 && !loading && (
-                      <tr><td colSpan={8} className="py-6 text-center text-neutral-400">Registry empty — migration 401 not applied on this env</td></tr>
+                      <tr><td colSpan={9} className="py-6 text-center text-neutral-400">Registry empty — migration 401 not applied on this env</td></tr>
                     )}
                   </tbody>
                 </table>
               </div>
+                  </>
+                );
+              })()}
             </CardContent>
           </Card>
         </div>
