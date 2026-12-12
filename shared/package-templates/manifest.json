@@ -8,6 +8,12 @@
         "1": "PENDING"
       }
     },
+    "get_established": {
+      "current": 1,
+      "versions": {
+        "1": "PENDING"
+      }
+    },
     "get_nearby": {
       "current": 1,
       "versions": {
