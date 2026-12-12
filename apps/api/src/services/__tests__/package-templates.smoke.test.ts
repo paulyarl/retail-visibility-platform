@@ -526,7 +526,9 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
   );
 
   // ------------------------------------------------------------------
-  // E2E rings — scaffolded, skipped until the R1/R2 harness lands.
+  // E2E rings — implemented in package-templates.e2e.test.ts (runs when
+  // TEMPLATE_E2E is set with DB access; S5/S6/S7/S10-leg are green on
+  // stg). The scaffolds below remain only for rings not yet covered.
   // ------------------------------------------------------------------
 
   describe.skip('S4 — Witness Verification (R1: needs DB witness refresh)', () => {
@@ -534,23 +536,7 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
     it('witness bag agrees with fixture capability_modules', () => {});
   });
 
-  describe.skip('S5 — Application E2E (R1/R2: throwaway tenant)', () => {
-    it('apply() lands grants, settings, samples, ledger row', () => {});
-    it('resolved capability state matches template', () => {});
-  });
-
-  describe.skip('S6 — Fill-in Safety (R1/R2)', () => {
-    it('second apply is a no-op (idempotent)', () => {});
-    it('tenant-customized settings win', () => {});
-    it('real items in a category skip that category only', () => {});
-  });
-
-  describe.skip('S7 — Sample Isolation (R1/R2)', () => {
-    it('samples have no POS mapping rows', () => {});
-    it('replaceSampleCatalog deletes only TEMPLATE_DEMO rows', () => {});
-  });
-
-  describe.skip('S10 — Golden-Tenant Round-Trip (R2: staging only)', () => {
-    it('captureAsDraft → draft artifact → apply via claim pipeline → golden config', () => {});
+  describe.skip('S10 — Golden-Tenant Round-Trip (R2: staging only, claim-pipeline leg)', () => {
+    it('draft → apply via real claim path → claimed tenant resolves golden config', () => {});
   });
 });
