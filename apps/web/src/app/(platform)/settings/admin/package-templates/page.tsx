@@ -907,7 +907,13 @@ export default function PackageTemplatesPage() {
                     e.target.value = '';
                   }}
                 />
-                <Select value={regFilterPackage} onChange={(e) => setRegFilterPackage(e.target.value)} className="w-52">
+                <Select
+                  value={regFilterPackage}
+                  // Category filter is package-dependent — clear it when the
+                  // package changes so a stale category can't zero the list.
+                  onChange={(e) => { setRegFilterPackage(e.target.value); setRegFilterCategory(''); }}
+                  className="w-52"
+                >
                   <option value="">All packages</option>
                   {[...new Set(registry.map((v) => v.package_key))].map((k) => (
                     <option key={k} value={k}>{k}</option>
@@ -916,7 +922,9 @@ export default function PackageTemplatesPage() {
                 <Select value={regFilterCategory} onChange={(e) => setRegFilterCategory(e.target.value)} className="w-48">
                   <option value="">All categories</option>
                   <option value="__base">Base (no variant)</option>
-                  {[...new Set(registry.map((v) => v.category).filter((c): c is string => !!c))]
+                  {[...new Set(registry
+                    .filter((v) => !regFilterPackage || v.package_key === regFilterPackage)
+                    .map((v) => v.category).filter((c): c is string => !!c))]
                     .sort((a, b) => a.localeCompare(b)).map((c) => (
                     <option key={c} value={c}>{c}</option>
                   ))}
@@ -1490,7 +1498,7 @@ export default function PackageTemplatesPage() {
               </Select>
               <Autocomplete
                 label="Variant (optional)"
-                description="§7.3 category — all platform categories suggested (slots, registry, tenant shelves); a new name creates a new slot"
+                description="§7.3 category — the selected package's slots (all platform categories when no package); a new name creates a new slot"
                 value={newDraft.category}
                 onChange={(v) => setNewDraft({ ...newDraft, category: v.trim() })}
                 limit={30}
@@ -1498,9 +1506,18 @@ export default function PackageTemplatesPage() {
                   <CloseButton size="sm" onClick={() => setNewDraft({ ...newDraft, category: '' })} />
                 ) : null}
                 rightSectionPointerEvents="all"
-                // The full platform vocabulary regardless of the selected
-                // package — a draft is never blinded to one package's slots.
-                data={[...allCategoryOptions()].sort((a, b) => a.localeCompare(b))}
+                // Package-dependent: a chosen package narrows to its slots
+                // (manifest variants + registry categories); no package →
+                // the full platform vocabulary.
+                data={[...(newDraft.packageKey
+                  ? new Set([
+                      ...(packages.find((p) => p.packageKey === newDraft.packageKey)?.variants ?? []),
+                      ...registry
+                        .filter((r) => r.package_key === newDraft.packageKey && r.category)
+                        .map((r) => r.category as string),
+                    ])
+                  : new Set(allCategoryOptions()))]
+                  .sort((a, b) => a.localeCompare(b))}
               />
             </div>
             <Textarea
