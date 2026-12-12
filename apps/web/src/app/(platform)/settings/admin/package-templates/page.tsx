@@ -282,7 +282,7 @@ export default function PackageTemplatesPage() {
                   {ledger.map((row) => (
                     <tr key={row.id} className="border-b border-neutral-100 align-top">
                       <td className="py-2 pr-4">
-                        <Link href={`/t/${row.tenant_id}`} className="text-blue-700 hover:underline">
+                        <Link href={`/t/${row.tenant_id}/dashboard`} className="text-blue-700 hover:underline">
                           {row.tenant_name ?? row.tenant_id}
                         </Link>
                         <div className="text-xs text-neutral-400 font-mono">{row.subscription_tier}</div>
@@ -338,7 +338,7 @@ export default function PackageTemplatesPage() {
                     return (
                       <tr key={row.id} className="border-b border-neutral-100">
                         <td className="py-2 pr-4">
-                          <Link href={`/t/${row.id}`} className="text-blue-700 hover:underline">{row.name}</Link>
+                          <Link href={`/t/${row.id}/dashboard`} className="text-blue-700 hover:underline">{row.name}</Link>
                           <div className="text-xs text-neutral-400 font-mono">{row.slug}</div>
                         </td>
                         <td className="py-2 pr-4 font-mono">{row.subscription_tier}</td>
