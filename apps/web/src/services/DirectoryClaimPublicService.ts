@@ -11,6 +11,18 @@
 import { PublicApiSingleton } from '../providers/base/PublicApiSingleton';
 import type { UpgradeOptions, UpgradeTierOption } from './DirectoryPresenceUpgradeService';
 
+export interface ClaimLegalDocument {
+  label: string;
+  path: string;
+  version: string;
+}
+
+export interface ClaimLegalAcceptance {
+  accepted: boolean;
+  termsVersion: string;
+  privacyVersion: string;
+}
+
 export interface DirectoryClaimSummary {
   seedId: string;
   slug: string;
@@ -56,6 +68,10 @@ export interface DirectoryClaimSummary {
   /** Wedge-fidelity verdict (project-phase spec §4/§6). 'misaligned' routes
    *  the landing page to the inquiry path instead of the claim form. */
   seedFidelity?: 'aligned' | 'thin' | 'misaligned' | 'unknown';
+  legalDocuments?: {
+    terms: ClaimLegalDocument;
+    privacy: ClaimLegalDocument;
+  };
 }
 
 export interface ClaimListingAttribute {
@@ -79,6 +95,7 @@ export interface OwnerClaimVerification {
   /** Final attribute set the owner accepts (omitted sourced chips = rejected). */
   attributes: { key?: string; label: string }[];
   confirmed: true;
+  legalAcceptance?: ClaimLegalAcceptance;
 }
 
 export interface DirectoryClaimAcceptResult {
@@ -111,6 +128,7 @@ export interface DirectoryClaimInitiateResult {
   /** True when the claim cannot initiate without the owner verification
    *  (categories + attributes consent gate, migration 274). */
   ownerVerificationRequired?: boolean;
+  legalAcceptanceRequired?: boolean;
   /** Owner-typed labels diverted to operator review on this submit. */
   proposedCategories?: string[];
   error?: string;

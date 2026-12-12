@@ -87,6 +87,25 @@ interface ClaimAuditCtx {
   claimantEmailVerified?: boolean;
 }
 
+export const CLAIM_LEGAL_DOCUMENTS = {
+  terms: {
+    label: 'Terms of Service',
+    path: '/terms',
+    version: 'terms-2026-12',
+  },
+  privacy: {
+    label: 'Privacy Policy',
+    path: '/privacy',
+    version: 'privacy-2026-11',
+  },
+} as const;
+
+export interface ClaimLegalAcceptance {
+  accepted: boolean;
+  termsVersion: string;
+  privacyVersion: string;
+}
+
 export interface ClaimTokenSummary {
   seedId: string;
   tenantId: string;
@@ -139,6 +158,7 @@ export interface ClaimTokenSummary {
    *  claim landing page to render the inquiry path instead of the claim form —
    *  a stale link degrades safely rather than inviting a claim on bad data. */
   seedFidelity: 'aligned' | 'thin' | 'misaligned' | 'unknown';
+  legalDocuments: typeof CLAIM_LEGAL_DOCUMENTS;
 }
 
 /** An owner-typed category label held for operator acceptance (migration 274). */
@@ -175,6 +195,7 @@ export interface OwnerClaimVerification {
   attributes: Array<{ key?: string; label: string }>;
   /** Explicit consent flag — must be true. */
   confirmed: boolean;
+  legalAcceptance?: ClaimLegalAcceptance;
 }
 
 export interface ClaimResult {
@@ -211,6 +232,7 @@ export interface InitiateClaimResult {
    *  submitted the required business-info verification (categories +
    *  attributes consent gate, migration 274). */
   ownerVerificationRequired?: boolean;
+  legalAcceptanceRequired?: boolean;
   /** Labels diverted to operator review (owner-typed categories not in the
    *  platform/vocab set). Returned so the UI can tell the owner these are
    *  pending rather than live. */
@@ -349,6 +371,7 @@ class DirectoryClaimService {
       seedFidelity: ['aligned', 'thin', 'misaligned', 'unknown'].includes(r.seed_fidelity)
         ? r.seed_fidelity
         : 'unknown',
+      legalDocuments: CLAIM_LEGAL_DOCUMENTS,
     };
   }
 
@@ -421,6 +444,20 @@ class DirectoryClaimService {
       }
       if (!verification.confirmed) {
         return { verificationRequired: false, error: 'verification_not_confirmed' };
+      }
+      const legal = verification.legalAcceptance;
+      if (!legal?.accepted) {
+        return {
+          verificationRequired: false,
+          legalAcceptanceRequired: true,
+          error: 'legal_acceptance_required',
+        };
+      }
+      if (
+        legal.termsVersion !== CLAIM_LEGAL_DOCUMENTS.terms.version ||
+        legal.privacyVersion !== CLAIM_LEGAL_DOCUMENTS.privacy.version
+      ) {
+        return { verificationRequired: false, error: 'legal_acceptance_version_mismatch' };
       }
       const applied = await this.applyOwnerVerification(r, verification, ctx);
       if (applied.error) {
@@ -1137,9 +1174,16 @@ Review at Settings → Directory → Presence Seeds.`,
 
     // ── Consent-of-record on the seed ──────────────────────────────────
     const verificationRecord = {
-      version: 'owner_claim_v1',
+      version: 'owner_claim_v2',
       confirmedAt: nowIso,
       confirmedBy: ctx?.actorId ?? null,
+      legalAcceptance: {
+        acceptedAt: nowIso,
+        termsVersion: verification.legalAcceptance?.termsVersion ?? null,
+        privacyVersion: verification.legalAcceptance?.privacyVersion ?? null,
+        ip: ctx?.ip ?? null,
+        userAgent: ctx?.userAgent ?? null,
+      },
       primaryCategory: mintedPrimary,
       secondaryCategories: acceptedSecondary,
       proposedCategories: newProposals.map((p) => ({ label: p.label, role: p.role })),

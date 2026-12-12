@@ -2429,6 +2429,16 @@ function PresenceSeedDetailClient() {
           </p>
         )}
 
+        {seed.owner_verification?.legalAcceptance && (
+          <p className="text-xs text-gray-500">
+            Legal acceptance: Terms {seed.owner_verification.legalAcceptance.termsVersion || 'unknown'} ·{' '}
+            Privacy {seed.owner_verification.legalAcceptance.privacyVersion || 'unknown'}
+            {seed.owner_verification.legalAcceptance.acceptedAt
+              ? ` · ${formatDate(seed.owner_verification.legalAcceptance.acceptedAt)}`
+              : ''}
+          </p>
+        )}
+
         {Array.isArray(seed.owner_proposed_categories) &&
           seed.owner_proposed_categories.length > 0 && (
             <div className="pt-2 space-y-2">

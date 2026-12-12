@@ -68,7 +68,7 @@ vi.mock('../DirectoryPresenceSeedService', () => ({
 }));
 vi.mock('@prisma/client', () => ({ user_role: { OWNER: 'OWNER' } }));
 
-import DirectoryClaimService from '../DirectoryClaimService';
+import DirectoryClaimService, { CLAIM_LEGAL_DOCUMENTS } from '../DirectoryClaimService';
 
 /** Join prisma tagged-template args into a searchable SQL string. */
 function sqlOf(call: any[]): string {
@@ -76,6 +76,21 @@ function sqlOf(call: any[]): string {
   if (typeof first === 'string') return first;
   if (Array.isArray(first)) return first.join('');
   return '';
+}
+
+function verificationPayload(overrides: Record<string, any> = {}) {
+  return {
+    primaryCategory: 'Bakery',
+    secondaryCategories: [],
+    attributes: [],
+    confirmed: true,
+    legalAcceptance: {
+      accepted: true,
+      termsVersion: CLAIM_LEGAL_DOCUMENTS.terms.version,
+      privacyVersion: CLAIM_LEGAL_DOCUMENTS.privacy.version,
+    },
+    ...overrides,
+  };
 }
 
 function tokenRow(overrides: Record<string, any> = {}) {
@@ -161,15 +176,43 @@ describe('initiateClaim — owner verification consent gate (migration 274)', ()
     const result = await DirectoryClaimService.initiateClaim(
       'valid-token',
       { actorType: 'customer', actorId: 'cust-1' },
-      {
-        primaryCategory: 'Bakery',
-        secondaryCategories: [],
-        attributes: [],
-        confirmed: false as any,
-      },
+      verificationPayload({ confirmed: false as any }),
     );
 
     expect(result.error).toBe('verification_not_confirmed');
+    expect(mockUpdateFields).not.toHaveBeenCalled();
+  });
+
+  it('requires legal acceptance on the first claim submit', async () => {
+    mockQueryRaw.mockResolvedValueOnce([tokenRow()]);
+
+    const result = await DirectoryClaimService.initiateClaim(
+      'valid-token',
+      { actorType: 'customer', actorId: 'cust-1' },
+      verificationPayload({ legalAcceptance: undefined }),
+    );
+
+    expect(result.error).toBe('legal_acceptance_required');
+    expect(result.legalAcceptanceRequired).toBe(true);
+    expect(mockUpdateFields).not.toHaveBeenCalled();
+  });
+
+  it('rejects stale legal document versions', async () => {
+    mockQueryRaw.mockResolvedValueOnce([tokenRow()]);
+
+    const result = await DirectoryClaimService.initiateClaim(
+      'valid-token',
+      { actorType: 'customer', actorId: 'cust-1' },
+      verificationPayload({
+        legalAcceptance: {
+          accepted: true,
+          termsVersion: 'terms-2025-01',
+          privacyVersion: CLAIM_LEGAL_DOCUMENTS.privacy.version,
+        },
+      }),
+    );
+
+    expect(result.error).toBe('legal_acceptance_version_mismatch');
     expect(mockUpdateFields).not.toHaveBeenCalled();
   });
 
@@ -184,16 +227,14 @@ describe('initiateClaim — owner verification consent gate (migration 274)', ()
 
     const result = await DirectoryClaimService.initiateClaim(
       'valid-token',
-      { actorType: 'customer', actorId: 'cust-1' },
-      {
-        primaryCategory: 'Bakery',
+      { actorType: 'customer', actorId: 'cust-1', ip: '203.113.7', userAgent: 'claim-test/1.0' },
+      verificationPayload({
         secondaryCategories: ['Cafe', 'Coffee Shop'],
         attributes: [
           { key: 'accepts_cards', label: 'Accepts cards' },
           { label: 'Pet friendly' },
         ],
-        confirmed: true,
-      },
+      }),
     );
 
     expect(result.verificationRequired).toBe(false);
@@ -239,6 +280,10 @@ describe('initiateClaim — owner verification consent gate (migration 274)', ()
     expect(recordJson).toContain('"rejected":["free_wifi"]');
     expect(recordJson).toContain('"confirmed":["accepts_cards"]');
     expect(recordJson).toContain('"added":["pet_friendly"]');
+    expect(recordJson).toContain('"termsVersion":"terms-2026-12"');
+    expect(recordJson).toContain('"privacyVersion":"privacy-2026-11"');
+    expect(recordJson).toContain('"ip":"203.113.7"');
+    expect(recordJson).toContain('"userAgent":"claim-test/1.0"');
 
     // No unknown labels → no proposals, no CRM alert, no Requests-Hub ticket
     expect(findCrmAlertInsert()).toBeUndefined();
@@ -256,12 +301,10 @@ describe('initiateClaim — owner verification consent gate (migration 274)', ()
     const result = await DirectoryClaimService.initiateClaim(
       'valid-token',
       { actorType: 'customer', actorId: 'cust-1' },
-      {
+      verificationPayload({
         primaryCategory: 'Wizard Academy',
         secondaryCategories: ['Cafe', 'Dragon Petting Zoo'],
-        attributes: [],
-        confirmed: true,
-      },
+      }),
     );
 
     expect(result.verificationRequired).toBe(false);

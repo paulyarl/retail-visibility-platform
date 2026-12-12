@@ -115,7 +115,22 @@ export default function TermsPage() {
               or assume direct control of its account at any time.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">7. Disclaimers and Limitation of Liability</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">7. Directory Listing Claims</h2>
+            <p className="text-neutral-700 mb-4">
+              When you claim a directory listing, you represent that you are the business owner or an
+              authorized representative, and that the business information and ownership evidence you
+              submit are accurate. We may ask you to verify your email, identity, or connection to the
+              business and may request supporting documents such as a business license, utility bill,
+              or storefront photo.
+            </p>
+            <p className="text-neutral-700 mb-4">
+              Manual claim reviews are typically completed within 1–2 business days, but timing can
+              vary and approval is not guaranteed. We may reject, suspend, or reclaim a listing for an
+              inaccurate, unauthorized, or fraudulent claim. Approval allows the verified claimant to
+              manage the listing under these Terms.
+            </p>
+
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">8. Disclaimers and Limitation of Liability</h2>
             <p className="text-neutral-700 mb-4">
               To the maximum extent permitted by law, {platformName} is not liable for indirect,
               incidental, or consequential damages arising out of your use of the platform, including
@@ -125,7 +140,7 @@ export default function TermsPage() {
               law.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">8. Termination</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">9. Termination</h2>
             <p className="text-neutral-700 mb-4">
               You may stop using the platform at any time. We may suspend or terminate your access
               if you materially breach these Terms or use the platform in a way that risks harm to
@@ -135,7 +150,7 @@ export default function TermsPage() {
               retention practices and legal obligations.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">9. Changes to These Terms</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">10. Changes to These Terms</h2>
             <p className="text-neutral-700 mb-4">
               We may update these Terms to reflect changes in the service or applicable law. When we
               make material changes, we will post an updated version and, where appropriate, notify
@@ -146,7 +161,7 @@ export default function TermsPage() {
               contract.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">10. Contact</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">11. Contact</h2>
             <p className="text-neutral-700 mb-6">
               If you have questions about these Terms, you can reach us from the in-product Contact
               page or via the Contact link in the footer.

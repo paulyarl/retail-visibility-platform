@@ -573,6 +573,13 @@ const ownerVerificationSchema = z.object({
     )
     .max(60),
   confirmed: z.literal(true),
+  legalAcceptance: z
+    .object({
+      accepted: z.boolean(),
+      termsVersion: z.string().min(1).max(64),
+      privacyVersion: z.string().min(1).max(64),
+    })
+    .optional(),
 });
 
 /** POST /api/public/directory/claim/:token/initiate — initiate claim (sends OTP if required) */
@@ -692,12 +699,15 @@ router.post('/claim/:token/initiate', optionalAuth, optionalCustomerAuth, async 
         already_claimed: 409,
         verification_required: 400,
         verification_not_confirmed: 400,
+        legal_acceptance_required: 400,
+        legal_acceptance_version_mismatch: 400,
         claimant_email_required: 400,
         email_send_failed: 502,
       };
       return res.status(statusMap[result.error] || 400).json({
         error: result.error,
         ownerVerificationRequired: result.ownerVerificationRequired || undefined,
+        legalAcceptanceRequired: result.legalAcceptanceRequired || undefined,
       });
     }
 

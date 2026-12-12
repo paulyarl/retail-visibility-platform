@@ -25,6 +25,7 @@ import {
   PasswordInput,
   PinInput,
   List,
+  Checkbox,
 } from '@mantine/core';
 import {
   IconCheck,
@@ -95,6 +96,7 @@ export default function DirectoryClaimClient() {
   // Claim-time owner verification (migration 274) — the consent gate. Null
   // until the owner checks the confirmation box; required to submit.
   const [verification, setVerification] = useState<OwnerClaimVerification | null>(null);
+  const [legalAccepted, setLegalAccepted] = useState(false);
 
   // Optional pre-claim listing corrections (address/phone/hours/etc.) — the
   // same optional-submission pattern as the post-submit review screen.
@@ -213,8 +215,16 @@ export default function DirectoryClaimClient() {
         // (PublicApiSingleton may not forward the Authorization header)
         customerEmail: customer?.email || undefined,
         customerId: customer?.id || undefined,
-        // Owner verification consent gate (migration 274)
-        verification: verification ?? undefined,
+        verification: verification && legalAccepted && summary?.legalDocuments
+          ? {
+              ...verification,
+              legalAcceptance: {
+                accepted: true,
+                termsVersion: summary.legalDocuments.terms.version,
+                privacyVersion: summary.legalDocuments.privacy.version,
+              },
+            }
+          : verification ?? undefined,
       });
       if (result.error) {
         setError(result.error);
@@ -1176,6 +1186,42 @@ export default function DirectoryClaimClient() {
                 />
               </Stack>
 
+              <Stack gap={4}>
+                <Checkbox
+                  checked={legalAccepted}
+                  onChange={(e) => setLegalAccepted(e.currentTarget.checked)}
+                  label={
+                    <Text size="sm">
+                      I am authorized to claim and manage this listing for{' '}
+                      <strong>{summary?.businessName}</strong>. I agree to the{' '}
+                      <Link
+                        href={summary?.legalDocuments?.terms.path ?? '/terms'}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="text-blue-600 underline"
+                      >
+                        Terms of Service
+                      </Link>{' '}
+                      and acknowledge the{' '}
+                      <Link
+                        href={summary?.legalDocuments?.privacy.path ?? '/privacy'}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="text-blue-600 underline"
+                      >
+                        Privacy Policy
+                      </Link>
+                      . I understand my identity and business ownership may be verified before approval.
+                    </Text>
+                  }
+                />
+                <Text size="xs" c="dimmed" pl={30}>
+                  Manual reviews are typically completed within 1–2 business days, but timing can vary and approval is not guaranteed.
+                </Text>
+              </Stack>
+
               {error && (
                 <Alert color="red" variant="light">
                   {error === 'authentication_required'
@@ -1184,10 +1230,14 @@ export default function DirectoryClaimClient() {
                       ? 'This listing has already been claimed.'
                       : error === 'verification_required' || error === 'verification_not_confirmed'
                         ? 'Please review and confirm your business info above before claiming.'
-                        : error === 'claimant_email_required'
-                          ? 'We need an email address on your account to send your confirmation link.'
-                          : error === 'rate_limited'
-                            ? 'Too many attempts — please wait a moment and try again.'
+                        : error === 'legal_acceptance_required'
+                          ? 'Please review and accept the Terms of Service and Privacy Policy before claiming.'
+                          : error === 'legal_acceptance_version_mismatch'
+                            ? 'The Terms or Privacy Policy changed — refresh this page and review them again.'
+                            : error === 'claimant_email_required'
+                              ? 'We need an email address on your account to send your confirmation link.'
+                              : error === 'rate_limited'
+                                ? 'Too many attempts — please wait a moment and try again.'
                             : error === 'email_send_failed'
                               ? 'We could not send the confirmation email — please try again.'
                               : 'Something went wrong. Please try again.'}
@@ -1198,7 +1248,7 @@ export default function DirectoryClaimClient() {
                   <Group justify="space-between" align="center" gap="sm">
                     <Text size="sm">
                       One step left — check the confirmation box in{' '}
-                      <strong>Verify your business info</strong> above to claim this listing.
+                      <strong>Verify your business info</strong> above, then accept the legal terms below.
                     </Text>
                     <Button
                       variant="subtle"
@@ -1215,12 +1265,19 @@ export default function DirectoryClaimClient() {
                   </Group>
                 </Alert>
               )}
+              {verification && !legalAccepted && (
+                <Alert color="yellow" variant="light" icon={<IconAlertCircle size={16} />}>
+                  <Text size="sm">
+                    One step left — accept the Terms of Service and Privacy Policy to claim this listing.
+                  </Text>
+                </Alert>
+              )}
               <Button
                 size="md"
                 variant='gradient' style={{ color: 'white' }}
                 loading={initiating || accepting}
                 onClick={handleInitiate}
-                disabled={!verification}
+                disabled={!verification || !legalAccepted}
                 leftSection={<IconCheck size={18} />}
               >
                 Claim This Listing
