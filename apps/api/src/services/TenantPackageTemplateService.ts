@@ -778,13 +778,17 @@ export class TenantPackageTemplateService {
     const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
       `SELECT t.id, t.name, t.slug, t.subscription_tier, t.subscription_status, t.created_at,
               COALESCE(dsl.primary_category, dps.category) AS primary_category,
-              -- Seeds carry secondaries on the prospect-queue snapshot
-              -- (scan-suggested labels, primary already excluded)
-              COALESCE(dsl.secondary_categories,
-                (SELECT array_agg(e.val)
-                   FROM mkt_prospect_queue q,
-                        jsonb_array_elements_text(q.business_snapshot->'secondary_categories') e(val)
-                  WHERE q.seed_id = dps.id)) AS secondary_categories,
+              -- Union both sources: a dsl row often shadows different
+              -- scan-suggested labels on the prospect-queue snapshot
+              -- (seeds have no secondary column; their labels live there)
+              COALESCE(
+                (SELECT array_agg(DISTINCT v.val ORDER BY v.val)
+                   FROM (SELECT unnest(dsl.secondary_categories) AS val
+                         UNION
+                         SELECT e.val FROM mkt_prospect_queue q,
+                              jsonb_array_elements_text(q.business_snapshot->'secondary_categories') e(val)
+                         WHERE q.seed_id = dps.id) v),
+                '{}') AS secondary_categories,
               dps.id AS seed_id, dps.status AS seed_status, dps.seed_batch,
               cl.campaign_id,
               (SELECT l.slug FROM directory_listings_list l

@@ -199,7 +199,7 @@ export default function PackageTemplatesPage() {
   const tenantCategoryOptions = (tenantId: string): string[] => {
     const t = tenantCategories.current[tenantId];
     if (!t) return [];
-    return [...new Set([t.primary, ...(t.secondaries ?? [])]
+    return [...new Set([t.primary, ...(t.secondaries ?? []).sort((a, b) => a.localeCompare(b))]
       .filter((c): c is string => !!c)
       .map(categorySlug))];
   };
@@ -625,7 +625,7 @@ export default function PackageTemplatesPage() {
                         <td className="py-2 pr-4 text-xs">
                           {row.primary_category ?? <span className="text-neutral-400">—</span>}
                           {row.secondary_categories?.length ? (
-                            <span className="text-neutral-400"> + {row.secondary_categories.join(', ')}</span>
+                            <span className="text-neutral-400"> + {[...row.secondary_categories].sort((a, b) => a.localeCompare(b)).join(', ')}</span>
                           ) : ''}
                         </td>
                         <td className="py-2 pr-4 font-mono">{row.subscription_tier}</td>
@@ -847,7 +847,8 @@ export default function PackageTemplatesPage() {
                 <Select value={regFilterCategory} onChange={(e) => setRegFilterCategory(e.target.value)} className="w-48">
                   <option value="">All categories</option>
                   <option value="__base">Base (no variant)</option>
-                  {[...new Set(registry.map((v) => v.category).filter((c): c is string => !!c))].map((c) => (
+                  {[...new Set(registry.map((v) => v.category).filter((c): c is string => !!c))]
+                    .sort((a, b) => a.localeCompare(b)).map((c) => (
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </Select>
@@ -1030,7 +1031,7 @@ export default function PackageTemplatesPage() {
                     // Prefill the §7.3 variant from the tenant's primary category
                     // — most captures become a category slot; still editable,
                     // and secondaries appear in the suggestions.
-                    variant: capture.variant || (v ? tenantCategoryOptions(v)[0] ?? '' : ''),
+                    variant: (v ? tenantCategoryOptions(v)[0] : undefined) ?? capture.variant,
                   })}
                 />
                 <div className="grid grid-cols-2 gap-3">
@@ -1047,11 +1048,13 @@ export default function PackageTemplatesPage() {
                     onChange={(v) => setCapture({ ...capture, variant: v.trim() })}
                     data={[...new Set([
                       ...tenantCategoryOptions(capture.tenantId),
-                      ...(packages.find((p) => p.packageKey === capture.packageKey)?.variants ?? []),
-                      ...registry
-                        .filter((r) => r.package_key === capture.packageKey && r.category)
-                        .map((r) => r.category as string),
-                      ...allCategoryOptions(),
+                      ...[
+                        ...(packages.find((p) => p.packageKey === capture.packageKey)?.variants ?? []),
+                        ...registry
+                          .filter((r) => r.package_key === capture.packageKey && r.category)
+                          .map((r) => r.category as string),
+                        ...allCategoryOptions(),
+                      ].sort((a, b) => a.localeCompare(b)),
                     ])]}
                   />
                 </div>
@@ -1322,7 +1325,7 @@ export default function PackageTemplatesPage() {
                     .filter((r) => r.package_key === newDraft.packageKey && r.category)
                     .map((r) => r.category as string),
                   ...allCategoryOptions(),
-                ])]}
+                ])].sort((a, b) => a.localeCompare(b))}
               />
             </div>
             <Textarea
