@@ -42,6 +42,7 @@ const captureSchema = z.object({
   package_key: z.string().regex(/^[a-z][a-z0-9_]*$/),
   variant: z.string().regex(/^[a-z][a-z0-9_]*$/).optional(),
   include_samples: z.boolean().optional(),
+  fan_out: z.boolean().optional(),
 });
 
 function userId(req: Request): string {
@@ -200,7 +201,23 @@ router.post('/capture', async (req: Request, res: Response) => {
     return res.status(400).json({ error: 'invalid_capture_request' });
   }
   try {
-    const { tenant_id, package_key, variant, include_samples } = parsed.data;
+    const { tenant_id, package_key, variant, include_samples, fan_out } = parsed.data;
+    if (fan_out) {
+      // One draft per live category shelf (primary + all secondaries)
+      const { drafts, categories } = await TemplateRegistryService.captureFanOut({
+        tenantId: tenant_id,
+        packageKey: package_key,
+        includeSamples: include_samples,
+        actor: userId(req),
+      });
+      audit({
+        actor: userId(req),
+        actorType: 'user',
+        action: 'package_template_capture',
+        payload: { tenantId: tenant_id, packageKey: package_key, fanOut: true, categories, versionIds: drafts.map((d) => d.id) },
+      });
+      return res.json({ drafts, categories });
+    }
     const draft = await TemplateRegistryService.captureToDraft({
       tenantId: tenant_id,
       packageKey: package_key,

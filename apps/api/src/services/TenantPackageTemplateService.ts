@@ -822,6 +822,35 @@ export class TenantPackageTemplateService {
     };
   }
 
+  /** A tenant's live category shelves for §7.3 slots — same resolution as
+   *  the coverage rows: primary (dsl → seed) plus unioned secondaries
+   *  (dsl ∪ prospect-queue snapshot ∪ stub listing). */
+  static async tenantCategories(
+    tenantId: string,
+  ): Promise<{ primary: string | null; secondaries: string[] }> {
+    const rows = await prisma.$queryRawUnsafe<{ pc: string | null; sc: string[] | null }[]>(
+      `SELECT COALESCE(dsl.primary_category, dps.category) AS pc,
+              COALESCE(
+                (SELECT array_agg(DISTINCT v.val ORDER BY v.val)
+                   FROM (SELECT unnest(dsl.secondary_categories) AS val
+                         UNION
+                         SELECT e.val FROM mkt_prospect_queue q,
+                              jsonb_array_elements_text(q.business_snapshot->'secondary_categories') e(val)
+                         WHERE q.seed_id = dps.id
+                         UNION
+                         SELECT unnest(l2.secondary_categories)
+                           FROM directory_listings_list l2
+                          WHERE l2.tenant_id = t.id) v),
+                '{}') AS sc
+         FROM tenants t
+         LEFT JOIN directory_settings_list dsl ON dsl.tenant_id = t.id
+         LEFT JOIN directory_presence_seeds dps ON dps.tenant_id = t.id
+        WHERE t.id = $1`,
+      tenantId,
+    );
+    return { primary: rows[0]?.pc ?? null, secondaries: rows[0]?.sc ?? [] };
+  }
+
   /** Cockpit §7.4 — version distribution across the fleet. */
   static async versionDistribution(): Promise<Record<string, unknown>[]> {
     return prisma.$queryRawUnsafe<Record<string, unknown>[]>(

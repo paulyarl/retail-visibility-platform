@@ -418,6 +418,43 @@ export class TemplateRegistryService {
     });
   }
 
+  /** Display-name category → slot-safe key, mirroring the web-side slug. */
+  private static categorySlotSlug(c: string): string {
+    return c.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  }
+
+  /** Fan-out capture: one draft per live category shelf (primary + every
+   *  secondary the tenant already serves). The tenant's config is
+   *  snapshotted once — only the slot key differs per draft. A tenant
+   *  with no categories falls back to a single base-slot draft. */
+  static async captureFanOut(input: {
+    tenantId: string; packageKey: string; includeSamples?: boolean; actor: string;
+  }): Promise<{ drafts: RegistryRow[]; categories: string[] }> {
+    const { primary, secondaries } = await TenantPackageTemplateService.tenantCategories(input.tenantId);
+    const categories = [...new Set([primary, ...secondaries]
+      .filter((c): c is string => !!c)
+      .map((c) => this.categorySlotSlug(c))
+      .filter((s) => /^[a-z][a-z0-9_]*$/.test(s)))];
+    const content = await TenantPackageTemplateService.captureAsDraft(input.tenantId, input.packageKey, {
+      includeSampleCatalog: input.includeSamples ?? true,
+    });
+    const drafts: RegistryRow[] = [];
+    if (categories.length === 0) {
+      drafts.push(await this.createDraft({
+        packageKey: input.packageKey, content, actor: input.actor,
+        source: 'captured', sourceTenant: input.tenantId,
+      }));
+      return { drafts, categories };
+    }
+    for (const category of categories) {
+      drafts.push(await this.createDraft({
+        packageKey: input.packageKey, category, content, actor: input.actor,
+        source: 'captured', sourceTenant: input.tenantId,
+      }));
+    }
+    return { drafts, categories };
+  }
+
   // ── cross-env bundle (§8) ───────────────────────────────────────────
   private static bundleSecret(): string {
     const secret = process.env.TEMPLATE_BUNDLE_SECRET;

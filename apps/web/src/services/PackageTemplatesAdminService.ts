@@ -191,6 +191,9 @@ export interface ExportBundle {
 export interface CaptureResponse {
   /** The draft registry row the capture wrote (source='captured'). */
   draft: RegistryVersion;
+  /** Fan-out mode: one draft per live category shelf. */
+  drafts?: RegistryVersion[];
+  categories?: string[];
 }
 
 export class PackageTemplatesAdminService extends AdminApiSingleton {
@@ -301,6 +304,7 @@ export class PackageTemplatesAdminService extends AdminApiSingleton {
     package_key: string;
     variant?: string;
     include_samples?: boolean;
+    fan_out?: boolean;
   }): Promise<CaptureResponse | null> {
     const response = await this.makeDefaultRequest<CaptureResponse>(
       `/api/admin/package-templates/capture`,

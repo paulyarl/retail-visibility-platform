@@ -185,6 +185,7 @@ export default function PackageTemplatesPage() {
     tenantId: string;
     packageKey: string;
     variant: string;
+    fanOut: boolean;
     includeSamples: boolean;
     busy: boolean;
     result: CaptureResponse | null;
@@ -230,7 +231,7 @@ export default function PackageTemplatesPage() {
   const importInputRef = useRef<HTMLInputElement | null>(null);
 
   const openCapture = (tenantId = '', category = '') => {
-    setCapture({ tenantId, packageKey: 'get_nearby', variant: categorySlug(category), includeSamples: true, busy: false, result: null });
+    setCapture({ tenantId, packageKey: 'get_nearby', variant: categorySlug(category), fanOut: false, includeSamples: true, busy: false, result: null });
     if (!tenantsLoaded.current) {
       tenantsLoaded.current = true;
       void platformHomeService.getTenants().then((list) => {
@@ -262,8 +263,9 @@ export default function PackageTemplatesPage() {
     const result = await packageTemplatesAdminService.capture({
       tenant_id: capture.tenantId,
       package_key: capture.packageKey,
-      variant: capture.variant || undefined,
+      variant: capture.fanOut ? undefined : capture.variant || undefined,
       include_samples: capture.includeSamples,
+      fan_out: capture.fanOut || undefined,
     });
     if (!result) {
       notifications.show({ color: 'red', message: 'Capture failed — tenant not found or server error' });
@@ -1043,7 +1045,10 @@ export default function PackageTemplatesPage() {
                   </Select>
                   <Autocomplete
                     label="Variant (optional)"
-                    description="§7.3 category — the tenant's categories + known slots suggested; a new name creates a new slot"
+                    description={capture.fanOut
+                      ? 'Fan-out on — one draft per shelf; this field is ignored'
+                      : '§7.3 category — the tenant\'s categories + known slots suggested; a new name creates a new slot'}
+                    disabled={capture.fanOut}
                     value={capture.variant}
                     onChange={(v) => setCapture({ ...capture, variant: v.trim() })}
                     data={[...new Set([
@@ -1058,6 +1063,12 @@ export default function PackageTemplatesPage() {
                     ])]}
                   />
                 </div>
+                <Checkbox
+                  label={`Capture all shelves — one draft per category (${tenantCategoryOptions(capture.tenantId).length || 'no categories → single base draft'})`}
+                  description="Fans out across the tenant's live category surfaces: primary + every secondary becomes its own variant draft"
+                  checked={capture.fanOut}
+                  onChange={(e) => setCapture({ ...capture, fanOut: e.currentTarget.checked })}
+                />
                 <Checkbox
                   label="Include sample catalog (active items → sanitized TEMPLATE_DEMO samples)"
                   checked={capture.includeSamples}
@@ -1078,12 +1089,21 @@ export default function PackageTemplatesPage() {
             ) : (
               <>
                 <div className="text-sm text-neutral-600 space-y-1">
-                  <p>
-                    <code className="font-mono text-xs">{registryLabel(capture.result.draft)}</code> captured
-                    as a registry <b>draft</b> — it is now in the review queue.
-                  </p>
+                  {capture.result.drafts?.length ? (
+                    <p>
+                      <b>{capture.result.drafts.length} drafts</b> captured — one per category shelf:{' '}
+                      {(capture.result.categories ?? []).map((c) => (
+                        <code key={c} className="font-mono text-xs mr-1">{c}</code>
+                      ))}
+                    </p>
+                  ) : (
+                    <p>
+                      <code className="font-mono text-xs">{registryLabel(capture.result.draft)}</code> captured
+                      as a registry <b>draft</b> — it is now in the review queue.
+                    </p>
+                  )}
                   <p className="text-xs text-neutral-500">
-                    Next: validate → submit → a different admin approves (four-eyes) → publish. Manage it on the Registry tab.
+                    Next: validate → submit → a different admin approves (four-eyes) → publish. Manage {capture.result.drafts?.length ? 'them' : 'it'} on the Registry tab.
                   </p>
                 </div>
                 <div className="relative">
@@ -1092,14 +1112,15 @@ export default function PackageTemplatesPage() {
                     variant="light"
                     className="absolute top-2 right-2 z-10"
                     onClick={() => {
-                      void navigator.clipboard.writeText(JSON.stringify(capture.result!.draft.content ?? {}, null, 2));
+                      const d = capture.result!.drafts?.[0] ?? capture.result!.draft;
+                      void navigator.clipboard.writeText(JSON.stringify(d?.content ?? {}, null, 2));
                       notifications.show({ color: 'green', message: 'Draft content copied' });
                     }}
                   >
                     Copy JSON
                   </Button>
                   <pre className="text-xs bg-neutral-50 border rounded p-3 max-h-96 overflow-auto">
-                    {JSON.stringify(capture.result.draft.content ?? {}, null, 2)}
+                    {JSON.stringify((capture.result.drafts?.[0] ?? capture.result.draft)?.content ?? {}, null, 2)}
                   </pre>
                 </div>
                 <ModalFooter>
@@ -1107,7 +1128,7 @@ export default function PackageTemplatesPage() {
                   <Button
                     variant="light"
                     onClick={() => {
-                      const d = capture.result!.draft;
+                      const d = capture.result!.drafts?.[0] ?? capture.result!.draft;
                       setCapture(null);
                       setTab('registry');
                       void openRegDetail(d);
