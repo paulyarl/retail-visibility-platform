@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "package_key": "get_nearby",
+    "version": 1,
+    "category": "services",
+    "status": "draft",
+    "approved_at": null,
+    "approved_by": null,
+    "sha256": null,
+    "notes": "§7.3 services variant of get_nearby v1 — identical capabilities/settings/tier; only the sample catalog differs (service-booking shaped items instead of neutral retail goods). Fits the discovery ceiling with the same headroom profile."
+  },
+  "tier": {
+    "tier_key": "discovery",
+    "trial": true
+  },
+  "capabilities": {
+    "grants": [
+      "quickstart_ai_enabled",
+      "quickstart_ai_on",
+      "quickstart_wizard_ai"
+    ],
+    "module_config": {
+      "quickstart_options": [
+        "quickstart_wizard_ai"
+      ],
+      "faq_options": [
+        "faq_kb_auto_sync"
+      ]
+    }
+  },
+  "settings": {
+    "tenant_directory_entry_settings.directory_entry_layout": "classic",
+    "metadata.notification_defaults": {
+      "email": true,
+      "push": false
+    }
+  },
+  "sample_catalog": {
+    "source_stamp": "TEMPLATE_DEMO",
+    "items": [
+      {
+        "name": "Signature Haircut",
+        "title": "Signature Haircut",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["services", "hair"],
+        "description": "Consultation, cut, and finish — the booking every neighborhood chair lives on.",
+        "image_url": "/images/template/haircut.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Cut & Style Package",
+        "title": "Cut & Style Package",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["services", "hair"],
+        "description": "Wash, precision cut, blowout — the full appointment-length experience.",
+        "image_url": "/images/template/cut-style.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Classic Manicure",
+        "title": "Classic Manicure",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["services", "nails"],
+        "description": "Shape, cuticle care, polish — a walk-in friendly staple.",
+        "image_url": "/images/template/manicure.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Gel Full Set",
+        "title": "Gel Full Set",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["services", "nails"],
+        "description": "Long-wear gel application — booked two weeks out in season.",
+        "image_url": "/images/template/gel-set.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "60-Minute Massage",
+        "title": "60-Minute Massage",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["services", "wellness"],
+        "description": "Swedish or deep tissue — the anchor appointment on the books.",
+        "image_url": "/images/template/massage-60.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Express Facial",
+        "title": "Express Facial",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["services", "wellness"],
+        "description": "Thirty-minute reset — easy add-on for a lunch-hour crowd.",
+        "image_url": "/images/template/facial.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Oil & Filter Service",
+        "title": "Oil & Filter Service",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["services", "auto"],
+        "description": "Conventional or synthetic — the recurring visit every shop counts on.",
+        "image_url": "/images/template/oil-change.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Free Consultation",
+        "title": "Free Consultation",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["services", "consulting"],
+        "description": "Fifteen minutes to scope the job — the top of every service funnel.",
+        "image_url": "/images/template/consultation.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      }
+    ]
+  }
+}

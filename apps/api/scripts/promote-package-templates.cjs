@@ -37,10 +37,11 @@ function canonicalHash(template) {
 const manifest = JSON.parse(fs.readFileSync(path.join(DIR, 'manifest.json'), 'utf-8'));
 const now = new Date().toISOString();
 
-for (const [pkg, entry] of Object.entries(manifest.packages)) {
-  for (const [ver, pin] of Object.entries(entry.versions)) {
-    if (pin !== 'PENDING') { console.log(`${pkg} v${ver}: already pinned — skip`); continue; }
-    const file = path.join(DIR, pkg, `v${ver}.json`);
+// Approve every PENDING version in one lineage (base or §7.3 variant).
+function promoteLineage(label, dir, versions) {
+  for (const [ver, pin] of Object.entries(versions)) {
+    if (pin !== 'PENDING') { console.log(`${label} v${ver}: already pinned — skip`); continue; }
+    const file = path.join(dir, `v${ver}.json`);
     const t = JSON.parse(fs.readFileSync(file, 'utf-8'));
     const hash = canonicalHash(t);
     t.meta.status = 'approved';
@@ -48,8 +49,15 @@ for (const [pkg, entry] of Object.entries(manifest.packages)) {
     t.meta.approved_by = approver;
     t.meta.sha256 = hash;
     fs.writeFileSync(file, JSON.stringify(t, null, 2) + '\n');
-    entry.versions[ver] = hash;
-    console.log(`${pkg} v${ver}: approved by ${approver} — ${hash.slice(0, 20)}…`);
+    versions[ver] = hash;
+    console.log(`${label} v${ver}: approved by ${approver} — ${hash.slice(0, 20)}…`);
+  }
+}
+
+for (const [pkg, entry] of Object.entries(manifest.packages)) {
+  promoteLineage(pkg, path.join(DIR, pkg), entry.versions);
+  for (const [category, variant] of Object.entries(entry.variants ?? {})) {
+    promoteLineage(`${pkg}.${category}`, path.join(DIR, pkg, category), variant.versions);
   }
 }
 

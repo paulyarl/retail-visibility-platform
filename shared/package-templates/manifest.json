@@ -18,6 +18,14 @@
       "current": 1,
       "versions": {
         "1": "sha256:d9b3be0c6a684a5503183af24032f728d44883e8414ff00be7a71e143fd1ffc1"
+      },
+      "variants": {
+        "services": {
+          "current": 1,
+          "versions": {
+            "1": "PENDING"
+          }
+        }
       }
     },
     "get_seen": {

@@ -44,6 +44,8 @@ export interface PackageTemplate {
     approved_at: string | null;
     approved_by: string | null;
     sha256: string | null;
+    /** §7.3 category variant group (absent on the base template). */
+    category?: string;
     notes?: string;
   };
   tier: { tier_key: string | null; trial: boolean };
@@ -60,6 +62,8 @@ export interface TemplateResolution {
   version: number;
   sha256: string;
   packageKey: string;
+  /** §7.3 variant group this resolution came from (absent = base template). */
+  category?: string;
 }
 
 export type TemplateApplySource =
@@ -95,7 +99,14 @@ export interface ApplyResult {
 
 interface Manifest {
   version: number;
-  packages: Record<string, { current: number; versions: Record<string, string> }>;
+  packages: Record<string, {
+    current: number;
+    versions: Record<string, string>;
+    // §7.3 category variants — template = (package × category). Variant
+    // artifacts live at <pkg>/<category>/v<N>.json and resolve in place of
+    // the base when the tenant's category group matches.
+    variants?: Record<string, { current: number; versions: Record<string, string> }>;
+  }>;
 }
 
 // ---------------------------------------------------------------------------
@@ -155,18 +166,60 @@ const nanoid = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 12);
 // Service
 // ---------------------------------------------------------------------------
 
+/** primary_category string → variant group (§7.3; retail is the base set) */
+const CATEGORY_GROUPS: Record<string, RegExp> = {
+  restaurant:
+    /\b(restaurant|cafe|coffee|bakery|pizza|food|deli|diner|bistro|taqueria|taco|barbecue|bbq|seafood|sushi|burger|brew|grill|donut|ice cream|juice|winery|brewery|bar\b|pub|kitchen|catering|sandwich|wings|ramen|pho)\b/i,
+  services:
+    /\b(salon|barber|spa\b|nail|repair|auto\b|clean|laundry|dry clean|plumb|electric|hvac|landscap|lawn|tattoo|groom|fitness|gym|yoga|massage|dental|dentist|medical|clinic|vet|pet\s|legal|law\b|account|tax\b|insurance|real estate|realty|photo|tutor|daycare|child ?care|moving|storage|locksmith|print|sign|tailor|alteration|watch|jewel|optical|hearing|chiro|physical therapy|therapy|counsel|notary|studio|academy|school|class)\b/i,
+};
+
+function categoryGroup(primaryCategory: string | null | undefined): string | null {
+  if (!primaryCategory) return null;
+  for (const [group, re] of Object.entries(CATEGORY_GROUPS)) {
+    if (re.test(primaryCategory)) return group;
+  }
+  return null;
+}
+
 export class TenantPackageTemplateService {
 
   /** True if `to` is the same or a higher rung than `from` (trial_* → base). */
   static isSameOrHigherTier(from: string, to: string): boolean {
     return tierIndex(to) >= tierIndex(from);
   }
+
+  /** Tenant's variant group from its directory listing's primary_category. */
+  private static async tenantCategoryKey(tenantId: string): Promise<string | null> {
+    const listing = await prisma.directory_listings_list.findFirst({
+      where: { tenant_id: tenantId },
+      select: { primary_category: true },
+      orderBy: { created_at: 'asc' },
+    });
+    return categoryGroup(listing?.primary_category);
+  }
+
   /** Resolve the current approved template for a package (bundled manifest). */
-  static resolveCurrent(packageKey: string): TemplateResolution {
+  static resolveCurrent(packageKey: string, category?: string | null): TemplateResolution {
     const manifest = loadManifest();
     const entry = manifest.packages[packageKey];
     if (!entry) {
       throw new Error(`Unknown package template: ${packageKey}`);
+    }
+    // §7.3 variant resolution — category-specific artifact where one
+    // exists, base package template otherwise.
+    const variant = category ? entry.variants?.[category] : undefined;
+    if (variant) {
+      const v = variant.current;
+      const file = path.join(TEMPLATES_DIR, packageKey, category!, `v${v}.json`);
+      const template = JSON.parse(fs.readFileSync(file, 'utf-8')) as PackageTemplate;
+      return {
+        template,
+        version: v,
+        sha256: variant.versions[String(v)] ?? '',
+        packageKey,
+        category: category!,
+      };
     }
     const version = entry.current;
     const file = path.join(TEMPLATES_DIR, packageKey, `v${version}.json`);
@@ -419,7 +472,9 @@ export class TenantPackageTemplateService {
    * Returns the written diff + ledger id. Idempotent per (tenant, package).
    */
   static async apply(tenantId: string, packageKey: string, options: ApplyOptions): Promise<ApplyResult> {
-    const { template, version } = this.resolveCurrent(packageKey);
+    // §7.3: resolve the tenant's category variant where one exists.
+    const category = await this.tenantCategoryKey(tenantId);
+    const { template, version, category: resolvedVariant } = this.resolveCurrent(packageKey, category);
 
     // Env gate (spec §4.5/S10): draft artifacts apply on local/stg only —
     // production requires 'approved' or 'superseded'. Dry-run is always safe.
@@ -530,8 +585,10 @@ export class TenantPackageTemplateService {
       });
     }
 
-    // 5. Ledger row
+    // 5. Ledger row — package_key stays the base key (once-per-package);
+    // the applied variant is recorded inside the stored diff.
     const ledgerId = `tapp-${nanoid()}`;
+    const ledgerDiff = resolvedVariant ? { ...diff, variant: resolvedVariant } : diff;
     await prisma.$executeRawUnsafe(
       `INSERT INTO tenant_template_applications
          (id, tenant_id, package_key, version, source, applied_by, diff)
@@ -542,7 +599,7 @@ export class TenantPackageTemplateService {
       version,
       options.source,
       options.appliedBy ?? null,
-      JSON.stringify(diff),
+      JSON.stringify(ledgerDiff),
     );
 
     return { diff, warnings, ledgerId };

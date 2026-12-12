@@ -38,19 +38,21 @@ async function main() {
   const manifest = JSON.parse(fs.readFileSync(path.join(TEMPLATES_DIR, 'manifest.json'), 'utf-8'));
   const results = [];
 
-  for (const [packageKey, entry] of Object.entries(manifest.packages)) {
-    // Ensure parent template row
-    const templateId = `tpt_${packageKey}`;
+  // Publishes one lineage (base or §7.3 variant). artifactKey is the
+  // witness key — 'get_nearby' for base, 'get_nearby.services' for a
+  // variant; dir is the artifact folder; versions is the manifest pin map.
+  async function publishLineage(artifactKey, dir, versions) {
+    const templateId = `tpt_${artifactKey}`;
     await prisma.$executeRaw`
       INSERT INTO tenant_package_templates (id, package_key)
-      VALUES (${templateId}, ${packageKey})
+      VALUES (${templateId}, ${artifactKey})
       ON CONFLICT (package_key) DO NOTHING`;
 
-    for (const [versionStr, expectedHash] of Object.entries(entry.versions)) {
+    for (const [versionStr, expectedHash] of Object.entries(versions)) {
       const version = Number(versionStr);
-      const file = path.join(TEMPLATES_DIR, packageKey, `v${version}.json`);
+      const file = path.join(dir, `v${version}.json`);
       if (!fs.existsSync(file)) {
-        results.push(`${packageKey} v${version}: MISSING FILE — skipped`);
+        results.push(`${artifactKey} v${version}: MISSING FILE — skipped`);
         continue;
       }
       const template = JSON.parse(fs.readFileSync(file, 'utf-8'));
@@ -58,26 +60,37 @@ async function main() {
 
       // Only 'approved' versions publish. Drafts stay repo-side (env-gated apply is test-only).
       if (template.meta.status !== 'approved') {
-        results.push(`${packageKey} v${version}: status=${template.meta.status} — skipped (not approved)`);
+        results.push(`${artifactKey} v${version}: status=${template.meta.status} — skipped (not approved)`);
         continue;
       }
       if (expectedHash !== 'PENDING' && expectedHash !== hash) {
-        results.push(`${packageKey} v${version}: HASH MISMATCH (${hash} vs manifest ${expectedHash}) — skipped`);
+        results.push(`${artifactKey} v${version}: HASH MISMATCH (${hash} vs manifest ${expectedHash}) — skipped`);
         continue;
       }
 
-      const versionId = `tptv_${packageKey}_v${version}`;
+      const versionId = `tptv_${artifactKey}_v${version}`;
       await prisma.$executeRaw`
         INSERT INTO tenant_package_template_versions
           (id, template_id, package_key, version, status, content, sha256, approved_at, approved_by)
         VALUES (
-          ${versionId}, ${templateId}, ${packageKey}, ${version},
+          ${versionId}, ${templateId}, ${artifactKey}, ${version},
           ${template.meta.status}, ${JSON.stringify(template)}::jsonb, ${hash},
           ${template.meta.approved_at ? new Date(template.meta.approved_at) : null},
           ${template.meta.approved_by}
         )
         ON CONFLICT (package_key, version) DO NOTHING`;
-      results.push(`${packageKey} v${version}: published (${hash.slice(0, 19)}…)`);
+      results.push(`${artifactKey} v${version}: published (${hash.slice(0, 19)}…)`);
+    }
+  }
+
+  for (const [packageKey, entry] of Object.entries(manifest.packages)) {
+    await publishLineage(packageKey, path.join(TEMPLATES_DIR, packageKey), entry.versions);
+    for (const [category, variant] of Object.entries(entry.variants ?? {})) {
+      await publishLineage(
+        `${packageKey}.${category}`,
+        path.join(TEMPLATES_DIR, packageKey, category),
+        variant.versions,
+      );
     }
   }
 

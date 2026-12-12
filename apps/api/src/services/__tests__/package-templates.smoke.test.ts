@@ -110,6 +110,8 @@ function canonicalHash(template: unknown): string {
 
 interface TemplateUnderTest {
   packageKey: string;
+  /** §7.3 variant group — undefined for the base template. */
+  category?: string;
   version: number;
   template: any;
   manifestHash: string;
@@ -131,6 +133,22 @@ function loadTemplates(): TemplateUnderTest[] {
         isCurrent: entry.current === version,
       });
     }
+    // §7.3 variants — same ring pipeline, keyed <pkg>/<category>/v<N>.json
+    for (const [category, variant] of Object.entries<any>(entry.variants ?? {})) {
+      for (const [versionStr, hash] of Object.entries<string>(variant.versions)) {
+        const version = Number(versionStr);
+        const file = path.join(TEMPLATES_DIR, packageKey, category, `v${version}.json`);
+        const template = JSON.parse(fs.readFileSync(file, 'utf-8'));
+        out.push({
+          packageKey,
+          category,
+          version,
+          template,
+          manifestHash: hash,
+          isCurrent: variant.current === version,
+        });
+      }
+    }
   }
   return out;
 }
@@ -142,12 +160,18 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
     expect(TEMPLATES.length).toBeGreaterThan(0);
   });
 
-  describe.each(TEMPLATES.map((t) => [t.packageKey, t] as const))(
+  describe.each(TEMPLATES.map((t) => [`${t.packageKey}${t.category ? `.${t.category}` : ''}`, t] as const))(
     'S1 — Contract Conformance: %s',
-    (_name, { template, version, isCurrent, manifestHash }) => {
+    (_name, { template, version, isCurrent, manifestHash, category }) => {
       it('meta is internally consistent', () => {
         expect(template.meta.version).toBe(version);
         expect(['draft', 'approved', 'superseded', 'retired']).toContain(template.meta.status);
+        // Variant artifacts must self-declare the group they were filed under
+        if (category) {
+          expect(template.meta.category).toBe(category);
+        } else {
+          expect(template.meta.category).toBeUndefined();
+        }
         // 'approved' is the promotable status — requires hash + approver
         if (template.meta.status === 'approved') {
           expect(template.meta.approved_by).toBeTruthy();
@@ -207,7 +231,7 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
     },
   );
 
-  describe.each(TEMPLATES.map((t) => [t.packageKey, t] as const))(
+  describe.each(TEMPLATES.map((t) => [`${t.packageKey}${t.category ? `.${t.category}` : ''}`, t] as const))(
     'S2 — Additive-Only: %s',
     (_name, { template }) => {
       const SENTINEL_SUFFIXES = ['_disabled', '_flexible', '_paid'];
@@ -234,7 +258,7 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
     },
   );
 
-  describe.each(TEMPLATES.map((t) => [t.packageKey, t] as const))(
+  describe.each(TEMPLATES.map((t) => [`${t.packageKey}${t.category ? `.${t.category}` : ''}`, t] as const))(
     'S3 — SKU Ceiling Fit: %s',
     (_name, { template }) => {
       it('sample catalog fits the tier ceiling with 20% headroom', () => {
@@ -273,7 +297,7 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
     },
   );
 
-  describe.each(TEMPLATES.map((t) => [t.packageKey, t] as const))(
+  describe.each(TEMPLATES.map((t) => [`${t.packageKey}${t.category ? `.${t.category}` : ''}`, t] as const))(
     'S8 — Freeze Integrity: %s',
     (_name, { template, manifestHash }) => {
       it('hash-pin holds for approved versions', () => {
@@ -478,7 +502,7 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
     });
   });
 
-  describe.each(TEMPLATES.map((t) => [t.packageKey, t] as const))(
+  describe.each(TEMPLATES.map((t) => [`${t.packageKey}${t.category ? `.${t.category}` : ''}`, t] as const))(
     'S9 — Package Truth Alignment: %s',
     (packageKey, { template }) => {
       const publicKey = PKG_TO_PUBLIC[packageKey as string];
@@ -549,8 +573,8 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
   // dump; refresh via `node scripts/dump-tier-contract.cjs` under doppler
   // and re-run sync-fixture-modules.cjs if this gate fails on drift).
   describe('S4 — Witness Verification', () => {
-    it.each(loadTemplates())(
-      '$packageKey v$version: every grant/module key exists in the live DB keyspace',
+    it.each(loadTemplates().map((t) => ({ ...t, label: `${t.packageKey}${t.category ? `.${t.category}` : ''}` })))(
+      '$label v$version: every grant/module key exists in the live DB keyspace',
       ({ packageKey, template }) => {
         const caps = template.capabilities ?? {};
         for (const g of caps.grants ?? []) {
@@ -576,8 +600,8 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
       },
     );
 
-    it.each(loadTemplates())(
-      '$packageKey v$version: every module the template touches is live in the tier bag post-apply',
+    it.each(loadTemplates().map((t) => ({ ...t, label: `${t.packageKey}${t.category ? `.${t.category}` : ''}` })))(
+      '$label v$version: every module the template touches is live in the tier bag post-apply',
       ({ packageKey, template }) => {
         const caps = template.capabilities ?? {};
         const tierKey = template.tier?.tier_key ?? 'directory_presence';
