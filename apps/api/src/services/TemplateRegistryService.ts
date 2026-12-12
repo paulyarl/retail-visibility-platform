@@ -6,7 +6,9 @@
  *
  * State machine: draft → in_review → approved → (serving pointer)
  *                draft ⇄ rejected→draft; approved → superseded | retired
- * SOP controls: four-eyes approve (creator ≠ approver), validation gates
+ * SOP controls: four-eyes approve (creator ≠ approver — strict by default;
+ * TEMPLATE_FOUR_EYES=off relaxes it for implementation/testing phases and
+ * stamps four_eyes_waived into the approved content), validation gates
  * at submit + approve, every transition audited by the route layer.
  *
  * Tables are raw-SQL (not in schema.prisma — ledger convention).
@@ -207,7 +209,13 @@ export class TemplateRegistryService {
     if (!row) throw new Error('version_not_found');
     if (row.status !== 'in_review') throw new Error(`cannot approve from status '${row.status}'`);
     // Four-eyes (§3): the author cannot approve their own draft.
-    if (row.created_by && row.created_by === actor) {
+    // TEMPLATE_FOUR_EYES=off relaxes for implementation/testing; the
+    // relaxed approval is stamped four_eyes_waived in the hashed content.
+    const selfApprove = !!row.created_by && row.created_by === actor;
+    const fourEyesOn = !['off', 'false', '0'].includes(
+      (process.env.TEMPLATE_FOUR_EYES ?? 'on').toLowerCase(),
+    );
+    if (selfApprove && fourEyesOn) {
       throw new Error('four_eyes — approver must differ from author');
     }
     const result = await TemplateValidationService.validate(row.content, { category: row.category || null });
@@ -223,6 +231,7 @@ export class TemplateRegistryService {
       approved_at: new Date().toISOString(),
       approved_by: actor,
       sha256: null, // stamped below after hashing the canonical content
+      ...(selfApprove ? { four_eyes_waived: true } : {}),
     };
     const hash = canonicalHash(content);
     content.meta.sha256 = hash;

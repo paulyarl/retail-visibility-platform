@@ -15,6 +15,10 @@ import { prisma } from '../src/prisma';
 import { TemplateRegistryService } from '../src/services/TemplateRegistryService';
 import { TenantPackageTemplateService } from '../src/services/TenantPackageTemplateService';
 
+// Pin strict four-eyes regardless of the env's TEMPLATE_FOUR_EYES setting —
+// this script always exercises the strict path.
+process.env.TEMPLATE_FOUR_EYES = 'on';
+
 const PKG = 'get_found';
 const CAT = 'lifecycletest';
 const AUTHOR = 'lifecycle-test-author';
