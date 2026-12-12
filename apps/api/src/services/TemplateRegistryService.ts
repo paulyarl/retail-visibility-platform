@@ -6,10 +6,12 @@
  *
  * State machine: draft → in_review → approved → (serving pointer)
  *                draft ⇄ rejected→draft; approved → superseded | retired
- * SOP controls: four-eyes approve (creator ≠ approver — strict by default;
- * TEMPLATE_FOUR_EYES=off relaxes it for implementation/testing phases and
- * stamps four_eyes_waived into the approved content), validation gates
- * at submit + approve, every transition audited by the route layer.
+ * SOP controls: four-eyes approve (creator ≠ approver — controlled by the
+ * platform_settings_list.template_four_eyes_required switch in the admin UI;
+ * TEMPLATE_FOUR_EYES env is the pre-migration fallback, default strict.
+ * Relaxed approvals stamp four_eyes_waived into the approved content),
+ * validation gates at submit + approve, every transition audited by the
+ * route layer.
  *
  * Tables are raw-SQL (not in schema.prisma — ledger convention).
  */
@@ -204,18 +206,38 @@ export class TemplateRegistryService {
     return TemplateValidationService.validate(row.content, { category: row.category || null });
   }
 
+  /**
+   * Four-eyes control source: platform_settings_list.template_four_eyes_required
+   * (the /settings/admin/platform switch — authoritative once migration 402 is
+   * applied). Falls back to the TEMPLATE_FOUR_EYES env flag, default strict,
+   * when the column isn't available yet or the read fails.
+   */
+  /** Test seam — verify-template-lifecycle.ts pins strict mode without
+   *  touching the shared platform_settings_list row. */
+  static fourEyesRequiredOverride: boolean | null = null;
+
+  private static async fourEyesRequired(): Promise<boolean> {
+    if (this.fourEyesRequiredOverride !== null) return this.fourEyesRequiredOverride;
+    try {
+      const rows = (await prisma.$queryRawUnsafe(
+        `SELECT template_four_eyes_required AS req FROM platform_settings_list WHERE id = 1`,
+      )) as Array<{ req: boolean | null }>;
+      if (rows.length > 0 && rows[0].req !== null) return rows[0].req;
+    } catch { /* column absent pre-migration-402 — fall through to env */ }
+    return !['off', 'false', '0'].includes(
+      (process.env.TEMPLATE_FOUR_EYES ?? 'on').toLowerCase(),
+    );
+  }
+
   static async approve(id: string, actor: string): Promise<RegistryRow> {
     const row = await this.getVersion(id);
     if (!row) throw new Error('version_not_found');
     if (row.status !== 'in_review') throw new Error(`cannot approve from status '${row.status}'`);
-    // Four-eyes (§3): the author cannot approve their own draft.
-    // TEMPLATE_FOUR_EYES=off relaxes for implementation/testing; the
-    // relaxed approval is stamped four_eyes_waived in the hashed content.
+    // Four-eyes (§3): the author cannot approve their own draft while the
+    // platform switch is on; relaxed approvals are stamped four_eyes_waived
+    // in the hashed content.
     const selfApprove = !!row.created_by && row.created_by === actor;
-    const fourEyesOn = !['off', 'false', '0'].includes(
-      (process.env.TEMPLATE_FOUR_EYES ?? 'on').toLowerCase(),
-    );
-    if (selfApprove && fourEyesOn) {
+    if (selfApprove && (await this.fourEyesRequired())) {
       throw new Error('four_eyes — approver must differ from author');
     }
     const result = await TemplateValidationService.validate(row.content, { category: row.category || null });

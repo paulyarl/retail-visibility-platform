@@ -18,6 +18,7 @@ const rateLimitConfigSchema = z.object({
 const platformSettingsSchema = z.object({
   rateLimitingEnabled: z.boolean().optional(),
   rateLimitConfigurations: z.array(rateLimitConfigSchema).optional(),
+  templateFourEyesRequired: z.boolean().optional(),
 });
 
 // Schema for payment settings
@@ -50,6 +51,17 @@ router.get('/', async (req: Request, res: Response) => {
       updatedAt: string;
     }>;
 
+    // Migration-402 column — read defensively so a pre-migration env still serves.
+    let templateFourEyesRequired = true;
+    try {
+      const fe = (await basePrisma.$queryRaw`
+        SELECT template_four_eyes_required AS req
+        FROM platform_settings_list
+        WHERE id = 1
+      `) as Array<{ req: boolean }>;
+      templateFourEyesRequired = fe[0]?.req ?? true;
+    } catch { /* column absent pre-402 — default strict */ }
+
     // Default settings if no configurations exist
     const defaultConfigs = [
       { route_type: 'auth', max_requests: 20, window_minutes: 1, enabled: true },
@@ -63,6 +75,7 @@ router.get('/', async (req: Request, res: Response) => {
 
     const settings = {
       rateLimitingEnabled: platformSettings[0]?.rate_limiting_enabled ?? true,
+      templateFourEyesRequired,
       updatedAt: platformSettings[0]?.updatedAt || new Date().toISOString(),
       updatedBy: req.user?.email || 'admin', // Use authenticated user instead of database field
       rateLimitConfigurations: configs,
@@ -90,7 +103,7 @@ router.put('/', async (req: Request, res: Response) => {
       });
     }
 
-    const { rateLimitingEnabled, rateLimitConfigurations } = parsed.data;
+    const { rateLimitingEnabled, rateLimitConfigurations, templateFourEyesRequired } = parsed.data;
 
     // Update rate limiting configurations if provided
     if (rateLimitConfigurations && rateLimitConfigurations.length > 0) {
@@ -124,6 +137,15 @@ router.put('/', async (req: Request, res: Response) => {
       `;
     }
 
+    // Update the template-registry four-eyes control (migration 402)
+    if (templateFourEyesRequired !== undefined) {
+      await basePrisma.$executeRaw`
+        UPDATE platform_settings_list
+        SET template_four_eyes_required = ${templateFourEyesRequired}, updated_at = NOW()
+        WHERE id = 1
+      `;
+    }
+
     // Get updated settings to return
     const platformSettings = (await basePrisma.$queryRaw`
       SELECT 
@@ -138,6 +160,7 @@ router.put('/', async (req: Request, res: Response) => {
 
     const updatedSettings = {
       rateLimitingEnabled: platformSettings[0]?.rate_limiting_enabled ?? true,
+      templateFourEyesRequired,
       updatedAt: platformSettings[0]?.updatedAt || new Date().toISOString(),
       updatedBy: req.user?.email || 'admin',
       rateLimitConfigurations: rateLimitConfigurations || [],

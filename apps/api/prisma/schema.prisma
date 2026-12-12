@@ -5452,6 +5452,7 @@ model platform_settings_list {
   bot_sync_interval_hours    Int?     @default(12)
   bot_embedding_provider     String?  @default("openai") @db.VarChar(20)
   bot_chat_provider          String?  @default("openai") @db.VarChar(20)
+  template_four_eyes_required Boolean @default(true)
 }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.

@@ -10,6 +10,7 @@ export interface RateLimitConfiguration {
 
 export interface RateLimitSettings {
   rateLimitingEnabled: boolean;
+  templateFourEyesRequired?: boolean;
   rateLimitConfigurations: RateLimitConfiguration[];
   updatedAt: string;
   updatedBy: string;

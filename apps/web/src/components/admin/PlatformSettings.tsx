@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/Label';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@mantine/core';
 import { Badge } from '@/components/ui/Badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 import { useToast } from '@/components/ui/use-toast';
 import { platformSettingsService } from '@/services/PlatformSettingsSingletonService';
 import { rateLimitSettingsService, type RateLimitConfiguration } from '@/services/RateLimitSettingsSingletonService';
@@ -17,6 +18,7 @@ import { clientLogger } from '@/lib/client-logger';
 
 interface PlatformSettingsData {
   rateLimitingEnabled: boolean;
+  templateFourEyesRequired: boolean;
   updatedAt: string;
   updatedBy: string;
   rateLimitConfigurations?: RateLimitConfiguration[];
@@ -105,6 +107,7 @@ export default function PlatformSettings() {
         // Map the rate limiting settings to the expected format for this component
         const mappedSettings: PlatformSettingsData = {
           rateLimitingEnabled: settingsData.rateLimitingEnabled,
+          templateFourEyesRequired: settingsData.templateFourEyesRequired ?? true,
           updatedAt: settingsData.updatedAt,
           updatedBy: settingsData.updatedBy,
           rateLimitConfigurations: settingsData.rateLimitConfigurations?.map((config: any) => ({
@@ -126,6 +129,7 @@ export default function PlatformSettings() {
         const defaults = getDefaultRateLimitConfigs();
         setSettings({
           rateLimitingEnabled: true,
+          templateFourEyesRequired: true,
           updatedAt: new Date().toISOString(),
           updatedBy: 'system',
           rateLimitConfigurations: defaults
@@ -137,6 +141,7 @@ export default function PlatformSettings() {
       // Default settings on error
       setSettings({
         rateLimitingEnabled: true,
+        templateFourEyesRequired: true,
         updatedAt: new Date().toISOString(),
         updatedBy: 'system',
         rateLimitConfigurations: getDefaultRateLimitConfigs()
@@ -155,6 +160,7 @@ export default function PlatformSettings() {
           ...prev,
           ...updates,
           rateLimitingEnabled: updates.rateLimitingEnabled ?? prev?.rateLimitingEnabled ?? false,
+          templateFourEyesRequired: prev?.templateFourEyesRequired ?? true,
           updatedAt: new Date().toISOString(),
           updatedBy: 'current-user'
         }));
@@ -162,6 +168,7 @@ export default function PlatformSettings() {
 
       const payload = {
         rateLimitingEnabled: settings?.rateLimitingEnabled || false,
+        templateFourEyesRequired: settings?.templateFourEyesRequired ?? true,
         rateLimitConfigurations: (rateLimitConfigs || []).map(config => ({
           route_type: config.route_type,
           max_requests: config.max_requests,
@@ -265,6 +272,7 @@ export default function PlatformSettings() {
                   setSettings(prev => ({
                     ...prev,
                     rateLimitingEnabled: enabled,
+                    templateFourEyesRequired: prev?.templateFourEyesRequired ?? true,
                     updatedAt: new Date().toISOString(),
                     updatedBy: 'current-user'
                   }));
@@ -292,6 +300,76 @@ export default function PlatformSettings() {
           </CardContent>
         </Card>
 
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Shield className="h-5 w-5" />
+              Package Template Governance
+            </CardTitle>
+            <CardDescription>
+              Approval control for the tenant package template registry
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="space-y-1">
+                <Label htmlFor="four-eyes" className="text-base font-medium">
+                  Require Four-Eyes Approval
+                </Label>
+                <p className="text-sm text-muted-foreground">
+                  When enabled, a draft package template must be approved by a different
+                  admin than its author. When disabled (implementation/testing), an author
+                  may approve their own draft — those approvals are stamped
+                  <code className="mx-1">four_eyes_waived</code> in the approved template.
+                </p>
+              </div>
+              <Switch
+                id="four-eyes"
+                checked={settings?.templateFourEyesRequired ?? true}
+                onCheckedChange={(enabled) => {
+                  setSettings(prev => ({
+                    ...prev,
+                    rateLimitingEnabled: prev?.rateLimitingEnabled ?? true,
+                    templateFourEyesRequired: enabled,
+                    updatedAt: new Date().toISOString(),
+                    updatedBy: 'current-user'
+                  }));
+                }}
+                disabled={saving}
+              />
+            </div>
+
+            <div className="pt-4 border-t">
+              <div className="space-y-2">
+                <h4 className="font-medium">Governance Behavior:</h4>
+                <ul className="text-sm text-muted-foreground space-y-1 ml-4">
+                  <li>• <strong>Enabled (production SOP):</strong> approver must differ from the draft author</li>
+                  <li>• <strong>Disabled (implementation mode):</strong> self-approval allowed, permanently marked <code>four_eyes_waived</code></li>
+                  <li>• Takes effect immediately — no deploy or restart required</li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <Button
+                onClick={() => saveSettings({})}
+                disabled={saving}
+              >
+                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save Governance Settings
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Tabs defaultValue="thresholds" className="space-y-6">
+          <TabsList>
+            <TabsTrigger value="thresholds">Rate Limit Thresholds</TabsTrigger>
+            <TabsTrigger value="analytics">Rate Limiting Analytics</TabsTrigger>
+            <TabsTrigger value="security">Security Alerts</TabsTrigger>
+          </TabsList>
+
+        <TabsContent value="thresholds">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -348,8 +426,10 @@ export default function PlatformSettings() {
             </Button>
           </div>
         </CardContent>
-      </Card>
+        </Card>
+        </TabsContent>
 
+        <TabsContent value="analytics">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -364,7 +444,9 @@ export default function PlatformSettings() {
           <RateLimitTrends />
         </CardContent>
       </Card>
+        </TabsContent>
 
+        <TabsContent value="security">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -379,6 +461,8 @@ export default function PlatformSettings() {
           <SecurityAlerts />
         </CardContent>
       </Card>
+        </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
