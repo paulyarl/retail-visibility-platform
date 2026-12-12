@@ -15,7 +15,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Badge } from '@/components/ui';
 import { Modal, ModalFooter } from '@/components/ui';
 import { Select } from '@/components/ui';
-import { Button, TextInput, Checkbox, Textarea, Select as SearchableSelect, Autocomplete } from '@mantine/core';
+import { Button, TextInput, Checkbox, Textarea, Select as SearchableSelect, Autocomplete, CloseButton } from '@mantine/core';
 import { Package, RefreshCw, Eye, Play, ExternalLink, Link2, LayoutDashboard, Megaphone, Sprout, Camera, Send, CheckCircle2, XCircle, RotateCcw, Download, Upload, FileDiff, Trash2, Plus, ShieldCheck } from 'lucide-react';
 import { notifications } from '@mantine/notifications';
 import { clientLogger } from '@/lib/client-logger';
@@ -1141,6 +1141,14 @@ export default function PackageTemplatesPage() {
                     disabled={capture.fanOut}
                     value={capture.variant}
                     onChange={(v) => setCapture({ ...capture, variant: v.trim() })}
+                    limit={30}
+                    // Autocomplete filters options by the field value — a
+                    // prefilled category collapses the list to itself. The
+                    // clear button restores the full shelf list in one click.
+                    rightSection={capture.variant && !capture.fanOut ? (
+                      <CloseButton size="sm" onClick={() => setCapture({ ...capture, variant: '' })} />
+                    ) : null}
+                    rightSectionPointerEvents="all"
                     data={[...new Set([
                       ...tenantCategoryOptions(capture.tenantId),
                       ...[
@@ -1430,6 +1438,11 @@ export default function PackageTemplatesPage() {
                 description="§7.3 category — known slots suggested; a new name creates a new slot"
                 value={newDraft.category}
                 onChange={(v) => setNewDraft({ ...newDraft, category: v.trim() })}
+                limit={30}
+                rightSection={newDraft.category ? (
+                  <CloseButton size="sm" onClick={() => setNewDraft({ ...newDraft, category: '' })} />
+                ) : null}
+                rightSectionPointerEvents="all"
                 data={[...new Set([
                   ...(packages.find((p) => p.packageKey === newDraft.packageKey)?.variants ?? []),
                   ...registry
