@@ -46,6 +46,25 @@ const PACKAGE_TIER_MAP: Record<string, string> = {
   get_scale: 'professional',
 };
 
+/** subscription_tier → suggested package for the coverage dry-run (mirrors
+ *  the API's TIER_TO_PACKAGE + baseTier normalization; enterprise → the
+ *  billing-coupled design package; expired → the free re-entry rung). */
+function suggestedPackage(tier: string | null | undefined): string | null {
+  const base = (tier ?? '').replace(/^trial_/, '');
+  const map: Record<string, string> = {
+    directory_presence: 'get_found',
+    discovery: 'get_nearby',
+    storefront: 'get_seen',
+    omnichannel: 'get_sales',
+    professional: 'get_scale',
+    enterprise: 'get_established',
+    organization: 'get_established',
+    expired: 'get_found',
+    expired_trial: 'get_found',
+  };
+  return map[base] ?? null;
+}
+
 function diffSummary(row: LedgerRow): string {
   const d = row.diff;
   if (!d) return '—';
@@ -293,7 +312,7 @@ export default function PackageTemplatesPage() {
           <CardHeader>
             <CardTitle>Never-templated tenants</CardTitle>
             <CardDescription>
-              {coverageTotal} active tenant{coverageTotal === 1 ? '' : 's'} with no template application — the acceleration target list
+              {coverageTotal} active location{coverageTotal === 1 ? '' : 's'} with no template application (includes expired/canceled subscriptions — the listing is still live) — the acceleration target list
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -315,7 +334,7 @@ export default function PackageTemplatesPage() {
                 </thead>
                 <tbody>
                   {coverage.map((row) => {
-                    const pkg = Object.entries(PACKAGE_TIER_MAP).find(([, t]) => t === row.subscription_tier)?.[0] ?? 'get_nearby';
+                    const pkg = suggestedPackage(row.subscription_tier);
                     return (
                       <tr key={row.id} className="border-b border-neutral-100">
                         <td className="py-2 pr-4">
@@ -326,14 +345,18 @@ export default function PackageTemplatesPage() {
                         <td className="py-2 pr-4">{row.subscription_status}</td>
                         <td className="py-2 pr-4 whitespace-nowrap">{new Date(row.created_at).toLocaleDateString()}</td>
                         <td className="py-2 pr-4">
-                          <Button
-                            size="xs"
-                            variant="light"
-                            leftSection={<Eye size={12} />}
-                            onClick={() => void openDryRun(row.id, row.name, pkg)}
-                          >
-                            Dry-run {pkg}
-                          </Button>
+                          {pkg ? (
+                            <Button
+                              size="xs"
+                              variant="light"
+                              leftSection={<Eye size={12} />}
+                              onClick={() => void openDryRun(row.id, row.name, pkg)}
+                            >
+                              Dry-run {pkg}
+                            </Button>
+                          ) : (
+                            <span className="text-xs text-neutral-400">—</span>
+                          )}
                         </td>
                       </tr>
                     );
