@@ -15,7 +15,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Badge } from '@/components/ui';
 import { Modal, ModalFooter } from '@/components/ui';
 import { Select } from '@/components/ui';
-import { Button, TextInput, Checkbox, Textarea, Select as SearchableSelect } from '@mantine/core';
+import { Button, TextInput, Checkbox, Textarea, Select as SearchableSelect, Autocomplete } from '@mantine/core';
 import { Package, RefreshCw, Eye, Play, ExternalLink, Link2, LayoutDashboard, Megaphone, Sprout, Camera, Send, CheckCircle2, XCircle, RotateCcw, Download, Upload, FileDiff, Trash2, Plus, ShieldCheck } from 'lucide-react';
 import { notifications } from '@mantine/notifications';
 import { clientLogger } from '@/lib/client-logger';
@@ -980,21 +980,18 @@ export default function PackageTemplatesPage() {
                   >
                     {packages.map((p) => <option key={p.packageKey} value={p.packageKey}>{p.packageKey}</option>)}
                   </Select>
-                  <TextInput
+                  <Autocomplete
                     label="Variant (optional)"
                     description="§7.3 category — known slots suggested; a new name creates a new slot"
                     value={capture.variant}
-                    onChange={(e) => setCapture({ ...capture, variant: e.currentTarget.value.trim() })}
-                    list="tpl-capture-categories"
-                  />
-                  <datalist id="tpl-capture-categories">
-                    {[...new Set([
+                    onChange={(v) => setCapture({ ...capture, variant: v.trim() })}
+                    data={[...new Set([
                       ...(packages.find((p) => p.packageKey === capture.packageKey)?.variants ?? []),
                       ...registry
                         .filter((r) => r.package_key === capture.packageKey && r.category)
                         .map((r) => r.category as string),
-                    ])].map((c) => <option key={c} value={c} />)}
-                  </datalist>
+                    ])]}
+                  />
                 </div>
                 <Checkbox
                   label="Include sample catalog (active items → sanitized TEMPLATE_DEMO samples)"
@@ -1252,21 +1249,18 @@ export default function PackageTemplatesPage() {
               <Select value={newDraft.packageKey} onChange={(e) => setNewDraft({ ...newDraft, packageKey: e.target.value })}>
                 {packages.map((p) => <option key={p.packageKey} value={p.packageKey}>{p.packageKey}</option>)}
               </Select>
-              <TextInput
+              <Autocomplete
                 label="Variant (optional)"
                 description="§7.3 category — known slots suggested; a new name creates a new slot"
                 value={newDraft.category}
-                onChange={(e) => setNewDraft({ ...newDraft, category: e.currentTarget.value.trim() })}
-                list="tpl-draft-categories"
-              />
-              <datalist id="tpl-draft-categories">
-                {[...new Set([
+                onChange={(v) => setNewDraft({ ...newDraft, category: v.trim() })}
+                data={[...new Set([
                   ...(packages.find((p) => p.packageKey === newDraft.packageKey)?.variants ?? []),
                   ...registry
                     .filter((r) => r.package_key === newDraft.packageKey && r.category)
                     .map((r) => r.category as string),
-                ])].map((c) => <option key={c} value={c} />)}
-              </datalist>
+                ])]}
+              />
             </div>
             <Textarea
               label="Template content (JSON)"
