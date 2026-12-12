@@ -2,8 +2,9 @@
 
 **Status:** Design draft — not yet scheduled
 **Drafted:** 2026-12-19
-**Extends:** `TENANT_PACKAGE_TEMPLATE_SPEC.md` (v1, implemented)
-**Problem it solves:** v1's authoring-to-publish pipeline is terminal-centric: capture, promote (hash-pin), and publish run as repo scripts under Doppler. That is correct for a founder-operator, but wrong for an enterprise platform where distributed operators follow SOPs entirely inside admin surfaces — no repo checkout, no Doppler, no shell. This spec moves the template lifecycle into the platform: **the DB registry becomes the authoritative source for serving; the cockpit becomes the only surface an operator needs.**
+**Last updated:** 2026-12-12 (cohesiveness patch post-migration 400)
+**Extends:** `TENANT_PACKAGE_TEMPLATE_SPEC.md` (v1, implemented — migration 400 applied)
+**Problem it solves:** v1's authoring-to-publish pipeline is **terminal-centric**: capture, promote (hash-pin), and publish require an operator to run repo scripts under Doppler (`publish-package-templates.cjs`, `doppler run --config prd -- node scripts/...`). That is correct for a founder-operator, but **wrong for an enterprise platform** where distributed operators follow SOPs entirely inside admin surfaces — **no repo checkout, no Doppler, no shell, no manual terminal commands**. This spec moves the template lifecycle into the platform: **the DB registry becomes the authoritative source for serving; the Registry tab becomes the only surface an operator needs. Zero terminal commands for any operator workflow.**
 
 ---
 
@@ -20,15 +21,26 @@ Future state: **the DB registry is authoritative for resolution.** Repo artifact
 
 Serving never reads the repo at runtime. `resolveCurrent` resolves the DB registry first (`status='approved'`), and falls back to the bundled artifact only when the registry has no row for the package (fresh env before seeding — the transition is therefore zero-downtime and reversible).
 
-### 1.2 Why not "API commits to git"
+### 1.2 Why not "API commits to git" (or any repo-centric path)
 
 An alternative keeps the repo authoritative and has the API write it via GitHub App (branch + PR). Rejected as the primary path:
 
-- Serving would still block on git merge + deploy — a platform operator cannot ship a template fix during a merchant call.
-- Git writes create a second, weaker review channel outside the platform's own audit model.
-- The schema already carries everything the registry needs (`content` jsonb, `status`, `sha256`, one-approved-per-package index, `approved_by/at`) — migration 400 anticipated this state; v1 simply used it as a witness.
+- **Serving would still block on git merge + deploy** — a platform operator cannot ship a template fix during a merchant call.
+- **Git writes create a second, weaker review channel** outside the platform's own audit model.
+- **The schema already carries everything the registry needs** (`content` jsonb, `status`, `sha256`, one-approved-per-package index, `approved_by/at`) — migration 400 anticipated this state; v1 simply used it as a witness.
 
-A **repo-sync export** (§9) survives as an optional nicety: periodically or on-demand emit the DB-current set as artifact files + manifest for repo commit, keeping the code snapshot honest — never required for serving.
+A **repo-sync export** (§9) survives as an optional nicety: periodically or on-demand emit the DB-current set as artifact files + manifest for repo commit, keeping the code snapshot honest — **never required for serving, never a blocker for an operator.**
+
+**The terminal-command problem this spec eliminates:**
+| v1 Operator Task | Terminal Command Required | Future Spec Path |
+|------------------|---------------------------|------------------|
+| Promote draft to approved | `git commit + push + PR review + merge` | Registry tab → "Approve" button (four-eyes enforced server-side) |
+| Publish to stg/prd | `doppler run --config stg -- node scripts/publish-package-templates.cjs` | Registry tab → "Publish" button (confirm-with-hash modal) |
+| Rollback bad publish | `doppler run --config prd -- node scripts/publish-package-templates.cjs` (with old version) | Registry tab → "Rollback" button (reason required) |
+| Cross-env promote | Download bundle from stg → upload to prd via terminal | Registry tab → "Export" / "Import" (signed bundle, UI-only) |
+| Capture golden tenant | `npx tsx scripts/capture-golden-tenant.ts` (local script) | Registry tab → "Capture" button → draft row in registry |
+
+**Result:** Zero terminal commands for any operator workflow. All lifecycle transitions are UI-driven, audited, and enforce SOP controls (four-eyes, confirm-with-hash) in the platform layer.
 
 ---
 
@@ -79,37 +91,54 @@ Every transition writes an audit event (`package_template_<verb>`) with actor �
 
 ---
 
-## 4. Schema deltas (migration 4xx — additive)
+## 4. Schema deltas (migration 401 — additive on top of migration 400)
 
-`tenant_package_template_versions` gains:
+Migration 400 (v1) created the baseline registry tables with these fields:
+- `tenant_package_template_versions`: `package_key`, `version`, `status` (`draft|approved|superseded|retired`), `content`, `sha256`, `approved_at`, `approved_by`
+- `tenant_template_applications`: ledger with `tenant_id`, `package_key`, `version`, `source`, `applied_by`, `diff`, `applied_at`
+- `tenant_package_templates`: parent table with `package_key` unique
+- `tfp_source_check` extended with `'template'`, `product_source` enum extended with `'TEMPLATE_DEMO'`
+
+**This spec's DB-authoritative model requires the following additive changes (migration 401):**
 
 ```sql
+-- ---------------------------------------------------------------
+-- 401A — Version columns for lifecycle + variants
+-- ---------------------------------------------------------------
 ALTER TABLE tenant_package_template_versions
-  ADD COLUMN category       text NOT NULL DEFAULT '',          -- §7.3 variant ('' = base)
-  ADD COLUMN status_detail  text,                              -- 'in_review' now legal in status
+  ADD COLUMN category       text NOT NULL DEFAULT '',          -- §7.3 variant ('' = base package)
   ADD COLUMN created_by     text,                              -- author (capture or editor)
   ADD COLUMN source         text NOT NULL DEFAULT 'authored',  -- 'authored' | 'captured'
-  ADD COLUMN source_tenant  text,                              -- capture provenance
+  ADD COLUMN source_tenant  text,                              -- capture provenance (tenant id)
   ADD COLUMN submitted_by   text,
   ADD COLUMN submitted_at   timestamptz,
   ADD COLUMN rejection_note text;
-```
 
-And its constraints widen for variants:
+-- Widen status CHECK to include 'in_review'
+ALTER TABLE tenant_package_template_versions
+  DROP CONSTRAINT IF EXISTS tenant_package_template_versions_status_check;
+ALTER TABLE tenant_package_template_versions
+  ADD CONSTRAINT tenant_package_template_versions_status_check
+    CHECK (status IN ('draft','in_review','approved','superseded','retired'));
 
-```sql
-DROP CONSTRAINT tenant_package_template_versions_package_key_version_key;   -- (package_key, version)
-CREATE UNIQUE INDEX uq_tptv_pkg_cat_ver ON tenant_package_template_versions (package_key, category, version);
-DROP INDEX uq_tptv_current_approved;
-CREATE UNIQUE INDEX uq_tptv_current_approved ON tenant_package_template_versions (package_key, category) WHERE status = 'approved';
-```
+-- ---------------------------------------------------------------
+-- 401B — Unique indexes for category variants (replaces v1's
+--        package-only constraints — the 400 UNIQUE (package_key,
+--        version) must drop or variant v1s collide with base v1)
+-- ---------------------------------------------------------------
+ALTER TABLE tenant_package_template_versions
+  DROP CONSTRAINT IF EXISTS tenant_package_template_versions_package_key_version_key;
+DROP INDEX IF EXISTS uq_tptv_current_approved;
+CREATE UNIQUE INDEX uq_tptv_pkg_cat_ver
+  ON tenant_package_template_versions (package_key, category, version);
+CREATE UNIQUE INDEX uq_tptv_current_approved
+  ON tenant_package_template_versions (package_key, category)
+  WHERE status = 'approved';
 
-`status` CHECK gains `'in_review'`.
-
-New table — the serving pointer + publish audit:
-
-```sql
-CREATE TABLE tenant_package_template_current (
+-- ---------------------------------------------------------------
+-- 401C — Serving pointer table (decouples 'current' from version rows)
+-- ---------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS tenant_package_template_current (
   package_key text NOT NULL,
   category    text NOT NULL DEFAULT '',
   version_id  text NOT NULL REFERENCES tenant_package_template_versions(id),
@@ -118,9 +147,29 @@ CREATE TABLE tenant_package_template_current (
   reason      text,                       -- 'publish' | 'rollback:<note>' | 'initial_seed'
   PRIMARY KEY (package_key, category)
 );
-```
 
-A separate pointer table (rather than a `current` flag on versions) keeps version rows immutable *as rows* — the pointer moves; history is the pointer's audit trail. Optionally an append-only `..._current_history` if SOP wants the pointer's own log in-table rather than only in `audit()`.
+-- Optional: pointer audit trail
+CREATE TABLE IF NOT EXISTS tenant_package_template_current_history (
+  id          text PRIMARY KEY,
+  package_key text NOT NULL,
+  category    text NOT NULL DEFAULT '',
+  version_id  text NOT NULL REFERENCES tenant_package_template_versions(id),
+  set_by      text NOT NULL,
+  set_at      timestamptz NOT NULL DEFAULT now(),
+  reason      text,
+  action      text NOT NULL               -- 'publish' | 'rollback' | 'initial_seed'
+);
+
+-- ---------------------------------------------------------------
+-- 401D — Seed the initial current pointers from v1's approved versions
+-- ---------------------------------------------------------------
+-- Run AFTER 401A-C, idempotent:
+INSERT INTO tenant_package_template_current (package_key, category, version_id, set_by, reason)
+SELECT v.package_key, v.category, v.id, 'migration_401', 'initial_seed'
+FROM tenant_package_template_versions v
+WHERE v.status = 'approved'
+ON CONFLICT (package_key, category) DO NOTHING;
+```
 
 No changes to `tenant_template_applications` — the ledger already stores `package_key`, `version`, and the full applied diff.
 
@@ -229,14 +278,75 @@ Capture flow stays where it is (coverage-row modal + header button) but writes a
 
 ---
 
-## 11. Transition plan (dual-read, zero downtime)
+## 11. Transition plan (dual-read, zero downtime — corrected for v1 baseline)
 
-1. Ship schema + validation service + registry API. `resolveCurrent` dual-reads; registry is empty → bundled artifacts serve everywhere. **Nothing changes.**
-2. `publish-package-templates.cjs` (existing) seeds each env's registry from the bundled set + sets the initial `current` pointers (`reason='initial_seed'`). Now DB-authoritative; identical content, so still nothing changes.
-3. Registry tab ships. From here, drafts/reviews/approvals happen in-platform; repo authoring stops being the path (artifacts remain as the baseline the smoke suite pins).
-4. Export/import enables cross-env publish. Terminal scripts become the *optional* path, not the required one.
+**Starting state:** Migration 400 applied, v1 running with build-time `manifest.json` resolution. `TenantPackageTemplateService.resolveCurrent` reads bundled artifacts; DB registry exists but is not the resolution source.
 
-Each step is independently shippable and reversible — the worst case at every stage is "the repo artifacts serve again."
+```mermaid
+sequenceDiagram
+    participant App as TenantPackageTemplateService
+    participant Manifest as manifest.json (build-time)
+    participant DB as Registry tables
+    App->>Manifest: resolveCurrent(pkg) → bundled artifact
+    DB-->>App: not consulted for resolution
+```
+
+### Phase 1 — Schema + Validation Service + Registry API (No Terminal Commands)
+1. **Apply migration 401** (schema deltas from §4) — additive, no data migration. Repo convention: `cd apps/api && doppler run --config <env> -- node scripts/apply-sql-file.cjs ../../database/migrations/401_tenant_package_template_registry.sql`. **Note:** the registry tables stay raw-SQL (not in `schema.prisma`, same discipline as the ledger) — all pseudocode `prisma.<table>` calls implement as `$queryRaw`.
+2. **Build `TemplateValidationService`** — extract v1's S1–S9 ring checks into callable `validate(content)` (runs at submit/approve). Unit-tested, no DB required.
+3. **Build Registry API** (§7 endpoints) — CRUD on drafts, submit/approve/reject/publish/rollback/retire, export/import. All write audit. Four-eyes check on `approve` (`created_by !== actor`).
+4. **`resolveCurrent` remains build-time** — v1 behavior unchanged. Registry API writes to DB; serving still reads manifest.
+
+**Terminal commands eliminated so far:** None yet (schema + API are code deploys).
+
+### Phase 2 — Dual-Read Resolution + Registry Tab (First Operator-Facing Release)
+5. **Rewrite `TenantPackageTemplateService.resolveCurrent` for dual-read:**
+   ```ts
+   async resolveCurrent(packageKey: string, category: string = ''): TemplateResolution {
+     // 1. DB: current pointer → approved version
+     const ptr = await prisma.tenant_package_template_current.findUnique({
+       where: { package_key_category: { package_key: packageKey, category } }
+     });
+     if (ptr) {
+       const v = await prisma.tenant_package_template_versions.findUnique({ where: { id: ptr.version_id } });
+       if (v && v.status === 'approved') return { template: v.content, version: v.version, sha256: v.sha256, packageKey };
+     }
+     // 2. DB: latest approved for (package_key, category) — pointer missing but row exists
+     const latest = await prisma.tenant_package_template_versions.findFirst({
+       where: { package_key: packageKey, category, status: 'approved' },
+       orderBy: { version: 'desc' }
+     });
+     if (latest) return { template: latest.content, version: latest.version, sha256: latest.sha256, packageKey };
+     // 3. Repo fallback — bundled artifact (fresh env / not yet migrated)
+     return resolveFromManifest(packageKey, category);  // existing v1 logic
+   }
+   ```
+6. **Deploy Phase 2** — now DB-authoritative for environments with seeded registry; repo fallback for fresh envs. **Zero downtime** — content identical.
+7. **Ship Registry tab** (§10) — a fifth tab alongside the existing four (ledger/coverage/distribution/analytics stay — they're operational views; Registry is the lifecycle surface). Operator can now:
+   - Create/edit drafts in-platform (JSON editor + validation)
+   - Submit for review → approve (four-eyes enforced)
+   - Publish to stg/prd (confirm-with-hash modal)
+   - Rollback (reason required)
+   - Cross-env export/import (signed bundle, UI-only)
+   - Capture golden tenant → draft row
+
+**Terminal commands eliminated at this phase:**
+| Task | Was Terminal | Now |
+|------|--------------|-----|
+| Promote draft | `git commit + push + PR + merge` | Registry tab → "Approve" |
+| Publish to env | `doppler run --config X -- node scripts/publish...` | Registry tab → "Publish" |
+| Rollback | Same terminal command | Registry tab → "Rollback" |
+| Cross-env promote | Download → upload via terminal | Registry tab → "Export"/"Import" |
+| Capture golden tenant | Local script | Registry tab → "Capture" |
+
+### Phase 3 — Workflow Migration Complete
+8. **Migrate operator workflow fully** — drafts/reviews/approvals happen in-platform; repo authoring stops being the path (artifacts remain as smoke-suite baseline).
+9. **Cross-env publish** — export/import (§8) enables stg→prd promotion without terminal scripts.
+
+### Phase 4 — Repo Scripts Become Optional Tooling
+10. `publish-package-templates.cjs` → `sync-registry-to-repo.ts` (optional baseline sync, §9).
+
+**Each step independently shippable and reversible** — worst case at any stage: "repo artifacts serve again" (Phase 2 fallback).
 
 ---
 
