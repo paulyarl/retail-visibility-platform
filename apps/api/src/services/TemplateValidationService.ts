@@ -128,11 +128,19 @@ function resolvedBag(data: ContractData, tier: string, seen = new Set<string>())
 // ---------------------------------------------------------------------------
 type MatrixCells = Record<string, 'yes' | 'addon' | 'no'>;
 
-function loadMatrix(): { matrix: { label: string; cells: MatrixCells }[]; slotCounts: Record<string, number> } {
-  const src = fs.readFileSync(
-    path.join(REPO_ROOT, 'apps', 'web', 'src', 'lib', 'tiers', 'public-pricing.ts'),
-    'utf-8',
-  );
+function loadMatrix(): { matrix: { label: string; cells: MatrixCells }[]; slotCounts: Record<string, number> } | null {
+  // The matrix lives in the web source tree — absent inside the deployed
+  // API image. Return null and let the caller degrade S9 to a warning
+  // (same convention as the DB-witness fallback).
+  let src: string;
+  try {
+    src = fs.readFileSync(
+      path.join(REPO_ROOT, 'apps', 'web', 'src', 'lib', 'tiers', 'public-pricing.ts'),
+      'utf-8',
+    );
+  } catch {
+    return null;
+  }
   const matrix: { label: string; cells: MatrixCells }[] = [];
   for (const m of src.matchAll(/\{\s*label:\s*'([^']+)',\s*cells:\s*\{([^}]+)\}\s*\}/g)) {
     const cells: MatrixCells = {};
@@ -420,9 +428,12 @@ export class TemplateValidationService {
     }
 
     // ── S9 — matrix + slot-count alignment ────────────────────────────
-    const { matrix, slotCounts } = loadMatrix();
+    const md = loadMatrix();
     const publicKey = PKG_TO_PUBLIC[pkg];
-    if (publicKey) {
+    if (!md) {
+      warnings.push('S9: public-pricing source unavailable in this runtime — matrix alignment unchecked (CI smoke suite still pins it)');
+    } else if (publicKey) {
+      const { matrix, slotCounts } = md;
       const slot = slotCounts[publicKey];
       if (slot != null && ceiling != null && slot !== ceiling) {
         errors.push(`S9: copy promises ${slot} slots but ${bagTier} ceiling is ${ceiling}`);
