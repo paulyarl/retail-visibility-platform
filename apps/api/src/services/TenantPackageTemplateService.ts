@@ -777,6 +777,7 @@ export class TenantPackageTemplateService {
       `SELECT count(*) AS total ${antiJoin}`, ...params);
     const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
       `SELECT t.id, t.name, t.slug, t.subscription_tier, t.subscription_status, t.created_at,
+              dsl.primary_category, dsl.secondary_categories,
               dps.id AS seed_id, dps.status AS seed_status, dps.seed_batch,
               cl.campaign_id,
               (SELECT l.slug FROM directory_listings_list l
@@ -787,6 +788,7 @@ export class TenantPackageTemplateService {
                 WHERE dct.seed_id = dps.id AND dct.consumed_at IS NULL AND dct.expires_at > now()
                 ORDER BY dct.created_at DESC LIMIT 1) AS live_claim_token
          FROM tenants t
+         LEFT JOIN directory_settings_list dsl ON dsl.tenant_id = t.id
          LEFT JOIN directory_presence_seeds dps ON dps.tenant_id = t.id
          LEFT JOIN directory_seed_campaign_links cl
            ON cl.seed_id = dps.id AND cl.link_role = 'primary'

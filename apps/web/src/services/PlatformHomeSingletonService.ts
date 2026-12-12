@@ -22,6 +22,8 @@ export interface Tenant {
   bannerUrl?: string;
   subscriptionTier?: string;
   subscriptionStatus?: string;
+  primaryCategory?: string;
+  secondaryCategories?: string[];
   subscription_status?: string; // Database field
   status?: string;
   createdAt?: string;

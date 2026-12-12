@@ -190,6 +190,18 @@ export default function PackageTemplatesPage() {
     result: CaptureResponse | null;
   } | null>(null);
   const [tenantOptions, setTenantOptions] = useState<{ value: string; label: string }[]>([]);
+  const tenantCategories = useRef<Record<string, { primary?: string; secondaries: string[] }>>({});
+  // Display-name categories ("African Grocery") → slot-safe variant keys
+  const categorySlug = (c: string) => c.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  // All category variant suggestions for a tenant: primary + secondaries,
+  // slugified and deduped — primary first.
+  const tenantCategoryOptions = (tenantId: string): string[] => {
+    const t = tenantCategories.current[tenantId];
+    if (!t) return [];
+    return [...new Set([t.primary, ...(t.secondaries ?? [])]
+      .filter((c): c is string => !!c)
+      .map(categorySlug))];
+  };
   const tenantsLoaded = useRef(false);
 
   // ── Registry tab state ────────────────────────────────────────────
@@ -206,16 +218,22 @@ export default function PackageTemplatesPage() {
   const [newDraft, setNewDraft] = useState<{ packageKey: string; category: string; content: string; busy: boolean } | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
 
-  const openCapture = (tenantId = '') => {
-    setCapture({ tenantId, packageKey: 'get_nearby', variant: '', includeSamples: true, busy: false, result: null });
+  const openCapture = (tenantId = '', category = '') => {
+    setCapture({ tenantId, packageKey: 'get_nearby', variant: categorySlug(category), includeSamples: true, busy: false, result: null });
     if (!tenantsLoaded.current) {
       tenantsLoaded.current = true;
       void platformHomeService.getTenants().then((list) => {
         if (list) {
+          for (const t of list) {
+            tenantCategories.current[t.id] = {
+              primary: t.primaryCategory,
+              secondaries: t.secondaryCategories ?? [],
+            };
+          }
           setTenantOptions(
             list.map((t) => ({
               value: t.id,
-              label: `${t.name ?? t.id} — ${t.id}${t.subscriptionTier ? ` · ${t.subscriptionTier}` : ''}`,
+              label: `${t.name ?? t.id} — ${t.id}${t.subscriptionTier ? ` · ${t.subscriptionTier}` : ''}${t.primaryCategory ? ` · ${t.primaryCategory}` : ''}`,
             })),
           );
         }
@@ -287,6 +305,12 @@ export default function PackageTemplatesPage() {
         setCoverage(coverageRes.rows);
         setCoverageTotal(coverageRes.total);
         setCoverageByTier(coverageRes.byTier);
+        for (const r of coverageRes.rows) {
+          tenantCategories.current[r.id] = {
+            primary: r.primary_category ?? undefined,
+            secondaries: r.secondary_categories ?? [],
+          };
+        }
       }
       if (distRes) setDistribution(distRes.distribution);
       if (analyticsRes) setAnalytics(analyticsRes);
@@ -558,6 +582,7 @@ export default function PackageTemplatesPage() {
                 <thead>
                   <tr className="text-left text-neutral-500 border-b">
                     <th className="py-2 pr-4">Tenant</th>
+                    <th className="py-2 pr-4">Category</th>
                     <th className="py-2 pr-4">Tier</th>
                     <th className="py-2 pr-4">Status</th>
                     <th className="py-2 pr-4">Created</th>
@@ -577,6 +602,12 @@ export default function PackageTemplatesPage() {
                             {row.name}
                           </button>
                           <div className="text-xs text-neutral-400 font-mono">{row.slug}</div>
+                        </td>
+                        <td className="py-2 pr-4 text-xs">
+                          {row.primary_category ?? <span className="text-neutral-400">—</span>}
+                          {row.secondary_categories?.length ? (
+                            <span className="text-neutral-400"> + {row.secondary_categories.join(', ')}</span>
+                          ) : ''}
                         </td>
                         <td className="py-2 pr-4 font-mono">{row.subscription_tier}</td>
                         <td className="py-2 pr-4">{row.subscription_status}</td>
@@ -599,7 +630,7 @@ export default function PackageTemplatesPage() {
                     );
                   })}
                   {coverage.length === 0 && !loading && (
-                    <tr><td colSpan={5} className="py-6 text-center text-neutral-400">Every active tenant has a template application</td></tr>
+                    <tr><td colSpan={6} className="py-6 text-center text-neutral-400">Every active tenant has a template application</td></tr>
                   )}
                 </tbody>
               </table>
@@ -939,7 +970,7 @@ export default function PackageTemplatesPage() {
               <Button
                 variant="subtle"
                 leftSection={<Camera size={14} />}
-                onClick={() => { setActionsRow(null); openCapture(actionsRow.id); }}
+                onClick={() => { setActionsRow(null); openCapture(actionsRow.id, actionsRow.primary_category ?? ''); }}
               >
                 Capture as draft…
               </Button>
@@ -971,7 +1002,14 @@ export default function PackageTemplatesPage() {
                   searchable
                   data={tenantOptions}
                   value={capture.tenantId || null}
-                  onChange={(v) => setCapture({ ...capture, tenantId: v ?? '' })}
+                  onChange={(v) => setCapture({
+                    ...capture,
+                    tenantId: v ?? '',
+                    // Prefill the §7.3 variant from the tenant's primary category
+                    // — most captures become a category slot; still editable,
+                    // and secondaries appear in the suggestions.
+                    variant: capture.variant || (v ? tenantCategoryOptions(v)[0] ?? '' : ''),
+                  })}
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <Select
@@ -982,10 +1020,11 @@ export default function PackageTemplatesPage() {
                   </Select>
                   <Autocomplete
                     label="Variant (optional)"
-                    description="§7.3 category — known slots suggested; a new name creates a new slot"
+                    description="§7.3 category — the tenant's categories + known slots suggested; a new name creates a new slot"
                     value={capture.variant}
                     onChange={(v) => setCapture({ ...capture, variant: v.trim() })}
                     data={[...new Set([
+                      ...tenantCategoryOptions(capture.tenantId),
                       ...(packages.find((p) => p.packageKey === capture.packageKey)?.variants ?? []),
                       ...registry
                         .filter((r) => r.package_key === capture.packageKey && r.category)

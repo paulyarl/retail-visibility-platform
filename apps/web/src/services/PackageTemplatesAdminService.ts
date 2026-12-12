@@ -49,6 +49,8 @@ export interface CoverageRow {
   slug: string | null;
   subscription_tier: string | null;
   subscription_status: string | null;
+  primary_category: string | null;
+  secondary_categories: string[] | null;
   created_at: string;
   /** Seed lineage — present only for directory_presence stubs. */
   seed_id: string | null;
