@@ -597,7 +597,12 @@ export class TenantPackageTemplateService {
    * Guards: direction (up-only), package mapping, once-per-package. Fire-and-
    * forget by contract — never throws into the billing path.
    */
-  static async autoApply(tenantId: string, oldTier: string, newTier: string): Promise<void> {
+  static async autoApply(
+    tenantId: string,
+    oldTier: string,
+    newTier: string,
+    source: 'subscription_activation' | 'rung_selection' = 'subscription_activation',
+  ): Promise<void> {
     try {
       if (tierIndex(newTier) <= tierIndex(oldTier)) return; // downgrades/expiry never trigger
       const packageKey = TIER_TO_PACKAGE[baseTier(newTier)];
@@ -606,7 +611,7 @@ export class TenantPackageTemplateService {
       if (!manifest.packages[packageKey]) return; // template not published yet
       if (await this.hasApplied(tenantId, packageKey)) return;
       const result = await this.apply(tenantId, packageKey, {
-        source: 'subscription_activation',
+        source,
         appliedBy: 'system',
       });
       logger.info('[PackageTemplate] auto-applied', undefined, {

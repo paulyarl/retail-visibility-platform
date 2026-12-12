@@ -114,8 +114,8 @@ After the proof slice passes gates, extract these as reusable Hallmark primitive
 
 ## 4. Slice Plan
 
-### Slice 1 — Token Reconciliation (Prerequisite)
-Map documented platform colors into semantic CSS tokens in `apps/web/src/app/globals.css` and Tailwind theme without breaking existing utility names. Resolve primary blue duplication (`#2563eb` vs `#0066ff`). Establish Syne/Onest/JetBrains Mono font stack.
+### Slice 1 — Token Reconciliation (Prerequisite — gap-fill, not greenfield)
+The public-chrome slices already did most of this: `--vs-ink`, `--vs-blue: #2563eb` (won over `#0066ff` — don't reopen), `--vs-font-display: Syne`, `--vs-font-body: Onest`, `--vs-font-mono: JetBrains Mono` are declared in `vs-home-redesign.css` with the Google Fonts `@import`. Slice 1 verifies the claim + wizard surfaces actually resolve these tokens (the root `--font-sans: Inter` token and the `layout.tsx` Geist load are still unreconciled) and fills any missing `--vs-*` tokens the new surfaces need — without breaking existing utility names.
 
 ### Slice 2 — Claim Entry Proof Surface (`/place/claim/[token]`)
 **Target:** `apps/web/src/app/directory/claim/[token]/DirectoryClaimClient.tsx` + `ClaimVerificationPanel.tsx` + `ClaimSlugPicker.tsx`
@@ -574,6 +574,8 @@ This section documents discrepancies between the spec's assumptions and the actu
 
 ### 12.10 Open Decisions
 
+> **Decision walkthrough 2026-12-12:** items #11–15 below were walked interactively and resolved. Items #11/#12/#14/#15 resolved to the recommended option; added-copy strings approved (see #12 note + §14). Remaining open: #3 (PinInput implementation choice), #4–10 (preservation requirements, not decisions — verify at implementation).
+
 1. ~~**Hallmark tooling availability**~~ — **Resolved:** `sloplint.mjs`, `capture.mjs`, `theme.mjs` all exist and prior slices ran them (`theme.mjs photos`/`log`, `capture.mjs`, `sloplint --render`). Gates stay as written.
 
 2. ~~**Font loading**~~ — **Mostly resolved:** Syne + Onest already load via `vs-home-redesign.css` (`@import` Google Fonts) and `--vs-font-display`/`--vs-font-body`/`--vs-font-mono` are declared. Slice 1 verifies the claim/wizard surfaces actually resolve these tokens (vs. `--font-sans: Inter`/Geist in `layout.tsx`) rather than re-importing fonts.
@@ -594,19 +596,21 @@ This section documents discrepancies between the spec's assumptions and the actu
 
 10. **Social links:** Dynamic add/remove rows. Preserve in collapsed drawer.
 
-11. **Mode-card disclosure (Slice 3):** Specimens render inside the existing "See what else is possible" disclosure — connect-first State A is deliberate (CONNECT_LADDER_COPY_SPEC §5). Expanding by default is a product decision; flag to the user, don't decide in CSS.
+11. ~~**Mode-card disclosure (Slice 3)**~~ — **DECIDED (user, 2026-12-12):** keep the disclosure. Specimens render inside the existing "See what else is possible" toggle — connect-first State A preserved, no behavior change.
 
-12. **SeedMatchCard data scope:** consume fields `places/search` already returns (`logoUrl`, `latitude`/`longitude`, `description`, `snapEbtReported`, `attributes`, `category`) vs extend the endpoint SELECT with `business_hours`/`secondary_categories`. Frontend-only is the smaller change; the category-shelves line (§12.7) needs the extension.
+12. ~~**SeedMatchCard data scope**~~ — **DECIDED (user, 2026-12-12):** frontend-only. Preview consumes fields `places/search` already returns (`logoUrl`, `latitude`/`longitude` → map thumbnail, `description`, `snapEbtReported`, `attributes`, `category`); no endpoint SELECT extension, so no `business_hours`/`secondary_categories` and the "confirms your categories" line stays out of SeedMatchCard. **Added-copy strings approved in the same pass:** "Your shelves: {primary}, {secondary…}" (success rung cards — data available via `summary.secondaryCategories`), "included with {`TIER_DISPLAY_NAMES[…]`}" boundary lines, "known"/"review" status text-tags.
 
-13. **Claim-page photo slot:** `logoUrl` when present, else the deliberate neutral empty state — no seed gallery exists to render.
+13. ~~**Claim-page photo slot**~~ — **DECIDED:** `logoUrl` when present, else the deliberate neutral empty state — no seed gallery exists to render.
 
-14. **Onest/Inter scope:** claim + wizard adopt `--vs-font-body` (Onest, already loaded by `vs-home-redesign.css`) like the public-chrome slices; no per-surface font forks. `--vs-blue: #2563eb` already won the primary-blue reconciliation — don't reopen it.
+14. ~~**Onest/Inter scope**~~ — **DECIDED:** claim + wizard adopt `--vs-font-body` (Onest, already loaded by `vs-home-redesign.css`) like the public-chrome slices; no per-surface font forks. `--vs-blue: #2563eb` already won the primary-blue reconciliation — don't reopen it.
 
-15. **Claim-verify inclusion:** `/directory/claim-verify` (`VerifyClaimClient`) restyle folds into Slice 2 — same flow, small surface.
+15. ~~**Claim-verify inclusion**~~ — **DECIDED:** `/directory/claim-verify` (`VerifyClaimClient`) restyle folds into Slice 2 — same flow, small surface.
 
-16. **`UnclaimedDirectoryBanner` (out of scope, noted):** the public-listing claim CTA that feeds this flow. Redesigns with the directory-entry surfaces in a later slice — record the boundary in the handoff.
+16. **`UnclaimedDirectoryBanner` (out of scope, decided):** the public-listing claim CTA that feeds this flow. Redesigns with the directory-entry surfaces in a later slice — record the boundary in the handoff.
 
-17. **`/marketing/claim/[token]` (explicitly out of scope):** a different claim flow (marketing-ops claim requests), not the seed-claim path. Named here to prevent scope confusion.
+17. **`/marketing/claim/[token]` (out of scope, decided):** a different claim flow (marketing-ops claim requests), not the seed-claim path. Named here to prevent scope confusion.
+
+18. ~~**State fixtures (§6)**~~ — **DECIDED (user, 2026-12-12):** dev-only `?state=<name>` query override in `DirectoryClaimClient`, non-production guard (e.g., `process.env.NODE_ENV !== 'production'`), with a fixture summary so all 11 states are sloplint-renderable. Wired in Slice 2.
 
 ---
 

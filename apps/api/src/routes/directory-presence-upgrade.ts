@@ -150,7 +150,13 @@ router.post('/:tenantId/upgrade', authenticateToken, checkTenantAccess, async (r
     // Free-tier upgrade (price === 0) is only allowed for tiers with
     // billing_type = 'none' (e.g., directory_presence itself).
     if (priceMonthly === 0) {
-      await billingService.updateTenantTier(tenantId, targetTier, undefined, billingCycle);
+      // Path E (TENANT_PACKAGE_TEMPLATE_SPEC §3.5): a gateway upgrade IS the
+      // rung-selection motion — the template applies post-commit with
+      // source='rung_selection' via updateTenantTier's autoApply hook.
+      await billingService.updateTenantTier(
+        tenantId, targetTier, undefined, billingCycle,
+        isGatewayUpgrade ? 'rung_selection' : undefined,
+      );
 
       audit({
         actor: userId,
@@ -172,7 +178,10 @@ router.post('/:tenantId/upgrade', authenticateToken, checkTenantAccess, async (r
       return res.status(400).json({ error: 'payment_method_required' });
     }
 
-    const result = await billingService.subscribe(tenantId, targetTier, paymentMethodId, billingCycle);
+    const result = await billingService.subscribe(
+      tenantId, targetTier, paymentMethodId, billingCycle,
+      isGatewayUpgrade ? 'rung_selection' : undefined,
+    );
 
     audit({
       actor: userId,

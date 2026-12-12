@@ -639,7 +639,8 @@ export class SubscriptionBillingService {
     tenantId: string,
     tier: string,
     paymentMethodId: string,
-    billingCycle: 'monthly' | 'annual' = 'monthly'
+    billingCycle: 'monthly' | 'annual' = 'monthly',
+    templateSource?: 'subscription_activation' | 'rung_selection'
   ): Promise<{
     success: boolean;
     tier: string;
@@ -665,7 +666,7 @@ export class SubscriptionBillingService {
 
     // Free tier - no payment needed
     if (amount === 0) {
-      await this.updateTenantTier(tenantId, tier);
+      await this.updateTenantTier(tenantId, tier, undefined, 'monthly', templateSource);
       return {
         success: true,
         tier,
@@ -785,7 +786,7 @@ export class SubscriptionBillingService {
 
           // Payment succeeded immediately
           const invoiceId = await this.createInvoice(tenantId, tier, amount, subscription.id);
-          await this.updateTenantTier(tenantId, tier, subscription.id);
+          await this.updateTenantTier(tenantId, tier, subscription.id, 'monthly', templateSource);
           
           // Send payment success email
           try {
@@ -915,7 +916,8 @@ export class SubscriptionBillingService {
     tenantId: string,
     tier: string,
     stripeCustomerId: string,
-    billingCycle: 'monthly' | 'annual' = 'monthly'
+    billingCycle: 'monthly' | 'annual' = 'monthly',
+    templateSource?: 'subscription_activation' | 'rung_selection'
   ): Promise<{
     success: boolean;
     tier: string;
@@ -937,7 +939,7 @@ export class SubscriptionBillingService {
 
     // Free tier - no payment needed
     if (amount === 0) {
-      await this.updateTenantTier(tenantId, tier);
+      await this.updateTenantTier(tenantId, tier, undefined, 'monthly', templateSource);
       return {
         success: true,
         tier,
@@ -975,7 +977,7 @@ export class SubscriptionBillingService {
         if (invoice && invoice.status === 'paid') {
           // Payment succeeded
           const invoiceId = await this.createInvoice(tenantId, tier, amount, subscription.id);
-          await this.updateTenantTier(tenantId, tier, subscription.id);
+          await this.updateTenantTier(tenantId, tier, subscription.id, 'monthly', templateSource);
           
           return {
             success: true,
@@ -1023,7 +1025,8 @@ export class SubscriptionBillingService {
     tenantId: string, 
     tier: string, 
     stripeSubscriptionId?: string,
-    billingCycle: 'monthly' | 'annual' = 'monthly'
+    billingCycle: 'monthly' | 'annual' = 'monthly',
+    templateSource?: 'subscription_activation' | 'rung_selection'
   ): Promise<void> {
     const now = new Date();
     const cycleEnd = new Date(now.getFullYear(), now.getMonth() + 1, now.getDate());
@@ -1059,6 +1062,7 @@ export class SubscriptionBillingService {
       tenantId,
       prior?.subscription_tier ?? 'directory_presence',
       tier,
+      templateSource ?? 'subscription_activation',
     ).catch(() => {});
   }
 
