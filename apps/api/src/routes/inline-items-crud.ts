@@ -1654,9 +1654,17 @@ router.put(["/api/items/:id", "/api/inventory/:id", "/items/:id", "/inventory/:i
       ['physical', 'hybrid'].includes(r?.product_type);
     const prevItem = await prisma.inventory_items.findUnique({
       where: { id: itemId },
-      select: { item_status: true, visibility: true, product_type: true },
+      select: { item_status: true, visibility: true, product_type: true, source: true },
     });
     const wasEligible = gmcEligible(prevItem);
+
+    // Editing a sample converts it: a merchant edit on a TEMPLATE_DEMO row
+    // makes it real, owned data (TENANT_PACKAGE_TEMPLATE_SPEC §6.2 — samples
+    // the merchant touches are no longer samples; replaceSampleCatalog must
+    // never delete them).
+    if (prevItem?.source === 'TEMPLATE_DEMO') {
+      updateData.source = 'MANUAL';
+    }
 
     const updated = await prisma.inventory_items.update({
       where: { id: itemId },

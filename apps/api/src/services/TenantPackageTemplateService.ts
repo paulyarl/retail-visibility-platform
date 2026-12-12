@@ -156,6 +156,11 @@ const nanoid = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 12);
 // ---------------------------------------------------------------------------
 
 export class TenantPackageTemplateService {
+
+  /** True if `to` is the same or a higher rung than `from` (trial_* → base). */
+  static isSameOrHigherTier(from: string, to: string): boolean {
+    return tierIndex(to) >= tierIndex(from);
+  }
   /** Resolve the current approved template for a package (bundled manifest). */
   static resolveCurrent(packageKey: string): TemplateResolution {
     const manifest = loadManifest();

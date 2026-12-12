@@ -10,6 +10,9 @@ import directoryPresenceUpgradeService, {
   UpgradeTierOption,
 } from '@/services/DirectoryPresenceUpgradeService';
 import customerPaymentMethodsService from '@/services/CustomerPaymentMethodsService';
+import tenantPackageTemplateService, {
+  ApplyDiff,
+} from '@/services/TenantPackageTemplateService';
 import { PACKAGE_ADDONS, SOLUTION_SETTINGS_PATH } from '@/lib/package-ladder';
 import AddonsStrip from '@/components/AddonsStrip';
 import { ArrowLeft, Check, Loader2, Sparkles, CreditCard, AlertCircle } from 'lucide-react';
@@ -23,6 +26,30 @@ function isStripeConfigured(): boolean {
   return !!(key && key.length > 0 && key.startsWith('pk_'));
 }
 const stripePromise = isStripeConfigured() ? loadStripe(getStripePublishableKey()!) : null;
+
+// Path B (TENANT_PACKAGE_TEMPLATE_SPEC §3.2): each published rung maps to a
+// package template; applying it on a lower tier IS the upgrade motion
+// (cardless trial per D8) — "start with the essentials" = trial + config
+// + labeled sample shelf in one click.
+const TIER_PACKAGE: Record<string, string> = {
+  directory_presence: 'get_found',
+  discovery: 'get_nearby',
+  storefront: 'get_seen',
+  omnichannel: 'get_sales',
+  professional: 'get_scale',
+};
+
+function describeDiff(diff: ApplyDiff): string[] {
+  const parts: string[] = [];
+  if (diff.capabilities_added.length)
+    parts.push(`${diff.capabilities_added.length} feature${diff.capabilities_added.length === 1 ? '' : 's'} configured`);
+  if (Object.keys(diff.settings_written).length)
+    parts.push(`${Object.keys(diff.settings_written).length} setting${Object.keys(diff.settings_written).length === 1 ? '' : 's'} prepared`);
+  if (diff.sample_items_inserted)
+    parts.push(`${diff.sample_items_inserted} labeled sample products on your shelf`);
+  if (diff.tier_changed) parts.push(`14-day ${diff.tier_changed.to.replace(/^trial_/, '')} trial starts`);
+  return parts;
+}
 
 // --- Card form (inline, for paid upgrades) ---
 function CardForm({
@@ -140,6 +167,11 @@ export default function TierUpgradePage() {
   const [upgradeError, setUpgradeError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [selectedTier, setSelectedTier] = useState<UpgradeTierOption | null>(null);
+  // Path B "start with the essentials" state — dry-run preview → confirm.
+  const [essentialsTier, setEssentialsTier] = useState<string | null>(null);
+  const [essentialsPreview, setEssentialsPreview] = useState<ApplyDiff | null>(null);
+  const [essentialsLoading, setEssentialsLoading] = useState(false);
+  const [essentialsApplying, setEssentialsApplying] = useState(false);
   // Upgrade attribution (claim handoff spec — `src` param carried by the
   // claim success CTA and the claim welcome email's upgrade link). Read via
   // window.location so this client page needs no Suspense boundary.
@@ -182,6 +214,46 @@ export default function TierUpgradePage() {
       setUpgradeError(err?.message || 'upgrade_failed');
     } finally {
       setUpgrading(null);
+    }
+  };
+
+  // Path B: dry-run the package template against this tenant, then apply.
+  const previewEssentials = async (tier: UpgradeTierOption) => {
+    const packageKey = TIER_PACKAGE[tier.tierKey];
+    if (!packageKey) return;
+    setEssentialsTier(tier.tierKey);
+    setEssentialsPreview(null);
+    setEssentialsLoading(true);
+    setUpgradeError(null);
+    const result = await tenantPackageTemplateService.applyTemplate(tenantId, packageKey, { dryRun: true });
+    setEssentialsLoading(false);
+    if ('error' in result) {
+      setEssentialsTier(null);
+      setUpgradeError(result.error);
+    } else {
+      setEssentialsPreview(result.diff);
+    }
+  };
+
+  const applyEssentials = async (tier: UpgradeTierOption) => {
+    const packageKey = TIER_PACKAGE[tier.tierKey];
+    if (!packageKey) return;
+    setEssentialsApplying(true);
+    setUpgradeError(null);
+    const result = await tenantPackageTemplateService.applyTemplate(tenantId, packageKey, {});
+    setEssentialsApplying(false);
+    if ('error' in result) {
+      setUpgradeError(
+        result.error === 'template_would_downgrade'
+          ? 'That package is below your current plan — pick a package at or above it.'
+          : result.error,
+      );
+      setEssentialsTier(null);
+      setEssentialsPreview(null);
+    } else {
+      setSuccess(tier.displayName || tier.name);
+      setEssentialsTier(null);
+      setEssentialsPreview(null);
     }
   };
 
@@ -436,6 +508,70 @@ export default function TierUpgradePage() {
                         <>Upgrade to {tier.displayName || tier.name}</>
                       )}
                     </button>
+                  )}
+
+                  {/* Path B — "Start with the essentials": cardless trial +
+                      configured sample shelf via the package template. */}
+                  {TIER_PACKAGE[tier.tierKey] && !isThisSelected && (
+                    <div className="mt-3">
+                      {essentialsTier === tier.tierKey ? (
+                        <div className="border border-blue-100 rounded-lg p-3 bg-blue-50/50">
+                          {essentialsLoading ? (
+                            <p className="text-sm text-gray-600 flex items-center gap-2">
+                              <Loader2 className="w-4 h-4 animate-spin" /> Preparing preview…
+                            </p>
+                          ) : essentialsPreview ? (
+                            <>
+                              <p className="text-sm font-medium text-gray-800 mb-2">
+                                What you get the moment you start:
+                              </p>
+                              <ul className="space-y-1 mb-3">
+                                {describeDiff(essentialsPreview).map((line) => (
+                                  <li key={line} className="flex items-start gap-2 text-sm text-gray-600">
+                                    <Check className="w-3.5 h-3.5 text-green-500 flex-shrink-0 mt-0.5" />
+                                    {line}
+                                  </li>
+                                ))}
+                                {describeDiff(essentialsPreview).length === 0 && (
+                                  <li className="text-sm text-gray-500">
+                                    Your store already has everything this package configures.
+                                  </li>
+                                )}
+                              </ul>
+                              <div className="flex gap-2">
+                                <button
+                                  onClick={() => applyEssentials(tier)}
+                                  disabled={essentialsApplying}
+                                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 rounded-lg disabled:opacity-50 flex items-center justify-center gap-2"
+                                >
+                                  {essentialsApplying ? (
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                  ) : (
+                                    <>Start — it&apos;s on us for 14 days</>
+                                  )}
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    setEssentialsTier(null);
+                                    setEssentialsPreview(null);
+                                  }}
+                                  className="px-3 py-2 text-sm text-gray-600 hover:text-gray-800"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </>
+                          ) : null}
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => previewEssentials(tier)}
+                          className="w-full text-center text-xs text-blue-600 hover:text-blue-700 underline underline-offset-2"
+                        >
+                          Or start with the essentials — no card needed
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
               );
