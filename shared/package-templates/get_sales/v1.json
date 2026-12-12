@@ -6,7 +6,7 @@
     "approved_at": null,
     "approved_by": null,
     "sha256": null,
-    "notes": "v1 draft — Get Sales (omnichannel, $149). The commerce package: full payment, pickup+delivery fulfillment, coupons, and the chatbot surface on. Grants materialize the concrete omnichannel bag keys; sample catalog is larger to demo real browsing."
+    "notes": "v1 draft \u2014 Get Sales (omnichannel, $149). Commerce-enabled: full-payment + pickup/delivery + coupons/chatbot picks materialized via module_config. Grants strictly additive: directory promotion to featured. (S9 pass: editorial/immersive layouts marketed on this rung resolve through tier inheritance \u2014 ecommerce lineage \u2014 no grant needed; checkout/QR/social covered by the bag.)"
   },
   "tier": {
     "tier_key": "omnichannel",
@@ -14,25 +14,27 @@
   },
   "capabilities": {
     "grants": [
-      "commerce_full_payment",
-      "fulfillment_pickup",
-      "fulfillment_delivery",
-      "coupon_percent_off",
-      "coupon_spotlight",
-      "chatbot_widget_on",
-      "chatbot_kb_on",
-      "chatbot_skill_product_search",
-      "chatbot_skill_store_hours",
-      "featured_platform_on",
-      "directory_promotion_level_featured",
-      "barcode_camera"
+      "directory_promotion_level_featured"
     ],
     "module_config": {
-      "commerce_types": ["commerce_full_payment"],
-      "fulfillment_options": ["fulfillment_pickup", "fulfillment_delivery"],
-      "coupon_options": ["coupon_percent_off", "coupon_spotlight"],
-      "chatbot_options": ["chatbot_widget_on", "chatbot_kb_on"],
-      "directory_promotion": ["directory_promotion_level_featured"]
+      "commerce_types": [
+        "commerce_full_payment"
+      ],
+      "fulfillment_options": [
+        "fulfillment_pickup",
+        "fulfillment_delivery"
+      ],
+      "coupon_options": [
+        "coupon_percent_off",
+        "coupon_spotlight"
+      ],
+      "chatbot_options": [
+        "chatbot_widget_on",
+        "chatbot_kb_on"
+      ],
+      "directory_promotion": [
+        "directory_promotion_level_featured"
+      ]
     }
   },
   "settings": {
@@ -50,8 +52,11 @@
         "title": "Signature Gift Basket",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["gifts", "baskets"],
-        "description": "Curated local goods in one basket — the promo candidate.",
+        "category_path": [
+          "gifts",
+          "baskets"
+        ],
+        "description": "Curated local goods in one basket \u2014 the promo candidate.",
         "image_url": "/images/template/gift-basket.png",
         "stock": 0,
         "track_inventory": false,
@@ -63,7 +68,10 @@
         "title": "Neighborhood Blend Coffee 12oz",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["grocery", "coffee-tea"],
+        "category_path": [
+          "grocery",
+          "coffee-tea"
+        ],
         "description": "House-roasted medium blend.",
         "image_url": "/images/template/coffee-12oz.png",
         "stock": 0,
@@ -76,7 +84,10 @@
         "title": "Local Honey Jar 16oz",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["grocery", "pantry"],
+        "category_path": [
+          "grocery",
+          "pantry"
+        ],
         "description": "Raw honey from nearby hives.",
         "image_url": "/images/template/honey-16oz.png",
         "stock": 0,
@@ -89,7 +100,10 @@
         "title": "Fresh Sourdough Loaf",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["grocery", "bakery"],
+        "category_path": [
+          "grocery",
+          "bakery"
+        ],
         "description": "Baked this morning.",
         "image_url": "/images/template/sourdough.png",
         "stock": 0,
@@ -102,7 +116,10 @@
         "title": "Cold-Pressed Juice 12oz",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["grocery", "beverages"],
+        "category_path": [
+          "grocery",
+          "beverages"
+        ],
         "description": "Grab-and-go favorite.",
         "image_url": "/images/template/juice.png",
         "stock": 0,
@@ -115,8 +132,11 @@
         "title": "Organic Granola Bag",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["grocery", "breakfast"],
-        "description": "House-mixed granola — shows breakfast-aisle breadth.",
+        "category_path": [
+          "grocery",
+          "breakfast"
+        ],
+        "description": "House-mixed granola \u2014 shows breakfast-aisle breadth.",
         "image_url": "/images/template/granola.png",
         "stock": 0,
         "track_inventory": false,
@@ -128,7 +148,10 @@
         "title": "Hand-Poured Soap Bar",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["personal-care", "soap"],
+        "category_path": [
+          "personal-care",
+          "soap"
+        ],
         "description": "Artisan body care.",
         "image_url": "/images/template/soap.png",
         "stock": 0,
@@ -137,11 +160,14 @@
         "brand": "Sample"
       },
       {
-        "name": "Seasonal Candle — Cedar",
-        "title": "Seasonal Candle — Cedar",
+        "name": "Seasonal Candle \u2014 Cedar",
+        "title": "Seasonal Candle \u2014 Cedar",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["home", "candles"],
+        "category_path": [
+          "home",
+          "candles"
+        ],
         "description": "Small-batch seasonal candle.",
         "image_url": "/images/template/candle.png",
         "stock": 0,
@@ -154,7 +180,10 @@
         "title": "Artisan Ceramic Mug",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["home", "kitchenware"],
+        "category_path": [
+          "home",
+          "kitchenware"
+        ],
         "description": "Hand-glazed stoneware.",
         "image_url": "/images/template/mug.png",
         "stock": 0,
@@ -167,7 +196,10 @@
         "title": "Handmade Greeting Card",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["gifts", "cards"],
+        "category_path": [
+          "gifts",
+          "cards"
+        ],
         "description": "Locally printed card.",
         "image_url": "/images/template/card.png",
         "stock": 0,
@@ -180,7 +212,10 @@
         "title": "Organic Dog Treats Bag",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["pets", "treats"],
+        "category_path": [
+          "pets",
+          "treats"
+        ],
         "description": "Pet staples.",
         "image_url": "/images/template/dog-treats.png",
         "stock": 0,
@@ -193,8 +228,11 @@
         "title": "Kids' Wooden Puzzle",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["toys", "puzzles"],
-        "description": "Durable wooden puzzle — shows toys category coverage.",
+        "category_path": [
+          "toys",
+          "puzzles"
+        ],
+        "description": "Durable wooden puzzle \u2014 shows toys category coverage.",
         "image_url": "/images/template/puzzle.png",
         "stock": 0,
         "track_inventory": false,
@@ -206,7 +244,10 @@
         "title": "Herbal Tea Sampler",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["grocery", "coffee-tea"],
+        "category_path": [
+          "grocery",
+          "coffee-tea"
+        ],
         "description": "Six-blend sampler box.",
         "image_url": "/images/template/tea-sampler.png",
         "stock": 0,
@@ -219,8 +260,11 @@
         "title": "Organic Lip Balm",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["personal-care", "skincare"],
-        "description": "Beeswax + shea — small-ticket add-on demo.",
+        "category_path": [
+          "personal-care",
+          "skincare"
+        ],
+        "description": "Beeswax + shea \u2014 small-ticket add-on demo.",
         "image_url": "/images/template/lip-balm.png",
         "stock": 0,
         "track_inventory": false,

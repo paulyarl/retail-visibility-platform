@@ -6,30 +6,27 @@
     "approved_at": null,
     "approved_by": null,
     "sha256": null,
-    "notes": "v1 draft — Get Seen (storefront, $49). The designed-storefront package: editorial layout, gallery carousel, featured items, storefront FAQ + flyer. Grants materialize the optimal storefront-on keys the tier's bag already includes (explicit grant rows make the template's promises witness-verifiable, per spec §2.2)."
+    "notes": "v1 draft \u2014 Get Seen (storefront, $49). Config-only grants after S9 truth pass: the tier bag already carries the storefront-on keys this package configures, and editorial/immersive storefront layouts are the Design Pack add-on on this rung (CAPABILITY_MATRIX) \u2014 granting them would leak a billed SKU. module_config keeps the curated picks (carousel gallery, animated hours, featured, flyer) as the recorded selections; settings preconfigure editorial directory-entry layout (bag-covered)."
   },
   "tier": {
     "tier_key": "storefront",
     "trial": true
   },
   "capabilities": {
-    "grants": [
-      "storefront_layouts_editorial",
-      "storefront_gallery_carousel_on",
-      "storefront_hours_animated",
-      "storefront_maps_display",
-      "featured_tenant_on",
-      "faq_storefront_on",
-      "flyer_storefront_on",
-      "directory_entry_layout_editorial",
-      "quickstart_product_on"
-    ],
+    "grants": [],
     "module_config": {
-      "storefront_layouts": ["storefront_layouts_editorial"],
-      "storefront_gallery": ["storefront_gallery_carousel_on"],
-      "storefront_hours": ["storefront_hours_animated"],
-      "featured_options": ["featured_tenant_on"],
-      "flyer": ["flyer_storefront_on"]
+      "storefront_gallery": [
+        "storefront_gallery_carousel_on"
+      ],
+      "storefront_hours": [
+        "storefront_hours_animated"
+      ],
+      "featured_options": [
+        "featured_tenant_on"
+      ],
+      "flyer": [
+        "flyer_storefront_on"
+      ]
     }
   },
   "settings": {
@@ -47,8 +44,11 @@
         "title": "Signature Gift Basket",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["gifts", "baskets"],
-        "description": "Curated local goods in one basket — the hero image slot on a designed storefront.",
+        "category_path": [
+          "gifts",
+          "baskets"
+        ],
+        "description": "Curated local goods in one basket \u2014 the hero image slot on a designed storefront.",
         "image_url": "/images/template/gift-basket.png",
         "stock": 0,
         "track_inventory": false,
@@ -60,7 +60,10 @@
         "title": "Neighborhood Blend Coffee 12oz",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["grocery", "coffee-tea"],
+        "category_path": [
+          "grocery",
+          "coffee-tea"
+        ],
         "description": "House-roasted medium blend.",
         "image_url": "/images/template/coffee-12oz.png",
         "stock": 0,
@@ -73,7 +76,10 @@
         "title": "Local Honey Jar 16oz",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["grocery", "pantry"],
+        "category_path": [
+          "grocery",
+          "pantry"
+        ],
         "description": "Raw honey from nearby hives.",
         "image_url": "/images/template/honey-16oz.png",
         "stock": 0,
@@ -86,7 +92,10 @@
         "title": "Fresh Sourdough Loaf",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["grocery", "bakery"],
+        "category_path": [
+          "grocery",
+          "bakery"
+        ],
         "description": "Baked this morning.",
         "image_url": "/images/template/sourdough.png",
         "stock": 0,
@@ -99,7 +108,10 @@
         "title": "Hand-Poured Soap Bar",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["personal-care", "soap"],
+        "category_path": [
+          "personal-care",
+          "soap"
+        ],
         "description": "Artisan body care.",
         "image_url": "/images/template/soap.png",
         "stock": 0,
@@ -108,11 +120,14 @@
         "brand": "Sample"
       },
       {
-        "name": "Seasonal Candle — Cedar",
-        "title": "Seasonal Candle — Cedar",
+        "name": "Seasonal Candle \u2014 Cedar",
+        "title": "Seasonal Candle \u2014 Cedar",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["home", "candles"],
+        "category_path": [
+          "home",
+          "candles"
+        ],
         "description": "Small-batch seasonal candle.",
         "image_url": "/images/template/candle.png",
         "stock": 0,
@@ -125,8 +140,11 @@
         "title": "Artisan Ceramic Mug",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["home", "kitchenware"],
-        "description": "Hand-glazed stoneware — shows homegoods categories on the gallery carousel.",
+        "category_path": [
+          "home",
+          "kitchenware"
+        ],
+        "description": "Hand-glazed stoneware \u2014 shows homegoods categories on the gallery carousel.",
         "image_url": "/images/template/mug.png",
         "stock": 0,
         "track_inventory": false,
@@ -138,7 +156,10 @@
         "title": "Cold-Pressed Juice 12oz",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["grocery", "beverages"],
+        "category_path": [
+          "grocery",
+          "beverages"
+        ],
         "description": "Grab-and-go favorite.",
         "image_url": "/images/template/juice.png",
         "stock": 0,
@@ -151,7 +172,10 @@
         "title": "Handmade Greeting Card",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["gifts", "cards"],
+        "category_path": [
+          "gifts",
+          "cards"
+        ],
         "description": "Locally printed card.",
         "image_url": "/images/template/card.png",
         "stock": 0,
@@ -164,7 +188,10 @@
         "title": "Organic Dog Treats Bag",
         "price": 0,
         "price_cents": 0,
-        "category_path": ["pets", "treats"],
+        "category_path": [
+          "pets",
+          "treats"
+        ],
         "description": "Pet staples.",
         "image_url": "/images/template/dog-treats.png",
         "stock": 0,

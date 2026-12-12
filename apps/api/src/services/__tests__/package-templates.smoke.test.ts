@@ -2,11 +2,13 @@
  * package-templates.smoke.test.ts — TENANT_PACKAGE_TEMPLATE_SPEC §5
  *
  * CI-safe ring (R0): S1 Contract Conformance, S2 Additive-Only, S3 SKU
- * Ceiling Fit, S8 Freeze Integrity. Parameterized over the artifacts in
- * shared/package-templates/ + manifest.json — no DB required.
+ * Ceiling Fit, S8 Freeze Integrity, S9 Package Truth Alignment (+ the
+ * S9-adjacent growth-path vs templated-ladder assertion). Parameterized
+ * over the artifacts in shared/package-templates/ + manifest.json — no DB
+ * required (witness JSON + public-pricing.ts source only).
  *
- * S4–S7/S9/S10 require the DB witness or live apply paths (rings R1–R2)
- * and are scaffolded as describe.skip until the E2E harness lands.
+ * S4–S7/S10 require live apply paths (rings R1–R2) and are scaffolded as
+ * describe.skip until the E2E harness lands.
  */
 import { describe, it, expect } from 'vitest';
 import * as fs from 'fs';
@@ -238,6 +240,287 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
         const computed = canonicalHash(template);
         expect(computed).toBe(manifestHash);
         expect(template.meta.sha256).toBe(manifestHash);
+      });
+    },
+  );
+
+  // ------------------------------------------------------------------
+  // S9 — Package Truth Alignment (R0, CI-safe). The template's configured
+  // surface must match the published package copy in
+  // apps/web/src/lib/tiers/public-pricing.ts (CAPABILITY_MATRIX +
+  // PACKAGE_SLOT_COUNTS), read as source text — the same convention as
+  // tier-surface-guard. Semantics:
+  //   cell 'yes'   → the claim must be deliverable: some mapped key is in
+  //                  the tier bag ∪ template grants ∪ module picks ∪ the
+  //                  package's billing-coupled set (Get Established only).
+  //   cell 'addon' → no mapped key in grants/module picks — a template may
+  //                  not gift what the package sells à-la-carte.
+  //   cell 'no'    → no mapped key in grants/module picks.
+  // ------------------------------------------------------------------
+
+  const PRICING_SRC = fs.readFileSync(
+    path.join(REPO_ROOT, 'apps', 'web', 'src', 'lib', 'tiers', 'public-pricing.ts'),
+    'utf-8',
+  );
+
+  type MatrixCells = Record<string, 'yes' | 'addon' | 'no'>;
+  const MATRIX: { label: string; cells: MatrixCells }[] = [];
+  for (const m of PRICING_SRC.matchAll(
+    /\{\s*label:\s*'([^']+)',\s*cells:\s*\{([^}]+)\}\s*\}/g,
+  )) {
+    const cells: MatrixCells = {};
+    for (const c of m[2].matchAll(/(\w+):\s*([YAN])/g)) {
+      cells[c[1]] = c[2] === 'Y' ? 'yes' : c[2] === 'A' ? 'addon' : 'no';
+    }
+    MATRIX.push({ label: m[1], cells });
+  }
+
+  const SLOT_COUNTS: Record<string, number> = {};
+  {
+    const m = PRICING_SRC.match(
+      /PACKAGE_SLOT_COUNTS[^=]*=\s*\{([^}]+)\}/,
+    );
+    for (const c of (m?.[1] ?? '').matchAll(/(\w+):\s*(\d+)/g)) {
+      SLOT_COUNTS[c[1]] = Number(c[2]);
+    }
+  }
+
+  // package key → public-pricing key
+  const PKG_TO_PUBLIC: Record<string, string> = {
+    get_found: 'found',
+    get_established: 'established',
+    get_nearby: 'nearby',
+    get_seen: 'seen',
+    get_sales: 'sales',
+    get_scale: 'scale',
+  };
+
+  // Matrix row label → capability keys that make the claim true (any match
+  // satisfies a 'yes' cell; any match in grants violates 'addon'/'no').
+  const MATRIX_KEYS: Record<string, string[]> = {
+    'Directory listing & claim': ['directory_entry_enabled'],
+    'Product slots': [], // covered by the slot-count assertion below
+    'Products synced to Google': [
+      'integration_google_merchant_center',
+      'integration_google_shopping',
+      'integration_gmc_sync',
+    ],
+    'Designed storefront': [
+      'storefront_gallery',
+      'storefront_gallery_enabled',
+      'storefront_layouts',
+      'storefront_hours',
+      'storefront_opt_layout',
+      'storefront_opt_gallery',
+    ],
+    'Editorial & immersive layouts': [
+      'storefront_layouts_editorial',
+      'storefront_layouts_immersive',
+    ],
+    'Checkout (deposits & payments)': [
+      'commerce_enabled',
+      'commerce_full_payment',
+      'commerce_deposit_only',
+      'commerce_flexible',
+    ],
+    'QR ordering': [
+      'storefront_qr_enabled',
+      'storefront_qr_on',
+      'storefront_qr',
+      'storefront_opt_qr_enabled',
+      'storefront_opt_qr_on',
+    ],
+    'Your own domain': [
+      'storefront_domains_custom_domain',
+      'storefront_domains_flexible',
+      'custom_domain',
+    ],
+    'Google review management + AI': [
+      'gbp_management_flexible',
+      'gbp_directory_reviews',
+      'gbp_ai_response',
+      'gbp_managed_service',
+    ],
+    'Social posting': [
+      'social_posting_enabled',
+      'social_posting_flexible',
+      'social_posting_meta',
+      'social_posting_instagram',
+      'social_posting_scheduler',
+    ],
+  };
+
+  // Get Established's design set is granted by the real BSaaS purchase
+  // (source='bsaas'), never the template — the marketed 'yes' cells for
+  // `established` are satisfied by this billing-coupled set (spec §1.1/§2.2).
+  const ESTABLISHED_BILLING_KEYS = new Set([
+    'storefront_layouts_editorial',
+    'storefront_layouts_immersive',
+    'storefront_gallery',
+    'storefront_hours',
+    'storefront_domains_platform_subdomain',
+  ]);
+
+  const TIER_BAGS: Record<string, Set<string>> = {};
+  for (const [tier, rows] of Object.entries(
+    (WITNESS.tier_features ?? {}) as Record<
+      string,
+      { feature_key: string; is_enabled: boolean }[]
+    >,
+  )) {
+    TIER_BAGS[tier] = new Set(
+      rows.filter((r) => r.is_enabled).map((r) => r.feature_key),
+    );
+  }
+  // Witness rows are DIRECT grants — inheritance is expressed via
+  // inheritance_edges (professional inherits omnichannel, storefront, …).
+  // Resolve the transitive parent union so 'yes' cells see the whole bag.
+  const PARENTS: Record<string, string[]> = {};
+  for (const e of (WITNESS.inheritance_edges ?? []) as {
+    child_tier_key: string;
+    parent_tier_key: string;
+  }[]) {
+    (PARENTS[e.child_tier_key] ??= []).push(e.parent_tier_key);
+  }
+  function resolvedBag(tier: string, seen = new Set<string>()): Set<string> {
+    if (seen.has(tier)) return new Set();
+    seen.add(tier);
+    const out = new Set(TIER_BAGS[tier] ?? []);
+    for (const p of PARENTS[tier] ?? []) {
+      for (const k of resolvedBag(p, seen)) out.add(k);
+    }
+    return out;
+  }
+
+  it('public-pricing source parses (matrix + slot counts non-empty)', () => {
+    expect(MATRIX.length).toBeGreaterThan(0);
+    expect(Object.keys(SLOT_COUNTS).length).toBeGreaterThan(0);
+    // every matrix row must have a capability map, or S9 checks nothing
+    for (const row of MATRIX) {
+      if (row.label !== 'Product slots') {
+        expect(
+          MATRIX_KEYS[row.label],
+          `no capability-key map for matrix row "${row.label}"`,
+        ).toBeTruthy();
+      }
+    }
+  });
+
+  // Decision log #7: the template system's upgrade motions (Paths D/E) must
+  // agree with what the growth-tip engine renders as the next rung. Both are
+  // read from source so either side drifting fails CI.
+  describe('S9-adjacent — growth path vs templated ladder', () => {
+    const GROWTH_SOURCES = [
+      'apps/api/src/services/GrowthTipService.ts',
+      'apps/web/src/lib/growth-tips/tipEngine.ts',
+    ];
+    const PKG_DISPLAY: Record<string, string> = {
+      get_nearby: 'Get Nearby',
+      get_seen: 'Get Seen',
+      get_sales: 'Get Sales',
+      get_scale: 'Get Scale',
+    };
+    // Ladder rungs in order — for each rung, the next rung's package.
+    const LADDER = ['directory_presence', 'discovery', 'storefront', 'omnichannel', 'professional'];
+    const TIER_TO_PACKAGE = (() => {
+      const src = fs.readFileSync(
+        path.join(REPO_ROOT, 'apps', 'api', 'src', 'services', 'TenantPackageTemplateService.ts'),
+        'utf-8',
+      );
+      const m = src.match(/TIER_TO_PACKAGE[^=]*=\s*\{([^}]+)\}/);
+      const out: Record<string, string> = {};
+      for (const c of (m?.[1] ?? '').matchAll(/(\w+):\s*'(\w+)'/g)) {
+        out[c[1]] = c[2];
+      }
+      return out;
+    })();
+
+    it('template tier map covers the published ladder', () => {
+      for (const tier of LADDER) {
+        expect(TIER_TO_PACKAGE[tier], `no package for rung ${tier}`).toMatch(/^get_/);
+      }
+    });
+
+    it.each(GROWTH_SOURCES)('%s steers to the same rung the template automates', (file) => {
+      const src = fs.readFileSync(path.join(REPO_ROOT, file), 'utf-8');
+      const m = src.match(/nextTierName[^{]*\{[^}]*const map[^=]*=\s*\{([^}]+)\}/s);
+      expect(m, `nextTierName map not found in ${file}`).toBeTruthy();
+      const next: Record<string, string> = {};
+      for (const c of m![1].matchAll(/'?(\w+)'?:\s*'([^']+)'/g)) {
+        next[c[1]] = c[2];
+      }
+      for (let i = 0; i < LADDER.length - 1; i++) {
+        const current = LADDER[i];
+        const nextRung = LADDER[i + 1];
+        const pkg = TIER_TO_PACKAGE[nextRung];
+        expect(
+          next[current],
+          `${file}: ${current} should steer to "${PKG_DISPLAY[pkg]}" (the ${pkg} rung)`,
+        ).toBe(PKG_DISPLAY[pkg]);
+      }
+      // professional is the top self-serve rung — no next published rung
+      // (org/enterprise are Talk-to-Us; legacy keys may map wherever)
+      expect(next['professional']).toBeUndefined();
+    });
+  });
+
+  describe.each(TEMPLATES.map((t) => [t.packageKey, t] as const))(
+    'S9 — Package Truth Alignment: %s',
+    (packageKey, { template }) => {
+      const publicKey = PKG_TO_PUBLIC[packageKey as string];
+
+      it('slot count in marketing copy matches the tier ceiling', () => {
+        if (!publicKey || SLOT_COUNTS[publicKey] == null) return;
+        const tierKey = template.tier?.tier_key;
+        // Non-tier packages (get_established) ride the free tier's ceiling.
+        const bagTier = tierKey ?? 'directory_presence';
+        const ceiling =
+          (FIXTURE.sku_ceilings?.[bagTier] as number | undefined) ??
+          WITNESS_MAX_SKUS[bagTier];
+        if (ceiling == null) return;
+        expect(
+          SLOT_COUNTS[publicKey],
+          `copy promises ${SLOT_COUNTS[publicKey]} slots but ${bagTier} ceiling is ${ceiling}`,
+        ).toBe(ceiling);
+      });
+
+      it('matrix cells agree with the configured surface', () => {
+        if (!publicKey) return;
+        const tierKey = template.tier?.tier_key;
+        const bag = resolvedBag(tierKey ?? 'directory_presence');
+        const granted = new Set([
+          ...(template.capabilities?.grants ?? []),
+          ...Object.values<string | string[]>(
+            template.capabilities?.module_config ?? {},
+          ).flat(),
+        ]);
+        const covered = new Set<string>([
+          ...bag,
+          ...granted,
+          ...(packageKey === 'get_established' ? ESTABLISHED_BILLING_KEYS : []),
+        ]);
+
+        for (const row of MATRIX) {
+          const cell = row.cells[publicKey];
+          const keys = MATRIX_KEYS[row.label];
+          if (!cell || !keys || keys.length === 0) continue;
+          const held = keys.filter((k) => covered.has(k));
+          const grantedHit = keys.filter((k) => granted.has(k));
+          if (cell === 'yes') {
+            expect(
+              held.length,
+              `"${row.label}" is marketed as included on ${publicKey} ` +
+                `but no mapped key is in the tier bag, template grants, or billing set`,
+            ).toBeGreaterThan(0);
+          } else {
+            expect(
+              grantedHit,
+              `"${row.label}" is marketed as ${cell} on ${publicKey} ` +
+                `but the template grants ${grantedHit.join(', ')} ` +
+                `(template must not gift a ${cell} cell)`,
+            ).toEqual([]);
+          }
+        }
       });
     },
   );
