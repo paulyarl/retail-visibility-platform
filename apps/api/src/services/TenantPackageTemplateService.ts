@@ -881,6 +881,27 @@ export class TenantPackageTemplateService {
     return [...keys];
   }
 
+  /**
+   * Where a captured draft would land: next free version for the slot, the
+   * repo-relative artifact path, and the manifest patch the operator (or
+   * capture script) applies. Read-only — never writes the repo.
+   */
+  static describeDraftSlot(packageKey: string, variant?: string | null): {
+    file: string;
+    version: number;
+    manifestPatch: Record<string, unknown>;
+  } {
+    const manifest = loadManifest();
+    const entry = manifest.packages[packageKey];
+    const slot = variant ? entry?.variants?.[variant] : entry;
+    const next = Math.max(0, ...Object.keys(slot?.versions ?? {}).map(Number)) + 1;
+    const file = `shared/package-templates/${packageKey}/${variant ? `${variant}/` : ''}v${next}.json`;
+    const manifestPatch = variant
+      ? { variants: { [variant]: { current: next, versions: { [String(next)]: 'PENDING' } } } }
+      : { current: next, versions: { [String(next)]: 'PENDING' } };
+    return { file, version: next, manifestPatch };
+  }
+
   /** Editing a sample converts it to merchant-owned data (source → MANUAL). */
   static async convertSampleToReal(itemId: string, merchantEdits: Record<string, unknown>) {
     return prisma.inventory_items.update({

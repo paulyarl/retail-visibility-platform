@@ -133,6 +133,13 @@ export interface ApplyResult {
   warnings: string[];
 }
 
+export interface CaptureResponse {
+  /** repo-relative artifact path, e.g. shared/package-templates/get_nearby/v2.json */
+  file: string;
+  manifest_patch: Record<string, unknown>;
+  template: Record<string, unknown>;
+}
+
 export class PackageTemplatesAdminService extends AdminApiSingleton {
   private static instance: PackageTemplatesAdminService;
 
@@ -230,6 +237,26 @@ export class PackageTemplatesAdminService extends AdminApiSingleton {
       },
     );
     this.clearCache?.();
+    return response?.data ?? null;
+  }
+
+  /** Golden-tenant capture (§2.3): snapshot a reference tenant → draft
+   *  artifact JSON + target file path + manifest patch. The repo write is
+   *  operator-side — artifacts are committed files. */
+  async capture(input: {
+    tenant_id: string;
+    package_key: string;
+    variant?: string;
+    include_samples?: boolean;
+  }): Promise<CaptureResponse | null> {
+    const response = await this.makeDefaultRequest<CaptureResponse>(
+      `/api/admin/package-templates/capture`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input),
+      },
+    );
     return response?.data ?? null;
   }
 }

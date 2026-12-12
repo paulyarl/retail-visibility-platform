@@ -10,6 +10,8 @@
  * GET  /api/admin/package-templates/tenants/:tenantId     — per-tenant history + sample status (§7.3)
  * POST /api/admin/package-templates/tenants/:tenantId/dry-run { package_key }
  * POST /api/admin/package-templates/tenants/:tenantId/apply   { package_key, skip_samples? }
+ * POST /api/admin/package-templates/capture    { tenant_id, package_key, variant?, include_samples? }
+ *                                              — golden-tenant capture → draft artifact + manifest patch (§2.3)
  *
  * Guardrail (§7.6): the only write is apply-with-confirmation via the
  * service; template *content* is never editable here — repo artifacts only.
@@ -29,6 +31,16 @@ const applySchema = z.object({
 
 const dryRunSchema = z.object({
   package_key: z.string().regex(/^get_[a-z]+$/),
+});
+
+// Golden-tenant capture (§2.3) — produces the draft artifact + manifest
+// patch; the repo write is operator-side (artifacts are committed files,
+// never API-written per §7.6).
+const captureSchema = z.object({
+  tenant_id: z.string().min(1),
+  package_key: z.string().regex(/^[a-z][a-z0-9_]*$/),
+  variant: z.string().regex(/^[a-z][a-z0-9_]*$/).optional(),
+  include_samples: z.boolean().optional(),
 });
 
 function userId(req: Request): string {
@@ -175,6 +187,34 @@ router.post('/tenants/:tenantId/apply', async (req: Request, res: Response) => {
     logger.error('[Admin package-templates] apply failed', undefined, { error: msg });
     res.status(msg.includes('not found') || msg.includes('Unknown package') ? 404 : 500)
       .json({ error: msg });
+  }
+});
+
+// ── Golden-tenant capture (§2.3) ───────────────────────────────────────
+router.post('/capture', async (req: Request, res: Response) => {
+  const parsed = captureSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: 'invalid_capture_request' });
+  }
+  try {
+    const { tenant_id, package_key, variant, include_samples } = parsed.data;
+    const draft = await TenantPackageTemplateService.captureAsDraft(tenant_id, package_key, {
+      includeSampleCatalog: include_samples ?? true,
+    });
+    const slot = TenantPackageTemplateService.describeDraftSlot(package_key, variant);
+    draft.meta.version = slot.version;
+    if (variant) (draft.meta as Record<string, unknown>).category = variant;
+    audit({
+      actor: userId(req),
+      actorType: 'user',
+      action: 'package_template_capture',
+      payload: { tenantId: tenant_id, packageKey: package_key, variant: variant ?? null, version: slot.version },
+    });
+    res.json({ file: slot.file, manifest_patch: slot.manifestPatch, template: draft });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    logger.error('[Admin package-templates] capture failed', undefined, { error: msg });
+    res.status(msg.includes('not found') ? 404 : 500).json({ error: msg });
   }
 });
 

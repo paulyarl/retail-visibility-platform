@@ -15,8 +15,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Badge } from '@/components/ui';
 import { Modal, ModalFooter } from '@/components/ui';
 import { Select } from '@/components/ui';
-import { Button } from '@mantine/core';
-import { Package, RefreshCw, Eye, Play, ExternalLink, Link2, LayoutDashboard, Megaphone, Sprout } from 'lucide-react';
+import { Button, TextInput, Checkbox } from '@mantine/core';
+import { Package, RefreshCw, Eye, Play, ExternalLink, Link2, LayoutDashboard, Megaphone, Sprout, Camera } from 'lucide-react';
 import { notifications } from '@mantine/notifications';
 import { clientLogger } from '@/lib/client-logger';
 import directoryPresenceAdminService from '@/services/DirectoryPresenceAdminService';
@@ -27,6 +27,7 @@ import {
   type DistributionRow,
   type ApplyResult,
   type AnalyticsResponse,
+  type CaptureResponse,
 } from '@/services/PackageTemplatesAdminService';
 
 type Tab = 'ledger' | 'coverage' | 'distribution' | 'analytics';
@@ -157,6 +158,37 @@ export default function PackageTemplatesPage() {
   const [actionsRow, setActionsRow] = useState<CoverageRow | null>(null);
   const [mintingClaim, setMintingClaim] = useState(false);
 
+  // golden-tenant capture (§2.3) — produces the draft artifact JSON; the
+  // repo write stays operator-side (committed files, §7.6)
+  const [capture, setCapture] = useState<{
+    tenantId: string;
+    packageKey: string;
+    variant: string;
+    includeSamples: boolean;
+    busy: boolean;
+    result: CaptureResponse | null;
+  } | null>(null);
+
+  const openCapture = (tenantId = '') =>
+    setCapture({ tenantId, packageKey: 'get_nearby', variant: '', includeSamples: true, busy: false, result: null });
+
+  const runCapture = async () => {
+    if (!capture?.tenantId || !capture.packageKey) return;
+    setCapture({ ...capture, busy: true, result: null });
+    const result = await packageTemplatesAdminService.capture({
+      tenant_id: capture.tenantId,
+      package_key: capture.packageKey,
+      variant: capture.variant || undefined,
+      include_samples: capture.includeSamples,
+    });
+    if (!result) {
+      notifications.show({ color: 'red', message: 'Capture failed — tenant not found or server error' });
+      setCapture({ ...capture, busy: false });
+      return;
+    }
+    setCapture({ ...capture, busy: false, result });
+  };
+
   const copyClaimLink = async (row: CoverageRow) => {
     try {
       let token = row.live_claim_token;
@@ -258,9 +290,14 @@ export default function PackageTemplatesPage() {
         description="Fleet template ledger, coverage, and version distribution (spec §7). Apply is per-tenant, always through dry-run first."
         icon={Icons.Settings}
         actions={
-          <Button variant="light" leftSection={<RefreshCw size={14} />} onClick={() => void load()} loading={loading}>
-            Refresh
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="light" leftSection={<Camera size={14} />} onClick={() => openCapture()}>
+              Capture draft
+            </Button>
+            <Button variant="light" leftSection={<RefreshCw size={14} />} onClick={() => void load()} loading={loading}>
+              Refresh
+            </Button>
+          </div>
         }
       />
 
@@ -612,11 +649,103 @@ export default function PackageTemplatesPage() {
                   </Button>
                 </Link>
               )}
+
+              <Button
+                variant="subtle"
+                leftSection={<Camera size={14} />}
+                onClick={() => { setActionsRow(null); openCapture(actionsRow.id); }}
+              >
+                Capture as draft…
+              </Button>
             </div>
 
             <ModalFooter>
               <Button variant="subtle" onClick={() => setActionsRow(null)}>Close</Button>
             </ModalFooter>
+          </div>
+        )}
+      </Modal>
+
+      {/* Golden-tenant capture (§2.3) — emits the draft artifact; the repo
+          write + promote/publish gate stay operator-side. */}
+      <Modal
+        isOpen={capture !== null}
+        onClose={() => setCapture(null)}
+        title={capture?.result ? `Draft → ${capture.result.file}` : 'Capture reference tenant as draft'}
+        size="lg"
+      >
+        {capture && (
+          <div className="space-y-4">
+            {!capture.result ? (
+              <>
+                <TextInput
+                  label="Tenant ID"
+                  description="The reference tenant whose current config becomes the template"
+                  value={capture.tenantId}
+                  onChange={(e) => setCapture({ ...capture, tenantId: e.currentTarget.value.trim() })}
+                  placeholder="tid-…"
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  <Select
+                    value={capture.packageKey}
+                    onChange={(e) => setCapture({ ...capture, packageKey: e.target.value })}
+                  >
+                    {packages.map((p) => <option key={p.packageKey} value={p.packageKey}>{p.packageKey}</option>)}
+                  </Select>
+                  <TextInput
+                    label="Variant (optional)"
+                    description="§7.3 category — e.g. services, restaurant"
+                    value={capture.variant}
+                    onChange={(e) => setCapture({ ...capture, variant: e.currentTarget.value.trim() })}
+                  />
+                </div>
+                <Checkbox
+                  label="Include sample catalog (active items → sanitized TEMPLATE_DEMO samples)"
+                  checked={capture.includeSamples}
+                  onChange={(e) => setCapture({ ...capture, includeSamples: e.currentTarget.checked })}
+                />
+                <ModalFooter>
+                  <Button variant="subtle" onClick={() => setCapture(null)}>Cancel</Button>
+                  <Button
+                    leftSection={<Camera size={14} />}
+                    loading={capture.busy}
+                    disabled={!capture.tenantId || !capture.packageKey}
+                    onClick={() => void runCapture()}
+                  >
+                    Capture
+                  </Button>
+                </ModalFooter>
+              </>
+            ) : (
+              <>
+                <div className="text-sm text-neutral-600 space-y-1">
+                  <p>Save the JSON below as <code className="font-mono text-xs">{capture.result.file}</code>, then
+                  register it in <code className="font-mono text-xs">manifest.json</code> at this slot:</p>
+                  <pre className="text-xs bg-neutral-50 border rounded p-2 overflow-x-auto">{JSON.stringify(capture.result.manifest_patch, null, 2)}</pre>
+                  <p className="text-xs text-neutral-500">Then review → <code className="font-mono">node scripts/promote-package-templates.cjs</code> → publish.
+                  (Or run <code className="font-mono">scripts/capture-template-draft.ts</code> to do file+manifest in one step.)</p>
+                </div>
+                <div className="relative">
+                  <Button
+                    size="xs"
+                    variant="light"
+                    className="absolute top-2 right-2 z-10"
+                    onClick={() => {
+                      void navigator.clipboard.writeText(JSON.stringify(capture.result!.template, null, 2));
+                      notifications.show({ color: 'green', message: 'Draft JSON copied' });
+                    }}
+                  >
+                    Copy JSON
+                  </Button>
+                  <pre className="text-xs bg-neutral-50 border rounded p-3 max-h-96 overflow-auto">
+                    {JSON.stringify(capture.result.template, null, 2)}
+                  </pre>
+                </div>
+                <ModalFooter>
+                  <Button variant="subtle" onClick={() => setCapture(null)}>Close</Button>
+                </ModalFooter>
+              </>
+            )}
           </div>
         )}
       </Modal>
