@@ -502,6 +502,149 @@ export class TenantPackageTemplateService {
     );
   }
 
+  /**
+   * Cockpit §7.1 — fleet ledger: one row per application event, joined to the
+   * tenant for name/slug, with the live count of remaining TEMPLATE_DEMO
+   * items (§7.3 sample-replacement signal) folded in.
+   */
+  static async fleetLedger(filters: {
+    packageKey?: string;
+    version?: number;
+    source?: string;
+    from?: string;
+    to?: string;
+    limit?: number;
+    offset?: number;
+  } = {}): Promise<{ rows: Record<string, unknown>[]; total: number }> {
+    const where: string[] = ['1=1'];
+    const params: unknown[] = [];
+    const add = (clause: string, value: unknown) => {
+      params.push(value);
+      where.push(clause.replace('?', `$${params.length}`));
+    };
+    if (filters.packageKey) add('a.package_key = ?', filters.packageKey);
+    if (filters.version !== undefined) add('a.version = ?', filters.version);
+    if (filters.source) add('a.source = ?', filters.source);
+    if (filters.from) add('a.applied_at >= ?::timestamptz', filters.from);
+    if (filters.to) add('a.applied_at < ?::timestamptz', filters.to);
+    const whereSql = where.join(' AND ');
+    const limit = Math.min(Math.max(filters.limit ?? 100, 1), 500);
+    const offset = Math.max(filters.offset ?? 0, 0);
+
+    const totalRows = await prisma.$queryRawUnsafe<{ total: bigint }[]>(
+      `SELECT count(*) AS total FROM tenant_template_applications a WHERE ${whereSql}`,
+      ...params,
+    );
+    const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
+      `SELECT a.id, a.tenant_id, a.package_key, a.version, a.source, a.applied_by,
+              a.diff, a.applied_at, t.name AS tenant_name, t.slug AS tenant_slug,
+              t.subscription_tier,
+              (SELECT count(*)::int FROM inventory_items i
+                WHERE i.tenant_id = a.tenant_id AND i.source = 'TEMPLATE_DEMO')
+                AS demo_items_remaining
+         FROM tenant_template_applications a
+         LEFT JOIN tenants t ON t.id = a.tenant_id
+        WHERE ${whereSql}
+        ORDER BY a.applied_at DESC
+        LIMIT ${limit} OFFSET ${offset}`,
+      ...params,
+    );
+    return { rows, total: Number(totalRows[0]?.total ?? 0) };
+  }
+
+  /**
+   * Cockpit §7.2 — coverage: active tenants with NO application, the
+   * acceleration target list. Ledger anti-join, segmented by tier.
+   */
+  static async coverage(filters: { tier?: string; limit?: number; offset?: number } = {}): Promise<{
+    rows: Record<string, unknown>[];
+    byTier: { subscription_tier: string; count: number }[];
+    total: number;
+  }> {
+    const limit = Math.min(Math.max(filters.limit ?? 200, 1), 1000);
+    const offset = Math.max(filters.offset ?? 0, 0);
+    const params: unknown[] = [];
+    let tierClause = '';
+    if (filters.tier) {
+      params.push(filters.tier);
+      tierClause = `AND t.subscription_tier = $${params.length}`;
+    }
+    const antiJoin = `
+        FROM tenants t
+       WHERE t.location_status = 'active'
+         AND NOT EXISTS (SELECT 1 FROM tenant_template_applications a
+                          WHERE a.tenant_id = t.id)
+         ${tierClause}`;
+    const byTier = await prisma.$queryRawUnsafe<{ subscription_tier: string; count: bigint }[]>(
+      `SELECT t.subscription_tier, count(*) AS count
+         FROM tenants t
+        WHERE t.location_status = 'active'
+          AND NOT EXISTS (SELECT 1 FROM tenant_template_applications a
+                           WHERE a.tenant_id = t.id)
+        GROUP BY t.subscription_tier ORDER BY count DESC`,
+    );
+    const totalRows = await prisma.$queryRawUnsafe<{ total: bigint }[]>(
+      `SELECT count(*) AS total ${antiJoin}`, ...params);
+    const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
+      `SELECT t.id, t.name, t.slug, t.subscription_tier, t.subscription_status, t.created_at
+       ${antiJoin}
+        ORDER BY t.subscription_tier, t.name
+        LIMIT ${limit} OFFSET ${offset}`,
+      ...params,
+    );
+    return {
+      rows,
+      byTier: byTier.map((r) => ({ subscription_tier: r.subscription_tier, count: Number(r.count) })),
+      total: Number(totalRows[0]?.total ?? 0),
+    };
+  }
+
+  /** Cockpit §7.4 — version distribution across the fleet. */
+  static async versionDistribution(): Promise<Record<string, unknown>[]> {
+    return prisma.$queryRawUnsafe<Record<string, unknown>[]>(
+      `SELECT a.package_key, a.version, count(*)::int AS tenants,
+              max(a.applied_at) AS latest_applied_at
+         FROM tenant_template_applications a
+        GROUP BY a.package_key, a.version
+        ORDER BY a.package_key, a.version`,
+    );
+  }
+
+  /** Cockpit §7.3 — sample-catalog status for one tenant. */
+  static async sampleStatus(tenantId: string): Promise<{
+    demo_items_remaining: number;
+    first_real_item_at: Date | null;
+  }> {
+    const rows = await prisma.$queryRawUnsafe<
+      { demo_items_remaining: bigint; first_real_item_at: Date | null }[]
+    >(
+      `SELECT
+         (SELECT count(*) FROM inventory_items
+           WHERE tenant_id = $1 AND source = 'TEMPLATE_DEMO') AS demo_items_remaining,
+         (SELECT min(created_at) FROM inventory_items
+           WHERE tenant_id = $1 AND source <> 'TEMPLATE_DEMO') AS first_real_item_at`,
+      tenantId,
+    );
+    return {
+      demo_items_remaining: Number(rows[0]?.demo_items_remaining ?? 0),
+      first_real_item_at: rows[0]?.first_real_item_at ?? null,
+    };
+  }
+
+  /** Manifest view for the cockpit: every package + its current version + status. */
+  static listPackages(): { packageKey: string; current: number; status: string }[] {
+    const manifest = loadManifest();
+    const out: { packageKey: string; current: number; status: string }[] = [];
+    for (const [packageKey, entry] of Object.entries(manifest.packages)) {
+      let status = 'unpublished';
+      try {
+        status = this.resolveCurrent(packageKey).template.meta.status;
+      } catch { /* artifact missing — reported as unpublished */ }
+      out.push({ packageKey, current: entry.current, status });
+    }
+    return out;
+  }
+
   /** Merchant action — delete all sample items for the tenant. */
   static async replaceSampleCatalog(tenantId: string): Promise<{ deleted: number }> {
     const result = await prisma.inventory_items.deleteMany({

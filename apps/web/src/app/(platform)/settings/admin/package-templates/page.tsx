@@ -1,0 +1,419 @@
+'use client';
+
+/**
+ * Package Templates cockpit — TENANT_PACKAGE_TEMPLATE_SPEC §7.
+ *
+ * Read-mostly operator surface over tenant_template_applications. The only
+ * writes are dry-run (no-op) and apply-with-confirmation, both via the
+ * backend service — template content itself is repo-managed (§7.6).
+ */
+
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import PageHeader, { Icons } from '@/components/PageHeader';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui';
+import { Badge } from '@/components/ui';
+import { Modal, ModalFooter } from '@/components/ui';
+import { Select } from '@/components/ui';
+import { Button } from '@mantine/core';
+import { Package, RefreshCw, Eye, Play } from 'lucide-react';
+import { notifications } from '@mantine/notifications';
+import { clientLogger } from '@/lib/client-logger';
+import {
+  packageTemplatesAdminService,
+  type LedgerRow,
+  type CoverageRow,
+  type DistributionRow,
+  type ApplyResult,
+} from '@/services/PackageTemplatesAdminService';
+
+type Tab = 'ledger' | 'coverage' | 'distribution';
+
+const SOURCE_LABELS: Record<string, string> = {
+  signup: 'Signup',
+  claim: 'Claim',
+  operator: 'Operator',
+  subscription_activation: 'Auto: activation',
+  rung_selection: 'Auto: rung pick',
+};
+
+const PACKAGE_TIER_MAP: Record<string, string> = {
+  get_found: 'directory_presence',
+  get_nearby: 'discovery',
+  get_seen: 'storefront',
+  get_sales: 'omnichannel',
+  get_scale: 'professional',
+};
+
+function diffSummary(row: LedgerRow): string {
+  const d = row.diff;
+  if (!d) return '—';
+  const grants = d.capabilities_added?.length ?? 0;
+  const settings = Object.keys(d.settings_written ?? {}).length;
+  const items = d.sample_items_inserted ?? 0;
+  const skipped =
+    (d.capabilities_skipped?.length ?? 0) +
+    (d.settings_skipped?.length ?? 0) +
+    (d.sample_items_skipped?.length ?? 0);
+  const parts = [`+${grants} grants`, `+${settings} settings`, `+${items} items`];
+  if (skipped) parts.push(`${skipped} skipped`);
+  if (d.tier_changed) parts.push(`${d.tier_changed.from} → ${d.tier_changed.to}`);
+  return parts.join(' · ');
+}
+
+function DiffView({ result }: { result: ApplyResult }) {
+  const d = result.diff;
+  return (
+    <div className="space-y-3 text-sm">
+      {result.warnings.length > 0 && (
+        <div className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-amber-800">
+          {result.warnings.map((w, i) => <div key={i}>{w}</div>)}
+        </div>
+      )}
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-1">
+        <dt className="text-neutral-500">Grants added</dt>
+        <dd className="font-mono">{d.capabilities_added.length}</dd>
+        <dt className="text-neutral-500">Grants skipped</dt>
+        <dd className="font-mono">{d.capabilities_skipped.length}</dd>
+        <dt className="text-neutral-500">Settings written</dt>
+        <dd className="font-mono">{Object.keys(d.settings_written).length}</dd>
+        <dt className="text-neutral-500">Settings kept</dt>
+        <dd className="font-mono">{d.settings_skipped.length}</dd>
+        <dt className="text-neutral-500">Sample items</dt>
+        <dd className="font-mono">
+          {d.sample_items_inserted} inserted / {d.sample_items_skipped.length} skipped
+        </dd>
+        <dt className="text-neutral-500">Tier change</dt>
+        <dd className="font-mono">
+          {d.tier_changed ? `${d.tier_changed.from} → ${d.tier_changed.to}` : 'none'}
+        </dd>
+      </dl>
+      {d.capabilities_added.length > 0 && (
+        <div>
+          <div className="text-neutral-500 mb-1">Capability keys to grant</div>
+          <div className="flex flex-wrap gap-1">
+            {d.capabilities_added.map((k) => (
+              <Badge key={k} variant="outline">{k}</Badge>
+            ))}
+          </div>
+        </div>
+      )}
+      {result.ledgerId && (
+        <div className="text-neutral-500">Ledger row: <span className="font-mono">{result.ledgerId}</span></div>
+      )}
+    </div>
+  );
+}
+
+export default function PackageTemplatesPage() {
+  const [tab, setTab] = useState<Tab>('ledger');
+  const [loading, setLoading] = useState(true);
+  const [ledger, setLedger] = useState<LedgerRow[]>([]);
+  const [ledgerTotal, setLedgerTotal] = useState(0);
+  const [packages, setPackages] = useState<{ packageKey: string; current: number; status: string }[]>([]);
+  const [coverage, setCoverage] = useState<CoverageRow[]>([]);
+  const [coverageTotal, setCoverageTotal] = useState(0);
+  const [coverageByTier, setCoverageByTier] = useState<{ subscription_tier: string; count: number }[]>([]);
+  const [coverageTier, setCoverageTier] = useState('');
+  const [distribution, setDistribution] = useState<DistributionRow[]>([]);
+  const [filterPackage, setFilterPackage] = useState('');
+  const [filterSource, setFilterSource] = useState('');
+
+  // dry-run / apply modal
+  const [modal, setModal] = useState<{
+    tenantId: string;
+    tenantName: string;
+    packageKey: string;
+    dryRun: ApplyResult | null;
+    running: boolean;
+    applying: boolean;
+    applied: boolean;
+  } | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [ledgerRes, coverageRes, distRes] = await Promise.all([
+        packageTemplatesAdminService.getLedger({
+          package: filterPackage || undefined,
+          source: filterSource || undefined,
+        }),
+        packageTemplatesAdminService.getCoverage(coverageTier || undefined),
+        packageTemplatesAdminService.getDistribution(),
+      ]);
+      if (ledgerRes) {
+        setLedger(ledgerRes.ledger);
+        setLedgerTotal(ledgerRes.total);
+        setPackages(ledgerRes.packages);
+      }
+      if (coverageRes) {
+        setCoverage(coverageRes.rows);
+        setCoverageTotal(coverageRes.total);
+        setCoverageByTier(coverageRes.byTier);
+      }
+      if (distRes) setDistribution(distRes.distribution);
+    } catch (err) {
+      clientLogger.error('Failed to load package templates cockpit:', { detail: err });
+      notifications.show({ color: 'red', message: 'Failed to load package templates data' });
+    } finally {
+      setLoading(false);
+    }
+  }, [filterPackage, filterSource, coverageTier]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const openDryRun = async (tenantId: string, tenantName: string, packageKey: string) => {
+    setModal({ tenantId, tenantName, packageKey, dryRun: null, running: true, applying: false, applied: false });
+    const result = await packageTemplatesAdminService.dryRun(tenantId, packageKey);
+    setModal((m) => (m ? { ...m, dryRun: result, running: false } : m));
+  };
+
+  const confirmApply = async () => {
+    if (!modal) return;
+    setModal({ ...modal, applying: true });
+    const result = await packageTemplatesAdminService.apply(modal.tenantId, modal.packageKey);
+    if (result) {
+      notifications.show({ color: 'green', message: `Applied ${modal.packageKey} to ${modal.tenantName}` });
+      setModal({ ...modal, applying: false, applied: true, dryRun: result });
+      void load();
+    } else {
+      notifications.show({ color: 'red', message: 'Apply failed — see API error log' });
+      setModal({ ...modal, applying: false });
+    }
+  };
+
+  const packageOptions = [
+    { value: '', label: 'All packages' },
+    ...packages.map((p) => ({ value: p.packageKey, label: `${p.packageKey} (v${p.current}, ${p.status})` })),
+  ];
+  const sourceOptions = [
+    { value: '', label: 'All sources' },
+    ...Object.entries(SOURCE_LABELS).map(([value, label]) => ({ value, label })),
+  ];
+  const tierOptions = [
+    { value: '', label: 'All tiers' },
+    ...coverageByTier.map((t) => ({
+      value: t.subscription_tier ?? 'unknown',
+      label: `${t.subscription_tier ?? 'unknown'} (${t.count})`,
+    })),
+  ];
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Package Templates"
+        description="Fleet template ledger, coverage, and version distribution (spec §7). Apply is per-tenant, always through dry-run first."
+        icon={Icons.Settings}
+        actions={
+          <Button variant="light" leftSection={<RefreshCw size={14} />} onClick={() => void load()} loading={loading}>
+            Refresh
+          </Button>
+        }
+      />
+
+      <div className="flex gap-2 border-b border-neutral-200">
+        {(['ledger', 'coverage', 'distribution'] as Tab[]).map((t) => (
+          <button
+            key={t}
+            onClick={() => setTab(t)}
+            className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px ${
+              tab === t ? 'border-blue-600 text-blue-700' : 'border-transparent text-neutral-500 hover:text-neutral-800'
+            }`}
+          >
+            {t === 'ledger' ? 'Fleet ledger' : t === 'coverage' ? 'Coverage (untemplated)' : 'Version distribution'}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'ledger' && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Application ledger</CardTitle>
+            <CardDescription>
+              {ledgerTotal} application{ledgerTotal === 1 ? '' : 's'} — the diff stored per row is the truth of what was written
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex gap-3 mb-4">
+              <Select value={filterPackage} onChange={(e) => setFilterPackage(e.target.value)} className="w-72">
+                {packageOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </Select>
+              <Select value={filterSource} onChange={(e) => setFilterSource(e.target.value)} className="w-56">
+                {sourceOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </Select>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-neutral-500 border-b">
+                    <th className="py-2 pr-4">Tenant</th>
+                    <th className="py-2 pr-4">Package</th>
+                    <th className="py-2 pr-4">Source</th>
+                    <th className="py-2 pr-4">Applied</th>
+                    <th className="py-2 pr-4">By</th>
+                    <th className="py-2 pr-4">Diff</th>
+                    <th className="py-2 pr-4">Samples left</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ledger.map((row) => (
+                    <tr key={row.id} className="border-b border-neutral-100 align-top">
+                      <td className="py-2 pr-4">
+                        <Link href={`/t/${row.tenant_id}`} className="text-blue-700 hover:underline">
+                          {row.tenant_name ?? row.tenant_id}
+                        </Link>
+                        <div className="text-xs text-neutral-400 font-mono">{row.subscription_tier}</div>
+                      </td>
+                      <td className="py-2 pr-4 font-mono">{row.package_key} v{row.version}</td>
+                      <td className="py-2 pr-4">
+                        <Badge variant="outline">{SOURCE_LABELS[row.source] ?? row.source}</Badge>
+                      </td>
+                      <td className="py-2 pr-4 whitespace-nowrap">{new Date(row.applied_at).toLocaleString()}</td>
+                      <td className="py-2 pr-4">{row.applied_by ?? '—'}</td>
+                      <td className="py-2 pr-4 text-xs text-neutral-600">{diffSummary(row)}</td>
+                      <td className="py-2 pr-4 font-mono">{row.demo_items_remaining}</td>
+                    </tr>
+                  ))}
+                  {ledger.length === 0 && !loading && (
+                    <tr><td colSpan={7} className="py-6 text-center text-neutral-400">No applications recorded yet</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {tab === 'coverage' && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Never-templated tenants</CardTitle>
+            <CardDescription>
+              {coverageTotal} active tenant{coverageTotal === 1 ? '' : 's'} with no template application — the acceleration target list
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex gap-3 mb-4">
+              <Select value={coverageTier} onChange={(e) => setCoverageTier(e.target.value)} className="w-64">
+                {tierOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </Select>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-neutral-500 border-b">
+                    <th className="py-2 pr-4">Tenant</th>
+                    <th className="py-2 pr-4">Tier</th>
+                    <th className="py-2 pr-4">Status</th>
+                    <th className="py-2 pr-4">Created</th>
+                    <th className="py-2 pr-4">Dry-run</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {coverage.map((row) => {
+                    const pkg = Object.entries(PACKAGE_TIER_MAP).find(([, t]) => t === row.subscription_tier)?.[0] ?? 'get_nearby';
+                    return (
+                      <tr key={row.id} className="border-b border-neutral-100">
+                        <td className="py-2 pr-4">
+                          <Link href={`/t/${row.id}`} className="text-blue-700 hover:underline">{row.name}</Link>
+                          <div className="text-xs text-neutral-400 font-mono">{row.slug}</div>
+                        </td>
+                        <td className="py-2 pr-4 font-mono">{row.subscription_tier}</td>
+                        <td className="py-2 pr-4">{row.subscription_status}</td>
+                        <td className="py-2 pr-4 whitespace-nowrap">{new Date(row.created_at).toLocaleDateString()}</td>
+                        <td className="py-2 pr-4">
+                          <Button
+                            size="xs"
+                            variant="light"
+                            leftSection={<Eye size={12} />}
+                            onClick={() => void openDryRun(row.id, row.name, pkg)}
+                          >
+                            Dry-run {pkg}
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {coverage.length === 0 && !loading && (
+                    <tr><td colSpan={5} className="py-6 text-center text-neutral-400">Every active tenant has a template application</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {tab === 'distribution' && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Version distribution</CardTitle>
+            <CardDescription>Applications per package version — superseded populations need re-apply consideration (copy-not-reference)</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-neutral-500 border-b">
+                  <th className="py-2 pr-4">Package</th>
+                  <th className="py-2 pr-4">Version</th>
+                  <th className="py-2 pr-4">Tenants</th>
+                  <th className="py-2 pr-4">Latest applied</th>
+                  <th className="py-2 pr-4">Current?</th>
+                </tr>
+              </thead>
+              <tbody>
+                {distribution.map((row) => {
+                  const current = packages.find((p) => p.packageKey === row.package_key)?.current;
+                  const isCurrent = current === row.version;
+                  return (
+                    <tr key={`${row.package_key}-${row.version}`} className="border-b border-neutral-100">
+                      <td className="py-2 pr-4 font-mono">{row.package_key}</td>
+                      <td className="py-2 pr-4 font-mono">v{row.version}</td>
+                      <td className="py-2 pr-4 font-mono">{row.tenants}</td>
+                      <td className="py-2 pr-4">{new Date(row.latest_applied_at).toLocaleString()}</td>
+                      <td className="py-2 pr-4">
+                        {isCurrent
+                          ? <Badge variant="outline">current</Badge>
+                          : <Badge>superseded</Badge>}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {distribution.length === 0 && !loading && (
+                  <tr><td colSpan={5} className="py-6 text-center text-neutral-400">No applications recorded</td></tr>
+                )}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+      )}
+
+      <Modal
+        isOpen={modal !== null}
+        onClose={() => setModal(null)}
+        title={modal ? `${modal.packageKey} → ${modal.tenantName}` : ''}
+        size="lg"
+      >
+        {modal && (
+          <div className="space-y-4">
+            {modal.running && <div className="text-sm text-neutral-500">Computing dry-run diff…</div>}
+            {modal.dryRun && <DiffView result={modal.dryRun} />}
+            <ModalFooter>
+              <Button variant="subtle" onClick={() => setModal(null)}>Close</Button>
+              {!modal.applied && (
+                <Button
+                  leftSection={<Play size={14} />}
+                  loading={modal.applying}
+                  disabled={modal.running || !modal.dryRun}
+                  onClick={() => void confirmApply()}
+                >
+                  Apply template
+                </Button>
+              )}
+            </ModalFooter>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}

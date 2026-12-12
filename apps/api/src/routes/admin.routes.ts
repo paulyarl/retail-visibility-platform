@@ -99,6 +99,7 @@ import adminPlatformSettingsRoutes from './admin/platform-settings';
 import adminWholesaleMatchingRoutes from './admin/wholesale-matching';
 import adminBrandPartnersRoutes from './admin/brand-partners';
 import adminJobsRoutes from './admin/jobs';
+import packageTemplateRoutes from './admin/package-templates';
 
 // Generic root-mounted routers (mounted at bare /api/admin)
 import tenantFlagsRoutes from './tenant-flags';
@@ -138,6 +139,7 @@ router.use('/platform-categories', authenticateToken, requireAdmin, platformCate
 router.use('/gbp-categories', authenticateToken, requireAdmin, gbpCategoriesSyncRoutes);
 router.use('/feature-overrides', authenticateToken, requireAdmin, featureOverridesRoutes);
 router.use('/tenants', authenticateToken, requireAdmin, adminTenantsRoutes);
+router.use('/package-templates', authenticateToken, requireAdmin, packageTemplateRoutes);
 router.use('/ticker-config', authenticateToken, requireAdmin, tickerConfigRoutes);
 router.use('/ticker-messages', authenticateToken, requireAdmin, tickerMessagesRoutes);
 router.use('/tiers', authenticateToken, requireAdmin, adminTiersRoutes);
