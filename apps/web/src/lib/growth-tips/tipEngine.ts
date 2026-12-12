@@ -2,7 +2,7 @@
  * Tier-Aware Growth Tip Engine
  *
  * Multi-dimensional tip selection based on:
- * - Tier level (discovery → storefront → commitment → e-commerce → omnichannel → enterprise)
+ * - Tier level (published ladder: directory_presence → discovery → storefront → omnichannel → professional)
  * - Capability availability (commerce, payment gateway, storefront, chatbot, CRM, etc.)
  * - Usage state (products, orders, active items)
  * - Business model alignment (physical vs online vs omnichannel)
@@ -113,17 +113,25 @@ function isEcommerce(level: TierInfo['level']): boolean {
   return level === 'ecommerce';
 }
 
-function isEcommerceOrAbove(level: TierInfo['level']): boolean {
-  return tierIndex(level) >= tierIndex('ecommerce');
+function isOmnichannelOrAbove(level: TierInfo['level']): boolean {
+  return tierIndex(level) >= tierIndex('omnichannel');
+}
+
+function isOmnichannel(level: TierInfo['level']): boolean {
+  return level === 'omnichannel';
 }
 
 function isEnterprise(level: TierInfo['level']): boolean {
-  return level === 'enterprise' || level === 'chain_enterprise';
+  // organization + enterprise are unpublished "Talk to us" rungs; chain
+  // mirrors are legacy — all get the org-tier tip cohort.
+  return level === 'enterprise' || level === 'chain_enterprise' || level === 'organization';
 }
 
 function nextTierName(level: TierInfo['level']): string | null {
   const map: Partial<Record<TierInfo['level'], string>> = {
-    'google_only': 'Get Seen',
+    'directory_presence': 'Get Nearby',
+    'google_only': 'Get Nearby',
+    'presence': 'Get Seen',
     'starter': 'Get Seen',
     'discovery': 'Get Seen',
     'storefront': 'Get Sales',
@@ -424,12 +432,12 @@ const TIPS: TipDefinition[] = [
   // ═══════════════════════════════════════════════════════
 
   {
-    id: 'discovery-to-storefront',
+    id: 'discovery-to-seen',
     category: 'upgrade',
     priority: 'high',
-    title: `Upgrade to Storefront — own your platform presence`,
-    body: 'You\'re getting found on Google. Now add a branded storefront page, platform product visibility, and shopper inquiries to convert browsers into customers.',
-    cta: 'Explore Storefront',
+    title: `Upgrade to Get Seen — own your storefront`,
+    body: 'You\'re getting found on Google. Get Seen adds a designed storefront page, product galleries, and shopper inquiries to convert browsers into customers.',
+    cta: 'Explore Get Seen',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'Store',
     gradient: 'from-blue-600 to-indigo-700',
@@ -447,7 +455,7 @@ const TIPS: TipDefinition[] = [
     category: 'optimization',
     priority: 'medium',
     title: 'Complete your Google visibility profile',
-    body: 'You\'re on the Discovery tier — maximize your Google presence by ensuring all products are indexed, your hours are set, and your category is accurate.',
+    body: 'You\'re on Get Nearby — maximize your Google presence by ensuring all products are indexed, your hours are set, and your category is accurate.',
     cta: 'Review profile',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/tenant`,
     icon: 'Search',
@@ -467,7 +475,7 @@ const TIPS: TipDefinition[] = [
   // ═══════════════════════════════════════════════════════
 
   {
-    id: 'storefront-to-commerce',
+    id: 'storefront-to-sales',
     category: 'upgrade',
     priority: 'high',
     title: ((ctx: TipContext) => {
@@ -476,8 +484,8 @@ const TIPS: TipDefinition[] = [
     }) as unknown as string,
     body: ((ctx: TipContext) => {
       const next = nextTierName(ctx.tierLevel);
-      if (next === 'Get Sales') return 'Shoppers are browsing your store — but can\'t act on it. Get Sales adds checkout — deposits, full payments, and QR ordering — so browsers become buyers.';
-      if (next === 'Get Seen') return 'Shoppers are finding you — give them a storefront worth landing on. Get Seen adds a designed storefront with your hours, gallery, and platform address.';
+      if (next === 'Get Sales') return 'Shoppers are browsing your storefront — but can\'t act on it. Get Sales adds full online checkout, pickup and delivery fulfillment, and coupons.';
+      if (next === 'Get Scale') return 'You\'re selling online. Get Scale adds wholesale matching, social posting, and marketing automation to grow what\'s working.';
       return 'Shoppers are browsing — now give them a way to buy. Upgrade to start converting browsers into customers.';
     }) as unknown as string,
     cta: 'Explore upgrade',
@@ -522,11 +530,11 @@ const TIPS: TipDefinition[] = [
   },
 
   // ═══════════════════════════════════════════════════════
-  // TIER-SPECIFIC: E-commerce (Tier 4) — "Sell Online — Fully & Simply"
+  // TIER-SPECIFIC: Legacy e-commerce cohort
   // ═══════════════════════════════════════════════════════
 
   {
-    id: 'ecommerce-to-omnichannel',
+    id: 'ecommerce-to-sales',
     category: 'upgrade',
     priority: 'high',
     title: 'Add physical pickup options with Get Sales',
@@ -545,7 +553,7 @@ const TIPS: TipDefinition[] = [
   },
 
   // ═══════════════════════════════════════════════════════
-  // TIER-SPECIFIC: Commitment (Tier 3) — "Capture Intent & Drive Foot Traffic"
+  // TIER-SPECIFIC: Commitment (legacy tier — legacy cohort only)
   // ═══════════════════════════════════════════════════════
 
   {
@@ -563,7 +571,7 @@ const TIPS: TipDefinition[] = [
   },
 
   {
-    id: 'commitment-to-omnichannel',
+    id: 'commitment-to-sales',
     category: 'upgrade',
     priority: 'high',
     title: 'Add full online payment with Get Sales',
@@ -596,7 +604,7 @@ const TIPS: TipDefinition[] = [
   },
 
   // ═══════════════════════════════════════════════════════
-  // TIER-SPECIFIC: E-commerce / Omnichannel (Tier 4-5)
+  // TIER-SPECIFIC: Commerce rung (legacy e-commerce + omnichannel)
   // ═══════════════════════════════════════════════════════
 
   {
@@ -610,20 +618,20 @@ const TIPS: TipDefinition[] = [
     icon: 'Sparkles',
     gradient: 'from-indigo-500 to-purple-600',
     condition: (ctx) => hasBothPaymentPaths(ctx),
-    score: (ctx) => isEcommerceOrAbove(ctx.tierLevel) ? 50 : 30,
+    score: (ctx) => isOmnichannelOrAbove(ctx.tierLevel) ? 50 : 30,
   },
 
   {
-    id: 'omnichannel-to-enterprise',
+    id: 'omnichannel-to-scale',
     category: 'upgrade',
     priority: 'medium',
-    title: 'Need multi-location support? Consider Get Scale',
-    body: 'Get Scale adds every tool — your own domain included, Google review management with AI-drafted responses, social posting, and multi-location support for growing retailers.',
+    title: 'Ready to scale? Get Scale adds wholesale + automation',
+    body: 'Get Scale adds wholesale matching, GBP flyer publishing, social posting automation, and the full flexible module set — built for stores outgrowing single-channel sales.',
     cta: 'Explore Get Scale',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
-    icon: 'Building2',
-    gradient: 'from-slate-700 to-gray-800',
-    condition: (ctx) => isEcommerceOrAbove(ctx.tierLevel) && !isEnterprise(ctx.tierLevel) && ctx.canUpgrade,
+    icon: 'ArrowUpCircle',
+    gradient: 'from-violet-600 to-purple-700',
+    condition: (ctx) => isOmnichannel(ctx.tierLevel) && ctx.canUpgrade,
     score: (ctx) => {
       let s = 45;
       if (ctx.usage.activeItems > 200) s += 15;

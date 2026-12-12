@@ -4,7 +4,7 @@
  * Tier-and-capability-aware growth tip engine — server-side.
  *
  * Multi-dimensional tip selection based on:
- * - Tier level (discovery → storefront → commitment → e-commerce → omnichannel → enterprise)
+ * - Tier level (published ladder: directory_presence → discovery → storefront → omnichannel → professional)
  * - Capability availability (commerce, payment gateway, storefront, chatbot, CRM, etc.)
  * - Usage state (products, orders, active items)
  * - Business model alignment (physical vs online vs omnichannel)
@@ -179,27 +179,38 @@ function isEcommerce(key: string): boolean {
   return key === 'ecommerce';
 }
 
-function isEcommerceOrAbove(key: string): boolean {
-  return tierIndex(key) >= tierIndex('ecommerce');
+function isOmnichannelOrAbove(key: string): boolean {
+  return tierIndex(key) >= tierIndex('omnichannel');
+}
+
+function isOmnichannel(key: string): boolean {
+  return key === 'omnichannel';
+}
+
+function isProfessional(key: string): boolean {
+  return key === 'professional';
 }
 
 function isEnterprise(key: string): boolean {
-  return key === 'enterprise' || key === 'chain_enterprise';
+  // organization + enterprise are unpublished "Talk to us" rungs; chain
+  // mirrors are legacy — all get the org-tier tip cohort.
+  return key === 'enterprise' || key === 'chain_enterprise' || key === 'organization';
 }
 
+// Pivot-aligned: steer every tier to the next PUBLISHED package rung.
+// Legacy tiers map to their closest surviving rung; the top self-serve rung
+// (professional) has no next — organization/enterprise are Talk-to-Us.
 function nextTierName(key: string): string | null {
   const map: Record<string, string> = {
-    presence: 'Directory Presence',
-    directory_presence: 'Discovery',
-    google_only: 'Storefront',
-    starter: 'Storefront',
-    discovery: 'Storefront',
-    storefront: 'Commitment',
-    commitment: 'E-commerce',
-    ecommerce: 'Omnichannel',
-    omnichannel: 'Enterprise',
-    professional: 'Enterprise',
-    organization: 'Enterprise',
+    directory_presence: 'Get Nearby',
+    google_only: 'Get Nearby',
+    presence: 'Get Seen',
+    starter: 'Get Seen',
+    discovery: 'Get Seen',
+    storefront: 'Get Sales',
+    commitment: 'Get Sales',
+    ecommerce: 'Get Sales',
+    omnichannel: 'Get Scale',
   };
   return map[key] ?? null;
 }
@@ -442,8 +453,8 @@ const TIPS: TipDefinition[] = [
     id: 'presence-choose-your-path',
     category: 'upgrade',
     priority: 'high',
-    title: 'Your place is live — choose your visibility path',
-    body: 'You\'re on the free place listing. Three upgrade paths are available, each serving a different visibility need: Directory Presence for an enriched platform directory listing with featured products, Discovery for Google Search visibility with products, or Storefront for a branded platform marketplace page. Pick the surface that fits your business.',
+    title: 'Your listing is live — choose your growth path',
+    body: 'Your place listing is live. Four packages build on it: Get Nearby puts your products in Google Search, Get Seen adds a designed storefront, Get Sales opens full online checkout, and Get Scale adds wholesale + marketing automation. Pick the one that fits where you\'re going.',
     cta: 'Compare plans',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'Compass',
@@ -459,12 +470,12 @@ const TIPS: TipDefinition[] = [
   },
 
   {
-    id: 'presence-upgrade-directory',
+    id: 'presence-upgrade-nearby',
     category: 'upgrade',
     priority: 'medium',
-    title: 'Enrich your directory listing with Directory Presence',
-    body: 'Upgrade to Directory Presence to unlock up to 4 directory layouts, featured products on your listing, and enhanced directory placement. Perfect for businesses that want to stand out in the platform directory without needing Google or a full storefront.',
-    cta: 'Explore Directory Presence',
+    title: 'Get found on Google with Get Nearby',
+    body: 'Get Nearby syncs your products and business info to Google Search and Maps — shoppers find you where they\'re already searching, no storefront needed.',
+    cta: 'Explore Get Nearby',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'LayoutGrid',
     gradient: 'from-emerald-500 to-teal-600',
@@ -478,12 +489,12 @@ const TIPS: TipDefinition[] = [
   },
 
   {
-    id: 'presence-upgrade-discovery',
+    id: 'presence-upgrade-seen',
     category: 'upgrade',
     priority: 'medium',
-    title: 'Get found on Google with Discovery',
-    body: 'Upgrade to Discovery to sync your products and business info to Google Search and Maps. Reach shoppers where they\'re already searching — no storefront needed, just Google visibility with your product catalog.',
-    cta: 'Explore Discovery',
+    title: 'Give your listing a designed storefront with Get Seen',
+    body: 'Get Seen adds a branded storefront page — gallery, layouts, featured products, and shopper inquiries — on top of the visibility you already have.',
+    cta: 'Explore Get Seen',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'Search',
     gradient: 'from-blue-500 to-cyan-600',
@@ -497,12 +508,12 @@ const TIPS: TipDefinition[] = [
   },
 
   {
-    id: 'presence-upgrade-storefront',
+    id: 'presence-upgrade-sales',
     category: 'upgrade',
     priority: 'medium',
-    title: 'Open a branded storefront on the platform marketplace',
-    body: 'Upgrade to Storefront for a branded store page on the platform marketplace with product browsing, categories, and shopper inquiries. Your own URL, your own brand, fully managed from this dashboard.',
-    cta: 'Explore Storefront',
+    title: 'Start selling online with Get Sales',
+    body: 'Get Sales opens the full commerce layer — online checkout, pickup and delivery fulfillment, coupons, and a shopper assistant — while keeping everything you already have.',
+    cta: 'Explore Get Sales',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'Store',
     gradient: 'from-violet-500 to-purple-600',
@@ -593,12 +604,12 @@ const TIPS: TipDefinition[] = [
   // ═══════════════════════════════════════════════════════
 
   {
-    id: 'directory-presence-to-discovery',
+    id: 'directory-presence-to-nearby',
     category: 'upgrade',
     priority: 'medium',
-    title: 'Add Google visibility with Discovery',
-    body: 'You\'re live in the platform directory. Now extend your reach to Google Search and Maps with Discovery — sync your products and business info to Google where shoppers are already searching.',
-    cta: 'Explore Discovery',
+    title: 'Get found on Google with Get Nearby',
+    body: 'You\'re live in the platform directory. Get Nearby syncs your products and business info to Google Search and Maps — where shoppers are already searching.',
+    cta: 'Explore Get Nearby',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'Search',
     gradient: 'from-blue-500 to-cyan-600',
@@ -612,12 +623,12 @@ const TIPS: TipDefinition[] = [
   },
 
   {
-    id: 'directory-presence-to-storefront',
+    id: 'directory-presence-to-seen',
     category: 'upgrade',
     priority: 'medium',
-    title: 'Open a branded storefront alongside your directory listing',
-    body: 'You\'re visible in the directory — now add a branded storefront on the platform marketplace. Storefront gives you a full store page with product browsing, categories, and shopper inquiries, while keeping your directory listing.',
-    cta: 'Explore Storefront',
+    title: 'Open a designed storefront with Get Seen',
+    body: 'You\'re visible in the directory — Get Seen adds a branded storefront with product browsing, layouts, and shopper inquiries on top of your listing.',
+    cta: 'Explore Get Seen',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'Store',
     gradient: 'from-violet-500 to-purple-600',
@@ -635,12 +646,12 @@ const TIPS: TipDefinition[] = [
   // ═══════════════════════════════════════════════════════
 
   {
-    id: 'discovery-to-storefront',
+    id: 'discovery-to-seen',
     category: 'upgrade',
     priority: 'high',
-    title: 'Upgrade to Storefront — own your platform presence',
-    body: 'You\'re getting found on Google. Now add a branded storefront page, platform product visibility, and shopper inquiries to convert browsers into customers.',
-    cta: 'Explore Storefront',
+    title: 'Upgrade to Get Seen — own your storefront',
+    body: 'You\'re getting found on Google. Get Seen adds a designed storefront page, product galleries, and shopper inquiries to convert browsers into customers.',
+    cta: 'Explore Get Seen',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'Store',
     gradient: 'from-blue-600 to-indigo-700',
@@ -658,7 +669,7 @@ const TIPS: TipDefinition[] = [
     category: 'optimization',
     priority: 'medium',
     title: 'Complete your Google visibility profile',
-    body: 'You\'re on the Discovery tier — maximize your Google presence by ensuring all products are indexed, your hours are set, and your category is accurate.',
+    body: 'You\'re on Get Nearby — maximize your Google presence by ensuring all products are indexed, your hours are set, and your category is accurate.',
     cta: 'Review profile',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/tenant`,
     icon: 'Search',
@@ -678,7 +689,7 @@ const TIPS: TipDefinition[] = [
   // ═══════════════════════════════════════════════════════
 
   {
-    id: 'storefront-to-commerce',
+    id: 'storefront-to-sales',
     category: 'upgrade',
     priority: 'high',
     title: (ctx) => {
@@ -687,9 +698,8 @@ const TIPS: TipDefinition[] = [
     },
     body: (ctx) => {
       const next = nextTierName(ctx.tierKey);
-      if (next === 'Commitment') return 'Shoppers are browsing your store — but can\'t act on it. Add deposit checkout to capture intent and drive foot traffic to your physical store.';
-      if (next === 'E-commerce') return 'Shoppers are browsing your store — but can\'t act on it. Add full online checkout to start selling to shoppers who want to buy completely online.';
-      if (next === 'Omnichannel') return 'You\'re successfully using deposit commerce. Now add full online payment and delivery to sell to shoppers who want to buy completely online.';
+      if (next === 'Get Sales') return 'Shoppers are browsing your storefront — but can\'t act on it. Get Sales adds full online checkout, pickup and delivery fulfillment, and coupons.';
+      if (next === 'Get Scale') return 'You\'re selling online. Get Scale adds wholesale matching, social posting, and marketing automation to grow what\'s working.';
       return 'Shoppers are browsing — now give them a way to buy. Upgrade to start converting browsers into customers.';
     },
     cta: 'Explore upgrade',
@@ -724,12 +734,12 @@ const TIPS: TipDefinition[] = [
   // ═══════════════════════════════════════════════════════
 
   {
-    id: 'ecommerce-to-omnichannel',
+    id: 'ecommerce-to-sales',
     category: 'upgrade',
     priority: 'high',
-    title: 'Add physical pickup options with Omnichannel',
-    body: 'You\'re selling online successfully — now add deposit/pickup options for local customers. Upgrade to Omnichannel to offer both full payment with delivery AND deposit with in-store pickup.',
-    cta: 'Explore Omnichannel',
+    title: 'Move to Get Sales — the current commerce package',
+    body: 'You\'re selling online on a legacy plan. Get Sales is the current commerce package — full online payment, pickup and delivery fulfillment, coupons, and a shopper assistant.',
+    cta: 'Explore Get Sales',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'ArrowUpCircle',
     gradient: 'from-violet-600 to-purple-700',
@@ -743,7 +753,7 @@ const TIPS: TipDefinition[] = [
   },
 
   // ═══════════════════════════════════════════════════════
-  // TIER-SPECIFIC: Commitment (Tier 3)
+  // TIER-SPECIFIC: Commitment (legacy tier — tips fire for the legacy cohort only)
   // ═══════════════════════════════════════════════════════
 
   {
@@ -761,12 +771,12 @@ const TIPS: TipDefinition[] = [
   },
 
   {
-    id: 'commitment-to-omnichannel',
+    id: 'commitment-to-sales',
     category: 'upgrade',
     priority: 'high',
-    title: 'Add full online payment with Omnichannel',
-    body: 'Shoppers are reserving and showing up — but some want to pay fully online. Upgrade to Omnichannel to offer both deposit/pickup AND full payment/delivery, letting shoppers choose their path.',
-    cta: 'Explore Omnichannel',
+    title: 'Move to Get Sales — full online payment + pickup',
+    body: 'Shoppers are reserving and showing up — but some want to pay fully online. Get Sales offers full payment/delivery AND deposit/pickup, letting shoppers choose their path.',
+    cta: 'Explore Get Sales',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'ArrowUpCircle',
     gradient: 'from-violet-600 to-purple-700',
@@ -794,7 +804,7 @@ const TIPS: TipDefinition[] = [
   },
 
   // ═══════════════════════════════════════════════════════
-  // TIER-SPECIFIC: E-commerce / Omnichannel
+  // TIER-SPECIFIC: Commerce rung (legacy e-commerce + omnichannel)
   // ═══════════════════════════════════════════════════════
 
   {
@@ -808,20 +818,20 @@ const TIPS: TipDefinition[] = [
     icon: 'Sparkles',
     gradient: 'from-indigo-500 to-purple-600',
     condition: (ctx) => hasBothPaymentPaths(ctx),
-    score: (ctx) => isEcommerceOrAbove(ctx.tierKey) ? 50 : 30,
+    score: (ctx) => isOmnichannelOrAbove(ctx.tierKey) ? 50 : 30,
   },
 
   {
-    id: 'omnichannel-to-enterprise',
+    id: 'omnichannel-to-scale',
     category: 'upgrade',
     priority: 'medium',
-    title: 'Need multi-location support? Consider Enterprise',
-    body: 'Enterprise adds multi-location management, advanced analytics, API access, dedicated support, and white-label options — everything for scaling your retail business.',
-    cta: 'Explore Enterprise',
+    title: 'Ready to scale? Get Scale adds wholesale + automation',
+    body: 'Get Scale adds wholesale matching, GBP flyer publishing, social posting automation, and the full flexible module set — built for stores outgrowing single-channel sales.',
+    cta: 'Explore Get Scale',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
-    icon: 'Building2',
-    gradient: 'from-slate-700 to-gray-800',
-    condition: (ctx) => isEcommerceOrAbove(ctx.tierKey) && !isEnterprise(ctx.tierKey),
+    icon: 'ArrowUpCircle',
+    gradient: 'from-violet-600 to-purple-700',
+    condition: (ctx) => isOmnichannel(ctx.tierKey),
     score: (ctx) => {
       let s = 45;
       if (ctx.businessState.activeItems > 200) s += 15;
@@ -1138,7 +1148,7 @@ const TIPS: TipDefinition[] = [
     score: (ctx) => {
       let s = 50;
       if (ctx.businessState.ordersCount === 0) s += 10;
-      if (!isEcommerceOrAbove(ctx.tierKey)) s += 5;
+      if (!isOmnichannelOrAbove(ctx.tierKey)) s += 5;
       return s;
     },
   },
