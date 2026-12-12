@@ -898,15 +898,15 @@ export class TenantPackageTemplateService {
   }
 
   /** Manifest view for the cockpit: every package + its current version + status. */
-  static listPackages(): { packageKey: string; current: number; status: string }[] {
+  static listPackages(): { packageKey: string; current: number; status: string; variants: string[] }[] {
     const manifest = loadManifest();
-    const out: { packageKey: string; current: number; status: string }[] = [];
+    const out: { packageKey: string; current: number; status: string; variants: string[] }[] = [];
     for (const [packageKey, entry] of Object.entries(manifest.packages)) {
       let status = 'unpublished';
       try {
         status = this.resolveFromManifest(packageKey).template.meta.status;
       } catch { /* artifact missing — reported as unpublished */ }
-      out.push({ packageKey, current: entry.current, status });
+      out.push({ packageKey, current: entry.current, status, variants: Object.keys(entry.variants ?? {}) });
     }
     return out;
   }

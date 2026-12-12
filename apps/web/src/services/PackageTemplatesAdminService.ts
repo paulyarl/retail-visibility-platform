@@ -11,6 +11,7 @@ export interface PackageInfo {
   packageKey: string;
   current: number;
   status: string;
+  variants?: string[];
 }
 
 export interface LedgerRow {

@@ -154,7 +154,7 @@ export default function PackageTemplatesPage() {
   const [loading, setLoading] = useState(true);
   const [ledger, setLedger] = useState<LedgerRow[]>([]);
   const [ledgerTotal, setLedgerTotal] = useState(0);
-  const [packages, setPackages] = useState<{ packageKey: string; current: number; status: string }[]>([]);
+  const [packages, setPackages] = useState<{ packageKey: string; current: number; status: string; variants?: string[] }[]>([]);
   const [coverage, setCoverage] = useState<CoverageRow[]>([]);
   const [coverageTotal, setCoverageTotal] = useState(0);
   const [coverageByTier, setCoverageByTier] = useState<{ subscription_tier: string; count: number }[]>([]);
@@ -958,10 +958,19 @@ export default function PackageTemplatesPage() {
                   </Select>
                   <TextInput
                     label="Variant (optional)"
-                    description="§7.3 category — e.g. services, restaurant"
+                    description="§7.3 category — known slots suggested; a new name creates a new slot"
                     value={capture.variant}
                     onChange={(e) => setCapture({ ...capture, variant: e.currentTarget.value.trim() })}
+                    list="tpl-capture-categories"
                   />
+                  <datalist id="tpl-capture-categories">
+                    {[...new Set([
+                      ...(packages.find((p) => p.packageKey === capture.packageKey)?.variants ?? []),
+                      ...registry
+                        .filter((r) => r.package_key === capture.packageKey && r.category)
+                        .map((r) => r.category as string),
+                    ])].map((c) => <option key={c} value={c} />)}
+                  </datalist>
                 </div>
                 <Checkbox
                   label="Include sample catalog (active items → sanitized TEMPLATE_DEMO samples)"
@@ -1221,10 +1230,19 @@ export default function PackageTemplatesPage() {
               </Select>
               <TextInput
                 label="Variant (optional)"
-                description="§7.3 category — e.g. services, restaurant"
+                description="§7.3 category — known slots suggested; a new name creates a new slot"
                 value={newDraft.category}
                 onChange={(e) => setNewDraft({ ...newDraft, category: e.currentTarget.value.trim() })}
+                list="tpl-draft-categories"
               />
+              <datalist id="tpl-draft-categories">
+                {[...new Set([
+                  ...(packages.find((p) => p.packageKey === newDraft.packageKey)?.variants ?? []),
+                  ...registry
+                    .filter((r) => r.package_key === newDraft.packageKey && r.category)
+                    .map((r) => r.category as string),
+                ])].map((c) => <option key={c} value={c} />)}
+              </datalist>
             </div>
             <Textarea
               label="Template content (JSON)"
