@@ -638,7 +638,7 @@ export default function PackageTemplatesPage() {
           <CardHeader>
             <CardTitle>Never-templated tenants</CardTitle>
             <CardDescription>
-              {coverageTotal} tenant{coverageTotal === 1 ? '' : 's'} with no template application — includes pending/inactive locations (a template is about the tenant's shape, not location status); archived/closed excluded
+              {coverageTotal} tenant{coverageTotal === 1 ? '' : 's'} with no template application — includes pending/inactive locations (a template is about the tenant's shape, not location status); archived/closed excluded. Golden = non-live, capture-reference candidate
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -671,6 +671,14 @@ export default function PackageTemplatesPage() {
                           >
                             {row.name}
                           </button>
+                          {row.location_status && row.location_status !== 'active' && (
+                            <Badge
+                              variant="warning"
+                              className="ml-2 bg-amber-100 text-amber-800"
+                            >
+                              golden
+                            </Badge>
+                          )}
                           <div className="text-xs text-neutral-400 font-mono">{row.slug}</div>
                         </td>
                         <td className="py-2 pr-4 text-xs">
