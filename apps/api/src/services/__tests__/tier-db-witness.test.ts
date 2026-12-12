@@ -79,7 +79,9 @@ const KNOWN_PRICE_DIVERGENCES: Record<string, { db: number; fixture: number }> =
  * guard: a NEW veto on any tier fails this test and needs a ruling.
  */
 const TIER_VETO_BASELINE: Record<string, string[]> = {
-  directory_presence: ['storefront_opt_disabled'],
+  // Migration 397 (D5 ruling): storefront_opt_disabled was removed from the
+  // directory_presence leaf bag — dp now carries zero vetoes.
+  directory_presence: [],
   // Triad redesign (migration 352): all three Entry Presence modes carry the
   // same six upgrade-gated vetoes — every other module is silent (off but
   // open à-la-carte), commerce/gateway/integration are open market.
@@ -285,14 +287,16 @@ describe('3.3 witness — module key lists', () => {
  * any new ancestor veto, edge, or re-categorization fails loudly and needs
  * a ruling — the DAG makes blast radius non-obvious by inspection.
  */
-const DP_ONLY = ['storefront_opt_disabled'];
+// Migration 397 removed dp's veto — tiers built only on directory_presence
+// (google_only, starter, chain_starter, presence, discovery) now have zero
+// ancestor-veto exposure.
+const DP_ONLY: string[] = [];
 const FULL_LADDER_EXPOSURE = [
   'chatbot_disabled',
   'coupon_disabled',
   'funnel_options_disabled',
   'org_disabled',
   'social_commerce_disabled',
-  'storefront_opt_disabled',
   'wholesale_matching_disabled',
 ];
 const ANCESTOR_VETO_EXPOSURE: Record<string, string[]> = {

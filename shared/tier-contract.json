@@ -446,6 +446,7 @@
       "apps/api/src/services/NextStepsService.ts": "TIER_ORDER — tier-contract-order",
       "apps/api/src/services/GrowthTipService.ts": "TIER_ORDER — tier-contract-order",
       "apps/api/src/services/TierService.ts": "FEATURE_TRIAL_BASE_TIERS — tier-trial-map",
+      "apps/api/src/services/TenantPackageTemplateService.ts": "TIER_TO_PACKAGE map + fixture-derived tier_order/trial_map — package-templates.smoke (rung mapping + growth-path alignment)",
       "apps/api/src/utils/tier-limits.ts": "TIER_LIMITS + LIMIT_TRIAL_BASE_TIERS — tier-trial-map, tier-defaults",
       "apps/api/src/utils/trial-tier-transparency.ts": "PRESENTATION_TRIAL_BASE_TIERS — tier-trial-map, tier-defaults",
       "apps/api/src/utils/commerce-capabilities.ts": "COMMERCE_TRIAL_BASE_TIERS — tier-trial-map",

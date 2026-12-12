@@ -118,7 +118,7 @@ const TEMPLATES_DIR = path.join(REPO_ROOT, 'shared', 'package-templates');
 const TIER_CONTRACT_PATH = path.join(REPO_ROOT, 'shared', 'tier-contract.json');
 
 let _manifest: Manifest | null = null;
-let _trialMap: Record<string, string> | null = null;
+let _tierContract: { trial_map?: { canonical?: Record<string, string> }; tier_order?: string[] } | null = null;
 
 function loadManifest(): Manifest {
   if (!_manifest) {
@@ -127,28 +127,26 @@ function loadManifest(): Manifest {
   return _manifest as Manifest;
 }
 
-/** trial_<base> → base, from the fixture's canonical map (pseudo tiers aren't in tier_order) */
-function baseTier(tierKey: string): string {
-  if (!_trialMap) {
+/** The tier contract fixture is canonical — trial_map + tier_order are
+ *  derived, never re-declared here (surface_files 'asserted' entry). */
+function tierContract() {
+  if (!_tierContract) {
     try {
-      const contract = JSON.parse(fs.readFileSync(TIER_CONTRACT_PATH, 'utf-8'));
-      _trialMap = contract?.trial_map?.canonical ?? {};
+      _tierContract = JSON.parse(fs.readFileSync(TIER_CONTRACT_PATH, 'utf-8'));
     } catch {
-      _trialMap = {};
+      _tierContract = {};
     }
   }
-  return _trialMap![tierKey] ?? tierKey;
+  return _tierContract!;
 }
 
-const TIER_ORDER = [
-  'directory_presence', 'google_only', 'presence', 'starter', 'discovery',
-  'storefront', 'commitment', 'ecommerce', 'omnichannel', 'professional',
-  'organization', 'enterprise', 'chain_starter', 'chain_professional',
-  'chain_enterprise', 'custom',
-];
+/** trial_<base> → base, from the fixture's canonical map (pseudo tiers aren't in tier_order) */
+function baseTier(tierKey: string): string {
+  return tierContract().trial_map?.canonical?.[tierKey] ?? tierKey;
+}
 
 function tierIndex(tierKey: string): number {
-  return TIER_ORDER.indexOf(baseTier(tierKey));
+  return (tierContract().tier_order ?? []).indexOf(baseTier(tierKey));
 }
 
 /** tier_key → package_key (published ladder only; org/enterprise → null, Phase 3) */
