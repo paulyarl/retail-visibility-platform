@@ -191,6 +191,7 @@ export default function PackageTemplatesPage() {
   } | null>(null);
   const [tenantOptions, setTenantOptions] = useState<{ value: string; label: string }[]>([]);
   const tenantCategories = useRef<Record<string, { primary?: string; secondaries: string[] }>>({});
+  const tenantTiers = useRef<Record<string, string>>({});
   // Display-name categories ("African Grocery") → slot-safe variant keys
   const categorySlug = (c: string) => c.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
   // All category variant suggestions for a tenant: primary + secondaries,
@@ -229,6 +230,7 @@ export default function PackageTemplatesPage() {
               primary: t.primaryCategory,
               secondaries: t.secondaryCategories ?? [],
             };
+            tenantTiers.current[t.id] = t.subscriptionTier ?? '';
           }
           setTenantOptions(
             list.map((t) => ({
@@ -310,6 +312,7 @@ export default function PackageTemplatesPage() {
             primary: r.primary_category ?? undefined,
             secondaries: r.secondary_categories ?? [],
           };
+          tenantTiers.current[r.id] = r.subscription_tier ?? '';
         }
       }
       if (distRes) setDistribution(distRes.distribution);
@@ -1005,6 +1008,9 @@ export default function PackageTemplatesPage() {
                   onChange={(v) => setCapture({
                     ...capture,
                     tenantId: v ?? '',
+                    // Prefill the natural package for the tenant's tier —
+                    // overridable: cross-tier captures are legitimate.
+                    packageKey: (v && suggestedPackage(tenantTiers.current[v])) || capture.packageKey,
                     // Prefill the §7.3 variant from the tenant's primary category
                     // — most captures become a category slot; still editable,
                     // and secondaries appear in the suggestions.
