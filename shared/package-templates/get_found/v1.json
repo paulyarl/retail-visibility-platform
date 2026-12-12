@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "package_key": "get_found",
+    "version": 1,
+    "status": "draft",
+    "approved_at": null,
+    "approved_by": null,
+    "sha256": null,
+    "notes": "v1 draft — Get Found (directory_presence, $0). Config-only per spec §1.2: the claim-incentive ceiling (5 slots) leaves no room for samples, and the free gateway gets no trial. Value: tuned directory-entry settings on day zero."
+  },
+  "tier": {
+    "tier_key": "directory_presence",
+    "trial": false
+  },
+  "capabilities": {
+    "grants": [
+      "directory_entry_enabled",
+      "storefront_hours_display"
+    ],
+    "module_config": {
+      "directory_entry": ["directory_entry_enabled"]
+    }
+  },
+  "settings": {
+    "tenant_directory_entry_settings.directory_entry_layout": "classic",
+    "metadata.notification_defaults": {
+      "email": true,
+      "push": false
+    }
+  },
+  "sample_catalog": {
+    "source_stamp": "TEMPLATE_DEMO",
+    "items": []
+  }
+}

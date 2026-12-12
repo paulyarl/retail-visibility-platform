@@ -1,0 +1,232 @@
+{
+  "meta": {
+    "package_key": "get_sales",
+    "version": 1,
+    "status": "draft",
+    "approved_at": null,
+    "approved_by": null,
+    "sha256": null,
+    "notes": "v1 draft — Get Sales (omnichannel, $149). The commerce package: full payment, pickup+delivery fulfillment, coupons, and the chatbot surface on. Grants materialize the concrete omnichannel bag keys; sample catalog is larger to demo real browsing."
+  },
+  "tier": {
+    "tier_key": "omnichannel",
+    "trial": true
+  },
+  "capabilities": {
+    "grants": [
+      "commerce_full_payment",
+      "fulfillment_pickup",
+      "fulfillment_delivery",
+      "coupon_percent_off",
+      "coupon_spotlight",
+      "chatbot_widget_on",
+      "chatbot_kb_on",
+      "chatbot_skill_product_search",
+      "chatbot_skill_store_hours",
+      "featured_platform_on",
+      "directory_promotion_level_featured",
+      "barcode_camera"
+    ],
+    "module_config": {
+      "commerce_types": ["commerce_full_payment"],
+      "fulfillment_options": ["fulfillment_pickup", "fulfillment_delivery"],
+      "coupon_options": ["coupon_percent_off", "coupon_spotlight"],
+      "chatbot_options": ["chatbot_widget_on", "chatbot_kb_on"],
+      "directory_promotion": ["directory_promotion_level_featured"]
+    }
+  },
+  "settings": {
+    "tenant_directory_entry_settings.directory_entry_layout": "editorial",
+    "metadata.notification_defaults": {
+      "email": true,
+      "push": false
+    }
+  },
+  "sample_catalog": {
+    "source_stamp": "TEMPLATE_DEMO",
+    "items": [
+      {
+        "name": "Signature Gift Basket",
+        "title": "Signature Gift Basket",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["gifts", "baskets"],
+        "description": "Curated local goods in one basket — the promo candidate.",
+        "image_url": "/images/template/gift-basket.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Neighborhood Blend Coffee 12oz",
+        "title": "Neighborhood Blend Coffee 12oz",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["grocery", "coffee-tea"],
+        "description": "House-roasted medium blend.",
+        "image_url": "/images/template/coffee-12oz.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Local Honey Jar 16oz",
+        "title": "Local Honey Jar 16oz",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["grocery", "pantry"],
+        "description": "Raw honey from nearby hives.",
+        "image_url": "/images/template/honey-16oz.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Fresh Sourdough Loaf",
+        "title": "Fresh Sourdough Loaf",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["grocery", "bakery"],
+        "description": "Baked this morning.",
+        "image_url": "/images/template/sourdough.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Cold-Pressed Juice 12oz",
+        "title": "Cold-Pressed Juice 12oz",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["grocery", "beverages"],
+        "description": "Grab-and-go favorite.",
+        "image_url": "/images/template/juice.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Organic Granola Bag",
+        "title": "Organic Granola Bag",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["grocery", "breakfast"],
+        "description": "House-mixed granola — shows breakfast-aisle breadth.",
+        "image_url": "/images/template/granola.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Hand-Poured Soap Bar",
+        "title": "Hand-Poured Soap Bar",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["personal-care", "soap"],
+        "description": "Artisan body care.",
+        "image_url": "/images/template/soap.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Seasonal Candle — Cedar",
+        "title": "Seasonal Candle — Cedar",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["home", "candles"],
+        "description": "Small-batch seasonal candle.",
+        "image_url": "/images/template/candle.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Artisan Ceramic Mug",
+        "title": "Artisan Ceramic Mug",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["home", "kitchenware"],
+        "description": "Hand-glazed stoneware.",
+        "image_url": "/images/template/mug.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Handmade Greeting Card",
+        "title": "Handmade Greeting Card",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["gifts", "cards"],
+        "description": "Locally printed card.",
+        "image_url": "/images/template/card.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Organic Dog Treats Bag",
+        "title": "Organic Dog Treats Bag",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["pets", "treats"],
+        "description": "Pet staples.",
+        "image_url": "/images/template/dog-treats.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Kids' Wooden Puzzle",
+        "title": "Kids' Wooden Puzzle",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["toys", "puzzles"],
+        "description": "Durable wooden puzzle — shows toys category coverage.",
+        "image_url": "/images/template/puzzle.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Herbal Tea Sampler",
+        "title": "Herbal Tea Sampler",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["grocery", "coffee-tea"],
+        "description": "Six-blend sampler box.",
+        "image_url": "/images/template/tea-sampler.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Organic Lip Balm",
+        "title": "Organic Lip Balm",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["personal-care", "skincare"],
+        "description": "Beeswax + shea — small-ticket add-on demo.",
+        "image_url": "/images/template/lip-balm.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      }
+    ]
+  }
+}

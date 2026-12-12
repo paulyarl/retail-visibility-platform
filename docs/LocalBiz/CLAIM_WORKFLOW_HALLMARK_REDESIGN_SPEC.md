@@ -79,8 +79,8 @@ From `.hallmark/capture/` and code review:
 **Make the upgrade choice feel like picking the next catalog surface, not a pricing page.**
 
 - Four package-rung cards rendered as **catalog surface specimens** (flat-on, ruled, hard offset) — each shows what the directory entry *becomes* (rungs from `claimResult.upgradeOptions` → `FALLBACK_PACKAGE_RUNGS`: Get Nearby / Get Seen / Get Sales / Get Scale)
-- **Disclosure preserved:** the rungs stay behind the verbatim "See what else is possible" toggle — CONNECT_LADDER_COPY_SPEC §5's connect-first State A gate is deliberate product behavior, not decoration. Expanding by default is a product decision (open decision §12.10 #11), not a design one
-- **Confirmed categories shown per card** — "Your shelves: {primary}, {secondary…}" (from `summary.secondaryCategories`; comma-joined, new string — voice-checked and approval-listed per §14)
+- **Disclosure preserved (decided §12.10 #11):** the rungs stay behind the verbatim "See what else is possible" toggle — connect-first State A is deliberate product behavior, not decoration
+- **Confirmed categories shown per card** — "Your shelves: {primary}, {secondary…}" (from `summary.secondaryCategories`; comma-joined — **approved 2026-12-12**, §14)
 - "Recommended" as a spec callout, not a colored badge (`sortPackageRungs` keeps the primary rung first)
 - Prices in JetBrains Mono tabular figures via `TIER_PRICING`, never hand-typed
 - Primary CTA visually dominant (filled, not `variant="light"`)
@@ -90,7 +90,7 @@ From `.hallmark/capture/` and code review:
 **Replace the marketing deck with a settled catalog picker; make the form feel like a work surface.**
 
 - SurfacePicker: gateway row + four rungs as **peer specimen cards** (Terrazzo sample-drawer), Get Established as a ruled row
-- SeedMatchCard: claim-first card with a real listing preview built from fields `places/search` already returns (`logoUrl`/neutral slot, `latitude`/`longitude` → `GoogleMapEmbed` thumbnail, `description`, `snapEbtReported`, `attributes`, primary `category`) — **hours and secondary categories are not in the endpoint SELECT**; extending it is a separate decision (§12.10 #12). "Claim your free listing" stays the primary action
+- SeedMatchCard: claim-first card with a real listing preview built from fields `places/search` already returns (`logoUrl`/neutral slot, `latitude`/`longitude` → `GoogleMapEmbed` thumbnail, `description`, `snapEbtReported`, `attributes`, primary `category`) — **frontend-only, decided §12.10 #12** (no endpoint extension; no hours or category-shelves line on this card). "Claim your free listing" stays the primary action
 - Form: Onest body (`--vs-font-body`), Syne headings, JetBrains Mono for counts; explicit loading/empty/error/full states per field region
 - Progress indicator: spec index "1 · Choose your surface — 2 · Your details" (already present)
 
@@ -157,7 +157,7 @@ The public-chrome slices already did most of this: `--vs-ink`, `--vs-blue: #2563
 
 **Changes:**
 1. **SurfacePicker:** Gateway row as `CatalogCard` (Get Found free tier), the four package rungs as peer `CatalogCard` specimens, Get Established as ruled row
-2. **SeedMatchCard:** Real listing preview in `RuledSurface` scoped to what `places/search` returns (logo-or-empty slot, map thumbnail, description, SNAP + attribute chips — per §2.3 data decision), claim CTA as primary action, package preview as `SpecTable` rows
+2. **SeedMatchCard:** Real listing preview in `RuledSurface` scoped to what `places/search` returns (logo-or-empty slot, map thumbnail, description, SNAP + attribute chips — frontend-only, decided §12.10 #12), claim CTA as primary action, package preview as `SpecTable` rows
 3. **Form:** `SpecTable` composition for field regions, explicit loading/empty/error/full states, JetBrains Mono for counts/locations
 4. **Progress:** SpecIndex already present — verify styling
 5. **Review form branch:** Same composition, different submit path
@@ -195,7 +195,7 @@ Extract shared primitives from Slices 2–4 into `apps/web/src/components/hallma
 │  │ browsable catalog…            │ │
 │  │ ───────────────────────────── │ │
 │  │ Your shelves: African Grocery │ │  ← Confirmed categories, comma-joined
-│  │   Store, International Market │ │    (new copy — §14 approval register)
+│  │   Store, International Market │ │    (approved 2026-12-12 — §14)
 │  │ ───────────────────────────── │ │
 │  │ $49/mo          [Recommended] │ │  ← TabularPrice + spec callout
 │  └───────────────────────────────┘ │
@@ -207,7 +207,7 @@ Extract shared primitives from Slices 2–4 into `apps/web/src/components/hallma
 - `displayName` ("Get Nearby"/"Get Seen"/"Get Sales"/"Get Scale") as Syne heading (text-lg/font-bold) — from `TIER_DISPLAY_NAMES`/the option payload, never hand-typed
 - `tagline` as Onest body (text-sm/text-neutral-600)
 - `PACKAGE_UNLOCK_COPY[tierKey]` rendered as a ruled spec block — **no invented bullet list** (a hand-written "✦ Logo / ✦ Gallery…" list is unapproved new copy and overlaps the `unlock*` ban; the unlock sentence is the verbatim source)
-- **Confirmed categories (new copy, §14 register):** "Your shelves: {primary}, {secondary…}" from `summary.secondaryCategories` — comma-joined, not "·"-joined (Floor 10 bans middle-dot-joined meta strings in *new* text), and phrased as confirming, not enabling — they're already operator-seeded
+- **Confirmed categories (approved 2026-12-12, §14 register):** "Your shelves: {primary}, {secondary…}" from `summary.secondaryCategories` — comma-joined, not "·"-joined (Floor 10 bans middle-dot-joined meta strings in *new* text), and phrased as confirming, not enabling — they're already operator-seeded
 - Price as JetBrains Mono tabular-nums text-xl
 - `isPrimary` → "Recommended" as spec callout (text-xs/font-medium/text-blue-600, not badge)
 
@@ -319,7 +319,7 @@ Extract shared primitives from Slices 2–4 into `apps/web/src/components/hallma
 | `valid` (unclaimed) | **Full catalog composition**: RuledSurface listing preview + SpecTable verification overlay |
 | `success` | **CatalogCard rungs** (inside disclosure) + SpecTable ladder footer (Slice 3) |
 
-> **Render access:** only `loading`/`invalid`/`expired` are reachable by URL alone (absent/bad token). `valid`, `otp_sent`, `email_sent`, `pending_approval`, `claimed`, `rejected`, `misaligned`, `success` need a token in the right lifecycle state. For `sloplint --render`: mint a disposable invite token on local/stg for `valid` + `otp_sent`, and add a dev-only `?state=<name>` fixture override (non-prod guard) for the rest — wire this in Slice 2 so every state is screenshot-verifiable.
+> **Render access (decided §12.10 #18):** add a dev-only `?state=<name>` query override in `DirectoryClaimClient` (non-production guard + fixture summary) so all 11 states are sloplint-renderable — wired in Slice 2. Without it only `loading`/`invalid`/`expired` are reachable by URL alone.
 
 ---
 
@@ -541,7 +541,7 @@ This section documents discrepancies between the spec's assumptions and the actu
 **Hallmark integration (corrected):**
 - **SpecTable verification overlay:** Secondary categories shown as confirmable/modifiable rows (pre-populated from seed). Known labels get green dot; owner-typed unknown labels get amber clock (proposed → operator review). Owner can remove seeded secondaries, add new ones from vocab. Not "enabling" — they're already set by operator.
 - **CatalogCard specimens (success screen):** Each card lists confirmed categories as spec lines: "Your shelves: {primary} · {secondary…}" (from claim verification confirmation).
-- **SeedMatchCard (wizard):** Keep the verbatim "Claiming opens your upgrade paths:" + package rows. A "Claiming confirms your categories: {primary}, {secondary…}" line is a *proposed addition* — it needs `secondary_categories` in the places/search SELECT (not returned today; only `dps.category` primary comes back) plus §14 voice approval. Track as open decision §12.10 #12 — don't bake it into the verbatim contract.
+- **SeedMatchCard (wizard):** Keep the verbatim "Claiming opens your upgrade paths:" + package rows. The "Claiming confirms your categories" line is **out** — decided frontend-only (§12.10 #12), no `secondary_categories` in the places/search payload.
 - **Copy:** No "enabling" language — just "confirm the categories your listing appears on."
 
 ### 12.8 Verification Gates Adjustment
@@ -683,7 +683,9 @@ apps/web/tailwind.config.ts               # Terrazzo primitives (if needed)
 | "Claiming opens your upgrade paths:" | `SeedMatchCard` | Slightly SaaS-ish ("upgrade paths") but coherent and accurate | Keep verbatim; revisit in the copy-approval batch |
 | "·"-joined meta strings | `TierRecap` termsLine ("14-day free trial · no card required · ends as Get Found"), shelf-count line, `{category} · {city}, {state}` header | Floor 10 vs verbatim — existing strings win | Keep verbatim; **do not propagate `·` into any new strings** |
 | "unlocks with {tier}" | §2.1/§5.3 proposed boundary lines (pre-patch) | `unlock*` is §16.2-banned | Write "included with {`TIER_DISPLAY_NAMES[…]`}" instead |
-| "Your shelves: {primary}, {secondary…}" | proposed addition (success rung cards, §5.1) | New copy — comma-joined, sentence case, confirming-not-enabling | Approve via added-copy register |
+| "Your shelves: {primary}, {secondary…}" | proposed addition (success rung cards, §5.1) | New copy — comma-joined, sentence case, confirming-not-enabling | **Approved 2026-12-12** |
+| "included with {`TIER_DISPLAY_NAMES[…]`}" | proposed boundary lines (§2.1/§5.3) | New copy — replaces banned "unlocks with" | **Approved 2026-12-12** |
+| "known" / "review" status text-tags | proposed SpecTable category/attribute status (§5.2) | New copy — text-paired status per Floor 10 | **Approved 2026-12-12** |
 | Spec/section labels | new `surfaceKey` labels, SpecIndex, SpecTable headers | Guide §4 + Floor 9 | All new labels sentence case; spec labels lowercase mono, untracked |
 | "Claim Link Not Found" / state headings | non-default state blocks | Check sentence case + guide §6 (error = what happened + what to do) | Verify against pinned copy; report drift as notes |
 

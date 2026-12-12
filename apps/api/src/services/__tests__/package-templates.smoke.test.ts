@@ -21,6 +21,17 @@ const FIXTURE = JSON.parse(
 const MANIFEST = JSON.parse(
   fs.readFileSync(path.join(TEMPLATES_DIR, 'manifest.json'), 'utf-8'),
 );
+// S3 fallback source: subscription_tiers_list.max_skus via the DB witness
+// (sku_ceilings only covers the packaging-decision tiers).
+const WITNESS = JSON.parse(
+  fs.readFileSync(
+    path.join(REPO_ROOT, 'shared', 'tier-contract-db-witness.json'),
+    'utf-8',
+  ),
+);
+const WITNESS_MAX_SKUS: Record<string, number> = Object.fromEntries(
+  (WITNESS.tiers ?? []).map((t: any) => [t.tier_key, t.max_skus]),
+);
 
 /** Flatten every capability key across all modules in the fixture. */
 const ALL_CAPABILITY_KEYS = new Set<string>(
@@ -181,7 +192,9 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
     (_name, { template }) => {
       it('sample catalog fits the tier ceiling with 20% headroom', () => {
         const tierKey = template.tier?.tier_key;
-        const ceiling = tierKey ? FIXTURE.sku_ceilings?.[tierKey] : undefined;
+        const ceiling = tierKey
+          ? (FIXTURE.sku_ceilings?.[tierKey] ?? WITNESS_MAX_SKUS[tierKey])
+          : undefined;
         const items = template.sample_catalog?.items ?? [];
         if (ceiling == null) {
           // No ceiling known (free-tier package) — samples must be absent or tiny

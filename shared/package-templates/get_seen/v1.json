@@ -1,0 +1,177 @@
+{
+  "meta": {
+    "package_key": "get_seen",
+    "version": 1,
+    "status": "draft",
+    "approved_at": null,
+    "approved_by": null,
+    "sha256": null,
+    "notes": "v1 draft — Get Seen (storefront, $49). The designed-storefront package: editorial layout, gallery carousel, featured items, storefront FAQ + flyer. Grants materialize the optimal storefront-on keys the tier's bag already includes (explicit grant rows make the template's promises witness-verifiable, per spec §2.2)."
+  },
+  "tier": {
+    "tier_key": "storefront",
+    "trial": true
+  },
+  "capabilities": {
+    "grants": [
+      "storefront_layouts_editorial",
+      "storefront_gallery_carousel_on",
+      "storefront_hours_animated",
+      "storefront_maps_display",
+      "featured_tenant_on",
+      "faq_storefront_on",
+      "flyer_storefront_on",
+      "directory_entry_layout_editorial",
+      "quickstart_product_on"
+    ],
+    "module_config": {
+      "storefront_layouts": ["storefront_layouts_editorial"],
+      "storefront_gallery": ["storefront_gallery_carousel_on"],
+      "storefront_hours": ["storefront_hours_animated"],
+      "featured_options": ["featured_tenant_on"],
+      "flyer": ["flyer_storefront_on"]
+    }
+  },
+  "settings": {
+    "tenant_directory_entry_settings.directory_entry_layout": "editorial",
+    "metadata.notification_defaults": {
+      "email": true,
+      "push": false
+    }
+  },
+  "sample_catalog": {
+    "source_stamp": "TEMPLATE_DEMO",
+    "items": [
+      {
+        "name": "Signature Gift Basket",
+        "title": "Signature Gift Basket",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["gifts", "baskets"],
+        "description": "Curated local goods in one basket — the hero image slot on a designed storefront.",
+        "image_url": "/images/template/gift-basket.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Neighborhood Blend Coffee 12oz",
+        "title": "Neighborhood Blend Coffee 12oz",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["grocery", "coffee-tea"],
+        "description": "House-roasted medium blend.",
+        "image_url": "/images/template/coffee-12oz.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Local Honey Jar 16oz",
+        "title": "Local Honey Jar 16oz",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["grocery", "pantry"],
+        "description": "Raw honey from nearby hives.",
+        "image_url": "/images/template/honey-16oz.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Fresh Sourdough Loaf",
+        "title": "Fresh Sourdough Loaf",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["grocery", "bakery"],
+        "description": "Baked this morning.",
+        "image_url": "/images/template/sourdough.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Hand-Poured Soap Bar",
+        "title": "Hand-Poured Soap Bar",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["personal-care", "soap"],
+        "description": "Artisan body care.",
+        "image_url": "/images/template/soap.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Seasonal Candle — Cedar",
+        "title": "Seasonal Candle — Cedar",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["home", "candles"],
+        "description": "Small-batch seasonal candle.",
+        "image_url": "/images/template/candle.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Artisan Ceramic Mug",
+        "title": "Artisan Ceramic Mug",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["home", "kitchenware"],
+        "description": "Hand-glazed stoneware — shows homegoods categories on the gallery carousel.",
+        "image_url": "/images/template/mug.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Cold-Pressed Juice 12oz",
+        "title": "Cold-Pressed Juice 12oz",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["grocery", "beverages"],
+        "description": "Grab-and-go favorite.",
+        "image_url": "/images/template/juice.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Handmade Greeting Card",
+        "title": "Handmade Greeting Card",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["gifts", "cards"],
+        "description": "Locally printed card.",
+        "image_url": "/images/template/card.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Organic Dog Treats Bag",
+        "title": "Organic Dog Treats Bag",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["pets", "treats"],
+        "description": "Pet staples.",
+        "image_url": "/images/template/dog-treats.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      }
+    ]
+  }
+}
