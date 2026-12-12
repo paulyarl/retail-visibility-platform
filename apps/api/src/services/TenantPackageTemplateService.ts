@@ -858,6 +858,29 @@ export class TenantPackageTemplateService {
     return { deleted: result.count };
   }
 
+  /**
+   * Union of settings keys across every artifact on disk (all packages,
+   * variants, and drafts) — the columns a template could write, which is the
+   * surface captureAsDraft reads back from a reference tenant.
+   */
+  private static templateSettingsSurface(): string[] {
+    const keys = new Set<string>();
+    const walk = (dir: string, depth: number) => {
+      if (depth > 2 || !fs.existsSync(dir)) return;
+      for (const name of fs.readdirSync(dir)) {
+        const p = path.join(dir, name);
+        if (fs.statSync(p).isDirectory()) { walk(p, depth + 1); continue; }
+        if (!/^v\d+\.json$/.test(name)) continue;
+        try {
+          const t = JSON.parse(fs.readFileSync(p, 'utf-8')) as PackageTemplate;
+          for (const k of Object.keys(t.settings ?? {})) keys.add(k);
+        } catch { /* malformed artifact — S1 gate owns that failure */ }
+      }
+    };
+    walk(TEMPLATES_DIR, 0);
+    return [...keys];
+  }
+
   /** Editing a sample converts it to merchant-owned data (source → MANUAL). */
   static async convertSampleToReal(itemId: string, merchantEdits: Record<string, unknown>) {
     return prisma.inventory_items.update({
@@ -890,12 +913,18 @@ export class TenantPackageTemplateService {
     });
     const grants = purchases.map((p) => p.feature_key);
 
-    // Settings: tenants.metadata only for v1 (domain tables require a
-    // non-default scan per column — Phase 2 may widen)
+    // Settings: the template-reachable surface — every "<table>.<column>" key
+    // any artifact can write, read back for this tenant. Non-null values are
+    // captured; null means unconfigured (nothing to transfer). metadata.* keys
+    // ride the same surface when templates declare them.
     const settings: Record<string, unknown> = {};
+    for (const key of this.templateSettingsSurface()) {
+      const value = await this.readSetting(tenantId, key);
+      if (value !== null && value !== undefined) settings[key] = value;
+    }
     const md = (tenant.metadata as Record<string, unknown>) ?? {};
     for (const [k, v] of Object.entries(md)) {
-      settings[`metadata.${k}`] = v;
+      settings[`metadata.${k}`] ??= v;
     }
 
     const includeSamples = opts.includeSampleCatalog ?? true;
