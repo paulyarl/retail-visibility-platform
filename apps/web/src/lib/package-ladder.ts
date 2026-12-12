@@ -113,6 +113,14 @@ export const CONNECT_GATE_COPY = {
 // one-time card, not a package rung.)
 export const CONNECT_CONNECTIVE_LINE = 'Every paid package starts with connecting your inventory.';
 
+// The assembled-start expectation (TENANT_PACKAGE_TEMPLATE_SPEC §6.4) —
+// package templates make day-one state a tested invariant (S1–S9), so copy
+// may promise it outright. The sample catalog is scaffolding and must stay
+// labeled as such; connecting real inventory replaces it — the connect
+// ladder remains the causal spine.
+export const ASSEMBLED_START_LINE =
+  'Whichever package you pick, it arrives configured — a labeled sample shelf shows how your store looks live, and your real catalog replaces the samples the moment you connect.';
+
 // Register-level solutions advertised alongside the packages — mirrors
 // GATEWAY_UPGRADE_SOLUTIONS in DirectoryPresenceUpgradeOptionsService (the
 // API module isn't importable from web, so edit both). Sold as merchant

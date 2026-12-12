@@ -26,7 +26,7 @@ import { TIER_DISPLAY_NAMES, TIER_PRICING } from '@/lib/tiers/tier-features';
 import MerchantAddOnsStrip from '@/components/merchant/AddOnsStrip';
 import TrialTermsCard from '@/components/merchant/TrialTermsCard';
 import { trackPublicEvent } from '@/lib/analytics';
-import { CONNECT_CONNECTIVE_LINE, PACKAGE_ADDONS } from '@/lib/package-ladder';
+import { ASSEMBLED_START_LINE, CONNECT_CONNECTIVE_LINE, PACKAGE_ADDONS } from '@/lib/package-ladder';
 import AddonsStrip from '@/components/AddonsStrip';
 
 function tierPrice(key: string): string {
@@ -429,7 +429,7 @@ export default function PlaceAboutClient() {
               {CONNECT_CONNECTIVE_LINE}
             </span>{' '}
             Your free listing is the starting point — connect once, then choose where your products
-            show up. The rest is a step up from here, not a replacement. Every option works with the
+            show up. {ASSEMBLED_START_LINE} Every option works with the
             register you already run — Clover and Square sync your real inventory, NRS pricebooks upload
             in a click, and if you have neither, add items yourself with the item wizard or a CSV you
             curate.

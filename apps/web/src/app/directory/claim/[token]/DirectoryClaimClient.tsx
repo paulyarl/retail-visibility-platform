@@ -51,7 +51,7 @@ import directoryClaimPublicService, {
 } from '@/services/DirectoryClaimPublicService';
 import directoryPresenceUpgradeService from '@/services/DirectoryPresenceUpgradeService';
 import type { UpgradeSolution, UpgradeTierOption } from '@/services/DirectoryPresenceUpgradeService';
-import { CONNECT_CONNECTIVE_LINE, CONNECT_GATE_COPY, FALLBACK_PACKAGE_RUNGS, PACKAGE_UNLOCK_COPY, PACKAGE_ADDONS, SOLUTION_SETTINGS_PATH, sortPackageRungs } from '@/lib/package-ladder';
+import { ASSEMBLED_START_LINE, CONNECT_CONNECTIVE_LINE, CONNECT_GATE_COPY, FALLBACK_PACKAGE_RUNGS, PACKAGE_UNLOCK_COPY, PACKAGE_ADDONS, SOLUTION_SETTINGS_PATH, sortPackageRungs } from '@/lib/package-ladder';
 import AddonsStrip from '@/components/AddonsStrip';
 import customerAuthService from '@/services/CustomerAuthService';
 import { useCustomerAuth } from '@/contexts/CustomerAuthContext';
@@ -804,8 +804,9 @@ export default function DirectoryClaimClient() {
               </ThemeIcon>
               <Title order={3}>You own the listing for {summary?.businessName}</Title>
               <Text>
-                Your free directory listing is live and shoppers can already find you. Choose a
-                Presence Mode when you&apos;re ready for the full directory entry.
+                Your free directory listing is live and shoppers can already find you. Pick a
+                package — Get Nearby, Get Seen, Get Sales, or Get Scale — when you&apos;re ready
+                for the full directory entry.
               </Text>
             </Stack>
 
@@ -886,7 +887,7 @@ export default function DirectoryClaimClient() {
                       Confirmed product lines help shoppers find you before you manage inventory;
                       real products you add can later power richer Google product visibility,
                       including local inventory on Google Maps and Search where eligible. Upgrade to
-                      Discovery (75 products) or Storefront (200 products) when you need more room.{' '}
+                      Get Nearby (75 products) or Get Seen (200 products) when you need more room.{' '}
                       <Link href="/place/about" style={{ color: 'inherit', textDecoration: 'underline' }}>
                         Learn more
                       </Link>
@@ -1391,6 +1392,9 @@ function ClaimUpgradeTeaser({ options, solutions, solutionHref, connectHref }: {
         <>
           <Text ta="center" fw={500} mt="sm">
             {CONNECT_CONNECTIVE_LINE}
+          </Text>
+          <Text ta="center" size="sm" c="dimmed">
+            {ASSEMBLED_START_LINE}
           </Text>
           <Grid gap="md">
             {sorted.map((mode) => (
