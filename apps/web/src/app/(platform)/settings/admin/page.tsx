@@ -532,6 +532,21 @@ export default function AdminDashboardPage() {
           stats: `${tenants?.total || 0} tenants`,
         },
         {
+          title: 'Package Templates',
+          description: 'Package-template fleet ledger, coverage, versions, and cohort analytics',
+          href: '/settings/admin/package-templates',
+          icon: (
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          ),
+          color: 'bg-indigo-500',
+          stats: templateStats
+            ? `${templateStats.applications} applied · ${templateStats.untemplated} to go`
+            : 'Template cockpit',
+          badge: 'NEW',
+        },
+        {
           title: 'Organizations',
           description: 'Manage chain organizations and multi-location accounts',
           href: '/settings/admin/organizations',
