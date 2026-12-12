@@ -183,6 +183,7 @@ export default function PackageTemplatesPage() {
   // golden-tenant capture (§2.3) — writes a status='draft' registry row
   const [capture, setCapture] = useState<{
     tenantId: string;
+    tierFilter: string;
     packageKey: string;
     variant: string;
     fanOut: boolean;
@@ -279,7 +280,7 @@ export default function PackageTemplatesPage() {
   };
 
   const openCapture = (tenantId = '', category = '') => {
-    setCapture({ tenantId, packageKey: 'get_nearby', variant: '', fanOut: false, includeSamples: true, busy: false, result: null });
+    setCapture({ tenantId, tierFilter: '', packageKey: 'get_nearby', variant: '', fanOut: false, includeSamples: true, busy: false, result: null });
     if (!tenantsLoaded.current) {
       tenantsLoaded.current = true;
       void platformHomeService.getTenants().then((list) => {
@@ -1107,12 +1108,35 @@ export default function PackageTemplatesPage() {
           <div className="space-y-4">
             {!capture.result ? (
               <>
+                <Select
+                  label="Tier"
+                  value={capture.tierFilter}
+                  onChange={(e) => {
+                    const tier = e.target.value;
+                    setCapture({
+                      ...capture,
+                      tierFilter: tier,
+                      // Prefill the natural package for the tier — tenant
+                      // selection may still refine it; both overridable.
+                      packageKey: (tier && suggestedPackage(tier)) || capture.packageKey,
+                      // Drop the tenant pick when it's outside the new tier.
+                      tenantId: (!tier || tenantTiers.current[capture.tenantId] === tier)
+                        ? capture.tenantId : '',
+                    });
+                  }}
+                >
+                  <option value="">All tiers</option>
+                  {[...new Set(tenantOptions.map((o) => tenantTiers.current[o.value]).filter(Boolean))]
+                    .sort().map((t) => <option key={t} value={t}>{t}</option>)}
+                </Select>
                 <SearchableSelect
                   label="Reference tenant"
                   description="The tenant whose current config becomes the template — type to filter by name, ID, or tier"
                   placeholder={tenantOptions.length ? 'Search tenants…' : 'Loading tenants…'}
                   searchable
-                  data={tenantOptions}
+                  data={capture.tierFilter
+                    ? tenantOptions.filter((o) => tenantTiers.current[o.value] === capture.tierFilter)
+                    : tenantOptions}
                   value={capture.tenantId || null}
                   onChange={(v) => setCapture({
                     ...capture,
