@@ -15,12 +15,13 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Badge } from '@/components/ui';
 import { Modal, ModalFooter } from '@/components/ui';
 import { Select } from '@/components/ui';
-import { Button, TextInput, Checkbox, Textarea } from '@mantine/core';
+import { Button, TextInput, Checkbox, Textarea, Select as SearchableSelect } from '@mantine/core';
 import { Package, RefreshCw, Eye, Play, ExternalLink, Link2, LayoutDashboard, Megaphone, Sprout, Camera, Send, CheckCircle2, XCircle, RotateCcw, Download, Upload, FileDiff, Trash2, Plus, ShieldCheck } from 'lucide-react';
 import { notifications } from '@mantine/notifications';
 import { clientLogger } from '@/lib/client-logger';
 import { getErrorMessage } from '@/providers/base/FlexibleApiSingleton';
 import directoryPresenceAdminService from '@/services/DirectoryPresenceAdminService';
+import { platformHomeService } from '@/services/PlatformHomeSingletonService';
 import {
   packageTemplatesAdminService,
   type LedgerRow,
@@ -188,6 +189,8 @@ export default function PackageTemplatesPage() {
     busy: boolean;
     result: CaptureResponse | null;
   } | null>(null);
+  const [tenantOptions, setTenantOptions] = useState<{ value: string; label: string }[]>([]);
+  const tenantsLoaded = useRef(false);
 
   // ── Registry tab state ────────────────────────────────────────────
   const [registry, setRegistry] = useState<RegistryVersion[]>([]);
@@ -201,8 +204,22 @@ export default function PackageTemplatesPage() {
   const [newDraft, setNewDraft] = useState<{ packageKey: string; category: string; content: string; busy: boolean } | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
 
-  const openCapture = (tenantId = '') =>
+  const openCapture = (tenantId = '') => {
     setCapture({ tenantId, packageKey: 'get_nearby', variant: '', includeSamples: true, busy: false, result: null });
+    if (!tenantsLoaded.current) {
+      tenantsLoaded.current = true;
+      void platformHomeService.getTenants().then((list) => {
+        if (list) {
+          setTenantOptions(
+            list.map((t) => ({
+              value: t.id,
+              label: `${t.name ?? t.id} — ${t.id}${t.subscriptionTier ? ` · ${t.subscriptionTier}` : ''}`,
+            })),
+          );
+        }
+      });
+    }
+  };
 
   const runCapture = async () => {
     if (!capture?.tenantId || !capture.packageKey) return;
@@ -923,12 +940,14 @@ export default function PackageTemplatesPage() {
           <div className="space-y-4">
             {!capture.result ? (
               <>
-                <TextInput
-                  label="Tenant ID"
-                  description="The reference tenant whose current config becomes the template"
-                  value={capture.tenantId}
-                  onChange={(e) => setCapture({ ...capture, tenantId: e.currentTarget.value.trim() })}
-                  placeholder="tid-…"
+                <SearchableSelect
+                  label="Reference tenant"
+                  description="The tenant whose current config becomes the template — type to filter by name, ID, or tier"
+                  placeholder={tenantOptions.length ? 'Search tenants…' : 'Loading tenants…'}
+                  searchable
+                  data={tenantOptions}
+                  value={capture.tenantId || null}
+                  onChange={(v) => setCapture({ ...capture, tenantId: v ?? '' })}
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <Select
