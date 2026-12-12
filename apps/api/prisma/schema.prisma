@@ -9315,6 +9315,7 @@ enum product_source {
   API_IMPORT
   QUICK_START_WIZARD
   CLOVER_DEMO
+  TEMPLATE_DEMO
 }
 
 enum product_type {

@@ -247,7 +247,7 @@ export class TenantPackageTemplateService {
     } else {
       const realPaths = (
         await prisma.inventory_items.findMany({
-          where: { tenant_id: tenantId, source: { not: 'TEMPLATE_DEMO' as never } },
+          where: { tenant_id: tenantId, source: { not: 'TEMPLATE_DEMO' } },
           select: { category_path: true },
         })
       ).flatMap((i) => i.category_path);
@@ -421,8 +421,8 @@ export class TenantPackageTemplateService {
           image_url: item.image_url ?? null,
           stock: item.stock,
           track_inventory: item.track_inventory,
-          availability: item.availability as never,
-          source: 'TEMPLATE_DEMO' as never,
+          availability: item.availability as 'in_stock' | 'out_of_stock' | 'preorder',
+          source: 'TEMPLATE_DEMO',
           updated_at: now,
         })),
       });
@@ -492,7 +492,7 @@ export class TenantPackageTemplateService {
   /** Merchant action — delete all sample items for the tenant. */
   static async replaceSampleCatalog(tenantId: string): Promise<{ deleted: number }> {
     const result = await prisma.inventory_items.deleteMany({
-      where: { tenant_id: tenantId, source: 'TEMPLATE_DEMO' as never },
+      where: { tenant_id: tenantId, source: 'TEMPLATE_DEMO' },
     });
     return { deleted: result.count };
   }
@@ -501,7 +501,7 @@ export class TenantPackageTemplateService {
   static async convertSampleToReal(itemId: string, merchantEdits: Record<string, unknown>) {
     return prisma.inventory_items.update({
       where: { id: itemId },
-      data: { ...merchantEdits, source: 'MANUAL' as never },
+      data: { ...merchantEdits, source: 'MANUAL' },
     });
   }
 
@@ -541,7 +541,7 @@ export class TenantPackageTemplateService {
     let sample_catalog: PackageTemplate['sample_catalog'];
     if (includeSamples) {
       const items = await prisma.inventory_items.findMany({
-        where: { tenant_id: tenantId, item_status: 'active' as never },
+        where: { tenant_id: tenantId, item_status: 'active' },
         take: 12,
       });
       sample_catalog = {
