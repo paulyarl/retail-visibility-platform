@@ -236,9 +236,12 @@ export default function PackageTemplatesPage() {
       void platformHomeService.getTenants().then((list) => {
         if (list) {
           for (const t of list) {
+            // Merge — /api/tenants returns no categories, so don't clobber
+            // richer entries already populated from coverage rows.
+            const prev = tenantCategories.current[t.id] ?? { secondaries: [] };
             tenantCategories.current[t.id] = {
-              primary: t.primaryCategory,
-              secondaries: t.secondaryCategories ?? [],
+              primary: t.primaryCategory ?? prev.primary,
+              secondaries: t.secondaryCategories ?? prev.secondaries,
             };
             tenantTiers.current[t.id] = t.subscriptionTier ?? '';
           }
@@ -318,9 +321,12 @@ export default function PackageTemplatesPage() {
         setCoverageTotal(coverageRes.total);
         setCoverageByTier(coverageRes.byTier);
         for (const r of coverageRes.rows) {
+          // Merge — coverage is the richer source (seed-aware categories);
+          // keep a previously populated value when this row lacks it.
+          const prev = tenantCategories.current[r.id] ?? { secondaries: [] };
           tenantCategories.current[r.id] = {
-            primary: r.primary_category ?? undefined,
-            secondaries: r.secondary_categories ?? [],
+            primary: r.primary_category ?? prev.primary,
+            secondaries: r.secondary_categories ?? prev.secondaries,
           };
           tenantTiers.current[r.id] = r.subscription_tier ?? '';
         }
