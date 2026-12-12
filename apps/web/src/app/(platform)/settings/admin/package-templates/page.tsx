@@ -507,7 +507,7 @@ export default function PackageTemplatesPage() {
   };
 
   const createDraft = async () => {
-    if (!newDraft) return;
+    if (!newDraft?.packageKey) return;
     let content: Record<string, unknown>;
     try {
       content = JSON.parse(newDraft.content);
@@ -884,7 +884,7 @@ export default function PackageTemplatesPage() {
                   size="xs"
                   variant="light"
                   leftSection={<Plus size={12} />}
-                  onClick={() => setNewDraft({ packageKey: packages[0]?.packageKey ?? 'get_found', category: '', content: '{\n  "meta": {\n    "package_key": ""\n  },\n  "tier": null,\n  "capabilities": { "grant": [] },\n  "settings": {},\n  "sample_catalog": []\n}', busy: false })}
+                  onClick={() => setNewDraft({ packageKey: '', category: '', content: '{\n  "meta": {\n    "package_key": ""\n  },\n  "tier": null,\n  "capabilities": { "grant": [] },\n  "settings": {},\n  "sample_catalog": []\n}', busy: false })}
                 >
                   New draft
                 </Button>
@@ -1485,6 +1485,7 @@ export default function PackageTemplatesPage() {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <Select value={newDraft.packageKey} onChange={(e) => setNewDraft({ ...newDraft, packageKey: e.target.value })}>
+                <option value="">— select package —</option>
                 {packages.map((p) => <option key={p.packageKey} value={p.packageKey}>{p.packageKey}</option>)}
               </Select>
               <Autocomplete
@@ -1497,13 +1498,9 @@ export default function PackageTemplatesPage() {
                   <CloseButton size="sm" onClick={() => setNewDraft({ ...newDraft, category: '' })} />
                 ) : null}
                 rightSectionPointerEvents="all"
-                data={[...new Set([
-                  ...(packages.find((p) => p.packageKey === newDraft.packageKey)?.variants ?? []),
-                  ...registry
-                    .filter((r) => r.package_key === newDraft.packageKey && r.category)
-                    .map((r) => r.category as string),
-                  ...allCategoryOptions(),
-                ])].sort((a, b) => a.localeCompare(b))}
+                // The full platform vocabulary regardless of the selected
+                // package — a draft is never blinded to one package's slots.
+                data={[...allCategoryOptions()].sort((a, b) => a.localeCompare(b))}
               />
             </div>
             <Textarea
@@ -1516,7 +1513,7 @@ export default function PackageTemplatesPage() {
             />
             <ModalFooter>
               <Button variant="subtle" onClick={() => setNewDraft(null)}>Cancel</Button>
-              <Button loading={newDraft.busy} onClick={() => void createDraft()}>
+              <Button loading={newDraft.busy} disabled={!newDraft.packageKey} onClick={() => void createDraft()}>
                 Create draft
               </Button>
             </ModalFooter>
