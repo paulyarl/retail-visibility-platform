@@ -415,6 +415,14 @@ export class TemplateValidationService {
       }
     }
 
+    // Billing/provider identifiers must never ride a template — applying
+    // one would stamp the donor tenant's payment linkage onto recipients.
+    for (const key of Object.keys(settings)) {
+      if (/^metadata\.(stripe|braintree|paddle|chargebee|recurly)/i.test(key)) {
+        errors.push(`S3: settings target "${key}" — billing identifiers must never be templated`);
+      }
+    }
+
     // Settings columns — the probe only runs against the live DB.
     if (data.settingsColumns) {
       for (const key of Object.keys(settings)) {

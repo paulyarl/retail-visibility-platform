@@ -1000,15 +1000,13 @@ export class TenantPackageTemplateService {
     // Settings: the template-reachable surface — every "<table>.<column>" key
     // any artifact can write, read back for this tenant. Non-null values are
     // captured; null means unconfigured (nothing to transfer). metadata.* keys
-    // ride the same surface when templates declare them.
+    // ride the same surface when templates declare them — the tenant's whole
+    // metadata bag is deliberately NOT copied: it carries per-tenant state
+    // (stripe ids, pause flags, subdomain stamps) that must never templated.
     const settings: Record<string, unknown> = {};
     for (const key of this.templateSettingsSurface()) {
       const value = await this.readSetting(tenantId, key);
       if (value !== null && value !== undefined) settings[key] = value;
-    }
-    const md = (tenant.metadata as Record<string, unknown>) ?? {};
-    for (const [k, v] of Object.entries(md)) {
-      settings[`metadata.${k}`] ??= v;
     }
 
     const includeSamples = opts.includeSampleCatalog ?? true;
