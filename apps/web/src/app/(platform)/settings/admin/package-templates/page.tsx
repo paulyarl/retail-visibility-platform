@@ -194,6 +194,8 @@ export default function PackageTemplatesPage() {
 
   // ── Registry tab state ────────────────────────────────────────────
   const [registry, setRegistry] = useState<RegistryVersion[]>([]);
+  const [regFilterPackage, setRegFilterPackage] = useState('');
+  const [regFilterCategory, setRegFilterCategory] = useState('');
   const [drift, setDrift] = useState<RegistryDriftRow[]>([]);
   const [regDetail, setRegDetail] = useState<RegistryVersion | null>(null);
   const [regBusy, setRegBusy] = useState(false);
@@ -758,7 +760,7 @@ export default function PackageTemplatesPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="flex gap-3 mb-4">
+              <div className="flex flex-wrap items-center gap-3 mb-4">
                 <Button
                   size="xs"
                   variant="light"
@@ -786,12 +788,26 @@ export default function PackageTemplatesPage() {
                     e.target.value = '';
                   }}
                 />
+                <Select value={regFilterPackage} onChange={(e) => setRegFilterPackage(e.target.value)} className="w-52">
+                  <option value="">All packages</option>
+                  {[...new Set(registry.map((v) => v.package_key))].map((k) => (
+                    <option key={k} value={k}>{k}</option>
+                  ))}
+                </Select>
+                <Select value={regFilterCategory} onChange={(e) => setRegFilterCategory(e.target.value)} className="w-48">
+                  <option value="">All categories</option>
+                  <option value="__base">Base (no variant)</option>
+                  {[...new Set(registry.map((v) => v.category).filter((c): c is string => !!c))].map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </Select>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-left text-neutral-500 border-b">
                       <th className="py-2 pr-4">Package</th>
+                      <th className="py-2 pr-4">Category</th>
                       <th className="py-2 pr-4">Version</th>
                       <th className="py-2 pr-4">Status</th>
                       <th className="py-2 pr-4">Source</th>
@@ -801,7 +817,12 @@ export default function PackageTemplatesPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {registry.map((v) => {
+                    {registry
+                      .filter((v) =>
+                        (!regFilterPackage || v.package_key === regFilterPackage) &&
+                        (!regFilterCategory || (regFilterCategory === '__base' ? !v.category : v.category === regFilterCategory)),
+                      )
+                      .map((v) => {
                       const badge = STATUS_BADGES[v.status] ?? STATUS_BADGES.draft;
                       return (
                         <tr
@@ -811,6 +832,9 @@ export default function PackageTemplatesPage() {
                         >
                           <td className="py-2 pr-4 font-mono">
                             {v.package_key}{v.category ? <span className="text-neutral-400">.{v.category}</span> : ''}
+                          </td>
+                          <td className="py-2 pr-4 text-xs">
+                            {v.category ? <Badge variant="outline">{v.category}</Badge> : <span className="text-neutral-400">base</span>}
                           </td>
                           <td className="py-2 pr-4 font-mono">v{v.version}</td>
                           <td className="py-2 pr-4">
@@ -826,7 +850,7 @@ export default function PackageTemplatesPage() {
                       );
                     })}
                     {registry.length === 0 && !loading && (
-                      <tr><td colSpan={7} className="py-6 text-center text-neutral-400">Registry empty — migration 401 not applied on this env</td></tr>
+                      <tr><td colSpan={8} className="py-6 text-center text-neutral-400">Registry empty — migration 401 not applied on this env</td></tr>
                     )}
                   </tbody>
                 </table>
