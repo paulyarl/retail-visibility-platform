@@ -203,6 +203,16 @@ export default function PackageTemplatesPage() {
       .filter((c): c is string => !!c)
       .map(categorySlug))];
   };
+  // The platform's whole category vocabulary — every manifest variant +
+  // every category used in the registry. Fallback suggestions so the field
+  // always offers real options even when the tenant has no categories and
+  // the package has no slots yet.
+  const allCategoryOptions = (): string[] => [
+    ...new Set([
+      ...packages.flatMap((p) => p.variants ?? []),
+      ...registry.map((r) => r.category).filter((c): c is string => !!c),
+    ]),
+  ];
   const tenantsLoaded = useRef(false);
 
   // ── Registry tab state ────────────────────────────────────────────
@@ -1035,6 +1045,7 @@ export default function PackageTemplatesPage() {
                       ...registry
                         .filter((r) => r.package_key === capture.packageKey && r.category)
                         .map((r) => r.category as string),
+                      ...allCategoryOptions(),
                     ])]}
                   />
                 </div>
@@ -1304,6 +1315,7 @@ export default function PackageTemplatesPage() {
                   ...registry
                     .filter((r) => r.package_key === newDraft.packageKey && r.category)
                     .map((r) => r.category as string),
+                  ...allCategoryOptions(),
                 ])]}
               />
             </div>

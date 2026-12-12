@@ -777,7 +777,8 @@ export class TenantPackageTemplateService {
       `SELECT count(*) AS total ${antiJoin}`, ...params);
     const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
       `SELECT t.id, t.name, t.slug, t.subscription_tier, t.subscription_status, t.created_at,
-              dsl.primary_category, dsl.secondary_categories,
+              COALESCE(dsl.primary_category, dps.category) AS primary_category,
+              dsl.secondary_categories,
               dps.id AS seed_id, dps.status AS seed_status, dps.seed_batch,
               cl.campaign_id,
               (SELECT l.slug FROM directory_listings_list l
