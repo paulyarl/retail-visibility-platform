@@ -25,6 +25,12 @@
           "versions": {
             "1": "PENDING"
           }
+        },
+        "restaurant": {
+          "current": 1,
+          "versions": {
+            "1": "PENDING"
+          }
         }
       }
     },

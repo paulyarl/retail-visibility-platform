@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "package_key": "get_nearby",
+    "version": 1,
+    "category": "restaurant",
+    "status": "draft",
+    "approved_at": null,
+    "approved_by": null,
+    "sha256": null,
+    "notes": "§7.3 restaurant variant of get_nearby v1 — identical capabilities/settings/tier; only the sample catalog differs (menu-shaped items instead of neutral retail goods). Fits the discovery ceiling with the same headroom profile."
+  },
+  "tier": {
+    "tier_key": "discovery",
+    "trial": true
+  },
+  "capabilities": {
+    "grants": [
+      "quickstart_ai_enabled",
+      "quickstart_ai_on",
+      "quickstart_wizard_ai"
+    ],
+    "module_config": {
+      "quickstart_options": [
+        "quickstart_wizard_ai"
+      ],
+      "faq_options": [
+        "faq_kb_auto_sync"
+      ]
+    }
+  },
+  "settings": {
+    "tenant_directory_entry_settings.directory_entry_layout": "classic",
+    "metadata.notification_defaults": {
+      "email": true,
+      "push": false
+    }
+  },
+  "sample_catalog": {
+    "source_stamp": "TEMPLATE_DEMO",
+    "items": [
+      {
+        "name": "House Special Entree",
+        "title": "House Special Entree",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["menu", "entrees"],
+        "description": "The plate the kitchen is known for — the first thing regulars recommend.",
+        "image_url": "/images/template/entree.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Signature Sandwich",
+        "title": "Signature Sandwich",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["menu", "lunch"],
+        "description": "Lunch-rush favorite — stacked, pressed, and gone by 2pm most days.",
+        "image_url": "/images/template/sandwich.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Daily Soup",
+        "title": "Daily Soup",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["menu", "lunch"],
+        "description": "Made fresh each morning — ask what's in the pot today.",
+        "image_url": "/images/template/soup.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Classic Appetizer",
+        "title": "Classic Appetizer",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["menu", "appetizers"],
+        "description": "The shareable starter every table orders while they decide.",
+        "image_url": "/images/template/appetizer.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Family Combo",
+        "title": "Family Combo",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["menu", "combos"],
+        "description": "Feeds four — the takeout order that carries Friday nights.",
+        "image_url": "/images/template/family-combo.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Seasonal Dessert",
+        "title": "Seasonal Dessert",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["menu", "desserts"],
+        "description": "Rotates with the season — worth saving room for.",
+        "image_url": "/images/template/dessert.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Fresh-Brewed Iced Tea",
+        "title": "Fresh-Brewed Iced Tea",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["menu", "beverages"],
+        "description": "Brewed twice daily, never from a mix.",
+        "image_url": "/images/template/iced-tea.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      },
+      {
+        "name": "Kids' Plate",
+        "title": "Kids' Plate",
+        "price": 0,
+        "price_cents": 0,
+        "category_path": ["menu", "kids"],
+        "description": "Small portions, big approval ratings — under-12 only.",
+        "image_url": "/images/template/kids-plate.png",
+        "stock": 0,
+        "track_inventory": false,
+        "availability": "in_stock",
+        "brand": "Sample"
+      }
+    ]
+  }
+}
