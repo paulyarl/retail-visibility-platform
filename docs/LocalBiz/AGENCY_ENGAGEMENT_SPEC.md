@@ -1034,11 +1034,11 @@ apps/api/src/services/__tests__/package-templates.smoke.test.ts (second PKG_TO_P
 
 | Concern | Reality | Required change |
 |---------|---------|-----------------|
-| Surface class | `SURFACE_ROOTS` in `apps/web/src/lib/storefront-routing.ts` is "THE inventory: adding a public route means adding it here". `/partner` is absent → unknown root, not reachable on a tenant host. | Add `'/partner': 'public'`. **Note the limitation:** classification is by *first segment only*, so `/partner` (public) and `/partner/app` (auth) share one class — the auth split cannot come from this table. |
+| Surface class | `SURFACE_ROOTS` in `apps/web/src/lib/storefront-routing.ts` is "THE inventory: adding a public route means adding it here". `/partner` is absent → unknown root, not reachable on a tenant host. | Add `'/partner': 'tenant-scope'` (**not `'public'`**). Classification is by *first segment only*, so `/partner` (public) and `/partner/app` (auth) share one class — and serving `/partner/app` under a tenant domain would put an Auth0-gated portal on a host with no session cookie. `tenant-scope` 404s the whole root on tenant hosts and emits links platform-absolute; marketing pages lose tenant-host rendering, which is correct for a platform marketing area. |
 | Auth | `proxy.ts` gates only `/admin` and `/settings/admin`. `/settings/organization` has no proxy gate. | Add a `/partner/app` session gate in `proxy.ts` (redirect to `/auth/login?returnTo=`), or enforce in `partner/app/layout.tsx` server-side. Pick one and say which. |
 | Shell | `AppShell` + `PlatformSettingsProvider` come from `app/(platform)/layout.tsx`. `app/partner/app/*` sits **outside** that group and would render bare. | Either place the portal under `app/(platform)/partner/app/*` (route groups do not change URLs) or give `app/partner/app/layout.tsx` its own shell mount. |
 
-**Public/portal copy boundary:** because the surface table cannot split the segment, the public pages must not depend on being served under tenant DNS. Emit all `/partner` links platform-absolute (the `public` class already does this via `platformOrigin()`).
+**Public/portal copy boundary:** because the surface table cannot split the segment, the public pages must not depend on being served under tenant DNS. Emit all `/partner` links platform-absolute (the class origin is already `platform`), and remember the root is `tenant-scope`, so `/partner` 404s under tenant DNS by design.
 
 **Template validation plumbing:** adding `get_agency` requires a row in **both** `PKG_TO_PUBLIC` maps — `TemplateValidationService.ts` (S9) and `package-templates.smoke.test.ts`. Missing the first degrades S9 to a *warning* ("no public-pricing row — matrix alignment unchecked"), so the gap is silent.
 

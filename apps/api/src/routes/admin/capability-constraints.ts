@@ -332,7 +332,7 @@ const CONSTRAINT_METADATA: ConstraintMetadata = {
       label: 'Organization Options',
       fields: [
         { field: 'enabled', label: 'Enabled', value_type: 'boolean', operators: BOOL_OPS, values: ['true', 'false'] },
-        { field: 'allowed_tabs', label: 'Allowed Tabs', value_type: 'array', operators: ARRAY_OPS, values: ['overview', 'locations', 'propagation', 'capabilities', 'team', 'commerce', 'billing'] },
+        { field: 'allowed_tabs', label: 'Allowed Tabs', value_type: 'array', operators: ARRAY_OPS, values: ['overview', 'locations', 'propagation', 'capabilities', 'team', 'commerce', 'billing', 'certification', 'co_marketing', 'white_label'] },
         { field: 'allowed_panels', label: 'Allowed Panels', value_type: 'array', operators: ARRAY_OPS, values: ['task_checklist', 'quick_links', 'system_status', 'recommendations', 'crm_summary'] },
         { field: 'allowed_propagation_types', label: 'Allowed Propagation Types', value_type: 'array', operators: ARRAY_OPS, values: ['org_propagation_products', 'org_propagation_categories', 'org_propagation_business_info', 'org_propagation_settings'] },
         { field: 'org_available', label: 'Org Available', value_type: 'boolean', operators: BOOL_OPS, values: ['true', 'false'] },

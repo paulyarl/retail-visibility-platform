@@ -19,6 +19,9 @@ const TAB_LABELS: Record<OrgTabKey, string> = {
   team: "Team",
   commerce: "Commerce",
   billing: "Billing",
+  certification: "Certification",
+  co_marketing: "Co-Marketing",
+  white_label: "White-Label",
 };
 
 const TAB_ICONS: Record<OrgTabKey, typeof LayoutDashboard> = {
@@ -29,6 +32,9 @@ const TAB_ICONS: Record<OrgTabKey, typeof LayoutDashboard> = {
   team: Users,
   commerce: ShoppingCart,
   billing: CreditCard,
+  certification: BadgeCheck,
+  co_marketing: Sparkles,
+  white_label: Crown,
 };
 
 const PANEL_LABELS: Record<OrgPanelKey, string> = {

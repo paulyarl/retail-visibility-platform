@@ -13,6 +13,7 @@ import type { EffectiveOrgOptions, OrgTabKey, OrgPanelKey, OrgPropagationType } 
 const ALL_TABS: OrgTabKey[] = [
   'overview', 'locations', 'propagation', 'capabilities',
   'team', 'commerce', 'billing',
+  'certification', 'co_marketing', 'white_label',
 ];
 
 const ALL_PANELS: OrgPanelKey[] = [
@@ -44,6 +45,13 @@ export function resolveOrgOptions(
     if (flexible || features.org_tab_capabilities) allowedTabs.push('capabilities');
     if (flexible || features.org_tab_team) allowedTabs.push('team');
     if (flexible || features.org_tab_commerce) allowedTabs.push('commerce');
+    // Partner-portal tabs — granted per-org (hero tfp via get_agency / rung
+    // changes), so `flexible` deliberately does NOT imply them: an
+    // `organization`-tier agency org is flexible on the merchant tabs, and
+    // Growth/Strategic gating would collapse if flexibility granted these too.
+    if (features.org_tab_certification) allowedTabs.push('certification');
+    if (features.org_tab_co_marketing) allowedTabs.push('co_marketing');
+    if (features.org_tab_white_label) allowedTabs.push('white_label');
   }
 
   // Panels

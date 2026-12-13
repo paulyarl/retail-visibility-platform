@@ -140,6 +140,14 @@ const SURFACE_ROOTS: Record<string, SurfaceClass> = {
   '/register': 'tenant-scope',
   '/login': 'tenant-scope',
   '/api': 'tenant-scope',
+  // Partner area (AGENCY_ENGAGEMENT_SPEC). One class covers the whole root:
+  // /partner/* is public marketing and /partner/app/* is the authenticated
+  // portal. Classified tenant-scope — NOT public — because the split can't be
+  // expressed here (classification is first-segment only) and serving
+  // /partner/app under a tenant domain would put an Auth0-gated portal on a
+  // host whose session cookie doesn't exist. Consequence: /partner 404s under
+  // tenant DNS and links are emitted platform-absolute (origin: 'platform').
+  '/partner': 'tenant-scope',
   // Platform-only token forms — reached via a platform-absolute short link,
   // never served under tenant DNS.
   '/recovery': 'tenant-scope',

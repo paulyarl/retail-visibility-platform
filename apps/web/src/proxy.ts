@@ -396,6 +396,20 @@ export async function proxy(req: NextRequest) {
     }
   }
 
+  // Protect the partner portal — /partner/* is public marketing, /partner/app/*
+  // is the authenticated agency portal (AGENCY_ENGAGEMENT_SPEC §2.3). Session
+  // only: which tabs the partner sees is capability-gated (org_tab_* keys,
+  // §4.5), and org membership is resolved by the page/API.
+  if (pathname === '/partner/app' || pathname.startsWith('/partner/app/')) {
+    const session = await auth0.getSession();
+
+    if (!session?.user) {
+      const loginUrl = new URL('/auth/login', req.url);
+      loginUrl.searchParams.set('returnTo', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
+
   // Protect /admin/* and /settings/admin/* routes - require platform admin (Auth0 session + DB role check)
   if (pathname.startsWith('/admin') || pathname.startsWith('/settings/admin')) {
     const session = await auth0.getSession();

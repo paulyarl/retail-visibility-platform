@@ -858,7 +858,11 @@ export interface EffectiveSocialCommerceOptions {
 
 export type OrgTabKey =
   | 'overview' | 'locations' | 'propagation' | 'capabilities'
-  | 'team' | 'commerce' | 'billing';
+  | 'team' | 'commerce' | 'billing'
+  // Partner-portal tabs (AGENCY_ENGAGEMENT_SPEC §2.1/§4.5). Registered as
+  // organization_options keys by migration 405; granted per-org by the
+  // `get_agency` template / rung changes, never by a tier bag.
+  | 'certification' | 'co_marketing' | 'white_label';
 
 export type OrgPanelKey =
   | 'task_checklist' | 'quick_links' | 'system_status'

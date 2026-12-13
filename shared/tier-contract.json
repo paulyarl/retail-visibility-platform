@@ -524,7 +524,7 @@
     }
   },
   "capability_modules": {
-    "$comment": "Generated from the DB witness (scripts/sync-fixture-modules.cjs — do NOT hand-edit). Source: shared/tier-contract-db-witness.json (env=prd, generated_at=2026-12-11T09:58:15.562Z). tier-db-witness.test.ts asserts this block === witness.capability_features.",
+    "$comment": "Generated from the DB witness (scripts/sync-fixture-modules.cjs — do NOT hand-edit). Source: shared/tier-contract-db-witness.json (env=prd, generated_at=2026-12-13T18:52:50.267Z). tier-db-witness.test.ts asserts this block === witness.capability_features.",
     "barcode_scan_options": [
       "barcode_camera",
       "barcode_disabled",
@@ -809,10 +809,13 @@
       "org_propagation_products",
       "org_propagation_settings",
       "org_tab_capabilities",
+      "org_tab_certification",
+      "org_tab_co_marketing",
       "org_tab_commerce",
       "org_tab_locations",
       "org_tab_propagation",
-      "org_tab_team"
+      "org_tab_team",
+      "org_tab_white_label"
     ],
     "payment_gateway_options": [
       "payment_gateway_disabled",

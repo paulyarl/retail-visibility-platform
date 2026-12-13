@@ -176,20 +176,28 @@ router.get('/:orgId/effective-capabilities', authenticateToken, async (req: Requ
     }
 
     // 3.5. Merge BSaaS purchases (à la carte org features)
-    // Find hero tenant for this org
-    const heroTenant = await prisma.tenants.findFirst({
+    // Org-scope grants (get_franchised / get_agency) are written to the org's
+    // HERO tenant, so resolution must read the flagged hero — not whichever
+    // row findFirst happens to return (the previous code did the latter, and
+    // its isHeroLocation ternary had identical branches). Falls back to the
+    // oldest member when no hero is flagged: legacy orgs predate the flag and
+    // keep their à la carte purchases on a single tenant.
+    const memberTenants = await prisma.tenants.findMany({
       where: { organization_id: orgId },
       select: { id: true, metadata: true },
+      orderBy: { created_at: 'asc' },
     });
+
+    const heroTenant =
+      memberTenants.find((t) => (t.metadata as any)?.isHeroLocation === true) ??
+      memberTenants[0] ??
+      null;
 
     let purchasedFeatureKeys: string[] = [];
     if (heroTenant) {
-      const heroMeta = heroTenant.metadata as any;
-      const heroTenantId = heroMeta?.isHeroLocation ? heroTenant.id : heroTenant.id;
-
       const purchases = await prisma.tenant_feature_purchases.findMany({
         where: {
-          tenant_id: heroTenantId,
+          tenant_id: heroTenant.id,
           status: { in: ['active', 'past_due', 'trial'] },
           OR: [{ expires_at: null }, { expires_at: { gt: new Date() } }],
           feature_key: { startsWith: 'org_' },

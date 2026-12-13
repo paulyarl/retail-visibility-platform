@@ -72,6 +72,16 @@ describe('portal subdomain hosts (mystore.{apex})', () => {
     expect(surfaceClassForPath('/directory')).toBe('directory');
     expect(surfaceClassForPath('/tenant')).toBe('storefront');
   });
+
+  // The partner area is one root with two audiences (public marketing +
+  // authenticated portal). First-segment classification can't split them, so
+  // the whole root is tenant-scope — the portal must never render under a
+  // tenant host (no Auth0 session cookie there).
+  it('partner area classifies as tenant-scope for both sub-paths', () => {
+    expect(surfaceClassForPath('/partner')).toBe('tenant-scope');
+    expect(surfaceClassForPath('/partner/app')).toBe('tenant-scope');
+    expect(surfaceClassForPath('/partner/app/clients')).toBe('tenant-scope');
+  });
 });
 
 describe('isStorefrontPath (B1 allowlist)', () => {
@@ -84,7 +94,7 @@ describe('isStorefrontPath (B1 allowlist)', () => {
 
   // The vulnerability: these returned through the rewrite before the /admin
   // auth gate ran — every one must be refused on a tenant host.
-  it.each(['/admin', '/settings/admin', '/settings/tenant', '/dashboard', '/t/t1/items', '/account', '/debug', '/items', '/register', '/login', '/recovery', '/api/x'])(
+  it.each(['/admin', '/settings/admin', '/settings/tenant', '/dashboard', '/t/t1/items', '/account', '/debug', '/items', '/register', '/login', '/recovery', '/api/x', '/partner', '/partner/app'])(
     'refuses %s (auth-gated or app-internal)',
     (path) => {
       expect(isStorefrontPath(path)).toBe(false);
