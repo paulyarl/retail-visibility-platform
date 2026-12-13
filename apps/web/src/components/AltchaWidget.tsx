@@ -44,7 +44,7 @@ export default function AltchaWidget({ onVerify, challengeUrl = '/api/public/alt
     // layer (makeDefaultRequest — logging + error normalization) rather
     // than its built-in raw fetch. The widget only sees a Response.
     const serviceFetch: typeof fetch = async (input) => {
-      const url = typeof input === 'string' ? input : input.url;
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
       try {
         const challenge = await altchaChallengeService.fetchChallenge(url);
         return new Response(JSON.stringify(challenge), {
@@ -72,17 +72,30 @@ export default function AltchaWidget({ onVerify, challengeUrl = '/api/public/alt
       destroy();
       const next = document.createElement('altcha-widget');
       next.addEventListener('statechange', handler);
-      // altcha v3: `challenge` is the config prop (v2's `challengeurl`
-      // attribute is ignored — a missing challenge fetches the page URL).
-      // configure() is async; await it so connectedCallback can't run the
-      // challenge fetch with the default empty config.
-      try {
-        await (next as unknown as { configure: (c: Record<string, unknown>) => Promise<void> })
-          .configure({ challenge: challengeUrl, fetch: serviceFetch });
-      } catch { /* keep widget defaults */ }
-      if (cancelled || !containerRef.current) return;
+      // altcha v3 config, two paths (v2's `challengeurl` attribute is ignored
+      // — a missing challenge fetches the page URL as HTML):
+      // 1. `challenge` is a declared String prop — setting it pre-connect
+      //    lands in $$d → $$props.challenge → the mount-time user_effect
+      //    configures it.
+      // 2. `fetch` is NOT a prop — it only goes through configure(), which
+      //    is exposed on the component instance and is null until
+      //    connectedCallback mounts it (one microtask after append). So the
+      //    element must be in the DOM before configure can be called.
+      (next as unknown as { challenge: string }).challenge = challengeUrl;
       el = next;
       containerRef.current.appendChild(el);
+      // Poll rather than a single microtask — $$c mounts inside an async
+      // connectedCallback, so give it a few ticks. If configure never
+      // appears the widget degrades to its built-in fetch on the challenge
+      // URL, which still works (it just bypasses the service layer).
+      for (let i = 0; i < 5 && !cancelled; i++) {
+        const configure = (next as unknown as { configure?: (c: Record<string, unknown>) => void }).configure;
+        if (typeof configure === 'function') {
+          try { configure.call(next, { fetch: serviceFetch }); } catch { /* keep defaults */ }
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 25));
+      }
     };
 
     const handler = (ev: Event) => {
