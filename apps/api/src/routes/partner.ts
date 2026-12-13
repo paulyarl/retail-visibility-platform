@@ -25,6 +25,7 @@ import { getPartnerFeatureService } from '../services/partner/PartnerFeatureServ
 import { getPartnerAnalyticsService } from '../services/partner/PartnerAnalyticsService';
 import { getPartnerWebhookService, PARTNER_WEBHOOK_EVENTS } from '../services/partner/PartnerWebhookService';
 import { getPartnerProgramService } from '../services/partner/PartnerProgramService';
+import { getPartnerApiKeyService } from '../services/partner/PartnerApiKeyService';
 import { CLAIM_LEGAL_DOCUMENTS, legalAcceptanceSchema } from '../lib/legal-documents';
 import { audit } from '../audit';
 import { logger } from '../logger';
@@ -1068,6 +1069,80 @@ router.post('/co-marketing', authenticateToken, async (req: Request, res: Respon
   } catch (error) {
     logger.error('[Partner] submit co-marketing failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
     res.status(500).json({ success: false, error: 'Failed to submit co-marketing request' });
+  }
+});
+
+// --------------------
+// §9.1 Agency API v1 — key management for the machine surface at /api/v1/agency.
+// Keys mint here (session auth) and authenticate there (Bearer). Plaintext is
+// returned once at mint; the list shows prefix + status only.
+// --------------------
+
+/** POST /api-keys — mint a v1 credential. */
+router.post('/api-keys', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    if (!PartnerLinkService.canInvite(membership.role)) {
+      return res.status(403).json({ success: false, error: 'org_admin_required' });
+    }
+    const result = await getPartnerApiKeyService().mint({
+      organizationId: membership.org.id,
+      label: typeof req.body?.label === 'string' ? req.body.label : undefined,
+      createdBy: userId,
+    });
+    if (!result.ok) return res.status(429).json({ success: false, error: result.error });
+    await audit({
+      actor: userId,
+      actorType: 'user',
+      action: 'partner.api_key.minted',
+      payload: { orgId: membership.org.id, keyId: result.record!.id, label: result.record!.label },
+    });
+    res.status(201).json({ success: true, apiKey: result.key, record: result.record });
+  } catch (error) {
+    logger.error('[Partner] mint api key failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to mint API key' });
+  }
+});
+
+/** GET /api-keys — list credentials (hashes never exposed). */
+router.get('/api-keys', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    res.json({ success: true, keys: await getPartnerApiKeyService().list(membership.org.id) });
+  } catch (error) {
+    logger.error('[Partner] list api keys failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to load API keys' });
+  }
+});
+
+/** DELETE /api-keys/:keyId — revoke a credential. */
+router.delete('/api-keys/:keyId', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    if (!PartnerLinkService.canInvite(membership.role)) {
+      return res.status(403).json({ success: false, error: 'org_admin_required' });
+    }
+    const ok = await getPartnerApiKeyService().revoke(membership.org.id, req.params.keyId);
+    if (!ok) return res.status(404).json({ success: false, error: 'key_not_found' });
+    await audit({
+      actor: userId,
+      actorType: 'user',
+      action: 'partner.api_key.revoked',
+      payload: { orgId: membership.org.id, keyId: req.params.keyId },
+    });
+    res.json({ success: true });
+  } catch (error) {
+    logger.error('[Partner] revoke api key failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to revoke API key' });
   }
 });
 
