@@ -1,7 +1,7 @@
 # Agency Engagement & Partnership Specification
 ## From Pitch → Partner → White-Label Platform
 
-**Status:** v2.2 — Build-readiness patch (production-verified tier facts, provisioning contract, key-registration chain, billing isolation, route wiring)  
+**Status:** v2.3 — Decisions locked (D1–D9 in §2.1b); Phase 0 unblockers landed  
 **Date:** 2026-12-13  
 **Owners:** Product / Partnerships / Growth  
 **Scope:** Complete agency partnership lifecycle — initial outreach through white-label platform deployment
@@ -88,14 +88,27 @@ Look for these indicators when auditing or reviewing a prospect's social footpri
 
 **Tier Enforcement:** Agency tier stored in `organizations_list.metadata.agencyTier`. Partner portal features gated by `organization_options` module keys — `org_tab_co_marketing` (Growth+) and `org_tab_white_label` (Strategic) are **net-new keys**. Registration is a five-step chain, not two (§4.5); the fixture edit and the `tier_features_list` grant are steps 4–5, not the whole job. `OrgTabKey` today is `overview | locations | propagation | capabilities | team | commerce | billing`; `resolveOrgOptions` adds `overview`/`billing` implicitly when org is enabled, and **hardcodes the other five** — extending the union is necessary but not sufficient (the resolver branch must be added too).
 
-#### 2.1a Agency org provisioning contract (decisions this spec must fix)
+#### 2.1a Agency org provisioning contract — **DECIDED 2026-12-13**
 
-These four are unresolved today and each one silently breaks something if guessed:
+1. **Tier.** `subscription_tier = 'organization'` (active, `org_flexible`, `storefront_domains_custom_domain`), *not* `chain_*` (§2.1). `metadata.type='agency'` + `metadata.agencyTier` carry the program rung; the tier column carries only the capability bag.
+2. **Org subscription.** **Zero-rated.** `subscription_status = 'agency_comped'` (free string, no CHECK). Nothing in the platform bills `organizations_list` today — no Stripe subscription, no invoice job, no dunning — so the $399 is a capability label, not a charge. All platform revenue is per-client (§4.1). There is **no `manual_subscription_control` on `organizations_list`** (tenant-only column), so the comp is expressed through status + the §9.6 predicate, never a manual-override flag. Building org-level billing is explicitly **out of scope until >10 agencies**.
+3. **Trial wrappers.** Only `trial_chain_starter` exists. `trial_organization` is the wrapper for this bag; never set a `trial_chain_*` value.
+4. **Org ceilings.** Set `max_locations` / `max_total_skus` explicitly at provisioning and at every rung change (§2.1). Nothing derives them.
 
-1. **What `subscription_tier` an agency org holds.** Recommended: `organization` (active, `org_flexible`), *not* `chain_*` (see §2.1). `metadata.type='agency'` + `metadata.agencyTier` carry the program rung; the tier column carries only the capability bag.
-2. **Whether the agency org pays for that tier.** The org tier is **billing-coupled** — `get_franchised`'s own note is "org tier lives on `organizations_list` and is billing-coupled — a template never moves it." `organization` is $399/mo. **Recommended default (confirm with Partnerships):** agency orgs are zero-rated — `subscription_status` is a free string with no CHECK, so a distinct value (e.g. `'agency_comped'`) plus the §9.6 exclusion rule is enough; all platform revenue is per-client wholesale (§4.1). Note there is **no `manual_subscription_control` on `organizations_list`** (that column is tenant-only), so the comp has to be expressed through status + the billing helper, not through a manual-override flag. The alternative — a real $399/mo org fee plus wholesale — contradicts "Free to start" and must not ship unstated.
-3. **Trial wrappers.** Only `trial_chain_starter` exists. If any path sets `trial_<agency base>` it must resolve to a real row; `trial_organization` exists and is the correct wrapper for the `organization` bag.
-4. **Org ceilings.** Set `max_locations` / `max_total_skus` explicitly at provisioning and at every tier change (§2.1). Nothing derives them.
+#### 2.1b Program decision log (2026-12-13)
+
+| # | Decision | Ruling |
+|---|----------|--------|
+| D1 | Wholesale collection rail | `partner_wholesale_ledger` → generated invoice, **collected out-of-band** (manual/Stripe invoice). Org-level invoicing+dunning deferred until >10 agencies. |
+| D2 | Member-tenant billing isolation | Predicate = *(tenant is in an agency org)* **AND** *(`metadata.billingMode='agency_billed'`)*, **plus a per-tenant override** for platform-billed clients. Skips platform invoicing, dunning, tier-downgrade and the trial-expiry sweep. |
+| D3 | Pilot comp recording | **Zero-value ledger line** with `metadata.pilot=true` — auditable, never a missing row. |
+| D4 | Platform-billed in pilot | Allowed, but **locked off for the first client until one full manual payout cycle closes**; then enabled per client via the D2 override. |
+| D5 | Rung promotion | **Human writes**, health scorecard **recommends**. Thresholds stay soft (10 × $199 = $1,990 < the $2,000 Growth gate). Downgrade **cancels `org_tab_white_label`** and keeps `org_tab_certification`. |
+| D6 | Pilot merchant authorization | **Admin-assisted link + signed per-client authorization inside the agency agreement.** The §9.5.2 handshake is not a pilot blocker; it is a prerequisite to any self-serve mutating endpoint. |
+| D7 | White-label domain promise | `/partner/white-label` promises both storefront domains **and** `platform.agency.com`; the dashboard domain is **designed now, built after the first white-label LOI** — page copy must carry an availability line and sales may not commit a date. |
+| D8 | Build gating | Phase 2 (LMS, consent store, review queue, AI agents) is **gated on the pilot result**: 1 agency with ≥3 paying clients within 90 days. D7 is the one design-now carve-out. |
+| D9 | Agency data access | **DPA addendum signed before the first portal login.** Scope: read access to catalog, Google metrics and review data; **never** OAuth credentials. |
+
 
 
 ### 2.2 Certification Program
@@ -214,6 +227,8 @@ Agency White-Label Instance = organizations_list row (type: 'agency')
 | **SLA** | 99.9% uptime, <4hr critical response, <24hr standard |
 
 **Reconciling "a client is never both" (§2.1) with the 30% upsell share:** white-label base packages are **agency-billed** — the partner buys at $49 flat and sets retail, so the base is margin-only. BSaaS add-ons and multi-location upgrades stay **platform-billed** even for white-label clients, so the 30% is rev-share on a line the partner does *not* already margin. The invariant is per **line item**, not per client: no single charge is both margin and rev-share. Write that into the partner agreement (§8.1 §6) — "never both" at the client level would make the white-label upsell share impossible.
+
+**Dashboard-domain sequencing (D7):** the `platform.agency.com` promise is **designed now, built after the first white-label LOI.** The design slice must cover host-based theming, per-org brand resolution, Auth0 org/connection + callback/cookie domains, and email sender configuration — the four things that make it "more than a CNAME" (§3.1). Until it ships, `/partner/white-label` carries an availability line and sales may not commit a date.
 
 ### 3.4 White-Label Eligibility Gate
 Agency must demonstrate:
@@ -523,7 +538,9 @@ The platform's **direct Google Business Profile API integration** is a core diff
 - **Currency:** USD (multi-currency roadmap)
 - **Tax:** Agency provides W-9/W-8BEN; platform issues 1099
 
-**Ledger accrual must be specified, not assumed.** "Served from the ledger" presumes something *writes* it. Before Phase 2 billing goes live, define: the accrual trigger (monthly job, or on invoice generation), **proration** for mid-period link/unlink/tier change, cancellation handling, the pilot's $0-wholesale rule (§1.3 — a zero-`wholesale_cents` line, not a missing line, so the pilot is auditable), and the reconciliation source for platform-billed clients (merchant payment clearing is the existing Stripe/subscription path — name which table is authoritative). `partner_wholesale_ledger` also overlaps `subscription_invoices` (per-tenant, `tier` + `amount_cents`) and `platform_fee_invoices`: **decide reuse vs. new** and write the answer here — two ledgers modeling money owed by the same org is a reconciliation hazard.
+**Ledger accrual must be specified, not assumed.** "Served from the ledger" presumes something *writes* it. Before Phase 2 billing goes live, define: the accrual trigger (monthly job, or on invoice generation), **proration** for mid-period link/unlink/tier change, cancellation handling, the pilot's $0-wholesale rule (§1.3 — a zero-`wholesale_cents` line with `metadata.pilot=true`, never a missing line, so the pilot is auditable — **D3**), and the reconciliation source for platform-billed clients (merchant payment clearing is the existing Stripe/subscription path — name which table is authoritative). `partner_wholesale_ledger` also overlaps `subscription_invoices` (per-tenant, `tier` + `amount_cents`) and `platform_fee_invoices`: **decide reuse vs. new** and write the answer here — two ledgers modeling money owed by the same org is a reconciliation hazard.
+
+**Collection (decided — D1):** the ledger produces an invoice; collection is **out-of-band** (manual/Stripe invoice) for the pilot. No org-level Stripe subscription, no dunning. Revisit at >10 agencies. Rev-share payouts stay manual for the first cycle too (**D4**) — that cycle is what proves the accrual before any merchant card is charged.
 
 ### 9.4 Net-New Data Model (Required)
 
@@ -575,7 +592,7 @@ Partner Portal → "Add Client"
 - `POST /api/organizations/:id/tenants` — `requirePlatformAdmin` (works on any tenant; this is the pilot's admin-assisted path).
 - `POST /api/organizations/:id/tenants/self` — `requireOrgAdmin` **and** the caller must be OWNER/ADMIN of the tenant being added. An agency cannot use it for a client it does not already administer, which is exactly the consent property we want — do not relax it to "make the pilot easier".
 
-Neither path writes consent, `metadata.billingMode`, or a ledger row. Treat the §9.5.2 handshake as a **prerequisite** to Phase 2 mutating endpoints, not a Phase-3 nicety.
+Neither path writes consent, `metadata.billingMode`, or a ledger row. **Pilot ruling (D6):** admin-assisted linking is the pilot path, conditional on a signed per-client authorization inside the agency agreement — the platform is the one taking the action, so the paper is what satisfies §8.2/§9.5.2. The handshake below remains a **prerequisite to any self-serve mutating endpoint** (Phase 2), not to the pilot.
 
 #### 9.5.2 Consent handshake
 
@@ -637,9 +654,9 @@ platform-billed → unchanged platform billing; rev-share accrues to
                  partner_revshare_ledger.
 ```
 
-The predicate is `tenant.organization_id ∈ orgs with metadata.type='agency'` **and** `tenant.metadata.billingMode='agency_billed'`. Implement it as a single `isPlatformBilled(tenant)` helper consulted by the invoice generator, the trial-expiry job, and the dunning path — a per-feature check will drift.
+The predicate is *(tenant is in an org with `metadata.type='agency'`)* **AND** *(`tenant.metadata.billingMode='agency_billed'`)*, **plus a per-tenant override** for platform-billed clients in the same org (D2). Implement it as a single `isPlatformBilled(tenant)` helper consulted by the invoice generator, the trial-expiry job, and the dunning path — a per-feature check will drift. **Platform-billed is locked off for the first pilot client until one full manual payout cycle closes (D4)**, then enabled per client through the same override.
 
-**Do not invent a new `subscription_status` for member tenants.** Live values are `active | expired | cancelled | canceled`, and 35 call sites gate on `subscription_status === 'active'` — a `'managed'` status would silently strip entitlements. Leave the member tenant in its natural status (`'trial'` during a pilot, `'active'` once the agency's billing starts) and make the trial-expiry sweep **skip any row matched by `isPlatformBilled`**; `billingMode` stays the only billing discriminator. Backfill is trivial — production has **3 organizations, none typed** and zero agency-linked tenants today.
+**Do not invent a new `subscription_status` for member tenants.** Live values are `active | expired | cancelled | canceled`, and 35 call sites gate on `subscription_status === 'active'` — a `'managed'` status would silently strip entitlements. Leave the member tenant in its natural status (`'trial'` during a pilot, `'active'` once the agency's billing starts) and make the trial-expiry sweep **skip any row matched by `isPlatformBilled`**; `billingMode` stays the only billing discriminator. The **org** row is different: it carries `subscription_status='agency_comped'` (§2.1a) because nothing reads that column for entitlements. Backfill is trivial — production has **3 organizations, none typed** and zero agency-linked tenants today.
 
 ---
 
@@ -685,12 +702,17 @@ The predicate is `tenant.organization_id ∈ orgs with metadata.type='agency'` *
 ## Implementation Roadmap
 
 ### Phase 0: Unblockers (must land before Phase 1 code)
-- [ ] Resolve §2.1a decisions (agency `subscription_tier`, org-subscription billing, trial wrapper, ceilings)
-- [ ] §4.5 key registration for `org_tab_co_marketing` / `org_tab_white_label` / `org_tab_certification` (migration 405)
-- [ ] `tfp_source_check` widen for `agency_grant` (migration 406)
-- [ ] `get_agency` org-scope template + manifest pin + registry publication (with `PKG_TO_PUBLIC` in both maps)
-- [ ] §9.6 billing-isolation predicate (`isPlatformBilled`) wired into invoicing, dunning and the trial-expiry sweep
-- [ ] `/partner` surface class + `/partner/app` auth gate + portal shell placement (§7, route wiring)
+- [x] Resolve §2.1a decisions — locked 2026-12-13 as D1–D9 (§2.1b)
+- [x] §4.5 key registration for `org_tab_co_marketing` / `org_tab_white_label` / `org_tab_certification` (migration 405 — applied local/stg/prd)
+- [x] `tfp_source_check` widen for `agency_grant` (migration 406 — applied local/stg/prd)
+- [x] `get_agency` org-scope template + manifest pin (draft `PENDING`; registry publication awaits approve)
+- [ ] §9.6 billing-isolation predicate (`isPlatformBilled`) wired into invoicing, dunning and the trial-expiry sweep — **next slice (D2/D4)**
+- [x] `/partner` surface class (`tenant-scope`) + `/partner/app` auth gate (portal shell still open)
+
+### Phase 0.5: Pre-pilot money correctness (D1/D3/D4)
+- [ ] `partner_wholesale_ledger` + monthly accrual + invoice render (manual collection)
+- [ ] `partner_revshare_ledger` + first manual payout cycle (unlocks platform-billed per client)
+- [ ] White-label dashboard-domain **design** (D7 — no code until first LOI)
 
 ### Phase 1: Foundation (Months 1-2)
 - [ ] Finalize Agency Agreement & DPA
@@ -1040,7 +1062,7 @@ apps/api/src/services/__tests__/package-templates.smoke.test.ts (second PKG_TO_P
 
 **Public/portal copy boundary:** because the surface table cannot split the segment, the public pages must not depend on being served under tenant DNS. Emit all `/partner` links platform-absolute (the class origin is already `platform`), and remember the root is `tenant-scope`, so `/partner` 404s under tenant DNS by design.
 
-**Template validation plumbing:** adding `get_agency` requires a row in **both** `PKG_TO_PUBLIC` maps — `TemplateValidationService.ts` (S9) and `package-templates.smoke.test.ts`. Missing the first degrades S9 to a *warning* ("no public-pricing row — matrix alignment unchecked"), so the gap is silent.
+**Template validation plumbing:** `get_agency` is authored as a draft (`shared/package-templates/get_agency/v1.json`, manifest pin `PENDING`). The `PKG_TO_PUBLIC` rows in **both** maps (`TemplateValidationService.ts` S9 and `package-templates.smoke.test.ts`) are added **when `partner_certified` becomes a `PUBLIC_PACKAGES` key** — not before. Until then S9 skips cleanly (no public row → slot/matrix checks return early), which is the intended state, not a silent failure. Do not add `partner_certified` to `PUBLIC_PACKAGES` early: `PackageSelector`, `CapabilityMatrixModal` and `ContactPageClient` render that array wholesale, so an agency card would leak onto `/features` and the merchant pricing matrix.
 
 
 **Hallmark compliance (required for all new pages):**
@@ -2476,6 +2498,7 @@ This spec consolidates and operationalizes strategies from:
 | v1.0 | 2026-12-13 | Product/Partnerships | Initial consolidated specification |
 | v2.1 | 2026-12-13 | Implementation-readiness patch | Corrected fabricated reuse claims: `org_propagation_*` are content toggles (§4.2 rewritten around per-member `tenant_feature_purchases`); real feature-key names; `OrgTabKey` net-new keys flagged. Reconciled economics: wholesale derived from `TIER_PRICING`/`ADDON_PRICING` (~40% off list), two billing modes defined (§2.1), price-transparency rule, reachable tier thresholds. Scoped "zero schema changes" to the serving path + added §9.4 net-new data model. Added §9.5 client-linking + consent-of-record (migration 404 `claim_activity`/`legal_acceptance` hook) and `partner_certified` org-creation signup. Resolved `/partner` vs `/partner/app` route split; fixed displaced blocks (capability resolution, analytics events). Marked all proof/metrics copy ILLUSTRATIVE pending real partners; added Hallmark compliance requirements. Fixed funnel→KPI, curriculum hours, duplicate §4.3, sequence delivery engine + CAN-SPAM. |
 | v2.2 | 2026-12-13 | Build-readiness patch (code + prd verified) | **§2.1 rewritten against production:** chain tiers are $499/$599.99/$999.99 with 2k/5k/7k SKUs and 5/8/10 locations, `chain_enterprise` is `is_active=false`, and their org keys are non-monotonic — agency orgs provision on `organization` ($399, `org_flexible`), not `chain_*`; ceilings are columns, not tier output. Added **§2.1a** provisioning contract (tier, billing coupling, trial wrapper, ceilings). Added **§4.5** five-step key-registration chain (`features_list` → `capability_features_list` → `tier_features_list` → fixture → resolver; silent `not_applicable` trap). Added **§9.6** billing isolation (member tenants must leave platform invoicing; `billingMode` has zero readers today). Added **§9.5.0** consent store (seed `claim_activity` is a mirror, not the store — tenants without seeds have no host) and the Path-A org-scope guard trap (§9.5.3). Added route/middleware/shell wiring under **§7** (`SURFACE_ROOTS`, `proxy.ts`, `(platform)` layout, both `PKG_TO_PUBLIC` maps). Resolved white-label margin-vs-rev-share per *line item*; retired the unenforceable "platform never undercuts agency retail" promise; corrected threshold arithmetic ($199×25=$4,975). Fixed `voided`→`cancelled`, `OrgTabKey` parenthetical, `/settings/organization/locations` path, `AddonsStrip` naming, real `sloplint` invocation, migration numbering (405–408), and the `tenant_template_applications.source` gap. Agency prospects modeled as `source_kind='agency_outreach'`, not a 14-char archetype in a VARCHAR(10) column. Added Phase 0 unblockers to the roadmap. |
+| v2.3 | 2026-12-13 | Decision lock (D1–D9) | Recorded the program rulings in §2.1b and folded them into the affected sections: **D1** wholesale = ledger → invoice, collected out-of-band (org invoicing deferred to >10 agencies); **D2** isolation predicate = agency org AND `billingMode` AND per-tenant override; **D3** pilot comp = zero ledger line + `metadata.pilot`; **D4** platform-billed allowed but unlocked only after the first manual payout cycle; **D5** rung promotion human-written with scorecard recommendation, downgrade cancels `org_tab_white_label`; **D6** pilot linking admin-assisted + signed per-client authorization, handshake deferred to self-serve endpoints; **D7** white-label dashboard domain designed now, built after first LOI (availability line on the page); **D8** Phase 2 gated on pilot result (1 agency, ≥3 paying clients, 90 days); **D9** DPA before first portal login, read-only catalog/metrics/reviews, never OAuth credentials. §2.1a marked decided (`organization` + `agency_comped`, `trial_organization`, explicit ceilings); roadmap gained Phase 0.5 (pre-pilot money correctness) and Phase 0 items marked landed. |
 
 ---
 
