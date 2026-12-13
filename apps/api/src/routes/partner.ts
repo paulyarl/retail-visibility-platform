@@ -21,6 +21,7 @@ import { requireOrgMember, requireTenantAdmin } from '../middleware/permissions'
 import { getPartnerLedgerService } from '../services/partner/PartnerLedgerService';
 import { getPartnerConsentService } from '../services/partner/PartnerConsentService';
 import { getPartnerLinkService, PartnerLinkService } from '../services/partner/PartnerLinkService';
+import { getPartnerFeatureService } from '../services/partner/PartnerFeatureService';
 import { CLAIM_LEGAL_DOCUMENTS, legalAcceptanceSchema } from '../lib/legal-documents';
 import { audit } from '../audit';
 import { logger } from '../logger';
@@ -35,6 +36,19 @@ const createMerchantSchema = z.object({
   scope: z.array(z.enum(['claim', 'pos', 'billing', 'gbp'])).min(1).max(4),
   packageKey: z.string().min(1).max(64).optional(),
   retailPriceCents: z.number().int().min(0).optional(),
+});
+
+const setFeaturesSchema = z.object({
+  grants: z.array(z.string().min(1).max(120)).max(200).optional(),
+  revocations: z.array(z.string().min(1).max(120)).max(200).optional(),
+  reason: z.string().max(500).optional(),
+});
+
+const patchMerchantSchema = z.object({
+  retailPriceCents: z.number().int().min(0).nullable().optional(),
+  packageKey: z.string().min(1).max(64).nullable().optional(),
+}).refine((b) => b.retailPriceCents !== undefined || b.packageKey !== undefined, {
+  message: 'nothing_to_update',
 });
 
 function orgMetadata(meta: unknown): Record<string, any> {
@@ -191,6 +205,138 @@ router.get('/:orgId/clients/:tenantId/features', authenticateToken, requireOrgMe
   } catch (error) {
     logger.error('[Partner] client features failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
     res.status(500).json({ success: false, error: 'Failed to load client features' });
+  }
+});
+
+/** GET /merchants — §9.1 roster: linked tenants + active consent scopes. */
+router.get('/merchants', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+
+    const tenants = await prisma.tenants.findMany({
+      where: { organization_id: membership.org.id },
+      select: { id: true, name: true, slug: true, metadata: true, subscription_status: true, subscription_tier: true, trial_ends_at: true, is_demo: true },
+      orderBy: { created_at: 'asc' },
+    });
+    const authorizations = await prisma.$queryRaw<{ tenant_id: string; scope: string[] }[]>`
+      SELECT tenant_id, scope FROM agency_client_authorizations
+      WHERE organization_id = ${membership.org.id} AND revoked_at IS NULL
+    `;
+    const scopeByTenant = new Map(authorizations.map((a) => [a.tenant_id, a.scope]));
+    res.json({ success: true, merchants: tenants.map((t) => ({ ...t, consentScopes: scopeByTenant.get(t.id) ?? [] })) });
+  } catch (error) {
+    logger.error('[Partner] merchants list failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to load merchants' });
+  }
+});
+
+/**
+ * PATCH /merchants/:tenantId — §9.1 member-tenant writes. v1 surface:
+ * retailPriceCents + packageKey metadata (the wholesale ledger reads these).
+ * Consent-gated on the 'billing' scope — these fields move money.
+ */
+router.patch('/merchants/:tenantId', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    if (!PartnerLinkService.canInvite(membership.role)) {
+      return res.status(403).json({ success: false, error: 'org_admin_required' });
+    }
+
+    const parsed = patchMerchantSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, error: 'invalid_request', details: parsed.error.flatten() });
+    }
+
+    const tenant = await prisma.tenants.findFirst({
+      where: { id: req.params.tenantId, organization_id: membership.org.id },
+      select: { id: true },
+    });
+    if (!tenant) return res.status(404).json({ success: false, error: 'client_not_in_org' });
+
+    const consented = await getPartnerConsentService().hasScope(membership.org.id, tenant.id, 'billing');
+    if (!consented) {
+      return res.status(403).json({ success: false, error: 'consent_scope_missing', scope: 'billing' });
+    }
+
+    const patch: Record<string, any> = {};
+    if (parsed.data.retailPriceCents !== undefined) patch.retailPriceCents = parsed.data.retailPriceCents;
+    if (parsed.data.packageKey !== undefined) patch.packageKey = parsed.data.packageKey;
+
+    await prisma.$executeRaw`
+      UPDATE tenants
+      SET metadata = COALESCE(metadata, '{}'::jsonb) || ${JSON.stringify(patch)}::jsonb,
+          updated_at = now()
+      WHERE id = ${tenant.id}
+    `;
+
+    await audit({
+      actor: userId,
+      actorType: 'user',
+      action: 'partner.merchant.patched',
+      payload: { orgId: membership.org.id, tenantId: tenant.id, patch },
+    });
+    res.json({ success: true });
+  } catch (error) {
+    logger.error('[Partner] merchant patch failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to update merchant' });
+  }
+});
+
+/**
+ * POST /:orgId/clients/:tenantId/features — §4.2 per-client feature grants.
+ * Writes tenant_feature_purchases (source='agency_grant') on the member
+ * tenant; revocations set status='cancelled'; re-grants reactivate the row.
+ * Consent-gated on 'billing' — grants move the wholesale ledger.
+ */
+router.post('/:orgId/clients/:tenantId/features', authenticateToken, requireOrgMember, async (req: Request, res: Response) => {
+  try {
+    if (!(await requireAgencyOrg(req, res))) return;
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+
+    const parsed = setFeaturesSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, error: 'invalid_request', details: parsed.error.flatten() });
+    }
+    if (!parsed.data.grants?.length && !parsed.data.revocations?.length) {
+      return res.status(400).json({ success: false, error: 'nothing_to_update' });
+    }
+
+    const tenant = await prisma.tenants.findFirst({
+      where: { id: req.params.tenantId, organization_id: req.params.orgId },
+      select: { id: true },
+    });
+    if (!tenant) return res.status(404).json({ success: false, error: 'client_not_in_org' });
+
+    const consented = await getPartnerConsentService().hasScope(req.params.orgId, tenant.id, 'billing');
+    if (!consented) {
+      return res.status(403).json({ success: false, error: 'consent_scope_missing', scope: 'billing' });
+    }
+
+    const result = await getPartnerFeatureService().setFeatures({
+      organizationId: req.params.orgId,
+      tenantId: tenant.id,
+      grants: parsed.data.grants,
+      revocations: parsed.data.revocations,
+      grantedBy: userId,
+      reason: parsed.data.reason,
+    });
+
+    await audit({
+      actor: userId,
+      actorType: 'user',
+      action: 'partner.client_features.set',
+      payload: { orgId: req.params.orgId, tenantId: tenant.id, ...result },
+    });
+    res.json({ success: true, ...result });
+  } catch (error) {
+    logger.error('[Partner] set client features failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to update features' });
   }
 });
 

@@ -1,11 +1,29 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { usePartnerPortal } from './PartnerPortalShell';
 import AccessDenied from '@/components/AccessDenied';
 import { clientLogger } from '@/lib/client-logger';
+
+/** §4.2 agency grant menu — label → tenant_feature_purchases keys. */
+const GRANTABLE_FEATURES: Array<{ label: string; keys: string[] }> = [
+  { label: 'POS Sync (Clover)', keys: ['integration_clover'] },
+  { label: 'POS Sync (Square)', keys: ['integration_square'] },
+  { label: 'Google Merchant Center', keys: ['integration_gmc_sync'] },
+  { label: 'Google Business Profile', keys: ['integration_gbp'] },
+  { label: 'Storefront (PWA)', keys: ['storefront_enabled'] },
+  { label: 'Storefront Layout: Editorial', keys: ['storefront_layouts_editorial'] },
+  { label: 'Storefront Layout: Immersive', keys: ['storefront_layouts_immersive'] },
+  { label: 'Deposit Checkout', keys: ['commerce_deposit_only'] },
+  { label: 'Full Payment', keys: ['commerce_full_payment'] },
+  { label: 'BOPIS / Curbside', keys: ['fulfillment_pickup', 'fulfillment_delivery'] },
+  { label: 'Automated Review Management', keys: ['gbp_ai_response'] },
+  { label: 'GBP Posts Scheduler', keys: ['gbp_posts_scheduler'] },
+  { label: 'GBP Media Management', keys: ['gbp_media_upload'] },
+  { label: 'Social Cross-Posting', keys: ['social_posting_enabled'] },
+];
 
 interface FeatureGrant {
   feature_key: string;
@@ -41,42 +59,115 @@ function fmtDate(iso?: string | null) {
 export default function PartnerClientFeaturesClient() {
   const params = useParams();
   const clientId = params.id as string;
-  const { organization } = usePartnerPortal();
+  const { organization, tenants } = usePartnerPortal();
 
   const [tenant, setTenant] = useState<ClientTenant | null>(null);
   const [grants, setGrants] = useState<FeatureGrant[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [reason, setReason] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
+
+  const consentScopes: string[] = useMemo(
+    () => tenants.find((t) => t.id === clientId)?.consentScopes ?? [],
+    [tenants, clientId],
+  );
+  const canManage = consentScopes.includes('billing');
+
+  const activeKeys = useMemo(() => {
+    const s = new Set<string>();
+    for (const g of grants) if (g.status === 'active') s.add(g.feature_key);
+    return s;
+  }, [grants]);
+
+  const load = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/partner/${organization.id}/clients/${clientId}/features`, {
+        credentials: 'include',
+        headers: { Accept: 'application/json' },
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 404) setNotFound(true);
+        else setError(body?.error || `Request failed (${res.status})`);
+        return;
+      }
+      setTenant(body.tenant);
+      setGrants(body.grants || []);
+    } catch (err) {
+      clientLogger.error('[PartnerPortal] client features failed', { detail: err });
+      setError('Failed to load client features');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const res = await fetch(`/api/partner/${organization.id}/clients/${clientId}/features`, {
-          credentials: 'include',
-          headers: { Accept: 'application/json' },
-        });
-        const body = await res.json().catch(() => ({}));
-        if (cancelled) return;
-        if (!res.ok) {
-          if (res.status === 404) setNotFound(true);
-          else setError(body?.error || `Request failed (${res.status})`);
-          return;
-        }
-        setTenant(body.tenant);
-        setGrants(body.grants || []);
-      } catch (err) {
-        clientLogger.error('[PartnerPortal] client features failed', { detail: err });
-        if (!cancelled) setError('Failed to load client features');
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
+    (async () => { if (!cancelled) await load(); })();
     return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [organization.id, clientId]);
+
+  useEffect(() => {
+    // Seed the checkbox grid from live grants whenever they reload.
+    setSelected(new Set([...activeKeys]));
+  }, [activeKeys]);
+
+  const dirty = useMemo(() => {
+    for (const k of selected) if (!activeKeys.has(k)) return true;
+    for (const k of activeKeys) if (!selected.has(k)) return true;
+    return false;
+  }, [selected, activeKeys]);
+
+  const toggleFeature = (keys: string[], on: boolean) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      for (const k of keys) {
+        if (on) next.add(k); else next.delete(k);
+      }
+      return next;
+    });
+  };
+
+  const save = async () => {
+    setSaving(true);
+    setSaveError(null);
+    setSaveNotice(null);
+    try {
+      const toGrant = [...selected].filter((k) => !activeKeys.has(k));
+      const toRevoke = [...activeKeys].filter((k) => !selected.has(k));
+      const res = await fetch(`/api/partner/${organization.id}/clients/${clientId}/features`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ grants: toGrant, revocations: toRevoke, reason: reason.trim() || undefined }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setSaveNotice(
+          `${body.granted?.length ?? 0} granted, ${body.reactivated?.length ?? 0} reactivated, ${body.revoked?.length ?? 0} revoked.`,
+        );
+        setReason('');
+        await load();
+      } else if (body?.error === 'consent_scope_missing') {
+        setSaveError('The merchant has not authorized billing management for this client. Request it via a client invite.');
+      } else {
+        setSaveError(body?.error || `Request failed (${res.status})`);
+      }
+    } catch (err) {
+      clientLogger.error('[PartnerPortal] save features failed', { detail: err });
+      setSaveError('Failed to save feature changes');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -105,6 +196,64 @@ export default function PartnerClientFeaturesClient() {
           {statusBadge(tenant?.subscription_status)}
           {meta.billingMode && <span className="text-xs text-gray-400">{String(meta.billingMode).replace('_', ' ')}</span>}
           {meta.pilot === true && <span className="text-xs text-purple-600 dark:text-purple-400">Pilot</span>}
+        </div>
+      </div>
+
+      <div className="vs-org-panel p-0">
+        <div className="vs-org-panel__head px-5">
+          <span className="vs-org-panel__title">Manage features</span>
+          {!canManage && (
+            <span className="text-xs text-amber-600 ml-auto">Merchant has not authorized billing management</span>
+          )}
+        </div>
+        <div className="px-5 py-4 space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            {GRANTABLE_FEATURES.map((f) => {
+              const checked = f.keys.every((k) => selected.has(k));
+              return (
+                <label key={f.label} className={`inline-flex items-center gap-2 px-3 py-2 text-sm rounded border ${
+                  checked
+                    ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-200'
+                    : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300'
+                } ${canManage ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'}`}>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={!canManage}
+                    onChange={() => toggleFeature(f.keys, !checked)}
+                    className="h-4 w-4 rounded border-gray-300"
+                  />
+                  {f.label}
+                </label>
+              );
+            })}
+          </div>
+          <div className="flex items-center gap-3">
+            <input
+              type="text"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              disabled={!canManage}
+              placeholder="Reason (optional)"
+              aria-label="Reason for feature change"
+              className="h-9 flex-1 max-w-sm px-3 text-sm rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            />
+            <button
+              type="button"
+              onClick={save}
+              disabled={!canManage || !dirty || saving}
+              className="h-9 px-4 text-sm rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+            >
+              {saving ? 'Saving…' : 'Save changes'}
+            </button>
+          </div>
+          {saveError && <p className="text-sm text-red-600">{saveError}</p>}
+          {saveNotice && <p className="text-sm text-emerald-600">{saveNotice}</p>}
+          {!canManage && (
+            <p className="text-xs text-gray-400">
+              Feature changes need the billing consent scope — invite the client from the Clients page with billing checked.
+            </p>
+          )}
         </div>
       </div>
 
