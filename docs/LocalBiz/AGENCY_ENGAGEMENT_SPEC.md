@@ -706,10 +706,10 @@ The predicate is *(tenant is in an org with `metadata.type='agency'`)* **AND** *
 - [x] Resolve §2.1a decisions — locked 2026-12-13 as D1–D9 (§2.1b)
 - [x] §4.5 key registration for `org_tab_co_marketing` / `org_tab_white_label` / `org_tab_certification` (migration 405 — applied local/stg/prd)
 - [x] `tfp_source_check` widen for `agency_grant` (migration 406 — applied local/stg/prd)
-- [x] `get_agency` org-scope template + manifest pin (draft `PENDING`; registry publication awaits approve)
+- [x] `get_agency` org-scope template + manifest pin + registry publication — promoted 2026-12-15 (`sha256:6573c517…`), witness rows published on local/stg/prd; `resolveCurrent` serves approved v1 (module_config picks: 17 org_* keys + `storefront_domains_flexible`)
 - [x] §9.6 billing-isolation predicate — `services/subscription/AgencyBillingIsolation.ts` (`isPlatformBilled` + `filterPlatformBilled`, fail-open) wired into `TrialManagementService` (trial-end charge, downgrade, all three sweep lists), `SubscriptionBillingService.chargePaymentMethod`, and the subscription-initiation routes (`/subscribe`, `/paypal/create-order`, `/paypal/create-billing-agreement` → 409). Manual invoices (`ManualBillingService`) deliberately unguarded — admin-intentional. Unit coverage: `agency-billing-isolation.test.ts` (13 cases)
 - [x] `/partner` surface class (`tenant-scope`) + `/partner/app` auth gate (portal shell still open)
-- [x] §9.5.3 partner signup — `partner_certified` `PublicPackageKey` (`audience:'partner'` + `MERCHANT_PACKAGES` filter on PackageSelector / CapabilityMatrixModal / contact picker), `POST /api/auth/onboarding/partner` → `PartnerProvisioningService` (org `organization`/`agency_comped` + Certified ceilings + `trial_organization` hero + `get_agency` apply + `partner_referrals`, migration 408), Path-A `org_scope_package` 409 guard, `PKG_TO_PUBLIC` wired in both maps. Coverage: `partner-provisioning.test.ts` (10 cases). *Not shipped:* `PartnerContextService` (Phase-2 agent infra).
+- [x] §9.5.3 partner signup — `partner_certified` `PublicPackageKey` (`audience:'partner'` + `MERCHANT_PACKAGES` filter on PackageSelector / CapabilityMatrixModal / contact picker), `POST /api/auth/onboarding/partner` → `PartnerProvisioningService` (org `organization`/`agency_comped` + Certified ceilings + `trial_organization` hero + `get_agency` apply + `partner_referrals`, migration 408), Path-A `org_scope_package` 409 guard, `PKG_TO_PUBLIC` wired in both maps. Coverage: `partner-provisioning.test.ts` (10 cases). `PartnerContextService.resolve(orgId)` shipped as the §AI-3.1 context-injection seam (identity, roster, consent coverage, pending invites; Phase-2 fields resolve null, never invented).
 
 ### Phase 0.5: Pre-pilot money correctness (D1/D3/D4)
 - [x] `partner_wholesale_ledger` + monthly accrual + invoice render (manual collection) — migration 407; `PartnerLedgerService` + `partner-ledger-accrual` job (1st @ 00:10 UTC); render/mark endpoints at `POST|GET /api/admin/partner-billing/orgs/:orgId/invoice|payout/:period` (D1 render, D3 zero-value `metadata.pilot` lines, mid-period proration, accrued-only rewrite via `ON CONFLICT ... WHERE status='accrued'`)
@@ -2453,7 +2453,7 @@ QUALITY GATES (auto-check):
 
 ### B.1 Pre-Signature
 - [ ] Agency profile completed (size, verticals, tech stack, current tools)
-- [ ] Merchant authorization process documented (§9.5 consent handshake — scopes, claim_activity proof)
+- [ ] Merchant authorization process documented (mechanism shipped: §9.5.0 store + §9.5.2 invite/OTP handshake at `/partner/consent/:token` — ops copy still needed)
 - [ ] Data processing addendum reviewed
 - [ ] Insurance certificates collected (E&O, Cyber)
 - [ ] Reference calls (2 merchants, 1 partner if applicable)

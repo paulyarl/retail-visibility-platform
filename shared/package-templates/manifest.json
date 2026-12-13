@@ -5,7 +5,7 @@
     "get_agency": {
       "current": 1,
       "versions": {
-        "1": "PENDING"
+        "1": "sha256:6573c517065e65a5e762eb6da7fa83baf3416463769eacddebe1dc667613779f"
       }
     },
     "get_found": {
@@ -29,13 +29,13 @@
         "services": {
           "current": 1,
           "versions": {
-            "1": "PENDING"
+            "1": "sha256:e97dab3c206029c2a029829aff5f3f998176204895b86750763999a62e893182"
           }
         },
         "restaurant": {
           "current": 1,
           "versions": {
-            "1": "PENDING"
+            "1": "sha256:1b1dd5ac2cd0791785e4c9385d86e9233f82e9ce4afe368991002ee49d3ea098"
           }
         }
       }
@@ -61,7 +61,7 @@
     "get_franchised": {
       "current": 1,
       "versions": {
-        "1": "PENDING"
+        "1": "sha256:ef5416a2758f756bf7f63f855f53aa2e2d86ef2b5b37c4d91f2920689fdb32db"
       }
     }
   }

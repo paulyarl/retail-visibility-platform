@@ -2,10 +2,10 @@
   "meta": {
     "package_key": "get_agency",
     "version": 1,
-    "status": "draft",
-    "approved_at": null,
-    "approved_by": null,
-    "sha256": null,
+    "status": "approved",
+    "approved_at": "2026-12-13T21:57:58.657Z",
+    "approved_by": "pauly",
+    "sha256": "sha256:6573c517065e65a5e762eb6da7fa83baf3416463769eacddebe1dc667613779f",
     "scope": "organization",
     "notes": "v1 draft — Get Agency (partner-portal package, AGENCY_ENGAGEMENT_SPEC v2.2 §9.5.3). Organization-scoped: applies to the agency org's HERO tenant (metadata.isHeroLocation), blind to member tenants. Org capability resolution reads the org tier bag + the hero tenant's org_* purchases (organization-capabilities.ts), so these tfp grants light up /partner/app. tier_key null: the org tier lives on organizations_list and is billing-coupled — a template never moves it (same rule as get_established / get_franchised). Content = the full organization_options envelope (all merchant tabs, panels, propagation types) plus org_bot_management and org_branding_control, so the portal works regardless of which rung the agency holds — fill-in semantics keep it accretive. DELIBERATELY EXCLUDES org_tab_co_marketing and org_tab_white_label: those are program-rung gates (Growth+ / Strategic), written per-org on rung change; granting them here would hand white-label to every Certified partner. org_tab_certification IS granted — every rung needs the LMS tab. storefront_domains_flexible is granted here because no tier carries it (production: professional/enterprise only, never chain_*); white-label branding domains depend on it. NO settings (org-keyed tables are outside the tenant_*_settings whitelist by design) and NO sample catalog (samples are per-location; this package is org-scope). Prerequisites (enforced at apply): tenant is an org member AND the org flags a hero location — no hero, no apply. Not yet in PKG_TO_PUBLIC: partner_certified is not a PUBLIC_PACKAGES key until the partner marketing/signup surface lands, so S9 matrix alignment is intentionally skipped (see spec §7 route wiring)."
   },
