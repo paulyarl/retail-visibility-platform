@@ -5105,6 +5105,7 @@ model organizations_list {
   partner_wholesale_ledger partner_wholesale_ledger[]
   partner_referrals        partner_referrals[]
   agency_client_authorizations agency_client_authorizations[]
+  agency_client_invitations    agency_client_invitations[]
 }
 
 model outreach_feedback_list {
@@ -5284,6 +5285,33 @@ model agency_client_authorizations {
 
   @@index([tenant_id], map: "aca_tenant_idx")
   @@index([organization_id, revoked_at], map: "aca_org_idx")
+}
+
+model agency_client_invitations {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id     String
+  tenant_id           String    @db.VarChar(255)
+  merchant_email      String    @db.VarChar(255)
+  scope               String[]
+  package_key         String?   @db.VarChar(64)
+  retail_price_cents  Int?
+  token_hash          String
+  status              String    @default("pending") @db.VarChar(16)
+  invited_by          String?   @db.VarChar(255)
+  invited_at          DateTime  @default(now()) @db.Timestamptz(6)
+  expires_at          DateTime  @db.Timestamptz(6)
+  resolved_at         DateTime? @db.Timestamptz(6)
+  otp_hash            String?
+  otp_expires_at      DateTime? @db.Timestamptz(6)
+  otp_attempts        Int       @default(0)
+  created_at          DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime  @default(now()) @db.Timestamptz(6)
+  organizations_list  organizations_list @relation(fields: [organization_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tenants             tenants   @relation(fields: [tenant_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([token_hash], map: "aci_token_idx")
+  @@index([tenant_id], map: "aci_tenant_idx")
+  @@index([organization_id, status, invited_at], map: "aci_org_idx")
 }
 
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
@@ -7789,6 +7817,7 @@ model tenants {
   partner_wholesale_ledger                                                               partner_wholesale_ledger[]
   partner_referrals                                                                      partner_referrals[]
   agency_client_authorizations                                                           agency_client_authorizations[]
+  agency_client_invitations                                                              agency_client_invitations[]
   tiktok_oauth_accounts_list                                                             tiktok_oauth_accounts_list[]
   user_tenants                                                                           user_tenants[]
 

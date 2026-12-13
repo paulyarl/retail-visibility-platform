@@ -16,15 +16,26 @@
 import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../prisma';
-import { authenticateToken } from '../middleware/auth';
+import { authenticateToken, optionalAuth } from '../middleware/auth';
 import { requireOrgMember, requireTenantAdmin } from '../middleware/permissions';
 import { getPartnerLedgerService } from '../services/partner/PartnerLedgerService';
 import { getPartnerConsentService } from '../services/partner/PartnerConsentService';
+import { getPartnerLinkService, PartnerLinkService } from '../services/partner/PartnerLinkService';
+import { CLAIM_LEGAL_DOCUMENTS, legalAcceptanceSchema } from '../lib/legal-documents';
+import { audit } from '../audit';
 import { logger } from '../logger';
 
 const router = Router();
 
 const periodSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'period must be YYYY-MM');
+
+const createMerchantSchema = z.object({
+  merchantEmail: z.string().email().max(255),
+  tenantId: z.string().min(1).max(255).optional(),
+  scope: z.array(z.enum(['claim', 'pos', 'billing', 'gbp'])).min(1).max(4),
+  packageKey: z.string().min(1).max(64).optional(),
+  retailPriceCents: z.number().int().min(0).optional(),
+});
 
 function orgMetadata(meta: unknown): Record<string, any> {
   return meta && typeof meta === 'object' ? (meta as Record<string, any>) : {};
@@ -44,6 +55,20 @@ async function requireAgencyOrg(req: Request, res: Response): Promise<Record<str
     return null;
   }
   return org;
+}
+
+/** Resolve the caller's agency-org membership (the /me lookup, factored for
+ *  the §9.5.2 invite routes that don't take an :orgId param). */
+async function resolveAgencyMembership(userId: string): Promise<{ org: any; role: string } | null> {
+  const memberships = await prisma.user_organizations.findMany({
+    where: { user_id: userId },
+    select: {
+      role: true,
+      organizations_list: { select: { id: true, name: true, metadata: true } },
+    },
+  });
+  const m = memberships.find((row) => orgMetadata(row.organizations_list?.metadata).type === 'agency');
+  return m?.organizations_list ? { org: m.organizations_list, role: m.role } : null;
 }
 
 /** GET /me — the caller's agency org (portal bootstrap: which org am I?). */
@@ -233,6 +258,227 @@ router.post('/client/:tenantId/revoke-agency', authenticateToken, requireTenantA
   } catch (error) {
     logger.error('[Partner] merchant revoke failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
     res.status(500).json({ success: false, error: 'Failed to revoke agency access' });
+  }
+});
+
+/* ─── §9.5.2 consent handshake ───────────────────────────────────────────
+ * POST /merchants creates the pending link (tenant.organization_id NOT yet
+ * set) and emails the merchant a consent link; the public /consent/:token
+ * endpoints carry the merchant-side flow. The mutating gate for all future
+ * self-serve writes is PartnerConsentService.hasScope — an accepted invite
+ * is what creates that consent.
+ */
+
+/** POST /merchants — initiate "Onboard client" (§9.5.2 step 1). */
+router.post('/merchants', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    if (!PartnerLinkService.canInvite(membership.role)) {
+      return res.status(403).json({ success: false, error: 'org_admin_required' });
+    }
+
+    const parsed = createMerchantSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, error: 'invalid_request', details: parsed.error.flatten() });
+    }
+    const body = parsed.data;
+
+    const result = await getPartnerLinkService().createInvitation({
+      organizationId: membership.org.id,
+      invitedBy: userId,
+      merchantEmail: body.merchantEmail,
+      tenantId: body.tenantId,
+      scope: body.scope,
+      packageKey: body.packageKey,
+      retailPriceCents: body.retailPriceCents,
+    });
+
+    if (!result.ok) {
+      const status =
+        result.error === 'merchant_not_found' ? 404
+        : result.error === 'merchant_ambiguous' || result.error === 'consent_exists'
+          || result.error === 'tenant_already_linked' || result.error.startsWith('invite_pending') ? 409
+        : 400;
+      return res.status(status).json({ success: false, error: result.error, candidates: result.candidates });
+    }
+
+    await audit({
+      actor: userId,
+      actorType: 'user',
+      action: 'partner.client_invite.created',
+      payload: { orgId: membership.org.id, tenantId: result.invitation.tenant_id, scope: body.scope, emailSent: result.emailSent },
+    });
+
+    res.status(201).json({
+      success: true,
+      invitation: {
+        id: result.invitation.id,
+        tenantId: result.invitation.tenant_id,
+        merchantEmail: result.invitation.merchant_email,
+        scope: result.invitation.scope,
+        status: result.invitation.status,
+        expiresAt: result.invitation.expires_at,
+      },
+      emailSent: result.emailSent,
+    });
+  } catch (error) {
+    logger.error('[Partner] create merchant invite failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to create client invite' });
+  }
+});
+
+/** GET /merchants/invitations — pending + resolved invites for the roster. */
+router.get('/merchants/invitations', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    const invitations = await getPartnerLinkService().listForOrg(membership.org.id);
+    res.json({ success: true, invitations });
+  } catch (error) {
+    logger.error('[Partner] list invitations failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to load invitations' });
+  }
+});
+
+/** POST /merchants/invitations/:invitationId/resend — rotate token + re-email. */
+router.post('/merchants/invitations/:invitationId/resend', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    if (!PartnerLinkService.canInvite(membership.role)) {
+      return res.status(403).json({ success: false, error: 'org_admin_required' });
+    }
+    const result = await getPartnerLinkService().resend(membership.org.id, req.params.invitationId);
+    if (!result.ok) return res.status(result.error === 'invitation_not_found' ? 404 : 409).json({ success: false, error: result.error });
+    res.json({ success: true, emailSent: result.emailSent });
+  } catch (error) {
+    logger.error('[Partner] resend invite failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to resend invite' });
+  }
+});
+
+/** POST /merchants/invitations/:invitationId/cancel — withdraw a pending invite. */
+router.post('/merchants/invitations/:invitationId/cancel', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    if (!PartnerLinkService.canInvite(membership.role)) {
+      return res.status(403).json({ success: false, error: 'org_admin_required' });
+    }
+    const result = await getPartnerLinkService().cancel(membership.org.id, req.params.invitationId, userId);
+    if (!result.ok) return res.status(409).json({ success: false, error: result.error });
+    await audit({
+      actor: userId,
+      actorType: 'user',
+      action: 'partner.client_invite.cancelled',
+      payload: { orgId: membership.org.id, invitationId: req.params.invitationId },
+    });
+    res.json({ success: true });
+  } catch (error) {
+    logger.error('[Partner] cancel invite failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to cancel invite' });
+  }
+});
+
+/**
+ * GET /consent/:token — PUBLIC. The consent page's bootstrap: agency name,
+ * business, requested scopes, masked email, expiry + the current legal doc
+ * versions the acceptance must carry (CLAIM_LEGAL_DOCUMENTS).
+ */
+router.get('/consent/:token', async (req: Request, res: Response) => {
+  try {
+    const summary = await getPartnerLinkService().summaryByToken(req.params.token);
+    if (!summary.ok) {
+      const status = summary.error === 'invalid_token' ? 404 : 410;
+      return res.status(status).json({ success: false, error: summary.error });
+    }
+    res.json({ success: true, ...summary, legalDocuments: CLAIM_LEGAL_DOCUMENTS });
+  } catch (error) {
+    logger.error('[Partner] consent summary failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to load consent request' });
+  }
+});
+
+/** POST /consent/:token/send-otp — PUBLIC. Emails a fresh 10-min code. */
+router.post('/consent/:token/send-otp', async (req: Request, res: Response) => {
+  try {
+    const result = await getPartnerLinkService().sendOtp(req.params.token);
+    if (!result.ok) {
+      const status = result.error === 'invalid_token' ? 404 : 410;
+      return res.status(status).json({ success: false, error: result.error });
+    }
+    res.json({ success: true, sentTo: result.sentTo, emailSent: result.emailSent });
+  } catch (error) {
+    logger.error('[Partner] consent OTP failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to send verification code' });
+  }
+});
+
+/**
+ * POST /consent/:token/accept — PUBLIC + optional auth. A signed-in merchant
+ * who admins the invited tenant accepts with 'portal_acceptance' proof;
+ * everyone else needs the emailed OTP ('intake_verification'). Both paths
+ * require the Terms/Privacy acceptance versions (legal_acceptance).
+ */
+router.post('/consent/:token/accept', optionalAuth, async (req: Request, res: Response) => {
+  try {
+    const body = req.body || {};
+    const legal = legalAcceptanceSchema.safeParse(body.legalAcceptance || body.legal || {});
+    const result = await getPartnerLinkService().accept({
+      token: req.params.token,
+      otpCode: typeof body.otpCode === 'string' ? body.otpCode : undefined,
+      authedUserId: (req as any).user?.userId || (req as any).user?.id,
+      legal: legal.success ? legal.data : (body.legalAcceptance || body.legal || null),
+      ctx: {
+        ip: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.socket?.remoteAddress || undefined,
+        userAgent: req.get('user-agent') || undefined,
+      },
+    });
+    if (!result.ok) {
+      const status =
+        result.error === 'invalid_token' ? 404
+        : result.error?.startsWith('invitation_') ? 410
+        : result.error === 'tenant_already_linked' ? 409
+        : result.error === 'otp_expired' ? 410
+        : result.error === 'invalid_otp' || result.error === 'otp_attempts_exceeded' ? 403
+        : 400;
+      return res.status(status).json({ success: false, error: result.error, legalAcceptanceRequired: result.legalAcceptanceRequired });
+    }
+    await audit({
+      actor: (req as any).user?.userId || (req as any).user?.id || 'merchant',
+      actorType: 'user',
+      action: 'partner.client_invite.accepted',
+      payload: { orgId: result.organizationId, tenantId: result.tenantId, proof: result.proof },
+    });
+    res.json({ success: true, tenantId: result.tenantId, proof: result.proof });
+  } catch (error) {
+    logger.error('[Partner] consent accept failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to record authorization' });
+  }
+});
+
+/** POST /consent/:token/decline — PUBLIC. Merchant declines the request. */
+router.post('/consent/:token/decline', async (req: Request, res: Response) => {
+  try {
+    const result = await getPartnerLinkService().decline(req.params.token);
+    if (!result.ok) {
+      const status = result.error === 'invalid_token' ? 404 : 410;
+      return res.status(status).json({ success: false, error: result.error });
+    }
+    res.json({ success: true });
+  } catch (error) {
+    logger.error('[Partner] consent decline failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to decline' });
   }
 });
 

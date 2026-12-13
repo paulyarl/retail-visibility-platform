@@ -727,7 +727,7 @@ The predicate is *(tenant is in an org with `metadata.type='agency'`)* **AND** *
 - [ ] Launch Pilot Program (10 agencies)
 - [ ] Establish Partner Success team (1 PM + 1 Enablement)
 - [x] §9.5.0 consent store — `agency_client_authorizations` (migration 409) + `PartnerConsentService` + admin signed-form rail (`/api/admin/partner-consent`, D6)
-- [ ] §9.5.2 self-serve handshake (portal_acceptance/intake_verification proofs — prerequisite to any mutating partner endpoint)
+- [x] §9.5.2 self-serve handshake — `agency_client_invitations` (migration 410, pending-link store; sha256 token, bcrypt OTP, 14d expiry) + `PartnerLinkService` + `POST /api/partner/merchants` (email→tenant resolve, `merchant_ambiguous`/`merchant_not_found`/`consent_exists`/`invite_pending` guards, ORG_ADMIN+ role gate) + invitations list/resend/cancel + public `/api/partner/consent/:token` (summary/send-otp/accept/decline). Accept forks proof: signed-in tenant admin → `portal_acceptance`, emailed OTP → `intake_verification`; both require `CLAIM_LEGAL_DOCUMENTS` versions. Activation per §9.5.1: org link + `{managedByAgency, billingMode, packageKey, retailPriceCents}` stamp + `partner_referrals` row. Web: `/partner/consent/[token]` merchant consent page + portal `PartnerInvitationsPanel`. Coverage: `partner-link.test.ts` (19 cases)
 
 ### Phase 2: Scale (Months 3-6)
 - [ ] Certify 25+ agencies

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { usePartnerPortal } from './PartnerPortalShell';
 import PartnerClientsTable from './PartnerClientsTable';
+import PartnerInvitationsPanel from './PartnerInvitationsPanel';
 
 export default function PartnerClientsClient() {
   const { tenants, heroTenantId } = usePartnerPortal();
@@ -21,6 +22,8 @@ export default function PartnerClientsClient() {
   }, [tenants, query]);
 
   return (
+    <div className="space-y-4">
+    <PartnerInvitationsPanel />
     <div className="vs-org-panel p-0">
       <div className="vs-org-panel__head px-5">
         <span className="vs-org-panel__title">Clients</span>
@@ -43,6 +46,7 @@ export default function PartnerClientsClient() {
       ) : (
         <PartnerClientsTable tenants={filtered} heroTenantId={heroTenantId} />
       )}
+    </div>
     </div>
   );
 }
