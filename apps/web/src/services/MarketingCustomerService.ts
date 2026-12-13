@@ -230,6 +230,7 @@ export interface GbpStatusResponse {
   capabilities?: {
     canUseAiResponse: boolean;
     canUsePostsScheduler: boolean;
+    canUseMediaUpload: boolean;
     canShowReviews: boolean;
     canShowContent: boolean;
   } | null;

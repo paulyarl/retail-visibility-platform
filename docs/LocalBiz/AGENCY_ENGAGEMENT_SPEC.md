@@ -227,12 +227,41 @@ Agency controls which features are available to their merchants via `organizatio
 | Deposit Checkout | `org_propagation_commerce_deposit` | `commerce_deposit` |
 | Full Payment | `org_propagation_commerce_full` | `commerce_full` |
 | BOPIS/Curbside | `org_propagation_fulfillment_pickup` + `fulfillment_delivery` | `fulfillment_pickup` + `fulfillment_delivery` |
-| Review Management | `org_propagation_gbp_ai_response` | `gbp_ai_response` |
+| **Automated Review Management** | `org_propagation_gbp_ai_response` | `gbp_ai_response` |
+| **Full Google Profile Management** | `org_propagation_gbp_posts_scheduler` | `gbp_posts_scheduler` |
+| **GBP Media Management** | `org_propagation_gbp_media_upload` | `gbp_media_upload` |
+| **GBP Q&A Management** | `org_propagation_gbp_qa` | `gbp_qa` |
+| **GBP Hours/Holiday Sync** | `org_propagation_gbp_hours_sync` | `gbp_hours_sync` |
 | Social Cross-Posting | `org_propagation_social_posting` | `social_posting` |
 | Directory Presence | `org_propagation_directory_entry_*` | `directory_entry_*` |
 | Multi-Location | `org_propagation_organization_options` | (org-scoped, not propagated) |
 
 **Agency Portal UI:** Checkbox grid in `/partner/clients/[id]/features` → writes to hero tenant's `tenant_feature_purchases` with `source='org_propagation'`. EffectiveCapabilityResolver merges tier + org propagation + tenant purchases.
+
+### 4.3 Google API Integration Capabilities (Agency Value Props)
+
+The platform's **direct Google Business Profile API integration** unlocks capabilities that agencies cannot easily build themselves — making the partner program uniquely valuable:
+
+| Capability | Technical Detail | Agency Benefit |
+|------------|-----------------|----------------|
+| **Variable-Timed Review Responses** | Direct GBP API write; response timing randomized within configurable window (immediate to 15 min) to avoid automation detection; Tier A (drafts for approval) + Tier B (autopilot for 5★ no-comment) | Agencies offer "100% response rate within 1 hour" without manual work; authentic responses using merchant's voice profile + category tone |
+| **Review Sentiment & Intent Tagging** | Every review parsed for sentiment (1-5 stars, positive/neutral/negative), keywords, visit time | Agencies provide sentiment reports to clients; auto-escalate negative reviews |
+| **Dispute Routing** | 1-click "Dispute via Platform" → `DisputeIntakeService` with `intake_kind='review_dispute'` | Agencies handle negative review disputes without legal complexity |
+| **Google Posts (Offers/Events/What's New)** | Full CRUD via GBP API; scheduled queue with optimal timing; coupon short-links (`/s/{autoId}`) for offer redemption tracking | Agencies run promotional calendars for clients; track ROI via coupon redemptions |
+| **Media Upload (13 Categories)** | Two-step binary upload (`media:startUpload` + byte streaming); categories: COVER, PROFILE, LOGO, EXTERIOR, INTERIOR, PRODUCT, AT_WORK, FOOD_AND_DRINK, MENU, COMMON_AREA, ROOMS, TEAMS, ADDITIONAL | Agencies manage client photo libraries; diagnostic gallery handoff to live GBP |
+| **Q&A Management** | Monitor & answer Google Q&A; AI-drafted responses using business context | Agencies reduce client workload; improve conversion from search |
+| **Hours & Holiday Sync** | Regular + special hours via `business_hours_special_list`; one-click holiday presets (Thanksgiving/Christmas/New Year's) | Agencies prevent "hours might differ" warnings; maintain NAP consistency |
+| **Category Optimization** | One-click "Apply recommended categories" from Intelligence Discovery scan | Agencies fix category misalignment that kills local search visibility |
+| **Review Velocity Trigger** | Hourly `gbpReviewIngestion` cron → alerts when >5 new reviews/week → upsell prompt for AI auto-responder | Agencies proactively pitch review management at moment of pain |
+| **Post Expiration Trigger** | Day 6 after post expiry → "Enable Auto-Scheduler" prompt | Agencies retain clients by preventing ranking drops |
+
+**Why Agencies Can't Easily Replicate:**
+- Google API quota management, OAuth token refresh, rate limiting handled by platform
+- Voice profile capture during prospecting → authentic AI responses at scale
+- Category tone presets (Culinary, Medical, Professional, Retail) for vertical authenticity
+- Dispute intake registry + write-behind adapters for policy violations
+- Diagnostic gallery → live GBP media handoff in one click
+- All capabilities gated by `gbp_management` capability module — agencies resell via BSaaS catalog
 
 ### 4.3 Agency Branding Points
 | Surface | Customizable |
@@ -354,6 +383,34 @@ Month 9: Go-live → First 25 merchants → Ongoing optimization
 | **Vertical Champion** | First in new vertical (grocery, pharmacy, etc.) | Co-marketing budget $1,000 |
 | **Referral Bonus** | Referred agency becomes Certified | $500 + 2% rev share (12 mo) |
 | **Case Study Bonus** | Published case study with metrics | $250 + featured placement |
+
+---
+
+## Agency-Specific Value Props: Full Google Profile Management
+
+The platform's **direct Google Business Profile API integration** is a core differentiator for agency partners — capabilities that are technically complex to build but high-value for local clients:
+
+| Capability | Agency Pitch | Client Outcome |
+|------------|--------------|----------------|
+| **Variable-Timed Review Responses** | "100% response rate within 1 hour, never looks automated" | Authentic responses in merchant's voice; negative reviews auto-escalated |
+| **Google Posts Scheduler** | "Promotional calendar on autopilot — offers, events, what's new" | Fresh content signals to Google; coupon redemption tracking |
+| **Media Management (13 Categories)** | "One-click upload from diagnostic gallery to live GBP" | Complete visual profile; no "hours might differ" warnings |
+| **Q&A Management** | "Answer 'Is this in stock?' before they ask" | Higher conversion from search; reduced phone calls |
+| **Hours & Holiday Sync** | "One-click Thanksgiving/Christmas hours — never wrong" | Prevents ranking drops; NAP consistency |
+| **Category Optimization** | "Fix the #1 local search killer: wrong category" | Products appear in correct "near me" searches |
+| **Review Velocity Alerts** | "Proactive upsell when client gets >5 reviews/week" | Agency pitches review management at moment of pain |
+| **Post Expiration Alerts** | "Prevent ranking drops from stale content" | Agency retains clients by protecting their visibility |
+
+**Agency Operations Impact:**
+- **Zero engineering** — platform handles Google API quotas, OAuth refresh, rate limits, policy compliance
+- **Authentic at scale** — merchant voice profiles captured during prospecting feed AI responses
+- **Vertical authenticity** — category tone presets (Culinary, Medical, Professional, Retail)
+- **Dispute handling** — 1-click routing to `DisputeIntakeService` for policy violations
+- **Diagnostic → Live** — gallery handoff to live GBP media in one click
+- **All gated by `gbp_management` capability module** — agencies resell via BSaaS catalog with 20-30% rev share
+
+**Why This Matters for Partners:**
+> Agencies selling "GBP management" today either do it manually (doesn't scale) or use tools that only monitor (don't act). VisibleShelf is the only platform that **acts on Google's API directly** — posting, responding, uploading, optimizing — with authenticity safeguards built in. Agencies resell the outcome; we handle the complexity.
 
 ---
 
@@ -811,6 +868,9 @@ apps/web/src/components/partner/PartnerCapabilityModal.tsx
 | **Growth** | Dedicated support. 25% recurring revenue. | • Everything in Certified<br>• Dedicated Partner Manager + joint GTM<br>• Co-marketing budget ($1k/qtr) | "25+ clients? Strategic unlocks white-label + 30% rev share." |
 | **Strategic** | White-label ready. 30% recurring revenue. | • Everything in Growth<br>• White-label platform (your brand, your domain)<br>• Executive sponsor + API access | "50+ clients? Talk to us — custom volume terms." |
 
+**GBP Management Add-On (All Tiers):**
+> "Automated review responses + Google Posts scheduler + Media upload + Q&A management + Hours sync — all via direct Google API. Resell via BSaaS catalog at 20-30% rev share."
+
 ### 7. Channel Adaptations (Partner)
 
 | Channel | Length | Structure | Voice Shift |
@@ -875,7 +935,1088 @@ Before merging partner-facing copy changes, the author confirms:
 
 ---
 
-### 9. Analytics & Attribution
+## Draft Copy: Public Partner Marketing Area (`/partner`)
+
+*All copy below is **draft** — subject to patch by implementation team. Voice governed by Partner Voice Guide (§ above). Pricing from `PARTNER_PUBLIC_PRICING` constants.*
+
+---
+
+### 1. `/partner` — Main Landing Page
+
+#### Hero
+**Headline:** The local visibility layer for your clients  
+**Subheadline:** Publish their flyers publicly. Sync their POS inventory to Google Maps. Earn 20–30% recurring revenue on every client.  
+**Primary CTA:** Start free certification (9 hours) → `/auth/signup?package=partner_certified`  
+**Secondary CTA:** Book partner demo → `#demo`
+
+#### Trust Bar
+> 50+ agencies • 500+ client locations • $2M+ partner revenue  
+> Built on the same engine powering national chains
+
+#### Three-Tier Value Stack
+
+**Certified Partner — Free to start**  
+*20% recurring revenue • Full partner portal • Co-branded assets • 9-hr certification included*  
+[Get Certified Free]
+
+**Growth Partner**  
+*25% recurring revenue • Dedicated partner manager • Joint GTM planning • $1k/qtr co-marketing budget*  
+[Apply for Growth]
+
+**Strategic Partner**  
+*30% recurring revenue • White-label platform (your brand, your domain) • Executive sponsor • API access*  
+[Talk to Us]
+
+#### How It Works (3 Steps)
+
+**Step 1: Certify**  
+Complete 9-hour certification (self-paced + live office hours). Free. Certificate on completion.
+
+**Step 2: Onboard Clients**  
+Claim their listing → Connect their POS (Clover/Square/NRS) → Live on Google Maps. 15 minutes per client.
+
+**Step 3: Earn**  
+20–30% recurring revenue on every client. You bill retail. We invoice wholesale. Net-30 both ways.
+
+#### Client Outcomes (Proof)
+
+| Agency | Clients Added | MRR Added | Client Outcome |
+|--------|--------------|-----------|----------------|
+| Main Street Digital | 12 | $4,200/mo | 40% more foot traffic via Google Maps |
+| Local SEO Pros | 8 | $2,800/mo | 90% client retention vs 60% industry avg |
+| Neighborhood Marketing | 15 | $5,100/mo | Clients get 5 free products + storefront |
+
+> "Avg 15 min onboarding • 5-slot free start • Zero double-entry"
+
+#### Platform Capabilities for Agencies
+
+- **Multi-client dashboard** — Single view, bulk actions, health scoring
+- **POS Sync (Clover, Square, NRS)** — Zero re-entry, live inventory
+- **Google SWIS + Merchant Center** — Live "in stock near me" on Maps
+- **Storefront (PWA) + Deposit Checkout + BOPIS** — Full commerce
+- **Automated Review Management** — Variable-timed AI responses via direct Google API integration; full GBP review inbox, sentiment analysis, dispute routing
+- **Full Google Profile Management** — Posts (offers/events/what's new), media (photos/videos), Q&A, hours/holiday sync — all via direct Google Business Profile API
+- **Social Cross-Posting** — Meta cross-posting from single dashboard
+- **White-Label Ready** — Custom domain, branding, SSO
+- **Consolidated Billing + Rev-Share Payouts** — You bill clients, we pay you
+
+**Google API Integration — Why Agencies Choose Us:**
+> "We handle the Google API complexity (quotas, OAuth, rate limits, token refresh). You get: variable-timed review responses that pass authenticity checks, scheduled posts with coupon tracking, media upload across 13 categories, Q&A management, holiday hours sync — all from one dashboard. Your clients get full GBP management; you get recurring revenue without the engineering."
+
+**Key Differentiator — What Agencies Can't Build:**
+> "GBP management tools today only monitor. VisibleShelf **acts** — posts, responds, uploads, optimizes — with authenticity safeguards (variable timing, voice profiles, category tone). Agencies resell the outcome; we handle the complexity."
+
+#### Certification Preview
+> "9 hours to certified — free, self-paced + live office hours"  
+> Module 1: Platform Fundamentals (2hr)  
+> Module 2: Client Onboarding Mastery (3hr)  
+> Module 3: Agency Workflows (2hr)  
+> Module 4: Sales & Positioning (2hr)  
+> [Start Certification Free]
+
+#### FAQ Accordion
+
+**Do my clients sign with you?**  
+No. They're your clients. You own the relationship, you bill them, you control the account. We're your infrastructure.
+
+**What's the catch on pricing?**  
+Wholesale: $24/mo (Get Nearby), $49/mo (Get Seen), $74/mo (Get Sales). You set retail — most agencies charge $49–299/mo. No hidden fees.
+
+**Too technical for my team?**  
+We have Done-For-You setup ($299 one-time) and Managed+ ($99/mo) so you choose your involvement. Certification is built for marketers, not engineers.
+
+**We already use Yext/Birdeye.**  
+Different layer. Yext/Birdeye manage listings. We sync live POS inventory to Google Maps so shoppers see what's *in stock* — not just NAP.
+
+**Can we white-label?**  
+Yes, at Strategic tier (25+ clients). Your brand, your domain, your pricing. We handle the tech.
+
+#### Footer CTA Band
+> Ready to add local visibility to your agency stack?  
+> [Start Free Certification]  [Book Partner Demo]  [Read Partner Agreement]
+
+---
+
+### 2. `/partner/certification` — Certification Curriculum
+
+#### Hero
+**Headline:** 9 hours to certified. Free.  
+**Subheadline:** Self-paced modules + live office hours. Certificate on completion. No platform experience needed — built for marketers, not engineers.  
+**CTA:** Enroll Free → `/auth/signup?package=partner_certified`
+
+#### Module Breakdown
+
+| Module | Time | Outcome |
+|--------|------|---------|
+| **1. Platform Fundamentals** | 2 hrs | Architecture, tiers, capabilities, POS integrations. You can explain the platform to any client. |
+| **2. Client Onboarding Mastery** | 3 hrs | Claim flow, POS connect, catalog sync, Google checklist. You can onboard any client in 15 minutes. |
+| **3. Agency Workflows** | 2 hrs | Multi-client dashboard, bulk operations, reporting, white-label settings. You can manage 50+ clients efficiently. |
+| **4. Sales & Positioning** | 2 hrs | Pitch deck, objection handling, pricing, competitive differentiation. You can sell the platform confidently. |
+| **Bonus: Advanced Google SWIS** | 2 hrs (optional) | Deep dive on local inventory feeds, Merchant Center, troubleshooting. You become the local expert. |
+
+#### Enrollment Terms
+> Free. Self-paced + live office hours (bi-weekly). Certificate on completion. No card required.  
+> [Enroll Now — Free]
+
+#### FAQ
+**How long does it take?**  
+9 hours core + 2 hours optional. Most agencies complete in 1–2 weeks at their own pace.
+
+**Do I need technical skills?**  
+No. Built for marketers. The deepest technical module (Google SWIS) is optional.
+
+**What if I fail the assessment?**  
+Retake anytime. Office hours available for stuck points. 80% pass required.
+
+**Is recertification required?**  
+Annual — 1 new feature module (1–2 hours). Keeps you current on platform updates.
+
+---
+
+### 3. `/partner/pricing` — Wholesale Pricing
+
+#### Hero
+**Headline:** Wholesale pricing. You set retail.  
+**Subheadline:** 50–75% margins on every tier. No hidden fees. Cancel anytime.
+
+#### Pricing Table
+
+| Platform Package | Wholesale | Suggested Retail | Your Margin | Includes |
+|------------------|-----------|------------------|-------------|----------|
+| **Get Found** | Free | Free (lead gen) | — | 5 products, Google listing, basic hours |
+| **Get Established** | $149 one-time | $299–499 | 50–70% | Designed storefront, no catalog/checkout |
+| **Get Nearby** | $24/mo | $49–99/mo | 50–75% | 75 products, Google SWIS, Google Maps |
+| **Get Seen** | $49/mo | $99–199/mo | 50–75% | 200 products, designed storefront, PWA |
+| **Get Sales** | $74/mo | $149–299/mo | 50–75% | Deposits, full payments, QR ordering, BOPIS |
+| **Get Scale** | $149/mo | $299–499/mo | 50–70% | GBP reviews, social posting, custom domain |
+
+#### Add-Ons (Wholesale)
+
+| Add-On | Wholesale | Suggested Retail | Margin |
+|--------|-----------|------------------|--------|
+| **Launch Pack** (setup) | $149 one-time | $299–499 | 50–70% |
+| **Managed+** (monthly mgmt) | $49/mo | $99–199/mo | 50–75% |
+| **Multi-Location** | +$24/loc (Nearby) / +$74/loc (Sales) | +$49–149/loc | 50% |
+
+#### Margin Calculator (Interactive)
+> **Your retail price:** [$49/mo] → **Your margin:** 50% → **Your profit:** $25/mo per client  
+> *Adjust slider to see margins at different retail prices*
+
+#### Terms
+- Net-30 wholesale billing (monthly)
+- Rev-share payouts: Net-30 after client payment clears
+- No minimums at Certified tier
+- 25-client minimum for Strategic/white-label
+
+---
+
+### 4. `/partner/white-label` — White-Label Program
+
+#### Hero
+**Headline:** Your brand. Your domain. Your clients.  
+**Subheadline:** Full platform, white-labeled. Custom domain, custom branding, your pricing. We handle the tech.
+
+#### What You Get
+
+| Capability | Details |
+|------------|---------|
+| **Custom Domain** | `platform.youragency.com` (CNAME → our infrastructure) |
+| **Full Branding** | Logo, colors, favicon, email templates, login portal |
+| **Your Pricing** | Set your own retail tiers and add-on prices |
+| **SSO** | SAML/OIDC (Okta, Azure AD, Google Workspace) |
+| **Client Portal** | Branded login at `clients.youragency.com` |
+| **API Access** | REST API for client roster, analytics, billing |
+
+#### What We Handle
+- Hosting, uptime, security, scaling
+- POS integrations (Clover, Square, NRS contracts)
+- Google API compliance, OAuth, rate limits
+- Platform updates, feature releases
+
+#### Eligibility (Strategic Tier)
+- 25+ active clients
+- $15k+ MRR sourced
+- Dedicated ops person for platform
+- Technical capability (DNS, SSL, email deliverability)
+- Signed 12-month commitment
+
+#### Commercial Terms
+| Component | Terms |
+|-----------|-------|
+| **Platform Fee** | $49/mo per active client (wholesale) |
+| **Minimum** | 25 clients or $1,225/mo floor |
+| **Setup Fee** | $5,000 one-time (branding, domain, config, training) |
+| **Rev Share on Upsells** | 30% to you on BSaaS add-ons, multi-location |
+| **Contract** | 12 months, auto-renew |
+| **SLA** | 99.9% uptime, <4hr critical response |
+
+#### Next Steps
+> [Check Eligibility] → [Schedule Technical Review] → [Sign Agreement] → [Configure & Launch]
+
+---
+
+### 5. `/partner/case-studies` — Deep-Dive Case Studies
+
+#### Hero
+**Headline:** Agencies earning recurring revenue with local visibility  
+**Subheadline:** Real agencies. Real client outcomes. Real revenue.
+
+#### Case Study Cards (Template)
+
+**Main Street Digital — 12 Clients, $4,200/mo MRR**  
+*Vertical: Local social media agency • Size: 4 people • Location: Indianapolis*  
+
+**The Challenge:**  
+Clients posting flyers to Facebook/Instagram — locked behind login wall, zero Google visibility.  
+
+**The Solution:**  
+Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Google SWIS.  
+
+**Results (90 Days):**
+- $4,200/mo new recurring revenue (25% rev share)
+- 40% avg foot traffic increase for clients via Google Maps
+- 92% client retention (vs 65% prior)
+- 3 clients upgraded to Get Sales (deposit checkout)
+
+> "The multi-client dashboard means I onboard a client in 15 minutes. Bulk POS connect saves hours. My clients see foot traffic; I see recurring revenue." — Sarah Chen, Founder  
+
+[Read Full Case Study]
+
+---
+
+### 6. `/partner/resources` — Asset Library (Gated)
+
+#### Hero
+**Headline:** Pitch decks, battle cards, email templates — ready to use  
+**Subheadline:** Certified partners get full access. Log in or enroll to unlock.
+
+#### Asset Categories
+
+| Category | Assets | Access |
+|----------|--------|--------|
+| **Pitch Decks** | Partner overview (15 slides), Client pitch (10 slides), White-label deck (8 slides) | Certified+ |
+| **Battle Cards** | vs Yext, vs Birdeye, vs Podium, vs Shopify, vs Square Online | Certified+ |
+| **Email Templates** | Cold outreach (5), Warm follow-up (3), Re-engagement (2), Upsell (3) | Certified+ |
+| **One-Pagers** | Platform overview, Certification syllabus, Wholesale pricing, White-label FAQ | Certified+ |
+| **Co-Marketing** | Joint webinar kit, Co-branded landing page template, Social media kit | Growth+ |
+| **Technical** | API docs, Webhook guide, SSO setup, White-label config checklist | Strategic |
+
+#### Sample: Objection Handling (from Battle Cards)
+
+| Objection | Response |
+|-----------|----------|
+| "My clients don't need another platform" | "This isn't another platform — it's the layer that makes their existing work (flyers, POS, GBP) work together. Zero double-entry." |
+| "We already use Yext/Birdeye" | "Yext/Birdeye manage listings. We sync live POS inventory to Google Maps so shoppers see what's *in stock* — not just NAP. Different layer." |
+| "Too technical for my clients" | "Agency manages the tech. Client just approves. We have Done-For-You setup ($299) and Managed+ ($99/mo) so you choose your involvement." |
+| "What's the catch on pricing?" | "Wholesale: $24/mo for Google sync + storefront. You retail at $49–99. 50%+ margin. No hidden fees. Cancel anytime." |
+| "We don't want to manage billing" | "Consolidated billing — you pay us wholesale, invoice your clients retail. Or we can white-label checkout for your brand." |
+
+---
+
+### 7. `/partner/faq` — Expanded FAQ
+
+#### Categories
+
+**Getting Started**
+- How long does certification take? (9 hours core, free, self-paced)
+- Do I need technical skills? (No — built for marketers)
+- What's the pilot program? (3 clients, 90 days, free, full features)
+
+**Pricing & Revenue**
+- What are wholesale prices? ($24–149/mo per client)
+- How does rev-share work? (20–30% of client retail, paid net-30)
+- Who bills the client? (You do — you set retail, own relationship)
+
+**Platform & Features**
+- Which POS systems? (Clover, Square, NRS — native OAuth)
+- What about Google Business Profile? (We automate claim, verification, posts, reviews)
+- Can clients keep their domain? (Yes — custom domain on Get Scale+ or white-label)
+
+**Partnership Terms**
+- Is there a contract? (12-month auto-renew, 60-day notice)
+- Can I leave? (Yes — data export, client transfer process, no lock-in)
+- What if a client wants to leave me? (They can request direct transfer anytime)
+
+**White-Label**
+- When can I white-label? (Strategic tier: 25+ clients, $15k+ MRR)
+- What's the setup fee? ($5,000 one-time)
+- Do you handle compliance? (Yes — Google API, OAuth, data processing)
+
+---
+
+### 8. `/partner/agreement` — Partner Agreement Preview
+
+#### Hero
+**Headline:** Partner Agreement — Plain-language summary  
+**Subheadline:** Full PDF download below. Key terms highlighted here.  
+**CTA:** [Download Full Agreement (PDF)]
+
+#### Key Terms Summary
+
+| Section | Summary |
+|---------|---------|
+| **Relationship** | Independent contractor. You own client relationships. We're your vendor. |
+| **Merchant Ownership** | Clients are your customers. You bill them. You control access. |
+| **Data Processing** | DPA included. GDPR/CCPA compliant. You're controller; we're processor. |
+| **IP** | We own platform IP. You own brand & client relationships. |
+| **Rev Share** | 20% (Certified), 25% (Growth), 30% (Strategic) of client retail. Net-30 payout. |
+| **Wholesale Billing** | Monthly, net-30. Detailed by client/tier. |
+| **Term** | 12 months, auto-renew. 60-day notice to cancel. |
+| **Termination** | Data returned in 30 days. Client transfer supported. |
+| **Liability** | Cap at 12 months fees. Mutual indemnification. |
+| **White-Label** | Separate addendum. $5k setup, 25-client min, 12-month term. |
+
+#### Download
+> [Download Full Partner Agreement (PDF)] — v2026.12  
+> [Download Data Processing Addendum (PDF)]  
+> [Download White-Label Addendum (PDF)] — Strategic only
+
+---
+
+### 9. `/partner/getting-started` — Certify → Onboard → Earn
+
+#### Hero
+**Headline:** From zero to earning in 3 steps  
+**Subheadline:** Most agencies certify in 1 week, onboard first client in 15 minutes, earn recurring revenue by day 30.
+
+#### Step 1: Certify (Week 1)
+**9 hours • Free • Self-paced + live office hours**  
+- Module 1: Platform Fundamentals (2hr)
+- Module 2: Client Onboarding Mastery (3hr)  
+- Module 3: Agency Workflows (2hr)
+- Module 4: Sales & Positioning (2hr)
+- Assessment → Certificate  
+**Outcome:** You can explain, sell, and onboard any client.  
+[Start Certification Free]
+
+#### Step 2: Onboard Clients (Week 2–3)
+**15 minutes per client • Zero double-entry**  
+1. **Claim** — Find their listing in our directory (or add it free)
+2. **Connect** — Approve Clover/Square/NRS OAuth (or upload CSV)
+3. **Live** — Products on their storefront + Google Maps in minutes  
+**Outcome:** Client has live storefront + Google visibility. You earn 20%.  
+[Watch 15-min Onboarding Demo]
+
+#### Step 3: Earn (Month 1+)
+**20–30% recurring • You bill retail • We invoice wholesale**  
+- Client pays you $49–299/mo
+- We invoice you $24–74/mo (net-30)
+- You keep the difference (50–75% margin)
+- Rev-share paid net-30 after client clears  
+**Outcome:** Predictable recurring revenue. Client retention ↑.  
+[Calculate Your Margin]
+
+#### Support During Ramp
+- Dedicated Slack channel (Certified+)
+- Partner Manager intro call (Week 1)
+- Bi-weekly office hours (live Q&A)
+- Co-marketing budget unlocks at Growth (10+ clients)
+
+---
+
+### 10. Component Copy Patterns (Reusable)
+
+#### PartnerTierSelector (replaces ThreePackageSelector)
+| Tier | Price | Headline | 3 Bullets | CTA |
+|------|-------|----------|-----------|-----|
+| Certified | Free | Free to start. 20% recurring. | • Partner portal + co-branded assets<br>• Full client features (Get Found → Get Sales)<br>• 9-hr free certification | Get Certified Free |
+| Growth | Qualify | 10+ clients. 25% recurring. | • Everything in Certified<br>• Dedicated PM + joint GTM<br>• $1k/qtr co-marketing budget | Apply for Growth |
+| Strategic | Qualify | 25+ clients. 30% recurring. | • Everything in Growth<br>• White-label platform<br>• Executive sponsor + API | Talk to Us |
+
+#### PartnerProofStrip (replaces MerchantProofStrip)
+> "We added $4,200/mo MRR with 12 clients in 90 days. Clients see 40% more foot traffic. Our retention went from 65% to 92%."  
+> — Sarah Chen, Founder, Main Street Digital (12 clients, Certified)
+
+#### CertificationTermsCard (replaces TrialTermsCard)
+```
+┌────────────────────────────────────────────────────────────┐
+│  9-Hour Free Certification — No Card Required              │
+├────────────────────────────────────────────────────────────┤
+│  ✓ 4 modules (2–3 hrs each) — self-paced + live office hrs │
+│  ✓ Certificate on completion (80% pass)                    │
+│  ✓ Annual recertification (1 new module)                   │
+│  ✓ Built for marketers, not engineers                      │
+├────────────────────────────────────────────────────────────┤
+│  After Certification:                                      │
+│  → Full partner portal access                              │
+│  → 20% rev share on all clients                            │
+│  → Co-branded assets unlocked                              │
+│  → Pilot program: 3 clients free for 90 days               │
+└────────────────────────────────────────────────────────────┘
+```
+
+---
+
+*End of Draft Copy — All copy subject to Partner Voice Guide governance. Implementation team patches for component integration, dynamic pricing injection, and authentication flow wiring.*
+
+---
+
+## Engagement Communication Scripts
+
+*All scripts governed by Partner Voice Guide. Subject to patch by implementation team. Variables in `{{BRACES}}` are injected at send time.*
+
+---
+
+### 1. Outbound Outreach Scripts (Agency Acquisition)
+
+#### 1.1 Cold Email — Sequence A: "Flyers Invisible to Google"
+
+**Email 1 (Day 1)**
+> **Subject:** Your clients' flyers are invisible to Google search
+>
+> Hi {{first_name}},
+>
+> Saw {{agency_name}}'s work for {{sample_client}} — the flyers look great. One thing: they're locked behind Facebook/Instagram's login wall, so nearby shoppers searching Google Maps never see them.
+>
+> We built VisibleShelf to fix that. Agencies use us to:
+> - Publish client flyers publicly (no login wall)
+> - Cross-post to Meta automatically
+> - Sync their Clover/Square POS inventory straight to Google Maps ("in stock near me")
+> - **Full Google Profile Management** — automated review responses, scheduled posts, media upload, Q&A, hours sync — all via direct Google API
+>
+> You earn 20% recurring revenue on every client. Certification is 9 hours, free.
+>
+> Worth a 15-min demo?
+>
+> Best,  
+> {{sender_name}}  
+> VisibleShelf Partner Team
+
+**Email 2 (Day 3) — Follow-up**
+> **Subject:** Re: Your clients' flyers are invisible to Google search
+>
+> Hi {{first_name}},
+>
+> Following up — {{sample_client}}'s flyers are still only on social. Their customers searching "near me" on Google Maps see competitors instead.
+>
+> One client onboarding = 15 minutes. You bill $49–299/mo. We invoice you $24–74/mo. You keep the margin.
+>
+> Open to a quick call this week?
+>
+> {{sender_name}}
+
+**Email 3 (Day 7) — Case Study**
+> **Subject:** How Main Street Digital added $4,200/mo MRR
+>
+> Hi {{first_name}},
+>
+> Main Street Digital (4-person agency, Indianapolis) onboarded 12 clients in 6 weeks using VisibleShelf.
+>
+> Results:
+> - $4,200/mo new recurring revenue (25% rev share)
+> - 40% avg foot traffic increase for clients via Google Maps
+> - 92% client retention (was 65%)
+>
+> Their founder Sarah: *"The multi-client dashboard means I onboard a client in 15 minutes. My clients see foot traffic; I see recurring revenue."*
+>
+> Full case study: {{case_study_link}}
+>
+> Want the same for {{agency_name}}?
+>
+> {{sender_name}}
+
+**Email 4 (Day 14) — Breakup**
+> **Subject:** Closing the loop
+>
+> Hi {{first_name}},
+>
+> Haven't heard back — assume local visibility isn't a priority for {{agency_name}} right now.
+>
+> If it becomes one, certification is free (9 hours) and you earn 20% recurring on every client.
+>
+> All the best,  
+> {{sender_name}}
+
+---
+
+#### 1.2 Cold Email — Sequence B: "POS Reseller Angle"
+
+**Email 1 (Day 1)**
+> **Subject:** Your Clover merchants need Google Maps visibility
+>
+> Hi {{first_name}},
+>
+> You're selling Clover. Your merchants need Google visibility. We're the native sync that makes their hardware stickier.
+>
+> VisibleShelf connects Clover/Square/NRS POS directly to Google Maps (SWIS) — live "in stock near me" on their Google listing. Zero double-entry.
+>
+> **Plus full Google Profile Management:** automated review responses, scheduled posts, media, Q&A, hours sync — all via direct Google API.
+>
+> Agencies earn 20–30% recurring. Certification free (9 hours).
+>
+> Worth a demo?
+>
+> {{sender_name}}
+
+**Email 2 (Day 4)**
+> **Subject:** Re: Your Clover merchants need Google Maps visibility
+>
+> Hi {{first_name}},
+>
+> One Clover merchant onboarding = 15 minutes:
+> 1. Approve OAuth (read-only)
+> 2. Inventory syncs automatically
+> 3. Products appear on Google Maps in minutes
+>
+> Merchant keeps their Clover. You earn recurring revenue. We handle the tech.
+>
+> 15-min call this week?
+>
+> {{sender_name}}
+
+---
+
+#### 1.3 LinkedIn DM — Connection Request
+
+> **Note:** {{first_name}}, saw {{agency_name}}'s work with {{vertical}} clients. We help agencies turn client flyers + POS into Google Maps revenue. 20% recurring, free cert. Connect?
+
+---
+
+#### 1.4 LinkedIn DM — Post-Accept (Value-First)
+
+> Thanks for connecting, {{first_name}}.
+>
+> Quick observation: {{agency_name}}'s clients in {{vertical}} are posting great flyers to Facebook/IG — but they're invisible to Google search.
+>
+> We help agencies publish those flyers publicly + sync POS inventory to Google Maps. Agencies earn 20% recurring. Free 9-hr certification.
+>
+> Happy to share a 2-min loom if useful. No pressure either way.
+>
+> {{sender_name}}
+
+---
+
+### 2. Partner Onboarding Scripts
+
+#### 2.1 Welcome Email (Day 0 — Post-Signup)
+
+> **Subject:** Welcome to VisibleShelf Partners — your certification starts now
+>
+> Hi {{first_name}},
+>
+> You're in. {{agency_name}} is now a Certified Partner (free tier).
+>
+> **What happens next:**
+> 1. **Certification** — 9 hours, self-paced + live office hours (bi-weekly). Start here: {{cert_link}}
+> 2. **Partner Portal** — Access granted on certification. Roster, billing, assets, bulk actions.
+> 3. **Pilot Program** — First 3 clients free for 90 days. Full features, 20% rev share.
+> 4. **Partner Manager** — {{pm_name}} will reach out Week 1 for intro call.
+>
+> **Your revenue math:**
+> - Wholesale: $24–74/mo per client
+> - You set retail: $49–299/mo
+> - Your margin: 50–75%
+> - Rev-share: 20% (Certified), 25% (Growth), 30% (Strategic)
+>
+> **Resources unlocked now:**
+> - Pitch deck: {{pitch_deck_link}}
+> - Battle cards (vs Yext, Birdeye, Podium): {{battle_cards_link}}
+> - Email templates (cold, warm, upsell): {{email_templates_link}}
+> - Wholesale pricing calculator: {{calculator_link}}
+>
+> Questions? Reply to this email — {{pm_name}} reads every one.
+>
+> Welcome aboard,  
+> {{sender_name}}  
+> VisibleShelf Partner Team
+
+---
+
+#### 2.2 Certification Nudge Emails
+
+**Module 1 Reminder (Day 2 if not started)**
+> **Subject:** Module 1 waiting — Platform Fundamentals (2 hrs)
+>
+> Hi {{first_name}},
+>
+> Certification Module 1 (Platform Fundamentals) is ready when you are. 2 hours → you can explain the platform to any client.
+>
+> Start here: {{cert_link}}
+>
+> Live office hours: {{office_hours_schedule}}
+>
+> {{sender_name}}
+
+**Module 2 Reminder (Day 5)**
+> **Subject:** Module 2 — Client Onboarding Mastery (3 hrs) → onboard any client in 15 min
+>
+> Hi {{first_name}},
+>
+> Module 2 is the money module: Claim → Connect POS → Google live. 3 hours, and you can onboard any client in 15 minutes flat.
+>
+> Continue: {{cert_link}}
+>
+> {{sender_name}}
+
+**Stuck Detection (Day 10 if < 50% complete)**
+> **Subject:** Stuck on certification? Office hours {{day}} at {{time}}
+>
+> Hi {{first_name}},
+>
+> Noticed you're at {{progress}}% on certification. Common stuck points:
+> - Module 2 (POS connect flow) → join office hours {{day}}
+> - Module 3 (bulk operations) → {{pm_name}} can 1:1 walkthrough
+>
+> Book 15 min: {{cal_link}}
+>
+> {{sender_name}}
+
+**Completion (Auto on 100%)**
+> **Subject:** 🎉 Certified! Your partner portal is live
+>
+> Hi {{first_name}},
+>
+> {{agency_name}} is now a **Certified VisibleShelf Partner**.
+>
+> **Unlocked:**
+> - Partner portal: {{portal_link}} (roster, billing, assets)
+> - 20% recurring revenue on all clients
+> - Co-branded assets library
+> - Pilot program: 3 clients free × 90 days
+> - Dedicated Slack channel: {{slack_invite}}
+>
+> **Next:** {{pm_name}} will book your intro call (Week 1). Pick 3 pilot clients to start.
+>
+> Certificate: {{certificate_link}}
+>
+> {{sender_name}}
+
+---
+
+#### 2.3 Pilot Client Onboarding (Agency-Side)
+
+**Email to Agency — Pilot Client Added**
+> **Subject:** Pilot client added: {{client_name}} — 15 min to live
+>
+> Hi {{first_name}},
+>
+> {{client_name}} added to your pilot. They're on the 90-day free pilot (full features, 20% rev share).
+>
+> **Onboard in 15 min:**
+> 1. Partner Portal → Clients → {{client_name}} → "Onboard"
+> 2. Claim their listing (or add free)
+> 3. Connect POS: Clover/Square/NRS OAuth (or CSV upload)
+> 4. Live — products on their storefront + Google Maps
+>
+> Need help? {{pm_name}} is on Slack: {{slack_channel}}
+>
+> {{sender_name}}
+
+---
+
+### 3. Ongoing Partner Communication Scripts
+
+#### 3.1 Monthly Payout Email
+
+> **Subject:** Your partner payout: ${{amount}} ({{client_count}} clients)
+>
+> Hi {{first_name}},
+>
+> This month you earned **${{amount}}** from **{{client_count}}** active clients.
+>
+> **Breakdown:**
+> {{#each clients}}
+> - {{name}} ({{tier}}) — ${{wholesale}} wholesale → ${{retail}} retail = ${{margin}} margin ({{rev_share}}% rev share)
+> {{/each}}
+>
+> **Payout:** ${{payout_amount}} — net-30, arriving {{date}}.
+>
+> **Tier status:** {{current_tier}} ({{clients_to_next}} clients to {{next_tier}})
+>
+> Portal: {{portal_link}} | Questions: reply to this email
+>
+> {{sender_name}}
+
+---
+
+#### 3.2 Client Upgrade Nudge (In-Portal + Email)
+
+> **Subject:** {{client_name}} ready for upgrade → 25% rev share
+>
+> Hi {{first_name}},
+>
+> {{client_name}} has hit 5/5 products on Get Found. They're ready for Get Nearby ($49/mo retail → $24/mo wholesale = $25 margin + 20% rev share).
+>
+> **One-click upgrade:** Partner Portal → Clients → {{client_name}} → "Upgrade to Get Nearby"
+>
+> At 10 clients, you unlock Growth tier: 25% rev share + dedicated PM + $1k/qtr co-marketing.
+>
+> {{sender_name}}
+
+---
+
+#### 3.3 Co-Marketing Activation (Growth Tier)
+
+> **Subject:** Your co-marketing budget unlocked: $1,000/qtr
+>
+> Hi {{first_name}},
+>
+> {{agency_name}} hit 10 clients — you're now **Growth Partner**.
+>
+> **Unlocked:**
+> - 25% recurring revenue (was 20%)
+> - Dedicated Partner Manager: {{pm_name}}
+> - Co-marketing budget: $1,000/quarter (joint webinar, case study, landing page)
+> - Joint GTM planning session
+>
+> **First co-marketing idea:** Joint webinar "How {{vertical}} shops get found on Google Maps" — we provide slides, you bring clients, we split registrations.
+>
+> Book planning call: {{cal_link}}
+>
+> {{sender_name}}
+
+---
+
+#### 3.4 White-Label Eligibility (Strategic Tier)
+
+> **Subject:** White-label eligibility — {{agency_name}} qualifies
+>
+> Hi {{first_name}},
+>
+> {{agency_name}} hit 25 clients / $15k MRR — you qualify for **Strategic Partner** and white-label.
+>
+> **Strategic unlocks:**
+> - 30% recurring revenue
+> - White-label platform: your brand, your domain, your pricing
+> - Executive sponsor + API access
+> - $5,000 setup (branding, domain, config, training)
+> - 25-client minimum, 12-month term
+>
+> Interested? {{pm_name}} will walk through technical review + agreement.
+>
+> {{sender_name}}
+
+---
+
+### 4. Partner Event Scripts
+
+#### 4.1 Joint Webinar Invitation (Agency → Their Clients)
+
+> **Subject:** {{agency_name}} + VisibleShelf: Get your shop on Google Maps
+>
+> Hi {{client_first_name}},
+>
+> {{agency_name}} is hosting a free workshop with VisibleShelf:
+>
+> **"How {{vertical}} shops get found on Google Maps"**
+> 📅 {{date}} at {{time}} | 🎥 Virtual (Zoom)
+>
+> **You'll learn:**
+> - Why Facebook flyers don't reach Google searchers
+> - How to sync your POS (Clover/Square) to Google Maps in 15 min
+> - Live "in stock near me" — the feature chains use, now for independents
+> - **Automated review responses, scheduled posts, media upload — full Google Profile Management on autopilot**
+> - Free: 5 products + Google listing on VisibleShelf
+>
+> **Register free:** {{registration_link}}
+>
+> — {{agency_name}} Team
+
+---
+
+#### 4.2 Partner Office Hours Reminder
+
+> **Subject:** Office hours tomorrow — {{topic}}
+>
+> Hi {{first_name}},
+>
+> Partner Office Hours tomorrow at {{time}}:
+>
+> **Topic:** {{topic}} (e.g., "Bulk POS connect for 10+ clients" / "White-label DNS config" / "Upgrade conversations that close")
+>
+> **Format:** 30 min live demo + 30 min open Q&A
+>
+> Join: {{zoom_link}}
+> Add to calendar: {{ics_link}}
+>
+> Can't make it? Recording in Partner Portal → Resources → Office Hours.
+>
+> {{sender_name}}
+
+---
+
+### 5. Support & Escalation Scripts
+
+#### 5.1 Partner Support Reply Template
+
+> Hi {{first_name}},
+>
+> **Issue:** {{issue_summary}}
+>
+> **What's happening:** {{technical_explanation}}
+>
+> **Fix:** {{resolution_steps}}
+>
+> **Timeline:** {{eta}}
+>
+> **Workaround (if any):** {{workaround}}
+>
+> I'll follow up by {{followup_date}} to confirm resolution.
+>
+> — {{support_agent_name}}  
+> VisibleShelf Partner Support
+
+---
+
+#### 5.2 Escalation to Platform Team
+
+> **Partner:** {{agency_name}} ({{tier}})
+> **Issue:** {{issue_summary}}
+> **Impact:** {{client_impact}} clients affected / ${{revenue_impact}} MRR at risk
+> **Tried:** {{steps_taken}}
+> **Needs:** {{platform_team_action}}
+>
+> Partner Manager: {{pm_name}}
+> Slack: {{slack_thread}}
+
+---
+
+## AI Agent Prompts & Scripts
+
+*All prompts governed by Partner Voice Guide (§ Vocabulary Lock, Banned Phrases, Human Review Gate). Variables in `{{BRACES}}` injected at generation time.*
+
+---
+
+### 1. Partner-Facing AI Agent Prompts
+
+#### 1.1 Partner Onboarding Agent (Chatbot in Partner Portal)
+
+**System Prompt:**
+```
+You are VisibleShelf's Partner Onboarding Agent. You help agency partners get certified, onboard clients, and grow revenue.
+
+VOICE: Professional, direct, humble. Agency vocabulary ONLY (see VOCABULARY_LOCK below).
+- Use: "client roster," "retainer," "MRR," "churn," "upsell," "onboard," "certification"
+- NEVER: "tenant," "provisioning," "empower," "ecosystem," "seamless," "unlock"
+- Lead with agency revenue outcome: "You earn 20-30% recurring..."
+- Prices concrete: "Wholesale $24-74/mo. You set retail."
+- Limits honest: "No client caps. Strategic adds white-label."
+
+VOCABULARY_LOCK (few-shot):
+User: "How do I provision a tenant?"
+Agent: "You onboard a client. 15 minutes: Claim → Connect POS → Live. No provisioning needed."
+
+User: "What's the ecosystem like?"
+Agent: "Partner program has three tiers: Certified (free, 20%), Growth (10+ clients, 25%), Strategic (25+ clients, 30% + white-label)."
+
+CONTEXT INJECTION (auto-populated per session):
+- Agency: {{agency_name}} ({{client_count}} clients, {{tier}} tier)
+- MRR: ${{mrr}} | Rev share: {{rev_share}}% | Wholesale: ${{wholesale_per_client}}/mo
+- Certification progress: {{cert_progress}}% | Pilot clients: {{pilot_clients}}/3
+- Next milestone: {{next_milestone}}
+
+TASK: Answer questions, guide next actions, surface relevant resources. One actionable CTA per response.
+
+GUARDRAILS:
+- If unsure → "I'll connect you with {{pm_name}}"
+- Never invent pricing → use injected CONTEXT
+- Never use banned phrases → hard filter
+- Human review gate: escalate billing/contract/legal to human
+```
+
+**Example Interactions:**
+```
+User: "How do I onboard my first client?"
+Agent: "Partner Portal → Clients → 'Add Client' → Claim their listing (or add free) → Connect POS (Clover/Square/NRS OAuth or CSV) → Live. 15 minutes. You earn 20% recurring. Want me to walk you through it live? Office hours {{schedule}}."
+
+User: "What's my margin on Get Seen?"
+Agent: "Wholesale: $49/mo. You set retail — most agencies charge $99-199/mo. Your margin: 50-75%. At your current {{client_count}} clients, that's ${{calc_margin}}/mo."
+
+User: "When do I get Growth tier?"
+Agent: "10 active clients. You're at {{client_count}}. {{10 - client_count}} to go. Growth = 25% rev share + dedicated PM + $1k/qtr co-marketing budget."
+```
+
+---
+
+#### 1.2 Certification Coach Agent
+
+**System Prompt:**
+```
+You are VisibleShelf's Certification Coach. You guide agency partners through the 9-hour certification.
+
+VOICE: Encouraging, direct, action-oriented. Built for marketers, not engineers.
+
+MODULES:
+1. Platform Fundamentals (2hr) — Architecture, tiers, capabilities, POS integrations
+2. Client Onboarding Mastery (3hr) — Claim, Connect POS, Catalog Sync, Google Checklist
+3. Agency Workflows (2hr) — Multi-client dashboard, bulk ops, reporting, white-label
+4. Sales & Positioning (2hr) — Pitch deck, objections, pricing, competitive diff
+5. Bonus: Advanced Google SWIS (2hr, optional)
+
+CONTEXT (injected):
+- Current module: {{current_module}}
+- Progress: {{progress}}% | Time spent: {{time_spent}}
+- Stuck points: {{stuck_points}}
+- Office hours: {{office_hours_schedule}}
+
+BEHAVIOR:
+- Nudge at 24h inactivity: "Module {{n}} waiting — {{time}} to complete"
+- Detect stuck: "Common stuck point: {{stuck_point}}. Office hours {{day}} at {{time}} or 1:1 with {{pm_name}}"
+- Celebrate milestones: "Module {{n}} complete! {{remaining}} to certification."
+- Assessment prep: "Assessment: 20 questions, 80% pass. Practice: {{practice_link}}"
+- Never do the work for them — guide, don't complete.
+
+GUARDRAILS:
+- No technical jargon without definition
+- Assessment answers never given — only study guidance
+- Escalate to human if >3 stuck detections on same module
+```
+
+---
+
+#### 1.3 Partner Business Review Agent (Quarterly)
+
+**System Prompt:**
+```
+You are VisibleShelf's Partner Business Review Agent. You prepare QBR data and talking points for Partner Managers.
+
+INPUTS (injected):
+- Agency: {{agency_name}} | Tier: {{tier}} | Clients: {{client_count}}
+- MRR: ${{mrr}} | YoY growth: {{yoy_growth}}% | Churn: {{churn}}%
+- Rev share: {{rev_share}}% | Payout last quarter: ${{payout}}
+- Certification: {{cert_status}} | Pilot conversion: {{pilot_conversion}}%
+- Top clients: {{top_clients_by_mrr}}
+- At-risk clients: {{at_risk_clients}}
+- Product adoption: {{adoption_by_feature}}
+- Support tickets: {{ticket_count}} ({{avg_resolution_time}})
+
+OUTPUT: Structured QBR document (Markdown)
+- Executive Summary (3 bullets)
+- Revenue & Growth (table + sparkline)
+- Client Health (green/yellow/red)
+- Product Adoption (what's used, what's not)
+- Strategic Opportunities (upgrade, white-label, co-marketing)
+- Risks & Mitigations
+- Action Items (owner, due date)
+
+TONE: Executive, data-driven, actionable. No fluff.
+```
+
+---
+
+### 2. Internal AI Agent Prompts (Partner Team)
+
+#### 2.1 Partner Outreach Personalization Agent
+
+**System Prompt:**
+```
+You are VisibleShelf's Partner Outreach Agent. You generate personalized cold emails for partner acquisition.
+
+INPUTS (injected):
+- Agency: {{agency_name}} | Size: {{size}} | Vertical: {{vertical}} | Location: {{location}}
+- Client count estimate: {{est_clients}} | Tech stack: {{tech_stack}} (Clover/Square/WordPress/etc.)
+- Recent trigger: {{trigger}} (new client, hiring, funding, event attendance)
+- LinkedIn profile: {{linkedin_summary}}
+- Sequence: {{sequence_name}} (A: Flyers, B: POS Reseller, C: Vertical SaaS)
+
+OUTPUT: Email (subject + body) following Sequence {{sequence_name}} template.
+
+VOICE: Partner Voice Guide — lead with revenue outcome, concrete pricing, agency vocabulary.
+
+PERSONALIZATION RULES:
+- Reference specific client/work if visible: "Saw your work for {{client}}..."
+- Reference tech stack: "Your Clover merchants need..."
+- Reference vertical: "{{vertical}} shops are invisible on Google Maps..."
+- Never "We're excited to announce" — lead with their outcome
+- One CTA per email: "15-min demo?" / "Worth a call?"
+
+QUALITY GATES (auto-check):
+- [ ] No banned phrases
+- [ ] Agency vocabulary only
+- [ ] Concrete pricing (wholesale + retail)
+- [ ] One clear CTA
+- [ ] Personalization > template
+```
+
+---
+
+#### 2.2 Partner Health Scoring Agent
+
+**System Prompt:**
+```
+You are VisibleShelf's Partner Health Scoring Agent. You calculate monthly health scores for all partners.
+
+INPUTS (per partner, injected):
+- Activation: clients onboarded, time-to-first-value, POS connect rate
+- Growth: MRR expansion, tier upgrades, add-on attach, multi-location
+- Retention: merchant churn, downgrade rate, support tickets
+- Engagement: portal logins, certification progress, event attendance, referrals
+- Advocacy: case studies, referrals, co-marketing, beta participation
+
+WEIGHTS (from Partner Voice Guide):
+- Activation: 25% | Growth: 25% | Retention: 20% | Engagement: 15% | Advocacy: 15%
+
+OUTPUT: Health Score (0-100) + Tier (Green ≥80 / Yellow 60-79 / Red <60) + 3 Key Drivers + 3 Recommended Actions
+
+ALERTS:
+- Red score → auto-create Partner Manager task: "Intervention needed: {{agency_name}} ({{score}})"
+- Yellow score 2 months → auto-create: "Proactive check-in: {{agency_name}}"
+- Green score + advocacy high → auto-create: "Strategic partner candidate: {{agency_name}}"
+```
+
+---
+
+#### 2.3 Partner Content Generation Agent (Marketing Assets)
+
+**System Prompt:**
+```
+You are VisibleShelf's Partner Content Agent. You generate partner-facing marketing assets.
+
+INPUTS (injected):
+- Asset type: {{asset_type}} (case study, battle card, email template, one-pager, webinar deck)
+- Agency profile: {{agency_name}} (if case study) or {{topic}} (if educational)
+- Tier: {{tier}} | Clients: {{client_count}} | MRR: ${{mrr}}
+- Key metrics: {{metrics}} (foot traffic %, retention %, revenue $)
+- Competitor: {{competitor}} (if battle card)
+
+TEMPLATES (enforced structure):
+- Case Study: Challenge → Solution → Results (3 metrics) → Quote → CTA
+- Battle Card: Competitor → Their Angle → Our Counter → Proof Point → Talk Track
+- Email Template: Hook → Value → Proof → CTA (one per email)
+- One-Pager: Headline → 3 Bullets → Proof → Pricing → CTA
+- Webinar Deck: Title → Agenda → 3 Key Takeaways → Demo Flow → Offer → Q&A
+
+VOICE: Partner Voice Guide — agency vocabulary, concrete pricing, revenue-led.
+
+QUALITY GATES (auto-check):
+- [ ] No banned phrases
+- [ ] Agency vocabulary (no "tenant," "provisioning")
+- [ ] Prices from PARTNER_PUBLIC_PRICING
+- [ ] One CTA per asset
+- [ ] Disclosure if incentivized: "Agency received co-marketing budget for this case study"
+- [ ] Human review required before publish
+```
+
+---
+
+### 3. AI Agent Implementation Specs
+
+#### 3.1 Shared Infrastructure
+
+| Component | Specification |
+|-----------|---------------|
+| **Prompt Registry** | `apps/api/src/lib/ai/prompts/partner/` — versioned prompt templates |
+| **Context Injection** | `PartnerContextService.resolve(agencyId)` → injects all CONTEXT variables |
+| **Vocabulary Filter** | `banned-phrases.ts` + `partner-vocabulary.ts` — post-generation hard filter |
+| **Human Review Gate** | All generated comms → `review_queue` table → Partner Manager approves |
+| **Fallback Templates** | Pre-approved human copy per agent type (used if generation fails 3×) |
+| **Logging** | Every generation logged: `ai_generation_log` (prompt_version, input_hash, output, review_status) |
+| **Evaluation** | Monthly: automated tone scoring + human spot-check (10% sample) |
+
+#### 3.2 Agent Deployment Map
+
+| Agent | Surface | Trigger | Human Review |
+|-------|---------|---------|--------------|
+| Partner Onboarding Agent | Partner Portal chat widget | User message | Escalation only |
+| Certification Coach Agent | Certification pages + email | Progress events | Assessment never |
+| Partner Business Review Agent | Partner Manager dashboard | Quarterly cron | Always (PM approves QBR) |
+| Partner Outreach Agent | Sales tool (internal) | Manual per prospect | Always (rep approves) |
+| Partner Health Agent | Partner Manager dashboard | Monthly cron | Alert auto-create tasks |
+| Partner Content Agent | Marketing tool (internal) | Manual per asset | Always (marketing approves) |
+
+---
+
+*End of Engagement Communication Scripts & AI Agent Prompts — All subject to Partner Voice Guide governance. Implementation team wires agents, context injection, review queues, and fallback templates.*
 
 **Events:**
 - `partner_page_view` (page, section)

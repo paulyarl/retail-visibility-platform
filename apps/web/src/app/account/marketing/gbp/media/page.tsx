@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { RefreshCw, AlertCircle, Upload, Image as ImageIcon, TrendingUp, Target } from 'lucide-react';
+import { RefreshCw, AlertCircle, Upload, Image as ImageIcon, TrendingUp, Target, ArrowRight, Lock } from 'lucide-react';
 import marketingCustomerService, {
   GbpMediaItem,
   GbpMediaListResponse,
+  GbpStatusResponse,
 } from '@/services/MarketingCustomerService';
 import { MediaUploader } from './MediaUploader';
 import { GalleryImport } from './GalleryImport';
@@ -29,6 +30,7 @@ const categoryOrder = ['COVER', 'EXTERIOR', 'INTERIOR', 'PRODUCT', 'FOOD_AND_DRI
 
 export default function GbpMediaPage() {
   const [data, setData] = useState<GbpMediaListResponse | null>(null);
+  const [capabilities, setCapabilities] = useState<GbpStatusResponse['capabilities']>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showUploader, setShowUploader] = useState(false);
@@ -36,8 +38,12 @@ export default function GbpMediaPage() {
   const loadMedia = useCallback(async () => {
     try {
       setLoading(true);
-      const result = await marketingCustomerService.listMedia();
-      setData(result);
+      const [mediaResult, statusResult] = await Promise.all([
+        marketingCustomerService.listMedia(),
+        marketingCustomerService.getGbpStatus().catch(() => null),
+      ]);
+      setData(mediaResult);
+      setCapabilities(statusResult?.capabilities ?? null);
     } catch (err: any) {
       setError(err.message || 'Failed to load media');
     } finally {
@@ -53,6 +59,11 @@ export default function GbpMediaPage() {
     setShowUploader(false);
     await loadMedia();
   };
+
+  // gbp_media_upload entitlement — null capabilities fall through to allowed
+  // (the backend enforces the gate regardless; an unentitled upload 403s).
+  const canUpload = capabilities?.canUseMediaUpload !== false;
+  const showUpsell = capabilities != null && !capabilities.canUseMediaUpload;
 
   // Group media by category
   const mediaByCategory = (data?.media || []).reduce((acc, item) => {
@@ -96,13 +107,15 @@ export default function GbpMediaPage() {
           <button onClick={loadMedia} className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" title="Refresh">
             <RefreshCw className="w-5 h-5" />
           </button>
-          <button
-            onClick={() => setShowUploader(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 text-white hover:bg-blue-700 text-sm transition-colors"
-          >
-            <Upload className="w-4 h-4" />
-            Upload Photo
-          </button>
+          {canUpload && (
+            <button
+              onClick={() => setShowUploader(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 text-white hover:bg-blue-700 text-sm transition-colors"
+            >
+              <Upload className="w-4 h-4" />
+              Upload Photo
+            </button>
+          )}
         </div>
       </div>
 
@@ -144,8 +157,28 @@ export default function GbpMediaPage() {
         </div>
       )}
 
+      {/* Media upload upsell — replaces both upload paths when unentitled */}
+      {showUpsell && (
+        <div className="bg-gradient-to-r from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20 rounded-lg border border-teal-200 dark:border-teal-800 p-4">
+          <div className="flex items-start gap-3">
+            <ImageIcon className="w-5 h-5 text-teal-600 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="font-medium text-gray-900 dark:text-gray-100 flex items-center gap-1.5">
+                GBP Photo Upload <Lock className="w-3.5 h-3.5 text-gray-400" />
+              </p>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                Upload photos directly to your Google Business Profile — from your device, a URL, or your diagnostic gallery — organized by category.
+              </p>
+            </div>
+            <a href="/settings/feature-store?feature=gbp_media_upload" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-teal-600 text-white text-sm hover:bg-teal-700 transition-colors flex-shrink-0">
+              Upgrade <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
+      )}
+
       {/* Diagnostic Gallery handoff — publish deliverable images to GBP */}
-      <GalleryImport onPublished={loadMedia} />
+      {canUpload && <GalleryImport onPublished={loadMedia} />}
 
       {/* Media Gallery */}
       {data && data.media.length === 0 ? (

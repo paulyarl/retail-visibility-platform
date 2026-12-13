@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { Star, MapPin, Phone, Globe, Tag, RefreshCw, AlertCircle, Sparkles, Calendar, CreditCard, ShoppingBag, ArrowRight } from 'lucide-react';
+import { Star, MapPin, Phone, Globe, Tag, RefreshCw, AlertCircle, Sparkles, Calendar, CreditCard, ShoppingBag, ArrowRight, Image as ImageIcon } from 'lucide-react';
 import marketingCustomerService, {
   GbpStatusResponse,
   GbpVerificationOption,
@@ -292,6 +292,22 @@ export default function GbpDashboardPage() {
                   <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Plan your offers, events, and updates ahead of time. Schedule posts for automatic publication at the optimal moment.</p>
                 </div>
                 <a href="/settings/feature-store?feature=gbp_posts_scheduler" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-purple-600 text-white text-sm hover:bg-purple-700 transition-colors flex-shrink-0">
+                  Upgrade <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+          )}
+
+          {/* Media Upload upsell */}
+          {status.capabilities && !status.capabilities.canUseMediaUpload && (
+            <div className="bg-gradient-to-r from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20 rounded-lg border border-teal-200 dark:border-teal-800 p-4">
+              <div className="flex items-start gap-3">
+                <ImageIcon className="w-5 h-5 text-teal-600 flex-shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <p className="font-medium text-gray-900 dark:text-gray-100">GBP Photo Upload</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Upload photos straight to your Google listing — from your device, a URL, or your diagnostic gallery. Listings with fresh photos get more calls and direction requests.</p>
+                </div>
+                <a href="/settings/feature-store?feature=gbp_media_upload" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-teal-600 text-white text-sm hover:bg-teal-700 transition-colors flex-shrink-0">
                   Upgrade <ArrowRight className="w-3.5 h-3.5" />
                 </a>
               </div>

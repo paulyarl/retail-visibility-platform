@@ -42,7 +42,7 @@ import { replyToReview, createPost, deletePost, listMedia, uploadPhoto, uploadPh
 import { IntelligenceProfileService } from '../services/intelligence/IntelligenceProfileService';
 import { permissionServiceFactory } from '../services/permissions/PermissionServiceFactory';
 import { resolveEffectiveCapabilitiesFromMV } from '../services/EffectiveCapabilityResolver';
-import { isGBPSyncAllowed, isGMCSyncAllowed } from '../lib/google/capability-gate';
+import { isGBPSyncAllowed, isGMCSyncAllowed, isGbpManagementFeatureAllowed } from '../lib/google/capability-gate';
 import { unifiedConfig } from '../config/unifiedConfig';
 import { requireCustomerAuth, requirePlatformContext } from '../middleware/customer-auth';
 
@@ -89,6 +89,7 @@ router.get('/status', requireCustomerAuth, requirePlatformContext, async (req: R
     let capabilities: {
       canUseAiResponse: boolean;
       canUsePostsScheduler: boolean;
+      canUseMediaUpload: boolean;
       canShowReviews: boolean;
       canShowContent: boolean;
     } | null = null;
@@ -99,6 +100,7 @@ router.get('/status', requireCustomerAuth, requirePlatformContext, async (req: R
         capabilities = {
           canUseAiResponse: gbp.can_use_ai_response,
           canUsePostsScheduler: gbp.can_use_posts_scheduler,
+          canUseMediaUpload: gbp.can_use_media_upload,
           canShowReviews: gbp.can_show_reviews,
           canShowContent: gbp.can_show_content,
         };
@@ -808,6 +810,12 @@ router.post('/media/upload', requireCustomerAuth, requirePlatformContext, mediaU
     const customerId = (req as any).customerId as string;
     const { tenantId } = await customerGbpAccessService.resolveTenant(customerId);
 
+    // Same gate as POST /google/business/media — the customer portal must not
+    // bypass the gbp_media_upload entitlement (resolver covers the flexible key).
+    if (!(await isGbpManagementFeatureAllowed(tenantId, 'media_upload'))) {
+      return res.status(403).json({ success: false, error: 'capability_required', message: 'GBP photo upload requires the GBP Media Upload capability' });
+    }
+
     // Check if this is a multipart upload (binary) or JSON (sourceUrl)
     const isMultipart = req.headers['content-type']?.startsWith('multipart/form-data');
 
@@ -966,6 +974,12 @@ router.post('/media/from-gallery', requireCustomerAuth, requirePlatformContext, 
   try {
     const customerId = (req as any).customerId as string;
     const { tenantId } = await customerGbpAccessService.resolveTenant(customerId);
+
+    // Publishing gallery assets to GBP is media upload — same entitlement gate
+    // as /media/upload and POST /google/business/media.
+    if (!(await isGbpManagementFeatureAllowed(tenantId, 'media_upload'))) {
+      return res.status(403).json({ success: false, error: 'capability_required', message: 'GBP photo upload requires the GBP Media Upload capability' });
+    }
 
     const parsed = fromGallerySchema.safeParse(req.body);
     if (!parsed.success) {

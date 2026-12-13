@@ -55,6 +55,7 @@ const {
   mockResolveEffectiveCapabilities,
   mockIsGBPSyncAllowed,
   mockIsGMCSyncAllowed,
+  mockIsGbpManagementFeatureAllowed,
   mockMktFilesFindMany,
   mockMktFilesFindFirst,
   mockCreateSignedUrl,
@@ -94,6 +95,7 @@ const {
   mockResolveEffectiveCapabilities: vi.fn(),
   mockIsGBPSyncAllowed: vi.fn(),
   mockIsGMCSyncAllowed: vi.fn(),
+  mockIsGbpManagementFeatureAllowed: vi.fn(),
   mockMktFilesFindMany: vi.fn(),
   mockMktFilesFindFirst: vi.fn(),
   mockCreateSignedUrl: vi.fn(),
@@ -212,6 +214,7 @@ vi.mock('../services/EffectiveCapabilityResolver', () => ({
 vi.mock('../lib/google/capability-gate', () => ({
   isGBPSyncAllowed: mockIsGBPSyncAllowed,
   isGMCSyncAllowed: mockIsGMCSyncAllowed,
+  isGbpManagementFeatureAllowed: mockIsGbpManagementFeatureAllowed,
 }));
 
 vi.mock('../config/unifiedConfig', () => ({
@@ -283,6 +286,8 @@ beforeEach(() => {
   // Default: capability gates — GBP allowed, GMC not (posUpsell active)
   mockIsGBPSyncAllowed.mockResolvedValue(true);
   mockIsGMCSyncAllowed.mockResolvedValue(false);
+  // Default: gbp_management features entitled (media upload allowed)
+  mockIsGbpManagementFeatureAllowed.mockResolvedValue(true);
   // Default: no reviews/posts counts
   mockGbpReviewsCount.mockResolvedValue(0);
   mockGbpPostsCount.mockResolvedValue(0);
@@ -415,6 +420,7 @@ describe('gbp-customer routes — GET /status', () => {
           enabled: true,
           can_use_ai_response: true,
           can_use_posts_scheduler: false,
+          can_use_media_upload: true,
           can_show_reviews: true,
           can_show_content: false,
         },
@@ -430,6 +436,7 @@ describe('gbp-customer routes — GET /status', () => {
     expect(res.body.data.capabilities).toEqual({
       canUseAiResponse: true,
       canUsePostsScheduler: false,
+      canUseMediaUpload: true,
       canShowReviews: true,
       canShowContent: false,
     });
@@ -881,6 +888,19 @@ describe('gbp-customer routes — POST /media/upload (sourceUrl)', () => {
     expect(res.body.data.mediaItemId).toBe('media_123');
     expect(mockUploadPhoto).toHaveBeenCalled();
   });
+
+  it('returns 403 when the tenant lacks the gbp_media_upload capability', async () => {
+    mockIsGbpManagementFeatureAllowed.mockResolvedValue(false);
+
+    const res = await request(app)
+      .post('/api/customer/marketing/gbp/media/upload')
+      .set('Authorization', `Bearer ${TEST_TOKEN}`)
+      .send({ sourceUrl: 'https://example.com/photo.jpg', category: 'EXTERIOR' });
+
+    expect(res.status).toBe(403);
+    expect(res.body.error).toBe('capability_required');
+    expect(mockUploadPhoto).not.toHaveBeenCalled();
+  });
 });
 
 // ── /media/gallery-assets + /media/from-gallery tests (Subsystem 4 handoff) ──
@@ -945,6 +965,19 @@ describe('gbp-customer routes — POST /media/from-gallery', () => {
       'EXTERIOR',
       'Storefront',
     );
+  });
+
+  it('returns 403 when the tenant lacks the gbp_media_upload capability', async () => {
+    mockIsGbpManagementFeatureAllowed.mockResolvedValue(false);
+
+    const res = await request(app)
+      .post('/api/customer/marketing/gbp/media/from-gallery')
+      .set('Authorization', `Bearer ${TEST_TOKEN}`)
+      .send({ fileId: 'file-001', category: 'EXTERIOR' });
+
+    expect(res.status).toBe(403);
+    expect(res.body.error).toBe('capability_required');
+    expect(mockUploadPhoto).not.toHaveBeenCalled();
   });
 
   it('returns 404 for a gallery asset owned by another tenant (cross-customer isolation)', async () => {
