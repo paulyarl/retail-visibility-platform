@@ -93,6 +93,10 @@ export default function GoogleMapEmbed({
           referrerPolicy="no-referrer-when-downgrade"
           src={embedUrl}
           title="Store Location"
+          /* The embed is presentational evidence — keyboard focus would tab
+             into the map's internal chrome where no ring can be drawn. The
+             directions link (or the address text) is the keyboard path. */
+          tabIndex={-1}
           onLoad={handleIframeLoad}
           onError={handleIframeError}
         />

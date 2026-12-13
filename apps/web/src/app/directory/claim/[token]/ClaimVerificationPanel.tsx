@@ -21,20 +21,11 @@
  * the Claim button on `onChange` emitting a non-null verification. The
  * backend mints the payload at claim submit (POST /claim/:token/initiate)
  * with provenance source_name='owner_claim'.
+ *
+ * Restyled to the claim SpecTable composition (claim redesign spec §5.2):
+ * hairline spec rows, toggle chips, status text-tags for review state.
  */
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Badge,
-  Button,
-  Card,
-  Checkbox,
-  Divider,
-  Group,
-  Stack,
-  Text,
-  TextInput,
-  ThemeIcon,
-} from '@mantine/core';
 import { IconCheck, IconClock, IconPlus, IconTag, IconX } from '@tabler/icons-react';
 import DirectoryCategorySelectorAdapter from '@/components/directory/DirectoryCategorySelectorAdapter';
 import { useDirectoryCategories } from '@/hooks/directory/useDirectoryCategories';
@@ -165,29 +156,25 @@ export default function ClaimVerificationPanel({
   };
 
   const renderAttrToggle = (a: AttrRow) => (
-    <Badge
+    <button
       key={a.key}
-      size="lg"
-      variant={a.on ? 'filled' : 'outline'}
-      color={a.on ? 'blue' : 'gray'}
-      style={{ cursor: 'pointer', textTransform: 'none' }}
-      rightSection={a.on ? <IconCheck size={12} /> : <IconX size={12} />}
+      type="button"
+      className="vs-claim-tag"
+      data-on={a.on || undefined}
       onClick={() =>
         setAttrs((prev) => prev.map((p) => (p.key === a.key ? { ...p, on: !p.on } : p)))
       }
     >
+      {a.on ? <IconCheck size={12} /> : <IconX size={12} />}
       {a.label}
-    </Badge>
+    </button>
   );
 
   const renderSuggestion = (d: { attributeKey: string; label: string }) => (
-    <Badge
+    <button
       key={d.attributeKey}
-      size="lg"
-      variant="light"
-      color="gray"
-      style={{ cursor: 'pointer', textTransform: 'none' }}
-      leftSection={<IconPlus size={12} />}
+      type="button"
+      className="vs-claim-tag vs-claim-tag--add"
       onClick={() =>
         setAttrs((prev) => [
           ...prev,
@@ -195,130 +182,129 @@ export default function ClaimVerificationPanel({
         ])
       }
     >
+      <IconPlus size={12} />
       {d.label}
-    </Badge>
+    </button>
   );
 
   return (
-    <Card withBorder shadow="xs" padding="lg" radius="md">
-      <Stack gap="md">
-        <div>
-          <Group gap="xs">
-            <ThemeIcon size={22} radius="xl" color="blue" variant="light">
-              <IconTag size={14} />
-            </ThemeIcon>
-            <Text fw={600} size="lg">Verify your business info</Text>
-          </Group>
-          <Text size="sm" c="dimmed" mt={4}>
-            Before claiming, please review the categories and attributes we have on file.
-            Your confirmation becomes the official record for your listing — the business
-            owner, not VisibleShelf, attests that this information is accurate.
-          </Text>
+    <section className="vs-claim-spec" aria-label="Verify your business info">
+      <header className="vs-claim-spec-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.375rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <IconTag size={16} color="var(--vs-blue)" />
+          <h2 className="vs-claim-h vs-claim-h--sm">Verify your business info</h2>
         </div>
+        <p className="vs-claim-sub">
+          Before claiming, please review the categories and attributes we have on file.
+          Your confirmation becomes the official record for your listing — the business
+          owner, not VisibleShelf, attests that this information is accurate.
+        </p>
+      </header>
 
-        <Divider />
-
-        {/* Categories */}
-        <Stack gap="xs">
-          <Text size="sm" fw={500}>Categories</Text>
-          <Text size="xs" c="dimmed">
+      {/* Categories */}
+      <div className="vs-claim-spec-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '0.5rem' }}>
+        <div>
+          <p style={{ margin: 0, fontSize: '0.875rem', fontWeight: 500 }}>Categories</p>
+          <p className="vs-claim-sub vs-claim-sub--xs" style={{ marginTop: '0.125rem' }}>
             Confirm the categories your business should be listed under.
-          </Text>
-          <DirectoryCategorySelectorAdapter
-            primary={primary}
-            secondary={secondary}
-            onPrimaryChange={setPrimary}
-            onSecondaryChange={setSecondary}
-          />
-          {(proposedPrimary || proposedSecondary.length > 0 || pendingFromServer.length > 0) && (
-            <Stack gap={4}>
-              {proposedPrimary && (
-                <Group gap="xs">
-                  <Badge color="orange" variant="light" leftSection={<IconClock size={12} />}>
-                    {primary} (primary)
-                  </Badge>
-                  <Text size="xs" c="dimmed">new category — we&apos;ll review it before it goes live</Text>
-                </Group>
-              )}
-              {proposedSecondary.map((label) => (
-                <Group gap="xs" key={label}>
-                  <Badge color="orange" variant="light" leftSection={<IconClock size={12} />}>
-                    {label}
-                  </Badge>
-                  <Text size="xs" c="dimmed">new category — we&apos;ll review it before it goes live</Text>
-                </Group>
-              ))}
-              {pendingFromServer.map((p) => (
-                <Group gap="xs" key={p.label}>
-                  <Badge color="gray" variant="light" leftSection={<IconClock size={12} />}>
-                    {p.label}
-                  </Badge>
-                  <Text size="xs" c="dimmed">pending review</Text>
-                </Group>
-              ))}
-              <Text size="xs" c="dimmed">
-                New categories go live once our team approves them.
-              </Text>
-            </Stack>
-          )}
-        </Stack>
-
-        <Divider />
-
-        {/* Product lines — controlled carried-product vocabulary. These are
-            attribution chips, not inventory/status claims. */}
-        {(productAttrs.length > 0 || productSuggestions.length > 0) && (
-          <>
-            <Stack gap="xs">
-              <Text size="sm" fw={500}>Products &amp; staples</Text>
-              <Text size="xs" c="dimmed">
-                Confirm product lines shoppers search for. This is not live inventory or a
-                stock-status claim — it tells shoppers what your store is known to carry.
-              </Text>
-              {productAttrs.length > 0 && (
-                <Group gap="xs">
-                  {productAttrs.map(renderAttrToggle)}
-                </Group>
-              )}
-              {productSuggestions.length > 0 && (
-                <Stack gap={4}>
-                  <Text size="xs" c="dimmed">Product suggestions — tap to add:</Text>
-                  <Group gap="xs">
-                    {productSuggestions.map(renderSuggestion)}
-                  </Group>
-                </Stack>
-              )}
-            </Stack>
-
-            <Divider />
-          </>
+          </p>
+        </div>
+        <DirectoryCategorySelectorAdapter
+          primary={primary}
+          secondary={secondary}
+          onPrimaryChange={setPrimary}
+          onSecondaryChange={setSecondary}
+        />
+        {(proposedPrimary || proposedSecondary.length > 0 || pendingFromServer.length > 0) && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
+            {proposedPrimary && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <span className="vs-claim-status vs-claim-status--review">
+                  <IconClock size={11} /> {primary} (primary)
+                </span>
+                <span className="vs-claim-sub vs-claim-sub--xs">new category — we&apos;ll review it before it goes live</span>
+              </div>
+            )}
+            {proposedSecondary.map((label) => (
+              <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <span className="vs-claim-status vs-claim-status--review">
+                  <IconClock size={11} /> {label}
+                </span>
+                <span className="vs-claim-sub vs-claim-sub--xs">new category — we&apos;ll review it before it goes live</span>
+              </div>
+            ))}
+            {pendingFromServer.map((p) => (
+              <div key={p.label} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <span className="vs-claim-status vs-claim-status--pending">
+                  <IconClock size={11} /> {p.label}
+                </span>
+                <span className="vs-claim-sub vs-claim-sub--xs">pending review</span>
+              </div>
+            ))}
+            <p className="vs-claim-sub vs-claim-sub--xs">
+              New categories go live once our team approves them.
+            </p>
+          </div>
         )}
+      </div>
 
-        {/* Attributes */}
-        <Stack gap="xs">
-          <Text size="sm" fw={500}>Attributes</Text>
-          <Text size="xs" c="dimmed">
+      {/* Product lines — controlled carried-product vocabulary. These are
+          attribution chips, not inventory/status claims. */}
+      {(productAttrs.length > 0 || productSuggestions.length > 0) && (
+        <div className="vs-claim-spec-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '0.5rem' }}>
+          <div>
+            <p style={{ margin: 0, fontSize: '0.875rem', fontWeight: 500 }}>Products &amp; staples</p>
+            <p className="vs-claim-sub vs-claim-sub--xs" style={{ marginTop: '0.125rem' }}>
+              Confirm product lines shoppers search for. This is not live inventory or a
+              stock-status claim — it tells shoppers what your store is known to carry.
+            </p>
+          </div>
+          {productAttrs.length > 0 && (
+            <div className="vs-claim-tags">
+              {productAttrs.map(renderAttrToggle)}
+            </div>
+          )}
+          {productSuggestions.length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+              <span className="vs-claim-sub vs-claim-sub--xs">Product suggestions — tap to add:</span>
+              <div className="vs-claim-tags">
+                {productSuggestions.map(renderSuggestion)}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Attributes */}
+      <div className="vs-claim-spec-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '0.5rem' }}>
+        <div>
+          <p style={{ margin: 0, fontSize: '0.875rem', fontWeight: 500 }}>Attributes</p>
+          <p className="vs-claim-sub vs-claim-sub--xs" style={{ marginTop: '0.125rem' }}>
             These details were found on public listings. Keep the ones that are true —
             turn off anything that doesn&apos;t apply, and add anything we missed.
-          </Text>
-          {generalAttrs.length === 0 && generalSuggestions.length === 0 ? (
-            <Text size="sm" c="dimmed">No general attributes on file yet — add anything that applies.</Text>
-          ) : (
-            <Group gap="xs">
-              {generalAttrs.map(renderAttrToggle)}
-            </Group>
-          )}
-          {generalSuggestions.length > 0 && (
-            <Stack gap={4}>
-              <Text size="xs" c="dimmed">Suggestions — tap to add:</Text>
-              <Group gap="xs">
-                {generalSuggestions.map(renderSuggestion)}
-              </Group>
-            </Stack>
-          )}
-          <Group gap="xs" align="flex-end">
-            <TextInput
-              label="Add an attribute"
+          </p>
+        </div>
+        {generalAttrs.length === 0 && generalSuggestions.length === 0 ? (
+          <p className="vs-claim-sub">No general attributes on file yet — add anything that applies.</p>
+        ) : (
+          <div className="vs-claim-tags">
+            {generalAttrs.map(renderAttrToggle)}
+          </div>
+        )}
+        {generalSuggestions.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+            <span className="vs-claim-sub vs-claim-sub--xs">Suggestions — tap to add:</span>
+            <div className="vs-claim-tags">
+              {generalSuggestions.map(renderSuggestion)}
+            </div>
+          </div>
+        )}
+        <div className="vs-claim-fieldrow" style={{ alignItems: 'flex-end' }}>
+          <div className="vs-claim-field" style={{ flex: 1 }}>
+            <label htmlFor="claim-custom-attr">Add an attribute</label>
+            <input
+              id="claim-custom-attr"
+              className="vs-claim-input"
               placeholder="e.g. Wheelchair accessible"
               value={customAttr}
               onChange={(e) => setCustomAttr(e.currentTarget.value)}
@@ -328,27 +314,26 @@ export default function ClaimVerificationPanel({
                   addCustomAttr();
                 }
               }}
-              size="sm"
-              style={{ flex: 1 }}
             />
-            <Button variant="light" size="sm" onClick={addCustomAttr} leftSection={<IconPlus size={14} />}>
-              Add
-            </Button>
-          </Group>
-        </Stack>
+          </div>
+          <button type="button" className="vs-claim-btn vs-claim-btn--sm" onClick={addCustomAttr}>
+            <IconPlus size={14} /> Add
+          </button>
+        </div>
+      </div>
 
-        <Divider />
-
-        <Checkbox
-          checked={consent}
-          onChange={(e) => setConsent(e.currentTarget.checked)}
-          label={
-            <Text size="sm">
-              I confirm that the categories and attributes above accurately describe my business.
-            </Text>
-          }
-        />
-      </Stack>
-    </Card>
+      <div className="vs-claim-spec-row">
+        <label className="vs-claim-check">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => setConsent(e.currentTarget.checked)}
+          />
+          <span>
+            I confirm that the categories and attributes above accurately describe my business.
+          </span>
+        </label>
+      </div>
+    </section>
   );
 }

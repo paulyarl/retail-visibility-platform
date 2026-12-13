@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Alert, Stack, Text } from '@mantine/core';
 import { IconCheck, IconLink } from '@tabler/icons-react';
 import directoryClaimPublicService from '@/services/DirectoryClaimPublicService';
 import { clientLogger } from '@/lib/client-logger';
@@ -25,6 +24,9 @@ interface ClaimSlugPattern {
  * patterns; selection there is confirmed explicitly since select = save.
  * Owns the slug field during claim; the corrections editor intentionally no
  * longer carries it.
+ *
+ * Restyled to the claim UtilityInput composition (claim redesign spec §5.4):
+ * ruled option rows, mono slug chips, status text-tags.
  */
 export default function ClaimSlugPicker({
   token,
@@ -116,62 +118,55 @@ export default function ClaimSlugPicker({
   };
 
   if (loading) {
-    return <Text size="sm" c="dimmed">Loading your web address options…</Text>;
+    return <p className="vs-claim-sub">Loading your web address options…</p>;
   }
 
   const isCustomSelected = !!customSlug && selected === customSlug;
 
   return (
-    <Stack gap="xs">
-      <Text size="sm" fw={500}>
-        Choose your public web address
-      </Text>
-      <Text size="xs" c="dimmed">
-        This is the link customers use to find your listing — and it carries
-        over to your storefront.
-      </Text>
-      <div className="space-y-2">
+    <section className="vs-claim-spec" aria-label="Choose your public web address">
+      <header className="vs-claim-spec-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.25rem' }}>
+        <h2 className="vs-claim-h vs-claim-h--sm">Choose your public web address</h2>
+        <p className="vs-claim-sub vs-claim-sub--xs">
+          This is the link customers use to find your listing — and it carries
+          over to your storefront.
+        </p>
+      </header>
+
+      <div className="vs-claim-spec-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 0 }}>
         {patterns.map((p) => {
           const isSelected = selected === p.slug;
+          const disabled = (!p.isAvailable && !p.isOwnSlug) || saving;
           return (
             <label
               key={p.slug}
-              className={`
-                flex items-start gap-3 p-3 rounded-lg border-2 cursor-pointer transition-all
-                ${isSelected
-                  ? 'border-blue-500 bg-blue-50'
-                  : p.isAvailable || p.isOwnSlug
-                    ? 'border-gray-200 hover:border-gray-300 bg-white'
-                    : 'border-gray-100 bg-gray-50 opacity-60 cursor-not-allowed'
-                }
-              `}
+              className="vs-claim-slug-option"
+              data-selected={isSelected || undefined}
+              data-disabled={disabled || undefined}
             >
               <input
                 type="radio"
                 name="claim-slug"
                 value={p.slug}
                 checked={isSelected}
-                disabled={!p.isAvailable || saving}
+                disabled={disabled}
                 onChange={() => handleSelect(p.slug)}
-                className="mt-1"
               />
               <div>
-                <div className="flex items-center gap-2">
-                  <code className="text-sm font-mono bg-gray-100 px-2 py-0.5 rounded">
-                    /directory/{p.slug}
-                  </code>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <code className="vs-claim-slugcode">/directory/{p.slug}</code>
                   {p.isOwnSlug && (
-                    <span className="text-xs text-purple-600 font-medium inline-flex items-center gap-0.5">
-                      <IconCheck size={12} /> Current
+                    <span className="vs-claim-status vs-claim-status--current">
+                      <IconCheck size={11} /> Current
                     </span>
                   )}
                   {!p.isAvailable && !p.isOwnSlug && (
-                    <span className="text-xs text-red-500 font-medium">
+                    <span className="vs-claim-status vs-claim-status--taken">
                       {p.unavailableReason === 'reserved_place_slug' ? 'Reserved' : 'Taken'}
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-gray-500 mt-1">{p.description}</p>
+                <p className="vs-claim-sub vs-claim-sub--xs" style={{ marginTop: '0.25rem' }}>{p.description}</p>
               </div>
             </label>
           );
@@ -181,82 +176,78 @@ export default function ClaimSlugPicker({
             availability ruleset as the suggestions. Selection is an explicit
             button because selecting saves immediately. */}
         <div
-          className={`
-            flex items-start gap-3 p-3 rounded-lg border-2 transition-all
-            ${isCustomSelected
-              ? 'border-blue-500 bg-blue-50'
-              : 'border-dashed border-gray-300 bg-white'
-            }
-          `}
+          className="vs-claim-slug-option vs-claim-slug-option--custom"
+          data-selected={isCustomSelected || undefined}
         >
           <input
             type="radio"
             name="claim-slug"
             checked={isCustomSelected}
             readOnly
-            className="mt-1"
           />
-          <div className="flex-1">
-            <div className="flex items-center gap-2">
-              <code className="text-sm font-mono bg-gray-100 px-2 py-0.5 rounded">
-                /directory/{customSlug || 'your-address'}
-              </code>
+          <div style={{ flex: 1 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <code className="vs-claim-slugcode">/directory/{customSlug || 'your-address'}</code>
               {customStatus.state === 'checking' && (
-                <span className="text-xs text-gray-500 font-medium">Checking…</span>
+                <span className="vs-claim-sub vs-claim-sub--xs">Checking…</span>
               )}
               {customStatus.state === 'available' && (
                 customStatus.own ? (
-                  <span className="text-xs text-purple-600 font-medium inline-flex items-center gap-0.5">
-                    <IconCheck size={12} /> Current
+                  <span className="vs-claim-status vs-claim-status--current">
+                    <IconCheck size={11} /> Current
                   </span>
                 ) : (
-                  <span className="text-xs text-green-600 font-medium inline-flex items-center gap-0.5">
-                    <IconCheck size={12} /> Available
+                  <span className="vs-claim-status vs-claim-status--known">
+                    <IconCheck size={11} /> Available
                   </span>
                 )
               )}
               {customStatus.state === 'unavailable' && (
-                <span className="text-xs text-red-500 font-medium">
+                <span className="vs-claim-status vs-claim-status--taken">
                   {customStatus.reason === 'reserved_place_slug' ? 'Reserved' : 'Taken'}
                 </span>
               )}
             </div>
-            <div className="flex gap-2 mt-1">
+            <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.375rem' }}>
               <input
                 type="text"
                 value={customInput}
                 onChange={(e) => setCustomInput(e.target.value)}
                 placeholder="Or type your own…"
                 disabled={saving}
-                className="flex-1 text-sm border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                className="vs-claim-input"
+                style={{ flex: 1 }}
               />
               <button
                 type="button"
                 disabled={customStatus.state !== 'available' || saving}
                 onClick={() => handleSelect(customSlug)}
-                className="text-xs font-medium px-3 py-1 rounded bg-blue-600 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-blue-700"
+                className="vs-claim-btn vs-claim-btn--primary vs-claim-btn--xs"
               >
                 Use this address
               </button>
             </div>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="vs-claim-sub vs-claim-sub--xs" style={{ marginTop: '0.375rem' }}>
               Lowercase letters, numbers, and hyphens — any name you like, checked for availability as you type.
             </p>
           </div>
         </div>
       </div>
+
       {saving && (
-        <Text size="xs" c="dimmed">Saving your web address…</Text>
+        <p className="vs-claim-sub vs-claim-sub--xs">Saving your web address…</p>
       )}
       {error && (
-        <Alert color="red" variant="light">{error}</Alert>
+        <div className="vs-claim-note vs-claim-note--err" role="alert">
+          <span>{error}</span>
+        </div>
       )}
       {selected && !saving && !error && (
-        <Text size="xs" c="teal" className="inline-flex items-center gap-1">
+        <p className="vs-claim-sub vs-claim-sub--xs" style={{ color: 'var(--vs-success-700)', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
           <IconLink size={12} />
           Saved — your listing will be at /directory/{selected}
-        </Text>
+        </p>
       )}
-    </Stack>
+    </section>
   );
 }

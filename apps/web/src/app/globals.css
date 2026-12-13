@@ -9,6 +9,7 @@
 @import "./vs-feature-pages.css";
 @import "./vs-place-about.css";
 @import "./vs-public-chrome.css";
+@import "./vs-claim-redesign.css";
 
 @plugin "tailwindcss-animate";
 

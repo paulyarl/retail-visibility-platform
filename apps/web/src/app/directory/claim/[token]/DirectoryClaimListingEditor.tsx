@@ -16,7 +16,6 @@ import {
   Group,
   Text,
   Divider,
-  Card,
   Alert,
 } from '@mantine/core';
 
@@ -269,7 +268,7 @@ export default function DirectoryClaimListingEditor({
   };
 
   return (
-    <Card withBorder shadow="sm" padding="lg" radius="md" mt="md">
+    <div className="vs-claim-card vs-claim-card--inset" style={{ marginTop: '1rem' }}>
       <Stack gap="md">
         <div>
           <Text fw={600} size="lg">
@@ -572,6 +571,6 @@ export default function DirectoryClaimListingEditor({
           </Button>
         </Group>
       </Stack>
-    </Card>
+    </div>
   );
 }

@@ -3,8 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { CheckCircle, AlertCircle, Loader2, MailCheck } from 'lucide-react';
-import { Button } from '@mantine/core';
+import { IconCheck, IconAlertCircle, IconMail, IconLoader2 } from '@tabler/icons-react';
 import directoryClaimPublicService from '@/services/DirectoryClaimPublicService';
 
 /**
@@ -12,6 +11,9 @@ import directoryClaimPublicService from '@/services/DirectoryClaimPublicService'
  * verifies the claimant's inbox and files the pending claim request for
  * operator review. On success we link back to the claim page (proof
  * upload + pending-review screen) via the returned claimToken.
+ *
+ * Restyled to the claim redesign spec — same states and copy, Terrazzo
+ * ruled-surface composition.
  */
 export default function VerifyClaimClient() {
   const searchParams = useSearchParams();
@@ -64,77 +66,79 @@ export default function VerifyClaimClient() {
   const claimHref = claimToken ? `/directory/claim/${claimToken}` : '/directory';
 
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center px-4">
-      <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 p-8 max-w-md w-full text-center">
-        {status === 'verifying' && (
-          <>
-            <Loader2 className="w-12 h-12 text-blue-600 mx-auto mb-4 animate-spin" />
-            <h1 className="text-xl font-bold text-neutral-900 dark:text-white mb-2">
-              Confirming your email...
-            </h1>
-            <p className="text-neutral-600 dark:text-neutral-400">Please wait while we file your claim request.</p>
-          </>
-        )}
-
-        {status === 'success' && (
-          <>
-            <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
-            <h1 className="text-xl font-bold text-neutral-900 dark:text-white mb-2">
-              Claim request submitted
-            </h1>
-            <p className="text-neutral-600 dark:text-neutral-400 mb-6">
-              Thanks — your email is confirmed and your claim for{' '}
-              <strong>{businessName || 'the listing'}</strong> is now in review.
-              Our team will verify ownership, usually within 1–2 business days.
-            </p>
-            <div className="flex flex-col gap-2">
-              <Button component={Link} href={claimHref} variant="light" fullWidth>
-                Back to your claim — upload proof of ownership
-              </Button>
-              <Button component={Link} href="/directory" variant="subtle" fullWidth>
-                Browse the directory
-              </Button>
+    <div className="vs-claim">
+      <div className="vs-claim-verify">
+        <div className="vs-claim-card">
+          {status === 'verifying' && (
+            <div className="vs-claim-state">
+              <div className="vs-claim-icon vs-claim-icon--info">
+                <IconLoader2 size={28} className="animate-spin" />
+              </div>
+              <h1 className="vs-claim-h vs-claim-h--md">Confirming your email...</h1>
+              <p className="vs-claim-sub">Please wait while we file your claim request.</p>
             </div>
-          </>
-        )}
+          )}
 
-        {status === 'already' && (
-          <>
-            <MailCheck className="w-12 h-12 text-blue-500 mx-auto mb-4" />
-            <h1 className="text-xl font-bold text-neutral-900 dark:text-white mb-2">
-              Already confirmed
-            </h1>
-            <p className="text-neutral-600 dark:text-neutral-400 mb-6">
-              You&apos;ve already confirmed this email — your claim is in the review queue.
-            </p>
-            <div className="flex flex-col gap-2">
-              <Button component={Link} href={claimHref} variant="light" fullWidth>
-                View your claim status
-              </Button>
-              <Button component={Link} href="/directory" variant="subtle" fullWidth>
-                Back to Directory
-              </Button>
+          {status === 'success' && (
+            <div className="vs-claim-state">
+              <div className="vs-claim-icon vs-claim-icon--ok">
+                <IconCheck size={28} />
+              </div>
+              <h1 className="vs-claim-h vs-claim-h--md">Claim request submitted</h1>
+              <p className="vs-claim-sub">
+                Thanks — your email is confirmed and your claim for{' '}
+                <strong>{businessName || 'the listing'}</strong> is now in review.
+                Our team will verify ownership, usually within 1–2 business days.
+              </p>
+              <div className="vs-claim-btnrow" style={{ flexDirection: 'column', width: '100%' }}>
+                <Link href={claimHref} className="vs-claim-btn vs-claim-btn--block">
+                  Back to your claim — upload proof of ownership
+                </Link>
+                <Link href="/directory" className="vs-claim-btn vs-claim-btn--subtle vs-claim-btn--block">
+                  Browse the directory
+                </Link>
+              </div>
             </div>
-          </>
-        )}
+          )}
 
-        {status === 'error' && (
-          <>
-            <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-            <h1 className="text-xl font-bold text-neutral-900 dark:text-white mb-2">
-              Confirmation failed
-            </h1>
-            <p className="text-red-700 dark:text-red-300 mb-6">{error}</p>
-            <div className="flex flex-col gap-2">
-              <Button component={Link} href={claimHref} variant="light" fullWidth>
-                Back to your claim
-              </Button>
-              <Button component={Link} href="/directory" variant="subtle" fullWidth>
-                Back to Directory
-              </Button>
+          {status === 'already' && (
+            <div className="vs-claim-state">
+              <div className="vs-claim-icon vs-claim-icon--info">
+                <IconMail size={28} />
+              </div>
+              <h1 className="vs-claim-h vs-claim-h--md">Already confirmed</h1>
+              <p className="vs-claim-sub">
+                You&apos;ve already confirmed this email — your claim is in the review queue.
+              </p>
+              <div className="vs-claim-btnrow" style={{ flexDirection: 'column', width: '100%' }}>
+                <Link href={claimHref} className="vs-claim-btn vs-claim-btn--block">
+                  View your claim status
+                </Link>
+                <Link href="/directory" className="vs-claim-btn vs-claim-btn--subtle vs-claim-btn--block">
+                  Back to Directory
+                </Link>
+              </div>
             </div>
-          </>
-        )}
+          )}
+
+          {status === 'error' && (
+            <div className="vs-claim-state">
+              <div className="vs-claim-icon vs-claim-icon--err">
+                <IconAlertCircle size={28} />
+              </div>
+              <h1 className="vs-claim-h vs-claim-h--md">Confirmation failed</h1>
+              <p className="vs-claim-sub" style={{ color: 'var(--vs-c-err)' }}>{error}</p>
+              <div className="vs-claim-btnrow" style={{ flexDirection: 'column', width: '100%' }}>
+                <Link href={claimHref} className="vs-claim-btn vs-claim-btn--block">
+                  Back to your claim
+                </Link>
+                <Link href="/directory" className="vs-claim-btn vs-claim-btn--subtle vs-claim-btn--block">
+                  Back to Directory
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

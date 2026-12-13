@@ -5,7 +5,7 @@
 /* VisibleShelf home redesign — Terrazzo composition, documented platform colors. */
 :root {
   --vs-paper: #fafafa;
-  --vs-plate: #ffffff;
+  --vs-plate: var(--vs-white);
   --vs-ink: #171717;
   --vs-ink-2: #404040;
   --vs-muted: #525252;
@@ -20,6 +20,27 @@
   --vs-font-display: "Syne", "Inter", system-ui, sans-serif;
   --vs-font-body: "Onest", "Inter", system-ui, sans-serif;
   --vs-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* module accents — the claim page lives inside .vs-place-module chrome */
+  --vs-mod-dir-paper: #f4f7fb;
+  --vs-mod-dir-soft: #e8eef8;
+  --vs-mod-place-accent: #b45309;
+  --vs-mod-place-accent-strong: #92400e;
+  --vs-mod-place-paper: #fbf6ed;
+  --vs-mod-place-soft: #f3e7d3;
+  --vs-mod-place-muted: #766f63;
+  --vs-mod-place-tag-ink: #854d0e;
+  --vs-mod-place-tag-bg: #fef3c7;
+  --vs-unclaimed-dir-bg: #eaf2ff;
+  --vs-unclaimed-place-bg: #fff3df;
+  --vs-shadow-ink-10: rgba(17,17,17,0.10);
+  --vs-shadow-ink-12: rgba(17,17,17,0.12);
+  --vs-shadow-ink-14: rgba(17,17,17,0.14);
+  --vs-shadow-ink-18: rgba(17,17,17,0.18);
+  --vs-shadow-ink-20: rgba(17,17,17,0.20);
+  --vs-shadow-ink-35: rgba(17,17,17,0.35);
+  --vs-shadow-amber-18: rgba(180,83,9,0.18);
+  --vs-shadow-amber-42: rgba(146,64,14,0.42);
+  --vs-shadow-white-22: rgba(255,255,255,.22);
   --vs-place-link-hover: #7c3aed;
   --vs-place-chip-border: rgba(146,64,14,0.22);
   --vs-directory-chip-border: rgba(37,99,235,0.20);
@@ -151,7 +172,7 @@ section[aria-labelledby="platform-summary-title"] .grid > div > div:first-child 
 .vs-home-redesign main .text-white h4,
 .vs-home-redesign main h2.text-white,
 .vs-home-redesign main h3.text-white,
-.vs-home-redesign main h4.text-white { color: #ffffff !important; }
+.vs-home-redesign main h4.text-white { color: var(--vs-white) !important; }
 
 /* The three flattened gradient panels repaint their own dark-band text back to
    ink below; these carry the extra weight needed to beat the exception above. */
@@ -1224,6 +1245,14 @@ body:has(.vs-support-page) {
   color: var(--vs-blue) !important;
   text-underline-offset: 3px;
 }
+.vs-auth-page a:focus-visible,
+.vs-signup-wizard a:focus-visible,
+.vs-add-business-page a:focus-visible,
+.vs-contact-page a:focus-visible,
+.vs-support-page a:focus-visible {
+  outline: 3px solid var(--vs-ink) !important;
+  outline-offset: 3px !important;
+}
 .vs-auth-page .shadow-lg,
 .vs-add-business-page .shadow-sm,
 .vs-contact-page .mantine-Card-root {
@@ -1244,8 +1273,6 @@ body:has(.vs-support-page) {
 .vs-spec-index {
   font-family: var(--vs-font-mono);
   font-size: .72rem;
-  letter-spacing: .12em;
-  text-transform: uppercase;
   color: var(--vs-muted);
   text-align: center;
   margin-bottom: 1.25rem;
@@ -1430,8 +1457,6 @@ body:has(.vs-support-page) {
 .vs-pick-badge {
   font-family: var(--vs-font-mono);
   font-size: .62rem;
-  letter-spacing: .08em;
-  text-transform: uppercase;
   color: var(--vs-blue);
   border: 1px solid var(--vs-blue);
   padding: .1rem .4rem;
@@ -1464,8 +1489,6 @@ body:has(.vs-support-page) {
 .vs-pick-ladder-title {
   font-family: var(--vs-font-mono);
   font-size: .68rem;
-  letter-spacing: .1em;
-  text-transform: uppercase;
   color: var(--vs-muted);
   margin-bottom: .5rem;
 }
@@ -1502,8 +1525,6 @@ body:has(.vs-support-page) {
 .vs-recap-label {
   font-family: var(--vs-font-mono);
   font-size: .62rem;
-  letter-spacing: .1em;
-  text-transform: uppercase;
   color: var(--vs-muted);
 }
 .vs-recap-value { font-weight: 700; color: var(--vs-ink); font-size: .95rem; }
@@ -1528,8 +1549,6 @@ body:has(.vs-support-page) {
 .vs-match-kicker {
   font-family: var(--vs-font-mono);
   font-size: .68rem;
-  letter-spacing: .1em;
-  text-transform: uppercase;
   color: var(--vs-blue);
   margin-bottom: .4rem;
 }
@@ -1567,8 +1586,6 @@ body:has(.vs-support-page) {
 .vs-match-packages-title {
   font-family: var(--vs-font-mono);
   font-size: .62rem;
-  letter-spacing: .1em;
-  text-transform: uppercase;
   color: var(--vs-muted);
   margin-bottom: .4rem;
 }
@@ -1591,6 +1608,64 @@ body:has(.vs-support-page) {
   margin-top: .9rem;
 }
 .vs-match-dismiss:hover { color: var(--vs-ink); }
+/* Seed-match evidence band — logo slot + spec chips + description excerpt
+   (claim redesign spec §2.3, frontend-only fields from places/search). */
+.vs-match-evi {
+  display: flex;
+  gap: .75rem;
+  align-items: flex-start;
+}
+.vs-match-logo {
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  border: 1px solid var(--vs-rule);
+  background: var(--vs-paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.vs-match-logo img { width: 100%; height: 100%; object-fit: contain; }
+.vs-match-logo-empty {
+  font-family: var(--vs-font-mono);
+  font-size: .58rem;
+  color: var(--vs-muted);
+  text-align: center;
+  line-height: 1.3;
+}
+.vs-match-evi-body {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  min-width: 0;
+}
+.vs-match-evi-body .vs-match-name { font-size: 1.05rem; }
+.vs-match-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+  margin-top: .3rem;
+}
+.vs-match-chip {
+  font-family: var(--vs-font-mono);
+  font-size: .62rem;
+  padding: .12rem .45rem;
+  border: 1px solid var(--vs-rule);
+  color: var(--vs-muted);
+  background: var(--vs-paper);
+}
+.vs-match-chip--ok { color: var(--vs-success-700); border-color: var(--vs-success-700); background: var(--vs-success-50); }
+.vs-match-desc {
+  font-size: .8rem;
+  color: var(--vs-muted);
+  line-height: 1.5;
+  margin-top: .6rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .vs-add-business-page .container {
   max-width: 46rem !important;
 }
@@ -1871,19 +1946,19 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
    warm local-business surface. Both use the same paper/rule construction, so
    the modules feel related without becoming interchangeable. */
 .vs-directory-module {
-  --vs-module-accent: #2563eb;
-  --vs-module-accent-strong: #1d4ed8;
-  --vs-module-paper: #f4f7fb;
-  --vs-module-soft: #e8eef8;
+  --vs-module-accent: var(--vs-blue);
+  --vs-module-accent-strong: var(--vs-blue-dark);
+  --vs-module-paper: var(--vs-mod-dir-paper);
+  --vs-module-soft: var(--vs-mod-dir-soft);
   background: var(--vs-module-paper);
   color: var(--vs-ink);
 }
 
 .vs-place-module {
-  --vs-module-accent: #b45309;
-  --vs-module-accent-strong: #92400e;
-  --vs-module-paper: #fbf6ed;
-  --vs-module-soft: #f3e7d3;
+  --vs-module-accent: var(--vs-mod-place-accent);
+  --vs-module-accent-strong: var(--vs-mod-place-accent-strong);
+  --vs-module-paper: var(--vs-mod-place-paper);
+  --vs-module-soft: var(--vs-mod-place-soft);
   background: var(--vs-module-paper);
   color: var(--vs-ink);
 }
@@ -1936,7 +2011,7 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
 .vs-place-module .shadow-sm,
 .vs-place-module .shadow,
 .vs-place-module .shadow-lg {
-  box-shadow: 4px 4px 0 rgba(17,17,17,0.10) !important;
+  box-shadow: 4px 4px 0 var(--vs-shadow-ink-10) !important;
 }
 
 /* Full-bleed place heroes become warm catalog title plates. */
@@ -1976,7 +2051,7 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
 .vs-directory-module .bg-blue-600,
 .vs-directory-module .bg-purple-600 {
   background: var(--vs-module-accent) !important;
-  color: #fff !important;
+  color: var(--vs-white) !important;
 }
 
 .vs-directory-module .text-blue-600,
@@ -1989,7 +2064,7 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
 .vs-place-module button[class*="bg-violet-600"],
 .vs-place-module .bg-violet-600 {
   background: var(--vs-module-accent) !important;
-  color: #fff !important;
+  color: var(--vs-white) !important;
 }
 
 .vs-place-module .text-violet-700,
@@ -2002,7 +2077,7 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
 .vs-place-module select:focus,
 .vs-place-module textarea:focus {
   border-color: var(--vs-module-accent) !important;
-  box-shadow: 0 0 0 2px rgba(180,83,9,0.18) !important;
+  box-shadow: 0 0 0 2px var(--vs-shadow-amber-18) !important;
   outline: none !important;
 }
 
@@ -2013,7 +2088,7 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
 .vs-place-module button[class*="px-6 py-3"],
 .vs-place-module button[class*="px-6 py-3"] {
   border: 1px solid var(--vs-ink) !important;
-  box-shadow: 3px 3px 0 rgba(17,17,17,0.18) !important;
+  box-shadow: 3px 3px 0 var(--vs-shadow-ink-18) !important;
   font-weight: 700 !important;
 }
 
@@ -2022,7 +2097,7 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
 .vs-place-module a[class*="px-6 py-3"]:hover,
 .vs-place-module button[class*="px-6 py-3"]:hover {
   transform: translate(-1px,-1px);
-  box-shadow: 4px 4px 0 rgba(17,17,17,0.20) !important;
+  box-shadow: 4px 4px 0 var(--vs-shadow-ink-20) !important;
 }
 
 /* Warm place hero conversion. The source components still carry their legacy
@@ -2074,12 +2149,12 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
   color: var(--vs-ink) !important;
   border: 1px solid var(--vs-ink) !important;
   border-radius: 0 !important;
-  box-shadow: 3px 3px 0 rgba(17,17,17,0.10) !important;
+  box-shadow: 3px 3px 0 var(--vs-shadow-ink-10) !important;
 }
 
 .vs-place-module [class*="from-violet-600"] input::placeholder,
 .vs-place-module [class*="from-violet-700"] input::placeholder {
-  color: #766f63 !important;
+  color: var(--vs-mod-place-muted) !important;
   opacity: 1 !important;
 }
 
@@ -2089,13 +2164,13 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
 .vs-place-module [class*="from-violet-700"] a[class*="bg-white"] {
   border: 1px solid var(--vs-ink) !important;
   border-radius: 0 !important;
-  box-shadow: 3px 3px 0 rgba(17,17,17,0.14) !important;
+  box-shadow: 3px 3px 0 var(--vs-shadow-ink-14) !important;
 }
 
 .vs-place-module [class*="from-violet-600"] form button,
 .vs-place-module [class*="from-violet-700"] form button {
   background: var(--vs-module-accent) !important;
-  color: #fff !important;
+  color: var(--vs-white) !important;
 }
 
 .vs-place-module [class*="from-violet-600"] [class*="bg-white/10"],
@@ -2103,18 +2178,18 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
 .vs-place-module [class*="from-violet-600"] [class*="bg-white/5"],
 .vs-place-module [class*="from-violet-700"] [class*="bg-white/5"] {
   background: var(--vs-white) !important;
-  border: 1px solid rgba(17,17,17,0.35) !important;
+  border: 1px solid var(--vs-shadow-ink-35) !important;
   color: var(--vs-ink) !important;
   backdrop-filter: none !important;
 }
 
 .vs-place-module [class*="from-violet-700"] [class*="text-yellow-300"] {
-  color: #854d0e !important;
+  color: var(--vs-mod-place-tag-ink) !important;
 }
 
 .vs-place-module [class*="from-violet-700"] [class*="bg-yellow-500"] {
-  background: #fef3c7 !important;
-  border-color: #92400e !important;
+  background: var(--vs-mod-place-tag-bg) !important;
+  border-color: var(--vs-mod-place-accent-strong) !important;
 }
 
 /* Module refinement: owner/claim notices and compact title plates. */
@@ -2122,13 +2197,13 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
 .vs-place-module .vs-unclaimed-banner {
   border: 1px solid var(--vs-ink) !important;
   border-radius: 0 !important;
-  box-shadow: 4px 4px 0 rgba(17,17,17,0.10) !important;
+  box-shadow: 4px 4px 0 var(--vs-shadow-ink-10) !important;
 }
 .vs-directory-module .vs-unclaimed-banner {
-  background: #eaf2ff !important;
+  background: var(--vs-unclaimed-dir-bg) !important;
 }
 .vs-place-module .vs-unclaimed-banner {
-  background: #fff3df !important;
+  background: var(--vs-unclaimed-place-bg) !important;
 }
 .vs-directory-module .vs-unclaimed-banner *,
 .vs-place-module .vs-unclaimed-banner * {
@@ -2197,7 +2272,7 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
 .vs-place-module [class*="border-blue-100"],
 .vs-place-module [class*="border-blue-200"],
 .vs-place-module [class*="border-blue-300"] {
-  border-color: rgba(146,64,14,0.42) !important;
+  border-color: var(--vs-shadow-amber-42) !important;
 }
 
 /* Cards are content-first when a listing has no real image. Badge-only media
@@ -2209,7 +2284,7 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
   aspect-ratio: auto !important;
   height: 2.75rem !important;
   background: transparent !important;
-  border-bottom: 1px solid rgba(17,17,17,0.12) !important;
+  border-bottom: 1px solid var(--vs-shadow-ink-12) !important;
 }
 .vs-store-card-no-media > div:first-child {
   display: none !important;
@@ -2360,7 +2435,7 @@ body:has(.vs-faq-page) {
 .vs-faq-page section[class*="bg-primary-600"] a:last-child button {
   color: var(--vs-white) !important;
   border-color: var(--vs-white) !important;
-  box-shadow: 4px 4px 0 rgba(255,255,255,.22) !important;
+  box-shadow: 4px 4px 0 var(--vs-shadow-white-22) !important;
 }
 @media (max-width: 640px) {
   .vs-faq-page section[class*="bg-gradient"] h1 {

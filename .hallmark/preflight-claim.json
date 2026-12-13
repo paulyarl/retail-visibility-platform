@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-12",
+  "spec": "docs/LocalBiz/CLAIM_WORKFLOW_HALLMARK_REDESIGN_SPEC.md",
+  "theme": "terrazzo (platform-adapted)",
+  "scope": "page",
+  "surfaces": {
+    "claim": {"route": "/place/claim/[token]", "files": "apps/web/src/app/directory/claim/[token]/*", "verify": "/directory/claim-verify"},
+    "wizard": {"route": "/auth/signup/wizard", "files": "apps/web/src/components/signup/* + wizard/page.tsx"}
+  },
+  "tokens": {"source": "vs-home-redesign.css :root", "present": ["--vs-paper","--vs-plate","--vs-ink","--vs-ink-2","--vs-muted","--vs-rule","--vs-blue","--vs-blue-dark","--vs-blue-50","--vs-success-*","--vs-font-display","--vs-font-body","--vs-font-mono"], "needed": "none new — verify coverage only"},
+  "preserved": ["all copy verbatim (spec §7)", "all handlers/routes/ids/analytics", "PinInput may stay Mantine (§12.10 #3)", "DirectoryCategorySelectorAdapter internals (shared w/ admin — restyle wrapper only)", "?state= dev fixture added (§12.10 #18)"],
+  "introduced": ["apps/web/src/app/vs-claim-redesign.css", "apps/web/src/app/vs-signup-redesign.css"],
+  "conventions": ["per-surface vs-*.css with stamp+critique+waive headers", "@import in globals.css after last import", "vs-* classes scoped under a root class", "copy verbatim", "banned-phrases MARKETING_SCOPE includes app/directory + components/signup"]
+}

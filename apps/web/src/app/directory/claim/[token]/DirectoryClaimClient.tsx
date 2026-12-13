@@ -1,31 +1,14 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useEffect, useState, useCallback, type ReactNode } from 'react';
+import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import DirectoryClaimListingEditor from './DirectoryClaimListingEditor';
 import ClaimSlugPicker from './ClaimSlugPicker';
 import ClaimVerificationPanel from './ClaimVerificationPanel';
 import {
-  Container,
-  Card,
-  Text,
-  Title,
-  Button,
-  Alert,
-  Stack,
-  ThemeIcon,
-  Center,
-  Group,
-  Grid,
-  Loader,
-  Badge,
-  Divider,
-  TextInput,
   PasswordInput,
   PinInput,
-  List,
-  Checkbox,
 } from '@mantine/core';
 import {
   IconCheck,
@@ -44,6 +27,7 @@ import {
   IconMail,
 } from '@tabler/icons-react';
 import { getCategoryUrl } from '@/utils/slug';
+import GoogleMapEmbed from '@/components/shared/GoogleMapEmbed';
 import directoryClaimPublicService, {
   DirectoryClaimSummary,
   DirectoryClaimAcceptResult,
@@ -57,6 +41,65 @@ import customerAuthService from '@/services/CustomerAuthService';
 import { useCustomerAuth } from '@/contexts/CustomerAuthContext';
 
 type PageState = 'loading' | 'valid' | 'expired' | 'claimed' | 'rejected' | 'invalid' | 'misaligned' | 'success' | 'otp_sent' | 'email_sent' | 'pending_approval';
+
+const PAGE_STATES: PageState[] = ['loading', 'valid', 'expired', 'claimed', 'rejected', 'invalid', 'misaligned', 'success', 'otp_sent', 'email_sent', 'pending_approval'];
+
+/**
+ * Dev-only render fixture (spec §12.10 #18) — ?state=<name> forces a state so
+ * every page state is sloplint-renderable without a live token lifecycle.
+ * Non-production only; the override is ignored in production builds.
+ */
+const FIXTURE_SUMMARY: DirectoryClaimSummary = {
+  seedId: 'dps-fixture',
+  slug: 'african-grocery-indy',
+  businessName: 'African Grocery Store',
+  category: 'African Grocery Store',
+  city: 'Indianapolis',
+  state: 'IN',
+  address: '123 Main St, Indianapolis, IN',
+  zipCode: '46224',
+  phone: '(317) 555-0123',
+  website: null,
+  email: null,
+  logoUrl: null,
+  notes: null,
+  latitude: 39.8,
+  longitude: -86.25,
+  primaryCategory: 'African Grocery Store',
+  secondaryCategories: ['International Market', 'Caribbean Grocery'],
+  businessHours: {
+    monday: { open: '09:00', close: '18:00', closed: false },
+    tuesday: { open: '09:00', close: '18:00', closed: false },
+    wednesday: { open: '09:00', close: '18:00', closed: false },
+    thursday: { open: '09:00', close: '18:00', closed: false },
+    friday: { open: '09:00', close: '18:00', closed: false },
+    saturday: { open: '10:00', close: '16:00', closed: false },
+    sunday: { open: '11:00', close: '15:00', closed: false },
+  },
+  socialLinks: [],
+  snapEbtReported: true,
+  attributes: [
+    { key: 'snap_ebt', label: 'SNAP/EBT accepted', sourcePlatform: 'snap_retailer_list' },
+    { key: 'wheelchair_accessible', label: 'Wheelchair accessible', sourcePlatform: 'google_maps' },
+  ],
+  ownerProposedCategories: [],
+  isExpired: false,
+  isConsumed: false,
+  expiresAt: '2099-01-01T00:00:00Z',
+  consumedAt: null,
+  claimRequestStatus: null,
+  seedFidelity: 'aligned',
+  legalDocuments: {
+    terms: { label: 'Terms of Service', version: 'v1', path: '/terms' },
+    privacy: { label: 'Privacy Policy', version: 'v1', path: '/privacy' },
+  },
+} as DirectoryClaimSummary;
+
+const FIXTURE_CLAIM_RESULT: DirectoryClaimAcceptResult = {
+  success: true,
+  tenantId: 'fixture-tenant',
+  requiresPasswordSetup: false,
+} as DirectoryClaimAcceptResult;
 
 /**
  * Best-effort platform (Auth0) session detection for success-screen CTAs.
@@ -75,11 +118,42 @@ function detectPlatformSession(): boolean {
   );
 }
 
+/** Compact hours line — groups days sharing open/close into "Mon–Fri 9:00–18:00" ranges. */
+function formatHoursCompact(raw: DirectoryClaimSummary['businessHours']): { days: string; open: string; close: string }[] {
+  if (!raw || typeof raw !== 'object') return [];
+  const DAYS = [
+    ['monday', 'Mon'], ['tuesday', 'Tue'], ['wednesday', 'Wed'], ['thursday', 'Thu'],
+    ['friday', 'Fri'], ['saturday', 'Sat'], ['sunday', 'Sun'],
+  ] as const;
+  const open = DAYS
+    .map(([key, label]) => ({ key, label, d: (raw as any)[key] }))
+    .filter((x) => x.d && typeof x.d === 'object' && x.d.closed === false && x.d.open && x.d.close);
+  if (open.length === 0) return [];
+  const groups: { days: string[]; open: string; close: string }[] = [];
+  for (const d of open) {
+    const last = groups[groups.length - 1];
+    if (last && last.open === d.d.open && last.close === d.d.close) last.days.push(d.label);
+    else groups.push({ days: [d.label], open: d.d.open, close: d.d.close });
+  }
+  return groups.map((g) => ({
+    days: g.days.length > 2 ? `${g.days[0]}–${g.days[g.days.length - 1]}` : g.days.join(', '),
+    open: g.open,
+    close: g.close,
+  }));
+}
+
 export default function DirectoryClaimClient() {
   const params = useParams();
-  const router = useRouter();
+  const searchParams = useSearchParams();
   const { customer, refreshCustomer } = useCustomerAuth();
   const token = (params?.token as string) || '';
+
+  // Dev-only state fixture (?state=<name>) — non-production guard.
+  const stateOverride =
+    process.env.NODE_ENV !== 'production'
+      ? (searchParams?.get('state') as PageState | null)
+      : null;
+  const stateOverrideValid = !!stateOverride && PAGE_STATES.includes(stateOverride);
 
   const [state, setState] = useState<PageState>('loading');
   const [summary, setSummary] = useState<DirectoryClaimSummary | null>(null);
@@ -123,6 +197,15 @@ export default function DirectoryClaimClient() {
   const [passwordError, setPasswordError] = useState<string | null>(null);
 
   const loadSummary = useCallback(async () => {
+    if (stateOverrideValid) {
+      setSummary(FIXTURE_SUMMARY);
+      setClaimResult(FIXTURE_CLAIM_RESULT);
+      if (stateOverride === 'otp_sent' || stateOverride === 'email_sent') {
+        setSentTo('owner@example.com');
+      }
+      setState(stateOverride);
+      return;
+    }
     if (!token) {
       setState('invalid');
       return;
@@ -159,7 +242,7 @@ export default function DirectoryClaimClient() {
     } catch {
       setState('invalid');
     }
-  }, [token]);
+  }, [token, stateOverride, stateOverrideValid]);
 
   useEffect(() => {
     loadSummary();
@@ -365,394 +448,334 @@ export default function DirectoryClaimClient() {
     }
   };
 
+  const wrap = (children: ReactNode, lg = false) => (
+    <div className="vs-claim">
+      <div className={`vs-claim-wrap${lg ? ' vs-claim-wrap--lg' : ''}`}>
+        <div className="vs-claim-card">{children}</div>
+      </div>
+    </div>
+  );
+
   if (state === 'loading') {
-    return (
-      <Container size="sm" className="py-12">
-        <Center>
-          <Stack align="center" gap="md">
-            <Loader size="lg" />
-            <Text c="dimmed">Loading claim details...</Text>
-          </Stack>
-        </Center>
-      </Container>
+    return wrap(
+      <div className="vs-claim-skel" aria-label="Loading claim details">
+        <div className="vs-claim-skel-photo" />
+        <div className="vs-claim-skel-bar" style={{ width: '55%' }} />
+        <div className="vs-claim-skel-bar" style={{ width: '80%' }} />
+        <div className="vs-claim-skel-bar" style={{ width: '65%' }} />
+        <div className="vs-claim-skel-bar" style={{ width: '40%' }} />
+      </div>,
     );
   }
 
   if (state === 'invalid') {
-    return (
-      <Container size="sm" className="py-12">
-        <Card withBorder shadow="sm" padding="xl" radius="md">
-          <Stack align="center" gap="md" ta="center">
-            <ThemeIcon size={56} radius="xl" color="red">
-              <IconAlertCircle size={28} />
-            </ThemeIcon>
-            <Title order={3}>Claim Link Not Found</Title>
-            <Text c="dimmed">
-              This claim link doesn&apos;t look right — it may have been removed. If you think
-              that&apos;s a mistake, reach out and we&apos;ll get you a working link.
-            </Text>
-            <Button component={Link} href="/directory" variant="light" leftSection={<IconArrowLeft size={16} />}>
-              Back to Directory
-            </Button>
-          </Stack>
-        </Card>
-      </Container>
+    return wrap(
+      <div className="vs-claim-state">
+        <div className="vs-claim-icon vs-claim-icon--err"><IconAlertCircle size={28} /></div>
+        <h1 className="vs-claim-h vs-claim-h--lg">Claim Link Not Found</h1>
+        <p className="vs-claim-sub">
+          This claim link doesn&apos;t look right — it may have been removed. If you think
+          that&apos;s a mistake, reach out and we&apos;ll get you a working link.
+        </p>
+        <Link href="/directory" className="vs-claim-btn vs-claim-btn--primary">
+          <IconArrowLeft size={16} /> Back to Directory
+        </Link>
+      </div>,
     );
   }
 
   if (state === 'expired') {
-    return (
-      <Container size="sm" className="py-12">
-        <Card withBorder shadow="sm" padding="xl" radius="md">
-          <Stack align="center" gap="md" ta="center">
-            <ThemeIcon size={56} radius="xl" color="orange">
-              <IconClock size={28} />
-            </ThemeIcon>
-            <Title order={3}>Claim Link Expired</Title>
-            <Text c="dimmed">
-              This claim link has expired — they&apos;re good for 90 days. Reach out and we&apos;ll
-              send you a fresh one.
-            </Text>
-            <Button component={Link} href="/directory" variant="light" leftSection={<IconArrowLeft size={16} />}>
-              Back to Directory
-            </Button>
-          </Stack>
-        </Card>
-      </Container>
+    return wrap(
+      <div className="vs-claim-state">
+        <div className="vs-claim-icon vs-claim-icon--warn"><IconClock size={28} /></div>
+        <h1 className="vs-claim-h vs-claim-h--lg">Claim Link Expired</h1>
+        <p className="vs-claim-sub">
+          This claim link has expired — they&apos;re good for 90 days. Reach out and we&apos;ll
+          send you a fresh one.
+        </p>
+        <Link href="/directory" className="vs-claim-btn vs-claim-btn--primary">
+          <IconArrowLeft size={16} /> Back to Directory
+        </Link>
+      </div>,
     );
   }
 
   if (state === 'claimed') {
-    return (
-      <Container size="sm" className="py-12">
-        <Card withBorder shadow="sm" padding="xl" radius="md">
-          <Stack align="center" gap="md" ta="center">
-            <ThemeIcon size={56} radius="xl" color="blue">
-              <IconCheck size={28} />
-            </ThemeIcon>
-            <Title order={3}>Already Claimed</Title>
-            <Text c="dimmed">
-              Someone&apos;s already claimed this listing. If this is your business and that
-              wasn&apos;t you, reach out — we&apos;ll get it sorted.
-            </Text>
-            <Group gap="sm" justify="center">
-              {customer && (
-                <Button component={Link} href="/account" variant="light" leftSection={<IconUser size={16} />}>
-                  Go to My Account
-                </Button>
-              )}
-              <Button component={Link} href="/directory" variant="light" leftSection={<IconArrowLeft size={16} />}>
-                Back to Directory
-              </Button>
-            </Group>
-          </Stack>
-        </Card>
-      </Container>
+    return wrap(
+      <div className="vs-claim-state">
+        <div className="vs-claim-icon vs-claim-icon--info"><IconCheck size={28} /></div>
+        <h1 className="vs-claim-h vs-claim-h--lg">Already Claimed</h1>
+        <p className="vs-claim-sub">
+          Someone&apos;s already claimed this listing. If this is your business and that
+          wasn&apos;t you, reach out — we&apos;ll get it sorted.
+        </p>
+        <div className="vs-claim-btnrow">
+          {customer && (
+            <Link href="/account" className="vs-claim-btn">
+              <IconUser size={16} /> Go to My Account
+            </Link>
+          )}
+          <Link href="/directory" className="vs-claim-btn vs-claim-btn--subtle">
+            <IconArrowLeft size={16} /> Back to Directory
+          </Link>
+        </div>
+      </div>,
     );
   }
 
   if (state === 'rejected') {
-    return (
-      <Container size="sm" className="py-12">
-        <Card withBorder shadow="sm" padding="xl" radius="md">
-          <Stack align="center" gap="md" ta="center">
-            <ThemeIcon size={56} radius="xl" color="red">
-              <IconAlertCircle size={28} />
-            </ThemeIcon>
-            <Title order={3}>Claim Not Approved</Title>
-            <Text c="dimmed">
-              We reviewed the claim request for <strong>{summary?.businessName}</strong> and
-              weren&apos;t able to verify ownership, so the listing stays unclaimed for now.
-              If you think that&apos;s a mistake — or you have more proof of ownership,
-              like a business license or utility bill — reach out and we&apos;ll take
-              another look.
-            </Text>
-            <Group gap="sm" justify="center">
-              <Button component={Link} href="/support" variant="light" leftSection={<IconShieldCheck size={16} />}>
-                Contact Support
-              </Button>
-              {customer && (
-                <Button component={Link} href="/account" variant="light" leftSection={<IconUser size={16} />}>
-                  Go to My Account
-                </Button>
-              )}
-              <Button component={Link} href="/directory" variant="subtle" leftSection={<IconArrowLeft size={16} />}>
-                Back to Directory
-              </Button>
-            </Group>
-          </Stack>
-        </Card>
-      </Container>
+    return wrap(
+      <div className="vs-claim-state">
+        <div className="vs-claim-icon vs-claim-icon--err"><IconAlertCircle size={28} /></div>
+        <h1 className="vs-claim-h vs-claim-h--lg">Claim Not Approved</h1>
+        <p className="vs-claim-sub">
+          We reviewed the claim request for <strong>{summary?.businessName}</strong> and
+          weren&apos;t able to verify ownership, so the listing stays unclaimed for now.
+          If you think that&apos;s a mistake — or you have more proof of ownership,
+          like a business license or utility bill — reach out and we&apos;ll take
+          another look.
+        </p>
+        <div className="vs-claim-btnrow">
+          <Link href="/support" className="vs-claim-btn vs-claim-btn--primary">
+            <IconShieldCheck size={16} /> Contact Support
+          </Link>
+          {customer && (
+            <Link href="/account" className="vs-claim-btn">
+              <IconUser size={16} /> Go to My Account
+            </Link>
+          )}
+          <Link href="/directory" className="vs-claim-btn vs-claim-btn--subtle">
+            <IconArrowLeft size={16} /> Back to Directory
+          </Link>
+        </div>
+      </div>,
     );
   }
 
   if (state === 'misaligned') {
-    return (
-      <Container size="sm" className="py-12">
-        <Card withBorder shadow="sm" padding="xl" radius="md">
-          <Stack align="center" gap="md" ta="center">
-            <ThemeIcon size={56} radius="xl" color="orange">
-              <IconAlertCircle size={28} />
-            </ThemeIcon>
-            <Title order={3}>Listing Under Review</Title>
-            <Text c="dimmed">
-              We&apos;re updating some details on this listing before it can be claimed. If this is
-              your business, reach out and we&apos;ll get you set up.
-            </Text>
-            <Button component={Link} href="/directory" variant="light" leftSection={<IconArrowLeft size={16} />}>
-              Back to Directory
-            </Button>
-          </Stack>
-        </Card>
-      </Container>
+    return wrap(
+      <div className="vs-claim-state">
+        <div className="vs-claim-icon vs-claim-icon--warn"><IconAlertCircle size={28} /></div>
+        <h1 className="vs-claim-h vs-claim-h--lg">Listing Under Review</h1>
+        <p className="vs-claim-sub">
+          We&apos;re updating some details on this listing before it can be claimed. If this is
+          your business, reach out and we&apos;ll get you set up.
+        </p>
+        <Link href="/directory" className="vs-claim-btn">
+          <IconArrowLeft size={16} /> Back to Directory
+        </Link>
+      </div>,
     );
   }
 
   if (state === 'otp_sent') {
-    return (
-      <Container size="sm" className="py-12">
-        <Card withBorder shadow="sm" padding="xl" radius="md">
-          <Stack align="center" gap="md" ta="center">
-            <ThemeIcon size={56} radius="xl" color="blue">
-              <IconShieldCheck size={28} />
-            </ThemeIcon>
-            <Title order={3}>Verify Your Identity</Title>
-            <Text c="dimmed">
-              We sent a 6-digit verification code
-              {sentTo ? ` to ${sentTo}` : ''}. Enter it below to complete your claim
-              for <strong>{summary?.businessName}</strong>.
-            </Text>
+    return wrap(
+      <div className="vs-claim-state">
+        <div className="vs-claim-icon vs-claim-icon--info"><IconShieldCheck size={28} /></div>
+        <h1 className="vs-claim-h vs-claim-h--lg">Verify Your Identity</h1>
+        <p className="vs-claim-sub">
+          We sent a 6-digit verification code
+          {sentTo ? ` to ${sentTo}` : ''}. Enter it below to complete your claim
+          for <strong>{summary?.businessName}</strong>.
+        </p>
 
-            <Stack align="center" gap="md" w="100%">
-              <PinInput
-                length={6}
-                value={otpCode}
-                onChange={setOtpCode}
-                size="lg"
-                gap="xs"
-                type="number"
-                autoFocus
-              />
+        <PinInput
+          length={6}
+          value={otpCode}
+          onChange={setOtpCode}
+          size="lg"
+          gap="xs"
+          type="number"
+          autoFocus
+        />
 
-              {error && (
-                <Alert color="red" variant="light" w="100%">
-                  {error === 'invalid_otp'
-                    ? 'Incorrect code. Please try again.'
-                    : error === 'otp_expired'
-                      ? 'This code has expired. Please request a new one.'
-                      : error === 'otp_max_attempts'
-                        ? 'Too many attempts. Please request a new code.'
-                        : error}
-                </Alert>
-              )}
+        {error && (
+          <div className="vs-claim-note vs-claim-note--err" role="alert" style={{ width: '100%' }}>
+            <IconAlertCircle size={16} />
+            <span>
+              {error === 'invalid_otp'
+                ? 'Incorrect code. Please try again.'
+                : error === 'otp_expired'
+                  ? 'This code has expired. Please request a new one.'
+                  : error === 'otp_max_attempts'
+                    ? 'Too many attempts. Please request a new code.'
+                    : error}
+            </span>
+          </div>
+        )}
 
-              <Button
-                size="md"
-                loading={accepting}
-                onClick={handleOtpSubmit}
-                leftSection={<IconCheck size={18} />}
-                disabled={otpCode.length !== 6}
-              >
-                Verify &amp; Claim
-              </Button>
+        <button
+          type="button"
+          className="vs-claim-btn vs-claim-btn--primary"
+          disabled={accepting || otpCode.length !== 6}
+          onClick={handleOtpSubmit}
+        >
+          <IconCheck size={18} /> {accepting ? 'Verifying…' : 'Verify & Claim'}
+        </button>
 
-              <Button
-                variant="subtle"
-                size="xs"
-                onClick={handleResendOtp}
-                loading={initiating}
-              >
-                Resend code
-              </Button>
+        <button
+          type="button"
+          className="vs-claim-btn vs-claim-btn--subtle vs-claim-btn--xs"
+          onClick={handleResendOtp}
+          disabled={initiating}
+        >
+          Resend code
+        </button>
 
-              <Button
-                component={Link}
-                href="/directory"
-                variant="subtle"
-                size="xs"
-                leftSection={<IconArrowLeft size={14} />}
-              >
-                Back to Directory
-              </Button>
-            </Stack>
-          </Stack>
-        </Card>
-      </Container>
+        <Link href="/directory" className="vs-claim-btn vs-claim-btn--subtle vs-claim-btn--xs">
+          <IconArrowLeft size={14} /> Back to Directory
+        </Link>
+      </div>,
     );
   }
 
   if (state === 'email_sent') {
-    return (
-      <Container size="sm" className="py-12">
-        <Card withBorder shadow="sm" padding="xl" radius="md">
-          <Stack align="center" gap="md" ta="center">
-            <ThemeIcon size={56} radius="xl" color="blue">
-              <IconMail size={28} />
-            </ThemeIcon>
-            <Title order={3}>Check your email</Title>
-            <Text c="dimmed">
-              We sent a confirmation link{sentTo ? ` to ${sentTo}` : ' to your email'}.
-              Click it to submit your claim for <strong>{summary?.businessName}</strong> —
-              our team then reviews it, usually within 1–2 business days.
-            </Text>
-            <Text size="xs" c="dimmed">
-              The link expires in 24 hours. Didn&apos;t get it? Check spam, or resend below.
-            </Text>
+    return wrap(
+      <div className="vs-claim-state">
+        <div className="vs-claim-icon vs-claim-icon--info"><IconMail size={28} /></div>
+        <h1 className="vs-claim-h vs-claim-h--lg">Check your email</h1>
+        <p className="vs-claim-sub">
+          We sent a confirmation link{sentTo ? ` to ${sentTo}` : ' to your email'}.
+          Click it to submit your claim for <strong>{summary?.businessName}</strong> —
+          our team then reviews it, usually within 1–2 business days.
+        </p>
+        <p className="vs-claim-sub vs-claim-sub--xs">
+          The link expires in 24 hours. Didn&apos;t get it? Check spam, or resend below.
+        </p>
 
-            {error && (
-              <Alert color="red" variant="light" w="100%">
-                {error === 'rate_limited'
-                  ? 'Too many attempts — please wait a moment and try again.'
-                  : error === 'email_send_failed'
-                    ? 'We could not send the confirmation email — please try again.'
-                    : error}
-              </Alert>
-            )}
+        {error && (
+          <div className="vs-claim-note vs-claim-note--err" role="alert" style={{ width: '100%' }}>
+            <IconAlertCircle size={16} />
+            <span>
+              {error === 'rate_limited'
+                ? 'Too many attempts — please wait a moment and try again.'
+                : error === 'email_send_failed'
+                  ? 'We could not send the confirmation email — please try again.'
+                  : error}
+            </span>
+          </div>
+        )}
 
-            <Button
-              variant="subtle"
-              size="xs"
-              onClick={handleInitiate}
-              loading={initiating}
-            >
-              Resend confirmation email
-            </Button>
+        <button
+          type="button"
+          className="vs-claim-btn vs-claim-btn--subtle vs-claim-btn--xs"
+          onClick={handleInitiate}
+          disabled={initiating}
+        >
+          Resend confirmation email
+        </button>
 
-            <Button
-              component={Link}
-              href="/directory"
-              variant="subtle"
-              size="xs"
-              leftSection={<IconArrowLeft size={14} />}
-            >
-              Back to Directory
-            </Button>
-          </Stack>
-        </Card>
-      </Container>
+        <Link href="/directory" className="vs-claim-btn vs-claim-btn--subtle vs-claim-btn--xs">
+          <IconArrowLeft size={14} /> Back to Directory
+        </Link>
+      </div>,
     );
   }
 
   if (state === 'pending_approval') {
-    return (
-      <Container size="sm" className="py-12">
-        <Card withBorder shadow="sm" padding="xl" radius="md">
-          <Stack gap="md">
-            <Stack align="center" gap="md" ta="center">
-              <ThemeIcon size={56} radius="xl" color="orange">
-                <IconClock size={28} />
-              </ThemeIcon>
-              <Title order={3}>Claim Submitted for Review</Title>
-              <Text c="dimmed">
-                Your claim request for <strong>{summary?.businessName}</strong> has been
-                submitted. Our team will review it and contact you within 1-2 business days
-                to verify ownership.
-              </Text>
-            </Stack>
+    return wrap(
+      <>
+        <div className="vs-claim-state">
+          <div className="vs-claim-icon vs-claim-icon--warn"><IconClock size={28} /></div>
+          <h1 className="vs-claim-h vs-claim-h--lg">Claim Submitted for Review</h1>
+          <p className="vs-claim-sub">
+            Your claim request for <strong>{summary?.businessName}</strong> has been
+            submitted. Our team will review it and contact you within 1-2 business days
+            to verify ownership.
+          </p>
+        </div>
 
-            <Divider />
+        <hr className="vs-claim-rule" />
 
-            {/* Proof of ownership upload */}
-            <Stack gap="sm">
-              <Text size="sm" fw={500}>
-                Speed up approval — upload proof of ownership
-              </Text>
-              <Text size="xs" c="dimmed">
-                Provide any of the following to help our team verify you are the business owner.
-                Accepted formats: PDF, PNG, JPEG.
-              </Text>
-              <List size="sm" c="dimmed" spacing={4}>
-                <List.Item>Business license or permit</List.Item>
-                <List.Item>Utility bill matching the business address</List.Item>
-                <List.Item>Photo of the business storefront / interior</List.Item>
-                <List.Item>Government-issued ID matching the claimant name</List.Item>
-              </List>
+        {/* Proof of ownership upload */}
+        <section>
+          <h2 className="vs-claim-h vs-claim-h--sm">Speed up approval — upload proof of ownership</h2>
+          <p className="vs-claim-sub vs-claim-sub--xs">
+            Provide any of the following to help our team verify you are the business owner.
+            Accepted formats: PDF, PNG, JPEG.
+          </p>
+          <ul className="vs-claim-speclist vs-claim-speclist--dim" style={{ marginTop: '0.5rem' }}>
+            <li>Business license or permit</li>
+            <li>Utility bill matching the business address</li>
+            <li>Photo of the business storefront / interior</li>
+            <li>Government-issued ID matching the claimant name</li>
+          </ul>
 
-              {uploadedProofs.length > 0 && (
-                <Stack gap="xs" mt="xs">
-                  {uploadedProofs.map((att) => (
-                    <Group key={att.attachmentId} gap="xs" align="center">
-                      <ThemeIcon size={24} radius="xl" color="green" variant="light">
-                        <IconCheck size={14} />
-                      </ThemeIcon>
-                      <Text size="sm">
-                        {att.fileName}{' '}
-                        <Text size="xs" c="dimmed" span>
-                          ({att.fileType}, {(att.fileSize / 1024).toFixed(0)}KB)
-                        </Text>
-                      </Text>
-                    </Group>
-                  ))}
-                </Stack>
-              )}
+          {uploadedProofs.length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', marginTop: '0.5rem' }}>
+              {uploadedProofs.map((att) => (
+                <div key={att.attachmentId} className="vs-claim-row vs-claim-row--ok">
+                  <IconCheck size={14} />
+                  <span>
+                    {att.fileName}{' '}
+                    <span className="vs-claim-sub vs-claim-sub--xs" style={{ display: 'inline' }}>
+                      ({att.fileType}, {(att.fileSize / 1024).toFixed(0)}KB)
+                    </span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
 
-              {proofError && (
-                <Text size="xs" c="red">{proofError}</Text>
-              )}
+          {proofError && (
+            <p className="vs-claim-sub vs-claim-sub--xs" style={{ color: 'var(--vs-c-err)' }}>{proofError}</p>
+          )}
 
-              <Group gap="sm">
-                <label>
-                  <input
-                    type="file"
-                    accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
-                    multiple
-                    style={{ display: 'none' }}
-                    onChange={(e) => handleUploadProof(e.target.files)}
-                    disabled={uploadingProof}
-                  />
-                  <Button
-                    component="span"
-                     variant="gradient" style={{ color: 'white' }} 
-                    size="sm"
-                    loading={uploadingProof}
-                    leftSection={<IconShieldCheck size={16} />}
-                  >
-                    Upload Proof Document
-                  </Button>
-                </label>
-                {uploadedProofs.length > 0 && (
-                  <Text size="xs" c="green">
-                    {uploadedProofs.length} file{uploadedProofs.length !== 1 ? 's' : ''} uploaded
-                  </Text>
-                )}
-              </Group>
-            </Stack>
-
-            {summary && (
-              <Stack gap="md">
-                <ClaimSlugPicker
-                  token={token}
-                  currentSlug={summary.slug}
-                  onSaved={loadSummary}
-                />
-                <Divider />
-                <DirectoryClaimListingEditor
-                  token={token}
-                  summary={summary}
-                  onSaved={loadSummary}
-                />
-              </Stack>
+          <div className="vs-claim-btnrow" style={{ justifyContent: 'flex-start', marginTop: '0.75rem' }}>
+            <label>
+              <input
+                type="file"
+                accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+                multiple
+                style={{ display: 'none' }}
+                onChange={(e) => handleUploadProof(e.target.files)}
+                disabled={uploadingProof}
+              />
+              <span className="vs-claim-btn vs-claim-btn--primary vs-claim-btn--sm" aria-disabled={uploadingProof}>
+                <IconShieldCheck size={16} /> {uploadingProof ? 'Uploading…' : 'Upload Proof Document'}
+              </span>
+            </label>
+            {uploadedProofs.length > 0 && (
+              <span className="vs-claim-sub vs-claim-sub--xs" style={{ color: 'var(--vs-success-700)' }}>
+                {uploadedProofs.length} file{uploadedProofs.length !== 1 ? 's' : ''} uploaded
+              </span>
             )}
+          </div>
+        </section>
 
-            <Divider />
+        {summary && (
+          <>
+            <ClaimSlugPicker
+              token={token}
+              currentSlug={summary.slug}
+              onSaved={loadSummary}
+            />
+            <hr className="vs-claim-rule" />
+            <DirectoryClaimListingEditor
+              token={token}
+              summary={summary}
+              onSaved={loadSummary}
+            />
+          </>
+        )}
 
-            <Stack align="center" gap="sm" ta="center">
-              <Text size="sm" c="dimmed">
-                You can track your claim and access your account dashboard while you wait.
-                Once approved, your Google listing tools will appear there.
-              </Text>
-              <Group gap="sm">
-                <Button component={Link} href="/account" variant="gradient" style={{ color: 'white' }} rightSection={<IconArrowRight size={16} />}>
-                  Go to My Account
-                </Button>
-                <Button component={Link} href="/directory"  variant="gradient" style={{ color: 'white' }}  leftSection={<IconArrowLeft size={16} />}>
-                  Back to Directory
-                </Button>
-              </Group>
-            </Stack>
-          </Stack>
-        </Card>
-      </Container>
+        <hr className="vs-claim-rule" />
+
+        <div className="vs-claim-state">
+          <p className="vs-claim-sub">
+            You can track your claim and access your account dashboard while you wait.
+            Once approved, your Google listing tools will appear there.
+          </p>
+          <div className="vs-claim-btnrow">
+            <Link href="/account" className="vs-claim-btn vs-claim-btn--primary">
+              Go to My Account <IconArrowRight size={16} />
+            </Link>
+            <Link href="/directory" className="vs-claim-btn">
+              <IconArrowLeft size={16} /> Back to Directory
+            </Link>
+          </div>
+        </div>
+      </>,
     );
   }
 
@@ -794,563 +817,559 @@ export default function DirectoryClaimClient() {
       return hasPlatformSession ? p : wizardHref();
     };
 
-    return (
-      <Container size="lg" className="py-12">
-        <Card withBorder shadow="sm" padding="xl" radius="md">
-          <Stack gap="lg">
-            <Stack align="center" gap="md" ta="center">
-              <ThemeIcon size={56} radius="xl" color="green">
-                <IconCheck size={28} />
-              </ThemeIcon>
-              <Title order={3}>You own the listing for {summary?.businessName}</Title>
-              <Text>
-                Your free directory listing is live and shoppers can already find you. Pick a
-                package — Get Nearby, Get Seen, Get Sales, or Get Scale — when you&apos;re ready
-                for the full directory entry.
-              </Text>
-            </Stack>
+    return wrap(
+      <>
+        <div className="vs-claim-state">
+          <div className="vs-claim-icon vs-claim-icon--ok"><IconCheck size={28} /></div>
+          <h1 className="vs-claim-h vs-claim-h--lg">You own the listing for {summary?.businessName}</h1>
+          <p className="vs-claim-sub">
+            Your free directory listing is live and shoppers can already find you. Choose a
+            Presence Mode when you&apos;re ready for the full directory entry.
+          </p>
+        </div>
 
-            {/* Password setup for OAuth-only customers who were promoted */}
-            {needsPasswordSetup && (
-              <>
-                <Alert color="orange" variant="light" icon={<IconShieldCheck size={16} />} w="100%">
-                  <Text size="sm">
-                    Your business owner account was created from your customer
-                    profile. Set a password now to secure your dashboard access.
-                    You can also use Google sign-in on the login page.
-                  </Text>
-                </Alert>
+        {/* Password setup for OAuth-only customers who were promoted */}
+        {needsPasswordSetup && (
+          <>
+            <div className="vs-claim-note vs-claim-note--warn">
+              <IconShieldCheck size={16} />
+              <span>
+                Your business owner account was created from your customer
+                profile. Set a password now to secure your dashboard access.
+                You can also use Google sign-in on the login page.
+              </span>
+            </div>
 
-                <Stack gap="sm" w="100%">
-                  <PasswordInput
-                    label="Create Dashboard Password"
-                    placeholder="Minimum 8 characters"
-                    value={platformPassword}
-                    onChange={(e) => setPlatformPassword(e.target.value)}
-                    disabled={settingPassword}
-                  />
-                  <PasswordInput
-                    label="Confirm Password"
-                    placeholder="Re-enter your password"
-                    value={platformPasswordConfirm}
-                    onChange={(e) => setPlatformPasswordConfirm(e.target.value)}
-                    disabled={settingPassword}
-                    error={passwordError || undefined}
-                  />
-                  <Button
-                    onClick={handleSetupPlatformPassword}
-                    loading={settingPassword}
-                    leftSection={<IconShieldCheck size={16} />}
-                    fullWidth
-                  >
-                    Set Password & Continue
-                  </Button>
-                </Stack>
-              </>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem', width: '100%' }}>
+              <PasswordInput
+                label="Create Dashboard Password"
+                placeholder="Minimum 8 characters"
+                value={platformPassword}
+                onChange={(e) => setPlatformPassword(e.target.value)}
+                disabled={settingPassword}
+              />
+              <PasswordInput
+                label="Confirm Password"
+                placeholder="Re-enter your password"
+                value={platformPasswordConfirm}
+                onChange={(e) => setPlatformPasswordConfirm(e.target.value)}
+                disabled={settingPassword}
+                error={passwordError || undefined}
+              />
+              <button
+                type="button"
+                className="vs-claim-btn vs-claim-btn--primary vs-claim-btn--block"
+                onClick={handleSetupPlatformPassword}
+                disabled={settingPassword}
+              >
+                <IconShieldCheck size={16} /> {settingPassword ? 'Setting password…' : 'Set Password & Continue'}
+              </button>
+            </div>
+          </>
+        )}
+
+        {/* Show after password is set (or if it was never needed) */}
+        {!needsPasswordSetup && (
+          <>
+            {passwordSet && (
+              <div className="vs-claim-note vs-claim-note--ok">
+                <IconCheck size={16} />
+                <span>
+                  Your dashboard password is set. You can now sign in at
+                  the login page with your email and this password.
+                </span>
+              </div>
             )}
 
-            {/* Show after password is set (or if it was never needed) */}
-            {!needsPasswordSetup && (
-              <>
-                {passwordSet && (
-                  <Alert color="green" variant="light" icon={<IconCheck size={16} />} w="100%">
-                    <Text size="sm">
-                      Your dashboard password is set. You can now sign in at
-                      the login page with your email and this password.
-                    </Text>
-                  </Alert>
+            {/* Package rung teaser (claim handoff spec §2/§4) */}
+            <ClaimUpgradeTeaser
+              options={claimResult?.upgradeOptions}
+              solutions={claimResult?.solutions}
+              solutionHref={solutionHref}
+              connectHref={
+                tenantId
+                  ? hasPlatformSession
+                    ? `/t/${tenantId}/items/create`
+                    : wizardHref()
+                  : null
+              }
+              shelves={shelfCategories}
+            />
+
+            {/* Directory Presence product allowance + entry step (E5, spec B-4) */}
+            <div className="vs-claim-note vs-claim-note--info">
+              <IconShoppingCart size={16} />
+              <div>
+                <p style={{ margin: 0, fontSize: '0.875rem', fontWeight: 500 }}>
+                  Your Directory Presence listing includes 5 free product slots
+                </p>
+                <p className="vs-claim-sub vs-claim-sub--xs" style={{ marginTop: '0.25rem' }}>
+                  Add up to 5 signature products to your storefront — free with your claimed
+                  listing. Products on the free listing are display-only (no checkout).
+                  Confirmed product lines help shoppers find you before you manage inventory;
+                  real products you add can later power richer Google product visibility,
+                  including local inventory on Google Maps and Search where eligible. Upgrade to
+                  Discovery (75 products) or Storefront (200 products) when you need more room.{' '}
+                  <Link href="/place/about" style={{ color: 'inherit', textDecoration: 'underline' }}>
+                    Learn more
+                  </Link>
+                </p>
+                {tenantId && (
+                  <Link
+                    href={hasPlatformSession ? `/t/${tenantId}/items/create` : wizardHref()}
+                    className="vs-claim-btn vs-claim-btn--xs"
+                    style={{ marginTop: '0.5rem', alignSelf: 'flex-start' }}
+                  >
+                    Add your first product
+                  </Link>
                 )}
+              </div>
+            </div>
 
-                {/* Entry Presence mode teaser (claim handoff spec §2/§4) */}
-                <ClaimUpgradeTeaser
-                  options={claimResult?.upgradeOptions}
-                  solutions={claimResult?.solutions}
-                  solutionHref={solutionHref}
-                  connectHref={
-                    tenantId
-                      ? hasPlatformSession
-                        ? `/t/${tenantId}/items/create`
-                        : wizardHref()
-                      : null
-                  }
-                />
-
-                {/* Directory Presence product allowance + entry step (E5, spec B-4) */}
-                <Alert color="blue" variant="light" icon={<IconShoppingCart size={16} />} w="100%">
-                  <Stack gap="xs">
-                    <Text size="sm" fw={500}>
-                      Your Directory Presence listing includes 5 free product slots
-                    </Text>
-                    <Text size="xs" c="dimmed">
-                      Add up to 5 signature products to your storefront — free with your claimed
-                      listing. Products on the free listing are display-only (no checkout).
-                      Confirmed product lines help shoppers find you before you manage inventory;
-                      real products you add can later power richer Google product visibility,
-                      including local inventory on Google Maps and Search where eligible. Upgrade to
-                      Get Nearby (75 products) or Get Seen (200 products) when you need more room.{' '}
-                      <Link href="/place/about" style={{ color: 'inherit', textDecoration: 'underline' }}>
-                        Learn more
+            {/* Multi-shelf confirmation — the claimed listing appears on every
+                matching category shelf (multi-category shelf placement spec §3.3) */}
+            {(summary?.secondaryCategories?.length ?? 0) > 0 && (
+              <div className="vs-claim-note vs-claim-note--shelf">
+                <IconTag size={16} />
+                <div>
+                  <p style={{ margin: 0, fontSize: '0.875rem', fontWeight: 500 }}>
+                    Your confirmed listing appears on {shelfCategories.length} category shelves
+                  </p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem', marginTop: '0.375rem' }}>
+                    {shelfCategories.map((cat) => (
+                      <Link key={cat} href={getCategoryUrl({ name: cat })} className="vs-claim-chip vs-claim-chip--shelf" style={{ textDecoration: 'none' }}>
+                        {cat}
                       </Link>
-                    </Text>
-                    {tenantId && (
-                      <Button
-                        component={Link}
-                        href={hasPlatformSession ? `/t/${tenantId}/items/create` : wizardHref()}
-                        size="xs"
-                        variant="light"
-                        mt="xs"
-                        style={{ alignSelf: 'flex-start' }}
-                      >
-                        Add your first product
-                      </Button>
-                    )}
-                  </Stack>
-                </Alert>
-
-                {/* Multi-shelf confirmation — the claimed listing appears on every
-                    matching category shelf (multi-category shelf placement spec §3.3) */}
-                {(summary?.secondaryCategories?.length ?? 0) > 0 && (
-                  <Alert color="teal" variant="light" icon={<IconTag size={16} />} w="100%">
-                    <Stack gap="xs">
-                      <Text size="sm" fw={500}>
-                        Your confirmed listing appears on {shelfCategories.length} category shelves
-                      </Text>
-                      <Group gap="xs">
-                        {shelfCategories.map((cat) => (
-                          <Badge key={cat} color="teal" variant="light">
-                            <Link href={getCategoryUrl({ name: cat })} style={{ color: 'inherit', textDecoration: 'none' }}>
-                              {cat}
-                            </Link>
-                          </Badge>
-                        ))}
-                      </Group>
-                      <Text size="xs" c="dimmed">
-                        Each shelf is a separate browse page customers use to find businesses like yours.
-                      </Text>
-                    </Stack>
-                  </Alert>
-                )}
-
-                <Group justify="center">
-                  {upgradeHref && (
-                    <Button component={Link} href={upgradeHref} variant="light" leftSection={<IconSparkles size={16} />}>
-                      See upgrade options
-                    </Button>
-                  )}
-                  <Button
-                    component={Link}
-                    href={dashboardHref}
-                    variant="light"
-                    leftSection={<IconCheck size={16} />}
-                  >
-                    Go to Dashboard
-                  </Button>
-                  {slug && (
-                    <Button
-                      component={Link}
-                      href={`/directory/${slug}`}
-                      variant="light"
-                      leftSection={<IconMapPin size={16} />}
-                    >
-                      View Listing
-                    </Button>
-                  )}
-                  <Button
-                    component={Link}
-                    href="/directory"
-                    variant="subtle"
-                    leftSection={<IconArrowLeft size={16} />}
-                  >
-                    Back to Directory
-                  </Button>
-                </Group>
-
-                <Text size="xs" c="dimmed" ta="center">
-                  {hasPlatformSession
-                    ? <>You&apos;ll sign in with your account email.</>
-                    : <>Creating your dashboard account — use the email you claimed with{customer?.email ? <> (<strong>{customer.email}</strong>)</> : ''}.</>}
-                  {' '}Your dashboard is at{' '}
-                  <strong>{tenantId ? `/t/${tenantId}/dashboard` : 'your account'}</strong>.
-                </Text>
-              </>
+                    ))}
+                  </div>
+                  <p className="vs-claim-sub vs-claim-sub--xs" style={{ marginTop: '0.375rem' }}>
+                    Each shelf is a separate browse page customers use to find businesses like yours.
+                  </p>
+                </div>
+              </div>
             )}
-          </Stack>
-        </Card>
-      </Container>
+
+            <div className="vs-claim-btnrow">
+              {upgradeHref && (
+                <Link href={upgradeHref} className="vs-claim-btn vs-claim-btn--primary">
+                  <IconSparkles size={16} /> See upgrade options
+                </Link>
+              )}
+              <Link href={dashboardHref} className="vs-claim-btn">
+                <IconCheck size={16} /> Go to Dashboard
+              </Link>
+              {slug && (
+                <Link href={`/directory/${slug}`} className="vs-claim-btn">
+                  <IconMapPin size={16} /> View Listing
+                </Link>
+              )}
+              <Link href="/directory" className="vs-claim-btn vs-claim-btn--subtle">
+                <IconArrowLeft size={16} /> Back to Directory
+              </Link>
+            </div>
+
+            <p className="vs-claim-sub vs-claim-sub--xs" style={{ textAlign: 'center' }}>
+              {hasPlatformSession
+                ? <>You&apos;ll sign in with your account email.</>
+                : <>Creating your dashboard account — use the email you claimed with{customer?.email ? <> (<strong>{customer.email}</strong>)</> : ''}.</>}
+              {' '}Your dashboard is at{' '}
+              <strong>{tenantId ? `/t/${tenantId}/dashboard` : 'your account'}</strong>.
+            </p>
+          </>
+        )}
+      </>,
+      true,
     );
   }
 
-  // state === 'valid'
-  return (
-    <Container size="sm" className="py-12">
-      <Card withBorder shadow="sm" padding="xl" radius="md">
-        <Stack gap="lg">
-          {/* Header */}
-          <div>
-            <Badge color="green" variant="light" mb="sm">
-              Unclaimed Directory Listing
-            </Badge>
-            <Title order={2}>{summary?.businessName}</Title>
-            <Text c="dimmed" size="sm" mt="xs">
-              {summary?.category} · {summary?.city}, {summary?.state}
-            </Text>
-            {(summary?.secondaryCategories?.length ?? 0) > 0 && (
-              <>
-                <Group gap="xs" mt="xs">
-                  {(summary?.secondaryCategories || []).map((cat) => (
-                    <Badge key={cat} color="gray" variant="light" size="sm">
-                      {cat}
-                    </Badge>
-                  ))}
-                </Group>
-                <Text size="xs" c="dimmed" mt="xs">
-                  Your listing is already assigned to {(summary?.secondaryCategories?.length ?? 0) + 1} category
-                  shelves: {[summary?.category, ...(summary?.secondaryCategories || [])].filter(Boolean).join(' · ')}.
-                  Claiming lets you confirm or correct them on the claimed directory surface.
-                </Text>
-              </>
-            )}
-          </div>
+  // state === 'valid' — full catalog composition (spec §2.1)
+  const hoursRows = formatHoursCompact(summary?.businessHours);
+  const mapAddress = [summary?.address, summary?.city, summary?.state].filter(Boolean).join(', ');
 
-          <Divider />
+  return wrap(
+    <>
+      {/* Header band — identity as spec chips */}
+      <header>
+        <span className="vs-claim-badge">Unclaimed Directory Listing</span>
+        <h1 className="vs-claim-h vs-claim-h--lg" style={{ marginTop: '0.5rem' }}>{summary?.businessName}</h1>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem', marginTop: '0.375rem' }}>
+          <span className="vs-claim-chip">{summary?.category}</span>
+          <span className="vs-claim-chip">{summary?.city}, {summary?.state}</span>
+        </div>
+        {(summary?.secondaryCategories?.length ?? 0) > 0 && (
+          <>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem', marginTop: '0.375rem' }}>
+              {(summary?.secondaryCategories || []).map((cat) => (
+                <span key={cat} className="vs-claim-chip">{cat}</span>
+              ))}
+            </div>
+            <p className="vs-claim-sub vs-claim-sub--xs" style={{ marginTop: '0.375rem' }}>
+              Your listing is already assigned to {(summary?.secondaryCategories?.length ?? 0) + 1} category
+              shelves: {[summary?.category, ...(summary?.secondaryCategories || [])].filter(Boolean).join(' · ')}.
+              Claiming lets you confirm or correct them on the claimed directory surface.
+            </p>
+          </>
+        )}
+      </header>
 
-          {/* Listing details */}
-          <Stack gap="sm">
-            <Group gap="xs">
-              <ThemeIcon size={20} radius="xl" color="gray" variant="light">
-                <IconMapPin size={14} />
-              </ThemeIcon>
-              <Text size="sm">{summary?.address}</Text>
-            </Group>
-            {summary?.phone && (
-              <Group gap="xs">
-                <ThemeIcon size={20} radius="xl" color="gray" variant="light">
-                  <IconPhone size={14} />
-                </ThemeIcon>
-                <Text size="sm">{summary.phone}</Text>
-              </Group>
-            )}
-            {summary?.snapEbtReported && (
-              <Group gap="xs">
-                <ThemeIcon size={20} radius="xl" color="green" variant="light">
-                  <IconShoppingCart size={14} />
-                </ThemeIcon>
-                <Text size="sm" c="green.7">
-                  SNAP/EBT reported
-                </Text>
-              </Group>
-            )}
-          </Stack>
+      <hr className="vs-claim-rule" />
 
-          <Alert color="blue" variant="light" icon={<IconAlertCircle size={16} />}>
-            You&apos;re already listed on the {summary?.city} {summary?.category} directory from public
-            information (address, phone, and SNAP where reported). Claim the listing to fix hours or
-            phone, add a photo, manage the categories it appears under, and confirm the products or
-            staples shoppers search for. That carried-product confirmation is not live inventory — it
-            helps nearby shoppers find you now, and it becomes the bridge toward richer Google product
-            visibility, including local inventory on Google Maps and Search, when you add real products later.
-          </Alert>
-
-          {/* Public web address — the prospect picks their slug up front
-              (address-aware patterns, auto-saved on select). Same write the
-              corrections editor uses; kept out of the collapsed corrections
-              block because the URL is an ownership choice, not a correction. */}
-          {summary && (
-            <>
-              <ClaimSlugPicker
-                token={token}
-                currentSlug={summary.slug}
-                onSaved={loadSummary}
-              />
-              <Divider />
-            </>
+      {/* Listing preview — the real record as evidence (spec §5.3) */}
+      <section aria-label="Listing preview">
+        <div className="vs-claim-photo">
+          {summary?.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={summary.logoUrl} alt={`${summary?.businessName ?? 'Listing'} logo`} />
+          ) : (
+            <span className="vs-claim-label">no photo yet</span>
           )}
+        </div>
 
-          {/* Owner verification — required consent step (migration 274).
-              The owner's confirmed categories + attributes are minted on the
-              business at claim submit and flow through to the listing. */}
-          {summary && (
-            <div id="claim-verification">
-              <ClaimVerificationPanel
-                summary={summary}
-                onChange={setVerification}
-              />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.875rem' }}>
+          <div className="vs-claim-row">
+            <IconMapPin size={14} />
+            <span>{summary?.address}</span>
+          </div>
+          {summary?.phone && (
+            <div className="vs-claim-row">
+              <IconPhone size={14} />
+              <span>{summary.phone}</span>
             </div>
           )}
-
-          {/* Optional pre-claim corrections — the same optional-submission
-              pattern as the post-submit review screen (PUT /claim/:token/listing
-              is token-gated, so edits apply before or after submit).
-              includeCategories=false: the verification panel above owns the
-              category consent contract, and its payload is minted at claim
-              submit — a second category editor here would be overwritten. */}
-          {summary && (
-            <Stack gap="xs">
-              <Button
-                variant="subtle"
-                size="sm"
-                onClick={() => setShowListingEditor((v) => !v)}
-                leftSection={<IconPencil size={14} />}
-              >
-                {showListingEditor
-                  ? 'Hide listing corrections'
-                  : 'Something wrong? Correct your listing details (optional)'}
-              </Button>
-              {showListingEditor && (
-                <DirectoryClaimListingEditor
-                  token={token}
-                  summary={summary}
-                  onSaved={loadSummary}
-                  includeCategories={false}
-                />
-              )}
-            </Stack>
+          {summary?.snapEbtReported && (
+            <div className="vs-claim-row vs-claim-row--ok">
+              <IconShoppingCart size={14} />
+              <span style={{ color: 'var(--vs-success-700)' }}>SNAP/EBT reported</span>
+            </div>
           )}
+        </div>
 
-          <Alert color="gray" variant="light" icon={<IconShieldCheck size={16} />}>
-            <Text size="sm" fw={500} mb={4}>
-              What happens after you claim
-            </Text>
-            <List size="sm" c="dimmed" spacing={4}>
-              <List.Item>
-                We may email you a 6-digit code or a confirmation link to prove it&apos;s
-                you, or our team may review the claim — reviews usually take 1–2 business days.
-              </List.Item>
-              <List.Item>
-                If your claim goes to review, the confirmation screen lets you upload proof
-                of ownership — a business license, utility bill, or storefront photo — and
-                keep correcting your listing details while you wait.
-              </List.Item>
-              <List.Item>
-                Once approved, the listing is yours — manage hours, photos, categories, and
-                carried-product information from your dashboard.
-              </List.Item>
-              <List.Item>
-                Your listing is free forever — 5 free product slots to put your top
-                sellers in front of nearby shoppers. That&apos;s our{' '}
-                <Link href="/place/about" style={{ color: 'inherit', textDecoration: 'underline' }}>
-                  promise
-                </Link>
-                .
-              </List.Item>
-            </List>
-          </Alert>
+        {hoursRows.length > 0 && (
+          <div className="vs-claim-spec" style={{ marginTop: '0.875rem' }}>
+            {hoursRows.map((h) => (
+              <div key={h.days} className="vs-claim-spec-row">
+                <span>{h.days}</span>
+                <span className="vs-claim-mono">{h.open}–{h.close}</span>
+              </div>
+            ))}
+          </div>
+        )}
 
-          <Divider />
+        {(summary?.latitude && summary?.longitude) || mapAddress ? (
+          <div className="vs-claim-map" style={{ marginTop: '0.875rem' }}>
+            <GoogleMapEmbed address={mapAddress} height="h-48" showDirections={false} />
+          </div>
+        ) : null}
 
-          {/* Claim action */}
-          {customer ? (
-            <Stack gap="sm">
-              <Text size="sm" c="dimmed">
-                Signed in as <strong>{customer.email}</strong>
-              </Text>
+        <ul className="vs-claim-speclist vs-claim-speclist--dim" style={{ marginTop: '0.875rem' }}>
+          <li>Photo gallery — included with Get Seen</li>
+          <li>Your own domain — included with Get Scale</li>
+        </ul>
+      </section>
 
-              {/* Claimant verification info — used by operator to verify ownership */}
-              <Stack gap="xs">
-                <Text size="sm" fw={500}>
-                  Your contact information
-                </Text>
-                <Text size="xs" c="dimmed">
-                  We use this to verify you are the business owner before approving your claim.
-                </Text>
-                <Group grow>
-                  <TextInput
-                    label="First name"
-                    placeholder="First name"
-                    value={claimantFirstName}
-                    onChange={(e) => setClaimantFirstName(e.target.value)}
-                    size="sm"
-                  />
-                  <TextInput
-                    label="Last name"
-                    placeholder="Last name"
-                    value={claimantLastName}
-                    onChange={(e) => setClaimantLastName(e.target.value)}
-                    size="sm"
-                  />
-                </Group>
-                <TextInput
-                  label="Phone number"
-                  placeholder="(555) 123-4567"
-                  value={claimantPhone}
-                  onChange={(e) => setClaimantPhone(e.target.value)}
-                  size="sm"
-                  leftSection={<IconPhone size={14} />}
+      <div className="vs-claim-note vs-claim-note--info">
+        <IconAlertCircle size={16} />
+        <span>
+          You&apos;re already listed on the {summary?.city} {summary?.category} directory from public
+          information (address, phone, and SNAP where reported). Claim the listing to fix hours or
+          phone, add a photo, manage the categories it appears under, and confirm the products or
+          staples shoppers search for. That carried-product confirmation is not live inventory — it
+          helps nearby shoppers find you now, and it becomes the bridge toward richer Google product
+          visibility, including local inventory on Google Maps and Search, when you add real products later.
+        </span>
+      </div>
+
+      {/* Public web address — the prospect picks their slug up front
+          (address-aware patterns, auto-saved on select). Same write the
+          corrections editor uses; kept out of the collapsed corrections
+          block because the URL is an ownership choice, not a correction. */}
+      {summary && (
+        <>
+          <ClaimSlugPicker
+            token={token}
+            currentSlug={summary.slug}
+            onSaved={loadSummary}
+          />
+          <hr className="vs-claim-rule" />
+        </>
+      )}
+
+      {/* Owner verification — required consent step (migration 274).
+          The owner's confirmed categories + attributes are minted on the
+          business at claim submit and flow through to the listing. */}
+      {summary && (
+        <div id="claim-verification">
+          <ClaimVerificationPanel
+            summary={summary}
+            onChange={setVerification}
+          />
+        </div>
+      )}
+
+      {/* Optional pre-claim corrections — the same optional-submission
+          pattern as the post-submit review screen (PUT /claim/:token/listing
+          is token-gated, so edits apply before or after submit).
+          includeCategories=false: the verification panel above owns the
+          category consent contract, and its payload is minted at claim
+          submit — a second category editor here would be overwritten. */}
+      {summary && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
+          <button
+            type="button"
+            className="vs-claim-btn vs-claim-btn--subtle vs-claim-btn--sm"
+            style={{ alignSelf: 'flex-start' }}
+            onClick={() => setShowListingEditor((v) => !v)}
+          >
+            <IconPencil size={14} />
+            {showListingEditor
+              ? 'Hide listing corrections'
+              : 'Correct listing details'}
+          </button>
+          {showListingEditor && (
+            <DirectoryClaimListingEditor
+              token={token}
+              summary={summary}
+              onSaved={loadSummary}
+              includeCategories={false}
+            />
+          )}
+        </div>
+      )}
+
+      <div className="vs-claim-note">
+        <IconShieldCheck size={16} />
+        <div>
+          <p style={{ margin: 0, fontSize: '0.875rem', fontWeight: 500, marginBottom: '0.25rem' }}>
+            What happens after you claim
+          </p>
+          <ul className="vs-claim-speclist vs-claim-speclist--dim">
+            <li>
+              We may email you a 6-digit code or a confirmation link to prove it&apos;s
+              you, or our team may review the claim — reviews usually take 1–2 business days.
+            </li>
+            <li>
+              If your claim goes to review, the confirmation screen lets you upload proof
+              of ownership — a business license, utility bill, or storefront photo — and
+              keep correcting your listing details while you wait.
+            </li>
+            <li>
+              Once approved, the listing is yours — manage hours, photos, categories, and
+              carried-product information from your dashboard.
+            </li>
+            <li>
+              Your listing is free forever — 5 free product slots to put your top
+              sellers in front of nearby shoppers. That&apos;s our{' '}
+              <Link href="/place/about" style={{ color: 'inherit', textDecoration: 'underline' }}>
+                promise
+              </Link>
+              .
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <hr className="vs-claim-rule" />
+
+      {/* Claim action */}
+      {customer ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
+          <p className="vs-claim-sub">
+            Signed in as <strong>{customer.email}</strong>
+          </p>
+
+          {/* Claimant verification info — used by operator to verify ownership */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
+            <h2 className="vs-claim-h vs-claim-h--sm">Your contact information</h2>
+            <p className="vs-claim-sub vs-claim-sub--xs">
+              We use this to verify you are the business owner before approving your claim.
+            </p>
+            <div className="vs-claim-fieldrow">
+              <div className="vs-claim-field">
+                <label htmlFor="claimant-first-name">First name</label>
+                <input
+                  id="claimant-first-name"
+                  className="vs-claim-input"
+                  placeholder="First name"
+                  value={claimantFirstName}
+                  onChange={(e) => setClaimantFirstName(e.target.value)}
                 />
-                <TextInput
-                  label="Business address (optional)"
-                  placeholder="123 Main St, Indianapolis, IN 46224"
-                  value={claimantBusinessAddress}
-                  onChange={(e) => setClaimantBusinessAddress(e.target.value)}
-                  size="sm"
-                  leftSection={<IconMapPin size={14} />}
+              </div>
+              <div className="vs-claim-field">
+                <label htmlFor="claimant-last-name">Last name</label>
+                <input
+                  id="claimant-last-name"
+                  className="vs-claim-input"
+                  placeholder="Last name"
+                  value={claimantLastName}
+                  onChange={(e) => setClaimantLastName(e.target.value)}
                 />
-              </Stack>
+              </div>
+            </div>
+            <div className="vs-claim-field">
+              <label htmlFor="claimant-phone">Phone number</label>
+              <input
+                id="claimant-phone"
+                className="vs-claim-input"
+                placeholder="(555) 123-4567"
+                value={claimantPhone}
+                onChange={(e) => setClaimantPhone(e.target.value)}
+              />
+            </div>
+            <div className="vs-claim-field">
+              <label htmlFor="claimant-address">Business address (optional)</label>
+              <input
+                id="claimant-address"
+                className="vs-claim-input"
+                placeholder="123 Main St, Indianapolis, IN 46224"
+                value={claimantBusinessAddress}
+                onChange={(e) => setClaimantBusinessAddress(e.target.value)}
+              />
+            </div>
+          </div>
 
-              <Stack gap={4}>
-                <Checkbox
-                  checked={legalAccepted}
-                  onChange={(e) => setLegalAccepted(e.currentTarget.checked)}
-                  label={
-                    <Text size="sm">
-                      I am authorized to claim and manage this listing for{' '}
-                      <strong>{summary?.businessName}</strong>. I agree to the{' '}
-                      <Link
-                        href={summary?.legalDocuments?.terms.path ?? '/terms'}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="text-blue-600 underline"
-                      >
-                        Terms of Service
-                      </Link>{' '}
-                      and acknowledge the{' '}
-                      <Link
-                        href={summary?.legalDocuments?.privacy.path ?? '/privacy'}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="text-blue-600 underline"
-                      >
-                        Privacy Policy
-                      </Link>
-                      . I understand my identity and business ownership may be verified before approval.
-                    </Text>
-                  }
-                />
-                <Text size="xs" c="dimmed" pl={30}>
-                  Manual reviews are typically completed within 1–2 business days, but timing can vary and approval is not guaranteed.
-                </Text>
-              </Stack>
-
-              {error && (
-                <Alert color="red" variant="light">
-                  {error === 'authentication_required'
-                    ? 'Please sign in to claim this listing.'
-                    : error === 'already_claimed'
-                      ? 'This listing has already been claimed.'
-                      : error === 'verification_required' || error === 'verification_not_confirmed'
-                        ? 'Please review and confirm your business info above before claiming.'
-                        : error === 'legal_acceptance_required'
-                          ? 'Please review and accept the Terms of Service and Privacy Policy before claiming.'
-                          : error === 'legal_acceptance_version_mismatch'
-                            ? 'The Terms or Privacy Policy changed — refresh this page and review them again.'
-                            : error === 'claimant_email_required'
-                              ? 'We need an email address on your account to send your confirmation link.'
-                              : error === 'rate_limited'
-                                ? 'Too many attempts — please wait a moment and try again.'
-                            : error === 'email_send_failed'
-                              ? 'We could not send the confirmation email — please try again.'
-                              : 'Something went wrong. Please try again.'}
-                </Alert>
-              )}
-              {!verification && (
-                <Alert color="yellow" variant="light" icon={<IconAlertCircle size={16} />}>
-                  <Group justify="space-between" align="center" gap="sm">
-                    <Text size="sm">
-                      One step left — check the confirmation box in{' '}
-                      <strong>Verify your business info</strong> above, then accept the legal terms below.
-                    </Text>
-                    <Button
-                      variant="subtle"
-                      size="compact-sm"
-                      style={{ flexShrink: 0 }}
-                      onClick={() =>
-                        document
-                          .getElementById('claim-verification')
-                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                      }
-                    >
-                      Take me there
-                    </Button>
-                  </Group>
-                </Alert>
-              )}
-              {verification && !legalAccepted && (
-                <Alert color="yellow" variant="light" icon={<IconAlertCircle size={16} />}>
-                  <Text size="sm">
-                    One step left — accept the Terms of Service and Privacy Policy to claim this listing.
-                  </Text>
-                </Alert>
-              )}
-              <Button
-                size="md"
-                variant='gradient' style={{ color: 'white' }}
-                loading={initiating || accepting}
-                onClick={handleInitiate}
-                disabled={!verification || !legalAccepted}
-                leftSection={<IconCheck size={18} />}
-              >
-                Claim This Listing
-              </Button>
-            </Stack>
-          ) : (
-            <Stack gap="sm">
-              <Text size="sm" c="dimmed">
-                Create a free account or sign in to claim this listing.
-              </Text>
-              <Group>
-                <Button
-                component={Link}
-                variant='gradient' style={{ color: 'white' }}
-                href={`/customerlogin?redirect=${encodeURIComponent(`/place/claim/${token}`)}&mode=register`}
-                size="md">
-                  Create Account
-                </Button>
-                <Button
-                  component={Link}
-                  href={`/customerlogin?redirect=${encodeURIComponent(`/place/claim/${token}`)}&mode=login`}
-                 variant='gradient' style={{ color: 'white' }}
-                  size="md"
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+            <label className="vs-claim-check">
+              <input
+                type="checkbox"
+                checked={legalAccepted}
+                onChange={(e) => setLegalAccepted(e.currentTarget.checked)}
+              />
+              <span>
+                I am authorized to claim and manage this listing for{' '}
+                <strong>{summary?.businessName}</strong>. I agree to the{' '}
+                <Link
+                  href={summary?.legalDocuments?.terms.path ?? '/terms'}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="text-blue-600 underline"
                 >
-                  Sign In
-                </Button>
-              </Group>
-            </Stack>
+                  Terms of Service
+                </Link>{' '}
+                and acknowledge the{' '}
+                <Link
+                  href={summary?.legalDocuments?.privacy.path ?? '/privacy'}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="text-blue-600 underline"
+                >
+                  Privacy Policy
+                </Link>
+                . I understand my identity and business ownership may be verified before approval.
+              </span>
+            </label>
+            <p className="vs-claim-sub vs-claim-sub--xs" style={{ paddingLeft: '1.625rem' }}>
+              Manual reviews are typically completed within 1–2 business days, but timing can vary and approval is not guaranteed.
+            </p>
+          </div>
+
+          {error && (
+            <div className="vs-claim-note vs-claim-note--err" role="alert">
+              <IconAlertCircle size={16} />
+              <span>
+                {error === 'authentication_required'
+                  ? 'Please sign in to claim this listing.'
+                  : error === 'already_claimed'
+                    ? 'This listing has already been claimed.'
+                    : error === 'verification_required' || error === 'verification_not_confirmed'
+                      ? 'Please review and confirm your business info above before claiming.'
+                      : error === 'legal_acceptance_required'
+                        ? 'Please review and accept the Terms of Service and Privacy Policy before claiming.'
+                        : error === 'legal_acceptance_version_mismatch'
+                          ? 'The Terms or Privacy Policy changed — refresh this page and review them again.'
+                          : error === 'claimant_email_required'
+                            ? 'We need an email address on your account to send your confirmation link.'
+                            : error === 'rate_limited'
+                              ? 'Too many attempts — please wait a moment and try again.'
+                          : error === 'email_send_failed'
+                            ? 'We could not send the confirmation email — please try again.'
+                            : 'Something went wrong. Please try again.'}
+              </span>
+            </div>
           )}
-
-          <Group justify="center" gap="xs">
-            {summary?.slug && (
-              <Button
-                component={Link}
-                href={`/place/${summary.slug}`}
-                variant="subtle"
-                size="xs"
-                leftSection={<IconMapPin size={14} />}
+          {!verification && (
+            <div className="vs-claim-note vs-claim-note--warn" role="alert">
+              <IconAlertCircle size={16} />
+              <span style={{ flex: 1 }}>
+                One step left — check the confirmation box in{' '}
+                <strong>Verify your business info</strong> above, then accept the legal terms below.
+              </span>
+              <button
+                type="button"
+                className="vs-claim-btn vs-claim-btn--subtle vs-claim-btn--xs"
+                style={{ flexShrink: 0 }}
+                onClick={() =>
+                  document
+                    .getElementById('claim-verification')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }
               >
-                View this listing
-              </Button>
-            )}
-            {customer && (
-              <Button
-                component={Link}
-                href="/account"
-                variant="subtle"
-                size="xs"
-                leftSection={<IconUser size={14} />}
-              >
-                My Account
-              </Button>
-            )}
-            <Button
-              component={Link}
-              href="/directory"
-              variant="subtle"
-              size="xs"
-              leftSection={<IconArrowLeft size={14} />}
+                Take me there
+              </button>
+            </div>
+          )}
+          {verification && !legalAccepted && (
+            <div className="vs-claim-note vs-claim-note--warn" role="alert">
+              <IconAlertCircle size={16} />
+              <span>
+                One step left — accept the Terms of Service and Privacy Policy to claim this listing.
+              </span>
+            </div>
+          )}
+          <button
+            type="button"
+            className="vs-claim-btn vs-claim-btn--primary"
+            disabled={!verification || !legalAccepted || initiating || accepting}
+            onClick={handleInitiate}
+          >
+            <IconCheck size={18} /> {initiating || accepting ? 'Submitting…' : 'Claim This Listing'}
+          </button>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
+          <p className="vs-claim-sub">
+            Create a free account or sign in to claim this listing.
+          </p>
+          <div className="vs-claim-btnrow" style={{ justifyContent: 'flex-start' }}>
+            <Link
+              href={`/customerlogin?redirect=${encodeURIComponent(`/place/claim/${token}`)}&mode=register`}
+              className="vs-claim-btn vs-claim-btn--primary"
             >
-              Back to Directory
-            </Button>
-          </Group>
+              Create Account
+            </Link>
+            <Link
+              href={`/customerlogin?redirect=${encodeURIComponent(`/place/claim/${token}`)}&mode=login`}
+              className="vs-claim-btn"
+            >
+              Sign In
+            </Link>
+          </div>
+        </div>
+      )}
 
-          <Divider />
+      <div className="vs-claim-btnrow">
+        {summary?.slug && (
+          <Link href={`/place/${summary.slug}`} className="vs-claim-btn vs-claim-btn--subtle vs-claim-btn--xs">
+            <IconMapPin size={14} /> View this listing
+          </Link>
+        )}
+        {customer && (
+          <Link href="/account" className="vs-claim-btn vs-claim-btn--subtle vs-claim-btn--xs">
+            <IconUser size={14} /> My Account
+          </Link>
+        )}
+        <Link href="/directory" className="vs-claim-btn vs-claim-btn--subtle vs-claim-btn--xs">
+          <IconArrowLeft size={14} /> Back to Directory
+        </Link>
+      </div>
 
-          <Text size="xs" c="dimmed" ta="center">
-            Assembled from public business information. This listing has not been claimed yet.
-          </Text>
-        </Stack>
-      </Card>
-    </Container>
+      <hr className="vs-claim-rule" />
+
+      <p className="vs-claim-sub vs-claim-sub--xs" style={{ textAlign: 'center' }}>
+        Assembled from public business information. This listing has not been claimed yet.
+      </p>
+    </>,
   );
 }
 
@@ -1359,90 +1378,80 @@ export default function DirectoryClaimClient() {
 // Renders the published package cards on the claim success screen.
 // Live values come from the upgradeOptions embedded in the claim accept
 // response (or the authenticated refresh when a platform session exists);
-// the shared static fallback renders only when no options are available.
-function ClaimUpgradeTeaser({ options, solutions, solutionHref, connectHref }: { options?: UpgradeTierOption[]; solutions?: UpgradeSolution[]; solutionHref?: (key: string) => string | null; connectHref?: string | null }) {
+// FALLBACK_PACKAGE_RUNGS renders "from $X/mo" when those are absent.
+// CONNECT_LADDER_COPY_SPEC §5 — the claim moment is always State A: a
+// freshly claimed seed has no inventory, so no connection signal is needed.
+// The rungs stay inside the "See what else is possible" disclosure —
+// connect-first is deliberate (decided §12.10 #11, claim redesign spec).
+
+function ClaimUpgradeTeaser({ options, solutions, solutionHref, connectHref, shelves }: { options?: UpgradeTierOption[]; solutions?: UpgradeSolution[]; solutionHref?: (key: string) => string | null; connectHref?: string | null; shelves?: string[] }) {
   const isFallback = !options || options.length === 0;
   const sorted = sortPackageRungs(isFallback ? FALLBACK_PACKAGE_RUNGS : options);
-  // CONNECT_LADDER_COPY_SPEC §5 — the claim moment is always State A: a freshly
-  // claimed seed has no inventory, so no connection signal is needed here.
   const [showModes, setShowModes] = useState(false);
+  void solutions;
 
   return (
-    <Stack gap="xs">
-      <Text ta="center" fw={700} size="lg">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
+      <h2 className="vs-claim-h vs-claim-h--md" style={{ textAlign: 'center' }}>
         {CONNECT_GATE_COPY.stateA.heading}
-      </Text>
-      <Text ta="center" size="sm" c="dimmed">
+      </h2>
+      <p className="vs-claim-sub" style={{ textAlign: 'center' }}>
         {CONNECT_GATE_COPY.stateA.body}
-      </Text>
+      </p>
       {connectHref && (
-        <Group justify="center" mt="xs">
-          <Button component={Link} href={connectHref} leftSection={<IconShoppingCart size={16} />}>
-            {CONNECT_GATE_COPY.stateA.cta}
-          </Button>
-        </Group>
+        <div className="vs-claim-btnrow" style={{ marginTop: '0.375rem' }}>
+          <Link href={connectHref} className="vs-claim-btn vs-claim-btn--primary">
+            <IconShoppingCart size={16} /> {CONNECT_GATE_COPY.stateA.cta}
+          </Link>
+        </div>
       )}
-      <Group justify="center">
-        <Button variant="subtle" size="xs" onClick={() => setShowModes((v) => !v)}>
+      <div className="vs-claim-btnrow">
+        <button type="button" className="vs-claim-btn vs-claim-btn--subtle vs-claim-btn--xs" onClick={() => setShowModes((v) => !v)}>
           {showModes ? 'Hide options' : CONNECT_GATE_COPY.stateA.secondary}
-        </Button>
-      </Group>
+        </button>
+      </div>
 
       {showModes && (
         <>
-          <Text ta="center" fw={500} mt="sm">
+          <p style={{ textAlign: 'center', fontSize: '0.875rem', fontWeight: 500, marginTop: '0.5rem' }}>
             {CONNECT_CONNECTIVE_LINE}
-          </Text>
-          <Text ta="center" size="sm" c="dimmed">
-            {ASSEMBLED_START_LINE}
-          </Text>
-          <Grid gap="md">
+          </p>
+          <div className="vs-rung-grid">
             {sorted.map((mode) => (
-              <Grid.Col key={mode.tierKey} span={{ base: 12, md: 6, lg: 3 }}>
-                <Card withBorder radius="md" padding="md" h="100%" style={{ minHeight: 220 }}>
-                  <Stack gap="xs" align="center" ta="center">
-                    <Group gap="xs" justify="center">
-                      {mode.surfaceKey && (
-                        <Badge variant="light" color={mode.isPrimary ? 'blue' : 'gray'}>
-                          {mode.surfaceKey}
-                        </Badge>
-                      )}
-                      {mode.isPrimary && (
-                        <Text size="xs" fw={500} c="blue">
-                          Recommended
-                        </Text>
-                      )}
-                    </Group>
-                    <Text fw={700} size="lg">
-                      {mode.tagline || mode.displayName || mode.name}
-                    </Text>
-                    <Text size="sm" c="dimmed">
-                      {mode.displayName || mode.name} ·{' '}
-                      {isFallback ? `from $${mode.priceMonthly}/mo` : `$${mode.priceMonthly}/mo`}
-                    </Text>
-                    <Text size="sm" c="dimmed">
-                      {PACKAGE_UNLOCK_COPY[mode.tierKey] ?? ''}
-                    </Text>
-                  </Stack>
-                </Card>
-              </Grid.Col>
+              <article key={mode.tierKey} className="vs-rung" data-primary={mode.isPrimary || undefined}>
+                <span className="vs-rung-label">{mode.surfaceKey}</span>
+                <h3 className="vs-rung-name">{mode.displayName || mode.name}</h3>
+                <p className="vs-rung-tag">{mode.tagline}</p>
+                <p className="vs-rung-copy">{PACKAGE_UNLOCK_COPY[mode.tierKey] ?? ''}</p>
+                {shelves && shelves.length > 0 && (
+                  <p className="vs-rung-shelves">
+                    Your shelves: {shelves.join(', ')}
+                  </p>
+                )}
+                <div className="vs-rung-foot">
+                  <span className="vs-rung-price">
+                    {isFallback ? `from $${mode.priceMonthly}/mo` : `$${mode.priceMonthly}/mo`}
+                  </span>
+                  {mode.isPrimary && <span className="vs-rung-rec">Recommended</span>}
+                </div>
+              </article>
             ))}
-          </Grid>
-          <Card withBorder radius="md" padding="sm" bg="gray.0">
-            <Text size="sm" ta="center" fw={600}>
+          </div>
+          <div className="vs-claim-card vs-claim-card--inset" style={{ background: 'var(--vs-paper)' }}>
+            <p style={{ margin: 0, fontSize: '0.875rem', textAlign: 'center', fontWeight: 600 }}>
               Add-ons that run on what you already have
-            </Text>
+            </p>
             <AddonsStrip items={PACKAGE_ADDONS} hrefFor={solutionHref} className="mt-2" />
-            <Text size="xs" c="dimmed" ta="center" mt={6}>
+            <p className="vs-claim-sub vs-claim-sub--xs" style={{ textAlign: 'center', marginTop: '0.375rem' }}>
               {PACKAGE_ADDONS[0]?.tagline} — every option can add these as add-ons.
-            </Text>
-          </Card>
-          <Text size="xs" c="dimmed" ta="center">
+            </p>
+          </div>
+          <p className="vs-claim-sub vs-claim-sub--xs" style={{ textAlign: 'center' }}>
             Every option can add the others&apos; capabilities — register sync, coupons, funnels
             and social selling — as add-ons whenever you&apos;re ready. No plan switch, no rebuild.
-          </Text>
+          </p>
         </>
       )}
-    </Stack>
+    </div>
   );
 }

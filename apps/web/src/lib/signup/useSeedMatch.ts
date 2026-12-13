@@ -21,6 +21,16 @@ export interface SeedMatch {
   address: string;
   city: string;
   state: string;
+  /** Listing evidence carried from places/search (decided: frontend-only
+   *  preview — no endpoint extension; business_hours/secondary_categories
+   *  are not returned). */
+  logoUrl?: string | null;
+  description?: string | null;
+  snapEbtReported?: boolean;
+  category?: string | null;
+  phone?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 interface PlacesSearchRow {
@@ -31,6 +41,13 @@ interface PlacesSearchRow {
   city: string;
   state: string;
   seedStatus?: string;
+  logoUrl?: string | null;
+  description?: string | null;
+  snapEbtReported?: boolean;
+  category?: string | null;
+  phone?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 const DEBOUNCE_MS = 400;
@@ -101,6 +118,13 @@ function pickMatch(
     address: best.address,
     city: best.city,
     state: best.state,
+    logoUrl: best.logoUrl ?? null,
+    description: best.description ?? null,
+    snapEbtReported: best.snapEbtReported === true,
+    category: best.category ?? null,
+    phone: best.phone ?? null,
+    latitude: best.latitude ?? null,
+    longitude: best.longitude ?? null,
   };
 }
 

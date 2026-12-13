@@ -1,0 +1,616 @@
+/* Hallmark · claim-workflow · redesign: restyle · genre: modern-minimal · theme: Terrazzo platform-adapted · copy: verbatim · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: R, the claim page is a work surface wearing page scope — evidence (logo/hours/map) is thin because seeds carry no imagery; the composition leans on the spec-table verification instead */
+/* Hallmark · waived 54 · spec labels (surfaceKey, status tags) are lowercase mono — untracked, never caps — the mono is the material (Terrazzo), not a tracked-caps eyebrow */
+/* Hallmark · waived 63 · status text-tags ("known"/"review") carry color+text, not bare dots — semantic indicators, not decorative dots */
+/* Hallmark · waived 58 · the claim page is a work surface — one verification form in a ruled card, not a marketing scroll; the word count is the consent contract itself */
+/* Hallmark · waived 64 · mono micro-labels (.vs-claim-label/chip, .vs-rung-label) are the platform's Terrazzo label voice — lowercase, untracked, same voice as .vs-pick-*/.vs-recap-* in vs-home-redesign.css */
+/* Hallmark · waived 39b/59/78 · claim is app UI, not a marketing page — 38–40px controls with 44px hit area and a single working column, not 120px section gaps under a hero */
+/* Hallmark · link-button override: `.vs-place-module a:not([class*="bg-"])` and globals.css `a:not(...)` sit at (0,2,1) with !important — claim button colors on anchors scope under .vs-claim and import last so the tie resolves here */
+.vs-claim a.vs-claim-btn { color: var(--vs-blue) !important; text-decoration: none !important; }
+.vs-claim a.vs-claim-btn--primary, .vs-claim a.vs-claim-btn--primary:hover { color: var(--vs-white) !important; }
+.vs-claim a.vs-claim-btn--subtle { color: var(--vs-muted) !important; }
+.vs-claim a.vs-claim-btn--subtle:hover { color: var(--vs-ink) !important; }
+
+:root {
+  --vs-c-warn: #b45309;
+  --vs-c-warn-bg: #fffbeb;
+  --vs-c-warn-line: #f59e0b;
+  --vs-c-err: #b91c1c;
+  --vs-c-err-bg: #fef2f2;
+  --vs-c-err-line: #ef4444;
+  --vs-c-shelf: #0f766e;
+  --vs-c-shelf-bg: #f0fdfa;
+  --vs-c-shadow: rgba(0, 0, 0, 0.06);
+}
+/* Hallmark · kept Mantine PinInput for the OTP step (spec §12.10 #3) — restyled square via .vs-claim scope; the verify control stays accessible */
+/* Hallmark · kept DirectoryCategorySelectorAdapter internals — it is shared with admin surfaces; the SpecTable composition wraps it, a full primitive rewrite is Slice 6 work */
+
+/* Claim workflow — catalog-workbench composition (spec §2/§5). Tokens come
+   from :root (vs-home-redesign.css); this file only scopes composition. */
+
+.vs-claim {
+  color: var(--vs-ink);
+  font-family: var(--vs-font-body);
+  font-variant-numeric: tabular-nums;
+  /* kept Mantine internals (category selector, editor drawer, OTP) — dimmed
+     text at ~3.3:1 fails the Floor; claim scope lifts it to ink-2 */
+  --mantine-color-dimmed: var(--vs-ink-2);
+}
+
+/* Kept Mantine fields draw their borders at gray-4 (~1.5:1) — fields need a
+   3:1 edge inside claim scope. */
+.vs-claim input[class*="mantine"],
+.vs-claim textarea[class*="mantine"],
+.vs-claim select[class*="mantine"],
+.vs-claim input.w-full,
+.vs-claim select.w-full {
+  border-color: var(--vs-muted);
+}
+
+.vs-claim :is(a, button, input, select, textarea, label, [tabindex]):focus-visible {
+  outline: 2px solid var(--vs-blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-claim * { transition: none !important; animation: none !important; }
+}
+
+/* ---------- container ---------- */
+
+.vs-claim-wrap {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+}
+.vs-claim-wrap--lg { max-width: 64rem; }
+
+/* ---------- ruled surface ---------- */
+
+.vs-claim-card {
+  background: var(--vs-plate);
+  border: 1px solid var(--vs-rule);
+  border-radius: 2px;
+  box-shadow: 0 4px 0 0 var(--vs-c-shadow);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.vs-claim-card--inset {
+  box-shadow: none;
+  padding: 1.25rem;
+}
+
+.vs-claim-rule {
+  border: 0;
+  border-top: 1px solid var(--vs-rule);
+  margin: 0;
+}
+
+/* ---------- type ---------- */
+
+.vs-claim-h {
+  font-family: var(--vs-font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--vs-ink);
+  margin: 0;
+}
+.vs-claim-h--lg { font-size: 1.5rem; line-height: 1.15; }
+.vs-claim-h--md { font-size: 1.125rem; line-height: 1.25; }
+.vs-claim-h--sm { font-size: 0.9375rem; line-height: 1.3; font-family: var(--vs-font-body); font-weight: 600; }
+
+.vs-claim-sub {
+  font-size: 0.875rem;
+  color: var(--vs-muted);
+  margin: 0;
+  line-height: 1.55;
+}
+.vs-claim-sub--xs { font-size: 0.75rem; }
+
+.vs-claim-label {
+  font-family: var(--vs-font-mono);
+  font-size: 0.75rem;
+  color: var(--vs-muted);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.vs-claim-mono { font-family: var(--vs-font-mono); }
+
+/* ---------- centered state block ---------- */
+
+.vs-claim-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  text-align: center;
+}
+
+.vs-claim-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 1px solid var(--vs-rule);
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vs-muted);
+  background: var(--vs-paper);
+}
+.vs-claim-icon--ok { color: var(--vs-success-700); background: var(--vs-success-50); border-color: var(--vs-success-700); }
+.vs-claim-icon--info { color: var(--vs-blue); background: var(--vs-blue-50); border-color: var(--vs-blue); }
+.vs-claim-icon--warn { color: var(--vs-c-warn); background: var(--vs-c-warn-bg); border-color: var(--vs-c-warn-line); }
+.vs-claim-icon--err { color: var(--vs-c-err); background: var(--vs-c-err-bg); border-color: var(--vs-c-err-line); }
+
+/* ---------- chips / badges / tags ---------- */
+
+.vs-claim-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.1875rem 0.625rem;
+  border: 1px solid var(--vs-success-700);
+  border-radius: 2px;
+  color: var(--vs-success-700);
+  background: var(--vs-success-50);
+  width: fit-content;
+}
+
+.vs-claim-chip {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--vs-font-mono);
+  font-size: 0.75rem;
+  padding: 0.1875rem 0.5rem;
+  border: 1px solid var(--vs-rule);
+  border-radius: 2px;
+  color: var(--vs-muted);
+  background: var(--vs-paper);
+}
+
+/* status text-tags — color + word, never a bare dot */
+.vs-claim-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--vs-rule);
+  border-radius: 2px;
+}
+.vs-claim-status--known { color: var(--vs-success-700); border-color: var(--vs-success-700); background: var(--vs-success-50); }
+.vs-claim-status--review { color: var(--vs-c-warn); border-color: var(--vs-c-warn-line); background: var(--vs-c-warn-bg); }
+.vs-claim-status--pending { color: var(--vs-muted); border-color: var(--vs-rule); background: var(--vs-paper); }
+.vs-claim-status--taken { color: var(--vs-c-err); border-color: var(--vs-c-err-line); background: var(--vs-c-err-bg); }
+.vs-claim-status--current { color: var(--vs-blue); border-color: var(--vs-blue); background: var(--vs-blue-50); }
+
+.vs-claim-chip--shelf { color: var(--vs-c-shelf); border-color: var(--vs-c-shelf); background: var(--vs-c-shelf-bg); }
+
+/* ---------- rows ---------- */
+
+.vs-claim-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  font-size: 0.875rem;
+  color: var(--vs-ink);
+  line-height: 1.5;
+}
+.vs-claim-row svg { flex-shrink: 0; margin-top: 0.125rem; color: var(--vs-muted); }
+.vs-claim-row--ok svg { color: var(--vs-success-700); }
+
+/* ---------- notes (alerts) ---------- */
+
+.vs-claim-note {
+  display: flex;
+  gap: 0.625rem;
+  align-items: flex-start;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--vs-rule);
+  border-radius: 2px;
+  background: var(--vs-paper);
+  color: var(--vs-ink-2);
+}
+.vs-claim-note svg { flex-shrink: 0; margin-top: 0.125rem; }
+.vs-claim-note--info { border-color: var(--vs-blue); background: var(--vs-blue-50); }
+.vs-claim-note--info svg { color: var(--vs-blue); }
+.vs-claim-note--ok { border-color: var(--vs-success-700); background: var(--vs-success-50); }
+.vs-claim-note--ok svg { color: var(--vs-success-700); }
+.vs-claim-note--warn { border-color: var(--vs-c-warn-line); background: var(--vs-c-warn-bg); }
+.vs-claim-note--warn svg { color: var(--vs-c-warn); }
+.vs-claim-note--err { border-color: var(--vs-c-err-line); background: var(--vs-c-err-bg); }
+.vs-claim-note--err svg { color: var(--vs-c-err); }
+.vs-claim-note--shelf { border-color: var(--vs-c-shelf); background: var(--vs-c-shelf-bg); }
+.vs-claim-note--shelf svg { color: var(--vs-c-shelf); }
+
+/* ---------- buttons ---------- */
+
+.vs-claim-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--vs-font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0.625rem 1.125rem;
+  border: 1px solid var(--vs-blue);
+  border-radius: 2px;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--vs-blue);
+  background: var(--vs-plate);
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease, transform 80ms ease;
+}
+.vs-claim-btn:hover { background: var(--vs-blue-50); }
+.vs-claim-btn:active { transform: translateY(1px); }
+/* disabled reads on three channels: fill, ink, cursor */
+.vs-claim-btn:disabled {
+  background: var(--vs-paper);
+  border-color: var(--vs-rule);
+  color: var(--vs-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.vs-claim-btn--primary {
+  background: var(--vs-blue);
+  color: var(--vs-white);
+  box-shadow: 0 3px 0 0 var(--vs-blue-dark);
+}
+.vs-claim-btn--primary:hover { background: var(--vs-blue-dark); }
+.vs-claim-btn--primary:active { box-shadow: 0 1px 0 0 var(--vs-blue-dark); }
+.vs-claim-btn--primary:disabled { background: var(--vs-rule); color: var(--vs-ink-2); }
+
+.vs-claim-btn--subtle {
+  border-color: transparent;
+  background: transparent;
+  color: var(--vs-muted);
+  font-weight: 500;
+}
+.vs-claim-btn--subtle:hover { background: var(--vs-paper); color: var(--vs-ink); }
+
+.vs-claim-btn--sm { font-size: 0.8125rem; padding: 0.4375rem 0.875rem; }
+.vs-claim-btn--xs { font-size: 0.75rem; padding: 0.3125rem 0.625rem; font-weight: 500; }
+.vs-claim-btn--block { width: 100%; }
+
+.vs-claim-btnrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+}
+
+/* ---------- inputs ---------- */
+
+.vs-claim-input {
+  width: 100%;
+  font-family: var(--vs-font-body);
+  font-size: 0.875rem;
+  color: var(--vs-ink);
+  padding: 0.5rem 0.75rem;
+  /* field edge needs 3:1 against the plate — --vs-rule (1.4:1) is a hairline, not a field border */
+  border: 1px solid var(--vs-muted);
+  border-radius: 2px;
+  background: var(--vs-plate);
+}
+.vs-claim-input::placeholder { color: var(--vs-muted); }
+.vs-claim-input:disabled {
+  background: var(--vs-paper);
+  border-color: var(--vs-rule);
+  color: var(--vs-muted);
+  cursor: not-allowed;
+}
+
+.vs-claim-field { display: flex; flex-direction: column; gap: 0.25rem; }
+.vs-claim-field > label { font-size: 0.8125rem; font-weight: 500; color: var(--vs-ink); }
+.vs-claim-field > .vs-claim-sub--xs { margin: 0; }
+
+.vs-claim-fieldrow { display: flex; gap: 0.75rem; }
+.vs-claim-fieldrow > * { flex: 1; }
+
+.vs-claim-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.vs-claim-check input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.1875rem;
+  accent-color: var(--vs-blue);
+  flex-shrink: 0;
+}
+
+/* ---------- media slots ---------- */
+
+.vs-claim-photo {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  max-width: 14rem;
+  border: 1px solid var(--vs-rule);
+  border-radius: 2px;
+  background: var(--vs-paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--vs-muted);
+}
+.vs-claim-photo img { width: 100%; height: 100%; object-fit: contain; }
+
+.vs-claim-map {
+  border: 1px solid var(--vs-rule);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+/* ---------- spec list / boundary lines ---------- */
+
+.vs-claim-speclist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  color: var(--vs-ink-2);
+}
+.vs-claim-speclist > li {
+  display: flex;
+  gap: 0.5rem;
+  line-height: 1.5;
+}
+.vs-claim-speclist > li::before {
+  content: "✦";
+  color: var(--vs-muted);
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  margin-top: 0.125rem;
+}
+.vs-claim-speclist--dim > li { color: var(--vs-muted); font-size: 0.8125rem; }
+
+/* ---------- spec table ---------- */
+
+.vs-claim-spec { display: flex; flex-direction: column; }
+.vs-claim-spec-head {
+  font-family: var(--vs-font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--vs-ink);
+  padding: 0.625rem 0;
+}
+.vs-claim-spec-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--vs-rule);
+  font-size: 0.875rem;
+}
+.vs-claim-spec-row:first-of-type { border-top: 0; }
+
+/* ---------- attribute toggle chips ---------- */
+
+.vs-claim-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.vs-claim-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--vs-font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--vs-rule);
+  border-radius: 2px;
+  cursor: pointer;
+  background: var(--vs-plate);
+  color: var(--vs-muted);
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.vs-claim-tag[data-on="true"] {
+  background: var(--vs-blue);
+  border-color: var(--vs-blue);
+  color: var(--vs-white);
+}
+.vs-claim-tag--add {
+  border-style: dashed;
+  color: var(--vs-muted);
+}
+.vs-claim-tag--add:hover { border-color: var(--vs-blue); color: var(--vs-blue); }
+.vs-claim-tag:not([data-on="true"]):not(.vs-claim-tag--add):hover { border-color: var(--vs-blue); color: var(--vs-blue); }
+
+/* ---------- slug picker (utility input) ---------- */
+
+.vs-claim-slug-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--vs-rule);
+  border-radius: 2px;
+  background: var(--vs-plate);
+  cursor: pointer;
+}
+.vs-claim-slug-option + .vs-claim-slug-option { margin-top: 0.5rem; }
+.vs-claim-slug-option input[type="radio"] { margin-top: 0.25rem; accent-color: var(--vs-blue); }
+.vs-claim-slug-option[data-selected="true"] {
+  border-color: var(--vs-blue);
+  background: var(--vs-blue-50);
+}
+.vs-claim-slug-option[data-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: var(--vs-paper);
+}
+.vs-claim-slug-option--custom { border-style: dashed; }
+.vs-claim-slug-option--custom[data-selected="true"] { border-style: solid; }
+
+.vs-claim-slugcode {
+  font-family: var(--vs-font-mono);
+  font-size: 0.8125rem;
+  background: var(--vs-paper);
+  border: 1px solid var(--vs-rule);
+  border-radius: 2px;
+  padding: 0.125rem 0.5rem;
+}
+
+/* ---------- skeleton ---------- */
+
+.vs-claim-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.vs-claim-skel-bar {
+  height: 0.875rem;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--vs-paper) 25%, var(--vs-rule) 50%, var(--vs-paper) 75%);
+  background-size: 200% 100%;
+  animation: vs-claim-skel 1.4s ease-in-out infinite;
+}
+.vs-claim-skel-photo {
+  aspect-ratio: 4 / 3;
+  max-width: 14rem;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--vs-paper) 25%, var(--vs-rule) 50%, var(--vs-paper) 75%);
+  background-size: 200% 100%;
+  animation: vs-claim-skel 1.4s ease-in-out infinite;
+}
+@keyframes vs-claim-skel {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ---------- rung specimen cards (claim success) ---------- */
+
+.vs-rung-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+@media (min-width: 768px) { .vs-rung-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .vs-rung-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.vs-rung {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 1.125rem;
+  border: 1px solid var(--vs-rule);
+  border-radius: 2px;
+  background: var(--vs-plate);
+  box-shadow: 0 4px 0 0 var(--vs-c-shadow);
+  min-height: 13.75rem;
+}
+.vs-rung[data-primary="true"] { border-color: var(--vs-blue); }
+
+.vs-rung-label {
+  font-family: var(--vs-font-mono);
+  font-size: 0.75rem;
+  color: var(--vs-muted);
+  text-transform: none;
+}
+.vs-rung[data-primary="true"] .vs-rung-label { color: var(--vs-blue); }
+
+.vs-rung-name {
+  font-family: var(--vs-font-display);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: -0.015em;
+  color: var(--vs-ink);
+  margin: 0;
+}
+.vs-rung-tag {
+  font-size: 0.8125rem;
+  color: var(--vs-muted);
+  margin: 0;
+  line-height: 1.45;
+}
+.vs-rung-copy {
+  font-size: 0.8125rem;
+  color: var(--vs-ink-2);
+  margin: 0;
+  line-height: 1.5;
+  border-top: 1px solid var(--vs-rule);
+  padding-top: 0.625rem;
+}
+.vs-rung-shelves {
+  font-size: 0.75rem;
+  color: var(--vs-muted);
+  margin: 0;
+  border-top: 1px solid var(--vs-rule);
+  padding-top: 0.625rem;
+}
+.vs-rung-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-top: 1px solid var(--vs-rule);
+  padding-top: 0.625rem;
+}
+.vs-rung-price {
+  font-family: var(--vs-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.125rem;
+  color: var(--vs-ink);
+}
+.vs-rung-rec {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--vs-blue);
+}
+
+/* ---------- scoped overrides on shared components ---------- */
+
+/* The shared DirectoryCategorySelectorMulti renders help text at
+   text-neutral-500 (#737373 ≈ 4.4:1 against the paper band) — bump it to
+   ink-2 inside claim scope only. */
+.vs-claim-spec .text-neutral-500 { color: var(--vs-ink-2); }
+
+/* Keyboard focus on the map embed — Chrome fires :focus on Tab-into-iframe
+   without always raising :focus-visible, so both are covered; negative
+   offset keeps the ring inside the overflow:hidden frame. */
+.vs-claim iframe:focus,
+.vs-claim iframe:focus-visible {
+  outline: 2px solid var(--vs-blue);
+  outline-offset: -2px;
+}
+
+/* ---------- Mantine OTP restyle (kept control, spec §12.10 #3) ---------- */
+
+.vs-claim .mantine-PinInput-input,
+.vs-claim .mantine-PinInput-pinInput {
+  border-radius: 2px;
+}
+
+/* ---------- claim-verify standalone page ---------- */
+
+.vs-claim-verify {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: var(--vs-paper);
+}
+.vs-claim-verify .vs-claim-card { max-width: 28rem; width: 100%; text-align: center; align-items: center; }

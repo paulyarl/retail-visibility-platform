@@ -26,12 +26,33 @@ export default function SeedMatchCard({
   return (
     <div className="vs-match-card">
       <p className="vs-match-kicker">We found a listing that may be yours</p>
-      <p className="vs-match-name">{match.businessName}</p>
-      <p className="vs-match-addr">
-        {match.address ? `${match.address}, ` : ''}
-        {match.city}
-        {match.state ? `, ${match.state}` : ''}
-      </p>
+      <div className="vs-match-evi">
+        <span className="vs-match-logo">
+          {match.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={match.logoUrl} alt={`${match.businessName} logo`} />
+          ) : (
+            <span className="vs-match-logo-empty">no photo yet</span>
+          )}
+        </span>
+        <span className="vs-match-evi-body">
+          <span className="vs-match-name">{match.businessName}</span>
+          <span className="vs-match-addr">
+            {match.address ? `${match.address}, ` : ''}
+            {match.city}
+            {match.state ? `, ${match.state}` : ''}
+          </span>
+          {(match.category || match.snapEbtReported) && (
+            <span className="vs-match-chips">
+              {match.category && <span className="vs-match-chip">{match.category}</span>}
+              {match.snapEbtReported && <span className="vs-match-chip vs-match-chip--ok">SNAP/EBT reported</span>}
+            </span>
+          )}
+        </span>
+      </div>
+      {match.description && (
+        <p className="vs-match-desc">{match.description}</p>
+      )}
       <p className="vs-match-note">Listed from public information. Unclaimed.</p>
 
       <a href={`/place/${match.slug}`} onClick={onClaim} className="vs-match-cta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:scale-[0.99] disabled:opacity-50">

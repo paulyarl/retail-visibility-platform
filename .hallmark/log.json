@@ -1,5 +1,21 @@
 [
  {
+  "slice": "claim-workflow",
+  "theme": "terrazzo",
+  "genre": "modern-minimal",
+  "redesign": "restyle",
+  "scope": "app",
+  "date": "2026-12-14",
+  "surfaces": [
+   "/place/claim/[token]",
+   "/directory/claim-verify",
+   "/auth/signup/wizard SeedMatchCard"
+  ],
+  "sloplint": "0 FAIL on all 11 claim states via ?state= fixture + claim-verify + wizard",
+  "notes": "spec CLAIM_WORKFLOW_HALLMARK_REDESIGN_SPEC.md decisions 11-15,18 closed",
+  "mode": "build"
+ },
+ {
   "shape": "Catalog / Storefront",
   "theme": "terrazzo",
   "axes": "platform-color-adapted",
