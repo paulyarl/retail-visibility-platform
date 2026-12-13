@@ -195,7 +195,9 @@
   border: 1px solid var(--vs-rule);
   border-radius: 2px;
   color: var(--vs-muted);
-  background: var(--vs-paper);
+  /* raised shelf look — plate face + hard offset lip underneath */
+  background: var(--vs-plate);
+  box-shadow: 0 2px 0 0 var(--vs-c-shadow);
 }
 
 /* status text-tags — color + word, never a bare dot */
