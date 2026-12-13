@@ -1005,7 +1005,7 @@ export default function DirectoryClaimClient() {
             </div>
             <p className="vs-claim-sub vs-claim-sub--xs" style={{ marginTop: '0.375rem' }}>
               Your listing is already assigned to {(summary?.secondaryCategories?.length ?? 0) + 1} category
-              shelves: {[summary?.category, ...(summary?.secondaryCategories || [])].filter(Boolean).join(' · ')}.
+              shelves: {[summary?.category, ...(summary?.secondaryCategories || [])].filter(Boolean).join(', ')}.
               Claiming lets you confirm or correct them on the claimed directory surface.
             </p>
           </>
@@ -1060,11 +1060,6 @@ export default function DirectoryClaimClient() {
             <GoogleMapEmbed address={mapAddress} height="h-48" showDirections={false} />
           </div>
         ) : null}
-
-        <ul className="vs-claim-speclist vs-claim-speclist--dim" style={{ marginTop: '0.875rem' }}>
-          <li>Photo gallery — included with Get Seen</li>
-          <li>Your own domain — included with Get Scale</li>
-        </ul>
       </section>
 
       <div className="vs-claim-note vs-claim-note--info">
@@ -1330,6 +1325,27 @@ export default function DirectoryClaimClient() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
           <p className="vs-claim-sub">
             Create a free account or sign in to claim this listing.
+          </p>
+          <p className="vs-claim-sub vs-claim-sub--xs">
+            You&apos;ll review and accept the{' '}
+            <Link
+              href={summary?.legalDocuments?.terms.path ?? '/terms'}
+              target="_blank"
+              rel="noreferrer"
+              className="text-blue-600 underline"
+            >
+              Terms of Service
+            </Link>{' '}
+            and acknowledge the{' '}
+            <Link
+              href={summary?.legalDocuments?.privacy.path ?? '/privacy'}
+              target="_blank"
+              rel="noreferrer"
+              className="text-blue-600 underline"
+            >
+              Privacy Policy
+            </Link>{' '}
+            before claiming.
           </p>
           <div className="vs-claim-btnrow" style={{ justifyContent: 'flex-start' }}>
             <Link

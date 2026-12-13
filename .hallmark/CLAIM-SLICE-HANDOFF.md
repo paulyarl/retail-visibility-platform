@@ -49,7 +49,8 @@ Spec: `docs/LocalBiz/CLAIM_WORKFLOW_HALLMARK_REDESIGN_SPEC.md` (decisions #11–
 ## §14 voice-sweep block
 
 - `pnpm test:banned-phrases` — **3/3 pass** (test scans comments too; `app/directory`, `app/place`, `components/signup` inside MARKETING_SCOPE).
-- Added-copy register (all approved per spec §14.2): "Your shelves: {primary}, {secondary…}" (comma-joined, Floor 10); "Photo gallery — included with Get Seen" / "Your own domain — included with Get Scale" ("included with" boundary phrasing — `unlock*` banned); status text-tags ("known", "pending review", "new category — we'll review it before it goes live"); "no photo yet" empty-slot label; structural labels "Listing preview", "Categories", "Attributes", "Products & staples".
+- Added-copy register (all approved per spec §14.2): "Your shelves: {primary}, {secondary…}" (comma-joined, Floor 10); "Your listing is already assigned to {n} category shelves: {list}" (comma-joined — a `·` join slipped in at implementation and was corrected post-review); status text-tags ("known", "pending review", "new category — we'll review it before it goes live"); "no photo yet" empty-slot label; structural labels "Listing preview", "Categories", "Attributes", "Products & staples".
+- Post-review cut: the "Photo gallery — included with Get Seen" / "Your own domain — included with Get Scale" boundary lines were removed from the listing-preview band — user rule: on a claim page everything in the seed's record preview belongs to the seed; tier-boundary copy lives on the rung specimens instead.
 - Pinned-copy drift (queued for future copy-approval batch, unchanged verbatim): "Presence Mode" in success body; "Entry Presence"/"triad" comments; existing `·`-joined strings (e.g., "Mon–Fri 9:00–18:00" range, chip joins).
 
 ## Out of scope (spec §12.10)
