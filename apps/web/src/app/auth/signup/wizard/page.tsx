@@ -48,6 +48,7 @@ export default function SignupWizardPage() {
   const [checkingExistingUser, setCheckingExistingUser] = useState(false);
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [existingUserData, setExistingUserData] = useState<any>(null);
+  const [partnerPackage, setPartnerPackage] = useState('');
   const router = useRouter();
   const { settings, loading: settingsLoading } = usePlatformSettings();
   const { isAuthenticated, user, isLoading: authLoading } = useAuth();
@@ -62,6 +63,7 @@ export default function SignupWizardPage() {
     let urlTier = '';
     let urlEmail = '';
     let urlPackage = '';
+    let urlPartnerPackage = '';
     let urlAddons: string[] = [];
     let lane: LaneState | null = null;
     if (typeof window !== 'undefined') {
@@ -75,9 +77,17 @@ export default function SignupWizardPage() {
       urlAddons = (params.get('addon') || '').split(',').map(s => s.trim()).filter(Boolean);
       if (!urlTier && urlPackage) {
         const pkg = PUBLIC_PACKAGES.find(p => p.key === urlPackage);
-        // established has tierKey:null — it is a directory_presence tenant
-        // plus a post-signup BSaaS design grant (D5).
-        urlTier = pkg ? (pkg.tierKey ?? 'directory_presence') : '';
+        if (pkg?.audience === 'partner') {
+          // Partner program packages are org-scope (§9.5.3) — NO tier
+          // mapping (the directory_presence fallback would silently sign a
+          // merchant tenant). The packageKey is carried through phase-1
+          // attribution to the /onboarding/partner endpoint.
+          urlPartnerPackage = urlPackage;
+        } else {
+          // established has tierKey:null — it is a directory_presence tenant
+          // plus a post-signup BSaaS design grant (D5).
+          urlTier = pkg ? (pkg.tierKey ?? 'directory_presence') : '';
+        }
       }
       lane = parseLaneFromSearch(window.location.search);
       if (!urlTier && lane && ONBOARDING_LANES[lane.id]?.tier) {
@@ -122,9 +132,11 @@ export default function SignupWizardPage() {
       }));
     }
 
-    // A resolved tier means the choice was already made upstream (CTA param,
-    // lane default, or a prior visit) — land on the form. Otherwise Phase A.
-    if (resolvedTier) {
+    // A resolved tier (or a partner package) means the choice was already
+    // made upstream (CTA param, lane default, or a prior visit) — land on the
+    // form. Otherwise Phase A.
+    if (resolvedTier || urlPartnerPackage) {
+      setPartnerPackage(urlPartnerPackage);
       setPhase('form');
     } else {
       setPickerSeen(true);
@@ -330,7 +342,15 @@ export default function SignupWizardPage() {
           </>
         )}
 
-        {formData.preferredTier ? (
+        {partnerPackage ? (
+          <div className="vs-note vs-note-accent mb-6">
+            <h4 className="font-semibold mb-1">Partner Program — Certified track</h4>
+            <p className="text-sm">
+              You're signing up your agency. We'll set up your organization and partner portal —
+              your clients get added inside.
+            </p>
+          </div>
+        ) : formData.preferredTier ? (
           <TierRecap tier={formData.preferredTier} onChange={() => { setPickerSeen(true); setPhase('pick'); }} />
         ) : (
           <button
@@ -519,7 +539,7 @@ export default function SignupWizardPage() {
               <button
                 type="submit"
                 form="signupForm"
-                disabled={isLoading || !formData.preferredTier}
+                disabled={isLoading || (!formData.preferredTier && !partnerPackage)}
                 className="vs-btn-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:scale-[0.99] disabled:opacity-50"
               >
                 {isLoading

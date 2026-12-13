@@ -166,7 +166,7 @@ export default function ReputationSections() {
             <div className="border-2 border-neutral-900 p-6 bg-neutral-50">
               <div className="flex items-baseline justify-between gap-2 mb-1">
                 <h3 className="text-lg font-bold text-neutral-900">Google listing management</h3>
-                <span className="whitespace-nowrap text-sm font-semibold text-neutral-700">$99/mo</span>
+                <span className="whitespace-nowrap text-sm font-semibold text-neutral-700">${ADDON_PRICING.managed_plus}/mo</span>
               </div>
               <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-3">Subscription service</p>
               <p className="text-sm text-neutral-700 leading-relaxed">

@@ -165,6 +165,7 @@ const PKG_TO_PUBLIC: Record<string, string> = {
   get_sales: 'sales',
   get_scale: 'scale',
   get_franchised: 'franchised',
+  get_agency: 'partner_certified',
 };
 
 const MATRIX_KEYS: Record<string, string[]> = {

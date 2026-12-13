@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import directoryEnrichmentPublicService from '@/services/DirectoryEnrichmentPublicService';
-import { PUBLIC_PACKAGES } from '@/lib/tiers/public-pricing';
+import { MERCHANT_PACKAGES } from '@/lib/tiers/public-pricing';
 import { Input, Alert } from '@/components/ui';
 import { Card, Button } from '@mantine/core';
 import PageHeader, { Icons } from '@/components/PageHeader';
@@ -28,7 +28,7 @@ const INQUIRY_OPTIONS = [
 const INQUIRY_DETAILS: Record<string, { label: string; options: string[] }> = {
   packages: {
     label: 'Which package are you considering?',
-    options: [...PUBLIC_PACKAGES.map((p) => p.displayName), 'Not sure yet'],
+    options: [...MERCHANT_PACKAGES.map((p) => p.displayName), 'Not sure yet'],
   },
   services: {
     label: 'Which service?',

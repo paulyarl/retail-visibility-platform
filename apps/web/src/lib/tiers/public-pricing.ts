@@ -18,6 +18,12 @@
  *   franchised → NOT a tier: organization-scope package (chain segment,
  *                 spec §2.4) — org capability envelope on the hero tenant;
  *                 per-location pricing is sales-assisted (Talk to us).
+ *   partner_certified → NOT a tier, NOT a merchant card: organization-scope
+ *                 partner program package (AGENCY_ENGAGEMENT_SPEC §9.5.3) —
+ *                 creates an agency org + hero tenant on the partner signup
+ *                 endpoint. `audience:'partner'` keeps it off merchant
+ *                 surfaces (PackageSelector, CapabilityMatrixModal, contact
+ *                 picker, /features).
  */
 
 import { TIER_PRICING } from './tier-features';
@@ -37,12 +43,18 @@ export const ADDON_PRICING = {
   design_layouts_pack: 10, // monthly (decision 2026-12-17 — Seen add-on; included on Sales/Scale via storefront_layouts_flexible)
 } as const;
 
-export type PublicPackageKey = 'found' | 'established' | 'nearby' | 'seen' | 'sales' | 'scale' | 'franchised';
+export type PublicPackageKey = 'found' | 'established' | 'nearby' | 'seen' | 'sales' | 'scale' | 'franchised' | 'partner_certified';
 
 export interface PublicPackage {
   key: PublicPackageKey;
   /** Internal tier key this package maps to (null for the non-tier Established card). */
   tierKey: string | null;
+  /** 'organization' packages create an org + hero tenant, not a bare
+   *  merchant tenant — they take the org-creation path (§9.5.3). */
+  scope?: 'organization';
+  /** 'partner' packages are program cards, not merchant cards — every
+   *  merchant surface that renders PUBLIC_PACKAGES must filter them out. */
+  audience?: 'partner';
   displayName: string;
   /** Merchant-facing promise, one line. */
   promise: string;
@@ -112,13 +124,29 @@ export const PUBLIC_PACKAGES: PublicPackage[] = [
   {
     key: 'franchised',
     tierKey: null, // org-scope (spec §2.4) — org tier lives on organizations_list
+    scope: 'organization',
     displayName: 'Get Franchised',
     promise: 'Your whole chain under one roof — every location, one dashboard, one setup.',
     priceLabel: 'Per-location pricing',
     billing: 'none',
     cta: { label: 'Talk to us', href: '/contact?topic=sales' },
   },
+  {
+    key: 'partner_certified',
+    tierKey: null, // org-scope (AGENCY_ENGAGEMENT_SPEC §9.5.3) — agency org + hero tenant
+    scope: 'organization',
+    audience: 'partner',
+    displayName: 'Partner Certification',
+    promise: 'Run VisibleShelf for your merchant clients — wholesale pricing, your own portal.',
+    priceLabel: 'Free — pilot program',
+    billing: 'none',
+    cta: { label: 'Start free certification', href: '/auth/signup?package=partner_certified' },
+  },
 ];
+
+/** Merchant-facing cards only — partner-audience packages never render on
+ *  /features, the pricing matrix, PackageSelector, or the contact picker. */
+export const MERCHANT_PACKAGES = PUBLIC_PACKAGES.filter((p) => p.audience !== 'partner');
 
 /** Service add-ons (D3/D9) — purchasable on any package. */
 export const PUBLIC_ADDONS = [
@@ -206,6 +234,13 @@ export const PUBLIC_FEATURES: Record<PublicPackageKey, string[]> = {
     'Cross-location team, analytics & commerce',
     'Per-location upgrades on the same ladder',
   ],
+  // partner_certified is a program card (audience:'partner') — these bullets
+  // never render on merchant surfaces; kept for type completeness.
+  partner_certified: [
+    'Partner portal for every client',
+    'Wholesale pricing on the whole ladder',
+    'Certification track + co-branded assets',
+  ],
 };
 
 /**
@@ -224,19 +259,19 @@ const A: MatrixCell = 'addon';
 const N: MatrixCell = 'no';
 
 export const CAPABILITY_MATRIX: MatrixRow[] = [
-  { label: 'Directory listing & claim',        cells: { found: Y, established: Y, nearby: Y, seen: Y, sales: Y, scale: Y, franchised: Y } },
-  { label: 'Product slots',                    cells: { found: Y, established: Y, nearby: Y, seen: Y, sales: Y, scale: Y, franchised: Y } }, // counts rendered per-tier by the modal
-  { label: 'Products synced to Google',        cells: { found: N, established: N, nearby: Y, seen: Y, sales: Y, scale: Y, franchised: A } },
-  { label: 'Designed storefront',              cells: { found: N, established: Y, nearby: N, seen: Y, sales: Y, scale: Y, franchised: A } },
-  { label: 'Editorial & immersive layouts',    cells: { found: N, established: Y, nearby: N, seen: A, sales: Y, scale: Y, franchised: A } },
-  { label: 'Checkout (deposits & payments)',   cells: { found: N, established: N, nearby: N, seen: A, sales: Y, scale: Y, franchised: A } },
-  { label: 'QR ordering',                      cells: { found: N, established: N, nearby: N, seen: A, sales: Y, scale: Y, franchised: A } },
-  { label: 'Your own domain',                  cells: { found: N, established: N, nearby: A, seen: A, sales: A, scale: Y, franchised: A } },
-  { label: 'Google review management + AI',    cells: { found: N, established: N, nearby: A, seen: A, sales: A, scale: Y, franchised: A } },
-  { label: 'Social posting',                   cells: { found: N, established: N, nearby: N, seen: N, sales: Y, scale: Y, franchised: A } },
-  { label: 'Organization dashboard & locations', cells: { found: N, established: N, nearby: N, seen: N, sales: N, scale: N, franchised: Y } },
-  { label: 'Chain branding & propagation',       cells: { found: N, established: N, nearby: N, seen: N, sales: N, scale: N, franchised: Y } },
-  { label: 'Cross-location team & commerce',     cells: { found: N, established: N, nearby: N, seen: N, sales: N, scale: N, franchised: Y } },
+  { label: 'Directory listing & claim',        cells: { found: Y, established: Y, nearby: Y, seen: Y, sales: Y, scale: Y, franchised: Y, partner_certified: N } },
+  { label: 'Product slots',                    cells: { found: Y, established: Y, nearby: Y, seen: Y, sales: Y, scale: Y, franchised: Y, partner_certified: N } }, // counts rendered per-tier by the modal
+  { label: 'Products synced to Google',        cells: { found: N, established: N, nearby: Y, seen: Y, sales: Y, scale: Y, franchised: A, partner_certified: N } },
+  { label: 'Designed storefront',              cells: { found: N, established: Y, nearby: N, seen: Y, sales: Y, scale: Y, franchised: A, partner_certified: N } },
+  { label: 'Editorial & immersive layouts',    cells: { found: N, established: Y, nearby: N, seen: A, sales: Y, scale: Y, franchised: A, partner_certified: N } },
+  { label: 'Checkout (deposits & payments)',   cells: { found: N, established: N, nearby: N, seen: A, sales: Y, scale: Y, franchised: A, partner_certified: N } },
+  { label: 'QR ordering',                      cells: { found: N, established: N, nearby: N, seen: A, sales: Y, scale: Y, franchised: A, partner_certified: N } },
+  { label: 'Your own domain',                  cells: { found: N, established: N, nearby: A, seen: A, sales: A, scale: Y, franchised: A, partner_certified: Y } }, // get_agency grants storefront_domains_flexible
+  { label: 'Google review management + AI',    cells: { found: N, established: N, nearby: A, seen: A, sales: A, scale: Y, franchised: A, partner_certified: N } },
+  { label: 'Social posting',                   cells: { found: N, established: N, nearby: N, seen: N, sales: Y, scale: Y, franchised: A, partner_certified: N } },
+  { label: 'Organization dashboard & locations', cells: { found: N, established: N, nearby: N, seen: N, sales: N, scale: N, franchised: Y, partner_certified: Y } },
+  { label: 'Chain branding & propagation',       cells: { found: N, established: N, nearby: N, seen: N, sales: N, scale: N, franchised: Y, partner_certified: Y } },
+  { label: 'Cross-location team & commerce',     cells: { found: N, established: N, nearby: N, seen: N, sales: N, scale: N, franchised: Y, partner_certified: Y } },
 ];
 
 /** Slot counts per package — separate row render, not a bool cell. */
@@ -248,4 +283,5 @@ export const PACKAGE_SLOT_COUNTS: Record<PublicPackageKey, number> = {
   sales: 2000,
   scale: 2000,
   franchised: 2500, // org-wide budget (organizations_list.max_total_skus default) — per-location ceilings stay per-tier; S9 skips org-scope
+  partner_certified: 5000, // Certified ceiling (§2.1a: max_total_skus=5000) — org-wide budget, S9 skips org-scope
 };

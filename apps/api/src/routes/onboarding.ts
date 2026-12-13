@@ -7,9 +7,39 @@ import { TRIAL_CONFIG } from '../config/tenant-limits';
 import { generateTenantId, generateUserTenantId } from '../lib/id-generator';
 import slugSingletonService from '../services/SlugSingletonService';
 import { TenantPackageTemplateService } from '../services/TenantPackageTemplateService';
+import { PartnerProvisioningService, getPartnerProvisioningService } from '../services/partner/PartnerProvisioningService';
 import { logger } from '../logger';
 
 const router = Router();
+
+/**
+ * Resolve the onboarding caller to a users.id: JWT (req.user) →
+ * x-auth0-id header → x-auth0-email header / auth0_email cookie.
+ * Shared by Path A (merchant) and the partner org-creation path (§9.5.3).
+ */
+async function resolveOnboardingUserId(req: Request): Promise<string | undefined> {
+  let userId = req.user?.id;
+  if (userId) return userId;
+
+  const auth0Id = req.headers['x-auth0-id'] as string;
+  if (auth0Id) {
+    const user = await prisma.users.findUnique({
+      where: { auth0_id: auth0Id },
+      select: { id: true }
+    });
+    if (user?.id) return user.id;
+  }
+
+  const auth0Email = req.headers['x-auth0-email'] as string || req.cookies?.auth0_email as string;
+  if (auth0Email) {
+    const user = await prisma.users.findUnique({
+      where: { email: auth0Email.toLowerCase() },
+      select: { id: true }
+    });
+    userId = user?.id;
+  }
+  return userId;
+}
 
 /**
  * POST /api/auth/onboarding
@@ -19,40 +49,38 @@ const router = Router();
 router.post('/', optionalAuth, async (req: Request, res: Response) => {
   try {
     const { firstName, lastName, businessName, businessType, phone, referral, utm_source, utm_medium, utm_campaign, utm_content, utm_term, packageKey } = req.body;
-    
-    // Get user from session (set by auth middleware) or try to get from Auth0
-    let userId = req.user?.id;
-    
-    // If no user from JWT, try to get from Auth0 session via auth0_id, email header, or cookie
+
+    const userId = await resolveOnboardingUserId(req);
     if (!userId) {
-      // First try by auth0_id (most reliable)
-      const auth0Id = req.headers['x-auth0-id'] as string;
-      if (auth0Id) {
-        const user = await prisma.users.findUnique({
-          where: { auth0_id: auth0Id },
-          select: { id: true }
-        });
-        userId = user?.id;
-      }
-      
-      // Then try by email
-      if (!userId) {
-        const auth0Email = req.headers['x-auth0-email'] as string || req.cookies?.auth0_email as string;
-        if (auth0Email) {
-          const user = await prisma.users.findUnique({
-            where: { email: auth0Email.toLowerCase() },
-            select: { id: true }
-          });
-          userId = user?.id;
-        }
-      }
-    }
-    
-    if (!userId) {
-      return res.status(401).json({ 
-        success: false, 
-        error: 'Authentication required' 
+      return res.status(401).json({
+        success: false,
+        error: 'Authentication required'
       });
+    }
+
+    // Path-A org-scope guard (§9.5.3): org packages provision an organization
+    // + hero tenant, not a bare merchant tenant — refuse loudly rather than
+    // swallowing into a merchant signup (the try/catch degradation target).
+    if (packageKey && PartnerProvisioningService.templateKeyForPackage(packageKey)) {
+      return res.status(409).json({
+        success: false,
+        error: 'org_scope_package',
+        message: `'${packageKey}' provisions an organization — use POST /api/auth/onboarding/partner`,
+      });
+    }
+    if (packageKey) {
+      try {
+        const { template } = await TenantPackageTemplateService.resolveCurrent(packageKey);
+        if (template.meta?.scope === 'organization') {
+          return res.status(409).json({
+            success: false,
+            error: 'org_scope_package',
+            message: `'${packageKey}' is org-scoped — merchant onboarding cannot provision an organization`,
+          });
+        }
+      } catch {
+        // Unknown packageKey → default onboarding tier (unchanged Path-A behavior)
+      }
     }
 
     // Update user with onboarding data
@@ -238,7 +266,119 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
     logger.error('Onboarding error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
     res.status(500).json({ 
       success: false, 
-      error: 'Failed to complete onboarding' 
+      error: 'Failed to complete onboarding'
+    });
+  }
+});
+
+/**
+ * POST /api/auth/onboarding/partner
+ * Partner org-creation path (AGENCY_ENGAGEMENT_SPEC §9.5.3) — the first
+ * self-serve org provisioning. `?package=partner_certified` lands here:
+ * organizations_list + hero tenant + Certified ceilings + get_agency apply
+ * + partner_referrals attribution.
+ */
+router.post('/partner', optionalAuth, async (req: Request, res: Response) => {
+  try {
+    const { firstName, lastName, businessName, businessType, phone, referral, utm_source, utm_medium, utm_campaign, utm_content, utm_term, packageKey } = req.body;
+
+    const userId = await resolveOnboardingUserId(req);
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        error: 'Authentication required'
+      });
+    }
+
+    if (!businessName || typeof businessName !== 'string') {
+      return res.status(400).json({ success: false, error: 'businessName_required' });
+    }
+
+    const templateKey = packageKey
+      ? PartnerProvisioningService.templateKeyForPackage(packageKey)
+      : null;
+    if (packageKey && !templateKey) {
+      return res.status(400).json({
+        success: false,
+        error: 'not_a_partner_package',
+        message: `'${packageKey}' is not a partner org-scope package`,
+      });
+    }
+
+    // Update the user profile identically to Path A
+    const user = await prisma.users.update({
+      where: { id: userId },
+      data: {
+        first_name: firstName,
+        last_name: lastName,
+        business_name: businessName,
+        business_type: businessType,
+        phone: phone,
+        role: USER_ROLES.OWNER,
+        onboarding_completed: true,
+        onboarding_step: 'complete',
+        onboarding_data: {
+          businessName,
+          businessType,
+          phone,
+          referral,
+          utm_source,
+          utm_medium,
+          utm_campaign,
+          utm_content,
+          utm_term,
+          packageKey,
+          partnerSignup: true,
+          completedAt: new Date().toISOString(),
+        },
+        updated_at: new Date(),
+      },
+    });
+
+    const result = await getPartnerProvisioningService().provision({
+      userId,
+      businessName,
+      packageKey: packageKey || 'partner_certified',
+      referral,
+      utm: { utm_source, utm_medium, utm_campaign, utm_content, utm_term },
+    });
+
+    await audit({
+      tenantId: 'system',
+      actor: userId,
+      action: 'user.onboarding.completed',
+      payload: {
+        entityType: 'user',
+        entityId: userId,
+        businessName,
+        businessType,
+        partnerSignup: true,
+        organizationId: result.organization.id,
+      },
+    });
+
+    res.json({
+      success: true,
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.first_name,
+        lastName: user.last_name,
+        businessName: user.business_name,
+        businessType: user.business_type,
+        phone: user.phone,
+        onboardingCompleted: user.onboarding_completed,
+      },
+      organization: result.organization,
+      tenant: result.tenant.id ? result.tenant : null,
+      templateApplied: result.templateApplied,
+      alreadyProvisioned: result.alreadyProvisioned,
+    });
+  } catch (error) {
+    logger.error('Partner onboarding error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+    res.status(500).json({
+      success: false,
+      error: 'Failed to complete partner onboarding'
     });
   }
 });

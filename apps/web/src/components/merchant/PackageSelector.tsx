@@ -12,7 +12,7 @@
 import Link from 'next/link';
 import { Check, Sparkles } from 'lucide-react';
 import {
-  PUBLIC_PACKAGES,
+  MERCHANT_PACKAGES,
   PUBLIC_FEATURES,
   type PublicPackage,
   type PublicPackageKey,
@@ -102,7 +102,7 @@ export default function PackageSelector({
   highlight = 'seen',
   className = '',
 }: PackageSelectorProps) {
-  const packages = PUBLIC_PACKAGES.filter((p) => showEstablished || p.key !== 'established');
+  const packages = MERCHANT_PACKAGES.filter((p) => showEstablished || p.key !== 'established');
 
   return (
     <div

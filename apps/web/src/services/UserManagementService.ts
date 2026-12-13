@@ -1,6 +1,8 @@
 import { AuthenticatedApiSingleton } from '../providers/base/AuthenticatedApiSingleton';
 import { getStoredUTMParams } from '@/lib/utm';
 import { clientLogger } from '@/lib/client-logger';
+import { onboardingStateService } from '@/services/OnboardingStateService';
+import { PUBLIC_PACKAGES } from '@/lib/tiers/public-pricing';
 
 export interface UserInfo {
   id: string;
@@ -350,8 +352,13 @@ export class UserManagementService extends AuthenticatedApiSingleton {
     businessName: string;
     businessType: string;
     phone: string;
-  }): Promise<{ success: boolean; user?: any; tenant?: { id: string; name: string } | null; error?: string }> {
+  }): Promise<{ success: boolean; user?: any; tenant?: { id: string; name: string } | null; organization?: { id: string; name: string }; error?: string }> {
     const utm = getStoredUTMParams();
+    // Partner packages are org-scope (§9.5.3): they provision an agency
+    // organization + hero tenant on a dedicated endpoint — Path A refuses
+    // them (org_scope_package).
+    const packageKey = onboardingStateService.getPhase1()?.packageKey;
+    const isOrgScope = !!packageKey && PUBLIC_PACKAGES.find((p) => p.key === packageKey)?.scope === 'organization';
     const payload = {
       ...data,
       referral: utm.ref,
@@ -360,10 +367,11 @@ export class UserManagementService extends AuthenticatedApiSingleton {
       utm_campaign: utm.utm_campaign,
       utm_content: utm.utm_content,
       utm_term: utm.utm_term,
+      ...(packageKey ? { packageKey } : {}),
     };
 
     const result = await this.makeDefaultRequest<any>(
-      '/api/auth/onboarding',
+      isOrgScope ? '/api/auth/onboarding/partner' : '/api/auth/onboarding',
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -382,7 +390,7 @@ export class UserManagementService extends AuthenticatedApiSingleton {
     // Invalidate user caches
     await this.invalidateCache('platform-user-*');
 
-    return { success: true, user: result.data?.user, tenant: result.data?.tenant };
+    return { success: true, user: result.data?.user, tenant: result.data?.tenant, organization: result.data?.organization };
   }
 
   // Helper methods for onboarding data

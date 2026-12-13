@@ -3,7 +3,7 @@
 /**
  * CapabilityMatrixModal — the demoted "what exactly do I get" comparison
  * table (merchant-comm pivot, Phase 1). Driven entirely by
- * CAPABILITY_MATRIX + PUBLIC_PACKAGES + PACKAGE_SLOT_COUNTS — every ✓ /
+ * CAPABILITY_MATRIX + MERCHANT_PACKAGES + PACKAGE_SLOT_COUNTS — every ✓ /
  * add-on cell is witness-verified against prd tier bags.
  */
 import { Check, Minus, Plus } from 'lucide-react';
@@ -11,7 +11,7 @@ import { Modal } from '@/components/ui/Modal';
 import {
   CAPABILITY_MATRIX,
   PACKAGE_SLOT_COUNTS,
-  PUBLIC_PACKAGES,
+  MERCHANT_PACKAGES,
   type MatrixCell,
 } from '@/lib/tiers/public-pricing';
 
@@ -49,7 +49,7 @@ export default function CapabilityMatrixModal({ isOpen, onClose }: CapabilityMat
           <thead>
             <tr className="border-b border-slate-200">
               <th className="py-2 pr-3 font-semibold text-slate-900">Capability</th>
-              {PUBLIC_PACKAGES.map((p) => (
+              {MERCHANT_PACKAGES.map((p) => (
                 <th key={p.key} className="px-2 py-2 text-center font-semibold text-slate-900">
                   <div>{p.displayName}</div>
                   <div className="text-xs font-normal text-slate-500">{p.priceLabel}</div>
@@ -66,7 +66,7 @@ export default function CapabilityMatrixModal({ isOpen, onClose }: CapabilityMat
                     <div className="text-xs text-slate-400">per package below</div>
                   )}
                 </td>
-                {PUBLIC_PACKAGES.map((p) => (
+                {MERCHANT_PACKAGES.map((p) => (
                   <td key={p.key} className="px-2 py-2.5 text-center">
                     {row.label === 'Product slots' ? (
                       <span className="text-sm font-medium text-slate-800">

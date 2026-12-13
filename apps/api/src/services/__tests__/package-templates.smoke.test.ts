@@ -363,6 +363,7 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
     get_sales: 'sales',
     get_scale: 'scale',
     get_franchised: 'franchised',
+    get_agency: 'partner_certified',
   };
 
   // Matrix row label → capability keys that make the claim true (any match
