@@ -123,6 +123,11 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
     e.preventDefault();
     setError('');
 
+    if (!isCustomer && (!senderName.trim() || !senderEmail.trim())) {
+      setError('Please provide your name and email so we can respond.');
+      return;
+    }
+
     if (!subject.trim()) {
       setError('Please enter a subject.');
       return;
@@ -329,14 +334,16 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
                   type="text"
                   value={senderName}
                   onChange={e => setSenderName(e.target.value)}
-                  placeholder="Your name (optional)"
+                  placeholder="Your name *"
+                  required
                   className="w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-2 text-sm"
                 />
                 <input
                   type="email"
                   value={senderEmail}
                   onChange={e => setSenderEmail(e.target.value)}
-                  placeholder="Your email (optional)"
+                  placeholder="Your email *"
+                  required
                   className="w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-2 text-sm"
                 />
                 <input
@@ -465,7 +472,7 @@ export default function PublicInquiryForm({ tenantId, tenantName, sourceLabel, s
               </button>
               <button
                 type="submit"
-                disabled={submitting || !subject.trim() || !selectedCategory || !altchaPayload}
+                disabled={submitting || !subject.trim() || !selectedCategory || !altchaPayload || (!isCustomer && (!senderName.trim() || !senderEmail.trim()))}
                 className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 disabled:opacity-50 transition-all"
               >
                 {submitting ? 'Sending...' : `Send Inquiry${sourceLabel ? ` (${sourceLabel})` : ''}`}

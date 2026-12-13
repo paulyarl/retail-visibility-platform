@@ -3879,6 +3879,17 @@ router.post('/inquiries', async (req, res) => {
       return res.json({ success: true, data: { id: 'hp-rejected' } });
     }
 
+    // Anonymous submissions must carry an identity + contact path — an
+    // inquiry ops can't attribute or respond to is dead weight.
+    // Authenticated customers are identified by their session instead.
+    if (!req.customer?.id && (!sender_name?.trim() || !sender_email?.trim())) {
+      return res.status(400).json({
+        success: false,
+        error: 'contact_required',
+        message: 'Please provide your name and email so we can respond.',
+      });
+    }
+
     // Verify intake challenge — ALTCHA proof-of-work (math CAPTCHA accepted
     // during the transition window; see AltchaService)
     const { verifyIntakeChallenge } = await import('../services/AltchaService');
