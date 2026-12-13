@@ -23,9 +23,15 @@ class AltchaChallengeService extends PublicApiSingleton {
   }
 
   async fetchChallenge(url = '/api/public/altcha/challenge'): Promise<unknown> {
+    // ttl: 0 — the request layer caches GET responses by URL (15 min default).
+    // A challenge is single-use with a 5-min server TTL; a cached replay hands
+    // the widget an already-expired challenge (instant 'expired', unchecked
+    // box, payload the API rejects at submit). ttl 0 = explicit always-fresh.
     const result = await this.makeDefaultRequest<unknown>(
       url,
-      { method: 'GET', cache: 'no-store' }
+      { method: 'GET', cache: 'no-store' },
+      undefined,
+      0
     );
     if (!result.success) throw new Error(getErrorMessage(result.error));
     return result.data;
