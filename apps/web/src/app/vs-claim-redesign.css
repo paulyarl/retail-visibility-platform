@@ -3,7 +3,7 @@
 /* Hallmark · waived 54 · spec labels (surfaceKey, status tags) are lowercase mono — untracked, never caps — the mono is the material (Terrazzo), not a tracked-caps eyebrow */
 /* Hallmark · waived 63 · status text-tags ("known"/"review") carry color+text, not bare dots — semantic indicators, not decorative dots */
 /* Hallmark · waived 58 · the claim page is a work surface — one verification form in a ruled card, not a marketing scroll; the word count is the consent contract itself */
-/* Hallmark · waived 64 · mono micro-labels (.vs-claim-label/chip, .vs-rung-label) are the platform's Terrazzo label voice — lowercase, untracked, same voice as .vs-pick-*/.vs-recap-* in vs-home-redesign.css */
+/* Hallmark · waived 64 · mono micro-labels (.vs-claim-label/chip, .vs-rung-label) are the platform's Terrazzo label voice — lowercase, untracked, same voice as the .vs-pick-* and .vs-recap-* families in vs-home-redesign.css */
 /* Hallmark · waived 39b/59/78 · claim is app UI, not a marketing page — 38–40px controls with 44px hit area and a single working column, not 120px section gaps under a hero */
 /* Hallmark · link-button override: `.vs-place-module a:not([class*="bg-"])` and globals.css `a:not(...)` sit at (0,2,1) with !important — claim button colors on anchors scope under .vs-claim and import last so the tie resolves here */
 .vs-claim a.vs-claim-btn { color: var(--vs-blue) !important; text-decoration: none !important; }
