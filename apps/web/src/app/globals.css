@@ -227,9 +227,9 @@ textarea::placeholder {
 }
 
 /* Ensure dark text in all input states */
-input:focus,
-textarea:focus,
-select:focus {
+input:focus:not(altcha-widget *),
+textarea:focus:not(altcha-widget *),
+select:focus:not(altcha-widget *) {
   color: var(--neutral-900) !important;
 }
 
@@ -276,6 +276,13 @@ select {
 
 .dark select {
   color-scheme: dark;
+}
+
+/* The public pages are always light; altcha's light-dark() vars would render
+   the widget dark whenever the visitor's OS is dark. Pin the palette on the
+   host so light-dark() resolves light for the whole subtree. */
+altcha-widget {
+  color-scheme: light;
 }
 
 /* Global Text Visibility - Ensure all text has proper contrast */

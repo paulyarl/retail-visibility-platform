@@ -104,11 +104,11 @@
 }
 
 /* Controls: square, 44px minimum height for primary/secondary, 8-state discipline */
-.vs-commerce-shell button,
-.vs-commerce-shell a[role="button"],
-.vs-commerce-shell input,
-.vs-commerce-shell select,
-.vs-commerce-shell textarea {
+.vs-commerce-shell button:not(altcha-widget *),
+.vs-commerce-shell a[role="button"]:not(altcha-widget *),
+.vs-commerce-shell input:not(altcha-widget *),
+.vs-commerce-shell select:not(altcha-widget *),
+.vs-commerce-shell textarea:not(altcha-widget *) {
   border-radius: 0 !important;
 }
 

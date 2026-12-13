@@ -837,7 +837,7 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   color: var(--vs-white) !important;
 }
 .vs-features-page .mantine-Button-root,
-.vs-features-page button {
+.vs-features-page button:not(altcha-widget *) {
   border-radius: 0 !important;
   min-height: 44px;
 }
@@ -1090,8 +1090,8 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
 }
 .vs-directory-page a:focus-visible,
 .vs-directory-page button:focus-visible,
-.vs-directory-page input:focus-visible,
-.vs-directory-page select:focus-visible {
+.vs-directory-page input:focus-visible:not(altcha-widget *),
+.vs-directory-page select:focus-visible:not(altcha-widget *) {
   outline: 3px solid var(--vs-ink) !important;
   outline-offset: 2px !important;
 }
@@ -1171,17 +1171,20 @@ body:has(.vs-support-page) {
   border-radius: 0 !important;
   box-shadow: 6px 6px 0 var(--vs-shadow-paper) !important;
 }
-.vs-auth-page input,
-.vs-signup-wizard input,
-.vs-signup-wizard select,
-.vs-add-business-page input,
-.vs-add-business-page textarea,
-.vs-contact-page input,
-.vs-contact-page select,
-.vs-contact-page textarea,
-.vs-support-page input,
-.vs-support-page select,
-.vs-support-page textarea {
+/* altcha-widget descendants are exempt — it draws its own checkbox and these
+   !important declarations would override .altcha-checkbox input:checked so
+   the verified check could never render. */
+.vs-auth-page input:not(altcha-widget *),
+.vs-signup-wizard input:not(altcha-widget *),
+.vs-signup-wizard select:not(altcha-widget *),
+.vs-add-business-page input:not(altcha-widget *),
+.vs-add-business-page textarea:not(altcha-widget *),
+.vs-contact-page input:not(altcha-widget *),
+.vs-contact-page select:not(altcha-widget *),
+.vs-contact-page textarea:not(altcha-widget *),
+.vs-support-page input:not(altcha-widget *),
+.vs-support-page select:not(altcha-widget *),
+.vs-support-page textarea:not(altcha-widget *) {
   background: var(--vs-plate) !important;
   color: var(--vs-ink) !important;
   border: 1px solid var(--vs-ink) !important;
@@ -1189,17 +1192,17 @@ body:has(.vs-support-page) {
   box-shadow: none !important;
   min-height: 42px;
 }
-.vs-auth-page input:focus,
-.vs-signup-wizard input:focus,
-.vs-signup-wizard select:focus,
-.vs-add-business-page input:focus,
-.vs-add-business-page textarea:focus,
-.vs-contact-page input:focus,
-.vs-contact-page select:focus,
-.vs-contact-page textarea:focus,
-.vs-support-page input:focus,
-.vs-support-page select:focus,
-.vs-support-page textarea:focus {
+.vs-auth-page input:focus:not(altcha-widget *),
+.vs-signup-wizard input:focus:not(altcha-widget *),
+.vs-signup-wizard select:focus:not(altcha-widget *),
+.vs-add-business-page input:focus:not(altcha-widget *),
+.vs-add-business-page textarea:focus:not(altcha-widget *),
+.vs-contact-page input:focus:not(altcha-widget *),
+.vs-contact-page select:focus:not(altcha-widget *),
+.vs-contact-page textarea:focus:not(altcha-widget *),
+.vs-support-page input:focus:not(altcha-widget *),
+.vs-support-page select:focus:not(altcha-widget *),
+.vs-support-page textarea:focus:not(altcha-widget *) {
   outline: 3px solid var(--vs-blue) !important;
   outline-offset: 1px !important;
   box-shadow: none !important;
@@ -1222,11 +1225,11 @@ body:has(.vs-support-page) {
 .vs-support-page button[type="submit"]:hover {
   background: var(--vs-blue-dark) !important;
 }
-.vs-auth-page button:not([type="submit"]),
-.vs-add-business-page button:not([type="submit"]),
-.vs-contact-page a,
-.vs-support-page a,
-.vs-support-page button:not([type="submit"]) {
+.vs-auth-page button:not([type="submit"]):not(altcha-widget *),
+.vs-add-business-page button:not([type="submit"]):not(altcha-widget *),
+.vs-contact-page a:not(altcha-widget *),
+.vs-support-page a:not(altcha-widget *),
+.vs-support-page button:not([type="submit"]):not(altcha-widget *) {
   border-radius: 0 !important;
 }
 .vs-auth-page .inline-flex.bg-primary-600,
@@ -1237,19 +1240,19 @@ body:has(.vs-support-page) {
   border-radius: 0 !important;
   box-shadow: 4px 4px 0 var(--vs-shadow-paper) !important;
 }
-.vs-auth-page a,
-.vs-signup-wizard a,
-.vs-add-business-page a,
-.vs-contact-page a,
-.vs-support-page a {
+.vs-auth-page a:not(altcha-widget *),
+.vs-signup-wizard a:not(altcha-widget *),
+.vs-add-business-page a:not(altcha-widget *),
+.vs-contact-page a:not(altcha-widget *),
+.vs-support-page a:not(altcha-widget *) {
   color: var(--vs-blue) !important;
   text-underline-offset: 3px;
 }
-.vs-auth-page a:focus-visible,
-.vs-signup-wizard a:focus-visible,
-.vs-add-business-page a:focus-visible,
-.vs-contact-page a:focus-visible,
-.vs-support-page a:focus-visible {
+.vs-auth-page a:focus-visible:not(altcha-widget *),
+.vs-signup-wizard a:focus-visible:not(altcha-widget *),
+.vs-add-business-page a:focus-visible:not(altcha-widget *),
+.vs-contact-page a:focus-visible:not(altcha-widget *),
+.vs-support-page a:focus-visible:not(altcha-widget *) {
   outline: 3px solid var(--vs-ink) !important;
   outline-offset: 3px !important;
 }
@@ -2073,9 +2076,9 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
   color: var(--vs-module-accent-strong) !important;
 }
 
-.vs-place-module input:focus,
-.vs-place-module select:focus,
-.vs-place-module textarea:focus {
+.vs-place-module input:focus:not(altcha-widget *),
+.vs-place-module select:focus:not(altcha-widget *),
+.vs-place-module textarea:focus:not(altcha-widget *) {
   border-color: var(--vs-module-accent) !important;
   box-shadow: 0 0 0 2px var(--vs-shadow-amber-18) !important;
   outline: none !important;
@@ -2143,8 +2146,8 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
   color: var(--vs-module-accent-strong) !important;
 }
 
-.vs-place-module [class*="from-violet-600"] input,
-.vs-place-module [class*="from-violet-700"] input {
+.vs-place-module [class*="from-violet-600"] input:not(altcha-widget *),
+.vs-place-module [class*="from-violet-700"] input:not(altcha-widget *) {
   background: var(--vs-white) !important;
   color: var(--vs-ink) !important;
   border: 1px solid var(--vs-ink) !important;
