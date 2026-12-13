@@ -1,7 +1,7 @@
 # Agency Engagement & Partnership Specification
 ## From Pitch → Partner → White-Label Platform
 
-**Status:** v2.1 — Implementation-readiness patch (economics, consent, data model, Hallmark)  
+**Status:** v2.2 — Build-readiness patch (production-verified tier facts, provisioning contract, key-registration chain, billing isolation, route wiring)  
 **Date:** 2026-12-13  
 **Owners:** Product / Partnerships / Growth  
 **Scope:** Complete agency partnership lifecycle — initial outreach through white-label platform deployment
@@ -64,21 +64,39 @@ Look for these indicators when auditing or reviewing a prospect's social footpri
 
 ## Phase 2: Partner Program — Structured Partnership
 
-### 2.1 Partnership Tiers (Mapped to Chain Tiers)
+### 2.1 Partnership Tiers (Agency Rungs on the Org Tier Bag)
 
-| Agency Tier | Chain Tier Equivalent | Requirements | Benefits | Rev Share (platform-billed mode only) |
-|-------------|----------------------|-------------|----------|-----------|
-| **Certified Partner** | `chain_starter` (10 locations, 50K SKUs) | 3+ clients live, complete certification | Partner portal access, co-branded assets, priority support | 20% Year 1, 15% renewal |
-| **Growth Partner** | `chain_professional` (25 locations, 150K SKUs) | 10+ clients live, $2k+ monthly client billings | Dedicated partner manager, joint GTM planning, co-marketing budget | 25% Year 1, 20% renewal |
-| **Strategic Partner** | `chain_enterprise` (100 locations, 500K SKUs) | 25+ clients live, $6k+ monthly client billings | Revenue share on upsells, white-label path eligibility, executive sponsor | 30% Year 1, 25% renewal |
+> **Production-verified 2026-12-13** (`subscription_tiers_list`, prd): `chain_starter` $499/mo, 2,000 SKUs, 5 locations, active · `chain_professional` $599.99/mo, 5,000 SKUs, 8 locations, active · `chain_enterprise` $999.99/mo, 7,000 SKUs, 10 locations, **`is_active=false`** · `organization` $399/mo, 5,000 SKUs, 10 locations, active, `org_flexible`. `org_branding_control` is granted by **no tier**. `storefront_domains_flexible` is granted by `professional`/`enterprise` only — **never by a `chain_*` tier**. Org feature keys are **non-monotonic** across chain tiers: `chain_starter` carries five `org_tab_*` keys, `chain_professional` carries `org_flexible` but zero tabs, `chain_enterprise` carries **no `org_*` key at all**. Trial wrappers exist only for `trial_chain_starter` (no `trial_chain_professional`/`trial_chain_enterprise`).
 
-**"Monthly client billings"** = gross monthly recurring billings flowing through the program, at agency-set retail (agency-billed clients) or platform list (platform-billed clients). This replaces the earlier "MRR sourced" term — the previous $5k/$15k thresholds were arithmetically unreachable (25 clients × max package retail ≈ $7.5k).
+| Agency Tier | Capability Bag | Org Ceilings (target — written at provisioning) | Requirements | Benefits | Rev Share (platform-billed mode only) |
+|-------------|----------------|--------------|-------------|----------|-----------|
+| **Certified Partner** | `organization` | 10 locations, 5,000 SKUs | 3+ clients live, complete certification | Partner portal access, co-branded assets, priority support | 20% Year 1, 15% renewal |
+| **Growth Partner** | `organization` | 25 locations, 15,000 SKUs | 10+ clients live, $2k+ monthly client billings | Dedicated partner manager, joint GTM planning, co-marketing budget | 25% Year 1, 20% renewal |
+| **Strategic Partner** | `organization` | 100 locations, 50,000 SKUs | 25+ clients live, $6k+ monthly client billings | Revenue share on upsells, white-label path eligibility, executive sponsor | 30% Year 1, 25% renewal |
+
+**Why `organization`, not `chain_*`:** `chain_enterprise` is inactive (so `TierService.loadTiers()` — which filters `is_active: true` — returns no bag for it, `validateOrganizationTier` rejects it, and a Strategic agency org would resolve **zero** capabilities); `chain_starter` carries five `org_tab_*` keys but not `org_flexible`; `chain_professional` carries `org_flexible` but zero `org_tab_*` keys — so a Certified→Growth move between chain rungs *changes which* org keys exist; and no chain tier grants `org_branding_control` or `storefront_domains_flexible`. Only two active org-type tiers carry `org_flexible` — `organization` ($399) and `chain_professional` ($599.99) — and `organization` wins on price, semantics, and `storefront_domains_custom_domain`. Everything else the portal needs is granted by the `get_agency` template (§9.5.3), exactly as `get_franchised` grants `org_branding_control` today. **Chain tiers are a capability analogy, not the provisioning target** — do not set `organizations_list.subscription_tier='chain_*'` for agencies.
+
+**Ceilings are columns, not tier output.** `organizations_list.max_locations` / `max_total_skus` are caller-supplied (defaults 5 / 2,500) and are **not** derived from `subscription_tier` — the Org Ceilings column above is what the provisioning path must write explicitly when the agency tier is set.
+
+**"Monthly client billings"** = gross monthly recurring billings flowing through the program, at agency-set retail (agency-billed clients) or platform list (platform-billed clients). This replaces the earlier "MRR sourced" term — the previous $5k/$15k thresholds were arithmetically unreachable.
+
+**Threshold arithmetic (check before quoting):** max recurring list is $199/mo (`professional`/Get Scale). Growth's "10+ clients, $2k+" is **$1,990 at pure list** — it needs one BSaaS add-on or above-list retail. Strategic's "25+ clients, $6k+" is **$4,975 at pure list** — it needs 30+ clients or ≥$240/client average retail. Both are reachable, but the funnel copy must not imply "10 clients × list = Growth".
 
 **Two billing modes — one per client, chosen at onboarding:**
 - **Agency-billed (default):** agency sets retail and bills the merchant; platform invoices the agency wholesale (see §4.1). Agency revenue = retail − wholesale margin.
 - **Platform-billed (optional):** platform bills the merchant at public list price; platform pays the agency the rev-share % above. Use for clients who insist on platform billing or where the agency doesn't want receivables. **A client is never both** — margin and rev-share are mutually exclusive revenue streams, not additive.
 
-**Tier Enforcement:** Agency tier stored in `organizations_list.metadata.agencyTier`. Partner portal features gated by `organization_options` module keys — `org_tab_co_marketing` (Growth+) and `org_tab_white_label` (Strategic) are **net-new keys**: they require a fixture-first edit to `shared/tier-contract.json`, a `tier_features_list` grant migration, and extending the `OrgTabKey` union in `apps/api/src/services/resolvers/types.ts` (today only `locations`, `propagation`, `capabilities`, `team`, `commerce` exist as gated tabs; `overview`/`billing` are implicit).
+**Tier Enforcement:** Agency tier stored in `organizations_list.metadata.agencyTier`. Partner portal features gated by `organization_options` module keys — `org_tab_co_marketing` (Growth+) and `org_tab_white_label` (Strategic) are **net-new keys**. Registration is a five-step chain, not two (§4.5); the fixture edit and the `tier_features_list` grant are steps 4–5, not the whole job. `OrgTabKey` today is `overview | locations | propagation | capabilities | team | commerce | billing`; `resolveOrgOptions` adds `overview`/`billing` implicitly when org is enabled, and **hardcodes the other five** — extending the union is necessary but not sufficient (the resolver branch must be added too).
+
+#### 2.1a Agency org provisioning contract (decisions this spec must fix)
+
+These four are unresolved today and each one silently breaks something if guessed:
+
+1. **What `subscription_tier` an agency org holds.** Recommended: `organization` (active, `org_flexible`), *not* `chain_*` (see §2.1). `metadata.type='agency'` + `metadata.agencyTier` carry the program rung; the tier column carries only the capability bag.
+2. **Whether the agency org pays for that tier.** The org tier is **billing-coupled** — `get_franchised`'s own note is "org tier lives on `organizations_list` and is billing-coupled — a template never moves it." `organization` is $399/mo. **Recommended default (confirm with Partnerships):** agency orgs are zero-rated — `subscription_status` is a free string with no CHECK, so a distinct value (e.g. `'agency_comped'`) plus the §9.6 exclusion rule is enough; all platform revenue is per-client wholesale (§4.1). Note there is **no `manual_subscription_control` on `organizations_list`** (that column is tenant-only), so the comp has to be expressed through status + the billing helper, not through a manual-override flag. The alternative — a real $399/mo org fee plus wholesale — contradicts "Free to start" and must not ship unstated.
+3. **Trial wrappers.** Only `trial_chain_starter` exists. If any path sets `trial_<agency base>` it must resolve to a real row; `trial_organization` exists and is the correct wrapper for the `organization` bag.
+4. **Org ceilings.** Set `max_locations` / `max_total_skus` explicitly at provisioning and at every tier change (§2.1). Nothing derives them.
+
 
 ### 2.2 Certification Program
 **Curriculum (Self-Paced + Live Sessions):**
@@ -112,7 +130,7 @@ The actual org dashboard lives at `/settings/organization` (platform shell) and 
 **UI Components Reused:**
 | Partner Portal View | Org Dashboard Source |
 |---------------------|---------------------|
-| `/partner/app/clients` | `settings/organization/locations` (`OrgLocationsClient` — tenant list + actions) |
+| `/partner/app/clients` | `/t/{tenantId}/settings/organization/locations` (`OrgLocationsClient` — tenant list + actions; there is no `/settings/organization/locations` route) |
 | `/partner/app/analytics` | Org consolidated analytics |
 | `/partner/app/branding` | Org branding settings (`org_branding_control`) |
 | `/partner/app/billing` | Org billing overview + wholesale invoice (net-new ledger view) |
@@ -151,7 +169,7 @@ The actual org dashboard lives at `/settings/organization` (platform shell) and 
 - **Fully branded platform** at `platform.agencydomain.com` — ⚠ scope note: `storefront_domains_flexible` covers *tenant storefront* domains only. A whole-dashboard domain serving portal + auth needs net-new work: host-based theming, Auth0 org/connection config (callback/cookie domains), email sender config. Spec this as its own slice — it is more than a CNAME.
 - **Agency-owned merchant relationships** — merchants sign agreements with agency; `tenant.organization_id` links to agency's `organizations_list` row
 - **Platform handles infrastructure** — hosting, POS integrations, Google APIs, compliance (shared engine)
-- **Agency controls pricing & packaging** — sets retail per client (`metadata.retailPrice` display cache); client capability packages reuse the existing `get_nearby`/`get_seen`/`get_sales`/`get_scale` tenant templates on member tenants. Wholesale billed by platform (§4.1).
+- **Agency controls pricing & packaging** — sets retail per client (`metadata.retailPriceCents` display cache — integer cents, matching the ledger); client capability packages reuse the existing `get_nearby`/`get_seen`/`get_sales`/`get_scale` tenant templates on member tenants. Wholesale billed by platform (§4.1).
 
 **What Platform Retains:**
 - Core engine (multi-tenant, POS sync, Google feeds, checkout) — single shared codebase
@@ -159,7 +177,7 @@ The actual org dashboard lives at `/settings/organization` (platform shell) and 
 - Google API compliance — platform manages OAuth, policy, rate limits (agency uses platform app)
 - Infrastructure scaling — platform handles capacity, uptime, security
 
-**Structural Identity:** White-label agency = `organizations_list` row with `metadata.type = 'agency'` + hero tenant flagged `metadata.isHeroLocation` + `org_branding_control` + `storefront_domains_flexible` keys. *Zero new tables for the white-label serving path itself* — program-level infrastructure (§9.4: LMS, payout ledger, review queue, consent records) is net-new and shared across all partner tiers, not white-label-specific.
+**Structural Identity:** White-label agency = `organizations_list` row with `metadata.type = 'agency'` + hero tenant flagged `metadata.isHeroLocation` + `org_branding_control` + `storefront_domains_flexible` keys. **Both of those keys come from the `get_agency` template, not the tier** — production grants `org_branding_control` to no tier at all, and `storefront_domains_flexible` only to `professional`/`enterprise`. The tier (`organization`, §2.1a) supplies `org_enabled` + `org_flexible`; the template supplies branding, domains and the program tabs. *Zero new tables for the white-label serving path itself* — program-level infrastructure (§9.4: LMS, payout ledger, review queue, consent records) is net-new and shared across all partner tiers, not white-label-specific.
 
 ### 3.2 Technical Implementation (Org Architecture Pattern)
 ```
@@ -195,6 +213,8 @@ Agency White-Label Instance = organizations_list row (type: 'agency')
 | **Contract Term** | 12 months, auto-renew |
 | **SLA** | 99.9% uptime, <4hr critical response, <24hr standard |
 
+**Reconciling "a client is never both" (§2.1) with the 30% upsell share:** white-label base packages are **agency-billed** — the partner buys at $49 flat and sets retail, so the base is margin-only. BSaaS add-ons and multi-location upgrades stay **platform-billed** even for white-label clients, so the 30% is rev-share on a line the partner does *not* already margin. The invariant is per **line item**, not per client: no single charge is both margin and rev-share. Write that into the partner agreement (§8.1 §6) — "never both" at the client level would make the white-label upsell share impossible.
+
 ### 3.4 White-Label Eligibility Gate
 Agency must demonstrate:
 - [ ] **Strategic Partner** tier achieved (25+ clients, $6k+ monthly client billings)
@@ -209,7 +229,7 @@ Agency must demonstrate:
 
 ### 4.1 Agency Tier Mapping (Wholesale) — Per-Client Pricing
 
-Agency sets retail pricing per client (metadata `retailPrice`). Client capability packages reuse the existing tenant-scope templates — `get_nearby`/`get_seen`/`get_sales`/`get_scale` applied on each member tenant (§9.5.1 link flow). Platform bills agency wholesale per `tenant.organization_id`.
+Agency sets retail pricing per client (metadata `retailPriceCents` — integer cents; the ledger and every money column are cents, so never store dollars here). Client capability packages reuse the existing tenant-scope templates — `get_nearby`/`get_seen`/`get_sales`/`get_scale` applied on each member tenant (§9.5.1 link flow). Platform bills agency wholesale per `tenant.organization_id`.
 
 **Derivation rule (never hand-type prices):** wholesale ≈ 60% of public list, i.e. a ~40% agency discount. Both numbers are derived — wholesale from `TIER_PRICING`/`ADDON_PRICING` (`apps/web/src/lib/tiers/public-pricing.ts` + `bsaas_catalog`), retail suggested bands anchored at public list price. `PARTNER_PUBLIC_PRICING` (new constants file) computes wholesale from the same sources so a public reprice can't silently strand this table — pin it with a `no-hardcoded-tier-prices`-style test.
 
@@ -225,9 +245,11 @@ Agency sets retail pricing per client (metadata `retailPrice`). Client capabilit
 | **Managed+** | $99/mo (+$29/loc) | $59/mo (+$19/loc) | $99–199/mo | 40–70% | `managed_plus` + `managed_plus_location` (BSaaS) |
 | **Multi-Location** | per-location | +$19/loc (Nearby baseline) / +$89/loc (Sales baseline) | list + up | ~40% | `organization_options` + franchised pattern |
 
-**Price-transparency rule (channel conflict):** platform list prices are public. Agencies sell *outcomes + service*, not a hidden discount — suggested retail bands start at list, and agencies may charge above list for bundled service. If an agency prices below list, their margin shrinks, not the platform's — wholesale floors are fixed. The risk-table "channel conflict" row is amended: platform never undercuts an agency's stated retail to *their* clients; a merchant buying direct always gets public list.
+**Server-side price source (do not import across apps):** `apps/api` cannot import `apps/web/src/lib/tiers/public-pricing.ts` (the same duplication trap as `ENTRY_PRESENCE_MODES`). The **billing** leg — the ledgers in §9.4 — must read `subscription_tiers_list.price_monthly` and `bsaas_catalog.price_cents`, not the web constants. `PARTNER_PUBLIC_PRICING` is a *display* mirror for `/partner/pricing`; a contract test should assert it equals 60% of the API's DB-derived prices so the two cannot drift.
 
-**Agency Controls:** Each client merchant carries `metadata.packageKey` + `metadata.billingMode` (`agency_billed` | `platform_billed`) + `metadata.retailPrice` as a *display cache* — billing truth lives in the partner ledger (§9.3), not tenant metadata. Per-client overrides via partner portal write to each member tenant.
+**Price-transparency rule (channel conflict):** platform list prices are public. Agencies sell *outcomes + service*, not a hidden discount — suggested retail bands start at list, and agencies may charge above list for bundled service. If an agency prices below list, their margin shrinks, not the platform's — wholesale floors are fixed. **The honest consequence, stated plainly:** a merchant who learns the public list can always buy direct at list, so an agency retailing *above* list is competing with its own vendor on price — that is the deal, and the partner copy must not claim otherwise. What the platform commits to is narrower and enforceable: **it will not target, discount to, or migrate an agency-linked merchant directly while the link is active** (deal registration, §Risk table). The previous "platform never undercuts an agency's stated retail" phrasing is retired — it is not a thing the pricing model can promise.
+
+**Agency Controls:** Each client merchant carries `metadata.packageKey` + `metadata.billingMode` (`agency_billed` | `platform_billed`) + `metadata.retailPriceCents` as a *display cache* — billing truth lives in the partner ledger (§9.3), not tenant metadata. Per-client overrides via partner portal write to each member tenant.
 
 ### 4.2 Agency Feature Gates (Configurable) — Per-Client Grants
 
@@ -254,7 +276,7 @@ Agency sets retail pricing per client (metadata `retailPrice`). Client capabilit
 | Directory Presence | `directory_entry_*` keys (sub-key set per package) |
 | Multi-Location | org-scoped — `organization_options` on the client's own org, not a tenant grant |
 
-**Write path:** checkbox grid in `/partner/app/clients/[id]/features` → `POST /api/partner/clients/:tenantId/features` (§9.1) → inserts/voids `tenant_feature_purchases` rows on the **member tenant** with `source='agency_grant'` and `metadata={ grantedBy: <org hero user>, organizationId: <agency org>, reason }` (no `granted_by` column exists — grantor rides in `metadata`). `source='agency_grant'` is a **new CHECK-constraint value** — `tenant_feature_purchases.source` enum drift discipline applies: diff the live constraint and ship a migration (cf. migration 400's `'template'` precedent).
+**Write path:** checkbox grid in `/partner/app/clients/[id]/features` → `POST /api/partner/clients/:tenantId/features` (§9.1) → inserts/`cancelled` `tenant_feature_purchases` rows on the **member tenant** with `source='agency_grant'` and `metadata={ grantedBy: <org hero user>, organizationId: <agency org>, reason }` (no `granted_by` column exists — grantor rides in `metadata`). `source='agency_grant'` is a **new CHECK-constraint value** — live prd constraint today is `bsaas, promo, addon, comp, tier_overage, admin_grant, bsaas_bundle, template`, so diff before writing (cf. migration 400's `'template'` precedent). Revocation **cancels** the row (`status='cancelled'`); the live status CHECK is `active, suspended, expired, cancelled, past_due, trial` — there is **no `'voided'`**, and the unique key `(tenant_id, feature_key)` means a re-grant must reactivate the existing row, not insert a second one.
 
 **Resolution:** `EffectiveCapabilityResolver` already merges tier bag + tenant purchases — no resolver changes needed for per-client grants. Bulk operations (e.g., "grant `integration_gmc_sync` to all pilot clients") are server-side loops over member tenants writing the same row shape, with per-tenant `already_exists` skips and `_disabled` veto — same semantics as package-template apply.
 
@@ -293,6 +315,18 @@ The platform's **direct Google Business Profile API integration** unlocks capabi
 | PDF Reports | ✅ Logo, colors, agency contact |
 | Public Directory | ❌ Platform-branded (SEO asset) |
 | Google/Meta OAuth | ❌ Platform app (policy requirement) |
+
+### 4.5 Capability Key Registration — the five-step chain
+
+Adding `org_tab_co_marketing`, `org_tab_white_label`, `org_tab_certification` (or any future key) is **not** "fixture + grant migration". `TenantPackageTemplateService.moduleKeyMap()` reads the **DB** (`capability_features_list ⋈ capability_type_list ⋈ features_list`), and an unrecognized module/pick is skipped as `not_applicable` **with no error** — a `get_agency` template applied before step 2 silently grants nothing for those keys. Order matters:
+
+1. **`features_list`** — insert the row (`id`, `key`, `name`, `is_active`, `capability_type_id`). This is the registry every grant path validates against (`/api/admin/feature-purchases` 404s on an unknown key).
+2. **`capability_features_list`** — link the feature to `capability_type_list.key='organization_options'`. Live prd today has 19 keys in that module; the three new ones are absent.
+3. **`tier_features_list`** — grant the key to the agency tier(s) that should hold it by default (optional if the template always grants it — `get_franchised` grants `org_branding_control` this way, and **no tier** grants it).
+4. **Fixture** — `shared/tier-contract.json` `capability_modules.organization_options`, then `node apps/api/scripts/sync-fixture-modules.cjs` after re-dumping the DB witness (fixture and DB must agree or the contract suites fail).
+5. **Code** — `OrgTabKey` union in `apps/api/src/services/resolvers/types.ts` **and** the `resolveOrgOptions` branch in `OrgOptionsResolver.ts` (it hardcodes the gated-tab list), plus whatever renders the tab in the org shell / partner portal.
+
+Migration numbers are sequential — **next free is `405`**. Do not reuse.
 
 ---
 
@@ -489,6 +523,8 @@ The platform's **direct Google Business Profile API integration** is a core diff
 - **Currency:** USD (multi-currency roadmap)
 - **Tax:** Agency provides W-9/W-8BEN; platform issues 1099
 
+**Ledger accrual must be specified, not assumed.** "Served from the ledger" presumes something *writes* it. Before Phase 2 billing goes live, define: the accrual trigger (monthly job, or on invoice generation), **proration** for mid-period link/unlink/tier change, cancellation handling, the pilot's $0-wholesale rule (§1.3 — a zero-`wholesale_cents` line, not a missing line, so the pilot is auditable), and the reconciliation source for platform-billed clients (merchant payment clearing is the existing Stripe/subscription path — name which table is authoritative). `partner_wholesale_ledger` also overlaps `subscription_invoices` (per-tenant, `tier` + `amount_cents`) and `platform_fee_invoices`: **decide reuse vs. new** and write the answer here — two ledgers modeling money owed by the same org is a reconciliation hazard.
+
 ### 9.4 Net-New Data Model (Required)
 
 The "zero schema changes" claim applies only to the white-label *serving* path. The program layer needs these new objects:
@@ -498,18 +534,30 @@ The "zero schema changes" claim applies only to the white-label *serving* path. 
 | `partner_certifications` | LMS enrollment per agency user | `organization_id`, `user_id`, `status`, `enrolled_at`, `completed_at`, `certificate_id` |
 | `partner_certification_modules` | Per-module progress | `certification_id`, `module_key`, `status`, `started_at`, `completed_at`, `time_spent_min` |
 | `partner_certification_assessments` | Attempt log | `certification_id`, `attempt`, `score`, `passed` (80%), `answers_json` |
-| `partner_wholesale_ledger` | Wholesale invoice line items (billing truth — tenant `metadata.retailPrice` is only a display cache) | `organization_id`, `tenant_id`, `period`, `package_key`, `wholesale_cents`, `status` |
+| `partner_wholesale_ledger` | Wholesale invoice line items (billing truth — tenant `metadata.retailPriceCents` is only a display cache) | `organization_id`, `tenant_id`, `period`, `package_key`, `wholesale_cents`, `status` |
 | `partner_revshare_ledger` | Platform-billed accrual + payouts | `organization_id`, `tenant_id`, `period`, `retail_cents`, `share_pct`, `payout_cents`, `paid_at` |
-| `agency_client_authorizations` | Consent-of-record (§9.5) | `organization_id`, `tenant_id`, `scope[]` (claim/pos/billing/gbp), `consented_at`, `consent_proof` (claim_activity ref), `revoked_at` |
+| `agency_client_authorizations` | Consent-of-record (§9.5) | `organization_id`, `tenant_id`, `scope[]` (claim/pos/billing/gbp), `consented_at`, `consent_proof` (see §9.5.0), `revoked_at` |
 | `review_queue` | Human-approval gate for generated comms | `item_type`, `payload_json`, `agent`, `status`, `reviewed_by`, `reviewed_at` |
 | `ai_generation_log` | Every generation (audit + eval) | `prompt_version`, `input_hash`, `output`, `review_status`, `scores_json` |
 | `partner_referrals` | Durable referral attribution beyond `?ref=` analytics | `organization_id`, `ref_code`, `tenant_id`, `attributed_at` |
 
-New enum values: `organizations_list.metadata.type='agency'`, `metadata.agencyTier`, `tenant_feature_purchases.source='agency_grant'` (CHECK migration), `org_tab_co_marketing` / `org_tab_white_label` / `org_tab_certification` (fixture-first + `OrgTabKey` union extension).
+New enum values: `organizations_list.metadata.type='agency'`, `metadata.agencyTier`, `tenant_feature_purchases.source='agency_grant'` (CHECK migration — live list is `bsaas, promo, addon, comp, tier_overage, admin_grant, bsaas_bundle, template`), `org_tab_co_marketing` / `org_tab_white_label` / `org_tab_certification` (§4.5 five-step chain).
+
+**Migration ledger:** next free number is **405** (`404_intake_legal_acceptance_claim_activity.sql` is the current head). Suggested split: 405 feature-registry keys + grants, 406 `tfp_source_check` widen, 407 program tables (§9.4), 408 consent store (§9.5.0). Also note `tenant_template_applications.source` CHECK is `signup, claim, operator, subscription_activation, rung_selection` — an agency-initiated apply has **no `partner` value**; reuse `operator` or widen the constraint in the same migration.
+
 
 ### 9.5 Agency Client Linking & Consent-of-Record
 
 §8.2 requires *explicit* merchant authorization before an agency claims a listing, connects POS/Google/Meta, or manages billing. That requirement needs a technical flow — this is it.
+
+#### 9.5.0 Consent record store — where the proof lives
+
+`agency_client_authorizations` **is** the consent-of-record table; `claim_activity` is a mirror, not the store. This matters because the migration-404 machinery does not fit every link:
+
+- `directory_presence_seeds.claim_activity` is 1:1 with a **seed** (`tenant_id` unique) — a tenant created through signup, a POS import, or an admin create may have **no seed row at all**, so there is nothing to append to.
+- `legal_acceptance` lives on `directory_presence_submission_verifications` / `_suggestions` — intake-shaped, not tenant-shaped.
+
+So: `agency_client_authorizations` carries the canonical record (`consented_at`, `scope[]`, `consent_proof` = `{ kind: 'claim_activity' | 'intake_verification' | 'signed_form' | 'portal_acceptance', ref }`, plus the accepted legal-document versions). When a seed exists, **also** append `agency_authorization.accepted` to its `claim_activity` so the operator seed-detail view shows it for free — but never make the authorization depend on a seed. Same for revocation.
 
 #### 9.5.1 Linking a client
 
@@ -518,15 +566,20 @@ Partner Portal → "Add Client"
   → find existing tenant OR claim new listing (agency-initiated)
   → set tenant.organization_id = agency org id
   → stamp tenant.metadata = { managedByAgency: true, agencyOrgId, packageKey,
-      billingMode, retailPrice }   // display cache; billing truth = §9.4 ledger
+      billingMode, retailPriceCents }   // display cache; billing truth = §9.4 ledger
   → record partner_referrals row (durable attribution — ?ref= is analytics only)
 ```
 
-`POST /api/partner/merchants` (§9.1) performs the link. Until the partner API ships (Phase 2+), linking runs through the existing admin organization-membership path — pilot cohort linking is admin-assisted.
+`POST /api/partner/merchants` (§9.1) performs the link. **Until it ships, the only paths that exist are:**
 
-#### 9.5.2 Consent handshake (reuses migration 404 plumbing)
+- `POST /api/organizations/:id/tenants` — `requirePlatformAdmin` (works on any tenant; this is the pilot's admin-assisted path).
+- `POST /api/organizations/:id/tenants/self` — `requireOrgAdmin` **and** the caller must be OWNER/ADMIN of the tenant being added. An agency cannot use it for a client it does not already administer, which is exactly the consent property we want — do not relax it to "make the pilot easier".
 
-Agency-initiated claims ride the same consent-of-record machinery the claim workflow already has (`directory_presence_seeds.claim_activity` append-only log + `legal_acceptance` on the verification row):
+Neither path writes consent, `metadata.billingMode`, or a ledger row. Treat the §9.5.2 handshake as a **prerequisite** to Phase 2 mutating endpoints, not a Phase-3 nicety.
+
+#### 9.5.2 Consent handshake
+
+Agency-initiated claims reuse the consent *vocabulary* the claim workflow already has (`CLAIM_LEGAL_DOCUMENTS` versions + OTP/email verification), with the record landing per §9.5.0:
 
 ```
 1. Agency triggers "Onboard client" → POST /api/partner/merchants creates a
@@ -534,31 +587,59 @@ Agency-initiated claims ride the same consent-of-record machinery the claim work
 2. Platform emails merchant a consent link → merchant confirms via the same
    OTP/email-verification + Terms/Privacy acceptance used by the public
    intake forms (CLAIM_LEGAL_DOCUMENTS)
-3. Acceptance → claim_activity entry:
+3. Acceptance → agency_client_authorizations row (canonical):
+     { organization_id, tenant_id, scope[], consented_at,
+       consent_proof: { kind, ref }, legal_versions }
+   + claim_activity mirror when the tenant has a seed:
      { event: 'agency_authorization.accepted', actor: merchant_user,
        actorType: 'owner', details: { agencyOrgId, scope[] } }
-   + agency_client_authorizations row (consent_proof → claim_activity entry)
 4. Link activates: tenant.organization_id set; package template apply can run
-5. Revocation (merchant, anytime): claim_activity entry
-   'agency_authorization.revoked' → authorizations.revoked_at → org link
-   cleared or retained-with-read-only per merchant's choice (direct transfer)
+5. Revocation (merchant, anytime): authorizations.revoked_at (+ claim_activity
+   'agency_authorization.revoked' mirror) → org link cleared or
+   retained-with-read-only per merchant's choice (direct transfer)
 ```
 
 Scopes (`claim`, `pos`, `billing`, `gbp`) are per-authorization — an agency can be consented for claim + GBP without billing authority. Every mutating agency action (`/api/partner/*` writes, agency-initiated POS connect) checks an active `agency_client_authorizations` row covering the scope.
 
 #### 9.5.3 Partner signup — `?package=partner_certified`
 
-Net-new flow (franchised's "Talk to us" means **no self-serve org creation exists today**):
+Net-new flow (franchised's "Talk to us" means **no self-serve org creation exists today**). Two traps to design around:
+
+- The wizard maps `?package=` to a **tier** and falls back to `directory_presence` when `tierKey` is null (`apps/web/src/app/auth/signup/wizard/page.tsx`), so adding the key to `PUBLIC_PACKAGES` alone produces a plain merchant tenant.
+- `POST /api/auth/onboarding` (Path A) creates **tenant only** and wraps the template apply in a `try/catch` that logs and continues. Org-scope apply *throws* without an org+hero — so today the failure is invisible.
+
+Required:
 
 1. `partner_certified` added to `PublicPackageKey` + `PUBLIC_PACKAGES` (tierKey: null — org-scope like `franchised`; CTA "Start free certification")
-2. `?package=partner_certified` in the signup wizard branches to the org-creation path: creates `organizations_list` (`metadata.type='agency'`, `agencyTier='certified'`, `subscription_tier` = agency tier bag) + hero tenant (`metadata.isHeroLocation`) + applies **`get_agency`** — a net-new org-scope template (`meta.scope='organization'`, `tier.tier_key=null`, `shared/package-templates/get_agency/v1.json` + manifest pin + registry publication, per the `get_franchised` precedent). `get_agency` grants the portal surface: org tabs, `org_branding_control`, `storefront_domains_flexible`, team/commerce tabs, and the new `org_tab_*` keys (§2.1)
-3. `PartnerContextService.resolve(orgId)` seeds the onboarding agent context
-4. `partner_referrals`/`?ref=` attribution captured at signup
+2. `?package=partner_certified` in the signup wizard branches to the org-creation path: creates `organizations_list` (`metadata.type='agency'`, `agencyTier='certified'`, `subscription_tier='organization'` per §2.1a) + hero tenant (`metadata.isHeroLocation`) + writes the §2.1a ceilings + applies **`get_agency`** — a net-new org-scope template (`meta.scope='organization'`, `tier.tier_key=null`, `shared/package-templates/get_agency/v1.json` + manifest pin + registry publication, per the `get_franchised` precedent). `get_agency` grants the portal surface: org tabs, `org_branding_control`, `storefront_domains_flexible`, team/commerce tabs, and the new `org_tab_*` keys (§4.5)
+3. **Guard on Path A:** `POST /api/auth/onboarding` must refuse an org-scope `packageKey` (`meta.scope==='organization'`) with an explicit error rather than swallowing it — otherwise every future org-scope package silently degrades to a merchant signup
+4. `PartnerContextService.resolve(orgId)` seeds the onboarding agent context
+5. `partner_referrals`/`?ref=` attribution captured at signup
+
 
 #### 9.5.4 Merchant-facing surfaces
 
 - **"Managed by [Agency]" badge** on the client's storefront + listing + support path (risk-table mitigation — new display component, `tenants.metadata.managedByAgency` → agency display name)
 - **Direct-transfer path:** merchant can request platform-direct billing or revoke agency access from their settings — surfaces the §8.2 ownership guarantee
+
+### 9.6 Billing isolation — the member tenant must stop being platform-billable
+
+Nothing in the codebase reads `billingMode` today (zero hits), `SubscriptionValidationService` is tenant-scoped and org-unaware, and `subscription_invoices` is per-tenant (`tier`, `amount_cents`, `status`, `paid_at`). Without an explicit rule, an agency-billed client gets invoiced and dunned by the platform **in addition to** the agency's invoice — the single worst failure mode in this program.
+
+**Rule (enforce at one choke point, not per-feature):**
+
+```
+agency-billed  → tenant is excluded from platform subscription invoicing,
+                 trial-expiry dunning, and tier-enforcement downgrade;
+                 entitlement still resolves from tier + tfp as normal.
+                 Wholesale accrues to partner_wholesale_ledger (§9.4).
+platform-billed → unchanged platform billing; rev-share accrues to
+                 partner_revshare_ledger.
+```
+
+The predicate is `tenant.organization_id ∈ orgs with metadata.type='agency'` **and** `tenant.metadata.billingMode='agency_billed'`. Implement it as a single `isPlatformBilled(tenant)` helper consulted by the invoice generator, the trial-expiry job, and the dunning path — a per-feature check will drift.
+
+**Do not invent a new `subscription_status` for member tenants.** Live values are `active | expired | cancelled | canceled`, and 35 call sites gate on `subscription_status === 'active'` — a `'managed'` status would silently strip entitlements. Leave the member tenant in its natural status (`'trial'` during a pilot, `'active'` once the agency's billing starts) and make the trial-expiry sweep **skip any row matched by `isPlatformBilled`**; `billingMode` stays the only billing discriminator. Backfill is trivial — production has **3 organizations, none typed** and zero agency-linked tenants today.
 
 ---
 
@@ -603,6 +684,14 @@ Net-new flow (franchised's "Talk to us" means **no self-serve org creation exist
 
 ## Implementation Roadmap
 
+### Phase 0: Unblockers (must land before Phase 1 code)
+- [ ] Resolve §2.1a decisions (agency `subscription_tier`, org-subscription billing, trial wrapper, ceilings)
+- [ ] §4.5 key registration for `org_tab_co_marketing` / `org_tab_white_label` / `org_tab_certification` (migration 405)
+- [ ] `tfp_source_check` widen for `agency_grant` (migration 406)
+- [ ] `get_agency` org-scope template + manifest pin + registry publication (with `PKG_TO_PUBLIC` in both maps)
+- [ ] §9.6 billing-isolation predicate (`isPlatformBilled`) wired into invoicing, dunning and the trial-expiry sweep
+- [ ] `/partner` surface class + `/partner/app` auth gate + portal shell placement (§7, route wiring)
+
 ### Phase 1: Foundation (Months 1-2)
 - [ ] Finalize Agency Agreement & DPA
 - [ ] Build Partner Portal v1 (roster, revenue, assets)
@@ -610,6 +699,7 @@ Net-new flow (franchised's "Talk to us" means **no self-serve org creation exist
 - [ ] Develop Agency Pitch Deck & Battle Cards
 - [ ] Launch Pilot Program (10 agencies)
 - [ ] Establish Partner Success team (1 PM + 1 Enablement)
+- [ ] §9.5.0 consent store + §9.5.2 handshake (prerequisite to any mutating partner endpoint)
 
 ### Phase 2: Scale (Months 3-6)
 - [ ] Certify 25+ agencies
@@ -631,7 +721,7 @@ Net-new flow (franchised's "Talk to us" means **no self-serve org creation exist
 
 ## Agency Structure as Chain/Organization Analog
 
-The platform's existing **chain/organization architecture** provides the structural foundation for agencies. No new data models are required — agencies map 1:1 to the existing organization entity.
+The platform's existing **chain/organization architecture** provides the structural foundation for agencies. The *serving* path maps 1:1 onto the existing organization entity (no new tables); the *program* layer does not — §9.4 lists the net-new objects, and §4.5/§9.6 list the existing files that must change.
 
 ### Structural Mapping
 
@@ -663,7 +753,7 @@ GET /api/organizations/:agencyOrgId/effective-capabilities
 → agency's tier bag + agency portal tenant's org_* purchases
 ```
 
-**No new resolver logic needed** — `EffectiveCapabilityResolver` already handles org-scoped capability aggregation. Per-client (member tenant) capability resolution is unchanged too: each client's effective capabilities come from their own tier + their own `tenant_feature_purchases` — agency-granted features are just purchases with `source='agency_grant'` (§4.2).
+**No new resolver logic needed** — `EffectiveCapabilityResolver` already handles org-scoped capability aggregation. **Resolver *edits* are needed, though:** `OrgOptionsResolver` hardcodes the gated-tab list, so a new `org_tab_*` key needs a branch there (and in `OrgTabKey`) or it resolves to nothing (§4.5 step 5). Per-client (member tenant) capability resolution is unchanged: each client's effective capabilities come from their own tier + their own `tenant_feature_purchases` — agency-granted features are just purchases with `source='agency_grant'` (§4.2).
 
 ### Package Mapping
 
@@ -675,7 +765,7 @@ The `get_franchised` package (org-scope, tier-null) is the **direct template for
 | Applies to hero tenant | Applies to agency portal tenant |
 | Grants full `organization_options` module | Grants full agency management surface |
 | Per-location pricing | Per-client wholesale pricing (client packages reuse `get_nearby`/`get_seen`/`get_sales`/`get_scale` on member tenants) |
-| Chain tiers (`chain_starter/professional/enterprise`) | Agency tiers (Certified/Growth/Strategic) |
+| Chain tiers (`chain_starter/professional/enterprise`) | Agency tiers (Certified/Growth/Strategic) — **program rungs in `metadata.agencyTier`; the capability bag is the `organization` tier (§2.1)** |
 
 ### Data Model Reuse
 
@@ -685,7 +775,7 @@ The `get_franchised` package (org-scope, tier-null) is the **direct template for
 model organizations_list {
   id                  String   @id
   name                String
-  subscription_tier   String?  // chain_starter | chain_professional | chain_enterprise (+ agency bag)
+  subscription_tier   String?  // 'organization' for agency orgs (§2.1a) — chain_* is a capability analogy, not the target
   max_locations       Int
   max_total_skus      Int
   subscription_status String?
@@ -696,7 +786,7 @@ model tenants {
   // ... existing fields
   organization_id     String?  // Links merchant to agency (or chain)
   metadata            Json?    // { managedByAgency: true, agencyOrgId, packageKey,
-                               //   billingMode, retailPrice } — display cache; billing
+                               //   billingMode, retailPriceCents } — display cache; billing
                                //   truth lives in partner_wholesale_ledger (§9.4)
 }
 ```
@@ -707,7 +797,7 @@ The agency **Partner Portal** (`/partner/app`) is a branded variant of the exist
 
 | Org Dashboard Feature | Partner Portal Equivalent |
 |-----------------------|---------------------------|
-| Tenant roster (`settings/organization/locations`) | Client roster (`/partner/app/clients`) |
+| Tenant roster (`/t/{tenantId}/settings/organization/locations`) | Client roster (`/partner/app/clients`) |
 | Per-location tier management | Per-client package/tier management |
 | Propagation controls (content pushes) | Bulk actions + per-client feature grants (§4.2) |
 | Consolidated analytics | Aggregated client performance |
@@ -716,7 +806,7 @@ The agency **Partner Portal** (`/partner/app`) is a branded variant of the exist
 
 ### White-Label = Org Branding Control + Custom Domain
 
-The existing `org_branding_control` + `storefront_domains_flexible` keys power white-label — **with the §3.1 scope caveat** (storefront domains are covered; platform-domain white-label is net-new):
+The existing `org_branding_control` + `storefront_domains_flexible` keys power white-label — **with the §3.1 scope caveat** (storefront domains are covered; platform-domain white-label is net-new). Both are **template-granted, not tier-granted** (no tier holds `org_branding_control`; only `professional`/`enterprise` hold `storefront_domains_flexible`):
 
 - **Custom domain** → Agency CNAME to platform (`platform.agency.com`) — storefront domains via `storefront_domains_flexible`; whole-dashboard domain needs host-based theming + Auth0 config
 - **Branding** → Logo, colors, email templates via `org_branding_control`
@@ -742,7 +832,7 @@ The agency *serving* path reuses the chain architecture — but "zero schema cha
 2. Partner economics: wholesale ledger, payout ledger, platform-billed rev-share accrual
 3. Consent: `agency_client_authorizations` (§9.5)
 4. AI agent infra: `review_queue`, `ai_generation_log`, `PartnerContextService`
-5. New capability keys: `org_tab_co_marketing`, `org_tab_white_label`, `org_tab_certification`, `source='agency_grant'` (fixture-first + CHECK migration)
+5. New capability keys: `org_tab_co_marketing`, `org_tab_white_label`, `org_tab_certification`, `source='agency_grant'` (five-step registration chain §4.5 + CHECK migration)
 6. Partner signup: `partner_certified` `PublicPackageKey` + org-provisioning branch + net-new `get_agency` org-scope template (§9.5.3)
 7. Platform-domain white-label: host-based theming + Auth0 config (§3.1 scope note)
 
@@ -925,15 +1015,39 @@ apps/web/src/components/partner/PartnerTierSelector.tsx
 apps/web/src/components/partner/PartnerProofStrip.tsx
 apps/web/src/components/partner/PartnerServiceStrip.tsx
 apps/web/src/components/partner/CertificationTermsCard.tsx
-apps/web/src/components/partner/PartnerAddOnsStrip.tsx
+apps/web/src/components/partner/PartnerAddonsStrip.tsx          (pattern: components/AddonsStrip.tsx)
 apps/web/src/components/partner/PartnerCapabilityModal.tsx
+
+# Existing files that MUST change (not net-new — easy to miss)
+apps/web/src/lib/storefront-routing.ts                     (SURFACE_ROOTS['/partner'])
+apps/web/src/proxy.ts                                      (auth gate for /partner/app)
+apps/api/src/services/resolvers/types.ts                   (OrgTabKey union — §4.5)
+apps/api/src/services/resolvers/OrgOptionsResolver.ts      (gated-tab branches — §4.5)
+apps/api/src/routes/onboarding.ts                          (org-scope package guard — §9.5.3)
+apps/api/src/services/TemplateValidationService.ts         (PKG_TO_PUBLIC — §7, route wiring)
+apps/api/src/services/__tests__/package-templates.smoke.test.ts (second PKG_TO_PUBLIC copy)
 ```
 
+**Route, middleware and shell wiring (the part "new files" hides)**
+
+`/partner` is a **new root segment**, and the platform's routing rules are root-segment based — three existing files decide whether the area is reachable at all:
+
+| Concern | Reality | Required change |
+|---------|---------|-----------------|
+| Surface class | `SURFACE_ROOTS` in `apps/web/src/lib/storefront-routing.ts` is "THE inventory: adding a public route means adding it here". `/partner` is absent → unknown root, not reachable on a tenant host. | Add `'/partner': 'public'`. **Note the limitation:** classification is by *first segment only*, so `/partner` (public) and `/partner/app` (auth) share one class — the auth split cannot come from this table. |
+| Auth | `proxy.ts` gates only `/admin` and `/settings/admin`. `/settings/organization` has no proxy gate. | Add a `/partner/app` session gate in `proxy.ts` (redirect to `/auth/login?returnTo=`), or enforce in `partner/app/layout.tsx` server-side. Pick one and say which. |
+| Shell | `AppShell` + `PlatformSettingsProvider` come from `app/(platform)/layout.tsx`. `app/partner/app/*` sits **outside** that group and would render bare. | Either place the portal under `app/(platform)/partner/app/*` (route groups do not change URLs) or give `app/partner/app/layout.tsx` its own shell mount. |
+
+**Public/portal copy boundary:** because the surface table cannot split the segment, the public pages must not depend on being served under tenant DNS. Emit all `/partner` links platform-absolute (the `public` class already does this via `platformOrigin()`).
+
+**Template validation plumbing:** adding `get_agency` requires a row in **both** `PKG_TO_PUBLIC` maps — `TemplateValidationService.ts` (S9) and `package-templates.smoke.test.ts`. Missing the first degrades S9 to a *warning* ("no public-pricing row — matrix alignment unchecked"), so the gap is silent.
+
+
 **Hallmark compliance (required for all new pages):**
-- Public `/partner/*` pages: **Hallmark page scope**, Terrazzo (off-white) direction — Syne display, Onest body, JetBrains Mono for numbers, square ruled surfaces, hard offsets, rust accent. Run `sloplint --render --genre modern-minimal` per page before merge; fix every FAIL.
+- Public `/partner/*` pages: **Hallmark page scope**, Terrazzo (off-white) direction — Syne display, Onest body, JetBrains Mono for numbers, square ruled surfaces, hard offsets, rust accent. Per page before merge: `node ~/.agents/skills/hallmark/scripts/sloplint.mjs <target-files> --genre modern-minimal --render --before --url http://localhost:3000/<route>` (this is the repo's invocation — there is no `sloplint` binary on PATH); fix every FAIL, fix or waive every REFLEX.
 - Portal `/partner/app/*`: **Hallmark app scope** — tables before cards, 32–40px controls / 44px hit targets, skeleton/empty/error states, no hero or brochure layout.
 - **No invented material:** no fabricated metrics, partner logos, quotes, testimonials, or client counts anywhere. Proof slots render platform evidence or stay empty until real partner data exists (§2 Trust Bar note).
-- **Copy rule:** prices from `PARTNER_PUBLIC_PRICING` (computed from `TIER_PRICING`/`ADDON_PRICING`), never literals — `no-hardcoded-tier-prices` test pattern applies.
+- **Copy rule:** prices from `PARTNER_PUBLIC_PRICING` (computed from `TIER_PRICING`/`ADDON_PRICING`), never literals — `no-hardcoded-tier-prices` test pattern applies. **The guard only matches `$NN/mo`-shaped literals** (`/\$\d{2,5}\s*\/\s*mo/`), so the §Draft Copy strings must be templated *by hand*: ranges like `$29–69/mo` and prose like `$19–119/mo` will pass the test while still being hand-typed prices. Treat the regex as a floor, not the rule.
 - Handoff per the platform Hallmark workflow: files changed, wiring/copy preserved, gate counts, screenshots.
 
 **Reused Infrastructure:**
@@ -1609,7 +1723,8 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 *All scripts governed by Partner Voice Guide. Subject to patch by implementation team. Variables in `{{BRACES}}` are injected at send time.*
 
 **Delivery engine:** outbound sequences (§1) run as campaigns through the existing marketing-ops engine (`MarketingCampaignService` — the same machinery behind prospect campaigns), not ad-hoc sends. Required wiring before first send:
-- Sequence enrollment: agency prospects live in the marketing-ops prospect queue as a new `partner_agency` archetype; sequences map to campaign steps (Day 1/3/7/14)
+- Sequence enrollment: agency prospects live in the marketing-ops prospect queue; sequences map to campaign steps (Day 1/3/7/14)
+- **Prospect modeling (decided):** there is no `archetype` column on `mkt_prospect_queue` — its discriminator is `source_kind` (live values: `category_identification`, `directory_lead_gen`, `gold_standard_candidate`, `intelligence_seek`, `manual`; VARCHAR(30), no CHECK). Use **`source_kind='agency_outreach'`** (15 chars, fits) and carry the agency-only fields (agency name, est. client count, tech stack, contact role) in `business_snapshot`/`discovery_signals` JSON. Do **not** try to add `partner_agency` as a triage archetype: `mkt_outreach_openers_list.archetype` is **VARCHAR(10)** holding `A1`–`A8` signal codes, and the opener/triage pipeline is signal-driven — an agency prospect has no audit signals, so it needs its own opener prompt path rather than a ninth code. If a code is unavoidable, add `A9` (2 chars) and register it in `ARCHETYPE_LABELS`, never a 14-char slug.
 - **Compliance:** CAN-SPAM/CASL — physical mailing address in every send, working unsubscribe honored within 10 days, suppression list enforced before each step, honest subject lines, clear sender identity
 - Reply detection pauses the sequence; a positive reply routes to a human (partner BD), not the next template
 - Transactional sends (§2 welcome/cert nudges, §3 payouts) go through the platform email service with the same suppression check
@@ -2360,6 +2475,7 @@ This spec consolidates and operationalizes strategies from:
 |---------|------|--------|---------|
 | v1.0 | 2026-12-13 | Product/Partnerships | Initial consolidated specification |
 | v2.1 | 2026-12-13 | Implementation-readiness patch | Corrected fabricated reuse claims: `org_propagation_*` are content toggles (§4.2 rewritten around per-member `tenant_feature_purchases`); real feature-key names; `OrgTabKey` net-new keys flagged. Reconciled economics: wholesale derived from `TIER_PRICING`/`ADDON_PRICING` (~40% off list), two billing modes defined (§2.1), price-transparency rule, reachable tier thresholds. Scoped "zero schema changes" to the serving path + added §9.4 net-new data model. Added §9.5 client-linking + consent-of-record (migration 404 `claim_activity`/`legal_acceptance` hook) and `partner_certified` org-creation signup. Resolved `/partner` vs `/partner/app` route split; fixed displaced blocks (capability resolution, analytics events). Marked all proof/metrics copy ILLUSTRATIVE pending real partners; added Hallmark compliance requirements. Fixed funnel→KPI, curriculum hours, duplicate §4.3, sequence delivery engine + CAN-SPAM. |
+| v2.2 | 2026-12-13 | Build-readiness patch (code + prd verified) | **§2.1 rewritten against production:** chain tiers are $499/$599.99/$999.99 with 2k/5k/7k SKUs and 5/8/10 locations, `chain_enterprise` is `is_active=false`, and their org keys are non-monotonic — agency orgs provision on `organization` ($399, `org_flexible`), not `chain_*`; ceilings are columns, not tier output. Added **§2.1a** provisioning contract (tier, billing coupling, trial wrapper, ceilings). Added **§4.5** five-step key-registration chain (`features_list` → `capability_features_list` → `tier_features_list` → fixture → resolver; silent `not_applicable` trap). Added **§9.6** billing isolation (member tenants must leave platform invoicing; `billingMode` has zero readers today). Added **§9.5.0** consent store (seed `claim_activity` is a mirror, not the store — tenants without seeds have no host) and the Path-A org-scope guard trap (§9.5.3). Added route/middleware/shell wiring under **§7** (`SURFACE_ROOTS`, `proxy.ts`, `(platform)` layout, both `PKG_TO_PUBLIC` maps). Resolved white-label margin-vs-rev-share per *line item*; retired the unenforceable "platform never undercuts agency retail" promise; corrected threshold arithmetic ($199×25=$4,975). Fixed `voided`→`cancelled`, `OrgTabKey` parenthetical, `/settings/organization/locations` path, `AddonsStrip` naming, real `sloplint` invocation, migration numbering (405–408), and the `tenant_template_applications.source` gap. Agency prospects modeled as `source_kind='agency_outreach'`, not a 14-char archetype in a VARCHAR(10) column. Added Phase 0 unblockers to the roadmap. |
 
 ---
 
