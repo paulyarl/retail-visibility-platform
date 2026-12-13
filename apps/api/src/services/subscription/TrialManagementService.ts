@@ -12,6 +12,7 @@ import { prisma } from '../../prisma';
 import { getSubscriptionBillingService } from './SubscriptionBillingService';
 import { getBillingNotificationService } from './BillingNotificationService';
 import { invalidateEffectiveCapabilities } from '../EffectiveCapabilityResolver';
+import { isPlatformBilled, filterPlatformBilled } from './AgencyBillingIsolation';
 
 // Trial constants
 export const TRIAL_DURATION_DAYS = 14;
@@ -157,6 +158,17 @@ export class TrialManagementService {
         };
       }
       // Manual control has expired, proceed with normal processing
+    }
+
+    // Agency-billed member tenants are excluded from platform charging
+    // (spec §9.6/D2): leave them in trial — the agency link path owns the
+    // transition to active once the agency's billing starts.
+    if (!(await isPlatformBilled(tenantId))) {
+      return {
+        success: true,
+        charged: false,
+        newStatus: 'trial',
+      };
     }
 
     const selectedTier = tenant.trial_selected_tier as TrialEligibleTier;
@@ -343,6 +355,13 @@ export class TrialManagementService {
       }
     }
 
+    // Agency-billed member tenants are excluded from platform tier enforcement
+    // (spec §9.6/D2) — their entitlement resolves from tier + tfp as normal.
+    if (!(await isPlatformBilled(tenantId))) {
+      console.log(`[TrialManagement] Skipping downgrade for tenant ${tenantId} - agency-billed`);
+      return;
+    }
+
     await prisma.tenants.update({
       where: { id: tenantId },
       data: {
@@ -398,7 +417,7 @@ export class TrialManagementService {
       select: { id: true },
     });
 
-    return tenants.map(t => t.id);
+    return filterPlatformBilled(tenants.map(t => t.id));
   }
 
   /**
@@ -420,7 +439,7 @@ export class TrialManagementService {
       select: { id: true },
     });
 
-    return tenants.map(t => t.id);
+    return filterPlatformBilled(tenants.map(t => t.id));
   }
 
   /**
@@ -438,7 +457,7 @@ export class TrialManagementService {
       select: { id: true },
     });
 
-    return tenants.map(t => t.id);
+    return filterPlatformBilled(tenants.map(t => t.id));
   }
 
   /**

@@ -707,7 +707,7 @@ The predicate is *(tenant is in an org with `metadata.type='agency'`)* **AND** *
 - [x] §4.5 key registration for `org_tab_co_marketing` / `org_tab_white_label` / `org_tab_certification` (migration 405 — applied local/stg/prd)
 - [x] `tfp_source_check` widen for `agency_grant` (migration 406 — applied local/stg/prd)
 - [x] `get_agency` org-scope template + manifest pin (draft `PENDING`; registry publication awaits approve)
-- [ ] §9.6 billing-isolation predicate (`isPlatformBilled`) wired into invoicing, dunning and the trial-expiry sweep — **next slice (D2/D4)**
+- [x] §9.6 billing-isolation predicate — `services/subscription/AgencyBillingIsolation.ts` (`isPlatformBilled` + `filterPlatformBilled`, fail-open) wired into `TrialManagementService` (trial-end charge, downgrade, all three sweep lists), `SubscriptionBillingService.chargePaymentMethod`, and the subscription-initiation routes (`/subscribe`, `/paypal/create-order`, `/paypal/create-billing-agreement` → 409). Manual invoices (`ManualBillingService`) deliberately unguarded — admin-intentional. Unit coverage: `agency-billing-isolation.test.ts` (13 cases)
 - [x] `/partner` surface class (`tenant-scope`) + `/partner/app` auth gate (portal shell still open)
 
 ### Phase 0.5: Pre-pilot money correctness (D1/D3/D4)

@@ -11,6 +11,7 @@ import { Router, Request, Response } from 'express';
 import { authenticateToken } from '../middleware/auth';
 import { requirePermission } from '../middleware/role-validation';
 import { getSubscriptionBillingService } from '../services/subscription/SubscriptionBillingService';
+import { isPlatformBilled } from '../services/subscription/AgencyBillingIsolation';
 import { SubscriptionValidationService } from '../services/subscription/SubscriptionValidationService';
 import { prisma } from '../prisma';
 import { generatePaymentId } from '../lib/id-generator';
@@ -353,11 +354,20 @@ router.post('/subscribe', requirePermission('CAN_MANAGE_TENANT_BILLING'), async 
   try {
     const tenantId = getTenantId(req);
     const { tier, paymentMethodId, billingCycle = 'monthly' } = req.body;
-    
+
     if (!tenantId) {
       return res.status(400).json({
         success: false,
         error: 'No tenant context',
+      });
+    }
+
+    // Agency-billed member tenants are billed by their agency partner, not the
+    // platform (spec §9.6/D2) — refuse to open a platform subscription.
+    if (!(await isPlatformBilled(tenantId))) {
+      return res.status(409).json({
+        success: false,
+        error: 'Billing is managed by your agency partner',
       });
     }
 
@@ -1147,6 +1157,14 @@ router.post('/paypal/create-order', requirePermission('CAN_MANAGE_TENANT_BILLING
       });
     }
 
+    // Agency-billed member tenants are billed by their agency partner (spec §9.6/D2)
+    if (!(await isPlatformBilled(tenantId))) {
+      return res.status(409).json({
+        success: false,
+        error: 'Billing is managed by your agency partner',
+      });
+    }
+
     const { tier, billingCycle = 'monthly' } = req.body;
     if (!tier) {
       return res.status(400).json({
@@ -1306,6 +1324,14 @@ router.post('/paypal/create-billing-agreement', requirePermission('CAN_MANAGE_TE
       return res.status(400).json({
         success: false,
         error: 'No tenant context',
+      });
+    }
+
+    // Agency-billed member tenants are billed by their agency partner (spec §9.6/D2)
+    if (!(await isPlatformBilled(tenantId))) {
+      return res.status(409).json({
+        success: false,
+        error: 'Billing is managed by your agency partner',
       });
     }
 

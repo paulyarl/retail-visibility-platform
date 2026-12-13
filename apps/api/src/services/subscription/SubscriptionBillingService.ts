@@ -6,6 +6,7 @@
  */
 
 import { prisma } from '../../prisma';
+import { isPlatformBilled } from './AgencyBillingIsolation';
 import { decryptCredential, encryptCredential } from '../../utils/credential-encryption';
 import { generateBillingMethodId, generateInvoiceId, generateSubscriptionPaymentId } from '../../lib/id-generator';
 import Stripe from 'stripe';
@@ -1229,6 +1230,15 @@ export class SubscriptionBillingService {
     transactionId?: string;
     error?: string;
   }> {
+    // Agency-billed member tenants are never charged by the platform
+    // (spec §9.6/D2) — the agency invoices them, we invoice the agency.
+    if (!(await isPlatformBilled(tenantId))) {
+      return {
+        success: false,
+        error: 'agency_billed_isolation: tenant is billed by its agency partner',
+      };
+    }
+
     // Get payment method
     const paymentMethod = await this.getPaymentMethodById(paymentMethodId);
     if (!paymentMethod || paymentMethod.tenantId !== tenantId) {
