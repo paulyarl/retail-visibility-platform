@@ -1236,6 +1236,15 @@ body:has(.vs-support-page) {
 .vs-support-page input[type="checkbox"]:checked:not(altcha-widget *) {
   background: var(--vs-blue) !important;
 }
+.vs-auth-page input[type="checkbox"]:disabled:not(altcha-widget *),
+.vs-signup-wizard input[type="checkbox"]:disabled:not(altcha-widget *),
+.vs-add-business-page input[type="checkbox"]:disabled:not(altcha-widget *),
+.vs-suggest-page input[type="checkbox"]:disabled:not(altcha-widget *),
+.vs-contact-page input[type="checkbox"]:disabled:not(altcha-widget *),
+.vs-support-page input[type="checkbox"]:disabled:not(altcha-widget *) {
+  background: var(--vs-shadow-paper) !important;
+  cursor: not-allowed;
+}
 
 .vs-auth-page button[type="submit"],
 .vs-add-business-page button[type="submit"],
