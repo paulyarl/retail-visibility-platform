@@ -22,6 +22,7 @@ import { getPartnerLedgerService } from '../services/partner/PartnerLedgerServic
 import { getPartnerConsentService } from '../services/partner/PartnerConsentService';
 import { getPartnerLinkService, PartnerLinkService } from '../services/partner/PartnerLinkService';
 import { getPartnerFeatureService } from '../services/partner/PartnerFeatureService';
+import { getPartnerAnalyticsService } from '../services/partner/PartnerAnalyticsService';
 import { CLAIM_LEGAL_DOCUMENTS, legalAcceptanceSchema } from '../lib/legal-documents';
 import { audit } from '../audit';
 import { logger } from '../logger';
@@ -636,6 +637,28 @@ router.get('/seeds/search', authenticateToken, async (req: Request, res: Respons
   } catch (error) {
     logger.error('[Partner] seed search failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
     res.status(500).json({ success: false, error: 'Failed to search listings' });
+  }
+});
+
+/** GET /analytics — §9.1 aggregated org metrics (roster mix, consent
+ *  coverage, onboarding funnel, ledger revenue). Optional ?period=YYYY-MM
+ *  overrides the current-month wholesale figure. */
+router.get('/analytics', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+
+    const periodQ = typeof req.query.period === 'string' ? req.query.period : undefined;
+    if (periodQ && !periodSchema.safeParse(periodQ).success) {
+      return res.status(400).json({ success: false, error: 'invalid_period' });
+    }
+    const analytics = await getPartnerAnalyticsService().resolve(membership.org.id, periodQ);
+    res.json({ success: true, analytics });
+  } catch (error) {
+    logger.error('[Partner] analytics failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to load analytics' });
   }
 });
 
