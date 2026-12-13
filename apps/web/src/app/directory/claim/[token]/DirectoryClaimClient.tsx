@@ -1014,53 +1014,60 @@ export default function DirectoryClaimClient() {
 
       <hr className="vs-claim-rule" />
 
-      {/* Listing preview — the real record as evidence (spec §5.3) */}
+      {/* Listing preview — the real record as evidence (spec §5.3).
+          Two-column catalog plate inside the wide wrap; the working form
+          sections below stay on the 45rem measure (.vs-claim-narrow). */}
       <section aria-label="Listing preview">
-        <div className="vs-claim-photo">
-          {summary?.logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={summary.logoUrl} alt={`${summary?.businessName ?? 'Listing'} logo`} />
-          ) : (
-            <span className="vs-claim-label">no photo yet</span>
-          )}
-        </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.875rem' }}>
-          <div className="vs-claim-row">
-            <IconMapPin size={14} />
-            <span>{summary?.address}</span>
-          </div>
-          {summary?.phone && (
-            <div className="vs-claim-row">
-              <IconPhone size={14} />
-              <span>{summary.phone}</span>
+        <div className="vs-claim-preview-grid">
+          <div>
+            <div className="vs-claim-photo">
+              {summary?.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={summary.logoUrl} alt={`${summary?.businessName ?? 'Listing'} logo`} />
+              ) : (
+                <span className="vs-claim-label">no photo yet</span>
+              )}
             </div>
-          )}
-          {summary?.snapEbtReported && (
-            <div className="vs-claim-row vs-claim-row--ok">
-              <IconShoppingCart size={14} />
-              <span style={{ color: 'var(--vs-success-700)' }}>SNAP/EBT reported</span>
-            </div>
-          )}
-        </div>
-
-        {hoursRows.length > 0 && (
-          <div className="vs-claim-spec" style={{ marginTop: '0.875rem' }}>
-            {hoursRows.map((h) => (
-              <div key={h.days} className="vs-claim-spec-row">
-                <span>{h.days}</span>
-                <span className="vs-claim-mono">{h.open}–{h.close}</span>
+            {(summary?.latitude && summary?.longitude) || mapAddress ? (
+              <div className="vs-claim-map" style={{ marginTop: '0.875rem' }}>
+                <GoogleMapEmbed address={mapAddress} height="h-48" showDirections={false} />
               </div>
-            ))}
+            ) : null}
           </div>
-        )}
-
-        {(summary?.latitude && summary?.longitude) || mapAddress ? (
-          <div className="vs-claim-map" style={{ marginTop: '0.875rem' }}>
-            <GoogleMapEmbed address={mapAddress} height="h-48" showDirections={false} />
+          <div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <div className="vs-claim-row">
+                <IconMapPin size={14} />
+                <span>{summary?.address}</span>
+              </div>
+              {summary?.phone && (
+                <div className="vs-claim-row">
+                  <IconPhone size={14} />
+                  <span>{summary.phone}</span>
+                </div>
+              )}
+              {summary?.snapEbtReported && (
+                <div className="vs-claim-row vs-claim-row--ok">
+                  <IconShoppingCart size={14} />
+                  <span style={{ color: 'var(--vs-success-700)' }}>SNAP/EBT reported</span>
+                </div>
+              )}
+            </div>
+            {hoursRows.length > 0 && (
+              <div className="vs-claim-spec" style={{ marginTop: '0.875rem' }}>
+                {hoursRows.map((h) => (
+                  <div key={h.days} className="vs-claim-spec-row">
+                    <span>{h.days}</span>
+                    <span className="vs-claim-mono">{h.open}–{h.close}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-        ) : null}
+        </div>
       </section>
+
+      <div className="vs-claim-narrow">
 
       <div className="vs-claim-note vs-claim-note--info">
         <IconAlertCircle size={16} />
@@ -1385,7 +1392,9 @@ export default function DirectoryClaimClient() {
       <p className="vs-claim-sub vs-claim-sub--xs" style={{ textAlign: 'center' }}>
         Assembled from public business information. This listing has not been claimed yet.
       </p>
+      </div>
     </>,
+    true,
   );
 }
 

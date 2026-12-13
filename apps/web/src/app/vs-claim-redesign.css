@@ -64,6 +64,25 @@
   padding: 3rem 1rem;
 }
 .vs-claim-wrap--lg { max-width: 64rem; }
+/* Working column inside the wide wrap — header/preview band run at 64rem,
+   the form work below stays on the 45rem measure. */
+.vs-claim-narrow { max-width: 45rem; margin-left: auto; margin-right: auto; }
+
+/* ---------- listing preview (two-column catalog plate) ---------- */
+
+.vs-claim-preview-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+@media (min-width: 768px) {
+  .vs-claim-preview-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 1.75rem;
+    align-items: start;
+  }
+  .vs-claim-preview-grid .vs-claim-photo { max-width: none; }
+}
 
 /* ---------- ruled surface ---------- */
 
