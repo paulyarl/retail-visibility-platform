@@ -308,12 +308,17 @@ export default function AddBusinessClient({
                   />
                   <Checkbox
                     label="You may contact me about this listing"
-                    description="If this is unchecked, we will review the listing but will not contact you."
+                    description={
+                      !form.ownerEmail.trim()
+                        ? 'Add your email above to enable contact'
+                        : 'If this is unchecked, we will review the listing but will not contact you.'
+                    }
                     checked={form.contactConsent}
                     onChange={(e) => {
                       const checked = e.currentTarget.checked;
                       setForm((prev) => ({ ...prev, contactConsent: checked }));
                     }}
+                    disabled={!form.ownerEmail.trim()}
                   />
                 </div>
               </div>
