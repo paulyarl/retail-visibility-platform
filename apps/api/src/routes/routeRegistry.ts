@@ -181,6 +181,7 @@ import organizationRoutes from '../routes/organizations';
 import organizationRequestRoutes from '../routes/organization-requests';
 import organizationUserRoutes from '../routes/organization-users';
 import organizationCapabilitiesRoutes from '../routes/organization-capabilities';
+import partnerRoutes from '../routes/partner';
 import upgradeRequestsRoutes from '../routes/upgrade-requests';
 
 // Customer
@@ -1062,6 +1063,13 @@ export const routeRegistry: RouteEntry[] = [
     domain: 'organization',
     authLevel: 'tenant',
     comment: 'Organization users at /api/organizations/:orgId/users',
+  },
+  {
+    path: '/api/partner',
+    router: partnerRoutes,
+    domain: 'partner',
+    authLevel: 'tenant',
+    comment: 'Partner portal reads — /api/partner/me + /:orgId/billing/{invoice,payout}/:period (AGENCY_ENGAGEMENT_SPEC §2.3/§9.1)',
   },
 
   // ── Misc endpoints ───────────────────────────────────────────────────
