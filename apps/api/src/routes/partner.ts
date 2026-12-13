@@ -24,6 +24,7 @@ import { getPartnerLinkService, PartnerLinkService } from '../services/partner/P
 import { getPartnerFeatureService } from '../services/partner/PartnerFeatureService';
 import { getPartnerAnalyticsService } from '../services/partner/PartnerAnalyticsService';
 import { getPartnerWebhookService, PARTNER_WEBHOOK_EVENTS } from '../services/partner/PartnerWebhookService';
+import { getPartnerProgramService } from '../services/partner/PartnerProgramService';
 import { CLAIM_LEGAL_DOCUMENTS, legalAcceptanceSchema } from '../lib/legal-documents';
 import { audit } from '../audit';
 import { logger } from '../logger';
@@ -939,6 +940,134 @@ router.post('/consent/:token/decline', async (req: Request, res: Response) => {
   } catch (error) {
     logger.error('[Partner] consent decline failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
     res.status(500).json({ success: false, error: 'Failed to decline' });
+  }
+});
+
+// --------------------
+// §2.1 program tabs — gated on the org_tab_* capability keys (per-org grants
+// via the get_agency template / rung changes; resolveOrgOptions admits them
+// to allowed_tabs, and these endpoints re-check server-side).
+// --------------------
+
+const whiteLabelSchema = z.object({
+  brandName: z.string().max(100).optional(),
+  logoUrl: z.string().max(2048).optional(),
+  primaryColor: z.string().max(16).optional(),
+  supportEmail: z.string().max(255).optional(),
+  supportUrl: z.string().max(2048).optional(),
+  storefrontDomain: z.string().max(255).optional(),
+});
+
+const coMarketingSchema = z.object({
+  type: z.enum(['webinar', 'case_study', 'joint_campaign', 'event', 'other']),
+  title: z.string().min(1).max(200),
+  description: z.string().max(4000).optional(),
+  quarter: z.string().regex(/^\d{4}-Q[1-4]$/).optional(),
+});
+
+/** GET /white-label — current white-label brand settings (metadata.whiteLabel). */
+router.get('/white-label', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    const svc = getPartnerProgramService();
+    if (!(await svc.hasOrgTab(membership.org.id, 'org_tab_white_label'))) {
+      return res.status(403).json({ success: false, error: 'white_label_not_enabled' });
+    }
+    res.json({ success: true, settings: await svc.getWhiteLabel(membership.org.id) });
+  } catch (error) {
+    logger.error('[Partner] get white-label failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to load white-label settings' });
+  }
+});
+
+/** PUT /white-label — update brand settings (org-admin roles only). */
+router.put('/white-label', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    if (!PartnerLinkService.canInvite(membership.role)) {
+      return res.status(403).json({ success: false, error: 'org_admin_required' });
+    }
+    const svc = getPartnerProgramService();
+    if (!(await svc.hasOrgTab(membership.org.id, 'org_tab_white_label'))) {
+      return res.status(403).json({ success: false, error: 'white_label_not_enabled' });
+    }
+    const parsed = whiteLabelSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, error: 'invalid_request', details: parsed.error.flatten() });
+    }
+    const result = await svc.updateWhiteLabel(membership.org.id, parsed.data);
+    if (!result.ok) return res.status(400).json({ success: false, error: result.error });
+    await audit({
+      actor: userId,
+      actorType: 'user',
+      action: 'partner.white_label.updated',
+      payload: { orgId: membership.org.id, fields: Object.keys(parsed.data) },
+    });
+    res.json({ success: true, settings: result.settings });
+  } catch (error) {
+    logger.error('[Partner] update white-label failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to update white-label settings' });
+  }
+});
+
+/** GET /co-marketing — the org's request queue (Growth+). */
+router.get('/co-marketing', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    const svc = getPartnerProgramService();
+    if (!(await svc.hasOrgTab(membership.org.id, 'org_tab_co_marketing'))) {
+      return res.status(403).json({ success: false, error: 'co_marketing_not_enabled' });
+    }
+    res.json({ success: true, requests: await svc.listCoMarketing(membership.org.id) });
+  } catch (error) {
+    logger.error('[Partner] list co-marketing failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to load co-marketing requests' });
+  }
+});
+
+/** POST /co-marketing — submit an activity request to the Partner Ops queue. */
+router.post('/co-marketing', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    if (!PartnerLinkService.canInvite(membership.role)) {
+      return res.status(403).json({ success: false, error: 'org_admin_required' });
+    }
+    const svc = getPartnerProgramService();
+    if (!(await svc.hasOrgTab(membership.org.id, 'org_tab_co_marketing'))) {
+      return res.status(403).json({ success: false, error: 'co_marketing_not_enabled' });
+    }
+    const parsed = coMarketingSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, error: 'invalid_request', details: parsed.error.flatten() });
+    }
+    const result = await svc.createCoMarketingRequest({
+      organizationId: membership.org.id,
+      createdBy: userId,
+      ...parsed.data,
+    });
+    if (!result.ok) return res.status(400).json({ success: false, error: result.error });
+    await audit({
+      actor: userId,
+      actorType: 'user',
+      action: 'partner.co_marketing.submitted',
+      payload: { orgId: membership.org.id, requestId: result.request!.id, type: parsed.data.type },
+    });
+    res.status(201).json({ success: true, request: result.request });
+  } catch (error) {
+    logger.error('[Partner] submit co-marketing failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to submit co-marketing request' });
   }
 });
 

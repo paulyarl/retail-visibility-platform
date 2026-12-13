@@ -818,7 +818,10 @@ export interface DirectoryPromotionState {
 
 export type OrgTabKey =
   | 'overview' | 'locations' | 'propagation' | 'capabilities'
-  | 'team' | 'commerce' | 'billing';
+  | 'team' | 'commerce' | 'billing'
+  // Partner-portal tabs (AGENCY_ENGAGEMENT_SPEC §2.1/§4.5) — resolved from
+  // organization_options keys registered by migration 405.
+  | 'certification' | 'co_marketing' | 'white_label';
 
 export type OrgPanelKey =
   | 'task_checklist' | 'quick_links' | 'system_status'

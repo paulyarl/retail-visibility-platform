@@ -656,7 +656,7 @@ export class SeedAnnounceService extends BaseService {
       `Once claimed, you can post flyers/specials publicly and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps.`,
       '',
       `Reply to this email anytime if you'd like a quick walkthrough.`,
-      `— ${platformName}`,
+      `— The ${platformName} Team`,
     ];
 
     return {
