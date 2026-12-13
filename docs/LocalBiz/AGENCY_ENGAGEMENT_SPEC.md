@@ -151,7 +151,7 @@ The actual org dashboard lives at `/settings/organization` (platform shell) and 
 - **Fully branded platform** at `platform.agencydomain.com` — ⚠ scope note: `storefront_domains_flexible` covers *tenant storefront* domains only. A whole-dashboard domain serving portal + auth needs net-new work: host-based theming, Auth0 org/connection config (callback/cookie domains), email sender config. Spec this as its own slice — it is more than a CNAME.
 - **Agency-owned merchant relationships** — merchants sign agreements with agency; `tenant.organization_id` links to agency's `organizations_list` row
 - **Platform handles infrastructure** — hosting, POS integrations, Google APIs, compliance (shared engine)
-- **Agency controls pricing & packaging** — sets own retail tiers via org-scoped package template; wholesale billed by platform
+- **Agency controls pricing & packaging** — sets retail per client (`metadata.retailPrice` display cache); client capability packages reuse the existing `get_nearby`/`get_seen`/`get_sales`/`get_scale` tenant templates on member tenants. Wholesale billed by platform (§4.1).
 
 **What Platform Retains:**
 - Core engine (multi-tenant, POS sync, Google feeds, checkout) — single shared codebase
@@ -167,7 +167,9 @@ Agency White-Label Instance = organizations_list row (type: 'agency')
 ├── Custom Domain → platform-domain white-label is net-new (see 3.1 scope note);
 │   storefront domains use storefront_domains_flexible (existing)
 ├── Agency Branding → org_branding_control (logo, colors, email templates)
-├── Agency Tiers & Pricing → Org-scoped package template (get_franchised pattern)
+├── Agency Tiers & Pricing → client packages = existing get_nearby/…/get_scale
+│   tenant templates on member tenants; the agency portal surface itself is
+│   granted by the net-new org-scope `get_agency` template (§9.5.3)
 ├── Agency Merchant Onboarding → consent handshake + client linking (§9.5) +
 │   hero tenant flow; org_propagation_* keys only propagate *content*
 ├── Agency Support Channel → CRM alerts routing (existing)
@@ -207,7 +209,7 @@ Agency must demonstrate:
 
 ### 4.1 Agency Tier Mapping (Wholesale) — Per-Client Pricing
 
-Agency sets retail pricing per client via org-scoped package template. Platform bills agency wholesale per `tenant.organization_id`.
+Agency sets retail pricing per client (metadata `retailPrice`). Client capability packages reuse the existing tenant-scope templates — `get_nearby`/`get_seen`/`get_sales`/`get_scale` applied on each member tenant (§9.5.1 link flow). Platform bills agency wholesale per `tenant.organization_id`.
 
 **Derivation rule (never hand-type prices):** wholesale ≈ 60% of public list, i.e. a ~40% agency discount. Both numbers are derived — wholesale from `TIER_PRICING`/`ADDON_PRICING` (`apps/web/src/lib/tiers/public-pricing.ts` + `bsaas_catalog`), retail suggested bands anchored at public list price. `PARTNER_PUBLIC_PRICING` (new constants file) computes wholesale from the same sources so a public reprice can't silently strand this table — pin it with a `no-hardcoded-tier-prices`-style test.
 
@@ -445,7 +447,7 @@ The platform's **direct Google Business Profile API integration** is a core diff
 3. **Data Processing** — DPA covering merchant data, GDPR/CCPA compliance
 4. **Intellectual Property** — Platform owns core IP; agency owns brand/merchant relationships
 5. **Confidentiality** — Mutual NDA, merchant data protection
-6. **Rev Share & Payments** — Calculation, timing, audit rights, currency
+6. **Economics & Payments** — Billing mode per client (agency-billed wholesale vs platform-billed rev-share, §2.1), calculation, timing, audit rights, currency
 7. **Term & Termination** — 12-month auto-renew, 60-day notice, data return
 8. **Liability** — Cap at 12 months fees, mutual indemnification
 9. **White-Label Addendum** — Separate exhibit for white-label partners
@@ -549,7 +551,7 @@ Scopes (`claim`, `pos`, `billing`, `gbp`) are per-authorization — an agency ca
 Net-new flow (franchised's "Talk to us" means **no self-serve org creation exists today**):
 
 1. `partner_certified` added to `PublicPackageKey` + `PUBLIC_PACKAGES` (tierKey: null — org-scope like `franchised`; CTA "Start free certification")
-2. `?package=partner_certified` in the signup wizard branches to the org-creation path: creates `organizations_list` (`metadata.type='agency'`, `agencyTier='certified'`, `subscription_tier` = agency bag) + hero tenant (`metadata.isHeroLocation`) + applies the agency org-scope package template (grants the portal surface: org tabs, `org_branding_control`, etc.)
+2. `?package=partner_certified` in the signup wizard branches to the org-creation path: creates `organizations_list` (`metadata.type='agency'`, `agencyTier='certified'`, `subscription_tier` = agency tier bag) + hero tenant (`metadata.isHeroLocation`) + applies **`get_agency`** — a net-new org-scope template (`meta.scope='organization'`, `tier.tier_key=null`, `shared/package-templates/get_agency/v1.json` + manifest pin + registry publication, per the `get_franchised` precedent). `get_agency` grants the portal surface: org tabs, `org_branding_control`, `storefront_domains_flexible`, team/commerce tabs, and the new `org_tab_*` keys (§2.1)
 3. `PartnerContextService.resolve(orgId)` seeds the onboarding agent context
 4. `partner_referrals`/`?ref=` attribution captured at signup
 
@@ -572,7 +574,7 @@ Net-new flow (franchised's "Talk to us" means **no self-serve org creation exist
 | **Partner-Sourced MRR** | 30% of new MRR | 40% of new MRR |
 | **Partner-Activated Merchants** | 500 | 2,000 |
 | **Partner Retention (12-mo)** | 85% | 90% |
-| **Avg MRR per Partner** | $500 | $1,200 |
+| **Avg platform revenue per partner/mo** (wholesale billed + rev-share retained — not agency retail billings) | $500 | $1,200 |
 | **Partner NPS** | >50 | >60 |
 
 ### 10.2 Agency Health Scorecard (Monthly)
@@ -665,14 +667,14 @@ GET /api/organizations/:agencyOrgId/effective-capabilities
 
 ### Package Mapping
 
-The `get_franchised` package (org-scope, tier-null) is the **direct template for agency packages**:
+The `get_franchised` package (org-scope, tier-null) is the **direct template for the agency portal package** (`get_agency`, §9.5.3 — net-new artifact):
 
 | Franchised Package | Agency Package Equivalent |
 |--------------------|---------------------------|
-| `meta.scope: 'organization'` | Agency packages are org-scoped |
+| `meta.scope: 'organization'` | `get_agency` is org-scoped |
 | Applies to hero tenant | Applies to agency portal tenant |
 | Grants full `organization_options` module | Grants full agency management surface |
-| Per-location pricing | Per-client wholesale pricing |
+| Per-location pricing | Per-client wholesale pricing (client packages reuse `get_nearby`/`get_seen`/`get_sales`/`get_scale` on member tenants) |
 | Chain tiers (`chain_starter/professional/enterprise`) | Agency tiers (Certified/Growth/Strategic) |
 
 ### Data Model Reuse
@@ -741,7 +743,7 @@ The agency *serving* path reuses the chain architecture — but "zero schema cha
 3. Consent: `agency_client_authorizations` (§9.5)
 4. AI agent infra: `review_queue`, `ai_generation_log`, `PartnerContextService`
 5. New capability keys: `org_tab_co_marketing`, `org_tab_white_label`, `org_tab_certification`, `source='agency_grant'` (fixture-first + CHECK migration)
-6. Partner signup: org-provisioning branch in `?package=` flow (§9.5.3)
+6. Partner signup: `partner_certified` `PublicPackageKey` + org-provisioning branch + net-new `get_agency` org-scope template (§9.5.3)
 7. Platform-domain white-label: host-based theming + Auth0 config (§3.1 scope note)
 
 The platform *engine* is already built; the *program layer* is not. Estimating effort as "portal theming + copy" would under-scope Phase 1 by the entire LMS + economics + consent surface.
@@ -2308,7 +2310,7 @@ QUALITY GATES (auto-check):
 
 ### B.1 Pre-Signature
 - [ ] Agency profile completed (size, verticals, tech stack, current tools)
-- [ ] Merchant authorization process documented
+- [ ] Merchant authorization process documented (§9.5 consent handshake — scopes, claim_activity proof)
 - [ ] Data processing addendum reviewed
 - [ ] Insurance certificates collected (E&O, Cyber)
 - [ ] Reference calls (2 merchants, 1 partner if applicable)
