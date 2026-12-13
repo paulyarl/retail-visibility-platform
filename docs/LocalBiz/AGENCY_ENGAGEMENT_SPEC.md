@@ -711,8 +711,8 @@ The predicate is *(tenant is in an org with `metadata.type='agency'`)* **AND** *
 - [x] `/partner` surface class (`tenant-scope`) + `/partner/app` auth gate (portal shell still open)
 
 ### Phase 0.5: Pre-pilot money correctness (D1/D3/D4)
-- [ ] `partner_wholesale_ledger` + monthly accrual + invoice render (manual collection)
-- [ ] `partner_revshare_ledger` + first manual payout cycle (unlocks platform-billed per client)
+- [x] `partner_wholesale_ledger` + monthly accrual + invoice render (manual collection) — migration 407; `PartnerLedgerService` + `partner-ledger-accrual` job (1st @ 00:10 UTC); render/mark endpoints at `POST|GET /api/admin/partner-billing/orgs/:orgId/invoice|payout/:period` (D1 render, D3 zero-value `metadata.pilot` lines, mid-period proration, accrued-only rewrite via `ON CONFLICT ... WHERE status='accrued'`)
+- [ ] `partner_revshare_ledger` + first manual payout cycle (unlocks platform-billed per client) — ledger + accrual + render landed with the wholesale side; the *first payout* remains a manual ops event (D4 gate stands)
 - [ ] White-label dashboard-domain **design** (D7 — no code until first LOI)
 - [ ] **Repricing pass (D10)** — chain/org tier prices, §4.1 wholesale ladder, white-label $49/$5k, rev-share %s all carry working numbers; Partnerships signs the repricing decision before the first public pricing page or invoice
 

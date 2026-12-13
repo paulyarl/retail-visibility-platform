@@ -278,6 +278,16 @@ if (process.env.NODE_ENV !== "test") {
         logger.error('Failed to start monthly fee summary job', undefined, { error: { name: err instanceof Error ? err.name : 'Error', message: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined } });
       }
 
+      // Start partner ledger accrual job (1st of each month at 00:10 UTC) —
+      // wholesale + rev-share lines for agency partner orgs (§9.4)
+      try {
+        const { startPartnerLedgerAccrualJob } = await import('./jobs/partner-ledger-accrual');
+        startPartnerLedgerAccrualJob();
+        logger.info('Partner ledger accrual job started (1st of each month)');
+      } catch (err) {
+        logger.error('Failed to start partner ledger accrual job', undefined, { error: { name: err instanceof Error ? err.name : 'Error', message: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined } });
+      }
+
       // Start featured products expiry monitor (daily at midnight)
       try {
         const { startFeaturedExpiryMonitor } = await import('./jobs/featured-products-expiry-monitor');
