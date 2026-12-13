@@ -30,6 +30,7 @@ import {
   AgencyConsentScope,
   getPartnerConsentService,
 } from './PartnerConsentService';
+import { getPartnerWebhookService } from './PartnerWebhookService';
 import { validateLegalAcceptance, type LegalAcceptanceInput } from '../../lib/legal-documents';
 
 const INVITATION_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
@@ -476,6 +477,13 @@ export class PartnerLinkService {
       WHERE id = ${inv.id}::uuid
     `;
 
+    void getPartnerWebhookService().publish({
+      organizationId: inv.organization_id,
+      eventType: 'client.linked',
+      tenantId: inv.tenant_id,
+      data: { proof: proofKind, scope: inv.scope },
+    });
+
     return { ok: true, tenantId: inv.tenant_id, organizationId: inv.organization_id, proof: proofKind };
   }
 
@@ -721,6 +729,13 @@ export class PartnerLinkService {
 
     await this.activateLink(input.organizationId, input.tenantId, {
       referralMetadata: { claimTokenId: input.tokenId, seedId: input.seedId, linkedBy: 'agency_claim' },
+    });
+
+    void getPartnerWebhookService().publish({
+      organizationId: input.organizationId,
+      eventType: 'client.claimed',
+      tenantId: input.tenantId,
+      data: { claimTokenId: input.tokenId, seedId: input.seedId, scope: finalScope },
     });
     return { linked: true };
   }

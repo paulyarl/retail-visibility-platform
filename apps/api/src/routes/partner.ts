@@ -23,6 +23,7 @@ import { getPartnerConsentService } from '../services/partner/PartnerConsentServ
 import { getPartnerLinkService, PartnerLinkService } from '../services/partner/PartnerLinkService';
 import { getPartnerFeatureService } from '../services/partner/PartnerFeatureService';
 import { getPartnerAnalyticsService } from '../services/partner/PartnerAnalyticsService';
+import { getPartnerWebhookService, PARTNER_WEBHOOK_EVENTS } from '../services/partner/PartnerWebhookService';
 import { CLAIM_LEGAL_DOCUMENTS, legalAcceptanceSchema } from '../lib/legal-documents';
 import { audit } from '../audit';
 import { logger } from '../logger';
@@ -57,6 +58,11 @@ const connectSchema = z.object({
 
 /** Provider → consent scope (§9.5.2 vocabulary). */
 const CONNECT_SCOPE = { clover: 'pos', google: 'gbp' } as const;
+
+const registerWebhookSchema = z.object({
+  url: z.string().min(8).max(2000),
+  events: z.array(z.string().min(1).max(40)).min(1).max(8),
+});
 
 const patchMerchantSchema = z.object({
   retailPriceCents: z.number().int().min(0).nullable().optional(),
@@ -659,6 +665,129 @@ router.get('/analytics', authenticateToken, async (req: Request, res: Response) 
   } catch (error) {
     logger.error('[Partner] analytics failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
     res.status(500).json({ success: false, error: 'Failed to load analytics' });
+  }
+});
+
+/** POST /webhooks — §9.1 endpoint registration. HTTPS only, curated event
+ *  vocabulary + '*'. The signing secret is returned once — rotate it via
+ *  POST /webhooks/:id/rotate-secret. */
+router.post('/webhooks', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    if (!PartnerLinkService.canInvite(membership.role)) {
+      return res.status(403).json({ success: false, error: 'org_admin_required' });
+    }
+
+    const parsed = registerWebhookSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, error: 'invalid_request', details: parsed.error.flatten() });
+    }
+
+    const result = await getPartnerWebhookService().registerEndpoint({
+      organizationId: membership.org.id,
+      url: parsed.data.url,
+      events: parsed.data.events,
+      createdBy: userId,
+    });
+    if (!result.ok) {
+      const status = result.error === 'endpoint_exists' ? 409 : result.error === 'endpoint_limit_reached' ? 429 : 400;
+      return res.status(status).json({ success: false, error: result.error });
+    }
+
+    await audit({
+      actor: userId,
+      actorType: 'user',
+      action: 'partner.webhook.registered',
+      payload: { orgId: membership.org.id, endpointId: result.endpoint!.id, url: parsed.data.url, events: parsed.data.events },
+    });
+
+    res.status(201).json({ success: true, endpoint: result.endpoint, signingSecret: result.signingSecret });
+  } catch (error) {
+    logger.error('[Partner] register webhook failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to register webhook' });
+  }
+});
+
+/** GET /webhooks — endpoints (secrets never listed) + the event vocabulary. */
+router.get('/webhooks', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    const endpoints = await getPartnerWebhookService().listEndpoints(membership.org.id);
+    res.json({ success: true, endpoints, eventTypes: PARTNER_WEBHOOK_EVENTS });
+  } catch (error) {
+    logger.error('[Partner] list webhooks failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to load webhooks' });
+  }
+});
+
+/** GET /webhooks/:endpointId/deliveries — recent delivery log. */
+router.get('/webhooks/:endpointId/deliveries', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    const deliveries = await getPartnerWebhookService().listDeliveries(membership.org.id, req.params.endpointId);
+    res.json({ success: true, deliveries });
+  } catch (error) {
+    logger.error('[Partner] list deliveries failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to load deliveries' });
+  }
+});
+
+/** POST /webhooks/:endpointId/rotate-secret — mint a new signing secret. */
+router.post('/webhooks/:endpointId/rotate-secret', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    if (!PartnerLinkService.canInvite(membership.role)) {
+      return res.status(403).json({ success: false, error: 'org_admin_required' });
+    }
+    const result = await getPartnerWebhookService().rotateSecret(membership.org.id, req.params.endpointId);
+    if (!result.ok) return res.status(404).json({ success: false, error: result.error });
+    await audit({
+      actor: userId,
+      actorType: 'user',
+      action: 'partner.webhook.secret_rotated',
+      payload: { orgId: membership.org.id, endpointId: req.params.endpointId },
+    });
+    res.json({ success: true, signingSecret: result.signingSecret });
+  } catch (error) {
+    logger.error('[Partner] rotate webhook secret failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to rotate secret' });
+  }
+});
+
+/** DELETE /webhooks/:endpointId — remove the endpoint (deliveries cascade). */
+router.delete('/webhooks/:endpointId', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    if (!PartnerLinkService.canInvite(membership.role)) {
+      return res.status(403).json({ success: false, error: 'org_admin_required' });
+    }
+    const result = await getPartnerWebhookService().deleteEndpoint(membership.org.id, req.params.endpointId);
+    if (!result.ok) return res.status(404).json({ success: false, error: result.error });
+    await audit({
+      actor: userId,
+      actorType: 'user',
+      action: 'partner.webhook.deleted',
+      payload: { orgId: membership.org.id, endpointId: req.params.endpointId },
+    });
+    res.json({ success: true });
+  } catch (error) {
+    logger.error('[Partner] delete webhook failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to delete webhook' });
   }
 });
 

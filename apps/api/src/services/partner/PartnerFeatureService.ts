@@ -16,6 +16,7 @@
 
 import { prisma } from '../../prisma';
 import { logger } from '../../logger';
+import { getPartnerWebhookService } from './PartnerWebhookService';
 
 export interface SetFeaturesInput {
   organizationId: string;
@@ -138,6 +139,12 @@ export class PartnerFeatureService {
         granted: result.granted,
         reactivated: result.reactivated,
         revoked: result.revoked,
+      });
+      void getPartnerWebhookService().publish({
+        organizationId: input.organizationId,
+        eventType: 'features.changed',
+        tenantId: input.tenantId,
+        data: { granted: result.granted, reactivated: result.reactivated, revoked: result.revoked },
       });
     }
     return result;

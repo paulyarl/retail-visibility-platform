@@ -3,7 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Users, Receipt, GraduationCap, Loader2 } from 'lucide-react';
+import { LayoutDashboard, Users, Receipt, GraduationCap, Loader2, Webhook } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 import AccessDenied from '@/components/AccessDenied';
 import { clientLogger } from '@/lib/client-logger';
@@ -63,6 +63,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'clients', label: 'Clients', href: '/partner/app/clients', icon: Users },
   { key: 'billing', label: 'Billing', href: '/partner/app/billing', icon: Receipt },
   { key: 'certification', label: 'Certification', href: '/partner/app/certification', icon: GraduationCap, tabGate: 'certification' },
+  { key: 'integrations', label: 'Integrations', href: '/partner/app/integrations', icon: Webhook },
   // co_marketing + white_label tabs land with Phase 2 (spec §2.3) — no page yet.
 ];
 

@@ -288,6 +288,15 @@ if (process.env.NODE_ENV !== "test") {
         logger.error('Failed to start partner ledger accrual job', undefined, { error: { name: err instanceof Error ? err.name : 'Error', message: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined } });
       }
 
+      // Start partner webhook delivery job (every 60s) — outbound §9.1 events
+      try {
+        const { startPartnerWebhookDeliveryJob } = await import('./jobs/partner-webhook-delivery');
+        startPartnerWebhookDeliveryJob();
+        logger.info('Partner webhook delivery job started (every 60s)');
+      } catch (err) {
+        logger.error('Failed to start partner webhook delivery job', undefined, { error: { name: err instanceof Error ? err.name : 'Error', message: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined } });
+      }
+
       // Start featured products expiry monitor (daily at midnight)
       try {
         const { startFeaturedExpiryMonitor } = await import('./jobs/featured-products-expiry-monitor');

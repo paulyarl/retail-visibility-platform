@@ -120,7 +120,9 @@ describe('recordAuthorization', () => {
 
 describe('revokeAuthorization', () => {
   it('sets revoked_at, clears the display cache, and mirrors the revocation event', async () => {
-    mockQueryRaw.mockResolvedValue([{ id: 'seed-9' }]); // seed lookup
+    // seed lookup returns the seed; the webhook endpoint scan returns none.
+    mockQueryRaw.mockImplementation((...args: any[]) =>
+      args[0].join(' ').includes('partner_webhook_endpoints') ? [] : [{ id: 'seed-9' }]);
     const n = await svc.revokeAuthorization({
       organizationId: 'org-1',
       tenantId: 'ten-1',

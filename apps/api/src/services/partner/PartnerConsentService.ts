@@ -21,6 +21,7 @@
 
 import { prisma } from '../../prisma';
 import { logger } from '../../logger';
+import { getPartnerWebhookService } from './PartnerWebhookService';
 
 export const AGENCY_CONSENT_SCOPES = ['claim', 'pos', 'billing', 'gbp'] as const;
 export type AgencyConsentScope = (typeof AGENCY_CONSENT_SCOPES)[number];
@@ -183,6 +184,13 @@ export class PartnerConsentService {
       proof: input.consentProof?.kind,
     });
 
+    void getPartnerWebhookService().publish({
+      organizationId: input.organizationId,
+      eventType: 'authorization.accepted',
+      tenantId: input.tenantId,
+      data: { scope: input.scope, proof: input.consentProof?.kind },
+    });
+
     return row;
   }
 
@@ -220,6 +228,12 @@ export class PartnerConsentService {
         agencyOrgId: input.organizationId,
         linkDisposition: input.linkDisposition,
       });
+      void getPartnerWebhookService().publish({
+        organizationId: input.organizationId,
+        eventType: 'authorization.revoked',
+        tenantId: input.tenantId,
+        data: { linkDisposition: input.linkDisposition ?? null },
+      });
     }
     return n;
   }
@@ -249,6 +263,10 @@ export class PartnerConsentService {
    */
   async revokeForTenant(tenantId: string, revokedBy: string | null = null,
                         reason: string | null = null, linkDisposition: string | null = null): Promise<number> {
+    const affectedOrgs = await prisma.$queryRaw<{ organization_id: string }[]>`
+      SELECT DISTINCT organization_id FROM agency_client_authorizations
+      WHERE tenant_id = ${tenantId} AND revoked_at IS NULL
+    `;
     const revocation = JSON.stringify({
       ...(reason ? { reason } : {}),
       ...(linkDisposition ? { link_disposition: linkDisposition } : {}),
@@ -272,6 +290,14 @@ export class PartnerConsentService {
         actor: revokedBy,
         linkDisposition,
       });
+      for (const o of affectedOrgs) {
+        void getPartnerWebhookService().publish({
+          organizationId: o.organization_id,
+          eventType: 'authorization.revoked',
+          tenantId,
+          data: { linkDisposition: linkDisposition ?? null, initiatedBy: 'merchant' },
+        });
+      }
     }
     return n;
   }
