@@ -129,7 +129,7 @@ export default function OrgBotWidget({ organizationId, orgName, enabled = true, 
     <>
       <button
         onClick={toggleChat}
-        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-3 text-white shadow-lg hover:bg-indigo-700 transition-colors"
+        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full bg-blue-600 px-4 py-3 text-white shadow-lg hover:bg-blue-700 transition-colors"
         aria-label="Toggle organization assistant"
       >
         {isOpen ? <X className="w-5 h-5" /> : <Bot className="w-5 h-5" />}
@@ -142,13 +142,13 @@ export default function OrgBotWidget({ organizationId, orgName, enabled = true, 
 
       {isOpen && (
         <div
-          className="fixed bottom-20 right-6 z-50 w-[380px] max-w-[calc(100vw-2rem)] rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-xl flex flex-col"
+          className="fixed bottom-20 right-6 z-50 w-[380px] max-w-[calc(100vw-2rem)] rounded-lg bg-white dark:bg-gray-900 shadow-xl flex flex-col"
           style={{ maxHeight: "600px" }}
         >
           <div className="flex items-center gap-2 border-b border-gray-100 dark:border-gray-800 px-4 py-3">
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900/30">
-                <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
+                <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               </div>
               <div>
                 <div className="text-sm font-semibold text-gray-900 dark:text-white">
@@ -175,16 +175,11 @@ export default function OrgBotWidget({ organizationId, orgName, enabled = true, 
               <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                 <div
                   className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${msg.role === "user"
-                      ? "rounded-br-sm"
+                      ? "bg-blue-600/10 border border-blue-600/25 text-blue-700 dark:text-blue-300 rounded-br-sm"
                       : msg.responseType === "fallback"
                         ? "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-bl-sm"
                         : "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-bl-sm"
                     }`}
-                  style={msg.role === "user" ? {
-                    background: "#4F46E5" + "1A",
-                    border: "1px solid #4F46E540",
-                    color: "#4F46E5",
-                  } : undefined}
                 >
                   {msg.content}
                   {msg.skillCard && <SkillCardRenderer card={msg.skillCard} />}
@@ -205,7 +200,7 @@ export default function OrgBotWidget({ organizationId, orgName, enabled = true, 
                 <span className="text-xs text-red-500">{error}</span>
                 <button
                   onClick={() => sendMessage(messages[messages.length - 2]?.content || "")}
-                  className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline"
+                  className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
                 >
                   Retry
                 </button>
@@ -219,7 +214,7 @@ export default function OrgBotWidget({ organizationId, orgName, enabled = true, 
                 <button
                   key={prompt}
                   onClick={() => sendMessage(prompt)}
-                  className="rounded-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-1 text-xs text-gray-600 dark:text-gray-400 hover:border-indigo-300 dark:hover:border-indigo-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                  className="rounded-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-1 text-xs text-gray-600 dark:text-gray-400 hover:border-blue-300 dark:hover:border-blue-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                 >
                   {prompt}
                 </button>
@@ -234,16 +229,16 @@ export default function OrgBotWidget({ organizationId, orgName, enabled = true, 
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Ask about your locations..."
+                placeholder="Ask about your locations…"
                 rows={1}
-                className="flex-1 resize-none rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:border-indigo-400 focus:outline-none focus:ring-1 focus:ring-indigo-400"
+                className="flex-1 resize-none rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400"
                 style={{ maxHeight: "100px" }}
                 disabled={sending}
               />
-              <Button variant='gradient' style={{ color: 'white' }}
+              <Button variant='filled'
                 onClick={() => sendMessage(input)}
                 disabled={!input.trim() || sending}
-                className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 aria-label="Send message"
               >
                 <Send className="w-4 h-4" />

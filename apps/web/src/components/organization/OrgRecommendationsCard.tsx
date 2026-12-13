@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import {
   Zap, Users, Sparkles, ShoppingCart, FileQuestion, CreditCard,
   ArrowRight, Package, Download, Wrench, Layers, type LucideIcon,
@@ -59,7 +58,7 @@ export default function OrgRecommendationsCard({
         );
         if (unsupportedLocations.length > 0) {
           recs.push({
-            icon: Package, iconBg: "bg-blue-50 dark:bg-blue-900/20", iconColor: "text-blue-600",
+            icon: Package, iconBg: "border border-gray-200 dark:border-gray-700", iconColor: "text-gray-600 dark:text-gray-300",
             title: "Product type mismatch across locations",
             description: `Your hero location has ${heroRollup.selectedTypes.join(", ")} products but ${unsupportedLocations.length} location${unsupportedLocations.length !== 1 ? "s" : ""} don't support ${heroRollup.selectedTypes.length > 1 ? "all types" : "that type"}. Update their product type settings.`,
             cta: "View locations", tab: "locations",
@@ -75,7 +74,7 @@ export default function OrgRecommendationsCard({
       );
       if (digitalLocations.length > 0) {
         recs.push({
-          icon: Download, iconBg: "bg-violet-50 dark:bg-violet-900/20", iconColor: "text-violet-600",
+          icon: Download, iconBg: "border border-gray-200 dark:border-gray-700", iconColor: "text-gray-600 dark:text-gray-300",
           title: "Configure digital product delivery",
           description: `You have digital products across ${digitalLocations.length} location${digitalLocations.length !== 1 ? "s" : ""}. Set up download links or email delivery in commerce settings.`,
           cta: "Configure delivery", tab: "commerce",
@@ -90,7 +89,7 @@ export default function OrgRecommendationsCard({
       );
       if (serviceLocations.length > 0) {
         recs.push({
-          icon: Wrench, iconBg: "bg-amber-50 dark:bg-amber-900/20", iconColor: "text-amber-600",
+          icon: Wrench, iconBg: "border border-gray-200 dark:border-gray-700", iconColor: "text-gray-600 dark:text-gray-300",
           title: "Set up service booking flow",
           description: `You have service products across ${serviceLocations.length} location${serviceLocations.length !== 1 ? "s" : ""}. Configure booking lead time and cancellation policy in commerce settings.`,
           cta: "Configure booking", tab: "commerce",
@@ -105,7 +104,7 @@ export default function OrgRecommendationsCard({
       );
       if (physicalLocations.length > 0) {
         recs.push({
-          icon: Layers, iconBg: "bg-cyan-50 dark:bg-cyan-900/20", iconColor: "text-cyan-600",
+          icon: Layers, iconBg: "border border-gray-200 dark:border-gray-700", iconColor: "text-gray-600 dark:text-gray-300",
           title: "Configure shipping rates",
           description: `You have physical products across ${physicalLocations.length} location${physicalLocations.length !== 1 ? "s" : ""}. Set up default shipping rates and pickup options in commerce settings.`,
           cta: "Configure shipping", tab: "commerce",
@@ -120,7 +119,7 @@ export default function OrgRecommendationsCard({
     });
     if (disabledWithProducts.length > 0) {
       recs.push({
-        icon: Zap, iconBg: "bg-red-50 dark:bg-red-900/20", iconColor: "text-red-600",
+        icon: Zap, iconBg: "border border-gray-200 dark:border-gray-700", iconColor: "text-gray-600 dark:text-gray-300",
         title: "Product types disabled on locations with products",
         description: `${disabledWithProducts.length} location${disabledWithProducts.length !== 1 ? "s" : ""} have products but product types are disabled. Enable product types to ensure proper commerce behavior.`,
         cta: "View locations", tab: "locations",
@@ -130,7 +129,7 @@ export default function OrgRecommendationsCard({
 
   if (heroLocation && heroLocation.skuCount > 0 && locationsWithoutSkus > 0) {
     recs.push({
-      icon: Zap, iconBg: "bg-purple-50 dark:bg-purple-900/20", iconColor: "text-purple-600",
+      icon: Zap, iconBg: "border border-gray-200 dark:border-gray-700", iconColor: "text-gray-600 dark:text-gray-300",
       title: "Propagate your catalog",
       description: `${locationsWithoutSkus} location${locationsWithoutSkus !== 1 ? "s" : ""} still without products. Sync from hero now.`,
       cta: "Sync now", tab: "propagation",
@@ -138,21 +137,21 @@ export default function OrgRecommendationsCard({
   }
 
   recs.push({
-    icon: Users, iconBg: "bg-blue-50 dark:bg-blue-900/20", iconColor: "text-blue-600",
+    icon: Users, iconBg: "border border-gray-200 dark:border-gray-700", iconColor: "text-gray-600 dark:text-gray-300",
     title: "Invite team members",
     description: "Add employees across locations to delegate management tasks.",
     cta: "Manage team", tab: "team",
   });
 
   recs.push({
-    icon: Sparkles, iconBg: "bg-violet-50 dark:bg-violet-900/20", iconColor: "text-violet-600",
+    icon: Sparkles, iconBg: "border border-gray-200 dark:border-gray-700", iconColor: "text-gray-600 dark:text-gray-300",
     title: "Enable CRM for customer support",
     description: "Manage tickets and inquiries across all your locations from one place.",
     cta: "View capabilities", tab: "capabilities",
   });
 
   recs.push({
-    icon: ShoppingCart, iconBg: "bg-cyan-50 dark:bg-cyan-900/20", iconColor: "text-cyan-600",
+    icon: ShoppingCart, iconBg: "border border-gray-200 dark:border-gray-700", iconColor: "text-gray-600 dark:text-gray-300",
     title: "Configure commerce settings",
     description: "Set up payment options and order settings for all locations.",
     cta: "Configure", tab: "commerce",
@@ -160,7 +159,7 @@ export default function OrgRecommendationsCard({
 
   if (heroId) {
     recs.push({
-      icon: FileQuestion, iconBg: "bg-amber-50 dark:bg-amber-900/20", iconColor: "text-amber-600",
+      icon: FileQuestion, iconBg: "border border-gray-200 dark:border-gray-700", iconColor: "text-gray-600 dark:text-gray-300",
       title: "Set up FAQ for self-service",
       description: "Create FAQs for your hero location to reduce support tickets.",
       cta: "Create FAQs", href: `/t/${heroId}/faq`,
@@ -169,7 +168,7 @@ export default function OrgRecommendationsCard({
 
   if (locPct >= 80 || skuPct >= 80) {
     recs.push({
-      icon: CreditCard, iconBg: "bg-emerald-50 dark:bg-emerald-900/20", iconColor: "text-emerald-600",
+      icon: CreditCard, iconBg: "border border-gray-200 dark:border-gray-700", iconColor: "text-gray-600 dark:text-gray-300",
       title: "Upgrade your plan",
       description: `You're at ${Math.max(locPct, skuPct).toFixed(0)}% capacity. Upgrade to avoid limits.`,
       cta: "View plans", tab: "billing",
@@ -186,12 +185,8 @@ export default function OrgRecommendationsCard({
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.15 }}
-    >
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+    <div>
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
         <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Recommendations</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {recs.map((rec, i) => {
@@ -227,6 +222,6 @@ export default function OrgRecommendationsCard({
           })}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

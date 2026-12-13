@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
 import Link from "next/link";
 import {
   ShoppingCart, ArrowRight, Lock, Sparkles, Check, Package,
@@ -56,17 +55,13 @@ export default function OrgAppStoreWidget({
     : "/settings/feature-store";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.35 }}
-    >
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+    <div>
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-violet-50 dark:bg-violet-900/20 rounded-xl">
-              <ShoppingCart className="w-5 h-5 text-violet-600" />
+            <div className="p-2.5 rounded-md border border-gray-200 dark:border-gray-700">
+              <ShoppingCart className="w-5 h-5 text-blue-600" />
             </div>
             <div>
               <h3 className="font-semibold text-gray-900 dark:text-white">App Store</h3>
@@ -77,7 +72,7 @@ export default function OrgAppStoreWidget({
           </div>
           <Link
             href={storeHref}
-            className="inline-flex items-center gap-1 text-xs font-medium text-violet-600 hover:text-violet-700 dark:text-violet-400 transition-colors"
+            className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 transition-colors"
           >
             Browse all
             <ArrowRight className="w-3 h-3" />
@@ -86,15 +81,15 @@ export default function OrgAppStoreWidget({
 
         {isLoading ? (
           <div className="space-y-2">
-            <div className="h-16 bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse" />
-            <div className="h-16 bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse" />
+            <div className="h-16 bg-gray-100 dark:bg-gray-800 rounded-lg motion-safe:animate-pulse" />
+            <div className="h-16 bg-gray-100 dark:bg-gray-800 rounded-lg motion-safe:animate-pulse" />
           </div>
         ) : (
           <div className="space-y-4">
             {/* Active Purchases */}
             {activePurchases.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Active Add-ons</p>
+                <p className="text-xs font-medium text-gray-500 ">Active Add-ons</p>
                 {activePurchases.slice(0, 4).map((f) => (
                   <div
                     key={f.key}
@@ -120,15 +115,15 @@ export default function OrgAppStoreWidget({
             {/* Available Bundles */}
             {availableBundles.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Recommended Bundles</p>
+                <p className="text-xs font-medium text-gray-500 ">Recommended Bundles</p>
                 {availableBundles.slice(0, 3).map((b) => (
                   <div
                     key={b.bundleKey}
-                    className="flex items-center justify-between py-2.5 px-3 rounded-lg bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-900/30"
+                    className="flex items-center justify-between py-2.5 px-3 rounded-lg border border-gray-200 dark:border-gray-800"
                   >
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <Sparkles className="w-3.5 h-3.5 text-violet-500 flex-shrink-0" />
+                        <Sparkles className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
                         <span className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate">{b.name}</span>
                       </div>
                       <p className="text-[10px] text-gray-400 mt-0.5 truncate">
@@ -136,7 +131,7 @@ export default function OrgAppStoreWidget({
                       </p>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0 ml-2">
-                      <span className="text-sm font-bold text-violet-600 dark:text-violet-400">
+                      <span className="text-sm font-bold text-blue-600 dark:text-blue-400">
                         ${(b.priceCents / 100).toFixed(0)}/mo
                       </span>
                       {b.trialDays > 0 && (
@@ -153,7 +148,7 @@ export default function OrgAppStoreWidget({
             {/* Eligible Features */}
             {eligibleFeatures.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Available Add-ons</p>
+                <p className="text-xs font-medium text-gray-500 ">Available Add-ons</p>
                 {eligibleFeatures.slice(0, 3).map((f) => (
                   <div
                     key={f.key}
@@ -177,7 +172,7 @@ export default function OrgAppStoreWidget({
                 {eligibleFeatures.length > 3 && (
                   <Link
                     href={storeHref}
-                    className="block text-xs text-violet-600 dark:text-violet-400 text-center pt-1 hover:underline"
+                    className="block text-xs text-blue-600 dark:text-blue-400 text-center pt-1 hover:underline"
                   >
                     +{eligibleFeatures.length - 3} more available
                   </Link>
@@ -197,7 +192,7 @@ export default function OrgAppStoreWidget({
             {canPurchase && (availableBundles.length > 0 || eligibleFeatures.length > 0) && (
               <Link
                 href={storeHref}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-white bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600 shadow-sm transition-all"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors"
               >
                 <ShoppingCart className="w-4 h-4" />
                 Visit App Store
@@ -213,6 +208,6 @@ export default function OrgAppStoreWidget({
           </div>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

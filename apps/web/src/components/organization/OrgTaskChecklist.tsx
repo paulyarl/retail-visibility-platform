@@ -113,7 +113,7 @@ export default function OrgTaskChecklist({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+    <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
       <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Chain Setup</h3>
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
         {completed} of {tasks.length} completed
@@ -121,7 +121,7 @@ export default function OrgTaskChecklist({
 
       <div className="flex items-center justify-center mb-5">
         <div className="relative w-20 h-20">
-          <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
+          <svg aria-hidden="true" className="w-full h-full -rotate-90" viewBox="0 0 36 36">
             <path
               className="text-gray-100 dark:text-gray-800"
               d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"

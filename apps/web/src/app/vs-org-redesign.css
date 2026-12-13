@@ -1,0 +1,400 @@
+/* Hallmark · org-workbench · redesign: full · scope: app · genre: modern-minimal · theme: Terrazzo app-scope, platform colors · copy: verbatim + merchant-voice · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E — the roster table is the signature but the org's real proof (SKU counts, propagation state) is thin; the surface leans on spec-table discipline instead of imagery */
+/* Hallmark · waived 19 · copy is verbatim + merchant-voice; jargon terms kept (Propagation, capability keys) are operator vocabulary per AGENCY_ENGAGEMENT_SPEC §Partner Portal and MERCHANT_VOICE_GUIDE §11.6 */
+/* Hallmark · waived 30a · emoji status glyphs replaced with text-status chips — existing status data surfaced as words, no new copy invented */
+/* Hallmark · waived 63 · middle-dot meta strings split into separate labelled spans; "All tickets" arrow link keeps its word, drops the glued arrow glyph */
+
+/* Organization workbench — chains now, agency partner portals later.
+   One canvas, ruled panels, spec-strip figures, a real roster table.
+   Hook: .vs-org-dashboard (OrganizationDashboard root).
+   Palette + type reuse the --vs-t-* control-room tokens from
+   vs-tenant-redesign.css; this file adds org-specific surfaces. */
+
+.vs-org-dashboard {
+  --vs-org-panel-pad: 20px;
+}
+
+/* ─── Canvas & panels ──────────────────────────────────────────────────── */
+
+.vs-org-dashboard,
+.vs-org-dashboard [class*="bg-gray-50"].min-h-screen {
+  background: var(--vs-t-canvas);
+}
+
+/* Ruled panels: square-ish app radius, hairline border, flat shadow. */
+.vs-org-dashboard .bg-white.rounded-2xl,
+.vs-org-dashboard [class*="rounded-2xl"][class*="border"],
+.vs-org-dashboard .rounded-2xl.bg-white {
+  border-radius: var(--vs-t-radius) !important;
+  border-color: var(--vs-t-rule-strong) !important;
+  box-shadow: 0 1px 2px var(--vs-t-row-hover) !important;
+}
+
+.vs-org-dashboard .rounded-xl {
+  border-radius: var(--vs-t-radius-sm) !important;
+}
+
+/* Decorative gradients flatten: banners become ruled plates, actions
+   become the one action blue. */
+.vs-org-dashboard [class*="bg-gradient"],
+.vs-org-dashboard .bg-gradient-to-br,
+.vs-org-dashboard .bg-gradient-to-r {
+  background-image: none !important;
+}
+
+.vs-org-dashboard a[class*="bg-gradient"],
+.vs-org-dashboard button[class*="bg-gradient"],
+.vs-org-dashboard [class*="bg-gradient"].text-white,
+.vs-org-dashboard button[data-variant="gradient"],
+.vs-org-dashboard .mantine-Button-root[data-variant="gradient"] {
+  background: var(--vs-t-blue) !important;
+  background-image: none !important;
+  color: var(--vs-t-action-ink) !important;
+}
+
+.vs-org-dashboard a[class*="bg-gradient"]:hover,
+.vs-org-dashboard button[class*="bg-gradient"]:hover,
+.vs-org-dashboard [class*="bg-gradient"].text-white:hover,
+.vs-org-dashboard button[data-variant="gradient"]:hover {
+  background: var(--vs-t-blue-dark) !important;
+}
+
+/* ─── Figures & labels ─────────────────────────────────────────────────── */
+
+/* KPI figures are tabular mono so digits align across the spec strip. */
+.vs-org-dashboard :not(h1):not(h2):not(h3):not(h4):not(h5).text-2xl.font-bold,
+.vs-org-dashboard :not(h1):not(h2):not(h3):not(h4):not(h5).text-xl.font-bold,
+.vs-org-dashboard .vs-org-fig {
+  font-family: var(--vs-t-font-mono) !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.vs-org-dashboard .font-mono {
+  font-family: var(--vs-t-font-mono);
+  color: var(--vs-t-ink-2);
+}
+
+/* Pastel icon chips flatten to quiet neutral tiles; icons go ink.
+   Whole-token matching: *= would eat bg-*-500 data fills (mix bars,
+   gauges) since "bg-blue-50" is a substring of "bg-blue-500". */
+.vs-org-dashboard [class~="bg-blue-50"],
+.vs-org-dashboard [class~="bg-violet-50"],
+.vs-org-dashboard [class~="bg-purple-50"],
+.vs-org-dashboard [class~="bg-emerald-50"],
+.vs-org-dashboard [class~="bg-amber-50"]:not([class*="border-amber"]),
+.vs-org-dashboard [class~="bg-rose-50"],
+.vs-org-dashboard [class~="bg-cyan-50"],
+.vs-org-dashboard [class~="bg-orange-50"],
+.vs-org-dashboard [class~="dark:bg-blue-900/20"],
+.vs-org-dashboard [class~="dark:bg-violet-900/20"],
+.vs-org-dashboard [class~="dark:bg-purple-900/20"],
+.vs-org-dashboard [class~="dark:bg-emerald-900/20"],
+.vs-org-dashboard [class~="dark:bg-rose-900/20"],
+.vs-org-dashboard [class~="dark:bg-cyan-900/20"],
+.vs-org-dashboard [class~="dark:bg-orange-900/20"] {
+  background: var(--vs-t-canvas) !important;
+}
+
+.vs-org-dashboard .text-violet-600,
+.vs-org-dashboard .text-purple-600,
+.vs-org-dashboard .text-indigo-600,
+.vs-org-dashboard .text-indigo-700,
+.vs-org-dashboard a[class*="text-indigo"] {
+  color: var(--vs-t-blue) !important;
+}
+
+.vs-org-dashboard .text-violet-600 svg,
+.vs-org-dashboard .text-purple-600 svg {
+  color: var(--vs-t-ink-2) !important;
+}
+
+.vs-org-dashboard .text-indigo-600:hover,
+.vs-org-dashboard a[class*="text-indigo"]:hover {
+  color: var(--vs-t-blue-dark) !important;
+}
+
+/* Status chips: semantic colour lives in the chip, not a bare dot. */
+.vs-org-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: var(--vs-t-radius-sm);
+  border: 1px solid var(--vs-t-rule);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--vs-t-ink-2);
+  background: var(--vs-t-panel);
+  white-space: nowrap;
+}
+.vs-org-chip--green { color: var(--vs-t-green); border-color: color-mix(in srgb, var(--vs-t-green) 30%, transparent); background: var(--vs-t-green-50); }
+.vs-org-chip--amber { color: var(--vs-t-amber); border-color: color-mix(in srgb, var(--vs-t-amber) 30%, transparent); background: var(--vs-t-amber-50); }
+.vs-org-chip--blue  { color: var(--vs-t-blue-dark); border-color: var(--vs-t-blue-100); background: var(--vs-t-blue-50); }
+.vs-org-chip--red   { color: var(--vs-t-red); border-color: color-mix(in srgb, var(--vs-t-red) 30%, transparent); background: var(--vs-t-red-50); }
+
+.vs-org-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vs-t-muted);
+  letter-spacing: 0;
+}
+
+/* ─── Roster table (signature) ─────────────────────────────────────────── */
+
+.vs-org-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.vs-org-table th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vs-t-muted);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--vs-t-rule-strong);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.vs-org-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--vs-t-rule);
+  vertical-align: middle;
+  color: var(--vs-t-ink);
+}
+.vs-org-table tbody tr:last-child td { border-bottom: 0; }
+.vs-org-table tbody tr { transition: background-color 120ms ease; }
+.vs-org-table tbody tr:hover { background: var(--vs-t-canvas); }
+.vs-org-table .vs-org-fig { font-size: 14px; }
+.vs-org-table td:last-child, .vs-org-table th:last-child { text-align: right; }
+
+/* Pool-share meter: thin rule track, solid blue fill. */
+.vs-org-meter {
+  display: inline-block;
+  width: 96px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--vs-t-rule);
+  vertical-align: middle;
+  overflow: hidden;
+}
+.vs-org-meter > span {
+  display: block;
+  height: 100%;
+  background: var(--vs-t-blue);
+  border-radius: 2px;
+  transition: width 200ms ease;
+}
+
+/* ─── Actions ──────────────────────────────────────────────────────────── */
+
+.vs-org-dashboard a:focus-visible,
+.vs-org-dashboard button:focus-visible,
+.vs-org-dashboard input:focus-visible,
+.vs-org-dashboard select:focus-visible,
+.vs-org-dashboard [role="tab"]:focus-visible {
+  outline: 2px solid var(--vs-t-blue) !important;
+  outline-offset: 2px !important;
+}
+
+/* Mantine light buttons inside the workbench settle to quiet ruled controls. */
+.vs-org-dashboard .mantine-Button-root[data-variant="light"],
+.vs-org-dashboard button[data-variant="light"] {
+  background: var(--vs-t-blue-50) !important;
+  color: var(--vs-t-blue-dark) !important;
+  border: 1px solid var(--vs-t-blue-100) !important;
+  border-radius: var(--vs-t-radius-sm) !important;
+}
+.vs-org-dashboard .mantine-Button-root[data-variant="light"]:hover,
+.vs-org-dashboard button[data-variant="light"]:hover {
+  background: var(--vs-t-blue-100) !important;
+}
+
+/* The off-palette orange/purple actions converge on the one action blue. */
+.vs-org-dashboard button[class~="bg-orange-500"],
+.vs-org-dashboard button[class~="bg-orange-600"],
+.vs-org-dashboard a[class~="bg-orange-500"],
+.vs-org-dashboard a[class~="bg-orange-600"],
+.vs-org-dashboard [class~="bg-purple-600"],
+.vs-org-dashboard [class~="bg-violet-600"],
+.vs-org-dashboard [class~="bg-rose-500"] {
+  background: var(--vs-t-blue) !important;
+  color: var(--vs-t-action-ink) !important;
+}
+.vs-org-dashboard button[class~="bg-orange-500"]:hover,
+.vs-org-dashboard button[class~="bg-orange-600"]:hover,
+.vs-org-dashboard [class~="bg-purple-600"]:hover,
+.vs-org-dashboard [class~="bg-rose-500"]:hover {
+  background: var(--vs-t-blue-dark) !important;
+}
+
+/* Pagination: square numbered buttons, ink current, no pill shadow. */
+.vs-org-dashboard .vs-org-page {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--vs-t-radius-sm);
+  border: 1px solid var(--vs-t-rule);
+  background: var(--vs-t-panel);
+  color: var(--vs-t-ink-2);
+  font-size: 13px;
+  font-family: var(--vs-t-font-mono);
+  transition: border-color 120ms ease, color 120ms ease;
+}
+.vs-org-dashboard .vs-org-page:hover { border-color: var(--vs-t-rule-strong); color: var(--vs-t-ink); }
+.vs-org-dashboard .vs-org-page[aria-current="page"] {
+  background: var(--vs-t-blue);
+  border-color: var(--vs-t-blue);
+  color: var(--vs-t-action-ink);
+}
+
+/* Progress/track bars: single neutral track, one action fill. */
+.vs-org-dashboard [class*="bg-gray-200"][class*="rounded-full"],
+.vs-org-dashboard [class*="bg-gray-100"][class*="rounded-full"] {
+  background: var(--vs-t-rule) !important;
+}
+
+/* ─── Hero location strip: ruled spec row, no banner ───────────────────── */
+
+.vs-org-hero-strip,
+.vs-org-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0;
+  border: 1px solid var(--vs-t-rule-strong);
+  border-left: 3px solid var(--vs-t-blue);
+  border-radius: var(--vs-t-radius);
+  background: var(--vs-t-panel);
+  padding: 0;
+  overflow: hidden;
+}
+
+.vs-org-strip[data-accent="amber"] { border-left-color: var(--vs-t-amber); }
+
+.vs-org-strip__cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 18px;
+  border-right: 1px solid var(--vs-t-rule);
+  min-width: 0;
+}
+.vs-org-strip__cell:last-child { border-right: 0; }
+.vs-org-strip__cell--main { min-width: 180px; }
+.vs-org-strip__cell--grow { flex: 1 1 200px; border-right: 0; }
+
+.vs-org-strip__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vs-t-muted);
+  letter-spacing: 0;
+}
+.vs-org-strip__label svg { color: var(--vs-t-muted); }
+
+.vs-org-strip__value {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--vs-t-ink);
+  min-height: 24px;
+}
+
+.vs-org-strip__sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--vs-t-muted);
+}
+
+.vs-org-strip__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px;
+  margin-left: auto;
+}
+
+/* ─── Panels ───────────────────────────────────────────────────────────── */
+
+.vs-org-panel {
+  border: 1px solid var(--vs-t-rule-strong);
+  border-radius: var(--vs-t-radius);
+  background: var(--vs-t-panel);
+  box-shadow: 0 1px 2px var(--vs-t-row-hover);
+  padding: var(--vs-org-panel-pad);
+}
+.vs-org-panel.p-0 { padding: 0; }
+
+.vs-org-panel__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 0 12px;
+  border-bottom: 1px solid var(--vs-t-rule);
+  margin-bottom: 4px;
+}
+.vs-org-panel__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--vs-t-ink);
+}
+.vs-org-panel__body { padding-top: 12px; }
+
+/* Spec cards inside propagation — ruled sub-panels. */
+.vs-org-spec { box-shadow: none; }
+
+/* Quiet icon button (header refresh, secondary controls). */
+.vs-org-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--vs-t-radius-sm);
+  border: 1px solid var(--vs-t-rule-strong);
+  background: var(--vs-t-panel);
+  color: var(--vs-t-ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+.vs-org-icon-btn:hover { border-color: var(--vs-t-ink-2); color: var(--vs-t-ink); }
+.vs-org-icon-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ─── Tabs ─────────────────────────────────────────────────────────────── */
+
+.vs-org-dashboard .vs-org-tab {
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+.vs-org-dashboard .vs-org-tab:hover { color: var(--vs-t-ink); }
+
+/* ─── Selection & status surfaces ──────────────────────────────────────── */
+
+/* Org selection cards: ruled plates, no per-card gradients. */
+.vs-org-dashboard [class*="rounded-2xl"][class*="hover:shadow"],
+.vs-org-dashboard [class*="shadow-md"][class*="rounded"] {
+  box-shadow: 0 1px 2px var(--vs-t-row-hover) !important;
+}
+
+/* Dark-mode class hooks exist but the platform ships light-only;
+   keep dark variants inert rather than deleting them. */
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-org-dashboard *,
+  .vs-org-dashboard *::before,
+  .vs-org-dashboard *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

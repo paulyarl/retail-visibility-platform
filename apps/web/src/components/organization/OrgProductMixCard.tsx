@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { Package, Boxes, Download, Wrench, Layers, PackageX } from "lucide-react";
 import type { OrgProductMix, ProductMixEntry } from "@/services/OrgCapabilityService";
 
@@ -24,7 +23,7 @@ function getTypeMeta(type: string) {
 export default function OrgProductMixCard({ data, loading }: OrgProductMixCardProps) {
   if (loading) {
     return (
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm animate-pulse">
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm animate-pulse">
         <div className="h-5 w-40 bg-gray-200 dark:bg-gray-800 rounded mb-4" />
         <div className="h-32 bg-gray-100 dark:bg-gray-800/50 rounded-xl" />
       </div>
@@ -33,14 +32,9 @@ export default function OrgProductMixCard({ data, loading }: OrgProductMixCardPr
 
   if (!data || data.totalItems === 0) {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-      >
-        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+      <div>
+        <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
           <div className="flex items-center gap-2 mb-4">
-            <div className="h-3 w-3 rounded-full bg-violet-500" />
             <h3 className="font-semibold text-gray-900 dark:text-white">Product Mix</h3>
           </div>
           <div className="text-center py-8">
@@ -48,35 +42,30 @@ export default function OrgProductMixCard({ data, loading }: OrgProductMixCardPr
             <p className="text-sm text-gray-500 dark:text-gray-400">No products yet</p>
           </div>
         </div>
-      </motion.div>
+      </div>
     );
   }
 
   const { mix, totalItems } = data;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.1 }}
-    >
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+    <div>
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
         <div className="flex items-center gap-2 mb-4">
-          <div className="h-3 w-3 rounded-full bg-violet-500" />
           <h3 className="font-semibold text-gray-900 dark:text-white">Product Mix</h3>
           <span className="text-sm text-gray-400 ml-auto">
-            {totalItems.toLocaleString()} total
+            <span className="vs-org-fig">{totalItems.toLocaleString()}</span> total
           </span>
         </div>
 
         {/* Stacked bar */}
-        <div className="flex h-3 w-full rounded-full overflow-hidden mb-4">
+        <div className="flex h-2.5 w-full rounded-sm overflow-hidden mb-4">
           {mix.map((entry: ProductMixEntry) => {
             const meta = getTypeMeta(entry.productType);
             return (
               <div
                 key={entry.productType}
-                className={`${meta.bgColor} transition-all`}
+                className={meta.bgColor}
                 style={{ width: `${entry.percentage}%` }}
                 title={`${meta.label}: ${entry.count} (${entry.percentage.toFixed(1)}%)`}
               />
@@ -91,7 +80,7 @@ export default function OrgProductMixCard({ data, loading }: OrgProductMixCardPr
             const Icon = meta.icon;
             return (
               <div key={entry.productType} className="flex items-center gap-2">
-                <div className={`p-1.5 rounded-lg bg-gray-50 dark:bg-gray-800`}>
+                <div className="p-1.5 rounded-md border border-gray-200 dark:border-gray-700">
                   <Icon className={`w-3.5 h-3.5 ${meta.color}`} />
                 </div>
                 <div className="min-w-0">
@@ -107,6 +96,6 @@ export default function OrgProductMixCard({ data, loading }: OrgProductMixCardPr
           })}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

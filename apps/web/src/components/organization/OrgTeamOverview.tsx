@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import Link from "next/link";
 import { Users, Mail, ChevronRight, UserPlus, type LucideIcon } from "lucide-react";
 import { Button } from "@mantine/core";
@@ -99,7 +98,7 @@ export default function OrgTeamOverview({ locations, tenantId }: OrgTeamOverview
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
             <div key={i} className="h-16 bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse" />
@@ -114,7 +113,7 @@ export default function OrgTeamOverview({ locations, tenantId }: OrgTeamOverview
       {/* KPI Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         {totalOrgMembers > 0 && (
-          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-4 shadow-sm">
+          <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-4 shadow-sm">
             <div className="flex items-center gap-2 mb-2">
               <Users className="w-4 h-4 text-amber-600" />
               <span className="text-xs text-gray-500 dark:text-gray-400">Org Members</span>
@@ -126,11 +125,11 @@ export default function OrgTeamOverview({ locations, tenantId }: OrgTeamOverview
           { label: "Total Employees", value: totalEmployees, icon: Users, color: "text-blue-600" },
           { label: "Locations with Teams", value: locationsWithTeams, icon: Users, color: "text-emerald-600" },
           { label: "Pending Invitations", value: totalPending, icon: Mail, color: "text-amber-600" },
-          { label: "Total Locations", value: locations.length, icon: Users, color: "text-violet-600" },
+          { label: "Total Locations", value: locations.length, icon: Users, color: "text-gray-500" },
         ].map((kpi) => {
           const Icon = kpi.icon;
           return (
-            <div key={kpi.label} className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-4 shadow-sm">
+            <div key={kpi.label} className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-4 shadow-sm">
               <div className="flex items-center gap-2 mb-2">
                 <Icon className={`w-4 h-4 ${kpi.color}`} />
                 <span className="text-xs text-gray-500 dark:text-gray-400">{kpi.label}</span>
@@ -143,7 +142,7 @@ export default function OrgTeamOverview({ locations, tenantId }: OrgTeamOverview
 
       {/* Org Users Section */}
       {totalOrgMembers > 0 && orgTenantId && (
-        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+        <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold text-gray-900 dark:text-white">Organization Members</h3>
             <Link href={`/t/${orgTenantId}/settings/organization/users`}>
@@ -156,10 +155,10 @@ export default function OrgTeamOverview({ locations, tenantId }: OrgTeamOverview
             {orgUsers.slice(0, 5).map((u: any, i: number) => (
               <div
                 key={u.id || i}
-                className="flex items-center justify-between p-3 bg-amber-50 dark:bg-amber-900/10 rounded-lg"
+                className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-800 rounded-lg"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex-shrink-0 h-8 w-8 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center">
+                  <div className="flex-shrink-0 h-8 w-8 bg-gray-800 dark:bg-gray-700 rounded-full flex items-center justify-center">
                     <span className="text-white text-xs font-semibold">
                       {(u.firstName?.[0] || u.email?.[0] || "?").toUpperCase()}
                     </span>
@@ -199,7 +198,7 @@ export default function OrgTeamOverview({ locations, tenantId }: OrgTeamOverview
       )}
 
       {/* Per-Location Team Table */}
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
         <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Team by Location</h3>
         <div className="space-y-2">
           {teamData.map((td, index) => {
@@ -210,13 +209,7 @@ export default function OrgTeamOverview({ locations, tenantId }: OrgTeamOverview
             });
 
             return (
-              <motion.div
-                key={td.tenantId}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.05 * index }}
-                className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              >
+              <div>
                 <div className="flex-1 min-w-0">
                   <h4 className="font-semibold text-gray-900 dark:text-white">{td.tenantName}</h4>
                   <div className="flex items-center gap-2 mt-1 flex-wrap">
@@ -238,7 +231,7 @@ export default function OrgTeamOverview({ locations, tenantId }: OrgTeamOverview
                     Manage
                   </Button>
                 </Link>
-              </motion.div>
+              </div>
             );
           })}
         </div>
@@ -246,7 +239,7 @@ export default function OrgTeamOverview({ locations, tenantId }: OrgTeamOverview
 
       {/* Pending Invitations */}
       {totalPending > 0 && (
-        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+        <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
           <div className="flex items-center gap-2 mb-4">
             <Mail className="w-5 h-5 text-amber-500" />
             <h3 className="font-semibold text-gray-900 dark:text-white">Pending Invitations</h3>
@@ -259,7 +252,7 @@ export default function OrgTeamOverview({ locations, tenantId }: OrgTeamOverview
                 td.pendingInvitations.map((inv: any, i: number) => (
                   <div
                     key={`${td.tenantId}-${i}`}
-                    className="flex items-center justify-between p-3 bg-amber-50 dark:bg-amber-900/10 rounded-lg"
+                    className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-800 rounded-lg"
                   >
                     <div className="flex items-center gap-3">
                       <div className="p-1.5 bg-amber-100 dark:bg-amber-900/30 rounded-lg">

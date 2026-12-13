@@ -1,0 +1,34 @@
+{
+  "target": "organization dashboard (Group 2, tenant-facing, app scope)",
+  "route": "/settings/organization?organizationId=<id>",
+  "date": "2026-12-13",
+  "page_type": "app screen",
+  "genre": "modern-minimal (inferred, unstamped)",
+  "files": {
+    "page": "apps/web/src/app/(platform)/settings/organization/page.tsx",
+    "root": "apps/web/src/components/organization/OrganizationDashboard.tsx (550 lines, 7 tabs)",
+    "components": "apps/web/src/components/organization/*.tsx (33 files, ~5,600 lines)",
+    "shell": "AppShell > SettingsLayoutRouter > UniversalNavContent (settings sidebar, NOT .vs-tenant-shell)",
+    "stylesheet": "apps/web/src/app/vs-tenant-redesign.css (Group-2 system, imported via globals.css)"
+  },
+  "reference_org": {
+    "env": "staging (visibleshelf.store)",
+    "org": "org-KQJ4OXF3 Acme Chain (chain_starter)",
+    "hero": "tid-042hi7ju African International Market",
+    "siblings": ["tid-8622qs2t Ivoire African Market", "tid-26wxk6rf Local Store"],
+    "note": "same org exists in local db; staging session = prd-session-cookie (PLATFORM_ADMIN yarlmoment) + ?organizationId param"
+  },
+  "agency_dependency": "docs/LocalBiz/AGENCY_ENGAGEMENT_SPEC.md: Partner Portal = org dashboard variant (roster=clients, propagation=bulk ops, branding=white-label, certification tab later). Redesign must yield reusable org-workbench primitives, not chain-only one-offs.",
+  "existing_system": {
+    "theme": "Terrazzo platform-adapted (locked by prior runs)",
+    "tokens": "--vs-t-* in vs-tenant-redesign.css: canvas/panel/ink/ink-2/muted/faint/rule/rule-strong/blue/green/amber/red/action",
+    "hooks": ".vs-tenant-shell (DynamicTenantSidebar), .vs-tenant-dashboard (TenantDashboardV2), .vs-tenant-items (ItemsPageClient)",
+    "token_bugs": ["--vs-t-row-hover self-references (undefined)", "--vs-t-radius used, never defined", "--vs-t-font-mono used, never defined (only --vs-font-mono in vs-home-redesign.css)"]
+  },
+  "before_findings": {
+    "sloplint_static": "42 FAIL / 3 reflex / 40 warns (36 files)",
+    "gates": "67 tracked-caps x15, 10a layout-anim x10, 74 stock swatch x32, 30a emoji icons x4, 2a purple-blue gradient x3, 19 copy-cliches x4 (verbatim: notes only), 48 literal color x2, 27 reduced-motion x2, 26a focus x1, 33 svg-aria x1, 49b tab-wrap x4",
+    "tells": "framer-motion orchestrated staggers in 22/33 files, colored icon tiles (bg-blue-50/violet-50/emerald-50/amber-50 chips), emoji status (KpiGrid, PropagationPanel), yellow gradient hero banner + tracked-caps eyebrow, gradient buttons, purple gradient bot FAB, arrow-glued links, middle-dot meta, decorative colored dots, badge soup in location rows, pill pagination"
+  },
+  "preserved": "every link (24), field (1), handler (79), heading, figure — copy verbatim per PLATFORM_REDESIGN_SPEC; no copy edits, no route/handler/test-hook changes"
+}

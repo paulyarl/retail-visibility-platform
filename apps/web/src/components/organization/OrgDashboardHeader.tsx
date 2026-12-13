@@ -31,8 +31,8 @@ export default function OrgDashboardHeader({
             >
               <ChevronLeft className="w-5 h-5 text-gray-500" />
             </Link>
-            <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center">
-              <Building2 className="w-5 h-5 text-white" />
+            <div className="w-9 h-9 rounded-lg border border-gray-300 dark:border-gray-700 flex items-center justify-center">
+              <Building2 className="w-5 h-5 text-gray-600 dark:text-gray-300" />
             </div>
             <div>
               <h1 className="text-lg font-bold text-gray-900 dark:text-white">
@@ -53,7 +53,7 @@ export default function OrgDashboardHeader({
             <button
               onClick={onRefresh}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 dark:bg-blue-900/20 dark:text-blue-400 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors disabled:opacity-50"
+              className="vs-org-icon-btn"
             >
               <RefreshCw className={`w-3 h-3 ${refreshing ? "animate-spin" : ""}`} />
               Refresh

@@ -77,7 +77,7 @@ export default function OrgGrowthTipCard({
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Icon className="w-5 h-5 text-neutral-700" />
-          <span className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+          <span className="text-xs font-semibold text-neutral-500">
             {categoryLabel}
           </span>
         </div>
@@ -87,7 +87,7 @@ export default function OrgGrowthTipCard({
               <button
                 key={i}
                 onClick={() => setCurrentIndex(i)}
-                className={`w-1.5 h-1.5 rounded-full transition-all ${
+                className={`w-1.5 h-1.5 rounded-full transition-colors ${
                   i === currentIndex % tips.length
                     ? "bg-neutral-900 w-4"
                     : "bg-neutral-300 hover:bg-neutral-400"

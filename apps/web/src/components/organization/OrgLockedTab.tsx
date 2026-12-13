@@ -2,7 +2,6 @@
 
 import { Lock, ArrowUpCircle, ShoppingBag } from "lucide-react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 
 interface OrgLockedTabProps {
   tabLabel: string;
@@ -22,13 +21,8 @@ export default function OrgLockedTab({
   featureKey,
 }: OrgLockedTabProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      className="flex flex-col items-center justify-center py-16 px-4"
-    >
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-8 max-w-md w-full text-center">
+    <div>
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm p-8 max-w-md w-full text-center">
         <div className="w-16 h-16 rounded-full bg-amber-50 dark:bg-amber-950/30 flex items-center justify-center mx-auto mb-4">
           <Lock className="w-8 h-8 text-amber-500" />
         </div>
@@ -39,7 +33,7 @@ export default function OrgLockedTab({
           {featureDescription || `The ${tabLabel} tab is not available on your current plan.`}
         </p>
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-          Upgrade to <span className="font-medium text-gray-700 dark:text-gray-300">{tierName}</span> to unlock this feature.
+          Upgrade to <span className="font-medium text-gray-700 dark:text-gray-300">{tierName}</span> to use this feature.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link
@@ -61,6 +55,6 @@ export default function OrgLockedTab({
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

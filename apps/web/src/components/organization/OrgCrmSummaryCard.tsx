@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
 import Link from "next/link";
 import { Ticket, AlertCircle, Inbox, ArrowRight } from "lucide-react";
 import { crmAdminService } from "@/services/crm/CrmAdminService";
@@ -42,12 +41,8 @@ export default function OrgCrmSummaryCard({
   const stats = data || { total: 0, open: 0, urgent: 0 };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.2 }}
-    >
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+    <div>
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-rose-50 dark:bg-rose-900/20 rounded-xl">
@@ -104,6 +99,6 @@ export default function OrgCrmSummaryCard({
           </div>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

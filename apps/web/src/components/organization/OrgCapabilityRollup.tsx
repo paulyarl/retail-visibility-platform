@@ -16,7 +16,7 @@ export default function OrgCapabilityRollup({ data, loading }: OrgCapabilityRoll
 
   if (loading || !data) {
     return (
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-6">
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm p-6">
         <div className="h-8 w-48 animate-pulse bg-gray-100 dark:bg-gray-800 rounded mb-4" />
         <div className="space-y-2">
           {Array.from({ length: 7 }).map((_, i) => (
@@ -29,7 +29,7 @@ export default function OrgCapabilityRollup({ data, loading }: OrgCapabilityRoll
 
   if (data.totalLocations === 0) {
     return (
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-6 text-center">
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm p-6 text-center">
         <Building2 className="w-8 h-8 text-gray-300 dark:text-gray-700 mx-auto mb-2" />
         <p className="text-sm text-gray-500 dark:text-gray-400">No locations in this organization.</p>
       </div>
@@ -39,7 +39,7 @@ export default function OrgCapabilityRollup({ data, loading }: OrgCapabilityRoll
   const selectedLoc = data.locations.find((l) => l.tenantId === selectedLocation);
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
+    <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
       {/* Header */}
       <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-800">
         <h3 className="font-semibold text-gray-900 dark:text-white text-base">
@@ -75,7 +75,7 @@ export default function OrgCapabilityRollup({ data, loading }: OrgCapabilityRoll
                 <div className="hidden sm:flex items-center gap-2 w-32">
                   <div className="flex-1 h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all ${
+                      className={`h-full rounded-full transition-colors ${
                         allEnabled
                           ? "bg-emerald-500"
                           : noneEnabled
@@ -102,13 +102,7 @@ export default function OrgCapabilityRollup({ data, loading }: OrgCapabilityRoll
 
               <AnimatePresence>
                 {isExpanded && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="overflow-hidden"
-                  >
+                  <div>
                     <div className="px-6 pb-3 pt-1 bg-gray-50/50 dark:bg-gray-800/20">
                       {/* Per-location breakdown */}
                       <div className="space-y-1">
@@ -139,7 +133,7 @@ export default function OrgCapabilityRollup({ data, loading }: OrgCapabilityRoll
                         })}
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
               </AnimatePresence>
             </div>
@@ -150,16 +144,10 @@ export default function OrgCapabilityRollup({ data, loading }: OrgCapabilityRoll
       {/* Selected location detail */}
       <AnimatePresence>
         {selectedLoc && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden border-t border-gray-100 dark:border-gray-800"
-          >
+          <div>
             <div className="px-6 py-4 bg-blue-50/50 dark:bg-blue-950/10">
-              <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-2">
-                {selectedLoc.tenantName} — All Capabilities
+              <h4 className="text-xs font-semibold text-gray-400 dark:text-gray-500 mb-2">
+                All capabilities ({selectedLoc.tenantName})
               </h4>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {data.domains.map((domain) => {
@@ -186,7 +174,7 @@ export default function OrgCapabilityRollup({ data, loading }: OrgCapabilityRoll
                 })}
               </div>
             </div>
-          </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </div>

@@ -2,7 +2,6 @@
 
 import { Shield, Crown, Check, Lock, Sparkles, Zap, LayoutDashboard, MapPin, Users, ShoppingCart, CreditCard, ArrowUpCircle, BadgeCheck } from "lucide-react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import type { OrgCapabilitiesState, OrgTabKey, OrgPanelKey, OrgPropagationType } from "@/services/OrgCapabilityService";
 
 interface OrgPlanSummaryPanelProps {
@@ -66,7 +65,7 @@ interface SummaryItem {
 export default function OrgPlanSummaryPanel({ orgCaps, loading, tierName, readOnly }: OrgPlanSummaryPanelProps) {
   if (loading || !orgCaps) {
     return (
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-6">
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm p-6">
         <div className="h-32 animate-pulse bg-gray-100 dark:bg-gray-800 rounded-lg" />
       </div>
     );
@@ -114,21 +113,17 @@ export default function OrgPlanSummaryPanel({ orgCaps, loading, tierName, readOn
   const totalCount = tabItems.length + panelItems.length + propagationItems.length;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-    >
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
+    <div>
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
         {/* Header */}
-        <div className={`px-6 py-5 border-b ${isLocked ? 'bg-gradient-to-br from-red-50 to-red-100 dark:from-red-950/20 dark:to-red-950/20 border-red-200 dark:border-red-900/30' : 'bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-800 border-gray-100 dark:border-gray-800'}`}>
+        <div className={`px-6 py-5 border-b ${isLocked ? 'bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-900/30' : 'border-gray-200 dark:border-gray-800'}`}>
           <div className="flex items-start gap-3">
             <div className="flex-shrink-0 mt-0.5">
-              <div className={`h-10 w-10 rounded-full flex items-center justify-center ${isLocked ? 'bg-gradient-to-br from-red-400 to-red-600' : 'bg-gradient-to-br from-blue-500 to-indigo-600'}`}>
+              <div className={`h-10 w-10 rounded-md flex items-center justify-center ${isLocked ? 'border border-red-300 dark:border-red-800' : 'border border-gray-200 dark:border-gray-700'}`}>
                 {isLocked ? (
-                  <Lock className="h-5 w-5 text-white" />
+                  <Lock className="h-5 w-5 text-red-500" />
                 ) : (
-                  <Crown className="h-5 w-5 text-white" />
+                  <Crown className="h-5 w-5 text-gray-600 dark:text-gray-300" />
                 )}
               </div>
             </div>
@@ -172,8 +167,8 @@ export default function OrgPlanSummaryPanel({ orgCaps, loading, tierName, readOn
           <div className="p-6 space-y-4">
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5">
-                <div className="h-10 w-10 rounded-full bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center">
-                  <Lock className="h-5 w-5 text-white" />
+                <div className="h-10 w-10 rounded-md border border-red-300 dark:border-red-800 flex items-center justify-center">
+                  <Lock className="h-5 w-5 text-red-500" />
                 </div>
               </div>
               <div className="min-w-0 flex-1">
@@ -227,14 +222,14 @@ export default function OrgPlanSummaryPanel({ orgCaps, loading, tierName, readOn
           </div>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
 function Section({ title, items }: { title: string; items: SummaryItem[] }) {
   return (
     <div>
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-2">
+      <h4 className="text-xs font-semibold text-gray-400 dark:text-gray-500 mb-2">
         {title}
       </h4>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -246,10 +241,10 @@ function Section({ title, items }: { title: string; items: SummaryItem[] }) {
               key={item.key}
               className={`flex items-center gap-2 rounded-lg p-2.5 border text-sm ${
                 item.status === "purchased"
-                  ? "bg-amber-50 dark:bg-amber-950/20 border-amber-100 dark:border-amber-900/30"
+                  ? "border-amber-200 dark:border-amber-900/40"
                   : isEnabled
-                    ? "bg-emerald-50 dark:bg-emerald-950/20 border-emerald-100 dark:border-emerald-900/30"
-                    : "bg-gray-50 dark:bg-gray-800/50 border-gray-100 dark:border-gray-800"
+                    ? "border-gray-200 dark:border-gray-800"
+                    : "border-gray-200 dark:border-gray-800"
               }`}
             >
               {Icon && (

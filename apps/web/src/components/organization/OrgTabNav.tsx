@@ -18,7 +18,7 @@ export default function OrgTabNav({
 }: OrgTabNavProps) {
   return (
     <div className="mb-6 overflow-x-auto">
-      <div className="flex items-center gap-1 min-w-max border-b border-gray-100 dark:border-gray-800">
+      <div role="tablist" className="vs-org-tablist flex items-center gap-1 min-w-max border-b border-gray-200 dark:border-gray-800">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.key;
           const isLocked = lockedTabs.includes(tab.key);
@@ -40,6 +40,8 @@ export default function OrgTabNav({
           return (
             <button
               key={tab.key}
+              role="tab"
+              aria-selected={isActive}
               onClick={() => onTabChange(tab.key)}
               className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                 isActive

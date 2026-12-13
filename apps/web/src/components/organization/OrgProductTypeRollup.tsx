@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { Package, Download, Layers, Wrench, AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 import type { OrgProductTypeRollup as OrgProductTypeRollupData, ProductTypeLocationState } from "@/services/OrgCapabilityService";
 
@@ -39,7 +38,7 @@ function TypeBadge({ type, label }: { type: string; label?: string }) {
 export default function OrgProductTypeRollup({ data, loading }: OrgProductTypeRollupProps) {
   if (loading) {
     return (
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm animate-pulse">
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm animate-pulse">
         <div className="h-5 w-48 bg-gray-200 dark:bg-gray-800 rounded mb-4" />
         <div className="space-y-2">
           <div className="h-12 bg-gray-100 dark:bg-gray-800/50 rounded-xl" />
@@ -57,14 +56,9 @@ export default function OrgProductTypeRollup({ data, loading }: OrgProductTypeRo
   const { locations, summary } = data;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.15 }}
-    >
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+    <div>
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
         <div className="flex items-center gap-2 mb-4">
-          <div className="h-3 w-3 rounded-full bg-violet-500" />
           <h3 className="font-semibold text-gray-900 dark:text-white">Product Type Alignment</h3>
           <span className="text-sm text-gray-400 ml-auto">
             {summary.enabledCount}/{data.totalLocations} enabled
@@ -132,6 +126,6 @@ export default function OrgProductTypeRollup({ data, loading }: OrgProductTypeRo
           ))}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

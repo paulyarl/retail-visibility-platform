@@ -6,7 +6,7 @@ export default function OrgDashboardSkeleton() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Header Skeleton */}
         <div className="mb-6">
-          <div className="h-12 w-full bg-gray-100 dark:bg-gray-800 rounded-2xl animate-pulse" />
+          <div className="h-12 w-full bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse" />
         </div>
 
         {/* Tab Nav Skeleton */}
@@ -17,24 +17,24 @@ export default function OrgDashboardSkeleton() {
         </div>
 
         {/* Hero Banner Skeleton */}
-        <div className="mb-6 h-24 w-full bg-gray-100 dark:bg-gray-800 rounded-2xl animate-pulse" />
+        <div className="mb-6 h-24 w-full bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse" />
 
         {/* KPI Grid Skeleton */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 bg-gray-100 dark:bg-gray-800 rounded-2xl animate-pulse" />
+            <div key={i} className="h-28 bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse" />
           ))}
         </div>
 
         {/* Content Grid Skeleton */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-4">
-            <div className="h-48 bg-gray-100 dark:bg-gray-800 rounded-2xl animate-pulse" />
-            <div className="h-32 bg-gray-100 dark:bg-gray-800 rounded-2xl animate-pulse" />
+            <div className="h-48 bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse" />
+            <div className="h-32 bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse" />
           </div>
           <div className="space-y-4">
-            <div className="h-64 bg-gray-100 dark:bg-gray-800 rounded-2xl animate-pulse" />
-            <div className="h-32 bg-gray-100 dark:bg-gray-800 rounded-2xl animate-pulse" />
+            <div className="h-64 bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse" />
+            <div className="h-32 bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse" />
           </div>
         </div>
       </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { motion } from "framer-motion";
 import { Users, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { tenantInfoService } from "@/services/TenantInfoService";
@@ -94,14 +93,14 @@ export default function OrgEmployeeDistribution({ locations }: OrgEmployeeDistri
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
         <div className="h-48 bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse" />
       </div>
     );
   }
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+    <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
       <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Role Distribution</h3>
 
       {/* Bar Chart */}
@@ -116,12 +115,7 @@ export default function OrgEmployeeDistribution({ locations }: OrgEmployeeDistri
                 <span className="text-sm text-gray-400">{count}</span>
               </div>
               <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-2">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${pct}%` }}
-                  transition={{ duration: 0.5 }}
-                  className={`h-2 rounded-full ${colors.bar}`}
-                />
+                <div className={`h-2 rounded-full ${colors.bar}`} style={{ width: `${pct}%` }} />
               </div>
             </div>
           );
@@ -130,7 +124,7 @@ export default function OrgEmployeeDistribution({ locations }: OrgEmployeeDistri
 
       {/* Unique Employees List */}
       <div className="border-t border-gray-100 dark:border-gray-800 pt-4">
-        <h4 className="text-xs font-semibold text-gray-400 dark:text-gray-600 uppercase tracking-wide mb-3">
+        <h4 className="text-xs font-semibold text-gray-400 dark:text-gray-600 mb-3">
           Unique Employees ({uniqueEmployees.length})
         </h4>
         <div className="space-y-2 max-h-64 overflow-y-auto">

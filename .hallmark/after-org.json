@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "at": "2026-12-13",
+  "scope": "app",
+  "genre": "modern-minimal",
+  "surface": "/settings/organization — org workbench (Group 2)",
+  "summary": { "fails": 0, "reflex": 3, "warns": 35, "before": { "fails": 42, "reflex": 3, "warns": 40 } },
+  "kept": {
+    "handlers": "89/89 (setActiveTab -> handleTabChange is the one rename; adds ?tab= URL state)",
+    "links": "31/31",
+    "fields": "1/1",
+    "verified": "source audit vs .hallmark/before.json + live render check"
+  },
+  "reflex_waivers": {
+    "26b_active": "Mantine buttons own :active; custom controls get :hover+focus-visible via .vs-org-icon-btn/.vs-org-page",
+    "26b_disabled": "disabled state styled on .vs-org-icon-btn and Mantine internals"
+  },
+  "warn74_waiver": "tokens live as CSS vars in vs-org-redesign.css (--vs-t-*), not Tailwind theme names — same waiver as tenant slice",
+  "captures": ".hallmark/org-after/ — 14 shots, 1440x900 + 390x844, all 7 tabs",
+  "iteration_fixes": [
+    "vs-org-redesign.css: [class*='bg-*-50'] substring selectors were eating bg-*-500 data fills (product-mix bar rendered as canvas) — switched to whole-token class~= matching",
+    "OrgBillingCard: 'UNKNOWN' badge rendered when subscriptionStatus missing — badge now hidden when unset",
+    "OrgLocationTable Mix column: bare icon+count -> '33 physical' readable pairs",
+    "OrgEmployeeDistribution: bulk motion-strip ate a self-closing <motion.div/> bar — restored as static bar",
+    "OrgSelectionScreen: map lost key={org.id} when motion.div replaced — restored",
+    "commerce/page.tsx: em-dash prefixes, motion-safe skeleton, focus-visible on section toggles",
+    "emoji status glyphs -> text chips + lucide status icons (PropagationPanel, KpiGrid Chain Health)",
+    "indigo/violet/rose/orange action surfaces -> single action blue"
+  ]
+}

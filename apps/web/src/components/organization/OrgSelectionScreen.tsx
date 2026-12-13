@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Link from "next/link";
 import { Building2, ChevronRight } from "lucide-react";
 import { Button } from "@mantine/core";
@@ -43,15 +42,10 @@ export default function OrgSelectionScreen({
             </p>
             {availableOrganizations.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {availableOrganizations.map((org, index) => (
-                  <motion.div
-                    key={org.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.05 * index }}
-                  >
+                {availableOrganizations.map((org) => (
+                  <div key={org.id}>
                     <Link href={`/settings/organization?organizationId=${org.id}`}>
-                      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm hover:shadow-md transition-shadow cursor-pointer group">
+                      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm hover:shadow-md transition-shadow cursor-pointer group">
                         <div className="flex items-start justify-between mb-3">
                           <div className="p-2.5 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
                             <Building2 className="w-5 h-5 text-blue-600" />
@@ -77,11 +71,11 @@ export default function OrgSelectionScreen({
                         </div>
                       </div>
                     </Link>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             ) : (
-              <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-12 text-center shadow-sm">
+              <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-12 text-center shadow-sm">
                 <p className="text-gray-500 dark:text-gray-500">
                   No organizations found in the system.
                 </p>
@@ -89,7 +83,7 @@ export default function OrgSelectionScreen({
             )}
           </div>
         ) : (
-          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-8 max-w-md mx-auto text-center">
+          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-8 max-w-md mx-auto text-center">
             <h3 className="text-lg font-semibold text-amber-900 dark:text-amber-200 mb-2">
               Access Your Organization via Tenant Dashboard
             </h3>
@@ -103,7 +97,7 @@ export default function OrgSelectionScreen({
               </code>
             </p>
             <Link href="/settings">
-              <Button variant="gradient" style={{ color: "white" }} className="mt-4">
+              <Button variant="filled" className="mt-4">
                 Return to Settings
               </Button>
             </Link>

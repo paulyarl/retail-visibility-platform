@@ -37,12 +37,12 @@ export default function OrgCategorySyncModal({
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-gray-900 rounded-2xl max-w-md w-full p-6 shadow-xl"
+        className="bg-white dark:bg-gray-900 rounded-lg max-w-md w-full p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 mb-4">
-          <div className="p-2 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg">
-            <Globe className="w-5 h-5 text-indigo-600" />
+          <div className="p-2 bg-gray-50 dark:bg-gray-800 rounded-lg">
+            <Globe className="w-5 h-5 text-gray-600 dark:text-gray-300" />
           </div>
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
             Sync Categories to GBP
@@ -105,7 +105,7 @@ export default function OrgCategorySyncModal({
                 disabled={readOnly}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
               >
-                <option value="">Choose a location...</option>
+                <option value="">Choose a location…</option>
                 {locations.map((location) => (
                   <option key={location.tenantId} value={location.tenantId}>
                     {location.tenantName} ({location.skuCount} SKUs)
@@ -135,13 +135,12 @@ export default function OrgCategorySyncModal({
             Cancel
           </Button>
           <Button
-            variant="gradient"
-            style={{ color: "white" }}
+            variant="filled"
             className="flex-1"
             onClick={onSync}
             disabled={readOnly || (scope === "single" && !selectedTenantId) || syncing}
           >
-            {syncing ? "Syncing..." : "Sync Now"}
+            {syncing ? "Syncing…" : "Sync Now"}
           </Button>
         </div>
       </div>

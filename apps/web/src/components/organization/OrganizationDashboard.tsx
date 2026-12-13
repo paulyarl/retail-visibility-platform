@@ -74,13 +74,24 @@ export default function OrganizationDashboard({ tenantId }: OrganizationDashboar
   const [activeTab, setActiveTab] = useState("overview");
   const [urlOrgId, setUrlOrgId] = useState<string | null>(null);
 
-  // Parse URL param on client
+  // Parse URL params on client (org id + tab state live in the URL)
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       setUrlOrgId(params.get("organizationId"));
+      const tab = params.get("tab");
+      if (tab && TABS.some((t) => t.key === tab)) setActiveTab(tab);
     }
   }, []);
+
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab);
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      params.set("tab", tab);
+      router.replace(`${window.location.pathname}?${params.toString()}`, { scroll: false });
+    }
+  };
 
   const {
     organizationId, orgData, billingCounters,
@@ -269,10 +280,10 @@ export default function OrganizationDashboard({ tenantId }: OrganizationDashboar
   if (error || !orgData) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center px-4">
-        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-8 max-w-md w-full shadow-sm text-center">
+        <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-8 max-w-md w-full shadow-sm text-center">
           <AlertCircle className="w-8 h-8 text-rose-500 mx-auto mb-3" />
           <p className="text-rose-600 dark:text-rose-400">{error || "No organization data available"}</p>
-          <Button variant="light" className="mt-4" onClick={() => router.push("/settings")}>
+          <Button variant="light" className="mt-4 focus-visible:outline-2 focus-visible:outline-blue-600" onClick={() => router.push("/settings")}>
             Return to Settings
           </Button>
         </div>
@@ -284,7 +295,7 @@ export default function OrganizationDashboard({ tenantId }: OrganizationDashboar
   const tier = billingCounters?.subscriptionTier || orgData.subscriptionTier;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+    <div className="vs-org-dashboard min-h-screen bg-gray-50 dark:bg-gray-950">
       <OrgDashboardHeader
         orgName={orgName}
         organizationId={organizationId}
@@ -293,7 +304,7 @@ export default function OrganizationDashboard({ tenantId }: OrganizationDashboar
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <OrgTabNav activeTab={activeTab} onTabChange={setActiveTab} tabs={visibleTabs.length > 0 ? visibleTabs : TABS} />
+        <OrgTabNav activeTab={activeTab} onTabChange={handleTabChange} tabs={visibleTabs.length > 0 ? visibleTabs : TABS} />
 
         {/* Locked tab placeholder */}
         {isTabLocked(activeTab as OrgTabKey) && (
@@ -314,7 +325,7 @@ export default function OrganizationDashboard({ tenantId }: OrganizationDashboar
               heroLocation={heroLocation}
               onSyncFromHero={() => setShowConfirmSync(true)}
               syncing={syncing}
-              onTabChange={setActiveTab}
+              onTabChange={handleTabChange}
               readOnly={readOnly}
             />
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -354,7 +365,7 @@ export default function OrganizationDashboard({ tenantId }: OrganizationDashboar
                   <OrgRecommendationsCard
                     orgData={orgData}
                     heroLocation={heroLocation}
-                    onNavigate={setActiveTab}
+                    onNavigate={handleTabChange}
                     productTypeRollup={productTypeRollupData}
                     productMix={productMixData}
                   />
@@ -367,7 +378,7 @@ export default function OrganizationDashboard({ tenantId }: OrganizationDashboar
                   <OrgTaskChecklist
                     orgData={orgData}
                     heroLocation={heroLocation}
-                    onNavigate={setActiveTab}
+                    onNavigate={handleTabChange}
                   />
                 )}
                 <OrgGrowthTipCard tipContext={orgTipContext} />
@@ -379,7 +390,7 @@ export default function OrganizationDashboard({ tenantId }: OrganizationDashboar
                     organizationId={organizationId}
                     heroLocation={heroLocation}
                     isPlatformAdmin={isPlatformAdmin}
-                    onNavigate={setActiveTab}
+                    onNavigate={handleTabChange}
                   />
                 )}
                 <OrgCommerceCard organizationId={organizationId} readOnly={readOnly} />
@@ -453,7 +464,7 @@ export default function OrganizationDashboard({ tenantId }: OrganizationDashboar
               <OrgRecommendationsCard
                 orgData={orgData}
                 heroLocation={heroLocation}
-                onNavigate={setActiveTab}
+                onNavigate={handleTabChange}
                 productTypeRollup={productTypeRollupData}
                 productMix={productMixData}
               />
@@ -530,7 +541,7 @@ export default function OrganizationDashboard({ tenantId }: OrganizationDashboar
           <Button variant="light" onClick={() => setShowConfirmSync(false)}>
             Cancel
           </Button>
-          <Button variant="gradient" style={{ color: "white" }} onClick={handleSyncFromHero}>
+          <Button variant="filled" onClick={handleSyncFromHero}>
             Sync Now
           </Button>
         </div>

@@ -32,11 +32,10 @@ export default function OrgHeroLocationModal({
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-gray-900 rounded-2xl max-w-lg w-full p-6 shadow-xl"
+        className="bg-white dark:bg-gray-900 rounded-lg max-w-lg w-full p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 mb-4">
-          <div className="h-3 w-3 rounded-full bg-amber-500" />
           <div className="flex-1">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
               Select Hero Location
@@ -55,7 +54,7 @@ export default function OrgHeroLocationModal({
                 key={location.tenantId}
                 onClick={() => onSelect(location.tenantId)}
                 disabled={settingHero || readOnly}
-                className={`w-full p-4 text-left rounded-xl border-2 transition-all disabled:opacity-50 ${
+                className={`w-full p-4 text-left rounded-xl border-2 transition-colors disabled:opacity-50 ${
                   isCurrent
                     ? "border-amber-400 bg-amber-50 dark:bg-amber-900/20"
                     : "border-gray-200 dark:border-gray-700 hover:border-blue-300 hover:bg-gray-50 dark:hover:bg-gray-800"

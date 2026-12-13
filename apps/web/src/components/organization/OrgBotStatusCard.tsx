@@ -1,7 +1,6 @@
 "use client";
 
 import { MessageSquare, Bot, FileQuestion, Package, Link2 } from "lucide-react";
-import { motion } from "framer-motion";
 import Link from "next/link";
 import type { OrgBotStatus } from "@/services/OrgCapabilityService";
 
@@ -13,7 +12,7 @@ interface OrgBotStatusCardProps {
 export default function OrgBotStatusCard({ data, loading }: OrgBotStatusCardProps) {
   if (loading || !data) {
     return (
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-5">
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm p-5">
         <div className="h-6 w-32 animate-pulse bg-gray-100 dark:bg-gray-800 rounded mb-3" />
         <div className="h-24 animate-pulse bg-gray-100 dark:bg-gray-800 rounded" />
       </div>
@@ -22,7 +21,7 @@ export default function OrgBotStatusCard({ data, loading }: OrgBotStatusCardProp
 
   if (data.totalLocations === 0) {
     return (
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-5 text-center">
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm p-5 text-center">
         <Bot className="w-7 h-7 text-gray-300 dark:text-gray-700 mx-auto mb-2" />
         <p className="text-sm text-gray-500 dark:text-gray-400">No locations in this organization.</p>
       </div>
@@ -33,12 +32,8 @@ export default function OrgBotStatusCard({ data, loading }: OrgBotStatusCardProp
   const noneActive = data.totalActive === 0;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
-    >
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
+    <div>
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
         {/* Header */}
         <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800">
           <div className="flex items-center gap-2">
@@ -113,6 +108,6 @@ export default function OrgBotStatusCard({ data, loading }: OrgBotStatusCardProp
           ))}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

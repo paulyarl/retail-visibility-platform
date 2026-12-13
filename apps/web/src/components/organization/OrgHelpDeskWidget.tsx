@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
 import Link from "next/link";
 import {
   Ticket, AlertCircle, Inbox, ArrowRight, Lock, Plus, MessageSquare,
@@ -109,12 +108,8 @@ export default function OrgHelpDeskWidget({
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.25 }}
-    >
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+    <div>
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
@@ -165,7 +160,7 @@ export default function OrgHelpDeskWidget({
           </div>
         ) : stats.recentOpen.length > 0 ? (
           <div className="space-y-2 mb-4">
-            <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Recent Open Tickets</p>
+            <p className="text-xs font-medium text-gray-500 ">Recent Open Tickets</p>
             {stats.recentOpen.map((t) => (
               <Link
                 key={t.id}
@@ -199,7 +194,7 @@ export default function OrgHelpDeskWidget({
         {/* Open by Location */}
         {stats.byLocation.some((l) => l.openCount > 0) && (
           <div className="space-y-1.5 mb-4">
-            <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Open by Location</p>
+            <p className="text-xs font-medium text-gray-500 ">Open by Location</p>
             {stats.byLocation
               .filter((l) => l.openCount > 0)
               .map((l) => (
@@ -219,7 +214,7 @@ export default function OrgHelpDeskWidget({
         {canCreateTicket && (
           <button
             onClick={() => setShowNewTicket(true)}
-            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-white bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 shadow-sm transition-all"
+            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors"
           >
             <Plus className="w-4 h-4" />
             New Support Ticket
@@ -266,7 +261,7 @@ export default function OrgHelpDeskWidget({
                   <button
                     onClick={handleCreateTicket}
                     disabled={!newTitle.trim() || submitting}
-                    className="px-3 py-1.5 rounded-lg bg-rose-500 text-white text-sm font-medium hover:bg-rose-600 disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
                   >
                     {submitting ? "Creating..." : "Submit"}
                   </button>
@@ -276,6 +271,6 @@ export default function OrgHelpDeskWidget({
           </div>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

@@ -70,12 +70,12 @@ export default function OrgQuickLinks({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+    <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
       <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Quick Links</h3>
       <div className="space-y-5">
         {sections.map((section) => (
           <div key={section.title}>
-            <h4 className="text-xs font-semibold text-gray-400 dark:text-gray-600 uppercase tracking-wide mb-2">
+            <h4 className="text-xs font-semibold text-gray-400 dark:text-gray-600 mb-2">
               {section.title}
             </h4>
             <div className="space-y-1">
@@ -99,7 +99,7 @@ export default function OrgQuickLinks({
                         {link.subLabel}
                       </div>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all" />
+                    <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-colors" />
                   </Link>
                 );
               })}

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
 import Link from "next/link";
 import {
   Bot, MessageSquare, Send, Sparkles, X, Loader2, Link2,
@@ -127,24 +126,24 @@ export default function OrgBotPreviewCard({
   // Loading state
   if (loading || !data) {
     return (
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-5">
+      <div>
+        <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm p-5">
           <div className="h-6 w-32 animate-pulse bg-gray-100 dark:bg-gray-800 rounded mb-3" />
           <div className="h-24 animate-pulse bg-gray-100 dark:bg-gray-800 rounded" />
         </div>
-      </motion.div>
+      </div>
     );
   }
 
   // No locations
   if (data.totalLocations === 0) {
     return (
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-5 text-center">
+      <div>
+        <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm p-5 text-center">
           <Bot className="w-7 h-7 text-gray-300 dark:text-gray-700 mx-auto mb-2" />
           <p className="text-sm text-gray-500 dark:text-gray-500">No locations in this organization.</p>
         </div>
-      </motion.div>
+      </div>
     );
   }
 
@@ -152,12 +151,8 @@ export default function OrgBotPreviewCard({
   const noneActive = data.totalActive === 0;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.3 }}
-    >
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
+    <div>
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
         {/* Header */}
         <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800">
           <div className="flex items-center gap-2">
@@ -228,7 +223,7 @@ export default function OrgBotPreviewCard({
             {!isOpen ? (
               <button
                 onClick={toggleChat}
-                className="w-full flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors"
+                className="w-full flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
               >
                 <Sparkles className="w-4 h-4" />
                 Test {orgName ? `${orgName} Assistant` : "Org Assistant"}
@@ -237,8 +232,8 @@ export default function OrgBotPreviewCard({
               <div className="p-4">
                 {/* Chat header */}
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900/30">
-                    <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
+                    <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                   </div>
                   <span className="text-sm font-semibold text-gray-900 dark:text-white">
                     {orgName ? `${orgName} Assistant` : "Organization Assistant"}
@@ -261,16 +256,11 @@ export default function OrgBotPreviewCard({
                       <div
                         className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${
                           msg.role === "user"
-                            ? "rounded-br-sm"
+                            ? "bg-blue-600/10 border border-blue-600/25 text-blue-700 dark:text-blue-300 rounded-br-sm"
                             : msg.responseType === "fallback"
                               ? "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-500 rounded-bl-sm"
                               : "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-bl-sm"
                         }`}
-                        style={
-                          msg.role === "user"
-                            ? { background: "#4F46E51A", border: "1px solid #4F46E540", color: "#4F46E5" }
-                            : undefined
-                        }
                       >
                         {msg.content}
                         {msg.skillCard && <SkillCardRenderer card={msg.skillCard} />}
@@ -289,7 +279,7 @@ export default function OrgBotPreviewCard({
                       <span className="text-xs text-red-500">{error}</span>
                       <button
                         onClick={() => sendMessage(messages[messages.length - 2]?.content || "")}
-                        className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline"
+                        className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
                       >
                         Retry
                       </button>
@@ -304,7 +294,7 @@ export default function OrgBotPreviewCard({
                       <button
                         key={prompt}
                         onClick={() => sendMessage(prompt)}
-                        className="rounded-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-1 text-xs text-gray-600 dark:text-gray-500 hover:border-indigo-300 dark:hover:border-indigo-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                        className="rounded-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-1 text-xs text-gray-600 dark:text-gray-500 hover:border-blue-300 dark:hover:border-blue-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                       >
                         {prompt}
                       </button>
@@ -319,16 +309,16 @@ export default function OrgBotPreviewCard({
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={handleKeyDown}
-                    placeholder="Ask about your locations..."
+                    placeholder="Ask about your locations…"
                     rows={1}
-                    className="flex-1 resize-none rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:border-indigo-400 focus:outline-none focus:ring-1 focus:ring-indigo-400"
+                    className="flex-1 resize-none rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400"
                     style={{ maxHeight: "100px" }}
                     disabled={sending}
                   />
                   <button
                     onClick={() => sendMessage(input)}
                     disabled={!input.trim() || sending}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
                     <Send className="w-4 h-4" />
                   </button>
@@ -346,6 +336,6 @@ export default function OrgBotPreviewCard({
           </div>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

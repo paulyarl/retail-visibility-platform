@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { CreditCard, FileText, ArrowRight } from "lucide-react";
 import { Button } from "@mantine/core";
 import { Badge } from "@/components/ui/Badge";
@@ -16,12 +15,8 @@ export default function OrgBillingCard({ billingCounters }: OrgBillingCardProps)
   if (!billingCounters) return null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.15 }}
-    >
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+    <div>
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl">
@@ -34,9 +29,11 @@ export default function OrgBillingCard({ billingCounters }: OrgBillingCardProps)
               </p>
             </div>
           </div>
-          <Badge variant={billingCounters.subscriptionStatus === "active" ? "success" : "warning"}>
-            {billingCounters.subscriptionStatus?.toUpperCase() || "UNKNOWN"}
-          </Badge>
+          {billingCounters.subscriptionStatus && (
+            <Badge variant={billingCounters.subscriptionStatus === "active" ? "success" : "warning"}>
+              {billingCounters.subscriptionStatus}
+            </Badge>
+          )}
         </div>
 
         <div className="mb-4">
@@ -45,7 +42,7 @@ export default function OrgBillingCard({ billingCounters }: OrgBillingCardProps)
 
         <div className="flex flex-wrap gap-2">
           <Link href="/settings/subscription">
-            <Button variant="gradient" style={{ color: "white" }} size="sm" leftSection={<CreditCard className="w-4 h-4" />}>
+            <Button variant="filled" size="sm" leftSection={<CreditCard className="w-4 h-4" />}>
               Manage Plan
             </Button>
           </Link>
@@ -61,6 +58,6 @@ export default function OrgBillingCard({ billingCounters }: OrgBillingCardProps)
           </Link>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { RefreshCw, Zap, Users, ShoppingCart, CreditCard, ArrowRight } from "lucide-react";
+import { RefreshCw, Zap, Users, ShoppingCart, CreditCard } from "lucide-react";
 import { Button } from "@mantine/core";
 
 interface OrgQuickActionsBarProps {
@@ -22,11 +22,10 @@ export default function OrgQuickActionsBar({
   readOnly,
 }: OrgQuickActionsBarProps) {
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-4 shadow-sm">
+    <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-4 shadow-sm">
       <div className="flex flex-wrap items-center gap-2">
         <Button
-          variant="gradient"
-          style={{ color: "white" }}
+          variant="filled"
           size="sm"
           onClick={onSyncFromHero}
           disabled={readOnly || syncing || !heroLocation}
@@ -78,7 +77,7 @@ export default function OrgQuickActionsBar({
         )}
 
         <Link href="/settings/subscription" className="ml-auto">
-          <Button variant="subtle" size="sm" rightSection={<ArrowRight className="w-4 h-4" />}>
+          <Button variant="subtle" size="sm">
             Upgrade Plan
           </Button>
         </Link>

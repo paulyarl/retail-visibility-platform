@@ -303,7 +303,7 @@ export default function OrganizationCommerceSettingsPage() {
   if (loading) {
     return (
       <div className="container mx-auto p-6">
-        <div className="animate-pulse">
+        <div className="motion-safe:animate-pulse">
           <div className="h-8 bg-neutral-200 rounded mb-6"></div>
           <div className="h-32 bg-neutral-200 rounded mb-6"></div>
           <div className="h-48 bg-neutral-200 rounded"></div>
@@ -570,12 +570,12 @@ export default function OrganizationCommerceSettingsPage() {
             <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg overflow-hidden">
               <button
                 onClick={() => toggleSection('physical')}
-                className="w-full flex items-center justify-between p-4 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors"
+                className="w-full flex items-center justify-between p-4 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-[-2px]"
               >
                 <Group gap="xs">
                   <Package size={16} className="text-blue-600" />
                   <Text fw={500}>Physical Products</Text>
-                  <Text size="xs" c="dimmed">— Shipping & pickup options</Text>
+                  <Text size="xs" c="dimmed">Shipping & pickup options</Text>
                 </Group>
                 {expandedSections.physical ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </button>
@@ -624,12 +624,12 @@ export default function OrganizationCommerceSettingsPage() {
             <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg overflow-hidden">
               <button
                 onClick={() => toggleSection('digital')}
-                className="w-full flex items-center justify-between p-4 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors"
+                className="w-full flex items-center justify-between p-4 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-[-2px]"
               >
                 <Group gap="xs">
                   <Download size={16} className="text-violet-600" />
                   <Text fw={500}>Digital Products</Text>
-                  <Text size="xs" c="dimmed">— Delivery & access control</Text>
+                  <Text size="xs" c="dimmed">Delivery & access control</Text>
                 </Group>
                 {expandedSections.digital ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </button>
@@ -680,12 +680,12 @@ export default function OrganizationCommerceSettingsPage() {
             <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg overflow-hidden">
               <button
                 onClick={() => toggleSection('service')}
-                className="w-full flex items-center justify-between p-4 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors"
+                className="w-full flex items-center justify-between p-4 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-[-2px]"
               >
                 <Group gap="xs">
                   <Wrench size={16} className="text-amber-600" />
                   <Text fw={500}>Service Products</Text>
-                  <Text size="xs" c="dimmed">— Booking & cancellation</Text>
+                  <Text size="xs" c="dimmed">Booking & cancellation</Text>
                 </Group>
                 {expandedSections.service ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </button>
@@ -722,12 +722,12 @@ export default function OrganizationCommerceSettingsPage() {
             <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg overflow-hidden">
               <button
                 onClick={() => toggleSection('hybrid')}
-                className="w-full flex items-center justify-between p-4 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors"
+                className="w-full flex items-center justify-between p-4 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-[-2px]"
               >
                 <Group gap="xs">
                   <Layers size={16} className="text-cyan-600" />
                   <Text fw={500}>Hybrid Products</Text>
-                  <Text size="xs" c="dimmed">— Fulfillment split</Text>
+                  <Text size="xs" c="dimmed">Fulfillment split</Text>
                 </Group>
                 {expandedSections.hybrid ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </button>

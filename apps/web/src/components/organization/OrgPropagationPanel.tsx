@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Link from "next/link";
 import {
   Zap, Tag, Package, Globe, Clock, Building, Flag, Users, Palette,
@@ -14,9 +13,6 @@ import { Lock } from "lucide-react";
 
 interface PropCardProps {
   icon: LucideIcon;
-  iconBg: string;
-  iconColor: string;
-  borderClass: string;
   title: string;
   status: string;
   statusVariant: "success" | "default";
@@ -32,14 +28,14 @@ interface PropCardProps {
 }
 
 function PropCard({
-  icon: Icon, iconBg, iconColor, borderClass, title, status, statusVariant,
+  icon: Icon, title, status, statusVariant,
   description, subLabel, disabled, actionLabel, onAction, actionHref, syncing, resultMessage, locked,
 }: PropCardProps) {
   return (
-    <div className={`p-4 bg-white dark:bg-gray-900 rounded-xl border-2 ${borderClass} transition-colors`}>
+    <div className="vs-org-spec p-4 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800">
       <div className="flex items-start gap-3 mb-3">
-        <div className={`p-2 ${iconBg} rounded-lg`}>
-          <Icon className={`w-5 h-5 ${iconColor}`} />
+        <div className="p-2 rounded-md border border-gray-200 dark:border-gray-700">
+          <Icon className="w-5 h-5 text-gray-600 dark:text-gray-300" />
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
@@ -58,25 +54,25 @@ function PropCard({
       </div>
       {actionHref ? (
         <Link href={actionHref}>
-          <Button variant="gradient" style={{ color: "white" }} size="sm" className="w-full" disabled={disabled}>
+          <Button variant="light" size="sm" className="w-full" disabled={disabled}>
             {actionLabel}
           </Button>
         </Link>
       ) : (
         <Button
-          variant="gradient"
-          style={{ color: "white" }}
+          variant="light"
           size="sm"
           className="w-full"
           disabled={disabled || syncing}
           onClick={onAction}
         >
-          {syncing ? "Syncing..." : actionLabel}
+          {syncing ? "Syncing…" : actionLabel}
         </Button>
       )}
       {resultMessage && (
-        <div className={`mt-2 p-2 rounded text-xs ${resultMessage.success ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400" : "bg-rose-50 text-rose-800 dark:bg-rose-900/20 dark:text-rose-400"}`}>
-          {resultMessage.success ? "✅" : "❌"} {resultMessage.message}
+        <div className={`mt-2 p-2 rounded text-xs flex items-start gap-1.5 ${resultMessage.success ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400" : "bg-rose-50 text-rose-800 dark:bg-rose-900/20 dark:text-rose-400"}`}>
+          {resultMessage.success ? <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" /> : <XCircle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />}
+          <span>{resultMessage.message}</span>
           {resultMessage.jobId && <div className="text-xs mt-1">Job ID: {resultMessage.jobId}</div>}
         </div>
       )}
@@ -110,7 +106,7 @@ function SyncSkippedBreakdown({ skipped }: { skipped: Array<{ item_id?: string; 
               const productType = reason.replace("product_type_not_allowed: ", "");
               return (
                 <div key={reason} className="text-xs text-amber-700 dark:text-amber-500">
-                  <span className="font-medium capitalize">{productType}</span> products skipped — {items.length} item{items.length !== 1 ? "s" : ""}
+                  <span className="font-medium capitalize">{productType}</span> products skipped: {items.length} item{items.length !== 1 ? "s" : ""}
                   <span className="text-amber-500 ml-1">
                     ({items.slice(0, 3).map((i) => i.sku).join(", ")}{items.length > 3 ? `, +${items.length - 3} more` : ""})
                   </span>
@@ -170,15 +166,11 @@ export default function OrgPropagationPanel({
     !isPropagationAllowed || isPropagationAllowed(type);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.15 }}
-    >
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+    <div>
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-2 bg-gradient-to-br from-purple-600 to-pink-600 rounded-lg">
-            <Zap className="w-5 h-5 text-white" />
+          <div className="p-2 rounded-md border border-gray-200 dark:border-gray-700">
+            <Zap className="w-5 h-5 text-gray-600 dark:text-gray-300" />
           </div>
           <div>
             <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
@@ -191,10 +183,10 @@ export default function OrgPropagationPanel({
 
         {/* Product Type Awareness Section */}
         {productTypeRollup && productTypeRollup.totalLocations > 0 && (
-          <div className="mb-6 p-4 bg-violet-50/50 dark:bg-violet-900/10 border border-violet-200 dark:border-violet-800/50 rounded-xl">
+          <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl">
             <div className="flex items-center gap-2 mb-3">
-              <Package className="w-4 h-4 text-violet-600" />
-              <h4 className="text-xs font-semibold text-violet-900 dark:text-violet-300 uppercase tracking-wide">
+              <Package className="w-4 h-4 text-gray-500" />
+              <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 ">
                 Product Type Compatibility
               </h4>
             </div>
@@ -222,11 +214,11 @@ export default function OrgPropagationPanel({
                   >
                     <span className="font-medium">{loc.tenantName}</span>
                     {isDisabled ? (
-                      <span className="ml-1.5">— disabled</span>
+                      <span className="ml-1.5">disabled</span>
                     ) : hasRestrictions ? (
-                      <span className="ml-1.5">— {loc.allowedTypes.join(", ")} only</span>
+                      <span className="ml-1.5">{loc.allowedTypes.join(", ")} only</span>
                     ) : (
-                      <span className="ml-1.5">— all types</span>
+                      <span className="ml-1.5">all types</span>
                     )}
                   </div>
                 );
@@ -235,7 +227,7 @@ export default function OrgPropagationPanel({
             {productTypeRollup.summary.misalignedCount > 0 && (
               <div className="mt-2 flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
                 <AlertTriangle className="w-3.5 h-3.5" />
-                {productTypeRollup.summary.misalignedCount} location{productTypeRollup.summary.misalignedCount !== 1 ? "s" : ""} have restricted product types — some items may be skipped during sync
+                {productTypeRollup.summary.misalignedCount} location{productTypeRollup.summary.misalignedCount !== 1 ? "s" : ""} have restricted product types, so some items may be skipped during sync
               </div>
             )}
           </div>
@@ -243,25 +235,21 @@ export default function OrgPropagationPanel({
 
         {/* Group 1: Product & Catalog */}
         <div className="mb-6">
-          <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">
+          <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-3">
             Product & Catalog Management
           </h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <PropCard
-              icon={Tag} iconBg="bg-purple-100 dark:bg-purple-900/20" iconColor="text-purple-600"
-              borderClass="border-purple-200 dark:border-purple-800 hover:border-purple-400"
-              title="Categories" status="ACTIVE" statusVariant="success"
+              icon={Tag} title="Categories" status="ACTIVE" statusVariant="success"
               description="Propagate product categories and Google taxonomy alignments"
               subLabel="Bulk propagation"
               disabled={readOnly || !heroLocation || !isAllowed('org_propagation_categories')}
-              actionLabel="Configure →"
+              actionLabel="Configure"
               actionHref={heroId ? `/t/${heroId}/settings/propagation#categories` : undefined}
               locked={!isAllowed('org_propagation_categories')}
             />
             <PropCard
-              icon={Package} iconBg="bg-blue-100 dark:bg-blue-900/20" iconColor="text-blue-600"
-              borderClass="border-blue-200 dark:border-blue-800 hover:border-blue-400"
-              title="Products/SKUs" status="ACTIVE" statusVariant="success"
+              icon={Package} title="Products/SKUs" status="ACTIVE" statusVariant="success"
               description="Propagate individual or bulk products to locations"
               subLabel="Single or bulk"
               disabled={readOnly || !heroLocation || !isAllowed('org_propagation_products')}
@@ -271,9 +259,7 @@ export default function OrgPropagationPanel({
               locked={!isAllowed('org_propagation_products')}
             />
             <PropCard
-              icon={Globe} iconBg="bg-indigo-100 dark:bg-indigo-900/20" iconColor="text-indigo-600"
-              borderClass="border-indigo-200 dark:border-indigo-800 hover:border-indigo-400"
-              title="GBP Category Sync" status="ACTIVE" statusVariant="success"
+              icon={Globe} title="GBP Category Sync" status="ACTIVE" statusVariant="success"
               description="Sync product categories to Google Business Profile"
               subLabel="Organization-wide sync"
               disabled={readOnly || !organizationId || !isAllowed('org_propagation_categories')}
@@ -288,29 +274,25 @@ export default function OrgPropagationPanel({
 
         {/* Group 2: Business Information */}
         <div className="mb-6">
-          <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">
+          <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-3">
             Business Information
           </h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <PropCard
-              icon={Clock} iconBg="bg-green-100 dark:bg-green-900/20" iconColor="text-green-600"
-              borderClass="border-green-200 dark:border-green-800 hover:border-green-400"
-              title="Business Hours" status="NEW" statusVariant="default"
+              icon={Clock} title="Business Hours" status="NEW" statusVariant="default"
               description="Propagate regular and special hours to all locations"
               subLabel="Hours template"
               disabled={readOnly || !heroLocation || !isAllowed('org_propagation_business_info')}
-              actionLabel="Configure →"
+              actionLabel="Configure"
               actionHref={heroId ? `/t/${heroId}/settings/propagation#hours` : undefined}
               locked={!isAllowed('org_propagation_business_info')}
             />
             <PropCard
-              icon={Building} iconBg="bg-cyan-100 dark:bg-cyan-900/20" iconColor="text-cyan-600"
-              borderClass="border-cyan-200 dark:border-cyan-800 hover:border-cyan-400"
-              title="Business Profile" status="NEW" statusVariant="default"
+              icon={Building} title="Business Profile" status="NEW" statusVariant="default"
               description="Propagate business description, attributes, and settings"
               subLabel="Profile info"
               disabled={readOnly || !heroLocation || !isAllowed('org_propagation_business_info')}
-              actionLabel="Configure →"
+              actionLabel="Configure"
               actionHref={heroId ? `/t/${heroId}/settings/propagation#profile` : undefined}
               locked={!isAllowed('org_propagation_business_info')}
             />
@@ -319,29 +301,25 @@ export default function OrgPropagationPanel({
 
         {/* Group 3: Configuration & Settings */}
         <div className="mb-6">
-          <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">
+          <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-3">
             Configuration & Settings
           </h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <PropCard
-              icon={Flag} iconBg="bg-indigo-100 dark:bg-indigo-900/20" iconColor="text-indigo-600"
-              borderClass="border-indigo-200 dark:border-indigo-800 hover:border-indigo-400"
-              title="Feature Flags" status="NEW" statusVariant="default"
+              icon={Flag} title="Feature Flags" status="NEW" statusVariant="default"
               description="Enable or disable features across all locations"
               subLabel="Centralized control"
               disabled={readOnly || !heroLocation || !isAllowed('org_propagation_settings')}
-              actionLabel="Configure →"
+              actionLabel="Configure"
               actionHref={heroId ? `/t/${heroId}/settings/propagation#flags` : undefined}
               locked={!isAllowed('org_propagation_settings')}
             />
             <PropCard
-              icon={Users} iconBg="bg-pink-100 dark:bg-pink-900/20" iconColor="text-pink-600"
-              borderClass="border-pink-200 dark:border-pink-800 hover:border-pink-400"
-              title="User Roles & Permissions" status="NEW" statusVariant="default"
+              icon={Users} title="User Roles & Permissions" status="NEW" statusVariant="default"
               description="Propagate user invitations and role assignments"
               subLabel="Team management"
               disabled={readOnly || !heroLocation || !isAllowed('org_propagation_settings')}
-              actionLabel="Configure →"
+              actionLabel="Configure"
               actionHref={heroId ? `/t/${heroId}/settings/propagation#roles` : undefined}
               locked={!isAllowed('org_propagation_settings')}
             />
@@ -350,18 +328,16 @@ export default function OrgPropagationPanel({
 
         {/* Group 4: Branding & Assets */}
         <div className="mb-6">
-          <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">
+          <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-3">
             Branding & Assets
           </h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <PropCard
-              icon={Palette} iconBg="bg-orange-100 dark:bg-orange-900/20" iconColor="text-orange-600"
-              borderClass="border-orange-200 dark:border-orange-800 hover:border-orange-400"
-              title="Brand Assets" status="NEW" statusVariant="default"
+              icon={Palette} title="Brand Assets" status="NEW" statusVariant="default"
               description="Propagate logos, colors, and branding elements"
               subLabel="Brand consistency"
               disabled={readOnly || !heroLocation || !isAllowed('org_propagation_settings')}
-              actionLabel="Configure →"
+              actionLabel="Configure"
               actionHref={heroId ? `/t/${heroId}/settings/propagation#brand` : undefined}
               locked={!isAllowed('org_propagation_settings')}
             />
@@ -386,11 +362,11 @@ export default function OrgPropagationPanel({
               </div>
               <div>
                 <p className="font-semibold">Created</p>
-                <p className="text-emerald-700 dark:text-emerald-500">✅ {syncResult.summary.created}</p>
+                <p className="text-emerald-700 dark:text-emerald-500">{syncResult.summary.created}</p>
               </div>
               <div>
                 <p className="font-semibold">Skipped</p>
-                <p className="text-amber-700 dark:text-amber-500">⏭️ {syncResult.summary.skipped}</p>
+                <p className="text-amber-700 dark:text-amber-500">{syncResult.summary.skipped}</p>
               </div>
             </div>
 
@@ -415,7 +391,7 @@ export default function OrgPropagationPanel({
                     </p>
                   ))}
                   {syncResult.results.errors.length > 10 && (
-                    <p className="text-xs text-rose-500">...and {syncResult.results.errors.length - 10} more</p>
+                    <p className="text-xs text-rose-500">…and {syncResult.results.errors.length - 10} more</p>
                   )}
                 </div>
               </div>
@@ -423,6 +399,6 @@ export default function OrgPropagationPanel({
           </div>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

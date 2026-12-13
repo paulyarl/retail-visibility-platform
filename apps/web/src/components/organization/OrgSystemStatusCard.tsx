@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import {
   CheckCircle2, AlertTriangle, XCircle, RefreshCw, CreditCard,
   Store, Ticket, Globe, Package, type LucideIcon,
@@ -70,7 +69,6 @@ export default function OrgSystemStatusCard({
 
   const hasIssues = rows.some((r) => r.status !== "ok");
   const overallStatus = hasIssues ? "Attention Needed" : "All Systems Operational";
-  const dotColor = hasIssues ? "bg-amber-500" : "bg-emerald-500";
 
   const statusConfig = {
     ok: { icon: CheckCircle2, color: "text-emerald-500", bg: "bg-emerald-50 dark:bg-emerald-900/20" },
@@ -79,14 +77,9 @@ export default function OrgSystemStatusCard({
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.1 }}
-    >
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+    <div>
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
         <div className="flex items-center gap-2 mb-4">
-          <div className={`w-2 h-2 rounded-full ${dotColor} ${hasIssues ? "animate-pulse" : ""}`} />
           <h3 className="font-semibold text-gray-900 dark:text-white">{overallStatus}</h3>
         </div>
 
@@ -114,6 +107,6 @@ export default function OrgSystemStatusCard({
           })}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

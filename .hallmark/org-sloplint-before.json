@@ -1,0 +1,782 @@
+{
+  "summary": {
+    "fails": 42,
+    "reflex": 3,
+    "warns": 40,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 0,
+    "dismissed": 0,
+    "notes": 0,
+    "files": 36,
+    "render": "off",
+    "before": "before: recorded 24 links, 1 fields, 79 handlers, 0 test hooks, 0 script hooks in .hallmark\\before.json; --kept checks a redesign against it"
+  },
+  "findings": [
+    {
+      "gate": "2a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgPlanSummaryPanel.tsx",
+      "line": 124,
+      "evidence": "purple-to-blue gradient (from-red-50 to-red-100 dark:from-red-950/20 dark:to-red-950/20 from-blue-50 to-indigo-50 dark:…",
+      "fix": "One anchor hue, solid ink"
+    },
+    {
+      "gate": "2a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgPlanSummaryPanel.tsx",
+      "line": 127,
+      "evidence": "purple-to-blue gradient (from-red-400 to-red-600 from-blue-500 to-indigo-600) on <div class=\"h-10 w-10 rounded-full fle…",
+      "fix": "One anchor hue, solid ink"
+    },
+    {
+      "gate": "2a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgPropagationPanel.tsx",
+      "line": 180,
+      "evidence": "purple-to-pink gradient (from-purple-600 to-pink-600) on <div class=\"p-2 bg-gradient-to-br from-purp…\">",
+      "fix": "One anchor hue, solid ink"
+    },
+    {
+      "gate": "10a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgAppStoreWidget.tsx",
+      "line": 198,
+      "evidence": "transition-all on <Link class=\"w-full inline-flex items-center…\">",
+      "fix": "Name the properties: transition-colors, transition-opacity or transition-transform"
+    },
+    {
+      "gate": "10a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgCapabilityRollup.tsx",
+      "line": 77,
+      "evidence": "transition-all on <div class=\"h-full rounded-full transition-…\">",
+      "fix": "Name the properties: transition-colors, transition-opacity or transition-transform"
+    },
+    {
+      "gate": "10a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgGrowthTipCard.tsx",
+      "line": 87,
+      "evidence": "transition-all on <button class=\"w-1.5 h-1.5 rounded-full transi…\">",
+      "fix": "Name the properties: transition-colors, transition-opacity or transition-transform"
+    },
+    {
+      "gate": "10a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgHelpDeskWidget.tsx",
+      "line": 220,
+      "evidence": "transition-all on <button class=\"w-full inline-flex items-center…\">",
+      "fix": "Name the properties: transition-colors, transition-opacity or transition-transform"
+    },
+    {
+      "gate": "10a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgHeroLocationModal.tsx",
+      "line": 54,
+      "evidence": "transition-all on <button class=\"w-full p-4 text-left rounded-xl…\">",
+      "fix": "Name the properties: transition-colors, transition-opacity or transition-transform"
+    },
+    {
+      "gate": "10a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgLocationTable.tsx",
+      "line": 117,
+      "evidence": "transition-all on <div class=\"bg-blue-600 h-1.5 rounded-full …\">",
+      "fix": "Name the properties: transition-colors, transition-opacity or transition-transform"
+    },
+    {
+      "gate": "10a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgProductMixCard.tsx",
+      "line": 77,
+      "evidence": "transition-all on <div class=\"transition-all\">",
+      "fix": "Name the properties: transition-colors, transition-opacity or transition-transform"
+    },
+    {
+      "gate": "10a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgQuickLinks.tsx",
+      "line": 102,
+      "evidence": "transition-all on <ArrowRight class=\"w-4 h-4 text-gray-300 group-hov…\">",
+      "fix": "Name the properties: transition-colors, transition-opacity or transition-transform"
+    },
+    {
+      "gate": "10a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgUsageGauges.tsx",
+      "line": 56,
+      "evidence": "transition-all on <div class=\"h-2 rounded-full transition-all\">",
+      "fix": "Name the properties: transition-colors, transition-opacity or transition-transform"
+    },
+    {
+      "gate": "10a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgUsageGauges.tsx",
+      "line": 79,
+      "evidence": "transition-all on <div class=\"h-2 rounded-full transition-all\">",
+      "fix": "Name the properties: transition-colors, transition-opacity or transition-transform"
+    },
+    {
+      "gate": "19",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\organization\\commerce\\page.tsx",
+      "line": 578,
+      "evidence": "dash \"—\" in copy",
+      "fix": "A comma, a colon, a full stop or parentheses; never a dash"
+    },
+    {
+      "gate": "19",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgCapabilityRollup.tsx",
+      "line": 162,
+      "evidence": "dash \"—\" in copy",
+      "fix": "A comma, a colon, a full stop or parentheses; never a dash"
+    },
+    {
+      "gate": "19",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgLockedTab.tsx",
+      "line": 42,
+      "evidence": "buzzword \"unlock\"",
+      "fix": "Say what the product does, in its own nouns"
+    },
+    {
+      "gate": "19",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgPropagationPanel.tsx",
+      "line": 113,
+      "evidence": "dash \"—\" in copy",
+      "fix": "A comma, a colon, a full stop or parentheses; never a dash"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\organization\\commerce\\page.tsx",
+      "line": 1,
+      "evidence": "no :focus-visible styling anywhere",
+      "fix": "A focus ring at 3:1 or better, instant"
+    },
+    {
+      "gate": "27",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\organization\\commerce\\page.tsx",
+      "line": 306,
+      "evidence": "motion utilities (animate-pulse) with no motion-reduce: or motion-safe: variant anywhere",
+      "fix": "Add motion-reduce: fallbacks, or put the motion behind motion-safe:"
+    },
+    {
+      "gate": "27",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgAppStoreWidget.tsx",
+      "line": 89,
+      "evidence": "motion utilities (animate-pulse) with no motion-reduce: or motion-safe: variant anywhere",
+      "fix": "Add motion-reduce: fallbacks, or put the motion behind motion-safe:"
+    },
+    {
+      "gate": "30a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgKpiGrid.tsx",
+      "line": 17,
+      "evidence": "emoji passed as an icon: ✅",
+      "fix": "One icon library, a custom SVG, or the word alone"
+    },
+    {
+      "gate": "30a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgPropagationPanel.tsx",
+      "line": 79,
+      "evidence": "emoji passed as an icon: ✅",
+      "fix": "One icon library, a custom SVG, or the word alone"
+    },
+    {
+      "gate": "30a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgPropagationPanel.tsx",
+      "line": 389,
+      "evidence": "emoji icon \"✅\" in <p class=\"text-emerald-700 dark:text-…\">",
+      "fix": "One icon library or custom SVG"
+    },
+    {
+      "gate": "30a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgPropagationPanel.tsx",
+      "line": 393,
+      "evidence": "emoji icon \"⏭️\" in <p class=\"text-amber-700 dark:text-am…\">",
+      "fix": "One icon library or custom SVG"
+    },
+    {
+      "gate": "33",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgTaskChecklist.tsx",
+      "line": 124,
+      "evidence": "<svg> without aria-hidden or aria-label",
+      "fix": "Add aria-hidden or an aria-label"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgBotPreviewCard.tsx",
+      "line": 269,
+      "evidence": "inline-style colour literal #4F46E51A",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgBotWidget.tsx",
+      "line": 183,
+      "evidence": "inline-style colour literal #4F46E5",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgAppStoreWidget.tsx",
+      "line": 97,
+      "evidence": "\"Active Add-ons\" uppercase at 12px tracked 0.05em on <p class=\"text-xs font-medium text-gray-5…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgAppStoreWidget.tsx",
+      "line": 123,
+      "evidence": "\"Recommended Bundles\" uppercase at 12px tracked 0.05em on <p class=\"text-xs font-medium text-gray-5…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgAppStoreWidget.tsx",
+      "line": 156,
+      "evidence": "\"Available Add-ons\" uppercase at 12px tracked 0.05em on <p class=\"text-xs font-medium text-gray-5…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgCapabilityRollup.tsx",
+      "line": 161,
+      "evidence": "\"— All Capabilities\" uppercase at 12px on <h4 class=\"text-xs font-semibold uppercase…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgEmployeeDistribution.tsx",
+      "line": 133,
+      "evidence": "\"Unique Employees ( )\" uppercase at 12px on <h4 class=\"text-xs font-semibold text-gray…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgGrowthTipCard.tsx",
+      "line": 80,
+      "evidence": "uppercase at 12px on <span class=\"text-xs font-semibold uppercase…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgHelpDeskWidget.tsx",
+      "line": 168,
+      "evidence": "\"Recent Open Tickets\" uppercase at 12px tracked 0.05em on <p class=\"text-xs font-medium text-gray-5…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgHelpDeskWidget.tsx",
+      "line": 202,
+      "evidence": "\"Open by Location\" uppercase at 12px tracked 0.05em on <p class=\"text-xs font-medium text-gray-5…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgPlanSummaryPanel.tsx",
+      "line": 237,
+      "evidence": "uppercase at 12px on <h4 class=\"text-xs font-semibold uppercase…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgPropagationPanel.tsx",
+      "line": 197,
+      "evidence": "\"Product Type Compatibil…\" uppercase at 12px on <h4 class=\"text-xs font-semibold text-viol…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgPropagationPanel.tsx",
+      "line": 246,
+      "evidence": "\"Product & Catalog Manag…\" uppercase at 12px on <h4 class=\"text-xs font-semibold text-gray…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgPropagationPanel.tsx",
+      "line": 291,
+      "evidence": "\"Business Information\" uppercase at 12px on <h4 class=\"text-xs font-semibold text-gray…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgPropagationPanel.tsx",
+      "line": 322,
+      "evidence": "\"Configuration & Settings\" uppercase at 12px on <h4 class=\"text-xs font-semibold text-gray…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgPropagationPanel.tsx",
+      "line": 353,
+      "evidence": "\"Branding & Assets\" uppercase at 12px on <h4 class=\"text-xs font-semibold text-gray…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "apps\\web\\src\\components\\organization\\OrgQuickLinks.tsx",
+      "line": 78,
+      "evidence": "uppercase at 12px on <h4 class=\"text-xs font-semibold text-gray…\">",
+      "fix": "Sentence case in the body face, a step smaller, untracked: drop uppercase and the tracking-* class"
+    },
+    {
+      "gate": "26b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\organization\\commerce\\page.tsx",
+      "line": 1,
+      "evidence": "no :active styling anywhere",
+      "fix": "All eight states; guard: not a form control, no aria-disabled anywhere"
+    },
+    {
+      "gate": "26b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\organization\\commerce\\page.tsx",
+      "line": 1,
+      "evidence": "no :disabled styling anywhere",
+      "fix": "All eight states; guard: not a form control, no aria-disabled anywhere"
+    },
+    {
+      "gate": "26b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrganizationDashboard.tsx",
+      "line": 1,
+      "evidence": "no :active styling anywhere",
+      "fix": "All eight states; guard: not a form control, no aria-disabled anywhere"
+    },
+    {
+      "gate": "49",
+      "grade": "WARN",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\organization\\commerce\\page.tsx",
+      "line": 571,
+      "evidence": "long clickable label \"Physical Products — Shipping & pick…\" without nowrap",
+      "fix": "Shorten the label or set nowrap"
+    },
+    {
+      "gate": "49",
+      "grade": "WARN",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\organization\\commerce\\page.tsx",
+      "line": 625,
+      "evidence": "long clickable label \"Digital Products — Delivery & acces…\" without nowrap",
+      "fix": "Shorten the label or set nowrap"
+    },
+    {
+      "gate": "49",
+      "grade": "WARN",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\organization\\commerce\\page.tsx",
+      "line": 681,
+      "evidence": "long clickable label \"Service Products — Booking & cancel…\" without nowrap",
+      "fix": "Shorten the label or set nowrap"
+    },
+    {
+      "gate": "49",
+      "grade": "WARN",
+      "tier": "floor",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\organization\\commerce\\page.tsx",
+      "line": 723,
+      "evidence": "long clickable label \"Hybrid Products — Fulfillment split\" without nowrap",
+      "fix": "Shorten the label or set nowrap"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\app\\(platform)\\settings\\organization\\commerce\\page.tsx",
+      "line": 571,
+      "evidence": "default palette instead of theme tokens: 9 distinct palette classes (bg-neutral-200 border-neutral-200 border-neutral-8…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgAppStoreWidget.tsx",
+      "line": 68,
+      "evidence": "default palette instead of theme tokens: 30 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 bg-vi…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgBillingCard.tsx",
+      "line": 27,
+      "evidence": "default palette instead of theme tokens: 9 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 bg-eme…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgBotPreviewCard.tsx",
+      "line": 132,
+      "evidence": "default palette instead of theme tokens: 44 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 bg-gr…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgBotStatusCard.tsx",
+      "line": 17,
+      "evidence": "default palette instead of theme tokens: 28 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 bg-gr…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgBotWidget.tsx",
+      "line": 144,
+      "evidence": "default palette instead of theme tokens: 25 distinct palette classes (bg-indigo-600 bg-indigo-700 border-gray-200 borde…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgCapabilityRollup.tsx",
+      "line": 20,
+      "evidence": "default palette instead of theme tokens: 34 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 bg-gr…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgCategorySyncModal.tsx",
+      "line": 55,
+      "evidence": "default palette instead of theme tokens: 23 distinct palette classes (bg-gray-900 bg-indigo-50 bg-indigo-900 text-gray-…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgCommerceCard.tsx",
+      "line": 23,
+      "evidence": "default palette instead of theme tokens: 9 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 bg-blu…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgCrmSummaryCard.tsx",
+      "line": 53,
+      "evidence": "default palette instead of theme tokens: 17 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 bg-ro…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgDashboardHeader.tsx",
+      "line": 38,
+      "evidence": "default palette instead of theme tokens: 14 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 bg-bl…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgEmployeeDistribution.tsx",
+      "line": 98,
+      "evidence": "default palette instead of theme tokens: 12 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 bg-gr…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgGrowthTipCard.tsx",
+      "line": 87,
+      "evidence": "default palette instead of theme tokens: 9 distinct palette classes (border-neutral-200 text-neutral-500 bg-neutral-900…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgGuard.tsx",
+      "line": 47,
+      "evidence": "default palette instead of theme tokens: 5 distinct palette classes (border-amber-500 bg-gray-800 text-gray-900 text-gr…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgHelpDeskWidget.tsx",
+      "line": 121,
+      "evidence": "default palette instead of theme tokens: 32 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 bg-ro…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgHeroLocationBanner.tsx",
+      "line": 24,
+      "evidence": "default palette instead of theme tokens: 15 distinct palette classes (from-amber-50 via-yellow-50 to-amber-50 from-ambe…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgHeroLocationModal.tsx",
+      "line": 44,
+      "evidence": "default palette instead of theme tokens: 14 distinct palette classes (bg-gray-900 bg-amber-500 text-gray-900 text-gray-…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgLocationTable.tsx",
+      "line": 45,
+      "evidence": "default palette instead of theme tokens: 18 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 bg-bl…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgLockedTab.tsx",
+      "line": 32,
+      "evidence": "default palette instead of theme tokens: 18 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 bg-am…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgPlanSummaryPanel.tsx",
+      "line": 70,
+      "evidence": "default palette instead of theme tokens: 56 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 bg-gr…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgProductMixCard.tsx",
+      "line": 28,
+      "evidence": "default palette instead of theme tokens: 13 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 bg-gr…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgProductTypeRollup.tsx",
+      "line": 43,
+      "evidence": "default palette instead of theme tokens: 16 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 bg-gr…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgPropagationPanel.tsx",
+      "line": 55,
+      "evidence": "default palette instead of theme tokens: 48 distinct palette classes (bg-gray-900 text-gray-900 text-amber-600 text-gra…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgQuickLinks.tsx",
+      "line": 78,
+      "evidence": "default palette instead of theme tokens: 12 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 text-…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgRecommendationsCard.tsx",
+      "line": 200,
+      "evidence": "default palette instead of theme tokens: 9 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 text-g…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgSelectionScreen.tsx",
+      "line": 41,
+      "evidence": "default palette instead of theme tokens: 22 distinct palette classes (bg-gray-50 bg-gray-950 text-gray-900 text-gray-50…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgSystemStatusCard.tsx",
+      "line": 107,
+      "evidence": "default palette instead of theme tokens: 6 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 text-g…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgTabNav.tsx",
+      "line": 41,
+      "evidence": "default palette instead of theme tokens: 10 distinct palette classes (border-gray-100 border-gray-800 text-gray-400 tex…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgTaskChecklist.tsx",
+      "line": 118,
+      "evidence": "default palette instead of theme tokens: 16 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 text-…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgTeamOverview.tsx",
+      "line": 105,
+      "evidence": "default palette instead of theme tokens: 27 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 bg-gr…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrgUsageGauges.tsx",
+      "line": 44,
+      "evidence": "default palette instead of theme tokens: 16 distinct palette classes (bg-gray-900 border-gray-100 border-gray-800 text-…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "74",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "apps\\web\\src\\components\\organization\\OrganizationDashboard.tsx",
+      "line": 272,
+      "evidence": "default palette instead of theme tokens: 10 distinct palette classes (bg-gray-50 bg-gray-950 bg-gray-900 border-gray-10…",
+      "fix": "Extend the Tailwind theme with the Hallmark tokens and use those names"
+    },
+    {
+      "gate": "F1",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "apps\\web\\src\\components\\organization\\OrgUsageGauges.tsx",
+      "line": 98,
+      "evidence": "straight quote in prose x2 (first: You've reached you)",
+      "fix": "Use typographic quotes: “ ” ’"
+    },
+    {
+      "gate": "F2",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "apps\\web\\src\\components\\organization\\OrgCategorySyncModal.tsx",
+      "line": 108,
+      "evidence": "three-period ellipsis in prose x1",
+      "fix": "Use a true ellipsis character (…)"
+    },
+    {
+      "gate": "F2",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "apps\\web\\src\\components\\organization\\OrgPropagationPanel.tsx",
+      "line": 418,
+      "evidence": "three-period ellipsis in prose x1",
+      "fix": "Use a true ellipsis character (…)"
+    },
+    {
+      "gate": "F24",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "apps\\web\\src\\components\\organization\\OrgBotWidget.tsx",
+      "line": 145,
+      "evidence": "a hairline border under a wide soft shadow (border with shadow-xl or shadow-2xl)",
+      "fix": "Commit to one: a defined edge, or elevation by shadow"
+    }
+  ]
+}

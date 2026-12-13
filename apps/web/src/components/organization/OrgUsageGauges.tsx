@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { MapPin, Package, AlertTriangle } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import type { BillingCounters, OrganizationData } from "./types";
@@ -29,12 +28,8 @@ export default function OrgUsageGauges({ billingCounters, orgData }: OrgUsageGau
   const hasWarnings = orgData.status.overall !== "ok";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.1 }}
-    >
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+    <div>
+      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
         <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Usage & Capacity</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           {/* Locations */}
@@ -54,7 +49,7 @@ export default function OrgUsageGauges({ billingCounters, orgData }: OrgUsageGau
             </div>
             <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-2">
               <div
-                className={`h-2 rounded-full transition-all ${getGaugeColor(locPct)}`}
+                className={`h-2 rounded-full transition-colors ${getGaugeColor(locPct)}`}
                 style={{ width: `${Math.min(locPct, 100)}%` }}
               />
             </div>
@@ -63,7 +58,7 @@ export default function OrgUsageGauges({ billingCounters, orgData }: OrgUsageGau
           {/* SKUs */}
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <Package className="w-4 h-4 text-violet-600" />
+              <Package className="w-4 h-4 text-gray-500" />
               <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Products</span>
             </div>
             <div className="flex items-baseline gap-2 mb-2">
@@ -77,7 +72,7 @@ export default function OrgUsageGauges({ billingCounters, orgData }: OrgUsageGau
             </div>
             <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-2">
               <div
-                className={`h-2 rounded-full transition-all ${getGaugeColor(skuPct)}`}
+                className={`h-2 rounded-full transition-colors ${getGaugeColor(skuPct)}`}
                 style={{ width: `${Math.min(skuPct, 100)}%` }}
               />
             </div>
@@ -95,16 +90,16 @@ export default function OrgUsageGauges({ billingCounters, orgData }: OrgUsageGau
                 </h4>
                 <ul className="text-xs text-amber-800 dark:text-amber-400 space-y-1">
                   {orgData.status.skus === "at_limit" && (
-                    <li>You've reached your SKU limit. Upgrade your plan or remove items to add more.</li>
+                    <li>You’ve reached your SKU limit. Upgrade your plan or remove items to add more.</li>
                   )}
                   {orgData.status.skus === "warning" && (
-                    <li>You're approaching your SKU limit ({skuPct.toFixed(0)}% used).</li>
+                    <li>You’re approaching your SKU limit ({skuPct.toFixed(0)}% used).</li>
                   )}
                   {orgData.status.locations === "at_limit" && (
-                    <li>You've reached your location limit. Upgrade to add more locations.</li>
+                    <li>You’ve reached your location limit. Upgrade to add more locations.</li>
                   )}
                   {orgData.status.locations === "warning" && (
-                    <li>You're approaching your location limit ({locPct.toFixed(0)}% used).</li>
+                    <li>You’re approaching your location limit ({locPct.toFixed(0)}% used).</li>
                   )}
                 </ul>
               </div>
@@ -112,6 +107,6 @@ export default function OrgUsageGauges({ billingCounters, orgData }: OrgUsageGau
           </div>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

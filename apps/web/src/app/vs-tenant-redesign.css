@@ -25,7 +25,10 @@
   --vs-t-red-50: #fef2f2;
   --vs-t-action: #2563eb;
   --vs-t-action-ink: #ffffff;
-  --vs-t-row-hover: var(--vs-t-row-hover);
+  --vs-t-row-hover: rgba(23, 23, 23, 0.06);
+  --vs-t-radius: 8px;
+  --vs-t-radius-sm: 6px;
+  --vs-t-font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 /* ─── Shell: sidebar and frame ─────────────────────────────────────────── */

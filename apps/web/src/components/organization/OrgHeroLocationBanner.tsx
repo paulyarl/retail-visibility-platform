@@ -1,9 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Crown, Pencil } from "lucide-react";
+import { Crown, Package, ArrowRight } from "lucide-react";
 import { Button } from "@mantine/core";
-import { Badge } from "@/components/ui/Badge";
 import type { OrganizationData } from "./types";
 
 interface OrgHeroLocationBannerProps {
@@ -15,60 +13,59 @@ export default function OrgHeroLocationBanner({
   heroLocation,
   onChangeHero,
 }: OrgHeroLocationBannerProps) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-    >
-      <div className="bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 dark:from-amber-900/20 dark:via-yellow-900/20 dark:to-amber-900/20 border-2 border-amber-400 dark:border-amber-700 rounded-2xl p-5 shadow-sm">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-gradient-to-br from-amber-400 to-yellow-500 rounded-xl shadow-lg">
-              <Crown className="w-7 h-7 text-white" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <Badge variant="warning" className="text-xs font-bold">
-                  HERO LOCATION
-                </Badge>
-                <Badge variant="default" className="text-xs">
-                  Master Catalog
-                </Badge>
-              </div>
-              {heroLocation ? (
-                <>
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-                    {heroLocation.tenantName}
-                  </h2>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    {heroLocation.skuCount.toLocaleString()} products • Source for chain-wide distribution
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h2 className="text-lg font-semibold text-gray-700 dark:text-gray-300">
-                    No Hero Location Set
-                  </h2>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Select your master catalog location to enable bulk sync
-                  </p>
-                </>
-              )}
-            </div>
-          </div>
-          <Button
-            variant="gradient"
-            style={{ color: "white" }}
-            size="lg"
-            onClick={onChangeHero}
-            className="flex items-center gap-2"
-            leftSection={<Pencil className="w-4 h-4" />}
-          >
-            {heroLocation ? "Change Hero" : "Set Hero Location"}
+  if (!heroLocation) {
+    return (
+      <div className="vs-org-panel">
+        <div className="vs-org-panel__head">
+          <span className="vs-org-panel__title">Hero location</span>
+        </div>
+        <div className="vs-org-panel__body">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            No hero location set. Set one to enable catalog propagation.
+          </p>
+          <Button variant="light" size="xs" onClick={onChangeHero} className="mt-3">
+            Set Hero Location
           </Button>
         </div>
       </div>
-    </motion.div>
+    );
+  }
+
+  return (
+    <div className="vs-org-strip" data-accent="amber">
+      <div className="vs-org-strip__cell vs-org-strip__cell--main">
+        <span className="vs-org-strip__label">
+          <Crown className="w-3.5 h-3.5 text-amber-500" /> Hero location
+        </span>
+        <span className="vs-org-strip__value">{heroLocation.tenantName}</span>
+      </div>
+
+      <div className="vs-org-strip__cell">
+        <span className="vs-org-strip__label">
+          <Package className="w-3.5 h-3.5" /> SKUs
+        </span>
+        <span className="vs-org-strip__value vs-org-fig">
+          {heroLocation.skuCount.toLocaleString()}
+        </span>
+      </div>
+
+      <div className="vs-org-strip__cell vs-org-strip__cell--grow">
+        <span className="vs-org-strip__label">Master Catalog</span>
+        <span className="vs-org-strip__value text-sm font-normal text-gray-500">
+          Propagation source for all locations
+        </span>
+      </div>
+
+      <div className="vs-org-strip__actions">
+        <Button
+          variant="light"
+          size="xs"
+          onClick={onChangeHero}
+          rightSection={<ArrowRight className="w-3.5 h-3.5" />}
+        >
+          Change hero
+        </Button>
+      </div>
+    </div>
   );
 }
