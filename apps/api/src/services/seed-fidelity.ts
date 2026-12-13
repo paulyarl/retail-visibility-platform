@@ -247,8 +247,11 @@ export async function computeAndStoreSeedFidelity(seedId: string): Promise<SeedF
 export async function refreshSeedFidelityIfStale(seedId: string): Promise<void> {
   try {
     const rows = await prisma.$queryRaw<any[]>`
-      SELECT seed_fidelity_audit_id, seed_fidelity_checked_at
-      FROM directory_presence_seeds WHERE id = ${seedId} LIMIT 1
+      SELECT dps.seed_fidelity_audit_id, dps.seed_fidelity_checked_at,
+             dl.updated_at AS listing_updated_at
+      FROM directory_presence_seeds dps
+      LEFT JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      WHERE dps.id = ${seedId} LIMIT 1
     `;
     if (!rows[0]) return;
     const storedAuditId: string | null = rows[0].seed_fidelity_audit_id;
@@ -277,6 +280,20 @@ export async function refreshSeedFidelityIfStale(seedId: string): Promise<void> 
       return;
     }
 
+    // The listing's own fields are verdict inputs (name/address/city/state/
+    // phone plus the sparse signals product_count/business_hours), and most
+    // listing writers neither mint an audit nor write a verification row —
+    // so a listing touched after the verdict is the only staleness signal.
+    // Without this, a corrected listing kept a stale 'misaligned' and the
+    // claim surfaces stayed 404'd (Cc&Cee, dps-YTZQ-wj95o295, 2026-12).
+    const listingUpdatedAt = rows[0].listing_updated_at
+      ? new Date(rows[0].listing_updated_at)
+      : null;
+    if (listingUpdatedAt && (!checkedAt || listingUpdatedAt > checkedAt)) {
+      await computeAndStoreSeedFidelity(seedId);
+      return;
+    }
+
     const linkRows = await prisma.$queryRaw<any[]>`
       SELECT campaign_id FROM directory_seed_campaign_links
       WHERE seed_id = ${seedId} AND link_role = 'primary'
@@ -287,6 +304,25 @@ export async function refreshSeedFidelityIfStale(seedId: string): Promise<void> 
       if (storedAuditId !== null) await computeAndStoreSeedFidelity(seedId);
       return;
     }
+    // Campaign NAP columns and the source audit's audit_data are verdict
+    // inputs that can be edited in place — neither mints a new audit id nor
+    // writes a verification row, so a touched row newer than the verdict is
+    // again the only staleness signal.
+    const touchedRows = await prisma.$queryRaw<Array<{ latest: Date | null }>>`
+      SELECT GREATEST(mc.updated_at, ma.updated_at) AS latest
+      FROM mkt_campaigns_list mc
+      LEFT JOIN mkt_audits_list ma ON ma.id = ${storedAuditId}
+      WHERE mc.id = ${campaignId}
+      LIMIT 1
+    `;
+    const latestInputTouch = touchedRows[0]?.latest
+      ? new Date(touchedRows[0].latest)
+      : null;
+    if (latestInputTouch && (!checkedAt || latestInputTouch > checkedAt)) {
+      await computeAndStoreSeedFidelity(seedId);
+      return;
+    }
+
     const audits = await (prisma as any).mkt_audits_list.findMany({
       where: { campaign_id: campaignId, platform: 'business_analysis' },
       orderBy: { created_at: 'desc' },

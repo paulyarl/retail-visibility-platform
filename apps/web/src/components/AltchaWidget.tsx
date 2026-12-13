@@ -14,6 +14,7 @@
  * the base64 payload the form must submit as `altcha`.
  */
 import { useEffect, useRef } from 'react';
+import { altchaChallengeService } from '@/services/AltchaChallengeService';
 
 interface AltchaWidgetProps {
   /** Called with the base64 solution payload when verified, null when the
@@ -39,6 +40,25 @@ export default function AltchaWidget({ onVerify, challengeUrl = '/api/public/alt
     // element re-runs connectedCallback → refetch, so recover with backoff.
     const RETRY_DELAYS = [3000, 8000, 15000, 30000];
 
+    // Route the widget's challenge fetches through the platform service
+    // layer (makeDefaultRequest — logging + error normalization) rather
+    // than its built-in raw fetch. The widget only sees a Response.
+    const serviceFetch: typeof fetch = async (input) => {
+      const url = typeof input === 'string' ? input : input.url;
+      try {
+        const challenge = await altchaChallengeService.fetchChallenge(url);
+        return new Response(JSON.stringify(challenge), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      } catch {
+        return new Response(JSON.stringify({ error: 'challenge_unavailable' }), {
+          status: 502,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+    };
+
     const destroy = () => {
       if (el) {
         el.removeEventListener('statechange', handler);
@@ -47,13 +67,21 @@ export default function AltchaWidget({ onVerify, challengeUrl = '/api/public/alt
       }
     };
 
-    const mount = () => {
+    const mount = async () => {
       if (cancelled || !containerRef.current) return;
       destroy();
-      el = document.createElement('altcha-widget');
-      el.setAttribute('challengeurl', challengeUrl);
-      el.setAttribute('refetchonexpire', '');
-      el.addEventListener('statechange', handler);
+      const next = document.createElement('altcha-widget');
+      next.addEventListener('statechange', handler);
+      // altcha v3: `challenge` is the config prop (v2's `challengeurl`
+      // attribute is ignored — a missing challenge fetches the page URL).
+      // configure() is async; await it so connectedCallback can't run the
+      // challenge fetch with the default empty config.
+      try {
+        await (next as unknown as { configure: (c: Record<string, unknown>) => Promise<void> })
+          .configure({ challenge: challengeUrl, fetch: serviceFetch });
+      } catch { /* keep widget defaults */ }
+      if (cancelled || !containerRef.current) return;
+      el = next;
       containerRef.current.appendChild(el);
     };
 

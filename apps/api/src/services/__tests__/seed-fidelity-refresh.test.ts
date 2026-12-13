@@ -82,6 +82,8 @@ interface Overrides {
   primaryCampaignId?: string | null;
   audits?: unknown[];
   listing?: unknown | null;
+  listingUpdatedAt?: Date | null;
+  latestInputTouch?: Date | null;
 }
 
 /** Wire the SQL-matched reads. `listing: null` = the seed row is gone. */
@@ -93,6 +95,8 @@ function mockReads(over: Overrides = {}) {
     primaryCampaignId = 'mcamp-uvcasj3e',
     audits = [audit('maud-old')],
     listing = LISTING_ROW,
+    listingUpdatedAt = new Date('2026-10-10T00:00:00Z'),
+    latestInputTouch = null,
   } = over;
 
   mockQueryRaw.mockImplementation(async (strings: readonly string[]) => {
@@ -100,10 +104,17 @@ function mockReads(over: Overrides = {}) {
     if (sql.includes('seed_fidelity_checked_at')) {
       return listing === null
         ? []
-        : [{ seed_fidelity_audit_id: storedAuditId, seed_fidelity_checked_at: checkedAt }];
+        : [{
+            seed_fidelity_audit_id: storedAuditId,
+            seed_fidelity_checked_at: checkedAt,
+            listing_updated_at: listingUpdatedAt,
+          }];
     }
     if (sql.includes('max(created_at)')) {
       return [{ latest: latestVerification }];
+    }
+    if (sql.includes('GREATEST')) {
+      return [{ latest: latestInputTouch }];
     }
     if (sql.includes('directory_seed_campaign_links')) {
       return primaryCampaignId ? [{ campaign_id: primaryCampaignId }] : [];
@@ -176,6 +187,43 @@ describe('refreshSeedFidelityIfStale', () => {
       storedAuditId: 'maud-deleted',
       checkedAt: new Date('2026-10-16T00:00:00Z'),
       primaryCampaignId: null,
+    });
+
+    await refreshSeedFidelityIfStale(SEED_ID);
+
+    expect(fidelityWrites()).toHaveLength(1);
+  });
+
+  it('recomputes when the listing was edited after the verdict', async () => {
+    // The Cc&Cee incident: verdict 12-06 17:34, listing row touched 12-07
+    // 04:15 — no new audit, no verification row, so the edit was invisible to
+    // the old triggers and 'misaligned' suppressed the claim token.
+    mockReads({
+      checkedAt: new Date('2026-12-06T17:34:16Z'),
+      listingUpdatedAt: new Date('2026-12-07T04:15:34Z'),
+    });
+
+    await refreshSeedFidelityIfStale(SEED_ID);
+
+    expect(fidelityWrites()).toHaveLength(1);
+  });
+
+  it('does not recompute when the listing predates the verdict', async () => {
+    mockReads({
+      checkedAt: new Date('2026-12-06T17:34:16Z'),
+      listingUpdatedAt: new Date('2026-12-01T00:00:00Z'),
+    });
+
+    await refreshSeedFidelityIfStale(SEED_ID);
+
+    expect(fidelityWrites()).toHaveLength(0);
+  });
+
+  it('recomputes when a canonical input row (campaign or source audit) was touched after the verdict', async () => {
+    mockReads({
+      checkedAt: new Date('2026-12-06T17:34:16Z'),
+      listingUpdatedAt: new Date('2026-12-01T00:00:00Z'),
+      latestInputTouch: new Date('2026-12-07T04:15:34Z'),
     });
 
     await refreshSeedFidelityIfStale(SEED_ID);
