@@ -46,6 +46,12 @@
 .vs-claim select.w-full {
   border-color: var(--vs-muted);
 }
+/* Tailwind helper text inside the kept shared selector — neutral-400/500
+   read ~4.4:1 on the white plate; claim scope lifts them to ink-2. */
+.vs-claim .text-neutral-400,
+.vs-claim .text-neutral-500 {
+  color: var(--vs-ink-2);
+}
 
 .vs-claim :is(a, button, input, select, textarea, label, [tabindex]):focus-visible {
   outline: 2px solid var(--vs-blue);
@@ -418,7 +424,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
   border-top: 1px solid var(--vs-rule);
   font-size: 0.875rem;
 }

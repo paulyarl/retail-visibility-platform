@@ -188,7 +188,7 @@ export default function ClaimVerificationPanel({
   );
 
   return (
-    <section className="vs-claim-spec" aria-label="Verify your business info">
+    <section className="vs-claim-card" aria-label="Verify your business info">
       <header className="vs-claim-spec-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.375rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <IconTag size={16} color="var(--vs-blue)" />
