@@ -19,6 +19,7 @@ import directoryPresenceAdminService, {
   type SeedCascadeSummary,
 } from '@/services/DirectoryPresenceAdminService';
 import ProspectTouchLogModal from '@/components/marketing-ops/ProspectTouchLogModal';
+import SeedAnnounceEmailAction from '@/components/marketing-ops/SeedAnnounceEmailAction';
 import { StageAdviceChip } from '@/components/marketing-ops/StageAdviceBanner';
 import {
   CheckCircle2,
@@ -174,6 +175,28 @@ export default function SeedCascadeCard({
             {announceLabel}
           </span>
           <StageAdviceChip advice={campaignAdvice} />
+          <SeedAnnounceEmailAction
+            seedId={seedId}
+            businessName={businessName ?? summary?.businessName ?? null}
+            target={
+              summary
+                ? {
+                    ownerEmail: summary.ownerEmail,
+                    ownerPhone: summary.ownerPhone,
+                    listingEmail: summary.listingEmail,
+                    listingPhone: summary.listingPhone,
+                    announceDeliveredAt: summary.announceDeliveredAt,
+                  }
+                : undefined
+            }
+            disabled={!canAnnounce}
+            disabledTitle="Publish the seed first"
+            onSent={async () => {
+              await load();
+              await loadAdvice();
+              await onChanged?.();
+            }}
+          />
           <button
             type="button"
             onClick={() => setLogOpen(true)}

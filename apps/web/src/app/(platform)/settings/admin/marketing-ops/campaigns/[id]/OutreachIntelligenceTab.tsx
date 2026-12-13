@@ -41,6 +41,7 @@ import marketingOpsService, {
   type TeamSignalValue,
 } from '@/services/MarketingOpsService';
 import ProspectChannelTargets from '@/components/marketing-ops/ProspectChannelTargets';
+import SeedAnnounceEmailAction from '@/components/marketing-ops/SeedAnnounceEmailAction';
 
 interface Props {
   campaignId: string;
@@ -50,6 +51,9 @@ interface Props {
   // modal shows — so the worksheet is prepared against the channels the
   // prospect can actually be reached on.
   campaign?: Campaign | null;
+  // The campaign's linked presence seed — enables the announce-queue send
+  // email action on the reachable-channels card.
+  announceSeed?: { seedId: string; businessName?: string | null } | null;
 }
 
 const CONFIDENCE_OPTIONS: { value: SourceConfidence; label: string }[] = [
@@ -85,7 +89,7 @@ function emptyInput(): OutreachIntelligenceInput {
   };
 }
 
-export default function OutreachIntelligenceTab({ campaignId, campaignName, campaign }: Props) {
+export default function OutreachIntelligenceTab({ campaignId, campaignName, campaign, announceSeed }: Props) {
   const [data, setData] = useState<OutreachIntelligenceResult | null>(null);
   const [form, setForm] = useState<OutreachIntelligenceInput>(emptyInput());
   const [loading, setLoading] = useState(true);
@@ -275,11 +279,21 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
           the guardrail above forbids. */}
       {campaign && (
         <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-4 space-y-3">
-          <div>
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Reachable contact channels</h3>
-            <p className="text-xs text-gray-500 dark:text-gray-500">
-              The values behind each channel, from the campaign record — the same set the Log Contact modal shows.
-            </p>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Reachable contact channels</h3>
+              <p className="text-xs text-gray-500 dark:text-gray-500">
+                The values behind each channel, from the campaign record — the same set the Log Contact modal shows.
+              </p>
+            </div>
+            {/* Announce email — the queue's send action against the linked
+                seed, so outreach prep doesn't depend on queue membership. */}
+            {announceSeed && (
+              <SeedAnnounceEmailAction
+                seedId={announceSeed.seedId}
+                businessName={announceSeed.businessName ?? campaign.business_name ?? null}
+              />
+            )}
           </div>
           <ProspectChannelTargets campaign={campaign} />
         </div>

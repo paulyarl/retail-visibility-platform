@@ -2,14 +2,35 @@
 
 import { useEffect, useState } from 'react';
 import { X, Mail, Loader2, Send } from 'lucide-react';
-import directoryPresenceAdminService, {
-  type DirectoryAnnounceQueueRow,
-} from '@/services/DirectoryPresenceAdminService';
+import directoryPresenceAdminService from '@/services/DirectoryPresenceAdminService';
 import ProspectChannelTargets from './ProspectChannelTargets';
 import { resolveProspectChannels } from '@/lib/prospect-channels';
 
+/**
+ * Minimal seed reference for the announce-email modal — every field except
+ * `seedId` is optional display prefill. The draft fetch
+ * (`announce-email-draft`) supplies the recipient, subject, body, links,
+ * contact channels, and the delivered marker, so surfaces that aren't the
+ * announce queue (seed page, campaign page, cascade page) can open the same
+ * modal with just an id. A `DirectoryAnnounceQueueRow` satisfies this shape.
+ */
+export interface AnnounceEmailTarget {
+  seedId: string;
+  businessName?: string | null;
+  category?: string | null;
+  city?: string | null;
+  state?: string | null;
+  ownerEmail?: string | null;
+  ownerPhone?: string | null;
+  listingEmail?: string | null;
+  listingPhone?: string | null;
+  claimUrl?: string | null;
+  placeUrl?: string | null;
+  announceDeliveredAt?: string | null;
+}
+
 interface SendAnnounceEmailModalProps {
-  row: DirectoryAnnounceQueueRow;
+  row: AnnounceEmailTarget;
   onClose: () => void;
   onSent: (to: string) => void | Promise<void>;
 }
@@ -30,6 +51,16 @@ export default function SendAnnounceEmailModal({
   const [body, setBody] = useState('');
   const [claimUrl, setClaimUrl] = useState<string | null>(row.claimUrl ?? null);
   const [placeUrl, setPlaceUrl] = useState<string | null>(row.placeUrl ?? null);
+  // Delivered marker + header copy — prefilled from the target, corrected by
+  // the draft (which reads the touch ledger) so non-queue surfaces get real
+  // announce/follow-up semantics without a queue row.
+  const [deliveredAt, setDeliveredAt] = useState<string | null>(row.announceDeliveredAt ?? null);
+  const [display, setDisplay] = useState({
+    businessName: row.businessName ?? null,
+    category: row.category ?? null,
+    city: row.city ?? null,
+    state: row.state ?? null,
+  });
   const [channelsSource, setChannelsSource] = useState(() =>
     resolveProspectChannels({
       business_snapshot: {
@@ -54,6 +85,13 @@ export default function SendAnnounceEmailModal({
         setBody(draft.body || '');
         setClaimUrl(draft.claimUrl ?? null);
         setPlaceUrl(draft.placeUrl ?? null);
+        setDeliveredAt(draft.announceDeliveredAt ?? row.announceDeliveredAt ?? null);
+        setDisplay({
+          businessName: draft.businessName || row.businessName || null,
+          category: draft.category ?? row.category ?? null,
+          city: draft.city ?? row.city ?? null,
+          state: draft.state ?? row.state ?? null,
+        });
         setChannelsSource(
           resolveProspectChannels({
             business_snapshot: draft.contacts.business_snapshot ?? {
@@ -98,7 +136,7 @@ export default function SendAnnounceEmailModal({
     setTestSentMessage(null);
     try {
       const isTest = mode === 'test';
-      const isFollowUp = Boolean(row.announceDeliveredAt);
+      const isFollowUp = Boolean(deliveredAt);
       await directoryPresenceAdminService.sendAnnounceEmail(row.seedId, {
         to: activeTo.trim(),
         subject: subject.trim(),
@@ -128,11 +166,13 @@ export default function SendAnnounceEmailModal({
             <Mail className="h-5 w-5 text-blue-600" />
             <div>
               <h3 className="text-base font-semibold text-gray-900 dark:text-white">
-                {row.announceDeliveredAt ? 'Send follow-up email' : 'Send announce email'} —{' '}
-                {row.businessName || 'Untitled seed'}
+                {deliveredAt ? 'Send follow-up email' : 'Send announce email'} —{' '}
+                {display.businessName || 'Untitled seed'}
               </h3>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                {row.category} · {row.city}, {row.state}
+                {[display.category, [display.city, display.state].filter(Boolean).join(', ')]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
             </div>
           </div>
@@ -226,7 +266,7 @@ export default function SendAnnounceEmailModal({
                 <span className="text-xs text-gray-500 dark:text-gray-400">
                   {mode === 'test'
                     ? 'Sends [TEST] copy without logging delivery'
-                    : row.announceDeliveredAt
+                    : deliveredAt
                       ? 'Sends follow-up & logs outreach touch'
                       : 'Sends to merchant & marks announced'}
                 </span>
@@ -297,7 +337,7 @@ export default function SendAnnounceEmailModal({
                 ? 'Sending…'
                 : mode === 'test'
                   ? 'Send test email'
-                  : row.announceDeliveredAt
+                  : deliveredAt
                     ? 'Send follow-up email'
                     : 'Send email & mark announced'}
             </button>

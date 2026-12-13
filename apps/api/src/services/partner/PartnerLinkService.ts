@@ -464,32 +464,11 @@ export class PartnerLinkService {
     }
 
     // 4. Link activation per §9.5.1 — organization_id + billing/package stamp.
-    const org = await prisma.organizations_list.findUnique({
-      where: { id: inv.organization_id },
-      select: { metadata: true },
+    await this.activateLink(inv.organization_id, inv.tenant_id, {
+      packageKey: inv.package_key,
+      retailPriceCents: inv.retail_price_cents,
+      referralMetadata: { invitationId: inv.id, linkedBy: 'consent_handshake' },
     });
-    const billingMode = orgMetadata(org?.metadata).billingMode || 'platform_billed';
-    await prisma.$executeRaw`
-      UPDATE tenants
-      SET organization_id = ${inv.organization_id},
-          metadata = COALESCE(metadata, '{}'::jsonb) || ${JSON.stringify({
-            managedByAgency: true,
-            agencyOrgId: inv.organization_id,
-            billingMode,
-            ...(inv.package_key ? { packageKey: inv.package_key } : {}),
-            ...(inv.retail_price_cents != null ? { retailPriceCents: inv.retail_price_cents } : {}),
-          })}::jsonb,
-          updated_at = now()
-      WHERE id = ${inv.tenant_id}
-    `;
-
-    // Durable attribution (§9.5.1 — never rely on ?ref= analytics alone).
-    await prisma.$executeRaw`
-      INSERT INTO partner_referrals (organization_id, tenant_id, ref_code, source, metadata)
-      VALUES (${inv.organization_id}, ${inv.tenant_id}, NULL, 'link',
-              ${JSON.stringify({ invitationId: inv.id, linkedBy: 'consent_handshake' })}::jsonb)
-      ON CONFLICT (organization_id, tenant_id) DO NOTHING
-    `;
 
     await prisma.$executeRaw`
       UPDATE agency_client_invitations
@@ -512,6 +491,262 @@ export class PartnerLinkService {
     `;
     await this.mirror(inv.tenant_id, 'agency_authorization.declined', { agencyOrgId: inv.organization_id });
     return { ok: true };
+  }
+
+  /** §9.5.1 activation — org link + display-cache stamp + durable referral.
+   *  Shared by the consent-handshake accept path and the agency-initiated
+   *  claim hook. Idempotent: the referrals insert is ON CONFLICT DO NOTHING. */
+  private async activateLink(
+    organizationId: string,
+    tenantId: string,
+    opts: { packageKey?: string | null; retailPriceCents?: number | null; referralMetadata: Record<string, any> },
+  ): Promise<void> {
+    const org = await prisma.organizations_list.findUnique({
+      where: { id: organizationId },
+      select: { metadata: true },
+    });
+    const billingMode = orgMetadata(org?.metadata).billingMode || 'platform_billed';
+    await prisma.$executeRaw`
+      UPDATE tenants
+      SET organization_id = ${organizationId},
+          metadata = COALESCE(metadata, '{}'::jsonb) || ${JSON.stringify({
+            managedByAgency: true,
+            agencyOrgId: organizationId,
+            billingMode,
+            ...(opts.packageKey ? { packageKey: opts.packageKey } : {}),
+            ...(opts.retailPriceCents != null ? { retailPriceCents: opts.retailPriceCents } : {}),
+          })}::jsonb,
+          updated_at = now()
+      WHERE id = ${tenantId}
+    `;
+
+    // Durable attribution (§9.5.1 — never rely on ?ref= analytics alone).
+    await prisma.$executeRaw`
+      INSERT INTO partner_referrals (organization_id, tenant_id, ref_code, source, metadata)
+      VALUES (${organizationId}, ${tenantId}, NULL, 'link',
+              ${JSON.stringify(opts.referralMetadata)}::jsonb)
+      ON CONFLICT (organization_id, tenant_id) DO NOTHING
+    `;
+  }
+
+  // ── Agency-initiated claim (§9.5.1 "claim new listing") ───────────────
+
+  /**
+   * Mint an agency-annotated claim token for an unclaimed seed (migration
+   * 411). The merchant runs the normal /place/claim flow — its bound-email
+   * OTP + owner verification is the §8.2 explicit authorization for the
+   * 'claim' scope. Scope is fixed to ['claim']: the claim page does not
+   * display a scope grant, so requesting pos/billing/gbp here would
+   * over-read the merchant's consent — those still need the §9.5.2 invite.
+   */
+  async createClaimInvite(input: {
+    organizationId: string;
+    invitedBy: string;
+    seedId: string;
+    merchantEmail?: string;
+  }): Promise<{
+    ok: boolean; error?: string;
+    claimUrl?: string; expiresAt?: string; emailSent?: boolean;
+    businessName?: string | null; operatorApprovalRequired?: boolean;
+  }> {
+    const seedRows = await prisma.$queryRaw<any[]>`
+      SELECT s.id, s.tenant_id, s.status, s.owner_email, s.owner_phone,
+             l.business_name, t.organization_id
+      FROM directory_presence_seeds s
+      JOIN directory_listings_list l ON l.id = s.listing_id
+      JOIN tenants t ON t.id = s.tenant_id
+      WHERE s.id = ${input.seedId}
+      LIMIT 1
+    `;
+    const seed = seedRows[0];
+    if (!seed) return { ok: false, error: 'seed_not_found' };
+    if (seed.status === 'claimed') return { ok: false, error: 'seed_already_claimed' };
+    if (seed.organization_id) {
+      return { ok: false, error: seed.organization_id === input.organizationId ? 'client_already_onboard' : 'tenant_already_linked' };
+    }
+
+    // Don't pile a second agency invite onto a live token.
+    const pending = await prisma.$queryRaw<{ agency_org_id: string | null }[]>`
+      SELECT agency_org_id FROM directory_claim_tokens
+      WHERE seed_id = ${input.seedId} AND consumed_at IS NULL AND expires_at > now()
+        AND agency_org_id IS NOT NULL
+      LIMIT 1
+    `;
+    if (pending[0]) {
+      return { ok: false, error: pending[0].agency_org_id === input.organizationId ? 'claim_invite_pending' : 'claim_invite_pending_other_org' };
+    }
+
+    const overrideEmail = (input.merchantEmail || '').trim().toLowerCase();
+    if (!seed.owner_email && !seed.owner_phone && !overrideEmail) {
+      return { ok: false, error: 'merchant_contact_required' };
+    }
+
+    const { default: seedService } = await import('../DirectoryPresenceSeedService');
+    const minted = await seedService.inviteSeed(input.seedId, 90, {
+      actorId: input.invitedBy,
+      actorType: 'user',
+    });
+
+    // Agency annotation + optional bound-email override (agency-supplied
+    // contact — binds the token without touching seed provenance).
+    const boundEmail = seed.owner_email || overrideEmail || null;
+    const verificationRequired = !!(boundEmail || seed.owner_phone);
+    await prisma.$executeRaw`
+      UPDATE directory_claim_tokens
+      SET agency_org_id = ${input.organizationId},
+          agency_scopes = ${'{claim}'}::text[],
+          bound_email = ${boundEmail},
+          verification_required = ${verificationRequired},
+          operator_approval_required = ${!verificationRequired}
+      WHERE token = ${minted.token}
+    `;
+
+    const org = await prisma.organizations_list.findUnique({
+      where: { id: input.organizationId },
+      select: { name: true },
+    });
+    const orgName = org?.name || 'An agency partner';
+    const emailSent = boundEmail
+      ? await this.sendClaimInviteEmail(boundEmail, orgName, seed.business_name, minted.token)
+      : false;
+
+    await this.mirror(seed.tenant_id, 'agency_authorization.claim_invited', {
+      actor: input.invitedBy,
+      agencyOrgId: input.organizationId,
+      seedId: input.seedId,
+      sentTo: boundEmail ? maskEmail(boundEmail) : null,
+      emailSent,
+    });
+
+    const { unifiedConfig } = await import('../../config/unifiedConfig');
+    return {
+      ok: true,
+      claimUrl: `${unifiedConfig.frontendUrl.replace(/\/$/, '')}/place/claim/${minted.token}`,
+      expiresAt: minted.expiresAt.toISOString(),
+      emailSent,
+      businessName: seed.business_name ?? null,
+      operatorApprovalRequired: !verificationRequired,
+    };
+  }
+
+  /** Agency's pending/resolved claim invites (portal "claims" list). */
+  async listClaimInvites(organizationId: string): Promise<any[]> {
+    return prisma.$queryRaw<any[]>`
+      SELECT dct.id AS token_id, dct.seed_id, dct.expires_at, dct.consumed_at,
+             dct.created_at AS invited_at, dct.bound_email,
+             l.business_name, s.city, s.state, s.status AS seed_status,
+             CASE
+               WHEN dct.consumed_at IS NOT NULL THEN 'claimed'
+               WHEN dct.expires_at < now() THEN 'expired'
+               ELSE 'pending'
+             END AS status
+      FROM directory_claim_tokens dct
+      JOIN directory_presence_seeds s ON s.id = dct.seed_id
+      JOIN directory_listings_list l ON l.id = s.listing_id
+      WHERE dct.agency_org_id = ${organizationId}
+      ORDER BY dct.created_at DESC
+      LIMIT 200
+    `;
+  }
+
+  /** Unclaimed published/invited seeds matching a name/city search — the
+   *  portal's "claim a listing" picker. */
+  async searchClaimableSeeds(organizationId: string, q: string): Promise<any[]> {
+    const term = `%${(q || '').trim().toLowerCase()}%`;
+    return prisma.$queryRaw<any[]>`
+      SELECT s.id AS seed_id, s.city, s.state, s.category, s.status,
+             l.business_name, s.owner_email IS NOT NULL OR s.owner_phone IS NOT NULL AS has_contact
+      FROM directory_presence_seeds s
+      JOIN directory_listings_list l ON l.id = s.listing_id
+      JOIN tenants t ON t.id = s.tenant_id
+      WHERE s.status IN ('published', 'invited')
+        AND t.organization_id IS NULL
+        AND NOT EXISTS (
+          SELECT 1 FROM directory_claim_tokens dct
+          WHERE dct.seed_id = s.id AND dct.consumed_at IS NULL
+            AND dct.expires_at > now() AND dct.agency_org_id IS NOT NULL
+        )
+        AND (
+          lower(l.business_name) LIKE ${term}
+          OR lower(s.city) LIKE ${term}
+        )
+      ORDER BY l.business_name
+      LIMIT 20
+    `;
+  }
+
+  /**
+   * Post-claim hook — called by DirectoryClaimService.acceptClaim when the
+   * consumed token carries an agency annotation. Runs the same §9.5.1
+   * activation as the consent handshake and records the canonical
+   * authorization with claim_activity proof. Caller wraps this in try/catch —
+   * a linking failure must never fail the claim itself.
+   */
+  async activateFromClaim(input: {
+    tokenId: string;
+    organizationId: string;
+    tenantId: string;
+    seedId: string;
+    scopes: string[];
+    consentedBy: string;
+  }): Promise<{ linked: boolean }> {
+    const tenant = await prisma.tenants.findUnique({
+      where: { id: input.tenantId },
+      select: { organization_id: true },
+    });
+    if (!tenant || (tenant.organization_id && tenant.organization_id !== input.organizationId)) {
+      logger.warn('[PartnerLink] activateFromClaim — tenant linked elsewhere', undefined, {
+        tenantId: input.tenantId,
+        organizationId: input.organizationId,
+        existing: tenant?.organization_id ?? null,
+      });
+      return { linked: false };
+    }
+
+    const scope = (input.scopes || [])
+      .filter((s): s is AgencyConsentScope => (AGENCY_CONSENT_SCOPES as readonly string[]).includes(s));
+    const finalScope = scope.length ? scope : ['claim' as AgencyConsentScope];
+
+    const existing = await getPartnerConsentService().activeAuthorization(input.organizationId, input.tenantId);
+    if (!existing) {
+      await getPartnerConsentService().recordAuthorization({
+        organizationId: input.organizationId,
+        tenantId: input.tenantId,
+        scope: finalScope,
+        consentedBy: input.consentedBy,
+        consentProof: { kind: 'claim_activity', ref: input.tokenId },
+        legalVersions: null,
+      });
+    }
+
+    await this.activateLink(input.organizationId, input.tenantId, {
+      referralMetadata: { claimTokenId: input.tokenId, seedId: input.seedId, linkedBy: 'agency_claim' },
+    });
+    return { linked: true };
+  }
+
+  private async sendClaimInviteEmail(email: string, orgName: string, businessName: string | null, token: string): Promise<boolean> {
+    try {
+      const { emailService } = await import('../email-service.js');
+      const { unifiedConfig } = await import('../../config/unifiedConfig');
+      const url = `${unifiedConfig.frontendUrl.replace(/\/$/, '')}/place/claim/${token}`;
+      const biz = businessName || 'your business';
+      await emailService.sendEmail({
+        to: email,
+        from: unifiedConfig.emailReplyTo,
+        fromName: 'Partners',
+        replyTo: unifiedConfig.emailReplyTo,
+        subject: `${orgName} has set up your VisibleShelf listing — claim ${biz}`,
+        text: `${orgName} has prepared a VisibleShelf listing for ${biz} and invited you to claim it.\n\nClaim your listing: ${url}\n\nClaiming verifies you own the business and authorizes ${orgName} to manage the listing on your behalf. If you did not expect this, you can ignore this email.`,
+        html: `<p><strong>${orgName}</strong> has prepared a VisibleShelf listing for <strong>${biz}</strong> and invited you to claim it.</p><p><a href="${url}">Claim your listing</a></p><p>Claiming verifies you own the business and authorizes ${orgName} to manage the listing on your behalf. If you did not expect this, you can ignore this email.</p>`,
+      } as any);
+      return true;
+    } catch (err) {
+      logger.error('[PartnerLink] claim invite email failed', undefined, {
+        error: { name: (err as any)?.name || 'Error', message: (err as any)?.message || String(err) },
+      });
+      return false;
+    }
   }
 
   private async loadByToken(token: string): Promise<(InvitationRow & { otp_hash: string | null; otp_expires_at: string | null; otp_attempts: number }) | null> {

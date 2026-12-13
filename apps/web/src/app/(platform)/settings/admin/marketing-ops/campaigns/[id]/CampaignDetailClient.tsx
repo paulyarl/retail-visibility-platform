@@ -55,6 +55,7 @@ import SiblingsTab from './SiblingsTab';
 import ProjectPlanTab from '@/components/marketing-ops/ProjectPlanTab';
 import OutreachIntelligenceTab from './OutreachIntelligenceTab';
 import IdentityPacketCard from '@/components/marketing-ops/IdentityPacketCard';
+import SeedAnnounceEmailAction from '@/components/marketing-ops/SeedAnnounceEmailAction';
 import ExternalPromptLane from '@/components/deliverable/ExternalPromptLane';
 
 type Tab = 'overview' | 'identity' | 'audits' | 'files' | 'deliverables' | 'prompts' | 'checklist' | 'outreach-prep' | 'history' | 'lineage' | 'cascade' | 'gallery' | 'siblings' | 'plan';
@@ -523,6 +524,18 @@ export default function CampaignDetailClient({
       .catch(() => { if (!cancelled) setSpawnedSeeds([]); });
     return () => { cancelled = true; };
   }, [campaign?.id]);
+
+  // The campaign's working seed for the announce-email action — primary
+  // first, then any still-live seed (claimed/suppressed seeds have no
+  // announce left to send). The announce queue only lists seeds carrying the
+  // announce_scheduled marker, so the send action is offered on the campaign
+  // surfaces too (Channel Readiness, Identity Packet, Reachable channels).
+  const announceSeed = (() => {
+    const eligible = spawnedSeeds.filter(
+      (s) => !s.claimedAt && s.status !== 'claimed' && s.status !== 'suppressed',
+    );
+    return eligible.find((s) => s.linkRole === 'primary') ?? eligible[0] ?? null;
+  })();
 
   // Focus-stage deep-link (e.g. ?focus=preview_built from the openers
   // workspace Next Steps). Once the campaign is loaded, scroll the pipeline
@@ -1738,6 +1751,8 @@ export default function CampaignDetailClient({
                   }
                   onEnriched={fetchCampaign}
                   onContactLogged={fetchCampaign}
+                  announceSeed={announceSeed}
+                  onAnnounceEmailSent={fetchCampaign}
                 />
                 {/* Repair Track Panel — only for profile_repair campaigns.
                     Shows triage status + Switch Track action. */}
@@ -2146,6 +2161,19 @@ export default function CampaignDetailClient({
                                     <RefreshCw className="w-3 h-3" />
                                     Sync
                                   </Link>
+                                  {/* Send email — the announce-queue action,
+                                      per seed, for seeds that never reach the
+                                      queue (no announce_scheduled marker). */}
+                                  {!claimed && seed.status !== 'suppressed' && (
+                                    <>
+                                      <span className="text-gray-300 dark:text-neutral-600">·</span>
+                                      <SeedAnnounceEmailAction
+                                        seedId={seed.seedId}
+                                        businessName={seed.businessName}
+                                        variant="link"
+                                      />
+                                    </>
+                                  )}
                                   <span className="text-gray-300 dark:text-neutral-600">·</span>
                                   <span className="text-gray-500">
                                     {new Date(seed.createdAt).toLocaleDateString()}
@@ -2758,6 +2786,7 @@ export default function CampaignDetailClient({
                 campaignId={campaign.id}
                 campaignName={campaign.business_name}
                 campaign={campaign}
+                announceSeed={announceSeed}
               />
             )}
 

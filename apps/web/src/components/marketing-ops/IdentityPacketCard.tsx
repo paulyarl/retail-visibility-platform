@@ -42,6 +42,7 @@ import directoryPresenceAdminService, {
 import { IDENTITY_FIELD_LABELS, IDENTITY_EVIDENCE_STATE_LABELS, IDENTITY_TIER_LABELS, sourceLabel } from '@/lib/identity-evidence';
 import AddIdentityEvidenceModal from './AddIdentityEvidenceModal';
 import ResolveVerificationModal, { type VerificationEntryLike } from './ResolveVerificationModal';
+import SeedAnnounceEmailAction from './SeedAnnounceEmailAction';
 
 const TIER_LABEL: Record<IdentitySourceTier, string> = IDENTITY_TIER_LABELS;
 
@@ -624,6 +625,17 @@ export default function IdentityPacketCard({
               >
                 View listing <ExternalLink className="h-3 w-3" />
               </a>
+            )}
+            {/* Send email — the announce-queue action, offered here because a
+                published seed without the scheduled marker never appears on
+                the queue. Published/invited only, same as the queue. */}
+            {(seed.status === 'published' || seed.status === 'invited') && (
+              <SeedAnnounceEmailAction
+                seedId={seed.id}
+                businessName={packet.businessName}
+                variant="link"
+                onSent={load}
+              />
             )}
           </div>
         ) : pushed ? (

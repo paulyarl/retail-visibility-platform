@@ -1530,6 +1530,7 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     city: string;
     state: string;
     status: string;
+    announceDeliveredAt?: string | null;
     to: string;
     subject: string;
     body: string;

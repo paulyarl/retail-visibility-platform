@@ -6,7 +6,7 @@ import bcrypt from 'bcryptjs';
 // MOCKS
 // ====================
 
-const { mockExecuteRaw, mockQueryRaw, mockTenantsFindUnique, mockUsersFindFirst, mockUserTenantsFindMany, mockUserTenantsFindUnique, mockOrgsFindUnique, mockSendEmail } = vi.hoisted(() => ({
+const { mockExecuteRaw, mockQueryRaw, mockTenantsFindUnique, mockUsersFindFirst, mockUserTenantsFindMany, mockUserTenantsFindUnique, mockOrgsFindUnique, mockSendEmail, mockInviteSeed } = vi.hoisted(() => ({
   mockExecuteRaw: vi.fn(),
   mockQueryRaw: vi.fn(),
   mockTenantsFindUnique: vi.fn(),
@@ -15,6 +15,7 @@ const { mockExecuteRaw, mockQueryRaw, mockTenantsFindUnique, mockUsersFindFirst,
   mockUserTenantsFindUnique: vi.fn(),
   mockOrgsFindUnique: vi.fn(),
   mockSendEmail: vi.fn(),
+  mockInviteSeed: vi.fn(),
 }));
 
 vi.mock('../../prisma', () => ({
@@ -34,6 +35,10 @@ vi.mock('../../logger', () => ({
 
 vi.mock('../email-service.js', () => ({
   emailService: { sendEmail: mockSendEmail },
+}));
+
+vi.mock('../DirectoryPresenceSeedService', () => ({
+  default: { inviteSeed: mockInviteSeed },
 }));
 
 vi.mock('../../config/unifiedConfig', () => ({
@@ -273,6 +278,151 @@ describe('accept', () => {
     mockQueryRaw.mockResolvedValueOnce([inv]);
     const res = await svc.accept({ token: 'tok-0123456789abcdef0', otpCode: '123456', legal });
     expect(res).toMatchObject({ ok: false, error: 'otp_attempts_exceeded' });
+  });
+});
+
+describe('createClaimInvite', () => {
+  const seed = (over: any = {}) => ({
+    id: 'seed-1', tenant_id: 'ten-9', status: 'published',
+    owner_email: 'owner@shop.com', owner_phone: null,
+    business_name: 'Corner Shop', organization_id: null,
+    ...over,
+  });
+
+  beforeEach(() => {
+    mockInviteSeed.mockResolvedValue({ token: 'ctok-1', shortCode: 'abc123', expiresAt: new Date(FUTURE) });
+  });
+
+  it('mints an agency-annotated claim token, emails the owner and mirrors', async () => {
+    mockQueryRaw
+      .mockResolvedValueOnce([seed()])                 // seed lookup
+      .mockResolvedValueOnce([])                       // pending agency token check
+      .mockResolvedValueOnce([{ id: 'seed-1' }]);      // mirror seed lookup
+
+    const res = await svc.createClaimInvite({
+      organizationId: 'org-1', invitedBy: 'agency-user-1', seedId: 'seed-1',
+    });
+
+    expect(res).toMatchObject({ ok: true, businessName: 'Corner Shop', emailSent: true, operatorApprovalRequired: false });
+    expect(res.claimUrl).toBe('https://app.test/place/claim/ctok-1');
+    expect(mockInviteSeed).toHaveBeenCalledWith('seed-1', 90, { actorId: 'agency-user-1', actorType: 'user' });
+
+    const stamp = mockExecuteRaw.mock.calls.find((c) => sqlText(c).includes('agency_org_id'));
+    expect(stamp).toBeTruthy();
+    expect(sqlValues(stamp!)).toContain('org-1');
+    expect(sqlValues(stamp!)).toContain('{claim}');
+
+    expect(mockSendEmail).toHaveBeenCalledOnce();
+    const mirror = mockExecuteRaw.mock.calls.find((c) => sqlText(c).includes('claim_activity'));
+    expect(mirror).toBeTruthy();
+    const entry = JSON.parse(sqlValues(mirror!)[0])[0];
+    expect(entry.event).toBe('agency_authorization.claim_invited');
+  });
+
+  it('refuses a claimed seed', async () => {
+    mockQueryRaw.mockResolvedValueOnce([seed({ status: 'claimed' })]);
+    const res = await svc.createClaimInvite({ organizationId: 'org-1', invitedBy: 'a', seedId: 'seed-1' });
+    expect(res).toMatchObject({ ok: false, error: 'seed_already_claimed' });
+  });
+
+  it('refuses a seed whose tenant is already in an org', async () => {
+    mockQueryRaw.mockResolvedValueOnce([seed({ organization_id: 'org-other' })]);
+    const res = await svc.createClaimInvite({ organizationId: 'org-1', invitedBy: 'a', seedId: 'seed-1' });
+    expect(res).toMatchObject({ ok: false, error: 'tenant_already_linked' });
+  });
+
+  it('distinguishes a seed already onboard with this org', async () => {
+    mockQueryRaw.mockResolvedValueOnce([seed({ organization_id: 'org-1' })]);
+    const res = await svc.createClaimInvite({ organizationId: 'org-1', invitedBy: 'a', seedId: 'seed-1' });
+    expect(res).toMatchObject({ ok: false, error: 'client_already_onboard' });
+  });
+
+  it('refuses when a live agency claim invite already exists on the seed', async () => {
+    mockQueryRaw
+      .mockResolvedValueOnce([seed()])
+      .mockResolvedValueOnce([{ agency_org_id: 'org-1' }]);
+    const res = await svc.createClaimInvite({ organizationId: 'org-1', invitedBy: 'a', seedId: 'seed-1' });
+    expect(res).toMatchObject({ ok: false, error: 'claim_invite_pending' });
+  });
+
+  it('requires a contact when the seed has none and no override is given', async () => {
+    mockQueryRaw
+      .mockResolvedValueOnce([seed({ owner_email: null, owner_phone: null })])
+      .mockResolvedValueOnce([]);
+    const res = await svc.createClaimInvite({ organizationId: 'org-1', invitedBy: 'a', seedId: 'seed-1' });
+    expect(res).toMatchObject({ ok: false, error: 'merchant_contact_required' });
+    expect(mockInviteSeed).not.toHaveBeenCalled();
+  });
+
+  it('binds an agency-supplied email when the seed has no owner contact', async () => {
+    mockQueryRaw
+      .mockResolvedValueOnce([seed({ owner_email: null, owner_phone: null })])
+      .mockResolvedValueOnce([])                        // pending check
+      .mockResolvedValueOnce([{ id: 'seed-1' }]);       // mirror lookup
+
+    const res = await svc.createClaimInvite({
+      organizationId: 'org-1', invitedBy: 'a', seedId: 'seed-1', merchantEmail: 'Owner@Shop.com',
+    });
+
+    expect(res).toMatchObject({ ok: true, emailSent: true });
+    const stamp = mockExecuteRaw.mock.calls.find((c) => sqlText(c).includes('agency_org_id'));
+    expect(sqlValues(stamp!)).toContain('owner@shop.com');
+    expect(sqlValues(stamp!)).toContain(true); // verification_required recomputed on
+  });
+});
+
+describe('activateFromClaim', () => {
+  it('records claim_activity consent and activates the link', async () => {
+    mockTenantsFindUnique.mockResolvedValue({ organization_id: null });
+    mockQueryRaw
+      .mockResolvedValueOnce([])                        // activeAuthorization
+      .mockResolvedValueOnce([{ id: 'aca-1' }])         // consent insert returning
+      .mockResolvedValueOnce([{ id: 'seed-1' }]);       // mirrorToClaimActivity seed lookup
+
+    const res = await svc.activateFromClaim({
+      tokenId: 'tok-9', organizationId: 'org-1', tenantId: 'ten-9', seedId: 'seed-1',
+      scopes: ['claim'], consentedBy: 'merchant-u1',
+    });
+
+    expect(res).toEqual({ linked: true });
+    const consentInsert = mockQueryRaw.mock.calls[1];
+    expect(sqlText(consentInsert)).toContain('INSERT INTO agency_client_authorizations');
+    const proof = JSON.parse(sqlValues(consentInsert)[4]);
+    expect(proof).toMatchObject({ kind: 'claim_activity', ref: 'tok-9' });
+
+    const linkUpdate = mockExecuteRaw.mock.calls.find((c) => sqlText(c).includes('SET organization_id'));
+    expect(linkUpdate).toBeTruthy();
+    const meta = JSON.parse(sqlValues(linkUpdate!)[1]);
+    expect(meta).toMatchObject({ managedByAgency: true, agencyOrgId: 'org-1', billingMode: 'agency_billed' });
+
+    const referral = mockExecuteRaw.mock.calls.find((c) => sqlText(c).includes('partner_referrals'));
+    const refMeta = JSON.parse(sqlValues(referral!)[2]);
+    expect(refMeta).toMatchObject({ claimTokenId: 'tok-9', linkedBy: 'agency_claim' });
+  });
+
+  it('defaults the scope to claim when the token carries none', async () => {
+    mockTenantsFindUnique.mockResolvedValue({ organization_id: null });
+    mockQueryRaw
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ id: 'aca-1' }])
+      .mockResolvedValueOnce([]);
+
+    await svc.activateFromClaim({
+      tokenId: 'tok-9', organizationId: 'org-1', tenantId: 'ten-9', seedId: 'seed-1',
+      scopes: [], consentedBy: 'm',
+    });
+    const scopeVal = sqlValues(mockQueryRaw.mock.calls[1])[2];
+    expect(scopeVal).toEqual(['claim']);
+  });
+
+  it('refuses to relink a tenant already in another org', async () => {
+    mockTenantsFindUnique.mockResolvedValue({ organization_id: 'org-other' });
+    const res = await svc.activateFromClaim({
+      tokenId: 'tok-9', organizationId: 'org-1', tenantId: 'ten-9', seedId: 'seed-1',
+      scopes: ['claim'], consentedBy: 'm',
+    });
+    expect(res).toEqual({ linked: false });
+    expect(mockExecuteRaw).not.toHaveBeenCalled();
   });
 });
 

@@ -10,7 +10,8 @@ import directoryPresenceAdminService, {
   type SeedCascadeSummary,
 } from '@/services/DirectoryPresenceAdminService';
 import ProspectTouchLogModal from '@/components/marketing-ops/ProspectTouchLogModal';
-import { ArrowLeft, CheckCircle2, Circle, Clock, ExternalLink, Megaphone, RefreshCw, XCircle } from 'lucide-react';
+import SeedAnnounceEmailAction from '@/components/marketing-ops/SeedAnnounceEmailAction';
+import { CheckCircle2, Circle, Clock, ExternalLink, List, Megaphone, RefreshCw, XCircle } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,6 +37,27 @@ const STATUS_STYLES: Record<CascadeActStatus, { chip: string; icon: typeof Check
 function formatDate(value: string | null): string {
   if (!value) return '—';
   return new Date(value).toLocaleString();
+}
+
+/** One operator action on the cascade page — title, what it does, the control. */
+function ActionBox({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col justify-between gap-3 rounded-lg border border-gray-200 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-800">
+      <div>
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{title}</h3>
+        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{description}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">{children}</div>
+    </div>
+  );
 }
 
 function CascadeContent() {
@@ -95,64 +117,8 @@ function CascadeContent() {
     <div className="space-y-6">
       <PageHeader
         title={summary?.businessName ? `${summary.businessName} — Cascade` : 'Prospect cascade'}
-        description="Four-act position derived from the seed touch ledger, linked campaign logs, gallery events, and tagged scans."
+        description="Four-act position derived from the seed touch ledger, linked campaign logs, gallery events, and tagged scans. Operator actions live in the boxes below the acts."
         icon={<Clock className="w-6 h-6" />}
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setLogOpen(true)}
-              disabled={!canAnnounce}
-              title={canAnnounce ? 'Log an announce/touch against this seed' : 'Publish the seed first'}
-              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Megaphone className="w-4 h-4" />
-              Log announce
-            </button>
-            <button
-              type="button"
-              onClick={handleMarkAnnounced}
-              disabled={!canAnnounce || !!summary?.announceDeliveredAt || announceBusy}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {announceBusy
-                ? 'Saving…'
-                : summary?.announceDeliveredAt
-                  ? 'Announced'
-                  : 'Mark announced'}
-            </button>
-            <Link
-              href={seedId ? `/settings/admin/directory/presence-seeds/${seedId}` : '/settings/admin/directory/presence-seeds'}
-              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-              <ExternalLink className="w-4 h-4" />
-              Open seed
-            </Link>
-            <Link
-              href="/settings/admin/directory/presence-seeds/announce-queue"
-              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-              <Clock className="w-4 h-4" />
-              Announce queue
-            </Link>
-            <button
-              type="button"
-              onClick={fetchSummary}
-              disabled={loading}
-              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-              Refresh
-            </button>
-            <Link
-              href={seedId ? `/settings/admin/directory/presence-seeds/${seedId}` : '/settings/admin/directory/presence-seeds'}
-              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to seed
-            </Link>
-          </div>
-        }
       />
 
       {actionError && (
@@ -216,6 +182,125 @@ function CascadeContent() {
               );
             })}
           </div>
+
+          {/* Actions — every operator action for this seed, in boxes below the
+              four acts (the same set the announce queue row carries, plus
+              navigation). */}
+          <section aria-label="Cascade actions">
+            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+              Actions
+            </h2>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+              <ActionBox
+                title="Send email"
+                description={
+                  summary.announceDeliveredAt
+                    ? 'Send a follow-up email to the business — logs an outreach touch.'
+                    : 'Send the announce email; a live send marks the announce delivered.'
+                }
+              >
+                {seedId && (
+                  <SeedAnnounceEmailAction
+                    seedId={seedId}
+                    businessName={summary.businessName}
+                    target={{
+                      ownerEmail: summary.ownerEmail,
+                      ownerPhone: summary.ownerPhone,
+                      listingEmail: summary.listingEmail,
+                      listingPhone: summary.listingPhone,
+                      announceDeliveredAt: summary.announceDeliveredAt,
+                    }}
+                    disabled={!canAnnounce}
+                    disabledTitle="Publish the seed first"
+                    onSent={async (to) => {
+                      setActionError(null);
+                      setActionSuccess(
+                        summary.announceDeliveredAt
+                          ? `Follow-up email sent to ${to}.`
+                          : `Announce email sent to ${to} — announce marked delivered.`,
+                      );
+                      await fetchSummary();
+                    }}
+                  />
+                )}
+              </ActionBox>
+
+              <ActionBox
+                title="Log announce"
+                description="Record an announce or follow-up touch on the seed ledger (call, email, visit…)."
+              >
+                <button
+                  type="button"
+                  onClick={() => setLogOpen(true)}
+                  disabled={!canAnnounce}
+                  title={canAnnounce ? 'Log an announce/touch against this seed' : 'Publish the seed first'}
+                  className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-600 dark:bg-neutral-800 dark:text-gray-200 dark:hover:bg-neutral-700"
+                >
+                  <Megaphone className="w-3.5 h-3.5" />
+                  Log announce
+                </button>
+              </ActionBox>
+
+              <ActionBox
+                title="Mark announced"
+                description="Write the announce_delivered marker without sending an email (announced by call, visit, or another channel)."
+              >
+                <button
+                  type="button"
+                  onClick={handleMarkAnnounced}
+                  disabled={!canAnnounce || !!summary.announceDeliveredAt || announceBusy}
+                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {announceBusy
+                    ? 'Saving…'
+                    : summary.announceDeliveredAt
+                      ? 'Announced'
+                      : 'Mark announced'}
+                </button>
+              </ActionBox>
+
+              <ActionBox
+                title="Open seed"
+                description="QC fields, provenance, publish state, claim invites, and the seed's other panels."
+              >
+                <Link
+                  href={seedId ? `/settings/admin/directory/presence-seeds/${seedId}` : '/settings/admin/directory/presence-seeds'}
+                  className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:bg-neutral-800 dark:text-gray-200 dark:hover:bg-neutral-700"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  Open seed
+                </Link>
+              </ActionBox>
+
+              <ActionBox
+                title="Announce queue"
+                description="The cohort worklist — every published seed still awaiting its announce, oldest first."
+              >
+                <Link
+                  href="/settings/admin/directory/presence-seeds/announce-queue"
+                  className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:bg-neutral-800 dark:text-gray-200 dark:hover:bg-neutral-700"
+                >
+                  <List className="w-3.5 h-3.5" />
+                  Announce queue
+                </Link>
+              </ActionBox>
+
+              <ActionBox
+                title="Refresh"
+                description="Reload the four-act position, gate, and timeline from the ledgers."
+              >
+                <button
+                  type="button"
+                  onClick={fetchSummary}
+                  disabled={loading}
+                  className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-neutral-600 dark:bg-neutral-800 dark:text-gray-200 dark:hover:bg-neutral-700"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                  Refresh
+                </button>
+              </ActionBox>
+            </div>
+          </section>
 
           <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-800">
             <div className="flex flex-wrap items-center gap-3">

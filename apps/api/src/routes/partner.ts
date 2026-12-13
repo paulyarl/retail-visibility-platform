@@ -44,6 +44,11 @@ const setFeaturesSchema = z.object({
   reason: z.string().max(500).optional(),
 });
 
+const createClaimSchema = z.object({
+  seedId: z.string().min(1).max(60),
+  merchantEmail: z.string().email().max(255).optional(),
+});
+
 const patchMerchantSchema = z.object({
   retailPriceCents: z.number().int().min(0).nullable().optional(),
   packageKey: z.string().min(1).max(64).nullable().optional(),
@@ -474,6 +479,97 @@ router.post('/merchants', authenticateToken, async (req: Request, res: Response)
   } catch (error) {
     logger.error('[Partner] create merchant invite failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
     res.status(500).json({ success: false, error: 'Failed to create client invite' });
+  }
+});
+
+/** POST /merchants/claims — agency-initiated claim (§9.5.1 "claim new
+ *  listing"): mint an agency-annotated claim token for an unclaimed seed and
+ *  email the merchant the standard /place/claim link. The claim flow's OTP +
+ *  owner verification is the §8.2 consent; on acceptance the tenant links to
+ *  this org (DirectoryClaimService → PartnerLinkService.activateFromClaim). */
+router.post('/merchants/claims', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    if (!PartnerLinkService.canInvite(membership.role)) {
+      return res.status(403).json({ success: false, error: 'org_admin_required' });
+    }
+
+    const parsed = createClaimSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, error: 'invalid_request', details: parsed.error.flatten() });
+    }
+
+    const result = await getPartnerLinkService().createClaimInvite({
+      organizationId: membership.org.id,
+      invitedBy: userId,
+      seedId: parsed.data.seedId,
+      merchantEmail: parsed.data.merchantEmail,
+    });
+
+    if (!result.ok) {
+      const status =
+        result.error === 'seed_not_found' ? 404
+        : result.error === 'seed_already_claimed' || result.error === 'tenant_already_linked'
+          || result.error === 'client_already_onboard' || (result.error || '').startsWith('claim_invite_pending') ? 409
+        : 400;
+      return res.status(status).json({ success: false, error: result.error });
+    }
+
+    await audit({
+      actor: userId,
+      actorType: 'user',
+      action: 'partner.claim_invite.created',
+      payload: { orgId: membership.org.id, seedId: parsed.data.seedId, emailSent: result.emailSent },
+    });
+
+    res.status(201).json({
+      success: true,
+      claimUrl: result.claimUrl,
+      expiresAt: result.expiresAt,
+      emailSent: result.emailSent,
+      businessName: result.businessName,
+      operatorApprovalRequired: result.operatorApprovalRequired,
+    });
+  } catch (error) {
+    logger.error('[Partner] create claim invite failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to create claim invite' });
+  }
+});
+
+/** GET /merchants/claims — the agency's pending/resolved claim invites. */
+router.get('/merchants/claims', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    const claims = await getPartnerLinkService().listClaimInvites(membership.org.id);
+    res.json({ success: true, claims });
+  } catch (error) {
+    logger.error('[Partner] list claim invites failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to load claim invites' });
+  }
+});
+
+/** GET /seeds/search?q= — unclaimed published/invited seeds for the
+ *  "claim a listing" picker. Org-member scoped. */
+router.get('/seeds/search', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    const q = String(req.query.q || '').trim();
+    if (q.length < 2) return res.json({ success: true, seeds: [] });
+    const seeds = await getPartnerLinkService().searchClaimableSeeds(membership.org.id, q);
+    res.json({ success: true, seeds });
+  } catch (error) {
+    logger.error('[Partner] seed search failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to search listings' });
   }
 });
 

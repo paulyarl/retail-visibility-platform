@@ -77,6 +77,10 @@ export interface AnnounceEmailDraft {
   city: string;
   state: string;
   status: string;
+  /** Latest `announce_delivered` marker — the modal uses it to decide
+   *  announce vs follow-up semantics on surfaces that don't carry queue
+   *  state (seed page, campaign page, cascade page). */
+  announceDeliveredAt: string | null;
   to: string;
   subject: string;
   body: string;
@@ -508,9 +512,17 @@ export class SeedAnnounceService extends BaseService {
         dl.phone AS listing_phone,
         dl.email AS listing_email,
         dl.website AS listing_website,
+        deliv.occurred_at AS announce_delivered_at,
         pq.business_snapshot
       FROM directory_presence_seeds dps
       JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      LEFT JOIN LATERAL (
+        SELECT occurred_at
+        FROM directory_seed_outreach_touches
+        WHERE seed_id = dps.id AND outcome = 'announce_delivered'
+        ORDER BY occurred_at DESC
+        LIMIT 1
+      ) deliv ON true
       LEFT JOIN LATERAL (
         SELECT business_snapshot
         FROM mkt_prospect_queue
@@ -586,6 +598,9 @@ export class SeedAnnounceService extends BaseService {
       city: row.city,
       state: row.state,
       status: row.status,
+      announceDeliveredAt: row.announce_delivered_at
+        ? new Date(row.announce_delivered_at).toISOString()
+        : null,
       to,
       subject,
       body: lines.join('\n'),

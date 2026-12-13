@@ -1392,6 +1392,8 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
         dct.operator_approval_required,
         dct.bound_email,
         dct.bound_phone,
+        dct.agency_org_id,
+        dct.agency_scopes,
         dps.status AS seed_status
       FROM directory_claim_tokens dct
       JOIN directory_presence_seeds dps ON dps.id = dct.seed_id
@@ -1594,6 +1596,37 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
     // W1c — propagate the claim to every campaign linked to this seed:
     // tenant_id/customer_id backfill + repair_fulfillment.seed_claimed stamp.
     await this.propagateClaimToLinkedCampaigns(r.seed_id, r.tenant_id, platformUserId);
+
+    // Agency-initiated claim (migration 411 / §9.5.1): a token minted with an
+    // agency annotation links the freshly-claimed tenant to that org and
+    // records the canonical authorization (claim_activity proof — the claim
+    // flow's OTP + owner verification is the §8.2 consent for 'claim' scope).
+    // Best-effort: a linking failure must never fail the claim.
+    if (r.agency_org_id) {
+      try {
+        const { getPartnerLinkService } = await import('./partner/PartnerLinkService');
+        const result = await getPartnerLinkService().activateFromClaim({
+          tokenId: r.token_id,
+          organizationId: r.agency_org_id,
+          tenantId: r.tenant_id,
+          seedId: r.seed_id,
+          scopes: r.agency_scopes || ['claim'],
+          consentedBy: platformUserId || r.bound_email || userId,
+        });
+        if (!result.linked) {
+          logger.warn('DirectoryClaimService.acceptClaim — agency link skipped (tenant linked elsewhere)', undefined, {
+            tenantId: r.tenant_id,
+            agencyOrgId: r.agency_org_id,
+          });
+        }
+      } catch (err: any) {
+        logger.error('DirectoryClaimService.acceptClaim — agency link activation failed', undefined, {
+          tenantId: r.tenant_id,
+          agencyOrgId: r.agency_org_id,
+          error: { name: err?.name || 'Error', message: err?.message || String(err) },
+        });
+      }
+    }
 
     // Post-claim notifications — operator Requests-Hub alert + owner
     // welcome email. Non-fatal: failures are logged inside the helper.

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Mail, Phone, Globe, Share2, CheckCircle, XCircle, AlertTriangle, Sparkles, Pencil, ArrowRight, PhoneCall } from 'lucide-react';
 import marketingOpsService, { type Campaign, type ContactReadiness } from '@/services/MarketingOpsService';
 import LogContactModal from './LogContactModal';
+import SeedAnnounceEmailAction from './SeedAnnounceEmailAction';
 
 export type CascadeLevel = 'ready' | 'partial' | 'blocked';
 
@@ -52,9 +53,15 @@ interface ChannelReadinessWidgetProps {
   onEnriched?: () => void;
   /** Called after a manual contact is logged via the modal. */
   onContactLogged?: () => void;
+  /** The campaign's linked presence seed — enables the seed announce-email
+      action (the same modal the announce queue uses) right here on the
+      campaign, so the operator doesn't need the seed to be on the queue. */
+  announceSeed?: { seedId: string; businessName?: string | null } | null;
+  /** Called after a live announce email is sent (marks announce_delivered). */
+  onAnnounceEmailSent?: () => void;
 }
 
-export default function ChannelReadinessWidget({ campaignId, intakeEmail, campaign, onOpenCascade, onEnriched, onContactLogged }: ChannelReadinessWidgetProps) {
+export default function ChannelReadinessWidget({ campaignId, intakeEmail, campaign, onOpenCascade, onEnriched, onContactLogged, announceSeed, onAnnounceEmailSent }: ChannelReadinessWidgetProps) {
   const [readiness, setReadiness] = useState<ContactReadiness | null>(null);
   const [loading, setLoading] = useState(true);
   const [enriching, setEnriching] = useState(false);
@@ -228,6 +235,22 @@ export default function ChannelReadinessWidget({ campaignId, intakeEmail, campai
 
       {enrichError && (
         <p className="mt-2 text-xs text-red-600 dark:text-red-400">{enrichError}</p>
+      )}
+
+      {/* Seed announce email — the queue's send-email action, available here
+          because the queue only lists seeds carrying the announce_scheduled
+          marker. A live send writes announce_delivered on the linked seed. */}
+      {announceSeed && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-900">
+          <span className="text-xs text-gray-600 dark:text-gray-400">
+            Announce email — notify {announceSeed.businessName || 'the business'} that its listing is live.
+          </span>
+          <SeedAnnounceEmailAction
+            seedId={announceSeed.seedId}
+            businessName={announceSeed.businessName ?? campaign?.business_name ?? null}
+            onSent={onAnnounceEmailSent}
+          />
+        </div>
       )}
 
       {showLogContact && campaign && (
