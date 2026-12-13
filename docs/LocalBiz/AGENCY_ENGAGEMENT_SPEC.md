@@ -1,7 +1,7 @@
 # Agency Engagement & Partnership Specification
 ## From Pitch → Partner → White-Label Platform
 
-**Status:** v2 — Structural Alignment with Chain/Organization Architecture  
+**Status:** v2.1 — Implementation-readiness patch (economics, consent, data model, Hallmark)  
 **Date:** 2026-12-13  
 **Owners:** Product / Partnerships / Growth  
 **Scope:** Complete agency partnership lifecycle — initial outreach through white-label platform deployment
@@ -45,7 +45,7 @@ Look for these indicators when auditing or reviewing a prospect's social footpri
 - **Agency footprint:** "Managed by / Site by" credit in website footer, agency email in page contact info, or agency/social manager replying to DMs
 
 ### 1.3 Pilot Terms (for First 10 Agency Partners)
-- **Pilot terms:** Free for 90 days, then negotiate — no preset post-pilot price
+- **Pilot terms:** $0 wholesale on the agency's first 3 clients for 90 days (agency keeps 100% of whatever they bill), then standard §4.1 wholesale applies — no preset post-pilot commitment
 - **Exclusivity:** Non-exclusive, any category — no category/metro locks
 - **Publicity:** Name + metrics only — shareable with separate permission
 - **Exit:** Full data removal + Google delisting on termination
@@ -66,13 +66,19 @@ Look for these indicators when auditing or reviewing a prospect's social footpri
 
 ### 2.1 Partnership Tiers (Mapped to Chain Tiers)
 
-| Agency Tier | Chain Tier Equivalent | Requirements | Benefits | Rev Share |
+| Agency Tier | Chain Tier Equivalent | Requirements | Benefits | Rev Share (platform-billed mode only) |
 |-------------|----------------------|-------------|----------|-----------|
 | **Certified Partner** | `chain_starter` (10 locations, 50K SKUs) | 3+ clients live, complete certification | Partner portal access, co-branded assets, priority support | 20% Year 1, 15% renewal |
-| **Growth Partner** | `chain_professional` (25 locations, 150K SKUs) | 10+ clients live, $5k+ MRR sourced | Dedicated partner manager, joint GTM planning, co-marketing budget | 25% Year 1, 20% renewal |
-| **Strategic Partner** | `chain_enterprise` (100 locations, 500K SKUs) | 25+ clients live, $15k+ MRR sourced | Revenue share on upsells, white-label path eligibility, executive sponsor | 30% Year 1, 25% renewal |
+| **Growth Partner** | `chain_professional` (25 locations, 150K SKUs) | 10+ clients live, $2k+ monthly client billings | Dedicated partner manager, joint GTM planning, co-marketing budget | 25% Year 1, 20% renewal |
+| **Strategic Partner** | `chain_enterprise` (100 locations, 500K SKUs) | 25+ clients live, $6k+ monthly client billings | Revenue share on upsells, white-label path eligibility, executive sponsor | 30% Year 1, 25% renewal |
 
-**Tier Enforcement:** Agency tier stored in `organizations_list.metadata.agencyTier`. Partner portal features gated by `organization_options` module keys (e.g., `org_tab_co_marketing` for Growth+, `org_tab_white_label` for Strategic).
+**"Monthly client billings"** = gross monthly recurring billings flowing through the program, at agency-set retail (agency-billed clients) or platform list (platform-billed clients). This replaces the earlier "MRR sourced" term — the previous $5k/$15k thresholds were arithmetically unreachable (25 clients × max package retail ≈ $7.5k).
+
+**Two billing modes — one per client, chosen at onboarding:**
+- **Agency-billed (default):** agency sets retail and bills the merchant; platform invoices the agency wholesale (see §4.1). Agency revenue = retail − wholesale margin.
+- **Platform-billed (optional):** platform bills the merchant at public list price; platform pays the agency the rev-share % above. Use for clients who insist on platform billing or where the agency doesn't want receivables. **A client is never both** — margin and rev-share are mutually exclusive revenue streams, not additive.
+
+**Tier Enforcement:** Agency tier stored in `organizations_list.metadata.agencyTier`. Partner portal features gated by `organization_options` module keys — `org_tab_co_marketing` (Growth+) and `org_tab_white_label` (Strategic) are **net-new keys**: they require a fixture-first edit to `shared/tier-contract.json`, a `tier_features_list` grant migration, and extending the `OrgTabKey` union in `apps/api/src/services/resolvers/types.ts` (today only `locations`, `propagation`, `capabilities`, `team`, `commerce` exist as gated tabs; `overview`/`billing` are implicit).
 
 ### 2.2 Certification Program
 **Curriculum (Self-Paced + Live Sessions):**
@@ -80,7 +86,7 @@ Look for these indicators when auditing or reviewing a prospect's social footpri
 2. **Client Onboarding Mastery** (3 hrs) — Claim flow, POS connect, catalog sync, Google checklist
 3. **Agency Workflows** (2 hrs) — Multi-client dashboard, bulk operations, reporting, white-label settings
 4. **Sales & Positioning** (2 hrs) — Pitch deck, objection handling, pricing, competitive differentiation
-5. **Advanced: Google SWIS & Merchant Center** (2 hrs) — Deep dive on local inventory feeds
+5. **Advanced: Google SWIS & Merchant Center** (2 hrs, *optional bonus* — not counted in the "9 hours" claim) — Deep dive on local inventory feeds
 
 **Certification Requirements:**
 - Pass written assessment (80%+)
@@ -88,24 +94,29 @@ Look for these indicators when auditing or reviewing a prospect's social footpri
 - Submit 1 case study with metrics
 - Annual recertification (1 new feature module)
 
-### 2.3 Partner Portal (`/partner`) — Org Dashboard Variant
+### 2.3 Partner Portal (`/partner/app`) — Org Dashboard Variant
+
+**Route ownership (resolved):** `/partner/*` = public marketing area (§ Public Partner Marketing Area). `/partner/app/*` = authenticated partner portal, a themed variant of the org dashboard shell. `/partner/certification` stays public (curriculum); the portal's certification tab lives at `/partner/app/certification`. Middleware treats `/partner/app` as auth-required; all other `/partner/*` routes stay public.
+
+The actual org dashboard lives at `/settings/organization` (platform shell) and `/t/{tenantId}/settings/organization/{locations,users,commerce}` (tenant-scoped) — those are the surfaces the portal mirrors:
+
 **Capabilities (reused from Organization Dashboard):**
-- Client roster management (view all linked tenants) → `/org/tenants` pattern
-- Bulk operations (claim, connect POS, upgrade tiers) → `org_propagation_*` keys
-- Revenue dashboard (MRR sourced, trials, conversions, payouts) → consolidated analytics
-- Co-branded asset library (pitch decks, one-pagers, email templates) → org branding control
+- Client roster management (view all linked tenants) → `OrgLocationsClient` / `locations` page pattern
+- Bulk operations (claim, connect POS, upgrade tiers) → `OrgPropagationPanel` pattern; per-client feature grants write member-tenant `tenant_feature_purchases` (§4.2)
+- Revenue dashboard (client billings, trials, conversions, payouts) → consolidated analytics
+- Co-branded asset library (pitch decks, one-pagers, email templates) → `org_branding_control`
 - Support ticketing (priority routing) → existing CRM alerts
-- Certification progress tracking → new, but fits org-scoped settings
-- Referral link generator (`?ref=partner_{id}`) → existing QR/short-link system
+- Certification progress tracking → **net-new LMS data model** (§9.4)
+- Referral link generator (`?ref=partner_{id}`) → existing short-link/QR pattern + durable attribution (§9.5)
 
 **UI Components Reused:**
 | Partner Portal View | Org Dashboard Source |
 |---------------------|---------------------|
-| `/partner/clients` | `/org/tenants` (tenant list + actions) |
-| `/partner/analytics` | Org consolidated analytics |
-| `/partner/branding` | `/org/branding` (`org_branding_control`) |
-| `/partner/billing` | Org billing overview + wholesale invoice |
-| `/partner/certification` | New tab in org dashboard shell |
+| `/partner/app/clients` | `settings/organization/locations` (`OrgLocationsClient` — tenant list + actions) |
+| `/partner/app/analytics` | Org consolidated analytics |
+| `/partner/app/branding` | Org branding settings (`org_branding_control`) |
+| `/partner/app/billing` | Org billing overview + wholesale invoice (net-new ledger view) |
+| `/partner/app/certification` | New tab in org dashboard shell (gated by `org_tab_certification` — net-new key, see §2.1) |
 
 ### 2.4 Co-Selling Motion
 | Motion | Partner Role | Platform Role |
@@ -137,8 +148,8 @@ Look for these indicators when auditing or reviewing a prospect's social footpri
 
 ### 3.1 White-Label Architecture (Org-Branding Pattern)
 **What the Agency Gets:**
-- **Fully branded platform** at `platform.agencydomain.com` (CNAME → platform, powered by `storefront_domains_flexible` + `org_branding_control`)
-- **Agency-owned merchant relationships** — merchants sign agreements with agency; `tenant.organizationId` links to agency's `organizations_list` row
+- **Fully branded platform** at `platform.agencydomain.com` — ⚠ scope note: `storefront_domains_flexible` covers *tenant storefront* domains only. A whole-dashboard domain serving portal + auth needs net-new work: host-based theming, Auth0 org/connection config (callback/cookie domains), email sender config. Spec this as its own slice — it is more than a CNAME.
+- **Agency-owned merchant relationships** — merchants sign agreements with agency; `tenant.organization_id` links to agency's `organizations_list` row
 - **Platform handles infrastructure** — hosting, POS integrations, Google APIs, compliance (shared engine)
 - **Agency controls pricing & packaging** — sets own retail tiers via org-scoped package template; wholesale billed by platform
 
@@ -148,41 +159,43 @@ Look for these indicators when auditing or reviewing a prospect's social footpri
 - Google API compliance — platform manages OAuth, policy, rate limits (agency uses platform app)
 - Infrastructure scaling — platform handles capacity, uptime, security
 
-**Structural Identity:** White-label agency = `organizations_list` row with `metadata.type = 'agency'` + hero tenant flagged `metadata.isHeroLocation` + `org_branding_control` + `storefront_domains_flexible` keys. Zero new tables.
+**Structural Identity:** White-label agency = `organizations_list` row with `metadata.type = 'agency'` + hero tenant flagged `metadata.isHeroLocation` + `org_branding_control` + `storefront_domains_flexible` keys. *Zero new tables for the white-label serving path itself* — program-level infrastructure (§9.4: LMS, payout ledger, review queue, consent records) is net-new and shared across all partner tiers, not white-label-specific.
 
 ### 3.2 Technical Implementation (Org Architecture Pattern)
 ```
 Agency White-Label Instance = organizations_list row (type: 'agency')
-├── Custom Domain → CNAME to platform (storefront_domains_flexible)
+├── Custom Domain → platform-domain white-label is net-new (see 3.1 scope note);
+│   storefront domains use storefront_domains_flexible (existing)
 ├── Agency Branding → org_branding_control (logo, colors, email templates)
 ├── Agency Tiers & Pricing → Org-scoped package template (get_franchised pattern)
-├── Agency Merchant Onboarding → Propagation keys (org_propagation_*) + hero tenant flow
+├── Agency Merchant Onboarding → consent handshake + client linking (§9.5) +
+│   hero tenant flow; org_propagation_* keys only propagate *content*
 ├── Agency Support Channel → CRM alerts routing (existing)
 ├── Platform Core (shared) → POS sync, Google feeds, checkout, multi-location
 └── Platform Integrations (shared) → Clover, Square, NRS, Google, Meta
 ```
 
 **Isolation Model (identical to chain):**
-- **Data:** `tenant.organizationId` FK — agency only sees their merchants (RLS on org_id)
+- **Data:** `tenant.organization_id` FK — agency only sees their merchants. Scoping is **application-level** (org-scoped resolvers + route guards); Postgres RLS is not the enforcement layer — don't spec "RLS on org_id."
 - **Config:** Agency controls tier definitions via org-scoped package; feature flags via `organization_options` module
-- **Billing:** Agency pays platform wholesale (org subscription); agency bills merchants retail
+- **Billing:** Agency pays platform wholesale (org subscription); agency bills merchants retail — or platform-billed mode pays rev-share (§2.1)
 - **Support:** Tier 1 = agency (partner portal), Tier 2 = platform (SLA-backed)
 
-**No new tables, no new capability modules, no new resolvers.**
+**No new tables for the serving path, no new resolvers** — new capability *keys* (org tabs) and the §9.4 program tables are required; the claim is scoped accordingly.
 
 ### 3.3 White-Label Commercial Terms
 | Component | Terms |
 |-----------|-------|
-| **Platform Fee** | $49/mo per active merchant (wholesale) — includes all POS sync, Google feeds, checkout |
-| **Minimum Commitment** | 25 merchants or $1,225/mo floor |
+| **Platform Fee** | $49/mo flat per active merchant — **replaces** the §4.1 per-package wholesale ladder; white-label partners provision any package (Nearby → Scale) at the flat rate |
+| **Minimum Commitment** | 25 merchants or $1,225/mo floor (25 × $49) |
 | **Setup Fee** | $5,000 one-time (branding, domain, config, training) |
-| **Rev Share on Upsells** | 30% to agency on BSaaS add-ons, multi-location upgrades |
+| **Rev Share on Upsells** | 30% to agency on platform-billed BSaaS add-ons, multi-location upgrades |
 | **Contract Term** | 12 months, auto-renew |
 | **SLA** | 99.9% uptime, <4hr critical response, <24hr standard |
 
 ### 3.4 White-Label Eligibility Gate
 Agency must demonstrate:
-- [ ] **Strategic Partner** tier achieved (25+ clients, $15k+ MRR)
+- [ ] **Strategic Partner** tier achieved (25+ clients, $6k+ monthly client billings)
 - [ ] **Operational Maturity** — dedicated CSM/ops person for platform
 - [ ] **Technical Capability** — can manage DNS, SSL, email deliverability
 - [ ] **Compliance Readiness** — merchant agreements, data processing addenda
@@ -194,49 +207,54 @@ Agency must demonstrate:
 
 ### 4.1 Agency Tier Mapping (Wholesale) — Per-Client Pricing
 
-Agency sets retail pricing per client via org-scoped package template. Platform bills agency wholesale per `tenant.organizationId`.
+Agency sets retail pricing per client via org-scoped package template. Platform bills agency wholesale per `tenant.organization_id`.
 
-| Platform Package | Wholesale Price | Suggested Retail | Agency Margin | Org Module Key |
-|------------------|-----------------|------------------|---------------|----------------|
-| **Get Found** (Free) | $0 | Free (lead gen) | — | — |
-| **Get Established** | $149 one-time | $299-499 | 50-70% | `established_storefront` (BSaaS) |
-| **Get Nearby** (`discovery`) | $24/mo | $49-99/mo | 50-75% | `integration_gmc_sync` |
-| **Get Seen** (`storefront`) | $49/mo | $99-199/mo | 50-75% | `storefront_layouts_editorial` |
-| **Get Sales** (`omnichannel`) | $74/mo | $149-299/mo | 50-75% | `commerce_deposit` + `commerce_full` |
-| **Get Scale** (`professional`) | $149/mo | $299-499/mo | 50-70% | `integration_gbp` + `social_posting` |
-| **Launch Pack** | $149 one-time | $299-499 | 50-70% | `launch_pack` (BSaaS) |
-| **Managed+** | $49/mo | $99-199/mo | 50-75% | `managed_plus` (BSaaS) |
-| **Multi-Location** | +$24/loc (Nearby) / +$74/loc (Sales) | +$49-149/loc | 50% | `organization_options` |
+**Derivation rule (never hand-type prices):** wholesale ≈ 60% of public list, i.e. a ~40% agency discount. Both numbers are derived — wholesale from `TIER_PRICING`/`ADDON_PRICING` (`apps/web/src/lib/tiers/public-pricing.ts` + `bsaas_catalog`), retail suggested bands anchored at public list price. `PARTNER_PUBLIC_PRICING` (new constants file) computes wholesale from the same sources so a public reprice can't silently strand this table — pin it with a `no-hardcoded-tier-prices`-style test.
 
-**Agency Controls:** Each client merchant gets `metadata.packageKey` + `metadata.wholesalePrice`. Agency can override per-client via partner portal (propagation keys).
+| Platform Package | Public List | Wholesale (~60% of list) | Suggested Retail | Margin at Suggested Band | Capability Anchors |
+|------------------|-------------|--------------------------|------------------|--------------------------|--------------------|
+| **Get Found** | $0 | $0 | Free (lead gen) | — | `directory_presence` tier |
+| **Get Established** | $249 once (+$99/yr Site Care) | $149 once (+$59/yr) | $249–399 | 40–63% | `established_storefront` + `established_storefront_annual` (BSaaS) |
+| **Get Nearby** (`discovery`) | $29/mo | $19/mo | $29–69/mo | 34–72% | `integration_gmc_sync` |
+| **Get Seen** (`storefront`) | $49/mo | $29/mo | $49–129/mo | 41–78% | `storefront_layouts_editorial` |
+| **Get Sales** (`omnichannel`) | $149/mo | $89/mo | $149–299/mo | 40–70% | `commerce_deposit_only` + `commerce_full_payment` |
+| **Get Scale** (`professional`) | $199/mo | $119/mo | $199–399/mo | 40–70% | `integration_gbp` + `social_posting_enabled` |
+| **Launch Pack** | $299 one-time | $179 one-time | $299–449 | 40–60% | `launch_pack` (BSaaS) |
+| **Managed+** | $99/mo (+$29/loc) | $59/mo (+$19/loc) | $99–199/mo | 40–70% | `managed_plus` + `managed_plus_location` (BSaaS) |
+| **Multi-Location** | per-location | +$19/loc (Nearby baseline) / +$89/loc (Sales baseline) | list + up | ~40% | `organization_options` + franchised pattern |
 
-### 4.2 Agency Feature Gates (Configurable) — Org Module Keys
+**Price-transparency rule (channel conflict):** platform list prices are public. Agencies sell *outcomes + service*, not a hidden discount — suggested retail bands start at list, and agencies may charge above list for bundled service. If an agency prices below list, their margin shrinks, not the platform's — wholesale floors are fixed. The risk-table "channel conflict" row is amended: platform never undercuts an agency's stated retail to *their* clients; a merchant buying direct always gets public list.
 
-Agency controls which features are available to their merchants via `organization_options` module keys (propagated to member tenants):
+**Agency Controls:** Each client merchant carries `metadata.packageKey` + `metadata.billingMode` (`agency_billed` | `platform_billed`) + `metadata.retailPrice` as a *display cache* — billing truth lives in the partner ledger (§9.3), not tenant metadata. Per-client overrides via partner portal write to each member tenant.
 
-| Agency Feature | Org Capability Key | Propagates To Tenant As |
-|----------------|-------------------|------------------------|
-| POS Sync (Clover) | `org_propagation_integration_clover` | `integration_clover` |
-| POS Sync (Square) | `org_propagation_integration_square` | `integration_square` |
-| POS Sync (NRS) | `org_propagation_integration_nrs` | `integration_nrs` |
-| Google SWIS / Merchant Center | `org_propagation_integration_gmc_sync` | `integration_gmc_sync` |
-| Google Business Profile | `org_propagation_integration_gbp` | `integration_gbp` |
-| Storefront (PWA) | `org_propagation_storefront_enabled` | `storefront_enabled` |
-| Storefront Layout (Editorial) | `org_propagation_storefront_layouts_editorial` | `storefront_layouts_editorial` |
-| Storefront Layout (Immersive) | `org_propagation_storefront_layouts_immersive` | `storefront_layouts_immersive` |
-| Deposit Checkout | `org_propagation_commerce_deposit` | `commerce_deposit` |
-| Full Payment | `org_propagation_commerce_full` | `commerce_full` |
-| BOPIS/Curbside | `org_propagation_fulfillment_pickup` + `fulfillment_delivery` | `fulfillment_pickup` + `fulfillment_delivery` |
-| **Automated Review Management** | `org_propagation_gbp_ai_response` | `gbp_ai_response` |
-| **Full Google Profile Management** | `org_propagation_gbp_posts_scheduler` | `gbp_posts_scheduler` |
-| **GBP Media Management** | `org_propagation_gbp_media_upload` | `gbp_media_upload` |
-| **GBP Q&A Management** | `org_propagation_gbp_qa` | `gbp_qa` |
-| **GBP Hours/Holiday Sync** | `org_propagation_gbp_hours_sync` | `gbp_hours_sync` |
-| Social Cross-Posting | `org_propagation_social_posting` | `social_posting` |
-| Directory Presence | `org_propagation_directory_entry_*` | `directory_entry_*` |
-| Multi-Location | `org_propagation_organization_options` | (org-scoped, not propagated) |
+### 4.2 Agency Feature Gates (Configurable) — Per-Client Grants
 
-**Agency Portal UI:** Checkbox grid in `/partner/clients/[id]/features` → writes to hero tenant's `tenant_feature_purchases` with `source='org_propagation'`. EffectiveCapabilityResolver merges tier + org propagation + tenant purchases.
+**Mechanism (corrected):** agency controls which features are available to each client by writing `tenant_feature_purchases` rows **on each member tenant** — not on the hero tenant. `org_propagation_*` keys are *content* propagation toggles (hero → members: products, categories, business info, settings — the only four that exist); they cannot gate tenant features and are not used here.
+
+| Agency Feature | Tenant Feature Key(s) Granted |
+|----------------|------------------------------|
+| POS Sync (Clover) | `integration_clover` |
+| POS Sync (Square) | `integration_square` |
+| POS Sync (NRS) | *pending — no `integration_nrs` key exists yet; add to `tier-contract.json` fixture first if offered* |
+| Google SWIS / Merchant Center | `integration_gmc_sync` |
+| Google Business Profile | `integration_gbp` |
+| Storefront (PWA) | `storefront_enabled` |
+| Storefront Layout (Editorial) | `storefront_layouts_editorial` |
+| Storefront Layout (Immersive) | `storefront_layouts_immersive` |
+| Deposit Checkout | `commerce_deposit_only` |
+| Full Payment | `commerce_full_payment` |
+| BOPIS/Curbside | `fulfillment_pickup` + `fulfillment_delivery` |
+| **Automated Review Management** | `gbp_ai_response` |
+| **Full Google Profile Management** | `gbp_posts_scheduler` |
+| **GBP Media Management** | `gbp_media_upload` |
+| **GBP Q&A + Hours/Holiday Sync** | *service functions under the `gbp_management` module — no separate feature keys (`gbp_qa`/`gbp_hours_sync` do not exist); granted implicitly with `gbp_management` purchases* |
+| Social Cross-Posting | `social_posting_enabled` (+ `social_posting_meta`/`_instagram`/`_linkedin`/`_threads`/`_scheduler` as needed) |
+| Directory Presence | `directory_entry_*` keys (sub-key set per package) |
+| Multi-Location | org-scoped — `organization_options` on the client's own org, not a tenant grant |
+
+**Write path:** checkbox grid in `/partner/app/clients/[id]/features` → `POST /api/partner/clients/:tenantId/features` (§9.1) → inserts/voids `tenant_feature_purchases` rows on the **member tenant** with `source='agency_grant'` and `metadata={ grantedBy: <org hero user>, organizationId: <agency org>, reason }` (no `granted_by` column exists — grantor rides in `metadata`). `source='agency_grant'` is a **new CHECK-constraint value** — `tenant_feature_purchases.source` enum drift discipline applies: diff the live constraint and ship a migration (cf. migration 400's `'template'` precedent).
+
+**Resolution:** `EffectiveCapabilityResolver` already merges tier bag + tenant purchases — no resolver changes needed for per-client grants. Bulk operations (e.g., "grant `integration_gmc_sync` to all pilot clients") are server-side loops over member tenants writing the same row shape, with per-tenant `already_exists` skips and `_disabled` veto — same semantics as package-template apply.
 
 ### 4.3 Google API Integration Capabilities (Agency Value Props)
 
@@ -263,7 +281,7 @@ The platform's **direct Google Business Profile API integration** unlocks capabi
 - Diagnostic gallery → live GBP media handoff in one click
 - All capabilities gated by `gbp_management` capability module — agencies resell via BSaaS catalog
 
-### 4.3 Agency Branding Points
+### 4.4 Agency Branding Points
 | Surface | Customizable |
 |---------|-------------|
 | Login / Signup pages | ✅ Logo, colors, copy, hero |
@@ -295,7 +313,7 @@ Month 3: Partner tier review → Co-marketing plan → Joint webinar
 ### 5.3 Phase 3: Growth Partner (Months 4-6)
 ```
 Month 4: 10+ clients → Dedicated partner manager → Quarterly planning
-Month 5: $5k+ MRR → Co-selling rhythm → Referral program active
+Month 5: $2k+ monthly client billings → Co-selling rhythm → Referral program active
 Month 6: Strategic partner evaluation → White-label readiness check
 ```
 
@@ -352,7 +370,9 @@ Month 9: Go-live → First 25 merchants → Ongoing optimization
 | Pilots Started | 10 | 50% |
 | Certified Partners | 5 | 50% |
 | Growth Partners | 2 | 40% |
-| Strategic Partners | 1 | 50% |
+| Strategic Partners | ~1/quarter (steady state) | — |
+
+*These are steady-state monthly targets, not Year-1 linear rates — Year-1 ramp (pilot cohort → certification lag → client-count accumulation) lands at the §10.1 KPIs (50 Certified / 10 Growth / 3 Strategic). A literal 1-Strategic/month funnel would imply 12 in Year 1; the funnel row is deliberately quarterly to match the KPI table.*
 
 ---
 
@@ -388,6 +408,8 @@ Month 9: Go-live → First 25 merchants → Ongoing optimization
 
 ## Agency-Specific Value Props: Full Google Profile Management
 
+*Pitch-formatted mirror of §4.3 — same capabilities, framed as agency benefit → client outcome. Keep the two tables in sync; edit §4.3 first.*
+
 The platform's **direct Google Business Profile API integration** is a core differentiator for agency partners — capabilities that are technically complex to build but high-value for local clients:
 
 | Capability | Agency Pitch | Client Outcome |
@@ -407,7 +429,7 @@ The platform's **direct Google Business Profile API integration** is a core diff
 - **Vertical authenticity** — category tone presets (Culinary, Medical, Professional, Retail)
 - **Dispute handling** — 1-click routing to `DisputeIntakeService` for policy violations
 - **Diagnostic → Live** — gallery handoff to live GBP media in one click
-- **All gated by `gbp_management` capability module** — agencies resell via BSaaS catalog with 20-30% rev share
+- **All gated by `gbp_management` capability module** — agencies resell via BSaaS catalog (agency-billed margin, or 20-30% rev-share on platform-billed)
 
 **Why This Matters for Partners:**
 > Agencies selling "GBP management" today either do it manually (doesn't scale) or use tools that only monitor (don't act). VisibleShelf is the only platform that **acts on Google's API directly** — posting, responding, uploading, optimizing — with authenticity safeguards built in. Agencies resell the outcome; we handle the complexity.
@@ -429,8 +451,8 @@ The platform's **direct Google Business Profile API integration** is a core diff
 9. **White-Label Addendum** — Separate exhibit for white-label partners
 
 ### 8.2 Merchant Authorization (Per AGENCY_PARTNERSHIP_SPEC.md)
-- **Client Authorization Required:** Agencies must have explicit authorization from merchant before claiming listing, connecting POS/Google/Meta, or managing billing
-- **Merchant Ownership Preserved:** Merchant retains ownership of profile, catalog, flyers, branding, OAuth credentials; may request direct transfer or revoke agency access anytime
+- **Client Authorization Required:** Agencies must have explicit authorization from merchant before claiming listing, connecting POS/Google/Meta, or managing billing — enforced by the §9.5 consent handshake (`agency_client_authorizations` + `claim_activity` proof)
+- **Merchant Ownership Preserved:** Merchant retains ownership of profile, catalog, flyers, branding, OAuth credentials; may request direct transfer or revoke agency access anytime (§9.5.2 revocation, §9.5.4 surfaces)
 - **Compliance Responsibility:** Agencies responsible for client content, pricing, availability compliance with platform AUP and third-party terms (Google, Meta, Clover, Square)
 
 ### 8.3 Terms of Service Integration
@@ -444,24 +466,97 @@ The platform's **direct Google Business Profile API integration** is a core diff
 
 ## Technology Integration Points
 
-### 9.1 Agency API (Future)
+### 9.1 Agency API (Future — Phase 2+)
 **Planned Endpoints:**
 - `GET /api/partner/merchants` — List all linked tenants
-- `POST /api/partner/merchants` — Create/claim new merchant
-- `PATCH /api/partner/merchants/{id}` — Update tier, features, settings
+- `POST /api/partner/merchants` — Create/claim new merchant (drives §9.5 consent handshake)
+- `PATCH /api/partner/merchants/{id}` — Update tier, features, settings (feature writes → §4.2)
 - `GET /api/partner/analytics` — Aggregated performance metrics
 - `POST /api/partner/webhooks` — Register for events (claim, upgrade, churn)
 
+*Phase-1 consequence:* until these ship, client linking/consent and per-client feature grants run through existing admin routes — the partner portal's mutating actions are admin-assisted during pilot. Read views (roster, analytics) can ship earlier on `/api/organizations/*`.
+
 ### 9.2 SSO & Identity
-- **Agency Portal:** SAML/OIDC SSO (Okta, Azure AD, Google Workspace)
-- **Merchant Portal:** Agency-branded login (subdomain), delegated admin
+- **Agency Portal:** SAML/OIDC SSO (Okta, Azure AD, Google Workspace) — rides the existing Auth0 stack (`@auth0/nextjs-auth0`); enterprise connections are net-new Auth0 config, not app code
+- **Merchant Portal:** Agency-branded login (subdomain), delegated admin — see §3.1 domain scope note (host-based theming + Auth0 callback/cookie config required)
 - **Platform Admin:** Platform team accesses via partner portal with audit trail
 
 ### 9.3 Billing & Payouts
-- **Wholesale Invoice:** Monthly, net-30, detailed by merchant/tier
-- **Rev-Share Payout:** Monthly, net-30 after merchant payment clears
+- **Wholesale Invoice:** Monthly, net-30, detailed by merchant/tier — served from `partner_wholesale_ledger` (§9.4), not ad-hoc queries
+- **Rev-Share Payout:** Monthly, net-30 after merchant payment clears — platform-billed clients only (§2.1)
 - **Currency:** USD (multi-currency roadmap)
 - **Tax:** Agency provides W-9/W-8BEN; platform issues 1099
+
+### 9.4 Net-New Data Model (Required)
+
+The "zero schema changes" claim applies only to the white-label *serving* path. The program layer needs these new objects:
+
+| Object | Purpose | Key Fields |
+|--------|---------|-----------|
+| `partner_certifications` | LMS enrollment per agency user | `organization_id`, `user_id`, `status`, `enrolled_at`, `completed_at`, `certificate_id` |
+| `partner_certification_modules` | Per-module progress | `certification_id`, `module_key`, `status`, `started_at`, `completed_at`, `time_spent_min` |
+| `partner_certification_assessments` | Attempt log | `certification_id`, `attempt`, `score`, `passed` (80%), `answers_json` |
+| `partner_wholesale_ledger` | Wholesale invoice line items (billing truth — tenant `metadata.retailPrice` is only a display cache) | `organization_id`, `tenant_id`, `period`, `package_key`, `wholesale_cents`, `status` |
+| `partner_revshare_ledger` | Platform-billed accrual + payouts | `organization_id`, `tenant_id`, `period`, `retail_cents`, `share_pct`, `payout_cents`, `paid_at` |
+| `agency_client_authorizations` | Consent-of-record (§9.5) | `organization_id`, `tenant_id`, `scope[]` (claim/pos/billing/gbp), `consented_at`, `consent_proof` (claim_activity ref), `revoked_at` |
+| `review_queue` | Human-approval gate for generated comms | `item_type`, `payload_json`, `agent`, `status`, `reviewed_by`, `reviewed_at` |
+| `ai_generation_log` | Every generation (audit + eval) | `prompt_version`, `input_hash`, `output`, `review_status`, `scores_json` |
+| `partner_referrals` | Durable referral attribution beyond `?ref=` analytics | `organization_id`, `ref_code`, `tenant_id`, `attributed_at` |
+
+New enum values: `organizations_list.metadata.type='agency'`, `metadata.agencyTier`, `tenant_feature_purchases.source='agency_grant'` (CHECK migration), `org_tab_co_marketing` / `org_tab_white_label` / `org_tab_certification` (fixture-first + `OrgTabKey` union extension).
+
+### 9.5 Agency Client Linking & Consent-of-Record
+
+§8.2 requires *explicit* merchant authorization before an agency claims a listing, connects POS/Google/Meta, or manages billing. That requirement needs a technical flow — this is it.
+
+#### 9.5.1 Linking a client
+
+```
+Partner Portal → "Add Client"
+  → find existing tenant OR claim new listing (agency-initiated)
+  → set tenant.organization_id = agency org id
+  → stamp tenant.metadata = { managedByAgency: true, agencyOrgId, packageKey,
+      billingMode, retailPrice }   // display cache; billing truth = §9.4 ledger
+  → record partner_referrals row (durable attribution — ?ref= is analytics only)
+```
+
+`POST /api/partner/merchants` (§9.1) performs the link. Until the partner API ships (Phase 2+), linking runs through the existing admin organization-membership path — pilot cohort linking is admin-assisted.
+
+#### 9.5.2 Consent handshake (reuses migration 404 plumbing)
+
+Agency-initiated claims ride the same consent-of-record machinery the claim workflow already has (`directory_presence_seeds.claim_activity` append-only log + `legal_acceptance` on the verification row):
+
+```
+1. Agency triggers "Onboard client" → POST /api/partner/merchants creates a
+   pending link (organization_id NOT yet set)
+2. Platform emails merchant a consent link → merchant confirms via the same
+   OTP/email-verification + Terms/Privacy acceptance used by the public
+   intake forms (CLAIM_LEGAL_DOCUMENTS)
+3. Acceptance → claim_activity entry:
+     { event: 'agency_authorization.accepted', actor: merchant_user,
+       actorType: 'owner', details: { agencyOrgId, scope[] } }
+   + agency_client_authorizations row (consent_proof → claim_activity entry)
+4. Link activates: tenant.organization_id set; package template apply can run
+5. Revocation (merchant, anytime): claim_activity entry
+   'agency_authorization.revoked' → authorizations.revoked_at → org link
+   cleared or retained-with-read-only per merchant's choice (direct transfer)
+```
+
+Scopes (`claim`, `pos`, `billing`, `gbp`) are per-authorization — an agency can be consented for claim + GBP without billing authority. Every mutating agency action (`/api/partner/*` writes, agency-initiated POS connect) checks an active `agency_client_authorizations` row covering the scope.
+
+#### 9.5.3 Partner signup — `?package=partner_certified`
+
+Net-new flow (franchised's "Talk to us" means **no self-serve org creation exists today**):
+
+1. `partner_certified` added to `PublicPackageKey` + `PUBLIC_PACKAGES` (tierKey: null — org-scope like `franchised`; CTA "Start free certification")
+2. `?package=partner_certified` in the signup wizard branches to the org-creation path: creates `organizations_list` (`metadata.type='agency'`, `agencyTier='certified'`, `subscription_tier` = agency bag) + hero tenant (`metadata.isHeroLocation`) + applies the agency org-scope package template (grants the portal surface: org tabs, `org_branding_control`, etc.)
+3. `PartnerContextService.resolve(orgId)` seeds the onboarding agent context
+4. `partner_referrals`/`?ref=` attribution captured at signup
+
+#### 9.5.4 Merchant-facing surfaces
+
+- **"Managed by [Agency]" badge** on the client's storefront + listing + support path (risk-table mitigation — new display component, `tenants.metadata.managedByAgency` → agency display name)
+- **Direct-transfer path:** merchant can request platform-direct billing or revoke agency access from their settings — surfaces the §8.2 ownership guarantee
 
 ---
 
@@ -496,10 +591,10 @@ The platform's **direct Google Business Profile API integration** is a core diff
 | Risk | Likelihood | Impact | Mitigation |
 |------|------------|--------|------------|
 | **Agency churn** | Medium | High | Health scorecard monitoring, proactive intervention at 60-day stall |
-| **Merchant confusion** (who owns relationship) | Medium | Medium | Clear branding, merchant-facing "managed by [Agency]" badge, direct support path |
+| **Merchant confusion** (who owns relationship) | Medium | Medium | Clear branding, merchant-facing "managed by [Agency]" badge (§9.5.4), direct support path |
 | **Platform dependency** (agency can't leave) | Low | High | Data export, merchant transfer process, no lock-in contracts |
 | **Quality dilution** (bad agency actors) | Medium | High | Certification requirements, merchant NPS monitoring, suspension process |
-| **Channel conflict** (platform direct-sells to agency merchants) | Medium | High | Deal registration, clear rules: agency owns relationship, platform doesn't poach |
+| **Channel conflict** (platform direct-sells to agency merchants, or undercuts agency retail) | Medium | High | Deal registration, clear rules: agency owns relationship, platform doesn't poach; price-transparency rule (§4.1) — merchants always see public list, agencies sell outcomes + service at list-or-above |
 | **Compliance violations** (agency misuses merchant data) | Low | Critical | DPA, audit rights, immediate suspension for violations, insurance requirement |
 
 ---
@@ -553,7 +648,103 @@ The platform's existing **chain/organization architecture** provides the structu
 
 ### Capability Resolution (Reused)
 
-Agency capabilities resolve exactly like chain capabilities:
+Agency capabilities resolve exactly like chain capabilities — through the **same endpoint**, keyed by the agency's `organizations_list` id:
+
+```typescript
+// Chain resolution (existing)
+GET /api/organizations/:orgId/effective-capabilities
+→ org's tier bag (organizations_list.subscription_tier → organization_options)
+  + hero tenant's org_* feature purchases
+
+// Agency resolution (identical call, agency org id)
+GET /api/organizations/:agencyOrgId/effective-capabilities
+→ agency's tier bag + agency portal tenant's org_* purchases
+```
+
+**No new resolver logic needed** — `EffectiveCapabilityResolver` already handles org-scoped capability aggregation. Per-client (member tenant) capability resolution is unchanged too: each client's effective capabilities come from their own tier + their own `tenant_feature_purchases` — agency-granted features are just purchases with `source='agency_grant'` (§4.2).
+
+### Package Mapping
+
+The `get_franchised` package (org-scope, tier-null) is the **direct template for agency packages**:
+
+| Franchised Package | Agency Package Equivalent |
+|--------------------|---------------------------|
+| `meta.scope: 'organization'` | Agency packages are org-scoped |
+| Applies to hero tenant | Applies to agency portal tenant |
+| Grants full `organization_options` module | Grants full agency management surface |
+| Per-location pricing | Per-client wholesale pricing |
+| Chain tiers (`chain_starter/professional/enterprise`) | Agency tiers (Certified/Growth/Strategic) |
+
+### Data Model Reuse
+
+```prisma
+// Existing organization model — zero column changes for agency
+// (actual schema is snake_case — shown accurately)
+model organizations_list {
+  id                  String   @id
+  name                String
+  subscription_tier   String?  // chain_starter | chain_professional | chain_enterprise (+ agency bag)
+  max_locations       Int
+  max_total_skus      Int
+  subscription_status String?
+  metadata            Json?    // { type: 'chain' | 'agency', agencyTier: 'certified' | 'growth' | 'strategic' }
+}
+
+model tenants {
+  // ... existing fields
+  organization_id     String?  // Links merchant to agency (or chain)
+  metadata            Json?    // { managedByAgency: true, agencyOrgId, packageKey,
+                               //   billingMode, retailPrice } — display cache; billing
+                               //   truth lives in partner_wholesale_ledger (§9.4)
+}
+```
+
+### Partner Portal = Org Dashboard
+
+The agency **Partner Portal** (`/partner/app`) is a branded variant of the existing **Organization Dashboard**:
+
+| Org Dashboard Feature | Partner Portal Equivalent |
+|-----------------------|---------------------------|
+| Tenant roster (`settings/organization/locations`) | Client roster (`/partner/app/clients`) |
+| Per-location tier management | Per-client package/tier management |
+| Propagation controls (content pushes) | Bulk actions + per-client feature grants (§4.2) |
+| Consolidated analytics | Aggregated client performance |
+| Branding control | White-label configuration |
+| Billing overview | Wholesale invoice + payouts (§9.4 ledgers) |
+
+### White-Label = Org Branding Control + Custom Domain
+
+The existing `org_branding_control` + `storefront_domains_flexible` keys power white-label — **with the §3.1 scope caveat** (storefront domains are covered; platform-domain white-label is net-new):
+
+- **Custom domain** → Agency CNAME to platform (`platform.agency.com`) — storefront domains via `storefront_domains_flexible`; whole-dashboard domain needs host-based theming + Auth0 config
+- **Branding** → Logo, colors, email templates via `org_branding_control`
+- **Merchant portal** → Agency-branded login at subdomain
+- **OAuth** → Platform app (policy), but agency-branded consent screen
+
+### Implementation Advantage
+
+The agency *serving* path reuses the chain architecture — but "zero schema changes" is false for the program as a whole. Accurate split:
+
+**Reused as-is (no changes):**
+1. `organizations_list` entity (+ `metadata.type='agency'`/`agencyTier` — new metadata *values*, existing column)
+2. `tenants.organization_id` foreign key
+3. `organization_options` capability module + `resolveOrgOptions`
+4. Hero tenant pattern (`metadata.isHeroLocation`) for the agency portal tenant
+5. Org-scoped package template apply (`get_franchised` precedent)
+6. Org dashboard shell + panels → `/partner/app` portal theming
+7. `tenant_feature_purchases` grant path → per-client feature gates (§4.2)
+8. `EffectiveCapabilityResolver` — org + tenant resolution unchanged
+
+**Net-new (real work — see §9.4):**
+1. LMS tables: certification enrollment, module progress, assessments, certificates
+2. Partner economics: wholesale ledger, payout ledger, platform-billed rev-share accrual
+3. Consent: `agency_client_authorizations` (§9.5)
+4. AI agent infra: `review_queue`, `ai_generation_log`, `PartnerContextService`
+5. New capability keys: `org_tab_co_marketing`, `org_tab_white_label`, `org_tab_certification`, `source='agency_grant'` (fixture-first + CHECK migration)
+6. Partner signup: org-provisioning branch in `?package=` flow (§9.5.3)
+7. Platform-domain white-label: host-based theming + Auth0 config (§3.1 scope note)
+
+The platform *engine* is already built; the *program layer* is not. Estimating effort as "portal theming + copy" would under-scope Phase 1 by the entire LMS + economics + consent surface.
 
 ---
 
@@ -575,43 +766,52 @@ Mirroring the `/features` public marketing area, a dedicated **public partner ma
 ```
 Hero
 ├── Headline: "The Local Visibility Layer for Your Clients"
-├── Subheadline: "Publish their flyers publicly. Sync their POS to Google Maps. 
-│   Earn 20-30% recurring revenue on every client."
+├── Subheadline: "Publish their flyers publicly. Sync their POS to Google Maps.
+│   You set retail, we charge wholesale — keep the margin. Or take 20-30%
+│   rev-share on clients we bill."
 ├── Primary CTA: "Start Partner Certification" → /auth/signup?package=partner_certified
 └── Secondary CTA: "See How It Works" → #demo
 
 Trust Bar
-├── "50+ agencies | 500+ client locations | $2M+ partner revenue"
-├── Partner logos (anonymized or with permission)
-└── "Built on the same engine powering [Chain X], [Chain Y]"
+├── ⚠ ILLUSTRATIVE until real partners exist — "50+ agencies | 500+ client
+│   locations | $2M+ partner revenue" is a *target-state* mock, not publishable
+│   copy. Pre-launch options: omit the strip, or use verifiable platform facts
+│   only (e.g. live directory/storefront counts). Hallmark rule: never invent
+│   metrics, quotes, logos, or customer counts — the Voice Guide's "real
+│   agencies only" rule applies here too.
+├── Partner logos (permission-required; do not ship placeholders)
+└── "Built on the same engine powering [verified platform proof]"
 
 Three-Tier Value Stack
 ├── Tier 1: Certified Partner (Free to start)
-│   ├── 20% rev share Year 1
+│   ├── Wholesale ~40% below list — keep the margin (agency-billed)
+│   ├── or 20% rev-share Year 1 (platform-billed)
 │   ├── Partner portal access
 │   ├── Co-branded assets
 │   └── Certification included
 ├── Tier 2: Growth Partner
-│   ├── 25% rev share Year 1
+│   ├── 25% rev-share Year 1 (platform-billed)
 │   ├── Dedicated partner manager
 │   ├── Joint GTM planning
 │   └── Co-marketing budget
 └── Tier 3: Strategic Partner
-    ├── 30% rev share Year 1
+    ├── 30% rev-share Year 1 (platform-billed)
     ├── White-label platform eligibility
     ├── Executive sponsor
     └── Revenue share on upsells
 
 How It Works (3-Step Visual)
 ├── Step 1: "Certify" — Complete 9-hr certification (self-paced + live)
-├── Step 2: "Onboard Clients" — Claim → Connect POS → Google live (15 min/client)
-└── Step 3: "Earn" — 20-30% recurring revenue + client retention
+├── Step 2: "Onboard Clients" — Add client → merchant consent (§9.5) → Claim → Connect POS → Google live
+└── Step 3: "Earn" — keep the margin (or 20-30% rev-share) + client retention
 
 Client Outcomes (Proof)
-├── Case Study 1: "Agency X added $4,200/mo MRR with 12 clients"
-├── Case Study 2: "Client Y: 40% more foot traffic via Google Maps"
-├── Case Study 3: "Agency Z: 90% client retention vs 60% industry avg"
-└── Metrics: "Avg 15 min onboarding | 5-slot free start | Zero double-entry"
+├── ⚠ All case-study cards below are TEMPLATE SHELLS — the named agencies,
+│   people, and numbers are illustrative stand-ins for layout only. A card
+│   publishes only when backed by a real partner + written consent. Until
+│   then this section renders the platform-evidence variant (real directory/
+│   storefront/listing proof, per Hallmark material rules).
+└── Verifiable metrics only: "15 min onboarding | 5-slot free start"
 
 Platform Capabilities for Agencies
 ├── Multi-Client Dashboard (single view, bulk actions)
@@ -632,7 +832,7 @@ Certification Preview
 
 FAQ Accordion
 ├── "Do my clients need to sign with you?" → No, they're your clients
-├── "What's the catch on pricing?" → Wholesale $24-74/mo, you set retail
+├── "What's the catch on pricing?" → Wholesale $19–119/mo, you set retail
 ├── "Too technical?" → We have Done-For-You setup ($299) + Managed+ ($99/mo)
 ├── "We already use Yext/Birdeye" → Different layer: live POS inventory on Maps
 └── "Can we white-label?" → Yes, at Strategic tier (25+ clients)
@@ -661,7 +861,7 @@ Footer CTA Band
 
 | `/features` Component | `/partner` Reuse |
 |----------------------|------------------|
-| `ThreePackageSelector` | `PartnerTierSelector` (Certified/Growth/Strategic) |
+| `PackageSelector` | `PartnerTierSelector` (Certified/Growth/Strategic) |
 | `AddOnsStrip` | `PartnerAddOnsStrip` (White-label, API, Co-marketing) |
 | `MerchantProofStrip` | `PartnerProofStrip` (Agency case studies + revenue metrics) |
 | `CapabilityMatrixModal` | `PartnerCapabilityModal` (Feature comparison by tier) |
@@ -678,7 +878,7 @@ Footer CTA Band
 **Cross-Links:**
 - `/features` → "Agency? See partner program" → `/partner`
 - `/partner` → "Merchant? See platform features" → `/features`
-- `/settings/contact` (Partnerships category) → pre-fills `/partner` interest
+- `/contact` (Partnerships category) → pre-fills `/partner` interest
 - `/auth/signup?package=partner_certified` → partner-certified onboarding flow
 
 ### 6. Onboarding Flow (Partner-Specific)
@@ -696,6 +896,7 @@ Footer CTA Band
 
 **New Files:**
 ```
+# Public marketing area (Hallmark page scope)
 apps/web/src/app/partner/page.tsx                          (server shell)
 apps/web/src/app/partner/PartnerPageClient.tsx             (interactive body)
 apps/web/src/app/partner/certification/page.tsx
@@ -706,6 +907,18 @@ apps/web/src/app/partner/resources/page.tsx
 apps/web/src/app/partner/faq/page.tsx
 apps/web/src/app/partner/agreement/page.tsx
 apps/web/src/app/partner/getting-started/page.tsx
+apps/web/src/lib/tiers/partner-pricing.ts                  (PARTNER_PUBLIC_PRICING — derived, §4.1)
+
+# Authenticated portal (Hallmark APP scope — themed org-dashboard variant)
+apps/web/src/app/partner/app/page.tsx                      (portal home)
+apps/web/src/app/partner/app/clients/page.tsx              (roster — OrgLocationsClient pattern)
+apps/web/src/app/partner/app/clients/[id]/features/page.tsx (feature grants → §4.2)
+apps/web/src/app/partner/app/analytics/page.tsx
+apps/web/src/app/partner/app/branding/page.tsx
+apps/web/src/app/partner/app/billing/page.tsx              (wholesale invoice + payouts — §9.4 ledger)
+apps/web/src/app/partner/app/certification/page.tsx        (LMS progress — §9.4)
+
+# Shared components
 apps/web/src/components/partner/PartnerTierSelector.tsx
 apps/web/src/components/partner/PartnerProofStrip.tsx
 apps/web/src/components/partner/PartnerServiceStrip.tsx
@@ -714,11 +927,21 @@ apps/web/src/components/partner/PartnerAddOnsStrip.tsx
 apps/web/src/components/partner/PartnerCapabilityModal.tsx
 ```
 
+**Hallmark compliance (required for all new pages):**
+- Public `/partner/*` pages: **Hallmark page scope**, Terrazzo (off-white) direction — Syne display, Onest body, JetBrains Mono for numbers, square ruled surfaces, hard offsets, rust accent. Run `sloplint --render --genre modern-minimal` per page before merge; fix every FAIL.
+- Portal `/partner/app/*`: **Hallmark app scope** — tables before cards, 32–40px controls / 44px hit targets, skeleton/empty/error states, no hero or brochure layout.
+- **No invented material:** no fabricated metrics, partner logos, quotes, testimonials, or client counts anywhere. Proof slots render platform evidence or stay empty until real partner data exists (§2 Trust Bar note).
+- **Copy rule:** prices from `PARTNER_PUBLIC_PRICING` (computed from `TIER_PRICING`/`ADDON_PRICING`), never literals — `no-hardcoded-tier-prices` test pattern applies.
+- Handoff per the platform Hallmark workflow: files changed, wiring/copy preserved, gate counts, screenshots.
+
 **Reused Infrastructure:**
-- `PUBLIC_PRICING` constants → `PARTNER_PUBLIC_PRICING` (wholesale prices)
-- `MerchantProof` CMS collection → `PartnerProof` collection
-- `ThreePackageSelector` pattern → `PartnerTierSelector`
-- Authentication flow → `?package=partner_certified` parameter
+- `PUBLIC_PRICING`/`PUBLIC_PACKAGES` constants → new `PARTNER_PUBLIC_PRICING` (derived wholesale prices — does not exist yet)
+- `MerchantProof` TS interface (typed prop, **not** a CMS collection) → `PartnerProof` type + data source (net-new; static seed until real partners)
+- `PackageSelector` pattern (the actual component name — `ThreePackageSelector` does not exist) → `PartnerTierSelector`
+- Signup `?package=` param → new `partner_certified` package key (net-new: `PublicPackageKey` union + org-creation branch — §9.5.3)
+- `TrackedLink`/`eventParams` + `BehaviorTrackingSingleton` → §9 analytics events
+- `banned-phrases.ts` + `pnpm test:banned-phrases` → extend patterns for agency vocabulary (§Voice Guide §9)
+- `settings/organization` org-dashboard shell → `/partner/app` portal theming
 
 ### 8. SEO & Content Strategy
 
@@ -730,11 +953,25 @@ apps/web/src/components/partner/PartnerCapabilityModal.tsx
 - "POS reseller partner program"
 
 **Content Assets (Phase 1):**
-- 10 case studies (agency + merchant outcomes)
+- Case-study shell + intake template (real case studies publish only after real partners exist — see §2 Trust Bar note)
 - Certification curriculum (public syllabus)
 - Partner agreement (plain-language summary)
 - Wholesale pricing calculator
 - Comparison: "Yext/Birdeye vs VisibleShelf for Agencies"
+
+### 9. Analytics & Events
+
+**Events** (wired through `TrackedLink`/`eventParams` + `BehaviorTrackingSingleton`, same as `/features`):
+- `partner_page_view` (page, section)
+- `partner_cta_click` (cta_type, tier)
+- `partner_certification_start` (source)
+- `partner_demo_request` (tier_interest)
+- `partner_agreement_download` (version)
+
+**Attribution:**
+- `utm_source=partner_landing` on all outbound links
+- `?ref=partner_landing` on signup (analytics attribution only — see §9.5: durable agency→client attribution is `tenant.organization_id`, not a URL param)
+- First-touch = partner landing; Last-touch = certification enrollment
 
 ---
 
@@ -759,7 +996,7 @@ apps/web/src/components/partner/PartnerCapabilityModal.tsx
 |-----------|---------|-------------|
 | **Formality** | Professional, peer-to-peer | "You earn 20% recurring on every client" — not "Our partner program facilitates revenue sharing arrangements" |
 | **Warmth** | Respectful, not chummy | "Certification takes 9 hours. Free." — not "Hey partner! Ready to crush it? 🚀" |
-| **Directness** | High | "Wholesale: $24-74/mo. You set retail." — not "Competitive wholesale pricing with flexible retail margins" |
+| **Directness** | High | "Wholesale: $19–119/mo. You set retail." — not "Competitive wholesale pricing with flexible retail margins" |
 | **Authority** | Quiet confidence | The tier ladder speaks: Certified → Growth → Strategic. No need to oversell. |
 | **Helpfulness** | Action-oriented | Every sentence answers "what do I do next?" or "what does this do for my revenue?" |
 | **Humility** | We earn trust daily | "Your clients' inventory syncs to Google Maps automatically" — not "Our best-in-class POS integration engine powers seamless synchronization" |
@@ -773,8 +1010,9 @@ apps/web/src/components/partner/PartnerCapabilityModal.tsx
 | Free entry tier | **Certified Partner** | Named tier, not "free tier" |
 | Mid tier | **Growth Partner** | What it unlocks: growth tools |
 | Top tier | **Strategic Partner** | What it enables: strategic benefits (white-label) |
-| Recurring revenue share | **20-30% recurring revenue** | Outcome, not "commission" or "rev share" |
-| Wholesale cost | **$24-74/mo per client** | Concrete, per-client |
+| Recurring revenue share | **20-30% recurring revenue (platform-billed)** | Outcome, not "commission" — and only for clients *we* bill |
+| Agency-billed margin | **Keep the margin — retail minus wholesale** | The default mode; "your margin," not "rev share" |
+| Wholesale cost | **$19–119/mo per client** | Concrete, per-client |
 | Client onboarding | **Claim → Connect → Live** | Their mental model (15 min/client) |
 | POS integration | **Works with their register (Clover/Square/NRS)** | Concrete |
 | Google Maps listings | **Google Maps "in stock near me"** | What clients actually get |
@@ -805,15 +1043,15 @@ apps/web/src/components/partner/PartnerCapabilityModal.tsx
 
 | Weak | Strong |
 |------|--------|
-| "Our partner program provides recurring revenue..." | "You earn 20-30% recurring revenue on every client you onboard." |
-| "The Certified tier includes partner portal access..." | "Certified gets you the partner portal, co-branded assets, and 20% rev share — free to start." |
+| "Our partner program provides recurring revenue..." | "You keep the margin on every client you onboard — or earn 20-30% rev-share on clients we bill." |
+| "The Certified tier includes partner portal access..." | "Certified gets you the partner portal, co-branded assets, and wholesale ~40% below list — free to start." |
 | "We offer white-label at the Strategic tier..." | "Strategic unlocks white-label: your brand, your domain, your pricing." |
 
 #### Use "You" More Than "We"
 
 | Weak | Strong |
 |------|--------|
-| "We give you 20% revenue share." | "You earn 20% recurring revenue on every client." |
+| "We give you 20% revenue share." | "You keep the margin — or earn 20% rev-share on clients we bill." |
 | "Our platform handles the tech for your clients." | "Your clients' inventory syncs automatically — you don't manage the tech." |
 | "We handle billing and payouts." | "You bill your clients retail. We invoice you wholesale. Net-30 both ways." |
 
@@ -821,8 +1059,8 @@ apps/web/src/components/partner/PartnerCapabilityModal.tsx
 
 | Weak | Strong |
 |------|--------|
-| "Competitive wholesale pricing" | "Wholesale: $24/mo (Get Nearby), $49/mo (Get Seen), $74/mo (Get Sales). You set retail." |
-| "Custom enterprise pricing" | "25+ clients? Strategic tier — white-label + 30% rev share + executive sponsor." |
+| "Competitive wholesale pricing" | "Wholesale: $19/mo (Get Nearby), $29/mo (Get Seen), $89/mo (Get Sales). You set retail." |
+| "Custom enterprise pricing" | "25+ clients? Strategic tier — white-label + 30% platform-billed rev-share + executive sponsor." |
 
 #### Frame Limits Honestly
 
@@ -834,7 +1072,7 @@ apps/web/src/components/partner/PartnerCapabilityModal.tsx
 ### 5. Surface-Specific Guidance (Partner)
 
 #### Public Partner Landing (`/partner`)
-- **Headlines:** Revenue outcome + proof. "Earn 20-30% recurring on every client." Not "Join our partner ecosystem."
+- **Headlines:** Revenue outcome + proof. "Keep the margin — or earn 20-30% rev-share — on every client." Not "Join our partner ecosystem."
 - **Bullets:** Capability → agency benefit. "Multi-client dashboard → onboard clients in 15 min each, bulk upgrade in one click."
 - **CTAs:** Action + low friction. "Start free certification (9 hrs)" / "Book partner demo"
 - **Proof:** Real agencies only. Name, client count, MRR added, client outcome. Disclosure on incentivized.
@@ -847,8 +1085,8 @@ apps/web/src/components/partner/PartnerCapabilityModal.tsx
 
 #### Partner Portal (`/partner/app` — authenticated)
 - **Page titles:** Agency task. "Your Clients" not "Tenant Management"
-- **Empty states:** What to do + why. "Add your first client — they get 5 free products, you earn 20%."
-- **Upgrade prompts:** Contextual + specific. "You have 10 clients on Certified. Growth adds dedicated PM + co-marketing budget. 25% rev share."
+- **Empty states:** What to do + why. "Add your first client — they get 5 free products, you keep the margin."
+- **Upgrade prompts:** Contextual + specific. "You have 10 clients on Certified. Growth adds dedicated PM + co-marketing budget. 25% platform-billed rev-share."
 - **Error messages:** What happened + what to do. "Couldn't sync client's Clover. Check their connection in Clients → [Name] → Integrations."
 
 #### Partner Emails (Newsletters, Nurture, Announcements)
@@ -864,12 +1102,12 @@ apps/web/src/components/partner/PartnerCapabilityModal.tsx
 
 | Tier | One-Liner | 3 Bullets | Upgrade Hook |
 |------|-----------|-----------|--------------|
-| **Certified** | Free to start. 20% recurring revenue. | • Partner portal + co-branded assets<br>• Full client feature set (Get Found → Get Sales)<br>• 9-hr free certification included | "10+ clients? Growth adds dedicated PM + 25% rev share." |
-| **Growth** | Dedicated support. 25% recurring revenue. | • Everything in Certified<br>• Dedicated Partner Manager + joint GTM<br>• Co-marketing budget ($1k/qtr) | "25+ clients? Strategic unlocks white-label + 30% rev share." |
-| **Strategic** | White-label ready. 30% recurring revenue. | • Everything in Growth<br>• White-label platform (your brand, your domain)<br>• Executive sponsor + API access | "50+ clients? Talk to us — custom volume terms." |
+| **Certified** | Free to start. Wholesale ~40% below list — keep the margin. | • Partner portal + co-branded assets<br>• Full client feature set (Get Found → Get Sales)<br>• 9-hr free certification included | "10+ clients? Growth adds dedicated PM + 25% platform-billed rev-share." |
+| **Growth** | Dedicated support. 25% platform-billed rev-share. | • Everything in Certified<br>• Dedicated Partner Manager + joint GTM<br>• Co-marketing budget ($1k/qtr) | "25+ clients? Strategic unlocks white-label + 30% rev-share." |
+| **Strategic** | White-label ready. 30% platform-billed rev-share. | • Everything in Growth<br>• White-label platform (your brand, your domain)<br>• Executive sponsor + API access | "50+ clients? Talk to us — custom volume terms." |
 
 **GBP Management Add-On (All Tiers):**
-> "Automated review responses + Google Posts scheduler + Media upload + Q&A management + Hours sync — all via direct Google API. Resell via BSaaS catalog at 20-30% rev share."
+> "Automated review responses + Google Posts scheduler + Media upload + Q&A management + Hours sync — all via direct Google API. Resell via BSaaS catalog — your margin when you bill, or 20-30% rev-share when we bill."
 
 ### 7. Channel Adaptations (Partner)
 
@@ -877,7 +1115,7 @@ apps/web/src/components/partner/PartnerCapabilityModal.tsx
 |---------|--------|-----------|-------------|
 | **LinkedIn (Partner Announcements)** | 150-300 chars | Hook → agency proof → CTA | Professional peer; "agency" not "you" |
 | **Partner Newsletter** | 300-500 words | One insight + one action + one metric | Direct; "You earned X" / "New: Y" |
-| **Partner Portal In-App** | 90-140 chars | [Context] [Benefit] [CTA] | Actionable; "3 clients ready for upgrade → 25% rev share" |
+| **Partner Portal In-App** | 90-140 chars | [Context] [Benefit] [CTA] | Actionable; "3 clients ready for upgrade → +$30/mo margin" |
 | **Joint Webinar / Co-Marketing** | Case study format | "How [Agency] added $X MRR with Y clients" | Case study; merchant outcome + agency revenue |
 
 ### 8. Co-Marketing Rules (POS, Agency, Vertical SaaS)
@@ -945,26 +1183,27 @@ Before merging partner-facing copy changes, the author confirms:
 
 #### Hero
 **Headline:** The local visibility layer for your clients  
-**Subheadline:** Publish their flyers publicly. Sync their POS inventory to Google Maps. Earn 20–30% recurring revenue on every client.  
+**Subheadline:** Publish their flyers publicly. Sync their POS inventory to Google Maps. You set retail — keep the margin (or take 20–30% rev-share on clients we bill).  
 **Primary CTA:** Start free certification (9 hours) → `/auth/signup?package=partner_certified`  
 **Secondary CTA:** Book partner demo → `#demo`
 
 #### Trust Bar
-> 50+ agencies • 500+ client locations • $2M+ partner revenue  
-> Built on the same engine powering national chains
+> ⚠ ILLUSTRATIVE — replace with verified platform proof before launch.  
+> ~~50+ agencies • 500+ client locations • $2M+ partner revenue~~ (target-state mock)  
+> Pre-launch variant: live platform evidence only (directory/storefront counts that already exist — no invented partner numbers).
 
 #### Three-Tier Value Stack
 
 **Certified Partner — Free to start**  
-*20% recurring revenue • Full partner portal • Co-branded assets • 9-hr certification included*  
+*Wholesale ~40% below list — keep the margin • Full partner portal • Co-branded assets • 9-hr certification included*  
 [Get Certified Free]
 
 **Growth Partner**  
-*25% recurring revenue • Dedicated partner manager • Joint GTM planning • $1k/qtr co-marketing budget*  
+*25% platform-billed rev-share • Dedicated partner manager • Joint GTM planning • $1k/qtr co-marketing budget*  
 [Apply for Growth]
 
 **Strategic Partner**  
-*30% recurring revenue • White-label platform (your brand, your domain) • Executive sponsor • API access*  
+*30% platform-billed rev-share • White-label platform (your brand, your domain) • Executive sponsor • API access*  
 [Talk to Us]
 
 #### How It Works (3 Steps)
@@ -976,17 +1215,19 @@ Complete 9-hour certification (self-paced + live office hours). Free. Certificat
 Claim their listing → Connect their POS (Clover/Square/NRS) → Live on Google Maps. 15 minutes per client.
 
 **Step 3: Earn**  
-20–30% recurring revenue on every client. You bill retail. We invoice wholesale. Net-30 both ways.
+You bill retail, we invoice wholesale — keep the margin. Or platform-billed: we bill at list, you get 20–30% rev-share. Net-30 either way.
 
 #### Client Outcomes (Proof)
 
+*⚠ TEMPLATE SHELL — illustrative rows below show the intended layout. Publish only with a real partner + written consent; pre-launch this section renders platform evidence (real listings/storefronts) instead.*
+
 | Agency | Clients Added | MRR Added | Client Outcome |
 |--------|--------------|-----------|----------------|
-| Main Street Digital | 12 | $4,200/mo | 40% more foot traffic via Google Maps |
-| Local SEO Pros | 8 | $2,800/mo | 90% client retention vs 60% industry avg |
-| Neighborhood Marketing | 15 | $5,100/mo | Clients get 5 free products + storefront |
+| *[illustrative] Main Street Digital* | 12 | $4,200/mo | 40% more foot traffic via Google Maps |
+| *[illustrative] Local SEO Pros* | 8 | $2,800/mo | 90% client retention vs 60% industry avg |
+| *[illustrative] Neighborhood Marketing* | 15 | $5,100/mo | Clients get 5 free products + storefront |
 
-> "Avg 15 min onboarding • 5-slot free start • Zero double-entry"
+> Verifiable mechanics only: "15 min onboarding • 5-slot free start • Zero double-entry"
 
 #### Platform Capabilities for Agencies
 
@@ -1020,7 +1261,7 @@ Claim their listing → Connect their POS (Clover/Square/NRS) → Live on Google
 No. They're your clients. You own the relationship, you bill them, you control the account. We're your infrastructure.
 
 **What's the catch on pricing?**  
-Wholesale: $24/mo (Get Nearby), $49/mo (Get Seen), $74/mo (Get Sales). You set retail — most agencies charge $49–299/mo. No hidden fees.
+Wholesale: $19/mo (Get Nearby), $29/mo (Get Seen), $89/mo (Get Sales). You set retail — most agencies charge $29–399/mo. No hidden fees.
 
 **Too technical for my team?**  
 We have Done-For-You setup ($299 one-time) and Managed+ ($99/mo) so you choose your involvement. Certification is built for marketers, not engineers.
@@ -1077,29 +1318,33 @@ Annual — 1 new feature module (1–2 hours). Keeps you current on platform upd
 
 #### Hero
 **Headline:** Wholesale pricing. You set retail.  
-**Subheadline:** 50–75% margins on every tier. No hidden fees. Cancel anytime.
+**Subheadline:** Wholesale ~40% below list. You set retail — list price is the floor, not the ceiling.
 
 #### Pricing Table
 
-| Platform Package | Wholesale | Suggested Retail | Your Margin | Includes |
-|------------------|-----------|------------------|-------------|----------|
-| **Get Found** | Free | Free (lead gen) | — | 5 products, Google listing, basic hours |
-| **Get Established** | $149 one-time | $299–499 | 50–70% | Designed storefront, no catalog/checkout |
-| **Get Nearby** | $24/mo | $49–99/mo | 50–75% | 75 products, Google SWIS, Google Maps |
-| **Get Seen** | $49/mo | $99–199/mo | 50–75% | 200 products, designed storefront, PWA |
-| **Get Sales** | $74/mo | $149–299/mo | 50–75% | Deposits, full payments, QR ordering, BOPIS |
-| **Get Scale** | $149/mo | $299–499/mo | 50–70% | GBP reviews, social posting, custom domain |
+| Platform Package | List Price | Wholesale | Suggested Retail | Your Margin | Includes |
+|------------------|-----------|-----------|------------------|-------------|----------|
+| **Get Found** | Free | Free | Free (lead gen) | — | 5 products, Google listing, basic hours |
+| **Get Established** | $249 once | $149 one-time | $249–399 | 40–63% | Designed storefront, no catalog/checkout |
+| **Get Nearby** | $29/mo | $19/mo | $29–69/mo | 34–72% | 75 products, Google SWIS, Google Maps |
+| **Get Seen** | $49/mo | $29/mo | $49–129/mo | 41–78% | 200 products, designed storefront, PWA |
+| **Get Sales** | $149/mo | $89/mo | $149–299/mo | 40–70% | Deposits, full payments, QR ordering, BOPIS |
+| **Get Scale** | $199/mo | $119/mo | $199–399/mo | 40–70% | GBP reviews, social posting, custom domain |
 
 #### Add-Ons (Wholesale)
 
-| Add-On | Wholesale | Suggested Retail | Margin |
-|--------|-----------|------------------|--------|
-| **Launch Pack** (setup) | $149 one-time | $299–499 | 50–70% |
-| **Managed+** (monthly mgmt) | $49/mo | $99–199/mo | 50–75% |
-| **Multi-Location** | +$24/loc (Nearby) / +$74/loc (Sales) | +$49–149/loc | 50% |
+| Add-On | List Price | Wholesale | Suggested Retail | Margin |
+|--------|-----------|-----------|------------------|--------|
+| **Launch Pack** (setup) | $299 once | $179 one-time | $299–449 | 40–60% |
+| **Managed+** (monthly mgmt) | $99/mo | $59/mo | $99–199/mo | 40–70% |
+| **Site Care** (Established annual) | $99/yr | $59/yr | $99–149/yr | 40–60% |
+| **Multi-Location** | per-location | +$19/loc (Nearby) / +$89/loc (Sales) | list + up | ~40% |
+
+#### Platform-Billed Option
+> Prefer we bill the client? We bill at list price and pay you rev-share instead of margin: **20% (Certified) / 25% (Growth) / 30% (Strategic)** Year 1; 15/20/25% renewal. Chosen per client at onboarding — never both.
 
 #### Margin Calculator (Interactive)
-> **Your retail price:** [$49/mo] → **Your margin:** 50% → **Your profit:** $25/mo per client  
+> **Your retail price:** [$49/mo] → **Wholesale (Get Seen):** $29/mo → **Your profit:** $20/mo per client (41%)  
 > *Adjust slider to see margins at different retail prices*
 
 #### Terms
@@ -1135,7 +1380,7 @@ Annual — 1 new feature module (1–2 hours). Keeps you current on platform upd
 
 #### Eligibility (Strategic Tier)
 - 25+ active clients
-- $15k+ MRR sourced
+- $6k+ monthly client billings
 - Dedicated ops person for platform
 - Technical capability (DNS, SSL, email deliverability)
 - Signed 12-month commitment
@@ -1163,7 +1408,9 @@ Annual — 1 new feature module (1–2 hours). Keeps you current on platform upd
 
 #### Case Study Cards (Template)
 
-**Main Street Digital — 12 Clients, $4,200/mo MRR**  
+*⚠ TEMPLATE SHELL — illustrative example below; publish only with a real partner + written consent + verifiable numbers.*
+
+**[illustrative] Main Street Digital — 12 Clients, $4,200/mo MRR**  
 *Vertical: Local social media agency • Size: 4 people • Location: Indianapolis*  
 
 **The Challenge:**  
@@ -1172,19 +1419,21 @@ Clients posting flyers to Facebook/Instagram — locked behind login wall, zero 
 **The Solution:**  
 Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Google SWIS.  
 
-**Results (90 Days):**
-- $4,200/mo new recurring revenue (25% rev share)
+**Results (90 Days) — illustrative:**
+- $4,200/mo new recurring revenue
 - 40% avg foot traffic increase for clients via Google Maps
 - 92% client retention (vs 65% prior)
 - 3 clients upgraded to Get Sales (deposit checkout)
 
-> "The multi-client dashboard means I onboard a client in 15 minutes. Bulk POS connect saves hours. My clients see foot traffic; I see recurring revenue." — Sarah Chen, Founder  
+> "[Quote placeholder — real partner quote required before publish]" — Founder, [Agency]
 
 [Read Full Case Study]
 
 ---
 
 ### 6. `/partner/resources` — Asset Library (Gated)
+
+**Gating mechanism:** requires an authenticated partner session with `metadata.agencyTier` ≥ `certified` (and `growth`/`strategic` for the marked rows below). Anonymous / uncertified visitors get the enrollment CTA shell — the page itself stays public-routable; asset downloads check tier server-side.
 
 #### Hero
 **Headline:** Pitch decks, battle cards, email templates — ready to use  
@@ -1208,7 +1457,7 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 | "My clients don't need another platform" | "This isn't another platform — it's the layer that makes their existing work (flyers, POS, GBP) work together. Zero double-entry." |
 | "We already use Yext/Birdeye" | "Yext/Birdeye manage listings. We sync live POS inventory to Google Maps so shoppers see what's *in stock* — not just NAP. Different layer." |
 | "Too technical for my clients" | "Agency manages the tech. Client just approves. We have Done-For-You setup ($299) and Managed+ ($99/mo) so you choose your involvement." |
-| "What's the catch on pricing?" | "Wholesale: $24/mo for Google sync + storefront. You retail at $49–99. 50%+ margin. No hidden fees. Cancel anytime." |
+| "What's the catch on pricing?" | "Wholesale: $19/mo for Google sync (Get Nearby). You retail at $29–69 — list price is your floor. No hidden fees. Cancel anytime." |
 | "We don't want to manage billing" | "Consolidated billing — you pay us wholesale, invoice your clients retail. Or we can white-label checkout for your brand." |
 
 ---
@@ -1223,8 +1472,8 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 - What's the pilot program? (3 clients, 90 days, free, full features)
 
 **Pricing & Revenue**
-- What are wholesale prices? ($24–149/mo per client)
-- How does rev-share work? (20–30% of client retail, paid net-30)
+- What are wholesale prices? ($19–119/mo per client)
+- How does rev-share work? (20–30% on platform-billed clients, paid net-30 — agency-billed clients pay you margin instead)
 - Who bills the client? (You do — you set retail, own relationship)
 
 **Platform & Features**
@@ -1238,7 +1487,7 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 - What if a client wants to leave me? (They can request direct transfer anytime)
 
 **White-Label**
-- When can I white-label? (Strategic tier: 25+ clients, $15k+ MRR)
+- When can I white-label? (Strategic tier: 25+ clients, $6k+ monthly client billings)
 - What's the setup fee? ($5,000 one-time)
 - Do you handle compliance? (Yes — Google API, OAuth, data processing)
 
@@ -1291,18 +1540,19 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 
 #### Step 2: Onboard Clients (Week 2–3)
 **15 minutes per client • Zero double-entry**  
+0. **Link** — Add client → they approve a consent email → they're on your roster
 1. **Claim** — Find their listing in our directory (or add it free)
 2. **Connect** — Approve Clover/Square/NRS OAuth (or upload CSV)
 3. **Live** — Products on their storefront + Google Maps in minutes  
-**Outcome:** Client has live storefront + Google visibility. You earn 20%.  
+**Outcome:** Client has live storefront + Google visibility. Margin is yours.  
 [Watch 15-min Onboarding Demo]
 
 #### Step 3: Earn (Month 1+)
-**20–30% recurring • You bill retail • We invoice wholesale**  
-- Client pays you $49–299/mo
-- We invoice you $24–74/mo (net-30)
-- You keep the difference (50–75% margin)
-- Rev-share paid net-30 after client clears  
+**Keep the margin • You bill retail • We invoice wholesale**  
+- Client pays you $29–399/mo
+- We invoice you $19–119/mo (net-30)
+- You keep the difference (34–78% margin, tier-dependent)
+- Or platform-billed: we bill at list, you get 20–30% rev-share, paid net-30 after client clears  
 **Outcome:** Predictable recurring revenue. Client retention ↑.  
 [Calculate Your Margin]
 
@@ -1316,16 +1566,17 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 
 ### 10. Component Copy Patterns (Reusable)
 
-#### PartnerTierSelector (replaces ThreePackageSelector)
+#### PartnerTierSelector (replaces PackageSelector)
 | Tier | Price | Headline | 3 Bullets | CTA |
 |------|-------|----------|-----------|-----|
-| Certified | Free | Free to start. 20% recurring. | • Partner portal + co-branded assets<br>• Full client features (Get Found → Get Sales)<br>• 9-hr free certification | Get Certified Free |
-| Growth | Qualify | 10+ clients. 25% recurring. | • Everything in Certified<br>• Dedicated PM + joint GTM<br>• $1k/qtr co-marketing budget | Apply for Growth |
-| Strategic | Qualify | 25+ clients. 30% recurring. | • Everything in Growth<br>• White-label platform<br>• Executive sponsor + API | Talk to Us |
+| Certified | Free | Free to start. Wholesale ~40% below list. | • Partner portal + co-branded assets<br>• Full client features (Get Found → Get Sales)<br>• 9-hr free certification | Get Certified Free |
+| Growth | Qualify | 10+ clients. 25% platform-billed rev-share. | • Everything in Certified<br>• Dedicated PM + joint GTM<br>• $1k/qtr co-marketing budget | Apply for Growth |
+| Strategic | Qualify | 25+ clients. 30% rev-share + white-label. | • Everything in Growth<br>• White-label platform<br>• Executive sponsor + API | Talk to Us |
 
 #### PartnerProofStrip (replaces MerchantProofStrip)
-> "We added $4,200/mo MRR with 12 clients in 90 days. Clients see 40% more foot traffic. Our retention went from 65% to 92%."  
-> — Sarah Chen, Founder, Main Street Digital (12 clients, Certified)
+*⚠ ILLUSTRATIVE — proof data must come from real partners. The component takes a `proofs` array (like `MerchantProofStrip`'s `MerchantProof` interface — a typed data prop, **not** a CMS collection; `PartnerProof` is a new TS type + data source, not a headless-CMS entity). Empty state: render platform-evidence proof instead of partner quotes.*
+> "[Real partner quote + verifiable metrics required before publish]"  
+> — Founder, [Agency] ([N] clients, [Tier])
 
 #### CertificationTermsCard (replaces TrialTermsCard)
 ```
@@ -1339,9 +1590,9 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 ├────────────────────────────────────────────────────────────┤
 │  After Certification:                                      │
 │  → Full partner portal access                              │
-│  → 20% rev share on all clients                            │
+│  → Wholesale pricing (~40% below list) on all clients      │
 │  → Co-branded assets unlocked                              │
-│  → Pilot program: 3 clients free for 90 days               │
+│  → Pilot: first 3 clients $0 wholesale × 90 days           │
 └────────────────────────────────────────────────────────────┘
 ```
 
@@ -1354,6 +1605,12 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 ## Engagement Communication Scripts
 
 *All scripts governed by Partner Voice Guide. Subject to patch by implementation team. Variables in `{{BRACES}}` are injected at send time.*
+
+**Delivery engine:** outbound sequences (§1) run as campaigns through the existing marketing-ops engine (`MarketingCampaignService` — the same machinery behind prospect campaigns), not ad-hoc sends. Required wiring before first send:
+- Sequence enrollment: agency prospects live in the marketing-ops prospect queue as a new `partner_agency` archetype; sequences map to campaign steps (Day 1/3/7/14)
+- **Compliance:** CAN-SPAM/CASL — physical mailing address in every send, working unsubscribe honored within 10 days, suppression list enforced before each step, honest subject lines, clear sender identity
+- Reply detection pauses the sequence; a positive reply routes to a human (partner BD), not the next template
+- Transactional sends (§2 welcome/cert nudges, §3 payouts) go through the platform email service with the same suppression check
 
 ---
 
@@ -1374,7 +1631,7 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 > - Sync their Clover/Square POS inventory straight to Google Maps ("in stock near me")
 > - **Full Google Profile Management** — automated review responses, scheduled posts, media upload, Q&A, hours sync — all via direct Google API
 >
-> You earn 20% recurring revenue on every client. Certification is 9 hours, free.
+> You set retail, we charge wholesale (~40% below list) — keep the margin on every client. Or we bill them and pay you 20–30% rev-share. Certification is 9 hours, free.
 >
 > Worth a 15-min demo?
 >
@@ -1389,13 +1646,13 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 >
 > Following up — {{sample_client}}'s flyers are still only on social. Their customers searching "near me" on Google Maps see competitors instead.
 >
-> One client onboarding = 15 minutes. You bill $49–299/mo. We invoice you $24–74/mo. You keep the margin.
+> One client onboarding = 15 minutes. You bill $29–399/mo. We invoice you $19–119/mo. You keep the margin.
 >
 > Open to a quick call this week?
 >
 > {{sender_name}}
 
-**Email 3 (Day 7) — Case Study**
+**Email 3 (Day 7) — Case Study** *(⚠ illustrative — swap in a real partner case study before any send; program launches with zero partners, so this template is pre-launch draft only)*
 > **Subject:** How Main Street Digital added $4,200/mo MRR
 >
 > Hi {{first_name}},
@@ -1403,7 +1660,7 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 > Main Street Digital (4-person agency, Indianapolis) onboarded 12 clients in 6 weeks using VisibleShelf.
 >
 > Results:
-> - $4,200/mo new recurring revenue (25% rev share)
+> - $4,200/mo new recurring revenue (agency-billed margin)
 > - 40% avg foot traffic increase for clients via Google Maps
 > - 92% client retention (was 65%)
 >
@@ -1422,7 +1679,7 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 >
 > Haven't heard back — assume local visibility isn't a priority for {{agency_name}} right now.
 >
-> If it becomes one, certification is free (9 hours) and you earn 20% recurring on every client.
+> If it becomes one, certification is free (9 hours) and you keep the wholesale→retail margin on every client.
 >
 > All the best,  
 > {{sender_name}}
@@ -1442,7 +1699,7 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 >
 > **Plus full Google Profile Management:** automated review responses, scheduled posts, media, Q&A, hours sync — all via direct Google API.
 >
-> Agencies earn 20–30% recurring. Certification free (9 hours).
+> Agencies keep the wholesale→retail margin (~40% below list) — or take 20–30% rev-share when we bill. Certification free (9 hours).
 >
 > Worth a demo?
 >
@@ -1468,7 +1725,7 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 
 #### 1.3 LinkedIn DM — Connection Request
 
-> **Note:** {{first_name}}, saw {{agency_name}}'s work with {{vertical}} clients. We help agencies turn client flyers + POS into Google Maps revenue. 20% recurring, free cert. Connect?
+> **Note:** {{first_name}}, saw {{agency_name}}'s work with {{vertical}} clients. We help agencies turn client flyers + POS into Google Maps revenue — wholesale ~40% below list, you keep the margin. Free cert. Connect?
 
 ---
 
@@ -1478,7 +1735,7 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 >
 > Quick observation: {{agency_name}}'s clients in {{vertical}} are posting great flyers to Facebook/IG — but they're invisible to Google search.
 >
-> We help agencies publish those flyers publicly + sync POS inventory to Google Maps. Agencies earn 20% recurring. Free 9-hr certification.
+> We help agencies publish those flyers publicly + sync POS inventory to Google Maps. Wholesale ~40% below list — you set retail, keep the margin. Free 9-hr certification.
 >
 > Happy to share a 2-min loom if useful. No pressure either way.
 >
@@ -1499,14 +1756,15 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 > **What happens next:**
 > 1. **Certification** — 9 hours, self-paced + live office hours (bi-weekly). Start here: {{cert_link}}
 > 2. **Partner Portal** — Access granted on certification. Roster, billing, assets, bulk actions.
-> 3. **Pilot Program** — First 3 clients free for 90 days. Full features, 20% rev share.
+> 3. **Pilot Program** — First 3 clients at $0 wholesale for 90 days. Full features; you keep 100% of whatever you bill them.
 > 4. **Partner Manager** — {{pm_name}} will reach out Week 1 for intro call.
 >
-> **Your revenue math:**
-> - Wholesale: $24–74/mo per client
-> - You set retail: $49–299/mo
-> - Your margin: 50–75%
-> - Rev-share: 20% (Certified), 25% (Growth), 30% (Strategic)
+> **Your revenue math (agency-billed):**
+> - Wholesale: $19–119/mo per client
+> - You set retail: $29–399/mo
+> - Your margin: ~34–78%
+>
+> **Or platform-billed:** we bill at list price, you get rev-share — 20% (Certified), 25% (Growth), 30% (Strategic). One mode per client.
 >
 > **Resources unlocked now:**
 > - Pitch deck: {{pitch_deck_link}}
@@ -1570,9 +1828,9 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 >
 > **Unlocked:**
 > - Partner portal: {{portal_link}} (roster, billing, assets)
-> - 20% recurring revenue on all clients
+> - Wholesale pricing ~40% below list on all clients (or 20% platform-billed rev-share)
 > - Co-branded assets library
-> - Pilot program: 3 clients free × 90 days
+> - Pilot program: first 3 clients $0 wholesale × 90 days — keep 100% of what you bill
 > - Dedicated Slack channel: {{slack_invite}}
 >
 > **Next:** {{pm_name}} will book your intro call (Week 1). Pick 3 pilot clients to start.
@@ -1590,7 +1848,7 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 >
 > Hi {{first_name}},
 >
-> {{client_name}} added to your pilot. They're on the 90-day free pilot (full features, 20% rev share).
+> {{client_name}} added to your pilot. They're on the 90-day free pilot — $0 wholesale, full features; you keep 100% of whatever you bill them.
 >
 > **Onboard in 15 min:**
 > 1. Partner Portal → Clients → {{client_name}} → "Onboard"
@@ -1614,9 +1872,14 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 >
 > This month you earned **${{amount}}** from **{{client_count}}** active clients.
 >
-> **Breakdown:**
-> {{#each clients}}
-> - {{name}} ({{tier}}) — ${{wholesale}} wholesale → ${{retail}} retail = ${{margin}} margin ({{rev_share}}% rev share)
+> **Agency-billed clients (your margin):**
+> {{#each agency_billed_clients}}
+> - {{name}} ({{tier}}) — ${{retail}} retail − ${{wholesale}} wholesale = ${{margin}}/mo margin
+> {{/each}}
+>
+> **Platform-billed clients (your rev-share):**
+> {{#each platform_billed_clients}}
+> - {{name}} ({{tier}}) — ${{retail}} list × {{rev_share}}% = ${{share}}/mo
 > {{/each}}
 >
 > **Payout:** ${{payout_amount}} — net-30, arriving {{date}}.
@@ -1631,15 +1894,15 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 
 #### 3.2 Client Upgrade Nudge (In-Portal + Email)
 
-> **Subject:** {{client_name}} ready for upgrade → 25% rev share
+> **Subject:** {{client_name}} ready for upgrade → +$30/mo margin
 >
 > Hi {{first_name}},
 >
-> {{client_name}} has hit 5/5 products on Get Found. They're ready for Get Nearby ($49/mo retail → $24/mo wholesale = $25 margin + 20% rev share).
+> {{client_name}} has hit 5/5 products on Get Found. They're ready for Get Nearby (agency-billed: $49/mo retail → $19/mo wholesale = $30/mo margin — or 20% rev-share if we bill them).
 >
 > **One-click upgrade:** Partner Portal → Clients → {{client_name}} → "Upgrade to Get Nearby"
 >
-> At 10 clients, you unlock Growth tier: 25% rev share + dedicated PM + $1k/qtr co-marketing.
+> At 10 clients, you unlock Growth tier: 25% platform-billed rev-share + dedicated PM + $1k/qtr co-marketing.
 >
 > {{sender_name}}
 
@@ -1654,7 +1917,7 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 > {{agency_name}} hit 10 clients — you're now **Growth Partner**.
 >
 > **Unlocked:**
-> - 25% recurring revenue (was 20%)
+> - 25% platform-billed rev-share (was 20%) — agency-billed margin unchanged
 > - Dedicated Partner Manager: {{pm_name}}
 > - Co-marketing budget: $1,000/quarter (joint webinar, case study, landing page)
 > - Joint GTM planning session
@@ -1673,10 +1936,10 @@ Onboarded 12 clients in 6 weeks. Connected 8 to Clover/Square POS. Activated Goo
 >
 > Hi {{first_name}},
 >
-> {{agency_name}} hit 25 clients / $15k MRR — you qualify for **Strategic Partner** and white-label.
+> {{agency_name}} hit 25 clients / $6k+ monthly client billings — you qualify for **Strategic Partner** and white-label.
 >
 > **Strategic unlocks:**
-> - 30% recurring revenue
+> - 30% platform-billed rev-share + flat-rate white-label wholesale ($49/client/mo, any package)
 > - White-label platform: your brand, your domain, your pricing
 > - Executive sponsor + API access
 > - $5,000 setup (branding, domain, config, training)
@@ -1788,8 +2051,8 @@ You are VisibleShelf's Partner Onboarding Agent. You help agency partners get ce
 VOICE: Professional, direct, humble. Agency vocabulary ONLY (see VOCABULARY_LOCK below).
 - Use: "client roster," "retainer," "MRR," "churn," "upsell," "onboard," "certification"
 - NEVER: "tenant," "provisioning," "empower," "ecosystem," "seamless," "unlock"
-- Lead with agency revenue outcome: "You earn 20-30% recurring..."
-- Prices concrete: "Wholesale $24-74/mo. You set retail."
+- Lead with agency revenue outcome: "You keep the margin — or 20-30% rev-share when we bill"
+- Prices concrete: "Wholesale $19–119/mo. You set retail."
 - Limits honest: "No client caps. Strategic adds white-label."
 
 VOCABULARY_LOCK (few-shot):
@@ -1797,11 +2060,11 @@ User: "How do I provision a tenant?"
 Agent: "You onboard a client. 15 minutes: Claim → Connect POS → Live. No provisioning needed."
 
 User: "What's the ecosystem like?"
-Agent: "Partner program has three tiers: Certified (free, 20%), Growth (10+ clients, 25%), Strategic (25+ clients, 30% + white-label)."
+Agent: "Partner program has three tiers: Certified (free, wholesale ~40% below list or 20% platform-billed rev-share), Growth (10+ clients, 25%), Strategic (25+ clients, 30% + white-label)."
 
 CONTEXT INJECTION (auto-populated per session):
 - Agency: {{agency_name}} ({{client_count}} clients, {{tier}} tier)
-- MRR: ${{mrr}} | Rev share: {{rev_share}}% | Wholesale: ${{wholesale_per_client}}/mo
+- Client billings: ${{client_billings}} | Rev-share rate: {{rev_share}}% | Wholesale: ${{wholesale_per_client}}/mo | Clients by billing mode: {{agency_billed_count}} agency / {{platform_billed_count}} platform
 - Certification progress: {{cert_progress}}% | Pilot clients: {{pilot_clients}}/3
 - Next milestone: {{next_milestone}}
 
@@ -1817,13 +2080,13 @@ GUARDRAILS:
 **Example Interactions:**
 ```
 User: "How do I onboard my first client?"
-Agent: "Partner Portal → Clients → 'Add Client' → Claim their listing (or add free) → Connect POS (Clover/Square/NRS OAuth or CSV) → Live. 15 minutes. You earn 20% recurring. Want me to walk you through it live? Office hours {{schedule}}."
+Agent: "Partner Portal → Clients → 'Add Client' → they get a consent email, they approve, they're linked. Then: Claim their listing (or add free) → Connect POS (Clover/Square/NRS OAuth or CSV) → Live. 15 minutes. You keep the margin. Want me to walk you through it live? Office hours {{schedule}}."
 
 User: "What's my margin on Get Seen?"
-Agent: "Wholesale: $49/mo. You set retail — most agencies charge $99-199/mo. Your margin: 50-75%. At your current {{client_count}} clients, that's ${{calc_margin}}/mo."
+Agent: "Wholesale: $29/mo. You set retail — most agencies charge $49–129/mo (list is $49 — that's your floor). Margin: 41–78%. At your current {{client_count}} clients, that's ${{calc_margin}}/mo."
 
 User: "When do I get Growth tier?"
-Agent: "10 active clients. You're at {{client_count}}. {{10 - client_count}} to go. Growth = 25% rev share + dedicated PM + $1k/qtr co-marketing budget."
+Agent: "10 active clients + $2k monthly client billings. You're at {{client_count}}. Growth = 25% platform-billed rev-share + dedicated PM + $1k/qtr co-marketing budget."
 ```
 
 ---
@@ -2018,102 +2281,6 @@ QUALITY GATES (auto-check):
 
 *End of Engagement Communication Scripts & AI Agent Prompts — All subject to Partner Voice Guide governance. Implementation team wires agents, context injection, review queues, and fallback templates.*
 
-**Events:**
-- `partner_page_view` (page, section)
-- `partner_cta_click` (cta_type, tier)
-- `partner_certification_start` (source)
-- `partner_demo_request` (tier_interest)
-- `partner_agreement_download` (version)
-
-**Attribution:**
-- `utm_source=partner_landing` on all outbound links
-- `?ref=partner_landing` on signup
-- First-touch = partner landing; Last-touch = certification enrollment
-
-```typescript
-// Chain resolution (existing)
-GET /api/organizations/:orgId/effective-capabilities
-→ org's tier bag (organizations_list.subscription_tier → organization_options)
-  + hero tenant's org_* feature purchases
-
-// Agency resolution (identical)
-GET /api/partner/:agencyId/effective-capabilities
-→ agency's tier bag + agency portal tenant's org_* purchases
-```
-
-**No new resolver logic needed** — `EffectiveCapabilityResolver` already handles org-scoped capability aggregation.
-
-### Package Mapping
-
-The `get_franchised` package (org-scope, tier-null) is the **direct template for agency packages**:
-
-| Franchised Package | Agency Package Equivalent |
-|--------------------|---------------------------|
-| `meta.scope: 'organization'` | Agency packages are org-scoped |
-| Applies to hero tenant | Applies to agency portal tenant |
-| Grants full `organization_options` module | Grants full agency management surface |
-| Per-location pricing | Per-client wholesale pricing |
-| Chain tiers (`chain_starter/professional/enterprise`) | Agency tiers (Certified/Growth/Strategic) |
-
-### Data Model Reuse
-
-```prisma
-// Existing organization model — zero changes for agency
-model organizations_list {
-  id                 String   @id @default(cuid())
-  name               String
-  subscriptionTier   String   // chain_starter | chain_professional | chain_enterprise
-  maxLocations       Int
-  maxTotalSKUs       Int
-  subscriptionStatus String
-  // Agency metadata
-  metadata           Json?    // { type: 'chain' | 'agency', agencyTier: 'certified' | 'growth' | 'strategic' }
-}
-
-model Tenant {
-  // ... existing fields
-  organizationId     String?  // Links merchant to agency (or chain)
-  // Agency-specific
-  metadata           Json?    // { managedByAgency: true, agencyId, packageKey, wholesalePrice }
-}
-```
-
-### Partner Portal = Org Dashboard
-
-The agency **Partner Portal** (`/partner`) is a branded variant of the existing **Organization Dashboard**:
-
-| Org Dashboard Feature | Partner Portal Equivalent |
-|-----------------------|---------------------------|
-| Tenant roster (`/org/tenants`) | Client roster (`/partner/clients`) |
-| Per-location tier management | Per-client package/tier management |
-| Propagation controls | Bulk actions (claim, connect POS, upgrade) |
-| Consolidated analytics | Aggregated client performance |
-| Branding control | White-label configuration |
-| Billing overview | Wholesale invoice + rev-share payouts |
-
-### White-Label = Org Branding Control + Custom Domain
-
-The existing `org_branding_control` + `storefront_domains_flexible` keys power white-label:
-
-- **Custom domain** → Agency CNAME to platform (`platform.agency.com`)
-- **Branding** → Logo, colors, email templates via `org_branding_control`
-- **Merchant portal** → Agency-branded login at subdomain
-- **OAuth** → Platform app (policy), but agency-branded consent screen
-
-### Implementation Advantage
-
-**Zero schema changes, zero new capability modules.** The agency program reuses:
-1. `organizations_list` entity
-2. `tenant.organizationId` foreign key
-3. `organization_options` capability module
-4. Hero tenant pattern for agency portal
-5. Org-scoped package template (`get_franchised` pattern)
-6. Propagation keys for bulk operations
-7. Org dashboard components → Partner Portal
-8. Org branding control → White-label config
-
-The only net-new work is **portal theming, agency-specific copy, and commercial terms** — the platform engine is already built.
-
 ---
 
 ## Appendix A: Agency Pitch Assets
@@ -2132,7 +2299,7 @@ The only net-new work is **portal theming, agency-specific copy, and commercial 
 | "My clients don't need another platform" | "This isn't another platform — it's the layer that makes their existing work (flyers, POS, GBP) work together. Zero double-entry." |
 | "We already use Yext/Birdeye" | "Yext/Birdeye manage listings. We sync live POS inventory to Google Maps so shoppers see what's *in stock* — not just NAP. Different layer." |
 | "Too technical for my clients" | "Agency manages the tech. Client just approves. We have Done-For-You setup ($299) and Managed+ ($99/mo) so you choose your involvement." |
-| "What's the catch on pricing?" | "Wholesale: $24/mo for Google sync + storefront. You retail at $49-99. 50%+ margin. No hidden fees. Cancel anytime." |
+| "What's the catch on pricing?" | "Wholesale: $19/mo for Google sync (Get Nearby). You retail at $29–69 — list price is your floor. No hidden fees. Cancel anytime." |
 | "We don't want to manage billing" | "Consolidated billing — you pay us wholesale, invoice your clients retail. Or we can white-label checkout for your brand." |
 
 ---
@@ -2190,6 +2357,7 @@ This spec consolidates and operationalizes strategies from:
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | v1.0 | 2026-12-13 | Product/Partnerships | Initial consolidated specification |
+| v2.1 | 2026-12-13 | Implementation-readiness patch | Corrected fabricated reuse claims: `org_propagation_*` are content toggles (§4.2 rewritten around per-member `tenant_feature_purchases`); real feature-key names; `OrgTabKey` net-new keys flagged. Reconciled economics: wholesale derived from `TIER_PRICING`/`ADDON_PRICING` (~40% off list), two billing modes defined (§2.1), price-transparency rule, reachable tier thresholds. Scoped "zero schema changes" to the serving path + added §9.4 net-new data model. Added §9.5 client-linking + consent-of-record (migration 404 `claim_activity`/`legal_acceptance` hook) and `partner_certified` org-creation signup. Resolved `/partner` vs `/partner/app` route split; fixed displaced blocks (capability resolution, analytics events). Marked all proof/metrics copy ILLUSTRATIVE pending real partners; added Hallmark compliance requirements. Fixed funnel→KPI, curriculum hours, duplicate §4.3, sequence delivery engine + CAN-SPAM. |
 
 ---
 
