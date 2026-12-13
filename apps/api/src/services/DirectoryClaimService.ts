@@ -29,6 +29,7 @@ import { MarketIntelAccessService } from './MarketIntelAccessService';
 import { invalidateEffectiveCapabilities } from './EffectiveCapabilityResolver';
 import { slugifyAttributeKey, type DirectoryListingAttribute } from './directory/listingAttributes';
 import { assignSubdomain } from '../lib/subdomain';
+import { CLAIM_LEGAL_DOCUMENTS, validateLegalAcceptance } from '../lib/legal-documents';
 
 /**
  * Seed-claim promo grants — capability features unlocked by the claim event
@@ -87,18 +88,10 @@ interface ClaimAuditCtx {
   claimantEmailVerified?: boolean;
 }
 
-export const CLAIM_LEGAL_DOCUMENTS = {
-  terms: {
-    label: 'Terms of Service',
-    path: '/terms',
-    version: 'terms-2026-12',
-  },
-  privacy: {
-    label: 'Privacy Policy',
-    path: '/privacy',
-    version: 'privacy-2026-11',
-  },
-} as const;
+// The registry lives in lib/legal-documents.ts — shared with the public
+// intake forms (owner submissions + suggestions, migration 404). Re-exported
+// here for existing consumers (claim summary, ownerVerification tests).
+export { CLAIM_LEGAL_DOCUMENTS };
 
 export interface ClaimLegalAcceptance {
   accepted: boolean;
@@ -445,19 +438,13 @@ class DirectoryClaimService {
       if (!verification.confirmed) {
         return { verificationRequired: false, error: 'verification_not_confirmed' };
       }
-      const legal = verification.legalAcceptance;
-      if (!legal?.accepted) {
+      const legalError = validateLegalAcceptance(verification.legalAcceptance);
+      if (legalError) {
         return {
           verificationRequired: false,
-          legalAcceptanceRequired: true,
-          error: 'legal_acceptance_required',
+          legalAcceptanceRequired: legalError.legalAcceptanceRequired,
+          error: legalError.error,
         };
-      }
-      if (
-        legal.termsVersion !== CLAIM_LEGAL_DOCUMENTS.terms.version ||
-        legal.privacyVersion !== CLAIM_LEGAL_DOCUMENTS.privacy.version
-      ) {
-        return { verificationRequired: false, error: 'legal_acceptance_version_mismatch' };
       }
       const applied = await this.applyOwnerVerification(r, verification, ctx);
       if (applied.error) {
@@ -528,6 +515,11 @@ class DirectoryClaimService {
         actorType: ctx?.actorType,
         action: 'directory_claim.initiate_otp',
         payload: { seedId: r.seed_id, tenantId: r.tenant_id, tokenId: r.token_id, deliveryMethod },
+      });
+      await this.recordClaimActivity(r.seed_id, 'directory_claim.initiate_otp', ctx, {
+        tokenId: r.token_id,
+        deliveryMethod,
+        sentTo: this.maskTarget(deliveryTarget),
       });
 
       return {
@@ -752,6 +744,10 @@ Review at Settings → Directory → Presence Seeds.`,
       action: 'directory_claim.submit_approval_request',
       payload: { seedId: claim.seed_id, tenantId: claim.tenant_id, tokenId: claim.token_id, requestId },
     });
+    await this.recordClaimActivity(claim.seed_id, 'directory_claim.submit_approval_request', ctx, {
+      tokenId: claim.token_id,
+      requestId,
+    });
 
     return { requestId, isNew: true };
   }
@@ -831,6 +827,10 @@ Review at Settings → Directory → Presence Seeds.`,
       actorType: ctx?.actorType,
       action: 'directory_claim.request_email_verification',
       payload: { seedId: claim.seed_id, tenantId: claim.tenant_id, tokenId: claim.token_id, claimantEmail: this.maskTarget(claimantEmail) },
+    });
+    await this.recordClaimActivity(claim.seed_id, 'directory_claim.request_email_verification', ctx, {
+      tokenId: claim.token_id,
+      claimantEmail: this.maskTarget(claimantEmail),
     });
   }
 
@@ -968,6 +968,12 @@ Review at Settings → Directory → Presence Seeds.`,
       action: 'directory_claim.verify_email',
       payload: { seedId: v.seed_id, tenantId: v.tenant_id, tokenId: v.token_id, requestId },
     });
+    await this.recordClaimActivity(v.seed_id, 'directory_claim.verify_email', {
+      actorId: payload.customerId ?? undefined,
+      actorType: 'customer',
+      ip: ctx?.ip,
+      userAgent: ctx?.userAgent,
+    }, { tokenId: v.token_id, requestId, claimantEmail: this.maskTarget(v.claimant_email) });
 
     logger.info('DirectoryClaimService.verifyClaimRequestEmail — claimant email verified', undefined, {
       seedId: v.seed_id,
@@ -1292,8 +1298,46 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
         attributesRejected: rejectedAttrKeys.length,
       },
     });
+    await this.recordClaimActivity(seedId, 'directory_claim.owner_verification', ctx, {
+      legalAcceptance: verificationRecord.legalAcceptance,
+      proposedCount: newProposals.length,
+      attributesConfirmed: confirmedAttrKeys.length,
+      attributesAdded: addedAttrKeys.length,
+      attributesRejected: rejectedAttrKeys.length,
+    });
 
     return { proposed: newProposals.map((p) => p.label) };
+  }
+
+  /**
+   * Append one entry to the seed's claim_activity log (migration 404) — the
+   * durable per-seed mirror of the audit_log 'directory_claim.*' actions.
+   * Non-fatal: a history miss must never fail the claim step it describes.
+   */
+  private async recordClaimActivity(
+    seedId: string | null | undefined,
+    event: string,
+    ctx?: { actorId?: string | null; actorType?: 'user' | 'system' | 'integration' | 'customer'; ip?: string | null; userAgent?: string | null },
+    details?: Record<string, any>,
+  ): Promise<void> {
+    if (!seedId) return;
+    try {
+      const { default: seedService } = await import('./DirectoryPresenceSeedService');
+      await seedService.appendClaimActivity(seedId, {
+        event,
+        actor: ctx?.actorId,
+        actorType: ctx?.actorType,
+        ip: ctx?.ip,
+        userAgent: ctx?.userAgent,
+        details,
+      });
+    } catch (err) {
+      logger.warn('DirectoryClaimService.recordClaimActivity — append failed (non-fatal)', undefined, {
+        error: (err as Error)?.message || String(err),
+        seedId,
+        event,
+      });
+    }
   }
 
   /**
@@ -1588,6 +1632,12 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
         platformUserId,
         promoted: isCustomer,
       },
+    });
+    await this.recordClaimActivity(r.seed_id, 'directory_claim.accept', ctx, {
+      tokenId: r.token_id,
+      userId,
+      platformUserId,
+      promoted: isCustomer,
     });
 
     logger.info('DirectoryClaimService.acceptClaim', undefined, {
@@ -2048,6 +2098,10 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
       action: 'directory_claim.approve_request',
       payload: { requestId, seedId: r.seedId, tenantId: r.tenant_id, customerId: r.customer_id, platformUserId },
     });
+    await this.recordClaimActivity(r.seed_id, 'directory_claim.approve_request', {
+      actorId: adminUserId,
+      actorType: 'user',
+    }, { requestId, customerId: r.customer_id, platformUserId });
 
     logger.info('DirectoryClaimService.approveClaimRequest', undefined, {
       requestId, seedId: r.seed_id, tenantId: r.tenant_id, customerId: r.customer_id, platformUserId,
@@ -2153,6 +2207,10 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
       action: 'directory_claim.reject_request',
       payload: { requestId, seedId: r.seed_id, tenantId: r.tenant_id, reason },
     });
+    await this.recordClaimActivity(r.seed_id, 'directory_claim.reject_request', {
+      actorId: adminUserId,
+      actorType: 'user',
+    }, { requestId, reason });
 
     return { success: true, message: 'rejected' };
   }
@@ -2290,6 +2348,10 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
         customerEmail: input.customerEmail || null,
       },
     });
+    await this.recordClaimActivity(input.seedId, 'directory_claim.operator_file_request', {
+      actorId: input.adminUserId,
+      actorType: 'user',
+    }, { requestId, method: input.method, customerEmail: input.customerEmail || null });
 
     return { success: true, message: 'filed', requestId };
   }
@@ -2389,6 +2451,10 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
       action: 'directory_claim.link_customer',
       payload: { requestId, seedId: r.seed_id, tenantId: r.tenant_id, customerId, platformUserId },
     });
+    await this.recordClaimActivity(r.seed_id, 'directory_claim.link_customer', {
+      actorId: adminUserId,
+      actorType: 'user',
+    }, { requestId, customerId, platformUserId });
 
     logger.info('DirectoryClaimService.linkCustomerToClaimRequest', undefined, {
       requestId, seedId: r.seed_id, tenantId: r.tenant_id, customerId, platformUserId,

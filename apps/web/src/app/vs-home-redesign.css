@@ -1137,6 +1137,7 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
 .vs-auth-page,
 .vs-signup-wizard,
 .vs-add-business-page,
+.vs-suggest-page,
 .vs-contact-page,
 body:has(.vs-support-page) {
   background: var(--vs-paper) !important;
@@ -1152,6 +1153,7 @@ body:has(.vs-support-page) {
 .vs-signup-wizard h2,
 .vs-signup-wizard h3,
 .vs-add-business-page h1,
+.vs-suggest-page h1,
 .vs-contact-page h1,
 .vs-support-page h1 {
   font-family: var(--vs-font-display);
@@ -1164,6 +1166,7 @@ body:has(.vs-support-page) {
 }
 .vs-auth-page .bg-white.rounded-xl,
 .vs-add-business-page .container > .bg-white,
+.vs-suggest-page .container > .bg-white,
 .vs-contact-page .mantine-Card-root,
 .vs-support-page div[class*="bg-white"][class*="rounded-xl"] {
   background: var(--vs-plate) !important;
@@ -1179,6 +1182,8 @@ body:has(.vs-support-page) {
 .vs-signup-wizard select:not(altcha-widget *),
 .vs-add-business-page input:not(altcha-widget *),
 .vs-add-business-page textarea:not(altcha-widget *),
+.vs-suggest-page input:not(altcha-widget *),
+.vs-suggest-page textarea:not(altcha-widget *),
 .vs-contact-page input:not(altcha-widget *),
 .vs-contact-page select:not(altcha-widget *),
 .vs-contact-page textarea:not(altcha-widget *),
@@ -1197,6 +1202,8 @@ body:has(.vs-support-page) {
 .vs-signup-wizard select:focus:not(altcha-widget *),
 .vs-add-business-page input:focus:not(altcha-widget *),
 .vs-add-business-page textarea:focus:not(altcha-widget *),
+.vs-suggest-page input:focus:not(altcha-widget *),
+.vs-suggest-page textarea:focus:not(altcha-widget *),
 .vs-contact-page input:focus:not(altcha-widget *),
 .vs-contact-page select:focus:not(altcha-widget *),
 .vs-contact-page textarea:focus:not(altcha-widget *),
@@ -1210,6 +1217,7 @@ body:has(.vs-support-page) {
 
 .vs-auth-page button[type="submit"],
 .vs-add-business-page button[type="submit"],
+.vs-suggest-page button[type="submit"],
 .vs-contact-page button[type="submit"],
 .vs-support-page button[type="submit"] {
   background: var(--vs-blue) !important;
@@ -1221,12 +1229,14 @@ body:has(.vs-support-page) {
 }
 .vs-auth-page button[type="submit"]:hover,
 .vs-add-business-page button[type="submit"]:hover,
+.vs-suggest-page button[type="submit"]:hover,
 .vs-contact-page button[type="submit"]:hover,
 .vs-support-page button[type="submit"]:hover {
   background: var(--vs-blue-dark) !important;
 }
 .vs-auth-page button:not([type="submit"]):not(altcha-widget *),
 .vs-add-business-page button:not([type="submit"]):not(altcha-widget *),
+.vs-suggest-page button:not([type="submit"]):not(altcha-widget *),
 .vs-contact-page a:not(altcha-widget *),
 .vs-support-page a:not(altcha-widget *),
 .vs-support-page button:not([type="submit"]):not(altcha-widget *) {
@@ -1243,6 +1253,7 @@ body:has(.vs-support-page) {
 .vs-auth-page a:not(altcha-widget *),
 .vs-signup-wizard a:not(altcha-widget *),
 .vs-add-business-page a:not(altcha-widget *),
+.vs-suggest-page a:not(altcha-widget *),
 .vs-contact-page a:not(altcha-widget *),
 .vs-support-page a:not(altcha-widget *) {
   color: var(--vs-blue) !important;
@@ -1251,6 +1262,7 @@ body:has(.vs-support-page) {
 .vs-auth-page a:focus-visible:not(altcha-widget *),
 .vs-signup-wizard a:focus-visible:not(altcha-widget *),
 .vs-add-business-page a:focus-visible:not(altcha-widget *),
+.vs-suggest-page a:focus-visible:not(altcha-widget *),
 .vs-contact-page a:focus-visible:not(altcha-widget *),
 .vs-support-page a:focus-visible:not(altcha-widget *) {
   outline: 3px solid var(--vs-ink) !important;
@@ -1258,6 +1270,7 @@ body:has(.vs-support-page) {
 }
 .vs-auth-page .shadow-lg,
 .vs-add-business-page .shadow-sm,
+.vs-suggest-page .shadow-sm,
 .vs-contact-page .mantine-Card-root {
   box-shadow: 6px 6px 0 var(--vs-shadow-paper) !important;
 }
@@ -1669,13 +1682,16 @@ body:has(.vs-support-page) {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.vs-add-business-page .container {
+.vs-add-business-page .container,
+.vs-suggest-page .container {
   max-width: 46rem !important;
 }
-.vs-add-business-page > div {
+.vs-add-business-page > div,
+.vs-suggest-page > div {
   padding-top: 2rem !important;
 }
-.vs-add-business-page .border-t {
+.vs-add-business-page .border-t,
+.vs-suggest-page .border-t {
   border-color: var(--vs-ink) !important;
 }
 .vs-contact-page > div:first-child,
@@ -1736,6 +1752,7 @@ body:has(.vs-support-page) {
   .vs-signup-wizard > div > .bg-white.rounded-xl,
   .vs-auth-page .bg-white.rounded-xl,
   .vs-add-business-page .container > .bg-white,
+  .vs-suggest-page .container > .bg-white,
   .vs-contact-page .mantine-Card-root,
   .vs-support-page div[class*="bg-white"][class*="rounded-xl"] {
     box-shadow: 4px 4px 0 var(--vs-shadow-paper) !important;

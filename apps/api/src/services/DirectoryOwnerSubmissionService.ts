@@ -20,6 +20,7 @@ import CrmTicketService from './CrmTicketService';
 import CrmTicketMessageService from './CrmTicketMessageService';
 import MarketingProspectQueueService from './MarketingProspectQueueService';
 import { describeSourcePage } from './DirectorySuggestionService';
+import { legalAcceptanceSchema, validateLegalAcceptance, buildLegalAcceptanceRecord } from '../lib/legal-documents';
 import { z } from 'zod';
 
 export const ownerSubmissionInputSchema = z.object({
@@ -37,6 +38,10 @@ export const ownerSubmissionInputSchema = z.object({
   // "OK to contact me back" — owner identity is collected for the listing but
   // operators should only use it as an outreach route when this is true.
   contactConsent: z.boolean().optional(),
+  // Terms/Privacy acceptance — same contract as the claim page (migration
+  // 404). Optional at the schema level; the service-layer validator turns
+  // absence/staleness into legal_acceptance_required / version_mismatch.
+  legalAcceptance: legalAcceptanceSchema.optional(),
   submitterComment: z.string().max(1000).optional(),
   sourcePage: z.string().max(500).optional(),
   honeyPot: z.string().optional(),
@@ -79,12 +84,19 @@ class DirectoryOwnerSubmissionService {
       return { error: 'suspected_bot', statusCode: 400 };
     }
 
+    // Legal consent gate (migration 404) — the owner attests authorization +
+    // accepts the Terms/Privacy before any record is created.
+    const legalError = validateLegalAcceptance(input.legalAcceptance);
+    if (legalError) {
+      return { error: legalError.error, statusCode: legalError.error === 'legal_acceptance_version_mismatch' ? 409 : 400 };
+    }
+
     const duplicate = await this.findDuplicate(input.businessName, input.city, input.state);
     if (duplicate) {
       return { duplicate, statusCode: 409 };
     }
 
-    const seedInput = this.buildSeedInput(input);
+    const seedInput = this.buildSeedInput(input, ctx);
 
     // Authenticated customer: create seed immediately
     if (ctx.actorType === 'customer') {
@@ -123,7 +135,8 @@ class DirectoryOwnerSubmissionService {
    */
   async verifyToken(token: string): Promise<OwnerSubmissionResult> {
     const rows = await prisma.$queryRaw<any[]>`
-      SELECT id, submitter_email, business_name, payload, verified, expires_at
+      SELECT id, submitter_email, business_name, payload, legal_acceptance,
+             verified, expires_at, created_at
       FROM directory_presence_submission_verifications
       WHERE token = ${token}
       LIMIT 1
@@ -145,6 +158,24 @@ class DirectoryOwnerSubmissionService {
     }
 
     const seedInput: CreateSeedInput = v.payload;
+    // Claim-activity history (migration 404): the origin event baked at
+    // submit time gets its truthful timestamp (the verification row's
+    // created_at), and the inbox-confirmation is its own event. The
+    // row-level legal_acceptance column is the durable pre-seed consent
+    // record; the event details carry it into the seed's history.
+    const activity = Array.isArray(seedInput.claimActivity) ? seedInput.claimActivity : [];
+    for (const e of activity) {
+      if (e.event === 'owner_submission.created' && !e.at) e.at = v.created_at;
+    }
+    seedInput.claimActivity = [
+      ...activity,
+      {
+        event: 'owner_submission.email_verified',
+        actor: 'anonymous',
+        actorType: 'user',
+        details: { verificationId: v.id, submitterEmail: v.submitter_email },
+      },
+    ];
     const seed = await DirectoryPresenceSeedService.createSeed(seedInput, {
       actorType: 'user',
       actorId: 'anonymous',
@@ -305,7 +336,7 @@ Review at the seed detail page.`,
     }
   }
 
-  private buildSeedInput(input: OwnerSubmissionInput): CreateSeedInput {
+  private buildSeedInput(input: OwnerSubmissionInput, ctx?: SubmissionContext): CreateSeedInput {
     return {
       businessName: input.businessName.trim(),
       address: input.address.trim(),
@@ -326,6 +357,24 @@ Review at the seed detail page.`,
       listingOrigin: 'owner_submitted',
       publicDisclaimer: 'Submitted by the owner. Pending review before publishing.',
       provenance: this.buildProvenance(input),
+      // Consent-of-record minted atomically with the seed (migration 404):
+      // the origin event carries the owner's legal acceptance + contact
+      // consent into claim_activity — the audit trail for "who agreed to
+      // what, when, from where".
+      claimActivity: [{
+        event: 'owner_submission.created',
+        actor: ctx?.actorId ?? null,
+        actorType: ctx?.actorType ?? 'user',
+        ip: ctx?.ip ?? null,
+        userAgent: ctx?.userAgent ?? null,
+        details: {
+          legalAcceptance: input.legalAcceptance
+            ? buildLegalAcceptanceRecord(input.legalAcceptance, ctx)
+            : null,
+          contactConsent: input.contactConsent === true,
+          ownerEmail: input.ownerEmail.trim().toLowerCase(),
+        },
+      }],
     };
   }
 
@@ -385,7 +434,7 @@ Review at the seed detail page.`,
 
     await prisma.$executeRaw`
       INSERT INTO directory_presence_submission_verifications (
-        id, token, submitter_email, business_name, payload,
+        id, token, submitter_email, business_name, payload, legal_acceptance,
         verified, expires_at, created_at, updated_at
       ) VALUES (
         ${id},
@@ -393,6 +442,9 @@ Review at the seed detail page.`,
         ${email},
         ${input.businessName.trim()},
         ${JSON.stringify(seedInput)}::jsonb,
+        ${input.legalAcceptance
+          ? JSON.stringify(buildLegalAcceptanceRecord(input.legalAcceptance, ctx))
+          : null}::jsonb,
         FALSE,
         ${expiresAt}::timestamptz,
         now(),

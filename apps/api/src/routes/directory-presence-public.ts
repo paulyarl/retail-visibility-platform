@@ -8,6 +8,7 @@
  *   GET  /api/public/directory/places/:categorySlug/:city — filter by city within category
  *   POST /api/public/directory/places/:slug/events       — track one engagement event (Layer 3)
  *   POST /api/public/directory/places/:slug/events/batch — track up to 50 events (Layer 3)
+ *   GET  /api/public/directory/legal-documents           — legal doc registry for intake-form consent
  *
  * The Layer 3 event routes serve both entry surfaces (unclaimed seeds at
  * /place/[slug] and claimed tenants at /directory/[slug]) — the slug is the
@@ -59,6 +60,7 @@ import {
   type SlugSurface,
 } from '../services/directory/seedSlugVariants';
 import { resolveSlugAlias } from '../services/directory/slugAliases';
+import { CLAIM_LEGAL_DOCUMENTS } from '../lib/legal-documents';
 import crypto from 'crypto';
 
 const router = Router();
@@ -459,6 +461,17 @@ router.post('/suggestions', async (req: Request, res: Response) => {
     });
     res.status(500).json({ error: 'internal_error' });
   }
+});
+
+/**
+ * GET /api/public/directory/legal-documents — the current legal document
+ * registry (labels, paths, versions). Public intake forms fetch this at
+ * render so the acceptance checkbox links to — and the submitted payload
+ * pins — the current document versions (same registry the claim page's
+ * summary embeds).
+ */
+router.get('/legal-documents', async (_req: Request, res: Response) => {
+  res.json({ legalDocuments: CLAIM_LEGAL_DOCUMENTS });
 });
 
 /** POST /api/public/directory/submissions — owner submits their own business to be listed */

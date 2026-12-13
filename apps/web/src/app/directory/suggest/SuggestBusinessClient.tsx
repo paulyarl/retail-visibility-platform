@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Lightbulb, ArrowLeft, Send, CheckCircle, AlertCircle } from 'lucide-react';
 import { Button, Checkbox, TextInput, Textarea } from '@mantine/core';
 import DirectorySuggestionPublicService from '@/services/DirectorySuggestionPublicService';
+import DirectoryClaimPublicService, { type ClaimLegalDocument } from '@/services/DirectoryClaimPublicService';
 import AltchaWidget from '@/components/AltchaWidget';
 
 interface SuggestBusinessClientProps {
@@ -38,11 +39,18 @@ export default function SuggestBusinessClient({
   const [error, setError] = useState<string | null>(null);
   const [altchaPayload, setAltchaPayload] = useState<string | null>(null);
   const [existing, setExisting] = useState<{ slug: string | null; businessName: string } | null>(null);
+  // Legal consent gate (migration 404) — same contract as the claim page.
+  const [legalDocs, setLegalDocs] = useState<{ terms: ClaimLegalDocument; privacy: ClaimLegalDocument } | null>(null);
+  const [legalAccepted, setLegalAccepted] = useState(false);
 
   useEffect(() => {
     const source = searchParams.get('source') || (typeof window !== 'undefined' ? window.location.pathname : '');
     setForm((prev) => ({ ...prev, sourcePage: source }));
   }, [searchParams]);
+
+  useEffect(() => {
+    DirectoryClaimPublicService.getLegalDocuments().then(setLegalDocs);
+  }, []);
 
   const handleChange = (field: keyof typeof form, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -52,6 +60,12 @@ export default function SuggestBusinessClient({
     e.preventDefault();
     if (!form.businessName.trim()) {
       setError('Please enter the business name.');
+      setStatus('error');
+      return;
+    }
+
+    if (!legalAccepted) {
+      setError('Please review and accept the Terms of Service and Privacy Policy.');
       setStatus('error');
       return;
     }
@@ -66,7 +80,15 @@ export default function SuggestBusinessClient({
     setError(null);
     setExisting(null);
 
-    const result = await DirectorySuggestionPublicService.submitSuggestion({ ...form, altcha: altchaPayload });
+    const result = await DirectorySuggestionPublicService.submitSuggestion({
+      ...form,
+      altcha: altchaPayload,
+      legalAcceptance: {
+        accepted: true,
+        termsVersion: legalDocs?.terms.version,
+        privacyVersion: legalDocs?.privacy.version,
+      },
+    });
 
     if (result.success) {
       setStatus('success');
@@ -85,6 +107,7 @@ export default function SuggestBusinessClient({
         honeyPot: '',
       });
       setAltchaPayload(null);
+      setLegalAccepted(false);
       return;
     }
 
@@ -104,13 +127,17 @@ export default function SuggestBusinessClient({
         ? 'Submission rejected.'
         : result.error === 'captcha_failed'
         ? 'Verification failed or expired — please verify again.'
+        : result.error === 'legal_acceptance_required'
+        ? 'Please review and accept the Terms of Service and Privacy Policy.'
+        : result.error === 'legal_acceptance_version_mismatch'
+        ? 'The Terms or Privacy Policy changed — refresh this page and review them again.'
         : 'Something went wrong. Please try again.'
     );
     setStatus('error');
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900">
+    <div className="vs-suggest-page min-h-screen bg-neutral-50 dark:bg-neutral-900">
       <div className="container mx-auto px-4 py-8 max-w-2xl">
         <Link
           href="/directory"
@@ -242,6 +269,38 @@ export default function SuggestBusinessClient({
                 rows={3}
               />
 
+              <Checkbox
+                label={
+                  <>
+                    The information I submitted is accurate to the best of my knowledge.
+                    I agree to the{' '}
+                    <Link
+                      href={legalDocs?.terms.path ?? '/terms'}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-blue-600 dark:text-blue-400 underline"
+                    >
+                      Terms of Service
+                    </Link>{' '}
+                    and acknowledge the{' '}
+                    <Link
+                      href={legalDocs?.privacy.path ?? '/privacy'}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-blue-600 dark:text-blue-400 underline"
+                    >
+                      Privacy Policy
+                    </Link>
+                    .
+                  </>
+                }
+                checked={legalAccepted}
+                onChange={(e) => setLegalAccepted(e.currentTarget.checked)}
+                required
+              />
+
               {/* Honeypot — hidden from real users */}
               <div className="hidden" aria-hidden="true">
                 <input
@@ -261,6 +320,7 @@ export default function SuggestBusinessClient({
                 variant='gradient' style={{ color: 'white' }}
                 leftSection={<Send className="w-4 h-4" />}
                 loading={status === 'submitting'}
+                disabled={!legalAccepted}
                 fullWidth
               >
                 Submit Suggestion

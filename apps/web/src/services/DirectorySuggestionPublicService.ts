@@ -18,6 +18,13 @@ export interface SuggestionInput {
   submitterComment?: string;
   /** Submitter opted in to being contacted about the suggestion. */
   contactConsent?: boolean;
+  /** Terms/Privacy acceptance pinned to the served document versions —
+   *  required by the intake contract (migration 404). */
+  legalAcceptance?: {
+    accepted: boolean;
+    termsVersion?: string;
+    privacyVersion?: string;
+  };
   sourcePage?: string;
   honeyPot?: string;
   altcha?: string;
@@ -65,7 +72,11 @@ export class DirectorySuggestionPublicService extends PublicApiSingleton {
       );
 
       if (!result.success) {
-        const error = typeof result.error === 'string' ? result.error : 'unknown';
+        const errObj = result.error as any;
+        const error =
+          typeof errObj === 'string'
+            ? errObj
+            : errObj?.code || errObj?.message || 'unknown';
         return { success: false, error };
       }
 

@@ -124,6 +124,35 @@ export interface DirectoryAttributeDefinition {
   sortOrder: number;
 }
 
+/**
+ * One entry in a seed's claim_activity log (migration 404) — the durable,
+ * per-seed record of the claim/intake lifecycle. `event` reuses the
+ * audit_log vocabulary ('directory_claim.*') plus origin events
+ * ('owner_submission.created', 'public_suggestion.submitted').
+ */
+export interface ClaimActivityEntry {
+  event: string;
+  actor?: string | null;
+  actorType?: 'user' | 'system' | 'integration' | 'customer';
+  ip?: string | null;
+  userAgent?: string | null;
+  details?: Record<string, any>;
+  at?: Date | string;
+}
+
+/** Serialize a claim-activity entry into its stored JSONB shape. */
+function normalizeClaimActivityEntry(entry: ClaimActivityEntry) {
+  return {
+    at: (entry.at ? new Date(entry.at) : new Date()).toISOString(),
+    event: entry.event,
+    actor: entry.actor ?? null,
+    actorType: entry.actorType ?? 'system',
+    ...(entry.ip ? { ip: entry.ip } : {}),
+    ...(entry.userAgent ? { userAgent: entry.userAgent } : {}),
+    ...(entry.details ? { details: entry.details } : {}),
+  };
+}
+
 export interface CreateSeedInput {
   businessName: string;
   address: string;
@@ -192,6 +221,12 @@ export interface CreateSeedInput {
     confidence?: 'high' | 'medium' | 'low';
     showOnPublic?: boolean;
   }>;
+  /**
+   * Initial claim-activity entries minted atomically with the seed row
+   * (migration 404) — e.g. 'owner_submission.created' carrying the owner's
+   * legal-acceptance snapshot. Later events append via appendClaimActivity.
+   */
+  claimActivity?: ClaimActivityEntry[];
 }
 
 export interface SeedSummary {
@@ -1025,7 +1060,7 @@ class DirectoryPresenceSeedService {
         seed_batch, status, identity_confidence, category_fit, notes,
         owner_name, owner_email, owner_phone, owner_contact_consent, seo_enrichment,
         contact_status, contact_status_derived_at,
-        name_variants, observed_assets,
+        name_variants, observed_assets, claim_activity,
         created_at, updated_at
       ) VALUES (
         ${seedId},
@@ -1048,6 +1083,7 @@ class DirectoryPresenceSeedService {
         now(),
         ARRAY[${input.businessName}]::text[],
         ${input.observedAssets && input.observedAssets.length > 0 ? JSON.stringify(input.observedAssets) : null}::jsonb,
+        ${JSON.stringify((input.claimActivity ?? []).map((e) => normalizeClaimActivityEntry(e)))}::jsonb,
         now(), now()
       )
     `;
@@ -4778,6 +4814,25 @@ class DirectoryPresenceSeedService {
     });
 
     return { id: touchId };
+  }
+
+  // ── Claim activity history (migration 404) ───────────────────────────
+  // Append-only per-seed event log for the claim/intake lifecycle —
+  // mirrors the flag-gated audit_log 'directory_claim.*' actions into a
+  // durable record on the seed itself (the seed detail GET selects *).
+
+  /**
+   * Append one entry to directory_presence_seeds.claim_activity. Throws —
+   * callers treating the log as non-fatal wrap it (DirectoryClaimService
+   * does via recordClaimActivity).
+   */
+  async appendClaimActivity(seedId: string, entry: ClaimActivityEntry): Promise<void> {
+    await prisma.$executeRaw`
+      UPDATE directory_presence_seeds
+      SET claim_activity = COALESCE(claim_activity, '[]'::jsonb) || ${JSON.stringify([normalizeClaimActivityEntry(entry)])}::jsonb,
+          updated_at = now()
+      WHERE id = ${seedId}
+    `;
   }
 
   // ── Owner-request triage (migration 322, D-1 follow-up) ──────────────

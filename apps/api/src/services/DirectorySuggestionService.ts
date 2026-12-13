@@ -18,6 +18,7 @@ import CrmTicketService from './CrmTicketService';
 import CrmTicketMessageService from './CrmTicketMessageService';
 import DirectoryPresenceSeedService, { CreateSeedInput } from './DirectoryPresenceSeedService';
 import MarketingProspectQueueService from './MarketingProspectQueueService';
+import { legalAcceptanceSchema, validateLegalAcceptance, buildLegalAcceptanceRecord } from '../lib/legal-documents';
 import { z } from 'zod';
 
 export const suggestionInputSchema = z.object({
@@ -33,6 +34,9 @@ export const suggestionInputSchema = z.object({
   // "OK to contact me about this" — false/absent = fire-and-forget; the
   // operator should not treat the submitter email as an outreach route.
   contactConsent: z.boolean().optional(),
+  // Terms/Privacy acceptance — same contract as the claim page (migration
+  // 404). The suggester attests to the documents, not to ownership.
+  legalAcceptance: legalAcceptanceSchema.optional(),
   sourcePage: z.string().max(500).optional(),
   honeyPot: z.string().optional(),
 });
@@ -80,6 +84,9 @@ export interface SuggestionRecord {
   queueEntryId?: string | null;
   queueEntryStatus?: string | null;
   queueCampaignId?: string | null;
+  /** Terms/Privacy consent snapshot (migration 404) — carried into the
+   *  seed's claim_activity on approve. */
+  legalAcceptance?: Record<string, any> | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -119,6 +126,13 @@ class DirectorySuggestionService {
       return { error: 'suspected_bot', statusCode: 400 };
     }
 
+    // Legal consent gate (migration 404) — the submitter accepts the
+    // Terms/Privacy before the suggestion is recorded.
+    const legalError = validateLegalAcceptance(input.legalAcceptance);
+    if (legalError) {
+      return { error: legalError.error, statusCode: legalError.error === 'legal_acceptance_version_mismatch' ? 409 : 400 };
+    }
+
     const normalizedEmail = input.submitterEmail?.trim().toLowerCase() || null;
     const normalizedIp = this.normalizeIp(submitterIp);
 
@@ -142,7 +156,7 @@ class DirectorySuggestionService {
       INSERT INTO directory_presence_suggestions (
         id, business_name, address, city, state, zip_code, phone,
         primary_category, submitter_email, submitter_ip, submitter_comment, source_page,
-        contact_consent, status, created_at, updated_at
+        contact_consent, legal_acceptance, status, created_at, updated_at
       ) VALUES (
         ${id},
         ${input.businessName.trim()},
@@ -157,6 +171,9 @@ class DirectorySuggestionService {
         ${input.submitterComment?.trim() || null},
         ${input.sourcePage?.trim() || null},
         ${input.contactConsent === true},
+        ${input.legalAcceptance
+          ? JSON.stringify(buildLegalAcceptanceRecord(input.legalAcceptance, { ip: normalizedIp }))
+          : null}::jsonb,
         'submitted',
         NOW(),
         NOW()
@@ -165,7 +182,8 @@ class DirectorySuggestionService {
         id, business_name as "businessName", address, city, state, zip_code as "zipCode",
         phone, primary_category as "primaryCategory", submitter_email as "submitterEmail",
         submitter_ip as "submitterIp", submitter_comment as "submitterComment",
-        source_page as "sourcePage", contact_consent as "contactConsent", status,
+        source_page as "sourcePage", contact_consent as "contactConsent",
+        legal_acceptance as "legalAcceptance", status,
         reviewed_by as "reviewedBy", reviewed_at as "reviewedAt",
         seed_id as "seedId", created_at as "createdAt", updated_at as "updatedAt"
     `;
@@ -363,7 +381,8 @@ Review at Settings → Directory → Suggestions.`,
         s.id, s.business_name as "businessName", s.address, s.city, s.state, s.zip_code as "zipCode",
         s.phone, s.primary_category as "primaryCategory", s.submitter_email as "submitterEmail",
         s.submitter_ip as "submitterIp", s.submitter_comment as "submitterComment",
-        s.source_page as "sourcePage", s.contact_consent as "contactConsent", s.status,
+        s.source_page as "sourcePage", s.contact_consent as "contactConsent",
+        s.legal_acceptance as "legalAcceptance", s.status,
         s.reviewed_by as "reviewedBy",
         s.reviewed_at as "reviewedAt", s.seed_id as "seedId", s.created_at as "createdAt", s.updated_at as "updatedAt",
         q.id as "queueEntryId", q.status as "queueEntryStatus", q.processed_campaign_id as "queueCampaignId"
@@ -394,7 +413,8 @@ Review at Settings → Directory → Suggestions.`,
         id, business_name as "businessName", address, city, state, zip_code as "zipCode",
         phone, primary_category as "primaryCategory", submitter_email as "submitterEmail",
         submitter_ip as "submitterIp", submitter_comment as "submitterComment",
-        source_page as "sourcePage", contact_consent as "contactConsent", status, reviewed_by as "reviewedBy",
+        source_page as "sourcePage", contact_consent as "contactConsent",
+        legal_acceptance as "legalAcceptance", status, reviewed_by as "reviewedBy",
         reviewed_at as "reviewedAt", seed_id as "seedId", created_at as "createdAt", updated_at as "updatedAt"
       FROM directory_presence_suggestions
       WHERE id = ${id}
@@ -430,6 +450,28 @@ Review at Settings → Directory → Suggestions.`,
       listingOrigin: 'public_suggestion',
       publicDisclaimer: 'Suggested by a visitor. Owner may claim and verify this listing.',
       provenance: this.buildProvenance(suggestion),
+      // Claim-activity history (migration 404): the suggestion's legal
+      // acceptance rides into the seed's history — submitted at the original
+      // timestamp, approved now by the operator.
+      claimActivity: [
+        {
+          event: 'public_suggestion.submitted',
+          actor: suggestion.submitterEmail ?? null,
+          actorType: 'user',
+          details: {
+            suggestionId: suggestion.id,
+            legalAcceptance: suggestion.legalAcceptance ?? null,
+            contactConsent: suggestion.contactConsent === true,
+          },
+          at: suggestion.createdAt,
+        },
+        {
+          event: 'public_suggestion.approved',
+          actor: actorId,
+          actorType: 'user',
+          details: { suggestionId: suggestion.id },
+        },
+      ],
     };
 
     const seed = await DirectoryPresenceSeedService.createSeed(seedInput, {

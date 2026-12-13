@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Store, ArrowLeft, Send, CheckCircle, AlertCircle, Building2, Mail } from 'lucide-react';
 import { Button, Checkbox, TextInput, Textarea } from '@mantine/core';
 import DirectorySubmissionPublicService from '@/services/DirectorySubmissionPublicService';
+import DirectoryClaimPublicService, { type ClaimLegalDocument } from '@/services/DirectoryClaimPublicService';
 import AltchaWidget from '@/components/AltchaWidget';
 
 interface AddBusinessClientProps {
@@ -42,11 +43,18 @@ export default function AddBusinessClient({
   const [altchaPayload, setAltchaPayload] = useState<string | null>(null);
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [existing, setExisting] = useState<{ slug: string | null; businessName: string; city: string | null; state: string | null } | null>(null);
+  // Legal consent gate (migration 404) — same contract as the claim page.
+  const [legalDocs, setLegalDocs] = useState<{ terms: ClaimLegalDocument; privacy: ClaimLegalDocument } | null>(null);
+  const [legalAccepted, setLegalAccepted] = useState(false);
 
   useEffect(() => {
     const source = searchParams.get('source') || (typeof window !== 'undefined' ? window.location.pathname : '');
     setForm((prev) => ({ ...prev, sourcePage: source }));
   }, [searchParams]);
+
+  useEffect(() => {
+    DirectoryClaimPublicService.getLegalDocuments().then(setLegalDocs);
+  }, []);
 
   const handleChange = (field: keyof typeof form, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -56,6 +64,12 @@ export default function AddBusinessClient({
     e.preventDefault();
     if (!form.businessName.trim() || !form.address.trim() || !form.city.trim() || !form.state.trim() || !form.ownerName.trim() || !form.ownerEmail.trim()) {
       setError('Please fill in the required fields.');
+      setStatus('error');
+      return;
+    }
+
+    if (!legalAccepted) {
+      setError('Please review and accept the Terms of Service and Privacy Policy.');
       setStatus('error');
       return;
     }
@@ -70,7 +84,15 @@ export default function AddBusinessClient({
     setError(null);
     setExisting(null);
 
-    const result = await DirectorySubmissionPublicService.submitBusiness({ ...form, altcha: altchaPayload });
+    const result = await DirectorySubmissionPublicService.submitBusiness({
+      ...form,
+      altcha: altchaPayload,
+      legalAcceptance: {
+        accepted: true,
+        termsVersion: legalDocs?.terms.version,
+        privacyVersion: legalDocs?.privacy.version,
+      },
+    });
 
     if (result.success && result.pending) {
       setStatus('pending');
@@ -98,6 +120,7 @@ export default function AddBusinessClient({
         honeyPot: '',
       });
       setAltchaPayload(null);
+      setLegalAccepted(false);
       return;
     }
 
@@ -117,6 +140,10 @@ export default function AddBusinessClient({
         ? 'Please check the form and try again.'
         : result.error === 'captcha_failed'
         ? 'Verification failed or expired — please verify again.'
+        : result.error === 'legal_acceptance_required'
+        ? 'Please review and accept the Terms of Service and Privacy Policy.'
+        : result.error === 'legal_acceptance_version_mismatch'
+        ? 'The Terms or Privacy Policy changed — refresh this page and review them again.'
         : 'Something went wrong. Please try again.'
     );
     setStatus('error');
@@ -299,6 +326,38 @@ export default function AddBusinessClient({
                 rows={3}
               />
 
+              <Checkbox
+                label={
+                  <>
+                    I am the owner of, or authorized to submit this listing on behalf of, this business.
+                    I agree to the{' '}
+                    <Link
+                      href={legalDocs?.terms.path ?? '/terms'}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-blue-600 dark:text-blue-400 underline"
+                    >
+                      Terms of Service
+                    </Link>{' '}
+                    and acknowledge the{' '}
+                    <Link
+                      href={legalDocs?.privacy.path ?? '/privacy'}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-blue-600 dark:text-blue-400 underline"
+                    >
+                      Privacy Policy
+                    </Link>
+                    . I understand the listing is reviewed before publishing.
+                  </>
+                }
+                checked={legalAccepted}
+                onChange={(e) => setLegalAccepted(e.currentTarget.checked)}
+                required
+              />
+
               {/* Honeypot — hidden from real users */}
               <div className="hidden" aria-hidden="true">
                 <input
@@ -318,6 +377,7 @@ export default function AddBusinessClient({
                 variant='gradient' style={{ color: 'white' }}
                 leftSection={<Store className="w-4 h-4" />}
                 loading={status === 'submitting'}
+                disabled={!legalAccepted}
                 fullWidth
               >
                 Submit Business for Review

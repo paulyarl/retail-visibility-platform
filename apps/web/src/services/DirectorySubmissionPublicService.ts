@@ -21,6 +21,13 @@ export interface SubmissionInput {
   ownerPhone?: string;
   /** Owner opted in to being contacted back about this listing. */
   contactConsent?: boolean;
+  /** Terms/Privacy acceptance pinned to the served document versions —
+   *  required by the intake contract (migration 404). */
+  legalAcceptance?: {
+    accepted: boolean;
+    termsVersion?: string;
+    privacyVersion?: string;
+  };
   submitterComment?: string;
   sourcePage?: string;
   honeyPot?: string;
@@ -72,7 +79,11 @@ export class DirectorySubmissionPublicService extends PublicApiSingleton {
       );
 
       if (!result.success) {
-        const error = typeof result.error === 'string' ? result.error : 'unknown';
+        const errObj = result.error as any;
+        const error =
+          typeof errObj === 'string'
+            ? errObj
+            : errObj?.code || errObj?.message || 'unknown';
         return { success: false, error };
       }
 

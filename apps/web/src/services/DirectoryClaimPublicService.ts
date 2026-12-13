@@ -162,6 +162,28 @@ export class DirectoryClaimPublicService extends PublicApiSingleton {
     return DirectoryClaimPublicService.instance;
   }
 
+  /**
+   * GET /api/public/directory/legal-documents — the current legal document
+   * registry (labels, paths, versions). Used by the public intake forms
+   * (add-business, suggest) to render the acceptance checkbox and pin the
+   * accepted versions — same registry the claim summary embeds.
+   */
+  async getLegalDocuments(): Promise<{ terms: ClaimLegalDocument; privacy: ClaimLegalDocument } | null> {
+    try {
+      const result = await this.makeDefaultRequest<any>(
+        '/api/public/directory/legal-documents',
+        { method: 'GET' },
+        undefined,
+        0,
+      );
+      if (!result.success) return null;
+      const data = result.data?.data ?? result.data;
+      return (data as any)?.legalDocuments ?? null;
+    } catch {
+      return null;
+    }
+  }
+
   /** GET /api/public/directory/claim/:token — public token summary */
   async getClaimSummary(token: string): Promise<DirectoryClaimSummary | null> {
     try {
