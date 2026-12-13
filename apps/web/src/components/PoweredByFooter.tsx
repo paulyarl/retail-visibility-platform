@@ -2,8 +2,9 @@
 
 import { usePlatformSettings } from '@/contexts/PlatformSettingsContext';
 import Link from 'next/link';
+import ManagedByAgencyBadge from '@/components/storefront/ManagedByAgencyBadge';
 
-export function PoweredByFooter({ note, showBusinessOwnersLink = true }: { note?: string; showBusinessOwnersLink?: boolean }) {
+export function PoweredByFooter({ note, showBusinessOwnersLink = true, tenantId }: { note?: string; showBusinessOwnersLink?: boolean; tenantId?: string }) {
   const { settings: platformSettings } = usePlatformSettings();
   const platformName = platformSettings?.platformName || 'VisibleShelf';
 
@@ -11,6 +12,7 @@ export function PoweredByFooter({ note, showBusinessOwnersLink = true }: { note?
     <div className="vs-powered-footer">
       <div className="vs-powered-footer-inner">
         {note ? <p className="vs-powered-footer-note">{note}</p> : null}
+        {tenantId ? <ManagedByAgencyBadge tenantId={tenantId} /> : null}
 
         <div className="vs-powered-footer-brand">
           <span>Powered by</span>

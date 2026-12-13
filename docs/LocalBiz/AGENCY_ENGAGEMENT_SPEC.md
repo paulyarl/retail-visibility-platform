@@ -635,10 +635,10 @@ Required:
 5. `partner_referrals`/`?ref=` attribution captured at signup
 
 
-#### 9.5.4 Merchant-facing surfaces
+#### 9.5.4 Merchant-facing surfaces — shipped
 
-- **"Managed by [Agency]" badge** on the client's storefront + listing + support path (risk-table mitigation — new display component, `tenants.metadata.managedByAgency` → agency display name)
-- **Direct-transfer path:** merchant can request platform-direct billing or revoke agency access from their settings — surfaces the §8.2 ownership guarantee
+- **"Managed by [Agency]" badge** — `ManagedByAgencyBadge` (public `GET /api/partner/managed-badge/:tenantId`, derived from agency-org membership; `tenants.metadata.managedByAgency` display cache stamped/cleared by `PartnerConsentService`). Mounted in the shared `StorefrontFooter` (storefront, both variants) and `PoweredByFooter` across all four `/directory/[slug]` listing layouts.
+- **Direct-transfer path:** `/t/{id}/settings/agency` — merchant sees active authorizations + scopes and can revoke via `POST /api/partner/client/:tenantId/revoke-agency` (`requireTenantAdmin`; revokes across all orgs, clears the badge cache). Org unlinking itself remains an admin action until the full transfer flow ships.
 
 ### 9.6 Billing isolation — the member tenant must stop being platform-billable
 

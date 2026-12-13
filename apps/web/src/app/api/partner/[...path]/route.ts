@@ -24,3 +24,24 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: error?.message || 'Partner request failed' }, { status: 500 });
   }
 }
+
+export async function POST(request: NextRequest) {
+  try {
+    const auth = await getAuth0Session(request);
+    const accessToken = auth?.accessToken || null;
+
+    const url = new URL(request.url);
+    const body = await request.text();
+
+    const response = await authenticatedFetch(url.pathname, accessToken, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: body || '{}',
+    });
+    const data = await response.json().catch(() => ({ error: 'Invalid upstream response' }));
+    return NextResponse.json(data, { status: response.status });
+  } catch (error: any) {
+    console.error('[Partner Proxy POST] Error:', error);
+    return NextResponse.json({ error: error?.message || 'Partner request failed' }, { status: 500 });
+  }
+}

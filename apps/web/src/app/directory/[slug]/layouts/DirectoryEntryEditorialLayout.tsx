@@ -364,7 +364,7 @@ export default function DirectoryEntryEditorialLayout(props: DirectoryEntryLayou
 
         {/* Trailing zone + footer */}
         <EntrySections sections={zones.trailing} ctx={ctx} renderers={EDITORIAL_ENTRY_RENDERERS} />
-        <PoweredByFooter />
+        <PoweredByFooter tenantId={tenantId} />
       </div>
     </>
   );

@@ -131,7 +131,7 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
       <EntrySections sections={zones.trailing} ctx={ctx} />
 
       {/* Footer */}
-      <PoweredByFooter />
+      <PoweredByFooter tenantId={tenantId} />
       </div>
     </>
   );

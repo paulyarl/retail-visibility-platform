@@ -17,8 +17,9 @@ import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../prisma';
 import { authenticateToken } from '../middleware/auth';
-import { requireOrgMember } from '../middleware/permissions';
+import { requireOrgMember, requireTenantAdmin } from '../middleware/permissions';
 import { getPartnerLedgerService } from '../services/partner/PartnerLedgerService';
+import { getPartnerConsentService } from '../services/partner/PartnerConsentService';
 import { logger } from '../logger';
 
 const router = Router();
@@ -165,6 +166,73 @@ router.get('/:orgId/clients/:tenantId/features', authenticateToken, requireOrgMe
   } catch (error) {
     logger.error('[Partner] client features failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
     res.status(500).json({ success: false, error: 'Failed to load client features' });
+  }
+});
+
+/**
+ * GET /managed-badge/:tenantId — PUBLIC. The §9.5.4 "Managed by [Agency]"
+ * badge payload for storefront/listing/support surfaces. Derived from org
+ * membership (an agency-managed tenant is one whose org is metadata.type
+ * 'agency') — no auth, returns only the agency display name.
+ */
+router.get('/managed-badge/:tenantId', async (req: Request, res: Response) => {
+  try {
+    const tenant = await prisma.tenants.findUnique({
+      where: { id: req.params.tenantId },
+      select: { id: true, organization_id: true, metadata: true },
+    });
+    if (!tenant?.organization_id) {
+      return res.json({ managed: false });
+    }
+    const org = await prisma.organizations_list.findUnique({
+      where: { id: tenant.organization_id },
+      select: { name: true, metadata: true },
+    });
+    if (!org || orgMetadata(org.metadata).type !== 'agency') {
+      return res.json({ managed: false });
+    }
+    res.json({ managed: true, agencyName: org.name });
+  } catch (error) {
+    logger.error('[Partner] managed-badge failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ managed: false });
+  }
+});
+
+/**
+ * GET /client/:tenantId/authorizations — MERCHANT-facing: which agencies
+ * hold consent on this tenant and for what scopes (§9.5.4 settings surface).
+ */
+router.get('/client/:tenantId/authorizations', authenticateToken, requireTenantAdmin, async (req: Request, res: Response) => {
+  try {
+    const rows = await getPartnerConsentService().listForTenant(req.params.tenantId);
+    res.json({ success: true, authorizations: rows });
+  } catch (error) {
+    logger.error('[Partner] merchant authorizations failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to load authorizations' });
+  }
+});
+
+/**
+ * POST /client/:tenantId/revoke-agency — MERCHANT-facing direct-transfer
+ * path (§9.5.4). The tenant's OWNER/ADMIN revokes every active agency
+ * authorization on their tenant; body { reason?, linkDisposition? }.
+ * Does not unlink the tenant from the org — that stays an admin action
+ * until the full transfer flow ships.
+ */
+router.post('/client/:tenantId/revoke-agency', authenticateToken, requireTenantAdmin, async (req: Request, res: Response) => {
+  try {
+    const actor = (req as any).user?.userId || (req as any).user?.id || 'merchant';
+    const body = req.body || {};
+    const n = await getPartnerConsentService().revokeForTenant(
+      req.params.tenantId,
+      actor,
+      typeof body.reason === 'string' ? body.reason : 'merchant_revoked',
+      ['cleared', 'retained_read_only'].includes(body.linkDisposition) ? body.linkDisposition : 'cleared',
+    );
+    res.json({ success: true, revoked: n });
+  } catch (error) {
+    logger.error('[Partner] merchant revoke failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to revoke agency access' });
   }
 });
 

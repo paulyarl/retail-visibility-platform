@@ -377,7 +377,7 @@ export default function DirectoryEntryImmersiveLayout(props: DirectoryEntryLayou
 
         {/* Trailing zone + footer */}
         <EntrySections sections={zones.trailing} ctx={ctx} renderers={IMMERSIVE_ENTRY_RENDERERS} />
-        <PoweredByFooter />
+        <PoweredByFooter tenantId={tenantId} />
       </div>
     </>
   );

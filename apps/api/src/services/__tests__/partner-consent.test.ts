@@ -88,30 +88,38 @@ describe('recordAuthorization', () => {
     expect(mockQueryRaw).not.toHaveBeenCalled();
   });
 
-  it('mirrors agency_authorization.accepted to claim_activity when the tenant has a seed', async () => {
+  it('stamps the managedByAgency display cache and mirrors to claim_activity when the tenant has a seed', async () => {
     mockQueryRaw
       .mockResolvedValueOnce([{ id: 'aca-1' }]) // insert returning
       .mockResolvedValueOnce([{ id: 'seed-9' }]); // seed lookup
     await svc.recordAuthorization(input);
-    expect(mockExecuteRaw).toHaveBeenCalled();
-    const mirrorCall = mockExecuteRaw.mock.calls[0];
+    expect(mockExecuteRaw).toHaveBeenCalledTimes(2);
+
+    // First write: tenant.metadata display cache (§9.5.1)
+    const stampCall = mockExecuteRaw.mock.calls[0];
+    expect(JSON.parse(sqlValues(stampCall)[0])).toEqual({ managedByAgency: true, agencyOrgId: 'org-1' });
+    expect(sqlValues(stampCall)[1]).toBe('ten-1');
+
+    // Second write: claim_activity mirror
+    const mirrorCall = mockExecuteRaw.mock.calls[1];
     const json = JSON.parse(sqlValues(mirrorCall)[0])[0];
     expect(json.event).toBe('agency_authorization.accepted');
     expect(json.details.agencyOrgId).toBe('org-1');
     expect(sqlValues(mirrorCall)[1]).toBe('seed-9');
   });
 
-  it('skips the mirror when the tenant has no seed row', async () => {
+  it('still stamps the display cache when the tenant has no seed row', async () => {
     mockQueryRaw
       .mockResolvedValueOnce([{ id: 'aca-1' }])
       .mockResolvedValueOnce([]);
     await svc.recordAuthorization(input);
-    expect(mockExecuteRaw).not.toHaveBeenCalled();
+    expect(mockExecuteRaw).toHaveBeenCalledTimes(1); // metadata stamp only — no seed to mirror to
+    expect(JSON.parse(sqlValues(mockExecuteRaw.mock.calls[0])[0]).managedByAgency).toBe(true);
   });
 });
 
 describe('revokeAuthorization', () => {
-  it('sets revoked_at and mirrors the revocation event', async () => {
+  it('sets revoked_at, clears the display cache, and mirrors the revocation event', async () => {
     mockQueryRaw.mockResolvedValue([{ id: 'seed-9' }]); // seed lookup
     const n = await svc.revokeAuthorization({
       organizationId: 'org-1',
@@ -121,14 +129,26 @@ describe('revokeAuthorization', () => {
       linkDisposition: 'cleared',
     });
     expect(n).toBe(1);
+    expect(mockExecuteRaw).toHaveBeenCalledTimes(3);
 
     const updateCall = mockExecuteRaw.mock.calls[0];
     expect(sqlValues(updateCall)[0]).toBe('merchant-user-1');
     expect(JSON.parse(sqlValues(updateCall)[1])).toEqual({ reason: 'direct transfer', link_disposition: 'cleared' });
 
-    const mirrorCall = mockExecuteRaw.mock.calls[1];
+    const clearCall = mockExecuteRaw.mock.calls[1];
+    expect(JSON.parse(sqlValues(clearCall)[0])).toEqual({ managedByAgency: false });
+    expect(sqlValues(clearCall)[1]).toBe('ten-1');
+
+    const mirrorCall = mockExecuteRaw.mock.calls[2];
     const json = JSON.parse(sqlValues(mirrorCall)[0])[0];
     expect(json.event).toBe('agency_authorization.revoked');
+  });
+
+  it('retained_read_only disposition keeps the display cache', async () => {
+    mockQueryRaw.mockResolvedValue([]);
+    await svc.revokeAuthorization({ organizationId: 'org-1', tenantId: 'ten-1', linkDisposition: 'retained_read_only' });
+    expect(mockExecuteRaw).toHaveBeenCalledTimes(1); // authorization update only — no metadata clear, no mirror (no seed)
+    expect(JSON.stringify(sqlValues(mockExecuteRaw.mock.calls[0])[1])).toContain('retained_read_only');
   });
 
   it('writes no mirror when nothing was revoked', async () => {

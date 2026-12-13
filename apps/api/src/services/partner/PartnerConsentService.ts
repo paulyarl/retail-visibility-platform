@@ -164,6 +164,18 @@ export class PartnerConsentService {
     `;
     const row = rows[0];
 
+    // §9.5.1 display cache — merchant-facing surfaces (badge, support path)
+    // read this instead of joining the authorization table.
+    await prisma.$executeRaw`
+      UPDATE tenants
+      SET metadata = COALESCE(metadata, '{}'::jsonb) || ${JSON.stringify({
+        managedByAgency: true,
+        agencyOrgId: input.organizationId,
+      })}::jsonb,
+          updated_at = now()
+      WHERE id = ${input.tenantId}
+    `;
+
     await mirrorToClaimActivity(input.tenantId, 'agency_authorization.accepted', {
       actor: input.consentedBy,
       agencyOrgId: input.organizationId,
@@ -191,6 +203,18 @@ export class PartnerConsentService {
         AND revoked_at IS NULL
     `;
     if (n > 0) {
+      // 'cleared' disposition ends the display cache; 'retained_read_only'
+      // keeps the agency relationship visible (§9.5.2 step 5).
+      if (input.linkDisposition === 'cleared') {
+        await prisma.$executeRaw`
+          UPDATE tenants
+          SET metadata = COALESCE(metadata, '{}'::jsonb) || ${JSON.stringify({
+            managedByAgency: false,
+          })}::jsonb,
+              updated_at = now()
+          WHERE id = ${input.tenantId}
+        `;
+      }
       await mirrorToClaimActivity(input.tenantId, 'agency_authorization.revoked', {
         actor: input.revokedBy,
         agencyOrgId: input.organizationId,
@@ -216,5 +240,39 @@ export class PartnerConsentService {
       WHERE tenant_id = ${tenantId}
       ORDER BY revoked_at IS NULL DESC, consented_at DESC
     `;
+  }
+
+  /**
+   * Merchant-initiated revoke of EVERY active authorization on the tenant,
+   * across all agency orgs (§9.5.4 direct-transfer path — the merchant acts,
+   * not the agency).
+   */
+  async revokeForTenant(tenantId: string, revokedBy: string | null = null,
+                        reason: string | null = null, linkDisposition: string | null = null): Promise<number> {
+    const revocation = JSON.stringify({
+      ...(reason ? { reason } : {}),
+      ...(linkDisposition ? { link_disposition: linkDisposition } : {}),
+    });
+    const n = await prisma.$executeRaw`
+      UPDATE agency_client_authorizations
+      SET revoked_at = now(),
+          revoked_by = ${revokedBy},
+          revocation = ${revocation}::jsonb,
+          updated_at = now()
+      WHERE tenant_id = ${tenantId} AND revoked_at IS NULL
+    `;
+    if (n > 0) {
+      await prisma.$executeRaw`
+        UPDATE tenants
+        SET metadata = COALESCE(metadata, '{}'::jsonb) || ${JSON.stringify({ managedByAgency: false })}::jsonb,
+            updated_at = now()
+        WHERE id = ${tenantId}
+      `;
+      await mirrorToClaimActivity(tenantId, 'agency_authorization.revoked', {
+        actor: revokedBy,
+        linkDisposition,
+      });
+    }
+    return n;
   }
 }

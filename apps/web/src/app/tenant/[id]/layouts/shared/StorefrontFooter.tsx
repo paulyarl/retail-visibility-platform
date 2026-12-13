@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { TenantQRCode } from '@/components/public/TenantQRCode';
+import ManagedByAgencyBadge from '@/components/storefront/ManagedByAgencyBadge';
 import { publicStorefrontPolicyService } from '@/services/PublicStorefrontPolicyService';
 import { platformOrigin } from '@/lib/storefront-routing';
 import { useStorefrontPath, useStorefrontUrl, useIsTenantHost } from '@/components/storefront/StorefrontUrlContext';
@@ -286,6 +287,7 @@ export default function StorefrontFooter({
                   <span>{platformName}</span>
                 </div>
               </Link>
+              <ManagedByAgencyBadge tenantId={tenantId} className="mt-2" />
             </div>
           )}
           <div className={`text-center text-xs ${removeBranding ? 'mt-6 pt-6 border-t border-neutral-700 dark:border-neutral-800' : 'mt-4'}`}>
@@ -464,6 +466,7 @@ export default function StorefrontFooter({
                 <span>{platformName}</span>
               </div>
             </Link>
+            <ManagedByAgencyBadge tenantId={tenantId} className="mt-2" />
           </div>
         )}
         <div className={`text-center text-xs ${removeBranding ? 'mt-10 pt-8 border-t border-neutral-800' : 'mt-4'}`}>
