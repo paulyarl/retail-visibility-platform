@@ -49,6 +49,14 @@ const withPWA = isPwaEnabled ? withPWAInit({
       },
     },
     {
+      // Single-use short-TTL payloads (ALTCHA PoW challenges expire in 5 min):
+      // NetworkFirst would fall back to a stale cached challenge on any slow
+      // (>10s) or failed request — the widget then expires instantly and the
+      // submit fails server-side. Never cache these.
+      urlPattern: /\/api\/public\/altcha\//i,
+      handler: "NetworkOnly",
+    },
+    {
       urlPattern: /\/api\/public\//i,
       handler: "NetworkFirst",
       options: {
