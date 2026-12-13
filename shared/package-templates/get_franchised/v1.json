@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "package_key": "get_franchised",
+    "version": 1,
+    "status": "draft",
+    "approved_at": null,
+    "approved_by": null,
+    "sha256": null,
+    "scope": "organization",
+    "notes": "v1 draft — Get Franchised (chain/org-segment package). Organization-scoped: applies to the org's HERO tenant, blind to member tenants — org capability resolution reads the org tier bag + the hero tenant's org_* purchases (organization-capabilities.ts), so tfp grants on the hero light up the org dashboard. tier_key null: org tier lives on organizations_list and is billing-coupled — a template never moves it (same rule as get_established). Content = the full organization_options module pick set (all tabs, panels, propagation types): the next chain lands the complete org dashboard envelope regardless of which chain tier it holds. Fill-in semantics keep it accretive — orgs that already bought org features à la carte keep them, only missing keys are granted. Prerequisites (enforced at apply): tenant is an org member AND the org flags a hero location (metadata.isHeroLocation) — no hero, no apply. NO settings (org-keyed tables like organization_commerce_settings are outside the tenant_*_settings whitelist by design) and NO sample catalog (samples are per-location, this package is org-scope)."
+  },
+  "tier": {
+    "tier_key": null,
+    "trial": false
+  },
+  "capabilities": {
+    "grants": [],
+    "module_config": {
+      "organization_options": [
+        "org_bot_management",
+        "org_branding_control",
+        "org_tab_locations",
+        "org_tab_propagation",
+        "org_tab_capabilities",
+        "org_tab_team",
+        "org_tab_commerce",
+        "org_panel_task_checklist",
+        "org_panel_quick_links",
+        "org_panel_system_status",
+        "org_panel_recommendations",
+        "org_panel_crm_summary",
+        "org_propagation_products",
+        "org_propagation_categories",
+        "org_propagation_business_info",
+        "org_propagation_settings"
+      ]
+    }
+  },
+  "settings": {},
+  "sample_catalog": {
+    "source_stamp": "TEMPLATE_DEMO",
+    "items": []
+  }
+}

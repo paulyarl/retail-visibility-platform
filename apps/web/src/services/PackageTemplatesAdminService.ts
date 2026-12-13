@@ -63,6 +63,15 @@ export interface CoverageRow {
   listing_published: boolean | null;
   /** Live (unconsumed, unexpired) claim token, when one exists. */
   live_claim_token: string | null;
+  /** Chain membership — org the tenant belongs to (null = standalone). */
+  organization_id: string | null;
+  organization_name: string | null;
+  /** This tenant is flagged as the org's hero location (org-scope packages write here). */
+  is_hero: boolean;
+  /** The org flags at least one hero location — org-scope apply prerequisite. */
+  org_has_hero: boolean;
+  /** Other member tenants of the same org (excludes this row). */
+  siblings: { id: string; name: string; slug: string | null; subscription_tier: string | null; is_hero: boolean }[];
 }
 
 export interface CoverageResponse {

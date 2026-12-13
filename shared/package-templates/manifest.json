@@ -51,6 +51,12 @@
       "versions": {
         "1": "sha256:55d9430d28459759bd3f4953b2bfbc27e405e6248f64c885d26d0c2e76c4f0a3"
       }
+    },
+    "get_franchised": {
+      "current": 1,
+      "versions": {
+        "1": "PENDING"
+      }
     }
   }
 }

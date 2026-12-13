@@ -15,6 +15,9 @@
  *   scale     → professional        ($199)
  *   established → NOT a tier: directory_presence + BSaaS storefront-design
  *                 grant (D5). One-time/annual pricing lives in BSaaS catalog.
+ *   franchised → NOT a tier: organization-scope package (chain segment,
+ *                 spec §2.4) — org capability envelope on the hero tenant;
+ *                 per-location pricing is sales-assisted (Talk to us).
  */
 
 import { TIER_PRICING } from './tier-features';
@@ -34,7 +37,7 @@ export const ADDON_PRICING = {
   design_layouts_pack: 10, // monthly (decision 2026-12-17 — Seen add-on; included on Sales/Scale via storefront_layouts_flexible)
 } as const;
 
-export type PublicPackageKey = 'found' | 'established' | 'nearby' | 'seen' | 'sales' | 'scale';
+export type PublicPackageKey = 'found' | 'established' | 'nearby' | 'seen' | 'sales' | 'scale' | 'franchised';
 
 export interface PublicPackage {
   key: PublicPackageKey;
@@ -104,6 +107,15 @@ export const PUBLIC_PACKAGES: PublicPackage[] = [
     promise: 'Many locations without copying work — one org, per-location upgrades.',
     priceLabel: `$${TIER_PRICING.professional}/mo`,
     billing: 'monthly',
+    cta: { label: 'Talk to us', href: '/contact?topic=sales' },
+  },
+  {
+    key: 'franchised',
+    tierKey: null, // org-scope (spec §2.4) — org tier lives on organizations_list
+    displayName: 'Get Franchised',
+    promise: 'Your whole chain under one roof — every location, one dashboard, one setup.',
+    priceLabel: 'Per-location pricing',
+    billing: 'none',
     cta: { label: 'Talk to us', href: '/contact?topic=sales' },
   },
 ];
@@ -188,6 +200,12 @@ export const PUBLIC_FEATURES: Record<PublicPackageKey, string[]> = {
     'Google review management + AI-drafted responses',
     'Social posting & full design flexibility',
   ],
+  franchised: [
+    'One dashboard for every location',
+    'Chain-wide branding & propagation',
+    'Cross-location team, analytics & commerce',
+    'Per-location upgrades on the same ladder',
+  ],
 };
 
 /**
@@ -206,16 +224,19 @@ const A: MatrixCell = 'addon';
 const N: MatrixCell = 'no';
 
 export const CAPABILITY_MATRIX: MatrixRow[] = [
-  { label: 'Directory listing & claim',        cells: { found: Y, established: Y, nearby: Y, seen: Y, sales: Y, scale: Y } },
-  { label: 'Product slots',                    cells: { found: Y, established: Y, nearby: Y, seen: Y, sales: Y, scale: Y } }, // counts rendered per-tier by the modal
-  { label: 'Products synced to Google',        cells: { found: N, established: N, nearby: Y, seen: Y, sales: Y, scale: Y } },
-  { label: 'Designed storefront',              cells: { found: N, established: Y, nearby: N, seen: Y, sales: Y, scale: Y } },
-  { label: 'Editorial & immersive layouts',    cells: { found: N, established: Y, nearby: N, seen: A, sales: Y, scale: Y } },
-  { label: 'Checkout (deposits & payments)',   cells: { found: N, established: N, nearby: N, seen: A, sales: Y, scale: Y } },
-  { label: 'QR ordering',                      cells: { found: N, established: N, nearby: N, seen: A, sales: Y, scale: Y } },
-  { label: 'Your own domain',                  cells: { found: N, established: N, nearby: A, seen: A, sales: A, scale: Y } },
-  { label: 'Google review management + AI',    cells: { found: N, established: N, nearby: A, seen: A, sales: A, scale: Y } },
-  { label: 'Social posting',                   cells: { found: N, established: N, nearby: N, seen: N, sales: Y, scale: Y } },
+  { label: 'Directory listing & claim',        cells: { found: Y, established: Y, nearby: Y, seen: Y, sales: Y, scale: Y, franchised: Y } },
+  { label: 'Product slots',                    cells: { found: Y, established: Y, nearby: Y, seen: Y, sales: Y, scale: Y, franchised: Y } }, // counts rendered per-tier by the modal
+  { label: 'Products synced to Google',        cells: { found: N, established: N, nearby: Y, seen: Y, sales: Y, scale: Y, franchised: A } },
+  { label: 'Designed storefront',              cells: { found: N, established: Y, nearby: N, seen: Y, sales: Y, scale: Y, franchised: A } },
+  { label: 'Editorial & immersive layouts',    cells: { found: N, established: Y, nearby: N, seen: A, sales: Y, scale: Y, franchised: A } },
+  { label: 'Checkout (deposits & payments)',   cells: { found: N, established: N, nearby: N, seen: A, sales: Y, scale: Y, franchised: A } },
+  { label: 'QR ordering',                      cells: { found: N, established: N, nearby: N, seen: A, sales: Y, scale: Y, franchised: A } },
+  { label: 'Your own domain',                  cells: { found: N, established: N, nearby: A, seen: A, sales: A, scale: Y, franchised: A } },
+  { label: 'Google review management + AI',    cells: { found: N, established: N, nearby: A, seen: A, sales: A, scale: Y, franchised: A } },
+  { label: 'Social posting',                   cells: { found: N, established: N, nearby: N, seen: N, sales: Y, scale: Y, franchised: A } },
+  { label: 'Organization dashboard & locations', cells: { found: N, established: N, nearby: N, seen: N, sales: N, scale: N, franchised: Y } },
+  { label: 'Chain branding & propagation',       cells: { found: N, established: N, nearby: N, seen: N, sales: N, scale: N, franchised: Y } },
+  { label: 'Cross-location team & commerce',     cells: { found: N, established: N, nearby: N, seen: N, sales: N, scale: N, franchised: Y } },
 ];
 
 /** Slot counts per package — separate row render, not a bool cell. */
@@ -226,4 +247,5 @@ export const PACKAGE_SLOT_COUNTS: Record<PublicPackageKey, number> = {
   seen: 200,
   sales: 2000,
   scale: 2000,
+  franchised: 2500, // org-wide budget (organizations_list.max_total_skus default) — per-location ceilings stay per-tier; S9 skips org-scope
 };

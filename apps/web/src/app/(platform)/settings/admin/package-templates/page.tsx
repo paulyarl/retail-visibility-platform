@@ -8,7 +8,7 @@
  * backend service — template content itself is repo-managed (§7.6).
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import PageHeader, { Icons } from '@/components/PageHeader';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui';
@@ -16,7 +16,7 @@ import { Badge } from '@/components/ui';
 import { Modal, ModalFooter } from '@/components/ui';
 import { Select } from '@/components/ui';
 import { Button, TextInput, Checkbox, Textarea, Select as SearchableSelect, Autocomplete, CloseButton } from '@mantine/core';
-import { Package, RefreshCw, Eye, Play, ExternalLink, Link2, LayoutDashboard, Megaphone, Sprout, Camera, Send, CheckCircle2, XCircle, RotateCcw, Download, Upload, FileDiff, Trash2, Plus, ShieldCheck } from 'lucide-react';
+import { Package, RefreshCw, Eye, Play, ExternalLink, Link2, LayoutDashboard, Megaphone, Sprout, Camera, Send, CheckCircle2, XCircle, RotateCcw, Download, Upload, FileDiff, Trash2, Plus, ShieldCheck, Network, ChevronDown, ChevronRight } from 'lucide-react';
 import { notifications } from '@mantine/notifications';
 import { clientLogger } from '@/lib/client-logger';
 import { getErrorMessage } from '@/providers/base/FlexibleApiSingleton';
@@ -56,7 +56,9 @@ const PACKAGE_TIER_MAP: Record<string, string> = {
 
 /** subscription_tier → suggested package for the coverage dry-run (mirrors
  *  the API's TIER_TO_PACKAGE + baseTier normalization; enterprise → the
- *  billing-coupled design package; expired → the free re-entry rung). */
+ *  billing-coupled design package; expired → the free re-entry rung;
+ *  chain_* tiers → the organization-scoped get_franchised package — apply
+ *  lands on the org's hero tenant, gated on org membership + hero flag). */
 function suggestedPackage(tier: string | null | undefined): string | null {
   const base = (tier ?? '').replace(/^trial_/, '');
   const map: Record<string, string> = {
@@ -67,10 +69,25 @@ function suggestedPackage(tier: string | null | undefined): string | null {
     professional: 'get_scale',
     enterprise: 'get_established',
     organization: 'get_established',
+    chain_starter: 'get_franchised',
+    chain_professional: 'get_franchised',
+    chain_enterprise: 'get_franchised',
     expired: 'get_found',
     expired_trial: 'get_found',
   };
   return map[base] ?? null;
+}
+
+/** The dry-run button only makes sense when the suggested package's
+ *  prerequisites hold — org-scope packages need org membership + a hero
+ *  location ("no hero, no success for chain"). */
+function dryRunBlocker(pkg: string | null, row: Pick<CoverageRow, 'organization_id' | 'org_has_hero'>): string | null {
+  if (!pkg) return 'no package';
+  if (pkg === 'get_franchised') {
+    if (!row.organization_id) return 'not an org member';
+    if (!row.org_has_hero) return 'org has no hero location';
+  }
+  return null;
 }
 
 const STATUS_BADGES: Record<string, { label: string; cls: string }> = {
@@ -179,6 +196,8 @@ export default function PackageTemplatesPage() {
   // real tenants get the tenant dashboard)
   const [actionsRow, setActionsRow] = useState<CoverageRow | null>(null);
   const [mintingClaim, setMintingClaim] = useState(false);
+  // coverage org expanders — tenant id → siblings visible
+  const [expandedTenants, setExpandedTenants] = useState<Record<string, boolean>>({});
 
   // golden-tenant capture (§2.3) — writes a status='draft' registry row
   const [capture, setCapture] = useState<{
@@ -667,8 +686,12 @@ export default function PackageTemplatesPage() {
                 <tbody>
                   {coverage.map((row) => {
                     const pkg = suggestedPackage(row.subscription_tier);
+                    const blocker = dryRunBlocker(pkg, row);
+                    const expanded = !!expandedTenants[row.id];
+                    const siblings = row.siblings ?? [];
                     return (
-                      <tr key={row.id} className="border-b border-neutral-100">
+                      <Fragment key={row.id}>
+                      <tr className="border-b border-neutral-100">
                         <td className="py-2 pr-4">
                           <button
                             onClick={() => setActionsRow(row)}
@@ -684,7 +707,20 @@ export default function PackageTemplatesPage() {
                               golden
                             </Badge>
                           )}
+                          {row.is_hero && (
+                            <Badge variant="outline" className="ml-2">hero</Badge>
+                          )}
                           <div className="text-xs text-neutral-400 font-mono">{row.slug}</div>
+                          {row.organization_id && (
+                            <button
+                              onClick={() => setExpandedTenants((m) => ({ ...m, [row.id]: !expanded }))}
+                              className="mt-0.5 flex items-center gap-1 text-xs text-indigo-600 hover:underline"
+                            >
+                              <Network size={11} />
+                              {row.organization_name ?? 'organization'} · {siblings.length + 1} location{siblings.length === 0 ? '' : 's'}
+                              {expanded ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
+                            </button>
+                          )}
                         </td>
                         <td className="py-2 pr-4 text-xs">
                           {row.primary_category ?? <span className="text-neutral-400">—</span>}
@@ -701,7 +737,7 @@ export default function PackageTemplatesPage() {
                         </td>
                         <td className="py-2 pr-4 whitespace-nowrap">{new Date(row.created_at).toLocaleDateString()}</td>
                         <td className="py-2 pr-4">
-                          {pkg ? (
+                          {pkg && !blocker ? (
                             <Button
                               size="xs"
                               variant="light"
@@ -711,10 +747,44 @@ export default function PackageTemplatesPage() {
                               Dry-run {pkg}
                             </Button>
                           ) : (
-                            <span className="text-xs text-neutral-400">—</span>
+                            <span className="text-xs text-neutral-400" title={blocker ?? undefined}>
+                              —{blocker && blocker !== 'no package' ? ` ${blocker}` : ''}
+                            </span>
                           )}
                         </td>
                       </tr>
+                      {expanded && siblings.map((s) => {
+                        const sPkg = suggestedPackage(s.subscription_tier);
+                        const sBlocker = dryRunBlocker(sPkg, { organization_id: row.organization_id, org_has_hero: row.org_has_hero });
+                        return (
+                          <tr key={s.id} className="border-b border-neutral-100 bg-indigo-50/40">
+                            <td className="py-1.5 pr-4 pl-6" colSpan={2}>
+                              <span className="text-xs text-neutral-600">
+                                ↳ {s.name}
+                                {s.is_hero && <Badge variant="outline" className="ml-1.5">hero</Badge>}
+                                <span className="ml-2 font-mono text-neutral-400">{s.slug}</span>
+                              </span>
+                            </td>
+                            <td className="py-1.5 pr-4 font-mono text-xs">{s.subscription_tier}</td>
+                            <td className="py-1.5 pr-4" colSpan={2} />
+                            <td className="py-1.5 pr-4">
+                              {sPkg && !sBlocker ? (
+                                <Button
+                                  size="xs"
+                                  variant="subtle"
+                                  leftSection={<Eye size={12} />}
+                                  onClick={() => void openDryRun(s.id, s.name, sPkg)}
+                                >
+                                  Dry-run {sPkg}
+                                </Button>
+                              ) : (
+                                <span className="text-xs text-neutral-400" title={sBlocker ?? undefined}>—</span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                      </Fragment>
                     );
                   })}
                   {coverage.length === 0 && !loading && (
@@ -1049,7 +1119,7 @@ export default function PackageTemplatesPage() {
             )}
 
             <div className="flex flex-col gap-2">
-              {suggestedPackage(actionsRow.subscription_tier) && (
+              {suggestedPackage(actionsRow.subscription_tier) && !dryRunBlocker(suggestedPackage(actionsRow.subscription_tier), actionsRow) && (
                 <Button
                   variant="light"
                   leftSection={<Eye size={14} />}

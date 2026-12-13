@@ -164,6 +164,7 @@ const PKG_TO_PUBLIC: Record<string, string> = {
   get_seen: 'seen',
   get_sales: 'sales',
   get_scale: 'scale',
+  get_franchised: 'franchised',
 };
 
 const MATRIX_KEYS: Record<string, string[]> = {
@@ -215,6 +216,23 @@ const MATRIX_KEYS: Record<string, string[]> = {
     'social_posting_meta',
     'social_posting_instagram',
     'social_posting_scheduler',
+  ],
+  'Organization dashboard & locations': [
+    'org_enabled',
+    'organization_dashboard',
+    'org_tab_locations',
+  ],
+  'Chain branding & propagation': [
+    'org_branding_control',
+    'org_propagation_products',
+    'org_propagation_categories',
+    'org_propagation_business_info',
+    'org_propagation_settings',
+  ],
+  'Cross-location team & commerce': [
+    'org_tab_team',
+    'org_tab_commerce',
+    'org_tab_capabilities',
   ],
 };
 
@@ -298,6 +316,13 @@ export class TemplateValidationService {
       }
     } else if (t.meta?.category !== undefined) {
       errors.push('S1: base package artifact must not declare meta.category');
+    }
+    const scope = (t.meta as Record<string, unknown> | undefined)?.scope;
+    if (scope !== undefined && scope !== 'tenant' && scope !== 'organization') {
+      errors.push(`S1: meta.scope "${scope}" not in the scope enum (tenant|organization)`);
+    }
+    if (scope === 'organization' && (t.tier?.tier_key ?? null) != null) {
+      errors.push('S1: organization-scoped packages must declare tier.tier_key null — org tier lives on organizations_list and is never template-moved');
     }
 
     const tierKey: string | null = t.tier?.tier_key ?? null;
@@ -443,7 +468,10 @@ export class TemplateValidationService {
     } else if (publicKey) {
       const { matrix, slotCounts } = md;
       const slot = slotCounts[publicKey];
-      if (slot != null && ceiling != null && slot !== ceiling) {
+      // Org-scope packages have no single ceiling — slots are per-location
+      // (the 2500 figure is the org-wide budget, not a tier ceiling).
+      const orgScoped = (t.meta as Record<string, unknown> | undefined)?.scope === 'organization';
+      if (!orgScoped && slot != null && ceiling != null && slot !== ceiling) {
         errors.push(`S9: copy promises ${slot} slots but ${bagTier} ceiling is ${ceiling}`);
       }
       const covered = new Set<string>([

@@ -38,6 +38,7 @@ A template keyed to `directory_presence` the tier could not express the differen
 | `get_seen` | `storefront` | $49/mo | 200 SKU ceiling; larger sample catalog, storefront layout preconfigured |
 | `get_sales` | `omnichannel` | $149/mo | Commerce-enabled template — deposit/full-payment mode defaults, QR ordering config |
 | `get_scale` | `professional` | $199/mo | Full keys incl. `storefront_domains_flexible`, GBP review management, social posting |
+| `get_franchised` | org-scope (tier null) | chain segment | Organization-scoped package — writes land on the org's **hero tenant**, blinded to member tenants (§2.4). Grants the full `organization_options` module surface so a chain lands the complete org dashboard. Prerequisites: org membership + hero flag |
 | `talk_to_us` | `organization` / `enterprise` | unpublished | Deferred — sales-assisted onboarding is human-driven; a template here is Phase 3+ |
 
 One template per package. Category variants (§7.3) are a later multiplication of the same structure, not additional packages.
@@ -56,7 +57,8 @@ A template version is a single JSON document with five sections. Every section i
     "status": "approved",          // draft | approved | superseded | retired
     "approved_at": "2026-12-20T…", // set once, never edited
     "approved_by": "operator",
-    "sha256": "…"                  // hash of canonical content, pinned — see §4
+    "sha256": "…",                 // hash of canonical content, pinned — see §4
+    "scope": "organization"        // optional, default "tenant" — org-scope applies to the hero tenant (§2.4)
   },
   "tier": {
     "tier_key": "discovery",
@@ -121,6 +123,7 @@ A template version is a single JSON document with five sections. Every section i
 4. **Provenance-stamped samples.** Every sample item inserts with `source = 'TEMPLATE_DEMO'` (new enum value alongside `API_IMPORT` / `CLOVER_DEMO`). This is what makes "Replace sample catalog" a one-query operation (`DELETE WHERE tenant_id = ? AND source = 'TEMPLATE_DEMO'`) and keeps the demo/real boundary crisp per the Clover lesson: demo rows must never silently mix with real inventory.
 5. **Sample items are never POS-mappable.** POS protection is derived, not flagged: no row is ever created for a sample in `clover_item_mappings_list` (or any POS mapping table), which is the exact mechanism that makes an item `platformOnly`. They carry `track_inventory = false` and `availability = 'in_stock'` (the `stock` column is `NOT NULL`, so untracked is expressed via the flag, not `stock: null`).
 6. **No tier downgrades via template.** A template's `tier.tier_key` must be ≥ the tenant's current tier in `tier_order` (or null for non-tier packages like `get_established`). Templates never move a tenant to a lower tier.
+7. **Org-scope prerequisites.** `meta.scope: 'organization'` packages require `tier.tier_key` null and apply only to tenants that are members of an organization flagging a hero location (`metadata.isHeroLocation`) — writes land on the hero, blinded to member tenants (§2.4).
 
 ### 2.2 Grant persistence — where capability keys land
 
@@ -141,6 +144,23 @@ Templates may be hand-authored OR **captured from an existing well-configured te
 - **tier** — inferred from the tenant's tier + package declared by the operator (capture can't guess intent).
 
 Capture output is a **draft**, always — env-gated application on local/stg for validation; only PR review + smoke gates promote it to `approved`. A captured draft is exactly as immutable post-approval as a hand-authored one.
+
+### 2.4 Organization-scope packages (chain segment)
+
+A chain is not a tenant — it is an `organizations_list` entity with member `tenants` (`tenant.organization_id`). Org capabilities resolve differently from tenant capabilities: `GET /api/organizations/:orgId/effective-capabilities` reads the **org's tier bag** (`organizations_list.subscription_tier` → `organization_options` module keys) **plus the hero tenant's `org_*` feature purchases** (`tenant_feature_purchases` on the tenant flagged `metadata.isHeroLocation` — org à la carte purchases are already written there).
+
+`meta.scope: 'organization'` marks a package as org-segment configuration. Semantics:
+
+- **Apply target is the hero tenant, blinded to members** — whichever member row the operator dry-runs/applies, `apply()` resolves `tenant.organization_id` → the org's flagged hero and writes all grants/settings/samples/ledger rows there. The once-per-package ledger key therefore dedupes per org automatically.
+- **Baseline tier is the org's tier** — the diff computes "already exists" against `organizations_list.subscription_tier`'s bag + the hero's purchases, exactly mirroring runtime org resolution.
+- **Prerequisites, enforced at apply/dry-run:** the tenant must be an org member and the org must flag a hero location. Either missing → the apply throws (`no hero, no success for chain`); the cockpit hides the dry-run button for org-scope suggestions when the row lacks `organization_id`/`org_has_hero`.
+- **`tier.tier_key` must be null** — the org's tier lives on `organizations_list` and is billing-coupled; a template never moves it. S1 validates this.
+- **The stored ledger diff carries `applied_organization_id`** for audit.
+- Org-keyed tables (`organization_commerce_settings`, keyed by `organization_id`) remain outside the `tenant_*_settings` settings whitelist — org packages today configure capabilities/features, not org settings tables.
+
+`get_franchised` v1 is the first org-scope package: `module_config.organization_options` picks the complete module surface (all `org_tab_*`, `org_panel_*`, `org_propagation_*`, `org_bot_management`, `org_branding_control`) so a chain lands the full org dashboard envelope regardless of which `chain_*` tier it holds — sentinel keys (`org_enabled`, `org_flexible`, `org_disabled`) stay tier/veto-owned and are never picks.
+
+**Public copy (added 2026-12-18):** `get_franchised` is elevated to platform-wide copy as the parallel chain ladder — `PUBLIC_PACKAGES['franchised']` in `public-pricing.ts` (tier null, "Talk to us" CTA, per-location pricing), `PKG_TO_PUBLIC['get_franchised'] = 'franchised'` in both S9 surfaces, and three org matrix rows (`MATRIX_KEYS` mapped) so S9 package-truth checks the franchised column. The slot check skips org-scope (no single ceiling — the 2500 figure is the org-wide budget, per-location ceilings stay per-tier). It stays out of `package-ladder.ts`/`SurfacePicker` claim rungs — those are tenant-ladder; `?package=franchised` in the signup wizard degrades to `directory_presence` (tier-null fallback), and Path A apply failure is non-blocking.
 
 ---
 

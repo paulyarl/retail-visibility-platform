@@ -362,6 +362,7 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
     get_seen: 'seen',
     get_sales: 'sales',
     get_scale: 'scale',
+    get_franchised: 'franchised',
   };
 
   // Matrix row label → capability keys that make the claim true (any match
@@ -416,6 +417,23 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
       'social_posting_meta',
       'social_posting_instagram',
       'social_posting_scheduler',
+    ],
+    'Organization dashboard & locations': [
+      'org_enabled',
+      'organization_dashboard',
+      'org_tab_locations',
+    ],
+    'Chain branding & propagation': [
+      'org_branding_control',
+      'org_propagation_products',
+      'org_propagation_categories',
+      'org_propagation_business_info',
+      'org_propagation_settings',
+    ],
+    'Cross-location team & commerce': [
+      'org_tab_team',
+      'org_tab_commerce',
+      'org_tab_capabilities',
     ],
   };
 
@@ -509,6 +527,9 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
 
       it('slot count in marketing copy matches the tier ceiling', () => {
         if (!publicKey || SLOT_COUNTS[publicKey] == null) return;
+        // Org-scope packages have no single ceiling — slots are
+        // per-location (the figure is the org-wide budget).
+        if (template.meta?.scope === 'organization') return;
         const tierKey = template.tier?.tier_key;
         // Non-tier packages (get_established) ride the free tier's ceiling.
         const bagTier = tierKey ?? 'directory_presence';

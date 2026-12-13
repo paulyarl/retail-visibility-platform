@@ -46,6 +46,12 @@ export interface PackageTemplate {
     sha256: string | null;
     /** §7.3 category variant group (absent on the base template). */
     category?: string;
+    /** 'tenant' (default) applies to the tenant row. 'organization' packages
+     *  are chain-segment config: writes land on the org's HERO tenant
+     *  (org feature resolution reads the hero's org_* purchases), blinded
+     *  to member tenants. Prerequisites enforced at apply: the tenant is
+     *  an org member and the org flags a hero location. */
+    scope?: 'tenant' | 'organization';
     notes?: string;
   };
   tier: { tier_key: string | null; trial: boolean };
@@ -195,6 +201,43 @@ export class TenantPackageTemplateService {
       orderBy: { created_at: 'asc' },
     });
     return categoryGroup(listing?.primary_category);
+  }
+
+  /**
+   * Org-scope apply target (meta.scope === 'organization'): the tenant must
+   * be an org member and the org must flag a hero location
+   * (metadata.isHeroLocation). Returns the hero tenant id + the ORG's
+   * subscription tier — org capabilities resolve from the org's tier bag
+   * plus the hero tenant's org_* feature purchases, so grants are written
+   * on the hero and the diff is computed against the org tier.
+   */
+  private static async orgApplyTarget(
+    tenantId: string,
+  ): Promise<{ tenantId: string; tier: string; organizationId: string } | null> {
+    const tenant = await prisma.tenants.findUnique({
+      where: { id: tenantId },
+      select: { organization_id: true },
+    });
+    if (!tenant?.organization_id) return null;
+    const org = await prisma.organizations_list.findUnique({
+      where: { id: tenant.organization_id },
+      select: { subscription_tier: true },
+    });
+    if (!org) return null;
+    const members = await prisma.tenants.findMany({
+      where: { organization_id: tenant.organization_id },
+      select: { id: true, metadata: true },
+    });
+    const hero = members.find(
+      (m) => (m.metadata as Record<string, unknown> | null)?.isHeroLocation === true ||
+             (m.metadata as Record<string, unknown> | null)?.isHeroLocation === 'true',
+    );
+    if (!hero) return null;
+    return {
+      tenantId: hero.id,
+      tier: org.subscription_tier ?? 'directory_presence',
+      organizationId: tenant.organization_id,
+    };
   }
 
   /** Manifest pin map for the drift card: "pkg[.cat]" → { version → pin }. */
@@ -556,7 +599,27 @@ export class TenantPackageTemplateService {
     if (!tenant) throw new Error(`Tenant not found: ${tenantId}`);
     const tenantTier = tenant.subscription_tier ?? 'directory_presence';
 
-    const diff = await this.computeDiff(tenantId, tenantTier, template, options.skipSamples);
+    // Org-scope packages (chain segment): the apply target is the org's
+    // hero tenant and the baseline tier is the ORG's subscription tier —
+    // org capability resolution reads org tier bag + hero's org_* tfp.
+    // "No org membership / no hero → no apply" is the prerequisite gate.
+    let targetTenantId = tenantId;
+    let targetTier = tenantTier;
+    let appliedOrganizationId: string | null = null;
+    if (template.meta.scope === 'organization') {
+      const target = await this.orgApplyTarget(tenantId);
+      if (!target) {
+        throw new Error(
+          `Package ${packageKey} is organization-scoped — tenant ${tenantId} ` +
+            `must belong to an organization that flags a hero location`,
+        );
+      }
+      targetTenantId = target.tenantId;
+      targetTier = target.tier;
+      appliedOrganizationId = target.organizationId;
+    }
+
+    const diff = await this.computeDiff(targetTenantId, targetTier, template, options.skipSamples);
     const warnings: string[] = [];
     if (diff.capabilities_skipped.length) {
       warnings.push(`${diff.capabilities_skipped.length} grant(s) skipped`);
@@ -572,7 +635,7 @@ export class TenantPackageTemplateService {
     // Idempotency: ledger unique (tenant_id, package_key)
     const existing = await prisma.$queryRawUnsafe<{ id: string }[]>(
       `SELECT id FROM tenant_template_applications WHERE tenant_id = $1 AND package_key = $2 LIMIT 1`,
-      tenantId,
+      targetTenantId,
       packageKey,
     );
     if (existing.length > 0) {
@@ -584,7 +647,7 @@ export class TenantPackageTemplateService {
     if (diff.capabilities_added.length) {
       await prisma.tenant_feature_purchases.createMany({
         data: diff.capabilities_added.map((feature_key) => ({
-          tenant_id: tenantId,
+          tenant_id: targetTenantId,
           feature_key,
           source: 'template',
           status: 'active',
@@ -596,7 +659,7 @@ export class TenantPackageTemplateService {
 
     // 2. Settings writes
     for (const [key, value] of Object.entries(diff.settings_written)) {
-      await this.writeSetting(tenantId, key, value);
+      await this.writeSetting(targetTenantId, key, value);
     }
 
     // 3. Sample items
@@ -609,7 +672,7 @@ export class TenantPackageTemplateService {
       await prisma.inventory_items.createMany({
         data: toInsert.map((item) => ({
           id: generateItemId(),
-          tenant_id: tenantId,
+          tenant_id: targetTenantId,
           sku: item.sku ?? `tmpl-${packageKey}-${nanoid(6)}`,
           name: item.name,
           title: item.title ?? item.name,
@@ -632,7 +695,7 @@ export class TenantPackageTemplateService {
     // 4. Tier change
     if (diff.tier_changed) {
       await prisma.tenants.update({
-        where: { id: tenantId },
+        where: { id: targetTenantId },
         data: {
           subscription_tier: diff.tier_changed.to,
           ...(diff.tier_changed.to.startsWith('trial_')
@@ -649,13 +712,17 @@ export class TenantPackageTemplateService {
     // 5. Ledger row — package_key stays the base key (once-per-package);
     // the applied variant is recorded inside the stored diff.
     const ledgerId = `tapp-${nanoid()}`;
-    const ledgerDiff = resolvedVariant ? { ...diff, variant: resolvedVariant } : diff;
+    const ledgerDiff = {
+      ...diff,
+      ...(resolvedVariant ? { variant: resolvedVariant } : {}),
+      ...(appliedOrganizationId ? { applied_organization_id: appliedOrganizationId } : {}),
+    };
     await prisma.$executeRawUnsafe(
       `INSERT INTO tenant_template_applications
          (id, tenant_id, package_key, version, source, applied_by, diff)
        VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)`,
       ledgerId,
-      tenantId,
+      targetTenantId,
       packageKey,
       version,
       options.source,
@@ -783,6 +850,19 @@ export class TenantPackageTemplateService {
       `SELECT count(*) AS total ${antiJoin}`, ...params);
     const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
       `SELECT t.id, t.name, t.slug, t.subscription_tier, t.subscription_status, t.location_status, t.created_at,
+              t.organization_id, o.name AS organization_name,
+              COALESCE(t.metadata->>'isHeroLocation','false') = 'true' AS is_hero,
+              EXISTS (SELECT 1 FROM tenants hm
+                       WHERE hm.organization_id = t.organization_id
+                         AND COALESCE(hm.metadata->>'isHeroLocation','false') = 'true') AS org_has_hero,
+              (SELECT COALESCE(jsonb_agg(jsonb_build_object(
+                        'id', s.id, 'name', s.name, 'slug', s.slug,
+                        'subscription_tier', s.subscription_tier,
+                        'is_hero', COALESCE(s.metadata->>'isHeroLocation','false') = 'true'
+                      ) ORDER BY s.name), '[]'::jsonb)
+                 FROM tenants s
+                WHERE s.organization_id = t.organization_id
+                  AND s.id <> t.id) AS siblings,
               COALESCE(dsl.primary_category, dps.category) AS primary_category,
               -- Union all three sources — the seed card's secondaries
               -- live on the stub listing (richest); dsl and the
@@ -809,6 +889,7 @@ export class TenantPackageTemplateService {
                 WHERE dct.seed_id = dps.id AND dct.consumed_at IS NULL AND dct.expires_at > now()
                 ORDER BY dct.created_at DESC LIMIT 1) AS live_claim_token
          FROM tenants t
+         LEFT JOIN organizations_list o ON o.id = t.organization_id
          LEFT JOIN directory_settings_list dsl ON dsl.tenant_id = t.id
          LEFT JOIN directory_presence_seeds dps ON dps.tenant_id = t.id
          LEFT JOIN directory_seed_campaign_links cl
