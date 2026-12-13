@@ -28,9 +28,14 @@ const BODY = readFileSync(
 );
 
 function extractSkeleton(body: string): any {
-  const match = body.match(/```json\n([\s\S]*?)\n```/);
-  if (!match) throw new Error('no fenced json skeleton found in the audit body');
-  return JSON.parse(match[1]);
+  // The body now carries smaller ```json example blocks (signal shapes, etc.)
+  // ahead of the real output contract, so first-match is no longer safe. The
+  // skeleton is the block rooted at audit_metadata.
+  for (const match of body.matchAll(/```json\n([\s\S]*?)\n```/g)) {
+    const parsed = JSON.parse(match[1]);
+    if (parsed?.audit_metadata) return parsed;
+  }
+  throw new Error('no fenced json skeleton found in the audit body');
 }
 
 /** Strip optional / nullable / default / readonly / catch / pipe wrappers (zod v4). */
