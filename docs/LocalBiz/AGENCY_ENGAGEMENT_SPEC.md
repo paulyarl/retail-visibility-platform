@@ -719,7 +719,9 @@ The predicate is *(tenant is in an org with `metadata.type='agency'`)* **AND** *
 
 ### Phase 1: Foundation (Months 1-2)
 - [ ] Finalize Agency Agreement & DPA
-- [ ] Build Partner Portal v1 (roster, revenue, assets)
+- [~] Build Partner Portal v1 (roster, revenue, assets) — `/partner/app/*` shipped: `PartnerPortalShell` + overview/clients/client-features/billing/certification pages over `GET /api/partner/me` + scoped ledger renders; assets/co-marketing tabs remain Phase 2
+- [x] Public `/partner/*` marketing surface — nine pages (`/partner`, pricing, certification, white-label, faq, getting-started, agreement, resources, case-studies) under `PartnerChrome`, Hallmark-stamped `vs-partner.css` (Terrazzo tokens, Ledge hero, wholesale-ledger signature); sloplint render pass clean on rendered routes (0 FAIL/REFLEX; WARNs waived in-stamp: SLA 46a, chrome 4th weight F19, residual 58/77 on stub pages)
+- [x] §9.5.4 merchant-facing surfaces — public `GET /api/partner/managed-badge/:tenantId` (fail-closed) + `ManagedByAgencyBadge` in `StorefrontFooter` + all four `/directory/[slug]` layouts; merchant revoke path `POST /api/partner/client/:tenantId/revoke-agency` (`requireTenantAdmin`, `linkDisposition`) + `GET .../authorizations` + settings page `/t/{id}/settings/agency`; `managedByAgency` display-cache stamped on consent record/revoke. Org unlinking stays an admin action
 - [ ] Create Certification Program curriculum + LMS
 - [ ] Develop Agency Pitch Deck & Battle Cards
 - [ ] Launch Pilot Program (10 agencies)

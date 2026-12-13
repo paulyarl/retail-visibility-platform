@@ -11,6 +11,7 @@
 @import "./vs-place-about.css";
 @import "./vs-public-chrome.css";
 @import "./vs-claim-redesign.css";
+@import "./vs-partner.css";
 
 @plugin "tailwindcss-animate";
 

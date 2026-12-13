@@ -11,7 +11,7 @@ export default function PublicFooter() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="vs-public-footer">
+    <footer className="vs-public-footer" data-credits>
       <div className="vs-public-footer-inner">
         <div className="vs-public-footer-grid">
           <div className="vs-public-footer-brand">
