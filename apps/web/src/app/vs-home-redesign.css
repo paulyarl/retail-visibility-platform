@@ -1215,6 +1215,28 @@ body:has(.vs-support-page) {
   box-shadow: none !important;
 }
 
+/* Checkboxes keep the paper/ink box above but opt back out of the field
+   sizing — and :checked needs the blue fill back so Mantine's white check
+   icon renders. Without this the box is a 42px plate that never appears to
+   toggle. (page class + attr selector outranks the rules above.) */
+.vs-auth-page input[type="checkbox"]:not(altcha-widget *),
+.vs-signup-wizard input[type="checkbox"]:not(altcha-widget *),
+.vs-add-business-page input[type="checkbox"]:not(altcha-widget *),
+.vs-suggest-page input[type="checkbox"]:not(altcha-widget *),
+.vs-contact-page input[type="checkbox"]:not(altcha-widget *),
+.vs-support-page input[type="checkbox"]:not(altcha-widget *) {
+  min-height: 0;
+  cursor: pointer;
+}
+.vs-auth-page input[type="checkbox"]:checked:not(altcha-widget *),
+.vs-signup-wizard input[type="checkbox"]:checked:not(altcha-widget *),
+.vs-add-business-page input[type="checkbox"]:checked:not(altcha-widget *),
+.vs-suggest-page input[type="checkbox"]:checked:not(altcha-widget *),
+.vs-contact-page input[type="checkbox"]:checked:not(altcha-widget *),
+.vs-support-page input[type="checkbox"]:checked:not(altcha-widget *) {
+  background: var(--vs-blue) !important;
+}
+
 .vs-auth-page button[type="submit"],
 .vs-add-business-page button[type="submit"],
 .vs-suggest-page button[type="submit"],
