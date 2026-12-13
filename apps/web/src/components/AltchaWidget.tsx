@@ -67,7 +67,7 @@ export default function AltchaWidget({ onVerify, challengeUrl = '/api/public/alt
       }
     };
 
-    const mount = async () => {
+    const mount = async (autoVerify = false) => {
       if (cancelled || !containerRef.current) return;
       destroy();
       const next = document.createElement('altcha-widget');
@@ -96,6 +96,12 @@ export default function AltchaWidget({ onVerify, challengeUrl = '/api/public/alt
         }
         await new Promise((r) => setTimeout(r, 25));
       }
+      // Error-triggered remount: the user already consented by checking —
+      // re-run verification on the fresh widget so a transient failure
+      // self-heals instead of dead-ending on an unchecked box.
+      if (autoVerify && !cancelled) {
+        void (next as unknown as { verify?: () => Promise<unknown> }).verify?.();
+      }
     };
 
     const handler = (ev: Event) => {
@@ -106,15 +112,37 @@ export default function AltchaWidget({ onVerify, challengeUrl = '/api/public/alt
       } else if (detail.state === 'error') {
         onVerifyRef.current(null);
         if (attempts < RETRY_DELAYS.length) {
-          retryTimer = setTimeout(mount, RETRY_DELAYS[attempts]);
+          retryTimer = setTimeout(() => mount(true), RETRY_DELAYS[attempts]);
           attempts += 1;
         }
-      } else if (detail.state === 'unverified' || detail.state === 'expired') {
+      } else if (detail.state === 'expired') {
+        onVerifyRef.current(null);
+        // The challenge has a ~5-min server TTL and v3 has no
+        // refetch-on-expire — the widget silently unchecks and leaves a
+        // payload the API will reject at submit. Re-verify in place:
+        // verify() re-fetches a fresh challenge through serviceFetch and
+        // the VERIFIED state re-checks the box. The verified-state guard
+        // skips redundant work when 'expired' was a transient mid-verify
+        // transition; the attempts cap stops a verify→expired loop (e.g.
+        // client clock skew making every challenge stale on arrival).
+        if (attempts < RETRY_DELAYS.length) {
+          const target = el as (HTMLElement & {
+            getState?: () => string;
+            verify?: () => Promise<unknown>;
+          }) | null;
+          retryTimer = setTimeout(() => {
+            if (target && target.getState?.() !== 'verified') {
+              void target.verify?.();
+            }
+          }, RETRY_DELAYS[attempts]);
+          attempts += 1;
+        }
+      } else if (detail.state === 'unverified') {
         onVerifyRef.current(null);
       }
     };
 
-    import('altcha').then(mount).catch(() => {
+    import('altcha').then(() => mount()).catch(() => {
       // Widget JS failed to load — leave the container empty; the form's
       // submit gate (payload required) prevents unprotected submission.
     });

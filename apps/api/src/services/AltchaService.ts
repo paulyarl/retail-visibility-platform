@@ -24,6 +24,14 @@ import { unifiedConfig } from '../config/unifiedConfig';
 import { logger } from '../logger';
 
 const CHALLENGE_TTL_MS = 5 * 60 * 1000; // challenge expires after 5 minutes
+// altcha-lib's DEFAULT_MAX_NUMBER (1e6) is too high for real devices —
+// Firefox's crypto.subtle in workers is several times slower than Chrome's
+// (upstream altcha-org/altcha#146), so a near-max solve blows past the
+// widget's 90s timeout and fails deterministically on slower engines
+// ("Failed to find solution"). The maintainer recommends < 100k
+// (altcha-org/altcha#25, altcha-lib#2) — still a real PoW cost (~0.1-0.5s
+// Chrome, a few seconds on Firefox/low-end devices).
+const CHALLENGE_MAX_NUMBER = 100_000;
 
 class AltchaService {
   private static instance: AltchaService;
@@ -53,6 +61,7 @@ class AltchaService {
     const { createChallenge } = await import('altcha-lib/v1');
     return createChallenge({
       hmacKey: this.hmacKey,
+      maxnumber: CHALLENGE_MAX_NUMBER,
       expires: new Date(Date.now() + CHALLENGE_TTL_MS),
     });
   }
