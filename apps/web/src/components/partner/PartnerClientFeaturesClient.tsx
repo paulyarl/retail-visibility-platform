@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Plug } from 'lucide-react';
 import { usePartnerPortal } from './PartnerPortalShell';
 import AccessDenied from '@/components/AccessDenied';
 import { clientLogger } from '@/lib/client-logger';
@@ -72,11 +72,18 @@ export default function PartnerClientFeaturesClient() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
 
+  const [connecting, setConnecting] = useState<string | null>(null);
+  const [connectError, setConnectError] = useState<string | null>(null);
+  const [connectLink, setConnectLink] = useState<{ provider: string; url: string; note: string } | null>(null);
+  const [emailMerchant, setEmailMerchant] = useState(true);
+
   const consentScopes: string[] = useMemo(
     () => tenants.find((t) => t.id === clientId)?.consentScopes ?? [],
     [tenants, clientId],
   );
   const canManage = consentScopes.includes('billing');
+  const canConnectPos = consentScopes.includes('pos');
+  const canConnectGbp = consentScopes.includes('gbp');
 
   const activeKeys = useMemo(() => {
     const s = new Set<string>();
@@ -169,6 +176,41 @@ export default function PartnerClientFeaturesClient() {
     }
   };
 
+  const startConnect = async (provider: 'clover' | 'google') => {
+    setConnecting(provider);
+    setConnectError(null);
+    setConnectLink(null);
+    try {
+      const res = await fetch(`/api/partner/${organization.id}/clients/${clientId}/connect`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider, emailMerchant }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setConnectLink({
+          provider,
+          url: body.connectUrl,
+          note: body.emailSent
+            ? `Emailed to ${body.emailedTo}. The merchant signs in with their ${provider === 'clover' ? 'Clover' : 'Google'} account to finish.`
+            : 'Share this link with the merchant — they sign in with their provider account to finish.',
+        });
+      } else if (body?.error === 'consent_scope_missing') {
+        setConnectError(`The merchant has not authorized ${provider === 'clover' ? 'POS' : 'Google profile'} management. Request it via a client invite.`);
+      } else if (body?.error === 'already_connected') {
+        setConnectError('This client already has a live Clover connection.');
+      } else {
+        setConnectError(body?.error || `Request failed (${res.status})`);
+      }
+    } catch (err) {
+      clientLogger.error('[PartnerPortal] connect failed', { detail: err });
+      setConnectError('Failed to start the connection');
+    } finally {
+      setConnecting(null);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
@@ -196,6 +238,56 @@ export default function PartnerClientFeaturesClient() {
           {statusBadge(tenant?.subscription_status)}
           {meta.billingMode && <span className="text-xs text-gray-400">{String(meta.billingMode).replace('_', ' ')}</span>}
           {meta.pilot === true && <span className="text-xs text-purple-600 dark:text-purple-400">Pilot</span>}
+        </div>
+      </div>
+
+      <div className="vs-org-panel p-0">
+        <div className="vs-org-panel__head px-5">
+          <span className="vs-org-panel__title">Connections</span>
+          {!canConnectPos && !canConnectGbp && (
+            <span className="text-xs text-amber-600 ml-auto">Merchant has not authorized POS or Google connections</span>
+          )}
+        </div>
+        <div className="px-5 py-4 space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => startConnect('clover')}
+              disabled={!canConnectPos || connecting !== null}
+              className="inline-flex items-center gap-1.5 h-9 px-4 text-sm rounded border border-blue-600 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Plug className="h-3.5 w-3.5" aria-hidden />
+              {connecting === 'clover' ? 'Starting…' : 'Connect Clover POS'}
+            </button>
+            <button
+              type="button"
+              onClick={() => startConnect('google')}
+              disabled={!canConnectGbp || connecting !== null}
+              className="inline-flex items-center gap-1.5 h-9 px-4 text-sm rounded border border-blue-600 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Plug className="h-3.5 w-3.5" aria-hidden />
+              {connecting === 'google' ? 'Starting…' : 'Connect Google profile'}
+            </button>
+            <label className="inline-flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+              <input
+                type="checkbox"
+                checked={emailMerchant}
+                onChange={(e) => setEmailMerchant(e.target.checked)}
+                className="h-3.5 w-3.5 rounded border-gray-300"
+              />
+              Email the link to the merchant
+            </label>
+          </div>
+          <p className="text-xs text-gray-400">
+            Starts the provider sign-in for this client. The merchant still signs in with their own account; the consent scope authorizes you to initiate.
+          </p>
+          {connectError && <p className="text-sm text-red-600">{connectError}</p>}
+          {connectLink && (
+            <div className="border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 rounded-md p-3 space-y-1.5">
+              <p className="text-sm text-emerald-800 dark:text-emerald-200">{connectLink.note}</p>
+              <p className="text-xs font-mono break-all text-gray-600 dark:text-gray-300 select-all">{connectLink.url}</p>
+            </div>
+          )}
         </div>
       </div>
 
@@ -251,7 +343,7 @@ export default function PartnerClientFeaturesClient() {
           {saveNotice && <p className="text-sm text-emerald-600">{saveNotice}</p>}
           {!canManage && (
             <p className="text-xs text-gray-400">
-              Feature changes need the billing consent scope — invite the client from the Clients page with billing checked.
+              Feature changes need the billing consent scope. Invite the client from the Clients page with billing checked.
             </p>
           )}
         </div>

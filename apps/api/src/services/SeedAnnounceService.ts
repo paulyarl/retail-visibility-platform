@@ -381,13 +381,34 @@ export class SeedAnnounceService extends BaseService {
    *   - `pending` (default): published/invited with no delivered marker, oldest-first
    *   - `announced`: published/invited with `announce_delivered`, newest-delivered-first
    *   - `all`: both pending and announced
+   *
+   * `category` / `city` / `usState` are server-side filters (the page used to
+   * filter client-side over the first page only, which hid queued seeds).
+   * `total` counts the full filtered set; `categories`/`markets` are the
+   * facet lists for the current state ignoring those filters, so the page's
+   * filter dropdowns always reflect the whole queue.
    */
   async listQueue(
-    options: { limit?: number; offset?: number; state?: 'pending' | 'announced' | 'all' } = {},
-  ): Promise<AnnounceQueueRow[]> {
+    options: {
+      limit?: number;
+      offset?: number;
+      state?: 'pending' | 'announced' | 'all';
+      category?: string;
+      city?: string;
+      usState?: string;
+    } = {},
+  ): Promise<{
+    rows: AnnounceQueueRow[];
+    total: number;
+    categories: string[];
+    markets: { city: string; state: string; label: string }[];
+  }> {
     const limit = Math.min(Math.max(options.limit ?? 100, 1), 500);
     const offset = Math.max(options.offset ?? 0, 0);
     const state = options.state ?? 'pending';
+    const category = options.category || null;
+    const city = options.city || null;
+    const usState = options.usState || null;
 
     const rows = await prisma.$queryRaw<any[]>`
       SELECT
@@ -417,7 +438,8 @@ export class SeedAnnounceService extends BaseService {
           END
         ) AS channel,
         sched.metadata->>'claim_url' AS claim_url,
-        sched.metadata->>'place_url' AS place_url
+        sched.metadata->>'place_url' AS place_url,
+        COUNT(*) OVER () AS total_count
       FROM directory_presence_seeds dps
       JOIN directory_listings_list dl ON dl.id = dps.listing_id
       LEFT JOIN LATERAL (
@@ -448,13 +470,52 @@ export class SeedAnnounceService extends BaseService {
           OR (${state} = 'pending' AND deliv.occurred_at IS NULL)
           OR (${state} = 'announced' AND deliv.occurred_at IS NOT NULL)
         )
+        AND (${category}::text IS NULL OR dps.category = ${category})
+        AND (${city}::text IS NULL OR dps.city = ${city})
+        AND (${usState}::text IS NULL OR dps.state = ${usState})
       ORDER BY
         CASE WHEN ${state} = 'announced' THEN deliv.occurred_at END DESC NULLS LAST,
         dps.published_at ASC NULLS LAST
       LIMIT ${limit} OFFSET ${offset}
     `;
 
-    return rows.map((r) => {
+    const facetRows = await prisma.$queryRaw<any[]>`
+      SELECT DISTINCT dps.category, dps.city, dps.state
+      FROM directory_presence_seeds dps
+      WHERE dps.status IN ('published', 'invited')
+        AND (
+          ${state} = 'all'
+          OR (${state} = 'pending' AND NOT EXISTS (
+            SELECT 1 FROM directory_seed_outreach_touches t
+            WHERE t.seed_id = dps.id AND t.outcome = 'announce_delivered'
+          ))
+          OR (${state} = 'announced' AND EXISTS (
+            SELECT 1 FROM directory_seed_outreach_touches t
+            WHERE t.seed_id = dps.id AND t.outcome = 'announce_delivered'
+          ))
+        )
+    `;
+
+    const categories = Array.from(
+      new Set(facetRows.map((r) => r.category).filter(Boolean)),
+    ).sort((a, b) => a.localeCompare(b));
+    const marketSeen = new Set<string>();
+    const markets = facetRows
+      .map((r) => ({ city: r.city ?? '', state: r.state ?? '' }))
+      .filter((m) => m.city || m.state)
+      .filter((m) => {
+        const key = `${m.city}|${m.state}`;
+        if (marketSeen.has(key)) return false;
+        marketSeen.add(key);
+        return true;
+      })
+      .map((m) => ({
+        ...m,
+        label: m.city && m.state ? `${m.city}, ${m.state}` : m.city || m.state,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+
+    const mapped = rows.map((r) => {
       const publishedAt = r.published_at ? new Date(r.published_at) : null;
       const ageDays = publishedAt
         ? Math.max(0, Math.floor((Date.now() - publishedAt.getTime()) / 86_400_000))
@@ -486,6 +547,13 @@ export class SeedAnnounceService extends BaseService {
         listingEmail: r.listing_email ?? null,
       };
     });
+
+    return {
+      rows: mapped,
+      total: rows.length > 0 ? Number(rows[0].total_count ?? rows.length) : 0,
+      categories,
+      markets,
+    };
   }
 
   /**

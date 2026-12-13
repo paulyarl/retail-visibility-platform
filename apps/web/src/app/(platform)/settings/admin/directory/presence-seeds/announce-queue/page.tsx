@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
 import { MarketingOpsNavShell } from '@/components/marketing-ops/MarketingOpsPageShell';
 import directoryPresenceAdminService, {
+  type DirectoryAnnounceQueueMarket,
   type DirectoryAnnounceQueueRow,
 } from '@/services/DirectoryPresenceAdminService';
 import AnnounceQueueTable from './AnnounceQueueTable';
@@ -15,12 +16,26 @@ import { ArrowLeft, Clock, List, RefreshCw } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
+const PAGE_SIZE = 100;
+
+const encodeMarket = (m: DirectoryAnnounceQueueMarket) => `${m.city}|${m.state}`;
+
+const parseMarket = (value: string): { city?: string; usState?: string } => {
+  if (value === 'all') return {};
+  const [city = '', usState = ''] = value.split('|');
+  return { city: city || undefined, usState: usState || undefined };
+};
+
 function AnnounceQueueContent() {
   const [rows, setRows] = useState<DirectoryAnnounceQueueRow[]>([]);
+  const [total, setTotal] = useState(0);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [markets, setMarkets] = useState<DirectoryAnnounceQueueMarket[]>([]);
   const [queueState, setQueueState] = useState<'pending' | 'announced' | 'all'>('pending');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [marketFilter, setMarketFilter] = useState<string>('all');
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [busySeedId, setBusySeedId] = useState<string | null>(null);
@@ -28,54 +43,45 @@ function AnnounceQueueContent() {
   const [emailRow, setEmailRow] = useState<DirectoryAnnounceQueueRow | null>(null);
   const [historyRow, setHistoryRow] = useState<DirectoryAnnounceQueueRow | null>(null);
 
-  const fetchQueue = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      setRows(await directoryPresenceAdminService.listAnnounceQueue({ state: queueState }));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load the announce queue');
-    } finally {
-      setLoading(false);
-    }
-  }, [queueState]);
+  const loadQueue = useCallback(
+    async (offset: number, limit: number, append: boolean) => {
+      try {
+        if (append) setLoadingMore(true);
+        else setLoading(true);
+        setError(null);
+        const result = await directoryPresenceAdminService.listAnnounceQueue({
+          state: queueState,
+          limit,
+          offset,
+          category: categoryFilter !== 'all' ? categoryFilter : undefined,
+          ...parseMarket(marketFilter),
+        });
+        setRows((prev) => (append ? [...prev, ...result.rows] : result.rows));
+        setTotal(result.total);
+        setCategories(result.categories);
+        setMarkets(result.markets);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to load the announce queue');
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    },
+    [queueState, categoryFilter, marketFilter],
+  );
 
   useEffect(() => {
-    fetchQueue();
-  }, [fetchQueue]);
+    loadQueue(0, PAGE_SIZE, false);
+  }, [loadQueue]);
 
-  const categories = useMemo(
-    () =>
-      Array.from(new Set(rows.map((r) => r.category).filter(Boolean))).sort((a, b) =>
-        a.localeCompare(b),
-      ),
-    [rows],
-  );
-
-  const markets = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          rows
-            .map((r) => (r.city && r.state ? `${r.city}, ${r.state}` : r.city || r.state || ''))
-            .filter(Boolean),
-        ),
-      ).sort((a, b) => a.localeCompare(b)),
-    [rows],
-  );
-
-  const filteredRows = useMemo(
-    () =>
-      rows.filter((r) => {
-        if (categoryFilter !== 'all' && r.category !== categoryFilter) return false;
-        const market = r.city && r.state ? `${r.city}, ${r.state}` : r.city || r.state || '';
-        if (marketFilter !== 'all' && market !== marketFilter) return false;
-        return true;
-      }),
-    [rows, categoryFilter, marketFilter],
+  // Re-fetch preserving the loaded window (used after row actions).
+  const refreshQueue = useCallback(
+    () => loadQueue(0, Math.max(rows.length, PAGE_SIZE), false),
+    [loadQueue, rows.length],
   );
 
   const isFiltered = categoryFilter !== 'all' || marketFilter !== 'all';
+  const hasMore = rows.length < total;
 
   const handleMarkAnnounced = async (row: DirectoryAnnounceQueueRow) => {
     setBusySeedId(row.seedId);
@@ -96,7 +102,7 @@ function AnnounceQueueContent() {
       } else {
         setSuccess(`${row.businessName || 'Seed'} marked announced.`);
       }
-      await fetchQueue();
+      await refreshQueue();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to mark the announce delivered');
     } finally {
@@ -177,8 +183,8 @@ function AnnounceQueueContent() {
           >
             <option value="all">All markets</option>
             {markets.map((m) => (
-              <option key={m} value={m}>
-                {m}
+              <option key={encodeMarket(m)} value={encodeMarket(m)}>
+                {m.label}
               </option>
             ))}
           </select>
@@ -198,7 +204,7 @@ function AnnounceQueueContent() {
             <List className="w-4 h-4" />
             {loading
               ? 'Loading…'
-              : `${filteredRows.length}${isFiltered ? ` of ${rows.length}` : ''} ${
+              : `${rows.length}${rows.length !== total ? ` of ${total}` : ''} ${
                   queueState === 'pending'
                     ? 'awaiting announce'
                     : queueState === 'announced'
@@ -209,7 +215,7 @@ function AnnounceQueueContent() {
         </div>
         <button
           type="button"
-          onClick={fetchQueue}
+          onClick={refreshQueue}
           disabled={loading}
           className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
         >
@@ -223,14 +229,28 @@ function AnnounceQueueContent() {
           Loading the announce queue…
         </div>
       ) : (
-        <AnnounceQueueTable
-          rows={filteredRows}
-          busySeedId={busySeedId}
-          onMarkAnnounced={handleMarkAnnounced}
-          onLogAnnounce={(row) => setLogRow(row)}
-          onSendEmail={(row) => setEmailRow(row)}
-          onViewHistory={(row) => setHistoryRow(row)}
-        />
+        <>
+          <AnnounceQueueTable
+            rows={rows}
+            busySeedId={busySeedId}
+            onMarkAnnounced={handleMarkAnnounced}
+            onLogAnnounce={(row) => setLogRow(row)}
+            onSendEmail={(row) => setEmailRow(row)}
+            onViewHistory={(row) => setHistoryRow(row)}
+          />
+          {hasMore && (
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => loadQueue(rows.length, PAGE_SIZE, true)}
+                disabled={loadingMore}
+                className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-neutral-600 dark:bg-neutral-800 dark:text-gray-200"
+              >
+                {loadingMore ? 'Loading…' : `Load more (${total - rows.length} remaining)`}
+              </button>
+            </div>
+          )}
+        </>
       )}
 
       {historyRow && (
@@ -256,7 +276,7 @@ function AnnounceQueueContent() {
             const name = emailRow.businessName || 'Seed';
             setEmailRow(null);
             setSuccess(`Announce email sent to ${to} for ${name}.`);
-            await fetchQueue();
+            await refreshQueue();
           }}
         />
       )}
@@ -278,7 +298,7 @@ function AnnounceQueueContent() {
           onClose={() => setLogRow(null)}
           onLogged={async () => {
             setLogRow(null);
-            await fetchQueue();
+            await refreshQueue();
           }}
         />
       )}

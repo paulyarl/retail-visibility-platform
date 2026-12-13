@@ -49,6 +49,14 @@ const createClaimSchema = z.object({
   merchantEmail: z.string().email().max(255).optional(),
 });
 
+const connectSchema = z.object({
+  provider: z.enum(['clover', 'google']),
+  emailMerchant: z.boolean().optional(),
+});
+
+/** Provider → consent scope (§9.5.2 vocabulary). */
+const CONNECT_SCOPE = { clover: 'pos', google: 'gbp' } as const;
+
 const patchMerchantSchema = z.object({
   retailPriceCents: z.number().int().min(0).nullable().optional(),
   packageKey: z.string().min(1).max(64).nullable().optional(),
@@ -342,6 +350,64 @@ router.post('/:orgId/clients/:tenantId/features', authenticateToken, requireOrgM
   } catch (error) {
     logger.error('[Partner] set client features failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
     res.status(500).json({ success: false, error: 'Failed to update features' });
+  }
+});
+
+/**
+ * POST /:orgId/clients/:tenantId/connect — agency-initiated integration
+ * connect (§9.1). Produces the provider OAuth URL for a consented client and
+ * optionally emails it to the merchant's owner. Consent-gated: clover→'pos',
+ * google→'gbp'. The merchant still completes OAuth with their own provider
+ * credentials — the scope authorizes the agency to initiate, not to provide
+ * the merchant's sign-in.
+ */
+router.post('/:orgId/clients/:tenantId/connect', authenticateToken, requireOrgMember, async (req: Request, res: Response) => {
+  try {
+    if (!(await requireAgencyOrg(req, res))) return;
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+
+    const parsed = connectSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, error: 'invalid_request', details: parsed.error.flatten() });
+    }
+    const provider = parsed.data.provider;
+
+    const tenant = await prisma.tenants.findFirst({
+      where: { id: req.params.tenantId, organization_id: req.params.orgId },
+      select: { id: true },
+    });
+    if (!tenant) return res.status(404).json({ success: false, error: 'client_not_in_org' });
+
+    const scope = CONNECT_SCOPE[provider];
+    const consented = await getPartnerConsentService().hasScope(req.params.orgId, tenant.id, scope);
+    if (!consented) {
+      return res.status(403).json({ success: false, error: 'consent_scope_missing', scope });
+    }
+
+    const result = await getPartnerLinkService().initiateIntegrationConnect({
+      organizationId: req.params.orgId,
+      tenantId: tenant.id,
+      provider,
+      initiatedBy: userId,
+      emailMerchant: parsed.data.emailMerchant,
+    });
+
+    if (!result.ok) {
+      return res.status(result.error === 'already_connected' ? 409 : 400)
+        .json({ success: false, error: result.error });
+    }
+
+    await audit({
+      actor: userId,
+      actorType: 'user',
+      action: `partner.${provider}_connect.initiated`,
+      payload: { orgId: req.params.orgId, tenantId: tenant.id, emailSent: result.emailSent },
+    });
+
+    res.json({ success: true, connectUrl: result.connectUrl, emailSent: result.emailSent, emailedTo: result.emailedTo });
+  } catch (error) {
+    logger.error('[Partner] client connect failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to initiate connect' });
   }
 });
 

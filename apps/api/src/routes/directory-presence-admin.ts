@@ -1166,8 +1166,23 @@ router.get('/presence-seeds/announce-queue', requirePlatformStaff, async (req: R
     const rawState = String(req.query.state ?? 'pending');
     const state =
       rawState === 'announced' || rawState === 'all' ? rawState : 'pending';
-    const queue = await SeedAnnounceService.listQueue({ limit, offset, state });
-    res.json({ success: true, queue });
+    const str = (v: unknown) =>
+      typeof v === 'string' && v.trim() ? v.trim() : undefined;
+    const result = await SeedAnnounceService.listQueue({
+      limit,
+      offset,
+      state,
+      category: str(req.query.category),
+      city: str(req.query.city),
+      usState: str(req.query.usState),
+    });
+    res.json({
+      success: true,
+      queue: result.rows,
+      total: result.total,
+      categories: result.categories,
+      markets: result.markets,
+    });
   } catch (error) {
     logger.error('[GET /api/admin/directory/presence-seeds/announce-queue] Error:', undefined, {
       error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) },

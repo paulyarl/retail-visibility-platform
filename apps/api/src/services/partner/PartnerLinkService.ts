@@ -725,6 +725,114 @@ export class PartnerLinkService {
     return { linked: true };
   }
 
+  // ── Agency-initiated POS / GBP connect (§9.1 mutating writes) ─────────
+
+  /**
+   * Initiate a provider OAuth connect on a consented client tenant. The
+   * 'pos'/'gbp' authorization covers the agency *initiating* the connect —
+   * the merchant still authenticates with the provider themselves (OAuth is
+   * interactive), so the deliverable is the authorize URL, optionally mailed
+   * to the tenant's owner. The caller (route) enforces hasScope first.
+   */
+  async initiateIntegrationConnect(input: {
+    organizationId: string;
+    tenantId: string;
+    provider: 'clover' | 'google';
+    initiatedBy: string;
+    emailMerchant?: boolean;
+  }): Promise<{
+    ok: boolean; error?: string;
+    connectUrl?: string; emailSent?: boolean; emailedTo?: string | null;
+  }> {
+    if (input.provider === 'clover') {
+      // Mirror the merchant route's guard (integrations/clover.ts): a live
+      // production connection is not re-authorizable; disconnected or
+      // dead-token rows are.
+      const integration = await prisma.clover_integrations_list.findFirst({
+        where: { tenant_id: input.tenantId },
+        select: { mode: true, status: true, access_token: true, last_sync_status: true },
+      });
+      const deadStates = ['token_expired', 'uninstalled'];
+      if (integration && integration.mode === 'production'
+          && integration.status === 'active' && integration.access_token
+          && !deadStates.includes(integration.last_sync_status || '')) {
+        return { ok: false, error: 'already_connected' };
+      }
+    }
+
+    let connectUrl: string;
+    if (input.provider === 'clover') {
+      const { generateAuthorizationUrl } = await import('../clover-oauth');
+      connectUrl = generateAuthorizationUrl(input.tenantId);
+    } else {
+      const { getAuthorizationUrl } = await import('../../lib/google/oauth');
+      connectUrl = getAuthorizationUrl(input.tenantId);
+    }
+
+    let emailedTo: string | null = null;
+    let emailSent = false;
+    if (input.emailMerchant) {
+      emailedTo = await this.resolveOwnerEmail(input.tenantId);
+      if (emailedTo) {
+        const [org, tenant] = await Promise.all([
+          prisma.organizations_list.findUnique({ where: { id: input.organizationId }, select: { name: true } }),
+          prisma.tenants.findUnique({ where: { id: input.tenantId }, select: { name: true } }),
+        ]);
+        emailSent = await this.sendConnectEmail(
+          emailedTo,
+          org?.name || 'An agency partner',
+          tenant?.name ?? null,
+          input.provider,
+          connectUrl,
+        );
+      }
+    }
+
+    await this.mirror(input.tenantId, `agency_authorization.${input.provider}_connect_initiated`, {
+      actor: input.initiatedBy,
+      agencyOrgId: input.organizationId,
+      emailedTo: emailedTo ? maskEmail(emailedTo) : null,
+      emailSent,
+    });
+
+    return { ok: true, connectUrl, emailSent, emailedTo };
+  }
+
+  /** The tenant's OWNER (falling back to ADMIN) account email — the merchant
+   *  contact for connect links. */
+  private async resolveOwnerEmail(tenantId: string): Promise<string | null> {
+    const members = await prisma.user_tenants.findMany({
+      where: { tenant_id: tenantId, role: { in: ['OWNER', 'ADMIN'] } },
+      select: { role: true, users: { select: { email: true } } },
+    });
+    const ordered = [...members].sort((a, b) => (a.role === 'OWNER' ? -1 : 0) - (b.role === 'OWNER' ? -1 : 0));
+    return ordered[0]?.users?.email ?? null;
+  }
+
+  private async sendConnectEmail(email: string, orgName: string, businessName: string | null, provider: 'clover' | 'google', url: string): Promise<boolean> {
+    try {
+      const { emailService } = await import('../email-service.js');
+      const { unifiedConfig } = await import('../../config/unifiedConfig');
+      const what = provider === 'clover' ? 'Clover POS' : 'Google Business Profile';
+      const biz = businessName || 'your business';
+      await emailService.sendEmail({
+        to: email,
+        from: unifiedConfig.emailReplyTo,
+        fromName: 'Partners',
+        replyTo: unifiedConfig.emailReplyTo,
+        subject: `Connect ${biz}'s ${what} to VisibleShelf`,
+        text: `${orgName} has started connecting ${biz}'s ${what} to VisibleShelf.\n\nFinish the connection (you sign in with your ${what} account): ${url}\n\nIf you did not expect this, you can ignore this email — nothing connects without your sign-in.`,
+        html: `<p><strong>${orgName}</strong> has started connecting <strong>${biz}</strong>'s ${what} to VisibleShelf.</p><p><a href="${url}">Finish the connection</a> (you sign in with your ${what} account).</p><p>If you did not expect this, you can ignore this email — nothing connects without your sign-in.</p>`,
+      } as any);
+      return true;
+    } catch (err) {
+      logger.error('[PartnerLink] connect email failed', undefined, {
+        error: { name: (err as any)?.name || 'Error', message: (err as any)?.message || String(err) },
+      });
+      return false;
+    }
+  }
+
   private async sendClaimInviteEmail(email: string, orgName: string, businessName: string | null, token: string): Promise<boolean> {
     try {
       const { emailService } = await import('../email-service.js');

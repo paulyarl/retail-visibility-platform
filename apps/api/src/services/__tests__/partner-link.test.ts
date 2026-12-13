@@ -6,7 +6,7 @@ import bcrypt from 'bcryptjs';
 // MOCKS
 // ====================
 
-const { mockExecuteRaw, mockQueryRaw, mockTenantsFindUnique, mockUsersFindFirst, mockUserTenantsFindMany, mockUserTenantsFindUnique, mockOrgsFindUnique, mockSendEmail, mockInviteSeed } = vi.hoisted(() => ({
+const { mockExecuteRaw, mockQueryRaw, mockTenantsFindUnique, mockUsersFindFirst, mockUserTenantsFindMany, mockUserTenantsFindUnique, mockOrgsFindUnique, mockSendEmail, mockInviteSeed, mockCloverAuthUrl, mockGoogleAuthUrl, mockCloverFindFirst } = vi.hoisted(() => ({
   mockExecuteRaw: vi.fn(),
   mockQueryRaw: vi.fn(),
   mockTenantsFindUnique: vi.fn(),
@@ -16,6 +16,9 @@ const { mockExecuteRaw, mockQueryRaw, mockTenantsFindUnique, mockUsersFindFirst,
   mockOrgsFindUnique: vi.fn(),
   mockSendEmail: vi.fn(),
   mockInviteSeed: vi.fn(),
+  mockCloverAuthUrl: vi.fn(),
+  mockGoogleAuthUrl: vi.fn(),
+  mockCloverFindFirst: vi.fn(),
 }));
 
 vi.mock('../../prisma', () => ({
@@ -26,6 +29,7 @@ vi.mock('../../prisma', () => ({
     users: { findFirst: mockUsersFindFirst },
     user_tenants: { findMany: mockUserTenantsFindMany, findUnique: mockUserTenantsFindUnique },
     organizations_list: { findUnique: mockOrgsFindUnique },
+    clover_integrations_list: { findFirst: mockCloverFindFirst },
   },
 }));
 
@@ -39,6 +43,14 @@ vi.mock('../email-service.js', () => ({
 
 vi.mock('../DirectoryPresenceSeedService', () => ({
   default: { inviteSeed: mockInviteSeed },
+}));
+
+vi.mock('../clover-oauth', () => ({
+  generateAuthorizationUrl: mockCloverAuthUrl,
+}));
+
+vi.mock('../../lib/google/oauth', () => ({
+  getAuthorizationUrl: mockGoogleAuthUrl,
 }));
 
 vi.mock('../../config/unifiedConfig', () => ({
@@ -423,6 +435,88 @@ describe('activateFromClaim', () => {
     });
     expect(res).toEqual({ linked: false });
     expect(mockExecuteRaw).not.toHaveBeenCalled();
+  });
+});
+
+describe('initiateIntegrationConnect', () => {
+  beforeEach(() => {
+    mockCloverAuthUrl.mockReturnValue('https://clover.test/oauth?state=xyz');
+    mockGoogleAuthUrl.mockReturnValue('https://google.test/oauth?state=xyz');
+  });
+
+  it('clover: returns the authorize URL and mirrors the initiation', async () => {
+    mockCloverFindFirst.mockResolvedValue(null);
+    mockQueryRaw.mockResolvedValueOnce([{ id: 'seed-1' }]); // mirror seed lookup
+
+    const res = await svc.initiateIntegrationConnect({
+      organizationId: 'org-1', tenantId: 'ten-9', provider: 'clover', initiatedBy: 'agency-user-1',
+    });
+
+    expect(res).toMatchObject({ ok: true, connectUrl: 'https://clover.test/oauth?state=xyz' });
+    expect(mockCloverAuthUrl).toHaveBeenCalledWith('ten-9');
+    const mirror = mockExecuteRaw.mock.calls.find((c) => sqlText(c).includes('claim_activity'));
+    const entry = JSON.parse(sqlValues(mirror!)[0])[0];
+    expect(entry.event).toBe('agency_authorization.clover_connect_initiated');
+  });
+
+  it('clover: refuses a live production connection', async () => {
+    mockCloverFindFirst.mockResolvedValue({
+      mode: 'production', status: 'active', access_token: 'tok', last_sync_status: 'ok',
+    });
+    const res = await svc.initiateIntegrationConnect({
+      organizationId: 'org-1', tenantId: 'ten-9', provider: 'clover', initiatedBy: 'a',
+    });
+    expect(res).toMatchObject({ ok: false, error: 'already_connected' });
+    expect(mockCloverAuthUrl).not.toHaveBeenCalled();
+  });
+
+  it('clover: a dead-token row is re-authorizable', async () => {
+    mockCloverFindFirst.mockResolvedValue({
+      mode: 'production', status: 'active', access_token: 'tok', last_sync_status: 'uninstalled',
+    });
+    mockQueryRaw.mockResolvedValueOnce([]);
+    const res = await svc.initiateIntegrationConnect({
+      organizationId: 'org-1', tenantId: 'ten-9', provider: 'clover', initiatedBy: 'a',
+    });
+    expect(res).toMatchObject({ ok: true });
+  });
+
+  it('google: issues the URL without a connection guard (multi-account is valid)', async () => {
+    mockQueryRaw.mockResolvedValueOnce([]);
+    const res = await svc.initiateIntegrationConnect({
+      organizationId: 'org-1', tenantId: 'ten-9', provider: 'google', initiatedBy: 'a',
+    });
+    expect(res).toMatchObject({ ok: true, connectUrl: 'https://google.test/oauth?state=xyz' });
+    expect(mockCloverFindFirst).not.toHaveBeenCalled();
+  });
+
+  it('emailMerchant resolves the OWNER email and sends the connect link', async () => {
+    mockCloverFindFirst.mockResolvedValue(null);
+    mockUserTenantsFindMany.mockResolvedValue([
+      { role: 'ADMIN', users: { email: 'admin@shop.com' } },
+      { role: 'OWNER', users: { email: 'owner@shop.com' } },
+    ]);
+    mockQueryRaw.mockResolvedValueOnce([{ id: 'seed-1' }]);
+
+    const res = await svc.initiateIntegrationConnect({
+      organizationId: 'org-1', tenantId: 'ten-9', provider: 'clover',
+      initiatedBy: 'a', emailMerchant: true,
+    });
+
+    expect(res).toMatchObject({ ok: true, emailSent: true, emailedTo: 'owner@shop.com' });
+    expect(mockSendEmail).toHaveBeenCalledOnce();
+    expect(mockSendEmail.mock.calls[0][0].to).toBe('owner@shop.com');
+  });
+
+  it('emailMerchant with no owner contact returns the URL unsent', async () => {
+    mockCloverFindFirst.mockResolvedValue(null);
+    mockUserTenantsFindMany.mockResolvedValue([]);
+    mockQueryRaw.mockResolvedValueOnce([]);
+    const res = await svc.initiateIntegrationConnect({
+      organizationId: 'org-1', tenantId: 'ten-9', provider: 'clover',
+      initiatedBy: 'a', emailMerchant: true,
+    });
+    expect(res).toMatchObject({ ok: true, emailSent: false, emailedTo: null });
   });
 });
 

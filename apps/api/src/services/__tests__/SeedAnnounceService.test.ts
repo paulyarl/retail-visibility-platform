@@ -250,12 +250,13 @@ describe('SeedAnnounceService', () => {
 
   describe('listQueue', () => {
     it('maps the queue row and computes age', async () => {
-      const rows = await announceService.listQueue();
-      expect(rows).toHaveLength(1);
-      expect(rows[0].seedId).toBe('seed-001');
-      expect(rows[0].channel).toBe('call');
-      expect(rows[0].claimUrl).toBe('https://example.com/place/claim/TOKEN');
-      expect(rows[0].ageDays).toBeGreaterThanOrEqual(4);
+      const result = await announceService.listQueue();
+      expect(result.rows).toHaveLength(1);
+      expect(result.total).toBe(1);
+      expect(result.rows[0].seedId).toBe('seed-001');
+      expect(result.rows[0].channel).toBe('call');
+      expect(result.rows[0].claimUrl).toBe('https://example.com/place/claim/TOKEN');
+      expect(result.rows[0].ageDays).toBeGreaterThanOrEqual(4);
     });
 
     it('uses LEFT JOIN so published seeds without a scheduled marker are included', async () => {
@@ -264,6 +265,25 @@ describe('SeedAnnounceService', () => {
         Array.isArray(call[0]) ? call[0].join('?') : String(call[0]),
       );
       expect(sqls.some((s) => s.includes('LEFT JOIN LATERAL'))).toBe(true);
+    });
+
+    it('applies server-side category/city/state filters and returns facets', async () => {
+      const result = await announceService.listQueue({
+        category: 'grocery',
+        city: 'Indianapolis',
+        usState: 'IN',
+      });
+      const mainSql = mockQueryRaw.mock.calls[0][0];
+      const text = Array.isArray(mainSql) ? mainSql.join('?') : String(mainSql);
+      expect(text).toContain('dps.category =');
+      expect(text).toContain('dps.city =');
+      expect(text).toContain('dps.state =');
+      const values = mockQueryRaw.mock.calls[0].slice(1);
+      expect(values).toContain('grocery');
+      expect(values).toContain('Indianapolis');
+      expect(values).toContain('IN');
+      expect(result).toHaveProperty('categories');
+      expect(result).toHaveProperty('markets');
     });
   });
 

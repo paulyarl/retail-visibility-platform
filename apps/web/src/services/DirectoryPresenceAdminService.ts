@@ -146,6 +146,21 @@ export interface DirectoryAnnounceQueueRow {
   listingEmail: string | null;
 }
 
+/** A city/state market facet for the announce queue filter dropdown. */
+export interface DirectoryAnnounceQueueMarket {
+  city: string;
+  state: string;
+  label: string;
+}
+
+/** Paginated announce queue response: rows + filtered total + filter facets. */
+export interface DirectoryAnnounceQueueResult {
+  rows: DirectoryAnnounceQueueRow[];
+  total: number;
+  categories: string[];
+  markets: DirectoryAnnounceQueueMarket[];
+}
+
 // ─── Identity Packet (source-scored seed decision) ───────────────────────
 export type IdentitySourceTier =
   | 'authoritative'
@@ -1475,16 +1490,23 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
 
   /** GET /api/admin/directory-presence/presence-seeds/announce-queue
    *  Four-Act cascade: published/invited seeds with a scheduled announce and
-   *  no delivered marker, oldest-first. */
+   *  no delivered marker, oldest-first. Category/city/usState filter
+   *  server-side so filters search the whole queue, not just the page. */
   async listAnnounceQueue(options?: {
     limit?: number;
     offset?: number;
     state?: 'pending' | 'announced' | 'all';
-  }): Promise<DirectoryAnnounceQueueRow[]> {
+    category?: string;
+    city?: string;
+    usState?: string;
+  }): Promise<DirectoryAnnounceQueueResult> {
     const params = new URLSearchParams();
     if (options?.limit != null) params.set('limit', String(options.limit));
     if (options?.offset != null) params.set('offset', String(options.offset));
     if (options?.state) params.set('state', options.state);
+    if (options?.category) params.set('category', options.category);
+    if (options?.city) params.set('city', options.city);
+    if (options?.usState) params.set('usState', options.usState);
     const qs = params.toString();
     const result = await this.makeDefaultRequest<any>(
       `/api/admin/directory-presence/presence-seeds/announce-queue${qs ? `?${qs}` : ''}`,
@@ -1492,9 +1514,15 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
       undefined,
       0,
     );
-    if (!result.success) return [];
+    if (!result.success) return { rows: [], total: 0, categories: [], markets: [] };
     const data = result.data?.data ?? result.data;
-    return (data?.queue ?? data ?? []) as DirectoryAnnounceQueueRow[];
+    const rows = (data?.queue ?? []) as DirectoryAnnounceQueueRow[];
+    return {
+      rows,
+      total: Number(data?.total ?? rows.length),
+      categories: (data?.categories ?? []) as string[],
+      markets: (data?.markets ?? []) as DirectoryAnnounceQueueMarket[],
+    };
   }
 
   /** POST /api/admin/directory-presence/presence-seeds/:id/announce-delivered
