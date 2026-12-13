@@ -40,6 +40,7 @@ export default function PartnerClientsTable({ tenants, heroTenantId }: { tenants
             <th>Tier</th>
             <th>Status</th>
             <th>Flags</th>
+            <th>Consent</th>
             <th className="text-right">Grants</th>
           </tr>
         </thead>
@@ -74,6 +75,17 @@ export default function PartnerClientsTable({ tenants, heroTenantId }: { tenants
                     )}
                     {!isHero && !isPilot && <span className="text-xs text-gray-400">—</span>}
                   </span>
+                </td>
+                <td>
+                  {t.consentScopes && t.consentScopes.length > 0 ? (
+                    <span className="inline-flex flex-wrap gap-1">
+                      {t.consentScopes.map((s) => (
+                        <span key={s} className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-xs text-gray-600 dark:text-gray-300 capitalize">{s}</span>
+                      ))}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-gray-400">—</span>
+                  )}
                 </td>
                 <td className="text-right">
                   <Link href={`/partner/app/clients/${t.id}/features`} className="text-sm text-blue-600 hover:underline dark:text-blue-400">

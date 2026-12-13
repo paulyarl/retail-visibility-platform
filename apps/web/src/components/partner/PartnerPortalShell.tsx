@@ -17,6 +17,8 @@ export interface PartnerTenant {
   trial_ends_at?: string | null;
   is_demo?: boolean;
   metadata?: Record<string, any> | null;
+  /** Active agency_client_authorizations scopes (§9.5.0) — empty = no consent on file. */
+  consentScopes?: string[];
 }
 
 export interface PartnerOrganization {

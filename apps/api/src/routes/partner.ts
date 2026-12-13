@@ -80,6 +80,14 @@ router.get('/me', authenticateToken, async (req: Request, res: Response) => {
       orderBy: { created_at: 'asc' },
     });
 
+    // Active consent scopes per member tenant (§9.5.0 — pilot records are
+    // admin-recorded 'signed_form' proofs).
+    const authorizations = await prisma.$queryRaw<{ tenant_id: string; scope: string[] }[]>`
+      SELECT tenant_id, scope FROM agency_client_authorizations
+      WHERE organization_id = ${org.id} AND revoked_at IS NULL
+    `;
+    const scopeByTenant = new Map(authorizations.map((a) => [a.tenant_id, a.scope]));
+
     res.json({
       success: true,
       organization: {
@@ -93,7 +101,7 @@ router.get('/me', authenticateToken, async (req: Request, res: Response) => {
       },
       orgRole: agencyMembership.role,
       heroTenantId: tenants.find((t) => orgMetadata(t.metadata).isHeroLocation === true)?.id ?? tenants[0]?.id ?? null,
-      tenants,
+      tenants: tenants.map((t) => ({ ...t, consentScopes: scopeByTenant.get(t.id) ?? [] })),
     });
   } catch (error) {
     logger.error('[Partner] /me failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
