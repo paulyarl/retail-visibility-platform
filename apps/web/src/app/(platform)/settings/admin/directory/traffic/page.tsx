@@ -9,7 +9,7 @@
  * (claimed tenants) — answering "which directory entry is getting traffic".
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
 import directoryPresenceAdminService, {
@@ -395,8 +395,8 @@ export default function DirectoryTrafficPage() {
                   const cs = claimStatsBySeed.get(seed.seedId);
                   const ctr = cs && cs.views > 0 ? Math.round((cs.claimClicks / cs.views) * 100) : null;
                   return (
+                    <Fragment key={seed.seedId}>
                     <tr
-                      key={seed.seedId}
                       className={`border-b border-gray-100 dark:border-gray-700/60 last:border-0 ${
                         isSelected ? 'bg-blue-50/60 dark:bg-blue-900/10' : ''
                       }`}
@@ -449,6 +449,23 @@ export default function DirectoryTrafficPage() {
                         </button>
                       </td>
                     </tr>
+                    {isSelected && (
+                      <tr className="border-b border-gray-100 dark:border-gray-700/60 last:border-0 bg-blue-50/40 dark:bg-blue-900/5">
+                        <td colSpan={10} className="px-6 py-4">
+                          <SeedDetailPanel
+                            seed={seed}
+                            daysBack={filters.daysBack}
+                            loading={seedLoading}
+                            traffic={seedTraffic}
+                            onClose={() => {
+                              setSelectedSeed(null);
+                              setSeedTraffic(null);
+                            }}
+                          />
+                        </td>
+                      </tr>
+                    )}
+                    </Fragment>
                   );
                 })}
               </tbody>
@@ -456,113 +473,6 @@ export default function DirectoryTrafficPage() {
           </div>
         )}
       </section>
-
-      {/* Per-seed drill-down */}
-      {selectedSeed && (
-        <section className="mb-8 bg-white dark:bg-gray-800 rounded-xl shadow border border-gray-200 dark:border-gray-700 p-6">
-          <div className="flex items-start justify-between mb-4">
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                {selectedSeed.businessName || 'Untitled listing'}
-              </h2>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                {selectedSeed.category} · {selectedSeed.city}
-                {selectedSeed.state ? `, ${selectedSeed.state}` : ''} · window {filters.daysBack}d
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedSeed(null);
-                setSeedTraffic(null);
-              }}
-              className="text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-            >
-              Close
-            </button>
-          </div>
-
-          {seedLoading ? (
-            <div className="py-8 text-center text-sm text-gray-500">
-              <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2" />
-              Loading seed traffic…
-            </div>
-          ) : !seedTraffic ? (
-            <p className="text-sm text-gray-500">No traffic data available for this seed.</p>
-          ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-                  <MiniStat label={`Views ${filters.daysBack}d`} value={seedTraffic.views} />
-                  <MiniStat label="Views 7d" value={seedTraffic.views7d} />
-                  <MiniStat label="Views 30d" value={seedTraffic.views30d} />
-                  <MiniStat label="Views 90d" value={seedTraffic.views90d} />
-                </div>
-                <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Daily views</h3>
-                <TimeseriesBars points={seedTraffic.daily} />
-              </div>
-
-              <div className="space-y-6">
-                <div>
-                  <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 flex items-center gap-1.5">
-                    <Link2 className="w-4 h-4 text-gray-400" />
-                    Top referrers
-                  </h3>
-                  {seedTraffic.topReferrers.length === 0 ? (
-                    <p className="text-xs text-gray-400">No referrer data.</p>
-                  ) : (
-                    <ul className="space-y-1.5">
-                      {seedTraffic.topReferrers.map((ref) => (
-                        <li key={ref.referrer} className="flex items-center justify-between text-xs">
-                          <span className="text-gray-600 dark:text-gray-300 truncate max-w-[180px]">
-                            {ref.referrer}
-                          </span>
-                          <span className="font-medium text-gray-900 dark:text-white">{ref.views}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-
-                <div>
-                  <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Device split</h3>
-                  {seedTraffic.deviceSplit.length === 0 ? (
-                    <p className="text-xs text-gray-400">No device data.</p>
-                  ) : (
-                    <ul className="space-y-1.5">
-                      {seedTraffic.deviceSplit.map((d) => (
-                        <li key={d.deviceType} className="flex items-center justify-between text-xs">
-                          <span className="inline-flex items-center gap-1.5 text-gray-600 dark:text-gray-300 capitalize">
-                            {deviceIcon(d.deviceType)}
-                            {d.deviceType}
-                          </span>
-                          <span className="font-medium text-gray-900 dark:text-white">{d.views}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-
-                <div>
-                  <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Surface split</h3>
-                  {seedTraffic.surfaceBreakdown.length === 0 ? (
-                    <p className="text-xs text-gray-400">No surface data.</p>
-                  ) : (
-                    <ul className="space-y-1.5">
-                      {seedTraffic.surfaceBreakdown.map((s) => (
-                        <li key={s.surface} className="flex items-center justify-between text-xs">
-                          <span className="text-gray-600 dark:text-gray-300">{surfaceLabel(s.surface)}</span>
-                          <span className="font-medium text-gray-900 dark:text-white">{s.views}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-        </section>
-      )}
 
       {/* Aggregate claim funnel (Layer 3) */}
       {engagement && (
@@ -864,6 +774,123 @@ export default function DirectoryTrafficPage() {
           </ul>
         )}
       </section>
+    </div>
+  );
+}
+
+function SeedDetailPanel({
+  seed,
+  daysBack,
+  loading,
+  traffic,
+  onClose,
+}: {
+  seed: SeedTrafficSummary;
+  daysBack: number;
+  loading: boolean;
+  traffic: SeedTrafficDetail | null;
+  onClose: () => void;
+}) {
+  return (
+    <div>
+      <div className="flex items-start justify-between mb-4">
+        <div>
+          <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+            {seed.businessName || 'Untitled listing'}
+          </h3>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            {seed.category} · {seed.city}
+            {seed.state ? `, ${seed.state}` : ''} · window {daysBack}d
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+        >
+          Close
+        </button>
+      </div>
+
+      {loading ? (
+        <div className="py-8 text-center text-sm text-gray-500">
+          <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2" />
+          Loading seed traffic…
+        </div>
+      ) : !traffic ? (
+        <p className="text-sm text-gray-500">No traffic data available for this seed.</p>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+              <MiniStat label={`Views ${daysBack}d`} value={traffic.views} />
+              <MiniStat label="Views 7d" value={traffic.views7d} />
+              <MiniStat label="Views 30d" value={traffic.views30d} />
+              <MiniStat label="Views 90d" value={traffic.views90d} />
+            </div>
+            <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Daily views</h4>
+            <TimeseriesBars points={traffic.daily} />
+          </div>
+
+          <div className="space-y-6">
+            <div>
+              <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 flex items-center gap-1.5">
+                <Link2 className="w-4 h-4 text-gray-400" />
+                Top referrers
+              </h4>
+              {traffic.topReferrers.length === 0 ? (
+                <p className="text-xs text-gray-400">No referrer data.</p>
+              ) : (
+                <ul className="space-y-1.5">
+                  {traffic.topReferrers.map((ref) => (
+                    <li key={ref.referrer} className="flex items-center justify-between text-xs">
+                      <span className="text-gray-600 dark:text-gray-300 truncate max-w-[180px]">
+                        {ref.referrer}
+                      </span>
+                      <span className="font-medium text-gray-900 dark:text-white">{ref.views}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div>
+              <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Device split</h4>
+              {traffic.deviceSplit.length === 0 ? (
+                <p className="text-xs text-gray-400">No device data.</p>
+              ) : (
+                <ul className="space-y-1.5">
+                  {traffic.deviceSplit.map((d) => (
+                    <li key={d.deviceType} className="flex items-center justify-between text-xs">
+                      <span className="inline-flex items-center gap-1.5 text-gray-600 dark:text-gray-300 capitalize">
+                        {deviceIcon(d.deviceType)}
+                        {d.deviceType}
+                      </span>
+                      <span className="font-medium text-gray-900 dark:text-white">{d.views}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div>
+              <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Surface split</h4>
+              {traffic.surfaceBreakdown.length === 0 ? (
+                <p className="text-xs text-gray-400">No surface data.</p>
+              ) : (
+                <ul className="space-y-1.5">
+                  {traffic.surfaceBreakdown.map((s) => (
+                    <li key={s.surface} className="flex items-center justify-between text-xs">
+                      <span className="text-gray-600 dark:text-gray-300">{surfaceLabel(s.surface)}</span>
+                      <span className="font-medium text-gray-900 dark:text-white">{s.views}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
