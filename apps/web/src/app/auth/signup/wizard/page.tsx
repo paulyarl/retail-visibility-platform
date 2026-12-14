@@ -151,17 +151,25 @@ export default function SignupWizardPage() {
 
     const checkExistingUser = async () => {
       if (isAuthenticated && user) {
+        if (partnerPackage) {
+          setFormData(prev => ({
+            ...prev,
+            firstName: prev.firstName || user.firstName || '',
+            lastName: prev.lastName || user.lastName || '',
+            email: prev.email || user.email || '',
+          }));
+          return;
+        }
+
         setCheckingExistingUser(true);
 
         // Check if user has tenants
         const hasTenants = user.tenants && user.tenants.length > 0;
+        const tenantId = user.tenants?.[0]?.id;
 
-        if (hasTenants) {
-          // User has tenants - fetch their data and show review form
-          const tenantId = user.tenants[0]?.id;
-
-          try {
-            // Fetch existing tenant data using service
+        try {
+          if (hasTenants && tenantId) {
+            // User has tenants - fetch their data and show review form
             const tenantData = await tenantManagementService.getTenant(tenantId);
             if (tenantData) {
               setExistingUserData(tenantData);
@@ -181,23 +189,25 @@ export default function SignupWizardPage() {
 
               setShowReviewForm(true);
             }
-          } catch (error) {
-            clientLogger.error('Failed to fetch tenant data:', { detail: error });
-            // Fallback to dashboard if fetch fails
-            router.replace(`/t/${tenantId}/dashboard`);
+          } else if (user.onboardingCompleted) {
+            // User completed onboarding but has no tenants - redirect to dashboard
+            router.replace('/dashboard');
+          } else {
+            // User needs onboarding - redirect to onboarding
+            router.replace('/onboarding');
           }
-        } else if (user.onboardingCompleted) {
-          // User completed onboarding but has no tenants - redirect to dashboard
-          router.replace('/dashboard');
-        } else {
-          // User needs onboarding - redirect to onboarding
-          router.replace('/onboarding');
+        } catch (error) {
+          clientLogger.error('Failed to fetch tenant data:', { detail: error });
+          // Fallback to dashboard if fetch fails
+          if (tenantId) router.replace(`/t/${tenantId}/dashboard`);
+        } finally {
+          setCheckingExistingUser(false);
         }
       }
     };
 
     checkExistingUser();
-  }, [initialized, phase, isAuthenticated, user, authLoading, router]);
+  }, [initialized, phase, isAuthenticated, user, authLoading, router, partnerPackage]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData({
