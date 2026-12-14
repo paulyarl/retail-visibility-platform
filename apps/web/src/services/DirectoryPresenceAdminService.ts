@@ -4019,6 +4019,16 @@ export interface CleanupThinSeed {
   missing: string[];
 }
 
+export interface CleanupOrphanTenant {
+  tenantId: string;
+  name: string | null;
+  orgStandingMode: string | null;
+  createdAt: string | null;
+  listingId: string | null;
+  slug: string | null;
+  isPublished: boolean;
+}
+
 export interface SeedCleanupReport {
   generatedAt: string;
   seedBatch: string | null;
@@ -4038,6 +4048,7 @@ export interface SeedCleanupReport {
     thinSeeds: CleanupThinSeed[];
     summary: Record<string, number>;
   };
+  orphanSeedTenants: CleanupOrphanTenant[];
 }
 
 export interface ResolveDuplicateGroupResult {

@@ -109,12 +109,15 @@ const RICH_TWIN = {
   slug: 'global-grace-grocery-llc',
 };
 
-function mockReport(seeds: any[]) {
+function mockReport(seeds: any[], orphans: any[] = []) {
   mockQueryRaw.mockImplementation(async (strings: any) => {
     const sql = sqlText(strings);
     if (sql.includes('GROUP BY seed_batch')) return [];
     if (sql.includes('mkt_prospect_dedup_verdicts')) return [];
     if (sql.includes('directory_field_provenance')) return [];
+    // The orphan query's NOT EXISTS subquery also mentions
+    // directory_presence_seeds — match the tenants table first.
+    if (sql.includes('FROM tenants')) return orphans;
     if (sql.includes('FROM directory_presence_seeds')) return seeds;
     return [];
   });
@@ -208,5 +211,43 @@ describe('getCleanupReport completeness — address flags', () => {
     const thin = report.completeness.thinSeeds.find((t) => t.seedId === 'seed-b');
     expect(thin?.missing ?? []).not.toContain('address_junk');
     expect(thin?.missing ?? []).not.toContain('address');
+  });
+});
+
+describe('getCleanupReport — orphaned seed tenants', () => {
+  it('surfaces seed-tier tenants with no seed row', async () => {
+    mockReport([], [
+      {
+        id: 'tid-orphan',
+        name: 'Ghost Grocer',
+        org_standing_mode: 'directory_seed',
+        created_at: '2026-10-24T00:00:00Z',
+        listing_id: 'dll-x',
+        slug: 'ghost-grocer',
+        is_published: false,
+      },
+    ]);
+
+    const report = await DirectorySeedCleanupService.getCleanupReport();
+
+    expect(report.orphanSeedTenants).toEqual([
+      {
+        tenantId: 'tid-orphan',
+        name: 'Ghost Grocer',
+        orgStandingMode: 'directory_seed',
+        createdAt: expect.any(String),
+        listingId: 'dll-x',
+        slug: 'ghost-grocer',
+        isPublished: false,
+      },
+    ]);
+  });
+
+  it('reports an empty list when every seed-tier tenant has its seed', async () => {
+    mockReport([SEED_ROW]);
+
+    const report = await DirectorySeedCleanupService.getCleanupReport();
+
+    expect(report.orphanSeedTenants).toEqual([]);
   });
 });

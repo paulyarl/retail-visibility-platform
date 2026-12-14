@@ -916,10 +916,41 @@ class DirectoryPresenceSeedService {
     const listingId = generateDirectoryListingId(tenantId);
     const seedId = generateDirectoryPresenceSeedId(tenantId);
 
+    // Slug + description resolved before the transaction — reads and pure
+    // computation don't need the tx, and keeping them outside shortens the
+    // lock window.
+    const slug = await this.ensureUniqueSlug(input.slug || input.businessName, undefined, tenantId);
+
+    // Description normalization — every public listing description carries
+    // the disclosure sentence (updateFields appends it on edit; the SEO
+    // composer bakes it in). Ensure it here so batch-born seeds whose
+    // description came from the discovery analyst — and manual creates —
+    // get the same treatment. `includes` (not endsWith) because composed
+    // packets may have the sentence truncated mid-way at the 300-char cap.
+    const listingDescription = (() => {
+      const raw = (input.description || '').trim();
+      if (!raw) return null;
+      return raw.includes('Listed on VisibleShelf from public information')
+        ? raw
+        : raw + DISCLOSURE_SENTENCE;
+    })();
+
+    // contact_status is derived at ingest per the seed-funnel analytics
+    // spec (§7 gap 1): contactable when any outreach route exists (listing
+    // phone or owner phone). Absence is recorded as contact_unverified —
+    // never as unreachable.
+    const contactStatus = input.phone || input.ownerPhone ? 'contactable' : 'contact_unverified';
+
+    // One transaction: tenant → listing → settings → profile → seed →
+    // provenance. A mid-create failure previously left an orphaned
+    // directory_seed tenant (sometimes with a listing) and no seed row —
+    // invisible to every seed surface (observed 2026-12-14: 24 orphans,
+    // incl. tid-fq2ra68k Dreamcast which died at the settings insert).
+    await prisma.$transaction(async (tx) => {
     // Create the tenant (unclaimed directory seed). Status is 'active', not
     // 'trial' — the gateway tier is free forever and must never enter the
     // paid-trial machinery (which stamps a 14-day clock and auto-expires).
-    await prisma.$executeRaw`
+    await tx.$executeRaw`
       INSERT INTO tenants (
         id, name, subscription_tier, subscription_status, org_standing_mode,
         directory_visible, service_level, location_status, created_at, updated_at
@@ -937,23 +968,7 @@ class DirectoryPresenceSeedService {
     `;
 
     // Create the directory listing
-    const slug = await this.ensureUniqueSlug(input.slug || input.businessName, undefined, tenantId);
-
-    // Description normalization — every public listing description carries
-    // the disclosure sentence (updateFields appends it on edit; the SEO
-    // composer bakes it in). Ensure it here so batch-born seeds whose
-    // description came from the discovery analyst — and manual creates —
-    // get the same treatment. `includes` (not endsWith) because composed
-    // packets may have the sentence truncated mid-way at the 300-char cap.
-    const listingDescription = (() => {
-      const raw = (input.description || '').trim();
-      if (!raw) return null;
-      return raw.includes('Listed on VisibleShelf from public information')
-        ? raw
-        : raw + DISCLOSURE_SENTENCE;
-    })();
-
-    await prisma.$executeRaw`
+    await tx.$executeRaw`
       INSERT INTO directory_listings_list (
         id, tenant_id, business_name, slug, address, city, state, zip_code,
         phone, website, primary_category, secondary_categories,
@@ -1004,7 +1019,7 @@ class DirectoryPresenceSeedService {
 
     // Make the directory listing options page work for unclaimed seeds by
     // seeding the two tables the page validates (business name / category).
-    await prisma.$executeRaw`
+    await tx.$executeRaw`
       INSERT INTO directory_settings_list (
         id, tenant_id, is_published, primary_category, secondary_categories,
         seo_description, seo_keywords, slug, updated_at
@@ -1022,7 +1037,7 @@ class DirectoryPresenceSeedService {
       ON CONFLICT (id) DO NOTHING
     `;
 
-    await prisma.$executeRaw`
+    await tx.$executeRaw`
       INSERT INTO tenant_business_profiles_list (
         tenant_id, business_name, address_line1, city, state, postal_code,
         country_code, phone_number, website, logo_url, business_description,
@@ -1049,12 +1064,8 @@ class DirectoryPresenceSeedService {
       ON CONFLICT (tenant_id) DO NOTHING
     `;
 
-    // Create the seed record. contact_status is derived at ingest per the
-    // seed-funnel analytics spec (§7 gap 1): contactable when any outreach
-    // route exists (listing phone or owner phone). Absence is recorded as
-    // contact_unverified — never as unreachable.
-    const contactStatus = input.phone || input.ownerPhone ? 'contactable' : 'contact_unverified';
-    await prisma.$executeRaw`
+    // Create the seed record.
+    await tx.$executeRaw`
       INSERT INTO directory_presence_seeds (
         id, tenant_id, listing_id, category, city, state,
         seed_batch, status, identity_confidence, category_fit, notes,
@@ -1093,7 +1104,7 @@ class DirectoryPresenceSeedService {
       for (const p of input.provenance) {
         if (!p.fieldKey) continue;
         const provenanceId = generateDirectoryFieldProvenanceId(tenantId);
-        await prisma.$executeRaw`
+        await tx.$executeRaw`
           INSERT INTO directory_field_provenance (
             id, seed_id, tenant_id, field_key, value,
             source_name, source_url, accessed_at, confidence, show_on_public,
@@ -1114,6 +1125,7 @@ class DirectoryPresenceSeedService {
         `;
       }
     }
+    }, { timeout: 30000 });
 
     audit({
       actor: ctx?.actorId,

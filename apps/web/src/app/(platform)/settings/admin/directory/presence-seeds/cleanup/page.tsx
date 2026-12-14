@@ -17,6 +17,7 @@ import {
   BrushCleaning,
   Copy,
   ExternalLink,
+  Ghost,
   GitMerge,
   Link2,
   PhoneCall,
@@ -952,6 +953,77 @@ function CleanupContent() {
                           </span>
                         ))}
                       </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* Orphaned seed tenants — a seed-tier tenant with no
+          directory_presence_seeds row is debris from a seed create that
+          failed mid-flight (the create is atomic now). No users, nothing
+          links to them. Global list — the missing seed row is what would
+          carry the batch label, so the batch filter can't scope it. */}
+      <section className="space-y-3">
+        <div className="flex items-center gap-2">
+          <Ghost className="h-4 w-4 text-gray-500" />
+          <h2 className="text-sm font-semibold text-gray-800 dark:text-gray-200">
+            Orphaned seed tenants
+          </h2>
+          <span className="text-xs text-gray-500">
+            {loading
+              ? '…'
+              : `${report?.orphanSeedTenants.length ?? 0} tenant${(report?.orphanSeedTenants.length ?? 0) !== 1 ? 's' : ''} with no seed record`}
+          </span>
+        </div>
+        {!loading && (report?.orphanSeedTenants.length ?? 0) === 0 && (
+          <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-900/50 dark:bg-green-950/30 dark:text-green-300">
+            Every seed-tier tenant carries its seed record — no orphaned creates.
+          </div>
+        )}
+        {(report?.orphanSeedTenants.length ?? 0) > 0 && (
+          <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-neutral-700">
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500 dark:bg-neutral-800 dark:text-gray-400">
+                <tr>
+                  <th className="px-4 py-2">Tenant</th>
+                  <th className="px-4 py-2">Standing</th>
+                  <th className="px-4 py-2">Created</th>
+                  <th className="px-4 py-2">Listing</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 dark:divide-neutral-800">
+                {report!.orphanSeedTenants.map((t) => (
+                  <tr key={t.tenantId} className="bg-white dark:bg-neutral-900">
+                    <td className="px-4 py-2">
+                      <Link
+                        href={`/t/${t.tenantId}/dashboard`}
+                        className="font-medium text-blue-700 hover:underline dark:text-blue-400"
+                      >
+                        {t.name || t.tenantId}
+                      </Link>
+                      <div className="text-[11px] text-gray-400">{t.tenantId}</div>
+                    </td>
+                    <td
+                      className="px-4 py-2 text-xs text-gray-600 dark:text-gray-400"
+                      title={t.orgStandingMode !== 'directory_seed' ? 'Not a createSeed orphan — different origin' : undefined}
+                    >
+                      {t.orgStandingMode ?? '—'}
+                    </td>
+                    <td className="px-4 py-2 text-xs text-gray-600 dark:text-gray-400">
+                      {t.createdAt ? new Date(t.createdAt).toLocaleDateString() : '—'}
+                    </td>
+                    <td className="px-4 py-2 text-xs">
+                      {t.listingId ? (
+                        <span className={t.isPublished ? 'text-green-700 dark:text-green-400' : 'text-gray-500'}>
+                          {t.isPublished ? 'published' : 'unpublished'} · {t.slug}
+                        </span>
+                      ) : (
+                        <span className="text-gray-400">none</span>
+                      )}
                     </td>
                   </tr>
                 ))}

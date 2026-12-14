@@ -116,6 +116,9 @@ beforeEach(() => {
   mockQueryRaw.mockImplementation(async (strings: any) => {
     const sql = sqlText(strings);
     if (sql.includes('GROUP BY seed_batch')) return BATCH_ROWS;
+    // The orphan-tenant query's NOT EXISTS also mentions
+    // directory_presence_seeds — match the tenants table first.
+    if (sql.includes('FROM tenants')) return [];
     if (sql.includes('FROM directory_presence_seeds')) return [SEED_ROW];
     if (sql.includes('mkt_prospect_dedup_verdicts')) return [];
     if (sql.includes('directory_field_provenance')) return [];
@@ -171,6 +174,7 @@ describe('getCleanupReport batch options', () => {
       if (sql.includes('GROUP BY seed_batch')) {
         return [{ seed_batch: 'hand-stamped-batch', seed_count: 2, created_at: null }];
       }
+      if (sql.includes('FROM tenants')) return [];
       if (sql.includes('FROM directory_presence_seeds')) return [SEED_ROW];
       return [];
     });
@@ -195,6 +199,7 @@ describe('getCleanupReport completeness', () => {
     mockQueryRaw.mockImplementation(async (strings: any) => {
       const sql = sqlText(strings);
       if (sql.includes('GROUP BY seed_batch')) return [];
+      if (sql.includes('FROM tenants')) return [];
       if (sql.includes('FROM directory_presence_seeds')) {
         return [
           { ...SEED_ROW, id: 'seed-live' },

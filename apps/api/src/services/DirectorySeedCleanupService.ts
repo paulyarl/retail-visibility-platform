@@ -25,6 +25,9 @@
  *       seo_enrichment json), attributes. Proving-ground ('pg-*') batches
  *       are flagged — their thin profile is structural (the pg path only
  *       writes discovery:* provenance), not a defect.
+ *       orphanSeedTenants lists seed-tier tenants with no seed row —
+ *       debris from pre-atomic createSeed failures; dead shells with no
+ *       memberships, surfaced so they don't accumulate invisibly.
  *   - resolveDuplicates({keepSeedId, suppressSeedIds, matchKey, rationale})
  *       Dedicated atomic resolve: suppress the losers + revoke their live
  *       claim tokens in one transaction, then record the dedup verdict
@@ -136,6 +139,21 @@ export interface CleanupThinSeed {
   missing: string[];
 }
 
+export interface CleanupOrphanTenant {
+  tenantId: string;
+  name: string | null;
+  /** 'directory_seed' for a createSeed that died mid-flight; anything else
+   *  (e.g. 'independent') means a different origin — flagged, not
+   *  auto-attributed. */
+  orgStandingMode: string | null;
+  createdAt: string | null;
+  /** Bare orphans carry no listing; a listing here means createSeed died
+   *  after the listing insert but before the seed insert. */
+  listingId: string | null;
+  slug: string | null;
+  isPublished: boolean;
+}
+
 export interface CleanupReport {
   generatedAt: string;
   seedBatch: string | null;
@@ -162,6 +180,12 @@ export interface CleanupReport {
     thinSeeds: CleanupThinSeed[];
     summary: Record<string, number>;
   };
+  /** Seed-tier tenants with no directory_presence_seeds row — the debris
+   *  a non-atomic createSeed left when an insert failed mid-flight (the
+   *  2026-10-29 500s produced several). Dead shells: zero user
+   *  memberships, invisible to every seed surface. Global — not batch
+   *  scoped; there is no seed row to carry a batch. */
+  orphanSeedTenants: CleanupOrphanTenant[];
 }
 
 /**
@@ -555,6 +579,22 @@ class DirectorySeedCleanupService {
       ORDER BY MAX(created_at) DESC
     `;
 
+    // Orphaned seed-tier tenants — a directory_presence tenant with no
+    // seed row means createSeed died mid-insert before it was made atomic
+    // (tenant / listing written, seed never). Global, not batch-scoped:
+    // the missing seed row is what would carry the batch label.
+    const orphanRows = await prisma.$queryRaw<any[]>`
+      SELECT t.id, t.name, t.org_standing_mode, t.created_at,
+             l.id AS listing_id, l.slug, l.is_published
+      FROM tenants t
+      LEFT JOIN directory_listings_list l ON l.tenant_id = t.id
+      WHERE t.subscription_tier = 'directory_presence'
+        AND NOT EXISTS (
+          SELECT 1 FROM directory_presence_seeds s WHERE s.tenant_id = t.id
+        )
+      ORDER BY t.created_at
+    `;
+
     return {
       generatedAt: new Date().toISOString(),
       seedBatch: seedBatch ?? null,
@@ -574,6 +614,15 @@ class DirectorySeedCleanupService {
         thinSeeds,
         summary,
       },
+      orphanSeedTenants: orphanRows.map((t) => ({
+        tenantId: t.id,
+        name: t.name ?? null,
+        orgStandingMode: t.org_standing_mode ?? null,
+        createdAt: t.created_at ? new Date(t.created_at).toISOString() : null,
+        listingId: t.listing_id ?? null,
+        slug: t.slug ?? null,
+        isPublished: !!t.is_published,
+      })),
     };
   }
 
