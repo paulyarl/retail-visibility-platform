@@ -42,12 +42,11 @@ const PRODUCT_TYPE_ICONS: Record<string, { icon: typeof Package; color: string; 
   hybrid: { icon: Layers, color: 'text-cyan-600', label: 'Hybrid' },
 };
 
-const PRODUCT_TYPE_FILTER_OPTIONS = [
-  { value: 'all', label: 'All Product Types' },
-  { value: 'physical', label: 'Has Physical' },
-  { value: 'digital', label: 'Has Digital' },
-  { value: 'service', label: 'Has Service' },
-  { value: 'hybrid', label: 'Has Hybrid' },
+const KIND_FILTER_OPTIONS = [
+  { value: 'all', label: 'All Kinds' },
+  { value: 'org', label: 'Organization' },
+  { value: 'agency', label: 'Agency' },
+  { value: 'white_label', label: 'White-label' },
 ];
 
 // Force dynamic rendering to prevent prerendering issues
@@ -60,7 +59,8 @@ export default function AdminOrganizationsPage() {
   const [tiers, setTiers] = useState<Tier[]>([]);
   const [tiersLoading, setTiersLoading] = useState(true);
   const [productTypeSummary, setProductTypeSummary] = useState<Record<string, OrgProductTypeSummary>>({});
-  const [productTypeFilter, setProductTypeFilter] = useState('all');
+  const [kindFilter, setKindFilter] = useState('all');
+  const [tierFilter, setTierFilter] = useState('all');
 
   const {
     organizations,
@@ -360,11 +360,34 @@ export default function AdminOrganizationsPage() {
     }
   };
 
+  // An org's subscriptionTier may be the tier slug or id — normalize through
+  // getTierById so both match the filter options below.
+  const orgTierKey = (org: Organization): string => {
+    const tier = getTierById(org.subscriptionTier);
+    return tier?.slug || tier?.id || org.subscriptionTier;
+  };
+
+  const tierFilterOptions: { value: string; label: string }[] = [];
+  {
+    const seen = new Set<string>();
+    for (const tier of tiers) {
+      const key = tier.slug || tier.id;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      tierFilterOptions.push({ value: key, label: tier.displayName || tier.name || key });
+    }
+    for (const org of organizations) {
+      const key = orgTierKey(org);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      tierFilterOptions.push({ value: key, label: getTierDisplayName(org.subscriptionTier) });
+    }
+  }
+
   const filteredOrgs = organizations.filter((org) => {
-    if (productTypeFilter === 'all') return true;
-    const summary = productTypeSummary[org.id];
-    if (!summary) return false;
-    return summary.productTypes.some(pt => pt.type === productTypeFilter);
+    const kindMatch = kindFilter === 'all' || (kindFilter === 'org' ? !org.partnerType : org.partnerType === kindFilter);
+    const tierMatch = tierFilter === 'all' || orgTierKey(org) === tierFilter;
+    return kindMatch && tierMatch;
   });
   const totalPages = Math.max(1, Math.ceil(filteredOrgs.length / ITEMS_PER_PAGE));
   const pageOrgs = filteredOrgs.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
@@ -390,16 +413,31 @@ export default function AdminOrganizationsPage() {
                 Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1}-{Math.min(currentPage * ITEMS_PER_PAGE, filteredOrgs.length)} of {filteredOrgs.length} organizations
               </p>
             ) : <div />}
-            <select
-              value={productTypeFilter}
-              onChange={(e) => { setProductTypeFilter(e.target.value); setCurrentPage(1); }}
-              className={filterControlClass}
-              aria-label="Product type filter"
-            >
-              {PRODUCT_TYPE_FILTER_OPTIONS.map(opt => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
-            </select>
+            <div className="w-44">
+              <select
+                value={kindFilter}
+                onChange={(e) => { setKindFilter(e.target.value); setCurrentPage(1); }}
+                className={filterControlClass}
+                aria-label="Organization kind filter"
+              >
+                {KIND_FILTER_OPTIONS.map(opt => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+            </div>
+            <div className="w-52">
+              <select
+                value={tierFilter}
+                onChange={(e) => { setTierFilter(e.target.value); setCurrentPage(1); }}
+                className={filterControlClass}
+                aria-label="Tier filter"
+              >
+                <option value="all">All Tiers</option>
+                {tierFilterOptions.map(opt => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+            </div>
           </div>
           <Button variant="filled" style={{ color: 'white' }} size="sm" onClick={() => setShowCreateModal(true)}>+ Create New Organization</Button>
         </div>
@@ -408,7 +446,7 @@ export default function AdminOrganizationsPage() {
           {filteredOrgs.length === 0 ? (
             <div className="py-12 text-center">
               <p className="text-neutral-500">
-                {productTypeFilter === 'all' ? 'No organizations yet — create the first one.' : 'No organizations match this product-type filter.'}
+                {kindFilter === 'all' && tierFilter === 'all' ? 'No organizations yet — create the first one.' : 'No organizations match the selected filters.'}
               </p>
             </div>
           ) : (
