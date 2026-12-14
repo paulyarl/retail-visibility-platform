@@ -2916,50 +2916,83 @@ export class MarketingCampaignService extends BaseService {
       }
     }
 
-    // 3. Seed back-fill — when a linked seed exists (primary-preferred,
-    //    sibling fallback), mirror the verified facts into its NAP ledger +
-    //    provenance so the seed report reflects the same owner confirmation
-    //    the campaign record just got. Connected-contact gate (§20.4):
+    // 3. Seed fan-out — the Verify record is the single write boundary for
+    //    human-verified data, so a connected save delivers every captured
+    //    fact to the seed's writable paths: the NAP ledger + provenance +
+    //    listing columns (applyVerificationBackfill), verified hours →
+    //    business_hours_list, social/directory profile URLs → same_as, and
+    //    the owner contact → dps.owner_* + contact/outreach status
+    //    (applyVerificationEnrichment — the same shared helpers the seed
+    //    cockpit's own Verify record uses). Connected-contact gate (§20.4):
     //    'unreachable' / 'wrong_business' can produce no verified facts.
-    //    Confirmed vs corrected is measured against the seed's current
-    //    provenance — same split as the anchor path.
-    if (!['unreachable', 'wrong_business'].includes(input.outcome)) {
-      try {
-        const { default: DirectorySeedCampaignLinkService } = await import('./DirectorySeedCampaignLinkService.js');
-        const seedId = await DirectorySeedCampaignLinkService.resolveSeedIdForCampaign(campaignId);
-        if (seedId) {
-          const verified: Array<[string, string]> = (
-            [
-              [input.verifiedName, 'business_name'],
-              [napPatch.addressLine1, 'address'],
-              [verifiedCity, 'city'],
-              [verifiedState, 'state'],
-              [verifiedZip, 'zip_code'],
-              [input.verifiedPhone, 'phone'],
-              [input.verifiedWebsite, 'website'],
-              [input.verifiedEmail, 'email'],
-              [input.verifiedCategory, 'primary_category'],
-            ] as Array<[string | undefined, string]>
-          )
-            .filter(([v]) => v?.trim())
-            .map(([v, k]) => [v!.trim(), k]);
+    const connected = !['unreachable', 'wrong_business'].includes(input.outcome);
 
-          if (verified.length > 0) {
-            // Shared with the seed cockpit's own Verify record flow — the
-            // back-fill implementation lives on DirectoryPresenceSeedService.
-            // Dynamic import: the seed service's graph reaches back toward
-            // campaign reads, so a static import risks a cycle.
-            const { default: directoryPresenceSeedService } = await import(
-              './DirectoryPresenceSeedService.js'
-            );
-            await directoryPresenceSeedService.applyVerificationBackfill(seedId, verified, {
-              sourceName: 'campaign_verification',
-              note: `Campaign verification — outcome: ${input.outcome}${
-                input.reason ? `; reason: ${input.reason}` : ''
-              }`,
-              userId: ctx?.userId ?? 'system',
-            });
-          }
+    // The campaign's working seed — resolved once and reused by the verified
+    // fan-out, the touch ledger write, and the queue snapshot merge.
+    let resolvedSeedId: string | null = null;
+    try {
+      const { default: DirectorySeedCampaignLinkService } = await import('./DirectorySeedCampaignLinkService.js');
+      resolvedSeedId = await DirectorySeedCampaignLinkService.resolveSeedIdForCampaign(campaignId);
+    } catch (error) {
+      logger.warn('resolveCampaignVerification: seed resolution failed (non-fatal)', ctx, {
+        campaignId,
+        error: (error as Error).message,
+      });
+    }
+
+    if (connected && resolvedSeedId) {
+      try {
+        // Dynamic import: the seed service's graph reaches back toward
+        // campaign reads, so a static import risks a cycle.
+        const { default: directoryPresenceSeedService } = await import(
+          './DirectoryPresenceSeedService.js'
+        );
+        const { sameAsMerged } = await directoryPresenceSeedService.applyVerificationEnrichment(
+          resolvedSeedId,
+          {
+            outcome: input.outcome,
+            verifiedHours: input.verifiedHours,
+            profileUrls: [
+              ...(input.verifiedSocialProfiles ?? []).map((p) => p.url?.trim()),
+              ...(input.verifiedDirectoryProfiles ?? []).map((p) => p.url?.trim()),
+            ].filter((u): u is string => !!u),
+            ownerName,
+            ownerPhone,
+            ownerEmail,
+            channel: 'call',
+            sourceName: 'campaign_verification',
+          },
+          { actorId: ctx?.userId ?? 'system', actorType: 'user' },
+        );
+
+        // Confirmed vs corrected is measured against the seed's current
+        // provenance — same split as the anchor path. `address` carries the
+        // combined street (line1 + line2), same as the seed-mode save.
+        const verified: Array<[string, string]> = (
+          [
+            [input.verifiedName, 'business_name'],
+            [[napPatch.addressLine1, napPatch.addressLine2].filter(Boolean).join(', ') || undefined, 'address'],
+            [verifiedCity, 'city'],
+            [verifiedState, 'state'],
+            [verifiedZip, 'zip_code'],
+            [input.verifiedPhone, 'phone'],
+            [input.verifiedWebsite, 'website'],
+            [input.verifiedEmail, 'email'],
+            [input.verifiedCategory, 'primary_category'],
+            [sameAsMerged ?? undefined, 'same_as'],
+          ] as Array<[string | undefined, string]>
+        )
+          .filter(([v]) => v?.trim())
+          .map(([v, k]) => [v!.trim(), k]);
+
+        if (verified.length > 0) {
+          await directoryPresenceSeedService.applyVerificationBackfill(resolvedSeedId, verified, {
+            sourceName: 'campaign_verification',
+            note: `Campaign verification — outcome: ${input.outcome}${
+              input.reason ? `; reason: ${input.reason}` : ''
+            }`,
+            userId: ctx?.userId ?? 'system',
+          });
         }
       } catch (error) {
         logger.warn('resolveCampaignVerification: seed back-fill failed (non-fatal)', ctx, {
@@ -2969,19 +3002,130 @@ export class MarketingCampaignService extends BaseService {
       }
     }
 
-    // 4. Queue contacted signal — the verification call IS outreach. Stamp
-    //    the linked queue entry's snapshot so the prospect-queue contacted
-    //    decoration (communications panel grouping) reflects it as
-    //    contact_source 'verify'. Same live-contact gate as the seed
-    //    back-fill: unreachable / wrong_business produced no contact.
-    if (!['unreachable', 'wrong_business'].includes(input.outcome)) {
+    // 3b. The verification call is a seed touch for every outcome — the
+    //     seed's cadence ledger + cascade summary see the attempt exactly as
+    //     if it had been recorded from the seed cockpit (which logs the same
+    //     connected / no_answer / bad_number mapping).
+    if (resolvedSeedId) {
       try {
+        const { default: seedService } = await import('./DirectoryPresenceSeedService.js');
+        await seedService.addOutreachTouch(
+          resolvedSeedId,
+          {
+            channel: 'call',
+            outcome:
+              input.outcome === 'unreachable'
+                ? 'no_answer'
+                : input.outcome === 'wrong_business'
+                  ? 'bad_number'
+                  : 'connected',
+            notes: `Campaign verification — outcome: ${input.outcome}${
+              input.reason ? `; reason: ${input.reason}` : ''
+            }${input.callNotes ? `; ${input.callNotes}` : ''}`,
+            metadata: {
+              trigger_source: 'campaign_verification',
+              verification_results: [
+                {
+                  kind: 'record_verification',
+                  outcome: input.outcome,
+                  owner_receptivity: input.ownerReceptivity ?? null,
+                },
+              ],
+            },
+          },
+          { actorId: ctx?.userId ?? 'system', actorType: 'user' },
+        );
+      } catch (error) {
+        logger.warn('resolveCampaignVerification: seed touch failed (non-fatal)', ctx, {
+          campaignId,
+          error: (error as Error).message,
+        });
+      }
+    }
+
+    // 4. Queue fan-out — the verification call IS outreach: stamp the linked
+    //    queue rows' snapshot (the contacted decoration reads
+    //    campaign_verified_at) AND merge the verified facts into
+    //    verified_nap + the flat snapshot keys the derive/announce paths
+    //    read — the campaign-scoped counterpart of the queue's own
+    //    resolveVerification snapshot write. Covers rows bound to this
+    //    campaign (processed_campaign_id) and rows bound to the seed.
+    if (connected) {
+      try {
+        const verifiedSocial = (input.verifiedSocialProfiles ?? [])
+          .filter((p) => p?.platform?.trim() && p?.url?.trim())
+          .map((p) => ({ platform: p.platform.trim(), url: p.url.trim() }));
+        const verifiedDirectory = (input.verifiedDirectoryProfiles ?? [])
+          .filter((p) => p?.platform?.trim() && p?.url?.trim())
+          .map((p) => ({ claim_status: 'unknown', ...p, platform: p.platform.trim(), url: p.url.trim() }));
+        const verifiedHours =
+          input.verifiedHours && typeof input.verifiedHours === 'object' && Object.keys(input.verifiedHours).length > 0
+            ? input.verifiedHours
+            : null;
+
+        const verifiedNap: Record<string, any> = {};
+        if (input.verifiedName?.trim()) verifiedNap.name = input.verifiedName.trim();
+        if (input.verifiedPhone?.trim()) verifiedNap.phone = input.verifiedPhone.trim();
+        if (napPatch.addressLine1) verifiedNap.address = napPatch.addressLine1;
+        if (napPatch.addressLine2) verifiedNap.address2 = napPatch.addressLine2;
+        if (verifiedCity) verifiedNap.city = verifiedCity;
+        if (verifiedState) verifiedNap.state = verifiedState;
+        if (verifiedZip) verifiedNap.zip = verifiedZip;
+        if (input.verifiedWebsite?.trim()) verifiedNap.website = input.verifiedWebsite.trim();
+        if (input.verifiedEmail?.trim()) verifiedNap.email = input.verifiedEmail.trim();
+        if (input.verifiedCategory?.trim()) verifiedNap.category = input.verifiedCategory.trim();
+        if (ownerName) verifiedNap.owner_name = ownerName;
+        if (ownerPhone) verifiedNap.owner_phone = ownerPhone;
+        if (ownerEmail) verifiedNap.owner_email = ownerEmail;
+        if (verifiedHours) verifiedNap.hours = verifiedHours;
+
+        // Flat enrichment — the snapshot keys the campaign derive paths and
+        // the announce draft read. `website` is only flattened via SQL when
+        // the stored snapshot doesn't keep it as an object ({ status, url }
+        // on scan snapshots) — same rule as the queue-mode merge.
+        const flatEnrichment: Record<string, any> = {};
+        if (verifiedNap.phone) flatEnrichment.phone = verifiedNap.phone;
+        if (verifiedNap.email) flatEnrichment.email = verifiedNap.email;
+        if (verifiedNap.address) flatEnrichment.address = verifiedNap.address;
+        if (verifiedNap.city) flatEnrichment.address_city = verifiedNap.city;
+        if (verifiedNap.state) flatEnrichment.address_state = verifiedNap.state;
+        if (verifiedNap.zip) flatEnrichment.address_zip = verifiedNap.zip;
+        if (verifiedNap.owner_name) flatEnrichment.owner_name = verifiedNap.owner_name;
+        if (verifiedNap.owner_phone) flatEnrichment.owner_phone = verifiedNap.owner_phone;
+        if (verifiedNap.owner_email) flatEnrichment.owner_email = verifiedNap.owner_email;
+        if (verifiedHours) flatEnrichment.hours = verifiedHours;
+        if (verifiedSocial.length > 0) flatEnrichment.social_profiles = verifiedSocial;
+        if (verifiedDirectory.length > 0) flatEnrichment.directory_profiles = verifiedDirectory;
+
         await this.prisma.$executeRaw`
           UPDATE mkt_prospect_queue
-          SET business_snapshot = COALESCE(business_snapshot, '{}'::jsonb)
-                || jsonb_build_object('campaign_verified_at', ${new Date().toISOString()}::text),
+          SET business_name = COALESCE(${verifiedNap.name ?? null}::text, business_name),
+              city = COALESCE(${verifiedNap.city ?? null}::text, city),
+              state = COALESCE(${verifiedNap.state ?? null}::text, state),
+              category = COALESCE(${verifiedNap.category ?? null}::text, category),
+              business_snapshot =
+                COALESCE(business_snapshot, '{}'::jsonb)
+                || ${JSON.stringify(flatEnrichment)}::jsonb
+                || jsonb_build_object(
+                     'campaign_verified_at', ${new Date().toISOString()}::text,
+                     'verified_nap',
+                     COALESCE(business_snapshot->'verified_nap', '{}'::jsonb)
+                       || ${JSON.stringify(verifiedNap)}::jsonb)
+                || (CASE WHEN ${verifiedNap.website ?? null}::text IS NOT NULL
+                          AND jsonb_typeof(COALESCE(business_snapshot, '{}'::jsonb)->'website')
+                              IS DISTINCT FROM 'object'
+                         THEN jsonb_build_object('website', ${verifiedNap.website ?? ''}::text)
+                         ELSE '{}'::jsonb END)
+                || (CASE WHEN ${verifiedNap.address ?? null}::text IS NOT NULL
+                           OR ${verifiedNap.city ?? null}::text IS NOT NULL
+                           OR ${verifiedNap.state ?? null}::text IS NOT NULL
+                         THEN jsonb_build_object('location', concat_ws(', ',
+                           ${verifiedNap.address ?? null}::text,
+                           COALESCE(${verifiedNap.city ?? null}::text, business_snapshot->>'address_city'),
+                           COALESCE(${verifiedNap.state ?? null}::text, business_snapshot->>'address_state')))
+                         ELSE '{}'::jsonb END),
               updated_at = now()
-          WHERE processed_campaign_id = ${campaignId}
+          WHERE (processed_campaign_id = ${campaignId} OR seed_id = ${resolvedSeedId})
             AND status IS DISTINCT FROM 'dismissed'`;
       } catch (error) {
         logger.warn('resolveCampaignVerification: queue contacted stamp failed (non-fatal)', ctx, {

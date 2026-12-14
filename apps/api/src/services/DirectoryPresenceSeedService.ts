@@ -2540,13 +2540,16 @@ class DirectoryPresenceSeedService {
       SET nap_verified_at = COALESCE(nap_verified_at, now()), updated_at = now()
       WHERE id = ${seedId}`;
 
-    // Provenance + listing write-back requires a tenant_id (the provenance ID
-    // generator is tenant-scoped, and the anchor path skips the same write
-    // when the seed has no tenant).
-    if (tenantId) {
-      const { generateDirectoryFieldProvenanceId } = await import('../lib/id-generator');
-      for (const [v, k] of verified) {
-        const evidenceState = current.get(k) === v ? 'owner_confirmed' : 'owner_corrected';
+    // Provenance requires a tenant_id (the ID generator is tenant-scoped, and
+    // the anchor path skips the same write when the seed has no tenant). The
+    // listing write-back needs only the listing — a tenantless seed's listing
+    // is the resolved record, so verified facts still land on it.
+    const generateProvenanceId = tenantId
+      ? (await import('../lib/id-generator')).generateDirectoryFieldProvenanceId
+      : null;
+    for (const [v, k] of verified) {
+      const evidenceState = current.get(k) === v ? 'owner_confirmed' : 'owner_corrected';
+      if (tenantId && generateProvenanceId) {
         await prisma.$executeRaw`
           INSERT INTO directory_field_provenance (
             id, seed_id, tenant_id, field_key, value,
@@ -2554,7 +2557,7 @@ class DirectoryPresenceSeedService {
             override_by, override_at, evidence_state, notes,
             created_at, updated_at
           ) VALUES (
-            ${generateDirectoryFieldProvenanceId(tenantId)},
+            ${generateProvenanceId(tenantId)},
             ${seedId}, ${tenantId}, ${k}, ${v},
             ${sourceName}, CURRENT_DATE, 'high', TRUE,
             ${userId}, now(), ${evidenceState}, ${note},
@@ -2571,28 +2574,28 @@ class DirectoryPresenceSeedService {
             evidence_state = EXCLUDED.evidence_state,
             notes = EXCLUDED.notes,
             updated_at = now()`;
+      }
 
-        // Keep the public listing in step for corrected core fields —
-        // same write-back the anchor path performs (§11.6).
-        if (evidenceState === 'owner_corrected' && listingId) {
-          const col =
-            k === 'business_name' ? 'business_name'
-            : k === 'address' ? 'address'
-            : k === 'city' ? 'city'
-            : k === 'state' ? 'state'
-            : k === 'zip_code' ? 'zip_code'
-            : k === 'phone' ? 'phone'
-            : k === 'website' ? 'website'
-            : k === 'email' ? 'email'
-            : k === 'primary_category' ? 'primary_category'
-            : null;
-          if (col) {
-            await prisma.$executeRawUnsafe(
-              `UPDATE directory_listings_list SET ${col} = $1, updated_at = now() WHERE id = $2`,
-              v,
-              listingId,
-            );
-          }
+      // Keep the public listing in step for corrected core fields —
+      // same write-back the anchor path performs (§11.6).
+      if (evidenceState === 'owner_corrected' && listingId) {
+        const col =
+          k === 'business_name' ? 'business_name'
+          : k === 'address' ? 'address'
+          : k === 'city' ? 'city'
+          : k === 'state' ? 'state'
+          : k === 'zip_code' ? 'zip_code'
+          : k === 'phone' ? 'phone'
+          : k === 'website' ? 'website'
+          : k === 'email' ? 'email'
+          : k === 'primary_category' ? 'primary_category'
+          : null;
+        if (col) {
+          await prisma.$executeRawUnsafe(
+            `UPDATE directory_listings_list SET ${col} = $1, updated_at = now() WHERE id = $2`,
+            v,
+            listingId,
+          );
         }
       }
     }
@@ -2667,6 +2670,132 @@ class DirectoryPresenceSeedService {
   }
 
   /**
+   * Verification enrichment fan-out — the non-NAP halves of a Verify record
+   * save that land on the seed's own writable paths. Shared by both callers
+   * of the verify flow so a verification writes the same facts regardless of
+   * which surface the operator used:
+   *
+   *   - `DirectoryPresenceSeedService.resolveVerification` (seed cockpit)
+   *   - `MarketingCampaignService.resolveCampaignVerification` (campaign)
+   *
+   * Writes: verified hours → updateFields (listing business_hours +
+   * business_hours_list + legacy profile sync, plus its own report refresh +
+   * fidelity recompute); social/directory profile URLs →
+   * directory_listings_list.same_as merge (never a replace — audit-seeded
+   * URLs the modal didn't surface stay); owner contact → dps.owner_* with
+   * the same contact_status upgrade rule as
+   * hydrateOwnerPhoneFromGroundTruth, plus the verified_by_call /
+   * verified_by_email outreach milestone for connected call/email channels.
+   *
+   * Caller gates on a connected outcome — 'unreachable' / 'wrong_business'
+   * produce no verified facts. Returns the merged same_as list so the caller
+   * can carry it into the provenance pairs passed to
+   * applyVerificationBackfill.
+   */
+  async applyVerificationEnrichment(
+    seedId: string,
+    input: {
+      outcome: string;
+      verifiedHours?: Record<string, any> | null;
+      profileUrls?: string[];
+      ownerName?: string | null;
+      ownerPhone?: string | null;
+      ownerEmail?: string | null;
+      channel?: 'call' | 'email' | 'sms' | 'visit' | 'other';
+      sourceName: string;
+    },
+    ctx?: SeedAuditCtx,
+  ): Promise<{ sameAsMerged: string | null }> {
+    const seedRows = await prisma.$queryRaw<any[]>`
+      SELECT dps.listing_id, dps.contact_status, dl.same_as
+      FROM directory_presence_seeds dps
+      LEFT JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      WHERE dps.id = ${seedId} LIMIT 1
+    `;
+    if (!seedRows[0]) throw new Error('seed_not_found');
+    const listingId: string | null = seedRows[0].listing_id ?? null;
+    const existingSameAs: string[] = Array.isArray(seedRows[0].same_as) ? seedRows[0].same_as : [];
+    const channel = input.channel ?? 'call';
+
+    // Hours — updateFields owns the listing write + business_hours_list
+    // upsert + legacy profile sync, plus its own report refresh and
+    // fidelity recompute (hours are verdict inputs too).
+    if (input.verifiedHours && Object.keys(input.verifiedHours).length > 0 && listingId) {
+      await this.updateFields(
+        seedId,
+        { businessHours: input.verifiedHours },
+        [
+          {
+            fieldKey: 'hours',
+            value: `Owner-verified (${input.outcome})`,
+            sourceName: input.sourceName,
+            confidence: 'high',
+            showOnPublic: true,
+          },
+        ],
+        ctx,
+      );
+    }
+
+    // Social + directory profiles — the "other contact channels" the seed
+    // carries as directory_listings_list.same_as (text[]). Merge, never
+    // replace: audit-seeded URLs the modal didn't surface stay.
+    const profileUrls = (input.profileUrls ?? []).filter((u): u is string => !!u);
+    let sameAsMerged: string | null = null;
+    if (profileUrls.length > 0 && listingId) {
+      const merged = [...existingSameAs];
+      for (const url of profileUrls) if (!merged.includes(url)) merged.push(url);
+      if (merged.length !== existingSameAs.length) {
+        await prisma.$executeRaw`
+          UPDATE directory_listings_list
+          SET same_as = ${merged}::text[], updated_at = now()
+          WHERE id = ${listingId}`;
+        sameAsMerged = merged.join(', ');
+      }
+    }
+
+    // Owner contact — the claim-invite binding (inviteSeed reads owner_email
+    // / owner_phone) and the announce channel picker. Verified-on-call wins
+    // over whatever the seed was ingested with; a first landed channel
+    // upgrades contact_status exactly like hydrateOwnerPhoneFromGroundTruth.
+    const ownerName = input.ownerName?.trim() || null;
+    const ownerPhone = input.ownerPhone?.trim() || null;
+    const ownerEmail = input.ownerEmail?.trim() || null;
+    const sets: string[] = ['updated_at = now()'];
+    const params: any[] = [];
+    if (ownerName) {
+      sets.push(`owner_name = $${params.length + 1}`);
+      params.push(ownerName);
+    }
+    if (ownerPhone) {
+      sets.push(`owner_phone = $${params.length + 1}`);
+      params.push(ownerPhone);
+    }
+    if (ownerEmail) {
+      sets.push(`owner_email = $${params.length + 1}`);
+      params.push(ownerEmail);
+    }
+    if ((ownerPhone || ownerEmail) && seedRows[0].contact_status === 'contact_unverified') {
+      sets.push(`contact_status = 'contactable', contact_status_derived_at = now()`);
+    }
+    // A connected verification IS the verified_by_call / verified_by_email
+    // outreach milestone (walk-in / sms / other channels have no verified_*
+    // status, so they leave outreach_status alone).
+    if (channel === 'call' || channel === 'email') {
+      sets.push(`outreach_status = '${channel === 'call' ? 'verified_by_call' : 'verified_by_email'}'`);
+    }
+    if (sets.length > 1) {
+      params.push(seedId);
+      await prisma.$executeRawUnsafe(
+        `UPDATE directory_presence_seeds SET ${sets.join(', ')} WHERE id = $${params.length}`,
+        ...params,
+      );
+    }
+
+    return { sameAsMerged };
+  }
+
+  /**
    * Resolve a record verification against an EXISTING seed — the seed-scoped
    * counterpart of `MarketingCampaignService.resolveCampaignVerification`,
    * called by the cockpit's Verify record modal (same shared modal, mode
@@ -2721,15 +2850,10 @@ class DirectoryPresenceSeedService {
     ctx?: SeedAuditCtx,
   ): Promise<void> {
     const seedRows = await prisma.$queryRaw<any[]>`
-      SELECT dps.tenant_id, dps.listing_id, dps.contact_status, dl.same_as
-      FROM directory_presence_seeds dps
-      LEFT JOIN directory_listings_list dl ON dl.id = dps.listing_id
-      WHERE dps.id = ${seedId} LIMIT 1
+      SELECT tenant_id FROM directory_presence_seeds WHERE id = ${seedId} LIMIT 1
     `;
     if (!seedRows[0]) throw new Error('seed_not_found');
     const tenantId: string | null = seedRows[0].tenant_id ?? null;
-    const listingId: string | null = seedRows[0].listing_id ?? null;
-    const existingSameAs: string[] = Array.isArray(seedRows[0].same_as) ? seedRows[0].same_as : [];
 
     const channel = input.channel ?? 'call';
     const connected = !['unreachable', 'wrong_business'].includes(input.outcome);
@@ -2755,45 +2879,25 @@ class DirectoryPresenceSeedService {
       const verifiedState = input.verifiedState?.trim() || parsed?.state?.trim() || undefined;
       const verifiedZip = input.verifiedZip?.trim() || parsed?.postal_code?.trim() || undefined;
 
-      // Hours — updateFields owns the listing write + business_hours_list
-      // upsert + legacy profile sync, plus its own report refresh and
-      // fidelity recompute (hours are verdict inputs too).
-      if (input.verifiedHours && listingId) {
-        await this.updateFields(
-          seedId,
-          { businessHours: input.verifiedHours },
-          [
-            {
-              fieldKey: 'hours',
-              value: `Owner-verified (${input.outcome})`,
-              sourceName,
-              confidence: 'high',
-              showOnPublic: true,
-            },
-          ],
-          ctx,
-        );
-      }
-
-      // Social + directory profiles — the "other contact channels" the seed
-      // carries as directory_listings_list.same_as (text[]). Merge, never
-      // replace: audit-seeded URLs the modal didn't surface stay.
-      const profileUrls = [
-        ...(input.verifiedSocialProfiles ?? []).map((p) => p.url?.trim()),
-        ...(input.verifiedDirectoryProfiles ?? []).map((p) => p.url?.trim()),
-      ].filter((u): u is string => !!u);
-      let sameAsMerged: string | undefined;
-      if (profileUrls.length > 0 && listingId) {
-        const merged = [...existingSameAs];
-        for (const url of profileUrls) if (!merged.includes(url)) merged.push(url);
-        if (merged.length !== existingSameAs.length) {
-          await prisma.$executeRaw`
-            UPDATE directory_listings_list
-            SET same_as = ${merged}::text[], updated_at = now()
-            WHERE id = ${listingId}`;
-          sameAsMerged = merged.join(', ');
-        }
-      }
+      // Hours, same_as merge, and owner contact — the non-NAP fan-out shared
+      // with the campaign-scoped verify path.
+      const { sameAsMerged } = await this.applyVerificationEnrichment(
+        seedId,
+        {
+          outcome: input.outcome,
+          verifiedHours: input.verifiedHours,
+          profileUrls: [
+            ...(input.verifiedSocialProfiles ?? []).map((p) => p.url?.trim()),
+            ...(input.verifiedDirectoryProfiles ?? []).map((p) => p.url?.trim()),
+          ].filter((u): u is string => !!u),
+          ownerName: input.verifiedOwnerName,
+          ownerPhone: input.verifiedOwnerPhone,
+          ownerEmail: input.verifiedOwnerEmail,
+          channel,
+          sourceName,
+        },
+        ctx,
+      );
 
       const verified: Array<[string, string]> = (
         [
@@ -2806,51 +2910,13 @@ class DirectoryPresenceSeedService {
           [input.verifiedWebsite, 'website'],
           [input.verifiedEmail, 'email'],
           [input.verifiedCategory, 'primary_category'],
-          [sameAsMerged, 'same_as'],
+          [sameAsMerged ?? undefined, 'same_as'],
         ] as Array<[string | undefined, string]>
       )
         .filter(([v]) => v?.trim())
         .map(([v, k]) => [v!.trim(), k]);
 
       await this.applyVerificationBackfill(seedId, verified, { sourceName, note, userId });
-
-      // Owner contact — the claim-invite binding (inviteSeed reads owner_email
-      // / owner_phone) and the announce channel picker. Verified-on-call wins
-      // over whatever the seed was ingested with; a first landed channel
-      // upgrades contact_status exactly like hydrateOwnerPhoneFromGroundTruth.
-      const ownerName = input.verifiedOwnerName?.trim() || null;
-      const ownerPhone = input.verifiedOwnerPhone?.trim() || null;
-      const ownerEmail = input.verifiedOwnerEmail?.trim() || null;
-      const sets: string[] = ['updated_at = now()'];
-      const params: any[] = [];
-      if (ownerName) {
-        sets.push(`owner_name = $${params.length + 1}`);
-        params.push(ownerName);
-      }
-      if (ownerPhone) {
-        sets.push(`owner_phone = $${params.length + 1}`);
-        params.push(ownerPhone);
-      }
-      if (ownerEmail) {
-        sets.push(`owner_email = $${params.length + 1}`);
-        params.push(ownerEmail);
-      }
-      if ((ownerPhone || ownerEmail) && seedRows[0].contact_status === 'contact_unverified') {
-        sets.push(`contact_status = 'contactable', contact_status_derived_at = now()`);
-      }
-      // A connected verification IS the verified_by_call / verified_by_email
-      // outreach milestone (walk-in / sms / other channels have no verified_*
-      // status, so they leave outreach_status alone).
-      if (channel === 'call' || channel === 'email') {
-        sets.push(`outreach_status = '${channel === 'call' ? 'verified_by_call' : 'verified_by_email'}'`);
-      }
-      if (sets.length > 1) {
-        params.push(seedId);
-        await prisma.$executeRawUnsafe(
-          `UPDATE directory_presence_seeds SET ${sets.join(', ')} WHERE id = $${params.length}`,
-          ...params,
-        );
-      }
     }
 
     // The verification contact itself is a touch — logged on every outcome so
