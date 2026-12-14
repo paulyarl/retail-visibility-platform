@@ -551,30 +551,32 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
     });
   };
 
-  // Smart-paste handler for Address Line 1: if the pasted/typed value looks
-  // like a full address (e.g. "123 Main St, Suite 200, Austin, TX 78701"),
-  // parse it into all address components at once — mirroring the onboarding
-  // wizard behavior. The market City/State dropdowns double as the NAP
-  // city/state for business-scope campaigns, so the paste fills them too
-  // (the physical address_* columns mirror alongside). Otherwise, treat it
-  // as a normal single-field update.
-  const handleAddressLine1Change = (value: string) => {
-    if (addressParser.canParse(value)) {
-      const parsed = addressParser.parse(value);
-      setForm((prev) => ({
-        ...prev,
-        address_line1: parsed.address_line1 ?? value,
-        address_line2: parsed.address_line2 ?? prev.address_line2,
-        city: parsed.city ?? prev.city,
-        state: parsed.state ?? prev.state,
-        address_city: parsed.city ?? prev.address_city,
-        address_state: parsed.state ?? prev.address_state,
-        address_zip: parsed.postal_code ?? prev.address_zip,
-        address_country: parsed.country_code ?? prev.address_country,
-      }));
-    } else {
-      handleChange('address_line1', value);
-    }
+  // Smart-paste handler for Address Line 1: a pasted full address
+  // (e.g. "123 Main St, Suite 200, Austin, TX 78701") splits into all
+  // address components at once — same behavior as the seed edit page.
+  // The market City/State dropdowns double as the NAP city/state for
+  // business-scope campaigns, so the paste fills them too (the physical
+  // address_* columns mirror alongside).
+  // The parser exists to split a PASTED full address into the fields —
+  // running it on every keystroke mangles partial input (a comma typed
+  // mid-edit, e.g. "711 E Thompson Rd," before ", Suite B", parses wrong
+  // and scatters the pieces). Paste-only split keeps typing plain.
+  const handleAddressLine1Paste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData?.getData('text') ?? '';
+    if (!pasted || !addressParser.canParse(pasted)) return;
+    e.preventDefault();
+    const parsed = addressParser.parse(pasted);
+    setForm((prev) => ({
+      ...prev,
+      address_line1: parsed.address_line1 ?? pasted,
+      address_line2: parsed.address_line2 ?? prev.address_line2,
+      city: parsed.city ?? prev.city,
+      state: parsed.state ?? prev.state,
+      address_city: parsed.city ?? prev.address_city,
+      address_state: parsed.state ?? prev.address_state,
+      address_zip: parsed.postal_code ?? prev.address_zip,
+      address_country: parsed.country_code ?? prev.address_country,
+    }));
   };
 
   const handleCreateServiceCategory = async (value: string, label: string) => {
@@ -1127,12 +1129,14 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
                 it reads as one unit. Address Line 1 is the smart-paste
                 target; City/State reuse the market dropdowns (the business's
                 location IS the campaign market) and mirror onto
-                address_city/address_state — see handleAddressLine1Change /
+                address_city/address_state — see handleAddressLine1Paste /
                 handleCityChange / the state onChange in geoCityStateFields. */}
             {form.scope === 'business' && (
             <>
             <FormField label="Address Line 1" className="sm:col-span-2">
-              <input type="text" value={form.address_line1} onChange={(e) => handleAddressLine1Change(e.target.value)}
+              <input type="text" value={form.address_line1}
+                onChange={(e) => handleChange('address_line1', e.target.value)}
+                onPaste={handleAddressLine1Paste}
                 placeholder="123 Main St  —  paste a full address to auto-split into city/state/zip"
                 className={inputClass} />
             </FormField>
