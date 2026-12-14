@@ -15,7 +15,7 @@ router.get('/transfers', async (req: Request, res: Response) => {
   console.log('🔥 [DEBUG] Tenant transfers route called!');
   res.json({
     success: true,
-    message: 'Tenant inventory transfers working!',
+    message: 'Store inventory transfers working!',
     data: []
   });
 });

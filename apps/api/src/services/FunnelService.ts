@@ -99,7 +99,7 @@ class FunnelService extends BaseService {
   private async assertBuilderEnabled(tenantId: string) {
     const caps = await resolveEffectiveCapabilities(tenantId);
     if (!caps?.effective.funnel.builder_enabled) {
-      throw new Error('Funnel builder is not enabled for this tenant');
+      throw new Error('Funnel builder is not enabled for this store');
     }
   }
 

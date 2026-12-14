@@ -232,7 +232,7 @@ router.post('/:tenantId/users', authenticateToken, requireTenantAdmin, async (re
     if (existing) {
       return res.status(400).json({
         error: 'user_already_in_tenant',
-        message: 'This user is already a member of this tenant',
+        message: 'This user is already a member of this store',
       });
     }
 
@@ -415,7 +415,7 @@ router.put('/:tenantId/users/:userId', authenticateToken, requireTenantAdmin, as
     if (error.code === 'P2025') {
       return res.status(404).json({
         error: 'user_not_in_tenant',
-        message: 'This user is not a member of this tenant',
+        message: 'This user is not a member of this store',
       });
     }
 
@@ -543,7 +543,7 @@ router.patch('/:tenantId/users/:userId', authenticateToken, requireTenantAdmin, 
     if (error.code === 'P2025') {
       return res.status(404).json({
         error: 'user_not_in_tenant',
-        message: 'This user is not a member of this tenant',
+        message: 'This user is not a member of this store',
       });
     }
 
@@ -563,7 +563,7 @@ router.delete('/:tenantId/users/:userId', authenticateToken, requireTenantAdmin,
     if (req.user?.userId === userId) {
       return res.status(400).json({
         error: 'cannot_remove_self',
-        message: 'You cannot remove yourself from the tenant',
+        message: 'You cannot remove yourself from the store',
       });
     }
 
@@ -606,7 +606,7 @@ router.delete('/:tenantId/users/:userId', authenticateToken, requireTenantAdmin,
     if (error.code === 'P2025') {
       return res.status(404).json({
         error: 'user_not_in_tenant',
-        message: 'This user is not a member of this tenant',
+        message: 'This user is not a member of this store',
       });
     }
 

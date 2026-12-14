@@ -571,7 +571,7 @@ router.get('/tenant/:tenantId/shops', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'internal_error',
-      message: 'Failed to fetch tenant shops'
+      message: 'Failed to fetch store shops'
     });
   }
 });

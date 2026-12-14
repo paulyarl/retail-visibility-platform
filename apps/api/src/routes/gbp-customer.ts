@@ -476,7 +476,7 @@ router.post('/reviews/:id/dispute', requireCustomerAuth, requirePlatformContext,
       select: { id: true },
     });
     if (!campaign) {
-      return res.status(400).json({ success: false, error: 'no_campaign', message: 'No GBP campaign found for this tenant' });
+      return res.status(400).json({ success: false, error: 'no_campaign', message: 'No GBP campaign found for this store' });
     }
 
     // Generate (or reuse) an intake link with intake_kind = 'review_dispute'

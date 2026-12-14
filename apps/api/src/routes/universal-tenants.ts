@@ -32,7 +32,7 @@ router.get('/tenants/:identifier/profile', authenticateToken, checkTenantAccess,
       return res.status(404).json({
         success: false,
         error: 'Tenant not found',
-        message: `No tenant found for identifier: ${identifier}`
+        message: `No store found for identifier: ${identifier}`
       });
     }
     
@@ -43,7 +43,7 @@ router.get('/tenants/:identifier/profile', authenticateToken, checkTenantAccess,
       return res.status(404).json({
         success: false,
         error: 'Tenant profile not found',
-        message: 'Unable to retrieve tenant profile'
+        message: 'Unable to retrieve store profile'
       });
     }
     
@@ -89,7 +89,7 @@ router.get('/tenants/:identifier/complete', authenticateToken, checkTenantAccess
       return res.status(404).json({
         success: false,
         error: 'Tenant not found',
-        message: `No tenant found for identifier: ${identifier}`
+        message: `No store found for identifier: ${identifier}`
       });
     }
     
@@ -100,7 +100,7 @@ router.get('/tenants/:identifier/complete', authenticateToken, checkTenantAccess
       return res.status(404).json({
         success: false,
         error: 'Tenant data not found',
-        message: 'Unable to retrieve complete tenant data'
+        message: 'Unable to retrieve complete store data'
       });
     }
     
@@ -146,7 +146,7 @@ router.get('/tenants/:identifier/stats', authenticateToken, checkTenantAccess, a
       return res.status(404).json({
         success: false,
         error: 'Tenant not found',
-        message: `No tenant found for identifier: ${identifier}`
+        message: `No store found for identifier: ${identifier}`
       });
     }
     
@@ -157,7 +157,7 @@ router.get('/tenants/:identifier/stats', authenticateToken, checkTenantAccess, a
       return res.status(404).json({
         success: false,
         error: 'Tenant stats not found',
-        message: 'Unable to retrieve tenant statistics'
+        message: 'Unable to retrieve store statistics'
       });
     }
     

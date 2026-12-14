@@ -15,6 +15,7 @@ import { useCommerceCapability, usePaymentGatewayCapability } from '@/hooks/tena
 import Link from 'next/link';
 import OAuthConnectButton from '@/components/payment-gateways/OAuthConnectButton';
 import { clientLogger } from '@/lib/client-logger';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 export const dynamic = 'force-dynamic';
 
@@ -225,7 +226,7 @@ export default function PaymentGatewaysPage() {
       if (result.success && result.onboardingUrl) {
         window.location.href = result.onboardingUrl;
       } else {
-        setError(result.error || 'Failed to start Stripe Connect onboarding');
+        setError(merchantErrorMessage(result, 'Failed to start Stripe Connect setup'));
       }
     } catch (err: any) {
       setError(err.message || 'Failed to connect Stripe');
@@ -450,7 +451,7 @@ export default function PaymentGatewaysPage() {
       });
 
       if (!result.success) {
-        throw new Error(result.error || 'Failed to register test token');
+        throw new Error(merchantErrorMessage(result, 'Failed to register test token'));
       }
 
       setTestTokenSuccess(true);

@@ -122,7 +122,7 @@ class TenantSingletonService extends UniversalSingleton {
       });
 
       if (!tenant) {
-        throw new Error(`Tenant not found: ${tenantId}`);
+        throw new Error(`Store not found: ${tenantId}`);
       }
 
       // Fetch business profile for additional information
@@ -229,7 +229,7 @@ class TenantSingletonService extends UniversalSingleton {
       });
 
       if (!tenant) {
-        throw new Error(`Tenant not found: ${tenantId}`);
+        throw new Error(`Store not found: ${tenantId}`);
       }
 
       // Get business name and location for slug generation if needed

@@ -34,7 +34,7 @@ export default function OrgAgencyCard({ agencyTier }: OrgAgencyCardProps) {
             <Badge variant="info" className="text-xs">{tierLabel}</Badge>
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            This organization is enrolled in the agency partner program. Client roster, consent, billing and integrations live in the partner portal.
+            Your agency runs the partner program — client roster, consent, billing and integrations live in the partner portal.
           </p>
         </div>
       </div>

@@ -106,7 +106,7 @@ export class InventoryScopeService {
 
     // Validate tenant access
     if (!tenantId) {
-      throw new Error('Tenant ID is required for scoped queries');
+      throw new Error('Store ID is required for scoped queries');
     }
 
     // Build main query
@@ -158,7 +158,7 @@ export class InventoryScopeService {
   public async getScopedVariants(productId: string, tenantId: string): Promise<ScopedVariantResult> {
     // Validate tenant access
     if (!tenantId) {
-      throw new Error('Tenant ID is required for scoped queries');
+      throw new Error('Store ID is required for scoped queries');
     }
 
     const query = `
@@ -189,7 +189,7 @@ export class InventoryScopeService {
   public async getScopedAnalytics(productId: string, tenantId: string, dateRange?: DateRange): Promise<ScopedAnalytics> {
     // Validate tenant access
     if (!tenantId) {
-      throw new Error('Tenant ID is required for scoped queries');
+      throw new Error('Store ID is required for scoped queries');
     }
 
     const query = `

@@ -177,7 +177,7 @@ router.post('/:slug/market-intel/unlock', requireCustomerAuth, async (req: Reque
       return res.status(402).json({
         success: false,
         error: 'tenant_required',
-        message: 'A business (tenant) account is required to purchase a report.',
+        message: 'A business (store) account is required to purchase a report.',
       });
     }
 
@@ -257,7 +257,7 @@ router.post('/:slug/market-intel/unlock/confirm', requireCustomerAuth, async (re
       return res.status(402).json({
         success: false,
         error: 'tenant_required',
-        message: 'A business (tenant) account is required to purchase a report.',
+        message: 'A business (store) account is required to purchase a report.',
       });
     }
 

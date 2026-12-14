@@ -81,7 +81,7 @@ router.get('/tenant/:tenantId/stats', requireAuth, async (req: Request, res: Res
       return res.status(403).json({
         success: false,
         error: 'access_denied',
-        message: 'You do not have access to this tenant\'s statistics',
+        message: 'You do not have access to this store\'s statistics',
       });
     }
     

@@ -17,6 +17,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import { tenantBillingService } from '@/services/TenantBillingService';
 import { clientLogger } from '@/lib/client-logger';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -192,7 +193,7 @@ export default function TenantInvoicesPage({ params }: { params: Promise<{ tenan
         setSelectedPaymentMethod('');
         await loadInvoices(); // Refresh invoices
       } else {
-        setError(result.error || 'Payment failed');
+        setError(merchantErrorMessage(result, 'Payment failed'));
       }
     } catch (err: any) {
       setError(err.message || 'Payment failed');

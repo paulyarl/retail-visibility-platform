@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { PolicyTemplate, PlaceholderEntry, policyTemplateService } from '@/services/PolicyTemplateService';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 interface TemplatePreviewModalProps {
   template: PolicyTemplate;
@@ -51,7 +52,7 @@ export default function TemplatePreviewModal({
       if (result.success) {
         onApplied(result.policyType || template.policyType);
       } else {
-        setError(result.error || 'Failed to apply template');
+        setError(merchantErrorMessage(result, 'Failed to apply template'));
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to apply template');

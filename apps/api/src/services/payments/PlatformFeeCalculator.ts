@@ -47,7 +47,7 @@ export class PlatformFeeCalculator {
     });
 
     if (!tenant) {
-      throw new Error(`Tenant ${tenantId} not found`);
+      throw new Error(`Store ${tenantId} not found`);
     }
 
     if (tenant.platform_fee_waived) {

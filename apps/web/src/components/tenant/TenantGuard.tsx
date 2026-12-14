@@ -26,10 +26,10 @@ export function TenantGuard({ tenantId, children }: TenantGuardProps) {
   if (!hasAccess) {
     return (
       <AccessDenied
-        pageTitle="Tenant Admin Access Required"
-        pageDescription="Permission required to manage tenant settings"
-        title="Tenant Administrator Access Required"
-        message="This area is restricted to tenant owners and administrators. If you believe you should have access, contact your tenant administrator."
+        pageTitle="Store Admin Access Required"
+        pageDescription="Permission required to manage store settings"
+        title="Store Administrator Access Required"
+        message="This area is restricted to store owners and administrators. If you believe you should have access, contact your store administrator."
         userRole={isPlatformAdmin ? 'Platform Admin' : tenantRole ?? 'User'}
         backLink={{ href: `/t/${tenantId}/dashboard`, label: 'Back to Dashboard' }}
       />

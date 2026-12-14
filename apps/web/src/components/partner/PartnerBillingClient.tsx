@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { usePartnerPortal } from './PartnerPortalShell';
 import { clientLogger } from '@/lib/client-logger';
+import { partnerErrorMessage } from '@/lib/partner-errors';
 
 interface WholesaleLine {
   tenantId: string;
@@ -92,7 +93,7 @@ export default function PartnerBillingClient() {
         const body = await res.json().catch(() => ({}));
         if (cancelled) return;
         if (!res.ok) {
-          setError(body?.error || `Request failed (${res.status})`);
+          setError(partnerErrorMessage(body?.error, res.status));
           return;
         }
         if (agencyBilled) setInvoice(body.invoice);

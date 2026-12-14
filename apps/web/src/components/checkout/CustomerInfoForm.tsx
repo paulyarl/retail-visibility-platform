@@ -16,6 +16,7 @@ import { useCustomerAuth } from '@/contexts/CustomerAuthContext';
 import customerAddressesService, { CustomerAddress } from '@/services/CustomerAddressesService';
 import { LogIn, User, MapPin, Check, LogOut } from 'lucide-react';
 import { clientLogger } from '@/lib/client-logger';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 type CustomerInfoFormData = {
   email: string;
@@ -120,7 +121,7 @@ export function CustomerInfoForm({ initialData, onSubmit }: CustomerInfoFormProp
     try {
       const result = await login(loginEmail, loginPassword);
       if (!result.success) {
-        setLoginError(result.error || 'Login failed');
+        setLoginError(merchantErrorMessage(result, 'Login failed'));
       } else {
         setShowLoginForm(false);
       }
@@ -155,7 +156,7 @@ export function CustomerInfoForm({ initialData, onSubmit }: CustomerInfoFormProp
         registerData.lastName
       );
       if (!result.success) {
-        setRegisterError(result.error || 'Registration failed');
+        setRegisterError(merchantErrorMessage(result, 'Registration failed'));
       } else {
         setShowRegisterForm(false);
       }

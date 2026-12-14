@@ -204,7 +204,7 @@ router.post('/:tenantId/stripe-connect/refresh', requireAuth, checkTenantAccess,
       return res.status(404).json({
         success: false,
         error: 'not_connected',
-        message: 'No Stripe Connect account found for this tenant',
+        message: 'No Stripe Connect account found for this store',
       });
     }
 

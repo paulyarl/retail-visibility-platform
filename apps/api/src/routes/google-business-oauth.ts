@@ -226,7 +226,7 @@ router.get('/google/business/status', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'tenant_not_found',
-        message: 'Tenant not found'
+        message: 'Store not found'
       });
     }
 
@@ -960,7 +960,7 @@ router.post('/google/business/sync', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'tenant_not_found',
-        message: 'Tenant not found'
+        message: 'Store not found'
       });
     }
 
@@ -1724,7 +1724,7 @@ router.post('/google/business/reviews/:reviewName/dispute', async (req, res) => 
       select: { id: true },
     });
     if (!campaign) {
-      return res.status(400).json({ success: false, error: 'no_campaign', message: 'No GBP campaign found for this tenant' });
+      return res.status(400).json({ success: false, error: 'no_campaign', message: 'No GBP campaign found for this store' });
     }
 
     const { DisputeIntakeService } = await import('../services/DisputeIntakeService');

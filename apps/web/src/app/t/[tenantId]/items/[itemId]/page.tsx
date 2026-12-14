@@ -22,6 +22,7 @@ import { ProductVideoPlayer } from '@/components/products/ProductVideoPlayer';
 import { clientLogger } from '@/lib/client-logger';
 import { RichContentRenderer } from '@/components/products/RichContentRenderer';
 import { ContentBlocks, contentBlocksSchema } from '@/components/products/content-blocks';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 function parseContentBlocks(raw: unknown): ContentBlocks | undefined {
   if (!raw) return undefined;
@@ -124,7 +125,7 @@ export default function ItemDetailPage({ params }: ItemDetailPageProps) {
       const result = await itemUpdateService.updateItem(itemId, updatedItem);
       
       if (!result.success) {
-        throw new Error(result.error || 'Failed to update item');
+        throw new Error(merchantErrorMessage(result, 'Failed to update item'));
       }
       
       // Reload data to reflect changes (cache will be fresh after invalidation)

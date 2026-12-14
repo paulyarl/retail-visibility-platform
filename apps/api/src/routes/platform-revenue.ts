@@ -743,7 +743,7 @@ router.get('/tenants/:tenantId/revenue', requireAuth, requireAdmin, async (req: 
     res.status(500).json({
       success: false,
       error: 'tenant_revenue_failed',
-      message: 'Failed to fetch tenant revenue',
+      message: 'Failed to fetch store revenue',
     });
   }
 });

@@ -8,6 +8,7 @@ import { useVariantsSingleton } from '@/lib/singletons/VariantsSingleton';
 import { ProductType } from '../ProductTypeSelector';
 import { DigitalProductData } from '../DigitalProductConfig';
 import SupplierImportService, { type BarcodeEnrichment } from '@/services/SupplierImportService';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 import {
   ItemFormValues,
   ItemFormSetters,
@@ -344,7 +345,7 @@ export function useItemFormState(
             if (variantOperations.length > 0) {
               const result = await variantsActions.bulkVariantOperations(variantOperations, updatedItem.id);
               if (!result.success) {
-                throw new Error(result.error || 'Failed to update variants');
+                throw new Error(merchantErrorMessage(result, 'Failed to update variants'));
               }
             }
           }

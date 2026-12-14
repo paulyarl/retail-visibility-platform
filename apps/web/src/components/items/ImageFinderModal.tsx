@@ -5,6 +5,7 @@ import { Modal, Button, Alert } from '@/components/ui';
 import { Search, Image as ImageIcon, Download, ExternalLink, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { itemsService } from '@/services/ItemsSingletonService';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 interface ImageResult {
   id: string;
@@ -84,7 +85,7 @@ export default function ImageFinderModal({
       });
 
       if (!result.success) {
-        throw new Error(result.error || 'Failed to attach image');
+        throw new Error(merchantErrorMessage(result, 'Failed to attach image'));
       }
 
       onImageAttached();

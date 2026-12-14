@@ -541,7 +541,7 @@ class TenantProfileService extends UniversalSingleton {
   private async calculateTenantProfileStats(tenantId: string): Promise<TenantProfileStats> {
     const profile = await this.getTenantProfile(tenantId);
     if (!profile) {
-      throw new Error('Tenant profile not found');
+      throw new Error('Store profile not found');
     }
 
     const completeness = this.calculateProfileCompleteness(profile);

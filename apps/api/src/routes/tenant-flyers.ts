@@ -237,7 +237,7 @@ router.post('/:tenantId/flyers', authenticateToken, checkTenantAccess, requireIn
 
     const flyer = await flyerState(tenantId);
     if (!flyer?.enabled) {
-      return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Flyer capability is not enabled for this tenant' });
+      return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Flyer capability is not enabled for this store' });
     }
     if (parsed.data.heroImageUrl && !flyer.image) {
       return res.status(403).json({ success: false, error: 'tier_restricted', feature_key: 'flyer_image' });
@@ -249,7 +249,7 @@ router.post('/:tenantId/flyers', authenticateToken, checkTenantAccess, requireIn
 
     const status = (req.body.status as string) === 'published' ? 'published' : 'draft';
     if (status === 'published' && (await liveFlyerCount(tenantId)) >= flyer.max_live) {
-      return res.status(409).json({ success: false, error: 'live_flyer_cap', message: `At most ${flyer.max_live} live flyers per tenant` });
+      return res.status(409).json({ success: false, error: 'live_flyer_cap', message: `At most ${flyer.max_live} live flyers per store` });
     }
 
     const created = await prisma.tenant_flyers.create({
@@ -636,7 +636,7 @@ router.post('/:tenantId/flyers/:flyerId/publish', authenticateToken, checkTenant
     const now = new Date();
     const goesLiveNow = existing.starts_at <= now && existing.ends_at > now;
     if (goesLiveNow && (await liveFlyerCount(tenantId, flyerId)) >= flyer.max_live) {
-      return res.status(409).json({ success: false, error: 'live_flyer_cap', message: `At most ${flyer.max_live} live flyers per tenant` });
+      return res.status(409).json({ success: false, error: 'live_flyer_cap', message: `At most ${flyer.max_live} live flyers per store` });
     }
     if (existing.ends_at <= now) {
       return res.status(400).json({ success: false, error: 'window_elapsed', message: 'Flyer window has already ended — reschedule before publishing' });

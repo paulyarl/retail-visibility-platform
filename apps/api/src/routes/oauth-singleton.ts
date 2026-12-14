@@ -40,7 +40,7 @@ router.get('/paypal/authorize', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId as string)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -88,7 +88,7 @@ router.post('/paypal/callback', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -132,7 +132,7 @@ router.post('/paypal/refresh', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -180,7 +180,7 @@ router.get('/square/authorize', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId as string)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -228,7 +228,7 @@ router.post('/square/callback', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -272,7 +272,7 @@ router.post('/square/refresh', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -320,7 +320,7 @@ router.get('/stats', async (req, res) => {
     if (tenantId && req.user?.tenantIds && !req.user.tenantIds.includes(tenantId as string)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -444,7 +444,7 @@ router.post('/test', async (req, res) => {
     if (tenantId && req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     

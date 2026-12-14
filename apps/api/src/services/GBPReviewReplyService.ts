@@ -145,7 +145,7 @@ export class GBPReviewReplyService extends BaseService {
         where: { id: reviewId, tenant_id: tenantId },
       });
       if (!review) {
-        throw new Error(`Review ${reviewId} not found for tenant ${tenantId}`);
+        throw new Error(`Review ${reviewId} not found for store ${tenantId}`);
       }
 
       // 2. Load business context from gbp_locations_list

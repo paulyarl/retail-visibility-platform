@@ -123,7 +123,7 @@ router.put('/:tenantId/product-type', authenticateToken, requireTenantAdmin, req
       return res.status(403).json({
         success: false,
         error: 'capability_disabled',
-        message: 'Product types capability is disabled for this tenant\'s tier',
+        message: 'Product types capability is disabled for this store\'s tier',
       });
     }
 

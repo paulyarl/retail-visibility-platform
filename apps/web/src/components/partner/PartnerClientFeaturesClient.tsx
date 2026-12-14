@@ -6,6 +6,7 @@ import { Loader2, Plug } from 'lucide-react';
 import { usePartnerPortal } from './PartnerPortalShell';
 import AccessDenied from '@/components/AccessDenied';
 import { clientLogger } from '@/lib/client-logger';
+import { partnerErrorMessage } from '@/lib/partner-errors';
 
 /** §4.2 agency grant menu — label → tenant_feature_purchases keys. */
 const GRANTABLE_FEATURES: Array<{ label: string; keys: string[] }> = [
@@ -102,7 +103,7 @@ export default function PartnerClientFeaturesClient() {
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (res.status === 404) setNotFound(true);
-        else setError(body?.error || `Request failed (${res.status})`);
+        else setError(partnerErrorMessage(body?.error, res.status));
         return;
       }
       setTenant(body.tenant);
@@ -166,7 +167,7 @@ export default function PartnerClientFeaturesClient() {
       } else if (body?.error === 'consent_scope_missing') {
         setSaveError('The merchant has not authorized billing management for this client. Request it via a client invite.');
       } else {
-        setSaveError(body?.error || `Request failed (${res.status})`);
+        setSaveError(partnerErrorMessage(body?.error, res.status));
       }
     } catch (err) {
       clientLogger.error('[PartnerPortal] save features failed', { detail: err });
@@ -201,7 +202,7 @@ export default function PartnerClientFeaturesClient() {
       } else if (body?.error === 'already_connected') {
         setConnectError('This client already has a live Clover connection.');
       } else {
-        setConnectError(body?.error || `Request failed (${res.status})`);
+        setConnectError(partnerErrorMessage(body?.error, res.status));
       }
     } catch (err) {
       clientLogger.error('[PartnerPortal] connect failed', { detail: err });
@@ -220,7 +221,7 @@ export default function PartnerClientFeaturesClient() {
   }
 
   if (notFound) {
-    return <AccessDenied title="Client not found" message="This location is not a member of your agency organization." />;
+    return <AccessDenied title="Client not found" message="This client isn't on your roster." />;
   }
   if (error) {
     return <AccessDenied title="Unable to load client" message={error} />;

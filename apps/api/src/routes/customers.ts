@@ -200,7 +200,7 @@ router.post('/relationship', async (req: Request, res: Response) => {
       return res.status(400).json({
         success: false,
         error: 'missing_required_fields',
-        message: 'Customer ID and Tenant ID are required'
+        message: 'Customer ID and Store ID are required'
       });
     }
 

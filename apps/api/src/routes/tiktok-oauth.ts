@@ -116,7 +116,7 @@ router.get('/tiktok/oauth/authorize', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'tenant_not_found',
-        message: 'Tenant not found',
+        message: 'Store not found',
       });
     }
 

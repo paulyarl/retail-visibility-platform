@@ -125,7 +125,7 @@ class FaqService {
     });
 
     if (updated.count === 0) {
-      throw new Error('FAQ not found or not owned by tenant');
+      throw new Error('FAQ not found or not owned by store');
     }
 
     if (product_ids !== undefined) {

@@ -301,7 +301,7 @@ class CloverOAuthSingletonService extends UniversalSingleton {
       // Validate state
       const stateData = this.decodeState(state);
       if (stateData.tenantId !== tenantId) {
-        throw new Error('State tenant ID mismatch');
+        throw new Error('State store ID mismatch');
       }
       
       // Exchange code for tokens
@@ -375,12 +375,12 @@ class CloverOAuthSingletonService extends UniversalSingleton {
       });
 
       if (!tokenRecord) {
-        throw new Error('No Clover tokens found for tenant');
+        throw new Error('No Clover tokens found for store');
       }
 
       // Decrypt tokens
       if (!tokenRecord.encrypted_tokens) {
-        throw new Error('No encrypted tokens found for tenant');
+        throw new Error('No encrypted tokens found for store');
       }
       const currentTokens = this.decryptTokens(tokenRecord.encrypted_tokens);
       

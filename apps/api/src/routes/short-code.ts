@@ -29,7 +29,7 @@ router.get('/:autoId', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'Tenant not found',
-        message: `No tenant found for autoId: ${normalized}`,
+        message: `No store found for autoId: ${normalized}`,
       });
     }
 

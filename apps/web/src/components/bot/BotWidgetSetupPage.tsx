@@ -77,7 +77,7 @@ export default function BotWidgetSetupPage({ tenantId }: BotWidgetSetupPageProps
           <div className="space-y-2">
             <h4 className="text-sm font-medium text-gray-700">Configuration Options</h4>
             <ul className="text-sm text-gray-600 space-y-1 pl-4">
-              <li><code className="bg-gray-100 px-1 rounded">data-tenant-id</code> — Your tenant ID (for platform storefront embed)</li>
+              <li><code className="bg-gray-100 px-1 rounded">data-tenant-id</code> — Your store ID (for your Visible Shelf storefront embed)</li>
               <li><code className="bg-gray-100 px-1 rounded">data-embed-key</code> — Your embed key (for external site embed)</li>
               <li><code className="bg-gray-100 px-1 rounded">data-page-context</code> — Page context: <code>storefront</code>, <code>product</code>, <code>category</code> (optional)</li>
             </ul>

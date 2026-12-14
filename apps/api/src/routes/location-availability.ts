@@ -623,7 +623,7 @@ router.post('/checkout/validate-location', async (req: Request, res: Response) =
     if (!tenantId) {
       return res.status(400).json({
         error: 'tenant_id_required',
-        message: 'Tenant ID is required'
+        message: 'Store ID is required'
       });
     }
 

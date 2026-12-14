@@ -74,7 +74,7 @@ router.post('/adopt', authenticateToken, async (req: Request, res: Response) => 
     });
 
     if (!tenant) {
-      return res.status(404).json({ error: 'not_found', message: 'Tenant not found' });
+      return res.status(404).json({ error: 'not_found', message: 'Store not found' });
     }
 
     // Get tier permissions - subscription_tier is a string key, not an ID

@@ -432,15 +432,15 @@ export default function TenantSettingsPage() {
             <Group gap="sm" mb="md">
               <div className="h-3 w-3 rounded-full bg-blue-500"></div>
               <div>
-                <Title order={3}>Tenant Information</Title>
-                <Text size="sm" c="dimmed">Basic information about your tenant</Text>
+                <Title order={3}>Store Information</Title>
+                <Text size="sm" c="dimmed">Basic information about your store</Text>
               </div>
             </Group>
             <div className="space-y-4">
               <div className="flex items-center justify-between py-3 border-b border-neutral-200 dark:border-neutral-700">
                 <div>
-                  <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Tenant ID</p>
-                  <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">Unique identifier for your tenant</p>
+                  <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Store ID</p>
+                  <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">Unique identifier for your store</p>
                 </div>
                 <Badge variant="light">{tenant.id}</Badge>
               </div>
@@ -685,10 +685,10 @@ export default function TenantSettingsPage() {
 
               <Alert color="blue" title="What happens next?">
                 <ol className="text-sm space-y-1 list-decimal list-inside">
-                  <li>Your request will be sent to platform administrators</li>
-                  <li>Admin will review and provide estimated costs</li>
+                  <li>Your request goes to the VisibleShelf team</li>
+                  <li>We'll review and provide estimated costs</li>
                   <li>You'll review and agree to the costs</li>
-                  <li>Admin will approve and your tenant will be assigned</li>
+                  <li>We'll approve it and assign your store</li>
                 </ol>
               </Alert>
             </div>
@@ -1159,7 +1159,7 @@ export default function TenantSettingsPage() {
                 </svg>
                 <div>
                   <p className="text-sm font-medium text-neutral-900 dark:text-white">Documentation</p>
-                  <p className="text-xs text-neutral-500">Learn more about tenant settings</p>
+                  <p className="text-xs text-neutral-500">Learn more about store settings</p>
                 </div>
               </a>
               <a href="#" className="flex items-center gap-3 p-3 rounded-lg hover:bg-neutral-50 transition-colors">

@@ -144,7 +144,7 @@ class BotPlatformGuideService {
 
     const lines: string[] = [
       `\n\n--- Platform Context (${surface}) ---`,
-      `Tenant tier: ${ctx.tierName} (${ctx.tierKey})`,
+      `Store plan: ${ctx.tierName} (${ctx.tierKey})`,
       `Enabled capabilities: ${ctx.enabledCapabilities.join(', ') || 'none'}`,
     ];
 

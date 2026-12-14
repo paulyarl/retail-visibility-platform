@@ -16,7 +16,7 @@ router.get('/validate', async (req, res) => {
       return res.status(400).json({
         success: false,
         error: 'validation_error',
-        message: 'Tenant ID and feature are required'
+        message: 'Store ID and feature are required'
       });
     }
     
@@ -29,7 +29,7 @@ router.get('/validate', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'not_found',
-        message: 'Tenant not found'
+        message: 'Store not found'
       });
     }
     
@@ -125,7 +125,7 @@ router.get('/:tenant_id', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'not_found',
-        message: 'Tenant not found'
+        message: 'Store not found'
       });
     }
     

@@ -52,7 +52,7 @@ router.get('/:shipmentId', authenticateToken, async (req: Request, res: Response
       return res.status(403).json({
         success: false,
         error: 'access_denied',
-        message: 'Shipment does not belong to this tenant',
+        message: 'Shipment does not belong to this store',
       });
     }
 
@@ -130,7 +130,7 @@ router.patch(
         return res.status(403).json({
           success: false,
           error: 'access_denied',
-          message: 'Shipment does not belong to this tenant',
+          message: 'Shipment does not belong to this store',
         });
       }
 
@@ -141,7 +141,7 @@ router.patch(
           return res.status(403).json({
             success: false,
             error: 'feature_not_available',
-            message: 'Order tracking feature is not available for this tenant',
+            message: 'Order tracking feature is not available for this store',
           });
         }
       } catch (err) {
@@ -217,7 +217,7 @@ router.get(
         return res.status(403).json({
           success: false,
           error: 'access_denied',
-          message: 'Shipment does not belong to this tenant',
+          message: 'Shipment does not belong to this store',
         });
       }
 

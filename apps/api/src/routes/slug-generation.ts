@@ -501,7 +501,7 @@ router.delete('/tenant/:tenantId/cache', deprecate({ ...RETIREMENT, replacement:
 
     return res.json({
       success: true,
-      message: `Cache invalidated for tenant ${tenantId}`,
+      message: `Cache invalidated for store ${tenantId}`,
     });
   } catch (error: any) {
     logger.error('[DELETE /api/slugs/tenant/:tenantId/cache] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });

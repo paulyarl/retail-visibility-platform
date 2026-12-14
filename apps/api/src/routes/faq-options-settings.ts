@@ -187,7 +187,7 @@ router.put('/:tenantId/faq-options', authenticateToken, checkTenantAccess, async
       return res.status(403).json({
         success: false,
         error: 'capability_disabled',
-        message: 'FAQ options capability is disabled for this tenant\'s tier',
+        message: 'FAQ options capability is disabled for this store\'s tier',
       });
     }
 

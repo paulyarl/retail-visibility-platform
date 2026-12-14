@@ -12,6 +12,7 @@ import { subscriptionBillingService, type PaymentMethod } from '@/services/Subsc
 import { tenantPublicService } from '@/services/TenantPublicService';
 import { useTenantComplete } from '@/hooks/dashboard/useTenantComplete';
 import { useAllCapabilities } from '@/hooks/tenant-access/useCapabilityAccess';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 import {
   recommendFeatures,
   recommendBundles,
@@ -214,7 +215,7 @@ export default function FeatureStorePage({ tenantId: propTenantId }: { tenantId?
         } else if (result.error === 'demo_tenant_blocked') {
           setError(result.message || 'This feature is not available for demo tenants.');
         } else {
-          setError(result.message || result.error || 'Failed to purchase feature');
+          setError(merchantErrorMessage(result, 'Failed to purchase feature'));
         }
       }
     } catch (err: any) {
@@ -282,7 +283,7 @@ export default function FeatureStorePage({ tenantId: propTenantId }: { tenantId?
         } else if (result.error === 'demo_tenant_blocked') {
           setError(result.message || 'This bundle is not available for demo tenants.');
         } else {
-          setError(result.message || result.error || 'Failed to purchase bundle');
+          setError(merchantErrorMessage(result, 'Failed to purchase bundle'));
         }
       }
     } catch (err: any) {
@@ -318,7 +319,7 @@ export default function FeatureStorePage({ tenantId: propTenantId }: { tenantId?
           chargedAmount: result.data.charged_amount,
         });
       } else {
-        setPromoError(result.message || result.error || 'Invalid promo code');
+        setPromoError(merchantErrorMessage(result, 'Invalid promo code'));
       }
     } catch (err: any) {
       setPromoError(err.message || 'Failed to validate promo code');
@@ -337,7 +338,7 @@ export default function FeatureStorePage({ tenantId: propTenantId }: { tenantId?
         setSuccess(`"${featureName}" has been cancelled.`);
         await loadData();
       } else {
-        setError(result.message || result.error || 'Failed to cancel purchase');
+        setError(merchantErrorMessage(result, 'Failed to cancel purchase'));
       }
     } catch (err: any) {
       setError(err.message || 'Failed to cancel purchase');
@@ -666,7 +667,7 @@ export default function FeatureStorePage({ tenantId: propTenantId }: { tenantId?
                         setGrantToken(null);
                         await loadData();
                       } else {
-                        setGrantError(result.message || result.error || 'Failed to redeem grant');
+                        setGrantError(merchantErrorMessage(result, 'Failed to redeem grant'));
                       }
                     } catch (err: any) {
                       setGrantError(err.message || 'Failed to redeem grant');
@@ -933,7 +934,7 @@ export default function FeatureStorePage({ tenantId: propTenantId }: { tenantId?
               </div>
               <div>
                 <h4 className="font-semibold text-gray-900 mb-1">Only Pay for What You Need</h4>
-                <p className="text-gray-600 text-sm">Add individual capabilities without upgrading your entire subscription tier</p>
+                <p className="text-gray-600 text-sm">Add individual capabilities without upgrading your whole plan</p>
               </div>
             </div>
 

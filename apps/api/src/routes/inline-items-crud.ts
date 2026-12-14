@@ -465,7 +465,7 @@ router.get("/api/tenants/:tenantId/items", authenticateToken, async (req, res) =
   }
 
   if (!hasAccess) {
-    return res.status(403).json({ error: 'tenant_access_denied', message: 'You do not have access to this tenant' });
+    return res.status(403).json({ error: 'tenant_access_denied', message: 'You do not have access to this store' });
   }
 
   try {
@@ -577,7 +577,7 @@ router.get(["/api/items", "/api/inventory", "/items", "/inventory"], authenticat
   }
 
   if (!hasAccess) {
-    return res.status(403).json({ error: 'tenant_access_denied', message: 'You do not have access to this tenant' });
+    return res.status(403).json({ error: 'tenant_access_denied', message: 'You do not have access to this store' });
   }
 
   try {

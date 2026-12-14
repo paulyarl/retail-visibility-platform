@@ -132,7 +132,7 @@ router.post('/warm', async (req, res) => {
     
     res.json({
       success: true,
-      message: `Cache warmed for ${tenantIds.length} tenants`,
+      message: `Cache warmed for ${tenantIds.length} stores`,
       tenantIds: tenantIds.length,
       timestamp: Date.now()
     });
@@ -159,7 +159,7 @@ router.post('/invalidate/:tenantId', async (req, res) => {
     
     res.json({
       success: true,
-      message: `Cache invalidated for tenant ${tenantId}`,
+      message: `Cache invalidated for store ${tenantId}`,
       tenantId,
       timestamp: Date.now()
     });

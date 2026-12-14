@@ -121,7 +121,7 @@ export class GBPCategorySyncService {
     const tenantResult = await db.query(tenantQuery, [tenantId]);
 
     if (tenantResult.rows.length === 0) {
-      throw new Error(`Tenant not found: ${tenantId}`);
+      throw new Error(`Store not found: ${tenantId}`);
     }
 
     const tenant = tenantResult.rows[0];

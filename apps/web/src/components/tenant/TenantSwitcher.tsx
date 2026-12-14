@@ -75,7 +75,7 @@ export default function TenantSwitcher({ currentTenantId, tenants }: { currentTe
 
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor="tenant-switcher" className="text-sm text-gray-600">Tenant</label>
+      <label htmlFor="tenant-switcher" className="text-sm text-gray-600">Store</label>
       <select
         id="tenant-switcher"
         value={value}

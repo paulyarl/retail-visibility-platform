@@ -24,6 +24,7 @@ import { Badge } from '@/components/ui/Badge';
 import { GlobalProduct, globalCatalogService } from '@/services/GlobalCatalogService';
 import { productSlugService } from '@/services/ProductSlugService';
 import { clientLogger } from '@/lib/client-logger';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 interface ProductAdoptionModalProps {
   product: GlobalProduct;
@@ -88,7 +89,7 @@ export default function ProductAdoptionModal({
       });
       
       if (!result.success) {
-        throw new Error(result.error || 'Failed to adopt product');
+        throw new Error(merchantErrorMessage(result, 'Failed to adopt product'));
       }
       
       setSuccess(true);

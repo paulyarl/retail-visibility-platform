@@ -909,7 +909,7 @@ export default function SubscriptionPage({ embedded = false, tenantId: propTenan
                     <span className="font-medium">Click "Add PayPal"</span> to connect your PayPal account for payments
                   </p>
                   <p className="flex items-center gap-2">
-                    <span className="font-medium">Click "Change Plan"</span> to select a different subscription tier
+                    <span className="font-medium">Click "Change Plan"</span> to pick a different plan
                   </p>
                 </div>
                 <div className="mt-3 p-2 bg-blue-100/50 rounded-md border border-blue-200 dark:bg-blue-800/30 dark:border-blue-600">

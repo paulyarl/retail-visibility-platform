@@ -7,6 +7,7 @@ import PageHeader from '@/components/PageHeader';
 import { tenantInfoService } from '@/services/TenantInfoService';
 import ChangeLocationStatusModal from '@/components/tenant/ChangeLocationStatusModal';
 import { clientLogger } from '@/lib/client-logger';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 
 
@@ -100,12 +101,12 @@ export default function LocationStatusPage() {
       if (pausing) {
         const result = await tenantInfoService.pausePresence(tenantId);
         if (!result.success) {
-          setPresenceMessage(result.error || 'Failed to pause presence.');
+          setPresenceMessage(merchantErrorMessage(result, 'Failed to pause presence.'));
         }
       } else {
         const result = await tenantInfoService.resumePresence(tenantId);
         if (!result.success) {
-          setPresenceMessage(result.error || 'Failed to resume presence.');
+          setPresenceMessage(merchantErrorMessage(result, 'Failed to resume presence.'));
         } else if (result.publishWarning) {
           setPresenceMessage(result.publishWarning);
         }

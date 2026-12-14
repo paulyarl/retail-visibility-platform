@@ -115,7 +115,7 @@ router.put('/:tenantId/storefront-type', authenticateToken, requireTenantAdmin, 
       return res.status(403).json({
         success: false,
         error: 'capability_disabled',
-        message: 'Storefront capability is disabled for this tenant\'s tier',
+        message: 'Storefront capability is disabled for this store\'s tier',
       });
     }
 

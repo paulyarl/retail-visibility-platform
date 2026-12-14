@@ -307,12 +307,20 @@ export default function OrganizationDashboard({ tenantId }: OrganizationDashboar
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <OrgTabNav activeTab={activeTab} onTabChange={handleTabChange} tabs={visibleTabs.length > 0 ? visibleTabs : TABS} />
+        <OrgTabNav
+          activeTab={activeTab}
+          onTabChange={handleTabChange}
+          tabs={(visibleTabs.length > 0 ? visibleTabs : TABS).map((t) =>
+            // Partner Voice Guide — on an agency org the tenant list is the
+            // client roster, so the tab reads "Clients" not "Locations".
+            t.key === "locations" && orgData?.isAgency ? { ...t, label: "Clients" } : t,
+          )}
+        />
 
         {/* Locked tab placeholder */}
         {isTabLocked(activeTab as OrgTabKey) && (
           <OrgLockedTab
-            tabLabel={TABS.find((t) => t.key === activeTab)?.label || activeTab}
+            tabLabel={(activeTab === "locations" && orgData?.isAgency ? "Clients" : TABS.find((t) => t.key === activeTab)?.label) || activeTab}
             tierName={lockedTierName}
           />
         )}
@@ -415,6 +423,7 @@ export default function OrganizationDashboard({ tenantId }: OrganizationDashboar
               onPageChange={setCurrentPage}
               productMix={productMixData}
               organizationId={organizationId}
+              isAgency={orgData.isAgency}
             />
           </div>
         )}

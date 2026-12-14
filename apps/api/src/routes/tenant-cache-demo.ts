@@ -255,7 +255,7 @@ router.post('/:tenantId/cache/clear', async (req, res) => {
     
     res.json({ 
       success: true,
-      message: `Cache cleared for tenant ${tenantId}`,
+      message: `Cache cleared for store ${tenantId}`,
       cleared_at: new Date().toISOString()
     });
     

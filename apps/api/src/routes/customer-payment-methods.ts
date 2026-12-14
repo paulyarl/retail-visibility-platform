@@ -273,7 +273,7 @@ router.post('/setup-intent', requireCustomerAuth, async (req: Request, res: Resp
       return res.status(503).json({
         success: false,
         error: 'stripe_not_configured',
-        message: 'Stripe is not configured for this tenant',
+        message: 'Stripe is not configured for this store',
       });
     }
 

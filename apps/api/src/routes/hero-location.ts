@@ -116,7 +116,7 @@ router.get('/tenant/:tenantId', authenticateToken, async (req: Request, res: Res
         return res.status(403).json({
           success: false,
           error: 'access_denied',
-          message: 'You do not have access to this tenant'
+          message: 'You do not have access to this store'
         });
       }
     }
@@ -165,7 +165,7 @@ router.post('/route-payment', authenticateToken, async (req: Request, res: Respo
       return res.status(400).json({
         success: false,
         error: 'pickup_tenant_id_required',
-        message: 'Pickup tenant ID is required'
+        message: 'Pickup store ID is required'
       });
     }
 

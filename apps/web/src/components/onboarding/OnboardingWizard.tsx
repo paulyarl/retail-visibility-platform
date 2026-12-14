@@ -234,7 +234,7 @@ export default function OnboardingWizard({
       <div className="vs-auth-page relative min-h-screen bg-gradient-to-br from-primary-50 via-white to-neutral-50 flex items-center justify-center p-4">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mb-4" />
-          <p className="text-neutral-600">Loading your onboarding...</p>
+          <p className="text-neutral-600">Loading your setup...</p>
         </div>
       </div>
     );

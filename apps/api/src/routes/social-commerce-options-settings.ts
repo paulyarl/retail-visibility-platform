@@ -129,7 +129,7 @@ router.put('/:tenantId/social-commerce-options', authenticateToken, requireTenan
     const tierState = caps?.effective.social_commerce_options;
 
     if (!tierState || !tierState.enabled) {
-      return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Social commerce options capability is disabled for this tenant\'s tier' });
+      return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Social commerce options capability is disabled for this store\'s tier' });
     }
 
     const filteredData: Record<string, boolean> = {};

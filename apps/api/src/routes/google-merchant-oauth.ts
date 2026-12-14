@@ -125,7 +125,7 @@ router.get('/google/oauth/authorize', authenticateToken, checkTenantAccess, asyn
       return res.status(404).json({
         success: false,
         error: 'tenant_not_found',
-        message: 'Tenant not found'
+        message: 'Store not found'
       });
     }
 
@@ -584,7 +584,7 @@ router.patch('/google/merchant/settings', authenticateToken, checkTenantAccess, 
       return res.status(404).json({
         success: false,
         error: 'no_merchant_link',
-        message: 'No active Merchant Center link found for this tenant'
+        message: 'No active Merchant Center link found for this store'
       });
     }
 
@@ -1143,7 +1143,7 @@ router.patch('/google/merchant/product-surfaces/:itemId', authenticateToken, che
       select: { id: true, item_status: true },
     });
     if (!item) {
-      return res.status(404).json({ success: false, error: 'item_not_found', message: 'Item not found for this tenant' });
+      return res.status(404).json({ success: false, error: 'item_not_found', message: 'Item not found for this store' });
     }
 
     const updates: Record<string, unknown> = { updated_at: new Date() };

@@ -25,7 +25,7 @@ router.get('/:tenantId/profile', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
 
@@ -49,7 +49,7 @@ router.get('/:tenantId/profile', async (req, res) => {
     if (!profile) {
       return res.status(404).json({
         success: false,
-        message: 'Tenant profile not found'
+        message: 'Store profile not found'
       });
     }
 
@@ -61,13 +61,13 @@ router.get('/:tenantId/profile', async (req, res) => {
         hasFeaturedProducts,
         timestamp: new Date().toISOString()
       },
-      message: 'Tenant profile retrieved successfully'
+      message: 'Store profile retrieved successfully'
     });
   } catch (error) {
     logger.error('Tenant profile retrieval failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
     res.status(500).json({
       success: false,
-      message: 'Failed to retrieve tenant profile',
+      message: 'Failed to retrieve store profile',
       error: (error as Error).message
     });
   }
@@ -85,7 +85,7 @@ router.get('/:tenantId/analytics', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -97,13 +97,13 @@ router.get('/:tenantId/analytics', async (req, res) => {
         analytics,
         timestamp: new Date().toISOString()
       },
-      message: 'Tenant analytics retrieved successfully'
+      message: 'Store analytics retrieved successfully'
     });
   } catch (error) {
     logger.error('Tenant analytics retrieval failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
     res.status(500).json({
       success: false,
-      message: 'Failed to retrieve tenant analytics',
+      message: 'Failed to retrieve store analytics',
       error: (error as Error).message
     });
   }
@@ -122,7 +122,7 @@ router.post('/:tenantId/activity', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -142,13 +142,13 @@ router.post('/:tenantId/activity', async (req, res) => {
         activity,
         timestamp: new Date().toISOString()
       },
-      message: 'Tenant activity recorded successfully'
+      message: 'Store activity recorded successfully'
     });
   } catch (error) {
     logger.error('Tenant activity recording failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
     res.status(500).json({
       success: false,
-      message: 'Failed to record tenant activity',
+      message: 'Failed to record store activity',
       error: (error as Error).message
     });
   }
@@ -166,7 +166,7 @@ router.get('/:tenantId/stats', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -178,13 +178,13 @@ router.get('/:tenantId/stats', async (req, res) => {
         stats,
         timestamp: new Date().toISOString()
       },
-      message: 'Tenant statistics retrieved successfully'
+      message: 'Store statistics retrieved successfully'
     });
   } catch (error) {
     logger.error('Tenant statistics retrieval failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
     res.status(500).json({
       success: false,
-      message: 'Failed to retrieve tenant statistics',
+      message: 'Failed to retrieve store statistics',
       error: (error as Error).message
     });
   }
@@ -203,7 +203,7 @@ router.put('/:tenantId/profile', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -215,13 +215,13 @@ router.put('/:tenantId/profile', async (req, res) => {
         profile: updatedProfile,
         timestamp: new Date().toISOString()
       },
-      message: 'Tenant profile updated successfully'
+      message: 'Store profile updated successfully'
     });
   } catch (error) {
     logger.error('Tenant profile update failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
     res.status(500).json({
       success: false,
-      message: 'Failed to update tenant profile',
+      message: 'Failed to update store profile',
       error: (error as Error).message
     });
   }
@@ -239,7 +239,7 @@ router.get('/:tenantId/stats', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -251,13 +251,13 @@ router.get('/:tenantId/stats', async (req, res) => {
         stats,
         timestamp: new Date().toISOString()
       },
-      message: 'Tenant profile statistics retrieved successfully'
+      message: 'Store profile statistics retrieved successfully'
     });
   } catch (error) {
     logger.error('Tenant profile statistics retrieval failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
     res.status(500).json({
       success: false,
-      message: 'Failed to retrieve tenant profile statistics',
+      message: 'Failed to retrieve store profile statistics',
       error: (error as Error).message
     });
   }

@@ -140,7 +140,7 @@ async function requireTenantManagement(req: Request, res: Response, next: NextFu
     return res.status(403).json({
       success: false,
       error: 'Forbidden',
-      message: 'Tenant member access required for this operation',
+      message: 'Store member access required for this operation',
     });
   } catch (error) {
     logger.error('[requireTenantManagement] Error checking permissions:', req.ctx, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
@@ -195,7 +195,7 @@ router.get('/:tenantId/categories', authenticateToken, async (req, res) => {
       return res.status(403).json({
         success: false,
         error: 'Forbidden',
-        message: 'Access to this tenant is not allowed',
+        message: 'Access to this store is not allowed',
       });
     }
 
@@ -797,7 +797,7 @@ router.get('/:tenantId/categories-alignment-status', authenticateToken, async (r
       return res.status(403).json({
         success: false,
         error: 'Forbidden',
-        message: 'Access to this tenant is not allowed',
+        message: 'Access to this store is not allowed',
       });
     }
 
@@ -851,7 +851,7 @@ router.get('/:tenantId/categories/complete', authenticateToken, async (req: Requ
       return res.status(403).json({
         success: false,
         error: 'Forbidden',
-        message: 'Access to this tenant is not allowed',
+        message: 'Access to this store is not allowed',
       });
     }
 
@@ -1069,7 +1069,7 @@ router.post('/:tenantId/categories/propagate', requireTenantAdmin, requirePropag
       return res.status(400).json({
         success: false,
         error: 'Only hero locations can propagate categories',
-        message: 'This tenant is not set as the hero location for the organization',
+        message: 'This store is not set as the hero location for the organization',
       });
     }
 
@@ -1374,7 +1374,7 @@ router.post('/:tenantId/business-hours/propagate', requireTenantAdmin, requirePr
       return res.status(400).json({
         success: false,
         error: 'Only hero locations can propagate business hours',
-        message: 'This tenant is not set as the hero location for the organization',
+        message: 'This store is not set as the hero location for the organization',
       });
     }
 
@@ -1823,7 +1823,7 @@ router.put('/gbp-category', async (req, res) => {
       return res.status(400).json({
         success: false,
         error: 'tenant_required',
-        message: 'Tenant ID is required'
+        message: 'Store ID is required'
       });
     }
 
@@ -1856,7 +1856,7 @@ router.put('/gbp-category', async (req, res) => {
         return res.status(403).json({
           success: false,
           error: 'Forbidden',
-          message: 'Tenant owner or admin access required for this operation',
+          message: 'Store owner or admin access required for this operation',
         });
       }
     }

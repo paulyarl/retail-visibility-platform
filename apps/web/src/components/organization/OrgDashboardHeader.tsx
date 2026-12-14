@@ -52,7 +52,9 @@ export default function OrgDashboardHeader({
                 )}
                 {isAgency && (
                   <Badge variant="info" className="text-xs">
-                    agency{agencyTier ? ` · ${agencyTier}` : ""}
+                    {agencyTier
+                      ? `${agencyTier.charAt(0).toUpperCase() + agencyTier.slice(1)} partner`
+                      : "Certified partner"}
                   </Badge>
                 )}
                 <span className="text-xs text-gray-400 font-mono">{organizationId}</span>

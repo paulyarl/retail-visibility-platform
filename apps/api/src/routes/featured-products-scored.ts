@@ -713,7 +713,7 @@ router.post('/tenants/:id/request-featured-access', async (req, res) => {
     if (hasAccess) {
       return res.status(400).json({ 
         error: 'already_has_access',
-        message: 'Tenant already has featured access'
+        message: 'Store already has featured access'
       });
     }
 
@@ -724,7 +724,7 @@ router.post('/tenants/:id/request-featured-access', async (req, res) => {
     if (hasPendingRequest) {
       return res.status(400).json({ 
         error: 'pending_request_exists',
-        message: 'Tenant already has a pending access request'
+        message: 'Store already has a pending access request'
       });
     }
 

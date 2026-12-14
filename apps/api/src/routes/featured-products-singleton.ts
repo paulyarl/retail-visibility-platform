@@ -28,7 +28,7 @@ router.get('/stats', async (req, res) => {
     if (tenantId && req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -72,7 +72,7 @@ router.get('/:id', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(featuredProduct.tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -107,7 +107,7 @@ router.get('/tenant/:tenantId', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -128,13 +128,13 @@ router.get('/tenant/:tenantId', async (req, res) => {
         },
         timestamp: new Date().toISOString()
       },
-      message: 'Tenant featured products retrieved successfully'
+      message: 'Store featured products retrieved successfully'
     });
   } catch (error) {
     logger.error('Tenant featured products retrieval failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
     res.status(500).json({
       success: false,
-      message: 'Failed to retrieve tenant featured products',
+      message: 'Failed to retrieve store featured products',
       error: (error as Error).message
     });
   }
@@ -239,7 +239,7 @@ router.post('/', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(featuredProductData.tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -285,7 +285,7 @@ router.put('/:id', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(existingFeaturedProduct.tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -330,7 +330,7 @@ router.delete('/:id', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(existingFeaturedProduct.tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     

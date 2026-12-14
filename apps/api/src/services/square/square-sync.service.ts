@@ -363,7 +363,7 @@ export async function createSquareSyncService(tenantId: string): Promise<SquareS
   // Get integration
   const integration = await squareIntegrationRepository.getIntegrationByTenantId(tenantId);
   if (!integration) {
-    throw new Error(`No Square integration found for tenant ${tenantId}`);
+    throw new Error(`No Square integration found for store ${tenantId}`);
   }
 
   // Create Square client

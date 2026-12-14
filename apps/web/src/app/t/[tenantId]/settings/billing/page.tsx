@@ -98,6 +98,7 @@ import { tenantBillingService, type PaymentMethod } from '@/services/TenantBilli
 import { subscriptionBillingService, type TierPricing } from '@/services/SubscriptionBillingService';
 import { loadStripe } from '@stripe/stripe-js';
 import { clientLogger } from '@/lib/client-logger';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 // Get Stripe publishable key
 const getStripePublishableKey = () => {
@@ -573,7 +574,7 @@ export default function TenantBillingDashboard({ params }: { params: Promise<{ t
               setSelectedTier(null);
               await loadBillingData();
             } else {
-              setError(confirmResult.error || 'Failed to confirm subscription');
+              setError(merchantErrorMessage(confirmResult, 'Failed to confirm subscription'));
             }
           } else {
             setError(`Payment status: ${paymentIntent?.status}`);
@@ -587,7 +588,7 @@ export default function TenantBillingDashboard({ params }: { params: Promise<{ t
           await loadBillingData();
         }
       } else {
-        setError(result.error || 'Failed to change tier');
+        setError(merchantErrorMessage(result, 'Failed to change plan'));
       }
     } catch (err: any) {
       clientLogger.error('[BillingPage] Error:', { detail: err });

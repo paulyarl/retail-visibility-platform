@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import { CheckCircle2, Loader2, Send, ShieldCheck } from 'lucide-react';
 import { brandPartnerService, BrandPartnerClaim } from '@/services/BrandPartnerService';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 interface BrandPartnerClaimFormProps {
   gtin?: string;
@@ -38,7 +39,7 @@ export function BrandPartnerClaimForm({ gtin: initialGtin, onSuccess }: BrandPar
       });
 
       if (!result.success) {
-        throw new Error(result.error || 'Failed to submit claim');
+        throw new Error(merchantErrorMessage(result, 'Failed to submit claim'));
       }
 
       setSuccess(true);

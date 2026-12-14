@@ -119,7 +119,7 @@ router.get('/:tenantId/effective-capabilities', authenticateToken, checkTenantAc
       return res.status(404).json({
         success: false,
         error: 'tenant_not_found',
-        message: 'Tenant not found',
+        message: 'Store not found',
       });
     }
 
@@ -157,7 +157,7 @@ router.get('/:tenantId/system-status', authenticateToken, checkTenantAccess, asy
       return res.status(404).json({
         success: false,
         error: 'tenant_not_found',
-        message: 'Tenant not found',
+        message: 'Store not found',
       });
     }
 
@@ -194,7 +194,7 @@ router.get('/:tenantId/visibility-state', authenticateToken, checkTenantAccess, 
       return res.status(404).json({
         success: false,
         error: 'tenant_not_found',
-        message: 'Tenant not found',
+        message: 'Store not found',
       });
     }
 
@@ -241,7 +241,7 @@ router.get('/:tenantId/visibility-plan', authenticateToken, checkTenantAccess, a
     const { getVisibilityPlan } = await import('../services/VisibilityPlanService');
     const plan = await getVisibilityPlan(req.params.tenantId);
     if (!plan) {
-      return res.status(404).json({ success: false, error: 'tenant_not_found', message: 'Tenant not found' });
+      return res.status(404).json({ success: false, error: 'tenant_not_found', message: 'Store not found' });
     }
     res.setHeader('Cache-Control', 'private, max-age=30, s-maxage=30');
     res.json({ success: true, data: plan });
@@ -412,7 +412,7 @@ router.get('/:tenantId/next-steps', authenticateToken, checkTenantAccess, async 
       return res.status(404).json({
         success: false,
         error: 'tenant_not_found',
-        message: 'Tenant not found',
+        message: 'Store not found',
       });
     }
 
@@ -453,7 +453,7 @@ router.get('/:tenantId/growth-tips', authenticateToken, checkTenantAccess, async
       return res.status(404).json({
         success: false,
         error: 'tenant_not_found',
-        message: 'Tenant not found',
+        message: 'Store not found',
       });
     }
 
@@ -490,7 +490,7 @@ router.get('/:tenantId/quick-links', authenticateToken, checkTenantAccess, async
       return res.status(404).json({
         success: false,
         error: 'tenant_not_found',
-        message: 'Tenant not found',
+        message: 'Store not found',
       });
     }
 

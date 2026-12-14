@@ -114,7 +114,7 @@ router.post('/featured', async (req, res) => {
       return res.status(400).json({
         success: false,
         error: 'validation_error',
-        message: 'Tenant ID is required'
+        message: 'Store ID is required'
       });
     }
     

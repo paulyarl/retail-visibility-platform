@@ -549,7 +549,7 @@ router.get('/:id/tenants/:tenantId', async (req, res) => {
     if (!requesterId || requesterId !== id) {
       return res.status(403).json({
         error: 'forbidden',
-        message: 'You can only view your own tenant membership',
+        message: 'You can only view your own store membership',
       });
     }
 
@@ -558,7 +558,7 @@ router.get('/:id/tenants/:tenantId', async (req, res) => {
     if (!role) {
       return res.status(404).json({
         error: 'user_tenant_not_found',
-        message: 'User is not a member of this tenant',
+        message: 'User is not a member of this store',
       });
     }
 
@@ -631,7 +631,7 @@ router.post('/:id/tenants', requireAdmin, async (req, res) => {
     if (error.code === 'P2002') {
       return res.status(400).json({
         error: 'user_already_in_tenant',
-        message: 'User is already a member of this tenant',
+        message: 'User is already a member of this store',
       });
     }
 

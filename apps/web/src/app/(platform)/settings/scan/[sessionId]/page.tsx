@@ -9,6 +9,7 @@ import EnrichmentPreview from '@/components/scan/EnrichmentPreview';
 import { itemsSingletonService } from '@/services/ItemsSingletonService';
 import { notifications } from '@mantine/notifications';
 import { clientLogger } from '@/lib/client-logger';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 export const dynamic = 'force-dynamic';
 
@@ -141,7 +142,7 @@ export default function ActiveScanPage() {
           setSelectedResult(transformedResult);
         }
       } else {
-        notifications.show({ title: 'Error', message: data?.error || 'Failed to scan barcode', color: 'red' });
+        notifications.show({ title: 'Error', message: merchantErrorMessage(data, 'Failed to scan barcode'), color: 'red' });
       }
     } catch (error) {
       clientLogger.error('Failed to scan barcode:', { detail: error });

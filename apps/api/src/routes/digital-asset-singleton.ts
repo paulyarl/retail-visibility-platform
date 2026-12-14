@@ -37,7 +37,7 @@ router.post('/upload', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -92,7 +92,7 @@ router.get('/asset/:assetId', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId as string)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -177,7 +177,7 @@ router.post('/external-link', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -226,7 +226,7 @@ router.post('/license-key', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -275,7 +275,7 @@ router.delete('/asset/:assetId', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId as string)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -316,7 +316,7 @@ router.get('/stats', async (req, res) => {
     if (tenantId && req.user?.tenantIds && !req.user.tenantIds.includes(tenantId as string)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -358,7 +358,7 @@ router.get('/tenant-assets', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId as string)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -374,7 +374,7 @@ router.get('/tenant-assets', async (req, res) => {
         count: assets.length,
         timestamp: new Date().toISOString()
       },
-      message: 'Tenant assets retrieved successfully'
+      message: 'Store assets retrieved successfully'
     });
   } catch (error) {
     logger.error('[DIGITAL ASSET SINGLETON] Get tenant assets error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });

@@ -29,7 +29,7 @@ router.get('/test-transfers', async (req: Request, res: Response) => {
   console.log('🔥 [DEBUG] Tenant test-transfers route called!');
   res.json({
     success: true,
-    message: 'Tenant inventory transfers test route working!',
+    message: 'Store inventory transfers test route working!',
     timestamp: new Date().toISOString()
   });
 });
@@ -44,13 +44,13 @@ router.get('/transfers', async (req: Request, res: Response) => {
       return res.status(400).json({
         success: false,
         error: 'missing_tenant_id',
-        message: 'Tenant ID is required'
+        message: 'Store ID is required'
       });
     }
     
     res.json({
       success: true,
-      message: 'Tenant inventory transfers working!',
+      message: 'Store inventory transfers working!',
       data: [],
       tenantId: tenantId,
       query: req.query
@@ -75,7 +75,7 @@ router.get('/transfers/:transferId', async (req: Request, res: Response) => {
       return res.status(400).json({
         success: false,
         error: 'missing_tenant_id',
-        message: 'Tenant ID is required'
+        message: 'Store ID is required'
       });
     }
 
@@ -146,7 +146,7 @@ const locationIdStr = Array.isArray(locationId) ? locationId[0] : locationId;
       return res.status(400).json({
         success: false,
         error: 'missing_tenant_id',
-        message: 'Tenant ID is required'
+        message: 'Store ID is required'
       });
     }
 
@@ -205,7 +205,7 @@ router.get('/locations/:locationId/inventory/:sku', async (req: Request, res: Re
       return res.status(400).json({
         success: false,
         error: 'missing_tenant_id',
-        message: 'Tenant ID is required'
+        message: 'Store ID is required'
       });
     }
 
@@ -256,7 +256,7 @@ router.get('/alerts/low-stock', async (req: Request, res: Response) => {
       return res.status(400).json({
         success: false,
         error: 'missing_tenant_id',
-        message: 'Tenant ID is required'
+        message: 'Store ID is required'
       });
     }
 
@@ -296,7 +296,7 @@ router.post('/sync-inventory', async (req: Request, res: Response) => {
       return res.status(400).json({
         success: false,
         error: 'missing_tenant_id',
-        message: 'Tenant ID is required'
+        message: 'Store ID is required'
       });
     }
 
@@ -401,7 +401,7 @@ router.get('/analytics/inventory', async (req: Request, res: Response) => {
       return res.status(400).json({
         success: false,
         error: 'missing_tenant_id',
-        message: 'Tenant ID is required'
+        message: 'Store ID is required'
       });
     }
 
@@ -409,7 +409,7 @@ router.get('/analytics/inventory', async (req: Request, res: Response) => {
     // This would be implemented with actual tenant data
     res.json({
       success: true,
-      message: 'Tenant inventory analytics endpoint - to be implemented',
+      message: 'Store inventory analytics endpoint - to be implemented',
       data: {
         totalLocations: 0,
         totalSKUs: 0,

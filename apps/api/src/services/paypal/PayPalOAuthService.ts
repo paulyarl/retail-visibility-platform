@@ -178,7 +178,7 @@ export class PayPalOAuthService {
     });
 
     if (!tokenRecord) {
-      throw new Error('No PayPal OAuth token found for this tenant');
+      throw new Error('No PayPal OAuth token found for this store');
     }
 
     // Check if token is expired or about to expire (5 min buffer)

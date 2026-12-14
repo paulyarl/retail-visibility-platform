@@ -19,6 +19,7 @@ import {
 import { apiRequest } from '@/lib/api';
 import { useAccessControl, AccessPresets } from '@/lib/auth/useAccessControl';
 import { clientLogger } from '@/lib/client-logger';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 /**
  * Managed by VisibleShelf — the DFY merchant view.
@@ -79,7 +80,7 @@ export default function ManagedGbpPage() {
       const res = await apiRequest(`/api/tenants/${tenantId}/gbp-managed`);
       const body = await res.json();
       if (body?.success) setView(body.data);
-      else setError(body?.error || 'Failed to load');
+      else setError(merchantErrorMessage(body, 'Failed to load'));
     } catch (e: any) {
       clientLogger.error('[ManagedGbp] load failed', { detail: e?.message });
       setError('Failed to load managed view');

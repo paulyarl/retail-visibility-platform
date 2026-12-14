@@ -6,6 +6,7 @@ import { IconCreditCard, IconPlus, IconTrash, IconStar, IconCheck, IconAlertCirc
 import { subscriptionBillingService, type TierPricing, type PaymentMethod, type SubscriptionPreview } from '@/services/SubscriptionBillingService';
 import { PayPalSmartButtons } from './PayPalButtons';
 import { clientLogger } from '@/lib/client-logger';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 // Stripe packages are optional - may not be installed or configured
 let stripePromise: Promise<any> | null = null;
@@ -134,7 +135,7 @@ export function SelfServiceBilling({
                 onTierChange?.(result.tier);
               }
             } else {
-              setError(result.error || 'Failed to activate PayPal subscription');
+              setError(merchantErrorMessage(result, 'Failed to activate PayPal subscription'));
             }
           } else if (tokenId || baToken) {
             // This is a billing agreement (payment method) approval
@@ -375,7 +376,7 @@ export function SelfServiceBilling({
               onTierChange?.(selectedTier);
               await loadData();
             } else {
-              setError(confirmResult.error || 'Failed to confirm subscription');
+              setError(merchantErrorMessage(confirmResult, 'Failed to confirm subscription'));
             }
           } else {
             setError(`Payment status: ${paymentIntent?.status}`);
@@ -388,7 +389,7 @@ export function SelfServiceBilling({
           await loadData();
         }
       } else {
-        setError(result.error || 'Failed to subscribe');
+        setError(merchantErrorMessage(result, 'Failed to subscribe'));
       }
     } catch (err: any) {
       setError(err.message || 'Failed to process subscription');

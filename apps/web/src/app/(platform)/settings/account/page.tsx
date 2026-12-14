@@ -423,7 +423,7 @@ export default function AccountPage() {
           </ThemeIcon>
           <div>
             <Title order={4}>Navigation Preferences</Title>
-            <Text size="sm" c="dimmed">Choose how tenant switching behaves</Text>
+            <Text size="sm" c="dimmed">Choose how store switching behaves</Text>
           </div>
         </Group>
 
@@ -442,7 +442,7 @@ export default function AccountPage() {
                   <Text fw={500}>Navigate to Last Visited Page</Text>
                   <Badge size="xs" variant="light">Default</Badge>
                 </Group>
-                <Text size="sm" c="dimmed">When switching tenants, go to the last page you visited in that tenant</Text>
+                <Text size="sm" c="dimmed">When switching stores, go to the last page you visited in that store</Text>
               </div>
             </Group>
           </Paper>
@@ -458,7 +458,7 @@ export default function AccountPage() {
               <Radio checked={navigationPreference === 'current-page'} onChange={() => {}} />
               <div style={{ flex: 1 }}>
                 <Text fw={500}>Stay on Current Page</Text>
-                <Text size="sm" c="dimmed">When switching tenants, stay on the same page (if it exists in the new tenant)</Text>
+                <Text size="sm" c="dimmed">When switching stores, stay on the same page (if it exists in the new store)</Text>
               </div>
             </Group>
           </Paper>
@@ -508,7 +508,7 @@ export default function AccountPage() {
           </ThemeIcon>
           <div>
             <Title order={4}>Location Capacity</Title>
-            <Text size="sm" c="dimmed">Your location creation limits based on your role and subscription tier</Text>
+            <Text size="sm" c="dimmed">Your location creation limits based on your role and plan</Text>
           </div>
         </Group>
         <TenantLimitBadge variant="full" showUpgrade={true} />

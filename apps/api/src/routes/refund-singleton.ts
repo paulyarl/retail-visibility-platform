@@ -36,7 +36,7 @@ router.post('/process', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -122,7 +122,7 @@ router.get('/tenant/:tenantId', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -139,7 +139,7 @@ router.get('/tenant/:tenantId', async (req, res) => {
         count: refunds.length,
         timestamp: new Date().toISOString()
       },
-      message: 'Tenant refunds retrieved successfully'
+      message: 'Store refunds retrieved successfully'
     });
   } catch (error) {
     logger.error('[REFUND SINGLETON] Get tenant refunds error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
@@ -170,7 +170,7 @@ router.get('/stats', async (req, res) => {
     if (tenantId && req.user?.tenantIds && !req.user.tenantIds.includes(tenantId as string)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -278,7 +278,7 @@ router.post('/test', async (req, res) => {
     if (tenantId && req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     

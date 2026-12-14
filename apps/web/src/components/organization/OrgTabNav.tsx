@@ -29,7 +29,7 @@ export default function OrgTabNav({
               <div
                 key={tab.key}
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-400 dark:text-gray-600 cursor-not-allowed border-b-2 border-transparent"
-                title="Upgrade to unlock this tab"
+                title="Upgrade to open this tab"
               >
                 <Lock className="w-4 h-4" />
                 {tab.label}

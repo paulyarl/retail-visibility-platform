@@ -65,7 +65,7 @@ export class ProductService {
     const resolvedTenant = await this.cache.resolveIdentifier(identifier);
 
     if (!resolvedTenant) {
-      throw new Error(`Tenant not found for identifier: ${identifier}`);
+      throw new Error(`Store not found for identifier: ${identifier}`);
     }
 
     console.log(`[ProductService] Resolved tenant: ${resolvedTenant.id} (${resolvedTenant.type})`);
@@ -182,7 +182,7 @@ export class ProductService {
     const resolvedTenant = await this.cache.resolveIdentifier(identifier);
 
     if (!resolvedTenant) {
-      throw new Error(`Tenant not found for identifier: ${identifier}`);
+      throw new Error(`Store not found for identifier: ${identifier}`);
     }
 
     // Use direct pool query for optimized featured products

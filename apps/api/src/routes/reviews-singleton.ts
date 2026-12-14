@@ -29,7 +29,7 @@ router.get('/stats', async (req, res) => {
     if (tenantId && req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -110,7 +110,7 @@ router.get('/tenant/:tenantId', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -134,13 +134,13 @@ router.get('/tenant/:tenantId', async (req, res) => {
         },
         timestamp: new Date().toISOString()
       },
-      message: 'Tenant reviews retrieved successfully'
+      message: 'Store reviews retrieved successfully'
     });
   } catch (error) {
     logger.error('Tenant reviews retrieval failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
     res.status(500).json({
       success: false,
-      message: 'Failed to retrieve tenant reviews',
+      message: 'Failed to retrieve store reviews',
       error: (error as Error).message
     });
   }
@@ -264,7 +264,7 @@ router.post('/', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(reviewData.tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
     
@@ -531,7 +531,7 @@ router.get('/:id', async (req, res) => {
     if (req.user?.tenantIds && !req.user.tenantIds.includes(review.tenantId)) {
       return res.status(403).json({
         success: false,
-        message: 'Access denied: insufficient permissions for this tenant'
+        message: 'Access denied: insufficient permissions for this store'
       });
     }
 

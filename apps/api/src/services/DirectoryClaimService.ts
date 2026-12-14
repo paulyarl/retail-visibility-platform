@@ -499,7 +499,7 @@ class DirectoryClaimService {
           from: unifiedConfig.emailReplyTo,
           fromName: 'Claims',
           replyTo: unifiedConfig.emailReplyTo,
-          subject: 'Your Directory Claim Verification Code',
+          subject: 'Your claim verification code',
           text: `Your verification code is: ${otpCode}. It expires in 10 minutes.`,
           html: `<p>Your verification code is: <strong>${otpCode}</strong></p><p>It expires in 10 minutes.</p>`,
         } as any);

@@ -24,6 +24,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Separator } from '@/components/ui/Separator';
 import { Alert, AlertDescription } from '@/components/ui/Alert';
 import { itemsService } from '@/services/ItemsSingletonService';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 export interface DigitalAsset {
   id: string;
@@ -157,7 +158,7 @@ export default function DigitalAssetsStep({
           });
           
           if (!result.success) {
-            throw new Error(result.error || 'Upload failed');
+            throw new Error(merchantErrorMessage(result, 'Upload failed'));
           }
           
           // Update asset with upload result

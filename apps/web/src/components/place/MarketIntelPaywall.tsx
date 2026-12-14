@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { X, Lock, Check, AlertCircle } from 'lucide-react';
 import marketIntelCustomerService, { UnlockResult } from '@/services/MarketIntelCustomerService';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 interface MarketIntelPaywallProps {
   slug: string;
@@ -96,7 +97,7 @@ export function MarketIntelPaywall({ slug, open, onClose, onUnlocked }: MarketIn
       onUnlocked();
       onClose();
     } else {
-      setError(result.error || 'Confirmation failed');
+      setError(merchantErrorMessage(result, 'Confirmation failed'));
     }
     setLoading(false);
   };

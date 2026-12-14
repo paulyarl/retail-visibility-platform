@@ -112,12 +112,12 @@ router.put('/:tenantId/chatbot-options', authenticateToken, checkTenantAccess, a
     const data = validationResult.data;
     const caps = await resolveEffectiveCapabilities(tenantId);
     if (!caps) {
-      return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Chatbot options capability is disabled for this tenant\'s tier' });
+      return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Chatbot options capability is disabled for this store\'s tier' });
     }
     const tierState = caps.effective.chatbot;
 
     if (!tierState.enabled) {
-      return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Chatbot options capability is disabled for this tenant\'s tier' });
+      return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Chatbot options capability is disabled for this store\'s tier' });
     }
 
     const filteredData: Record<string, boolean> = {};

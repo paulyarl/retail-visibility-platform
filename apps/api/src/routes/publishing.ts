@@ -32,7 +32,7 @@ router.post('/publish', async (req, res) => {
       return res.status(400).json({
         success: false,
         error: 'validation_error',
-        message: 'Tenant ID and shop data are required'
+        message: 'Store ID and shop data are required'
       });
     }
     
@@ -44,7 +44,7 @@ router.post('/publish', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'not_found',
-        message: 'Tenant not found'
+        message: 'Store not found'
       });
     }
     
@@ -191,7 +191,7 @@ router.get('/:tenantId/history', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'not_found',
-        message: 'Tenant not found'
+        message: 'Store not found'
       });
     }
     
@@ -309,7 +309,7 @@ router.delete('/:tenantId', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'not_found',
-        message: 'Tenant not found'
+        message: 'Store not found'
       });
     }
     

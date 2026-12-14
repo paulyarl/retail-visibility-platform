@@ -7,6 +7,7 @@ import { LayoutDashboard, Users, Receipt, GraduationCap, Loader2, Webhook, Megap
 import PageHeader from '@/components/PageHeader';
 import AccessDenied from '@/components/AccessDenied';
 import { clientLogger } from '@/lib/client-logger';
+import { partnerErrorMessage } from '@/lib/partner-errors';
 
 export interface PartnerTenant {
   id: string;
@@ -72,7 +73,7 @@ async function fetchJson(path: string): Promise<any> {
   const res = await fetch(path, { credentials: 'include', headers: { Accept: 'application/json' } });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err: any = new Error(body?.error || `Request failed (${res.status})`);
+    const err: any = new Error(partnerErrorMessage(body?.error, res.status));
     err.status = res.status;
     err.code = body?.error;
     throw err;
@@ -133,7 +134,7 @@ export default function PartnerPortalShell({ children }: { children: React.React
         title={notPartner ? 'No partner organization' : 'Partner portal unavailable'}
         message={
           notPartner
-            ? 'This account is not a member of an agency organization. The partner portal is available to certified agency partners — start with the free certification.'
+            ? 'This account isn\u2019t attached to a partner roster. The portal is for certified partners — start with the free certification.'
             : errorState?.message || 'Something went wrong loading the partner portal.'
         }
       />
@@ -147,7 +148,7 @@ export default function PartnerPortalShell({ children }: { children: React.React
       <div className="space-y-4">
         <PageHeader
           title={ctx.organization.name}
-          description={`Partner portal · ${ctx.organization.agencyTier} tier`}
+          description={`Partner portal · ${ctx.organization.agencyTier.charAt(0).toUpperCase() + ctx.organization.agencyTier.slice(1)} partner`}
         />
         <nav className="flex items-center gap-1 border-b border-gray-200 dark:border-gray-700 -mb-1" aria-label="Partner portal">
           {visibleNav.map((item) => {

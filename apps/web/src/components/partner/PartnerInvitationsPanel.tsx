@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2, MailPlus, RotateCw, Search, X } from 'lucide-react';
 import { clientLogger } from '@/lib/client-logger';
+import { partnerErrorMessage } from '@/lib/partner-errors';
 
 const SCOPES = [
   { key: 'claim', label: 'Claim listing' },
@@ -143,7 +144,7 @@ export default function PartnerInvitationsPanel() {
       } else if (body?.error === 'merchant_contact_required') {
         setError('This listing has no owner contact on file. Enter the merchant\u2019s email so we can bind the claim link to them.');
       } else {
-        setError(body?.error || `Request failed (${res.status})`);
+        setError(partnerErrorMessage(body?.error, res.status));
       }
     } catch (err) {
       clientLogger.error('[PartnerClaims] create failed', { detail: err });
@@ -180,7 +181,7 @@ export default function PartnerInvitationsPanel() {
       } else if (body?.error === 'merchant_not_found') {
         setError('No merchant account found for that email. They need a VisibleShelf account first, or ask support to link them.');
       } else {
-        setError(body?.error || `Request failed (${res.status})`);
+        setError(partnerErrorMessage(body?.error, res.status));
       }
     } catch (err) {
       clientLogger.error('[PartnerInvitations] create failed', { detail: err });
@@ -202,7 +203,7 @@ export default function PartnerInvitationsPanel() {
         await load();
       } else {
         const body = await res.json().catch(() => ({}));
-        setError(body?.error || `Request failed (${res.status})`);
+        setError(partnerErrorMessage(body?.error, res.status));
       }
     } catch (err) {
       clientLogger.error(`[PartnerInvitations] ${action} failed`, { detail: err });
@@ -438,7 +439,7 @@ export default function PartnerInvitationsPanel() {
                     >
                       {submitting ? 'Sending…' : 'Send claim link'}
                     </button>
-                    <p className="text-xs text-gray-400">The owner verifies the listing through the normal claim flow; the agency link activates on claim.</p>
+                    <p className="text-xs text-gray-400">The owner verifies the listing through the normal claim flow; your agency link activates on claim.</p>
                   </div>
                 </div>
               )}

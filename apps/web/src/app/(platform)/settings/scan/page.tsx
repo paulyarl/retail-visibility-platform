@@ -193,12 +193,12 @@ export default function ScanPage() {
               {/* Tenant Selection */}
               <div>
                 <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-3">
-                  Select Tenant
+                  Select Store
                 </label>
                 <UserTenantSelector
                   selectedTenant={selectedTenant}
                   onTenantSelect={setSelectedTenant}
-                  placeholder="Select a tenant to start scanning..."
+                  placeholder="Select a store to start scanning..."
                 />
               </div>
 

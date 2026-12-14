@@ -160,7 +160,7 @@ router.get('/wallet/by-tenant/:tenantId', requireCustomerAuth, async (req: Reque
     return res.status(500).json({
       success: false,
       error: 'internal_error',
-      message: 'Failed to list wallet by tenant',
+      message: 'Failed to list wallet by store',
     });
   }
 });

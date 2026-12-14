@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { ShieldCheck, ShieldOff, Loader2 } from 'lucide-react';
 import PageHeader, { Icons } from '@/components/PageHeader';
 import { clientLogger } from '@/lib/client-logger';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 interface Authorization {
   id: string;
@@ -51,7 +52,7 @@ export default function AgencyClient() {
         setForbidden(true);
         setAuthorizations([]);
       } else if (!authRes.ok) {
-        setError(body?.error || `Request failed (${authRes.status})`);
+        setError(merchantErrorMessage(body, `Request failed (${authRes.status})`));
       } else {
         setAuthorizations(body.authorizations || []);
       }
@@ -77,7 +78,7 @@ export default function AgencyClient() {
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setNotice(body?.error || `Revoke failed (${res.status})`);
+        setNotice(merchantErrorMessage(body, `Revoke failed (${res.status})`));
       } else {
         setNotice('Agency access revoked.');
         await load();

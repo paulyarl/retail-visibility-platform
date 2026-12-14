@@ -376,14 +376,14 @@ router.get('/:id', authenticateToken, async (req, res) => {
         if (!tenant) {
           return res.status(404).json({ 
             error: 'not_found',
-            message: 'Organization or tenant not found, or access denied' 
+            message: 'Organization or store not found, or access denied' 
           });
         }
 
         // If tenant has no organization, return appropriate response
         if (!tenant.organization_id) {
           return res.json({
-            message: 'Tenant is not part of an organization',
+            message: 'Store is not part of an organization',
             tenant: {
               id: tenant.id,
               name: tenant.name
@@ -424,14 +424,14 @@ router.get('/:id', authenticateToken, async (req, res) => {
         if (!tenant) {
           return res.status(404).json({ 
             error: 'not_found',
-            message: 'Tenant not found' 
+            message: 'Store not found' 
           });
         }
 
         // If tenant has no organization, return appropriate response
         if (!tenant.organization_id) {
           return res.json({
-            message: 'Tenant is not part of an organization',
+            message: 'Store is not part of an organization',
             tenant: {
               id: tenant.id,
               name: tenant.name
@@ -1102,7 +1102,7 @@ router.post('/:id/items/propagate', authenticateToken, requireOrgAdmin, async (r
     if (invalidTenants.length > 0) {
       return res.status(400).json({ 
         error: 'invalid_target_tenants',
-        message: 'Some target tenants do not belong to this organization',
+        message: 'Some target stores do not belong to this organization',
         invalidTenants,
       });
     }
@@ -1674,7 +1674,7 @@ router.post('/:id/items/propagate-bulk', authenticateToken, requireOrgAdmin, asy
     if (invalidTenants.length > 0) {
       return res.status(400).json({ 
         error: 'invalid_target_tenants',
-        message: 'Some target tenants do not belong to this organization',
+        message: 'Some target stores do not belong to this organization',
         invalidTenants,
       });
     }
@@ -2308,7 +2308,7 @@ router.put('/:id/hero-location', authenticateToken, requireOrgAdmin, async (req,
     if (!tenant) {
       return res.status(400).json({ 
         error: 'tenant_not_in_organization',
-        message: 'Selected tenant does not belong to this organization',
+        message: 'Selected store does not belong to this organization',
       });
     }
 

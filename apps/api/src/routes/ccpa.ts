@@ -182,7 +182,7 @@ router.get('/requests/:tenantId', authenticateToken, async (req: Request, res: R
     const userTenants = (req.user as any)?.tenantIds || [];
 
     if (!userTenants.includes(tenantId) && (req.user as any)?.role !== 'ADMIN' && (req.user as any)?.role !== 'SUPER_ADMIN') {
-      return res.status(403).json({ success: false, error: 'forbidden', message: 'You do not have access to this tenant' });
+      return res.status(403).json({ success: false, error: 'forbidden', message: 'You do not have access to this store' });
     }
 
     const status = req.query.status as string | undefined;

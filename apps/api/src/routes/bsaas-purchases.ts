@@ -1337,7 +1337,7 @@ router.post('/feature-purchase', async (req: Request, res: Response) => {
         return res.status(403).json({
           success: false,
           error: 'demo_tenant_blocked',
-          message: 'This feature is not available for demo tenants.',
+          message: 'This feature is not available for demo stores.',
         });
       }
     }
@@ -1348,9 +1348,9 @@ router.post('/feature-purchase', async (req: Request, res: Response) => {
     });
     if (existing && ['active', 'past_due', 'trial'].includes(existing.status)) {
       if (existing.status === 'trial') {
-        return res.status(409).json({ success: false, error: 'trial_active', message: 'This feature is currently in a trial period for your tenant' });
+        return res.status(409).json({ success: false, error: 'trial_active', message: 'This feature is currently in a trial period for your store' });
       }
-      return res.status(409).json({ success: false, error: 'already_active', message: 'This feature is already active for your tenant' });
+      return res.status(409).json({ success: false, error: 'already_active', message: 'This feature is already active for your store' });
     }
 
     // 2a. Trial abuse prevention — block new trials if this tenant has
@@ -1780,7 +1780,7 @@ router.post('/bundle-purchase', async (req: Request, res: Response) => {
         return res.status(403).json({
           success: false,
           error: 'demo_tenant_blocked',
-          message: 'This bundle is not available for demo tenants.',
+          message: 'This bundle is not available for demo stores.',
         });
       }
     }
@@ -1794,7 +1794,7 @@ router.post('/bundle-purchase', async (req: Request, res: Response) => {
       },
     });
     if (existingPurchases.length === featureKeys.length) {
-      return res.status(409).json({ success: false, error: 'already_active', message: 'All components of this bundle are already active for your tenant' });
+      return res.status(409).json({ success: false, error: 'already_active', message: 'All components of this bundle are already active for your store' });
     }
 
     // 2a. Trial abuse prevention — block new bundle trials if the tenant has
@@ -2213,7 +2213,7 @@ router.post('/feature-purchase/:id/cancel', async (req: Request, res: Response) 
     }
 
     if (purchase.tenant_id !== tenantId) {
-      return res.status(403).json({ success: false, error: 'forbidden', message: 'This purchase does not belong to your tenant' });
+      return res.status(403).json({ success: false, error: 'forbidden', message: 'This purchase does not belong to your store' });
     }
 
     if (purchase.status === 'cancelled' || purchase.status === 'expired') {
@@ -2373,7 +2373,7 @@ router.post('/redeem-grant', async (req: Request, res: Response) => {
 
     // Check tenant binding
     if (decoded.tenant_id && decoded.tenant_id !== tenantId) {
-      return res.status(403).json({ success: false, error: 'wrong_tenant', message: 'This grant is not for your tenant' });
+      return res.status(403).json({ success: false, error: 'wrong_tenant', message: 'This grant is not for your store' });
     }
 
     // Fetch the grant token record from DB
@@ -2404,7 +2404,7 @@ router.post('/redeem-grant', async (req: Request, res: Response) => {
       },
     });
     if (existingClaim) {
-      return res.status(409).json({ success: false, error: 'already_claimed', message: 'Your tenant has already redeemed this grant' });
+      return res.status(409).json({ success: false, error: 'already_claimed', message: 'Your store has already redeemed this grant' });
     }
 
     // Verify the feature still exists

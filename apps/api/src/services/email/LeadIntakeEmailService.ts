@@ -57,8 +57,8 @@ class LeadIntakeEmailService {
     <div style="background: #f9fafb; padding: 16px 20px; border-radius: 8px; margin: 24px 0; border-left: 4px solid #2563eb;">
       <h3 style="margin: 0 0 12px; color: #111827; font-size: 15px;">Two addresses worth knowing once you claim</h3>
       <ul style="margin: 0; padding-left: 20px; color: #374151;">
-        <li><strong>Your tenant ID</strong> — your store's account address on the platform: <code>visibleshelf.com/t/&lt;tenant-id&gt;</code>. That's where your dashboard, products, and settings live.</li>
-        <li><strong>Your listing slug</strong> — your store's public address shoppers see: <code>visibleshelf.com/directory/&lt;slug&gt;</code>. Claiming also gets you a storefront — the same store can live on a subdomain and your own domain too.</li>
+        <li><strong>Your dashboard address</strong> — where products, settings, and your storefront live: <code>visibleshelf.com/t/&lt;your-store&gt;</code>.</li>
+        <li><strong>Your listing slug</strong> — your store's public address shoppers see: <code>visibleshelf.com/directory/&lt;slug&gt;</code>. Claiming also gets you a storefront — the same store can live on a Visible Shelf address and your own domain too.</li>
       </ul>
     </div>
 
@@ -87,8 +87,8 @@ What happens next:
 3. Your dashboard — after claiming you land in your store's dashboard: add products, manage the listing, and watch your storefront and directory surfaces go live.
 
 Two addresses worth knowing once you claim:
-- Tenant ID — your store's account address: visibleshelf.com/t/<tenant-id> (dashboard, products, settings).
-- Listing slug — your store's public address: visibleshelf.com/directory/<slug>. Claiming also gets you a storefront — the same store can live on a subdomain and your own domain.
+- Dashboard address — where products, settings, and your storefront live: visibleshelf.com/t/<your-store>.
+- Listing slug — your store's public address: visibleshelf.com/directory/<slug>. Claiming also gets you a storefront — the same store can live on a Visible Shelf address and your own domain.
 
 Find your store: ${directoryUrl}
 Create a free account: ${registerUrl}

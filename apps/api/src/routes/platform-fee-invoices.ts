@@ -278,7 +278,7 @@ router.get('/tenant/:tenantId', async (req: Request, res: Response) => {
     res.status(500).json({
       success: false,
       error: 'fetch_failed',
-      message: 'Failed to fetch tenant invoices',
+      message: 'Failed to fetch store invoices',
     });
   }
 });

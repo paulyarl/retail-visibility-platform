@@ -16,6 +16,7 @@ import tenantPackageTemplateService, {
 import { PACKAGE_ADDONS, SOLUTION_SETTINGS_PATH } from '@/lib/package-ladder';
 import AddonsStrip from '@/components/AddonsStrip';
 import { ArrowLeft, Check, Loader2, Sparkles, CreditCard, AlertCircle } from 'lucide-react';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 // --- Stripe init (lazy, guarded) ---
 function getStripePublishableKey(): string | undefined {
@@ -80,7 +81,7 @@ function CardForm({
       // Create SetupIntent to get clientSecret
       const setupResult = await customerPaymentMethodsService.createSetupIntent('');
       if (!setupResult.success || !setupResult.clientSecret) {
-        setError(setupResult.error || 'Failed to initialize card setup');
+        setError(merchantErrorMessage(setupResult, 'Failed to initialize card setup'));
         return;
       }
 
@@ -208,7 +209,7 @@ export default function TierUpgradePage() {
         setSuccess(tier.displayName || tier.name);
         setSelectedTier(null);
       } else {
-        setUpgradeError(result.error || 'upgrade_failed');
+        setUpgradeError(merchantErrorMessage(result, 'The upgrade didn\u2019t go through — try again.'));
       }
     } catch (err: any) {
       setUpgradeError(err?.message || 'upgrade_failed');

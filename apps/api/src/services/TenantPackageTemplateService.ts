@@ -596,7 +596,7 @@ export class TenantPackageTemplateService {
       where: { id: tenantId },
       select: { subscription_tier: true },
     });
-    if (!tenant) throw new Error(`Tenant not found: ${tenantId}`);
+    if (!tenant) throw new Error(`Store not found: ${tenantId}`);
     const tenantTier = tenant.subscription_tier ?? 'directory_presence';
 
     // Org-scope packages (chain segment): the apply target is the org's
@@ -1118,7 +1118,7 @@ export class TenantPackageTemplateService {
       where: { id: tenantId },
       select: { subscription_tier: true, metadata: true },
     });
-    if (!tenant) throw new Error(`Tenant not found: ${tenantId}`);
+    if (!tenant) throw new Error(`Store not found: ${tenantId}`);
     const base = baseTier(tenant.subscription_tier ?? 'directory_presence');
 
     // Non-tier, non-billing capability keys → grants

@@ -18,9 +18,9 @@ import { RATE_LIMITS, type RateLimitOperation } from '../config/rate-limits';
 const SUBDOMAIN_ERROR_MESSAGES: Record<SubdomainFailureCode, string> = {
   invalid_subdomain:
     'Subdomain must be 2-30 characters, contain only lowercase letters, numbers, and hyphens, and cannot start or end with a hyphen',
-  reserved_subdomain: 'This subdomain is reserved by the platform',
-  subdomain_taken: 'This subdomain is already taken by another tenant',
-  tenant_not_found: 'Tenant not found',
+  reserved_subdomain: 'That address is reserved by VisibleShelf',
+  subdomain_taken: 'That address is already taken by another store',
+  tenant_not_found: 'Store not found',
 };
 import { canViewAllTenants } from '../utils/platform-admin';
 import { getLocationStatusInfo } from '../utils/location-status';
@@ -220,7 +220,7 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
     res.status(500).json({
       success: false,
       error: 'internal_error',
-      message: 'Failed to fetch tenants list',
+      message: 'Failed to fetch stores list',
     });
   }
 });
@@ -331,7 +331,7 @@ router.patch('/:id', authenticateToken, requirePlatformAdmin, async (req: Reques
     res.status(500).json({
       success: false,
       error: 'internal_error',
-      message: 'Failed to update tenant',
+      message: 'Failed to update store',
     });
   }
 });
@@ -438,7 +438,7 @@ router.put('/:id/subdomain', authenticateToken, checkTenantAccess, async (req: R
     });
 
     if (!updatedTenant) {
-      return res.status(404).json({ success: false, error: 'tenant_not_found', message: 'Tenant not found' });
+      return res.status(404).json({ success: false, error: 'tenant_not_found', message: 'Store not found' });
     }
 
     console.log(`[TENANTS] Updated subdomain for tenant ${id}: ${result.after.subdomain}`);
@@ -474,7 +474,7 @@ router.delete('/:id/subdomain', authenticateToken, checkTenantAccess, async (req
     // intentionally retained.
     const result = await clearSubdomain(id);
     if (!result.ok) {
-      return res.status(404).json({ success: false, error: result.code, message: 'Tenant not found' });
+      return res.status(404).json({ success: false, error: result.code, message: 'Store not found' });
     }
 
     const updatedTenant = await prisma.tenants.findUnique({
@@ -488,7 +488,7 @@ router.delete('/:id/subdomain', authenticateToken, checkTenantAccess, async (req
     });
 
     if (!updatedTenant) {
-      return res.status(404).json({ success: false, error: 'tenant_not_found', message: 'Tenant not found' });
+      return res.status(404).json({ success: false, error: 'tenant_not_found', message: 'Store not found' });
     }
 
     console.log(`[TENANTS] Removed subdomain for tenant ${id}`);
@@ -605,7 +605,7 @@ router.get('/check-subdomain/:subdomain', authenticateToken, async (req: Request
       valid: true,
       subdomain,
       code: 'subdomain_taken',
-      message: 'Subdomain is already taken by another tenant',
+      message: 'Subdomain is already taken by another store',
       ownedByCurrentUser: false
     });
   } catch (error: any) {
@@ -648,7 +648,7 @@ router.get('/resolve-subdomain/:subdomain', async (req: Request, res: Response) 
       return res.status(404).json({
         success: false,
         error: 'subdomain_not_found',
-        message: 'No tenant found for this subdomain'
+        message: 'No store found for this subdomain'
       });
     }
 
@@ -910,7 +910,7 @@ router.get('/storefront-canonical/:id', async (req: Request, res: Response) => {
 
     const tenant = await resolveStorefrontCanonical(id);
     if (!tenant) {
-      return res.status(404).json({ success: false, error: 'tenant_not_found', message: 'Tenant not found' });
+      return res.status(404).json({ success: false, error: 'tenant_not_found', message: 'Store not found' });
     }
 
     // Response shape is the web delegate's contract: `host` for a DNS-shaped
@@ -1083,7 +1083,7 @@ router.get('/:id/complete', authenticateToken, checkTenantAccess, async (req: Re
     res.status(500).json({
       success: false,
       error: 'internal_error',
-      message: 'Failed to fetch complete tenant data',
+      message: 'Failed to fetch complete store data',
     });
   }
 });
@@ -1114,7 +1114,7 @@ router.patch('/:id/status', authenticateToken, checkTenantAccess, async (req: Re
       return res.status(400).json({
         success: false,
         error: 'tenant_id_required',
-        message: 'Tenant ID is required'
+        message: 'Store ID is required'
       });
     }
 
@@ -1137,7 +1137,7 @@ router.patch('/:id/status', authenticateToken, checkTenantAccess, async (req: Re
       return res.status(404).json({
         success: false,
         error: 'tenant_not_found',
-        message: 'Tenant not found'
+        message: 'Store not found'
       });
     }
 

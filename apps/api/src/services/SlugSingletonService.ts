@@ -173,7 +173,7 @@ class SlugSingletonService extends UniversalSingleton {
       });
 
       if (!tenant) {
-        throw new Error(`Tenant not found: ${tenantId}`);
+        throw new Error(`Store not found: ${tenantId}`);
       }
 
       // Get business profile for better slug generation
@@ -282,7 +282,7 @@ class SlugSingletonService extends UniversalSingleton {
       });
 
       if (!businessProfile?.business_name) {
-        throw new Error(`No business name found for tenant ${tenantId}`);
+        throw new Error(`No business name found for store ${tenantId}`);
       }
 
       // Get current slug
@@ -893,7 +893,7 @@ class SlugSingletonService extends UniversalSingleton {
         return `${baseSlug}-${slugify(location.city)}-${stateAbbr3.toLowerCase()}-${countryAbbr.toLowerCase()}`;
 
       case 'business_name_autoid':
-        if (!tenantId) throw new Error('Tenant ID required for business_name_autoid pattern');
+        if (!tenantId) throw new Error('Store ID required for business_name_autoid pattern');
         const autoId = this.generateAutoId(tenantId);
         return `${baseSlug}-${autoId.toLowerCase()}`;
 

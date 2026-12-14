@@ -188,13 +188,13 @@ router.post('/tenants/:tenantId/quick-start', authenticateToken, checkTenantAcce
         if (!organization || organization.owner_id !== userId) {
           return res.status(403).json({
             error: 'Forbidden',
-            message: 'You do not have permission to use Quick Start. Only platform support, tenant owners, or tenant admins can use this feature.',
+            message: 'You do not have permission to use Quick Start. Only platform support, tenant owners, or store admins can use this feature.',
           });
         }
       } else if (!isTenantOwnerOrAdmin) {
         return res.status(403).json({
           error: 'Forbidden',
-          message: 'You do not have permission to use Quick Start. Only platform support, tenant owners, or tenant admins can use this feature.',
+          message: 'You do not have permission to use Quick Start. Only platform support, tenant owners, or store admins can use this feature.',
         });
       }
     }
@@ -595,13 +595,13 @@ router.post('/tenants/:tenantId/categories/quick-start', authenticateToken, chec
         if (!organization || organization.owner_id !== userId) {
           return res.status(403).json({
             error: 'Forbidden',
-            message: 'You do not have permission to use Category Quick Start. Only platform support, tenant owners, or tenant admins can use this feature.',
+            message: 'You do not have permission to use Category Quick Start. Only platform support, tenant owners, or store admins can use this feature.',
           });
         }
       } else if (!isTenantOwnerOrAdmin) {
         return res.status(403).json({
           error: 'Forbidden',
-          message: 'You do not have permission to use Category Quick Start. Only platform support, tenant owners, or tenant admins can use this feature.',
+          message: 'You do not have permission to use Category Quick Start. Only platform support, tenant owners, or store admins can use this feature.',
         });
       }
     }

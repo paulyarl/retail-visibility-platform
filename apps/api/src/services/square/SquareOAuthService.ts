@@ -169,7 +169,7 @@ export class SquareOAuthService {
     });
 
     if (!tokenRecord) {
-      throw new Error('No Square OAuth token found for this tenant');
+      throw new Error('No Square OAuth token found for this store');
     }
 
     // Check if token is expired or about to expire (1 day buffer for Square's 30-day tokens)

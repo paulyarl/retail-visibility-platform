@@ -74,7 +74,7 @@ router.post('/product', authenticateToken, requireWritableSubscription, async (r
       return res.status(403).json({
         success: false,
         error: 'unauthorized',
-        message: 'You do not have permission to clone products for this tenant',
+        message: 'You do not have permission to clone products for this store',
       });
     }
 
@@ -235,7 +235,7 @@ router.post('/category', authenticateToken, requireWritableSubscription, async (
       return res.status(403).json({
         success: false,
         error: 'unauthorized',
-        message: 'You do not have permission to clone categories for this tenant',
+        message: 'You do not have permission to clone categories for this store',
       });
     }
 

@@ -133,7 +133,7 @@ router.delete('/platform-flags', requirePlatformAdmin, async (req, res) => {
       success: true, 
       data: deleted,
       tenantUsageCount: tenantUsage,
-      message: `Deleted flag and ${tenantUsage} tenant override(s)`
+      message: `Deleted flag and ${tenantUsage} store override(s)`
     })
   } catch (error: any) {
     if (error.code === 'P2025') {

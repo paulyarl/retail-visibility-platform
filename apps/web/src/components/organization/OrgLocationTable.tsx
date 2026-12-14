@@ -15,6 +15,9 @@ interface OrgLocationTableProps {
   onPageChange: (page: number) => void;
   productMix?: OrgProductMix | undefined;
   organizationId?: string | null;
+  /** Partner Voice Guide — on an agency org the tenant list is the client
+   *  roster, so the table reads "Client"/"clients" instead of locations. */
+  isAgency?: boolean;
 }
 
 const MIX_ICONS: Record<string, typeof Package> = {
@@ -33,6 +36,7 @@ export default function OrgLocationTable({
   onPageChange,
   productMix,
   organizationId,
+  isAgency,
 }: OrgLocationTableProps) {
   const sorted = [...locations].sort((a, b) => b.skuCount - a.skuCount);
   const totalPages = Math.ceil(sorted.length / locationsPerPage);
@@ -41,15 +45,19 @@ export default function OrgLocationTable({
   return (
     <div className="vs-org-panel p-0">
       <div className="vs-org-panel__head px-5">
-        <span className="vs-org-panel__title">Location Breakdown</span>
+        <span className="vs-org-panel__title">{isAgency ? "Client Roster" : "Location Breakdown"}</span>
         <span className="text-sm text-gray-400 ml-auto">
-          {sorted.length} location{sorted.length !== 1 ? "s" : ""}
+          {sorted.length} {isAgency ? "client" : "location"}{sorted.length !== 1 ? "s" : ""}
         </span>
       </div>
 
       {sorted.length === 0 ? (
         <div className="text-center py-12 px-5">
-          <p className="text-gray-500 dark:text-gray-400">No locations in this organization</p>
+          <p className="text-gray-500 dark:text-gray-400">
+            {isAgency
+              ? "No clients on this roster yet — invite merchants from the partner portal."
+              : "No locations in this organization"}
+          </p>
         </div>
       ) : (
         <>
@@ -57,7 +65,7 @@ export default function OrgLocationTable({
             <table className="vs-org-table">
               <thead>
                 <tr>
-                  <th>Location</th>
+                  <th>{isAgency ? "Client" : "Location"}</th>
                   <th>SKUs</th>
                   <th>Pool share</th>
                   <th>Mix</th>
@@ -88,10 +96,12 @@ export default function OrgLocationTable({
                           {location.metadata?.managedByAgency && (
                             <span
                               className="vs-org-chip vs-org-chip--blue"
-                              title={`Managed by agency ${location.metadata.agencyOrgId ?? ""}`.trim()}
+                              title={isAgency
+                                ? "Your agency manages this client"
+                                : `Managed by agency ${location.metadata.agencyOrgId ?? ""}`.trim()}
                             >
                               <Handshake className="w-3 h-3" />
-                              Agency
+                              {isAgency ? "Managed" : "Agency"}
                             </span>
                           )}
                         </div>

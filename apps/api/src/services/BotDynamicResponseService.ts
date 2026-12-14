@@ -337,9 +337,9 @@ class BotDynamicResponseService {
         // We don't have customer email in this context, so inject general CRM availability
         // The actual ticket lookup happens via the CRM skill endpoints
         if (pageContext === 'dashboard') {
-          crmContext = '\n\nCRM context: This tenant has a CRM system. The merchant may have open support tickets. Offer to check ticket status or create a new ticket if needed. App Store related issues (purchases, billing, feature activation, refunds) can be escalated to an App Store support ticket with category "app_store".';
+          crmContext = '\n\nCRM context: This store has a CRM system. The merchant may have open support tickets. Offer to check ticket status or create a new ticket if needed. App Store related issues (purchases, billing, feature activation, refunds) can be escalated to an App Store support ticket with category "app_store".';
         } else {
-          crmContext = '\n\nCRM context: This tenant has a CRM system. The customer may have open support tickets. Offer to check ticket status or create a new ticket if needed.';
+          crmContext = '\n\nCRM context: This store has a CRM system. The customer may have open support tickets. Offer to check ticket status or create a new ticket if needed.';
         }
         crmContextUsed = true;
       }

@@ -682,7 +682,7 @@ export default function FeaturedProductsManager({
               <div className="flex items-center gap-2">
                 <Eye className="w-4 h-4 text-blue-600" />
                 <span className="text-sm text-blue-700">
-                  <strong>Platform Managed:</strong> This featured type is algorithmically controlled by the platform. 
+                  <strong>VisibleShelf picks:</strong> This featured type is chosen automatically. 
                   Products shown here are what your customers see on public pages.
                 </span>
               </div>

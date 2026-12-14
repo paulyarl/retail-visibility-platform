@@ -20,7 +20,7 @@ router.get('/:tenantId/logo', async (req, res) => {
     if (!tenantId) {
       return res.status(400).json({
         success: false,
-        message: 'Tenant ID is required'
+        message: 'Store ID is required'
       });
     }
 
@@ -47,7 +47,7 @@ router.get('/:tenantId/logo', async (req, res) => {
     logger.error('[Tenant Logo API] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
     res.status(500).json({
       success: false,
-      message: 'Failed to fetch tenant logo',
+      message: 'Failed to fetch store logo',
       error: error instanceof Error ? error.message : 'Unknown error'
     });
   }

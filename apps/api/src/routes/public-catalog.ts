@@ -696,7 +696,7 @@ router.get('/tenant/:identifier', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'Tenant not found',
-        message: `No tenant found for identifier: ${identifier}`
+        message: `No store found for identifier: ${identifier}`
       });
     }
     
@@ -704,7 +704,7 @@ router.get('/tenant/:identifier', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'Tenant not found',
-        message: `No tenant found for identifier: ${identifier}`
+        message: `No store found for identifier: ${identifier}`
       });
     }
     
@@ -939,7 +939,7 @@ router.get('/tenant/:identifier/profile', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'Tenant not found',
-        message: `No tenant found for identifier: ${identifier}`
+        message: `No store found for identifier: ${identifier}`
       });
     }
     
@@ -947,7 +947,7 @@ router.get('/tenant/:identifier/profile', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'Tenant not found',
-        message: `No tenant found for identifier: ${identifier}`
+        message: `No store found for identifier: ${identifier}`
       });
     }
     
@@ -976,7 +976,7 @@ router.get('/tenant/:identifier/profile', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'Tenant profile not found',
-        message: 'Unable to retrieve tenant profile'
+        message: 'Unable to retrieve store profile'
       });
     }
     
@@ -984,7 +984,7 @@ router.get('/tenant/:identifier/profile', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'Tenant profile not found',
-        message: 'Unable to retrieve tenant profile'
+        message: 'Unable to retrieve store profile'
       });
     }
     
@@ -1042,7 +1042,7 @@ router.get('/tenant/:identifier/payment-gateways', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'Tenant not found',
-        message: `No tenant found for identifier: ${identifier}`
+        message: `No store found for identifier: ${identifier}`
       });
     }
 
@@ -1050,7 +1050,7 @@ router.get('/tenant/:identifier/payment-gateways', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'Tenant not found',
-        message: `No tenant found for identifier: ${identifier}`
+        message: `No store found for identifier: ${identifier}`
       });
     }
 
@@ -1097,7 +1097,7 @@ router.get('/tenant/:identifier/business-profile', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'Tenant not found',
-        message: `No tenant found for identifier: ${identifier}`
+        message: `No store found for identifier: ${identifier}`
       });
     }
     
@@ -2970,7 +2970,7 @@ router.get('/tenant/:identifier/fulfillment-settings', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'Tenant not found',
-        message: `No tenant found for identifier: ${identifier}`
+        message: `No store found for identifier: ${identifier}`
       });
     }
 
@@ -2978,7 +2978,7 @@ router.get('/tenant/:identifier/fulfillment-settings', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'Tenant not found',
-        message: `No tenant found for identifier: ${identifier}`
+        message: `No store found for identifier: ${identifier}`
       });
     }
 

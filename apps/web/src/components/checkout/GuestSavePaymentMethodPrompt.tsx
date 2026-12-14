@@ -6,6 +6,7 @@ import { customerAuthService } from '@/services/CustomerAuthService';
 import { customerPaymentMethodsService } from '@/services/CustomerPaymentMethodsService';
 import { CreditCard, CheckCircle, Loader2 } from 'lucide-react';
 import { clientLogger } from '@/lib/client-logger';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 interface GuestSavePaymentMethodPromptProps {
   customerInfo: {
@@ -64,7 +65,7 @@ export function GuestSavePaymentMethodPrompt({
       );
 
       if (!result.success) {
-        setError(result.error || 'Failed to create account');
+        setError(merchantErrorMessage(result, 'Failed to create account'));
         setIsCreating(false);
         return;
       }

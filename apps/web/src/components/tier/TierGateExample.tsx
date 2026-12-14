@@ -124,9 +124,9 @@ export function ProgrammaticExample({ tier }: ExampleProps) {
       
       {scanningUpgrade.required && (
         <div className="p-3 bg-amber-50 border border-amber-200 rounded text-sm">
-          <p className="font-semibold">Upgrade to unlock Product Scanning</p>
+          <p className="font-semibold">Upgrade to get Product Scanning</p>
           <p>
-            {scanningUpgrade.targetTierDisplay} tier - 
+            {scanningUpgrade.targetTierDisplay} plan - 
             ${scanningUpgrade.upgradeCost} more per month
           </p>
         </div>

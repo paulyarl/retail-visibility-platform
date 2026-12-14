@@ -328,7 +328,7 @@ class FunnelEngine extends BaseService {
   ): Promise<{ accepted: boolean; revenue_cents: number; orderItemId?: string }> {
     const caps = await resolveEffectiveCapabilities(tenantId);
     if (!caps?.effective.funnel.enabled || !caps.effective.funnel.allowed_steps.includes('order_bump')) {
-      throw new Error('Order bump steps are not available for this tenant');
+      throw new Error('Order bump steps are not available for this store');
     }
 
     const step = await prisma.tenant_funnel_steps.findFirst({
@@ -454,7 +454,7 @@ class FunnelEngine extends BaseService {
   ): Promise<FunnelStepResult> {
     const caps = await resolveEffectiveCapabilities(tenantId);
     if (!caps?.effective.funnel.enabled) {
-      throw new Error('Funnel steps are not available for this tenant');
+      throw new Error('Funnel steps are not available for this store');
     }
 
     const allowedSteps = caps.effective.funnel.allowed_steps || [];

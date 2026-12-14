@@ -82,7 +82,7 @@ router.put('/:tenantId', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'not_found',
-        message: 'Tenant not found'
+        message: 'Store not found'
       });
     }
     
@@ -182,7 +182,7 @@ router.get('/:tenantId/preview', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'not_found',
-        message: 'Tenant not found'
+        message: 'Store not found'
       });
     }
     

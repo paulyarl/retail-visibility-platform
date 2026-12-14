@@ -290,7 +290,7 @@ router.post("/api/tenants", authenticateToken, checkTenantCreationLimit, async (
       if (activeTrialCount >= 1) {
         return res.status(409).json({
           error: 'trial_limit_reached',
-          message: 'You already have an active trial tenant. Please upgrade your existing tenant or wait for your trial to expire before creating a new one.'
+          message: 'You already have an active trial tenant. Please upgrade your existing store or wait for your trial to expire before creating a new one.'
         });
       }
     }
@@ -341,7 +341,7 @@ router.post("/api/tenants", authenticateToken, checkTenantCreationLimit, async (
 
     if (!tenantCheck) {
       logger.error('[POST /tenants] CRITICAL: Tenant disappeared before UserTenant creation!', undefined);
-      return res.status(500).json({ error: "tenant_creation_failed", message: "Tenant was created but is no longer accessible" });
+      return res.status(500).json({ error: "tenant_creation_failed", message: "Store was created but is no longer accessible" });
     }
 
     const userTenant = await prisma.user_tenants.create({
@@ -555,7 +555,7 @@ router.delete("/api/tenants/:id", authenticateToken, checkTenantAccess, requireR
       where: { id: tenant_id }
     });
 
-    res.json({ success: true, message: 'Tenant deleted successfully' });
+    res.json({ success: true, message: 'Store deleted successfully' });
   } catch (error) {
     logger.error('[DELETE /tenants/:id] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
     res.status(500).json({ error: "failed_to_delete_tenant" });

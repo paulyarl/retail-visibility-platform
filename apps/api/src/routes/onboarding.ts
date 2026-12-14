@@ -65,7 +65,7 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
       return res.status(409).json({
         success: false,
         error: 'org_scope_package',
-        message: `'${packageKey}' provisions an organization — use POST /api/auth/onboarding/partner`,
+        message: `'${packageKey}' is a partner-program package — use the partner signup flow (POST /api/auth/onboarding/partner)`,
       });
     }
     if (packageKey) {
@@ -75,7 +75,7 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
           return res.status(409).json({
             success: false,
             error: 'org_scope_package',
-            message: `'${packageKey}' is org-scoped — merchant onboarding cannot provision an organization`,
+            message: `'${packageKey}' is a partner-program package — use the partner signup flow (POST /api/auth/onboarding/partner)`,
           });
         }
       } catch {
@@ -155,7 +155,7 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
           return res.status(409).json({
             success: false,
             error: 'trial_limit_reached',
-            message: 'You already have an active trial tenant. Please upgrade your existing tenant or wait for your trial to expire before creating a new one.'
+            message: 'You already have an active trial store. Upgrade that one, or wait for its trial to expire, before starting a new one.'
           });
         }
       }
@@ -301,7 +301,7 @@ router.post('/partner', optionalAuth, async (req: Request, res: Response) => {
       return res.status(400).json({
         success: false,
         error: 'not_a_partner_package',
-        message: `'${packageKey}' is not a partner org-scope package`,
+        message: `'${packageKey}' is not a partner package`,
       });
     }
 

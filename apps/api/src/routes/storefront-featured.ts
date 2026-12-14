@@ -49,14 +49,14 @@ router.get('/:tenantId/featured-products', async (req: Request, res: Response) =
       logger.error(`[FeaturedProducts] Error resolving identifier: ${identifier}`, undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
       return res.status(404).json({
         error: 'Tenant not found',
-        message: `No tenant found for identifier: ${identifier}`
+        message: `No store found for identifier: ${identifier}`
       });
     }
     
     if (!resolvedTenant) {
       return res.status(404).json({
         error: 'Tenant not found',
-        message: `No tenant found for identifier: ${identifier}`
+        message: `No store found for identifier: ${identifier}`
       });
     }
     

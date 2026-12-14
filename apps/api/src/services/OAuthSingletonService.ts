@@ -228,12 +228,12 @@ class OAuthSingletonService extends UniversalSingleton {
       });
 
       if (!tokenRecord) {
-        throw new Error('No PayPal tokens found for tenant');
+        throw new Error('No PayPal tokens found for store');
       }
 
       // Decrypt tokens
       if (!tokenRecord.encrypted_tokens) {
-        throw new Error('No encrypted tokens found for tenant');
+        throw new Error('No encrypted tokens found for store');
       }
       const currentTokens = JSON.parse(this.tokenEncryption.decrypt(tokenRecord.encrypted_tokens));
       
@@ -386,12 +386,12 @@ class OAuthSingletonService extends UniversalSingleton {
       });
 
       if (!tokenRecord) {
-        throw new Error('No Square tokens found for tenant');
+        throw new Error('No Square tokens found for store');
       }
 
       // Decrypt tokens
       if (!tokenRecord.encrypted_tokens) {
-        throw new Error('No encrypted tokens found for tenant');
+        throw new Error('No encrypted tokens found for store');
       }
       const currentTokens = JSON.parse(this.tokenEncryption.decrypt(tokenRecord.encrypted_tokens));
       

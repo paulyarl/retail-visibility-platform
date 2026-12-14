@@ -132,7 +132,7 @@ export class SubscriptionStatusService {
     });
 
     if (!tenant) {
-      throw new Error(`Tenant ${tenantId} not found`);
+      throw new Error(`Store ${tenantId} not found`);
     }
 
     // Check if manual subscription control is enabled

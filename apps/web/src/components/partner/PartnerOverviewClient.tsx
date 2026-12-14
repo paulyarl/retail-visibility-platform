@@ -39,7 +39,7 @@ export default function PartnerOverviewClient() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="vs-org-panel p-4">
           <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-            <Users className="h-3.5 w-3.5" /> Locations
+            <Users className="h-3.5 w-3.5" /> Clients
           </div>
           <div className="text-2xl font-semibold mt-1">{tenants.length}</div>
         </div>
@@ -74,7 +74,7 @@ export default function PartnerOverviewClient() {
           </div>
           <div className="vs-org-panel p-4">
             <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-              <MailPlus className="h-3.5 w-3.5" /> In-flight onboarding
+              <MailPlus className="h-3.5 w-3.5" /> Clients setting up
             </div>
             <div className="text-2xl font-semibold mt-1">{analytics.funnel.invitesPending + analytics.funnel.claimsPending}</div>
             <div className="text-xs text-gray-400">{analytics.funnel.invitesPending} invites · {analytics.funnel.claimsPending} claims</div>

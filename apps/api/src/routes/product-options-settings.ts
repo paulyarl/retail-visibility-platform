@@ -187,7 +187,7 @@ router.put('/:tenantId/product-options', authenticateToken, requireTenantAdmin, 
       return res.status(403).json({
         success: false,
         error: 'capability_disabled',
-        message: 'Product options capability is disabled for this tenant\'s tier',
+        message: 'Product options capability is disabled for this store\'s tier',
       });
     }
 

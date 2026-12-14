@@ -9,6 +9,7 @@ import BatchReview from '@/components/scan/BatchReview';
 import EnrichmentPreview from '@/components/scan/EnrichmentPreview';
 import { itemsSingletonService } from '@/services/ItemsSingletonService';
 import { clientLogger } from '@/lib/client-logger';
+import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 interface ScanResult {
   id: string;
@@ -129,7 +130,7 @@ export default function TenantActiveScanPage() {
         setSelectedResult(newResult);
       } else {
         clientLogger.error('[TenantScanSession] Scan failed:', { detail: data });
-        alert(data?.error || 'Failed to scan barcode');
+        alert(merchantErrorMessage(data, 'Failed to scan barcode'));
       }
     } catch (error) {
       clientLogger.error('[TenantScanSession] Failed to scan barcode:', { detail: error });
@@ -240,7 +241,7 @@ export default function TenantActiveScanPage() {
         if (data?.error === 'validation_failed') {
           alert(`Validation failed:\n\n${data.validation?.errors?.map((e: any) => `• ${e.field}: ${e.message}`).join('\n')}`);
         } else {
-          alert(`Failed to commit: ${data?.error || 'Unknown error'}`);
+          alert(`Failed to commit: ${merchantErrorMessage(data, 'Unknown error')}`);
         }
       }
     } catch (error) {

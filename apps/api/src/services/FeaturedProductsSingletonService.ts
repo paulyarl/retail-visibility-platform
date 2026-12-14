@@ -105,7 +105,7 @@ class FeaturedProductsSingletonService extends UniversalSingleton {
         });
         
         if (!existingInventory) {
-          throw new Error(`No active inventory items found for tenant ${request.tenantId}. Please provide an inventoryItemId.`);
+          throw new Error(`No active inventory items found for store ${request.tenantId}. Please provide an inventoryItemId.`);
         }
         
         inventoryItemId = existingInventory.id;

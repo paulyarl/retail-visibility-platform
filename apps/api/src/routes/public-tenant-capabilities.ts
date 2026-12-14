@@ -618,7 +618,7 @@ router.get('/resolve/:identifier', async (req: Request, res: Response) => {
       return res.status(404).json({
         success: false,
         error: 'tenant_not_found',
-        message: `No tenant found for identifier: ${identifier}`
+        message: `No store found for identifier: ${identifier}`
       });
     }
 
@@ -823,7 +823,7 @@ router.get('/:tenantId/effective-capabilities', async (req: Request, res: Respon
       return res.status(404).json({
         success: false,
         error: 'tenant_not_found',
-        message: 'Tenant not found',
+        message: 'Store not found',
       });
     }
 

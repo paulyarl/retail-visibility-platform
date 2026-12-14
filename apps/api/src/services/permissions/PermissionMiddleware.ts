@@ -372,7 +372,7 @@ export function requireTenantManagement(tenantIdParam: string = 'tenantId') {
         success: false,
         error: {
           code: 'PERMISSION_CHECK_ERROR',
-          message: 'Failed to check tenant management permission'
+          message: 'Failed to check store management permission'
         }
       });
     }

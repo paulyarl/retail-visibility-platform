@@ -37,7 +37,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       return res.status(400).json({
         success: false,
         error: 'tenant_id_required',
-        message: 'Tenant ID is required',
+        message: 'Store ID is required',
       });
     }
 
@@ -66,7 +66,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       return res.status(400).json({
         success: false,
         error: 'tenant_not_found',
-        message: 'Tenant not found',
+        message: 'Store not found',
       });
     }
 
@@ -265,7 +265,7 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
       return res.status(400).json({
         success: false,
         error: 'tenant_id_required',
-        message: 'Tenant ID is required',
+        message: 'Store ID is required',
       });
     }
 

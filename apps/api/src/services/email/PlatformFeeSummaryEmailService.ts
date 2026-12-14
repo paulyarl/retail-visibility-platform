@@ -261,7 +261,7 @@ class PlatformFeeSummaryEmailService {
                 </tr>
                 <tr>
                   <td style="padding: 16px 20px; border-bottom: 1px solid #e5e7eb;">
-                    <span style="color: #6b7280; font-size: 14px;">Platform Fees</span>
+                    <span style="color: #6b7280; font-size: 14px;">VisibleShelf Fees</span>
                   </td>
                   <td style="padding: 16px 20px; border-bottom: 1px solid #e5e7eb; text-align: right;">
                     <span style="color: #dc2626; font-size: 14px; font-weight: 500;">-$${(data.platformFeesCents / 100).toFixed(2)}</span>
@@ -291,7 +291,7 @@ class PlatformFeeSummaryEmailService {
           <!-- Fee Types -->
           <tr>
             <td style="padding: 0 40px 20px 40px;">
-              <h3 style="margin: 0 0 12px 0; color: #6b7280; font-size: 14px;">Platform Fees by Type</h3>
+              <h3 style="margin: 0 0 12px 0; color: #6b7280; font-size: 14px;">VisibleShelf Fees by Type</h3>
               <table width="100%" cellpadding="0" cellspacing="0">
                 ${data.breakdown.transactionFees > 0 ? `
                 <tr>
@@ -321,7 +321,7 @@ class PlatformFeeSummaryEmailService {
             <td style="padding: 20px 40px;">
               <div style="background: #eff6ff; padding: 16px; border-radius: 8px;">
                 <p style="margin: 0; color: #1e40af; font-size: 14px;">
-                  <strong>How fees work:</strong> Platform fees are automatically deducted from each transaction before the payout is sent to your bank account.
+                  <strong>How fees work:</strong> VisibleShelf fees are automatically deducted from each transaction before the payout is sent to your bank account.
                 </p>
               </div>
             </td>
@@ -372,7 +372,7 @@ ${data.breakdown.transactionFees > 0 ? `Transaction Fees: $${(data.breakdown.tra
 ${data.breakdown.subscriptionFees > 0 ? `Subscription Fees: $${(data.breakdown.subscriptionFees / 100).toFixed(2)}` : ''}
 ${data.breakdown.depositForfeits > 0 ? `Deposit Forfeits: $${(data.breakdown.depositForfeits / 100).toFixed(2)}` : ''}
 ` : ''}
-How fees work: Platform fees are automatically deducted from each transaction before the payout is sent to your bank account.
+How fees work: VisibleShelf fees are automatically deducted from each transaction before the payout is sent to your bank account.
 
 View detailed transaction history: ${process.env.WEB_URL}/settings/payments
 Questions? Contact support: ${process.env.WEB_URL}/support

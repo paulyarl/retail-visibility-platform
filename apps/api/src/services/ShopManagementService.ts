@@ -272,7 +272,7 @@ class ShopManagementService extends UniversalSingleton {
       // Get tenant tier information
       const tierResponse = await fetch(`${process.env.API_BASE_URL || 'http://localhost:4000'}/api/tiers/${tenantId}`);
       if (!tierResponse.ok) {
-        throw new Error('Failed to get tenant tier information');
+        throw new Error('Failed to get store tier information');
       }
       
       const tierData = await tierResponse.json() as { data: any };
@@ -376,7 +376,7 @@ class ShopManagementService extends UniversalSingleton {
       });
 
       if (!tenant) {
-        throw new Error('Tenant not found');
+        throw new Error('Store not found');
       }
 
       // Generate unique shop ID if this is a new shop
@@ -454,7 +454,7 @@ class ShopManagementService extends UniversalSingleton {
       });
 
       if (!tenant) {
-        throw new Error('Tenant not found');
+        throw new Error('Store not found');
       }
 
       // Update tenant metadata to mark as published
@@ -495,7 +495,7 @@ class ShopManagementService extends UniversalSingleton {
       });
 
       if (!tenant) {
-        throw new Error('Tenant not found');
+        throw new Error('Store not found');
       }
 
       // Update tenant metadata to mark as unpublished

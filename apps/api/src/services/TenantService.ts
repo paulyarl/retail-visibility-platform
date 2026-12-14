@@ -577,7 +577,7 @@ export class TenantService {
         });
         
         if (!currentTenant) {
-          throw new Error('Tenant not found');
+          throw new Error('Store not found');
         }
         
         const currentMetadata = currentTenant.metadata as any || {};

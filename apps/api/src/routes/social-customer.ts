@@ -231,7 +231,7 @@ router.post('/meta/select-surface', requireCustomerAuth, requirePlatformContext,
     const socialMod = await resolveSocialModule(tenantId);
     const legacyKey = surface === 'facebook_page' ? 'social_posting_meta' : 'social_posting_instagram';
     if (!socialMod?.[gateKey] && !(await permissionServiceFactory.hasFeature(tenantId, legacyKey))) {
-      return res.status(403).json({ success: false, error: 'entitlement_required', message: `${legacyKey} is not enabled for this tenant` });
+      return res.status(403).json({ success: false, error: 'entitlement_required', message: `${legacyKey} is not enabled for this store` });
     }
 
     const account = await prisma.meta_oauth_accounts_list.findFirst({

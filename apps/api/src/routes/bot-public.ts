@@ -92,7 +92,7 @@ router.get('/config', resolveEmbedKey, async (req, res) => {
 
     const caps = await resolveEffectiveCapabilitiesFromMV(tenantId);
     if (!caps || !caps.effective.chatbot.enabled || !caps.effective.chatbot.widget_enabled) {
-      return res.json({ success: true, config: null, message: 'Chatbot is not enabled for this tenant' });
+      return res.json({ success: true, config: null, message: 'Chatbot is not enabled for this store' });
     }
 
     const config = await configService.getPublicConfig(tenantId);
@@ -118,7 +118,7 @@ router.post('/conversations', resolveEmbedKey, async (req, res) => {
     const { customerEmail, customerPhone, pageContext, contextEntityName } = validation.data;
     const caps = await resolveEffectiveCapabilitiesFromMV(tenantId);
     if (!caps || !caps.effective.chatbot.enabled) {
-      return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Chatbot is not enabled for this tenant' });
+      return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Chatbot is not enabled for this store' });
     }
 
     const config = await configService.getOrCreate(tenantId);
@@ -222,7 +222,7 @@ router.post('/conversations/:sessionId/messages', async (req, res) => {
     if (!conversation) {
       const caps = await resolveEffectiveCapabilitiesFromMV(tenantId);
       if (!caps || !caps.effective.chatbot.enabled) {
-        return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Chatbot is not enabled for this tenant' });
+        return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Chatbot is not enabled for this store' });
       }
 
       const result = await conversationService.createConversation({
@@ -289,7 +289,7 @@ router.post('/conversations/:sessionId/messages', async (req, res) => {
       case 'capability_disabled':
         // Unreachable for the widget (enforceChatbotEnabled is not set) —
         // kept for completeness so the switch is exhaustive.
-        return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Chatbot is not enabled for this tenant' });
+        return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Chatbot is not enabled for this store' });
 
       default: // 'static'
         return res.json({
@@ -364,7 +364,7 @@ router.get('/products/search', resolveEmbedKey, async (req, res) => {
       return res.status(403).json({
         success: false,
         error: 'capability_disabled',
-        message: 'Chatbot is not enabled for this tenant',
+        message: 'Chatbot is not enabled for this store',
       });
     }
 
@@ -417,7 +417,7 @@ router.get('/policies', resolveEmbedKey, async (req, res) => {
       return res.status(403).json({
         success: false,
         error: 'capability_disabled',
-        message: 'Chatbot is not enabled for this tenant',
+        message: 'Chatbot is not enabled for this store',
       });
     }
 
@@ -455,7 +455,7 @@ router.post('/preview', resolveEmbedKey, async (req, res) => {
 
     const caps = await resolveEffectiveCapabilitiesFromMV(tenantId);
     if (!caps || !caps.effective.chatbot.enabled) {
-      return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Chatbot is not enabled for this tenant' });
+      return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Chatbot is not enabled for this store' });
     }
 
     const result = await staticResponseService.findResponse(tenantId, message, pageContext);
@@ -509,7 +509,7 @@ router.get('/crm/ticket-status', resolveEmbedKey, async (req, res) => {
 
     const caps = await resolveEffectiveCapabilitiesFromMV(tenantId);
     if (!caps || !caps.effective.chatbot.enabled || !caps.effective.chatbot.skills_enabled) {
-      return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Chatbot skills are not enabled for this tenant' });
+      return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Chatbot skills are not enabled for this store' });
     }
     if (!caps.effective.chatbot.allowed_skill_types.includes('chatbot_skill_crm_assistant' as any)) {
       return res.status(403).json({ success: false, error: 'capability_disabled', message: 'CRM assistant skill is not available for this tier' });
@@ -547,7 +547,7 @@ router.post('/crm/create-ticket', resolveEmbedKey, async (req, res) => {
 
     const caps = await resolveEffectiveCapabilitiesFromMV(tenantId);
     if (!caps || !caps.effective.chatbot.enabled || !caps.effective.chatbot.skills_enabled) {
-      return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Chatbot skills are not enabled for this tenant' });
+      return res.status(403).json({ success: false, error: 'capability_disabled', message: 'Chatbot skills are not enabled for this store' });
     }
     if (!caps.effective.chatbot.allowed_skill_types.includes('chatbot_skill_crm_assistant' as any)) {
       return res.status(403).json({ success: false, error: 'capability_disabled', message: 'CRM assistant skill is not available for this tier' });

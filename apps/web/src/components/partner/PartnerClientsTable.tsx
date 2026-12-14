@@ -21,9 +21,9 @@ export default function PartnerClientsTable({ tenants, heroTenantId }: { tenants
   if (tenants.length === 0) {
     return (
       <div className="text-center py-12 px-5">
-        <p className="text-gray-500 dark:text-gray-400">No client locations yet.</p>
+        <p className="text-gray-500 dark:text-gray-400">No clients yet.</p>
         <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">
-          Client linking is handled by the platform team during the pilot program.
+          Invite your first merchant — they approve each permission, you keep the margin.
         </p>
       </div>
     );
@@ -34,14 +34,14 @@ export default function PartnerClientsTable({ tenants, heroTenantId }: { tenants
       <table className="vs-org-table">
         <thead>
           <tr>
-            <th>Location</th>
+            <th>Client</th>
             <th>Package</th>
             <th>Billing</th>
             <th>Tier</th>
             <th>Status</th>
             <th>Flags</th>
             <th>Consent</th>
-            <th className="text-right">Grants</th>
+            <th className="text-right"><span className="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody>
@@ -64,12 +64,12 @@ export default function PartnerClientsTable({ tenants, heroTenantId }: { tenants
                 <td>
                   <span className="inline-flex items-center gap-1.5">
                     {isHero && (
-                      <span className="inline-flex items-center gap-0.5 text-xs text-amber-600 dark:text-amber-400" title="Hero location">
+                      <span className="inline-flex items-center gap-0.5 text-xs text-amber-600 dark:text-amber-400" title="Your agency's home location">
                         <Crown className="h-3.5 w-3.5" /> Hero
                       </span>
                     )}
                     {isPilot && (
-                      <span className="inline-flex items-center gap-0.5 text-xs text-purple-600 dark:text-purple-400" title="Pilot client (comped)">
+                      <span className="inline-flex items-center gap-0.5 text-xs text-purple-600 dark:text-purple-400" title="Pilot client — free wholesale during the pilot">
                         <FlaskConical className="h-3.5 w-3.5" /> Pilot
                       </span>
                     )}

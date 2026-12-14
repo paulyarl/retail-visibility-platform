@@ -321,7 +321,7 @@ export class SubscriptionBillingService {
     });
 
     if (!tenant) {
-      throw new Error(`Tenant not found: ${tenantId}`);
+      throw new Error(`Store not found: ${tenantId}`);
     }
 
     let cardLast4 = metadata?.cardLast4;
@@ -578,7 +578,7 @@ export class SubscriptionBillingService {
     });
 
     if (!tenant) {
-      throw new Error('Tenant not found');
+      throw new Error('Store not found');
     }
 
     const currentTier = tenant.subscription_tier || 'starter';
