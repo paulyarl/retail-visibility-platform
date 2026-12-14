@@ -740,6 +740,7 @@ The predicate is *(tenant is in an org with `metadata.type='agency'`)* **AND** *
 - [ ] Launch Co-Marketing Program (joint webinars, case studies)
 - [ ] Enable POS Vendor Co-Sell (Clover, Square, NRS)
 - [x] Build Agency API v1 (roster, analytics, webhooks) — migration 414 `partner_api_keys` (sha256-hashed `vsa_` bearer credentials, 10-key cap, applied local/stg/prd) + `PartnerApiKeyService` (mint/list/revoke/resolve; plaintext once, `last_used_at` touch, agency-org check in the lookup) + `routes/agency-api.ts` mounted at `/api/v1/agency` (`requireAgencyKey` middleware — `Authorization: Bearer` or `X-Api-Key`): `GET /roster`, `GET /analytics?period=`, `GET|POST|DELETE /webhooks`, `GET /webhooks/:id/deliveries` — read + webhook-manage scope only; merchant provisioning stays session-auth. Portal management: `POST/GET/DELETE /api/partner/api-keys` (INVITER_ROLES-gated mutations) + API-keys panel on the Integrations tab. Coverage: `partner-api-keys.test.ts` (5 cases)
+- [x] §AI-3.1 agent infrastructure — migration 415 (`ai_generation_log` + `review_queue`, applied local/stg/prd) + prompt registry `lib/ai/prompts/partner/` (versioned `<agent>/<name>@vN` templates seeded with the §1.1/§2.3 system prompts + pre-approved fallbacks) + `lib/ai/partner-vocabulary.ts` hard filter (agency-banned terms + §16.2 generic-SaaS tells, server-side port) + `PartnerAgentService.generate` (context bag = `PartnerContextService.resolve` + caller vars → render → provider call → vocabulary retry ≤3 → fallback → log → queue for human-gated agents; `review`/`listQueue`/`listGenerations`) + PM gate routes `/api/admin/partner-review/queue|queue/:id/decide|generations` (admin-auth). Coverage: `partner-agent.test.ts` (6 cases)
 - [ ] Achieve 15% partner-sourced MRR
 - [ ] Hire Partner Manager #2, Partner Ops
 
@@ -865,7 +866,7 @@ The agency *serving* path reuses the chain architecture — but "zero schema cha
 1. LMS tables: certification enrollment, module progress, assessments, certificates
 2. Partner economics: wholesale ledger, payout ledger, platform-billed rev-share accrual
 3. Consent: `agency_client_authorizations` (§9.5)
-4. AI agent infra: `review_queue`, `ai_generation_log`, `PartnerContextService`
+4. AI agent infra: `review_queue`, `ai_generation_log`, `PartnerContextService` — **landed** (migration 415 + `PartnerAgentService` + prompt registry at `lib/ai/prompts/partner/` + `partner-vocabulary.ts` hard filter + `/api/admin/partner-review/*` gate; `PartnerContextService.resolve` from §9.5.3)
 5. New capability keys: `org_tab_co_marketing`, `org_tab_white_label`, `org_tab_certification`, `source='agency_grant'` (five-step registration chain §4.5 + CHECK migration)
 6. Partner signup: `partner_certified` `PublicPackageKey` + org-provisioning branch + net-new `get_agency` org-scope template (§9.5.3)
 7. Platform-domain white-label: host-based theming + Auth0 config (§3.1 scope note)
@@ -2505,75 +2506,84 @@ This spec consolidates and operationalizes strategies from:
 
 ## Appendix D: Operator Getting-Started Guide
 
-Step-by-step for running the shipped partner surface. Conventions: `pnpm checkapi`/`checkweb` for typechecks, `node scripts/apply-sql-file.cjs ../../database/migrations/<file>` under `doppler run --config local|stg|prd` for schema, `npx vitest run src/services/__tests__/partner-*.test.ts` for the partner suite (currently ~97 cases).
+What shipped, organized by the surface each role actually works in. Anything marked **API-only** has no UI yet — run it from an admin session (curl/Postman with the platform-admin cookie or a bearer token); the screens land as later slices.
 
-### D.1 Provision an agency org
+### D.1 Role × surface map
 
-1. Create `organizations_list` row: `metadata.type='agency'`, `metadata.agencyTier` (`certified|growth|strategic`), `subscription_tier='organization'` (§2.1a — never `chain_*`), explicit ceiling columns, `subscription_status='agency_comped'` for the pilot comp.
-2. Create the hero tenant with `metadata.isHeroLocation`.
-3. Apply `get_agency` (approved, registry-published on all envs) — grants the `org_tab_*` keys, `org_branding_control`, `storefront_domains_flexible` onto the hero. Rung changes are **human tfp writes** (D5): Growth adds `org_tab_co_marketing`, Strategic adds `org_tab_white_label`, downgrade cancels `org_tab_white_label` only.
-4. Add partner staff via `user_organizations` — `ORG_OWNER`/`ORG_ADMIN`/`OWNER`/`ADMIN` can invite, mint keys, and mutate; other members are read-only.
+| Role | Primary surfaces | What they run there |
+|------|------------------|---------------------|
+| Platform operator | `/settings/admin/*` cockpit + `/api/admin/partner-*` | Provision agency orgs, apply `get_agency`, record pilot consent (D6), work the AI review queue, run billing ops |
+| Agency staff | `/partner/app/*` portal | Roster, invites, claims, feature grants, connects, billing views, program tabs, integrations |
+| Merchant (client) | `/partner/consent/:token`, `/place/claim`, `/t/:tenantId/settings/*` | Accept consent, claim their listing, complete POS/Google OAuth, see + revoke agency management |
+| Machine (agency's own stack) | `/api/v1/agency/*` | Roster sync, analytics pulls, webhook management |
 
-### D.2 Partner portal map (`/partner/app`)
+### D.2 Platform operator — admin cockpit
 
-| Tab | Gate | Contents |
-|-----|------|----------|
-| Overview | — | client/consent/revenue stats (`GET /api/partner/me` + `/analytics`) |
-| Clients | — | roster (`/merchants`), invite panel (`POST /merchants`), "Claim a listing" (`/seeds/search` → `POST /merchants/claims`), per-client features + connections |
-| Billing | — | `/:orgId/billing/invoice/:period` wholesale render + payout render (§9.4 ledgers) |
-| Certification | `org_tab_certification` | LMS progress |
-| Co-Marketing | `org_tab_co_marketing` (Growth+) | `GET/POST /co-marketing` request queue |
-| White-Label | `org_tab_white_label` (Strategic) | `GET/PUT /white-label` brand settings |
-| Integrations | — | API keys (`/api-keys`) + webhook registry (`/webhooks`) |
+**Provision an agency org** (§2.1a):
+1. `/settings/admin/organizations` → create the org (name, `subscription_tier='organization'` — never `chain_*`, ceiling columns). Set `metadata.type='agency'` + `metadata.agencyTier` + `subscription_status='agency_comped'` via SQL — the create form doesn't expose metadata.
+2. Create/flag the hero tenant (`metadata.isHeroLocation`) under `/settings/admin/tenants`.
+3. `/settings/admin/package-templates` → pick `get_agency` → dry-run → apply. Org-scope resolution writes grants to the hero; this is what turns on the portal tabs (`org_tab_*`, `org_branding_control`, `storefront_domains_flexible`).
+4. Rung changes are **human writes** (D5): grant `org_tab_co_marketing` for Growth, `org_tab_white_label` for Strategic — tfp rows on the hero tenant (admin feature-grant path or direct SQL). Downgrade cancels `org_tab_white_label` only.
+5. Add agency staff via `user_organizations` (`ORG_OWNER`/`ORG_ADMIN` can mutate; members read).
 
-### D.3 Onboard a client — two paths
+**Pilot consent (D6, admin-assisted):** `POST /api/admin/partner-consent/orgs/:orgId/authorizations` with `consent_proof={kind:'signed_form', ref:<doc>}` — the paper trail §8.2 requires until the agency uses the self-serve invite. List/revoke via the same router. **API-only.**
 
-**Portal invite (§9.5.2):** Clients tab → enter merchant email + scopes → `POST /api/partner/merchants` creates an `agency_client_invitations` row (14-day expiry) and emails `/partner/consent/:token`. Merchant accepts by portal sign-in (`portal_acceptance` proof) or emailed OTP (`intake_verification` proof), always with current legal versions. Acceptance sets `tenant.organization_id`, stamps `metadata.{managedByAgency,billingMode,packageKey,retailPriceCents}`, writes `partner_referrals` + the canonical `agency_client_authorizations` row, and fires `client.linked`.
+**Billing ops:** `/api/admin/partner-billing/*` — ledger reads + invoice/payout renders (§9.4). The portal Billing tab renders the same ledgers for the agency. First rev-share payout is a manual ops event (D4). **API-only.**
 
-**Agency-initiated claim (§9.5.1):** Clients tab → "Claim a listing" → search unclaimed seeds → send. The merchant runs the normal `/place/claim/:token` flow; `acceptClaim` reads the token's agency annotation and fires `activateFromClaim` post-claim (scope fixed to `{claim}` — pos/billing/gbp still need the portal invite).
+**AI review gate:** `GET /api/admin/partner-review/queue?status=pending` → `POST /queue/:id/decide` (`approved|rejected`). Generations audit at `GET /generations?agent=…&orgId=…`. **API-only.**
 
-### D.4 Consent scopes
+### D.3 Agency staff — partner portal `/partner/app`
 
-`claim` (manage the listing) · `pos` (initiate POS connect) · `billing` (manage feature grants/billing) · `gbp` (initiate Google connect). Every write route checks `PartnerConsentService.hasScope(orgId, tenantId, scope)`; revocation (`revokeAuthorization`/`revokeForTenant`) clears the `managedByAgency` display cache, mirrors `agency_authorization.revoked`, and fires `client.consent_revoked`. "Initiate" never means "complete" — the merchant still signs into Clover/Google themselves.
+| Tab | Gate | What runs there |
+|-----|------|-----------------|
+| Overview | — | Clients linked/pilot, consent coverage %, in-flight onboarding, wholesale + rev-share figures |
+| Clients | — | Roster with consent scopes. Three actions: **invite** (email + scopes → consent email), **claim a listing** (seed search → claim link), per-client **features** grid + **connections** |
+| Billing | — | Wholesale invoice + rev-share payout renders by period |
+| Certification | `org_tab_certification` | LMS enrollment/progress |
+| Co-Marketing | `org_tab_co_marketing` (Growth) | Activity request form + status queue |
+| White-Label | `org_tab_white_label` (Strategic) | Brand settings form (name, logo, color, support, storefront domain) |
+| Integrations | — | API keys (mint/revoke) + webhook registry (register/rotate/delete + delivery log) |
 
-### D.5 Operate a client
+**Onboard a client — invite path:** Clients tab → invite form → `POST /api/partner/merchants`. Merchant gets a `/partner/consent/:token` email (14-day expiry), accepts by sign-in or OTP. Acceptance links the tenant and stamps `billingMode`/`packageKey`/`retailPriceCents` (§9.5.1 activation).
 
-- **Feature grants** (`billing` scope): Clients → client → features grid → `POST /:orgId/clients/:tenantId/features` writes `tenant_feature_purchases` (`source='agency_grant'`, grantor in metadata, `cancelled` revoke, reactivate-on-regrant). Only the §4.2 curated menu is writable.
-- **Connect** (`pos`/`gbp` scope): Connections panel → `POST /:orgId/clients/:tenantId/connect` issues the provider OAuth URL; Clover guards `already_connected` (dead tokens re-authorizable), Google issues unconditionally.
-- **Tier/settings PATCH**: `PATCH /:orgId/merchants/:tenantId` (consent-gated writes).
-- **Update merchant** settings: `PATCH` keeps `billingMode` coupling — agency-billed clients stay off platform invoicing (§9.6 isolation predicate).
+**Onboard a client — claim path:** Clients tab → "Claim a listing" → search unclaimed seeds → send. Merchant runs the normal `/place/claim/:token` flow; the agency annotation rides the token and activates the link post-claim with `{claim}` scope only.
 
-### D.6 Money (§9.4)
+**Operate a client:** `/partner/app/clients/:id/features` — the §4.2 curated checkbox grid (`billing` scope) writes `source='agency_grant'` purchases; the Connections panel (`pos`/`gbp` scope) issues Clover/Google OAuth links to hand to the merchant.
 
-`partner_wholesale_ledger` (what the org owes platform) + `partner_revshare_ledger` (what platform owes the org) accrue via the monthly job `partner-ledger-accrual` (1st at 00:10 UTC). Pilot comp = a **zero-cents line with `metadata.pilot=true`**, never a missing line (D3). Collection is out-of-band (D1); first rev-share payout is a manual ops event (D4). `/analytics` reads both ledgers — the overview strip shows wholesale month + lifetime, accrued + paid.
+### D.4 Merchant surfaces — what the client sees
 
-### D.7 Webhooks (`/api/partner/webhooks` + Integrations tab)
+| Surface | Task |
+|---------|------|
+| `/partner/consent/:token` | Read the scope grant in plain language, accept legal docs, approve (sign-in) or verify by emailed OTP, or decline |
+| `/place/claim/:token` | The standard claim flow — OTP + owner verification; the agency annotation rides the token silently |
+| `/t/:tenantId/settings/integrations` | Complete Clover/Google OAuth with their own credentials — the agency's connect link lands them here |
+| `/t/:tenantId/settings/agency` | "Managed by \<agency\>" badge + authorizations + **revoke agency** action (fires `client.consent_revoked`) |
+| `/t/:tenantId/settings/feature-store` | Agency-granted features appear as normal purchases (`agency_grant` source) |
 
-Register an HTTPS endpoint for `client.linked | client.claimed | client.consent_revoked | features.changed` (or `*`). The signing secret returns **once** — store it. Deliveries POST `application/json` with `X-VS-Signature: sha256=<hmac-of-raw-body>`, `X-VS-Event`, `X-VS-Delivery`; verify against the secret. Non-2xx → exponential backoff, terminal fail after 5 attempts; the `partner-webhook-delivery` job polls ~60s. `POST /:id/rotate-secret` for rotation, `GET /:id/deliveries` for the log.
+### D.5 Machine surface — Agency API v1 + webhooks
 
-### D.8 Agency API v1 (`/api/v1/agency`)
+Mint a key on **Integrations → API keys** (`vsa_…`, shown once, sha256-stored). Call with `Authorization: Bearer`:
 
-Machine-facing mirror for roster/analytics/webhook management. Mint a key on the Integrations tab (`POST /api/partner/api-keys`) — plaintext shown once (`vsa_…`, sha256-stored, 10-key cap). Call with `Authorization: Bearer vsa_…`:
+- `GET /api/v1/agency/roster` — linked tenants + consent scopes
+- `GET /api/v1/agency/analytics?period=YYYY-MM` — §9.4 aggregates
+- `GET|POST|DELETE /api/v1/agency/webhooks` + `GET /webhooks/:id/deliveries`
 
-```
-GET  /api/v1/agency/roster                    # linked tenants + consent scopes
-GET  /api/v1/agency/analytics?period=YYYY-MM  # §9.4 aggregates
-GET  /api/v1/agency/webhooks                  # endpoints + event vocabulary
-POST /api/v1/agency/webhooks                  # register (signingSecret once)
-DELETE /api/v1/agency/webhooks/:id
-GET  /api/v1/agency/webhooks/:id/deliveries?limit=
-```
+Webhooks (portal- or API-registered, same store): HTTPS endpoints, events `client.linked | client.claimed | client.consent_revoked | features.changed` (or `*`). Deliveries carry `X-VS-Signature: sha256=<hmac>`, `X-VS-Event`, `X-VS-Delivery`; verify the HMAC against the signing secret (shown once). Backoff retries, terminal fail after 5 attempts — the delivery log lives in the portal and the API.
 
-Merchant provisioning and feature writes are deliberately **not** on the key surface — consent needs an authenticated human on both sides.
+### D.6 Consent scope → what it unlocks
 
-### D.9 Program tabs
+| Scope | Unlocks | Where the partner uses it |
+|-------|---------|---------------------------|
+| `claim` | Listing management | Clients tab (implicit on the claim path) |
+| `pos` | Initiate POS connect | Client → Connections → Clover |
+| `gbp` | Initiate Google connect | Client → Connections → Google |
+| `billing` | Feature grants, tier writes | Client → features grid, `PATCH` merchant |
 
-- **White-Label** (Strategic): brand settings persist to `organizations_list.metadata.whiteLabel` (brand name, logo URL, primary color, support email/URL, storefront domain). Storefront domains work today via `storefront_domains_flexible`; the dashboard domain (`platform.agency.com`) is designed, not built (D7) — the tab and `/partner/white-label` carry that availability line.
-- **Co-Marketing** (Growth+): submit activity requests (`webinar|case_study|joint_campaign|event|other`, optional `YYYY-Qn` quarter) → `partner_comarketing_requests` queue. Status transitions (`submitted→in_review→approved|declined→completed`) are operator-driven — no admin UI yet.
+Every write re-checks `PartnerConsentService.hasScope` server-side. "Initiate" never means "complete" — the merchant signs into the provider themselves. Revocation clears the `managedByAgency` cache and fires the webhook.
 
-### D.10 Schema + jobs shipped
+### D.7 Schema + jobs inventory
 
-Migrations **404–414**: 404 `claim_activity`/`legal_acceptance` hooks · 405 `org_tab_*` key registration · 406 `source='agency_grant'` CHECK widen · 407 `agency_client_authorizations` · 408 partner ledgers · 409 `partner_certifications` · 410 `agency_client_invitations` · 411 `directory_claim_tokens` agency cols · 412 webhook endpoints/deliveries · 413 `partner_comarketing_requests` · 414 `partner_api_keys`. Jobs: `partner-ledger-accrual` (monthly), `partner-webhook-delivery` (~60s). Services under `apps/api/src/services/partner/`: Consent, Link, Feature, Analytics, Webhook, Program, ApiKey, Context, Ledger.
+Migrations **404–415**: 404 `claim_activity`/`legal_acceptance` · 405 `org_tab_*` keys · 406 `source='agency_grant'` CHECK · 407 `agency_client_authorizations` · 408 partner ledgers · 409 `partner_certifications` · 410 `agency_client_invitations` · 411 claim-token agency cols · 412 webhook endpoints/deliveries · 413 `partner_comarketing_requests` · 414 `partner_api_keys` · 415 `ai_generation_log`/`review_queue`. Jobs: `partner-ledger-accrual` (monthly, 1st 00:10 UTC), `partner-webhook-delivery` (~60s). Services in `apps/api/src/services/partner/`: Consent, Link, Feature, Analytics, Webhook, Program, ApiKey, Context, Ledger, Agent. Agent infra: prompt registry `lib/ai/prompts/partner/` + `partner-vocabulary.ts` filter. Suite: `npx vitest run src/services/__tests__/partner-*.test.ts`.
 
 ---
 
