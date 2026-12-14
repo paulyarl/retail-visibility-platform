@@ -13,6 +13,7 @@ import { TenantsFilterRail, MobileFilterTrigger } from './TenantsFilterRail';
 import { TenantsToolbar } from './TenantsToolbar';
 import { TenantsResults } from './TenantsResults';
 import { TenantsPagination } from './TenantsPagination';
+import { TenantDetailDrawer } from './TenantDetailDrawer';
 import type { TenantItem, SortByValue, SortDirValue } from './types';
 
 export default function TenantsClient({ initialTenants = [] }: { initialTenants?: TenantItem[] }) {
@@ -23,6 +24,13 @@ export default function TenantsClient({ initialTenants = [] }: { initialTenants?
   const [statusModalTenant, setStatusModalTenant] = useState<TenantItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TenantItem | null>(null);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [drawerTenantId, setDrawerTenantId] = useState<string | null>(null);
+
+  // Resolved by id so the drawer stays in sync with refetches (and closes
+  // itself once the tenant is deleted out of the list).
+  const drawerTenant = drawerTenantId
+    ? (data.tenants.find((t) => t.id === drawerTenantId) ?? null)
+    : null;
 
   // Auto-open create modal if onboarding data is present
   useEffect(() => {
@@ -72,8 +80,9 @@ export default function TenantsClient({ initialTenants = [] }: { initialTenants?
     data.statusFilter !== 'all' ||
     data.tierFilter !== 'all';
 
+  // Row/card click opens the detail drawer — dashboard is a drawer action.
   const onSelect = (tenant: TenantItem) => {
-    router.push(`/t/${encodeURIComponent(tenant.id)}/dashboard`);
+    setDrawerTenantId(tenant.id);
   };
 
   const onViewItems = (tenant: TenantItem) => {
@@ -93,6 +102,19 @@ export default function TenantsClient({ initialTenants = [] }: { initialTenants?
     await data.onDelete(deleteTarget.id);
     setDeleteTarget(null);
   };
+
+  const drawerPermissions = drawerTenant
+    ? data.getPermissions(drawerTenant.id)
+    : null;
+
+  // Chain locations get org context in the drawer — every location sharing
+  // the organization id, so the operator can see and hop between siblings.
+  const drawerOrgLocations =
+    drawerTenant?.organization != null
+      ? data.tenants.filter(
+          (t) => t.organization?.id === drawerTenant.organization?.id,
+        )
+      : [];
 
   return (
     <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950">
@@ -189,6 +211,19 @@ export default function TenantsClient({ initialTenants = [] }: { initialTenants?
           </div>
         </div>
       </div>
+
+      {drawerTenant && drawerPermissions && (
+        <TenantDetailDrawer
+          tenant={drawerTenant}
+          canEdit={drawerPermissions.canEdit}
+          canDelete={drawerPermissions.canDelete}
+          orgLocations={drawerOrgLocations}
+          onClose={() => setDrawerTenantId(null)}
+          onSelectTenant={(t) => setDrawerTenantId(t.id)}
+          onStatusChange={openStatusModal}
+          onDelete={setDeleteTarget}
+        />
+      )}
 
       {statusModalTenant && (
         <ChangeLocationStatusModal
