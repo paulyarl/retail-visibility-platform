@@ -501,16 +501,21 @@ function NewPresenceSeedClient() {
     loadSeoPreview(campaign.id);
   };
 
-  const handleAddressChange = (value: string) => {
-    if (addressParser.canParse(value)) {
-      const parsed = addressParser.parse(value);
-      setAddress(parsed.address_line1 ?? value);
-      setCity((prev) => parsed.city ?? prev);
-      setState((prev) => (parsed.state && US_STATES.includes(parsed.state) ? parsed.state : prev));
-      setZipCode((prev) => parsed.postal_code ?? prev);
-    } else {
-      setAddress(value);
-    }
+  // Smart-paste: a full pasted address ("123 Main St, Kansas City, MO
+  // 64124") splits into its fields — same behavior as the seed edit page.
+  // The parser exists to split a PASTED full address into the fields —
+  // running it on every keystroke mangles partial input (a comma typed
+  // mid-edit, e.g. "711 E Thompson Rd," before ", Suite B", parses wrong
+  // and scatters the pieces). Paste-only split keeps typing plain.
+  const handleAddressPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData?.getData('text') ?? '';
+    if (!pasted || !addressParser.canParse(pasted)) return;
+    e.preventDefault();
+    const parsed = addressParser.parse(pasted);
+    setAddress(parsed.address_line1 ?? pasted);
+    setCity((prev) => parsed.city ?? prev);
+    setState((prev) => (parsed.state && US_STATES.includes(parsed.state) ? parsed.state : prev));
+    setZipCode((prev) => parsed.postal_code ?? prev);
   };
 
   const handleGeocodeAddress = async () => {
@@ -999,7 +1004,8 @@ function NewPresenceSeedClient() {
               <input
                 className={inputClass}
                 value={address}
-                onChange={(e) => handleAddressChange(e.target.value)}
+                onChange={(e) => setAddress(e.target.value)}
+                onPaste={handleAddressPaste}
                 placeholder="123 Main St, Suite 200, Indianapolis, IN 46214 — paste a full address to auto-split"
                 required
                 maxLength={300}

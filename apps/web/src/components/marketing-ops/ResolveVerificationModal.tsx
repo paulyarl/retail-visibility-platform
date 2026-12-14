@@ -372,32 +372,33 @@ export default function ResolveVerificationModal({
                 />
                 {/* Smart-paste: a full pasted address ("123 Main St, Kansas
                     City, MO 64124") splits into its fields — same behavior
-                    as the campaign form + seed-create page. Suite/unit stays
-                    on the street line; parsed components land in their
-                    fields when present. */}
+                    as the campaign form + seed pages. Suite/unit stays on
+                    the street line; parsed components land in their fields
+                    when present. Paste-only split — running the parser on
+                    every keystroke mangles partial input (a comma typed
+                    mid-edit parses wrong and scatters the pieces). */}
                 <input
                   type="text"
                   placeholder="Street address"
                   value={form.verifiedAddress}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    if (addressParser.canParse(value)) {
-                      const parsed = addressParser.parse(value);
-                      setForm((f) => ({
-                        ...f,
-                        verifiedAddress:
-                          [parsed.address_line1, parsed.address_line2]
-                            .filter(Boolean)
-                            .join(', ') || value,
-                        verifiedCity: parsed.city ?? f.verifiedCity,
-                        verifiedState: parsed.state ?? f.verifiedState,
-                        verifiedZip: parsed.postal_code ?? f.verifiedZip,
-                      }));
-                      if (parsed.state && !hoursTimezoneLocked.current) {
-                        setHoursTimezone((cur) => inferTimezoneFromState(parsed.state) ?? cur);
-                      }
-                    } else {
-                      setForm((f) => ({ ...f, verifiedAddress: value }));
+                  onChange={(e) => setForm((f) => ({ ...f, verifiedAddress: e.target.value }))}
+                  onPaste={(e) => {
+                    const pasted = e.clipboardData?.getData('text') ?? '';
+                    if (!pasted || !addressParser.canParse(pasted)) return;
+                    e.preventDefault();
+                    const parsed = addressParser.parse(pasted);
+                    setForm((f) => ({
+                      ...f,
+                      verifiedAddress:
+                        [parsed.address_line1, parsed.address_line2]
+                          .filter(Boolean)
+                          .join(', ') || pasted,
+                      verifiedCity: parsed.city ?? f.verifiedCity,
+                      verifiedState: parsed.state ?? f.verifiedState,
+                      verifiedZip: parsed.postal_code ?? f.verifiedZip,
+                    }));
+                    if (parsed.state && !hoursTimezoneLocked.current) {
+                      setHoursTimezone((cur) => inferTimezoneFromState(parsed.state) ?? cur);
                     }
                   }}
                   className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-gray-900 dark:text-white"

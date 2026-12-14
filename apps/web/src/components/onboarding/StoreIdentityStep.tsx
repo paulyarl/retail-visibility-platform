@@ -267,42 +267,42 @@ export default function StoreIdentityStep({
     handleChange('website', normalized);
   };
 
-  const handleAddressChange = (value: string) => {
-    // Check if this looks like a full address using the middleware
-    const looksLikeFullAddress = addressParser.canParse(value);
-    
-    if (looksLikeFullAddress) {
-      // Parse the full address using the middleware
-      const parsed = addressParser.parse(value);
-      
-      // Update all fields at once
-      const newData = { ...formDataRef.current, ...parsed };
-      formDataRef.current = newData;
-      setFormData(newData);
-      onDataChange(newData);
-      
-      // Mark all populated fields as touched
-      const newTouched = { ...touched };
-      Object.keys(parsed).forEach(key => {
-        newTouched[key] = true;
-      });
-      setTouched(newTouched);
-      
-      // Validate all populated fields
-      Object.entries(parsed).forEach(([key, val]) => {
-        validateField(key, val);
-      });
-      
-      // Check overall validity
-      try {
-        onboardingFormSchema.parse(newData);
-        onValidationChangeRef.current(true);
-      } catch (error) {
-        onValidationChangeRef.current(false);
-      }
-    } else {
-      // Normal single-field update
-      handleChange('address_line1', value);
+  // Smart-paste: a full pasted address splits into all fields at once.
+  // Paste-only split — running the parser on every keystroke mangles
+  // partial input (a comma typed mid-edit parses wrong and scatters the
+  // pieces); same fix as the seed pages + campaign form.
+  const handleAddressPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData?.getData('text') ?? '';
+    if (!pasted || !addressParser.canParse(pasted)) return;
+    e.preventDefault();
+
+    // Parse the full address using the middleware
+    const parsed = addressParser.parse(pasted);
+
+    // Update all fields at once
+    const newData = { ...formDataRef.current, ...parsed };
+    formDataRef.current = newData;
+    setFormData(newData);
+    onDataChange(newData);
+
+    // Mark all populated fields as touched
+    const newTouched = { ...touched };
+    Object.keys(parsed).forEach(key => {
+      newTouched[key] = true;
+    });
+    setTouched(newTouched);
+
+    // Validate all populated fields
+    Object.entries(parsed).forEach(([key, val]) => {
+      validateField(key, val);
+    });
+
+    // Check overall validity
+    try {
+      onboardingFormSchema.parse(newData);
+      onValidationChangeRef.current(true);
+    } catch (error) {
+      onValidationChangeRef.current(false);
     }
   };
 
@@ -419,7 +419,8 @@ export default function StoreIdentityStep({
           label="Address Line 1"
           placeholder="Paste full address or enter street address"
           value={formData.address_line1 || ''}
-          onChange={(e) => handleAddressChange(e.target.value)}
+          onChange={(e) => handleChange('address_line1', e.target.value)}
+          onPaste={handleAddressPaste}
           onBlur={() => handleBlur('address_line1')}
           error={touched.address_line1 ? errors.address_line1 : undefined}
           helperText="💡 Tip: Paste a full address to auto-fill all fields (supports all 38 platform countries worldwide!)"
