@@ -345,9 +345,13 @@ export default function SignupWizardPage() {
           </>
         ) : (
           <>
-            <h2 className="text-2xl font-bold text-neutral-900 mb-2">Claim your store &amp; bring your shelves online</h2>
+            <h2 className="text-2xl font-bold text-neutral-900 mb-2">
+              {partnerPackage ? 'Set up your agency' : 'Claim your store & bring your shelves online'}
+            </h2>
             <p className="text-neutral-600 mb-6">
-              Tell us about your physical retail store to activate your presence. Start free with a claimed listing.
+              {partnerPackage
+                ? 'Tell us about your agency — we\u2019ll create your partner organization and portal. Free certification.'
+                : 'Tell us about your physical retail store to activate your presence. Start free with a claimed listing.'}
             </p>
           </>
         )}
@@ -406,7 +410,7 @@ export default function SignupWizardPage() {
 
           <div>
             <label htmlFor="businessName" className="block text-sm font-medium text-neutral-700 mb-1">
-              Business Name *
+              {partnerPackage ? 'Agency Name *' : 'Business Name *'}
             </label>
             <input
               id="businessName"
@@ -414,7 +418,7 @@ export default function SignupWizardPage() {
               type="text"
               value={formData.businessName}
               onChange={handleInputChange}
-              placeholder="Your business name"
+              placeholder={partnerPackage ? 'Your agency name' : 'Your business name'}
               required
             />
             {seed.searching && (
@@ -432,7 +436,7 @@ export default function SignupWizardPage() {
               type="text"
               value={formData.city}
               onChange={handleInputChange}
-              placeholder="The city your store is in"
+              placeholder={partnerPackage ? 'The city your agency is in' : 'The city your store is in'}
             />
           </div>
 
@@ -464,7 +468,7 @@ export default function SignupWizardPage() {
 
           <div>
             <label htmlFor="numberOfLocations" className="block text-sm font-medium text-neutral-700 mb-1">
-              Number of Locations *
+              {partnerPackage ? 'Number of Clients *' : 'Number of Locations *'}
             </label>
             <select
               id="numberOfLocations"
@@ -473,10 +477,21 @@ export default function SignupWizardPage() {
               onChange={handleInputChange}
               required
             >
-              <option value="1">1 location</option>
-              <option value="2-5">2-5 locations</option>
-              <option value="6-20">6-20 locations</option>
-              <option value="21+">21+ locations</option>
+              {partnerPackage ? (
+                <>
+                  <option value="1">Just me / 1 client</option>
+                  <option value="2-5">2-5 clients</option>
+                  <option value="6-20">6-20 clients</option>
+                  <option value="21+">21+ clients</option>
+                </>
+              ) : (
+                <>
+                  <option value="1">1 location</option>
+                  <option value="2-5">2-5 locations</option>
+                  <option value="6-20">6-20 locations</option>
+                  <option value="21+">21+ locations</option>
+                </>
+              )}
             </select>
           </div>
 
@@ -509,7 +524,7 @@ export default function SignupWizardPage() {
             />
           </div>
 
-          {!reviewMode && (
+          {!reviewMode && !partnerPackage && (
             <div className="vs-note vs-note-accent">
               <h4 className="font-semibold mb-2">Your Store, Your Inventory, Your Customers</h4>
               <p className="text-sm mb-2">
