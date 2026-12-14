@@ -54,6 +54,9 @@ export class AdminPartnerProgramService {
             o.subscription_tier,
             o.subscription_status,
             o.created_at,
+            o.owner_id,
+            u.email AS owner_email,
+            COALESCE((o.metadata->>'ownerPending')::boolean, false) AS owner_pending,
             (SELECT count(*)::int FROM tenants t WHERE t.organization_id = o.id) AS member_tenants,
             (SELECT count(*)::int FROM tenants t
                WHERE t.metadata->>'agencyOrgId' = o.id
@@ -63,6 +66,7 @@ export class AdminPartnerProgramService {
             (SELECT count(*)::int FROM agency_client_invitations i
                WHERE i.organization_id = o.id AND i.status = 'pending')          AS pending_invites
           FROM organizations_list o
+          LEFT JOIN users u ON u.id = o.owner_id
           WHERE o.metadata->>'type' = ${partnerType}
           ORDER BY o.created_at DESC
         `
@@ -75,6 +79,9 @@ export class AdminPartnerProgramService {
             o.subscription_tier,
             o.subscription_status,
             o.created_at,
+            o.owner_id,
+            u.email AS owner_email,
+            COALESCE((o.metadata->>'ownerPending')::boolean, false) AS owner_pending,
             (SELECT count(*)::int FROM tenants t WHERE t.organization_id = o.id) AS member_tenants,
             (SELECT count(*)::int FROM tenants t
                WHERE t.metadata->>'agencyOrgId' = o.id
@@ -84,6 +91,7 @@ export class AdminPartnerProgramService {
             (SELECT count(*)::int FROM agency_client_invitations i
                WHERE i.organization_id = o.id AND i.status = 'pending')          AS pending_invites
           FROM organizations_list o
+          LEFT JOIN users u ON u.id = o.owner_id
           WHERE o.metadata->>'type' IS NOT NULL
           ORDER BY o.created_at DESC
         `;

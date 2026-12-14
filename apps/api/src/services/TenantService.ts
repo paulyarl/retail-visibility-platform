@@ -8,6 +8,7 @@
 import { prisma } from '../prisma';
 import { ResolvedTenant } from './UniversalIdentifierCache';
 import { resolveEffectiveStatusFromTenant } from '../utils/org-standing-inheritance';
+import { resolveTenantAgencySignals } from '../utils/tenant-agency-signals';
 import { logger } from '../logger';
 
 export interface TenantProfile {
@@ -56,6 +57,9 @@ export interface TenantProfile {
   locationStatus?: string | null;
   isDemo?: boolean | null;
   demoExpiresAt?: string | null;
+  /** Partner signals — agency-org membership, agencyOrgId link, or any
+   *  consent row (active or revoked). Gates agency surfaces. */
+  agency?: { managed: boolean; linked: boolean; agencyName: string | null };
   settings?: any;
   businessInfo: {
     address?: string;
@@ -329,7 +333,7 @@ export class TenantService {
             subscription_ends_at: true,
             organization_id: true,
             org_standing_mode: true,
-            organizations_list: { select: { subscription_status: true, subscription_tier: true } },
+            organizations_list: { select: { name: true, subscription_status: true, subscription_tier: true, metadata: true } },
             location_status: true,
             is_demo: true,
             demo_expires_at: true
@@ -388,6 +392,8 @@ export class TenantService {
 
       const hasDirectory = tenantResult?.is_published === true;
 
+      const agency = await resolveTenantAgencySignals(tenant);
+
       return {
         profile: {
           id: tenant.id,
@@ -408,7 +414,8 @@ export class TenantService {
           locationStatus: tenant?.location_status,
           isDemo: tenant.is_demo || false,
           demoExpiresAt: tenant.demo_expires_at ? tenant.demo_expires_at.toISOString() : null,
-          hasPublishedDirectory: hasDirectory
+          hasPublishedDirectory: hasDirectory,
+          agency
         },
         usage: {
           totalItems: itemCount,

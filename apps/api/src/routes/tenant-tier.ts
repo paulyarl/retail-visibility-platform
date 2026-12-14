@@ -2,6 +2,7 @@ import express, { Router } from 'express';
 import { prisma } from '../prisma';
 import { authenticateToken, checkTenantAccess } from '../middleware/auth';
 import TierService from '../services/TierService';
+import { resolveTenantAgencySignals } from '../utils/tenant-agency-signals';
 import { logger } from '../logger';
 
 const router = Router();
@@ -330,11 +331,13 @@ router.get('/tenants/:id/complete', authenticateToken, checkTenantAccess, async 
               id: true,
               name: true,
               subscription_tier: true,
+              metadata: true,
               _count: {
                 select: { tenants: true }
               }
             }
-          }
+          },
+          metadata: true
         }
       }),
 
@@ -492,6 +495,7 @@ router.get('/tenants/:id/complete', authenticateToken, checkTenantAccess, async 
       },
       isDemo: tenant.is_demo || false,
       demoExpiresAt: tenant.demo_expires_at ? tenant.demo_expires_at.toISOString() : null,
+      agency: await resolveTenantAgencySignals(tenant),
     };
 
     const response = {

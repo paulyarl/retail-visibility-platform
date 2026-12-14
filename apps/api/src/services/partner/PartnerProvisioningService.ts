@@ -112,60 +112,14 @@ export class PartnerProvisioningService {
       }
     }
 
-    // 1. Organization — §2.1a contract
-    const organization = await prisma.organizations_list.create({
-      data: {
-        id: generateOrganizationId(userId),
-        name: businessName,
-        owner_id: userId,
-        subscription_tier: 'organization',
-        subscription_status: 'agency_comped',
-        max_locations: CERTIFIED_CEILINGS.max_locations,
-        max_total_skus: CERTIFIED_CEILINGS.max_total_skus,
-        metadata: { type: 'agency', agencyTier: 'certified', provisionedVia: 'partner_signup' },
-        updated_at: new Date(),
-      },
+    // 1–3. Organization + hero + owner memberships — §2.1a contract
+    const { organization, heroTenant } = await this.createPartnerOrg({
+      ownerId: userId,
+      creatorUserId: userId,
+      businessName,
+      provisionedVia: 'partner_signup',
     });
-
-    // 2. Hero tenant — the org's own location (portal host + template target)
-    const heroTenantId = generateTenantId();
-    const heroSlug = await slugSingletonService.generateSlug(businessName, {}, heroTenantId);
-    const trialEndsAt = new Date();
-    trialEndsAt.setDate(trialEndsAt.getDate() + TRIAL_CONFIG.durationDays);
-    const heroTenant = await prisma.tenants.create({
-      data: {
-        id: heroTenantId,
-        name: businessName,
-        slug: heroSlug,
-        created_by: userId,
-        organization_id: organization.id,
-        subscription_tier: 'trial_organization',
-        subscription_status: 'trial',
-        trial_ends_at: trialEndsAt,
-        location_status: 'active',
-        metadata: { isHeroLocation: true, partnerSignup: true },
-      },
-    });
-
-    // 3. Membership links
-    await prisma.user_organizations.create({
-      data: {
-        id: generateUserOrgId(organization.id),
-        user_id: userId,
-        organization_id: organization.id,
-        role: 'ORG_OWNER',
-      },
-    });
-    await prisma.user_tenants.create({
-      data: {
-        id: generateUserTenantId(userId, heroTenant.id),
-        user_id: userId,
-        tenant_id: heroTenant.id,
-        role: 'OWNER',
-        created_at: new Date(),
-        updated_at: new Date(),
-      },
-    });
+    await this.grantOwnerMemberships(userId, organization.id, heroTenant.id);
 
     // 4. get_agency apply — org-scope resolves org → hero. Best-effort: a
     //    draft pin refuses in prd; the org+hero must still exist so the
@@ -225,6 +179,223 @@ export class PartnerProvisioningService {
       templateApplied,
       ...(templateError ? { templateError } : {}),
     };
+  }
+
+  /**
+   * Admin/operator path (BD-assisted recruitment) — the partner shell without
+   * requiring the owner to exist first: same org+hero contract as the
+   * self-serve path, `provisionedVia: 'admin_console'`, memberships granted to
+   * `ownerUserId` when supplied (otherwise the admin holds owner_id until
+   * `assignPartnerOwner` hands it off).
+   */
+  async provisionShell(input: {
+    creatorUserId: string;
+    businessName: string;
+    packageKey?: string;
+    ownerUserId?: string | null;
+  }): Promise<PartnerProvisionResult & { ownerAssigned: boolean }> {
+    const { creatorUserId, businessName, ownerUserId } = input;
+    const templateKey = PartnerProvisioningService.templateKeyForPackage(input.packageKey || 'partner_certified');
+    if (!templateKey) {
+      throw new Error(`'${input.packageKey}' is not a partner org-scope package`);
+    }
+
+    const ownerId = ownerUserId || creatorUserId;
+    const { organization, heroTenant } = await this.createPartnerOrg({
+      ownerId,
+      creatorUserId,
+      businessName,
+      provisionedVia: 'admin_console',
+      ownerPending: !ownerUserId,
+    });
+    await this.grantOwnerMemberships(ownerId, organization.id, heroTenant.id);
+
+    let templateApplied = false;
+    let templateError: string | undefined;
+    try {
+      await TenantPackageTemplateService.apply(heroTenant.id, templateKey, {
+        source: 'operator',
+        appliedBy: creatorUserId,
+      });
+      templateApplied = true;
+    } catch (tplErr) {
+      templateError = tplErr instanceof Error ? tplErr.message : String(tplErr);
+      logger.error('[PartnerProvisioning] get_agency apply failed — org created, portal surface pending', undefined, {
+        organizationId: organization.id,
+        tenantId: heroTenant.id,
+        templateKey,
+        error: { name: (tplErr as any)?.name || 'Error', message: templateError },
+      });
+    }
+
+    await audit({
+      tenantId: heroTenant.id,
+      actor: creatorUserId,
+      action: 'organization.created',
+      payload: {
+        entityType: 'organization',
+        entityId: organization.id,
+        name: businessName,
+        source: 'admin_console',
+        templateKey,
+        templateApplied,
+        ownerAssigned: !!ownerUserId,
+      },
+    }).catch(() => {});
+
+    return {
+      organization: { id: organization.id, name: organization.name },
+      tenant: { id: heroTenant.id, name: heroTenant.name },
+      alreadyProvisioned: false,
+      templateApplied,
+      ownerAssigned: !!ownerUserId,
+      ...(templateError ? { templateError } : {}),
+    };
+  }
+
+  /**
+   * Hand a partner org to a user — grants ORG_OWNER + hero-tenant OWNER and
+   * moves `owner_id`. Used by the admin path both for first assignment
+   * (shell created ownerless) and reassignment (BD contacts change).
+   */
+  async assignPartnerOwner(orgId: string, ownerUserId: string, actorId: string): Promise<{ previousOwnerId: string | null }> {
+    const org = await prisma.organizations_list.findUnique({
+      where: { id: orgId },
+      select: { id: true, name: true, metadata: true, owner_id: true },
+    });
+    if (!org) throw Object.assign(new Error('partner_not_found'), { code: 'partner_not_found' });
+    const meta = org.metadata as Record<string, any> | null;
+    if (!meta?.type) throw Object.assign(new Error('not_a_partner_org'), { code: 'not_a_partner_org' });
+
+    const tenants = await prisma.tenants.findMany({
+      where: { organization_id: orgId },
+      select: { id: true, metadata: true },
+      orderBy: { created_at: 'asc' },
+    });
+    const hero = tenants.find((t) => (t.metadata as Record<string, any> | null)?.isHeroLocation === true) ?? tenants[0];
+
+    await this.grantOwnerMemberships(ownerUserId, orgId, hero?.id);
+    const previousOwnerId = org.owner_id;
+    const newMeta = { ...(meta ?? {}), ownerPending: false };
+    await prisma.organizations_list.update({
+      where: { id: orgId },
+      data: { owner_id: ownerUserId, metadata: newMeta, updated_at: new Date() },
+    });
+
+    await audit({
+      tenantId: hero?.id ?? 'system',
+      actor: actorId,
+      action: 'partner.owner.assigned',
+      payload: {
+        entityType: 'organization',
+        entityId: orgId,
+        name: org.name,
+        ownerUserId,
+        previousOwnerId,
+      },
+    }).catch(() => {});
+
+    return { previousOwnerId };
+  }
+
+  /** The §2.1a contract — agency org + hero tenant. Shared by the
+   *  self-serve signup path and the admin console path. */
+  private async createPartnerOrg(input: {
+    ownerId: string;
+    creatorUserId: string;
+    businessName: string;
+    provisionedVia: 'partner_signup' | 'admin_console';
+    ownerPending?: boolean;
+  }): Promise<{ organization: { id: string; name: string }; heroTenant: { id: string; name: string } }> {
+    const organization = await prisma.organizations_list.create({
+      data: {
+        id: generateOrganizationId(input.ownerId),
+        name: input.businessName,
+        owner_id: input.ownerId,
+        subscription_tier: 'organization',
+        subscription_status: 'agency_comped',
+        max_locations: CERTIFIED_CEILINGS.max_locations,
+        max_total_skus: CERTIFIED_CEILINGS.max_total_skus,
+        metadata: { type: 'agency', agencyTier: 'certified', provisionedVia: input.provisionedVia, ...(input.ownerPending ? { ownerPending: true } : {}) },
+        updated_at: new Date(),
+      },
+    });
+
+    const heroTenantId = generateTenantId();
+    const heroSlug = await slugSingletonService.generateSlug(input.businessName, {}, heroTenantId);
+    const trialEndsAt = new Date();
+    trialEndsAt.setDate(trialEndsAt.getDate() + TRIAL_CONFIG.durationDays);
+    const heroTenant = await prisma.tenants.create({
+      data: {
+        id: heroTenantId,
+        name: input.businessName,
+        slug: heroSlug,
+        created_by: input.creatorUserId,
+        organization_id: organization.id,
+        subscription_tier: 'trial_organization',
+        subscription_status: 'trial',
+        trial_ends_at: trialEndsAt,
+        location_status: 'active',
+        metadata: { isHeroLocation: true, partnerSignup: input.provisionedVia === 'partner_signup' },
+      },
+    });
+
+    return {
+      organization: { id: organization.id, name: organization.name },
+      heroTenant: { id: heroTenant.id, name: heroTenant.name },
+    };
+  }
+
+  /** ORG_OWNER on the org + OWNER on the hero tenant. Idempotent — re-grants
+   *  or upgrades an existing membership rather than duplicating rows. */
+  private async grantOwnerMemberships(userId: string, organizationId: string, heroTenantId?: string): Promise<void> {
+    const orgMembership = await prisma.user_organizations.findFirst({
+      where: { user_id: userId, organization_id: organizationId },
+      select: { id: true, role: true },
+    });
+    if (orgMembership) {
+      if (orgMembership.role !== 'ORG_OWNER') {
+        await prisma.user_organizations.update({
+          where: { id: orgMembership.id },
+          data: { role: 'ORG_OWNER' },
+        });
+      }
+    } else {
+      await prisma.user_organizations.create({
+        data: {
+          id: generateUserOrgId(organizationId),
+          user_id: userId,
+          organization_id: organizationId,
+          role: 'ORG_OWNER',
+        },
+      });
+    }
+
+    if (heroTenantId) {
+      const tenantMembership = await prisma.user_tenants.findFirst({
+        where: { user_id: userId, tenant_id: heroTenantId },
+        select: { id: true, role: true },
+      });
+      if (tenantMembership) {
+        if (tenantMembership.role !== 'OWNER') {
+          await prisma.user_tenants.update({
+            where: { id: tenantMembership.id },
+            data: { role: 'OWNER', updated_at: new Date() },
+          });
+        }
+      } else {
+        await prisma.user_tenants.create({
+          data: {
+            id: generateUserTenantId(userId, heroTenantId),
+            user_id: userId,
+            tenant_id: heroTenantId,
+            role: 'OWNER',
+            created_at: new Date(),
+            updated_at: new Date(),
+          },
+        });
+      }
+    }
   }
 }
 

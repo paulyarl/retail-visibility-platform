@@ -5,10 +5,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // ====================
 
 const { mockOrgs, mockTenants, mockUserOrgs, mockUserTenants, mockExecuteRaw, mockApply } = vi.hoisted(() => ({
-  mockOrgs: { create: vi.fn() },
-  mockTenants: { create: vi.fn(), findFirst: vi.fn() },
-  mockUserOrgs: { findFirst: vi.fn(), create: vi.fn() },
-  mockUserTenants: { create: vi.fn() },
+  mockOrgs: { create: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
+  mockTenants: { create: vi.fn(), findFirst: vi.fn(), findMany: vi.fn() },
+  mockUserOrgs: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
+  mockUserTenants: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
   mockExecuteRaw: vi.fn(),
   mockApply: vi.fn(),
 }));
@@ -45,7 +45,11 @@ const INPUT = {
 beforeEach(() => {
   vi.clearAllMocks();
   mockUserOrgs.findFirst.mockResolvedValue(null);
+  mockUserTenants.findFirst.mockResolvedValue(null);
+  mockOrgs.findUnique.mockResolvedValue(null);
+  mockTenants.findMany.mockResolvedValue([]);
   mockOrgs.create.mockImplementation(({ data }: any) => Promise.resolve({ ...data }));
+  mockOrgs.update.mockImplementation(({ data }: any) => Promise.resolve({ ...data }));
   mockTenants.create.mockImplementation(({ data }: any) => Promise.resolve({ ...data }));
   mockApply.mockResolvedValue({});
   mockExecuteRaw.mockResolvedValue(1);
@@ -145,5 +149,66 @@ describe('provision — §2.1a contract', () => {
   it('rejects a non-partner package key', async () => {
     const svc = new PartnerProvisioningService();
     await expect(svc.provision({ ...INPUT, packageKey: 'seen' })).rejects.toThrow('not a partner org-scope package');
+  });
+});
+
+describe('provisionShell — admin/BD path', () => {
+  it('provisions the same org+hero contract stamped admin_console, owner unassigned', async () => {
+    const svc = new PartnerProvisioningService();
+    const result = await svc.provisionShell({ creatorUserId: 'admin-1', businessName: 'BD Agency' });
+
+    const orgData = mockOrgs.create.mock.calls[0][0].data;
+    expect(orgData.subscription_status).toBe('agency_comped');
+    expect(orgData.metadata).toMatchObject({ type: 'agency', agencyTier: 'certified', provisionedVia: 'admin_console', ownerPending: true });
+    // The admin holds owner_id until assignPartnerOwner hands it off
+    expect(orgData.owner_id).toBe('admin-1');
+    expect(result.ownerAssigned).toBe(false);
+    expect(result.tenant.id).toBeTruthy();
+  });
+
+  it('grants memberships to the resolved owner and skips ownerPending when supplied', async () => {
+    const svc = new PartnerProvisioningService();
+    const result = await svc.provisionShell({ creatorUserId: 'admin-1', businessName: 'BD Agency', ownerUserId: 'user-9' });
+
+    expect(mockUserOrgs.create.mock.calls[0][0].data.user_id).toBe('user-9');
+    expect(mockUserTenants.create.mock.calls[0][0].data.user_id).toBe('user-9');
+    expect(result.ownerAssigned).toBe(true);
+    expect(mockOrgs.create.mock.calls[0][0].data.metadata.ownerPending).toBeUndefined();
+    expect(mockApply).toHaveBeenCalledWith(result.tenant.id, 'get_agency', expect.objectContaining({ source: 'operator' }));
+  });
+
+  it('is not idempotent across calls — operators may need multiple shells', async () => {
+    const svc = new PartnerProvisioningService();
+    await svc.provisionShell({ creatorUserId: 'admin-1', businessName: 'A' });
+    await svc.provisionShell({ creatorUserId: 'admin-1', businessName: 'B' });
+    expect(mockOrgs.create).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('assignPartnerOwner — assign later', () => {
+  it('grants ORG_OWNER + hero OWNER and moves owner_id, clearing ownerPending', async () => {
+    mockOrgs.findUnique.mockResolvedValue({ id: 'org-1', name: 'BD Agency', metadata: { type: 'agency', ownerPending: true }, owner_id: 'admin-1' });
+    mockTenants.findMany.mockResolvedValue([{ id: 't-hero', metadata: { isHeroLocation: true } }]);
+
+    const svc = new PartnerProvisioningService();
+    const result = await svc.assignPartnerOwner('org-1', 'user-9', 'admin-1');
+
+    expect(result.previousOwnerId).toBe('admin-1');
+    expect(mockUserOrgs.create.mock.calls[0][0].data.role).toBe('ORG_OWNER');
+    expect(mockUserTenants.create.mock.calls[0][0].data.role).toBe('OWNER');
+    const update = mockOrgs.update.mock.calls[0][0].data;
+    expect(update.owner_id).toBe('user-9');
+    expect(update.metadata.ownerPending).toBe(false);
+  });
+
+  it('rejects a non-partner org', async () => {
+    mockOrgs.findUnique.mockResolvedValue({ id: 'org-2', name: 'Chain', metadata: null, owner_id: 'x' });
+    const svc = new PartnerProvisioningService();
+    await expect(svc.assignPartnerOwner('org-2', 'user-9', 'admin-1')).rejects.toThrow('not_a_partner_org');
+  });
+
+  it('rejects a missing org', async () => {
+    const svc = new PartnerProvisioningService();
+    await expect(svc.assignPartnerOwner('org-gone', 'user-9', 'admin-1')).rejects.toThrow('partner_not_found');
   });
 });

@@ -9,6 +9,8 @@
  *
  *   GET   /orgs                          — every agency org with client/consent counts
  *   GET   /partners                      — every partner org (metadata.type non-null), ?type= filters the kind
+ *   POST  /partners                      — BD path: provision a partner shell (org + hero + portal surface); owner optional, assign later
+ *   POST  /orgs/:orgId/assign-owner      — grant ORG_OWNER + move owner_id to a resolved user
  *   GET   /orgs/:orgId/clients           — a partner's client view (member/linked tenants + consent + invites)
  *   GET   /co-marketing                  — all co-marketing requests across orgs
  *   PATCH /co-marketing/:id              — status transition (in_review|approved|declined|completed)
@@ -21,7 +23,9 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
+import { prisma } from '../../prisma';
 import { getAdminPartnerProgramService } from '../../services/partner/AdminPartnerProgramService';
+import { getPartnerProvisioningService } from '../../services/partner/PartnerProvisioningService';
 import { audit } from '../../audit';
 import { logger } from '../../logger';
 
@@ -30,6 +34,25 @@ const router = Router();
 const coMarketingStatusSchema = z.object({
   status: z.enum(['in_review', 'approved', 'declined', 'completed']),
 });
+
+const createPartnerSchema = z.object({
+  name: z.string().min(1),
+  ownerEmail: z.string().email().optional(),
+  packageKey: z.string().optional(),
+});
+
+const assignOwnerSchema = z.object({
+  email: z.string().email().optional(),
+  userId: z.string().min(1).optional(),
+}).refine((v) => v.email || v.userId, { message: 'email_or_userId_required' });
+
+async function resolveUserIdByEmail(email: string): Promise<string | null> {
+  const user = await prisma.users.findFirst({
+    where: { email: { equals: email, mode: 'insensitive' } },
+    select: { id: true },
+  });
+  return user?.id ?? null;
+}
 
 router.get('/orgs', async (_req, res) => {
   try {
@@ -52,6 +75,65 @@ router.get('/partners', async (req, res) => {
   } catch (error) {
     logger.error('[PartnerProgram] partners list failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
     res.status(500).json({ success: false, error: 'Failed to load partner organizations' });
+  }
+});
+
+// POST /partners — the BD/operator creation path (the self-serve counterpart
+// is ?package=partner_certified signup). Creates the partner shell — agency
+// org + hero tenant + get_agency portal surface — and assigns ownership when
+// ownerEmail resolves to an existing user; otherwise the admin holds owner_id
+// until /assign-owner hands it off.
+router.post('/partners', async (req, res) => {
+  try {
+    const parsed = createPartnerSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, error: 'invalid_request', details: parsed.error.flatten() });
+    }
+    const actorId = (req as any).user?.userId || (req as any).user?.id;
+    let ownerUserId: string | null = null;
+    if (parsed.data.ownerEmail) {
+      ownerUserId = await resolveUserIdByEmail(parsed.data.ownerEmail);
+      if (!ownerUserId) {
+        return res.status(404).json({ success: false, error: 'owner_not_found', message: 'No user with that email — create the partner without an owner and assign later.' });
+      }
+    }
+    const result = await getPartnerProvisioningService().provisionShell({
+      creatorUserId: actorId,
+      businessName: parsed.data.name,
+      packageKey: parsed.data.packageKey,
+      ownerUserId,
+    });
+    res.status(201).json({ success: true, ...result });
+  } catch (error) {
+    logger.error('[PartnerProgram] partner create failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to create partner' });
+  }
+});
+
+// POST /orgs/:orgId/assign-owner — the "assign later" half of the BD path:
+// ORG_OWNER membership on the org, OWNER on the hero, owner_id moved.
+router.post('/orgs/:orgId/assign-owner', async (req, res) => {
+  try {
+    const parsed = assignOwnerSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, error: 'invalid_request', details: parsed.error.flatten() });
+    }
+    const actorId = (req as any).user?.userId || (req as any).user?.id;
+    const ownerUserId = parsed.data.userId || (parsed.data.email ? await resolveUserIdByEmail(parsed.data.email) : null);
+    if (!ownerUserId) {
+      return res.status(404).json({ success: false, error: 'owner_not_found', message: 'No user with that email.' });
+    }
+    const result = await getPartnerProvisioningService().assignPartnerOwner(req.params.orgId, ownerUserId, actorId);
+    res.json({ success: true, ...result });
+  } catch (error: any) {
+    if (error?.code === 'partner_not_found') {
+      return res.status(404).json({ success: false, error: 'partner_not_found' });
+    }
+    if (error?.code === 'not_a_partner_org') {
+      return res.status(400).json({ success: false, error: 'not_a_partner_org', message: 'That organization is not a partner.' });
+    }
+    logger.error('[PartnerProgram] assign owner failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to assign partner owner' });
   }
 });
 

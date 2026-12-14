@@ -25,6 +25,7 @@ import { getPartnerFeatureService } from '../services/partner/PartnerFeatureServ
 import { getPartnerAnalyticsService } from '../services/partner/PartnerAnalyticsService';
 import { getPartnerWebhookService, PARTNER_WEBHOOK_EVENTS } from '../services/partner/PartnerWebhookService';
 import { getPartnerProgramService } from '../services/partner/PartnerProgramService';
+import { resolveTenantAgencySignals } from '../utils/tenant-agency-signals';
 import { getPartnerApiKeyService } from '../services/partner/PartnerApiKeyService';
 import { getPartnerCertificationService } from '../services/partner/PartnerCertificationService';
 import { CLAIM_LEGAL_DOCUMENTS, legalAcceptanceSchema } from '../lib/legal-documents';
@@ -426,6 +427,12 @@ router.post('/:orgId/clients/:tenantId/connect', authenticateToken, requireOrgMe
  * badge payload for storefront/listing/support surfaces. Derived from org
  * membership (an agency-managed tenant is one whose org is metadata.type
  * 'agency') — no auth, returns only the agency display name.
+ *
+ * `linked` is the wider partner-signal set — agency-org membership OR an
+ * `agencyOrgId` metadata link OR any consent row (active or revoked). The
+ * tenant settings "Agency Management" card gates on it: a merchant with no
+ * agency relationship shouldn't see the card at all. Booleans only —
+ * no internal IDs or emails leak on this public route.
  */
 router.get('/managed-badge/:tenantId', async (req: Request, res: Response) => {
   try {
@@ -433,20 +440,14 @@ router.get('/managed-badge/:tenantId', async (req: Request, res: Response) => {
       where: { id: req.params.tenantId },
       select: { id: true, organization_id: true, metadata: true },
     });
-    if (!tenant?.organization_id) {
-      return res.json({ managed: false });
+    if (!tenant) {
+      return res.json({ managed: false, linked: false });
     }
-    const org = await prisma.organizations_list.findUnique({
-      where: { id: tenant.organization_id },
-      select: { name: true, metadata: true },
-    });
-    if (!org || orgMetadata(org.metadata).type !== 'agency') {
-      return res.json({ managed: false });
-    }
-    res.json({ managed: true, agencyName: org.name });
+    const signals = await resolveTenantAgencySignals(tenant);
+    res.json({ managed: signals.managed, agencyName: signals.agencyName, linked: signals.linked });
   } catch (error) {
     logger.error('[Partner] managed-badge failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
-    res.status(500).json({ managed: false });
+    res.status(500).json({ managed: false, linked: false });
   }
 });
 

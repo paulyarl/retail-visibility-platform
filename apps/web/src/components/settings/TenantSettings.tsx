@@ -12,6 +12,9 @@ export default function TenantSettings({ tenantId }: { tenantId: string }) {
   const { tenant: tenantData, tier, usage, loading: completeLoading, error: completeError } = useTenantComplete(tenantId);
 
   const [complianceBadge, setComplianceBadge] = useState<string | undefined>(undefined);
+  // Partner signals ride the tenant payload — no extra fetch. Agency-org
+  // membership, agencyOrgId link, or any consent row (active or revoked).
+  const agencyLinked = !!tenantData?.agency?.managed || !!tenantData?.agency?.linked;
 
   useEffect(() => {
     if (!tenantId) return;
@@ -164,17 +167,19 @@ export default function TenantSettings({ tenantId }: { tenantId: string }) {
           href: `/t/${tenantId}/settings/appearance`,
           color: 'bg-indigo-500',
         },
-        {
-          title: 'Agency Management',
-          description: 'View or revoke third-party agency access to this location',
-          icon: (
-            <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4m4 4a4 4 0 01-4-4m4 4v.01" />
-            </svg>
-          ),
-          href: `/t/${tenantId}/settings/agency`,
-          color: 'bg-slate-500',
-        },
+        ...(agencyLinked
+          ? [{
+              title: 'Agency Management',
+              description: 'View or revoke third-party agency access to this location',
+              icon: (
+                <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4m4 4a4 4 0 01-4-4m4 4v.01" />
+                </svg>
+              ),
+              href: `/t/${tenantId}/settings/agency`,
+              color: 'bg-slate-500',
+            }]
+          : []),
         {
           title: 'Language & Region',
           description: 'Choose your preferred language',

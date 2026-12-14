@@ -17,6 +17,8 @@ export interface Organization {
   maxTotalSKUs: number;
   subscriptionTier: string;
   subscriptionStatus: string;
+  /** Partner kind from metadata.type ('agency' today; null = plain org). */
+  partnerType?: string | null;
   createdAt: string;
   updatedAt: string;
   tenants: Array<{
@@ -160,6 +162,7 @@ class TenantOrganizationsSingleton extends TenantApiSingleton {
         maxTotalSKUs: org.max_total_skus ?? org.maxTotalSKUs ?? 2500,
         subscriptionTier: org.subscription_tier ?? org.subscriptionTier ?? 'chain_starter',
         subscriptionStatus: org.subscription_status ?? org.subscriptionStatus ?? 'active',
+        partnerType: org.metadata?.type ?? null,
         createdAt: org.created_at ?? org.createdAt,
         updatedAt: org.updated_at ?? org.updatedAt,
         tenants: (org.tenants || []).map((tenant: any) => ({

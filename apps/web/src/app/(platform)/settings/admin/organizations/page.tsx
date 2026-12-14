@@ -1,16 +1,28 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Card, Badge, Modal, ModalFooter, Input, Select, ToastContainer } from '@/components/ui';
+import { useEffect, useRef, useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle, Badge, Modal, Input, Spinner } from '@/components/ui';
 import { Button } from '@mantine/core';
-import { Package, Download, Wrench, Layers } from 'lucide-react';
+import { Package, Download, Wrench, Layers, ChevronRight, X, Trash2 } from 'lucide-react';
 import PageHeader, { Icons } from '@/components/PageHeader';
 import { useTenantOrganizations } from '@/hooks/useTenantOrganizations';
 import { type Organization } from '@/lib/singletons/TenantOrganizationsSingleton';
 import { useToast } from '@/components/ui/use-toast';
+import { ToastContainer } from '@/components/ui';
 import { tierSystemService, type Tier } from '@/services/TierSystemService';
 import { AdminOrganizationsService } from '@/services/AdminOrganizationsService';
+import { organizationService } from '@/services/OrganizationService';
 import { clientLogger } from '@/lib/client-logger';
+
+const filterControlClass = 'h-10 w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm text-neutral-900 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500';
+const drawerActionClass = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-blue-600 px-3 py-2 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-60';
+const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const KIND_LABELS: Record<string, string> = { agency: 'Agency' };
+function kindLabel(type: string | null | undefined): string {
+  if (!type) return 'Organization';
+  return KIND_LABELS[type] || type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
 
 interface OrgProductTypeEntry {
   type: string;
@@ -137,10 +149,13 @@ export default function AdminOrganizationsPage() {
   };
 
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [newOrgKind, setNewOrgKind] = useState<'org' | 'partner'>('org');
   const [newOrgName, setNewOrgName] = useState('');
   const [newOrgTier, setNewOrgTier] = useState('chain_starter');
   const [newOrgMaxLocations, setNewOrgMaxLocations] = useState('5');
   const [newOrgMaxSKUs, setNewOrgMaxSKUs] = useState('2500');
+  const [newPartnerOwnerEmail, setNewPartnerOwnerEmail] = useState('');
+  const [creatingPartner, setCreatingPartner] = useState(false);
 
   const [showEditTierModal, setShowEditTierModal] = useState(false);
   const [editingOrg, setEditingOrg] = useState<Organization | null>(null);
@@ -149,6 +164,12 @@ export default function AdminOrganizationsPage() {
   const [editMaxLocations, setEditMaxLocations] = useState('5');
   const [editMaxSKUs, setEditMaxSKUs] = useState('2500');
   const [editReason, setEditReason] = useState('');
+
+  const [drawerOrg, setDrawerOrg] = useState<Organization | null>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+  const [deletingOrg, setDeletingOrg] = useState<Organization | null>(null);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
   const openManageModal = (org: Organization) => {
     setSelectedOrg(org);
@@ -198,6 +219,48 @@ export default function AdminOrganizationsPage() {
     }
   };
 
+  const handleDeleteOrganization = async () => {
+    if (!deletingOrg || deleteConfirmText.trim() !== deletingOrg.name) return;
+    setDeleting(true);
+    try {
+      await organizationService.deleteOrganization(deletingOrg.id);
+      await refresh();
+      toast(`✅ Deleted "${deletingOrg.name}"`, { variant: 'success' });
+      setDeletingOrg(null);
+      setDeleteConfirmText('');
+      if (drawerOrg?.id === deletingOrg.id) setDrawerOrg(null);
+    } catch (error: any) {
+      clientLogger.error('Failed to delete organization:', { detail: error });
+      toast(error?.message || 'Failed to delete organization. Please try again.', { variant: 'error' });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  // Drawer keyboard handling — Escape closes, Tab stays inside while open.
+  useEffect(() => {
+    if (!drawerOrg) return;
+    const previousOverflow = document.body.style.overflow;
+    const frame = window.requestAnimationFrame(() => drawerRef.current?.focus());
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.preventDefault(); setDrawerOrg(null); return; }
+      if (event.key !== 'Tab' || !drawerRef.current) return;
+      const focusable = Array.from(drawerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [drawerOrg]);
+
   const openEditTierModal = (org: Organization) => {
     setEditingOrg(org);
     setEditTier(org.subscriptionTier);
@@ -244,6 +307,37 @@ export default function AdminOrganizationsPage() {
       toast('Please enter an organization name', { variant: 'error' });
       return;
     }
+    // Partner (agency) — provisions the full shell: agency-stamped org,
+    // hero location, and the partner portal surface. Owner is optional and
+    // can be assigned later from the partners roster.
+    if (newOrgKind === 'partner') {
+      setCreatingPartner(true);
+      try {
+        const res = await fetch('/api/admin/partner-program/partners', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: newOrgName.trim(),
+            ...(newPartnerOwnerEmail.trim() ? { ownerEmail: newPartnerOwnerEmail.trim() } : {}),
+          }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body?.message || body?.error || `Request failed (${res.status})`);
+        await refresh();
+        toast(`✅ Partner "${newOrgName.trim()}" created${newPartnerOwnerEmail.trim() ? '' : ' — owner unassigned'}`, { variant: 'success' });
+        setShowCreateModal(false);
+        setNewOrgKind('org');
+        setNewOrgName('');
+        setNewPartnerOwnerEmail('');
+      } catch (error: any) {
+        clientLogger.error('Failed to create partner:', { detail: error });
+        toast(error.message || 'Failed to create partner. Please try again.', { variant: 'error' });
+      } finally {
+        setCreatingPartner(false);
+      }
+      return;
+    }
     try {
       await createOrganization({ name: newOrgName.trim(), subscription_tier: newOrgTier, max_locations: parseInt(newOrgMaxLocations) || 10 });
       const tierName = getTierDisplayName(newOrgTier);
@@ -259,10 +353,20 @@ export default function AdminOrganizationsPage() {
     }
   };
 
+  const filteredOrgs = organizations.filter((org) => {
+    if (productTypeFilter === 'all') return true;
+    const summary = productTypeSummary[org.id];
+    if (!summary) return false;
+    return summary.productTypes.some(pt => pt.type === productTypeFilter);
+  });
+  const totalPages = Math.max(1, Math.ceil(filteredOrgs.length / ITEMS_PER_PAGE));
+  const pageOrgs = filteredOrgs.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+
   if (loading) {
     return (
       <div className="container mx-auto p-6">
         <PageHeader title="Organizations" description="Loading..." icon={Icons.Settings} backLink={{ href: '/settings/admin', label: 'Back to Admin' }} />
+        <div className="mt-8 flex justify-center"><Spinner /></div>
       </div>
     );
   }
@@ -274,15 +378,16 @@ export default function AdminOrganizationsPage() {
       <div className="mt-6 space-y-6">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-4 flex-wrap">
-            {organizations.length > 0 ? (
-              <p className="text-sm font-medium text-neutral-700">
-                Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1} to {Math.min(currentPage * ITEMS_PER_PAGE, organizations.length)} of {organizations.length} organizations
+            {filteredOrgs.length > 0 ? (
+              <p className="text-sm font-medium text-neutral-700 tabular-nums">
+                Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1}-{Math.min(currentPage * ITEMS_PER_PAGE, filteredOrgs.length)} of {filteredOrgs.length} organizations
               </p>
             ) : <div />}
             <select
               value={productTypeFilter}
               onChange={(e) => { setProductTypeFilter(e.target.value); setCurrentPage(1); }}
-              className="px-3 py-1.5 text-sm border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className={filterControlClass}
+              aria-label="Product type filter"
             >
               {PRODUCT_TYPE_FILTER_OPTIONS.map(opt => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -292,104 +397,221 @@ export default function AdminOrganizationsPage() {
           <Button variant="filled" style={{ color: 'white' }} size="sm" onClick={() => setShowCreateModal(true)}>+ Create New Organization</Button>
         </div>
 
-        {organizations.length === 0 ? (
-          <Card className="p-6 rounded-lg">
-            <div className="text-center py-12">
-              <p className="text-neutral-500">No organizations found</p>
+        <Card padding="none" className="overflow-hidden">
+          {filteredOrgs.length === 0 ? (
+            <div className="py-12 text-center">
+              <p className="text-neutral-500">
+                {productTypeFilter === 'all' ? 'No organizations yet — create the first one.' : 'No organizations match this product-type filter.'}
+              </p>
             </div>
-          </Card>
-        ) : (
-          organizations
-            .filter((org) => {
-              if (productTypeFilter === 'all') return true;
-              const summary = productTypeSummary[org.id];
-              if (!summary) return false;
-              return summary.productTypes.some(pt => pt.type === productTypeFilter);
-            })
-            .slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE).map((org) => {
-              const ptSummary = productTypeSummary[org.id];
-              return (
-            <Card key={org.id} className="p-6 rounded-lg">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-lg font-semibold">{org.name}</h3>
-                    <p className="text-sm text-neutral-700 mt-1 font-medium">ID: {org.id}</p>
-                  </div>
-                  <div className="flex gap-2 flex-wrap">
-                    <Badge variant="default">{org.subscriptionTier}</Badge>
-                    <Badge variant="info">{getTierPrice(org.subscriptionTier)}</Badge>
-                    <Badge variant={org.subscriptionStatus === 'active' ? 'success' : 'default'}>{org.subscriptionStatus}</Badge>
-                  </div>
-                </div>
-                {/* Product Type Badges */}
-                {ptSummary && ptSummary.productTypes.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[1000px] border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-neutral-200 bg-neutral-50 text-left">
+                    <th scope="col" className="px-4 py-3 text-sm font-medium text-neutral-600">Organization</th>
+                    <th scope="col" className="px-4 py-3 text-sm font-medium text-neutral-600">Kind</th>
+                    <th scope="col" className="px-4 py-3 text-sm font-medium text-neutral-600">Tier</th>
+                    <th scope="col" className="px-4 py-3 text-sm font-medium text-neutral-600">Price</th>
+                    <th scope="col" className="px-4 py-3 text-sm font-medium text-neutral-600">Status</th>
+                    <th scope="col" className="px-4 py-3 text-right text-sm font-medium text-neutral-600">Locations</th>
+                    <th scope="col" className="px-4 py-3 text-right text-sm font-medium text-neutral-600">SKUs</th>
+                    <th scope="col" className="px-4 py-3 text-right text-sm font-medium text-neutral-600">Utilization</th>
+                    <th scope="col" className="px-4 py-3 text-sm font-medium text-neutral-600">Created</th>
+                    <th scope="col" className="w-12 px-3 py-3"><span className="sr-only">Open</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pageOrgs.map((org) => {
+                    const limit = getTierLimits(org.subscriptionTier).maxTotalSKUs;
+                    const utilization = limit > 0 ? ((org.stats.totalSKUs / limit) * 100).toFixed(1) : '0.0';
+                    return (
+                      <tr
+                        key={org.id}
+                        className="cursor-pointer border-b border-neutral-100 transition-colors last:border-b-0 hover:bg-blue-50/50 active:bg-blue-100/60"
+                        onClick={(e) => {
+                          if ((e.target as HTMLElement).closest('button,a,input,select')) return;
+                          setDrawerOrg(org);
+                        }}
+                      >
+                        <td className="px-4 py-3">
+                          <button type="button" className="font-semibold text-left text-neutral-900 hover:text-blue-700" onClick={() => setDrawerOrg(org)}>
+                            {org.name}
+                          </button>
+                          <div className="font-mono text-xs text-neutral-500">{org.id}</div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <Badge variant={org.partnerType ? 'info' : 'default'}>{kindLabel(org.partnerType)}</Badge>
+                        </td>
+                        <td className="px-4 py-3"><Badge variant="default">{org.subscriptionTier}</Badge></td>
+                        <td className="px-4 py-3 text-neutral-700 tabular-nums">{getTierPrice(org.subscriptionTier)}</td>
+                        <td className="px-4 py-3">
+                          <Badge variant={org.subscriptionStatus === 'active' ? 'success' : 'default'}>{org.subscriptionStatus}</Badge>
+                        </td>
+                        <td className="px-4 py-3 text-right tabular-nums">{org.stats.totalLocations} / {org.maxLocations}</td>
+                        <td className="px-4 py-3 text-right tabular-nums">{org.stats.totalSKUs.toLocaleString()} / {limit.toLocaleString()}</td>
+                        <td className="px-4 py-3 text-right tabular-nums">{utilization}%</td>
+                        <td className="px-4 py-3 text-neutral-500">{new Date(org.createdAt).toLocaleDateString()}</td>
+                        <td className="px-4 py-3 text-neutral-400"><ChevronRight className="h-4 w-4" aria-hidden="true" /></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+
+        {totalPages > 1 && (
+          <div className="flex items-center justify-center gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>Previous</Button>
+            <span className="text-sm font-medium text-neutral-700 tabular-nums">Page {currentPage} of {totalPages}</span>
+            <Button variant="secondary" size="sm" onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage >= totalPages}>Next</Button>
+          </div>
+        )}
+      </div>
+
+      {drawerOrg && (
+        <>
+          <div className="fixed inset-0 z-40 bg-black/40" onClick={() => setDrawerOrg(null)} aria-hidden="true" />
+          <aside
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="org-drawer-title"
+            tabIndex={-1}
+            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l border-neutral-200 bg-white shadow-2xl outline-none"
+          >
+            <header className="flex items-start justify-between gap-4 border-b border-neutral-200 px-5 py-4">
+              <div className="min-w-0">
+                <h2 id="org-drawer-title" className="break-words text-lg font-semibold text-neutral-900">{drawerOrg.name}</h2>
+                <p className="mt-1 break-all font-mono text-xs text-neutral-500">{drawerOrg.id}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDrawerOrg(null)}
+                aria-label="Close organization details"
+                className="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-neutral-200"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </header>
+
+            <div className="flex-1 overflow-y-auto px-5 py-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant={drawerOrg.partnerType ? 'info' : 'default'}>{kindLabel(drawerOrg.partnerType)}</Badge>
+                <Badge variant="default">{drawerOrg.subscriptionTier}</Badge>
+                <Badge variant="info">{getTierPrice(drawerOrg.subscriptionTier)}</Badge>
+                <Badge variant={drawerOrg.subscriptionStatus === 'active' ? 'success' : 'default'}>{drawerOrg.subscriptionStatus}</Badge>
+              </div>
+
+              {(() => {
+                const ptSummary = productTypeSummary[drawerOrg.id];
+                return ptSummary && ptSummary.productTypes.length > 0 ? (
+                  <div className="mt-4 flex flex-wrap gap-2">
                     {ptSummary.productTypes.map((pt) => {
                       const config = PRODUCT_TYPE_ICONS[pt.type] || { icon: Package, color: 'text-gray-600', label: pt.type };
                       const Icon = config.icon;
                       return (
-                        <div key={pt.type} className={`flex items-center gap-1.5 px-2.5 py-1 bg-neutral-50 dark:bg-neutral-800/50 rounded-lg text-xs ${config.color}`}>
+                        <div key={pt.type} className={`flex items-center gap-1.5 rounded-lg bg-neutral-50 px-2.5 py-1 text-xs dark:bg-neutral-800/50 ${config.color}`}>
                           <Icon className="h-3.5 w-3.5" />
                           <span className="font-medium">{config.label}</span>
-                          <span className="text-neutral-500">{pt.count}</span>
+                          <span className="text-neutral-500 tabular-nums">{pt.count}</span>
                         </div>
                       );
                     })}
                   </div>
-                )}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {[
-                    { label: 'Locations', value: `${org.stats.totalLocations} / ${org.maxLocations}` },
-                    { label: 'Total SKUs', value: `${org.stats.totalSKUs} / ${getTierLimits(org.subscriptionTier).maxTotalSKUs.toLocaleString()}` },
-                    { label: 'Utilization', value: `${((org.stats.totalSKUs / getTierLimits(org.subscriptionTier).maxTotalSKUs) * 100).toFixed(1)}%` },
-                  ].map(({ label, value }) => (
-                    <div key={label} className="bg-neutral-50 p-4 rounded-lg">
-                      <div className="text-sm font-semibold text-neutral-700">{label}</div>
-                      <div className="text-2xl font-bold text-neutral-900 dark:text-neutral-100">{value}</div>
-                    </div>
-                  ))}
-                </div>
-                <div className="space-y-2">
-                  <h4 className="font-bold text-sm text-neutral-900 dark:text-neutral-100">Locations:</h4>
-                  {org.tenants.map((tenant) => (
-                    <div key={tenant.id} className="flex items-center justify-between p-3 bg-neutral-50 rounded">
-                      <div className="inline-block px-3 py-1 bg-primary-100 dark:bg-primary-900/30 rounded-lg">
-                        <span className="font-bold text-primary-900 dark:text-primary-100">{tenant.name}</span>
-                      </div>
-                      <Badge variant="default">{tenant._count.items} SKUs</Badge>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="filled" style={{ color: 'white' }} size="sm" onClick={() => window.location.href = `/settings/organization?organizationId=${org.id}`}>View Dashboard</Button>
-                  <Button variant="filled" style={{ color: 'white' }} size="sm" onClick={() => openManageModal(org)}>Manage Locations</Button>
-                  <Button variant="filled" style={{ color: 'white' }} size="sm" onClick={() => openEditTierModal(org)}>Edit Tier</Button>
-                </div>
-              </div>
-            </Card>
-              );
-            })
-        )}
+                ) : null;
+              })()}
 
-        {(() => {
-          const filteredOrgs = organizations.filter((org) => {
-            if (productTypeFilter === 'all') return true;
-            const summary = productTypeSummary[org.id];
-            if (!summary) return false;
-            return summary.productTypes.some(pt => pt.type === productTypeFilter);
-          });
-          if (filteredOrgs.length <= ITEMS_PER_PAGE) return null;
-          const totalPages = Math.ceil(filteredOrgs.length / ITEMS_PER_PAGE);
-          return (
-          <div className="flex items-center justify-center gap-2 mt-6">
-            <Button variant="secondary" size="sm" onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>Previous</Button>
-            <span className="text-sm font-medium text-neutral-700">Page {currentPage} of {totalPages}</span>
-            <Button variant="secondary" size="sm" onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage >= totalPages}>Next</Button>
+              <section className="mt-6">
+                <h3 className="text-sm font-semibold text-neutral-900">Details</h3>
+                <dl className="mt-2 divide-y divide-neutral-100 border-y border-neutral-200">
+                  <div className="grid grid-cols-[8rem_1fr] gap-3 px-1 py-3 text-sm"><dt className="text-neutral-500">Kind</dt><dd className="text-neutral-900">{kindLabel(drawerOrg.partnerType)}</dd></div>
+                  <div className="grid grid-cols-[8rem_1fr] gap-3 px-1 py-3 text-sm"><dt className="text-neutral-500">Locations</dt><dd className="text-neutral-900 tabular-nums">{drawerOrg.stats.totalLocations} / {drawerOrg.maxLocations}</dd></div>
+                  <div className="grid grid-cols-[8rem_1fr] gap-3 px-1 py-3 text-sm"><dt className="text-neutral-500">SKUs</dt><dd className="text-neutral-900 tabular-nums">{drawerOrg.stats.totalSKUs.toLocaleString()} / {getTierLimits(drawerOrg.subscriptionTier).maxTotalSKUs.toLocaleString()}</dd></div>
+                  <div className="grid grid-cols-[8rem_1fr] gap-3 px-1 py-3 text-sm"><dt className="text-neutral-500">Created</dt><dd className="text-neutral-900">{new Date(drawerOrg.createdAt).toLocaleDateString()}</dd></div>
+                </dl>
+              </section>
+
+              <section className="mt-6">
+                <h3 className="text-sm font-semibold text-neutral-900">Locations</h3>
+                {drawerOrg.tenants.length === 0 ? (
+                  <p className="mt-3 text-sm text-neutral-500">No locations yet.</p>
+                ) : (
+                  <ul className="mt-3 divide-y divide-neutral-100 rounded-lg border border-neutral-200">
+                    {drawerOrg.tenants.map((tenant) => (
+                      <li key={tenant.id} className="flex items-center justify-between gap-2 px-3 py-2.5">
+                        <span className="min-w-0 truncate text-sm font-medium text-neutral-900">{tenant.name}</span>
+                        <Badge variant="default">{tenant._count.items} SKUs</Badge>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <section className="mt-6">
+                <h3 className="text-sm font-semibold text-neutral-900">Actions</h3>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  <button type="button" className={drawerActionClass} onClick={() => window.location.href = `/settings/organization?organizationId=${drawerOrg.id}`}>
+                    View Dashboard
+                  </button>
+                  <button type="button" className={drawerActionClass} onClick={() => { openManageModal(drawerOrg); }}>
+                    Manage Locations
+                  </button>
+                  <button type="button" className={drawerActionClass} onClick={() => { openEditTierModal(drawerOrg); }}>
+                    Edit Tier
+                  </button>
+                </div>
+              </section>
+
+              <section className="mt-8 border-t border-red-200 pt-5">
+                <h3 className="text-sm font-semibold text-red-700">Danger zone</h3>
+                <p className="mt-1 text-xs text-neutral-500">
+                  Unlinks {drawerOrg.stats.totalLocations} location{drawerOrg.stats.totalLocations === 1 ? '' : 's'} and permanently deletes this {drawerOrg.partnerType ? `${kindLabel(drawerOrg.partnerType).toLowerCase()} and its partner records` : 'organization'}.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => { setDeletingOrg(drawerOrg); setDeleteConfirmText(''); }}
+                  className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-red-300 px-3 py-2 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 active:bg-red-100"
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  Delete {kindLabel(drawerOrg.partnerType).toLowerCase()}
+                </button>
+              </section>
+            </div>
+          </aside>
+        </>
+      )}
+
+      <Modal
+        isOpen={!!deletingOrg}
+        onClose={() => { if (!deleting) { setDeletingOrg(null); setDeleteConfirmText(''); } }}
+        title={deletingOrg ? `Delete ${kindLabel(deletingOrg.partnerType).toLowerCase()} "${deletingOrg.name}"?` : 'Delete organization?'}
+      >
+        {deletingOrg && (
+          <div className="space-y-4">
+            <div className="rounded-lg border border-red-200 bg-red-50 p-3">
+              <p className="text-sm text-red-800">
+                This permanently deletes <strong>{deletingOrg.name}</strong>. Its {deletingOrg.stats.totalLocations} location{deletingOrg.stats.totalLocations === 1 ? '' : 's'} will be unlinked (not deleted).
+                {deletingOrg.partnerType && ' Partner records — consents, invitations, ledgers, referrals, API keys — are permanently deleted.'}
+              </p>
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-neutral-700">
+                Type <span className="font-mono">{deletingOrg.name}</span> to confirm
+              </label>
+              <Input value={deleteConfirmText} onChange={(e) => setDeleteConfirmText(e.target.value)} disabled={deleting} autoFocus />
+            </div>
           </div>
-          );
-        })()}
-      </div>
+        )}
+        <div className="flex gap-3 justify-end border-t border-neutral-200 p-4">
+          <Button variant="ghost" onClick={() => { setDeletingOrg(null); setDeleteConfirmText(''); }} disabled={deleting}>Cancel</Button>
+          <Button color="red" onClick={handleDeleteOrganization} disabled={deleting || deleteConfirmText.trim() !== deletingOrg?.name}>
+            {deleting ? 'Deleting…' : 'Delete permanently'}
+          </Button>
+        </div>
+      </Modal>
 
       <Modal isOpen={showManageModal} onClose={() => { setShowManageModal(false); setSelectedOrg(null); setSelectedTenantId(''); }} title="Manage Locations" description={selectedOrg ? `Add or remove locations for ${selectedOrg.name}` : ''}>
         {selectedOrg && (
@@ -418,7 +640,7 @@ export default function AdminOrganizationsPage() {
                 ) : (
                   <div className="flex gap-2">
                     <select value={selectedTenantId} onChange={(e) => setSelectedTenantId(e.target.value)} className="w-64 px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500">
-                      <option value="">Select a tenant...</option>
+                      <option value="">Select a tenant…</option>
                       {available.map((tenant) => <option key={tenant.id} value={tenant.id}>{tenant.name}</option>)}
                     </select>
                     <Button variant="primary" size="sm" onClick={() => handleAddTenant(selectedOrg.id)} disabled={!selectedTenantId}>Add</Button>
@@ -433,29 +655,51 @@ export default function AdminOrganizationsPage() {
         </div>
       </Modal>
 
-      <Modal isOpen={showCreateModal} onClose={() => { if (!processing) { setShowCreateModal(false); setNewOrgName(''); } }} title="Create New Organization">
+      <Modal isOpen={showCreateModal} onClose={() => { if (!processing && !creatingPartner) { setShowCreateModal(false); setNewOrgName(''); } }} title={newOrgKind === 'partner' ? 'Create Partner' : 'Create New Organization'}>
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-neutral-700 mb-1">Organization Name *</label>
-            <Input value={newOrgName} onChange={(e) => setNewOrgName(e.target.value)} placeholder="e.g., Acme Restaurant Chain" disabled={processing} />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-neutral-700 mb-1">Subscription Tier *</label>
-            <select value={newOrgTier} onChange={(e) => { const id = e.target.value; setNewOrgTier(id); const l = getTierLimits(id); setNewOrgMaxLocations(l.maxLocations.toString()); setNewOrgMaxSKUs(l.maxTotalSKUs.toString()); }} disabled={tiersLoading} className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500">
-              {tiersLoading ? <option value="">Loading tiers...</option> : tiers.map(tier => <option key={tier.id} value={tier.id}>{tier.name} - {getTierPrice(tier.id)}</option>)}
+            <label className="block text-sm font-medium text-neutral-700 mb-1">Kind *</label>
+            <select value={newOrgKind} onChange={(e) => setNewOrgKind(e.target.value as 'org' | 'partner')} disabled={processing || creatingPartner} className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500">
+              <option value="org">Organization (multi-location chain)</option>
+              <option value="partner">Partner (agency)</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-neutral-700 mb-1">Max Locations *</label>
-            <Input type="number" value={newOrgMaxLocations} onChange={(e) => setNewOrgMaxLocations(e.target.value)} placeholder="5" disabled={processing} min="1" />
+            <label className="block text-sm font-medium text-neutral-700 mb-1">{newOrgKind === 'partner' ? 'Partner Name *' : 'Organization Name *'}</label>
+            <Input value={newOrgName} onChange={(e) => setNewOrgName(e.target.value)} placeholder={newOrgKind === 'partner' ? 'e.g., Acme Marketing Group' : 'e.g., Acme Restaurant Chain'} disabled={processing || creatingPartner} />
           </div>
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <p className="text-sm text-blue-800"><strong>Note:</strong> Organizations are for multi-location chains.</p>
-          </div>
+          {newOrgKind === 'partner' ? (
+            <>
+              <div>
+                <label className="block text-sm font-medium text-neutral-700 mb-1">Owner Email <span className="text-neutral-400 font-normal">(optional — assign later)</span></label>
+                <Input type="email" value={newPartnerOwnerEmail} onChange={(e) => setNewPartnerOwnerEmail(e.target.value)} placeholder="contact@agency.com" disabled={creatingPartner} />
+                <p className="mt-1 text-xs text-neutral-500">Must be an existing user. Leave blank and assign from the partners roster.</p>
+              </div>
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                <p className="text-sm text-blue-800"><strong>Note:</strong> Provisions the agency org, its hero location, and the partner portal surface at the Certified rung.</p>
+              </div>
+            </>
+          ) : (
+            <>
+              <div>
+                <label className="block text-sm font-medium text-neutral-700 mb-1">Subscription Tier *</label>
+                <select value={newOrgTier} onChange={(e) => { const id = e.target.value; setNewOrgTier(id); const l = getTierLimits(id); setNewOrgMaxLocations(l.maxLocations.toString()); setNewOrgMaxSKUs(l.maxTotalSKUs.toString()); }} disabled={tiersLoading} className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500">
+                  {tiersLoading ? <option value="">Loading tiers…</option> : tiers.map(tier => <option key={tier.id} value={tier.id}>{tier.name} - {getTierPrice(tier.id)}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-neutral-700 mb-1">Max Locations *</label>
+                <Input type="number" value={newOrgMaxLocations} onChange={(e) => setNewOrgMaxLocations(e.target.value)} placeholder="5" disabled={processing} min="1" />
+              </div>
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                <p className="text-sm text-blue-800"><strong>Note:</strong> Organizations are for multi-location chains.</p>
+              </div>
+            </>
+          )}
         </div>
         <div className="flex gap-3 justify-end p-4 border-t border-neutral-200">
-          <Button variant="ghost" onClick={() => { setShowCreateModal(false); setNewOrgName(''); }} disabled={processing}>Cancel</Button>
-          <Button variant="primary" onClick={handleCreateOrganization} disabled={processing || !newOrgName.trim()}>{processing ? 'Creating...' : 'Create Organization'}</Button>
+          <Button variant="ghost" onClick={() => { setShowCreateModal(false); setNewOrgName(''); }} disabled={processing || creatingPartner}>Cancel</Button>
+          <Button variant="primary" onClick={handleCreateOrganization} disabled={processing || creatingPartner || !newOrgName.trim()}>{processing || creatingPartner ? 'Creating…' : newOrgKind === 'partner' ? 'Create Partner' : 'Create Organization'}</Button>
         </div>
       </Modal>
 
@@ -470,25 +714,25 @@ export default function AdminOrganizationsPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-neutral-700 mb-1">Subscription Tier *</label>
-              <select value={editTier} onChange={(e) => { const id = e.target.value; setEditTier(id); const l = getTierLimits(id); setEditMaxLocations(l.maxLocations.toString()); setEditMaxSKUs(l.maxTotalSKUs.toString()); }} disabled={tiersLoading} className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500">
-                {tiersLoading ? <option value="">Loading tiers...</option> : tiers.map(tier => <option key={tier.id} value={tier.id}>{tier.name} - {getTierPrice(tier.id)}</option>)}
+              <select value={editTier} onChange={(e) => { const id = e.target.value; setEditTier(id); const l = getTierLimits(id); setEditMaxLocations(l.maxLocations.toString()); setEditMaxSKUs(l.maxTotalSKUs.toString()); }} disabled={tiersLoading} className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500">
+                {tiersLoading ? <option value="">Loading tiers…</option> : tiers.map(tier => <option key={tier.id} value={tier.id}>{tier.name} - {getTierPrice(tier.id)}</option>)}
               </select>
             </div>
             <div>
               <label className="block text-sm font-medium text-neutral-700 mb-1">Subscription Status</label>
-              <select value={editStatus} onChange={(e) => setEditStatus(e.target.value)} disabled={processing} className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500">
+              <select value={editStatus} onChange={(e) => setEditStatus(e.target.value)} disabled={processing} className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500">
                 {['trial', 'active', 'past_due', 'canceled', 'expired'].map(s => <option key={s} value={s}>{s}</option>)}
               </select>
             </div>
             <div>
               <label className="block text-sm font-medium text-neutral-700 mb-1">Reason for Change * (Required for audit trail)</label>
-              <textarea value={editReason} onChange={(e) => setEditReason(e.target.value)} placeholder="e.g., Customer upgraded via sales call" rows={3} disabled={processing} className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500" />
+              <textarea value={editReason} onChange={(e) => setEditReason(e.target.value)} placeholder="e.g., Customer upgraded via sales call" rows={3} disabled={processing} className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500" />
             </div>
           </div>
         )}
         <div className="flex gap-3 justify-end p-4 border-t border-neutral-200">
           <Button variant="ghost" onClick={() => { setShowEditTierModal(false); setEditingOrg(null); setEditReason(''); }} disabled={processing}>Cancel</Button>
-          <Button variant="primary" onClick={handleUpdateOrganizationTier} disabled={processing || !editReason.trim()}>{processing ? 'Updating...' : 'Update Organization'}</Button>
+          <Button variant="primary" onClick={handleUpdateOrganizationTier} disabled={processing || !editReason.trim()}>{processing ? 'Updating…' : 'Update Organization'}</Button>
         </div>
       </Modal>
 

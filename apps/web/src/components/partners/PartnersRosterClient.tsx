@@ -48,6 +48,9 @@ interface PartnerRow {
   subscription_tier: string | null;
   subscription_status: string | null;
   created_at: string;
+  owner_id: string | null;
+  owner_email: string | null;
+  owner_pending: boolean;
   member_tenants: number;
   linked_clients: number;
   consented_tenants: number;
@@ -111,17 +114,107 @@ function DetailRow({ label, children }: { label: string; children: React.ReactNo
   );
 }
 
-function PartnerDetailDrawer({ partner, onClose }: { partner: PartnerRow | null; onClose: () => void }) {
+function CreatePartnerModal({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: () => void }) {
+  const [name, setName] = useState('');
+  const [ownerEmail, setOwnerEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) { setName(''); setOwnerEmail(''); setError(null); }
+  }, [open]);
+
+  if (!open) return null;
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      await fetchJson('/api/admin/partner-program/partners', {
+        method: 'POST',
+        body: JSON.stringify({ name: name.trim(), ...(ownerEmail.trim() ? { ownerEmail: ownerEmail.trim() } : {}) }),
+      });
+      onCreated();
+      onClose();
+    } catch (err: any) {
+      setError(err?.message || 'Failed to create partner');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="create-partner-title">
+      <form onSubmit={submit} className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl">
+        <h2 id="create-partner-title" className="text-lg font-semibold text-neutral-900">New partner</h2>
+        <p className="mt-1 text-sm text-neutral-500">
+          Provisions the agency org, its hero location, and the partner portal surface. Assign an owner now or later.
+        </p>
+        <div className="mt-4 space-y-3">
+          <div>
+            <label htmlFor="partner-name" className="mb-1 block text-sm font-medium text-neutral-700">Partner name</label>
+            <input
+              id="partner-name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              autoFocus
+              placeholder="Acme Marketing Group"
+              className={filterControlClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="partner-owner-email" className="mb-1 block text-sm font-medium text-neutral-700">
+              Owner email <span className="font-normal text-neutral-400">(optional — assign later)</span>
+            </label>
+            <input
+              id="partner-owner-email"
+              type="email"
+              value={ownerEmail}
+              onChange={(e) => setOwnerEmail(e.target.value)}
+              placeholder="contact@agency.com"
+              className={filterControlClass}
+            />
+            <p className="mt-1 text-xs text-neutral-500">Must be an existing user. Leave blank and assign from the partner drawer.</p>
+          </div>
+        </div>
+        {error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p>}
+        <div className="mt-5 flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="min-h-11 rounded-lg border border-neutral-300 px-4 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Cancel</button>
+          <button
+            type="submit"
+            disabled={submitting || !name.trim()}
+            className="min-h-11 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {submitting ? 'Creating…' : 'Create partner'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function PartnerDetailDrawer({ partner, onClose, onChanged }: { partner: PartnerRow | null; onClose: () => void; onChanged: () => void }) {
   const drawerRef = useRef<HTMLElement>(null);
   const [clients, setClients] = useState<PartnerClient[] | null>(null);
   const [invitations, setInvitations] = useState<PartnerInvitation[]>([]);
   const [clientsError, setClientsError] = useState<string | null>(null);
+  const [ownerEmailInput, setOwnerEmailInput] = useState('');
+  const [assigning, setAssigning] = useState(false);
+  const [assignMessage, setAssignMessage] = useState<string | null>(null);
+  const [assignError, setAssignError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!partner) return;
     setClients(null);
     setInvitations([]);
     setClientsError(null);
+    setOwnerEmailInput('');
+    setAssignMessage(null);
+    setAssignError(null);
     fetchJson(`/api/admin/partner-program/orgs/${partner.id}/clients`)
       .then((res) => {
         setClients(res.clients || []);
@@ -225,12 +318,65 @@ function PartnerDetailDrawer({ partner, onClose }: { partner: PartnerRow | null;
             <dl className="mt-2 divide-y divide-neutral-100 border-y border-neutral-200">
               <DetailRow label="Partner type">{partnerTypeLabel(partner.partner_type)}</DetailRow>
               <DetailRow label="Organization tier">{partner.subscription_tier || '—'}</DetailRow>
+              <DetailRow label="Owner">
+                {partner.owner_pending
+                  ? <span className="text-amber-700">Unassigned — an operator holds ownership</span>
+                  : partner.owner_email || '—'}
+              </DetailRow>
               <DetailRow label="Member tenants">{partner.member_tenants}</DetailRow>
               <DetailRow label="Linked clients">{partner.linked_clients}</DetailRow>
               <DetailRow label="Consented">{partner.consented_tenants}</DetailRow>
               <DetailRow label="Pending invites">{partner.pending_invites}</DetailRow>
               <DetailRow label="Created">{formatDate(partner.created_at)}</DetailRow>
             </dl>
+          </section>
+
+          <section className="mt-6">
+            <h3 className="text-sm font-semibold text-neutral-900">{partner.owner_pending ? 'Assign owner' : 'Reassign owner'}</h3>
+            <p className="mt-1 text-xs text-neutral-500">
+              Grants ORG_OWNER on the org and OWNER on the hero location; moves ownership to that user.
+            </p>
+            <form
+              className="mt-3 flex gap-2"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!ownerEmailInput.trim()) return;
+                setAssigning(true);
+                setAssignError(null);
+                setAssignMessage(null);
+                try {
+                  await fetchJson(`/api/admin/partner-program/orgs/${partner.id}/assign-owner`, {
+                    method: 'POST',
+                    body: JSON.stringify({ email: ownerEmailInput.trim() }),
+                  });
+                  setAssignMessage(`Ownership assigned to ${ownerEmailInput.trim()}`);
+                  setOwnerEmailInput('');
+                  onChanged();
+                } catch (err: any) {
+                  setAssignError(err?.message || 'Failed to assign owner');
+                } finally {
+                  setAssigning(false);
+                }
+              }}
+            >
+              <input
+                type="email"
+                value={ownerEmailInput}
+                onChange={(e) => setOwnerEmailInput(e.target.value)}
+                placeholder="owner@agency.com"
+                aria-label="Owner email"
+                className={filterControlClass}
+              />
+              <button
+                type="submit"
+                disabled={assigning || !ownerEmailInput.trim()}
+                className="min-h-11 shrink-0 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {assigning ? 'Assigning…' : 'Assign'}
+              </button>
+            </form>
+            {assignMessage && <p className="mt-2 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">{assignMessage}</p>}
+            {assignError && <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{assignError}</p>}
           </section>
 
           <section className="mt-6">
@@ -329,6 +475,7 @@ function RosterInner({ fixedType, title, description }: PartnersRosterClientProp
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedPartner, setSelectedPartner] = useState<PartnerRow | null>(null);
+  const [showCreate, setShowCreate] = useState(false);
 
   const searchQuery = searchParams.get('q') || '';
   const [searchInput, setSearchInput] = useState(searchQuery);
@@ -437,6 +584,16 @@ function RosterInner({ fixedType, title, description }: PartnersRosterClientProp
           backLink={{ href: '/settings/admin', label: 'Back to Admin' }}
         />
 
+        <div className="mt-4 flex justify-end">
+          <button
+            type="button"
+            onClick={() => setShowCreate(true)}
+            className="min-h-11 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          >
+            + New partner
+          </button>
+        </div>
+
         {error && (
           <div className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
             {error}
@@ -510,8 +667,8 @@ function RosterInner({ fixedType, title, description }: PartnersRosterClientProp
                   <tr>
                     <td colSpan={10} className="px-4 py-10 text-center text-neutral-500">
                       {fixedType
-                        ? `No ${partnerTypeLabel(fixedType).toLowerCase()} partners yet.`
-                        : 'No partners yet — stamp an organization\'s metadata.type to make it one.'}
+                        ? `No ${partnerTypeLabel(fixedType).toLowerCase()} partners yet — create the first one.`
+                        : 'No partners yet — create the first one.'}
                     </td>
                   </tr>
                 ) : pageRows.map((p) => (
@@ -550,7 +707,8 @@ function RosterInner({ fixedType, title, description }: PartnersRosterClientProp
         </div>
       </div>
 
-      <PartnerDetailDrawer partner={selectedPartner} onClose={closeDrawer} />
+      <PartnerDetailDrawer partner={selectedPartner} onClose={closeDrawer} onChanged={loadPartners} />
+      <CreatePartnerModal open={showCreate} onClose={() => setShowCreate(false)} onCreated={loadPartners} />
     </div>
   );
 }

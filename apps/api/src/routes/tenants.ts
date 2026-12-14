@@ -24,6 +24,7 @@ const SUBDOMAIN_ERROR_MESSAGES: Record<SubdomainFailureCode, string> = {
 };
 import { canViewAllTenants } from '../utils/platform-admin';
 import { getLocationStatusInfo } from '../utils/location-status';
+import { resolveTenantAgencySignals } from '../utils/tenant-agency-signals';
 import { z } from 'zod';
 
 // Rate limiting store (simple in-memory for now, could be Redis in production)
@@ -949,6 +950,10 @@ router.get('/:id/complete', authenticateToken, checkTenantAccess, async (req: Re
         location_status: true,
         subdomain: true,
         created_at: true,
+        metadata: true,
+        organizations_list: {
+          select: { name: true, metadata: true },
+        },
         tenant_business_profiles_list: {
           select: {
             logo_url: true,
@@ -1060,6 +1065,7 @@ router.get('/:id/complete', authenticateToken, checkTenantAccess, async (req: Re
         state: (tenant as any).tenant_business_profiles_list?.state || null,
         country_code: (tenant as any).tenant_business_profiles_list?.country_code || null,
         banner_url: (tenant as any).tenant_business_profiles_list?.banner_url || null,
+        agency: await resolveTenantAgencySignals(tenant),
       },
       tier: tierInfo,
       usage: usageInfo,

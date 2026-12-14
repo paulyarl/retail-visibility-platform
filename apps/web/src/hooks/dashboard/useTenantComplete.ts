@@ -55,6 +55,8 @@ interface TenantCompleteResponse {
     bannerUrl?: string | null;
     isDemo?: boolean;
     demoExpiresAt?: string | null;
+    /** Partner signals from /api/tenants/:id — gates agency surfaces. */
+    agency?: { managed: boolean; linked: boolean; agencyName: string | null } | null;
   };
   tier: {
     tier: string;
@@ -322,6 +324,7 @@ export function useTenantComplete(tenantId: string | null, loadSecondary: boolea
     bannerUrl: publicProfileData?.banner || businessProfile?.banner || rawProfile.banner || null,
     isDemo: rawProfile.isDemo || rawProfile.is_demo || false,
     demoExpiresAt: rawProfile.demoExpiresAt || rawProfile.demo_expires_at || null,
+    agency: rawProfile.agency || null,
   } : null, [rawProfile, businessProfile, publicProfileData, usageData, tenantId]);
 
   // Build resolved tier from secondary query

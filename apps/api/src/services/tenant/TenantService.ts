@@ -12,6 +12,7 @@
 import { prisma } from '../../prisma';
 import { TRIAL_CONFIG } from '../../config/tenant-limits';
 import { getLocationStatusInfo } from '../../utils/location-status';
+import { resolveTenantAgencySignals } from '../../utils/tenant-agency-signals';
 
 const TENANT_SELECT = {
   id: true,
@@ -75,6 +76,7 @@ const TENANT_SELECT = {
       id: true,
       name: true,
       subscription_tier: true,
+      metadata: true,
     },
   },
 };
@@ -113,6 +115,9 @@ export interface TenantDetailResponse {
   isDemo: boolean;
   demoExpiresAt: string | null;
   organization: { id: string; name: string; tier: string } | null;
+  /** Partner signals for the tenant — agency-org membership, agencyOrgId
+   *  link, or any consent row (active or revoked). Gates agency surfaces. */
+  agency: { managed: boolean; linked: boolean; agencyName: string | null };
   subscriptionTier: string;
   isChainMember: boolean;
   logoUrl: string | null;
@@ -219,6 +224,8 @@ class TenantService {
       tenant.organizations_list?.subscription_tier || tenant.subscription_tier || 'starter';
     const isChainMember = !!tenant.organizations_list;
 
+    const agency = await resolveTenantAgencySignals(tenant);
+
     return {
       ...tenant,
       slug: currentSlug,
@@ -239,6 +246,7 @@ class TenantService {
             tier: tenant.organizations_list.subscription_tier,
           }
         : null,
+      agency,
       subscriptionTier: effectiveTier,
       isChainMember,
       logoUrl: tenant.tenant_business_profiles_list?.logo_url || null,
