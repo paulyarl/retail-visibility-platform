@@ -139,10 +139,10 @@ describe('getCleanupReport name_city duplicate detection', () => {
     expect(group!.seedIds).toEqual(['seed-a', 'seed-b']);
   });
 
-  it('groups on an absorbed name_variants spelling, not just business_name', async () => {
+  it('groups on an absorbed name_variants spelling that leads with the same token', async () => {
     mockReport([
-      { ...SEED_ROW, name_variants: ['Grace Foods'], business_name: 'Global Grace Grocery' },
-      { ...RICH_TWIN, business_name: 'Grace Foods' },
+      { ...SEED_ROW, name_variants: ['Global Grace Foods'], business_name: 'Global Grace Grocery' },
+      { ...RICH_TWIN, business_name: 'Global Grace Foods' },
     ]);
 
     const report = await DirectorySeedCleanupService.getCleanupReport();
@@ -152,10 +152,34 @@ describe('getCleanupReport name_city duplicate detection', () => {
     expect(group!.seedIds).toEqual(['seed-a', 'seed-b']);
   });
 
+  it('does not group on a variant that leads with a different token (middle-of-name hit)', async () => {
+    // The observed false positive: "Shams Halal market & Afghan Kitchen"
+    // carried the scraped variant "Halal Market (Halalmarket Indiana)" —
+    // identical to a variant on a different storefront's seed. Shared
+    // parenthesized variants are real signal only when they lead the same
+    // way the seed's own name does.
+    mockReport([
+      {
+        ...SEED_ROW,
+        business_name: 'Shams Halal market & Afghan Kitchen',
+        name_variants: ['Shams Halal market & Afghan Kitchen', 'Halal Market (Halalmarket Indiana)'],
+      },
+      {
+        ...RICH_TWIN,
+        business_name: 'Halal Market',
+        name_variants: ['Halal Market', 'Halal Market (Halalmarket Indiana)'],
+      },
+    ]);
+
+    const report = await DirectorySeedCleanupService.getCleanupReport();
+
+    expect(report.duplicateGroups.filter((g) => g.matchKey === 'name_city')).toHaveLength(0);
+  });
+
   it('emits one card when the pair surfaces under several name keys', async () => {
     mockReport([
-      { ...SEED_ROW, name_variants: ['Grace Foods', 'Global Grace'] },
-      { ...RICH_TWIN, business_name: 'Grace Foods', name_variants: ['Global Grace Grocery'] },
+      { ...SEED_ROW, name_variants: ['Global Grace Foods', 'Global Grace'] },
+      { ...RICH_TWIN, business_name: 'Global Grace Foods', name_variants: ['Global Grace Grocery'] },
     ]);
 
     const report = await DirectorySeedCleanupService.getCleanupReport();

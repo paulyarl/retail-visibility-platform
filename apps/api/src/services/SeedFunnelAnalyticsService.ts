@@ -892,7 +892,10 @@ export class SeedFunnelAnalyticsService {
     // last 10), normalized address+city (lowercase, punctuation-stripped),
     // OR normalized name+city — business_name plus every name_variants
     // spelling, so a thin twin whose address is a scan placeholder and
-    // whose phone is missing still groups with its richer sibling.
+    // whose phone is missing still groups with its richer sibling. Variant
+    // spellings are anchored on the business_name's leading token (mirror
+    // of nameCityKeysFor) — scraped middle-of-name variants must not pull
+    // two different storefronts into a group.
     // Auto-merge is deferred to operator work; detection prevents silent
     // double-counting in funnel denominators.
     const dupParams = [...params];
@@ -905,7 +908,11 @@ export class SeedFunnelAnalyticsService {
     }>>(
       `WITH filtered_seeds AS (
         SELECT dps.id, dps.tenant_id, dl.phone, dl.address, dl.city, dl.business_name,
-               dps.name_variants
+               dps.name_variants,
+               SPLIT_PART(
+                 NULLIF(BTRIM(REGEXP_REPLACE(REGEXP_REPLACE(LOWER(dl.business_name), '[^a-z0-9 ]', '', 'g'), '\\s+', ' ', 'g')), ''),
+                 ' ', 1
+               ) AS bn_first_token
         ${FUNNEL_FROM.replace('LEFT JOIN directory_seed_outreach_touches dsot ON dsot.seed_id = dps.id\n', '').replace('LEFT JOIN LATERAL', 'LEFT JOIN directory_listings_list dl ON dl.id = dps.listing_id\n      LEFT JOIN LATERAL')}
         ${dupWhere}
       ),
@@ -948,6 +955,17 @@ export class SeedFunnelAnalyticsService {
         WHERE COALESCE(BTRIM(fs.city), '') <> ''
           AND nv.name IS NOT NULL
           AND LENGTH(REGEXP_REPLACE(nv.name, '[^a-zA-Z0-9]', '', 'g')) >= 3
+          -- First-token anchor (mirrors nameCityKeysFor): a candidate
+          -- spelling only groups its seed when it leads with the same
+          -- token as the seed's business_name — scraped variants can be
+          -- middle-of-name hits on a different storefront.
+          AND (
+            fs.bn_first_token IS NULL
+            OR SPLIT_PART(
+                 NULLIF(BTRIM(REGEXP_REPLACE(REGEXP_REPLACE(LOWER(nv.name), '[^a-z0-9 ]', '', 'g'), '\\s+', ' ', 'g')), ''),
+                 ' ', 1
+               ) = fs.bn_first_token
+          )
       ),
       name_dups AS (
         SELECT

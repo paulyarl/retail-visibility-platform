@@ -13,7 +13,9 @@
  *       name_variants) so verdicts recorded here clear the funnel's
  *       duplicateSeedCount gate. name_city exists because a thin twin with
  *       a placeholder address and no phone shares neither of the other
- *       keys with its richer sibling. A batch-scoped report still
+ *       keys with its richer sibling; candidate spellings are anchored on
+ *       the business_name's leading token so scraped middle-of-name
+ *       variants can't pull different storefronts into a group. A batch-scoped report still
  *       compares against ALL live seeds — a batch can duplicate an older
  *       seed from a previous batch, not just siblings. Verdicts are
  *       returned with each group rather than filtering them out, so the
@@ -205,16 +207,35 @@ function normalizeNameCityKey(
   return `${n} ${c}`;
 }
 
+/** Leading token of a normalized name — the anchor every grouping
+ *  candidate must share with the seed's own business_name. */
+function firstNameToken(name: string | null | undefined): string | null {
+  if (!name) return null;
+  const n = name.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+  return n.split(' ')[0] || null;
+}
+
 /** Every name+city key a seed can claim: its business_name plus each
  *  name_variants entry (post-merge the keeper absorbs loser names, so a
- *  re-seeded variant still groups with the survivor). */
+ *  re-seeded variant still groups with the survivor).
+ *
+ *  First-token anchor: a candidate spelling only counts when it leads
+ *  with the same token as the seed's business_name — variants are fuzzy
+ *  scraped spellings, and "Halal Market (Halalmarket Indiana)" recorded
+ *  on "Shams Halal market & Afghan Kitchen" is a middle-of-name hit that
+ *  pulled two different storefronts into one group (observed 2026-12-14).
+ *  Anchored keys still cover suffix variants ('Viet Hua — Castleton') and
+ *  same-lead rebrands. A seed with no usable business_name has no anchor —
+ *  its variants key independently (same behaviour as before). */
 function nameCityKeysFor(seed: {
   business_name?: string | null;
   name_variants?: string[] | null;
   city?: string | null;
 }): string[] {
   const keys = new Set<string>();
+  const anchor = firstNameToken(seed.business_name);
   for (const n of [seed.business_name, ...(Array.isArray(seed.name_variants) ? seed.name_variants : [])]) {
+    if (anchor && firstNameToken(n) !== anchor) continue;
     const key = normalizeNameCityKey(n, seed.city ?? null);
     if (key) keys.add(key);
   }
