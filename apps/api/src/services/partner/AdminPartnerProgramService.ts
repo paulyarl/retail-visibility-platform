@@ -32,7 +32,7 @@ export class AdminPartnerProgramService {
         (SELECT count(*)::int FROM agency_client_invitations i
            WHERE i.organization_id = o.id AND i.status = 'pending')          AS pending_invites
       FROM organizations_list o
-      WHERE o.metadata->>'type' = 'agency'
+      WHERE COALESCE(o.partner_type, o.metadata->>'type') = 'agency'
       ORDER BY o.created_at DESC
     `;
   }
@@ -49,7 +49,7 @@ export class AdminPartnerProgramService {
           SELECT
             o.id,
             o.name,
-            o.metadata->>'type'      AS partner_type,
+            COALESCE(o.partner_type, o.metadata->>'type') AS partner_type,
             o.metadata->>'agencyTier'  AS agency_tier,
             o.subscription_tier,
             o.subscription_status,
@@ -67,14 +67,14 @@ export class AdminPartnerProgramService {
                WHERE i.organization_id = o.id AND i.status = 'pending')          AS pending_invites
           FROM organizations_list o
           LEFT JOIN users u ON u.id = o.owner_id
-          WHERE o.metadata->>'type' = ${partnerType}
+          WHERE COALESCE(o.partner_type, o.metadata->>'type') = ${partnerType}
           ORDER BY o.created_at DESC
         `
       : prisma.$queryRaw<any[]>`
           SELECT
             o.id,
             o.name,
-            o.metadata->>'type'      AS partner_type,
+            COALESCE(o.partner_type, o.metadata->>'type') AS partner_type,
             o.metadata->>'agencyTier'  AS agency_tier,
             o.subscription_tier,
             o.subscription_status,
@@ -92,7 +92,7 @@ export class AdminPartnerProgramService {
                WHERE i.organization_id = o.id AND i.status = 'pending')          AS pending_invites
           FROM organizations_list o
           LEFT JOIN users u ON u.id = o.owner_id
-          WHERE o.metadata->>'type' IS NOT NULL
+          WHERE COALESCE(o.partner_type, o.metadata->>'type') IS NOT NULL
           ORDER BY o.created_at DESC
         `;
   }

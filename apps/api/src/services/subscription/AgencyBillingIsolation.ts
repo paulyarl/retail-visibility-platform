@@ -60,11 +60,11 @@ export async function isPlatformBilled(tenantId: string): Promise<boolean> {
 
   const org = await prisma.organizations_list.findUnique({
     where: { id: tenant.organization_id },
-    select: { metadata: true },
+    select: { partner_type: true, metadata: true },
   });
 
   return !(
-    readMetadata(org?.metadata).type === 'agency' &&
+    (org?.partner_type ?? readMetadata(org?.metadata).type) === 'agency' &&
     readMetadata(tenant.metadata).billingMode === 'agency_billed'
   );
 }
@@ -86,10 +86,10 @@ export async function filterPlatformBilled(tenantIds: string[]): Promise<string[
   const orgIds = [...new Set(tenants.map((t) => t.organization_id!))];
   const orgs = await prisma.organizations_list.findMany({
     where: { id: { in: orgIds } },
-    select: { id: true, metadata: true },
+    select: { id: true, partner_type: true, metadata: true },
   });
   const agencyOrgIds = new Set(
-    orgs.filter((o) => readMetadata(o.metadata).type === 'agency').map((o) => o.id)
+    orgs.filter((o) => (o.partner_type ?? readMetadata(o.metadata).type) === 'agency').map((o) => o.id)
   );
   if (agencyOrgIds.size === 0) return tenantIds;
 

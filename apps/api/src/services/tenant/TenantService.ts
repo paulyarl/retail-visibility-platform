@@ -76,6 +76,7 @@ const TENANT_SELECT = {
       id: true,
       name: true,
       subscription_tier: true,
+      partner_type: true,
       metadata: true,
     },
   },

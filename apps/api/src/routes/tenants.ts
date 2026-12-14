@@ -952,7 +952,7 @@ router.get('/:id/complete', authenticateToken, checkTenantAccess, async (req: Re
         created_at: true,
         metadata: true,
         organizations_list: {
-          select: { name: true, metadata: true },
+          select: { name: true, partner_type: true, metadata: true },
         },
         tenant_business_profiles_list: {
           select: {

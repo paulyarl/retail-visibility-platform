@@ -162,7 +162,7 @@ class TenantOrganizationsSingleton extends TenantApiSingleton {
         maxTotalSKUs: org.max_total_skus ?? org.maxTotalSKUs ?? 2500,
         subscriptionTier: org.subscription_tier ?? org.subscriptionTier ?? 'chain_starter',
         subscriptionStatus: org.subscription_status ?? org.subscriptionStatus ?? 'active',
-        partnerType: org.metadata?.type ?? null,
+        partnerType: org.partner_type ?? org.metadata?.type ?? null,
         createdAt: org.created_at ?? org.createdAt,
         updatedAt: org.updated_at ?? org.updatedAt,
         tenants: (org.tenants || []).map((tenant: any) => ({

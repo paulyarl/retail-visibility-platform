@@ -41,14 +41,14 @@ const revokeSchema = z.object({
 async function requireAgencyOrg(orgId: string, res: any): Promise<boolean> {
   const org = await prisma.organizations_list.findUnique({
     where: { id: orgId },
-    select: { id: true, metadata: true },
+    select: { id: true, partner_type: true, metadata: true },
   });
   if (!org) {
     res.status(404).json({ success: false, error: 'organization_not_found' });
     return false;
   }
   const meta = org.metadata && typeof org.metadata === 'object' ? (org.metadata as any) : {};
-  if (meta.type !== 'agency') {
+  if ((org.partner_type ?? meta.type) !== 'agency') {
     res.status(422).json({ success: false, error: 'not_an_agency_org' });
     return false;
   }

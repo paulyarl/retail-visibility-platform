@@ -333,7 +333,7 @@ export class TenantService {
             subscription_ends_at: true,
             organization_id: true,
             org_standing_mode: true,
-            organizations_list: { select: { name: true, subscription_status: true, subscription_tier: true, metadata: true } },
+            organizations_list: { select: { name: true, subscription_status: true, subscription_tier: true, partner_type: true, metadata: true } },
             location_status: true,
             is_demo: true,
             demo_expires_at: true

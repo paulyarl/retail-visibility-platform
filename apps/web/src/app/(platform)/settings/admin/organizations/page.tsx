@@ -18,7 +18,7 @@ const filterControlClass = 'h-10 w-full rounded-lg border border-neutral-300 bg-
 const drawerActionClass = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-blue-600 px-3 py-2 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-60';
 const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-const KIND_LABELS: Record<string, string> = { agency: 'Agency' };
+const KIND_LABELS: Record<string, string> = { agency: 'Agency', white_label: 'White-label' };
 function kindLabel(type: string | null | undefined): string {
   if (!type) return 'Organization';
   return KIND_LABELS[type] || type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -149,12 +149,14 @@ export default function AdminOrganizationsPage() {
   };
 
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [newOrgKind, setNewOrgKind] = useState<'org' | 'partner'>('org');
+  const [newOrgKind, setNewOrgKind] = useState<'org' | 'agency' | 'white_label'>('org');
   const [newOrgName, setNewOrgName] = useState('');
   const [newOrgTier, setNewOrgTier] = useState('chain_starter');
   const [newOrgMaxLocations, setNewOrgMaxLocations] = useState('5');
   const [newOrgMaxSKUs, setNewOrgMaxSKUs] = useState('2500');
   const [newPartnerOwnerEmail, setNewPartnerOwnerEmail] = useState('');
+  const [newPartnerRung, setNewPartnerRung] = useState<'certified' | 'growth' | 'strategic'>('certified');
+  const [newPartnerDomain, setNewPartnerDomain] = useState('');
   const [creatingPartner, setCreatingPartner] = useState(false);
 
   const [showEditTierModal, setShowEditTierModal] = useState(false);
@@ -310,7 +312,7 @@ export default function AdminOrganizationsPage() {
     // Partner (agency) — provisions the full shell: agency-stamped org,
     // hero location, and the partner portal surface. Owner is optional and
     // can be assigned later from the partners roster.
-    if (newOrgKind === 'partner') {
+    if (newOrgKind !== 'org') {
       setCreatingPartner(true);
       try {
         const res = await fetch('/api/admin/partner-program/partners', {
@@ -319,6 +321,9 @@ export default function AdminOrganizationsPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             name: newOrgName.trim(),
+            kind: newOrgKind,
+            ...(newOrgKind === 'agency' ? { rung: newPartnerRung } : {}),
+            ...(newOrgKind === 'white_label' ? { customDomain: newPartnerDomain.trim() } : {}),
             ...(newPartnerOwnerEmail.trim() ? { ownerEmail: newPartnerOwnerEmail.trim() } : {}),
           }),
         });
@@ -330,6 +335,8 @@ export default function AdminOrganizationsPage() {
         setNewOrgKind('org');
         setNewOrgName('');
         setNewPartnerOwnerEmail('');
+        setNewPartnerRung('certified');
+        setNewPartnerDomain('');
       } catch (error: any) {
         clientLogger.error('Failed to create partner:', { detail: error });
         toast(error.message || 'Failed to create partner. Please try again.', { variant: 'error' });
@@ -655,28 +662,46 @@ export default function AdminOrganizationsPage() {
         </div>
       </Modal>
 
-      <Modal isOpen={showCreateModal} onClose={() => { if (!processing && !creatingPartner) { setShowCreateModal(false); setNewOrgName(''); } }} title={newOrgKind === 'partner' ? 'Create Partner' : 'Create New Organization'}>
+      <Modal isOpen={showCreateModal} onClose={() => { if (!processing && !creatingPartner) { setShowCreateModal(false); setNewOrgName(''); } }} title={newOrgKind !== 'org' ? 'Create Partner' : 'Create New Organization'}>
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-neutral-700 mb-1">Kind *</label>
-            <select value={newOrgKind} onChange={(e) => setNewOrgKind(e.target.value as 'org' | 'partner')} disabled={processing || creatingPartner} className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500">
+            <select value={newOrgKind} onChange={(e) => setNewOrgKind(e.target.value as 'org' | 'agency' | 'white_label')} disabled={processing || creatingPartner} className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500">
               <option value="org">Organization (multi-location chain)</option>
-              <option value="partner">Partner (agency)</option>
+              <option value="agency">Partner (agency — manages client merchants)</option>
+              <option value="white_label">Partner (white-label — resells under their brand)</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-neutral-700 mb-1">{newOrgKind === 'partner' ? 'Partner Name *' : 'Organization Name *'}</label>
-            <Input value={newOrgName} onChange={(e) => setNewOrgName(e.target.value)} placeholder={newOrgKind === 'partner' ? 'e.g., Acme Marketing Group' : 'e.g., Acme Restaurant Chain'} disabled={processing || creatingPartner} />
+            <label className="block text-sm font-medium text-neutral-700 mb-1">{newOrgKind !== 'org' ? 'Partner Name *' : 'Organization Name *'}</label>
+            <Input value={newOrgName} onChange={(e) => setNewOrgName(e.target.value)} placeholder={newOrgKind === 'agency' ? 'e.g., Acme Marketing Group' : newOrgKind === 'white_label' ? 'e.g., Acme Commerce Co' : 'e.g., Acme Restaurant Chain'} disabled={processing || creatingPartner} />
           </div>
-          {newOrgKind === 'partner' ? (
+          {newOrgKind !== 'org' ? (
             <>
               <div>
                 <label className="block text-sm font-medium text-neutral-700 mb-1">Owner Email <span className="text-neutral-400 font-normal">(optional — assign later)</span></label>
                 <Input type="email" value={newPartnerOwnerEmail} onChange={(e) => setNewPartnerOwnerEmail(e.target.value)} placeholder="contact@agency.com" disabled={creatingPartner} />
                 <p className="mt-1 text-xs text-neutral-500">Must be an existing user. Leave blank and assign from the partners roster.</p>
               </div>
+              {newOrgKind === 'agency' ? (
+                <div>
+                  <label className="block text-sm font-medium text-neutral-700 mb-1">Program Rung *</label>
+                  <select value={newPartnerRung} onChange={(e) => setNewPartnerRung(e.target.value as 'certified' | 'growth' | 'strategic')} disabled={creatingPartner} className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500">
+                    <option value="certified">Certified (10 locations, 5,000 SKUs)</option>
+                    <option value="growth">Growth (25 locations, 15,000 SKUs)</option>
+                    <option value="strategic">Strategic (100 locations, 50,000 SKUs)</option>
+                  </select>
+                  <p className="mt-1 text-xs text-neutral-500">Certified is the entry rung. Growth adds the co-marketing tab; Strategic adds white-label.</p>
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-sm font-medium text-neutral-700 mb-1">Custom Domain *</label>
+                  <Input value={newPartnerDomain} onChange={(e) => setNewPartnerDomain(e.target.value)} placeholder="shop.partnerbrand.com" disabled={creatingPartner} />
+                  <p className="mt-1 text-xs text-neutral-500">Serves the partner’s public surfaces. DNS verification starts after creation.</p>
+                </div>
+              )}
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <p className="text-sm text-blue-800"><strong>Note:</strong> Provisions the agency org, its hero location, and the partner portal surface at the Certified rung.</p>
+                <p className="text-sm text-blue-800"><strong>Note:</strong> {newOrgKind === 'agency' ? 'Provisions the agency org, its hero location, and the partner portal surface at the selected rung.' : 'Provisions the white-label org, its hero location, the white-label config tab, and registers the custom domain for its public surfaces.'}</p>
               </div>
             </>
           ) : (
@@ -699,7 +724,7 @@ export default function AdminOrganizationsPage() {
         </div>
         <div className="flex gap-3 justify-end p-4 border-t border-neutral-200">
           <Button variant="ghost" onClick={() => { setShowCreateModal(false); setNewOrgName(''); }} disabled={processing || creatingPartner}>Cancel</Button>
-          <Button variant="primary" onClick={handleCreateOrganization} disabled={processing || creatingPartner || !newOrgName.trim()}>{processing || creatingPartner ? 'Creating…' : newOrgKind === 'partner' ? 'Create Partner' : 'Create Organization'}</Button>
+          <Button variant="primary" onClick={handleCreateOrganization} disabled={processing || creatingPartner || !newOrgName.trim() || (newOrgKind === 'white_label' && !newPartnerDomain.trim())}>{processing || creatingPartner ? 'Creating…' : newOrgKind !== 'org' ? 'Create Partner' : 'Create Organization'}</Button>
         </div>
       </Modal>
 

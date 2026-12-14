@@ -4,13 +4,16 @@
  * Admin Partner Program cockpit — /settings/admin/partner
  *
  * The operator surface for the agency partner program
- * (AGENCY_ENGAGEMENT_SPEC Appendix D.2). Five scoped tabs:
+ * (AGENCY_ENGAGEMENT_SPEC Appendix D.2). Scoped tabs:
  *
- *   agencies        — every agency org with client/consent coverage
  *   review          — AI generation review queue (approve / reject)
  *   comarketing     — Growth-tier co-marketing request intake + triage
  *   certifications  — LMS enrollments across orgs + certificate issuance
  *   machine         — v1 API keys + webhook endpoints/deliveries oversight
+ *
+ * Partner org lifecycle (create, assign owner, clients) lives on the
+ * /settings/admin/agencies roster — the Agencies tab links there and
+ * ?tab=agencies redirects for old bookmarks.
  *
  * Data: /api/admin/partner-program/* (cross-org), /api/admin/partner-review/*
  * (queue + decisions), /api/admin/partner-certification/* (issue certificate).
@@ -19,7 +22,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Card, Badge, Spinner, ToastContainer } from '@/components/ui';
 import { Button } from '@mantine/core';
 import PageHeader, { Icons } from '@/components/PageHeader';
@@ -43,14 +46,14 @@ async function fetchJson(path: string, init?: RequestInit): Promise<any> {
   return body;
 }
 
-type Tab = 'agencies' | 'review' | 'comarketing' | 'certifications' | 'machine';
+type Tab = 'review' | 'comarketing' | 'certifications' | 'machine';
 
-const TABS: { key: Tab; label: string }[] = [
-  { key: 'agencies', label: 'Agencies' },
-  { key: 'review', label: 'AI Review Queue' },
-  { key: 'comarketing', label: 'Co-Marketing' },
-  { key: 'certifications', label: 'Certifications' },
-  { key: 'machine', label: 'Machine Surface' },
+const TABS: { key: string; label: string; href: string }[] = [
+  { key: 'agencies', label: 'Agencies', href: '/settings/admin/agencies' },
+  { key: 'review', label: 'AI Review Queue', href: '/settings/admin/partner?tab=review' },
+  { key: 'comarketing', label: 'Co-Marketing', href: '/settings/admin/partner?tab=comarketing' },
+  { key: 'certifications', label: 'Certifications', href: '/settings/admin/partner?tab=certifications' },
+  { key: 'machine', label: 'Machine Surface', href: '/settings/admin/partner?tab=machine' },
 ];
 
 const STATUS_VARIANT: Record<string, 'default' | 'success' | 'warning' | 'error' | 'info'> = {
@@ -71,11 +74,16 @@ function fmt(ts: string | null | undefined) {
 }
 
 export default function AdminPartnerProgramPage() {
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const tab = (TABS.some(t => t.key === searchParams.get('tab')) ? searchParams.get('tab') : 'agencies') as Tab;
+  const rawTab = searchParams.get('tab');
+  const tab = (TABS.some(t => t.key === rawTab && t.key !== 'agencies') ? rawTab : 'review') as Tab;
   const { toast, toasts, removeToast } = useToast();
 
-  const [orgs, setOrgs] = useState<any[]>([]);
+  useEffect(() => {
+    if (rawTab === 'agencies') router.replace('/settings/admin/agencies');
+  }, [rawTab, router]);
+
   const [queue, setQueue] = useState<any[]>([]);
   const [coMarketing, setCoMarketing] = useState<any[]>([]);
   const [enrollments, setEnrollments] = useState<any[]>([]);
@@ -86,14 +94,12 @@ export default function AdminPartnerProgramPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [orgsRes, queueRes, coRes, certRes, machineRes] = await Promise.all([
-        fetchJson('/api/admin/partner-program/orgs'),
+      const [queueRes, coRes, certRes, machineRes] = await Promise.all([
         fetchJson('/api/admin/partner-review/queue?status=pending&limit=100'),
         fetchJson('/api/admin/partner-program/co-marketing'),
         fetchJson('/api/admin/partner-program/certifications'),
         fetchJson('/api/admin/partner-program/machine'),
       ]);
-      setOrgs(orgsRes.orgs || []);
       setQueue(queueRes.items || []);
       setCoMarketing(coRes.requests || []);
       setEnrollments(certRes.enrollments || []);
@@ -159,7 +165,7 @@ export default function AdminPartnerProgramPage() {
     <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 p-6">
       <PageHeader
         title="Partner Program"
-        description="Agency partner operations: orgs, AI review, co-marketing, certifications, and the machine surface"
+        description="Agency partner operations: AI review, co-marketing, certifications, and the machine surface"
         icon={Icons.Users}
         backLink={{ href: '/settings/admin', label: 'Back to Admin' }}
       />
@@ -168,13 +174,13 @@ export default function AdminPartnerProgramPage() {
         {TABS.map(t => (
           <a
             key={t.key}
-            href={`/settings/admin/partner?tab=${t.key}`}
+            href={t.href}
             role="tab"
             aria-selected={tab === t.key}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
               tab === t.key
-                ? 'bg-primary-600 text-white'
-                : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-700'
+                ? 'bg-primary-600 text-white active:bg-primary-700'
+                : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-700 active:bg-neutral-200 dark:active:bg-neutral-600'
             }`}
           >
             {t.label}
@@ -186,47 +192,6 @@ export default function AdminPartnerProgramPage() {
         <div className="flex justify-center py-24"><Spinner size="lg" /></div>
       ) : (
         <div className="mt-6 space-y-4">
-          {tab === 'agencies' && (
-            <Card className="p-0 overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-neutral-200 dark:border-neutral-700 text-left text-xs font-semibold text-neutral-500">
-                      <th className="px-4 py-3">Organization</th>
-                      <th className="px-4 py-3">Tier</th>
-                      <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3 text-right">Members</th>
-                      <th className="px-4 py-3 text-right">Linked Clients</th>
-                      <th className="px-4 py-3 text-right">Consented</th>
-                      <th className="px-4 py-3 text-right">Pending Invites</th>
-                      <th className="px-4 py-3">Created</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {orgs.length === 0 && (
-                      <tr><td colSpan={8} className="px-4 py-10 text-center text-neutral-500">No agency organizations yet. Provision one from Organizations, then stamp metadata.type=&quot;agency&quot;.</td></tr>
-                    )}
-                    {orgs.map(o => (
-                      <tr key={o.id} className="border-b border-neutral-100 dark:border-neutral-800">
-                        <td className="px-4 py-3">
-                          <div className="font-semibold text-neutral-900 dark:text-neutral-100">{o.name}</div>
-                          <div className="text-xs text-neutral-500 font-mono">{o.id}</div>
-                        </td>
-                        <td className="px-4 py-3"><Badge variant="default">{o.agency_tier || 'certified'}</Badge></td>
-                        <td className="px-4 py-3"><StatusBadge value={o.subscription_status} /></td>
-                        <td className="px-4 py-3 text-right">{o.member_tenants}</td>
-                        <td className="px-4 py-3 text-right">{o.linked_clients}</td>
-                        <td className="px-4 py-3 text-right">{o.consented_tenants}</td>
-                        <td className="px-4 py-3 text-right">{o.pending_invites}</td>
-                        <td className="px-4 py-3 text-neutral-500">{fmt(o.created_at)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          )}
-
           {tab === 'review' && (
             <>
               <p className="text-sm text-neutral-600 dark:text-neutral-400">
@@ -239,15 +204,15 @@ export default function AdminPartnerProgramPage() {
                     <Badge variant="info">{item.agent}</Badge>
                     <Badge variant="default">{item.item_type}</Badge>
                     <StatusBadge value={item.status} />
-                    <span className="text-xs text-neutral-500 font-mono">org {item.organization_id}</span>
+                    <span className="text-xs text-neutral-500">org <span className="font-mono">{item.organization_id}</span></span>
                     <span className="ml-auto text-xs text-neutral-500">{fmt(item.created_at)}</span>
                   </div>
                   <pre className="mt-3 max-h-48 overflow-auto rounded-lg bg-neutral-50 dark:bg-neutral-900 p-3 text-xs text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap">
                     {typeof item.payload_json === 'string' ? item.payload_json : JSON.stringify(item.payload_json, null, 2)}
                   </pre>
                   <div className="mt-3 flex gap-2 justify-end">
-                    <Button variant="light" color="red" size="sm" loading={busyId === item.id} onClick={() => decide(item.id, 'rejected')}>Reject</Button>
-                    <Button variant="filled" size="sm" loading={busyId === item.id} onClick={() => decide(item.id, 'approved')}>Approve</Button>
+                    <Button className="disabled:cursor-not-allowed disabled:opacity-60" variant="light" color="red" size="sm" loading={busyId === item.id} onClick={() => decide(item.id, 'rejected')}>Reject</Button>
+                    <Button className="disabled:cursor-not-allowed disabled:opacity-60" variant="filled" size="sm" loading={busyId === item.id} onClick={() => decide(item.id, 'approved')}>Approve</Button>
                   </div>
                 </Card>
               ))}
@@ -287,16 +252,16 @@ export default function AdminPartnerProgramPage() {
                         <td className="px-4 py-3">
                           <div className="flex flex-wrap gap-1 justify-end">
                             {r.status === 'submitted' && (
-                              <Button variant="light" size="xs" loading={busyId === r.id} onClick={() => setCoMarketingStatus(r.id, 'in_review')}>In review</Button>
+                              <Button className="disabled:cursor-not-allowed disabled:opacity-60" variant="light" size="xs" loading={busyId === r.id} onClick={() => setCoMarketingStatus(r.id, 'in_review')}>In review</Button>
                             )}
                             {(r.status === 'submitted' || r.status === 'in_review') && (
                               <>
-                                <Button variant="light" color="green" size="xs" loading={busyId === r.id} onClick={() => setCoMarketingStatus(r.id, 'approved')}>Approve</Button>
-                                <Button variant="light" color="red" size="xs" loading={busyId === r.id} onClick={() => setCoMarketingStatus(r.id, 'declined')}>Decline</Button>
+                                <Button className="disabled:cursor-not-allowed disabled:opacity-60" variant="light" color="green" size="xs" loading={busyId === r.id} onClick={() => setCoMarketingStatus(r.id, 'approved')}>Approve</Button>
+                                <Button className="disabled:cursor-not-allowed disabled:opacity-60" variant="light" color="red" size="xs" loading={busyId === r.id} onClick={() => setCoMarketingStatus(r.id, 'declined')}>Decline</Button>
                               </>
                             )}
                             {r.status === 'approved' && (
-                              <Button variant="light" size="xs" loading={busyId === r.id} onClick={() => setCoMarketingStatus(r.id, 'completed')}>Complete</Button>
+                              <Button className="disabled:cursor-not-allowed disabled:opacity-60" variant="light" size="xs" loading={busyId === r.id} onClick={() => setCoMarketingStatus(r.id, 'completed')}>Complete</Button>
                             )}
                           </div>
                         </td>
@@ -340,7 +305,7 @@ export default function AdminPartnerProgramPage() {
                         <td className="px-4 py-3 font-mono text-xs">{e.certificate_id || '—'}</td>
                         <td className="px-4 py-3 text-right">
                           {e.status === 'completed' && (
-                            <Button variant="filled" size="xs" loading={busyId === `${e.organization_id}:${e.user_id}`} onClick={() => certify(e.organization_id, e.user_id)}>Issue certificate</Button>
+                            <Button className="disabled:cursor-not-allowed disabled:opacity-60" variant="filled" size="xs" loading={busyId === `${e.organization_id}:${e.user_id}`} onClick={() => certify(e.organization_id, e.user_id)}>Issue certificate</Button>
                           )}
                         </td>
                       </tr>

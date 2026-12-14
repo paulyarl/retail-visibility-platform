@@ -36,6 +36,8 @@ import {
 } from '../../lib/id-generator';
 import slugSingletonService from '../SlugSingletonService';
 import { TenantPackageTemplateService } from '../TenantPackageTemplateService';
+import { customDomainService } from '../CustomDomainService';
+import { normalizeDomainInput, isNonDnsHost, isValidDomainFormat, isPlatformDomain } from '../../lib/custom-domain';
 import { logger } from '../../logger';
 
 /** Public package key → org-scope template. Only partner packages route here. */
@@ -43,8 +45,42 @@ export const ORG_SCOPE_PACKAGE_TEMPLATES: Record<string, string> = {
   partner_certified: 'get_agency',
 };
 
-// §2.1a — Certified ceilings (written explicitly; nothing derives them)
-const CERTIFIED_CEILINGS = { max_locations: 10, max_total_skus: 5000 };
+// §2.1a — program rungs. Ceilings are columns, not tier output — written
+// explicitly at provisioning (and at every rung change); nothing derives them.
+export type AgencyRung = 'certified' | 'growth' | 'strategic';
+
+const AGENCY_RUNG_CEILINGS: Record<AgencyRung, { max_locations: number; max_total_skus: number }> = {
+  certified: { max_locations: 10, max_total_skus: 5000 },
+  growth: { max_locations: 25, max_total_skus: 15000 },
+  strategic: { max_locations: 100, max_total_skus: 50000 },
+};
+
+// Rung-gated org tabs — deliberately excluded from the get_agency template
+// (§4.5: written per-org on rung change, never granted to every agency org).
+const AGENCY_RUNG_TABS: Record<AgencyRung, string[]> = {
+  certified: [],
+  growth: ['org_tab_co_marketing'],
+  strategic: ['org_tab_co_marketing', 'org_tab_white_label'],
+};
+
+export const AGENCY_RUNGS = Object.keys(AGENCY_RUNG_CEILINGS) as AgencyRung[];
+
+// Partner kinds — the organizations_list.partner_type column (migration 419).
+// 'agency' manages client merchants under consent; 'white_label' resells the
+// platform under its own brand. Separate goals, both external.
+export type PartnerType = 'agency' | 'white_label';
+
+export const PARTNER_TYPES: PartnerType[] = ['agency', 'white_label'];
+
+// White-label runs at strategic-scale ceilings — highest-touch external
+// partner; the agency rung ladder does not apply to it.
+const WHITE_LABEL_CEILINGS = { max_locations: 100, max_total_skus: 50000 };
+
+// White-label grants: its own config tab plus the branding/domain keys that
+// make "their brand" real. Written directly (not only via the template) so a
+// template-apply failure can't leave a white-label org without its domain
+// capability — the required custom domain depends on it.
+const WHITE_LABEL_TABS = ['org_tab_white_label', 'org_branding_control', 'storefront_domains_flexible'];
 
 export interface PartnerProvisionInput {
   userId: string;
@@ -118,6 +154,8 @@ export class PartnerProvisioningService {
       creatorUserId: userId,
       businessName,
       provisionedVia: 'partner_signup',
+      partnerType: 'agency',
+      rung: 'certified',
     });
     await this.grantOwnerMemberships(userId, organization.id, heroTenant.id);
 
@@ -193,8 +231,26 @@ export class PartnerProvisioningService {
     businessName: string;
     packageKey?: string;
     ownerUserId?: string | null;
-  }): Promise<PartnerProvisionResult & { ownerAssigned: boolean }> {
+    partnerType?: PartnerType;
+    rung?: AgencyRung;
+    /** Required for white_label — the partner's domain serves its public
+     *  surfaces (storefront, directory). Registered on the hero tenant. */
+    customDomain?: string | null;
+  }): Promise<PartnerProvisionResult & { ownerAssigned: boolean; partnerType: PartnerType; rung: AgencyRung | null; domain: { domain: string; status: string } | null; domainError?: string }> {
     const { creatorUserId, businessName, ownerUserId } = input;
+    const partnerType = input.partnerType || 'agency';
+    // The agency rung ladder doesn't apply to white-label partners.
+    const rung = partnerType === 'agency' ? (input.rung || 'certified') : null;
+
+    let customDomain: string | null = null;
+    if (partnerType === 'white_label') {
+      const candidate = normalizeDomainInput(input.customDomain);
+      if (!candidate || isNonDnsHost(candidate) || !isValidDomainFormat(candidate) || isPlatformDomain(candidate)) {
+        throw Object.assign(new Error('invalid_domain'), { code: 'invalid_domain' });
+      }
+      customDomain = candidate;
+    }
+
     const templateKey = PartnerProvisioningService.templateKeyForPackage(input.packageKey || 'partner_certified');
     if (!templateKey) {
       throw new Error(`'${input.packageKey}' is not a partner org-scope package`);
@@ -207,8 +263,12 @@ export class PartnerProvisioningService {
       businessName,
       provisionedVia: 'admin_console',
       ownerPending: !ownerUserId,
+      partnerType,
+      rung: rung || 'certified',
+      customDomain,
     });
     await this.grantOwnerMemberships(ownerId, organization.id, heroTenant.id);
+    await this.grantRungTabs(heroTenant.id, organization.id, partnerType, rung, creatorUserId);
 
     let templateApplied = false;
     let templateError: string | undefined;
@@ -228,6 +288,26 @@ export class PartnerProvisioningService {
       });
     }
 
+    // White-label: register the required custom domain on the hero tenant —
+    // it serves the partner's public surfaces. Best-effort attach (pending
+    // verification); a Vercel failure lands in domainError for the operator.
+    let domain: { domain: string; status: string } | null = null;
+    let domainError: string | undefined;
+    if (customDomain) {
+      const added = await customDomainService.addDomain(heroTenant.id, customDomain);
+      if (added.ok) {
+        domain = { domain: customDomain, status: 'pending_verification' };
+      } else {
+        domainError = added.message || added.code;
+        logger.error('[PartnerProvisioning] white-label domain attach failed — org created, domain pending', undefined, {
+          organizationId: organization.id,
+          tenantId: heroTenant.id,
+          domain: customDomain,
+          error: { name: 'DomainError', message: domainError },
+        });
+      }
+    }
+
     await audit({
       tenantId: heroTenant.id,
       actor: creatorUserId,
@@ -240,6 +320,9 @@ export class PartnerProvisioningService {
         templateKey,
         templateApplied,
         ownerAssigned: !!ownerUserId,
+        partnerType,
+        rung,
+        ...(customDomain ? { domain: customDomain, domainAttached: !!domain } : {}),
       },
     }).catch(() => {});
 
@@ -249,7 +332,11 @@ export class PartnerProvisioningService {
       alreadyProvisioned: false,
       templateApplied,
       ownerAssigned: !!ownerUserId,
+      partnerType,
+      rung,
+      domain,
       ...(templateError ? { templateError } : {}),
+      ...(domainError ? { domainError } : {}),
     };
   }
 
@@ -261,11 +348,11 @@ export class PartnerProvisioningService {
   async assignPartnerOwner(orgId: string, ownerUserId: string, actorId: string): Promise<{ previousOwnerId: string | null }> {
     const org = await prisma.organizations_list.findUnique({
       where: { id: orgId },
-      select: { id: true, name: true, metadata: true, owner_id: true },
+      select: { id: true, name: true, partner_type: true, metadata: true, owner_id: true },
     });
     if (!org) throw Object.assign(new Error('partner_not_found'), { code: 'partner_not_found' });
     const meta = org.metadata as Record<string, any> | null;
-    if (!meta?.type) throw Object.assign(new Error('not_a_partner_org'), { code: 'not_a_partner_org' });
+    if (!org.partner_type && !meta?.type) throw Object.assign(new Error('not_a_partner_org'), { code: 'not_a_partner_org' });
 
     const tenants = await prisma.tenants.findMany({
       where: { organization_id: orgId },
@@ -306,7 +393,11 @@ export class PartnerProvisioningService {
     businessName: string;
     provisionedVia: 'partner_signup' | 'admin_console';
     ownerPending?: boolean;
+    partnerType: PartnerType;
+    rung: AgencyRung;
+    customDomain?: string | null;
   }): Promise<{ organization: { id: string; name: string }; heroTenant: { id: string; name: string } }> {
+    const ceilings = input.partnerType === 'white_label' ? WHITE_LABEL_CEILINGS : AGENCY_RUNG_CEILINGS[input.rung];
     const organization = await prisma.organizations_list.create({
       data: {
         id: generateOrganizationId(input.ownerId),
@@ -314,9 +405,16 @@ export class PartnerProvisioningService {
         owner_id: input.ownerId,
         subscription_tier: 'organization',
         subscription_status: 'agency_comped',
-        max_locations: CERTIFIED_CEILINGS.max_locations,
-        max_total_skus: CERTIFIED_CEILINGS.max_total_skus,
-        metadata: { type: 'agency', agencyTier: 'certified', provisionedVia: input.provisionedVia, ...(input.ownerPending ? { ownerPending: true } : {}) },
+        max_locations: ceilings.max_locations,
+        max_total_skus: ceilings.max_total_skus,
+        partner_type: input.partnerType,
+        metadata: {
+          type: input.partnerType,
+          ...(input.partnerType === 'agency' ? { agencyTier: input.rung } : {}),
+          ...(input.customDomain ? { whiteLabel: { storefrontDomain: input.customDomain } } : {}),
+          provisionedVia: input.provisionedVia,
+          ...(input.ownerPending ? { ownerPending: true } : {}),
+        },
         updated_at: new Date(),
       },
     });
@@ -344,6 +442,24 @@ export class PartnerProvisioningService {
       organization: { id: organization.id, name: organization.name },
       heroTenant: { id: heroTenant.id, name: heroTenant.name },
     };
+  }
+
+  /** Kind/rung-gated org tabs on the hero tenant (§4.5 — per-org tfp writes;
+   *  get_agency deliberately excludes these). Agencies get their rung's tabs;
+   *  white-label gets the white-label config tab. */
+  private async grantRungTabs(heroTenantId: string, organizationId: string, partnerType: PartnerType, rung: AgencyRung | null, actorId: string): Promise<void> {
+    const tabs = partnerType === 'white_label' ? WHITE_LABEL_TABS : (rung ? AGENCY_RUNG_TABS[rung] : []);
+    if (!tabs.length) return;
+    await prisma.tenant_feature_purchases.createMany({
+      data: tabs.map((feature_key) => ({
+        tenant_id: heroTenantId,
+        feature_key,
+        source: 'admin_grant',
+        status: 'active',
+        metadata: { grantedBy: actorId, organizationId, reason: `partner_${partnerType}${rung ? `:${rung}` : ''}` },
+      })),
+      skipDuplicates: true,
+    });
   }
 
   /** ORG_OWNER on the org + OWNER on the hero tenant. Idempotent — re-grants

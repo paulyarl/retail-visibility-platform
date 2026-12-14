@@ -82,13 +82,13 @@ function orgMetadata(meta: unknown): Record<string, any> {
 async function requireAgencyOrg(req: Request, res: Response): Promise<Record<string, any> | null> {
   const org = await prisma.organizations_list.findUnique({
     where: { id: req.params.orgId },
-    select: { id: true, metadata: true },
+    select: { id: true, partner_type: true, metadata: true },
   });
   if (!org) {
     res.status(404).json({ success: false, error: 'organization_not_found' });
     return null;
   }
-  if (orgMetadata(org.metadata).type !== 'agency') {
+  if ((org.partner_type ?? orgMetadata(org.metadata).type) !== 'agency') {
     res.status(403).json({ success: false, error: 'not_an_agency_org' });
     return null;
   }
@@ -102,10 +102,10 @@ async function resolveAgencyMembership(userId: string): Promise<{ org: any; role
     where: { user_id: userId },
     select: {
       role: true,
-      organizations_list: { select: { id: true, name: true, metadata: true } },
+      organizations_list: { select: { id: true, name: true, partner_type: true, metadata: true } },
     },
   });
-  const m = memberships.find((row) => orgMetadata(row.organizations_list?.metadata).type === 'agency');
+  const m = memberships.find((row) => (row.organizations_list?.partner_type ?? orgMetadata(row.organizations_list?.metadata).type) === 'agency');
   return m?.organizations_list ? { org: m.organizations_list, role: m.role } : null;
 }
 
@@ -117,19 +117,20 @@ router.get('/me', authenticateToken, async (req: Request, res: Response) => {
       return res.status(401).json({ success: false, error: 'authentication_required' });
     }
 
-    // Explicit org memberships first — agency orgs only.
+    // Explicit org memberships first — any partner kind (agency or
+    // white_label); kind-specific surfaces gate on feature keys after this.
     const memberships = await prisma.user_organizations.findMany({
       where: { user_id: userId },
       select: {
         role: true,
         organizations_list: {
-          select: { id: true, name: true, subscription_tier: true, subscription_status: true, metadata: true },
+          select: { id: true, name: true, subscription_tier: true, subscription_status: true, partner_type: true, metadata: true },
         },
       },
     });
 
     const agencyMembership = memberships.find(
-      (m) => orgMetadata(m.organizations_list?.metadata).type === 'agency',
+      (m) => (m.organizations_list?.partner_type ?? orgMetadata(m.organizations_list?.metadata).type) != null,
     );
 
     if (!agencyMembership?.organizations_list) {

@@ -38,6 +38,8 @@ publicTenantRouter.get('/tier', async (req: express.Request<{ tenantId: string }
         organizations_list: {
           select: {
             subscription_tier: true,
+            partner_type: true,
+            metadata: true,
             _count: {
               select: { tenants: true }
             }

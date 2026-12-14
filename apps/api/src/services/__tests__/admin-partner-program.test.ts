@@ -29,7 +29,7 @@ describe('AdminPartnerProgramService', () => {
       await svc.listAgencies();
       const call = mockQueryRaw.mock.calls[0];
       const sql = call[0].join(' ');
-      expect(sql).toContain("o.metadata->>'type' = 'agency'");
+      expect(sql).toContain("COALESCE(o.partner_type, o.metadata->>'type') = 'agency'");
       expect(sql).toContain('agency_client_authorizations');
       expect(sql).toContain('agency_client_invitations');
       expect(sql).toContain("t.metadata->>'agencyOrgId'");

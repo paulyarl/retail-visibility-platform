@@ -114,27 +114,47 @@ function DetailRow({ label, children }: { label: string; children: React.ReactNo
   );
 }
 
+const PARTNER_KINDS = [
+  { value: 'agency', label: 'Agency (manages client merchants)' },
+  { value: 'white_label', label: 'White-label (resells under their brand)' },
+] as const;
+
+const PARTNER_RUNGS = [
+  { value: 'certified', label: 'Certified (10 locations, 5,000 SKUs)' },
+  { value: 'growth', label: 'Growth (25 locations, 15,000 SKUs)' },
+  { value: 'strategic', label: 'Strategic (100 locations, 50,000 SKUs)' },
+] as const;
+
 function CreatePartnerModal({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: () => void }) {
   const [name, setName] = useState('');
   const [ownerEmail, setOwnerEmail] = useState('');
+  const [kind, setKind] = useState<string>('agency');
+  const [rung, setRung] = useState<string>('certified');
+  const [customDomain, setCustomDomain] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (open) { setName(''); setOwnerEmail(''); setError(null); }
+    if (open) { setName(''); setOwnerEmail(''); setKind('agency'); setRung('certified'); setCustomDomain(''); setError(null); }
   }, [open]);
 
   if (!open) return null;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || (kind === 'white_label' && !customDomain.trim())) return;
     setSubmitting(true);
     setError(null);
     try {
       await fetchJson('/api/admin/partner-program/partners', {
         method: 'POST',
-        body: JSON.stringify({ name: name.trim(), ...(ownerEmail.trim() ? { ownerEmail: ownerEmail.trim() } : {}) }),
+        body: JSON.stringify({
+          name: name.trim(),
+          kind,
+          ...(kind === 'agency' ? { rung } : {}),
+          ...(kind === 'white_label' ? { customDomain: customDomain.trim() } : {}),
+          ...(ownerEmail.trim() ? { ownerEmail: ownerEmail.trim() } : {}),
+        }),
       });
       onCreated();
       onClose();
@@ -180,13 +200,53 @@ function CreatePartnerModal({ open, onClose, onCreated }: { open: boolean; onClo
             />
             <p className="mt-1 text-xs text-neutral-500">Must be an existing user. Leave blank and assign from the partner drawer.</p>
           </div>
+          <div>
+            <label htmlFor="partner-kind" className="mb-1 block text-sm font-medium text-neutral-700">Partner kind</label>
+            <select
+              id="partner-kind"
+              value={kind}
+              onChange={(e) => setKind(e.target.value)}
+              className={filterControlClass}
+            >
+              {PARTNER_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
+            </select>
+          </div>
+          {kind === 'agency' && (
+            <div>
+              <label htmlFor="partner-rung" className="mb-1 block text-sm font-medium text-neutral-700">Program rung</label>
+              <select
+                id="partner-rung"
+                value={rung}
+                onChange={(e) => setRung(e.target.value)}
+                className={filterControlClass}
+              >
+                {PARTNER_RUNGS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+              </select>
+              <p className="mt-1 text-xs text-neutral-500">Certified is the entry rung. Growth and Strategic add the co-marketing and white-label tabs.</p>
+            </div>
+          )}
+          {kind === 'white_label' && (
+            <div>
+              <label htmlFor="partner-domain" className="mb-1 block text-sm font-medium text-neutral-700">Custom domain *</label>
+              <input
+                id="partner-domain"
+                type="text"
+                value={customDomain}
+                onChange={(e) => setCustomDomain(e.target.value)}
+                required={kind === 'white_label'}
+                placeholder="shop.partnerbrand.com"
+                className={filterControlClass}
+              />
+              <p className="mt-1 text-xs text-neutral-500">Serves the partner’s public surfaces. DNS verification starts after creation.</p>
+            </div>
+          )}
         </div>
         {error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p>}
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="min-h-11 rounded-lg border border-neutral-300 px-4 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Cancel</button>
           <button
             type="submit"
-            disabled={submitting || !name.trim()}
+            disabled={submitting || !name.trim() || (kind === 'white_label' && !customDomain.trim())}
             className="min-h-11 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting ? 'Creating…' : 'Create partner'}
@@ -320,7 +380,7 @@ function PartnerDetailDrawer({ partner, onClose, onChanged }: { partner: Partner
               <DetailRow label="Organization tier">{partner.subscription_tier || '—'}</DetailRow>
               <DetailRow label="Owner">
                 {partner.owner_pending
-                  ? <span className="text-amber-700">Unassigned — an operator holds ownership</span>
+                  ? <span className="text-amber-700">Unassigned (an operator holds ownership)</span>
                   : partner.owner_email || '—'}
               </DetailRow>
               <DetailRow label="Member tenants">{partner.member_tenants}</DetailRow>
@@ -382,7 +442,7 @@ function PartnerDetailDrawer({ partner, onClose, onChanged }: { partner: Partner
           <section className="mt-6">
             <h3 className="text-sm font-semibold text-neutral-900">Actions</h3>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              <Link href="/settings/admin/partner?tab=agencies" className={actionLinkClass}>
+              <Link href="/settings/admin/partner" className={actionLinkClass}>
                 Partner Cockpit
               </Link>
               <Link href="/settings/admin/organizations" className={actionLinkClass}>
@@ -440,13 +500,15 @@ function PartnerDetailDrawer({ partner, onClose, onChanged }: { partner: Partner
             )}
             {invitations.length > 0 && (
               <div className="mt-4">
-                <h4 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Pending invitations</h4>
+                <h4 className="text-sm font-medium text-neutral-600">Pending invitations</h4>
                 <ul className="mt-2 space-y-1.5">
                   {invitations.map((i) => (
-                    <li key={i.id} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                      {i.merchant_email} → tenant {i.tenant_id} · scope {i.scope.join(', ')}
-                      {i.package_key && <span> · {i.package_key}</span>}
-                      {' '}· expires {formatDate(i.expires_at)}
+                    <li key={i.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                      <span className="font-medium">{i.merchant_email}</span>
+                      <span className="border-l border-amber-300 pl-2 font-mono">{i.tenant_id}</span>
+                      <span className="border-l border-amber-300 pl-2">scope {i.scope.join(', ')}</span>
+                      {i.package_key && <span className="border-l border-amber-300 pl-2">{i.package_key}</span>}
+                      <span className="border-l border-amber-300 pl-2">expires {formatDate(i.expires_at)}</span>
                     </li>
                   ))}
                 </ul>
@@ -647,7 +709,7 @@ function RosterInner({ fixedType, title, description }: PartnersRosterClientProp
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 bg-neutral-50 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-neutral-200 bg-neutral-50 text-left text-sm font-medium text-neutral-600">
                   <th className="px-4 py-3">Partner</th>
                   <th className="px-4 py-3">Type</th>
                   <th className="px-4 py-3">Tier</th>

@@ -108,7 +108,7 @@ interface RevshareLedgerRow {
 export class PartnerLedgerService {
   private agencyOrgs() {
     return prisma.organizations_list.findMany({
-      where: { metadata: { path: ['type'], equals: 'agency' } },
+      where: { OR: [{ partner_type: 'agency' }, { metadata: { path: ['type'], equals: 'agency' } }] },
       select: { id: true, name: true, created_at: true, metadata: true },
     });
   }

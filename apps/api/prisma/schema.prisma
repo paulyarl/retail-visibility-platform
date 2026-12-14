@@ -5098,6 +5098,7 @@ model organizations_list {
   stripe_subscription_id String?
   max_locations          Int                  @default(5)
   max_total_skus         Int                  @default(2500)
+  partner_type           String?
   metadata               Json?
   tenants                tenants[]
   user_organizations     user_organizations[]

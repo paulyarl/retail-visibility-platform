@@ -165,6 +165,7 @@ router.get('/organization/billing/counters', requireAuth, async (req, res) => {
         max_total_skus: true, 
         subscription_tier: true,
         subscription_status: true,
+        partner_type: true,
         metadata: true,
         tenants: {
           select: {
@@ -209,7 +210,7 @@ router.get('/organization/billing/counters', requireAuth, async (req, res) => {
       organizationName: org.name,
       subscription_tier: org.subscription_tier,
       subscription_status: org.subscription_status,
-      isAgency: orgMeta.type === 'agency',
+      isAgency: (org.partner_type ?? orgMeta.type) === 'agency',
       agencyTier: orgMeta.agencyTier ?? null,
       limits: {
         maxLocations: org.max_locations,

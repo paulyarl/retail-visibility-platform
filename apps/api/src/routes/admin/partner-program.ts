@@ -39,6 +39,9 @@ const createPartnerSchema = z.object({
   name: z.string().min(1),
   ownerEmail: z.string().email().optional(),
   packageKey: z.string().optional(),
+  kind: z.enum(['agency', 'white_label']).optional(),
+  rung: z.enum(['certified', 'growth', 'strategic']).optional(),
+  customDomain: z.string().min(4).optional(),
 });
 
 const assignOwnerSchema = z.object({
@@ -102,9 +105,15 @@ router.post('/partners', async (req, res) => {
       businessName: parsed.data.name,
       packageKey: parsed.data.packageKey,
       ownerUserId,
+      partnerType: parsed.data.kind,
+      rung: parsed.data.rung,
+      customDomain: parsed.data.customDomain,
     });
     res.status(201).json({ success: true, ...result });
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.code === 'invalid_domain') {
+      return res.status(400).json({ success: false, error: 'invalid_domain', message: 'A valid custom domain is required for white-label partners.' });
+    }
     logger.error('[PartnerProgram] partner create failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
     res.status(500).json({ success: false, error: 'Failed to create partner' });
   }

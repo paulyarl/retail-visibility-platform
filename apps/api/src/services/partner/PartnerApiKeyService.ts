@@ -67,7 +67,7 @@ export class PartnerApiKeyService {
       JOIN organizations_list o ON o.id = k.organization_id
       WHERE k.key_hash = ${hash}
         AND k.status = 'active'
-        AND o.metadata->>'type' = 'agency'
+        AND COALESCE(o.partner_type, o.metadata->>'type') = 'agency'
       LIMIT 1
     `;
     const row = rows[0];

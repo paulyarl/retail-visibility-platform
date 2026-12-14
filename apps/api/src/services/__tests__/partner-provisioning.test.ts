@@ -4,13 +4,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // MOCKS
 // ====================
 
-const { mockOrgs, mockTenants, mockUserOrgs, mockUserTenants, mockExecuteRaw, mockApply } = vi.hoisted(() => ({
+const { mockOrgs, mockTenants, mockUserOrgs, mockUserTenants, mockTfp, mockExecuteRaw, mockApply, mockAddDomain } = vi.hoisted(() => ({
   mockOrgs: { create: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
   mockTenants: { create: vi.fn(), findFirst: vi.fn(), findMany: vi.fn() },
   mockUserOrgs: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
   mockUserTenants: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
+  mockTfp: { createMany: vi.fn() },
   mockExecuteRaw: vi.fn(),
   mockApply: vi.fn(),
+  mockAddDomain: vi.fn(),
 }));
 
 vi.mock('../../prisma', () => ({
@@ -19,6 +21,7 @@ vi.mock('../../prisma', () => ({
     tenants: mockTenants,
     user_organizations: mockUserOrgs,
     user_tenants: mockUserTenants,
+    tenant_feature_purchases: mockTfp,
     $executeRaw: mockExecuteRaw,
   },
 }));
@@ -29,6 +32,9 @@ vi.mock('../SlugSingletonService', () => ({
 }));
 vi.mock('../TenantPackageTemplateService', () => ({
   TenantPackageTemplateService: { apply: mockApply },
+}));
+vi.mock('../CustomDomainService', () => ({
+  customDomainService: { addDomain: mockAddDomain },
 }));
 vi.mock('../../logger', () => ({
   logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn() },
@@ -53,6 +59,8 @@ beforeEach(() => {
   mockTenants.create.mockImplementation(({ data }: any) => Promise.resolve({ ...data }));
   mockApply.mockResolvedValue({});
   mockExecuteRaw.mockResolvedValue(1);
+  mockTfp.createMany.mockResolvedValue({ count: 0 });
+  mockAddDomain.mockResolvedValue({ ok: true });
 });
 
 describe('templateKeyForPackage', () => {
@@ -182,6 +190,85 @@ describe('provisionShell — admin/BD path', () => {
     await svc.provisionShell({ creatorUserId: 'admin-1', businessName: 'A' });
     await svc.provisionShell({ creatorUserId: 'admin-1', businessName: 'B' });
     expect(mockOrgs.create).toHaveBeenCalledTimes(2);
+  });
+
+  it('places an agency shell at the chosen rung — ceilings, agencyTier, rung tabs', async () => {
+    const svc = new PartnerProvisioningService();
+    const result = await svc.provisionShell({ creatorUserId: 'admin-1', businessName: 'BD Agency', rung: 'growth' });
+
+    const orgData = mockOrgs.create.mock.calls[0][0].data;
+    expect(orgData.partner_type).toBe('agency');
+    expect(orgData.max_locations).toBe(25);
+    expect(orgData.max_total_skus).toBe(15000);
+    expect(orgData.metadata).toMatchObject({ type: 'agency', agencyTier: 'growth' });
+    expect(result.rung).toBe('growth');
+
+    const grants = mockTfp.createMany.mock.calls[0][0].data;
+    expect(grants.map((g: any) => g.feature_key)).toEqual(['org_tab_co_marketing']);
+    expect(grants[0].source).toBe('admin_grant');
+  });
+
+  it('certified shells write no rung-tab grants', async () => {
+    const svc = new PartnerProvisioningService();
+    await svc.provisionShell({ creatorUserId: 'admin-1', businessName: 'BD Agency' });
+    expect(mockTfp.createMany).not.toHaveBeenCalled();
+  });
+});
+
+describe('provisionShell — white_label kind', () => {
+  it('provisions the white-label shell: column, ceilings, grants, domain', async () => {
+    const svc = new PartnerProvisioningService();
+    const result = await svc.provisionShell({
+      creatorUserId: 'admin-1',
+      businessName: 'Acme Commerce Co',
+      partnerType: 'white_label',
+      customDomain: 'Shop.AcmeBrand.com',
+    });
+
+    const orgData = mockOrgs.create.mock.calls[0][0].data;
+    expect(orgData.partner_type).toBe('white_label');
+    expect(orgData.max_locations).toBe(100);
+    expect(orgData.max_total_skus).toBe(50000);
+    expect(orgData.metadata.type).toBe('white_label');
+    expect(orgData.metadata.agencyTier).toBeUndefined();
+    expect(orgData.metadata.whiteLabel).toEqual({ storefrontDomain: 'shop.acmebrand.com' });
+    expect(result.partnerType).toBe('white_label');
+    expect(result.rung).toBeNull();
+
+    // white_label tab + branding + domain capability — written directly so a
+    // template-apply failure can't strand the domain requirement
+    const grants = mockTfp.createMany.mock.calls[0][0].data;
+    expect(grants.map((g: any) => g.feature_key)).toEqual(
+      expect.arrayContaining(['org_tab_white_label', 'org_branding_control', 'storefront_domains_flexible']),
+    );
+
+    // required domain registered on the hero, pending verification
+    expect(mockAddDomain).toHaveBeenCalledWith(result.tenant.id, 'shop.acmebrand.com');
+    expect(result.domain).toEqual({ domain: 'shop.acmebrand.com', status: 'pending_verification' });
+  });
+
+  it('rejects a white-label shell with no usable domain', async () => {
+    const svc = new PartnerProvisioningService();
+    await expect(svc.provisionShell({
+      creatorUserId: 'admin-1',
+      businessName: 'Acme Commerce Co',
+      partnerType: 'white_label',
+    })).rejects.toThrow('invalid_domain');
+    expect(mockOrgs.create).not.toHaveBeenCalled();
+  });
+
+  it('surfaces a domain-attach failure without failing the shell', async () => {
+    mockAddDomain.mockResolvedValue({ ok: false, code: 'vercel_error', message: 'attach failed' });
+    const svc = new PartnerProvisioningService();
+    const result = await svc.provisionShell({
+      creatorUserId: 'admin-1',
+      businessName: 'Acme Commerce Co',
+      partnerType: 'white_label',
+      customDomain: 'shop.acmebrand.com',
+    });
+    expect(result.domain).toBeNull();
+    expect(result.domainError).toBe('attach failed');
+    expect(mockOrgs.create).toHaveBeenCalled();
   });
 });
 
