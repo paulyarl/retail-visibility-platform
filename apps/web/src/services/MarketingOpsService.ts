@@ -569,6 +569,11 @@ export interface OutreachLogEntry {
   contacted_by: string | null;
   message_snapshot: string | null;
   message_subject: string | null;
+  // Delivery lifecycle — 'pending' = composed draft awaiting operator send.
+  delivery_status: string | null;
+  delivery_attempts: number | null;
+  last_delivery_error: string | null;
+  retry_after: string | null;
   data_snapshot: {
     review_count?: number;
     average_rating?: number | null;
@@ -3187,6 +3192,30 @@ class MarketingOpsService extends AdminApiSingleton {
       throw new Error(typeof result.error === 'string' ? result.error : 'Failed to list outreach log');
     }
     return result.data?.data ?? result.data ?? [];
+  }
+
+  /**
+   * Dispatch a pending outreach draft (recovery cascade steps + resolution
+   * delivery). Email rows send via the platform email service; non-email
+   * rows record an operator-confirmed manual send. Optional overrides let
+   * the operator edit to/subject/body before dispatch.
+   */
+  async sendOutreach(
+    campaignId: string,
+    logId: string,
+    opts: { to?: string; subject?: string; body?: string } = {},
+  ): Promise<{ success: boolean; attempts: number; error?: string; to?: string }> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/${campaignId}/outreach/${logId}/send`,
+      { method: 'POST', body: JSON.stringify(opts) },
+      `mkt-ops-outreach-send-${logId}`,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to send outreach message');
+    }
+    await this.invalidateCachePattern('mkt-ops-campaign');
+    return result.data?.data ?? result.data;
   }
 
   async getFreshSnapshot(campaignId: string): Promise<FreshSnapshot> {

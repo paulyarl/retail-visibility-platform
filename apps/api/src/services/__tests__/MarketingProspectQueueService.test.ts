@@ -795,7 +795,10 @@ describe('MarketingProspectQueueService', () => {
       const result = await MarketingProspectQueueService.list({});
 
       expect(mockOutreachLog.groupBy).toHaveBeenCalledWith(
-        expect.objectContaining({ by: ['campaign_id'], where: { campaign_id: { in: [campaignId] } } }),
+        expect.objectContaining({
+          by: ['campaign_id'],
+          where: { campaign_id: { in: [campaignId] }, delivery_status: { not: 'pending' } },
+        }),
       );
       expect(result.entries[0].contacted).toBe(true);
       expect(result.entries[0].contact_source).toBe('log');

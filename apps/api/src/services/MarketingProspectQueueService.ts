@@ -817,7 +817,9 @@ class MarketingProspectQueueServiceClass extends BaseService {
           logCampaignIds.length > 0
             ? this.prisma.mkt_outreach_log.groupBy({
                 by: ['campaign_id'],
-                where: { campaign_id: { in: logCampaignIds } },
+                // delivery_status 'pending' = composed draft awaiting
+                // operator dispatch — not a contact.
+                where: { campaign_id: { in: logCampaignIds }, delivery_status: { not: 'pending' } },
                 _max: { created_at: true },
               })
             : Promise.resolve([] as { campaign_id: string; _max: { created_at: Date | null } }[]),

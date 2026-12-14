@@ -38,6 +38,8 @@ async function runDeliveryRetryPass(): Promise<void> {
     // - delivery_status is 'failed' or 'retrying'
     // - delivery_attempts < MAX_ATTEMPTS
     // - retry_after is null (immediate) OR retry_after <= now
+    // Covers both recovery-composed rows: the owner resolution delivery
+    // and the Day 1/2/4 cascade drafts (failed operator sends retry here).
     const now = new Date();
     const dueForRetry = await prisma.mkt_outreach_log.findMany({
       where: {
@@ -47,7 +49,14 @@ async function runDeliveryRetryPass(): Promise<void> {
           { retry_after: null },
           { retry_after: { lte: now } },
         ],
-        notes: { contains: 'Recovery resolution delivery' },
+        AND: [
+          {
+            OR: [
+              { notes: { contains: 'Recovery resolution delivery' } },
+              { notes: { contains: 'Recovery cascade' } },
+            ],
+          },
+        ],
       },
       orderBy: { created_at: 'asc' },
       take: 20, // Process in batches

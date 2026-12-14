@@ -293,7 +293,8 @@ class ProspectCommunicationServiceClass extends BaseService {
       if (campaignIds.length) {
         const rows = await this.prisma.mkt_outreach_log.groupBy({
           by: ['campaign_id'],
-          where: { campaign_id: { in: campaignIds } },
+          // Pending drafts (operator-send queue) are not contacts.
+          where: { campaign_id: { in: campaignIds }, delivery_status: { not: 'pending' } },
           _count: { _all: true },
           _max: { contact_date: true },
         });
@@ -527,11 +528,15 @@ class ProspectCommunicationServiceClass extends BaseService {
     events: ProspectCommunicationEvent[],
     logs: any[],
   ): ProspectCommunicationSummary {
-    const byChannel: Record<string, number> = {};
-    for (const e of events) byChannel[e.channel] = (byChannel[e.channel] ?? 0) + 1;
+    // Pending delivery drafts haven't been sent — they stay in the event
+    // list (the UI shows their 'pending' status) but don't count as contact.
+    const contacts = events.filter((e) => e.delivery_status !== 'pending');
 
-    const first = events.length ? events[events.length - 1].occurred_at : null;
-    const last = events.length ? events[0].occurred_at : null;
+    const byChannel: Record<string, number> = {};
+    for (const e of contacts) byChannel[e.channel] = (byChannel[e.channel] ?? 0) + 1;
+
+    const first = contacts.length ? contacts[contacts.length - 1].occurred_at : null;
+    const last = contacts.length ? contacts[0].occurred_at : null;
     const daysSince = last
       ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000)
       : null;
@@ -543,16 +548,16 @@ class ProspectCommunicationServiceClass extends BaseService {
     const nextFollowUp = openFollowUps.length ? new Date(Math.min(...openFollowUps)) : null;
 
     return {
-      total_events: events.length,
+      total_events: contacts.length,
       first_contact_at: first,
       last_contact_at: last,
       days_since_last_contact: daysSince,
-      last_outcome: events[0]?.outcome_label ?? null,
-      last_channel: events[0]?.channel ?? null,
+      last_outcome: contacts[0]?.outcome_label ?? null,
+      last_channel: contacts[0]?.channel ?? null,
       by_channel: byChannel,
       by_source: {
-        campaign_outreach: events.filter((e) => e.source === 'campaign_outreach').length,
-        seed_touch: events.filter((e) => e.source === 'seed_touch').length,
+        campaign_outreach: contacts.filter((e) => e.source === 'campaign_outreach').length,
+        seed_touch: contacts.filter((e) => e.source === 'seed_touch').length,
       },
       next_follow_up_at: nextFollowUp ? nextFollowUp.toISOString() : null,
     };

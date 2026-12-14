@@ -109,9 +109,9 @@ export class OutreachStateSignalExtractor extends BaseService {
         select: { id: true, created_at: true },
       }) as any[];
 
-      // Query contact log
+      // Query contact log — pending delivery drafts are not contacts yet.
       const contactLogs = await this.prisma.mkt_outreach_log.findMany({
-        where: { campaign_id: campaignId },
+        where: { campaign_id: campaignId, delivery_status: { not: 'pending' } },
         select: { id: true },
       }) as any[];
 

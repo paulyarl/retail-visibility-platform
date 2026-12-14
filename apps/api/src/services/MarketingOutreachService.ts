@@ -239,7 +239,13 @@ export class MarketingOutreachService extends BaseService {
         },
       });
 
-      if (priorOpenFollowUp) {
+      // Contact side-effects only run when a real contact happened. Rows
+      // logged with delivery_status 'pending' are composed drafts awaiting
+      // operator dispatch (e.g. the recovery cascade) — they must not stamp
+      // last_contacted_at or close an open follow-up.
+      const isPendingDraft = input.deliveryStatus === 'pending';
+
+      if (priorOpenFollowUp && !isPendingDraft) {
         await this.prisma.mkt_outreach_log.update({
           where: { id: priorOpenFollowUp.id },
           data: { follow_up_completed_at: now },
@@ -248,13 +254,15 @@ export class MarketingOutreachService extends BaseService {
 
       // Update campaign rollups.
       await this.recomputeRollups(input.campaignId, ctx);
-      await this.prisma.mkt_campaigns_list.update({
-        where: { id: input.campaignId },
-        data: {
-          last_contacted_at: now,
-          last_contact_channel: input.contactChannel,
-        },
-      });
+      if (!isPendingDraft) {
+        await this.prisma.mkt_campaigns_list.update({
+          where: { id: input.campaignId },
+          data: {
+            last_contacted_at: now,
+            last_contact_channel: input.contactChannel,
+          },
+        });
+      }
 
       logger.info('Outreach contact logged', ctx, {
         campaignId: input.campaignId,
@@ -264,17 +272,20 @@ export class MarketingOutreachService extends BaseService {
         followUp: !!followUpDate,
       });
 
-      // Fire-and-forget: auto-complete checklist outreach steps
-      import('./OutreachChecklistBridgeService')
-        .then(({ default: bridge }) =>
-          bridge.onOutreachArtifactCreated(input.campaignId, 'contact_log', input.contactedBy ?? 'system', ctx),
-        )
-        .catch((err) => {
-          logger.warn('Contact-log bridge auto-complete failed (swallowed)', ctx, {
-            error: (err as Error).message,
-            campaignId: input.campaignId,
+      // Fire-and-forget: auto-complete checklist outreach steps. Pending
+      // drafts haven't contacted anyone — the bridge fires at send time.
+      if (!isPendingDraft) {
+        import('./OutreachChecklistBridgeService')
+          .then(({ default: bridge }) =>
+            bridge.onOutreachArtifactCreated(input.campaignId, 'contact_log', input.contactedBy ?? 'system', ctx),
+          )
+          .catch((err) => {
+            logger.warn('Contact-log bridge auto-complete failed (swallowed)', ctx, {
+              error: (err as Error).message,
+              campaignId: input.campaignId,
+            });
           });
-        });
+      }
 
       // Recon intel write-back (TOUCH LADDER §7) — any populated recon_*
       // field lands on the worksheet's payload.recon block. Channel-

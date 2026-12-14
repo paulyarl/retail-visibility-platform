@@ -80,6 +80,10 @@ describe('RecoveryCascadeService', () => {
         campaignId: 'mcamp-1',
         contactChannel: 'email',
         notes: expect.stringContaining('Day 1'),
+        // Pending-draft contract: composed for operator send — nothing is
+        // delivered (or counted as contact) until the operator dispatches.
+        deliveryStatus: 'pending',
+        outcome: 'auto_follow_up_scheduled',
       }),
       undefined,
     );

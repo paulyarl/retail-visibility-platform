@@ -1,9 +1,10 @@
 /**
  * RecoveryCascadeService — Outreach cascade for recovery campaigns
  *
- * Fires a Day 1/2/4 outreach sequence for recovery campaigns stuck in
- * `awaiting_owner_intake`. The cascade nudges the owner to submit their
- * intake form.
+ * Composes a Day 1/2/4 outreach sequence for recovery campaigns stuck in
+ * `awaiting_owner_intake`. Each step lands as a pending outreach draft —
+ * the operator reviews and dispatches from the recovery cockpit, so a
+ * human always has context before anything reaches the owner.
  *
  * Timeline:
  *   Day 1: primary email (frame preview + grade impact + CTA = intake link)
@@ -214,21 +215,26 @@ export class RecoveryCascadeService extends BaseService {
         ? `Action Required: Profile Repair Appeal for ${campaign.business_name || 'Your Business'}`
         : `Action Required: Recovery Resolution for ${campaign.business_name || 'Your Business'}`;
 
-      // Fire the contact via MarketingOutreachService
+      // Compose the step as a pending draft — nothing is delivered here.
+      // The operator reviews and dispatches from the recovery cockpit
+      // (email sends via emailService; SMS/DM are operator-handled and
+      // marked sent manually). delivery_status 'pending' keeps
+      // last_contacted_at/contacted rollups honest until real dispatch.
       await MarketingOutreachService.getInstance().logContact({
         campaignId: campaign.id,
         contactChannel: effectiveChannel,
         contactDate: now.toISOString(),
-        outcome: 'left_message',
+        outcome: 'auto_follow_up_scheduled',
         notes: isFallback
-          ? `${CASCADE_NOTE_PREFIX} ${nextStep.label} (FALLBACK — ${nextStep.channel} unavailable, used email)`
-          : `${CASCADE_NOTE_PREFIX} ${nextStep.label}`,
+          ? `${CASCADE_NOTE_PREFIX} ${nextStep.label} (FALLBACK — ${nextStep.channel} unavailable, used email) — pending operator send`
+          : `${CASCADE_NOTE_PREFIX} ${nextStep.label} — pending operator send`,
         messageSnapshot,
         messageSubject,
         contactedBy: 'recovery-cascade',
+        deliveryStatus: 'pending',
       }, ctx);
 
-      logger.info('[RecoveryCascade] Step fired', ctx, {
+      logger.info('[RecoveryCascade] Step composed (pending operator send)', ctx, {
         campaignId: campaign.id,
         step: nextStep.label,
         elapsedDays,

@@ -170,7 +170,9 @@ export class OutreachChecklistBridgeService extends BaseService {
         }
         case 'contact_log': {
           const channel = step.actionConfig?.channel ?? null;
-          const where: any = { campaign_id: campaignId };
+          // delivery_status 'pending' = composed draft awaiting operator
+          // dispatch — it doesn't satisfy a "contact made" checklist step.
+          const where: any = { campaign_id: campaignId, delivery_status: { not: 'pending' } };
           if (channel) where.contact_channel = channel;
           const row = await this.prisma.mkt_outreach_log.findFirst({
             where,

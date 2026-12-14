@@ -2303,6 +2303,26 @@ router.get('/:id/outreach', async (req: any, res: Response) => {
   }
 });
 
+// Dispatch a pending (or failed) outreach draft — the operator send path
+// for recovery cascade steps and the resolution delivery email. Email rows
+// send via emailService; phone/social rows mark an operator-confirmed
+// manual send. Optional body overrides ({to, subject, body}) let the
+// operator edit before sending — the log row records what actually went out.
+router.post('/:campaignId/outreach/:logId/send', async (req: any, res: Response) => {
+  try {
+    const { campaignId, logId } = req.params;
+    const result = await RecoveryResolutionService.sendPendingDelivery(logId, {
+      campaignId,
+      to: typeof req.body?.to === 'string' ? req.body.to : undefined,
+      subject: typeof req.body?.subject === 'string' ? req.body.subject : undefined,
+      body: typeof req.body?.body === 'string' ? req.body.body : undefined,
+    }, getCtx(req));
+    res.json({ success: true, data: result });
+  } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
 // Get a fresh-data snapshot for the contact message composer (pre-send)
 router.get('/:id/fresh-snapshot', async (req: any, res: Response) => {
   try {

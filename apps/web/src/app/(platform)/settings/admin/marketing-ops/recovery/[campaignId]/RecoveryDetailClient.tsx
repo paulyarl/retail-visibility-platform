@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { RefreshCw, CheckCircle, Sparkles, Save, AlertCircle, FileText, Paperclip, MessageSquare, Copy, Upload, Play, X, ChevronRight, Link2 } from 'lucide-react';
+import { RefreshCw, CheckCircle, Sparkles, Save, AlertCircle, FileText, Paperclip, MessageSquare, Copy, Upload, Play, X, ChevronRight, ChevronDown, Link2, Mail, Phone, Share2, Send } from 'lucide-react';
 import Link from 'next/link';
 import recoveryOpsService, { DisputeIntake, RecoveryDraft } from '@/services/RecoveryOpsService';
 import marketingOpsService, { CampaignDetail, PipelineStage } from '@/services/MarketingOpsService';
@@ -51,6 +51,10 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
   const [resending, setResending] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
   const [generatingLink, setGeneratingLink] = useState(false);
+  // Outreach & Delivery — pending recovery drafts awaiting operator send.
+  const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
+  const [sendDraft, setSendDraft] = useState<{ to: string; subject: string; body: string }>({ to: '', subject: '', body: '' });
+  const [sendingLogId, setSendingLogId] = useState<string | null>(null);
 
   // Escalated profile_repair campaigns share this page; their intake rows are
   // keyed intake_kind='profile_repair', everything else uses 'dispute'.
@@ -103,12 +107,12 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
   };
 
   const handleApprove = async () => {
-    if (!confirm('Approve this resolution draft? This will transition to Resolved & Closed and email the owner.')) return;
+    if (!confirm('Approve this resolution draft? This will transition to Resolved & Closed and queue the owner email — it only sends when you hit Send in Outreach & Delivery.')) return;
     setApproving(true);
     setActionMessage(null);
     try {
       await recoveryOpsService.approveDraft(campaignId);
-      setActionMessage({ type: 'success', text: 'Resolution approved and delivered to owner.' });
+      setActionMessage({ type: 'success', text: 'Resolution approved — the delivery email is queued in Outreach & Delivery.' });
       fetchData();
     } catch (err: any) {
       setActionMessage({ type: 'error', text: err.message || 'Failed to approve draft' });
@@ -190,6 +194,50 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
       setTimeout(() => setLinkCopied(false), 2000);
     } catch (err: any) {
       setActionMessage({ type: 'error', text: err.message || 'Failed to copy link' });
+    }
+  };
+
+  // Outreach & Delivery — operator send of pending recovery drafts.
+  const parseLogSnapshot = (raw: string | null): { body: string; to: string } => {
+    if (!raw) return { body: '', to: '' };
+    try {
+      const parsed = JSON.parse(raw);
+      const body =
+        parsed?.body ??
+        [parsed?.responseDraft, parsed?.submissionGuide].filter(Boolean).join('\n\n');
+      return { body: typeof body === 'string' ? body : '', to: parsed?.to || parsed?.deliveryEmail || '' };
+    } catch {
+      return { body: raw, to: '' };
+    }
+  };
+
+  const openSendEditor = (logId: string) => {
+    const entry = recoveryLogs.find((l) => l.id === logId);
+    const { body, to } = parseLogSnapshot(entry?.message_snapshot ?? null);
+    setSendDraft({ to: to || intake?.owner_email || campaign?.email || '', subject: entry?.message_subject || '', body });
+    setExpandedLogId(logId);
+  };
+
+  const handleSendLog = async (logId: string, isEmail: boolean) => {
+    setSendingLogId(logId);
+    setActionMessage(null);
+    try {
+      const result = await marketingOpsService.sendOutreach(
+        campaignId,
+        logId,
+        isEmail ? { to: sendDraft.to.trim(), subject: sendDraft.subject, body: sendDraft.body } : {},
+      );
+      if (result.success) {
+        setActionMessage({ type: 'success', text: isEmail ? `Email sent to ${result.to}.` : 'Marked as sent.' });
+        setExpandedLogId(null);
+      } else {
+        setActionMessage({ type: 'error', text: `Send failed: ${result.error || 'Unknown error'}` });
+      }
+      await fetchData();
+    } catch (err: any) {
+      setActionMessage({ type: 'error', text: err.message || 'Failed to send' });
+    } finally {
+      setSendingLogId(null);
     }
   };
 
@@ -312,6 +360,13 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
   const draftSection = (type: string) => draft?.mkt_deliverable_sections?.find((s) => s.section_type === type);
   const isDrafted = draft?.status === 'drafted';
   const isApproved = draft?.status === 'approved';
+
+  // Recovery outreach rows — cascade drafts + the resolution delivery.
+  // Newest first (the API returns desc order already).
+  const recoveryLogs = (campaign?.outreach_log ?? []).filter((l) =>
+    l.notes?.includes('Recovery cascade') || l.notes?.includes('Recovery resolution delivery'),
+  );
+  const pendingCount = recoveryLogs.filter((l) => l.delivery_status === 'pending').length;
 
   return (
     <div className="space-y-6">
@@ -437,7 +492,8 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
           </div>
         </div>
         <p className="mt-2 text-xs text-blue-700 dark:text-blue-400">
-          <strong>Outreach Opener + Follow-Ups</strong> = the Day 1/2/4 cascade (email → SMS → DM), auto-fired by the scheduler.
+          <strong>Outreach Opener + Follow-Ups</strong> = the Day 1/2/4 cascade (email → SMS → DM), composed by the scheduler —
+          each step waits in Outreach &amp; Delivery below for you to review and send.
           This is the recovery equivalent of the review pipeline&apos;s Opener + Follow-Up workspace pages.
         </p>
       </div>
@@ -637,8 +693,179 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
           />
         </div>
 
-        {/* Right column: Draft + Actions */}
+        {/* Right column: Outreach & Delivery + Draft + Actions */}
         <div className="lg:col-span-2 space-y-6">
+          {/* Outreach & Delivery — the operator send queue. Scheduler-
+              composed cascade drafts and the resolution delivery email
+              land here as 'pending'; nothing reaches the owner until an
+              operator dispatches it (or marks a manual SMS/DM sent). */}
+          <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Send className="w-5 h-5 text-gray-500" />
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Outreach &amp; Delivery</h3>
+                {pendingCount > 0 && (
+                  <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 rounded-full">
+                    {pendingCount} awaiting send
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {recoveryLogs.length === 0 ? (
+              <p className="text-sm text-gray-500 dark:text-gray-500">
+                No outreach yet — the Day 1/2/4 cascade composes drafts here once the campaign sits in Awaiting Owner Intake,
+                and the approved resolution email queues here too.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {recoveryLogs.map((log) => {
+                  const isEmail = log.contact_channel === 'email';
+                  const isSkipped = log.notes?.includes('SKIPPED') || log.notes?.includes('BLOCKED');
+                  const status = log.delivery_status || 'sent';
+                  const expanded = expandedLogId === log.id;
+                  const { body, to } = parseLogSnapshot(log.message_snapshot);
+                  const ChannelIcon = isEmail ? Mail : log.contact_channel === 'phone' ? Phone : Share2;
+                  const channelLabel = isEmail ? 'Email' : log.contact_channel === 'phone' ? 'SMS' : 'DM';
+                  // Short label: cascade rows carry the step in notes; the
+                  // resolution delivery notes read "…delivery — …".
+                  const label = isSkipped
+                    ? (log.notes || 'Skipped')
+                    : log.notes?.includes('Recovery resolution delivery')
+                      ? 'Resolution delivery'
+                      : log.notes?.replace(/^Recovery cascade\s*/, '').replace(/\s*—\s*(pending operator send|sent by operator).*$/, '') || 'Cascade step';
+
+                  return (
+                    <div key={log.id} className="rounded-lg border border-gray-100 dark:border-neutral-700">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (expanded) { setExpandedLogId(null); return; }
+                          if (status === 'pending' || status === 'failed' || status === 'retrying') openSendEditor(log.id);
+                          else setExpandedLogId(log.id);
+                        }}
+                        className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-gray-50 dark:hover:bg-neutral-700/50"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          {expanded ? <ChevronDown className="w-3.5 h-3.5 text-gray-500 flex-shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 text-gray-500 flex-shrink-0" />}
+                          <ChannelIcon className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                          <span className="text-xs font-medium text-gray-900 dark:text-white truncate">{label}</span>
+                          <span className="text-[10px] text-gray-400 flex-shrink-0">{channelLabel}</span>
+                        </div>
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          <span className="text-[10px] text-gray-400">{new Date(log.contact_date).toLocaleDateString()}</span>
+                          {isSkipped ? (
+                            <span className="rounded px-1.5 py-0.5 text-[10px] font-medium bg-gray-100 text-gray-500 dark:bg-neutral-700 dark:text-gray-400">Skipped</span>
+                          ) : status === 'pending' ? (
+                            <span className="rounded px-1.5 py-0.5 text-[10px] font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">Awaiting send</span>
+                          ) : status === 'sent' ? (
+                            <span className="rounded px-1.5 py-0.5 text-[10px] font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">Sent</span>
+                          ) : status === 'failed' ? (
+                            <span className="rounded px-1.5 py-0.5 text-[10px] font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400">Failed</span>
+                          ) : (
+                            <span className="rounded px-1.5 py-0.5 text-[10px] font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">Retrying</span>
+                          )}
+                        </div>
+                      </button>
+
+                      {expanded && (
+                        <div className="border-t border-gray-100 dark:border-neutral-700 px-3 py-3 text-xs space-y-3">
+                          {log.last_delivery_error && (
+                            <div className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-2">
+                              <p className="text-red-700 dark:text-red-400 font-mono break-all">{log.last_delivery_error}</p>
+                              {(log.delivery_attempts ?? 0) > 0 && <p className="text-red-500 mt-1">Attempts: {log.delivery_attempts}/3</p>}
+                            </div>
+                          )}
+
+                          {(status === 'pending' || status === 'failed' || status === 'retrying') ? (
+                            <>
+                              {isEmail ? (
+                                <div className="space-y-2">
+                                  <div>
+                                    <label className="block text-[10px] font-medium text-gray-500 dark:text-gray-400 mb-0.5">To</label>
+                                    <input
+                                      type="email"
+                                      value={sendDraft.to}
+                                      onChange={(e) => setSendDraft({ ...sendDraft, to: e.target.value })}
+                                      placeholder={intake?.owner_email || campaign?.email || 'owner@example.com'}
+                                      className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-neutral-600 rounded-md bg-white dark:bg-neutral-900 dark:text-white"
+                                    />
+                                    {!sendDraft.to.trim() && (
+                                      <p className="mt-1 text-[10px] text-amber-600 dark:text-amber-400">
+                                        No recipient resolved — enter one, or add an email to the campaign/intake.
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div>
+                                    <label className="block text-[10px] font-medium text-gray-500 dark:text-gray-400 mb-0.5">Subject</label>
+                                    <input
+                                      type="text"
+                                      value={sendDraft.subject}
+                                      onChange={(e) => setSendDraft({ ...sendDraft, subject: e.target.value })}
+                                      className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-neutral-600 rounded-md bg-white dark:bg-neutral-900 dark:text-white"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block text-[10px] font-medium text-gray-500 dark:text-gray-400 mb-0.5">Body</label>
+                                    <textarea
+                                      value={sendDraft.body}
+                                      onChange={(e) => setSendDraft({ ...sendDraft, body: e.target.value })}
+                                      rows={10}
+                                      className="w-full px-2 py-1.5 text-sm font-mono border border-gray-300 dark:border-neutral-600 rounded-md bg-white dark:bg-neutral-900 dark:text-white"
+                                    />
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSendLog(log.id, true)}
+                                    disabled={sendingLogId === log.id || !sendDraft.to.trim() || !sendDraft.body.trim()}
+                                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                                  >
+                                    <Send className="w-4 h-4" />
+                                    {sendingLogId === log.id ? 'Sending…' : status === 'pending' ? 'Send Email' : 'Retry Send'}
+                                  </button>
+                                </div>
+                              ) : (
+                                <div className="space-y-2">
+                                  <p className="text-gray-600 dark:text-gray-400">
+                                    {body || 'No message body.'}
+                                  </p>
+                                  <p className="text-[10px] text-gray-500">
+                                    {channelLabel} steps send outside the platform — send it yourself, then mark it here so the cascade timeline stays honest.
+                                  </p>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSendLog(log.id, false)}
+                                    disabled={sendingLogId === log.id}
+                                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                                  >
+                                    <CheckCircle className="w-4 h-4" />
+                                    {sendingLogId === log.id ? 'Marking…' : 'Mark as Sent'}
+                                  </button>
+                                </div>
+                              )}
+                            </>
+                          ) : (
+                            <div className="space-y-1.5">
+                              {log.message_subject && <p className="text-gray-700 dark:text-gray-300">Subject: {log.message_subject}</p>}
+                              {to && <p className="text-gray-500">To: {to}</p>}
+                              {body && (
+                                <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded bg-gray-50 p-2 text-gray-700 dark:bg-neutral-900 dark:text-gray-300">{body}</pre>
+                              )}
+                              <p className="text-[10px] text-gray-400">
+                                Sent {new Date(log.contact_date).toLocaleString()}
+                                {log.contacted_by ? ` · by ${log.contacted_by}` : ''}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
           {/* Draft panel */}
           <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
             <div className="flex items-center justify-between mb-4">
@@ -806,7 +1033,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
                   className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 disabled:opacity-50"
                 >
                   <CheckCircle className="w-4 h-4" />
-                  {approving ? 'Approving...' : 'Approve & Deliver'}
+                  {approving ? 'Approving...' : 'Approve & Queue Delivery'}
                 </button>
                 <button
                   onClick={handleRegenerate}
@@ -818,7 +1045,8 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
                 </button>
               </div>
               <p className="text-xs text-gray-500 dark:text-gray-500 mt-3">
-                Approving will transition to Resolved &amp; Closed and email the resolution to the owner.
+                Approving will transition to Resolved &amp; Closed and queue the resolution email in
+                Outreach &amp; Delivery above — nothing sends until you dispatch it there.
                 Regenerating will archive this draft and re-run the AI agent.
               </p>
             </div>
@@ -829,7 +1057,7 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
                 <p className="text-sm font-medium text-green-700 dark:text-green-400">
-                  This resolution has been approved and delivered to the owner.
+                  This resolution has been approved — the delivery email waits in Outreach &amp; Delivery for your send.
                 </p>
               </div>
             </div>
@@ -847,6 +1075,19 @@ export default function RecoveryDetailClient({ campaignId }: { campaignId: strin
                 const error = log?.last_delivery_error;
                 const deliveredAt = del?.delivered_at;
                 const retryAfter = log?.retry_after;
+
+                if (status === 'pending') {
+                  return (
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-amber-700 bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 rounded-full">
+                        <AlertCircle className="w-3.5 h-3.5" /> Queued — awaiting operator send
+                      </span>
+                      <span className="text-xs text-gray-500 dark:text-gray-500">
+                        Review and dispatch it in Outreach &amp; Delivery above.
+                      </span>
+                    </div>
+                  );
+                }
 
                 if (status === 'sent') {
                   return (
