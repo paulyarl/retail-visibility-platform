@@ -120,7 +120,7 @@ function OnboardingContent() {
         // continue buttons route to it instead of /tenants.
         const tenant = result.tenant
           ?? (user?.tenants?.length ? user.tenants[0] : null);
-        setSavedProfile(tenant ? { ...result.user, tenant } : result.user);
+        setSavedProfile({ ...(tenant ? { ...result.user, tenant } : result.user), organization: result.organization });
         if (tenant) {
           onboardingStateService.completePhase1(tenant.id);
         }
@@ -184,6 +184,8 @@ function OnboardingContent() {
     }
   };
   const { settings, loading: settingsLoading } = usePlatformSettings();
+
+  const partnerOrg: { id: string; name: string } | null = savedProfile?.organization ?? null;
 
   if (isLoading || settingsLoading) {
     return (
@@ -405,10 +407,12 @@ function OnboardingContent() {
                   </motion.div>
 
                   <h2 className="text-3xl font-bold text-neutral-900 mb-3">
-                    You're all set!
+                    {partnerOrg ? 'Your agency is all set!' : "You're all set!"}
                   </h2>
                   <p className="text-neutral-600 mb-6 max-w-md mx-auto">
-                    Your account has been set up. Now let's create your first store location.
+                    {partnerOrg
+                      ? 'Your partner organization is ready — clients, billing, and certification live in your portal.'
+                      : "Your account has been set up. Now let's create your first store location."}
                   </p>
 
                   {/* Profile Summary Card */}
@@ -485,7 +489,7 @@ function OnboardingContent() {
                       <svg className="w-5 h-5 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
-                      <span>Ready to create your first store</span>
+                      <span>{partnerOrg ? 'Partner portal ready' : 'Ready to create your first store'}</span>
                     </div>
                   </div>
                 </div>
@@ -527,6 +531,23 @@ function OnboardingContent() {
                   </div>
 
                   {/* Tenant Selection/Creation */}
+                  {partnerOrg ? (
+                    <div className="mb-6">
+                      <h3 className="text-lg font-semibold text-neutral-900 mb-4 text-center">
+                        {partnerOrg.name} is ready
+                      </h3>
+                      <p className="text-sm text-neutral-600 text-center mb-4">
+                        Add your first client, review billing, and continue certification from the partner portal.
+                      </p>
+                      <Button
+                        onClick={() => router.push('/partner/app')}
+                        className="w-full"
+                        size="lg"
+                      >
+                        Open your partner portal
+                      </Button>
+                    </div>
+                  ) : (
                   <div className="mb-6">
                     <h3 className="text-lg font-semibold text-neutral-900 mb-4 text-center">
                       {user?.tenants && user.tenants.length > 0 
@@ -587,6 +608,7 @@ function OnboardingContent() {
                       </Button>
                     </div>
                   </div>
+                  )}
 
                   {/* Skip for now */}
                   <div className="text-center mb-4">

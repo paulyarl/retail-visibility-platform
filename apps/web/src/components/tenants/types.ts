@@ -70,9 +70,11 @@ export interface TenantItem {
   subscriptionTier?: string;
   tenantLogo?: string;
   locationStatus?: LocationStatus;
+  isHeroLocation?: boolean;
   organization?: {
     id: string;
     name: string;
+    partnerType?: string | null;
   } | null;
   _count?: {
     items?: number;

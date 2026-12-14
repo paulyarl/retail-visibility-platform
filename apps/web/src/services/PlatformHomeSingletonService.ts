@@ -33,9 +33,11 @@ export interface Tenant {
   currency?: string;
   data_policy_accepted?: boolean;
   metadata?: any;
+  isHeroLocation?: boolean;
   organization?: {
     id: string;
     name: string;
+    partnerType?: string | null;
   } | null;
   featured_access_approved?: boolean;
 }

@@ -90,10 +90,12 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
           }),
           location_status: true,
           created_at: true,
+          metadata: true,
           organizations_list: {
             select: {
               id: true,
               name: true,
+              partner_type: true,
             },
           },
           tenant_business_profiles_list: {
@@ -132,10 +134,12 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
               }),
               location_status: true,
               created_at: true,
+              metadata: true,
               organizations_list: {
                 select: {
                   id: true,
                   name: true,
+                  partner_type: true,
                 },
               },
               tenant_business_profiles_list: {
@@ -191,10 +195,12 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
         createdAt: tenant.created_at,
         locationStatus: (tenant as any).location_status,
         tenantLogo: (tenant as any).tenant_business_profiles_list?.logo_url || null,
+        isHeroLocation: (tenant as any).metadata?.isHeroLocation === true,
         // hasPublishedDirectory: hasPublishedDirectory,
         organization: (tenant as any).organizations_list ? {
           id: (tenant as any).organizations_list.id,
           name: (tenant as any).organizations_list.name,
+          partnerType: (tenant as any).organizations_list.partner_type,
         } : null,
         _count: {
           items: (tenant as any)._count.inventory_items,

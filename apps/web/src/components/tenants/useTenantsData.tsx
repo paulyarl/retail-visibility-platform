@@ -112,7 +112,13 @@ export function useTenantsData(
         let filtered: TenantItem[] = result || [];
 
         if (result) {
-          filtered = result.filter((tenant: TenantItem) => {
+          // Partner-org hero tenants are capability wrappers (partner portal
+          // is their surface), not locations — chain heroes are real stores
+          // and stay listed.
+          filtered = result.filter(
+            (tenant: TenantItem) => !(tenant.isHeroLocation && tenant.organization?.partnerType)
+          );
+          filtered = filtered.filter((tenant: TenantItem) => {
             const tenantStatus =
               tenant.status || tenant.subscriptionStatus || 'active';
             if (includeArchived && tenantStatus === 'archived') return true;

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card, Title, Text, Badge, Stack, Group, SimpleGrid, Loader, Anchor } from '@mantine/core';
 import { platformHomeService } from '@/services/PlatformHomeSingletonService';
+import { usePartnerEligibility } from '@/hooks/usePartnerEligibility';
+import { clientLogger } from '@/lib/client-logger';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,6 +35,23 @@ export default function ProfilePage() {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const partnerEligible = usePartnerEligibility(isAuthenticated);
+  const [partnerOrg, setPartnerOrg] = useState<{ id: string; name: string; agencyTier?: string; billingMode?: string } | null>(null);
+  const [heroTenantId, setHeroTenantId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (partnerEligible !== true) return;
+    let cancelled = false;
+    fetch('/api/partner/me', { credentials: 'include', headers: { Accept: 'application/json' } })
+      .then(r => (r.ok ? r.json() : null))
+      .then(me => {
+        if (cancelled || !me) return;
+        if (me.organization) setPartnerOrg(me.organization);
+        setHeroTenantId(me.heroTenantId ?? null);
+      })
+      .catch(err => clientLogger.warn('[Profile] partner /me failed', { detail: err }));
+    return () => { cancelled = true; };
+  }, [partnerEligible]);
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -59,7 +78,7 @@ export default function ProfilePage() {
     }
   }, [user, isAuthenticated, authLoading]);
 
-  if (authLoading || isLoading) {
+  if (authLoading || isLoading || (isAuthenticated && partnerEligible === null)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loader size="lg" />
@@ -70,6 +89,8 @@ export default function ProfilePage() {
   if (!profile) {
     return null;
   }
+
+  const locations = (profile.tenants || []).filter(t => t.id !== heroTenantId);
 
   return (
     <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 py-8">
@@ -157,6 +178,36 @@ export default function ProfilePage() {
             </SimpleGrid>
           </div>
 
+          {/* Partner Organization Section */}
+          {partnerOrg && (
+            <div className="p-6 border-b border-neutral-200 dark:border-neutral-700">
+              <Group justify="space-between" mb="md">
+                <Group gap="sm">
+                  <svg className="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4m4 4a4 4 0 01-4-4m4 4v.01" />
+                  </svg>
+                  <Title order={3}>Partner Organization</Title>
+                </Group>
+                <Anchor component={Link} href="/partner/app" size="sm">
+                  Open Partner Portal →
+                </Anchor>
+              </Group>
+
+              <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
+                <div>
+                  <Text size="xs" c="dimmed" tt="uppercase" mb={4}>Organization</Text>
+                  <Text size="sm" fw={500}>{partnerOrg.name}</Text>
+                </div>
+                <div>
+                  <Text size="xs" c="dimmed" tt="uppercase" mb={4}>Partner Tier</Text>
+                  <Badge color="indigo" variant="light" tt="capitalize">
+                    {partnerOrg.agencyTier || 'certified'} partner
+                  </Badge>
+                </div>
+              </SimpleGrid>
+            </div>
+          )}
+
           {/* Locations Section */}
           <div className="p-6">
             <Group justify="space-between" mb="md">
@@ -172,9 +223,9 @@ export default function ProfilePage() {
               </Anchor>
             </Group>
 
-            {profile.tenants && profile.tenants.length > 0 ? (
+            {locations.length > 0 ? (
               <Stack gap="sm">
-                {profile.tenants.map((tenant) => (
+                {locations.map((tenant) => (
                   <Link
                     key={tenant.id}
                     href={`/t/${tenant.id}/dashboard`}
@@ -198,15 +249,15 @@ export default function ProfilePage() {
                 <svg className="w-12 h-12 text-neutral-300 dark:text-neutral-600 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
-                <Text c="dimmed" mb="md">No locations yet</Text>
+                <Text c="dimmed" mb="md">{partnerOrg ? 'No client stores yet' : 'No locations yet'}</Text>
                 <Link
-                  href="/tenants"
+                  href={partnerOrg ? '/partner/app/clients' : '/tenants'}
                   className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                 >
                   <svg className="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                   </svg>
-                  Add Your First Location
+                  {partnerOrg ? 'Add your first client' : 'Add Your First Location'}
                 </Link>
               </div>
             )}
@@ -245,20 +296,37 @@ export default function ProfilePage() {
             </div>
           </Link>
 
-          <Link
-            href="/tenants"
-            className="flex items-center gap-3 p-4 bg-white dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-sm transition-all"
-          >
-            <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
-              <svg className="w-5 h-5 text-green-600 dark:text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
-            </div>
-            <div>
-              <Text fw={500}>Manage Locations</Text>
-              <Text size="sm" c="dimmed">Add, edit, remove stores</Text>
-            </div>
-          </Link>
+          {partnerOrg ? (
+            <Link
+              href="/partner/app"
+              className="flex items-center gap-3 p-4 bg-white dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:border-indigo-300 dark:hover:border-indigo-600 hover:shadow-sm transition-all"
+            >
+              <div className="w-10 h-10 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg flex items-center justify-center">
+                <svg className="w-5 h-5 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4m4 4a4 4 0 01-4-4m4 4v.01" />
+                </svg>
+              </div>
+              <div>
+                <Text fw={500}>Partner Portal</Text>
+                <Text size="sm" c="dimmed">Clients, billing, certification</Text>
+              </div>
+            </Link>
+          ) : (
+            <Link
+              href="/tenants"
+              className="flex items-center gap-3 p-4 bg-white dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-sm transition-all"
+            >
+              <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
+                <svg className="w-5 h-5 text-green-600 dark:text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+              </div>
+              <div>
+                <Text fw={500}>Manage Locations</Text>
+                <Text size="sm" c="dimmed">Add, edit, remove stores</Text>
+              </div>
+            </Link>
+          )}
 
           <Link
             href="/settings/subscription"
