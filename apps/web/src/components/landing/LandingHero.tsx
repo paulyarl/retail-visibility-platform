@@ -179,6 +179,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
             <a href="/features" className="hover:text-white transition-colors">Features</a>
             <Link href="/directory" className="hover:text-white transition-colors">Browse the directory</Link>
             <Link href="/features#pricing" onClick={() => trackPublicEvent('pricing_anchor_click', { page: '/' })} className="hover:text-white transition-colors">Pricing</Link>
+            <a href="/partner" className="hover:text-white transition-colors">Partner program</a>
           </div>
 
           {/* Three-doors awareness — same store on every surface. */}

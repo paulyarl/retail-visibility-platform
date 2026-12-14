@@ -13,6 +13,7 @@ describe('PublicChromeHeader', () => {
     expect(html).toContain('href="/directory"');
     expect(html).toContain('href="/tenant/tid-25we5qgj"');
     expect(html).toContain('href="/support"');
+    expect(html).toContain('href="/partner"');
     expect(html).toContain('Sign In');
   });
 

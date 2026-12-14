@@ -15,6 +15,7 @@ describe('PublicFooter', () => {
     expect(html).toContain('href="/features#pricing"');
     expect(html).toContain('href="/place/about"');
     expect(html).toContain('href="/place/about#listing-provenance"');
+    expect(html).toContain('href="/partner"');
     expect(html).toContain('href="/privacy"');
     expect(html).toContain('href="/terms"');
   });

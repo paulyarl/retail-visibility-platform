@@ -17,6 +17,7 @@ const DEFAULT_NAV_ITEMS: PublicChromeNavItem[] = [
   { href: '/directory', label: 'Directory' },
   { href: '/tenant/tid-25we5qgj', label: 'Demo' },
   { href: '/support', label: 'Support' },
+  { href: '/partner', label: 'Partners', prefetch: false },
 ];
 
 /**

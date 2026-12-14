@@ -14,6 +14,7 @@ import { platformHomeService } from '@/services/PlatformHomeSingletonService';
 import { useStoreStatus } from "@/hooks/useStoreStatus";
 import { tenantPublicService } from '@/services/TenantPublicService';
 import { platformPublicService } from '@/services/PlatformPublicService';
+import { usePartnerEligibility } from '@/hooks/usePartnerEligibility';
 import Image from "next/image";
 import { canManageTenantSettings } from "@/lib/auth/access-control";
 import PublicFooter from "@/components/PublicFooter";
@@ -69,6 +70,9 @@ export default function PlatformHomeClient({ introRendered }: { introRendered: b
 function Home({ introRendered }: { introRendered: boolean }) {
   const { isAuthenticated, isLoading: authLoading, user } = useAuth();
   const { withUTM } = useUTM();
+  // Agency members land on their portal; everyone else gets the public
+  // program page. Visitors skip the eligibility fetch entirely.
+  const partnerEligible = usePartnerEligibility(isAuthenticated);
 
   // Use consolidated platform dashboard hook
   const { loading } = usePlatformComplete({ isAuthenticated });
@@ -1284,6 +1288,49 @@ function Home({ introRendered }: { introRendered: boolean }) {
             </AnimatedCard>
           </div>
         )}
+
+        {/* Partner program — the quiet closer for both scopes: visitors get
+            the public program page, signed-in agency members jump straight
+            to their portal. */}
+        <div className="my-8 sm:my-12">
+          <div className="vs-partner-band rounded-2xl bg-indigo-50 border-2 border-indigo-100 p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-indigo-600 flex items-center justify-center flex-shrink-0">
+              <svg aria-hidden="true" className="w-7 h-7 sm:w-8 sm:h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+            </div>
+            <div className="flex-1 text-center sm:text-left">
+              <h3 className="text-lg sm:text-xl font-bold text-neutral-900 mb-1">
+                Running stores for clients? One portal for your whole book
+              </h3>
+              <p className="text-sm text-neutral-600">
+                The partner program gives agencies and consultants wholesale pricing at roughly sixty percent of list, signed consent on every client link, and a monthly ledger instead of per-store invoices. Certification is free.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
+              <a
+                href={partnerEligible === true ? '/partner/app' : '/partner'}
+                onClick={() =>
+                  trackBehaviorClient({
+                    entityType: 'platform',
+                    entityId: 'home_partner_program',
+                    entityName: 'Partner program (partner band)',
+                    pageType: 'platform_home',
+                  })
+                }
+              >
+                <Button variant="gradient" size="md" style={{ color: 'white' }}>
+                  {partnerEligible === true ? 'Open your partner portal' : 'Explore the partner program'}
+                </Button>
+              </a>
+              <a href="/partner/pricing">
+                <Button variant="outline" size="md">
+                  Wholesale pricing
+                </Button>
+              </a>
+            </div>
+          </div>
+        </div>
       </main>
 
       <PublicFooter />

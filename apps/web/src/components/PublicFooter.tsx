@@ -70,6 +70,7 @@ export default function PublicFooter() {
             <ul>
               <li><Link href="/faq">FAQ</Link></li>
               <li><Link href="/support">Contact</Link></li>
+              <li><a href="/partner">Partner program</a></li>
               <li><Link href="/legal">Legal</Link></li>
               <li><Link href="/privacy">Privacy Policy</Link></li>
               <li><Link href="/terms">Terms of Service</Link></li>

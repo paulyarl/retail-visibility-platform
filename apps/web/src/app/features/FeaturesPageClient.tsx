@@ -301,6 +301,40 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
         </div>
       </section>
 
+      {/* Partner program — the wholesale lane for agencies & consultants;
+          the prices above are the direct retail lane. */}
+      <section className="py-16 bg-white border-t border-neutral-200">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="border-2 border-neutral-900 bg-white p-8 md:p-10 vs-feature-hard-shadow">
+            <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500 mb-2">Partner program</p>
+            <h2 className="text-2xl md:text-3xl font-bold text-neutral-900 mb-4">
+              Managing stores for clients, not just your own?
+            </h2>
+            <p className="text-lg text-neutral-600 leading-relaxed mb-6">
+              Prices above are retail, direct. Agencies and consultants buy wholesale — roughly sixty
+              percent of list — and run every account from one portal, with signed consent on each
+              client link and a monthly ledger instead of per-store invoices. Certification is free.
+            </p>
+            <div className="flex items-center gap-4 flex-wrap">
+              <a
+                href="/partner"
+                onClick={() => trackPublicEvent('cta_click', { page: '/features', label: 'partner_program', destination: '/partner' })}
+                className="inline-flex items-center border-2 border-neutral-900 px-4 py-2 text-sm font-semibold text-neutral-900 hover:bg-neutral-900 hover:text-white transition-colors"
+              >
+                Explore the partner program
+              </a>
+              <a
+                href="/partner/pricing"
+                onClick={() => trackPublicEvent('cta_click', { page: '/features', label: 'partner_wholesale_pricing', destination: '/partner/pricing' })}
+                className="text-sm font-semibold text-teal-700 underline-offset-4 hover:underline"
+              >
+                See wholesale pricing
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Capability reference — measurement & operations live here, subordinate to the chapters above */}
       <section id="capabilities" className="py-20 bg-white scroll-mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
