@@ -127,6 +127,28 @@ describe('resolveDuplicates suppression coupling', () => {
     expect(keys).toEqual(['address_city', 'phone']);
   });
 
+  it('adds a name_city verdict when members share a normalized name + city', async () => {
+    mockQueryRaw.mockResolvedValueOnce([
+      { ...KEEP, business_name: 'Global Grace Grocery', name_variants: null },
+      {
+        ...LOSER,
+        phone: null,
+        address: 'unverified (Southport search)',
+        business_name: 'Global Grace Grocery',
+        name_variants: ['Grace Foods'],
+      },
+    ]);
+
+    await DirectorySeedCleanupService.resolveDuplicates({
+      keepSeedId: 'seed-keep',
+      suppressSeedIds: ['seed-lose'],
+      matchKey: 'name_city',
+    });
+
+    const keys = mockRecordVerdict.mock.calls.map((c) => c[0].matchKey).sort();
+    expect(keys).toEqual(['name_city', 'phone']);
+  });
+
   it('re-homes the loser campaign links onto the keeper inside the transaction', async () => {
     mockQueryRaw.mockResolvedValueOnce([KEEP, LOSER]);
 

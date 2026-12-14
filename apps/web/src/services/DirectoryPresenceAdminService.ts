@@ -878,7 +878,7 @@ export interface ScalingReadiness {
 
 export interface PotentialDuplicateSeed {
   seedIds: string[];
-  matchKey: 'phone' | 'address_city';
+  matchKey: 'phone' | 'address_city' | 'name_city';
   names: string[];
 }
 
@@ -2841,7 +2841,7 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
    *  into the chain prospecting feed. Returns { verdict, chainGroup }. */
   async recordDedupVerdict(input: {
     seedIds: string[];
-    matchKey: 'phone' | 'address_city';
+    matchKey: 'phone' | 'address_city' | 'name_city';
     verdict: 'same_entity' | 'distinct' | 'distinct_chain';
     mergeInto?: string;
     rationale?: string;
@@ -3588,7 +3588,7 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
   async resolveDuplicateGroup(input: {
     keepSeedId: string;
     suppressSeedIds: string[];
-    matchKey: 'phone' | 'address_city';
+    matchKey: 'phone' | 'address_city' | 'name_city';
     rationale?: string;
   }): Promise<ResolveDuplicateGroupResult> {
     const result = await this.makeDefaultRequest<any>(
@@ -3959,7 +3959,7 @@ export interface CleanupSeedRef {
 }
 
 export interface CleanupDuplicateGroup {
-  matchKey: 'phone' | 'address_city';
+  matchKey: 'phone' | 'address_city' | 'name_city';
   seedIds: string[];
   seeds: CleanupSeedRef[];
   verdict: {

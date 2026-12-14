@@ -28,6 +28,8 @@ import {
 export const dynamic = 'force-dynamic';
 
 const MISSING_LABELS: Record<string, string> = {
+  address: 'address',
+  address_junk: 'bad address',
   'provenance:name': 'name prov',
   'provenance:address': 'address prov',
   'provenance:phone': 'phone prov',
@@ -234,7 +236,11 @@ function DuplicateGroupCard({
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <GitMerge className="h-4 w-4 text-amber-600" />
         <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
-          {group.matchKey === 'phone' ? 'same phone' : 'same address'}
+          {group.matchKey === 'phone'
+            ? 'same phone'
+            : group.matchKey === 'name_city'
+              ? 'same name + city'
+              : 'same address'}
         </span>
         {group.chain && (
           <span className={`rounded px-2 py-0.5 text-xs font-semibold ${
@@ -255,6 +261,11 @@ function DuplicateGroupCard({
         )}
         {group.matchKey === 'phone' && !group.chain && (
           <span className="text-xs text-gray-500">phone matches can be chains — verify before merging</span>
+        )}
+        {group.matchKey === 'name_city' && !group.chain && (
+          <span className="text-xs text-gray-500">
+            same-name pairs can be chains or relocated stores — verify before merging
+          </span>
         )}
         {group.verdict && (
           <span className="rounded bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800 dark:bg-green-900/40 dark:text-green-300">

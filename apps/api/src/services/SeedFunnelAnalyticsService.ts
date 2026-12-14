@@ -152,7 +152,7 @@ export interface CategoryRollup {
 /** v1.2 W5 — potential duplicate seed pair (spec §3.1 detection-only). */
 export interface PotentialDuplicateSeed {
   seedIds: string[];
-  matchKey: 'phone' | 'address_city';
+  matchKey: 'phone' | 'address_city' | 'name_city';
   names: string[];
 }
 
@@ -889,7 +889,10 @@ export class SeedFunnelAnalyticsService {
 
     // v1.2 W5 — duplicate-seed detection (spec §3.1, detection-only).
     // Pairs seeds in the filtered set that share a normalized phone (digits,
-    // last 10) OR normalized address+city (lowercase, punctuation-stripped).
+    // last 10), normalized address+city (lowercase, punctuation-stripped),
+    // OR normalized name+city — business_name plus every name_variants
+    // spelling, so a thin twin whose address is a scan placeholder and
+    // whose phone is missing still groups with its richer sibling.
     // Auto-merge is deferred to operator work; detection prevents silent
     // double-counting in funnel denominators.
     const dupParams = [...params];
@@ -897,7 +900,7 @@ export class SeedFunnelAnalyticsService {
       || '';
     const duplicateRows = await prisma.$queryRawUnsafe<Array<{
       seed_ids: string[];
-      match_key: 'phone' | 'address_city';
+      match_key: 'phone' | 'address_city' | 'name_city';
       names: string[];
     }>>(
       `WITH filtered_seeds AS (
@@ -931,10 +934,40 @@ export class SeedFunnelAnalyticsService {
         WHERE fs.address IS NOT NULL AND fs.city IS NOT NULL
         GROUP BY LOWER(REGEXP_REPLACE(fs.address || ' ' || fs.city, '[^a-zA-Z0-9 ]', '', 'g'))
         HAVING COUNT(DISTINCT fs.id) > 1
+      ),
+      name_keys AS (
+        SELECT fs.id,
+               LOWER(BTRIM(REGEXP_REPLACE(
+                 REGEXP_REPLACE(nv.name || ' ' || fs.city, '[^a-zA-Z0-9 ]', '', 'g'),
+                 '\\s+', ' ', 'g'
+               ))) AS nk
+        FROM filtered_seeds fs
+        CROSS JOIN LATERAL UNNEST(
+          ARRAY_PREPEND(fs.business_name, COALESCE(fs.name_variants, '{}'::text[]))
+        ) AS nv(name)
+        WHERE COALESCE(BTRIM(fs.city), '') <> ''
+          AND nv.name IS NOT NULL
+          AND LENGTH(REGEXP_REPLACE(nv.name, '[^a-zA-Z0-9]', '', 'g')) >= 3
+      ),
+      name_dups AS (
+        SELECT
+          ARRAY_AGG(g.id ORDER BY g.id) AS seed_ids,
+          'name_city'::text AS match_key,
+          ARRAY_AGG(g.display_name ORDER BY g.id) AS names
+        FROM (
+          SELECT DISTINCT nk.nk, fs.id,
+                 COALESCE(fs.business_name, array_to_string(fs.name_variants, ' / ')) AS display_name
+          FROM name_keys nk
+          JOIN filtered_seeds fs ON fs.id = nk.id
+        ) g
+        GROUP BY g.nk
+        HAVING COUNT(*) > 1
       )
       SELECT * FROM phone_dups
       UNION ALL
-      SELECT * FROM address_dups`,
+      SELECT * FROM address_dups
+      UNION ALL
+      SELECT * FROM name_dups`,
       ...dupParams,
     );
 
@@ -942,11 +975,20 @@ export class SeedFunnelAnalyticsService {
     // resolved (mkt_prospect_dedup_verdicts, group-keyed on the sorted
     // seed_ids set + match_key). duplicateSeedCount reports unannotated
     // groups only; verdicts are the identity ledger.
+    // The same member set can surface under several name keys (canonical
+    // name + a shared variant) — collapse to one row per (match_key, set).
+    const dedupedRows = duplicateRows.filter((g, i, all) =>
+      all.findIndex(
+        (o) => o.match_key === g.match_key
+          && [...o.seed_ids].sort().join(',') === [...g.seed_ids].sort().join(','),
+      ) === i,
+    );
+
     const annotated = await prisma.$queryRaw<any[]>`
       SELECT seed_ids, match_key FROM mkt_prospect_dedup_verdicts
     `;
     const annotatedKeys = new Set(annotated.map((v) => `${v.match_key}:${(v.seed_ids as string[]).join(',')}`));
-    const openDuplicateRows = duplicateRows.filter(
+    const openDuplicateRows = dedupedRows.filter(
       (g) => !annotatedKeys.has(`${g.match_key}:${[...g.seed_ids].sort().join(',')}`),
     );
 

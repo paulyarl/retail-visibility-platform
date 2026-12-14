@@ -228,7 +228,7 @@ One table, all signals from the playbook, business-day semantics explicit. This 
 CREATE TABLE mkt_prospect_dedup_verdicts (
   id           VARCHAR(255) PRIMARY KEY,
   seed_ids     VARCHAR(60)[] NOT NULL,          -- sorted canonical set (the group as surfaced)
-  match_key    VARCHAR(20)  NOT NULL,          -- 'phone' | 'address_city'
+  match_key    VARCHAR(20)  NOT NULL,          -- 'phone' | 'address_city' | 'name_city'
   verdict      VARCHAR(20)  NOT NULL,          -- 'same_entity' | 'distinct'
   merge_into   VARCHAR(60)  REFERENCES directory_presence_seeds(id),  -- surviving seed when same_entity
   rationale    TEXT,

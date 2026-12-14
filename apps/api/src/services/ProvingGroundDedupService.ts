@@ -23,7 +23,7 @@ import type { RequestCtx } from '../context';
 import { ValidationError } from '../middleware/errorHandler';
 import { generateDedupVerdictId } from '../lib/id-generator';
 
-export type DedupMatchKey = 'phone' | 'address_city';
+export type DedupMatchKey = 'phone' | 'address_city' | 'name_city';
 export type DedupVerdict = 'same_entity' | 'distinct' | 'distinct_chain';
 
 export interface RecordVerdictInput {

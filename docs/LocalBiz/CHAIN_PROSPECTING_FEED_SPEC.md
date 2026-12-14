@@ -198,7 +198,7 @@ members, compute chain signals (§2.1) and attach:
 
 ```ts
 interface CleanupDuplicateGroup {
-  matchKey: 'phone' | 'address_city';
+  matchKey: 'phone' | 'address_city' | 'name_city';
   seedIds: string[];
   seeds: CleanupSeedRef[];
   verdict: {...} | null;

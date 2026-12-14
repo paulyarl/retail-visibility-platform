@@ -435,7 +435,7 @@ router.get('/surface-engagement', requirePlatformStaff, async (req: Request, res
  *  chain group's full membership dismisses it. */
 const dedupVerdictSchema = z.object({
   seedIds: z.array(z.string().min(1)).min(2),
-  matchKey: z.enum(['phone', 'address_city']),
+  matchKey: z.enum(['phone', 'address_city', 'name_city']),
   verdict: z.enum(['same_entity', 'distinct', 'distinct_chain']),
   mergeInto: z.string().min(1).optional(),
   rationale: z.string().max(2000).optional(),
@@ -617,7 +617,7 @@ router.get('/presence-seeds/cleanup-report', requirePlatformStaff, async (req: R
 const resolveDuplicatesSchema = z.object({
   keepSeedId: z.string().min(1),
   suppressSeedIds: z.array(z.string().min(1)).min(1),
-  matchKey: z.enum(['phone', 'address_city']),
+  matchKey: z.enum(['phone', 'address_city', 'name_city']),
   rationale: z.string().max(2000).optional(),
 });
 

@@ -9,8 +9,11 @@
  *   - getCleanupReport(seedBatch?)
  *       Duplicate groups use the SAME normalizers as the funnel's
  *       detection (SeedFunnelAnalyticsService spec §3.1: phone digits /
- *       address+city punctuation-stripped) so verdicts recorded here clear
- *       the funnel's duplicateSeedCount gate. A batch-scoped report still
+ *       address+city punctuation-stripped / name+city over business_name +
+ *       name_variants) so verdicts recorded here clear the funnel's
+ *       duplicateSeedCount gate. name_city exists because a thin twin with
+ *       a placeholder address and no phone shares neither of the other
+ *       keys with its richer sibling. A batch-scoped report still
  *       compares against ALL live seeds — a batch can duplicate an older
  *       seed from a previous batch, not just siblings. Verdicts are
  *       returned with each group rather than filtering them out, so the
@@ -47,8 +50,9 @@ import { audit } from '../audit';
 import { generateDirectoryFieldProvenanceId } from '../lib/id-generator';
 import DirectoryPresenceSeedService from './DirectoryPresenceSeedService';
 import DirectorySeedCampaignLinkService from './DirectorySeedCampaignLinkService';
-import ProvingGroundDedupService from './ProvingGroundDedupService';
+import ProvingGroundDedupService, { type DedupMatchKey } from './ProvingGroundDedupService';
 import DirectoryChainService, { computeChainSignals } from './DirectoryChainService';
+import { isJunkAddress } from './directory/seedPublishability';
 import {
   ATTRIBUTE_AUDIT_PLATFORMS,
   extractAttributesFromAudits,
@@ -101,7 +105,7 @@ export interface CleanupSeedRef {
 }
 
 export interface CleanupDuplicateGroup {
-  matchKey: 'phone' | 'address_city';
+  matchKey: DedupMatchKey;
   seedIds: string[];
   seeds: CleanupSeedRef[];
   verdict: {
@@ -111,7 +115,9 @@ export interface CleanupDuplicateGroup {
     resolvedAt: string | null;
     rationale: string | null;
   } | null;
-  /** Chain candidacy — phone groups only (Migration 359, spec §4.1). */
+  /** Chain candidacy — phone + name_city groups (Migration 359, spec §4.1;
+   *  address_city groups are merge territory: same address = same
+   *  storefront, not a chain). */
   chain: {
     confidence: 'chain_confirmed' | 'chain_probable';
     signals: string[];
@@ -156,6 +162,39 @@ export interface CleanupReport {
     thinSeeds: CleanupThinSeed[];
     summary: Record<string, number>;
   };
+}
+
+/**
+ * Normalized "name in city" dup key — same punctuation-strip convention as
+ * the phone/address_city keys. Requires a usable name (≥3 alphanumeric
+ * chars) and a city; both pieces collapse to lowercase single-spaced text.
+ * Keep in lockstep with the name_dups CTE in SeedFunnelAnalyticsService.
+ */
+function normalizeNameCityKey(
+  name: string | null | undefined,
+  city: string | null | undefined,
+): string | null {
+  if (!name || !city) return null;
+  const n = name.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+  const c = city.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+  if (n.replace(/ /g, '').length < 3 || !c) return null;
+  return `${n} ${c}`;
+}
+
+/** Every name+city key a seed can claim: its business_name plus each
+ *  name_variants entry (post-merge the keeper absorbs loser names, so a
+ *  re-seeded variant still groups with the survivor). */
+function nameCityKeysFor(seed: {
+  business_name?: string | null;
+  name_variants?: string[] | null;
+  city?: string | null;
+}): string[] {
+  const keys = new Set<string>();
+  for (const n of [seed.business_name, ...(Array.isArray(seed.name_variants) ? seed.name_variants : [])]) {
+    const key = normalizeNameCityKey(n, seed.city ?? null);
+    if (key) keys.add(key);
+  }
+  return [...keys];
 }
 
 const CANONICAL_PROVENANCE_KEYS = [
@@ -204,7 +243,7 @@ class DirectorySeedCleanupService {
       SELECT dps.id, dps.tenant_id, dps.listing_id, dps.status, dps.seed_batch,
              dps.category, dps.city AS seed_city, dps.state AS seed_state,
              dps.identity_confidence, dps.seo_enrichment,
-             dps.owner_email, dps.owner_phone,
+             dps.owner_email, dps.owner_phone, dps.name_variants,
              dl.business_name, dl.address, dl.zip_code, dl.city, dl.state, dl.phone,
              dl.website, dl.slug, dl.is_published, dl.description,
              dl.keywords, dl.same_as, dl.secondary_categories,
@@ -273,6 +312,7 @@ class DirectorySeedCleanupService {
     // preflight gate. ────────────────────────────────────────────────
     const phoneGroups = new Map<string, any[]>();
     const addressGroups = new Map<string, any[]>();
+    const nameCityGroups = new Map<string, Map<string, any>>();
     for (const s of seeds) {
       // Suppressed is never a dup candidate — it's in the read set only so
       // verdicted groups keep their member history for display.
@@ -293,12 +333,17 @@ class DirectorySeedCleanupService {
         list.push(s);
         addressGroups.set(key, list);
       }
+      for (const key of nameCityKeysFor({ business_name: s.business_name, name_variants: s.name_variants, city })) {
+        const members = nameCityGroups.get(key) ?? new Map<string, any>();
+        members.set(s.id, s);
+        nameCityGroups.set(key, members);
+      }
     }
 
     const inScope = (members: any[]) =>
       !seedBatch || members.some((m) => m.seed_batch === seedBatch);
 
-    const groupCandidates: Array<{ matchKey: 'phone' | 'address_city'; members: any[] }> = [];
+    const groupCandidates: Array<{ matchKey: DedupMatchKey; members: any[] }> = [];
     for (const members of phoneGroups.values()) {
       if (members.length > 1 && inScope(members)) {
         groupCandidates.push({ matchKey: 'phone', members });
@@ -309,26 +354,37 @@ class DirectorySeedCleanupService {
         groupCandidates.push({ matchKey: 'address_city', members });
       }
     }
+    // name_city — the same member set can surface under several name keys
+    // (keeper name + a shared variant), so dedupe on the sorted seed set.
+    const seenNameCitySets = new Set<string>();
+    for (const memberMap of nameCityGroups.values()) {
+      const members = [...memberMap.values()];
+      if (members.length < 2 || !inScope(members)) continue;
+      const setKey = members.map((m) => m.id as string).sort().join(',');
+      if (seenNameCitySets.has(setKey)) continue;
+      seenNameCitySets.add(setKey);
+      groupCandidates.push({ matchKey: 'name_city', members });
+    }
 
     // (Verdict ledger fetched above the seed query — see verdictByKey.)
 
-    // Chain candidacy — phone groups only (address_city groups are merge
-    // territory: same address = same storefront, not a chain). Memberships
-    // are fetched once so the card can show "already linked".
-    const phoneGroupSeedIds = [
+    // Chain candidacy — phone + name_city groups (address_city groups are
+    // merge territory: same address = same storefront, not a chain).
+    // Memberships are fetched once so the card can show "already linked".
+    const chainCandidateSeedIds = [
       ...new Set(
         groupCandidates
-          .filter((c) => c.matchKey === 'phone')
+          .filter((c) => c.matchKey !== 'address_city')
           .flatMap((c) => c.members.map((m) => m.id as string)),
       ),
     ];
-    const chainMemberships = await DirectoryChainService.membershipsForSeeds(phoneGroupSeedIds);
+    const chainMemberships = await DirectoryChainService.membershipsForSeeds(chainCandidateSeedIds);
 
     const duplicateGroups: CleanupDuplicateGroup[] = groupCandidates
       .map(({ matchKey, members }) => {
         const seedIds = members.map((m) => m.id).sort();
         const verdict = verdictByKey.get(`${matchKey}:${seedIds.join(',')}`);
-        const signals = matchKey === 'phone'
+        const signals = matchKey !== 'address_city'
           ? computeChainSignals(members.map((m) => ({
               id: m.id,
               business_name: m.business_name,
@@ -387,7 +443,7 @@ class DirectorySeedCleanupService {
       const members = seedIds.map((id) => seedById.get(id)).filter(Boolean);
       if (members.length < 2 || !inScope(members)) continue;
       duplicateGroups.push({
-        matchKey: v.match_key as 'phone' | 'address_city',
+        matchKey: v.match_key as DedupMatchKey,
         seedIds,
         seeds: members.slice().sort((a, b) => String(a.id).localeCompare(String(b.id))).map(toRef),
         chain: null,
@@ -434,6 +490,13 @@ class DirectorySeedCleanupService {
       const missing: string[] = [];
 
       // Canonical provenance — required when the field carries a value.
+      // Address is the listing's anchor — a live seed with no address (or
+      // a scan placeholder like "unverified (Southport search)") violates
+      // the same publish-gate rule isJunkAddress enforces, so flag it here
+      // rather than letting it hide behind real completeness chips.
+      if (!s.address) { missing.push('address'); bump('address'); }
+      else if (isJunkAddress(s.address)) { missing.push('address_junk'); bump('address_junk'); }
+
       if (!prov.has('name')) { missing.push('provenance:name'); bump('provenance:name'); }
       if (!prov.has('address') && s.address) { missing.push('provenance:address'); bump('provenance:address'); }
       if (!prov.has('phone') && s.phone) { missing.push('provenance:phone'); bump('provenance:phone'); }
@@ -523,7 +586,7 @@ class DirectorySeedCleanupService {
   async resolveDuplicates(input: {
     keepSeedId: string;
     suppressSeedIds: string[];
-    matchKey: 'phone' | 'address_city';
+    matchKey: DedupMatchKey;
     rationale?: string;
   }, ctx?: SeedAuditCtx): Promise<{
     suppressed: string[];
@@ -540,8 +603,8 @@ class DirectorySeedCleanupService {
     }
 
     const rows = await prisma.$queryRaw<any[]>`
-      SELECT dps.id, dps.status, dl.phone, dl.address,
-             COALESCE(dl.city, dps.city) AS city
+      SELECT dps.id, dps.status, dps.name_variants, dl.phone, dl.address,
+             dl.business_name, COALESCE(dl.city, dps.city) AS city
       FROM directory_presence_seeds dps
       JOIN directory_listings_list dl ON dl.id = dps.listing_id
       WHERE dps.id = ANY(${[keepSeedId, ...suppressSeedIds]}::varchar[])
@@ -665,7 +728,7 @@ class DirectorySeedCleanupService {
     // same pair can surface under 'phone' AND 'address_city' (verdicts are
     // keyed per match_key), and resolving one must clear its twin row too.
     const groupMembers = [keepSeedId, ...suppressSeedIds];
-    const satisfiedKeys = new Set<'phone' | 'address_city'>([matchKey]);
+    const satisfiedKeys = new Set<DedupMatchKey>([matchKey]);
     {
       const members = groupMembers.map((id) => byId.get(id));
       const phones = new Set(
@@ -682,6 +745,17 @@ class DirectorySeedCleanupService {
       );
       addrKeys.delete(null);
       if (addrKeys.size === 1) satisfiedKeys.add('address_city');
+      // name_city — satisfied when every member shares at least one
+      // normalized name+city spelling (business_name or an absorbed
+      // variant). Intersection keeps this honest: a same-name pair plus a
+      // same-address third member only satisfies the keys it truly shares.
+      const perMemberKeys = members.map(
+        (m) => new Set(nameCityKeysFor({ business_name: m?.business_name, name_variants: m?.name_variants, city: m?.city })),
+      );
+      const sharedNameKeys = perMemberKeys.reduce(
+        (acc, ks) => new Set([...acc].filter((k) => ks.has(k))),
+      );
+      if (sharedNameKeys.size > 0) satisfiedKeys.add('name_city');
     }
 
     let verdictRecorded = false;

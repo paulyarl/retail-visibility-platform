@@ -101,9 +101,11 @@ export function computeChainSignals(members: ChainMemberSignals[]): ChainSignalR
     return null;
   }
 
-  // same_phone — the group exists because of it, but verify anyway.
+  // same_phone — every member must actually carry the shared number. A
+  // name_city group can include a stub member with no phone at all; "one
+  // surviving digit string" is not the same signal.
   const phones = new Set(members.map((m) => digits(m.phone)).filter((p) => p.length >= 7));
-  const samePhone = phones.size === 1;
+  const samePhone = phones.size === 1 && members.every((m) => digits(m.phone).length >= 7);
 
   // name_token_overlap — brand tokens that survive the stopword strip and
   // the members' own city names ("Plainfield" isn't a brand).
