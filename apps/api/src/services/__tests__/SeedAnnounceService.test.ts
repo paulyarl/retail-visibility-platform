@@ -302,6 +302,72 @@ describe('SeedAnnounceService', () => {
     });
   });
 
+  describe('getAnnounceEmailDraft', () => {
+    // Mirrors the Hana Market case: the email lives only on the linked
+    // campaign record (Business Contact card) — seed, listing, and queue
+    // snapshot all carry none.
+    const draftRow = {
+      id: 'seed-001',
+      tenant_id: 'tenant-001',
+      status: 'published',
+      category: 'grocery',
+      city: 'Indianapolis',
+      state: 'IN',
+      owner_phone: null,
+      owner_email: null,
+      business_name: 'Hana Market',
+      slug: 'hana-market-2',
+      listing_phone: '(317) 381-0244',
+      listing_email: null,
+      listing_website: 'https://halalsupermarketindy.com/',
+      announce_delivered_at: null,
+      business_snapshot: null,
+      campaign_email: 'info@halalindy.com',
+      campaign_phone: '(317) 381-0244',
+      campaign_website: 'https://halalsupermarketindy.com/',
+    };
+
+    // The draft query is the only one that selects business_snapshot.
+    function draftMock(row: any) {
+      return (sql: any) =>
+        Promise.resolve(sqlText(sql).includes('business_snapshot') ? [row] : []);
+    }
+
+    it('falls back to the linked campaign email when seed/listing/snapshot carry none', async () => {
+      mockQueryRaw.mockImplementation(draftMock(draftRow));
+
+      const draft = await announceService.getAnnounceEmailDraft('seed-001');
+
+      expect(draft?.to).toBe('info@halalindy.com');
+      expect(draft?.contacts.email).toBe('info@halalindy.com');
+      expect(draft?.contacts.phone).toBe('(317) 381-0244');
+      expect(draft?.contacts.website).toBe('https://halalsupermarketindy.com/');
+    });
+
+    it('still prefers owner_email over the linked campaign email', async () => {
+      mockQueryRaw.mockImplementation(
+        draftMock({ ...draftRow, owner_email: 'owner@hana.com' }),
+      );
+
+      const draft = await announceService.getAnnounceEmailDraft('seed-001');
+
+      expect(draft?.to).toBe('owner@hana.com');
+    });
+
+    it('prefers the queue snapshot email over the campaign email', async () => {
+      mockQueryRaw.mockImplementation(
+        draftMock({
+          ...draftRow,
+          business_snapshot: { verified_nap: { email: 'nap@hana.com' } },
+        }),
+      );
+
+      const draft = await announceService.getAnnounceEmailDraft('seed-001');
+
+      expect(draft?.to).toBe('nap@hana.com');
+    });
+  });
+
   describe('markDeliveredForCampaign', () => {
     it('resolves the primary seed and marks it delivered', async () => {
       mockQueryRaw.mockImplementation((sql: any) => {

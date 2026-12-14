@@ -558,8 +558,9 @@ export class SeedAnnounceService extends BaseService {
 
   /**
    * Build an operator-editable email draft for a queued seed, pulling
-   * reachable contact channels from the seed, listing, and linked prospect
-   * queue snapshot, and minting a claim token if none is active yet.
+   * reachable contact channels from the seed, listing, linked prospect
+   * queue snapshot, and linked campaign record, and minting a claim token
+   * if none is active yet.
    */
   async getAnnounceEmailDraft(
     seedId: string,
@@ -581,7 +582,10 @@ export class SeedAnnounceService extends BaseService {
         dl.email AS listing_email,
         dl.website AS listing_website,
         deliv.occurred_at AS announce_delivered_at,
-        pq.business_snapshot
+        pq.business_snapshot,
+        camp.campaign_email,
+        camp.campaign_phone,
+        camp.campaign_website
       FROM directory_presence_seeds dps
       JOIN directory_listings_list dl ON dl.id = dps.listing_id
       LEFT JOIN LATERAL (
@@ -598,6 +602,18 @@ export class SeedAnnounceService extends BaseService {
         ORDER BY updated_at DESC
         LIMIT 1
       ) pq ON true
+      LEFT JOIN LATERAL (
+        SELECT mc.email AS campaign_email,
+               mc.phone AS campaign_phone,
+               mc.website_url AS campaign_website
+        FROM directory_seed_campaign_links dscl
+        JOIN mkt_campaigns_list mc ON mc.id = dscl.campaign_id
+        WHERE dscl.seed_id = dps.id
+        ORDER BY
+          CASE dscl.link_role WHEN 'primary' THEN 0 WHEN 'sibling' THEN 1 ELSE 2 END,
+          dscl.created_at
+        LIMIT 1
+      ) camp ON true
       WHERE dps.id = ${seedId}
       LIMIT 1
     `;
@@ -643,7 +659,13 @@ export class SeedAnnounceService extends BaseService {
     const snapPhone = snapshot?.verified_nap?.phone || snapshot?.phone || null;
     const snapWebsite = snapshot?.verified_nap?.website || snapshot?.website || null;
 
-    const to = row.owner_email || row.listing_email || snapEmail || '';
+    // The campaign record (mkt_campaigns_list.email) is the canonical contact
+    // surface — the Business Contact card + Verify record write it — but none
+    // of the seed-side fan-outs are guaranteed to carry it here: the
+    // verification back-fill only reaches the listing when the seed has a
+    // tenant, and the queue stamp carries no NAP. The linked campaign is the
+    // final recipient fallback (SeedOutreachTriggerService precedes this).
+    const to = row.owner_email || row.listing_email || snapEmail || row.campaign_email || '';
     const location = row.city && row.state ? ` in ${row.city}, ${row.state}` : '';
     const subject = `Your ${businessName} listing is live on ${platformName}`;
     const lines = [
@@ -675,9 +697,9 @@ export class SeedAnnounceService extends BaseService {
       claimUrl,
       placeUrl,
       contacts: {
-        phone: row.owner_phone || row.listing_phone || snapPhone || null,
+        phone: row.owner_phone || row.listing_phone || snapPhone || row.campaign_phone || null,
         email: to || null,
-        website: row.listing_website || snapWebsite || null,
+        website: row.listing_website || snapWebsite || row.campaign_website || null,
         business_snapshot: snapshot,
       },
     };
