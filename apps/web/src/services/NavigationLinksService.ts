@@ -192,6 +192,10 @@ export interface NavLink {
     hasChildren: boolean;
     childrenKeys: string[];
     dynamicTemplate?: DynamicTemplate;
+    /** Gate: only visible to platform admins or members of an agency org (checked via /api/partner/me). */
+    requiredPartnerOrg?: boolean;
+    /** Gate: only visible when the scoped tenant is managed by an agency (managed-badge check). */
+    requiredManagedByAgency?: boolean;
   };
   children?: NavLink[];
 }

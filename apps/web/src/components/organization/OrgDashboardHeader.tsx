@@ -9,6 +9,10 @@ interface OrgDashboardHeaderProps {
   orgName: string;
   organizationId: string;
   tier?: string;
+  /** True when this org is an agency partner (metadata.type === 'agency'). */
+  isAgency?: boolean;
+  /** Agency rung (certified | growth | strategic) from org metadata. */
+  agencyTier?: string | null;
   onRefresh?: () => void;
   refreshing?: boolean;
 }
@@ -17,6 +21,8 @@ export default function OrgDashboardHeader({
   orgName,
   organizationId,
   tier,
+  isAgency,
+  agencyTier,
   onRefresh,
   refreshing,
 }: OrgDashboardHeaderProps) {
@@ -42,6 +48,11 @@ export default function OrgDashboardHeader({
                 {tier && (
                   <Badge variant="default" className="text-xs">
                     {tier.replace(/_/g, " ")}
+                  </Badge>
+                )}
+                {isAgency && (
+                  <Badge variant="info" className="text-xs">
+                    agency{agencyTier ? ` · ${agencyTier}` : ""}
                   </Badge>
                 )}
                 <span className="text-xs text-gray-400 font-mono">{organizationId}</span>

@@ -12,6 +12,7 @@ import { DynamicNavTemplates } from '@/services/DynamicNavTemplates';
 import { getIconComponent } from './NavItemRow';
 import { type NavLink, type DynamicTemplate } from '@/services/NavigationLinksService';
 import { type ProcessedNavLink } from '@/hooks/useNavLinks';
+import { usePartnerEligibility } from '@/hooks/usePartnerEligibility';
 import { ScopeSwitcher } from '@/components/navigation/ScopeSwitcher';
 import { SidebarAuthButton } from '@/components/navigation/SidebarAuthButton';
 import { clientLogger } from '@/lib/client-logger';
@@ -36,6 +37,8 @@ type NavItem = RBACNavGates & {
     parentKey?: string;
     hasChildren: boolean;
     childrenKeys: string[];
+    requiredPartnerOrg?: boolean;
+    requiredManagedByAgency?: boolean;
   };
 };
 
@@ -711,7 +714,8 @@ function pageTitleFromPath(pathname: string): string {
 export function UniversalNavContent({ children, injectedItems = [] }: UniversalNavContentProps) {
   const pathname = usePathname();
   const { user } = useAuth();
-  const { filterNavItems } = useRBAC();
+  const { filterNavItems, isPlatformAdmin } = useRBAC();
+  const partnerEligible = usePartnerEligibility();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   // Role icon mapping (inside component for dynamic templates)
@@ -772,11 +776,23 @@ export function UniversalNavContent({ children, injectedItems = [] }: UniversalN
       
       const filteredItems = filterNavItems(processedItems);
       setRawItems(processedItems);
-      setItems(filteredItems);
+      setItems(filterByPartnerEligibility(filteredItems));
     };
 
     processItems();
-  }, [injectedItems, user]);
+  }, [injectedItems, user, partnerEligible, isPlatformAdmin]);
+
+  // Partner-gated links (metadata.requiredPartnerOrg on the DB row) — the
+  // gate is platform admin OR a member of an agency org. Hidden while the
+  // eligibility check is still resolving so the link never flashes.
+  const filterByPartnerEligibility = (navItems: NavItem[]): NavItem[] => {
+    if (isPlatformAdmin || partnerEligible === true) return navItems;
+    const dropGated = (items: NavItem[]): NavItem[] =>
+      items
+        .filter(item => !item.metadata?.requiredPartnerOrg)
+        .map(item => ({ ...item, children: item.children ? dropGated(item.children) : item.children }));
+    return dropGated(navItems);
+  };
 
   const [expanded, setExpanded] = useState<Set<string>>(() =>
     computeExpanded(items, pathname)

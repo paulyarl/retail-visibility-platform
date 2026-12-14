@@ -87,7 +87,13 @@ export interface AccessControlOptions {
   
   /** Allow platform admin to bypass all checks (default: true) */
   allowPlatformAdminOverride?: boolean;
-  
+
+  /** Require agency-org membership (user_organizations on a metadata.type='agency'
+   *  org). Async — verified against /api/partner/me, so only components that
+   *  resolve it (CachedProtectedCard) can enforce it; platform admins always
+   *  pass. */
+  requirePartnerOrg?: boolean;
+
   /** Custom validation function for complex scenarios */
   customCheck?: (user: UserData, context: AccessControlContext) => boolean;
 }

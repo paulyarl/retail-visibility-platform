@@ -6,6 +6,7 @@
 
 import { ReactNode } from 'react';
 import { useSettingsAccessControl } from './useSettingsAccessControl';
+import { usePartnerEligibility } from '@/hooks/usePartnerEligibility';
 import { AccessControlOptions } from './access-control';
 
 export interface CachedProtectedCardProps {
@@ -36,7 +37,8 @@ export function CachedProtectedCard({
   deniedContent,
   tenantId,
 }: CachedProtectedCardProps) {
-  const { hasPermission, loading } = useSettingsAccessControl();
+  const { hasPermission, loading, isPlatformAdmin } = useSettingsAccessControl();
+  const partnerEligible = usePartnerEligibility(!!accessOptions.requirePartnerOrg);
 
   // Don't render anything while loading
   if (loading) {
@@ -45,6 +47,13 @@ export function CachedProtectedCard({
 
   // Check if user has access based on roles
   const hasAccess = (() => {
+    // Agency-org membership gate: platform admins always pass; everyone else
+    // needs a live /api/partner/me resolution. null = still resolving → hide.
+    if (accessOptions.requirePartnerOrg) {
+      if (partnerEligible === null) return false;
+      return isPlatformAdmin || partnerEligible;
+    }
+
     // Handle complex access options that require additional API calls
     // For now, allow access to these to prevent breaking tenant settings
     if (accessOptions.requireOrganizationMember ||

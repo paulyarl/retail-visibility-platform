@@ -57,6 +57,8 @@ import manualBillingRoutes from './admin/manual-billing';
 import partnerBillingRoutes from './admin/partner-billing';
 import partnerConsentRoutes from './admin/partner-consent';
 import partnerReviewRoutes from './admin/partner-review';
+import partnerCertificationRoutes from './admin/partner-certification';
+import partnerProgramRoutes from './admin/partner-program';
 import platformRevenueRoutes from './platform-revenue';
 import platformFeeInvoiceRoutes from './platform-fee-invoices';
 import notificationLogsRoutes from './admin/notification-logs';
@@ -131,6 +133,8 @@ router.use('/manual-billing', authenticateToken, requireAdmin, manualBillingRout
 router.use('/partner-billing', authenticateToken, requireAdmin, partnerBillingRoutes);
 router.use('/partner-consent', authenticateToken, requireAdmin, partnerConsentRoutes);
 router.use('/partner-review', authenticateToken, requireAdmin, partnerReviewRoutes);
+router.use('/partner-certification', authenticateToken, requireAdmin, partnerCertificationRoutes);
+router.use('/partner-program', authenticateToken, requireAdmin, partnerProgramRoutes);
 router.use('/platform-revenue', authenticateToken, requireAdmin, platformRevenueRoutes);
 router.use('/platform-fee-invoices', authenticateToken, requireAdmin, platformFeeInvoiceRoutes);
 router.use('/notification-logs', authenticateToken, notificationLogsRoutes);

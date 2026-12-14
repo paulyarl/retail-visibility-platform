@@ -26,6 +26,7 @@ import { getPartnerAnalyticsService } from '../services/partner/PartnerAnalytics
 import { getPartnerWebhookService, PARTNER_WEBHOOK_EVENTS } from '../services/partner/PartnerWebhookService';
 import { getPartnerProgramService } from '../services/partner/PartnerProgramService';
 import { getPartnerApiKeyService } from '../services/partner/PartnerApiKeyService';
+import { getPartnerCertificationService } from '../services/partner/PartnerCertificationService';
 import { CLAIM_LEGAL_DOCUMENTS, legalAcceptanceSchema } from '../lib/legal-documents';
 import { audit } from '../audit';
 import { logger } from '../logger';
@@ -1143,6 +1144,75 @@ router.delete('/api-keys/:keyId', authenticateToken, async (req: Request, res: R
   } catch (error) {
     logger.error('[Partner] revoke api key failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
     res.status(500).json({ success: false, error: 'Failed to revoke API key' });
+  }
+});
+
+// --------------------
+// §9.4 certification — self-serve LMS enrollment + module progress.
+// Assessment/certification is the human step (admin route, not here).
+// --------------------
+
+/** GET /certification — the caller's enrollment + module progress (null-safe:
+ *  returns enrolled:false when no row yet). */
+router.get('/certification', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    const enrollment = await getPartnerCertificationService().getStatus(membership.org.id, userId);
+    res.json({ success: true, enrolled: !!enrollment, enrollment });
+  } catch (error) {
+    logger.error('[Partner] certification status failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to load certification' });
+  }
+});
+
+/** POST /certification/enroll — self-enroll (idempotent). */
+router.post('/certification/enroll', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    const result = await getPartnerCertificationService().enroll(membership.org.id, userId);
+    res.status(201).json({ success: true, enrollment: result.enrollment });
+  } catch (error) {
+    logger.error('[Partner] certification enroll failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to enroll' });
+  }
+});
+
+/** POST /certification/modules/:key/complete — mark a module done. */
+router.post('/certification/modules/:key/complete', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    const result = await getPartnerCertificationService().completeModule(membership.org.id, userId, req.params.key);
+    if (!result.ok) {
+      const status = result.error === 'not_enrolled' ? 404 : result.error === 'unknown_module' ? 400 : 409;
+      return res.status(status).json({ success: false, error: result.error });
+    }
+    res.json({ success: true, status: result.status });
+  } catch (error) {
+    logger.error('[Partner] module complete failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to record progress' });
+  }
+});
+
+/** GET /certification/roster — org-wide enrollment view. */
+router.get('/certification/roster', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.userId || (req as any).user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'authentication_required' });
+    const membership = await resolveAgencyMembership(userId);
+    if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
+    res.json({ success: true, enrollments: await getPartnerCertificationService().listEnrollments(membership.org.id) });
+  } catch (error) {
+    logger.error('[Partner] certification roster failed:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'Failed to load roster' });
   }
 });
 

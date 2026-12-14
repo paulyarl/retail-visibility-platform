@@ -31,6 +31,11 @@ import ResolveVerificationModal from '@/components/marketing-ops/ResolveVerifica
 import VerificationBadge from '@/components/marketing-ops/VerificationBadge';
 import LogContactModal from '@/components/marketing-ops/LogContactModal';
 import ProspectTouchLogModal from '@/components/marketing-ops/ProspectTouchLogModal';
+import SeedAnnounceEmailAction from '@/components/marketing-ops/SeedAnnounceEmailAction';
+import TenantCommsActions from '@/components/crm/TenantCommsActions';
+import directoryPresenceAdminService, {
+  type SeedCascadeSummary,
+} from '@/services/DirectoryPresenceAdminService';
 import BusinessHoursEditor from '@/components/business-hours/BusinessHoursEditor';
 import SelectorToolbar from '@/components/marketing-ops/SelectorToolbar';
 import {
@@ -188,6 +193,16 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
   // contact channels — phone, email, website, socials).
   const [touchOpen, setTouchOpen] = useState(false);
 
+  // The prospect's linked seed — gates the announce-queue Send email action
+  // (published/invited seeds only) and prefills the modal's delivered state
+  // so the button reads Send vs Follow-up correctly.
+  const [seedCascade, setSeedCascade] = useState<SeedCascadeSummary | null>(null);
+
+  // A claimed seed graduates the prospect from announce emails to tenant
+  // communications — the tenant's crm_activities ledger is the log from
+  // then on. Resolved lazily (seed → tenant_id) only when the claim happened.
+  const [claimedTenantId, setClaimedTenantId] = useState<string | null>(null);
+
   // Opening hours (migration 296) — the queue leg of the journey. Editable
   // while the row is open/enrichable; once it graduates, the campaign owns them.
   const [hoursOpen, setHoursOpen] = useState(false);
@@ -279,6 +294,35 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
     })();
     return () => { cancelled = true; };
   }, [timeline?.prospect?.campaign_id]);
+
+  // Seed cascade — announce state + contact prefill for the Send email
+  // action. Only fetched when the selected prospect actually has a seed.
+  useEffect(() => {
+    const seedId = timeline?.prospect?.seed_id;
+    setSeedCascade(null);
+    setClaimedTenantId(null);
+    if (!seedId) return;
+    let cancelled = false;
+    directoryPresenceAdminService
+      .getSeedCascade(seedId)
+      .then(async (s) => {
+        if (cancelled) return;
+        setSeedCascade(s);
+        // Claimed seed → resolve its tenant so the comms card can offer the
+        // tenant-side actions (free-form email + touch log) instead of the
+        // announce email, which no longer applies.
+        if (s?.seedStatus === 'claimed') {
+          try {
+            const detail = await directoryPresenceAdminService.getSeed(seedId);
+            if (!cancelled) setClaimedTenantId(detail?.seed?.tenant_id ?? null);
+          } catch {
+            if (!cancelled) setClaimedTenantId(null);
+          }
+        }
+      })
+      .catch(() => { if (!cancelled) setSeedCascade(null); });
+    return () => { cancelled = true; };
+  }, [timeline?.prospect?.seed_id]);
 
   const resolveBriefGate = async (idx: number, status: 'answered' | 'skipped') => {
     const campaignId = timeline?.prospect?.campaign_id;
@@ -618,6 +662,46 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
                     Log touch
                   </button>
                 ) : null}
+
+                {/* Send email — the announce-queue action for this prospect's
+                    seed, right on the comms card (the queue only lists seeds
+                    carrying the announce_scheduled marker). Published/invited
+                    seeds only, same gate as the cascade card. */}
+                {timeline.prospect.seed_id &&
+                  seedCascade &&
+                  (seedCascade.seedStatus === 'published' || seedCascade.seedStatus === 'invited') && (
+                  <SeedAnnounceEmailAction
+                    seedId={timeline.prospect.seed_id}
+                    businessName={selected?.business_name ?? seedCascade.businessName}
+                    target={{
+                      ownerEmail: seedCascade.ownerEmail,
+                      ownerPhone: seedCascade.ownerPhone,
+                      listingEmail: seedCascade.listingEmail,
+                      listingPhone: seedCascade.listingPhone,
+                      announceDeliveredAt: seedCascade.announceDeliveredAt,
+                    }}
+                    className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    onSent={async (to) => {
+                      setActionNotice(`Email sent to ${to}.`);
+                      await Promise.all([fetchTimeline(selectedId), fetchProspects()]);
+                    }}
+                  />
+                )}
+
+                {/* Tenant communications — once the seed is claimed, the
+                    prospect is a tenant: free-form email + touch log write to
+                    the tenant's crm_activities ledger. */}
+                {claimedTenantId && (
+                  <TenantCommsActions
+                    tenantId={claimedTenantId}
+                    tenantName={selected?.business_name ?? seedCascade?.businessName ?? undefined}
+                    buttonClassName="inline-flex items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    onActivity={async () => {
+                      setActionNotice('Tenant communication logged.');
+                      await fetchTimeline(selectedId);
+                    }}
+                  />
+                )}
 
                 {timeline.prospect.campaign_id && (
                   <Link

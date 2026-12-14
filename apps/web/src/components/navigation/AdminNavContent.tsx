@@ -208,6 +208,8 @@ const buildAdminNavItems = (): NavItem[] => [
     prefetch: false,
     children: [
       { label: 'All Tenants',       href: '/settings/admin/tenants' },
+      { label: 'Partners',          href: '/settings/admin/partners' },
+      { label: 'Agencies',          href: '/settings/admin/agencies' },
       { label: 'Organizations',     href: '/settings/admin/organizations' },
       { label: 'Feature Overrides', href: '/settings/admin/feature-overrides' },
       { label: 'Package Templates', href: '/settings/admin/package-templates' },

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent, Badge, Spinner, Button, Modal, ModalFooter, Textarea, Select } from '@/components/ui';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { crmAdminService } from '@/services/crm/CrmAdminService';
+import TenantCommsActions from '@/components/crm/TenantCommsActions';
 import { adminOperationsService, type AdminUser } from '@/services/AdminOperationsService';
 import CrmPageShell from '@/components/crm/CrmPageShell';
 import type { CrmTenantDetail, TicketPriority, TaskPriority, TaskStatus } from '@/types/crm';
@@ -125,7 +126,7 @@ export default function CrmTenantDetailPage() {
 
       {/* Tab content */}
       {activeTab === 'overview' && <OverviewTab tenant={tenant} />}
-      {activeTab === 'activity' && <ActivityTab tenantId={tenantId} />}
+      {activeTab === 'activity' && <ActivityTab tenant={tenant} />}
       {activeTab === 'tickets' && <TicketsTab tenantId={tenantId} />}
       {activeTab === 'tasks' && <TasksTab tenantId={tenantId} />}
       {activeTab === 'contacts' && <ContactsTab tenantId={tenantId} />}
@@ -164,7 +165,8 @@ function OverviewTab({ tenant }: { tenant: CrmTenantDetail }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+        <TenantCommsActions tenantId={tenant.id} tenantName={tenant.name} />
         <Button onClick={() => setShowAlert(true)}>Send Alert</Button>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -254,7 +256,8 @@ function MiniStat({ label, value }: { label: string; value: string | number }) {
   );
 }
 
-function ActivityTab({ tenantId }: { tenantId: string }) {
+function ActivityTab({ tenant }: { tenant: CrmTenantDetail }) {
+  const tenantId = tenant.id;
   const [activities, setActivities] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [noteContent, setNoteContent] = useState('');
@@ -299,6 +302,11 @@ function ActivityTab({ tenantId }: { tenantId: string }) {
 
   return (
     <div className="space-y-4">
+      {/* Communication actions — free-form email + structured touch log.
+          Both land on this feed as `touch` rows. */}
+      <div className="flex justify-end gap-2">
+        <TenantCommsActions tenantId={tenantId} tenantName={tenant.name} onActivity={load} />
+      </div>
       <form onSubmit={handleAddNote} className="flex gap-2">
         <input
           type="text"

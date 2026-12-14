@@ -22,6 +22,7 @@ import CrmProjectService from '../../../services/CrmProjectService';
 import { prisma } from '../../../prisma';
 import { audit } from '../../../audit';
 import { logger } from '../../../logger';
+import { unifiedConfig } from '../../../config/unifiedConfig';
 
 interface RequestItem {
   id: string;
@@ -479,6 +480,83 @@ router.post('/tenants/:tenantId/activities', async (req: Request, res: Response)
   } catch (error) {
     logger.error('[CRM Admin] Error creating activity:', req.ctx, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
     res.status(500).json({ error: 'internal_error', message: 'Failed to create activity' });
+  }
+});
+
+// POST /api/admin/crm/tenants/:tenantId/email
+// Operator free-form email to a tenant — the tenant-side counterpart of the
+// seed announce email: no scripted packet, just to/subject/body. A live send
+// lands as a `touch` row on the tenant's crm_activities ledger; `test: true`
+// prefixes the subject and writes nothing.
+router.post('/tenants/:tenantId/email', async (req: Request, res: Response) => {
+  try {
+    const tenantId = req.params.tenantId;
+    const { to, subject, body, test } = (req.body ?? {}) as {
+      to?: string; subject?: string; body?: string; test?: boolean;
+    };
+
+    const email = typeof to === 'string' ? to.trim() : '';
+    const emailSubject = typeof subject === 'string' ? subject.trim() : '';
+    const emailBody = typeof body === 'string' ? body.trim() : '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: 'validation_error', message: 'A valid recipient email is required' });
+    }
+    if (!emailSubject || emailSubject.length > 300) {
+      return res.status(400).json({ error: 'validation_error', message: 'subject is required (max 300 chars)' });
+    }
+    if (!emailBody || emailBody.length > 20000) {
+      return res.status(400).json({ error: 'validation_error', message: 'body is required (max 20000 chars)' });
+    }
+
+    const tenant = await prisma.tenants.findUnique({ where: { id: tenantId }, select: { id: true } });
+    if (!tenant) return res.status(404).json({ error: 'tenant_not_found', message: 'Tenant not found' });
+
+    const isTest = Boolean(test);
+    const finalSubject = isTest && !emailSubject.startsWith('[TEST]')
+      ? `[TEST] ${emailSubject}`
+      : emailSubject;
+    const escaped = emailBody
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    const html = escaped
+      .split(/\n{2,}/)
+      .map((para) => `<p>${para.replace(/\n/g, '<br/>')}</p>`)
+      .join('\n');
+
+    const { emailService } = await import('../../../services/email-service.js');
+    await emailService.sendEmail({
+      to: email,
+      from: unifiedConfig.emailReplyTo,
+      replyTo: unifiedConfig.emailReplyTo,
+      subject: finalSubject,
+      html,
+      text: emailBody,
+    });
+
+    if (isTest) {
+      return res.json({ success: true, data: { sent: true, test: true, to: email } });
+    }
+
+    const actorId = req.user?.userId || req.user?.user_id || 'unknown';
+    const actorName = [req.user?.first_name, req.user?.last_name].filter(Boolean).join(' ') || req.user?.email || 'Platform Admin';
+
+    await activityService.create({
+      tenant_id: tenantId,
+      actor_id: actorId,
+      actor_type: 'platform',
+      actor_name: actorName,
+      activity_type: 'touch',
+      content: `Email sent to ${email}: ${emailSubject}`,
+      metadata: { channel: 'email', direction: 'outbound', to: email, subject: emailSubject },
+      is_internal: true,
+    });
+    await audit({ tenantId, actor: actorId, action: 'send_email', payload: { entity_type: 'crm_activity', to: email, subject: emailSubject } });
+
+    res.json({ success: true, data: { sent: true, to: email } });
+  } catch (error) {
+    logger.error('[CRM Admin] Error sending tenant email:', req.ctx, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+    res.status(500).json({ error: 'internal_error', message: 'Failed to send tenant email' });
   }
 });
 

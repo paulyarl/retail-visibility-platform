@@ -3,6 +3,10 @@ export interface OrganizationData {
   organizationName: string;
   subscriptionTier: string;
   subscriptionStatus: string;
+  /** True when organizations_list.metadata.type === 'agency' (partner program org). */
+  isAgency?: boolean;
+  /** Agency rung from organizations_list.metadata.agencyTier (certified | growth | strategic). */
+  agencyTier?: string | null;
   limits: {
     maxLocations: number;
     maxTotalSKUs: number;

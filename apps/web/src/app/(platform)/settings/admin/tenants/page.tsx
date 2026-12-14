@@ -7,6 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent, Badge, Alert } from '@/compon
 import { Pagination } from '@mantine/core';
 import { ChevronRight, X } from 'lucide-react';
 import PageHeader, { Icons } from '@/components/PageHeader';
+import TenantCommsActions from '@/components/crm/TenantCommsActions';
 import { platformHomeService } from '@/services/PlatformHomeSingletonService';
 import { packageTemplatesAdminService } from '@/services/PackageTemplatesAdminService';
 import { clientLogger } from '@/lib/client-logger';
@@ -339,6 +340,17 @@ function TenantDetailDrawer({ tenant, onClose }: { tenant: Tenant | null; onClos
               <DrawerActionLink href={`/t/${tenant.id}/settings/onboarding`}>
                 Manage Profile
               </DrawerActionLink>
+            </div>
+          </section>
+
+          <section className="mt-6 pb-2">
+            <h3 className="text-sm font-semibold text-neutral-900">Communications</h3>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <TenantCommsActions
+                tenantId={tenant.id}
+                tenantName={tenant.name}
+                buttonClassName={actionLinkClass}
+              />
             </div>
           </section>
         </div>

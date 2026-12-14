@@ -165,6 +165,7 @@ router.get('/organization/billing/counters', requireAuth, async (req, res) => {
         max_total_skus: true, 
         subscription_tier: true,
         subscription_status: true,
+        metadata: true,
         tenants: {
           select: {
             id: true,
@@ -201,11 +202,15 @@ router.get('/organization/billing/counters', requireAuth, async (req, res) => {
     const skuStatus = totalSKUs >= org.max_total_skus ? 'at_limit' :
                      totalSKUs >= org.max_total_skus * 0.9 ? 'warning' : 'ok';
 
+    const orgMeta = (org.metadata && typeof org.metadata === 'object') ? org.metadata as Record<string, any> : {};
+
     res.json({
       organizationId: org.id,
       organizationName: org.name,
       subscription_tier: org.subscription_tier,
       subscription_status: org.subscription_status,
+      isAgency: orgMeta.type === 'agency',
+      agencyTier: orgMeta.agencyTier ?? null,
       limits: {
         maxLocations: org.max_locations,
         maxTotalSKUs: org.max_total_skus,

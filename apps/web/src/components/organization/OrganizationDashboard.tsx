@@ -18,6 +18,7 @@ import { useOrgTabAccess } from "@/hooks/organization/useOrgTabAccess";
 import type { TabDef, OrganizationData } from "./types";
 import type { OrgTabKey, OrgPanelKey } from "@/services/OrgCapabilityService";
 
+import OrgAgencyCard from "./OrgAgencyCard";
 import OrgDashboardHeader from "./OrgDashboardHeader";
 import OrgTabNav from "./OrgTabNav";
 import OrgSelectionScreen from "./OrgSelectionScreen";
@@ -300,6 +301,8 @@ export default function OrganizationDashboard({ tenantId }: OrganizationDashboar
         orgName={orgName}
         organizationId={organizationId}
         tier={tier}
+        isAgency={orgData.isAgency}
+        agencyTier={orgData.agencyTier}
         onRefresh={() => router.refresh()}
       />
 
@@ -317,6 +320,7 @@ export default function OrganizationDashboard({ tenantId }: OrganizationDashboar
         {/* Overview Tab */}
         {activeTab === "overview" && isTabAllowed("overview") && (
           <div className="space-y-6">
+            {orgData.isAgency && <OrgAgencyCard agencyTier={orgData.agencyTier} />}
             <OrgHeroLocationBanner heroLocation={heroLocation} onChangeHero={() => setShowHeroModal(true)} />
             <OrgKpiGrid billingCounters={billingCounters} orgData={orgData} />
             <OrgProductMixCard data={productMixData} loading={productMixLoading} />

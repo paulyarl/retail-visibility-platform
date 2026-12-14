@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Crown, ChevronLeft, ChevronRight, Package, Download, Layers, Wrench, MapPin, LayoutDashboard } from "lucide-react";
+import { Crown, ChevronLeft, ChevronRight, Package, Download, Layers, Wrench, MapPin, LayoutDashboard, Handshake } from "lucide-react";
 import { Button } from "@mantine/core";
 import type { OrganizationData } from "./types";
 import type { OrgProductMix } from "@/services/OrgCapabilityService";
@@ -83,6 +83,15 @@ export default function OrgLocationTable({
                             <span className="vs-org-chip vs-org-chip--amber">
                               <Crown className="w-3 h-3" />
                               Hero
+                            </span>
+                          )}
+                          {location.metadata?.managedByAgency && (
+                            <span
+                              className="vs-org-chip vs-org-chip--blue"
+                              title={`Managed by agency ${location.metadata.agencyOrgId ?? ""}`.trim()}
+                            >
+                              <Handshake className="w-3 h-3" />
+                              Agency
                             </span>
                           )}
                         </div>

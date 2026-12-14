@@ -10,6 +10,7 @@ import { DynamicNavTemplates, type Tenant as NavTenant } from '@/services/Dynami
 import { NavItemRow, type NavItem } from '@/components/navigation/NavItemRow';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavLinks } from '@/hooks/useNavLinks';
+import { useManagedByAgency } from '@/hooks/usePartnerEligibility';
 import { useAllCapabilities } from '@/hooks/tenant-access/useCapabilityAccess';
 import { useTenantBehaviorAccess } from '@/hooks/tenant-access/useTenantBehaviorAccess';
 import { useOrgBehaviorAccess } from '@/hooks/tenant-access/useOrgBehaviorAccess';
@@ -659,8 +660,9 @@ function SidebarSkeleton() {
  */
 export default function DynamicTenantSidebar({ tenantId, slug, hasPublishedDirectory, children }: DynamicTenantSidebarProps) {
   const pathname = usePathname();
-  const { filterNavItems } = useRBAC();
+  const { filterNavItems, isPlatformAdmin } = useRBAC();
   const { user } = useAuth();
+  const managedByAgency = useManagedByAgency(tenantId);
   const { tenantLinks } = useNavLinks();
   const allCaps = useAllCapabilities(tenantId);
   const { canEdit } = useTenantBehaviorAccess(tenantId);
@@ -797,10 +799,19 @@ export default function DynamicTenantSidebar({ tenantId, slug, hasPublishedDirec
     }));
   }, [parsedTenantLinks, stableTenants]);
 
-  // Apply RBAC filtering
+  // Apply RBAC filtering, then the agency-management gate: links flagged
+  // metadata.requiredManagedByAgency only render when this tenant is actually
+  // agency-managed (or the viewer is a platform admin). Hidden while the
+  // managed-badge check resolves so the link never flashes.
   const filteredTenantLinks = useMemo(() => {
-    return filterNavItems(processedTenantLinks);
-  }, [processedTenantLinks, filterNavItems]);
+    const rbacFiltered = filterNavItems(processedTenantLinks);
+    if (isPlatformAdmin || managedByAgency === true) return rbacFiltered;
+    const dropGated = (items: NavItem[]): NavItem[] =>
+      items
+        .filter(item => !item.metadata?.requiredManagedByAgency)
+        .map(item => ({ ...item, children: item.children ? dropGated(item.children) : item.children }));
+    return dropGated(rbacFiltered);
+  }, [processedTenantLinks, filterNavItems, isPlatformAdmin, managedByAgency]);
 
   const [directorySlug, setDirectorySlug] = useState<string | undefined>(slug);
   const [isPublished, setIsPublished] = useState(false);

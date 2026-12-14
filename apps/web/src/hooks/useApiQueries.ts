@@ -91,6 +91,10 @@ interface OrganizationData {
     skuCount: number;
     metadata?: any;
   }>;
+  /** True when organizations_list.metadata.type === 'agency'. */
+  isAgency?: boolean;
+  /** Agency rung from organizations_list.metadata.agencyTier (certified | growth | strategic). */
+  agencyTier?: string | null;
 }
 
 // Organization queries

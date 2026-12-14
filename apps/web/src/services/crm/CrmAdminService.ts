@@ -340,6 +340,16 @@ class CrmAdminService extends AdminApiSingleton {
     return this.unwrap<CrmActivity>(result);
   }
 
+  // --- Tenant email (free-form operator send — lands as a touch row) ---
+  async sendTenantEmail(tenantId: string, data: { to: string; subject: string; body: string; test?: boolean }): Promise<{ sent: boolean; to: string; test?: boolean }> {
+    const result = await this.makeDefaultRequest<{ sent: boolean; to: string; test?: boolean }>(
+      `/api/admin/crm/tenants/${tenantId}/email`,
+      { method: 'POST', body: JSON.stringify(data) }
+    );
+    await this.invalidateServiceCaches();
+    return this.unwrap<{ sent: boolean; to: string; test?: boolean }>(result);
+  }
+
   // --- Inquiries ---
   async listInquiries(tenantId: string, filters?: { status?: string; priority?: string }): Promise<CrmInquiry[]> {
     const qs = filters ? new URLSearchParams(

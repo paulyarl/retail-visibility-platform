@@ -722,7 +722,7 @@ The predicate is *(tenant is in an org with `metadata.type='agency'`)* **AND** *
 - [~] Build Partner Portal v1 (roster, revenue, assets) — `/partner/app/*` shipped: `PartnerPortalShell` + overview/clients/client-features/billing/certification pages over `GET /api/partner/me` + scoped ledger renders; assets/co-marketing tabs remain Phase 2
 - [x] Public `/partner/*` marketing surface — nine pages (`/partner`, pricing, certification, white-label, faq, getting-started, agreement, resources, case-studies) under `PartnerChrome`, Hallmark-stamped `vs-partner.css` (Terrazzo tokens, Ledge hero, wholesale-ledger signature); sloplint render pass clean on rendered routes (0 FAIL/REFLEX; WARNs waived in-stamp: SLA 46a, chrome 4th weight F19, residual 58/77 on stub pages)
 - [x] §9.5.4 merchant-facing surfaces — public `GET /api/partner/managed-badge/:tenantId` (fail-closed) + `ManagedByAgencyBadge` in `StorefrontFooter` + all four `/directory/[slug]` layouts; merchant revoke path `POST /api/partner/client/:tenantId/revoke-agency` (`requireTenantAdmin`, `linkDisposition`) + `GET .../authorizations` + settings page `/t/{id}/settings/agency`; `managedByAgency` display-cache stamped on consent record/revoke. Org unlinking stays an admin action
-- [ ] Create Certification Program curriculum + LMS
+- [~] Create Certification Program curriculum + LMS — **LMS machinery landed** (migration 416 `partner_certifications`, applied local/stg/prd + `PartnerCertificationService` with the §1.2 five-module curriculum, self-serve enroll/complete `enrolled→in_progress→completed`, admin `certify` mints `certificate_id` only from `completed` + routes `GET|POST /api/partner/certification[/enroll|/modules/:key/complete|/roster]` + `/api/admin/partner-certification/orgs/:orgId/enrollments[/:userId/certify]` + real Certification tab UI — enroll CTA, per-module progress, certified state). Coverage: `partner-certification.test.ts` (6 cases). **Curriculum content itself** (videos, deck, assessment rubric) remains a program item
 - [ ] Develop Agency Pitch Deck & Battle Cards
 - [ ] Launch Pilot Program (10 agencies)
 - [ ] Establish Partner Success team (1 PM + 1 Enablement)
@@ -741,6 +741,7 @@ The predicate is *(tenant is in an org with `metadata.type='agency'`)* **AND** *
 - [ ] Enable POS Vendor Co-Sell (Clover, Square, NRS)
 - [x] Build Agency API v1 (roster, analytics, webhooks) — migration 414 `partner_api_keys` (sha256-hashed `vsa_` bearer credentials, 10-key cap, applied local/stg/prd) + `PartnerApiKeyService` (mint/list/revoke/resolve; plaintext once, `last_used_at` touch, agency-org check in the lookup) + `routes/agency-api.ts` mounted at `/api/v1/agency` (`requireAgencyKey` middleware — `Authorization: Bearer` or `X-Api-Key`): `GET /roster`, `GET /analytics?period=`, `GET|POST|DELETE /webhooks`, `GET /webhooks/:id/deliveries` — read + webhook-manage scope only; merchant provisioning stays session-auth. Portal management: `POST/GET/DELETE /api/partner/api-keys` (INVITER_ROLES-gated mutations) + API-keys panel on the Integrations tab. Coverage: `partner-api-keys.test.ts` (5 cases)
 - [x] §AI-3.1 agent infrastructure — migration 415 (`ai_generation_log` + `review_queue`, applied local/stg/prd) + prompt registry `lib/ai/prompts/partner/` (versioned `<agent>/<name>@vN` templates seeded with the §1.1/§2.3 system prompts + pre-approved fallbacks) + `lib/ai/partner-vocabulary.ts` hard filter (agency-banned terms + §16.2 generic-SaaS tells, server-side port) + `PartnerAgentService.generate` (context bag = `PartnerContextService.resolve` + caller vars → render → provider call → vocabulary retry ≤3 → fallback → log → queue for human-gated agents; `review`/`listQueue`/`listGenerations`) + PM gate routes `/api/admin/partner-review/queue|queue/:id/decide|generations` (admin-auth). Coverage: `partner-agent.test.ts` (6 cases)
+- [x] Three-dashboard nav + scoped UI surfaces — migration 417 `navigation_links` rows (applied local/stg/prd): `{admin}` "Partner Program" sidebar group → `/settings/admin/partner` cockpit page (five tabs — Agencies, AI Review, Co-Marketing, Certifications, Machine Surface — over new `GET /api/admin/partner-program/orgs|co-marketing|machine|certifications` + `PATCH /co-marketing/:id`, plus the existing partner-review/partner-certification decide endpoints); `{all}` "Partner Portal" sidebar link → `/partner/app` + matching tile on the `/settings` hub (migration 418 `metadata.requiredPartnerOrg` — gated on platform admin OR agency-org membership, resolved async via `usePartnerEligibility`/`GET /api/partner/me`); `{tenant}` "Agency" child under My Settings → `/t/{tenantId}/settings/agency` (gated via `metadata.requiredManagedByAgency` on `/api/partner/managed-badge/:tenantId`). Admin dashboard card added under Tenant & Organization Management. Organization dashboard awareness: `GET /organization/billing/counters` returns `isAgency`/`agencyTier` (org `metadata.type`/`agencyTier`) → `OrgDashboardHeader` agency badge + `OrgAgencyCard` overview strip; `OrgLocationTable` renders an Agency chip per `location.metadata.managedByAgency` (stamped by `PartnerConsentService`). Remaining API-only: pilot consent rail + billing ops (`/api/admin/partner-consent|partner-billing`)
 - [ ] Achieve 15% partner-sourced MRR
 - [ ] Hire Partner Manager #2, Partner Ops
 
@@ -2512,10 +2513,10 @@ What shipped, organized by the surface each role actually works in. Anything mar
 
 | Role | Primary surfaces | What they run there |
 |------|------------------|---------------------|
-| Platform operator | `/settings/admin/*` cockpit + `/api/admin/partner-*` | Provision agency orgs, apply `get_agency`, record pilot consent (D6), work the AI review queue, run billing ops |
-| Agency staff | `/partner/app/*` portal | Roster, invites, claims, feature grants, connects, billing views, program tabs, integrations |
-| Merchant (client) | `/partner/consent/:token`, `/place/claim`, `/t/:tenantId/settings/*` | Accept consent, claim their listing, complete POS/Google OAuth, see + revoke agency management |
-| Machine (agency's own stack) | `/api/v1/agency/*` | Roster sync, analytics pulls, webhook management |
+| Platform operator | `/settings/admin/partner` cockpit + `/settings/admin/*` + `/api/admin/partner-*` | Provision agency orgs, apply `get_agency`, record pilot consent (D6), work the AI review queue, run billing ops |
+| Agency staff | `/partner/app/*` portal (entry also wired into the `/settings` hub + sidebar) | Roster, invites, claims, feature grants, connects, billing views, program tabs, integrations |
+| Merchant (client) | `/partner/consent/:token`, `/place/claim`, `/t/:tenantId/settings/*` | Accept consent, claim their listing, complete POS/Google OAuth, see + revoke agency management at `settings/agency` |
+| Machine (agency's own stack) | `/api/v1/agency/*` | Roster sync, analytics pulls, webhook management (self-serve keys + endpoints on the portal Integrations tab; operator oversight on the cockpit's Machine tab) |
 
 ### D.2 Platform operator — admin cockpit
 
@@ -2526,11 +2527,15 @@ What shipped, organized by the surface each role actually works in. Anything mar
 4. Rung changes are **human writes** (D5): grant `org_tab_co_marketing` for Growth, `org_tab_white_label` for Strategic — tfp rows on the hero tenant (admin feature-grant path or direct SQL). Downgrade cancels `org_tab_white_label` only.
 5. Add agency staff via `user_organizations` (`ORG_OWNER`/`ORG_ADMIN` can mutate; members read).
 
+**Partner cockpit:** `/settings/admin/partner` (sidebar "Partner Program" group, migration 417; also a card on the admin dashboard). Five scoped tabs backed by `GET /api/admin/partner-program/*`: **Agencies** (every `metadata.type='agency'` org with member/linked/consented/pending-invite counts), **AI Review Queue** (pending generations → approve/reject), **Co-Marketing** (request queue → `in_review|approved|declined|completed`), **Certifications** (cross-org enrollments + "Issue certificate" on `completed` rows), **Machine Surface** (v1 API keys, webhook endpoints, recent deliveries).
+
 **Pilot consent (D6, admin-assisted):** `POST /api/admin/partner-consent/orgs/:orgId/authorizations` with `consent_proof={kind:'signed_form', ref:<doc>}` — the paper trail §8.2 requires until the agency uses the self-serve invite. List/revoke via the same router. **API-only.**
 
 **Billing ops:** `/api/admin/partner-billing/*` — ledger reads + invoice/payout renders (§9.4). The portal Billing tab renders the same ledgers for the agency. First rev-share payout is a manual ops event (D4). **API-only.**
 
-**AI review gate:** `GET /api/admin/partner-review/queue?status=pending` → `POST /queue/:id/decide` (`approved|rejected`). Generations audit at `GET /generations?agent=…&orgId=…`. **API-only.**
+**AI review gate:** the cockpit's AI Review tab (above); same calls at `GET /api/admin/partner-review/queue?status=pending` → `POST /queue/:id/decide` (`approved|rejected`). Generations audit at `GET /generations?agent=…&orgId=…` — **API-only** (audit-level detail, not on the page).
+
+**Certification assessment:** the cockpit's Certifications tab (above); same calls at `GET /api/admin/partner-certification/orgs/:orgId/enrollments` + `POST /orgs/:orgId/enrollments/:userId/certify` — issues `VSC-<year>-<code>`, refuses unless the enrollee is `completed`.
 
 ### D.3 Agency staff — partner portal `/partner/app`
 
@@ -2539,7 +2544,7 @@ What shipped, organized by the surface each role actually works in. Anything mar
 | Overview | — | Clients linked/pilot, consent coverage %, in-flight onboarding, wholesale + rev-share figures |
 | Clients | — | Roster with consent scopes. Three actions: **invite** (email + scopes → consent email), **claim a listing** (seed search → claim link), per-client **features** grid + **connections** |
 | Billing | — | Wholesale invoice + rev-share payout renders by period |
-| Certification | `org_tab_certification` | LMS enrollment/progress |
+| Certification | `org_tab_certification` | Self-serve LMS: enroll → mark modules → `completed` → assessment + certificate (admin-issued) |
 | Co-Marketing | `org_tab_co_marketing` (Growth) | Activity request form + status queue |
 | White-Label | `org_tab_white_label` (Strategic) | Brand settings form (name, logo, color, support, storefront domain) |
 | Integrations | — | API keys (mint/revoke) + webhook registry (register/rotate/delete + delivery log) |
@@ -2559,6 +2564,8 @@ What shipped, organized by the surface each role actually works in. Anything mar
 | `/t/:tenantId/settings/integrations` | Complete Clover/Google OAuth with their own credentials — the agency's connect link lands them here |
 | `/t/:tenantId/settings/agency` | "Managed by \<agency\>" badge + authorizations + **revoke agency** action (fires `client.consent_revoked`) |
 | `/t/:tenantId/settings/feature-store` | Agency-granted features appear as normal purchases (`agency_grant` source) |
+
+**Organization dashboard agency awareness** (`/settings/organization`): when the org itself is an agency (`organizations_list.metadata.type='agency'`) the header carries an `agency · \<tier\>` badge and the overview renders an **OrgAgencyCard** identity strip; both feed off `isAgency`/`agencyTier` added to `GET /organization/billing/counters`. Per-location, any member tenant whose `metadata.managedByAgency` is set shows an **Agency** chip in `OrgLocationTable` — the same field `PartnerConsentService` stamps at consent time.
 
 ### D.5 Machine surface — Agency API v1 + webhooks
 
@@ -2583,7 +2590,7 @@ Every write re-checks `PartnerConsentService.hasScope` server-side. "Initiate" n
 
 ### D.7 Schema + jobs inventory
 
-Migrations **404–415**: 404 `claim_activity`/`legal_acceptance` · 405 `org_tab_*` keys · 406 `source='agency_grant'` CHECK · 407 `agency_client_authorizations` · 408 partner ledgers · 409 `partner_certifications` · 410 `agency_client_invitations` · 411 claim-token agency cols · 412 webhook endpoints/deliveries · 413 `partner_comarketing_requests` · 414 `partner_api_keys` · 415 `ai_generation_log`/`review_queue`. Jobs: `partner-ledger-accrual` (monthly, 1st 00:10 UTC), `partner-webhook-delivery` (~60s). Services in `apps/api/src/services/partner/`: Consent, Link, Feature, Analytics, Webhook, Program, ApiKey, Context, Ledger, Agent. Agent infra: prompt registry `lib/ai/prompts/partner/` + `partner-vocabulary.ts` filter. Suite: `npx vitest run src/services/__tests__/partner-*.test.ts`.
+Migrations **404–415**: 404 `claim_activity`/`legal_acceptance` · 405 `org_tab_*` keys · 406 `source='agency_grant'` CHECK · 407 `agency_client_authorizations` · 408 partner ledgers · 409 `partner_certifications` · 410 `agency_client_invitations` · 411 claim-token agency cols · 412 webhook endpoints/deliveries · 413 `partner_comarketing_requests` · 414 `partner_api_keys` · 415 `ai_generation_log`/`review_queue` · 416 `partner_certifications`. Jobs: `partner-ledger-accrual` (monthly, 1st 00:10 UTC), `partner-webhook-delivery` (~60s). Services in `apps/api/src/services/partner/`: Consent, Link, Feature, Analytics, Webhook, Program, ApiKey, Context, Ledger, Agent, Certification. Agent infra: prompt registry `lib/ai/prompts/partner/` + `partner-vocabulary.ts` filter. Suite: `npx vitest run src/services/__tests__/partner-*.test.ts`.
 
 ---
 
