@@ -33,8 +33,9 @@ async function fetchJson(path: string, init?: RequestInit): Promise<any> {
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err: any = new Error(body?.error || `Request failed (${res.status})`);
+    const err: any = new Error(body?.message || body?.error || `Request failed (${res.status})`);
     err.status = res.status;
+    err.code = body?.error;
     throw err;
   }
   return body;
@@ -133,18 +134,19 @@ function CreatePartnerModal({ open, onClose, onCreated }: { open: boolean; onClo
   const [customDomain, setCustomDomain] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
 
   useEffect(() => {
-    if (open) { setName(''); setOwnerEmail(''); setKind('agency'); setRung('certified'); setCustomDomain(''); setError(null); }
+    if (open) { setName(''); setOwnerEmail(''); setKind('agency'); setRung('certified'); setCustomDomain(''); setError(null); setErrorCode(null); }
   }, [open]);
 
   if (!open) return null;
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const create = async (includeOwner: boolean) => {
     if (!name.trim() || (kind === 'white_label' && !customDomain.trim())) return;
     setSubmitting(true);
     setError(null);
+    setErrorCode(null);
     try {
       await fetchJson('/api/admin/partner-program/partners', {
         method: 'POST',
@@ -153,16 +155,22 @@ function CreatePartnerModal({ open, onClose, onCreated }: { open: boolean; onClo
           kind,
           ...(kind === 'agency' ? { rung } : {}),
           ...(kind === 'white_label' ? { customDomain: customDomain.trim() } : {}),
-          ...(ownerEmail.trim() ? { ownerEmail: ownerEmail.trim() } : {}),
+          ...(includeOwner && ownerEmail.trim() ? { ownerEmail: ownerEmail.trim() } : {}),
         }),
       });
       onCreated();
       onClose();
     } catch (err: any) {
       setError(err?.message || 'Failed to create partner');
+      setErrorCode(err?.code || null);
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await create(true);
   };
 
   return (
@@ -241,7 +249,21 @@ function CreatePartnerModal({ open, onClose, onCreated }: { open: boolean; onClo
             </div>
           )}
         </div>
-        {error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p>}
+        {error && (
+          <div className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+            <p>{error}</p>
+            {errorCode === 'owner_not_found' && (
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => create(false)}
+                className="mt-2 min-h-11 rounded-lg border border-red-300 px-3 text-sm font-medium text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {submitting ? 'Creating…' : 'Create anyway without owner'}
+              </button>
+            )}
+          </div>
+        )}
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="min-h-11 rounded-lg border border-neutral-300 px-4 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Cancel</button>
           <button
