@@ -12,7 +12,8 @@ import { usePlatformSettings } from '@/contexts/PlatformSettingsContext';
 import Image from 'next/image';
 import { clientLogger } from '@/lib/client-logger';
 import { laneFromPhase1, laneExit } from '@/lib/onboarding/lanes';
-import { BUSINESS_TYPES } from '@/lib/onboarding/business-types';
+import { BUSINESS_TYPES, PARTNER_BUSINESS_TYPES } from '@/lib/onboarding/business-types';
+import { PUBLIC_PACKAGES } from '@/lib/tiers/public-pricing';
 
 const ONBOARDING_STEPS = [
   { id: 'welcome', title: 'Welcome to VisibleShelf!', description: 'Let\'s get your account set up' },
@@ -29,6 +30,7 @@ function OnboardingContent() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [savedProfile, setSavedProfile] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isPartnerSignup, setIsPartnerSignup] = useState(false);
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -45,6 +47,9 @@ function OnboardingContent() {
   useEffect(() => {
     // Try to restore existing state
     const existingState = onboardingStateService.getPhase1();
+    setIsPartnerSignup(
+      PUBLIC_PACKAGES.find((p) => p.key === existingState?.packageKey)?.scope === 'organization'
+    );
     // console.log('[Onboarding] Restoring from onboardingStateService:', existingState);
     
     if (existingState) {
@@ -363,17 +368,17 @@ function OnboardingContent() {
                     </div>
                   )}
                   <Input
-                    label="Business Name"
+                    label={isPartnerSignup ? 'Agency Name' : 'Business Name'}
                     value={formData.businessName}
                     onChange={(e) => setFormData(prev => ({ ...prev, businessName: e.target.value }))}
-                    placeholder="Your business name"
+                    placeholder={isPartnerSignup ? 'Your agency name' : 'Your business name'}
                   />
                   <div>
                     <label className="block text-sm font-medium text-neutral-700 mb-2">
-                      Business Type
+                      {isPartnerSignup ? 'Agency Type' : 'Business Type'}
                     </label>
                     <div className="grid grid-cols-2 gap-2">
-                      {BUSINESS_TYPES.map((type) => (
+                      {(isPartnerSignup ? PARTNER_BUSINESS_TYPES : BUSINESS_TYPES).map((type) => (
                         <button
                           key={type.value}
                           type="button"
@@ -464,7 +469,7 @@ function OnboardingContent() {
                           <div className="flex-1 min-w-0">
                             <p className="text-xs text-neutral-500 uppercase tracking-wide">Type</p>
                             <p className="text-sm font-medium text-neutral-900">
-                              {BUSINESS_TYPES.find(t => t.value === formData.businessType)?.label || 'Not set'}
+                              {(isPartnerSignup ? PARTNER_BUSINESS_TYPES : BUSINESS_TYPES).find(t => t.value === formData.businessType)?.label || 'Not set'}
                             </p>
                           </div>
                         </div>

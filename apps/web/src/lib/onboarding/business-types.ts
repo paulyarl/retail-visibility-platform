@@ -17,6 +17,18 @@ export const BUSINESS_TYPES = [
 
 export type BusinessTypeValue = (typeof BUSINESS_TYPES)[number]['value'];
 
+export const PARTNER_BUSINESS_TYPES = [
+  { value: 'agency', label: 'Marketing / advertising agency' },
+  { value: 'consultant', label: 'Consultant / freelancer' },
+  { value: 'web_studio', label: 'Web design / development studio' },
+  { value: 'msp', label: 'Managed service provider' },
+  { value: 'other', label: 'Other' },
+] as const;
+
+export function partnerBusinessTypeLabel(value: string | null | undefined): string {
+  return PARTNER_BUSINESS_TYPES.find(t => t.value === value)?.label ?? '';
+}
+
 export function businessTypeLabel(value: string | null | undefined): string {
   return BUSINESS_TYPES.find(t => t.value === value)?.label ?? '';
 }

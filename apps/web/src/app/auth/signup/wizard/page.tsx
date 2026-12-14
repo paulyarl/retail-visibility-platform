@@ -9,7 +9,7 @@ import { onboardingStateService } from '@/services/OnboardingStateService';
 import { getUTMParamsFromUrl, storeUTMParams } from '@/lib/utm';
 import { tenantManagementService } from '@/services/TenantManagementService';
 import { clientLogger } from '@/lib/client-logger';
-import { BUSINESS_TYPES } from '@/lib/onboarding/business-types';
+import { BUSINESS_TYPES, PARTNER_BUSINESS_TYPES } from '@/lib/onboarding/business-types';
 import { ONBOARDING_LANES, parseLaneFromSearch, laneFromPhase1, laneExit, LaneState } from '@/lib/onboarding/lanes';
 import { PUBLIC_PACKAGES } from '@/lib/tiers/public-pricing';
 import { useSeedMatch } from '@/lib/signup/useSeedMatch';
@@ -450,7 +450,7 @@ export default function SignupWizardPage() {
 
           <div>
             <label htmlFor="businessType" className="block text-sm font-medium text-neutral-700 mb-1">
-              Business Type *
+              {partnerPackage ? 'Agency Type *' : 'Business Type *'}
             </label>
             <select
               id="businessType"
@@ -459,8 +459,8 @@ export default function SignupWizardPage() {
               onChange={handleInputChange}
               required
             >
-              <option value="">Select business type</option>
-              {BUSINESS_TYPES.map(type => (
+              <option value="">{partnerPackage ? 'Select agency type' : 'Select business type'}</option>
+              {(partnerPackage ? PARTNER_BUSINESS_TYPES : BUSINESS_TYPES).map(type => (
                 <option key={type.value} value={type.value}>{type.label}</option>
               ))}
             </select>
