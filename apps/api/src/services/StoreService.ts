@@ -1,6 +1,7 @@
 import { UniversalIdentifierCache } from './UniversalIdentifierCache';
 import { UniversalSingleton } from '../lib/UniversalSingleton';
 import { transformTenantForFrontend } from '../utils/trial-tier-transparency';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
 
 export interface StoreQuery {
   limit?: number;
@@ -138,13 +139,16 @@ export class StoreService extends UniversalSingleton {
     const limit = Math.min(query.limit || 20, 100); // Cap at 100
     const offset = query.page ? (query.page - 1) * limit : (query.offset || 0);
 
+    // Non-live seed tenants (draft/suppressed) aren't public stores.
+    const visibleWhere = andVisibleLocationTenants(where);
+
     // Import prisma dynamically to avoid circular imports
     const { prisma } = await import('../prisma');
 
     // Execute query with pagination
     const [stores, total] = await Promise.all([
       prisma.tenants.findMany({
-        where,
+        where: visibleWhere,
         select: {
           id: true,
           name: true,
@@ -164,7 +168,7 @@ export class StoreService extends UniversalSingleton {
         take: limit,
         skip: offset
       }),
-      prisma.tenants.count({ where })
+      prisma.tenants.count({ where: visibleWhere })
     ]);
 
     //console.log(`[StoreService] Found ${stores.length} stores out of ${total}`);
@@ -319,7 +323,8 @@ export class StoreService extends UniversalSingleton {
     const { prisma } = await import('../prisma');
 
     const stores = await prisma.tenants.findMany({
-      where,
+      // Non-live seed tenants (draft/suppressed) aren't public stores.
+      where: andVisibleLocationTenants(where),
       select: {
         id: true,
         name: true,

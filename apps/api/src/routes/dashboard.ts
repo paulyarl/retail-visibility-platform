@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { prisma } from '../prisma';
 import { authenticateToken } from '../middleware/auth';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
 import { logger } from '../logger';
 
 console.log('🔥 [Dashboard FIXED] Loading NEW dashboard-fixed.ts file');
@@ -38,6 +39,8 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
     if (isPlatformAdmin) {
       // PLATFORM_ADMIN can access all tenants - get all tenants from database
       const allTenants = await prisma.tenants.findMany({
+        // Non-live seed tenants (draft/suppressed) aren't locations yet.
+        where: andVisibleLocationTenants(),
         select: {
           id: true,
           name: true,

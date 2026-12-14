@@ -9,6 +9,7 @@ import { authenticateToken } from '../middleware/auth';
 import { z } from 'zod';
 import { generateDirectorySupportNoteId } from '../lib/id-generator';
 import { resolveDirectorySeo } from '../services/SeedSeoFallbackService';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
 import { logger } from '../logger';
 
 const router = Router();
@@ -250,14 +251,15 @@ router.get('/search', authenticateToken, requireSupportAccess, async (req: Reque
 
     const searchTerm = q.toLowerCase();
 
-    // Search tenants by name or ID
+    // Search tenants by name or ID — non-live seed tenants (draft/suppressed)
+    // aren't locations yet; their home is the seeds cockpit.
     const tenants = await prisma.tenants.findMany({
-      where: {
+      where: andVisibleLocationTenants({
         OR: [
           { id: { contains: searchTerm, mode: 'insensitive' } },
           { name: { contains: searchTerm, mode: 'insensitive' } },
         ],
-      },
+      }),
       take: 20,
       select: {
         id: true,

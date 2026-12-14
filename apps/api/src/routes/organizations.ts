@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { prisma, basePrisma } from '../prisma';
 import { validateOrganizationTier, validateOrganizationLimits, validateOrganizationTierChange } from '../middleware/organization-validation';
 import { isPlatformAdmin, canPerformSupportActions } from '../utils/platform-admin';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
 import { requireTenantAdmin } from '../middleware/auth';
 import { requirePropagationTier } from '../middleware/tier-validation';
 import { generateItemId, generateTenantItemId,generateOrganizationId, generatePhotoId, generateProductCatId, generateTenantId, generateUserTenantId,generateVariantId } from '../lib/id-generator';
@@ -753,7 +754,8 @@ router.get('/:id/available-tenants', authenticateToken, requireOrgAdmin, async (
     }
 
     const availableTenants = await prisma.tenants.findMany({
-      where: whereClause,
+      // Non-live seed tenants (draft/suppressed) can't be org members yet.
+      where: andVisibleLocationTenants(whereClause),
       select: {
         id: true,
         name: true,

@@ -3,6 +3,7 @@
  */
 import { BaseService } from './BaseService';
 import { prisma } from '../prisma';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
 import CrmContactService from './CrmContactService';
 import CrmUserReadStateService, { CRM_READ_STATE_SCOPES } from './CrmUserReadStateService';
 
@@ -43,9 +44,11 @@ export class CrmTenantService extends BaseService {
     if (params.tier) where.subscription_tier = params.tier;
     if (params.status) where.subscription_status = params.status;
 
+    // Non-live seed tenants (draft/suppressed) aren't locations yet.
+    const visibleWhere = andVisibleLocationTenants(where);
     const [tenants, total] = await Promise.all([
       prisma.tenants.findMany({
-        where,
+        where: visibleWhere,
         select: {
           id: true,
           name: true,
@@ -60,7 +63,7 @@ export class CrmTenantService extends BaseService {
         skip,
         take: limit,
       }),
-      prisma.tenants.count({ where }),
+      prisma.tenants.count({ where: visibleWhere }),
     ]);
 
     // Compute CRM stats per tenant in parallel

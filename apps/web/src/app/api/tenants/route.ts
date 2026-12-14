@@ -1,5 +1,6 @@
 import { platformHomeService } from '@/services/PlatformHomeSingletonService';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { requireAuth, authenticatedFetch } from '@/utils/apiAuth';
 
 export async function GET(req: Request) {
   try {
@@ -17,20 +18,29 @@ export async function GET(req: Request) {
   }
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
+    const authResult = await requireAuth(req);
+    if (authResult instanceof NextResponse) {
+      return authResult;
+    }
+
+    const { accessToken } = authResult;
     const body = await req.json();
-    
-    // Create tenant using the singleton service
-    const tenant = await platformHomeService.createTenant({
-      name: body.name,
-      slug: body.slug,
-      city: body.city,
-      state: body.state,
-      country_code: body.country_code || body.country
+
+    // Forward verbatim so validation conflicts (e.g. possible_seed_match)
+    // reach the client with their real status and payload.
+    const response = await authenticatedFetch('/api/tenants', accessToken, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...body,
+        country_code: body.country_code || body.country,
+      }),
     });
-    
-    return NextResponse.json(tenant, { status: 201 });
+
+    const data = await response.json();
+    return NextResponse.json(data, { status: response.status });
   } catch (error) {
     console.error('[API Proxy] Error creating tenant:', error);
     return NextResponse.json({ error: 'proxy_failed' }, { status: 500 });

@@ -1,5 +1,6 @@
 import { UniversalSingleton, SingletonMetrics } from '../lib/UniversalSingleton';
 import { prisma } from '../prisma';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
 
 export interface PlatformStats {
   totalTenants: number;
@@ -203,9 +204,8 @@ export class PlatformDashboardSingletonService extends UniversalSingleton {
         orderBy: [
           { created_at: 'desc' }
         ],
-        where: {
-          subscription_status: 'active'
-        }
+        // Non-live seed tenants (draft/suppressed) aren't locations yet.
+        where: andVisibleLocationTenants({ subscription_status: 'active' })
       });
 
       // Sort by item count manually since _count can't be used in orderBy

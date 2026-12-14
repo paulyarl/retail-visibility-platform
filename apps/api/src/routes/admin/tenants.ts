@@ -8,6 +8,7 @@
 import { Router, Request, Response } from 'express';
 import { prisma } from '../../prisma';
 import { requirePlatformAdmin } from '../../middleware/auth';
+import { andVisibleLocationTenants } from '../../utils/seed-tenant-visibility';
 import { logger } from '../../logger';
 
 const router = Router();
@@ -22,6 +23,8 @@ router.get('/', requirePlatformAdmin, async (req: Request, res: Response) => {
     console.log('[ADMIN TENANTS] Request received from platform admin');
 
     const tenants = await prisma.tenants.findMany({
+      // Non-live seed tenants (draft/suppressed) aren't locations yet.
+      where: andVisibleLocationTenants(),
       select: {
         id: true,
         name: true,
@@ -82,6 +85,8 @@ router.get('/list', requirePlatformAdmin, async (req: Request, res: Response) =>
     console.log('[ADMIN TENANTS LIST] Request received from platform admin');
 
     const tenants = await prisma.tenants.findMany({
+      // Non-live seed tenants (draft/suppressed) aren't locations yet.
+      where: andVisibleLocationTenants(),
       select: {
         id: true,
         name: true,

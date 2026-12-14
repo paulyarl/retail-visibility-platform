@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, ModalFooter, Button, Input, Select } from '@/components/ui';
 import SlugPatternSelector from '@/components/shops/SlugPatternSelector';
 import { countries } from '@/lib/validation/businessProfile';
@@ -14,7 +14,24 @@ export interface TenantCreationData {
   country_code?: string;
   phone?: string;
   businessType?: string;
+  skipSeedCheck?: boolean;
 }
+
+interface SeedMatch {
+  seedId: string;
+  tenantId: string;
+  name: string;
+  city: string;
+  state: string;
+  status: string;
+}
+
+const SEED_STATUS_LABELS: Record<string, string> = {
+  draft: 'draft seed',
+  published: 'published listing',
+  invited: 'claim invited',
+  claimed: 'claimed',
+};
 
 interface CreateTenantModalProps {
   isOpen: boolean;
@@ -41,6 +58,36 @@ export default function CreateTenantModal({
     businessType: initialData?.businessType || '',
   }));
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [seedMatches, setSeedMatches] = useState<SeedMatch[]>([]);
+  const [checkingSeeds, setCheckingSeeds] = useState(false);
+
+  // Debounced duplicate check: a directory seed may already cover this
+  // business — creating a second tenant for it would fork the listing's
+  // identity. Matches show as a warning; the submit relabels to an explicit
+  // "Create Anyway" acknowledgement.
+  useEffect(() => {
+    const name = formData.name?.trim() ?? '';
+    if (!isOpen || name.length < 3) {
+      setSeedMatches([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        setCheckingSeeds(true);
+        const params = new URLSearchParams({ name });
+        if (formData.city?.trim()) params.set('city', formData.city.trim());
+        if (formData.state?.trim()) params.set('state', formData.state.trim());
+        const res = await fetch(`/api/tenants/seed-matches?${params}`);
+        const data = await res.json();
+        setSeedMatches(Array.isArray(data?.matches) ? data.matches : []);
+      } catch {
+        setSeedMatches([]);
+      } finally {
+        setCheckingSeeds(false);
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [formData.name, formData.city, formData.state, isOpen]);
 
   const handleChange = (field: keyof TenantCreationData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -73,7 +120,8 @@ export default function CreateTenantModal({
     }
 
     try {
-      await onCreate(formData);
+      // Shown seed matches were acknowledged by the relabeled submit button.
+      await onCreate({ ...formData, skipSeedCheck: seedMatches.length > 0 });
       // Reset form on success
       setFormData({
         name: '',
@@ -83,6 +131,7 @@ export default function CreateTenantModal({
         country_code: 'US',
       });
       setErrors({});
+      setSeedMatches([]);
       onClose();
     } catch (error) {
       clientLogger.error('Failed to create tenant:', { detail: error });
@@ -100,6 +149,7 @@ export default function CreateTenantModal({
       businessType: '',
     });
     setErrors({});
+    setSeedMatches([]);
     onClose();
   };
 
@@ -192,6 +242,30 @@ export default function CreateTenantModal({
           />
         )}
 
+        {/* Seed duplicate warning — the seed's listing already covers this business */}
+        {seedMatches.length > 0 && (
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4" role="alert">
+            <p className="text-sm font-medium text-amber-900">
+              A directory listing may already exist for this business
+            </p>
+            <p className="mt-1 text-sm text-amber-800">
+              Creating a second location forks its identity. Consider claiming
+              or managing the existing listing instead.
+            </p>
+            <ul className="mt-2 space-y-1">
+              {seedMatches.map((match) => (
+                <li key={match.seedId} className="text-sm text-amber-900">
+                  <span className="font-medium">{match.name}</span>
+                  {' — '}
+                  {[match.city, match.state].filter(Boolean).join(', ') || 'location unknown'}
+                  {' · '}
+                  {SEED_STATUS_LABELS[match.status] ?? match.status}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <ModalFooter>
           <Button
             type="button"
@@ -203,10 +277,14 @@ export default function CreateTenantModal({
           </Button>
           <Button
             type="submit"
-            disabled={loading}
+            disabled={loading || checkingSeeds}
             loading={loading}
           >
-            {loading ? 'Creating...' : 'Create Location'}
+            {loading
+              ? 'Creating...'
+              : seedMatches.length > 0
+                ? 'Create Anyway'
+                : 'Create Location'}
           </Button>
         </ModalFooter>
       </form>

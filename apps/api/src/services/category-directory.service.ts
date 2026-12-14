@@ -1,4 +1,5 @@
 import { prisma } from '../prisma';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
 import { logger } from '../logger';
 
 export interface CategoryWithStores {
@@ -129,9 +130,10 @@ export class CategoryDirectoryService {
         return [];
       }
       
-      // 2. Find tenants with products in this category
+      // 2. Find tenants with products in this category — non-live seed
+      // tenants (draft/suppressed) aren't public locations.
       const stores = await prisma.tenants.findMany({
-        where: {
+        where: andVisibleLocationTenants({
           google_sync_enabled: true,
           directory_visible: true,
           location_status: 'active',
@@ -142,7 +144,7 @@ export class CategoryDirectoryService {
               visibility: 'public',
             },
           },
-        },
+        }),
         select: {
           id: true,
           name: true,

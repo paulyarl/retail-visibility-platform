@@ -23,6 +23,7 @@ const SUBDOMAIN_ERROR_MESSAGES: Record<SubdomainFailureCode, string> = {
   tenant_not_found: 'Store not found',
 };
 import { canViewAllTenants } from '../utils/platform-admin';
+import { andVisibleLocationTenants, isNonLiveSeedTenant } from '../utils/seed-tenant-visibility';
 import { getLocationStatusInfo } from '../utils/location-status';
 import { resolveTenantAgencySignals } from '../utils/tenant-agency-signals';
 import { z } from 'zod';
@@ -59,6 +60,8 @@ function checkRateLimit(key: string, operation: RateLimitOperation): { allowed: 
 
 const router = Router({ mergeParams: true });
 
+
+
 /**
  * GET /api/tenants
  * List tenants - platform users see all, regular users see their own
@@ -74,6 +77,8 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
     if (isPlatformUser) {
       // Platform users see all tenants
       tenants = await prisma.tenants.findMany({
+        // Non-live seed tenants (draft/suppressed) aren't locations yet.
+        where: andVisibleLocationTenants(),
         select: {
           id: true,
           name: true,
@@ -133,8 +138,14 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
                 manual_subscription_reason: true,
               }),
               location_status: true,
+              org_standing_mode: true,
               created_at: true,
               metadata: true,
+              directory_presence_seeds: {
+                select: {
+                  status: true,
+                },
+              },
               organizations_list: {
                 select: {
                   id: true,
@@ -157,7 +168,9 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
           },
         },
       });
-      tenants = userTenants.map(ut => ut.tenants);
+      // user_tenants -> tenants is to-one so the non-live-seed exclusion can't
+      // live in the query; filter here instead (mirrors the platform path).
+      tenants = userTenants.map(ut => ut.tenants).filter(t => !isNonLiveSeedTenant(t));
     }
 
     // Transform the data to match the expected format

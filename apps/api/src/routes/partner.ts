@@ -26,6 +26,7 @@ import { getPartnerAnalyticsService } from '../services/partner/PartnerAnalytics
 import { getPartnerWebhookService, PARTNER_WEBHOOK_EVENTS } from '../services/partner/PartnerWebhookService';
 import { getPartnerProgramService } from '../services/partner/PartnerProgramService';
 import { resolveTenantAgencySignals } from '../utils/tenant-agency-signals';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
 import { getPartnerApiKeyService } from '../services/partner/PartnerApiKeyService';
 import { getPartnerCertificationService } from '../services/partner/PartnerCertificationService';
 import { CLAIM_LEGAL_DOCUMENTS, legalAcceptanceSchema } from '../lib/legal-documents';
@@ -140,7 +141,8 @@ router.get('/me', authenticateToken, async (req: Request, res: Response) => {
     const org = agencyMembership.organizations_list;
     const meta = orgMetadata(org.metadata);
     const tenants = await prisma.tenants.findMany({
-      where: { organization_id: org.id },
+      // Non-live seed tenants (draft/suppressed) aren't real clients yet.
+      where: andVisibleLocationTenants({ organization_id: org.id }),
       select: { id: true, name: true, slug: true, metadata: true, subscription_status: true, subscription_tier: true, trial_ends_at: true, is_demo: true },
       orderBy: { created_at: 'asc' },
     });
@@ -242,7 +244,8 @@ router.get('/merchants', authenticateToken, async (req: Request, res: Response) 
     if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
 
     const tenants = await prisma.tenants.findMany({
-      where: { organization_id: membership.org.id },
+      // Non-live seed tenants (draft/suppressed) aren't real clients yet.
+      where: andVisibleLocationTenants({ organization_id: membership.org.id }),
       select: { id: true, name: true, slug: true, metadata: true, subscription_status: true, subscription_tier: true, trial_ends_at: true, is_demo: true },
       orderBy: { created_at: 'asc' },
     });

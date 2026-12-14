@@ -4,6 +4,8 @@ import { user_role } from '@prisma/client';
 import { prisma, basePrisma } from '../prisma';
 import { authenticateToken, checkTenantAccess, requireAdmin } from '../middleware/auth';
 import { isPlatformUser } from '../utils/platform-admin';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
+import { findSeedMatches } from '../utils/seed-tenant-matching';
 import { readSubdomainAssignedAt } from '../lib/subdomain';
 import { requireRoleGroup } from '../middleware/role-validation';
 import { USER_ROLES } from '../config/role-groups';
@@ -241,6 +243,27 @@ router.get("/api/tenants/my-subdomains", authenticateToken, async (req, res) => 
   }
 });
 
+// GET /api/tenants/seed-matches?name=&city=&state=
+// Pre-create duplicate check: does a directory seed already cover this
+// business? Must be declared before /api/tenants/:id or it is swallowed.
+router.get("/api/tenants/seed-matches", authenticateToken, async (req, res) => {
+  try {
+    const name = typeof req.query.name === 'string' ? req.query.name : '';
+    const city = typeof req.query.city === 'string' ? req.query.city : undefined;
+    const state = typeof req.query.state === 'string' ? req.query.state : undefined;
+
+    if (name.trim().length < 3) {
+      return res.json({ matches: [] });
+    }
+
+    const matches = await findSeedMatches({ name, city, state });
+    res.json({ matches });
+  } catch (error: any) {
+    logger.error('[GET /tenants/seed-matches] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ error: 'seed_match_failed' });
+  }
+});
+
 // GET /api/tenants/:id
 router.get("/api/tenants/:id", authenticateToken, checkTenantAccess, asyncErrorWrapper((req, res) => tenantController.getTenant(req, res)));
 
@@ -253,6 +276,7 @@ const createTenantSchema = z.object({
   country_code: z.string().optional(),
   ownerId: z.string().optional(),
   organizationId: z.string().optional(),
+  skipSeedCheck: z.boolean().optional(),
 });
 router.post("/api/tenants", authenticateToken, checkTenantCreationLimit, async (req, res) => {
   const parsed = createTenantSchema.safeParse(req.body ?? {});
@@ -307,6 +331,25 @@ router.post("/api/tenants", authenticateToken, checkTenantCreationLimit, async (
         message: 'A location with this information already exists',
         validationErrors: validation.errors,
       });
+    }
+
+    // Seed-aware duplicate check: a directory seed may already cover this
+    // business — creating a second tenant for it forks the listing's
+    // identity. Callers that have reviewed the matches resend with
+    // skipSeedCheck to acknowledge and proceed.
+    if (!parsed.data.skipSeedCheck) {
+      const seedMatches = await findSeedMatches({
+        name: parsed.data.name,
+        city: parsed.data.city,
+        state: parsed.data.state,
+      });
+      if (seedMatches.length > 0) {
+        return res.status(409).json({
+          error: 'possible_seed_match',
+          message: 'A directory listing may already exist for this business',
+          matches: seedMatches,
+        });
+      }
     }
 
     const trial_ends_at = new Date();
@@ -687,8 +730,10 @@ router.get("/api/tenants/by-status/:status", authenticateToken, requireAdmin, as
     const limit = parseInt(req.query.limit as string) || 50;
     const offset = (page - 1) * limit;
 
+    // Non-live seed tenants (draft/suppressed) aren't locations yet.
+    const where = andVisibleLocationTenants({ location_status: status as any });
     const tenants = await prisma.tenants.findMany({
-      where: { location_status: status as any },
+      where,
       orderBy: { created_at: 'desc' },
       skip: offset,
       take: limit,
@@ -703,9 +748,7 @@ router.get("/api/tenants/by-status/:status", authenticateToken, requireAdmin, as
       }
     });
 
-    const total = await prisma.tenants.count({
-      where: { location_status: status as any }
-    });
+    const total = await prisma.tenants.count({ where });
 
     res.json({
       tenants,

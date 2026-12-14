@@ -19,6 +19,7 @@ import { Router, Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { prisma } from '../prisma';
 import { getPartnerApiKeyService } from '../services/partner/PartnerApiKeyService';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
 import { getPartnerAnalyticsService } from '../services/partner/PartnerAnalyticsService';
 import { getPartnerWebhookService, PARTNER_WEBHOOK_EVENTS } from '../services/partner/PartnerWebhookService';
 import { logger } from '../logger';
@@ -50,7 +51,8 @@ router.get('/roster', async (req: Request, res: Response) => {
   try {
     const orgId = (req as any).agencyOrgId;
     const tenants = await prisma.tenants.findMany({
-      where: { organization_id: orgId },
+      // Non-live seed tenants (draft/suppressed) aren't real clients yet.
+      where: andVisibleLocationTenants({ organization_id: orgId }),
       select: { id: true, name: true, slug: true, metadata: true, subscription_status: true, subscription_tier: true, trial_ends_at: true, is_demo: true },
       orderBy: { created_at: 'asc' },
     });

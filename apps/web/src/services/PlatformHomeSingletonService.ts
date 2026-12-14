@@ -902,6 +902,7 @@ export class PlatformHomeSingletonService extends TenantApiSingleton {
     city?: string;
     state?: string;
     country_code?: string;
+    skipSeedCheck?: boolean;
   }): Promise<Tenant | null> {
     const result = await this.makeDefaultRequest<Tenant>(
       '/api/tenants',

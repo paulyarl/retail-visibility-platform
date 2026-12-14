@@ -12,6 +12,7 @@ import { prisma } from '../prisma';
 import { audit } from '../audit';
 import { user_role, user_tenant_role } from '@prisma/client';
 import { requirePlatformAdmin, requirePlatformUser } from '../middleware/auth';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
 import { generateQuickStart, generateUserId, generateUserTenantId } from '../lib/id-generator';
 import * as crypto from 'crypto';
 import { adminUserController } from '../controllers/admin/AdminUserController';
@@ -406,8 +407,10 @@ router.get('/tenants', requirePlatformUser, async (req: Request, res: Response) 
     let tenants;
 
     if (requestingUser.role === 'PLATFORM_ADMIN' || requestingUser.role === 'ADMIN') {
-      // Platform admins see all tenants
+      // Platform admins see all tenants — except non-live seed tenants
+      // (draft/suppressed), which aren't locations yet.
       tenants = await prisma.tenants.findMany({
+        where: andVisibleLocationTenants(),
         select: {
           id: true,
           name: true,
@@ -479,8 +482,10 @@ router.get('/tenants/all', requirePlatformUser, async (req: Request, res: Respon
       });
     }
 
-    // Return ALL tenants in the system
+    // Return ALL tenants in the system — except non-live seed tenants
+    // (draft/suppressed), which aren't locations yet.
     const tenants = await prisma.tenants.findMany({
+      where: andVisibleLocationTenants(),
       select: {
         id: true,
         name: true,

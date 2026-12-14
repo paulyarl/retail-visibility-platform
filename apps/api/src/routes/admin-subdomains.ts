@@ -9,6 +9,7 @@
 import { Router, Request, Response } from 'express';
 import { prisma } from '../prisma';
 import { requirePlatformAdmin } from '../middleware/auth';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
 import {
   assignSubdomain,
   clearSubdomain,
@@ -51,7 +52,8 @@ router.get('/', requirePlatformAdmin, async (req: Request, res: Response) => {
     const page = Math.max(1, parseInt(String(req.query.page ?? ''), 10) || 1);
     const limit = Math.min(100, Math.max(1, parseInt(String(req.query.limit ?? ''), 10) || 20));
 
-    const where: any = {
+    // Non-live seed tenants (draft/suppressed) aren't locations yet.
+    const where: any = andVisibleLocationTenants({
       subdomain: { not: null },
       ...(search
         ? {
@@ -61,7 +63,7 @@ router.get('/', requirePlatformAdmin, async (req: Request, res: Response) => {
             ],
           }
         : {}),
-    };
+    });
 
     const [rows, total] = await Promise.all([
       prisma.tenants.findMany({

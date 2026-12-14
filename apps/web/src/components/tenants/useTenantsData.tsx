@@ -267,6 +267,7 @@ export function useTenantsData(
           city: data.city,
           state: data.state,
           country_code: data.country_code,
+          skipSeedCheck: data.skipSeedCheck,
         });
 
         if (!responseData) {
