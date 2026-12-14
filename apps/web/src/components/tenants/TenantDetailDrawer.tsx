@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import NextLink from 'next/link';
 import {
   Building2,
+  LayoutDashboard,
   Network,
   X,
   Trash2,
@@ -295,8 +296,20 @@ export function TenantDetailDrawer({
                           </span>
                         </button>
                       )}
-                      <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-xs tabular-nums text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400">
-                        {location._count?.items ?? 0} SKUs
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs tabular-nums text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400">
+                          {location._count?.items ?? 0} SKUs
+                        </span>
+                        {!isCurrent && (
+                          <NextLink
+                            href={`/t/${location.id}/dashboard`}
+                            aria-label={`Open ${location.name} dashboard`}
+                            title={`Open ${location.name} dashboard`}
+                            className="flex h-7 w-7 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-neutral-200 dark:hover:bg-neutral-800 dark:hover:text-blue-400"
+                          >
+                            <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
+                          </NextLink>
+                        )}
                       </span>
                     </li>
                   );
@@ -343,7 +356,7 @@ export function TenantDetailDrawer({
                   href={`/t/${tenant.id}/settings/organization`}
                   className={actionLinkClass}
                 >
-                  Organization Settings
+                  Organization Dashboard
                 </NextLink>
               )}
               {canEdit && (
