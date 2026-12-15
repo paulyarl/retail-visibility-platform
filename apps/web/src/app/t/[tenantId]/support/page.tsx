@@ -68,9 +68,9 @@ export default function TenantSupportPage() {
         setTenantUsers(users ?? []);
         if (viewMode === 'my-work' && user?.id) {
           const [ticketList, taskList, inquiryList, stats] = await Promise.all([
-            crmTenantCrmService.listTickets({ assignedTo: user.id }),
-            crmTenantCrmService.listTasks({ assignedTo: user.id }),
-            crmTenantCrmService.listInquiries({ assignedTo: user.id }),
+            crmTenantCrmService.listTickets({ assignedTo: user.id, activeOnly: true }),
+            crmTenantCrmService.listTasks({ assignedTo: user.id, activeOnly: true }),
+            crmTenantCrmService.listInquiries({ assignedTo: user.id, activeOnly: true }),
             crmTenantCrmService.getStats(),
           ]);
           setTickets(ticketList ?? []);

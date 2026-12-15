@@ -19,9 +19,10 @@ export class CrmInquiryService extends BaseService {
     return CrmInquiryService.instance;
   }
 
-  async listByTenant(tenantId: string, filters: { status?: string; priority?: string; assignedTo?: string } = {}) {
+  async listByTenant(tenantId: string, filters: { status?: string; priority?: string; assignedTo?: string; activeOnly?: boolean } = {}) {
     const where: any = { tenant_id: tenantId };
     if (filters.status) where.status = filters.status;
+    else if (filters.activeOnly) where.status = { notIn: ['resolved', 'closed'] };
     if (filters.priority) where.priority = filters.priority;
     if (filters.assignedTo) where.assigned_to = filters.assignedTo;
     return prisma.crm_inquiries.findMany({ where, orderBy: { created_at: 'desc' } });

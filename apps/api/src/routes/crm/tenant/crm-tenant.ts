@@ -173,6 +173,7 @@ router.get('/tickets', async (req: Request, res: Response) => {
       status: req.query.status as string,
       priority: req.query.priority as string,
       assignedTo: req.query.assignedTo as string,
+      activeOnly: req.query.activeOnly === 'true',
     });
     res.json({ success: true, data: tickets });
   } catch (error) {
@@ -286,7 +287,11 @@ router.get('/tasks', async (req: Request, res: Response) => {
   try {
     const tenantId = getTenantId(req);
     if (!tenantId) return res.status(400).json({ error: 'tenant_id_required' });
-    const tasks = await taskService.listByTenant(tenantId, { status: req.query.status as string, assignedTo: req.query.assignedTo as string });
+    const tasks = await taskService.listByTenant(tenantId, {
+      status: req.query.status as string,
+      assignedTo: req.query.assignedTo as string,
+      activeOnly: req.query.activeOnly === 'true',
+    });
     res.json({ success: true, data: tasks });
   } catch (error) {
     logger.error('[CRM Tenant] Error listing tasks:', req.ctx, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
@@ -416,6 +421,7 @@ router.get('/inquiries', async (req: Request, res: Response) => {
       status: req.query.status as string,
       priority: req.query.priority as string,
       assignedTo: req.query.assignedTo as string,
+      activeOnly: req.query.activeOnly === 'true',
     });
     res.json({ success: true, data: inquiries });
   } catch (error) {
@@ -606,7 +612,8 @@ router.get('/alerts', async (req: Request, res: Response) => {
     if (!tenantId) return res.status(400).json({ error: 'tenant_id_required' });
     const alerts = await alertService.listByTenant(tenantId, {
       type: req.query.type as string,
-      unreadOnly: req.query.unread === 'true',
+      unreadOnly: req.query.unread === 'true' || req.query.unreadOnly === 'true',
+      activeOnly: req.query.activeOnly === 'true',
     });
     res.json({ success: true, data: alerts });
   } catch (error) {

@@ -148,7 +148,7 @@ class CrmTenantCrmService extends TenantApiSingleton {
   }
 
   // --- Tickets ---
-  async listTickets(filters?: { status?: string; assignedTo?: string }): Promise<CrmTicket[]> {
+  async listTickets(filters?: { status?: string; assignedTo?: string; activeOnly?: boolean }): Promise<CrmTicket[]> {
     const qs = filters ? new URLSearchParams(
       Object.entries(filters).filter(([, v]) => v !== undefined) as [string, string][]
     ).toString() : '';
@@ -212,7 +212,7 @@ class CrmTenantCrmService extends TenantApiSingleton {
   }
 
   // --- Tasks ---
-  async listTasks(filters?: { status?: string; assignedTo?: string }): Promise<CrmTask[]> {
+  async listTasks(filters?: { status?: string; assignedTo?: string; activeOnly?: boolean }): Promise<CrmTask[]> {
     const qs = filters ? new URLSearchParams(
       Object.entries(filters).filter(([, v]) => v !== undefined) as [string, string][]
     ).toString() : '';
@@ -284,7 +284,7 @@ class CrmTenantCrmService extends TenantApiSingleton {
   }
 
   // --- Inquiries ---
-  async listInquiries(filters?: { status?: string; assignedTo?: string }): Promise<CrmInquiry[]> {
+  async listInquiries(filters?: { status?: string; assignedTo?: string; activeOnly?: boolean }): Promise<CrmInquiry[]> {
     const qs = filters ? new URLSearchParams(
       Object.entries(filters).filter(([, v]) => v !== undefined) as [string, string][]
     ).toString() : '';
@@ -326,7 +326,7 @@ class CrmTenantCrmService extends TenantApiSingleton {
   }
 
   // --- Alerts ---
-  async listAlerts(filters?: { type?: string; unreadOnly?: boolean }): Promise<CrmAlert[]> {
+  async listAlerts(filters?: { type?: string; unreadOnly?: boolean; activeOnly?: boolean }): Promise<CrmAlert[]> {
     const qs = filters ? new URLSearchParams(
       Object.entries(filters).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)] as [string, string])
     ).toString() : '';

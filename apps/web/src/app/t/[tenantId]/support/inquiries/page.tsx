@@ -22,7 +22,7 @@ export default function TenantInquiriesPage() {
   const tenantId = params.tenantId as string;
   const [inquiries, setInquiries] = useState<CrmInquiry[]>([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('active');
   const [tenantUsers, setTenantUsers] = useState<User[]>([]);
   const [activities, setActivities] = useState<CrmActivity[]>([]);
 
@@ -31,7 +31,11 @@ export default function TenantInquiriesPage() {
       try {
         const [data, users, activityList] = await Promise.all([
           crmTenantCrmService.listInquiries(
-            statusFilter !== 'all' ? { status: statusFilter } : undefined
+            statusFilter === 'active'
+              ? { activeOnly: true }
+              : statusFilter !== 'all'
+                ? { status: statusFilter }
+                : undefined
           ),
           tenantUserService.getTenantUsers(tenantId),
           crmTenantCrmService.listActivities({ limit: 100 }),
@@ -62,7 +66,7 @@ export default function TenantInquiriesPage() {
     >
       {/* Filter */}
       <div className="flex gap-2 flex-wrap">
-        {['all', 'open', 'in_progress', 'resolved', 'closed'].map(s => (
+        {['active', 'all', 'open', 'in_progress', 'resolved', 'closed'].map(s => (
           <button
             key={s}
             onClick={() => setStatusFilter(s)}
@@ -72,7 +76,7 @@ export default function TenantInquiriesPage() {
                 : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200'
             }`}
           >
-            {s === 'all' ? 'All' : s.replace('_', ' ')}
+            {s === 'active' ? 'Active' : s === 'all' ? 'All' : s.replace('_', ' ')}
           </button>
         ))}
       </div>

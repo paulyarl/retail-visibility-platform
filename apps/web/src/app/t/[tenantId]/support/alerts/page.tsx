@@ -33,14 +33,16 @@ export default function TenantAlertsPage() {
   const tenantId = params.tenantId as string;
   const [alerts, setAlerts] = useState<CrmAlert[]>([]);
   const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState<string>('active');
   const [typeFilter, setTypeFilter] = useState<string>('all');
 
   useEffect(() => {
     async function load() {
       try {
-        const data = await crmTenantCrmService.listAlerts(
-          typeFilter !== 'all' ? { type: typeFilter } : undefined
-        );
+        const data = await crmTenantCrmService.listAlerts({
+          ...(typeFilter !== 'all' ? { type: typeFilter } : {}),
+          ...(statusFilter === 'active' ? { activeOnly: true } : {}),
+        });
         setAlerts(data ?? []);
       } catch (err) {
         clientLogger.error('[Tenant Alerts] Load error:', { detail: err });
@@ -49,12 +51,16 @@ export default function TenantAlertsPage() {
       }
     }
     load();
-  }, [typeFilter]);
+  }, [statusFilter, typeFilter]);
 
   async function handleMarkRead(alertId: string) {
     try {
       await crmTenantCrmService.markAlertRead(alertId);
-      setAlerts(prev => prev.map(a => a.id === alertId ? { ...a, is_read: true } : a));
+      setAlerts(prev =>
+        statusFilter === 'active'
+          ? prev.filter(a => a.id !== alertId)
+          : prev.map(a => a.id === alertId ? { ...a, is_read: true } : a)
+      );
     } catch (err) {
       clientLogger.error('[Tenant Alerts] Mark read error:', { detail: err });
     }
@@ -63,7 +69,9 @@ export default function TenantAlertsPage() {
   async function handleMarkAllRead() {
     try {
       await crmTenantCrmService.markAllAlertsRead();
-      setAlerts(prev => prev.map(a => ({ ...a, is_read: true })));
+      setAlerts(prev =>
+        statusFilter === 'active' ? [] : prev.map(a => ({ ...a, is_read: true }))
+      );
     } catch (err) {
       clientLogger.error('[Tenant Alerts] Mark all read error:', { detail: err });
     }
@@ -103,29 +111,50 @@ export default function TenantAlertsPage() {
       }
     >
       {/* Filter */}
-      <div className="flex gap-2 flex-wrap">
-        {['all', 'milestone', 'subscription', 'welcome', 'info', 'warning', 'congratulations', 'order'].map(t => (
-          <button
-            key={t}
-            onClick={() => setTypeFilter(t)}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-              typeFilter === t
-                ? 'bg-purple-500 text-white'
-                : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200'
-            }`}
-          >
-            {t === 'all' ? 'All' : `${TYPE_ICONS[t] || ''} ${t.replace('_', ' ')}`}
-          </button>
-        ))}
+      <div className="flex gap-2 flex-wrap items-center">
+        <div className="flex gap-1">
+          {['active', 'all'].map(s => (
+            <button
+              key={s}
+              onClick={() => setStatusFilter(s)}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                statusFilter === s
+                  ? 'bg-purple-500 text-white'
+                  : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200'
+              }`}
+            >
+              {s === 'active' ? 'Active' : 'All alerts'}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-1 flex-wrap">
+          {['all', 'milestone', 'subscription', 'welcome', 'info', 'warning', 'congratulations', 'order'].map(t => (
+            <button
+              key={t}
+              onClick={() => setTypeFilter(t)}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                typeFilter === t
+                  ? 'bg-purple-500 text-white'
+                  : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200'
+              }`}
+            >
+              {t === 'all' ? 'All types' : `${TYPE_ICONS[t] || ''} ${t.replace('_', ' ')}`}
+            </button>
+          ))}
+        </div>
       </div>
 
       {loading ? (
         <div className="flex justify-center py-12"><Spinner size="lg" /></div>
       ) : alerts.length === 0 ? (
         <div className="text-center py-12">
-          <p className="text-4xl mb-2">🔔</p>
-          <p className="text-neutral-500">No alerts yet</p>
-          <p className="text-xs text-neutral-400 mt-1">Platform milestones and notifications will appear here</p>
+          <p className="text-4xl mb-2">{statusFilter === 'active' ? '🎉' : '🔔'}</p>
+          <p className="text-neutral-500">{statusFilter === 'active' ? 'No active alerts' : 'No alerts yet'}</p>
+          <p className="text-xs text-neutral-400 mt-1">
+            {statusFilter === 'active'
+              ? 'You are all caught up'
+              : 'Platform milestones and notifications will appear here'}
+          </p>
         </div>
       ) : (
         <div className="space-y-3">

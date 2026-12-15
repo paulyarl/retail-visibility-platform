@@ -30,7 +30,7 @@ export default function TenantTasksPage() {
   const tenantId = params.tenantId as string;
   const [tasks, setTasks] = useState<CrmTask[]>([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('active');
   const [tenantUsers, setTenantUsers] = useState<User[]>([]);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
@@ -39,7 +39,11 @@ export default function TenantTasksPage() {
     try {
       const [data, users] = await Promise.all([
         crmTenantCrmService.listTasks(
-          statusFilter !== 'all' ? { status: statusFilter } : undefined
+          statusFilter === 'active'
+            ? { activeOnly: true }
+            : statusFilter !== 'all'
+              ? { status: statusFilter }
+              : undefined
         ),
         tenantUserService.getTenantUsers(tenantId),
       ]);
@@ -56,7 +60,7 @@ export default function TenantTasksPage() {
     load();
   }, [load]);
 
-  const columns = statusFilter !== 'all'
+  const columns = statusFilter !== 'all' && statusFilter !== 'active'
     ? { [statusFilter]: tasks }
     : tasks.reduce<Record<string, CrmTask[]>>((acc, t) => {
         const col = t.status || 'pending';
@@ -91,7 +95,7 @@ export default function TenantTasksPage() {
     >
       {/* Filter */}
       <div className="flex gap-2 flex-wrap">
-        {['all', ...COLUMN_ORDER].map(s => (
+        {['active', 'all', ...COLUMN_ORDER].map(s => (
           <button
             key={s}
             onClick={() => setStatusFilter(s)}
@@ -101,7 +105,7 @@ export default function TenantTasksPage() {
                 : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200'
             }`}
           >
-            {s === 'all' ? 'All' : s.replace('_', ' ')}
+            {s === 'active' ? 'Active' : s === 'all' ? 'All' : s.replace('_', ' ')}
           </button>
         ))}
       </div>

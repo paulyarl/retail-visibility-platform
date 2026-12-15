@@ -19,10 +19,10 @@ export class CrmAlertService extends BaseService {
     return CrmAlertService.instance;
   }
 
-  async listByTenant(tenantId: string, filters: { type?: string; unreadOnly?: boolean } = {}) {
+  async listByTenant(tenantId: string, filters: { type?: string; unreadOnly?: boolean; activeOnly?: boolean } = {}) {
     const where: any = { tenant_id: tenantId, is_dismissed: false };
     if (filters.type) where.type = filters.type;
-    if (filters.unreadOnly) where.is_read = false;
+    if (filters.unreadOnly || filters.activeOnly) where.is_read = false;
     return prisma.crm_alerts.findMany({ where, orderBy: { created_at: 'desc' } });
   }
 
