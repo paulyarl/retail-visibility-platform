@@ -22,7 +22,7 @@ const EMPTY_TASK = { tenant_id: '', title: '', description: '', priority: 'mediu
 export default function CrmGlobalTasksPage() {
   const [tasks, setTasks] = useState<CrmTask[]>([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('active');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   // Create modal
@@ -100,7 +100,8 @@ export default function CrmGlobalTasksPage() {
     setLoading(true);
     try {
       const result = await crmAdminService.listTasks({
-        status: statusFilter || undefined,
+        status: statusFilter && statusFilter !== 'active' ? statusFilter : undefined,
+        activeOnly: statusFilter === 'active' || undefined,
       });
       setTasks(result);
     } catch (err) {
@@ -187,7 +188,7 @@ export default function CrmGlobalTasksPage() {
   }
 
   // Group by status for Kanban-style columns
-  const columns = statusFilter
+  const columns = statusFilter && statusFilter !== 'active'
     ? { [statusFilter]: tasks }
     : tasks.reduce<Record<string, CrmTask[]>>((acc, t) => {
         const col = t.status || 'pending';
@@ -217,6 +218,7 @@ export default function CrmGlobalTasksPage() {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2 text-sm"
           >
+            <option value="active">Active</option>
             <option value="">All Statuses</option>
             {Object.keys(STATUS_COLORS).map(s => (
               <option key={s} value={s}>{s.replace('_', ' ')}</option>

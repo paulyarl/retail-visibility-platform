@@ -30,10 +30,11 @@ export class CrmTaskService extends BaseService {
   /**
    * Global task list (all tenants)
    */
-  async listGlobal(filters: { assignedTo?: string; status?: string; tenantId?: string; projectId?: string } = {}) {
+  async listGlobal(filters: { assignedTo?: string; status?: string; tenantId?: string; projectId?: string; activeOnly?: boolean } = {}) {
     const where: any = {};
     if (filters.assignedTo) where.assigned_to = filters.assignedTo;
     if (filters.status) where.status = filters.status;
+    else if (filters.activeOnly) where.status = { notIn: ['completed', 'cancelled'] };
     if (filters.tenantId) where.tenant_id = filters.tenantId;
     if (filters.projectId) where.project_id = filters.projectId;
     return prisma.crm_tasks.findMany({ where, orderBy: [{ sort_order: 'asc' }, { due_date: 'asc' }] });

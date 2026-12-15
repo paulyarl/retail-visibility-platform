@@ -166,7 +166,7 @@ class CrmAdminService extends AdminApiSingleton {
     return this.unwrap<CrmTicket[]>(result);
   }
 
-  async listGlobalTickets(filters?: { assignedTo?: string; status?: string; priority?: string; category?: string; projectId?: string }): Promise<CrmTicket[]> {
+  async listGlobalTickets(filters?: { assignedTo?: string; status?: string; priority?: string; category?: string; projectId?: string; activeOnly?: boolean }): Promise<CrmTicket[]> {
     const qs = filters ? new URLSearchParams(
       Object.entries(filters).filter(([, v]) => v !== undefined) as [string, string][]
     ).toString() : '';
@@ -230,7 +230,7 @@ class CrmAdminService extends AdminApiSingleton {
   }
 
   // --- Tasks (CRUD) ---
-  async listTasks(filters?: { assignedTo?: string; status?: string; tenantId?: string; projectId?: string }): Promise<CrmTask[]> {
+  async listTasks(filters?: { assignedTo?: string; status?: string; tenantId?: string; projectId?: string; activeOnly?: boolean }): Promise<CrmTask[]> {
     const qs = filters ? new URLSearchParams(
       Object.entries(filters).filter(([, v]) => v !== undefined) as [string, string][]
     ).toString() : '';

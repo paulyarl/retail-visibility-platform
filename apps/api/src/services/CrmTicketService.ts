@@ -34,10 +34,11 @@ export class CrmTicketService extends BaseService {
    * Global ticket queue (all tenants)
    * Enriches with tenant_name and assigned_to_name
    */
-  async listGlobal(filters: { assignedTo?: string; status?: string; priority?: string; category?: string; projectId?: string } = {}) {
+  async listGlobal(filters: { assignedTo?: string; status?: string; priority?: string; category?: string; projectId?: string; activeOnly?: boolean } = {}) {
     const where: any = {};
     if (filters.assignedTo) where.assigned_to = filters.assignedTo;
     if (filters.status) where.status = filters.status;
+    else if (filters.activeOnly) where.status = { notIn: ['resolved', 'closed'] };
     if (filters.priority) where.priority = filters.priority;
     if (filters.category) where.category = filters.category;
     if (filters.projectId) where.project_id = filters.projectId;

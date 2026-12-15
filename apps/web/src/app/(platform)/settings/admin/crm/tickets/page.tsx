@@ -26,7 +26,7 @@ const PRIORITY_COLORS: Record<string, string> = {
 export default function CrmGlobalTicketsPage() {
   const [tickets, setTickets] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('active');
   const [priorityFilter, setPriorityFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -36,9 +36,10 @@ export default function CrmGlobalTicketsPage() {
       setLoading(true);
       try {
         const result = await crmAdminService.listGlobalTickets({
-          status: statusFilter || undefined,
+          status: statusFilter && statusFilter !== 'active' ? statusFilter : undefined,
           priority: priorityFilter || undefined,
           category: categoryFilter || undefined,
+          activeOnly: statusFilter === 'active' || undefined,
         });
         setTickets(result);
       } catch (err) {
@@ -67,6 +68,7 @@ export default function CrmGlobalTicketsPage() {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2 text-sm"
           >
+            <option value="active">Active</option>
             <option value="">All Statuses</option>
             {Object.keys(STATUS_COLORS).map(s => (
               <option key={s} value={s}>{s.replace('_', ' ')}</option>

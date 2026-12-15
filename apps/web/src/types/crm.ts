@@ -340,6 +340,7 @@ export interface RequestListParams {
   assignedTo?: string;
   tenantId?: string;
   unread?: boolean;
+  activeOnly?: boolean;
   page?: number;
   limit?: number;
 }

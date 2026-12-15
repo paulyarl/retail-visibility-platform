@@ -29,6 +29,18 @@ export interface RequestHubFilters {
   assignedTo?: string;
   tenantId?: string;
   unread?: boolean;
+  activeOnly?: boolean;
+}
+
+/** Statuses that take a request out of the active queue, per request type. */
+export const TERMINAL_REQUEST_STATUSES: Record<RequestHubItem['type'], readonly string[]> = {
+  ticket: ['resolved', 'closed'],
+  task: ['completed', 'cancelled'],
+  inquiry: ['resolved', 'closed'],
+};
+
+export function isActiveRequest(type: RequestHubItem['type'], status: string | null | undefined): boolean {
+  return !TERMINAL_REQUEST_STATUSES[type].includes(status || '');
 }
 
 export class CrmRequestHubService extends BaseService {
@@ -51,7 +63,7 @@ export class CrmRequestHubService extends BaseService {
    * List all requests (tickets + tasks + inquiries) with read state
    */
   async listRequests(userId: string, filters: RequestHubFilters = {}): Promise<RequestHubItem[]> {
-    const { type, status, priority, assignedTo, tenantId } = filters;
+    const { type, status, priority, assignedTo, tenantId, activeOnly } = filters;
 
     const [tickets, tasks, inquiries, readStates] = await Promise.all([
       (!type || type === 'ticket')
@@ -125,6 +137,11 @@ export class CrmRequestHubService extends BaseService {
 
     // Filter unread if requested
     let result = filters.unread ? items.filter(i => !i.is_read) : items;
+
+    // Exclude resolved/closed/completed/cancelled requests for the active view
+    if (activeOnly) {
+      result = result.filter(i => isActiveRequest(i.type, i.status));
+    }
 
     // Sort by created_at descending
     result.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());

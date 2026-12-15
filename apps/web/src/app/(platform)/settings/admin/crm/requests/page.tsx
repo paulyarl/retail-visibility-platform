@@ -28,7 +28,7 @@ export default function CrmRequestsHubPage() {
   const [requests, setRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [typeFilter, setTypeFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('active');
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [assignedTo, setAssignedTo] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
@@ -39,10 +39,11 @@ export default function CrmRequestsHubPage() {
       try {
         const result = await crmAdminService.listRequests({
           type: (typeFilter as RequestType) || undefined,
-          status: statusFilter || undefined,
+          status: statusFilter && statusFilter !== 'active' ? statusFilter : undefined,
           priority: priorityFilter || undefined,
           assignedTo: assignedTo || undefined,
           unread: unreadOnly || undefined,
+          activeOnly: statusFilter === 'active' || undefined,
         });
         setRequests(result);
       } catch (err) {
@@ -122,11 +123,16 @@ export default function CrmRequestsHubPage() {
           onChange={(e) => setStatusFilter(e.target.value)}
           className="rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2 text-sm"
         >
+          <option value="active">Active</option>
           <option value="">All Statuses</option>
           <option value="open">Open</option>
           <option value="pending">Pending</option>
           <option value="in_progress">In Progress</option>
+          <option value="waiting">Waiting</option>
           <option value="resolved">Resolved</option>
+          <option value="completed">Completed</option>
+          <option value="closed">Closed</option>
+          <option value="cancelled">Cancelled</option>
         </select>
         <select
           value={priorityFilter}

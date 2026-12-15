@@ -203,6 +203,7 @@ router.get('/tickets', async (req: Request, res: Response) => {
       priority: req.query.priority as string,
       category: req.query.category as string,
       projectId: req.query.projectId as string,
+      activeOnly: req.query.activeOnly === 'true',
     });
     res.json({ success: true, data: tickets });
   } catch (error) {
@@ -315,6 +316,7 @@ router.get('/tasks', async (req: Request, res: Response) => {
       status: req.query.status as string,
       tenantId: req.query.tenantId as string,
       projectId: req.query.projectId as string,
+      activeOnly: req.query.activeOnly === 'true',
     });
     res.json({ success: true, data: tasks });
   } catch (error) {
@@ -649,6 +651,7 @@ router.get('/requests', async (req: Request, res: Response) => {
       assignedTo: req.query.assignedTo as string,
       tenantId: req.query.tenantId as string,
       unread: req.query.unread === 'true',
+      activeOnly: req.query.activeOnly === 'true',
     });
 
     res.json({ success: true, data: requestItems });
