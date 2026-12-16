@@ -119,6 +119,23 @@ router.get('/platform-settings', async (_req, res) => {
   }
 });
 
+// GET /platform-flags/:flag - Public read of a platform feature flag.
+// Powers public-surface display toggles (e.g. the directory "Unclaimed" card
+// badge). Writes stay admin-only via /api/admin/platform-flags/:flag.
+// A missing row reads as disabled — flags are opt-in.
+router.get('/platform-flags/:flag', async (req, res) => {
+  try {
+    const { flag } = req.params;
+    const row = await prisma.platform_feature_flags_list.findUnique({
+      where: { flag },
+    });
+    res.json({ flag, enabled: row?.enabled === true });
+  } catch (error) {
+    logger.error('Error fetching platform flag:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+    res.status(500).json({ error: 'failed_to_fetch_flag' });
+  }
+});
+
 // POST /platform-settings - Update platform branding settings
 // Auth: the announce identification block reads this record, so the writer is
 // platform-admin only. GET stays public (the storefront/header needs it).

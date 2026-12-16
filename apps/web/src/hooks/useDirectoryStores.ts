@@ -18,6 +18,7 @@ export interface UseDirectoryStoresOptions {
   state?: string;
   minRating?: string;
   openNow?: boolean;
+  claim?: string;
   lat?: number;
   lng?: number;
   sort?: string;
@@ -53,6 +54,7 @@ export const useDirectoryStores = (
     state,
     minRating,
     openNow,
+    claim,
     lat,
     lng,
     sort = 'activity',
@@ -101,6 +103,7 @@ export const useDirectoryStores = (
         state,
         minRating,
         openNow,
+        claim,
         lat,
         lng,
         sort,
@@ -157,7 +160,7 @@ export const useDirectoryStores = (
     } finally {
       setLoading(false);
     }
-  }, [search, category, city, state, minRating, openNow, lat, lng, sort, page, limit, cacheTTL]);
+  }, [search, category, city, state, minRating, openNow, claim, lat, lng, sort, page, limit, cacheTTL]);
 
   const refetch = useCallback(() => {
     return fetchDirectoryStores();

@@ -115,7 +115,7 @@ export function computeIsOpenFromHours(businessHours: any): boolean | null {
  */
 router.get('/search', async (req: Request, res: Response) => {
   try {
-    const { category, city, state, sort = 'rating', page = '1', limit = '12', q: searchQuery, lat, lng, search, minRating, openNow } = req.query;
+    const { category, city, state, sort = 'rating', page = '1', limit = '12', q: searchQuery, lat, lng, search, minRating, openNow, claim } = req.query;
 
     const pageNum = Math.max(1, Number(page));
     const limitNum = Math.min(100, Math.max(1, Number(limit)));
@@ -182,6 +182,15 @@ router.get('/search', async (req: Request, res: Response) => {
       conditions.push(`LOWER(dll.state) = LOWER($${paramIndex}::text)`);
       params.push(state);
       paramIndex++;
+    }
+
+    // Claim status — 'directory_seed' = unclaimed presence seed; anything
+    // else (incl. NULL) is a claimed tenant. Mirrors the storefront's
+    // getDirectoryListingUrl / ListingClaimBadge predicate.
+    if (claim === 'unclaimed') {
+      conditions.push(`dll.listing_origin = 'directory_seed'`);
+    } else if (claim === 'claimed') {
+      conditions.push(`dll.listing_origin IS DISTINCT FROM 'directory_seed'`);
     }
 
     // Minimum rating filter

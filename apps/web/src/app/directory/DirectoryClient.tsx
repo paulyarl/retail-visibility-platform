@@ -231,6 +231,7 @@ export default function DirectoryClient() {
   } = useDirectoryStores({
     search: searchParams.get('q') || searchParams.get('search') || undefined,
     category: searchParams.get('category') || undefined,
+    claim: searchParams.get('claim') || undefined,
     lat: (searchParams.get('sort') === 'distance' && searchParams.get('lat')) ? parseFloat(searchParams.get('lat')!) : undefined,
     lng: (searchParams.get('sort') === 'distance' && searchParams.get('lng')) ? parseFloat(searchParams.get('lng')!) : undefined,
     sort: searchParams.get('sort') || 'activity',

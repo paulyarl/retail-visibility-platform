@@ -685,6 +685,7 @@ class DirectorySingletonService extends PublicApiSingleton {
     state?: string;
     minRating?: string;
     openNow?: boolean;
+    claim?: string;
     lat?: number;
     lng?: number;
     sort?: string;
@@ -698,6 +699,7 @@ class DirectorySingletonService extends PublicApiSingleton {
     if (params.state) searchParams.append('state', params.state);
     if (params.minRating) searchParams.append('minRating', params.minRating);
     if (params.openNow) searchParams.append('openNow', 'true');
+    if (params.claim) searchParams.append('claim', params.claim);
     if (params.lat && params.lng) {
       searchParams.append('lat', params.lat.toString());
       searchParams.append('lng', params.lng.toString());

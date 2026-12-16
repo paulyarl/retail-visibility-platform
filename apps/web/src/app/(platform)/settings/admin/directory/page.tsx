@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
 import { platformHomeService } from '@/services/PlatformHomeSingletonService';
-import { List, Star, Palette, Building2, CheckCircle, FileEdit, TrendingUp, Lightbulb, Funnel, Tag, BarChart3, Activity } from 'lucide-react';
+import { List, Star, Palette, Building2, CheckCircle, FileEdit, TrendingUp, Lightbulb, Funnel, Tag, BarChart3, Activity, Eye } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,6 +71,13 @@ export default function DirectoryPanelPage() {
       description: 'Choose the layout variant for the public directory home page. Platform-wide setting.',
       icon: Palette,
       gradient: 'from-teal-500 to-cyan-500',
+    },
+    {
+      href: '/settings/admin/directory/display',
+      title: 'Directory Card Display',
+      description: 'Toggle which badges and chips appear on public directory store cards — e.g. the "Unclaimed" claim badge.',
+      icon: Eye,
+      gradient: 'from-amber-500 to-orange-500',
     },
     {
       href: '/settings/admin/directory/suggestions',

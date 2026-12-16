@@ -215,6 +215,31 @@ class PlatformSettingsSingletonService extends PublicApiSingleton {
       return null;
     }
   }
+
+  /**
+   * Public read of a platform feature flag (/api/platform-flags/:flag).
+   * Missing flag rows read as disabled — flags are opt-in. Powers public
+   * display toggles like the directory "Unclaimed" card badge.
+   */
+  async getPlatformFlag(flag: string): Promise<{ flag: string; enabled: boolean } | null> {
+    try {
+      const result = await this.makeDefaultRequest<{ flag: string; enabled: boolean }>(
+        `/api/platform-flags/${flag}`,
+        {},
+        `platform-flag-${flag}`,
+        this.cacheTTL
+      );
+      const data = result?.data || result;
+      if (data && typeof data.enabled === 'boolean') {
+        return data as { flag: string; enabled: boolean };
+      }
+      return { flag, enabled: false };
+    } catch (error) {
+      clientLogger.error('[PlatformSettingsSingleton] Failed to fetch platform flag:', { detail: error });
+      return null;
+    }
+  }
+
 }
 
 // Export singleton instance

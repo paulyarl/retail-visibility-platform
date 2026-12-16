@@ -200,6 +200,7 @@ export function useDirectoryData(): DirectoryData {
     state: activeState || undefined,
     minRating: searchParams.get('minRating') || undefined,
     openNow: searchParams.get('openNow') === 'true' || undefined,
+    claim: searchParams.get('claim') || undefined,
     lat:
       activeSort === 'distance' && latParam
         ? parseFloat(latParam)
@@ -429,6 +430,7 @@ export function useDirectoryData(): DirectoryData {
     activeState ||
     searchParams.get('storeType') ||
     searchParams.get('minRating') ||
+    searchParams.get('claim') ||
     searchParams.get('openNow') === 'true' ||
     searchParams.get('q') ||
     searchParams.get('search')

@@ -48,6 +48,7 @@ export default function DirectoryFilterRail({
   const activeState = searchParams.get('state') || '';
   const minRating = searchParams.get('minRating') || '';
   const openNow = searchParams.get('openNow') === 'true';
+  const activeClaim = searchParams.get('claim') || '';
 
   const activeFilterCount = [
     activeCategory,
@@ -55,6 +56,7 @@ export default function DirectoryFilterRail({
     activeCity || activeState,
     minRating,
     openNow ? 'true' : '',
+    activeClaim,
   ].filter(Boolean).length;
 
   const updateParam = (key: string, value: string | null) => {
@@ -89,6 +91,7 @@ export default function DirectoryFilterRail({
     params.delete('state');
     params.delete('minRating');
     params.delete('openNow');
+    params.delete('claim');
     params.delete('page');
     router.push(`/directory?${params.toString()}`);
   };
@@ -258,6 +261,33 @@ export default function DirectoryFilterRail({
           </div>
         </FilterSection>
       )}
+
+      {/* Claim Status */}
+      <FilterSection title="Claim Status">
+        <div className="space-y-1.5">
+          {[
+            { value: '', label: 'All listings' },
+            { value: 'claimed', label: 'Claimed' },
+            { value: 'unclaimed', label: 'Unclaimed' },
+          ].map((opt) => (
+            <label
+              key={opt.value || 'all'}
+              className="flex items-center gap-2 cursor-pointer text-sm py-1 px-2 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+            >
+              <input
+                type="radio"
+                name="claim"
+                checked={activeClaim === opt.value}
+                onChange={() => updateParam('claim', opt.value || null)}
+                className="w-4 h-4 text-blue-600 focus:ring-blue-500"
+              />
+              <span className="text-neutral-700 dark:text-neutral-300">
+                {opt.label}
+              </span>
+            </label>
+          ))}
+        </div>
+      </FilterSection>
 
       {/* Minimum Rating */}
       <FilterSection title="Minimum Rating">
