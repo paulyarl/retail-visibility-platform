@@ -648,7 +648,33 @@ describe('MarketingProspectQueueService', () => {
       const result = await MarketingProspectQueueService.list({ status: ['campaign_created'] });
 
       expect(result.queuedCount).toBe(5);
-      expect(mockQueue.groupBy).toHaveBeenCalledWith({ by: ['status'], where: {}, _count: { _all: true } });
+      expect(mockQueue.groupBy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          by: ['status'],
+          where: expect.objectContaining({ AND: expect.any(Array) }),
+        }),
+      );
+    });
+
+    it('excludes queue rows whose linked seed is suppressed', async () => {
+      mockQueue.findMany.mockResolvedValue([]);
+
+      await MarketingProspectQueueService.list({});
+
+      expect(mockQueue.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            AND: expect.arrayContaining([
+              {
+                OR: [
+                  { seed_id: null },
+                  { directory_presence_seeds: { is: { status: { not: 'suppressed' } } } },
+                ],
+              },
+            ]),
+          }),
+        }),
+      );
     });
 
     it('statusCounts tallies every status under the non-status filters', async () => {
@@ -669,7 +695,7 @@ describe('MarketingProspectQueueService', () => {
       expect(mockQueue.groupBy).toHaveBeenCalledWith(
         expect.objectContaining({
           by: ['status'],
-          where: { city: { equals: 'Indianapolis', mode: 'insensitive' } },
+          where: expect.objectContaining({ city: { equals: 'Indianapolis', mode: 'insensitive' } }),
         }),
       );
     });
@@ -910,12 +936,12 @@ describe('MarketingProspectQueueService', () => {
       expect(mockQueue.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({
-            AND: [{
+            AND: expect.arrayContaining([{
               OR: [
                 { source_campaign_id: { in: ['mkt-pg-001'] } },
                 { proving_ground_id: 'mkt-pg-001' },
               ],
-            }],
+            }]),
           }),
         }),
       );
@@ -934,12 +960,12 @@ describe('MarketingProspectQueueService', () => {
       expect(mockQueue.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({
-            AND: [{
+            AND: expect.arrayContaining([{
               OR: [
                 { source_campaign_id: { in: expect.arrayContaining(['mkt-pg-001', 'mkt-intel-001', 'mkt-intel-002']) } },
                 { proving_ground_id: 'mkt-pg-001' },
               ],
-            }],
+            }]),
           }),
         }),
       );
@@ -957,12 +983,12 @@ describe('MarketingProspectQueueService', () => {
       expect(mockQueue.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({
-            AND: [{
+            AND: expect.arrayContaining([{
               OR: [
                 { source_campaign_id: { in: ['mkt-pg-001', 'mkt-intel-002'] } },
                 { proving_ground_id: 'mkt-pg-001' },
               ],
-            }],
+            }]),
           }),
         }),
       );
@@ -979,12 +1005,12 @@ describe('MarketingProspectQueueService', () => {
       expect(mockQueue.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({
-            AND: [{
+            AND: expect.arrayContaining([{
               OR: [
                 { source_campaign_id: { in: ['mkt-pg-001', 'mkt-intel-001'] } },
                 { proving_ground_id: { in: ['mkt-pg-001'] } },
               ],
-            }],
+            }]),
           }),
         }),
       );
@@ -1001,14 +1027,14 @@ describe('MarketingProspectQueueService', () => {
       expect(mockQueue.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({
-            AND: [{
+            AND: expect.arrayContaining([{
               NOT: {
                 OR: [
                   { source_campaign_id: { in: ['mkt-pg-001', 'mkt-intel-001'] } },
                   { proving_ground_id: { in: ['mkt-pg-001'] } },
                 ],
               },
-            }],
+            }]),
           }),
         }),
       );

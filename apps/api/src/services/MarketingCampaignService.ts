@@ -3733,6 +3733,37 @@ export class MarketingCampaignService extends BaseService {
       )
     `;
 
+    // Queue dismissal runs BEFORE seed suppression so rows tied to the
+    // campaign/seed record reason 'unverified_closed' rather than the generic
+    // 'seed_suppressed' fallback updateStatus writes.
+    const dismissSeedIds = seedRows
+      .filter((s) => s.status !== 'claimed')
+      .map((s) => s.id);
+    const queueRows = await this.prisma.mkt_prospect_queue.findMany({
+      where: {
+        status: { not: 'dismissed' },
+        OR: [
+          { processed_campaign_id: campaignId },
+          ...(dismissSeedIds.length > 0 ? [{ seed_id: { in: dismissSeedIds } }] : []),
+        ],
+      },
+      select: { id: true },
+    });
+    if (queueRows.length > 0) {
+      const { default: MarketingProspectQueueService } = await import('./MarketingProspectQueueService.js');
+      for (const row of queueRows) {
+        try {
+          await MarketingProspectQueueService.dismiss(
+            { queueEntryId: row.id, reason: 'unverified_closed' },
+            ctx,
+          );
+          result.dismissedQueueEntryIds.push(row.id);
+        } catch (err) {
+          result.errors.push(`queue ${row.id}: ${(err as Error).message}`);
+        }
+      }
+    }
+
     if (seedRows.length > 0) {
       const { default: directoryPresenceSeedService } = await import('./DirectoryPresenceSeedService.js');
       for (const seed of seedRows) {
@@ -3749,25 +3780,6 @@ export class MarketingCampaignService extends BaseService {
           result.suppressedSeedIds.push(seed.id);
         } catch (err) {
           result.errors.push(`seed ${seed.id}: ${(err as Error).message}`);
-        }
-      }
-    }
-
-    const queueRows = await this.prisma.mkt_prospect_queue.findMany({
-      where: { processed_campaign_id: campaignId, status: { not: 'dismissed' } },
-      select: { id: true },
-    });
-    if (queueRows.length > 0) {
-      const { default: MarketingProspectQueueService } = await import('./MarketingProspectQueueService.js');
-      for (const row of queueRows) {
-        try {
-          await MarketingProspectQueueService.dismiss(
-            { queueEntryId: row.id, reason: 'unverified_closed' },
-            ctx,
-          );
-          result.dismissedQueueEntryIds.push(row.id);
-        } catch (err) {
-          result.errors.push(`queue ${row.id}: ${(err as Error).message}`);
         }
       }
     }

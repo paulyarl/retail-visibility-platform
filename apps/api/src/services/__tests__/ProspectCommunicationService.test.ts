@@ -397,6 +397,27 @@ describe('ProspectCommunicationService.listProspects', () => {
     expect(prospect.proving_ground).toBeNull();
   });
 
+  it('hides queue rows whose linked seed is suppressed', async () => {
+    mockQueue.findMany.mockResolvedValue([]);
+
+    await ProspectCommunicationService.listProspects({});
+
+    expect(mockQueue.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          AND: expect.arrayContaining([
+            {
+              OR: [
+                { seed_id: null },
+                { directory_presence_seeds: { is: { status: { not: 'suppressed' } } } },
+              ],
+            },
+          ]),
+        }),
+      }),
+    );
+  });
+
   it('treats a seed-linked business campaign as the prospect campaign', async () => {
     mockQueue.findMany.mockResolvedValue([
       {

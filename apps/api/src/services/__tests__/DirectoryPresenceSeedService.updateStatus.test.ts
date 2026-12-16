@@ -93,6 +93,7 @@ describe('updateStatus → draft', () => {
     const settingsWrite = sql.find((s) => s.includes('UPDATE directory_settings_list'));
     expect(settingsWrite).toBeTruthy();
     expect(settingsWrite).toContain('is_published = false');
+    expect(sql.some((s) => s.includes('UPDATE mkt_prospect_queue'))).toBe(false);
   });
 
   it('unpublishes on suppressed too — a retired listing must not stay live', async () => {
@@ -102,6 +103,11 @@ describe('updateStatus → draft', () => {
 
     const sql = calls();
     expect(sql.some((s) => s.includes('UPDATE directory_listings_list') && s.includes('is_published = false'))).toBe(true);
+    // Suppressed is terminal — queue rows pointing at the seed are dismissed.
+    const queueWrite = sql.find((s) => s.includes('UPDATE mkt_prospect_queue'));
+    expect(queueWrite).toBeTruthy();
+    expect(queueWrite).toContain("dismissed_reason = 'seed_suppressed'");
+    expect(queueWrite).toContain("status = 'dismissed'");
   });
 });
 

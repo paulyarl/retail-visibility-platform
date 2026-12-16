@@ -598,6 +598,19 @@ class MarketingProspectQueueServiceClass extends BaseService {
         where.assigned_to = filters.assigned_to;
       }
 
+      // Suppressed seeds are terminal (off every surface) — a queue row still
+      // pointing at one is a retired duplicate/preflight seed, not a live
+      // prospect. Keep it out of the list and the status tallies.
+      where.AND = [
+        ...(where.AND ?? []),
+        {
+          OR: [
+            { seed_id: null },
+            { directory_presence_seeds: { is: { status: { not: 'suppressed' } } } },
+          ],
+        },
+      ];
+
       const limit = Math.max(1, Math.min(filters.limit ?? 100, 500));
 
       const entries = await this.prisma.mkt_prospect_queue.findMany({

@@ -787,6 +787,20 @@ class DirectorySeedCleanupService {
       for (const loserId of alreadySuppressed) {
         await migrateSeedLinks(loserId);
       }
+      // Retire queue rows pointing at the suppressed losers — same contract
+      // as updateStatus('suppressed'): suppressed is terminal, so a lingering
+      // queued row must not block re-queue dedup or inflate queue counts.
+      for (const loserId of suppressSeedIds) {
+        await tx.$executeRaw`
+          UPDATE mkt_prospect_queue
+          SET status = 'dismissed',
+              dismissed_reason = 'seed_suppressed',
+              processed_at = COALESCE(processed_at, now()),
+              updated_at = now()
+          WHERE seed_id = ${loserId}
+            AND status <> 'dismissed'
+        `;
+      }
       return revoked;
     });
 

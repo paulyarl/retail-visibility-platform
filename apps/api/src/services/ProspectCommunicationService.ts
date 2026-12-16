@@ -263,6 +263,17 @@ class ProspectCommunicationServiceClass extends BaseService {
         ];
       }
 
+      // Suppressed seeds are terminal — hide their queue rows from the picker.
+      where.AND = [
+        ...(where.AND ?? []),
+        {
+          OR: [
+            { seed_id: null },
+            { directory_presence_seeds: { is: { status: { not: 'suppressed' } } } },
+          ],
+        },
+      ];
+
       const limit = Math.max(1, Math.min(filters.limit ?? 200, 500));
 
       const entries = await this.prisma.mkt_prospect_queue.findMany({

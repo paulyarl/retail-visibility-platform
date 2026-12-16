@@ -3043,6 +3043,21 @@ class DirectoryPresenceSeedService {
       }
     }
 
+    if (newStatus === 'suppressed') {
+      // Suppressed is terminal — retire any live queue rows pointing at the
+      // seed so they don't linger in queue lists/counts or block re-queueing
+      // the same business through the addToQueue dedup.
+      await prisma.$executeRaw`
+        UPDATE mkt_prospect_queue
+        SET status = 'dismissed',
+            dismissed_reason = 'seed_suppressed',
+            processed_at = COALESCE(processed_at, now()),
+            updated_at = now()
+        WHERE seed_id = ${seedId}
+          AND status <> 'dismissed'
+      `;
+    }
+
     audit({
       actor: ctx?.actorId,
       actorType: ctx?.actorType,

@@ -112,6 +112,10 @@ describe('resolveDuplicates suppression coupling', () => {
     ).toBe(true);
     // Claim tokens still revoked in the same transaction.
     expect(sql.some((s) => s.includes('UPDATE directory_claim_tokens'))).toBe(true);
+    // Queue rows pointing at the suppressed loser are dismissed in the tx.
+    const queueWrite = sql.find((s) => s.includes('UPDATE mkt_prospect_queue'));
+    expect(queueWrite).toBeTruthy();
+    expect(queueWrite).toContain("dismissed_reason = 'seed_suppressed'");
   });
 
   it('records the same_entity verdict on both satisfied match keys', async () => {
