@@ -127,6 +127,16 @@ export interface ListProspectsFilters {
   limit?: number;
 }
 
+interface SeedLinkedCampaign {
+  id: string;
+  title: string | null;
+  business_name: string | null;
+  stage: string;
+  business_prospect_id: string | null;
+  link_role: string;
+  created_at: Date;
+}
+
 // ─── Channel normalization ──────────────────────────────────────────────
 
 // Seed-touch channels → the ecosystem display vocabulary. Campaign
@@ -275,9 +285,16 @@ class ProspectCommunicationServiceClass extends BaseService {
       // Roll up contact counts + last-contact in two grouped queries rather
       // than N per-prospect queries.
       const seedIds = entries.map((e) => e.seed_id).filter((v): v is string => !!v);
-      const campaignIds = entries
-        .map((e) => e.processed_campaign_id)
-        .filter((v): v is string => !!v);
+      // Campaigns spawned straight from a seed link to the seed
+      // (directory_seed_campaign_links), not to the queue row's
+      // processed_campaign_id — fold those business-scope campaigns in so the
+      // picker's campaign linkage and contact roll-ups see them.
+      const seedLinked = await this.resolveSeedLinkedCampaigns(seedIds);
+      const campaignIds = new Set<string>();
+      for (const e of entries) {
+        if (e.processed_campaign_id) campaignIds.add(e.processed_campaign_id);
+        for (const c of seedLinked.get(e.seed_id ?? '') ?? []) campaignIds.add(c.id);
+      }
 
       const seedStats = new Map<string, { count: number; last: Date | null }>();
       if (seedIds.length) {
@@ -293,11 +310,11 @@ class ProspectCommunicationServiceClass extends BaseService {
       }
 
       const campaignStats = new Map<string, { count: number; last: Date | null }>();
-      if (campaignIds.length) {
+      if (campaignIds.size) {
         const rows = await this.prisma.mkt_outreach_log.groupBy({
           by: ['campaign_id'],
           // Pending drafts (operator-send queue) are not contacts.
-          where: { campaign_id: { in: campaignIds }, delivery_status: { not: 'pending' } },
+          where: { campaign_id: { in: [...campaignIds] }, delivery_status: { not: 'pending' } },
           _count: { _all: true },
           _max: { contact_date: true },
         });
@@ -309,11 +326,25 @@ class ProspectCommunicationServiceClass extends BaseService {
       const pgByEntry = await resolveProvingGroundBadges(entries as any[], ctx);
 
       return entries.map((e) => {
-        const campaign = (e as any)
+        const processed = (e as any)
           .mkt_campaigns_list_mkt_prospect_queue_processed_campaign_idTomkt_campaigns_list;
+        const linked = seedLinked.get(e.seed_id ?? '') ?? [];
+        const primaryLinked = linked[0] ?? null;
+        const campaign = processed ?? primaryLinked;
         const seed = e.seed_id ? seedStats.get(e.seed_id) : undefined;
-        const camp = e.processed_campaign_id ? campaignStats.get(e.processed_campaign_id) : undefined;
-        const lastDates = [seed?.last, camp?.last].filter((d): d is Date => !!d);
+        const entryCampaignIds = [
+          ...(e.processed_campaign_id ? [e.processed_campaign_id] : []),
+          ...linked.map((c) => c.id),
+        ];
+        let campCount = 0;
+        let campLast: Date | null = null;
+        for (const cid of new Set(entryCampaignIds)) {
+          const cs = campaignStats.get(cid);
+          if (!cs) continue;
+          campCount += cs.count;
+          if (cs.last && (!campLast || cs.last > campLast)) campLast = cs.last;
+        }
+        const lastDates = [seed?.last, campLast].filter((d): d is Date => !!d);
         const last = lastDates.length
           ? new Date(Math.max(...lastDates.map((d) => d.getTime())))
           : null;
@@ -328,12 +359,12 @@ class ProspectCommunicationServiceClass extends BaseService {
           priority: e.priority,
           assigned_to: e.assigned_to ?? null,
           seed_id: e.seed_id ?? null,
-          campaign_id: e.processed_campaign_id ?? null,
+          campaign_id: e.processed_campaign_id ?? primaryLinked?.id ?? null,
           campaign_title: campaign?.title ?? campaign?.business_name ?? null,
           campaign_stage: campaign?.stage ?? null,
           business_prospect_id: campaign?.business_prospect_id ?? null,
           last_contact_at: last ? last.toISOString() : null,
-          contact_count: (seed?.count ?? 0) + (camp?.count ?? 0),
+          contact_count: (seed?.count ?? 0) + campCount,
           proving_ground_id: (e as any).proving_ground_id ?? null,
           proving_ground: pgByEntry.get(e.id) ?? null,
         };
@@ -358,18 +389,29 @@ class ProspectCommunicationServiceClass extends BaseService {
       });
       if (!entry) throw new NotFoundError(`Prospect ${queueEntryId} not found`);
 
-      // Resolve the campaign set: the processed campaign plus siblings that
-      // share a business_prospect_id (multi-archetype outreach is one
-      // conversation from the prospect's side).
+      // Resolve the campaign set: the processed campaign, any business-scope
+      // campaign linked to the prospect's seed (seed-spawned campaigns don't
+      // set processed_campaign_id), plus siblings that share a
+      // business_prospect_id (multi-archetype outreach is one conversation
+      // from the prospect's side).
+      const seedLinked = entry.seed_id
+        ? (await this.resolveSeedLinkedCampaigns([entry.seed_id])).get(entry.seed_id) ?? []
+        : [];
+      const primaryLinked = seedLinked[0] ?? null;
+      const primaryCampaignId = entry.processed_campaign_id ?? primaryLinked?.id ?? null;
+
       const campaignIds = new Set<string>();
       if (entry.processed_campaign_id) campaignIds.add(entry.processed_campaign_id);
+      for (const c of seedLinked) campaignIds.add(c.id);
 
       let businessProspectId: string | null = null;
-      if (entry.processed_campaign_id) {
-        const primary = await this.prisma.mkt_campaigns_list.findUnique({
-          where: { id: entry.processed_campaign_id },
-          select: { business_prospect_id: true },
-        });
+      if (primaryCampaignId) {
+        const primary = entry.processed_campaign_id
+          ? await this.prisma.mkt_campaigns_list.findUnique({
+              where: { id: entry.processed_campaign_id },
+              select: { business_prospect_id: true },
+            })
+          : { business_prospect_id: primaryLinked?.business_prospect_id ?? null };
         businessProspectId = primary?.business_prospect_id ?? null;
         if (businessProspectId) {
           const siblings = await this.prisma.mkt_campaigns_list.findMany({
@@ -408,8 +450,8 @@ class ProspectCommunicationServiceClass extends BaseService {
 
       const summary = this.buildSummary(events, logs as any[]);
 
-      const processed = entry.processed_campaign_id
-        ? campaignById.get(entry.processed_campaign_id)
+      const processed = primaryCampaignId
+        ? campaignById.get(primaryCampaignId)
         : undefined;
 
       const pgBadges = await resolveProvingGroundBadges([entry as any], ctx);
@@ -441,7 +483,7 @@ class ProspectCommunicationServiceClass extends BaseService {
         priority: entry.priority,
         assigned_to: entry.assigned_to ?? null,
         seed_id: entry.seed_id ?? null,
-        campaign_id: entry.processed_campaign_id ?? null,
+        campaign_id: primaryCampaignId,
         campaign_title: processed?.title ?? processed?.business_name ?? null,
         campaign_stage: processed?.stage ?? null,
         business_prospect_id: businessProspectId,
@@ -472,6 +514,67 @@ class ProspectCommunicationServiceClass extends BaseService {
       });
       throw this.handleError(error, ctx);
     }
+  }
+
+  /**
+   * Business-scope campaigns linked to each seed via
+   * directory_seed_campaign_links. Campaigns spawned from a seed never set
+   * mkt_prospect_queue.processed_campaign_id, so this is how a still-queued
+   * prospect can nevertheless have a campaign. Ordered primary first, then
+   * newest; scan/discovery (non-business) links are ignored — those are the
+   * source campaigns that produced the seed, not the prospect's campaign.
+   */
+  private async resolveSeedLinkedCampaigns(
+    seedIds: string[],
+  ): Promise<Map<string, SeedLinkedCampaign[]>> {
+    const bySeed = new Map<string, SeedLinkedCampaign[]>();
+    const ids = [...new Set(seedIds.filter(Boolean))];
+    if (!ids.length) return bySeed;
+
+    const rows = await this.prisma.directory_seed_campaign_links.findMany({
+      where: { seed_id: { in: ids } },
+      select: {
+        seed_id: true,
+        link_role: true,
+        created_at: true,
+        mkt_campaigns_list: {
+          select: {
+            id: true,
+            title: true,
+            business_name: true,
+            stage: true,
+            business_prospect_id: true,
+            scope: true,
+          },
+        },
+      },
+    });
+
+    for (const r of rows as any[]) {
+      const c = r.mkt_campaigns_list;
+      if (!c || c.scope !== 'business') continue;
+      const list = bySeed.get(r.seed_id) ?? [];
+      list.push({
+        id: c.id,
+        title: c.title ?? null,
+        business_name: c.business_name ?? null,
+        stage: c.stage,
+        business_prospect_id: c.business_prospect_id ?? null,
+        link_role: r.link_role,
+        created_at: new Date(r.created_at),
+      });
+      bySeed.set(r.seed_id, list);
+    }
+
+    const rank = (role: string) => (role === 'primary' ? 0 : role === 'sibling' ? 1 : 2);
+    for (const list of bySeed.values()) {
+      list.sort(
+        (a, b) =>
+          rank(a.link_role) - rank(b.link_role) ||
+          b.created_at.getTime() - a.created_at.getTime(),
+      );
+    }
+    return bySeed;
   }
 
   // ─── Mappers ──────────────────────────────────────────────────────────

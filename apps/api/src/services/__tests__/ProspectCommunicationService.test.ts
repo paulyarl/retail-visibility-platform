@@ -6,12 +6,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // (post-campaign rows), and directory_seed_outreach_touches (pre-campaign
 // rows, reached via the DirectoryPresenceSeedService singleton).
 
-const { mockQueue, mockCampaigns, mockOutreachLog, mockSeedTouches, mockListOutreachTouches } =
+const { mockQueue, mockCampaigns, mockOutreachLog, mockSeedTouches, mockSeedCampaignLinks, mockListOutreachTouches } =
   vi.hoisted(() => ({
     mockQueue: { findUnique: vi.fn(), findMany: vi.fn() },
     mockCampaigns: { findUnique: vi.fn(), findMany: vi.fn() },
     mockOutreachLog: { findMany: vi.fn(), groupBy: vi.fn() },
     mockSeedTouches: { groupBy: vi.fn() },
+    mockSeedCampaignLinks: { findMany: vi.fn() },
     mockListOutreachTouches: vi.fn(),
   }));
 
@@ -21,6 +22,7 @@ vi.mock('../../prisma', () => ({
     mkt_campaigns_list: mockCampaigns,
     mkt_outreach_log: mockOutreachLog,
     directory_seed_outreach_touches: mockSeedTouches,
+    directory_seed_campaign_links: mockSeedCampaignLinks,
   },
 }));
 
@@ -103,7 +105,23 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockCampaigns.findMany.mockResolvedValue([]);
   mockOutreachLog.findMany.mockResolvedValue([]);
+  mockSeedCampaignLinks.findMany.mockResolvedValue([]);
   mockListOutreachTouches.mockResolvedValue([]);
+});
+
+const seedCampaignLink = (overrides: Partial<any> = {}) => ({
+  seed_id: SEED_ID,
+  link_role: 'primary',
+  created_at: new Date('2026-09-05T00:00:00Z'),
+  mkt_campaigns_list: {
+    id: 'mcamp-linked',
+    title: 'Joe Pizza — Linked',
+    business_name: 'Joe Pizza',
+    stage: 'seek',
+    business_prospect_id: null,
+    scope: 'business',
+  },
+  ...overrides,
 });
 
 // ─── Channel normalization ────────────────────────────────────────────────
@@ -227,6 +245,45 @@ describe('ProspectCommunicationService.getTimeline', () => {
     expect(timeline.campaigns).toEqual([]);
   });
 
+  it('folds a seed-linked business campaign into a still-queued prospect timeline', async () => {
+    mockQueue.findUnique.mockResolvedValue(queueEntry({ status: 'queued', processed_campaign_id: null }));
+    mockSeedCampaignLinks.findMany.mockResolvedValue([
+      seedCampaignLink({
+        link_role: 'sibling',
+        mkt_campaigns_list: {
+          id: 'mcamp-scan',
+          title: 'Discovery scan',
+          business_name: null,
+          stage: 'seek',
+          business_prospect_id: null,
+          scope: 'intelligence',
+        },
+      }),
+      seedCampaignLink(),
+    ]);
+    mockCampaigns.findMany.mockResolvedValue([
+      {
+        id: 'mcamp-linked',
+        title: 'Joe Pizza — Linked',
+        business_name: 'Joe Pizza',
+        stage: 'seek',
+        whatsapp_number: null,
+      },
+    ]);
+    mockOutreachLog.findMany.mockResolvedValue([
+      outreachLog({ campaign_id: 'mcamp-linked' }),
+    ]);
+
+    const timeline = await ProspectCommunicationService.getTimeline(QUEUE_ID);
+
+    expect(mockCampaigns.findUnique).not.toHaveBeenCalled();
+    expect(timeline.prospect.campaign_id).toBe('mcamp-linked');
+    expect(timeline.prospect.campaign_title).toBe('Joe Pizza — Linked');
+    expect(timeline.prospect.campaign_stage).toBe('seek');
+    expect(timeline.campaigns.map((c) => c.id)).toEqual(['mcamp-linked']);
+    expect(timeline.events.some((e) => e.source === 'campaign_outreach')).toBe(true);
+  });
+
   it('surfaces the raw queue snapshot + verification for the resolve modal', async () => {
     mockQueue.findUnique.mockResolvedValue(queueEntry({
       business_snapshot: { verified_nap: { name: 'Joe Pizza', phone: '512-555-0100' } },
@@ -338,5 +395,48 @@ describe('ProspectCommunicationService.listProspects', () => {
 
     expect(prospect.proving_ground_id).toBeNull();
     expect(prospect.proving_ground).toBeNull();
+  });
+
+  it('treats a seed-linked business campaign as the prospect campaign', async () => {
+    mockQueue.findMany.mockResolvedValue([
+      {
+        ...queueEntry({ status: 'queued', processed_campaign_id: null }),
+        mkt_campaigns_list_mkt_prospect_queue_processed_campaign_idTomkt_campaigns_list: null,
+      },
+    ]);
+    mockSeedCampaignLinks.findMany.mockResolvedValue([
+      seedCampaignLink({
+        link_role: 'sibling',
+        mkt_campaigns_list: {
+          id: 'mcamp-scan',
+          title: 'Discovery scan',
+          business_name: null,
+          stage: 'seek',
+          business_prospect_id: null,
+          scope: 'intelligence',
+        },
+      }),
+      seedCampaignLink(),
+    ]);
+    mockSeedTouches.groupBy.mockResolvedValue([]);
+    mockOutreachLog.groupBy.mockResolvedValue([
+      {
+        campaign_id: 'mcamp-linked',
+        _count: { _all: 2 },
+        _max: { contact_date: new Date('2026-09-10T00:00:00Z') },
+      },
+    ]);
+
+    const [prospect] = await ProspectCommunicationService.listProspects({});
+
+    expect(prospect.campaign_id).toBe('mcamp-linked');
+    expect(prospect.campaign_title).toBe('Joe Pizza — Linked');
+    expect(prospect.campaign_stage).toBe('seek');
+    expect(prospect.contact_count).toBe(2);
+    expect(mockOutreachLog.groupBy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ campaign_id: { in: ['mcamp-linked'] } }),
+      }),
+    );
   });
 });
