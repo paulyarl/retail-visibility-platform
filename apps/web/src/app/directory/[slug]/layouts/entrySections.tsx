@@ -491,7 +491,10 @@ export function useEntryPageSetup(props: DirectoryEntryLayoutProps, spec?: Entry
   const storedSections = (directoryEntryOptions?.merchantPreferences?.sections as any) ?? null;
   const entryPageConfig = mergeWithDefaults('directory', 'entry', storedSections?.entry);
   const zones = partitionEntrySections(entryPageConfig.sections || [], spec);
-  const nav = buildDirectoryNav(storedSections, slugForRelated || listing.slug);
+  // slugForRelated is the resolved tenantId, not a slug — nav uses the
+  // canonical listing slug so header links don't round-trip through tid-
+  // resolution.
+  const nav = buildDirectoryNav(storedSections, listing.slug || slugForRelated);
 
   const ctx: EntrySectionCtx = {
     ...props,

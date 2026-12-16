@@ -31,7 +31,7 @@ export default async function PlacePhotosPage({ params }: PlacePhotosPageProps) 
       {...data}
       sections={pageConfig.sections || []}
       pageKey="photos"
-      nav={buildPlaceNav(storedSections, data.slugForRelated || slug)}
+      nav={buildPlaceNav(storedSections, data.listing?.slug || slug)}
       pageLabel={pageConfig.label || 'Photos'}
     />
   );

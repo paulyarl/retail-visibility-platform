@@ -537,7 +537,10 @@ export function usePlacePageSetup(props: PlaceEntryEditorialLayoutProps, pageKey
   const storedSections = ((dirEntryOpts as any)?.merchantPreferences?.sections as any) ?? null;
   const pageConfig = mergeWithDefaults('place', pageKey, storedSections?.[pageKey]);
   const zones = partitionEntrySections(pageConfig.sections || [], spec ?? PLACE_ZONE_SPEC);
-  const nav = buildPlaceNav(storedSections, slugForRelated || slug);
+  // slugForRelated is the resolved tenantId (resolveBySlug → tenant resolve),
+  // not a slug — nav must use the listing's canonical slug or tid- links leak
+  // into the header and every click pays a 308 hop.
+  const nav = buildPlaceNav(storedSections, listing.slug || slug);
 
   const ctx: PlaceSectionCtx = {
     ...props,
