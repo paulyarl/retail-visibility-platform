@@ -30,6 +30,8 @@ import {
   buildSeedSeoPacket,
   buildSeoEnrichmentJson,
   discoveryProvenanceSameAsUrls,
+  DESCRIPTION_MAX,
+  DISCLOSURE_SENTENCE,
 } from './directory/SeedSeoComposer';
 import IntelligenceProfileService from './intelligence/IntelligenceProfileService';
 
@@ -49,6 +51,7 @@ export type ProjectionField =
   | 'address'
   | 'hours'
   | 'phone'
+  | 'whatsapp'
   | 'website'
   | 'primaryCategory'
   | 'secondaryCategories'
@@ -619,13 +622,14 @@ class DirectorySeedCampaignLinkService {
   async buildDiff(seedId: string, campaignId: string): Promise<DiffEntry[]> {
     const rows = await prisma.$queryRaw<any[]>`
       SELECT
-        dl.phone, dl.website, dl.primary_category, dl.secondary_categories,
+        dl.phone, dl.whatsapp_number, dl.website, dl.primary_category, dl.secondary_categories,
         dl.description, dl.keywords,
         dl.business_name AS seed_business_name,
         dl.address AS seed_address, dl.city AS seed_city,
         dl.state AS seed_state, dl.zip_code AS seed_zip,
         dl.business_hours AS seed_hours,
-        mc.phone AS camp_phone, mc.website_url AS camp_website,
+        mc.phone AS camp_phone, mc.whatsapp_number AS camp_whatsapp,
+        mc.website_url AS camp_website,
         mc.business_name AS camp_business_name,
         mc.address_line1 AS camp_address_line1,
         mc.address_line2 AS camp_address_line2,
@@ -677,6 +681,18 @@ class DirectorySeedCampaignLinkService {
       campSecondary.length > 0 &&
       campSecondary.some((c: string) => !seedSecondary.some((s: string) => s.toLowerCase() === c.toLowerCase()));
 
+    // Real campaign description only — auto-generated spawn notes are not a
+    // description and must not render as a syncable value.
+    const campDescription = await this.resolveCampaignDescription(
+      campaignId,
+      r.camp_notes,
+      { businessName: r.seed_business_name, city: r.seed_city },
+      audit,
+    );
+    const normalizedCampDescription = campDescription
+      ? this.normalizeProjectedDescription(campDescription)
+      : null;
+
     const entries: DiffEntry[] = [
       {
         field: 'name',
@@ -703,6 +719,12 @@ class DirectorySeedCampaignLinkService {
         changed: (r.camp_phone ?? '') !== (r.phone ?? ''),
       },
       {
+        field: 'whatsapp',
+        campaignValue: r.camp_whatsapp ?? null,
+        seedValue: r.whatsapp_number ?? null,
+        changed: (r.camp_whatsapp ?? '') !== (r.whatsapp_number ?? ''),
+      },
+      {
         field: 'website',
         campaignValue: r.camp_website ?? null,
         seedValue: r.website ?? null,
@@ -722,9 +744,9 @@ class DirectorySeedCampaignLinkService {
       },
       {
         field: 'description',
-        campaignValue: r.camp_notes ?? null,
+        campaignValue: campDescription,
         seedValue: r.description ?? null,
-        changed: (r.camp_notes ?? '') !== (r.description ?? ''),
+        changed: !!normalizedCampDescription && normalizedCampDescription !== (r.description ?? ''),
       },
       {
         field: 'originCountry',
@@ -796,7 +818,8 @@ class DirectorySeedCampaignLinkService {
       SELECT
         dps.tenant_id, dps.listing_id,
         dl.keywords, dl.business_name, dl.city AS seed_city,
-        mc.phone AS camp_phone, mc.website_url AS camp_website,
+        mc.phone AS camp_phone, mc.whatsapp_number AS camp_whatsapp,
+        mc.website_url AS camp_website,
         mc.business_name AS camp_business_name,
         mc.address_line1 AS camp_address_line1,
         mc.address_line2 AS camp_address_line2,
@@ -940,6 +963,13 @@ class DirectorySeedCampaignLinkService {
             projected.push(field);
           } else skipped.push(field);
           break;
+        case 'whatsapp':
+          if (r.camp_whatsapp) {
+            addSet('whatsapp_number', r.camp_whatsapp);
+            provenanceRows.push({ fieldKey: 'whatsapp', value: r.camp_whatsapp });
+            projected.push(field);
+          } else skipped.push(field);
+          break;
         case 'website':
           if (r.camp_website) {
             addSet('website', r.camp_website);
@@ -1001,15 +1031,23 @@ class DirectorySeedCampaignLinkService {
           break;
         }
         case 'description': {
-          // Spec §5.4: replace raw notes projection with composer output.
-          // When the composer degrades (no audit, no profile), write nothing
-          // rather than falling back to notes — the notes-leak path is
-          // closed unconditionally, not conditionally.
+          // Real descriptions are syncable: an operator/analyst description
+          // (real campaign notes, business_analysis / cat-id public_narrative,
+          // or the discovery scan's analyst description). Auto-generated spawn
+          // notes are NOT descriptions and never project. When no real
+          // description exists, fall back to the SEO composer (audit-backed),
+          // preserving the notes-leak guard.
           const descriptionOverridden = isOverridden('description');
           const keywordsOverridden = isOverridden('keywords');
           const sameAsOverridden = isOverridden('same_as');
 
+          const realDescription = await this.resolveCampaignDescription(
+            campaignId,
+            r.camp_notes,
+            { businessName: r.business_name, city: r.seed_city },
+          );
           const auditRow = await loadAudit();
+          let packet: ReturnType<typeof buildSeedSeoPacket> | null = null;
 
           if (auditRow) {
             const ad = (auditRow.audit_data ?? {}) as any;
@@ -1034,7 +1072,7 @@ class DirectorySeedCampaignLinkService {
               null,
             ).catch(() => null);
 
-            const packet = buildSeedSeoPacket({
+            packet = buildSeedSeoPacket({
               campaign: {
                 businessName: r.camp_business_name || r.business_name,
                 category: r.camp_category || '',
@@ -1063,47 +1101,46 @@ class DirectorySeedCampaignLinkService {
                 : null,
               goldStandard: null,
             });
-
-            if (packet.description) {
-              let wroteAny = false;
-              if (!descriptionOverridden) {
-                addSet('description', packet.description);
-                provenanceRows.push({ fieldKey: 'description', value: packet.description });
-                wroteAny = true;
-              }
-              if (!keywordsOverridden) {
-                addSet('keywords', packet.keywords);
-                provenanceRows.push({ fieldKey: 'keywords', value: packet.keywords.join(', ') });
-                wroteAny = true;
-              }
-              if (!sameAsOverridden) {
-                addSet('same_as', packet.sameAs);
-                if (packet.sameAs.length > 0) {
-                  provenanceRows.push({ fieldKey: 'same_as', value: packet.sameAs.join(', ') });
-                }
-                wroteAny = true;
-              }
-
-              // Update seo_enrichment on the seed row only when at least one
-              // non-overridden field was projected. If all three are overridden,
-              // the entire description projection is skipped.
-              if (wroteAny) {
-                await prisma.$executeRaw`
-                  UPDATE directory_presence_seeds
-                  SET seo_enrichment = ${JSON.stringify(buildSeoEnrichmentJson(packet))}::jsonb, updated_at = now()
-                  WHERE id = ${seedId}
-                `;
-                projected.push(field);
-              } else {
-                skipped.push(field);
-              }
-            } else {
-              skipped.push(field);
-            }
-          } else {
-            // No audit → composer degrades → write nothing (NOT notes)
-            skipped.push(field);
           }
+
+          const descriptionToWrite = realDescription
+            ? this.normalizeProjectedDescription(realDescription)
+            : packet?.description ?? null;
+
+          let wroteAny = false;
+          if (descriptionToWrite && !descriptionOverridden) {
+            addSet('description', descriptionToWrite);
+            provenanceRows.push({ fieldKey: 'description', value: descriptionToWrite });
+            wroteAny = true;
+          }
+          if (packet) {
+            if (!keywordsOverridden) {
+              addSet('keywords', packet.keywords);
+              provenanceRows.push({ fieldKey: 'keywords', value: packet.keywords.join(', ') });
+              wroteAny = true;
+            }
+            if (!sameAsOverridden) {
+              addSet('same_as', packet.sameAs);
+              if (packet.sameAs.length > 0) {
+                provenanceRows.push({ fieldKey: 'same_as', value: packet.sameAs.join(', ') });
+              }
+              wroteAny = true;
+            }
+
+            // Update seo_enrichment on the seed row only when at least one
+            // non-overridden field was projected. If all three are overridden,
+            // the entire description projection is skipped.
+            if (wroteAny) {
+              await prisma.$executeRaw`
+                UPDATE directory_presence_seeds
+                SET seo_enrichment = ${JSON.stringify(buildSeoEnrichmentJson(packet))}::jsonb, updated_at = now()
+                WHERE id = ${seedId}
+              `;
+            }
+          }
+
+          if (wroteAny) projected.push(field);
+          else skipped.push(field);
           break;
         }
         case 'originCountry':
@@ -1508,6 +1545,7 @@ class DirectorySeedCampaignLinkService {
       'address',
       'hours',
       'phone',
+      'whatsapp',
       'website',
       'primaryCategory',
       'secondaryCategories',
@@ -1598,6 +1636,93 @@ class DirectorySeedCampaignLinkService {
       return (sameCity ?? named[0]).hours;
     }
     return null;
+  }
+
+  /** Auto-generated campaign notes are provenance bookkeeping, not descriptions. */
+  private isAutoGeneratedCampaignNote(notes: string): boolean {
+    return /^(spawned from directory presence seed\b|spawned from tenant directory listing\b|category identified via category-id campaign\b)/i.test(
+      notes.trim(),
+    );
+  }
+
+  /**
+   * Resolve a REAL campaign description for the seed projection:
+   *   1. real (non-auto-generated) campaign notes,
+   *   2. business_analysis audit public_narrative,
+   *   3. category_identification audit public_narrative,
+   *   4. discovery scan candidate description (name match, city-preferred).
+   * Returns null when the campaign only carries spawn bookkeeping / no copy.
+   */
+  async resolveCampaignDescription(
+    campaignId: string,
+    campNotes: string | null | undefined,
+    seed: { businessName?: string | null; city?: string | null },
+    auditRow?: any | null,
+  ): Promise<string | null> {
+    const notes = typeof campNotes === 'string' ? campNotes.trim() : '';
+    if (notes && !this.isAutoGeneratedCampaignNote(notes)) return notes;
+
+    const audit = auditRow !== undefined ? auditRow : await this.getLatestBusinessAnalysisAudit(campaignId);
+    const auditNarrative = (audit?.audit_data as any)?.public_narrative;
+    if (typeof auditNarrative === 'string' && auditNarrative.trim()) return auditNarrative.trim();
+
+    const catRows = await (prisma as any).mkt_audits_list.findMany({
+      where: { campaign_id: campaignId, platform: 'category_identification' },
+      orderBy: { created_at: 'desc' },
+      take: 3,
+      select: { audit_data: true },
+    }).catch(() => null);
+    if (Array.isArray(catRows)) {
+      for (const row of catRows) {
+        const narrative = ((row as any)?.audit_data as any)?.public_narrative;
+        if (typeof narrative === 'string' && narrative.trim()) return narrative.trim();
+      }
+    }
+
+    const seedName = this.norm(seed.businessName);
+    if (!seedName) return null;
+    const scanRows = await (prisma as any).mkt_audits_list.findMany({
+      where: { campaign_id: campaignId, platform: 'intelligence_discovery' },
+      orderBy: { created_at: 'desc' },
+      take: 5,
+      select: { audit_data: true },
+    }).catch(() => null);
+    if (!Array.isArray(scanRows)) return null;
+
+    const seedCity = this.norm(seed.city);
+    for (const row of scanRows) {
+      const data = (row as any)?.audit_data ?? {};
+      const candidates = [
+        ...(Array.isArray(data.discovered_businesses) ? data.discovered_businesses : []),
+        ...(Array.isArray(data.qualifying_businesses) ? data.qualifying_businesses : []),
+      ];
+      const named = candidates.filter(
+        (c: any) =>
+          typeof c?.description === 'string' &&
+          c.description.trim() !== '' &&
+          this.norm(c?.business_name) === seedName,
+      );
+      if (named.length === 0) continue;
+      const sameCity = seedCity ? named.find((c: any) => this.norm(c?.city) === seedCity) : null;
+      const desc = String((sameCity ?? named[0]).description).trim();
+      if (desc && !this.isAutoGeneratedCampaignNote(desc)) return desc;
+    }
+    return null;
+  }
+
+  /** Append the public disclosure sentence and clamp the body to the listing cap. */
+  private normalizeProjectedDescription(raw: string): string | null {
+    const text = String(raw ?? '').trim();
+    if (!text) return null;
+    if (text.includes('Listed on VisibleShelf from public information')) return text;
+    const bodyMax = DESCRIPTION_MAX - DISCLOSURE_SENTENCE.length - 1;
+    let body = text;
+    if (body.length > bodyMax) {
+      const cut = body.slice(0, bodyMax);
+      const lastSpace = cut.lastIndexOf(' ');
+      body = (lastSpace > bodyMax * 0.6 ? cut.slice(0, lastSpace) : cut).trimEnd() + '…';
+    }
+    return body + DISCLOSURE_SENTENCE;
   }
 
   /**

@@ -60,6 +60,7 @@ const SYNC_ROW = {
   keywords: [],
   business_name: 'Old Name',
   camp_phone: '555-000-1111',
+  camp_whatsapp: '555-000-2222',
   camp_website: null,
   camp_business_name: 'Verified Name LLC',
   camp_address_line1: '2605 Independence Ave',
@@ -84,6 +85,7 @@ const SYNC_ROW = {
 
 const DIFF_ROW = {
   phone: '555-000-1111',
+  whatsapp_number: '555-000-3333',
   website: null,
   primary_category: 'Grocery Store',
   secondary_categories: [],
@@ -147,6 +149,84 @@ describe('buildDiff — name/address/hours', () => {
     expect(byField.name.changed).toBe(false);
     expect(byField.address.changed).toBe(false);
     expect(byField.hours.changed).toBe(false);
+  });
+});
+
+describe('WhatsApp projection', () => {
+  it('buildDiff reports the campaign vs seed WhatsApp number', async () => {
+    mockQueryRaw.mockResolvedValue([DIFF_ROW]);
+    const diff = await DirectorySeedCampaignLinkService.buildDiff('seed-1', 'camp-1');
+    const whatsapp = diff.find((d) => d.field === 'whatsapp')!;
+    expect(whatsapp.campaignValue).toBe('555-000-2222');
+    expect(whatsapp.seedValue).toBe('555-000-3333');
+    expect(whatsapp.changed).toBe(true);
+  });
+
+  it('syncFromCampaign projects WhatsApp to the listing and provenance', async () => {
+    mockQueryRaw.mockResolvedValue([SYNC_ROW]);
+    const res = await DirectorySeedCampaignLinkService.syncFromCampaign('seed-1', 'camp-1', ['whatsapp']);
+    expect(res.projected).toEqual(['whatsapp']);
+    expect(res.skipped).toEqual([]);
+
+    const listingUpdate = mockExecuteRawUnsafe.mock.calls.find((c) =>
+      sqlText(c[0]).includes('UPDATE directory_listings_list'),
+    );
+    expect(listingUpdate).toBeTruthy();
+    expect(sqlText(listingUpdate![0])).toContain('whatsapp_number = $');
+    expect(listingUpdate!.slice(1)).toContain('555-000-2222');
+
+    const provInsert = mockExecuteRaw.mock.calls.find((c) =>
+      sqlText(c[0]).includes('INSERT INTO directory_field_provenance'),
+    );
+    expect(provInsert).toBeTruthy();
+    expect(provInsert!.slice(1)).toContain('whatsapp');
+    expect(provInsert!.slice(1)).toContain('555-000-2222');
+  });
+});
+
+describe('description projection — real descriptions only', () => {
+  const SPAWN_NOTE =
+    'Spawned from directory presence seed dps-1 (batch: pg-mcamp-123-20261023). Listing: redias-african-market.';
+
+  it('does not present an auto-generated spawn note as a description', async () => {
+    mockQueryRaw.mockResolvedValue([{ ...DIFF_ROW, camp_notes: SPAWN_NOTE }]);
+    const diff = await DirectorySeedCampaignLinkService.buildDiff('seed-1', 'camp-1');
+    const description = diff.find((d) => d.field === 'description')!;
+    expect(description.campaignValue).toBeNull();
+    expect(description.changed).toBe(false);
+  });
+
+  it('skips description sync when the campaign only has a spawn note', async () => {
+    mockQueryRaw.mockResolvedValue([{ ...SYNC_ROW, camp_notes: SPAWN_NOTE }]);
+    const res = await DirectorySeedCampaignLinkService.syncFromCampaign('seed-1', 'camp-1', ['description']);
+    expect(res.projected).toEqual([]);
+    expect(res.skipped).toEqual(['description']);
+    expect(mockExecuteRawUnsafe).not.toHaveBeenCalled();
+  });
+
+  it('projects a real campaign description with the public disclosure sentence', async () => {
+    const realDescription =
+      'Redias African Market is a Black-owned African grocery store on US Highway 36 in Avon, Indiana.';
+    mockQueryRaw.mockResolvedValue([
+      { ...DIFF_ROW, camp_notes: realDescription, description: null },
+    ]);
+    const diff = await DirectorySeedCampaignLinkService.buildDiff('seed-1', 'camp-1');
+    const description = diff.find((d) => d.field === 'description')!;
+    expect(description.campaignValue).toBe(realDescription);
+    expect(description.changed).toBe(true);
+
+    mockQueryRaw.mockResolvedValue([{ ...SYNC_ROW, camp_notes: realDescription }]);
+    const res = await DirectorySeedCampaignLinkService.syncFromCampaign('seed-1', 'camp-1', ['description']);
+    expect(res.projected).toEqual(['description']);
+    expect(res.skipped).toEqual([]);
+    const listingUpdate = mockExecuteRawUnsafe.mock.calls.find((c) =>
+      sqlText(c[0]).includes('UPDATE directory_listings_list'),
+    );
+    expect(listingUpdate).toBeTruthy();
+    expect(sqlText(listingUpdate![0])).toContain('description = $');
+    const values = listingUpdate!.slice(1).filter((v) => typeof v === 'string');
+    expect(values.some((v: string) => v.startsWith(realDescription))).toBe(true);
+    expect(values.some((v: string) => v.includes('Listed on VisibleShelf from public information'))).toBe(true);
   });
 });
 

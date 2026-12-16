@@ -2841,6 +2841,7 @@ const syncFieldsSchema = z.object({
     'address',
     'hours',
     'phone',
+    'whatsapp',
     'website',
     'primaryCategory',
     'secondaryCategories',

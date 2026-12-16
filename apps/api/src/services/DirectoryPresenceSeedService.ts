@@ -160,6 +160,7 @@ export interface CreateSeedInput {
   state: string;
   zipCode?: string;
   phone?: string;
+  whatsapp?: string;
   website?: string;
   primaryCategory: string;
   secondaryCategories?: string[];
@@ -971,7 +972,7 @@ class DirectoryPresenceSeedService {
     await tx.$executeRaw`
       INSERT INTO directory_listings_list (
         id, tenant_id, business_name, slug, address, city, state, zip_code,
-        phone, website, primary_category, secondary_categories,
+        phone, whatsapp_number, website, primary_category, secondary_categories,
         latitude, longitude, business_hours, is_published, listing_origin, public_disclaimer,
         snap_ebt_reported, snap_ebt_as_of, snap_ebt_source, snap_ebt_source_name,
         delivery_offered, pickup_offered,
@@ -989,6 +990,7 @@ class DirectoryPresenceSeedService {
         ${input.state},
         ${input.zipCode || null},
         ${input.phone || null},
+        ${input.whatsapp || null},
         ${input.website || null},
         ${input.primaryCategory},
         ${input.secondaryCategories || []}::text[],
@@ -4521,6 +4523,7 @@ class DirectoryPresenceSeedService {
       state,
       zipCode: zipCode || undefined,
       phone: phone || undefined,
+      whatsapp: campaign.whatsapp_number || undefined,
       website: websiteUrl || undefined,
       primaryCategory: campaign.category,
       secondaryCategories: campaignSecondary.length > 0 ? campaignSecondary : undefined,
@@ -4547,6 +4550,7 @@ class DirectoryPresenceSeedService {
         { fieldKey: 'name', value: businessName, sourceName, sourceUrl, accessedAt, confidence: provenanceConfidence, showOnPublic: true },
         { fieldKey: 'address', value: address, sourceName, sourceUrl, accessedAt, confidence: provenanceConfidence, showOnPublic: true },
         { fieldKey: 'phone', value: phone || undefined, sourceName, sourceUrl, accessedAt, confidence: provenanceConfidence, showOnPublic: !!phone },
+        { fieldKey: 'whatsapp', value: campaign.whatsapp_number || undefined, sourceName, sourceUrl, accessedAt, confidence: provenanceConfidence, showOnPublic: !!campaign.whatsapp_number },
         { fieldKey: 'website', value: websiteUrl || undefined, sourceName, sourceUrl, accessedAt, confidence: provenanceConfidence, showOnPublic: !!websiteUrl },
         { fieldKey: 'hours', value: seedBusinessHours ? JSON.stringify(seedBusinessHours) : undefined, sourceName: campaign.business_hours ? 'campaign_record' : sourceName, sourceUrl, accessedAt, confidence: provenanceConfidence, showOnPublic: !!seedBusinessHours },
         { fieldKey: 'primary_category', value: campaign.category, sourceName, sourceUrl, accessedAt, confidence: provenanceConfidence, showOnPublic: true },
@@ -5271,6 +5275,7 @@ class DirectoryPresenceSeedService {
     const city = dl.city || s.city || '';
     const state = dl.state || s.state || null;
     const phone = dl.phone || null;
+    const whatsapp = dl.whatsapp_number || null;
     const websiteUrl = dl.website || null;
     const addressLine1 = dl.address || null;
     const addressZip = dl.zip_code || null;
@@ -5303,6 +5308,7 @@ class DirectoryPresenceSeedService {
         city,
         state: state || undefined,
         phone: phone || undefined,
+        whatsappNumber: whatsapp || undefined,
         websiteUrl: websiteUrl || undefined,
         addressLine1: addressLine1 || undefined,
         addressCity: city || undefined,
@@ -5416,6 +5422,7 @@ class DirectoryPresenceSeedService {
     const city = dl.city || seedRow?.city || '';
     const state = dl.state || seedRow?.state || null;
     const phone = dl.phone || null;
+    const whatsapp = dl.whatsapp_number || null;
     const websiteUrl = dl.website || null;
     const addressLine1 = dl.address || null;
     const addressZip = dl.zip_code || null;
@@ -5447,6 +5454,7 @@ class DirectoryPresenceSeedService {
         city,
         state: state || undefined,
         phone: phone || undefined,
+        whatsappNumber: whatsapp || undefined,
         websiteUrl: websiteUrl || undefined,
         addressLine1: addressLine1 || undefined,
         addressCity: city || undefined,
