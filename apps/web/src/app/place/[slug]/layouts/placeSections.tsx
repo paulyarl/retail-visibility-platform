@@ -82,8 +82,50 @@ function mapShelfItems(
 export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?: Record<string, unknown>) => React.ReactNode> = {
   'place-header': (c) => (
     <>
+      <div className="-mt-4 space-y-6">
+        <div className="flex items-center gap-4">
+          {c.listing.logoUrl && showsSeedAuthoredSurface(c.listing, c.dirEntryOpts?.canShowLogo) && (
+            <img src={c.listing.logoUrl} alt={c.listing.businessName} className="w-20 h-20 rounded-xl object-cover border-2 border-white/20" />
+          )}
+          <div>
+            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">{c.listing.businessName}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              {c.displayCategory && (
+                <p className="text-white/80 text-lg">{c.displayCategory}</p>
+              )}
+              {c.listing.isClaimed ? (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-500/20 border border-green-500/40 text-sm font-medium text-green-300">
+                  <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                  Claimed
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-500/20 border border-yellow-500/40 text-sm font-medium text-yellow-300">
+                  <span className="w-2 h-2 rounded-full bg-yellow-400" aria-hidden="true" />
+                  Unclaimed listing
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-4">
+          {c.listing.isClaimed ? null : c.hasClaimToken ? (
+            <a href={c.claimHref} onClick={c.trackClaimClick}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-white text-neutral-900 rounded-lg hover:bg-neutral-100 transition-colors font-semibold">
+              <ShieldCheck className="w-5 h-5" /> Claim this listing
+            </a>
+          ) : (
+            <a href={c.claimHref} onClick={c.trackClaimClick}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-white text-neutral-900 rounded-lg hover:bg-neutral-100 transition-colors font-semibold">
+              <Info className="w-5 h-5" /> Are you the owner?
+            </a>
+          )}
+          {c.showsHours && c.hoursStatus && (
+            <HoursStatusBadge status={c.hoursStatus} size="lg" animate={true} />
+          )}
+        </div>
+      </div>
       {(c.listing.primaryCategory || (c.listing.city && c.listing.state)) && (
-        <div className="-mt-4 mb-4 text-sm">
+        <div className="mt-8 text-sm">
           <span className="text-white/60">Browse:</span>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             {c.listing.primaryCategory && (
@@ -104,7 +146,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
         </div>
       )}
       {(c.secondaryShelves?.length ?? 0) > 0 && (
-        <div className="-mt-2 mb-6 text-sm">
+        <div className="mt-4 text-sm">
           <span className="text-white/60">Also on:</span>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             {c.secondaryShelves!.map((shelf) =>
@@ -125,41 +167,6 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
           </div>
         </div>
       )}
-      <div className="space-y-6">
-        <div className="flex items-center gap-4">
-          {c.listing.logoUrl && showsSeedAuthoredSurface(c.listing, c.dirEntryOpts?.canShowLogo) && (
-            <img src={c.listing.logoUrl} alt={c.listing.businessName} className="w-20 h-20 rounded-xl object-cover border-2 border-white/20" />
-          )}
-          <div>
-            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">{c.listing.businessName}</h1>
-            {c.displayCategory && (
-              <p className="text-white/80 mt-2 text-lg">{c.displayCategory}</p>
-            )}
-            {!c.listing.isClaimed && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 mt-3 rounded-full bg-yellow-500/20 border border-yellow-500/40 text-sm font-medium text-yellow-300">
-                <span className="w-2 h-2 rounded-full bg-yellow-400" aria-hidden="true" />
-                Unclaimed listing
-              </span>
-            )}
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-4">
-          {c.listing.isClaimed ? null : c.hasClaimToken ? (
-            <a href={c.claimHref} onClick={c.trackClaimClick}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-white text-neutral-900 rounded-lg hover:bg-neutral-100 transition-colors font-semibold">
-              <ShieldCheck className="w-5 h-5" /> Claim this listing
-            </a>
-          ) : (
-            <a href={c.claimHref} onClick={c.trackClaimClick}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-white text-neutral-900 rounded-lg hover:bg-neutral-100 transition-colors font-semibold">
-              <Info className="w-5 h-5" /> Are you the owner?
-            </a>
-          )}
-          {c.showsHours && c.hoursStatus && (
-            <HoursStatusBadge status={c.hoursStatus} size="lg" animate={true} />
-          )}
-        </div>
-      </div>
     </>
   ),
 
