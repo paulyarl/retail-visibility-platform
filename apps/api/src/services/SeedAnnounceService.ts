@@ -54,6 +54,7 @@ export interface AnnounceQueueRow {
   ownerEmail: string | null;
   listingPhone: string | null;
   listingEmail: string | null;
+  listingWhatsapp: string | null;
 }
 
 export interface ScheduleAnnounceResult {
@@ -90,6 +91,7 @@ export interface AnnounceEmailDraft {
     phone: string | null;
     email: string | null;
     website: string | null;
+    whatsapp: string | null;
     business_snapshot: Record<string, any> | null;
   };
 }
@@ -424,6 +426,7 @@ export class SeedAnnounceService extends BaseService {
         dl.business_name,
         dl.phone AS listing_phone,
         dl.email AS listing_email,
+        dl.whatsapp_number AS listing_whatsapp,
         sched.occurred_at AS announce_scheduled_at,
         deliv.occurred_at AS announce_delivered_at,
         COALESCE(touches_agg.touch_count, 0)::int AS touch_count,
@@ -545,6 +548,7 @@ export class SeedAnnounceService extends BaseService {
         ownerEmail: r.owner_email ?? null,
         listingPhone: r.listing_phone ?? null,
         listingEmail: r.listing_email ?? null,
+        listingWhatsapp: r.listing_whatsapp ?? null,
       };
     });
 
@@ -581,10 +585,12 @@ export class SeedAnnounceService extends BaseService {
         dl.phone AS listing_phone,
         dl.email AS listing_email,
         dl.website AS listing_website,
+        dl.whatsapp_number AS listing_whatsapp,
         deliv.occurred_at AS announce_delivered_at,
         pq.business_snapshot,
         camp.campaign_email,
         camp.campaign_phone,
+        camp.campaign_whatsapp,
         camp.campaign_website
       FROM directory_presence_seeds dps
       JOIN directory_listings_list dl ON dl.id = dps.listing_id
@@ -605,6 +611,7 @@ export class SeedAnnounceService extends BaseService {
       LEFT JOIN LATERAL (
         SELECT mc.email AS campaign_email,
                mc.phone AS campaign_phone,
+               mc.whatsapp_number AS campaign_whatsapp,
                mc.website_url AS campaign_website
         FROM directory_seed_campaign_links dscl
         JOIN mkt_campaigns_list mc ON mc.id = dscl.campaign_id
@@ -658,6 +665,7 @@ export class SeedAnnounceService extends BaseService {
     const snapEmail = snapshot?.verified_nap?.email || snapshot?.email || null;
     const snapPhone = snapshot?.verified_nap?.phone || snapshot?.phone || null;
     const snapWebsite = snapshot?.verified_nap?.website || snapshot?.website || null;
+    const snapWhatsapp = snapshot?.verified_nap?.whatsapp || snapshot?.whatsapp_number || null;
 
     // The campaign record (mkt_campaigns_list.email) is the canonical contact
     // surface — the Business Contact card + Verify record write it — but none
@@ -700,6 +708,7 @@ export class SeedAnnounceService extends BaseService {
         phone: row.owner_phone || row.listing_phone || snapPhone || row.campaign_phone || null,
         email: to || null,
         website: row.listing_website || snapWebsite || row.campaign_website || null,
+        whatsapp: row.listing_whatsapp || snapWhatsapp || row.campaign_whatsapp || null,
         business_snapshot: snapshot,
       },
     };

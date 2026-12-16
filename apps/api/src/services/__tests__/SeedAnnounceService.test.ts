@@ -320,10 +320,12 @@ describe('SeedAnnounceService', () => {
       listing_phone: '(317) 381-0244',
       listing_email: null,
       listing_website: 'https://halalsupermarketindy.com/',
+      listing_whatsapp: '(317) 654-9872',
       announce_delivered_at: null,
       business_snapshot: null,
       campaign_email: 'info@halalindy.com',
       campaign_phone: '(317) 381-0244',
+      campaign_whatsapp: null,
       campaign_website: 'https://halalsupermarketindy.com/',
     };
 
@@ -341,6 +343,7 @@ describe('SeedAnnounceService', () => {
       expect(draft?.to).toBe('info@halalindy.com');
       expect(draft?.contacts.email).toBe('info@halalindy.com');
       expect(draft?.contacts.phone).toBe('(317) 381-0244');
+      expect(draft?.contacts.whatsapp).toBe('(317) 654-9872');
       expect(draft?.contacts.website).toBe('https://halalsupermarketindy.com/');
     });
 

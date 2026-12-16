@@ -12,6 +12,7 @@ import AnnounceQueueTable from './AnnounceQueueTable';
 import ProspectTouchLogModal from '@/components/marketing-ops/ProspectTouchLogModal';
 import SendAnnounceEmailModal from '@/components/marketing-ops/SendAnnounceEmailModal';
 import SeedOutreachHistoryModal from '@/components/marketing-ops/SeedOutreachHistoryModal';
+import MarkAnnouncedModal, { type AnnounceChannelChoice } from '@/components/marketing-ops/MarkAnnouncedModal';
 import { ArrowLeft, Clock, List, RefreshCw } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -42,6 +43,7 @@ function AnnounceQueueContent() {
   const [logRow, setLogRow] = useState<DirectoryAnnounceQueueRow | null>(null);
   const [emailRow, setEmailRow] = useState<DirectoryAnnounceQueueRow | null>(null);
   const [historyRow, setHistoryRow] = useState<DirectoryAnnounceQueueRow | null>(null);
+  const [markRow, setMarkRow] = useState<DirectoryAnnounceQueueRow | null>(null);
 
   const loadQueue = useCallback(
     async (offset: number, limit: number, append: boolean) => {
@@ -83,13 +85,11 @@ function AnnounceQueueContent() {
   const isFiltered = categoryFilter !== 'all' || marketFilter !== 'all';
   const hasMore = rows.length < total;
 
-  const handleMarkAnnounced = async (row: DirectoryAnnounceQueueRow) => {
+  const handleMarkAnnounced = async (row: DirectoryAnnounceQueueRow, channel: AnnounceChannelChoice) => {
     setBusySeedId(row.seedId);
     setError(null);
     setSuccess(null);
     try {
-      const channel =
-        row.channel === 'call' || row.channel === 'email' ? row.channel : undefined;
       const result = await directoryPresenceAdminService.markAnnounceDelivered(row.seedId, {
         channel,
       });
@@ -100,6 +100,7 @@ function AnnounceQueueContent() {
             : 'Could not mark the announce delivered.',
         );
       } else {
+        setMarkRow(null);
         setSuccess(`${row.businessName || 'Seed'} marked announced.`);
       }
       await refreshQueue();
@@ -233,7 +234,10 @@ function AnnounceQueueContent() {
           <AnnounceQueueTable
             rows={rows}
             busySeedId={busySeedId}
-            onMarkAnnounced={handleMarkAnnounced}
+            onMarkAnnounced={(row) => {
+              setError(null);
+              setMarkRow(row);
+            }}
             onLogAnnounce={(row) => setLogRow(row)}
             onSendEmail={(row) => setEmailRow(row)}
             onViewHistory={(row) => setHistoryRow(row)}
@@ -251,6 +255,17 @@ function AnnounceQueueContent() {
             </div>
           )}
         </>
+      )}
+
+      {markRow && (
+        <MarkAnnouncedModal
+          businessName={markRow.businessName}
+          defaultChannel={markRow.channel}
+          busy={busySeedId === markRow.seedId}
+          error={error}
+          onClose={() => busySeedId !== markRow.seedId && setMarkRow(null)}
+          onConfirm={(channel) => handleMarkAnnounced(markRow, channel)}
+        />
       )}
 
       {historyRow && (
@@ -291,6 +306,7 @@ function AnnounceQueueContent() {
               verified_nap: {
                 phone: logRow.ownerPhone || logRow.listingPhone,
                 email: logRow.ownerEmail || logRow.listingEmail,
+                whatsapp: logRow.listingWhatsapp,
               },
             },
           }}

@@ -11,6 +11,7 @@ import directoryPresenceAdminService, {
 } from '@/services/DirectoryPresenceAdminService';
 import ProspectTouchLogModal from '@/components/marketing-ops/ProspectTouchLogModal';
 import SeedAnnounceEmailAction from '@/components/marketing-ops/SeedAnnounceEmailAction';
+import MarkAnnouncedModal, { type AnnounceChannelChoice } from '@/components/marketing-ops/MarkAnnouncedModal';
 import { CheckCircle2, Circle, Clock, ExternalLink, List, Megaphone, RefreshCw, XCircle } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -86,6 +87,7 @@ function CascadeContent() {
 
   const [logOpen, setLogOpen] = useState(false);
   const [announceBusy, setAnnounceBusy] = useState(false);
+  const [confirmAnnounceOpen, setConfirmAnnounceOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
@@ -93,17 +95,14 @@ function CascadeContent() {
     !!summary &&
     (summary.seedStatus === 'published' || summary.seedStatus === 'invited');
 
-  const handleMarkAnnounced = async () => {
+  const handleMarkAnnounced = async (channel: AnnounceChannelChoice) => {
     if (!seedId || !summary) return;
     setAnnounceBusy(true);
     setActionError(null);
     setActionSuccess(null);
     try {
-      const channel =
-        summary.announceChannel === 'call' || summary.announceChannel === 'email'
-          ? summary.announceChannel
-          : undefined;
       await directoryPresenceAdminService.markAnnounceDelivered(seedId, { channel });
+      setConfirmAnnounceOpen(false);
       setActionSuccess('Announce marked delivered.');
       await fetchSummary();
     } catch (err) {
@@ -208,6 +207,7 @@ function CascadeContent() {
                       ownerPhone: summary.ownerPhone,
                       listingEmail: summary.listingEmail,
                       listingPhone: summary.listingPhone,
+                      listingWhatsapp: summary.listingWhatsapp,
                       announceDeliveredAt: summary.announceDeliveredAt,
                     }}
                     disabled={!canAnnounce}
@@ -247,7 +247,7 @@ function CascadeContent() {
               >
                 <button
                   type="button"
-                  onClick={handleMarkAnnounced}
+                  onClick={() => setConfirmAnnounceOpen(true)}
                   disabled={!canAnnounce || !!summary.announceDeliveredAt || announceBusy}
                   className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
@@ -364,6 +364,17 @@ function CascadeContent() {
         </>
       )}
 
+      {confirmAnnounceOpen && summary && (
+        <MarkAnnouncedModal
+          businessName={summary.businessName}
+          defaultChannel={summary.announceChannel}
+          busy={announceBusy}
+          error={actionError}
+          onClose={() => !announceBusy && setConfirmAnnounceOpen(false)}
+          onConfirm={handleMarkAnnounced}
+        />
+      )}
+
       {logOpen && seedId && summary && (
         <ProspectTouchLogModal
           entry={{
@@ -374,6 +385,7 @@ function CascadeContent() {
               verified_nap: {
                 phone: summary.ownerPhone || summary.listingPhone,
                 email: summary.ownerEmail || summary.listingEmail,
+                whatsapp: summary.listingWhatsapp,
               },
             },
           }}

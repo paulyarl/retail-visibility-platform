@@ -14,9 +14,10 @@
  * reference rather than controls.
  */
 
-import { Phone, Mail, Globe, Share2 } from 'lucide-react';
+import { Phone, Mail, Globe, Share2, MessageCircle } from 'lucide-react';
 import type { Campaign, ContactChannel } from '@/services/MarketingOpsService';
 import type { ProspectChannels } from '@/lib/prospect-channels';
+import { whatsappHref } from '@/lib/whatsapp';
 
 export interface ChannelTarget {
   key: string;
@@ -30,6 +31,7 @@ export interface ChannelTarget {
 export interface ChannelTargetSource {
   phone?: string | null;
   phones?: Array<{ number?: string | null; label?: string | null }> | null;
+  whatsapp?: string | null;
   email?: string | null;
   website?: string | null;
   socials?: Array<{ platform?: string | null; url: string }> | null;
@@ -58,6 +60,17 @@ export function buildChannelTargetsFromSource(source: ChannelTargetSource): Chan
   (source.phones ?? []).forEach((p, i) => {
     if (p.number) pushPhone(`phone-${i}`, p.label || 'Phone', p.number);
   });
+  const waHref = whatsappHref(source.whatsapp);
+  if (source.whatsapp && waHref) {
+    targets.push({
+      key: 'whatsapp',
+      channel: 'whatsapp',
+      icon: <MessageCircle className="h-3.5 w-3.5 text-gray-400" />,
+      label: 'WhatsApp',
+      value: source.whatsapp,
+      links: [{ href: waHref, label: 'Chat', external: true }],
+    });
+  }
   if (source.email) {
     targets.push({
       key: 'email',
@@ -99,6 +112,7 @@ export function buildChannelTargets(campaign: Campaign): ChannelTarget[] {
   return buildChannelTargetsFromSource({
     phone: campaign.phone,
     phones: campaign.phones,
+    whatsapp: campaign.whatsapp_number,
     email: campaign.email,
     website: campaign.website_url,
     socials: (campaign.social_profiles ?? []).map((sp) => ({
@@ -112,6 +126,7 @@ export function buildChannelTargets(campaign: Campaign): ChannelTarget[] {
 export function buildChannelTargetsFromChannels(channels: ProspectChannels): ChannelTarget[] {
   return buildChannelTargetsFromSource({
     phone: channels.phone,
+    whatsapp: channels.whatsapp,
     email: channels.email,
     website: channels.website,
     socials: channels.socials,

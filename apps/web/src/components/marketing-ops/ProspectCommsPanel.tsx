@@ -314,7 +314,13 @@ function CommsRow({
   onToggleContacted: (checked: boolean) => void;
 }) {
   const channels = resolveProspectChannels(entry);
-  const hasChannel = !!(channels.phone || channels.email || channels.website || channels.socials.length);
+  const hasChannel = !!(
+    channels.phone ||
+    channels.email ||
+    channels.whatsapp ||
+    channels.website ||
+    channels.socials.length
+  );
   const holdDue =
     entry.status === 'hold' && entry.next_touch_at && new Date(entry.next_touch_at) <= new Date();
   const touchable =

@@ -873,6 +873,7 @@ class MarketingProspectQueueServiceClass extends BaseService {
               business_audit_at: e.processed_campaign_id ? auditDates.get(e.processed_campaign_id) ?? null : null,
               checklist_completed: e.processed_campaign_id ? checklistCounts.get(e.processed_campaign_id) ?? 0 : null,
               campaign_phone: camp?.phone ?? null,
+              campaign_whatsapp_number: camp?.whatsapp_number ?? null,
               campaign_email: camp?.email ?? null,
               campaign_website_url: camp?.website_url ?? null,
               campaign_social_profiles: camp?.social_profiles ?? null,

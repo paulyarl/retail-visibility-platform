@@ -10,6 +10,7 @@ const CHANNEL_LABELS: Record<ContactChannel, string> = {
   email: 'Email',
   website: 'Website',
   social: 'Social',
+  whatsapp: 'WhatsApp',
   in_person: 'In Person',
   other: 'Other',
 };

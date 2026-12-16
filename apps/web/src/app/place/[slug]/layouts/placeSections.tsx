@@ -82,22 +82,22 @@ function mapShelfItems(
 export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?: Record<string, unknown>) => React.ReactNode> = {
   'place-header': (c) => (
     <>
-      {c.listing.primaryCategory && (
-        <div className="-mt-4 mb-2">
-          <Link href={getCategoryUrl({ name: c.listing.primaryCategory })}
-            className="inline-flex items-center gap-2 text-sm font-medium text-white/70 hover:text-white transition-colors">
-            <Tag className="w-4 h-4" />
-            Browse {c.listing.primaryCategory} stores
-          </Link>
-        </div>
-      )}
-      {c.listing.city && c.listing.state && (
-        <div className="mb-6">
-          <Link href={getCityUrl(c.listing.city, c.listing.state)}
-            className="inline-flex items-center gap-2 text-sm font-medium text-white/70 hover:text-white transition-colors">
-            <MapPin className="w-4 h-4" />
-            Browse stores in {c.listing.city}, {c.listing.state}
-          </Link>
+      {(c.listing.primaryCategory || (c.listing.city && c.listing.state)) && (
+        <div className="-mt-4 mb-4 flex flex-wrap items-center gap-2 text-sm">
+          {c.listing.primaryCategory && (
+            <Link href={getCategoryUrl({ name: c.listing.primaryCategory })}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
+              <Tag className="w-4 h-4" />
+              Browse {c.listing.primaryCategory} stores
+            </Link>
+          )}
+          {c.listing.city && c.listing.state && (
+            <Link href={getCityUrl(c.listing.city, c.listing.state)}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
+              <MapPin className="w-4 h-4" />
+              Browse stores in {c.listing.city}, {c.listing.state}
+            </Link>
+          )}
         </div>
       )}
       {(c.secondaryShelves?.length ?? 0) > 0 && (

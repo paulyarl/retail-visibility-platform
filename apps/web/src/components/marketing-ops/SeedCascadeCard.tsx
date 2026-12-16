@@ -20,6 +20,7 @@ import directoryPresenceAdminService, {
 } from '@/services/DirectoryPresenceAdminService';
 import ProspectTouchLogModal from '@/components/marketing-ops/ProspectTouchLogModal';
 import SeedAnnounceEmailAction from '@/components/marketing-ops/SeedAnnounceEmailAction';
+import MarkAnnouncedModal, { type AnnounceChannelChoice } from '@/components/marketing-ops/MarkAnnouncedModal';
 import { StageAdviceChip } from '@/components/marketing-ops/StageAdviceBanner';
 import {
   CheckCircle2,
@@ -68,6 +69,7 @@ export default function SeedCascadeCard({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [confirmAnnounceOpen, setConfirmAnnounceOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
   const [campaignAdvice, setCampaignAdvice] = useState<StageAdvice | null>(null);
 
@@ -125,16 +127,13 @@ export default function SeedCascadeCard({
     ? !['seek', 'seed'].includes(campaignAdvice.currentStage ?? '')
     : true;
 
-  const handleMarkAnnounced = async () => {
+  const handleMarkAnnounced = async (channel: AnnounceChannelChoice) => {
     if (!summary) return;
     setBusy(true);
     setError(null);
     try {
-      const channel =
-        summary.announceChannel === 'call' || summary.announceChannel === 'email'
-          ? summary.announceChannel
-          : undefined;
       await directoryPresenceAdminService.markAnnounceDelivered(seedId, { channel });
+      setConfirmAnnounceOpen(false);
       await load();
       await loadAdvice();
       await onChanged?.();
@@ -185,6 +184,7 @@ export default function SeedCascadeCard({
                     ownerPhone: summary.ownerPhone,
                     listingEmail: summary.listingEmail,
                     listingPhone: summary.listingPhone,
+                    listingWhatsapp: summary.listingWhatsapp,
                     announceDeliveredAt: summary.announceDeliveredAt,
                   }
                 : undefined
@@ -208,7 +208,7 @@ export default function SeedCascadeCard({
           </button>
           <button
             type="button"
-            onClick={handleMarkAnnounced}
+            onClick={() => setConfirmAnnounceOpen(true)}
             disabled={!canAnnounce || !!summary?.announceDeliveredAt || busy}
             className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
           >
@@ -299,6 +299,17 @@ export default function SeedCascadeCard({
         </>
       )}
 
+      {confirmAnnounceOpen && summary && (
+        <MarkAnnouncedModal
+          businessName={businessName ?? summary.businessName}
+          defaultChannel={summary.announceChannel}
+          busy={busy}
+          error={error}
+          onClose={() => !busy && setConfirmAnnounceOpen(false)}
+          onConfirm={handleMarkAnnounced}
+        />
+      )}
+
       {logOpen && summary && (
         <ProspectTouchLogModal
           entry={{
@@ -309,6 +320,7 @@ export default function SeedCascadeCard({
               verified_nap: {
                 phone: summary.ownerPhone || summary.listingPhone,
                 email: summary.ownerEmail || summary.listingEmail,
+                whatsapp: summary.listingWhatsapp,
               },
             },
           }}

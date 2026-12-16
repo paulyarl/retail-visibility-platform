@@ -26,7 +26,41 @@ function entry(partial: Partial<ProspectQueueEntry>): ProspectQueueEntry {
 describe('resolveProspectChannels', () => {
   it('returns none for an entry with no contact data', () => {
     const ch = resolveProspectChannels(entry({}));
-    expect(ch).toEqual({ phone: null, email: null, website: null, socials: [], source: 'none' });
+    expect(ch).toEqual({ phone: null, email: null, whatsapp: null, website: null, socials: [], source: 'none' });
+  });
+
+  it('resolves WhatsApp from campaign > verified_nap > snapshot > listing > ladder', () => {
+    expect(
+      resolveProspectChannels(
+        entry({
+          campaign_whatsapp_number: '(317) 654-0001',
+          listing_whatsapp_number: '(317) 654-0002',
+          business_snapshot: { verified_nap: { whatsapp: '(317) 654-0003' } },
+        }),
+      ).whatsapp,
+    ).toBe('(317) 654-0001');
+
+    expect(
+      resolveProspectChannels(
+        entry({
+          listing_whatsapp_number: '(317) 654-0002',
+          business_snapshot: { verified_nap: { whatsapp: '(317) 654-0003' } },
+        }),
+      ).whatsapp,
+    ).toBe('(317) 654-0003');
+
+    expect(
+      resolveProspectChannels(
+        entry({
+          listing_whatsapp_number: '(317) 654-0002',
+          business_snapshot: { whatsapp_number: '(317) 654-0004' },
+        }),
+      ).whatsapp,
+    ).toBe('(317) 654-0004');
+
+    expect(
+      resolveProspectChannels(entry({ listing_whatsapp_number: '(317) 654-0002' })).whatsapp,
+    ).toBe('(317) 654-0002');
   });
 
   it('reads phone/website/email from the discovery snapshot', () => {

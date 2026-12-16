@@ -106,6 +106,9 @@ export interface ProspectSummary {
    *  needed by the shared resolve-verification modal to pre-fill verified NAP. */
   business_snapshot?: Record<string, any> | null;
   verification?: Record<string, any> | null;
+  /** Contact channels from the processed campaign + linked seed listing. */
+  campaign_whatsapp_number?: string | null;
+  listing_whatsapp_number?: string | null;
 }
 
 export interface ProspectTimeline {
@@ -381,7 +384,7 @@ class ProspectCommunicationServiceClass extends BaseService {
       const campaigns = idList.length
         ? await this.prisma.mkt_campaigns_list.findMany({
             where: { id: { in: idList } },
-            select: { id: true, title: true, business_name: true, stage: true },
+            select: { id: true, title: true, business_name: true, stage: true, whatsapp_number: true },
           })
         : [];
       const campaignById = new Map(campaigns.map((c) => [c.id, c]));
@@ -411,6 +414,22 @@ class ProspectCommunicationServiceClass extends BaseService {
 
       const pgBadges = await resolveProvingGroundBadges([entry as any], ctx);
 
+      let listingWhatsapp: string | null = null;
+      if (entry.seed_id) {
+        try {
+          const seedRows = await this.prisma.$queryRaw<any[]>`
+            SELECT dl.whatsapp_number
+            FROM directory_presence_seeds dps
+            JOIN directory_listings_list dl ON dl.id = dps.listing_id
+            WHERE dps.id = ${entry.seed_id}
+            LIMIT 1
+          `;
+          listingWhatsapp = seedRows[0]?.whatsapp_number ?? null;
+        } catch {
+          listingWhatsapp = null;
+        }
+      }
+
       const prospect: ProspectSummary = {
         id: entry.id,
         business_name: entry.business_name ?? null,
@@ -432,6 +451,8 @@ class ProspectCommunicationServiceClass extends BaseService {
         proving_ground: pgBadges.get(entry.id) ?? null,
         business_snapshot: (entry.business_snapshot ?? null) as Record<string, any> | null,
         verification: (entry.verification ?? null) as Record<string, any> | null,
+        campaign_whatsapp_number: (processed as any)?.whatsapp_number ?? null,
+        listing_whatsapp_number: listingWhatsapp,
       };
 
       return {

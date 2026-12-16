@@ -449,7 +449,7 @@ const linkTenantSchema = z.object({
 });
 
 // Outreach log schemas (Sprint 2)
-const contactChannelEnum = z.enum(['phone', 'email', 'website', 'social', 'in_person', 'other']);
+const contactChannelEnum = z.enum(['phone', 'email', 'website', 'social', 'whatsapp', 'in_person', 'other']);
 const contactOutcomeEnum = z.enum(['reached', 'no_answer', 'left_message', 'interested', 'not_interested', 'callback_scheduled', 'other', 'auto_follow_up_scheduled', 'wrong_number', 'disconnected_number', 'seed_outreach_scheduled', 'freshness_verified', 'freshness_failed']);
 
 // ─── Call details schema (Sprint 1 — Cold Call Channel) ────────────────
@@ -504,6 +504,7 @@ const CHANNEL_CONTACT_RESULTS: Record<string, string[]> = {
   email: ['replied', 'sent_no_reply', 'bounced', 'unsubscribed', 'marked_spam', 'failed_to_send'],
   website: ['form_submitted', 'awaiting_response', 'form_error', 'no_contact_form', 'page_not_found'],
   social: ['replied', 'sent_no_reply', 'comment_left', 'profile_not_found', 'no_dm_access'],
+  whatsapp: ['replied', 'sent_no_reply', 'bad_contact_info'],
   in_person: ['met_owner', 'met_staff', 'not_available', 'left_message_with_staff', 'refused', 'closed_permanently', 'wrong_location'],
   other: ['replied', 'sent_no_reply', 'bad_contact_info', 'refused', 'failed_to_send'],
 };
@@ -6670,7 +6671,7 @@ router.patch('/prospect-queue/:id', async (req: any, res: Response) => {
 // to the seed outreach_state machine, and mirrors to mkt_outreach_log once
 // the prospect has graduated (processed_campaign_id set).
 const logTouchSchema = z.object({
-  channel: z.enum(['call', 'email', 'sms', 'mail', 'form', 'referral', 'other']),
+  channel: z.enum(['call', 'email', 'sms', 'whatsapp', 'mail', 'form', 'referral', 'other']),
   outcome: z.enum([
     'connected', 'no_response', 'no_answer', 'no_reply', 'voicemail',
     'bad_number', 'bounce', 'unread', 'read_no_reply', 'form_submitted',

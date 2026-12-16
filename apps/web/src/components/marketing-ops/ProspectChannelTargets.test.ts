@@ -23,6 +23,7 @@ const campaign = (overrides: Partial<Campaign> = {}): Campaign =>
     business_name: 'Baraka Market',
     phone: '(816) 666-4170',
     phones: [{ number: '(816) 555-0123', label: 'Second line' }],
+    whatsapp_number: '+1 (816) 555-0142',
     email: 'info@barakamarket.example',
     website_url: 'https://barakamarket.example',
     social_profiles: [
@@ -32,18 +33,19 @@ const campaign = (overrides: Partial<Campaign> = {}): Campaign =>
   } as unknown as Campaign);
 
 const noChannels = (): Campaign =>
-  campaign({ phone: null, phones: [], email: null, website_url: null, social_profiles: [] });
+  campaign({ phone: null, phones: [], whatsapp_number: null, email: null, website_url: null, social_profiles: [] });
 
 const render = (c: Campaign, props: Record<string, unknown> = {}) =>
   renderToStaticMarkup(createElement(ProspectChannelTargets, { campaign: c, ...props }));
 
 describe('buildChannelTargets', () => {
-  it('lists primary phone, extra lines, email, website and socials in order', () => {
+  it('lists primary phone, extra lines, WhatsApp, email, website and socials in order', () => {
     const targets = buildChannelTargets(campaign());
 
     expect(targets.map((t) => t.label)).toEqual([
       'Phone',
       'Second line',
+      'WhatsApp',
       'Email',
       'Website',
       'Facebook',
@@ -52,6 +54,11 @@ describe('buildChannelTargets', () => {
     expect(targets[0].links.map((l) => l.href)).toEqual([
       'tel:(816) 666-4170',
       'sms:(816) 666-4170',
+    ]);
+    const whatsapp = targets.find((t) => t.channel === 'whatsapp')!;
+    expect(whatsapp.value).toBe('+1 (816) 555-0142');
+    expect(whatsapp.links).toEqual([
+      { href: 'https://wa.me/18165550142', label: 'Chat', external: true },
     ]);
   });
 
@@ -63,6 +70,7 @@ describe('buildChannelTargets', () => {
 const resolvedChannels: ProspectChannels = {
   phone: '(317) 555-0100',
   email: 'owner@example.com',
+  whatsapp: '(317) 654-9872',
   website: 'https://marias.example',
   socials: [{ platform: 'Facebook', url: 'https://facebook.com/marias' }],
   source: 'snapshot',
@@ -72,7 +80,7 @@ describe('buildChannelTargetsFromChannels', () => {
   it('builds the same row contract from resolved queue/seed channels', () => {
     const targets = buildChannelTargetsFromChannels(resolvedChannels);
 
-    expect(targets.map((t) => t.label)).toEqual(['Phone', 'Email', 'Website', 'Facebook']);
+    expect(targets.map((t) => t.label)).toEqual(['Phone', 'WhatsApp', 'Email', 'Website', 'Facebook']);
     expect(targets[0].links.map((l) => l.href)).toEqual([
       'tel:(317) 555-0100',
       'sms:(317) 555-0100',
@@ -85,6 +93,8 @@ describe('buildChannelTargetsFromChannels', () => {
     );
 
     expect(html).toContain('(317) 555-0100');
+    expect(html).toContain('(317) 654-9872');
+    expect(html).toContain('href="https://wa.me/3176549872"');
     expect(html).toContain('owner@example.com');
     expect(html).toContain('https://marias.example');
     expect(html).toContain('https://facebook.com/marias');

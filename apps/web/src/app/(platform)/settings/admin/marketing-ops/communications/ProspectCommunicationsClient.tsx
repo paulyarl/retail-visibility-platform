@@ -16,7 +16,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
-  RefreshCw, Phone, Mail, MessageSquare, MapPin, Globe, Share2,
+  RefreshCw, Phone, Mail, MessageSquare, MessageCircle, MapPin, Globe, Share2,
   Calendar, CheckCircle2, ChevronDown, ChevronRight, Clock, AlertTriangle,
   PlayCircle, Loader2, ShieldCheck, ClipboardList, PhoneCall, X, Filter,
 } from 'lucide-react';
@@ -70,6 +70,7 @@ const CHANNEL_LABELS: Record<string, string> = {
   in_person: 'In person',
   website: 'Website',
   social: 'Social',
+  whatsapp: 'WhatsApp',
   other: 'Other',
 };
 
@@ -83,6 +84,7 @@ const CHANNEL_CHIP: Record<string, string> = {
   in_person: 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300',
   website: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
   social: 'bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-900/30 dark:text-fuchsia-300',
+  whatsapp: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
   other: 'bg-gray-100 text-gray-700 dark:bg-neutral-700 dark:text-gray-300',
 };
 
@@ -114,6 +116,7 @@ function channelIcon(channel: string) {
     case 'in_person': return <MapPin className="h-3.5 w-3.5" />;
     case 'website': return <Globe className="h-3.5 w-3.5" />;
     case 'social': return <Share2 className="h-3.5 w-3.5" />;
+    case 'whatsapp': return <MessageCircle className="h-3.5 w-3.5" />;
     default: return <MessageSquare className="h-3.5 w-3.5" />;
   }
 }
@@ -678,6 +681,7 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
                       ownerPhone: seedCascade.ownerPhone,
                       listingEmail: seedCascade.listingEmail,
                       listingPhone: seedCascade.listingPhone,
+                      listingWhatsapp: seedCascade.listingWhatsapp,
                       announceDeliveredAt: seedCascade.announceDeliveredAt,
                     }}
                     className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"

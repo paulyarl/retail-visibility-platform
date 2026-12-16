@@ -12,6 +12,7 @@ const CHANNEL_OPTIONS: { value: ContactChannel; label: string }[] = [
   { value: 'email', label: 'Email' },
   { value: 'website', label: 'Website' },
   { value: 'social', label: 'Social' },
+  { value: 'whatsapp', label: 'WhatsApp' },
   { value: 'in_person', label: 'In Person' },
   { value: 'other', label: 'Other' },
 ];
@@ -41,6 +42,12 @@ const SOCIAL_RESULT_OPTIONS: { value: ContactResult; label: string; outcome: Con
   { value: 'comment_left', label: 'Comment left', outcome: 'left_message' },
   { value: 'profile_not_found', label: 'Profile not found', outcome: 'wrong_number' },
   { value: 'no_dm_access', label: 'No DM access', outcome: 'other' },
+];
+
+const WHATSAPP_RESULT_OPTIONS: { value: ContactResult; label: string; outcome: ContactOutcome }[] = [
+  { value: 'replied', label: 'Replied', outcome: 'interested' },
+  { value: 'sent_no_reply', label: 'Sent — no reply yet', outcome: 'reached' },
+  { value: 'bad_contact_info', label: 'Bad WhatsApp number', outcome: 'wrong_number' },
 ];
 
 const IN_PERSON_RESULT_OPTIONS: { value: ContactResult; label: string; outcome: ContactOutcome }[] = [
@@ -73,6 +80,7 @@ function contactResultOptionsForChannel(channel: ContactChannel): { value: Conta
     case 'email': return EMAIL_RESULT_OPTIONS;
     case 'website': return WEBSITE_RESULT_OPTIONS;
     case 'social': return SOCIAL_RESULT_OPTIONS;
+    case 'whatsapp': return WHATSAPP_RESULT_OPTIONS;
     case 'in_person': return IN_PERSON_RESULT_OPTIONS;
     case 'other': return OTHER_RESULT_OPTIONS;
     default: return [];
@@ -175,6 +183,7 @@ export default function LogContactModal({ campaign, onClose, onLogged, initialAn
   if (campaign.email) availableChannels.push('email');
   if (campaign.website_url) availableChannels.push('website');
   if (campaign.social_profiles && campaign.social_profiles.length > 0) availableChannels.push('social');
+  if (campaign.whatsapp_number) availableChannels.push('whatsapp');
   availableChannels.push('in_person', 'other');
 
   const [channel, setChannel] = useState<ContactChannel>(availableChannels[0] ?? 'phone');

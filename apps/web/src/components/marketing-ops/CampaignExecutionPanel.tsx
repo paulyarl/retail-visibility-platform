@@ -22,6 +22,7 @@ import directoryPresenceAdminService, {
   type CascadeActStatus,
 } from '@/services/DirectoryPresenceAdminService';
 import ProspectTouchLogModal from './ProspectTouchLogModal';
+import MarkAnnouncedModal, { type AnnounceChannelChoice } from './MarkAnnouncedModal';
 import StageAdviceBanner from './StageAdviceBanner';
 import {
   AlertTriangle,
@@ -84,6 +85,7 @@ export default function CampaignExecutionPanel({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [confirmAnnounceOpen, setConfirmAnnounceOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
   const [galleryEligibility, setGalleryEligibility] = useState<GalleryEligibility | null>(null);
 
@@ -118,16 +120,13 @@ export default function CampaignExecutionPanel({
     load();
   }, [load]);
 
-  const handleMarkAnnounced = async () => {
+  const handleMarkAnnounced = async (channel: AnnounceChannelChoice) => {
     if (!data?.seedId) return;
     setBusy(true);
     setError(null);
     try {
-      const channel =
-        data.announce.channel === 'call' || data.announce.channel === 'email'
-          ? data.announce.channel
-          : undefined;
       await directoryPresenceAdminService.markAnnounceDelivered(data.seedId, { channel });
+      setConfirmAnnounceOpen(false);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to mark the announce delivered');
@@ -239,7 +238,10 @@ export default function CampaignExecutionPanel({
           </button>
           <button
             type="button"
-            onClick={handleMarkAnnounced}
+            onClick={() => {
+              setError(null);
+              setConfirmAnnounceOpen(true);
+            }}
             disabled={busy || !!data.announce.deliveredAt}
             className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
@@ -349,6 +351,17 @@ export default function CampaignExecutionPanel({
         <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
           {error}
         </div>
+      )}
+
+      {confirmAnnounceOpen && (
+        <MarkAnnouncedModal
+          businessName={businessName ?? null}
+          defaultChannel={data.announce.channel}
+          busy={busy}
+          error={error}
+          onClose={() => !busy && setConfirmAnnounceOpen(false)}
+          onConfirm={handleMarkAnnounced}
+        />
       )}
 
       {logOpen && data.seedId && (

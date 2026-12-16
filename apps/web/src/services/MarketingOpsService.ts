@@ -554,7 +554,7 @@ export interface CampaignDetail extends Campaign {
   }> | null;
 }
 
-export type ContactChannel = 'phone' | 'email' | 'website' | 'social' | 'in_person' | 'other';
+export type ContactChannel = 'phone' | 'email' | 'website' | 'social' | 'whatsapp' | 'in_person' | 'other';
 export type ContactOutcome = 'reached' | 'no_answer' | 'left_message' | 'interested' | 'not_interested' | 'callback_scheduled' | 'other' | 'auto_follow_up_scheduled' | 'wrong_number' | 'disconnected_number' | 'seed_outreach_scheduled' | 'freshness_verified' | 'freshness_failed';
 
 export interface OutreachLogEntry {
@@ -1748,6 +1748,8 @@ export interface ProspectQueueEntry {
   // campaign's verified channels, surfaced so comms surfaces (PG cockpit
   // communications panel) can render them without a per-row campaign fetch.
   campaign_phone?: string | null;
+  campaign_whatsapp_number?: string | null;
+  listing_whatsapp_number?: string | null;
   campaign_email?: string | null;
   campaign_website_url?: string | null;
   campaign_social_profiles?: { platform: string; url: string }[] | null;
@@ -1841,6 +1843,9 @@ export interface ProspectSummary {
    *  shared resolve-verification modal. */
   business_snapshot?: Record<string, any> | null;
   verification?: VerificationRecord | null;
+  /** Timeline payload — verified campaign + linked seed listing WhatsApp. */
+  campaign_whatsapp_number?: string | null;
+  listing_whatsapp_number?: string | null;
 }
 
 export interface ProspectCommunicationEvent {
@@ -6688,7 +6693,7 @@ class MarketingOpsService extends AdminApiSingleton {
   /** POST /prospect-queue/:id/log-touch — canonical seed touch + cadence
    *  advance + seed write-through (spec §4.7–§4.8). */
   async logProspectTouch(id: string, input: {
-    channel: 'call' | 'email' | 'sms' | 'mail' | 'form' | 'referral' | 'other';
+    channel: 'call' | 'email' | 'sms' | 'whatsapp' | 'mail' | 'form' | 'referral' | 'other';
     outcome?: 'connected' | 'no_response' | 'no_answer' | 'no_reply' | 'voicemail'
       | 'bad_number' | 'bounce' | 'unread' | 'read_no_reply' | 'form_submitted'
       | 'referral_asked' | 'claimed' | 'not_interested';

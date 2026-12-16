@@ -24,6 +24,7 @@ export interface AnnounceEmailTarget {
   ownerPhone?: string | null;
   listingEmail?: string | null;
   listingPhone?: string | null;
+  listingWhatsapp?: string | null;
   claimUrl?: string | null;
   placeUrl?: string | null;
   announceDeliveredAt?: string | null;
@@ -63,10 +64,12 @@ export default function SendAnnounceEmailModal({
   });
   const [channelsSource, setChannelsSource] = useState(() =>
     resolveProspectChannels({
+      listing_whatsapp_number: row.listingWhatsapp ?? null,
       business_snapshot: {
         verified_nap: {
           phone: row.ownerPhone || row.listingPhone,
           email: row.ownerEmail || row.listingEmail,
+          whatsapp: row.listingWhatsapp,
         },
       },
     }),
@@ -94,11 +97,13 @@ export default function SendAnnounceEmailModal({
         });
         setChannelsSource(
           resolveProspectChannels({
+            listing_whatsapp_number: draft.contacts.whatsapp ?? null,
             business_snapshot: draft.contacts.business_snapshot ?? {
               verified_nap: {
                 phone: draft.contacts.phone,
                 email: draft.contacts.email,
                 website: draft.contacts.website,
+                whatsapp: draft.contacts.whatsapp,
               },
             },
           }),

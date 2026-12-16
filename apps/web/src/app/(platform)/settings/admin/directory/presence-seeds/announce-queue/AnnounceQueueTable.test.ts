@@ -29,6 +29,7 @@ const row = (overrides: Partial<DirectoryAnnounceQueueRow> = {}): DirectoryAnnou
   ownerEmail: null,
   listingPhone: '317-555-0100',
   listingEmail: null,
+  listingWhatsapp: null,
   ...overrides,
 });
 

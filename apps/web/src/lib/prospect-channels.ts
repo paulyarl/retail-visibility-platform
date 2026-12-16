@@ -21,6 +21,7 @@ import type { ProspectQueueEntry } from '@/services/MarketingOpsService';
 export interface ProspectChannels {
   phone: string | null;
   email: string | null;
+  whatsapp: string | null;
   website: string | null;
   socials: { platform: string; url: string }[];
   /** 'campaign' when any campaign_* field supplied a value — the verified
@@ -61,9 +62,11 @@ export type ProspectChannelSource = Partial<
   Pick<
     ProspectQueueEntry,
     | 'campaign_phone'
+    | 'campaign_whatsapp_number'
     | 'campaign_email'
     | 'campaign_website_url'
     | 'campaign_social_profiles'
+    | 'listing_whatsapp_number'
     | 'channel_sequence'
     | 'current_channel_index'
   >
@@ -74,14 +77,28 @@ export function resolveProspectChannels(entry: ProspectChannelSource): ProspectC
   const nap = (snap.verified_nap ?? snap.nap ?? {}) as Record<string, any>;
 
   const campaignPhone = entry.campaign_phone ?? null;
+  const campaignWhatsapp = entry.campaign_whatsapp_number ?? null;
   const campaignEmail = entry.campaign_email ?? null;
   const campaignWebsite = entry.campaign_website_url ?? null;
   const campaignSocials = socialList(entry.campaign_social_profiles);
-  const fromCampaign = !!(campaignPhone || campaignEmail || campaignWebsite || campaignSocials.length);
+  const fromCampaign = !!(campaignPhone || campaignWhatsapp || campaignEmail || campaignWebsite || campaignSocials.length);
 
   const phone =
     campaignPhone ||
     [nap.phone, snap.phone, snap.business_phone, rungContact(entry.channel_sequence, ['call', 'sms'])]
+      .map((v) => String(v ?? '').trim())
+      .find(Boolean) ||
+    null;
+
+  const whatsapp =
+    campaignWhatsapp ||
+    [
+      nap.whatsapp,
+      snap.whatsapp_number,
+      snap.whatsapp,
+      entry.listing_whatsapp_number,
+      rungContact(entry.channel_sequence, ['whatsapp']),
+    ]
       .map((v) => String(v ?? '').trim())
       .find(Boolean) ||
     null;
@@ -105,8 +122,14 @@ export function resolveProspectChannels(entry: ProspectChannelSource): ProspectC
   return {
     phone,
     email,
+    whatsapp,
     website,
     socials,
-    source: fromCampaign ? 'campaign' : phone || email || website || socials.length ? 'snapshot' : 'none',
+    source:
+      fromCampaign
+        ? 'campaign'
+        : phone || email || whatsapp || website || socials.length
+          ? 'snapshot'
+          : 'none',
   };
 }

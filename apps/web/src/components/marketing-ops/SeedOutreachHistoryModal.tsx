@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { X, History, Loader2, Mail, PhoneCall, MessageSquare, CheckCircle2, Clock } from 'lucide-react';
+import { X, History, Loader2, Mail, PhoneCall, MessageSquare, MessageCircle, CheckCircle2, Clock } from 'lucide-react';
 import directoryPresenceAdminService, {
   type DirectoryAnnounceQueueRow,
   type OutreachTouch,
@@ -21,6 +21,7 @@ const CHANNEL_ICON: Record<string, React.ReactNode> = {
   email: <Mail className="h-3.5 w-3.5 text-sky-600" />,
   call: <PhoneCall className="h-3.5 w-3.5 text-emerald-600" />,
   sms: <MessageSquare className="h-3.5 w-3.5 text-violet-600" />,
+  whatsapp: <MessageCircle className="h-3.5 w-3.5 text-green-600" />,
 };
 
 export default function SeedOutreachHistoryModal({
@@ -35,10 +36,12 @@ export default function SeedOutreachHistoryModal({
   const [cascade, setCascade] = useState<SeedCascadeSummary | null>(null);
   const [channelsSource, setChannelsSource] = useState(() =>
     resolveProspectChannels({
+      listing_whatsapp_number: row.listingWhatsapp ?? null,
       business_snapshot: {
         verified_nap: {
           phone: row.ownerPhone || row.listingPhone,
           email: row.ownerEmail || row.listingEmail,
+          whatsapp: row.listingWhatsapp,
         },
       },
     }),
@@ -60,11 +63,13 @@ export default function SeedOutreachHistoryModal({
         if (draft) {
           setChannelsSource(
             resolveProspectChannels({
+              listing_whatsapp_number: draft.contacts.whatsapp ?? null,
               business_snapshot: draft.contacts.business_snapshot ?? {
                 verified_nap: {
                   phone: draft.contacts.phone,
                   email: draft.contacts.email,
                   website: draft.contacts.website,
+                  whatsapp: draft.contacts.whatsapp,
                 },
               },
             }),

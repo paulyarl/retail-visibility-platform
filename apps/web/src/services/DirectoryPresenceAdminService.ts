@@ -61,6 +61,7 @@ export interface SeedCascadeSummary {
   ownerEmail: string | null;
   listingPhone: string | null;
   listingEmail: string | null;
+  listingWhatsapp: string | null;
   acts: CascadeAct[];
   gate: {
     act1Cleared: boolean;
@@ -144,6 +145,7 @@ export interface DirectoryAnnounceQueueRow {
   ownerEmail: string | null;
   listingPhone: string | null;
   listingEmail: string | null;
+  listingWhatsapp: string | null;
 }
 
 /** A city/state market facet for the announce queue filter dropdown. */
@@ -1571,6 +1573,7 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
       phone: string | null;
       email: string | null;
       website: string | null;
+      whatsapp: string | null;
       business_snapshot: Record<string, any> | null;
     };
   }> {
@@ -1983,7 +1986,7 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
   async addOutreachTouch(
     seedId: string,
     input: {
-      channel: 'call' | 'email' | 'sms' | 'mail' | 'form' | 'referral' | 'visit' | 'other';
+      channel: 'call' | 'email' | 'sms' | 'whatsapp' | 'mail' | 'form' | 'referral' | 'visit' | 'other';
       outcome?:
         | 'connected' | 'no_response' | 'no_answer' | 'no_reply' | 'voicemail'
         | 'bad_number' | 'bounce' | 'unread' | 'read_no_reply' | 'form_submitted'

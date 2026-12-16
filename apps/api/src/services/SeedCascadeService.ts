@@ -53,6 +53,7 @@ export interface SeedCascadeSummary {
   ownerEmail: string | null;
   listingPhone: string | null;
   listingEmail: string | null;
+  listingWhatsapp: string | null;
   acts: CascadeAct[];
   gate: {
     act1Cleared: boolean;
@@ -85,6 +86,7 @@ interface SeedRow {
   owner_email: string | null;
   listing_phone: string | null;
   listing_email: string | null;
+  listing_whatsapp: string | null;
   nap_verified_at: Date | null;
   contact_status: string | null;
   category: string;
@@ -187,7 +189,8 @@ export class SeedCascadeService extends BaseService {
         dps.owner_email,
         dl.business_name,
         dl.phone AS listing_phone,
-        dl.email AS listing_email
+        dl.email AS listing_email,
+        dl.whatsapp_number AS listing_whatsapp
       FROM directory_presence_seeds dps
       JOIN directory_listings_list dl ON dl.id = dps.listing_id
       WHERE dps.id = ${seedId}
@@ -410,6 +413,7 @@ export class SeedCascadeService extends BaseService {
       ownerEmail: seed.owner_email ?? null,
       listingPhone: seed.listing_phone ?? null,
       listingEmail: seed.listing_email ?? null,
+      listingWhatsapp: seed.listing_whatsapp ?? null,
       acts,
       gate: {
         act1Cleared,
