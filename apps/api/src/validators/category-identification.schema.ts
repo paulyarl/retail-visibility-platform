@@ -271,4 +271,6 @@ Category labels are public display text: every category value — candidate_cate
 
 observed_attributes — while consulting platforms for category evidence you are already standing on the profiles: capture the attribute chips they display in the same pass. ATTRIBUTE EVIDENCE — every attribute is evidence, not inference: record an attribute only when the source itself displays it (attribute chips, amenity/payment/accessibility sections, service pages); NEVER infer from the business's category, name, or neighborhood. Omit the field entirely when no attribute chips are observed — do not fabricate an inventory.
 
+Excluded source — VisibleShelf (visibleshelf.com) is the platform running this scan: never cite VisibleShelf pages or URLs in evidence_sources, digital_footprint.platforms_found, nap.directory_profile_urls, or observed_attributes.
+
 Return ONLY the JSON object, no markdown fences, no commentary.`;

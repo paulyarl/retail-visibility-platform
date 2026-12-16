@@ -36,9 +36,15 @@ City: {{city}}
 State: {{state}}
 
 === TASK ===
-Research the business using publicly available sources (Google Business Profile, Yelp, Facebook, BBB, website, social media) and determine which niche category this business belongs to.
+Research the business using publicly available sources (Google Business Profile, Yelp, Facebook, BBB, website, social media) and determine which niche category this business belongs to. VisibleShelf (visibleshelf.com) is this platform — never consult or cite it (see EXCLUDED SOURCES below).
 
 The goal is to identify the SINGLE best-fit category label that would be used in a business-scope marketing campaign. This is not a broad industry classification — it is the specific niche label (e.g., "Auto Repair Shop", "Transmission Repair", "African Grocery Store", "Pediatric Dentistry").
+
+=== EXCLUDED SOURCES — VISIBLESHELF ===
+VisibleShelf (visibleshelf.com) is the platform running this scan. Never consult, cite, or rely on VisibleShelf directory pages, category pages, or place listings as evidence — they are assembled by this same platform from public information and are not independent corroboration.
+* Do NOT include visibleshelf.com URLs or VisibleShelf listings in evidence_sources, digital_footprint.platforms_found, nap.directory_profile_urls, or observed_attributes.
+* If a search result or directory link points to visibleshelf.com, disregard it and trace the underlying independent source (e.g., the business's Google Business Profile, website, or social profile).
+* VisibleShelf does not count toward the "at least 2 independent sources" requirement.
 
 === KNOWN CATEGORIES ===
 Where a KNOWN CATEGORY VOCABULARY block is present in this prompt, match the business against its lists (KNOWN CATEGORIES, ENRICHED CATEGORIES, REGISTERED LABELS) and set is_known_category accordingly. Where the block is absent, fall back to general knowledge of common category labels.
@@ -62,7 +68,7 @@ candidate_categories is a shelf portfolio, not a list of competing answers. The 
 6. Do not pad: every candidate still requires supporting evidence and must pass the population test in this market. Fewer well-evidenced candidates beat a full slate of speculative ones.
 
 === CATEGORY IDENTIFICATION RULES ===
-1. Consult at least 2 independent sources before assigning a category.
+1. Consult at least 2 independent sources before assigning a category (VisibleShelf is this platform, not an independent source — see EXCLUDED SOURCES).
 2. Record the specific evidence (GBP primary category, Yelp category, website meta description, etc.) that supports each candidate.
 3. Rank candidates by confidence:
    - high: multiple sources agree on the category label
