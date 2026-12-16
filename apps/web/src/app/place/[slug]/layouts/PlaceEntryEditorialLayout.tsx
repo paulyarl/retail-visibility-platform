@@ -95,9 +95,9 @@ export default function PlaceEntryEditorialLayout(props: PlaceEntryEditorialLayo
               </Link>
               {/* Sub-page Navigation — enabled pages from the section registry */}
               {nav.length > 1 && (
-                <nav className="flex items-center gap-5 text-sm font-medium overflow-x-auto" aria-label="Place pages">
+                <nav className="vs-place-subnav flex items-center gap-2 text-sm font-medium overflow-x-auto" aria-label="Place pages">
                   {nav.map((item) => (
-                    <a key={item.href} href={item.href} className="text-white/70 hover:text-white transition-colors whitespace-nowrap">
+                    <a key={item.href} href={item.href} className="px-3 py-1.5 border border-white/30 text-white/70 hover:text-white hover:border-white/60 transition-colors whitespace-nowrap">
                       {item.label}
                     </a>
                   ))}

@@ -2347,6 +2347,20 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
   color: var(--vs-module-accent-strong) !important;
 }
 
+/* Sub-page nav — square outline tabs. Deliberately distinct from the filled
+   white shelf blocks: thinner border, no hard shadow, quiet tint on hover. */
+.vs-place-module .vs-place-subnav a {
+  background: transparent !important;
+  border: 1px solid var(--vs-shadow-ink-35) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--vs-module-accent-strong) !important;
+}
+.vs-place-module .vs-place-subnav a:hover {
+  background: var(--vs-module-soft) !important;
+  color: var(--vs-module-accent-strong) !important;
+}
+
 
 /* Store-highlight chips use the same quiet pill language as the location
    chips: enough fill and ink contrast to scan, without becoming promotions. */
