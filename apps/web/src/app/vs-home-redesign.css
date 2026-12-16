@@ -2352,6 +2352,16 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
   display: none !important;
 }
 
+/* Store cards (UnifiedStoreCard) are Mantine Card radius="md" — the module's
+   Tailwind rounded-* flattening never reaches them, so they kept soft corners
+   while Tailwind cards squared. Same flat block language as the place-home
+   category cards: square corners, single ink border, no soft shadow. */
+.vs-place-module .vs-store-card,
+.vs-directory-module .vs-store-card {
+  border-radius: 0 !important;
+  border: 1px solid var(--vs-ink) !important;
+}
+
 /* Text links inside the warm place module inherit the owner/rust accent unless
    they are already treated as buttons. */
 .vs-place-module a:not([class*="bg-"]) {

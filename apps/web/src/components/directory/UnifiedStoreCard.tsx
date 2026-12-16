@@ -211,7 +211,7 @@ export function UnifiedStoreCard({
   if (viewMode === 'list') {
     return (
        
-        <Card withBorder padding="md" radius="md" className="hover:shadow-md transition-shadow dark:bg-gray-800 dark:border-gray-700">
+        <Card withBorder padding="md" radius="md" className="vs-store-card hover:shadow-md transition-shadow dark:bg-gray-800 dark:border-gray-700">
           <div className="flex items-center space-x-4">
               {/* Logo - conditionally shown */}
               {showLogo && (
@@ -364,7 +364,7 @@ export function UnifiedStoreCard({
   // Grid view
   return (
    
-      <Card withBorder radius="md" p="md" className="h-full hover:shadow-md transition-shadow dark:bg-gray-800 dark:border-gray-700">
+      <Card withBorder radius="md" p="md" className="vs-store-card h-full hover:shadow-md transition-shadow dark:bg-gray-800 dark:border-gray-700">
         {/* Logo Section */}
         {showLogo && (
           <Card.Section>
