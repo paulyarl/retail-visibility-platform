@@ -280,6 +280,7 @@ export default function IntelligenceDiscoveryAuditCard({
   const [queuedEntryId, setQueuedEntryId] = useState<Record<number, string>>({});
   const [derivedCampaignId, setDerivedCampaignId] = useState<Record<number, string>>({});
   const [deriveError, setDeriveError] = useState<string | null>(null);
+  const [queueNotice, setQueueNotice] = useState<Record<number, { tone: 'warn' | 'error'; message: string; campaignId?: string }>>({});
   const [showAll, setShowAll] = useState(false);
   const [filter, setFilter] = useState<'all' | 'qualifying' | 'hold'>('all');
   const [expandedProvenance, setExpandedProvenance] = useState<Set<number>>(new Set());
@@ -394,6 +395,12 @@ export default function IntelligenceDiscoveryAuditCard({
     const idx = sortedBusinesses.indexOf(biz);
     setQueueingIdx(idx);
     setDeriveError(null);
+    setQueueNotice((prev) => {
+      if (!(idx in prev)) return prev;
+      const next = { ...prev };
+      delete next[idx];
+      return next;
+    });
     try {
       const { default: service } = await import('@/services/MarketingOpsService');
       const result = await service.addToQueue({
@@ -465,12 +472,23 @@ export default function IntelligenceDiscoveryAuditCard({
         onQueued?.();
       } else if (result.kind === 'campaign_exists') {
         // A campaign already exists for this business — surface it on the
-        // Campaign button (link to the existing campaign) instead of the
-        // tiny "exists" text next to an active button.
+        // Campaign button (link to the existing campaign) AND as an inline
+        // notice, since the 200 response would otherwise look like a no-op.
         setDerivedCampaignId((prev) => ({ ...prev, [idx]: result.campaignId }));
+        setQueueNotice((prev) => ({
+          ...prev,
+          [idx]: {
+            tone: 'warn',
+            message: `A campaign already exists for "${biz.business_name}".`,
+            campaignId: result.campaignId,
+          },
+        }));
       }
     } catch (err: any) {
-      setDeriveError(err.message || 'Failed to add to queue');
+      setQueueNotice((prev) => ({
+        ...prev,
+        [idx]: { tone: 'error', message: err.message || 'Failed to add to queue' },
+      }));
     } finally {
       setQueueingIdx(null);
     }
@@ -682,7 +700,7 @@ export default function IntelligenceDiscoveryAuditCard({
                             <button
                               type="button"
                               onClick={() => handleQueue(biz, undefined, sc.category)}
-                              disabled={queueingIdx === sortedBusinesses.indexOf(biz)}
+                              disabled={queueingIdx === sortedBusinesses.indexOf(biz) || queuedFeedback[idx] === 'exists'}
                               className="ml-0.5 text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50"
                             >
                               Queue as
@@ -793,7 +811,7 @@ export default function IntelligenceDiscoveryAuditCard({
                         <Check className="w-3 h-3" />
                         In queue
                       </Link>
-                    ) : (
+                    ) : queuedFeedback[idx] === 'exists' ? null : (
                       <button
                         onClick={() => handleQueue(biz)}
                         disabled={queueingIdx !== null || queuedFeedback[idx] === 'verify'}
@@ -813,7 +831,7 @@ export default function IntelligenceDiscoveryAuditCard({
                         <Check className="w-3 h-3" />
                         Sent
                       </Link>
-                    ) : queuedFeedback[idx] === 'already' ? null : (
+                    ) : queuedFeedback[idx] === 'already' || queuedFeedback[idx] === 'exists' ? null : (
                       <button
                         onClick={() => handleQueue(biz, 'verify_then_outreach')}
                         disabled={queueingIdx !== null || queuedFeedback[idx] === 'queued'}
@@ -854,6 +872,29 @@ export default function IntelligenceDiscoveryAuditCard({
                     )}
                   </div>
                 </div>
+                {/* Queue/verify outcome notice — campaign_exists comes back as a
+                    200 so without this the click looks like a no-op. */}
+                {queueNotice[idx] && (
+                  <div
+                    role="alert"
+                    className={`mt-2 flex items-center gap-1.5 rounded border px-2 py-1.5 text-xs ${
+                      queueNotice[idx].tone === 'error'
+                        ? 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800'
+                        : 'bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                    }`}
+                  >
+                    <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
+                    <span>{queueNotice[idx].message}</span>
+                    {queueNotice[idx].campaignId && (
+                      <Link
+                        href={`/settings/admin/marketing-ops/campaigns/${queueNotice[idx].campaignId}`}
+                        className="font-medium underline hover:no-underline"
+                      >
+                        Open campaign →
+                      </Link>
+                    )}
+                  </div>
+                )}
                 {/* Provenance (collapsible) */}
                 {biz.discovery_provenance.length > 0 && (
                   <div className="mt-2">
