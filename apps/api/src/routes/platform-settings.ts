@@ -100,9 +100,21 @@ router.get('/platform-settings', async (_req, res) => {
       socialYoutube: settings.social_youtube,
     };
 
+    // Migration-420 column — read defensively so pre-migration envs still serve.
+    let directoryHomeLayout: string | null = null;
+    try {
+      const rows = (await prisma.$queryRaw`
+        SELECT directory_home_layout AS "directoryHomeLayout"
+        FROM platform_settings_list
+        WHERE id = 1
+      `) as Array<{ directoryHomeLayout: string | null }>;
+      directoryHomeLayout = rows[0]?.directoryHomeLayout ?? null;
+    } catch { /* column absent pre-420 — fall through to the default */ }
+
     // Features
     const features = {
       rateLimitingEnabled: settings.rate_limiting_enabled ?? true,
+      directoryHomeLayout: directoryHomeLayout ?? 'discovery',
     };
 
     const mappedSettings = {
@@ -204,6 +216,15 @@ router.post(
       // Features mapping - handle features separately since not in schema
       if (req.body.features?.rateLimitingEnabled !== undefined) {
         updateData.rate_limiting_enabled = req.body.features.rateLimitingEnabled;
+      }
+
+      // Directory home layout (migration 420) — the appearance page posts
+      // features.directoryHomeLayout; whitelist so only the three known
+      // variants persist.
+      const DIRECTORY_LAYOUTS = ['discovery', 'editorial', 'immersive'];
+      const directoryHomeLayout = req.body.features?.directoryHomeLayout;
+      if (directoryHomeLayout !== undefined && !DIRECTORY_LAYOUTS.includes(directoryHomeLayout)) {
+        return res.status(400).json({ error: 'invalid_directory_home_layout' });
       }
 
       // Handle logo upload (skip if Supabase not configured)
@@ -341,6 +362,27 @@ router.post(
         },
       });
 
+      // Persist the directory home layout after the upsert so the row is
+      // guaranteed to exist. Fails loudly — a dropped save here is the bug
+      // this column exists to fix.
+      let persistedDirectoryLayout: string | null = null;
+      if (directoryHomeLayout !== undefined) {
+        await prisma.$executeRaw`
+          UPDATE platform_settings_list
+          SET directory_home_layout = ${directoryHomeLayout}, updated_at = NOW()
+          WHERE id = 1
+        `;
+        persistedDirectoryLayout = directoryHomeLayout;
+      } else {
+        try {
+          const rows = (await prisma.$queryRaw`
+            SELECT directory_home_layout AS "directoryHomeLayout"
+            FROM platform_settings_list WHERE id = 1
+          `) as Array<{ directoryHomeLayout: string | null }>;
+          persistedDirectoryLayout = rows[0]?.directoryHomeLayout ?? null;
+        } catch { /* column absent pre-420 */ }
+      }
+
       // Map snake_case database fields to camelCase for frontend
       const mappedSettings = {
         id: settings.id,
@@ -368,6 +410,7 @@ router.post(
         socialYoutube: settings.social_youtube,
         features: {
           rateLimitingEnabled: settings.rate_limiting_enabled ?? true,
+          directoryHomeLayout: persistedDirectoryLayout ?? 'discovery',
         },
         createdAt: settings.created_at?.toISOString(),
         updatedAt: settings.updated_at?.toISOString(),
