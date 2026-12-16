@@ -85,7 +85,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
       {(c.listing.primaryCategory || (c.listing.city && c.listing.state)) && (
         <div className="-mt-4 mb-4 text-sm">
           <span className="text-white/60">Browse:</span>
-          <div className="mt-1.5 flex flex-col items-start gap-2">
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
             {c.listing.primaryCategory && (
               <Link href={getCategoryUrl({ name: c.listing.primaryCategory })}
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
@@ -110,12 +110,14 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
             {c.secondaryShelves!.map((shelf) =>
               shelf.href ? (
                 <Link key={shelf.label} href={shelf.href}
-                  className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors">
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors">
+                  <Tag className="w-4 h-4" />
                   {shelf.label}
                 </Link>
               ) : (
                 <span key={shelf.label}
-                  className="inline-flex items-center px-3 py-1 rounded-full bg-white/5 text-white/50">
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 text-white/50">
+                  <Tag className="w-4 h-4" />
                   {shelf.label}
                 </span>
               ),
