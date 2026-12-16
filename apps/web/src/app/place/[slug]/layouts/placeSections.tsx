@@ -442,7 +442,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
           <div className="flex flex-wrap justify-center gap-3">
             {c.listing.primaryCategory && (
               <Link href={getCategoryUrl({ name: c.listing.primaryCategory }, '/place/category')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-full text-sm font-medium text-blue-700 transition-colors">
+                className="vs-shelf-block inline-flex items-center gap-2 px-5 py-2.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-full text-sm font-medium text-blue-700 transition-colors">
                 <Tag className="w-4 h-4" />
                 {c.listing.primaryCategory}
               </Link>
@@ -451,7 +451,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
               (shelf) =>
                 shelf.href && (
                   <Link key={shelf.label} href={shelf.href}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-full text-sm font-medium text-neutral-700 transition-colors">
+                    className="vs-shelf-block inline-flex items-center gap-2 px-5 py-2.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-full text-sm font-medium text-neutral-700 transition-colors">
                     <Tag className="w-4 h-4" />
                     {shelf.label}
                   </Link>
@@ -459,7 +459,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
             )}
             {c.listing.city && c.listing.state && (
               <Link href={getPlaceCityShelfUrl(c.listing.city, c.listing.state)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-green-50 hover:bg-green-100 border border-green-200 rounded-full text-sm font-medium text-green-700 transition-colors">
+                className="vs-shelf-block inline-flex items-center gap-2 px-5 py-2.5 bg-green-50 hover:bg-green-100 border border-green-200 rounded-full text-sm font-medium text-green-700 transition-colors">
                 <MapPin className="w-4 h-4" />
                 Places in {c.listing.city}
               </Link>

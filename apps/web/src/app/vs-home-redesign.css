@@ -2372,6 +2372,24 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
   color: var(--vs-module-accent-strong) !important;
 }
 
+/* "Browse more places" shelf strip — the legacy blue/neutral/green pill
+   classes are retained for the raw render, but inside the module every
+   shelf block shares the hero look: filled white square, ink border, hard
+   shadow, press on hover. */
+.vs-place-module .vs-shelf-block {
+  background: var(--vs-white) !important;
+  border: 1px solid var(--vs-shadow-ink-35) !important;
+  border-radius: 0 !important;
+  box-shadow: 3px 3px 0 var(--vs-shadow-ink-14) !important;
+  color: var(--vs-ink) !important;
+}
+.vs-place-module .vs-shelf-block:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--vs-shadow-ink-14) !important;
+  background: var(--vs-module-soft) !important;
+  color: var(--vs-ink) !important;
+}
+
 
 /* Store-highlight chips use the same quiet pill language as the location
    chips: enough fill and ink contrast to scan, without becoming promotions. */
