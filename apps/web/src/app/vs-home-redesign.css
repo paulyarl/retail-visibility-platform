@@ -2368,6 +2368,14 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
   border-radius: 0 !important;
 }
 
+/* Hours status is a Mantine pill badge; the modules render it as the same
+   square block it carries on storefront chrome. Scoped to the marker class —
+   the neighboring highlight chips are Mantine badges that stay pills. */
+.vs-place-module .vs-hours-badge,
+.vs-directory-module .vs-hours-badge {
+  border-radius: 0 !important;
+}
+
 /* Text links inside the warm place module inherit the owner/rust accent unless
    they are already treated as buttons. */
 .vs-place-module a:not([class*="bg-"]) {

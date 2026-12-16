@@ -73,7 +73,7 @@ export function HoursStatusBadge({
       color={config.color}
       variant={config.variant}
       size={size}
-      className={`${animationClass} ${className}`}
+      className={`vs-hours-badge ${animationClass} ${className}`}
       title={status.label || config.defaultLabel}
     >
       {config.emoji} {showLabel ? config.defaultLabel : ''}
