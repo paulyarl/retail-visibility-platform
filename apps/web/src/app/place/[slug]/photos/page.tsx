@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PlacePhotosPageProps): Promis
 
 export default async function PlacePhotosPage({ params }: PlacePhotosPageProps) {
   const { slug } = await params;
-  const data = await getPlacePageData(slug);
+  const data = await getPlacePageData(slug, undefined, '/photos');
 
   const storedSections = (data.dirEntryOpts as any)?.merchantPreferences?.sections ?? null;
   const pageConfig = mergeWithDefaults('place', 'photos', storedSections?.photos);

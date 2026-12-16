@@ -1,6 +1,7 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 
 import { directoryService } from '@/services/DirectorySingletonService';
+import { tenantDirectoryService } from '@/services/TenantDirectorySingletonService';
 import { publicDirectoryService } from '@/services/PublicDirectoryService';
 import { publicUnifiedCapabilityService } from '@/services/PublicUnifiedCapabilityService';
 import { tenantPublicService } from '@/services/TenantPublicService';
@@ -17,8 +18,11 @@ import { clientLogger } from '@/lib/client-logger';
  * Shared place-page data assembly — listing fetch (with retry + soft-404
  * guards), seed/publish gates, and the sidecar data the entry and sub-pages
  * need. Returns the full PlaceEntryEditorialLayoutProps bag.
+ *
+ * `suffix` is the sub-page path ('' for entry, '/about', '/photos') so a
+ * tenant-id link can 308 to the canonical slug on the same sub-page.
  */
-export async function getPlacePageData(slug: string, shelfParam?: string) {
+export async function getPlacePageData(slug: string, shelfParam?: string, suffix = '') {
   // The consolidated API returns success:true + listing:null for a genuine
   // miss, while makeDefaultRequest collapses transport failures into a
   // {success:false} ApiResult. A failed fetch must not render as a 404 —
@@ -39,6 +43,13 @@ export async function getPlacePageData(slug: string, shelfParam?: string) {
 
   if (!fetchResult.listing) {
     if (fetchResult.failed) throw new Error(`Place fetch failed for slug "${slug}"`);
+    // Slug-only lookup missed. Cards emit /place/tid-{tenantId} when a seed's
+    // slug isn't on their payload — resolve tenant-id (or renamed slug) to the
+    // canonical slug and 308, mirroring the /directory/[slug] fallback chain.
+    const status = await tenantDirectoryService.getTenantDirectoryStatus(slug).catch(() => null);
+    if (status?.slug && status.slug !== slug) {
+      permanentRedirect(`/place/${status.slug}${suffix}`);
+    }
     notFound();
   }
   const listing = fetchResult.listing;

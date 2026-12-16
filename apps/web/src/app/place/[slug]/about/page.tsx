@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PlaceAboutPageProps): Promise
 
 export default async function PlaceAboutPage({ params }: PlaceAboutPageProps) {
   const { slug } = await params;
-  const data = await getPlacePageData(slug);
+  const data = await getPlacePageData(slug, undefined, '/about');
 
   const storedSections = (data.dirEntryOpts as any)?.merchantPreferences?.sections ?? null;
   const pageConfig = mergeWithDefaults('place', 'about', storedSections?.about);
