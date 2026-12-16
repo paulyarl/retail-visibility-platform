@@ -2234,6 +2234,17 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
   backdrop-filter: none !important;
 }
 
+/* Shelf blocks press on hover — same 1px translate + shrunken shadow the
+   filled hallmark buttons use elsewhere. */
+.vs-place-module [class*="from-violet-600"] a[class*="bg-white/10"]:hover,
+.vs-place-module [class*="from-violet-700"] a[class*="bg-white/10"]:hover,
+.vs-place-module [class*="from-violet-600"] a[class*="bg-white/5"]:hover,
+.vs-place-module [class*="from-violet-700"] a[class*="bg-white/5"]:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--vs-shadow-ink-14) !important;
+  background: var(--vs-module-soft) !important;
+}
+
 .vs-place-module [class*="from-violet-700"] [class*="text-yellow-300"] {
   color: var(--vs-mod-place-tag-ink) !important;
 }
