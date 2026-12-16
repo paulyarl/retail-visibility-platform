@@ -525,7 +525,6 @@ function CleanupContent() {
   const [report, setReport] = useState<SeedCleanupReport | null>(null);
   const [chains, setChains] = useState<ChainGroupFeedItem[]>([]);
   const [seedBatch, setSeedBatch] = useState<string>('');
-  const [batchTouched, setBatchTouched] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -541,17 +540,12 @@ function CleanupContent() {
       ]);
       setReport(data);
       setChains(chainGroups);
-      // Default the selector to the newest batch on first load.
-      if (!batchTouched && data?.batches?.length) {
-        setSeedBatch(data.batches[0].seedBatch);
-        setBatchTouched(true);
-      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load the cleanup report');
     } finally {
       setLoading(false);
     }
-  }, [batchTouched]);
+  }, []);
 
   useEffect(() => {
     fetchReport(seedBatch);
@@ -736,7 +730,6 @@ function CleanupContent() {
           <select
             value={seedBatch}
             onChange={(e) => {
-              setBatchTouched(true);
               setSeedBatch(e.target.value);
             }}
             className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-800 dark:text-gray-200"
