@@ -15,6 +15,7 @@ import { MapPin, Package, Star, ChevronRight, Navigation } from 'lucide-react';
 import { useStoreStatus } from '@/hooks/useStoreStatus';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import DemoBadge from '@/components/shared/DemoBadge';
+import ListingClaimBadge from '@/components/directory/ListingClaimBadge';
 import { getDirectoryListingUrl } from '@/utils/slug';
 import { reportShelfListingClick } from '@/services/DirectoryPresencePublicService';
 import type { DirectoryStore } from '@/services/DirectorySingletonService';
@@ -100,11 +101,14 @@ export default function StoreCardV2({
                 </span>
               )}
             </div>
-            {store.primaryCategory && (
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate">
-                {store.primaryCategory}
-              </p>
-            )}
+            <div className="flex items-center gap-2 flex-wrap">
+              {store.primaryCategory && (
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate">
+                  {store.primaryCategory}
+                </p>
+              )}
+              <ListingClaimBadge listingOrigin={store.listingOrigin} />
+            </div>
             <div className="flex items-center gap-2 mt-1">
               {store.ratingAvg > 0 && (
                 <span className="flex items-center gap-0.5 text-xs">
@@ -222,12 +226,15 @@ export default function StoreCardV2({
             )}
           </div>
 
-          {/* Category chip */}
-          {store.primaryCategory && (
-            <span className="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300">
-              {store.primaryCategory}
-            </span>
-          )}
+          {/* Category chip + claim state */}
+          <div className="flex items-center gap-2 flex-wrap">
+            {store.primaryCategory && (
+              <span className="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300">
+                {store.primaryCategory}
+              </span>
+            )}
+            <ListingClaimBadge listingOrigin={store.listingOrigin} />
+          </div>
 
           {/* Location + Hours */}
           <div className="flex items-center gap-2 flex-wrap">

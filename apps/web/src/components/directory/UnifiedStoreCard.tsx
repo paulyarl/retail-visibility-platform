@@ -10,6 +10,7 @@ import { useStoreStatus } from "@/hooks/useStoreStatus";
 import HoursStatusBadge from '../storefront/HoursStatusBadge';
 import { DirectoryPromotionService } from '@/services/DirectoryPromotionService';
 import DemoBadge from '@/components/shared/DemoBadge';
+import ListingClaimBadge from '@/components/directory/ListingClaimBadge';
 import { getDirectoryListingUrl } from '@/utils/slug';
 import { platformOrigin } from '@/lib/storefront-routing';
 import { useIsTenantHost, useTenantStorefrontUrl } from '@/components/storefront/StorefrontUrlContext';
@@ -316,6 +317,7 @@ export function UnifiedStoreCard({
                         >
                           {formattedCategory}
                         </button>
+                        <ListingClaimBadge listingOrigin={listing.listingOrigin} />
                         {isPromoted && (
                           <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-white text-xs font-bold rounded-full shadow-lg ${
                             promotionTier === 'featured' ? 'bg-blue-700' :
@@ -492,6 +494,9 @@ export function UnifiedStoreCard({
             >
               <Tag className="w-3 h-3" aria-hidden="true" /> {formattedCategory}
             </MantineBadge>
+
+            {/* Claim state — "Claimed" (check) for tenants, "Unclaimed" for seeds */}
+            <ListingClaimBadge listingOrigin={listing.listingOrigin} />
 
             {/* Rating Badge - Highlight */}
             {ratingAvg >= 4.5 && (

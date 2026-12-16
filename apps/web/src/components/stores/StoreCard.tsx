@@ -8,6 +8,7 @@ import { useStoreStatus } from '@/hooks/useStoreStatus';
 import { Card, Group, Text, ActionIcon, Button, Badge as MantineBadge } from '@mantine/core';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import DemoBadge from '@/components/shared/DemoBadge';
+import ListingClaimBadge from '@/components/directory/ListingClaimBadge';
 import { getDirectoryListingUrl } from '@/utils/slug';
 import { reportShelfListingClick } from '@/services/DirectoryPresencePublicService';
 import {
@@ -262,20 +263,23 @@ export function StoreCard({
             {/* Store Category/Type — hot link to the live shelf when the
                 label resolves; plain text otherwise (blue is reserved for
                 real links so the affordance stays honest). */}
-            {store.primaryCategory && (
-              <div className="flex items-center gap-1 mt-1">
-                {categoryShelf ? (
-                  <Link
-                    href={directoryShelfHrefFor(categoryShelf.slug)}
-                    className="text-sm text-blue-600 dark:text-blue-400 font-medium hover:text-blue-700 dark:hover:text-blue-300 hover:underline transition-colors"
-                  >
-                    {formattedCategory}
-                  </Link>
-                ) : (
-                  <span className="text-sm text-neutral-600 dark:text-neutral-400 font-medium">
-                    {formattedCategory}
-                  </span>
+            {(store.primaryCategory || store.listingOrigin !== undefined) && (
+              <div className="flex items-center gap-2 mt-1 flex-wrap">
+                {store.primaryCategory && (
+                  categoryShelf ? (
+                    <Link
+                      href={directoryShelfHrefFor(categoryShelf.slug)}
+                      className="text-sm text-blue-600 dark:text-blue-400 font-medium hover:text-blue-700 dark:hover:text-blue-300 hover:underline transition-colors"
+                    >
+                      {formattedCategory}
+                    </Link>
+                  ) : (
+                    <span className="text-sm text-neutral-600 dark:text-neutral-400 font-medium">
+                      {formattedCategory}
+                    </span>
+                  )
                 )}
+                <ListingClaimBadge listingOrigin={store.listingOrigin} />
               </div>
             )}
             
@@ -423,12 +427,15 @@ export function StoreCard({
                     {store.isDemo && <DemoBadge isDemo={store.isDemo} demoExpiresAt={store.demoExpiresAt} size="sm" />}
                   </h3>
 
-                  {/* Category Badge */}
-                  {store.primaryCategory && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 mt-1">
-                      {formattedCategory}
-                    </span>
-                  )}
+                  {/* Category Badge + claim state */}
+                  <span className="inline-flex items-center gap-2 mt-1 flex-wrap">
+                    {store.primaryCategory && (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
+                        {formattedCategory}
+                      </span>
+                    )}
+                    <ListingClaimBadge listingOrigin={store.listingOrigin} />
+                  </span>
 
                   <div className="flex items-center space-x-4 mt-2 text-sm text-gray-600 dark:text-gray-400">
                     {/* Address */}
