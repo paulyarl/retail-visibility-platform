@@ -99,6 +99,8 @@ export interface IdentityPacket {
    * that never rendered them would silently drop every stored row.
    */
   email: string | null;
+  /** Campaign-record business WhatsApp number (Verify record prefill). */
+  whatsapp: string | null;
   socialProfiles: Array<{ platform: string; url: string }>;
   directoryProfiles: Array<Record<string, any>>;
   identityStatus: IdentityStatus;
@@ -149,6 +151,7 @@ export interface AssembleInput {
     address_state?: string | null;
     address_zip?: string | null;
     phone?: string | null;
+    whatsapp_number?: string | null;
     website_url?: string | null;
     business_hours?: Record<string, any> | null;
     email?: string | null;
@@ -215,7 +218,7 @@ const PLATFORM_SOURCES: Array<{ key: string; name: string; tier: IdentitySourceT
 function normalizeValue(field: IdentityFieldKey, v: string | null | undefined): string {
   if (v == null) return '';
   const s = String(v).toLowerCase().trim();
-  if (field === 'phone') return s.replace(/\D/g, '');
+  if (field === 'phone' || field === 'whatsapp') return s.replace(/\D/g, '');
   return s.replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
@@ -227,7 +230,7 @@ function agreesWith(
   const a = normalizeValue(field, candidate);
   const b = normalizeValue(field, canonical);
   if (!a || !b) return false;
-  if (field === 'phone') return a.slice(-10) === b.slice(-10);
+  if (field === 'phone' || field === 'whatsapp') return a.slice(-10) === b.slice(-10);
   return a === b;
 }
 
@@ -324,6 +327,7 @@ export function assembleIdentityPacket(input: AssembleInput): IdentityPacket {
       meta.matched_business?.address ??
       null,
     phone: campaign?.phone ?? nap.canonical_phone ?? meta.matched_business?.phone ?? null,
+    whatsapp: campaign?.whatsapp_number ?? null,
     website: campaign?.website_url ?? website.url ?? null,
     // Captured hours live on the campaign record (verification call / GBP
     // enrichment) — summarize them so the packet's hours field answers
@@ -347,6 +351,7 @@ export function assembleIdentityPacket(input: AssembleInput): IdentityPacket {
     name: [],
     address: [],
     phone: [],
+    whatsapp: [],
     website: [],
     hours: [],
     primary_category: [],
@@ -619,6 +624,7 @@ export function assembleIdentityPacket(input: AssembleInput): IdentityPacket {
     addressZip,
     businessHours: campaign?.business_hours ?? null,
     email: campaign?.email ?? null,
+    whatsapp: canonical.whatsapp ?? campaign?.whatsapp_number ?? null,
     socialProfiles: Array.isArray(campaign?.social_profiles) ? campaign.social_profiles : [],
     directoryProfiles: Array.isArray(campaign?.directory_profiles) ? campaign.directory_profiles : [],
     identityStatus,
@@ -658,6 +664,7 @@ class IdentityPacketService {
         address_state: true,
         address_zip: true,
         phone: true,
+        whatsapp_number: true,
         website_url: true,
         business_hours: true,
         email: true,

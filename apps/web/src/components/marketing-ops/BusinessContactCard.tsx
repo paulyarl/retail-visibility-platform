@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { Phone, Mail, Globe, Share2, Sparkles, ExternalLink, RefreshCw, MapPin, User, Store, Star, CheckCircle, XCircle, HelpCircle, ListChecks, Clock } from 'lucide-react';
+import { Phone, Mail, Globe, Share2, Sparkles, ExternalLink, RefreshCw, MapPin, User, Store, Star, CheckCircle, XCircle, HelpCircle, ListChecks, Clock, MessageCircle } from 'lucide-react';
 import type { Campaign } from '@/services/MarketingOpsService';
 import { marketingOpsService } from '@/services/MarketingOpsService';
 import { computeStoreStatus } from '@/lib/hours-utils';
 import { formatHoursForDisplay } from '@/lib/business-hours';
+import { whatsappHref } from '@/lib/whatsapp';
 
 /**
  * BusinessContactCard — Overview tab block showing each contact channel with
@@ -42,6 +43,8 @@ export default function BusinessContactCard({ campaign, onEnriched }: BusinessCo
   };
 
   const phone = campaign.phone;
+  const whatsapp = campaign.whatsapp_number ?? null;
+  const whatsappLink = whatsappHref(whatsapp);
   const email = campaign.email;
   const website = campaign.website_url;
   const socials = campaign.social_profiles ?? [];
@@ -152,6 +155,12 @@ export default function BusinessContactCard({ campaign, onEnriched }: BusinessCo
           label="Primary Phone"
           value={phone}
           action={phone ? { href: `sms:${phone}`, label: 'Text', icon: <Phone className="h-3 w-3" /> } : undefined}
+        />
+        <ContactRow
+          icon={<MessageCircle className="h-4 w-4 text-gray-500 dark:text-gray-400" />}
+          label="WhatsApp"
+          value={whatsapp}
+          action={whatsappLink ? { href: whatsappLink, label: 'Chat', icon: <MessageCircle className="h-3 w-3" />, external: true } : undefined}
         />
         {additionalPhones.map((p, idx) => (
           <ContactRow

@@ -51,6 +51,7 @@ interface FormState {
   contact_method: string;
   contact_info: string;
   phone: string;
+  whatsapp_number: string;
   email: string;
   website_url: string;
   social_profiles: { platform: string; url: string }[];
@@ -118,6 +119,7 @@ const EMPTY_FORM: FormState = {
   contact_method: '',
   contact_info: '',
   phone: '',
+  whatsapp_number: '',
   email: '',
   website_url: '',
   social_profiles: [],
@@ -370,6 +372,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
         contact_method: c.contact_method ?? '',
         contact_info: c.contact_info ?? '',
         phone: c.phone ?? '',
+        whatsapp_number: c.whatsapp_number ?? '',
         email: c.email ?? '',
         website_url: c.website_url ?? '',
         social_profiles: c.social_profiles ?? [],
@@ -666,6 +669,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
           contact_method: backfilledMethod,
           contact_info: backfilledInfo,
           phone: strOrUndef(form.phone),
+          whatsapp_number: strOrUndef(form.whatsapp_number),
           email: strOrUndef(form.email),
           website_url: strOrUndef(form.website_url),
           social_profiles: cleanSocial.length > 0 ? cleanSocial : undefined,
@@ -741,6 +745,7 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
           contact_method: backfilledMethod,
           contact_info: backfilledInfo,
           phone: form.phone,
+          whatsapp_number: form.whatsapp_number,
           email: form.email,
           website_url: form.website_url,
           social_profiles: cleanSocial,
@@ -1159,6 +1164,11 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
             </FormField>
             <FormField label="Primary Phone">
               <input type="tel" value={form.phone} onChange={(e) => handleChange('phone', e.target.value)}
+                placeholder="+1 555-0100"
+                className={inputClass} />
+            </FormField>
+            <FormField label="WhatsApp">
+              <input type="tel" value={form.whatsapp_number} onChange={(e) => handleChange('whatsapp_number', e.target.value)}
                 placeholder="+1 555-0100"
                 className={inputClass} />
             </FormField>

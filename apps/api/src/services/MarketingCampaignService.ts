@@ -51,6 +51,7 @@ export interface CampaignVerificationInput {
   outcome: CampaignVerificationOutcome;
   verifiedName?: string;
   verifiedPhone?: string;
+  verifiedWhatsapp?: string;
   verifiedAddress?: string;
   verifiedCity?: string;
   verifiedState?: string;
@@ -409,6 +410,7 @@ export interface CampaignInput {
   contactMethod?: string;
   contactInfo?: string;
   phone?: string;
+  whatsappNumber?: string;
   email?: string;
   websiteUrl?: string;
   socialProfiles?: { platform: string; url: string }[];
@@ -480,6 +482,7 @@ export interface CampaignUpdateInput {
   contactMethod?: string;
   contactInfo?: string;
   phone?: string;
+  whatsappNumber?: string;
   email?: string;
   websiteUrl?: string;
   socialProfiles?: { platform: string; url: string }[];
@@ -926,6 +929,7 @@ export class MarketingCampaignService extends BaseService {
           contact_method: input.contactMethod || null,
           contact_info: input.contactInfo || null,
           phone: input.phone || null,
+          whatsapp_number: input.whatsappNumber || null,
           email: input.email || null,
           website_url: input.websiteUrl || null,
           social_profiles: (input.socialProfiles ?? undefined) as any,
@@ -2157,6 +2161,7 @@ export class MarketingCampaignService extends BaseService {
     // business_name from the payload + category/city from the parent, so the
     // operator has to re-key NAP that the discovery pass already produced.
     phone?: string;
+    whatsappNumber?: string;
     email?: string;
     websiteUrl?: string;
     addressLine1?: string;
@@ -2313,6 +2318,7 @@ export class MarketingCampaignService extends BaseService {
         // business name. gbp_url is folded into directoryProfiles (Google
         // entry) when no explicit directoryProfiles payload is supplied.
         phone: input.phone,
+        whatsappNumber: input.whatsappNumber,
         email: input.email,
         websiteUrl: input.websiteUrl,
         addressLine1: input.addressLine1,
@@ -2734,6 +2740,7 @@ export class MarketingCampaignService extends BaseService {
     if (input.contactMethod !== undefined) data.contact_method = input.contactMethod || null;
     if (input.contactInfo !== undefined) data.contact_info = input.contactInfo || null;
     if (input.phone !== undefined) data.phone = input.phone || null;
+    if (input.whatsappNumber !== undefined) data.whatsapp_number = input.whatsappNumber || null;
     if (input.email !== undefined) data.email = input.email || null;
     if (input.websiteUrl !== undefined) {
       data.website_url = input.websiteUrl || null;
@@ -2850,6 +2857,7 @@ export class MarketingCampaignService extends BaseService {
     const napPatch: CampaignUpdateInput = {};
     if (input.verifiedName?.trim()) napPatch.businessName = input.verifiedName.trim();
     if (input.verifiedPhone?.trim()) napPatch.phone = input.verifiedPhone.trim();
+    if (input.verifiedWhatsapp?.trim()) napPatch.whatsappNumber = input.verifiedWhatsapp.trim();
     if (input.verifiedEmail?.trim()) napPatch.email = input.verifiedEmail.trim();
     if (input.verifiedWebsite?.trim()) napPatch.websiteUrl = input.verifiedWebsite.trim();
     // A pasted full address ("2605 Independence Ave, Kansas City, MO 64124")
@@ -2883,6 +2891,7 @@ export class MarketingCampaignService extends BaseService {
     if (input.verifiedName?.trim()) corroborates.push('name');
     if (input.verifiedAddress?.trim()) corroborates.push('address');
     if (input.verifiedPhone?.trim()) corroborates.push('phone');
+    if (input.verifiedWhatsapp?.trim()) corroborates.push('whatsapp');
     if (input.verifiedWebsite?.trim()) corroborates.push('website');
 
     const ownerName = input.verifiedOwnerName?.trim() || null;
@@ -2976,6 +2985,7 @@ export class MarketingCampaignService extends BaseService {
             [verifiedState, 'state'],
             [verifiedZip, 'zip_code'],
             [input.verifiedPhone, 'phone'],
+            [input.verifiedWhatsapp, 'whatsapp'],
             [input.verifiedWebsite, 'website'],
             [input.verifiedEmail, 'email'],
             [input.verifiedCategory, 'primary_category'],
@@ -3066,6 +3076,7 @@ export class MarketingCampaignService extends BaseService {
         const verifiedNap: Record<string, any> = {};
         if (input.verifiedName?.trim()) verifiedNap.name = input.verifiedName.trim();
         if (input.verifiedPhone?.trim()) verifiedNap.phone = input.verifiedPhone.trim();
+        if (input.verifiedWhatsapp?.trim()) verifiedNap.whatsapp = input.verifiedWhatsapp.trim();
         if (napPatch.addressLine1) verifiedNap.address = napPatch.addressLine1;
         if (napPatch.addressLine2) verifiedNap.address2 = napPatch.addressLine2;
         if (verifiedCity) verifiedNap.city = verifiedCity;
@@ -3085,6 +3096,7 @@ export class MarketingCampaignService extends BaseService {
         // on scan snapshots) — same rule as the queue-mode merge.
         const flatEnrichment: Record<string, any> = {};
         if (verifiedNap.phone) flatEnrichment.phone = verifiedNap.phone;
+        if (verifiedNap.whatsapp) flatEnrichment.whatsapp_number = verifiedNap.whatsapp;
         if (verifiedNap.email) flatEnrichment.email = verifiedNap.email;
         if (verifiedNap.address) flatEnrichment.address = verifiedNap.address;
         if (verifiedNap.city) flatEnrichment.address_city = verifiedNap.city;

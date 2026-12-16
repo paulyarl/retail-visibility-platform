@@ -54,6 +54,7 @@ describe('ResolveVerificationModal', () => {
           owner_name: 'Ahmed',
           owner_phone: '(816) 555-0199',
           owner_email: 'ahmed@barakamarket.example',
+          whatsapp: '(816) 555-0142',
         },
       },
     };
@@ -75,6 +76,7 @@ describe('ResolveVerificationModal', () => {
     // Enrichment tab: website, email, category, owner name & contact
     expect(html).toContain('value="https://barakamarket.example"');
     expect(html).toContain('value="info@barakamarket.example"');
+    expect(html).toContain('value="(816) 555-0142"');
     expect(html).toContain('value="African Grocery Store"');
     expect(html).toContain('value="Ahmed"');
     expect(html).toContain('value="(816) 555-0199"');
@@ -134,6 +136,7 @@ describe('ResolveVerificationModal', () => {
         verified_nap: {
           name: 'Baraka Market',
           phone: '(816) 666-4170',
+          whatsapp: '(816) 555-0142',
           address: '1447 Independence Ave',
           city: 'Kansas City',
           state: 'MO',
@@ -154,6 +157,7 @@ describe('ResolveVerificationModal', () => {
 
     expect(html).toContain('value="Baraka Market"');
     expect(html).toContain('value="(816) 666-4170"');
+    expect(html).toContain('value="(816) 555-0142"');
     expect(html).toContain('value="1447 Independence Ave"');
     expect(html).toContain('value="Kansas City"');
     expect(html).toContain('value="MO"');

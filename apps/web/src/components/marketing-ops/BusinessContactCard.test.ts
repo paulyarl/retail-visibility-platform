@@ -25,6 +25,7 @@ const baseCampaign = (overrides: Partial<Campaign> = {}): Campaign =>
     city: 'Kansas City',
     state: 'MO',
     phone: '(816) 666-4170',
+    whatsapp_number: '+1 (816) 555-0142',
     email: 'info@barakamarket.example',
     website_url: 'https://barakamarket.example',
     address_line1: '1447 Independence Ave',
@@ -111,6 +112,9 @@ describe('BusinessContactCard', () => {
     expect(html).toContain('Baraka Market');
     expect(html).toContain('1447 Independence Ave, Kansas City, MO, 64106');
     expect(html).toContain('(816) 666-4170');
+    expect(html).toContain('WhatsApp');
+    expect(html).toContain('+1 (816) 555-0142');
+    expect(html).toContain('href="https://wa.me/18165550142"');
     expect(html).toContain('info@barakamarket.example');
     expect(html).toContain('https://barakamarket.example');
     expect(html).toContain('Facebook');

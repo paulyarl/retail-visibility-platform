@@ -172,6 +172,7 @@ export type IdentityFieldKey =
   | 'name'
   | 'address'
   | 'phone'
+  | 'whatsapp'
   | 'website'
   | 'hours'
   | 'primary_category'
@@ -294,6 +295,8 @@ export interface IdentityPacket {
    *  modal re-submits them verbatim and the campaign write replaces the
    *  columns, so they must round-trip). */
   email: string | null;
+  /** Campaign-record business WhatsApp number (Verify record prefill). */
+  whatsapp: string | null;
   socialProfiles: Array<{ platform: string; url: string }>;
   directoryProfiles: Array<{
     platform: string;
@@ -1776,6 +1779,7 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
         | 'relocated' | 'unreachable' | 'wrong_business';
       verifiedName?: string;
       verifiedPhone?: string;
+      verifiedWhatsapp?: string;
       verifiedAddress?: string;
       verifiedCity?: string;
       verifiedState?: string;
@@ -2646,6 +2650,7 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
       fulfillmentSourceName?: string | null;
       attributes?: DirectoryListingAttribute[] | null;
       phone?: string;
+      whatsapp?: string;
       website?: string;
       businessHours?: any;
       description?: string | null;

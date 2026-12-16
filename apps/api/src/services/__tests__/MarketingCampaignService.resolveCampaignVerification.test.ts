@@ -170,6 +170,19 @@ describe('resolveCampaignVerification', () => {
     expect(mockEvidenceCreate.mock.calls[0][0].corroborates).toEqual([]);
   });
 
+  it('writes verified WhatsApp to the campaign and records it as corroborating evidence', async () => {
+    await MarketingCampaignService.resolveCampaignVerification('camp-1', {
+      outcome: 'operational',
+      verifiedPhone: '608-555-0100',
+      verifiedWhatsapp: '608-555-0142',
+    });
+
+    const updateArg = mockCampaignsList.update.mock.calls[0][0];
+    expect(updateArg.data.whatsapp_number).toBe('608-555-0142');
+    const ev = mockEvidenceCreate.mock.calls[0][0];
+    expect(ev.corroborates).toEqual(['phone', 'whatsapp']);
+  });
+
   it('records the reason on the evidence row when supplied', async () => {
     await MarketingCampaignService.resolveCampaignVerification('camp-1', {
       outcome: 'operational',

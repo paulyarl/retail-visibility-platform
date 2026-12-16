@@ -132,6 +132,7 @@ export interface VerificationResolutionInput {
   outcome: VerificationOutcome;
   verifiedName?: string;
   verifiedPhone?: string;
+  verifiedWhatsapp?: string;
   verifiedAddress?: string;
   verifiedCity?: string;
   verifiedState?: string;
@@ -166,6 +167,7 @@ export interface VerificationRecord {
   outcome?: VerificationOutcome;
   verified_name?: string;
   verified_phone?: string;
+  verified_whatsapp?: string;
   verified_address?: string;
   verified_city?: string;
   verified_state?: string;
@@ -1333,6 +1335,7 @@ class MarketingProspectQueueServiceClass extends BaseService {
           // Contact enrichment from the snapshot (refreshed by verification
           // resolution) so the campaign is born with verified NAP + contacts.
           phone: (verifiedNap.phone as string) ?? (snapshot.phone as string) ?? undefined,
+          whatsappNumber: (verifiedNap.whatsapp as string) ?? (snapshot.whatsapp_number as string) ?? undefined,
           email: (verifiedNap.email as string) ?? (snapshot.email as string) ?? undefined,
           websiteUrl: (verifiedNap.website as string) ?? (snapshot.website as string) ?? undefined,
           // Verified street address carries too — without this a correction
@@ -1554,6 +1557,7 @@ class MarketingProspectQueueServiceClass extends BaseService {
           // on the verification call (business_snapshot.verified_nap) take
           // precedence over the raw discovery snapshot.
           phone: (verifiedNap.phone as string) ?? (snapshot.phone as string) ?? undefined,
+          whatsappNumber: (verifiedNap.whatsapp as string) ?? (snapshot.whatsapp_number as string) ?? undefined,
           email: (verifiedNap.email as string) ?? (snapshot.email as string) ?? undefined,
           websiteUrl: (verifiedNap.website as string)
             ?? (typeof snapshot.website === 'string' ? snapshot.website : ((snapshot.website as any)?.url as string | undefined))
@@ -1938,6 +1942,7 @@ class MarketingProspectQueueServiceClass extends BaseService {
         outcome: input.outcome,
         verified_name: input.verifiedName,
         verified_phone: input.verifiedPhone,
+        verified_whatsapp: input.verifiedWhatsapp,
         verified_address: input.verifiedAddress,
         verified_city: verifiedCity,
         verified_state: verifiedState,
@@ -1972,6 +1977,7 @@ class MarketingProspectQueueServiceClass extends BaseService {
       const verifiedNap: Record<string, any> = {};
       if (input.verifiedName?.trim()) verifiedNap.name = input.verifiedName.trim();
       if (input.verifiedPhone?.trim()) verifiedNap.phone = input.verifiedPhone.trim();
+      if (input.verifiedWhatsapp?.trim()) verifiedNap.whatsapp = input.verifiedWhatsapp.trim();
       if (input.verifiedAddress?.trim()) {
         verifiedNap.address = parsedAddress?.address_line1?.trim() || input.verifiedAddress.trim();
         if (parsedAddress?.address_line2?.trim()) verifiedNap.address2 = parsedAddress.address_line2.trim();
@@ -1998,6 +2004,7 @@ class MarketingProspectQueueServiceClass extends BaseService {
       // create-campaign paths overlay separately.
       const flatEnrichment: Record<string, string> = {};
       if (verifiedNap.phone) flatEnrichment.phone = verifiedNap.phone;
+      if (verifiedNap.whatsapp) flatEnrichment.whatsapp_number = verifiedNap.whatsapp;
       if (verifiedNap.email) flatEnrichment.email = verifiedNap.email;
       if (verifiedNap.website && typeof snapshot.website !== 'object') flatEnrichment.website = verifiedNap.website;
       if (verifiedNap.address) flatEnrichment.address = verifiedNap.address;

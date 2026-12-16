@@ -1999,6 +1999,7 @@ class DirectoryPresenceSeedService {
       fulfillmentSourceName?: string | null;
       attributes?: DirectoryListingAttribute[] | null;
       phone?: string | null;
+      whatsapp?: string | null;
       email?: string | null;
       website?: string | null;
       businessHours?: any;
@@ -2026,7 +2027,7 @@ class DirectoryPresenceSeedService {
   ): Promise<void> {
     const seed = await prisma.$queryRaw<any[]>`
       SELECT dps.tenant_id, dps.listing_id, dps.status AS seed_status,
-             dl.phone, dl.address, dl.city, dl.state, dl.zip_code, dl.website,
+             dl.phone, dl.whatsapp_number, dl.address, dl.city, dl.state, dl.zip_code, dl.website,
              dl.email, dl.primary_category, dl.secondary_categories, dl.slug
       FROM directory_presence_seeds dps
       JOIN directory_listings_list dl ON dl.id = dps.listing_id
@@ -2092,6 +2093,20 @@ class DirectoryPresenceSeedService {
       if (before !== after) {
         autoProvenance.push({
           fieldKey: 'email',
+          value: after ?? undefined,
+          sourceName: 'operator_override',
+          accessedAt: new Date(),
+          confidence: 'high',
+          showOnPublic: !!after,
+        });
+      }
+    }
+    if (fields.whatsapp !== undefined) {
+      const before = seed[0].whatsapp_number == null ? null : String(seed[0].whatsapp_number).trim();
+      const after = fields.whatsapp == null ? null : String(fields.whatsapp).trim();
+      if (before !== after) {
+        autoProvenance.push({
+          fieldKey: 'whatsapp',
           value: after ?? undefined,
           sourceName: 'operator_override',
           accessedAt: new Date(),
@@ -2184,6 +2199,10 @@ class DirectoryPresenceSeedService {
     if (fields.phone !== undefined) {
       setClauses.push('phone = $' + (params.length + 1));
       params.push(fields.phone);
+    }
+    if (fields.whatsapp !== undefined) {
+      setClauses.push('whatsapp_number = $' + (params.length + 1));
+      params.push(fields.whatsapp);
     }
     if (fields.website !== undefined) {
       setClauses.push('website = $' + (params.length + 1));
@@ -2586,6 +2605,7 @@ class DirectoryPresenceSeedService {
           : k === 'state' ? 'state'
           : k === 'zip_code' ? 'zip_code'
           : k === 'phone' ? 'phone'
+          : k === 'whatsapp' ? 'whatsapp_number'
           : k === 'website' ? 'website'
           : k === 'email' ? 'email'
           : k === 'primary_category' ? 'primary_category'
@@ -2829,6 +2849,7 @@ class DirectoryPresenceSeedService {
       outcome: 'operational' | 'closed' | 'closed_temporarily' | 'relocated' | 'unreachable' | 'wrong_business';
       verifiedName?: string;
       verifiedPhone?: string;
+      verifiedWhatsapp?: string;
       verifiedAddress?: string;
       verifiedCity?: string;
       verifiedState?: string;
@@ -2907,6 +2928,7 @@ class DirectoryPresenceSeedService {
           [verifiedState, 'state'],
           [verifiedZip, 'zip_code'],
           [input.verifiedPhone, 'phone'],
+          [input.verifiedWhatsapp, 'whatsapp'],
           [input.verifiedWebsite, 'website'],
           [input.verifiedEmail, 'email'],
           [input.verifiedCategory, 'primary_category'],

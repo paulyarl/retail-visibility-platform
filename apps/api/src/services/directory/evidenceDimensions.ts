@@ -156,6 +156,7 @@ export const FIELD_DIMENSIONS: Record<string, EvidenceDimension[]> = {
   name: ['identity'],
   address: ['identity'],
   phone: ['identity'],
+  whatsapp: ['identity'],
   website: ['identity'],
   hours: ['operational'],
   primary_category: ['category'],

@@ -308,6 +308,7 @@ export interface Campaign {
   contact_method: string | null;
   contact_info: string | null;
   phone: string | null;
+  whatsapp_number?: string | null;
   email: string | null;
   website_url: string | null;
   social_profiles: { platform: string; url: string }[] | null;
@@ -1565,6 +1566,7 @@ export interface VerificationResolutionInput {
   outcome: VerificationOutcome;
   verifiedName?: string;
   verifiedPhone?: string;
+  verifiedWhatsapp?: string;
   verifiedAddress?: string;
   verifiedCity?: string;
   verifiedState?: string;
@@ -1596,6 +1598,7 @@ export interface VerificationRecord {
   outcome?: VerificationOutcome;
   verified_name?: string;
   verified_phone?: string;
+  verified_whatsapp?: string;
   verified_address?: string;
   verified_city?: string;
   verified_state?: string;
@@ -2283,6 +2286,7 @@ export interface CampaignCreateInput {
   contact_method?: string;
   contact_info?: string;
   phone?: string;
+  whatsapp_number?: string;
   email?: string;
   website_url?: string;
   social_profiles?: { platform: string; url: string }[];

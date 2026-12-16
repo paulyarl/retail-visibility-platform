@@ -320,6 +320,22 @@ describe('assembleIdentityPacket', () => {
     );
   });
 
+  it('surfaces the campaign WhatsApp number as a field-evidence row', () => {
+    const p = assembleIdentityPacket(
+      base({
+        campaign: { ...campaign, whatsapp_number: '(317) 555-0142' },
+        audit: null,
+        manualEvidence: [
+          manualRow({ evidenceState: 'owner_confirmed', corroborates: ['phone', 'whatsapp'] }),
+        ],
+      }),
+    );
+    expect(p.whatsapp).toBe('(317) 555-0142');
+    const whatsapp = p.fields.find((f) => f.field === 'whatsapp')!;
+    expect(whatsapp.value).toBe('(317) 555-0142');
+    expect(whatsapp.sources.some((s) => s.manual)).toBe(true);
+  });
+
   it('reads the hours field as uncaptured when none are stored', () => {
     const p = assembleIdentityPacket(base());
     expect(p.fields.find((f) => f.field === 'hours')?.value).toBeNull();

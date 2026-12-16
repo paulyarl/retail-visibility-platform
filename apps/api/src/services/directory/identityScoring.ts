@@ -54,6 +54,7 @@ export type IdentityFieldKey =
   | 'name'
   | 'address'
   | 'phone'
+  | 'whatsapp'
   | 'website'
   | 'hours'
   | 'primary_category'
@@ -103,6 +104,7 @@ export const IDENTITY_FIELD_KEYS: readonly IdentityFieldKey[] = [
   'name',
   'address',
   'phone',
+  'whatsapp',
   'website',
   'hours',
   'primary_category',

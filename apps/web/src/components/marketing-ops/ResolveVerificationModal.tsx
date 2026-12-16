@@ -140,6 +140,7 @@ export default function ResolveVerificationModal({
     outcome: initialOutcome,
     verifiedName: nap.name ?? entry.business_name ?? '',
     verifiedPhone: nap.phone ?? snap.phone ?? '',
+    verifiedWhatsapp: nap.whatsapp ?? snap.whatsapp ?? snap.whatsapp_number ?? '',
     verifiedAddress: streetInit,
     verifiedCity: nap.city ?? entry.city ?? parsedAddressInit?.city ?? '',
     verifiedState: nap.state ?? entry.state ?? parsedAddressInit?.state ?? '',
@@ -254,6 +255,7 @@ export default function ResolveVerificationModal({
         outcome: form.outcome,
         verifiedName: form.verifiedName || undefined,
         verifiedPhone: form.verifiedPhone || undefined,
+        verifiedWhatsapp: form.verifiedWhatsapp || undefined,
         verifiedAddress: form.verifiedAddress || undefined,
         verifiedCity: form.verifiedCity || undefined,
         verifiedState: form.verifiedState || undefined,
@@ -439,6 +441,13 @@ export default function ResolveVerificationModal({
                   onChange={(e) => setForm((f) => ({ ...f, verifiedPhone: e.target.value }))}
                   className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-gray-900 dark:text-white"
                 />
+                <input
+                  type="tel"
+                  placeholder="WhatsApp number"
+                  value={form.verifiedWhatsapp}
+                  onChange={(e) => setForm((f) => ({ ...f, verifiedWhatsapp: e.target.value }))}
+                  className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-gray-900 dark:text-white"
+                />
               </>
             ) : gateNotice}
           </TabsContent>
@@ -466,6 +475,13 @@ export default function ResolveVerificationModal({
                     className="flex-1 min-w-0 px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-gray-900 dark:text-white"
                   />
                 </div>
+                <input
+                  type="tel"
+                  placeholder="WhatsApp number"
+                  value={form.verifiedWhatsapp}
+                  onChange={(e) => setForm((f) => ({ ...f, verifiedWhatsapp: e.target.value }))}
+                  className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-gray-900 dark:text-white"
+                />
                 <div className="flex gap-2">
                   <input
                     type="text"

@@ -1780,6 +1780,7 @@ model directory_listings_list {
   state                    String?
   zip_code                 String?
   phone                    String?
+  whatsapp_number          String?
   email                    String?
   website                  String?
   latitude                 Float?
@@ -3626,6 +3627,7 @@ model mkt_campaigns_list {
   attributes                                                                      Json?                                @default("[]")
   scope                                                                           String                               @default("business") @db.VarChar(20)
   phone                                                                           String?                              @db.VarChar(40)
+  whatsapp_number                                                                 String?                              @db.VarChar(40)
   email                                                                           String?                              @db.VarChar(255)
   website_url                                                                     String?                              @db.VarChar(500)
   social_profiles                                                                 Json?

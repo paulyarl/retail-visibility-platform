@@ -233,6 +233,7 @@ export function buildVerificationEntryFromPacket(
       // round-trips them (the campaign write replaces the columns wholesale;
       // rows the modal never rendered would be silently dropped).
       email: packet.email ?? '',
+      whatsapp: packet.whatsapp ?? '',
       social_profiles: packet.socialProfiles ?? [],
       directory_profiles: packet.directoryProfiles ?? [],
       verified_nap: {
@@ -245,6 +246,7 @@ export function buildVerificationEntryFromPacket(
         // re-prefills on re-open (same shape the queue path stores).
         hours: packet.businessHours ?? undefined,
         phone: canonicalValue('phone'),
+        whatsapp: packet.whatsapp ?? canonicalValue('whatsapp'),
         website: canonicalValue('website'),
         category: canonicalValue('primary_category'),
         owner_name: packet.ownerContact?.name ?? '',

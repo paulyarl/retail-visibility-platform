@@ -49,6 +49,7 @@ import {
   Tag,
   MapPin,
   Phone,
+  MessageCircle,
   Globe,
   ShieldCheck,
   FileText,
@@ -78,6 +79,7 @@ import SeedCascadeCard from '@/components/marketing-ops/SeedCascadeCard';
 import ResolveVerificationModal from '@/components/marketing-ops/ResolveVerificationModal';
 import OwnerRequestsPanel from './OwnerRequestsPanel';
 import { slugify, getPlaceCityShelfUrl } from '@/utils/slug';
+import { whatsappHref } from '@/lib/whatsapp';
 import { useDirectoryCategories } from '@/hooks/directory/useDirectoryCategories';
 
 const PROVENANCE_FIELD_KEYS = [
@@ -87,6 +89,7 @@ const PROVENANCE_FIELD_KEYS = [
   'state',
   'zip_code',
   'phone',
+  'whatsapp',
   'email',
   'snap_ebt',
   'hours',
@@ -437,6 +440,7 @@ function PresenceSeedDetailClient() {
   const [savingFields, setSavingFields] = useState(false);
   const [geocoding, setGeocoding] = useState(false);
   const [editPhone, setEditPhone] = useState('');
+  const [editWhatsapp, setEditWhatsapp] = useState('');
   const [editWebsite, setEditWebsite] = useState('');
   const [editSnapReported, setEditSnapReported] = useState(false);
   const [editSnapAsOf, setEditSnapAsOf] = useState('');
@@ -1169,6 +1173,7 @@ function PresenceSeedDetailClient() {
       verified_nap: {
         name: listing?.business_name ?? '',
         phone: listing?.phone ?? '',
+        whatsapp: listing?.whatsapp_number ?? '',
         address: listing?.address ?? '',
         city: listing?.city ?? '',
         state: listing?.state ?? '',
@@ -1430,6 +1435,7 @@ function PresenceSeedDetailClient() {
 
   const startEditing = () => {
     setEditPhone(listing?.phone ?? '');
+    setEditWhatsapp(listing?.whatsapp_number ?? '');
     setEditWebsite(listing?.website ?? '');
     setEditDescription(stripDisclosure(listing?.description));
     setEditPrimaryCategory(seed?.category ?? listing?.primary_category ?? '');
@@ -1625,6 +1631,7 @@ function PresenceSeedDetailClient() {
       setSavingFields(true);
       const fields: any = {
         phone: editPhone.trim() || undefined,
+        whatsapp: editWhatsapp.trim() || undefined,
         website: editWebsite.trim() || undefined,
         description: editDescription.trim() || null,
         primaryCategory: editPrimaryCategory.trim() || null,
@@ -2133,6 +2140,27 @@ function PresenceSeedDetailClient() {
                 <div>
                   <dt className="text-gray-500">Phone</dt>
                   <dd className="text-gray-900">{listing.phone}</dd>
+                </div>
+              </div>
+            )}
+            {listing?.whatsapp_number && (
+              <div className="flex gap-2">
+                <MessageCircle className="w-4 h-4 text-gray-400 mt-0.5" />
+                <div>
+                  <dt className="text-gray-500">WhatsApp</dt>
+                  <dd className="text-gray-900">
+                    {listing.whatsapp_number}
+                    {whatsappHref(listing.whatsapp_number) && (
+                      <a
+                        href={whatsappHref(listing.whatsapp_number)!}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="ml-2 text-xs text-blue-600 hover:underline"
+                      >
+                        Chat
+                      </a>
+                    )}
+                  </dd>
                 </div>
               </div>
             )}
@@ -4314,6 +4342,16 @@ function PresenceSeedDetailClient() {
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
                 value={editPhone}
                 onChange={(e) => setEditPhone(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">WhatsApp</label>
+              <input
+                type="tel"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                value={editWhatsapp}
+                onChange={(e) => setEditWhatsapp(e.target.value)}
+                placeholder="+1 555-0100"
               />
             </div>
             <div>

@@ -30,6 +30,7 @@ const mockPacket: IdentityPacket = {
     timezone: 'America/Chicago',
   },
   email: 'baraka@example.com',
+  whatsapp: '(816) 666-4170',
   socialProfiles: [
     { platform: 'Facebook', url: 'https://facebook.com/barakamarket' },
   ],
@@ -120,12 +121,14 @@ describe('IdentityPacketCard — Verification Bridge', () => {
       { platform: 'Facebook', url: 'https://facebook.com/barakamarket' },
     ]);
     expect(snap?.email).toBe('baraka@example.com');
+    expect(snap?.whatsapp).toBe('(816) 666-4170');
 
     // Verified NAP prefilled
     const nap = snap?.verified_nap;
     expect(nap?.name).toBe('Baraka Market');
     expect(nap?.address).toBe('1447 Independence Ave');
     expect(nap?.phone).toBe('(816) 666-4170');
+    expect(nap?.whatsapp).toBe('(816) 666-4170');
     expect(nap?.website).toBe('https://baraka.example');
     expect(nap?.category).toBe('African Grocery Store');
     expect(nap?.owner_name).toBe('Somali Entrepreneur');
@@ -157,6 +160,7 @@ describe('IdentityPacketCard — Verification Bridge', () => {
     expect(html).toContain('value="Facebook"');
     expect(html).toContain('value="https://facebook.com/barakamarket"');
     expect(html).toContain('value="baraka@example.com"');
+    expect(html).toContain('value="(816) 666-4170"');
     expect(html).toContain('value="Somali Entrepreneur"');
     expect(html).toContain('value="(816) 555-0100"');
     expect(html).toContain('value="owner@baraka.example"');

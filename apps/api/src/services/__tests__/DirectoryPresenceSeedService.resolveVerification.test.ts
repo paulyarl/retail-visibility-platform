@@ -137,6 +137,7 @@ describe('resolveVerification', () => {
     await DirectoryPresenceSeedService.resolveVerification('seed-test', {
       outcome: 'operational',
       verifiedPhone: '555-9999',
+      verifiedWhatsapp: '555-8888',
       verifiedSocialProfiles: [
         { platform: 'instagram', url: 'https://instagram.com/theshop' },
         { platform: 'facebook', url: 'https://facebook.com/theshop' },
@@ -171,6 +172,17 @@ describe('resolveVerification', () => {
       .map((c: any[]) => sqlOf(c))
       .find((sql: string) => sql.includes('UPDATE directory_listings_list SET phone'));
     expect(listingUpdate).toBeDefined();
+
+    // WhatsApp is tracked as its own provenance key and listing column.
+    const whatsappProv = mockExecuteRaw.mock.calls.find((c: any[]) =>
+      sqlOf(c).includes('INSERT INTO directory_field_provenance') &&
+      (c as any[]).slice(1).includes('whatsapp'),
+    );
+    expect(whatsappProv).toBeDefined();
+    const whatsappListingUpdate = mockExecuteRawUnsafe.mock.calls
+      .map((c: any[]) => sqlOf(c))
+      .find((sql: string) => sql.includes('UPDATE directory_listings_list SET whatsapp_number'));
+    expect(whatsappListingUpdate).toBeDefined();
 
     // same_as merge — the new instagram URL joins the existing facebook one.
     const sameAsUpdate = mockExecuteRaw.mock.calls.find((c: any[]) =>
