@@ -120,8 +120,9 @@ describe('PlaceEntryEditorialLayout — shelf referrer context', () => {
     expect(html).toContain('/place/category/grocery-store?city=Indianapolis&amp;state=IN');
     // The subtitle shows the shelf the shopper browsed from, not the primary.
     expect(html).toContain('Grocery Store');
-    // The primary stays reachable as its own browse link.
-    expect(html).toContain('Browse African Grocery Store stores');
+    // The primary stays reachable as its own browse chip.
+    expect(html).toContain('Browse:');
+    expect(html).toContain('/directory/categories/african-grocery-store');
   });
 
   it('falls back to the directory back link and primary subtitle without a referrer', () => {

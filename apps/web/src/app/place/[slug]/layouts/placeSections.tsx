@@ -83,39 +83,44 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
   'place-header': (c) => (
     <>
       {(c.listing.primaryCategory || (c.listing.city && c.listing.state)) && (
-        <div className="-mt-4 mb-4 flex flex-wrap items-center gap-2 text-sm">
-          {c.listing.primaryCategory && (
-            <Link href={getCategoryUrl({ name: c.listing.primaryCategory })}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
-              <Tag className="w-4 h-4" />
-              Browse {c.listing.primaryCategory} stores
-            </Link>
-          )}
-          {c.listing.city && c.listing.state && (
-            <Link href={getCityUrl(c.listing.city, c.listing.state)}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
-              <MapPin className="w-4 h-4" />
-              Browse stores in {c.listing.city}, {c.listing.state}
-            </Link>
-          )}
+        <div className="-mt-4 mb-4 text-sm">
+          <span className="text-white/60">Browse:</span>
+          <div className="mt-1.5 flex flex-col items-start gap-2">
+            {c.listing.primaryCategory && (
+              <Link href={getCategoryUrl({ name: c.listing.primaryCategory })}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
+                <Tag className="w-4 h-4" />
+                {c.listing.primaryCategory}
+              </Link>
+            )}
+            {c.listing.city && c.listing.state && (
+              <Link href={getCityUrl(c.listing.city, c.listing.state)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
+                <MapPin className="w-4 h-4" />
+                {c.listing.city}, {c.listing.state}
+              </Link>
+            )}
+          </div>
         </div>
       )}
       {(c.secondaryShelves?.length ?? 0) > 0 && (
-        <div className="-mt-2 mb-6 flex flex-wrap items-center gap-2 text-sm">
+        <div className="-mt-2 mb-6 text-sm">
           <span className="text-white/60">Also on:</span>
-          {c.secondaryShelves!.map((shelf) =>
-            shelf.href ? (
-              <Link key={shelf.label} href={shelf.href}
-                className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors">
-                {shelf.label}
-              </Link>
-            ) : (
-              <span key={shelf.label}
-                className="inline-flex items-center px-3 py-1 rounded-full bg-white/5 text-white/50">
-                {shelf.label}
-              </span>
-            ),
-          )}
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            {c.secondaryShelves!.map((shelf) =>
+              shelf.href ? (
+                <Link key={shelf.label} href={shelf.href}
+                  className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors">
+                  {shelf.label}
+                </Link>
+              ) : (
+                <span key={shelf.label}
+                  className="inline-flex items-center px-3 py-1 rounded-full bg-white/5 text-white/50">
+                  {shelf.label}
+                </span>
+              ),
+            )}
+          </div>
         </div>
       )}
       <div className="space-y-6">
