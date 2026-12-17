@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[
+  {"id":"brand","type":"string","label":"Brand","default":"VisibleShelf"},
+  {"id":"hookTitle","type":"string","label":"Hook title","default":"YOUR REGISTER\nIS ALREADY\nTHE CATALOG."},
+  {"id":"hookSub","type":"string","label":"Hook subline","default":"Connect Clover POS or Square POS, upload an NRS pricebook, import a CSV, scan items, or add them by hand."},
+  {"id":"promise","type":"string","label":"Promise","default":"Connect once.\nShow up everywhere."},
+  {"id":"proofLine","type":"string","label":"Proof line","default":"ready for your page, the directory, and Google."},
+  {"id":"cta","type":"string","label":"Primary CTA","default":"Ask about POS connection"},
+  {"id":"url","type":"string","label":"URL","default":"visibleshelf.com"},
+  {"id":"products","type":"number","label":"Demo catalog products","default":42,"min":0,"max":9999,"step":1},
+  {"id":"paper","type":"color","label":"Paper","default":"#FAFAFA"},
+  {"id":"ink","type":"color","label":"Ink","default":"#171717"},
+  {"id":"blue","type":"color","label":"Blue","default":"#2563EB"},
+  {"id":"endHold","type":"number","label":"End hold (s)","default":4.0,"min":0,"max":8,"step":0.1,"group":"Timing"}
+]'>
+<head>
+<meta charset="utf-8">
+<title>VisibleShelf — Connect once. Show up everywhere.</title>
+<script src="vendor/gsap.min.js"></script>
+<style>
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-400.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-500.woff2") format("woff2"); font-weight: 500; font-style: normal; }
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-700.woff2") format("woff2"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "Syne"; src: url("assets/fonts/Syne-700.woff2") format("woff2"); font-weight: 700; font-style: normal; }
+
+:root {
+  --paper: #FAFAFA;
+  --plate: #FFFFFF;
+  --ink: #171717;
+  --ink-2: #404040;
+  --muted: #525252;
+  --rule: #D4D4D4;
+  --blue: #2563EB;
+  --blue-dark: #1D4ED8;
+  --blue-50: #EFF6FF;
+  --success: #15803D;
+  --success-50: #DCFCE7;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--paper); }
+#film { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Onest", system-ui, sans-serif; }
+#world {
+  position: absolute; inset: 0; overflow: hidden;
+  background:
+    linear-gradient(color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px),
+    var(--paper);
+  background-size: 56px 56px;
+}
+.top-rule { position: absolute; left: 0; top: 0; width: 100%; height: 8px; background: var(--ink); }
+.topbar { position: absolute; left: 96px; top: 54px; right: 96px; height: 76px; display: flex; align-items: center; justify-content: space-between; z-index: 20; }
+.brand { display: flex; align-items: center; gap: 16px; }
+.brand img { width: 62px; height: 62px; object-fit: contain; }
+.brand .word { font-family: "Syne", "Onest", sans-serif; font-weight: 700; font-size: 32px; letter-spacing: -0.035em; }
+.topbar .right { display: flex; align-items: center; gap: 14px; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+.chip { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--ink); background: var(--plate); padding: 7px 11px; font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+.slab { border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); background: var(--plate); }
+.slab-sm { border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--plate); }
+.kicker { color: var(--blue); font-size: 18px; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
+
+#hookCol { position: absolute; left: 96px; top: 180px; width: 840px; z-index: 20; }
+#hookTitle { margin: 24px 0 0; font-family: "Syne", "Onest", sans-serif; font-size: 102px; line-height: .99; letter-spacing: -0.055em; font-weight: 700; white-space: pre-line; }
+#hookSub { margin-top: 30px; width: 720px; font-size: 25px; line-height: 1.42; color: var(--muted); font-weight: 500; }
+#hookCtas { margin-top: 34px; display: flex; align-items: center; gap: 18px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 62px; padding: 0 26px; border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); font-size: 21px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-white { background: var(--plate); color: var(--ink); }
+#hookNote { margin-top: 24px; display: flex; gap: 22px; color: var(--ink-2); font-size: 16px; font-weight: 600; }
+#hookNote b { color: var(--success); margin-right: 5px; }
+
+#pipeline { position: absolute; left: 0; top: 160px; width: 1920px; height: 820px; z-index: 10; }
+#pipesIn, #pipesOut { position: absolute; inset: 0; width: 1920px; height: 820px; overflow: visible; }
+#pipesIn path, #pipesOut path { fill: none; stroke: var(--blue); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+#pipesIn { z-index: 1; }
+#pipesOut { z-index: 1; }
+.packet { position: absolute; width: 22px; height: 22px; background: var(--blue); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); z-index: 3; }
+
+.src-card { position: absolute; left: 42px; width: 380px; height: 108px; padding: 18px 20px; display: flex; align-items: center; gap: 16px; z-index: 4; }
+.src-card .icon { width: 48px; height: 48px; border: 2px solid var(--ink); background: var(--blue-50); color: var(--blue); display: flex; align-items: center; justify-content: center; font-family: "Syne", sans-serif; font-size: 24px; font-weight: 700; box-shadow: 3px 3px 0 var(--ink); flex: 0 0 auto; }
+.src-card .t { font-size: 24px; font-weight: 700; letter-spacing: -0.035em; }
+.src-card .s { margin-top: 5px; font-size: 13px; color: var(--muted); font-weight: 600; }
+#srcClover { top: 42px; }
+#srcSquare { top: 196px; }
+#srcNrs { top: 350px; }
+#srcCsv { top: 504px; }
+#srcScan { top: 658px; }
+
+.record-card { position: absolute; left: 1040px; top: 110px; width: 440px; height: 580px; padding: 24px; z-index: 6; }
+.record-card .k { display: flex; justify-content: space-between; align-items: center; color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.record-card .img { margin-top: 18px; height: 250px; border: 2px solid var(--ink); background: #f5f5f5; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.record-card .img img { width: 100%; height: 100%; object-fit: cover; }
+.record-card .field { margin-top: 16px; }
+.record-card .name { color: var(--blue); font-size: 27px; line-height: 1.1; font-weight: 700; letter-spacing: -0.035em; }
+.record-card .meta { margin-top: 6px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.record-card .price-row { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; }
+.record-card .price { font-size: 42px; font-weight: 700; letter-spacing: -0.05em; }
+.record-card .stock { color: var(--success); font-size: 15px; font-weight: 700; }
+.record-card .truth { margin-top: 18px; padding-top: 16px; border-top: 2px solid var(--ink); display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; }
+.record-card .truth .ok { color: var(--success); }
+#truthStamp { position: absolute; right: -92px; top: -138px; width: 138px; height: 138px; border-radius: 50%; border: 2px solid var(--ink); background: var(--blue); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 6px 6px 0 var(--ink); font-weight: 700; text-align: center; transform: rotate(7deg); z-index: 8; }
+#truthStamp .n { font-family: "Syne", sans-serif; font-size: 36px; line-height: .95; letter-spacing: -0.04em; }
+#truthStamp .l { margin-top: 7px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+
+#fanoutHead { position: absolute; left: 96px; top: 715px; width: 470px; z-index: 22; }
+#fanoutHead .head { margin-top: 14px; font-family: "Syne", sans-serif; font-size: 54px; line-height: .98; letter-spacing: -0.055em; font-weight: 700; }
+#fanoutHead .sub { margin-top: 12px; color: var(--muted); font-size: 16px; line-height: 1.35; font-weight: 600; }
+
+.surface-card { position: absolute; left: 1260px; width: 520px; height: 154px; padding: 17px 18px; z-index: 6; }
+.surface-card .label { display: flex; align-items: center; justify-content: space-between; color: var(--blue); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.surface-card h3 { margin: 10px 0 0; font-size: 27px; line-height: 1.03; letter-spacing: -0.04em; }
+.surface-card .meta { margin-top: 8px; color: var(--muted); font-size: 14px; font-weight: 600; }
+#surfaceGoogle { top: 30px; }
+#surfaceDirectory { top: 220px; }
+#surfaceStorefront { top: 410px; }
+#surfaceQr { top: 600px; }
+.gsearch { margin-top: 11px; border: 1.5px solid var(--ink); background: #fff; height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 11px; font-size: 13px; color: var(--ink-2); }
+.dir-mini { margin-top: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.badge-green { display: inline-flex; align-items: center; gap: 5px; background: var(--success-50); color: var(--success); border: 1.5px solid #86efac; padding: 3px 7px; font-size: 11px; font-weight: 700; }
+.mini-chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--rule); background: var(--paper); padding: 3px 6px; font-size: 10px; font-weight: 700; color: var(--ink-2); }
+.store-shot { margin-top: 10px; height: 48px; border: 1.5px solid var(--ink); overflow: hidden; }
+.store-shot img { width: 100%; height: 140px; object-fit: cover; object-position: 50% 42%; display: block; }
+.qr-mark { margin-top: 11px; display: grid; grid-template-columns: repeat(6, 14px); gap: 4px; }
+.qr-mark i { width: 14px; height: 14px; background: var(--ink); }
+.qr-mark i:nth-child(2), .qr-mark i:nth-child(5), .qr-mark i:nth-child(7), .qr-mark i:nth-child(10), .qr-mark i:nth-child(16), .qr-mark i:nth-child(19), .qr-mark i:nth-child(23), .qr-mark i:nth-child(28), .qr-mark i:nth-child(31), .qr-mark i:nth-child(34) { background: var(--blue); }
+
+#heroCol { position: absolute; left: 96px; top: 190px; width: 930px; z-index: 30; }
+#heroTitle { margin: 22px 0 0; font-family: "Syne", sans-serif; font-size: 108px; line-height: .99; letter-spacing: -0.058em; font-weight: 700; white-space: pre-line; }
+#heroSub { margin-top: 28px; width: 720px; font-size: 27px; line-height: 1.38; color: var(--muted); font-weight: 500; }
+#heroTruth { margin-top: 30px; display: inline-flex; align-items: center; gap: 12px; border: 2px solid var(--ink); background: var(--blue-50); color: var(--blue); box-shadow: 6px 6px 0 var(--ink); padding: 14px 18px; font-size: 18px; font-weight: 700; }
+#heroBoard { position: absolute; left: 1080px; top: 120px; width: 760px; height: 820px; z-index: 25; }
+.hero-record { position: absolute; left: 230px; top: 230px; width: 300px; padding: 16px; z-index: 6; }
+.hero-record .img { height: 155px; border: 2px solid var(--ink); overflow: hidden; background: #f5f5f5; }
+.hero-record .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-record .name { margin-top: 12px; color: var(--blue); font-size: 18px; line-height: 1.1; font-weight: 700; }
+.hero-record .price { margin-top: 8px; font-size: 29px; font-weight: 700; }
+.hero-record .stock { margin-top: 4px; color: var(--success); font-size: 12px; font-weight: 700; }
+.h-card { position: absolute; width: 280px; min-height: 142px; padding: 15px; z-index: 5; }
+.h-card .label { color: var(--blue); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.h-card h3 { margin: 9px 0 0; font-size: 23px; line-height: 1.04; letter-spacing: -0.04em; }
+.h-card .meta { margin-top: 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
+#hGoogle { left: 0; top: 20px; transform: rotate(-2deg); }
+#hQr { right: 0; top: 0; transform: rotate(2deg); }
+#hDirectory { left: 0; bottom: 0; transform: rotate(1.5deg); }
+#hStorefront { right: 0; bottom: 0; transform: rotate(-1.5deg); }
+.h-card .shot { margin-top: 10px; height: 44px; border: 1.5px solid var(--ink); overflow: hidden; }
+.h-card .shot img { width: 100%; height: 130px; object-fit: cover; object-position: 50% 45%; display: block; }
+.h-card .mini-qr { margin-top: 10px; display: grid; grid-template-columns: repeat(7, 10px); gap: 3px; }
+.h-card .mini-qr i { width: 10px; height: 10px; background: var(--ink); }
+.h-card .mini-qr i:nth-child(3), .h-card .mini-qr i:nth-child(8), .h-card .mini-qr i:nth-child(12), .h-card .mini-qr i:nth-child(18), .h-card .mini-qr i:nth-child(21), .h-card .mini-qr i:nth-child(29), .h-card .mini-qr i:nth-child(35) { background: var(--blue); }
+
+#cursor { position: absolute; left: 0; top: 0; width: 46px; height: 46px; z-index: 80; filter: drop-shadow(4px 5px 0 var(--ink)); }
+#ripple { position: absolute; left: 0; top: 0; width: 86px; height: 86px; border: 4px solid var(--blue); border-radius: 50%; opacity: 0; z-index: 79; }
+#blueWipe { position: absolute; left: -1920px; top: 0; width: 1920px; height: 1080px; background: var(--blue); z-index: 95; }
+#heroFlash { position: absolute; inset: 0; background: var(--blue); opacity: 0; z-index: 110; pointer-events: none; }
+
+.overlay { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 100; visibility: hidden; }
+#stop, #proof, #end {
+  background:
+    linear-gradient(color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px),
+    var(--paper);
+  background-size: 56px 56px;
+  opacity: 0;
+}
+.overlay .top-rule { position: absolute; }
+.overlay .brand { position: absolute; left: 96px; top: 54px; }
+.overlay .brand img { width: 56px; height: 56px; }
+.overlay .brand .word { font-size: 28px; }
+
+.stop-line { position: absolute; left: 96px; font-family: "Syne", sans-serif; font-size: 132px; line-height: .96; letter-spacing: -0.06em; font-weight: 700; white-space: nowrap; }
+#stopLine1 { top: 230px; }
+#stopLine2 { top: 405px; color: var(--blue); }
+#stopRule { position: absolute; left: 96px; top: 610px; width: 960px; height: 14px; background: var(--blue); transform-origin: 0 50%; transform: scaleX(0); }
+#stopSub { position: absolute; left: 96px; top: 690px; width: 820px; color: var(--muted); font-size: 28px; line-height: 1.4; font-weight: 500; }
+
+#proof .proof-kicker { position: absolute; right: 96px; top: 64px; font-size: 14px; font-weight: 700; letter-spacing: .15em; color: var(--blue); text-transform: uppercase; }
+#proofGrid { position: absolute; left: 96px; top: 165px; width: 1130px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.proof-card { height: 290px; padding: 22px; display: flex; flex-direction: column; }
+.proof-card .label { color: var(--blue); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.proof-card h3 { margin: 10px 0 0; font-size: 29px; line-height: 1.04; letter-spacing: -0.04em; }
+.proof-card .meta { margin-top: 9px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.proof-card .spacer { flex: 1; }
+.proof-card .shot { height: 92px; border: 1.5px solid var(--ink); overflow: hidden; background: #fff; }
+.proof-card .shot img { width: 100%; height: 190px; object-fit: cover; object-position: 50% 35%; display: block; }
+.proof-card .visit { color: var(--blue); font-size: 18px; font-weight: 700; }
+#proofSlab { position: absolute; right: 96px; top: 240px; width: 560px; background: var(--blue); color: #fff; border: 2px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); padding: 40px; }
+#proofSlab .k { font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; opacity: .9; }
+#proofSlab h2 { margin: 15px 0 0; font-size: 61px; line-height: 1.02; letter-spacing: -0.055em; }
+#proofSlab p { margin: 20px 0 0; font-size: 26px; line-height: 1.3; font-weight: 500; }
+#proofSlab .small { margin-top: 22px; padding-top: 16px; border-top: 2px solid #ffffff66; font-size: 18px; font-weight: 700; }
+#proofStamp { position: absolute; right: 150px; top: 735px; width: 220px; height: 220px; border-radius: 50%; background: var(--plate); border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transform: rotate(6deg); }
+#proofStamp .n { color: var(--blue); font-family: "Syne", sans-serif; font-size: 74px; line-height: 1; font-weight: 700; letter-spacing: -0.06em; }
+#proofStamp .l { margin-top: 6px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+
+#endLogo { position: absolute; left: 150px; top: 190px; width: 198px; height: 198px; object-fit: contain; transform-origin: 50% 50%; }
+#endWord { position: absolute; left: 380px; top: 210px; font-family: "Syne", sans-serif; font-size: 58px; font-weight: 700; letter-spacing: -0.05em; }
+#endPromise { position: absolute; left: 150px; top: 450px; width: 860px; font-family: "Syne", sans-serif; font-size: 86px; line-height: 1.02; letter-spacing: -0.06em; font-weight: 700; white-space: pre-line; }
+#endCta { position: absolute; left: 150px; top: 735px; }
+#endUrl { position: absolute; left: 150px; top: 830px; color: var(--muted); font-size: 24px; font-weight: 600; }
+#endSmall { position: absolute; left: 150px; top: 890px; color: var(--ink-2); font-size: 17px; font-weight: 600; }
+#endCard { position: absolute; right: 150px; top: 260px; width: 520px; padding: 24px; transform: rotate(3deg); }
+#endCard .img { height: 300px; border: 2px solid var(--ink); overflow: hidden; background: #f5f5f5; }
+#endCard .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#endCard .name { margin-top: 16px; color: var(--blue); font-size: 28px; line-height: 1.1; font-weight: 700; }
+#endCard .price { margin-top: 10px; font-size: 42px; font-weight: 700; }
+#endCard .stock { margin-top: 6px; color: var(--success); font-size: 15px; font-weight: 700; }
+#endCursor { position: absolute; width: 46px; height: 46px; z-index: 130; filter: drop-shadow(4px 5px 0 var(--ink)); }
+</style>
+</head>
+<body>
+<div id="film" data-composition-id="film" data-width="1920" data-height="1080">
+  <div id="world">
+    <div class="top-rule"></div>
+    <div class="topbar">
+      <div class="brand"><img src="assets/logo.png" alt="VisibleShelf"><span class="word" data-var-text="brand">VisibleShelf</span></div>
+      <div class="right"><span class="chip"><span style="width:9px;height:9px;border-radius:50%;background:#16a34a;display:inline-block"></span> Inventory connected</span><span>Catalog → Public surfaces</span></div>
+    </div>
+
+    <section id="hookCol" data-om-id="hook">
+      <div class="kicker">POS integrations · catalog truth</div>
+      <h1 id="hookTitle" data-om-var="hookTitle"></h1>
+      <p id="hookSub" data-var-text="hookSub"></p>
+      <div id="hookCtas">
+        <div id="connectBtn" class="btn btn-blue" data-om-id="connectButton">Connect inventory</div>
+        <div class="btn btn-white">Clover · Square · NRS · CSV</div>
+      </div>
+      <div id="hookNote"><span><b>✓</b>No double entry</span><span><b>✓</b>Real products</span><span><b>✓</b>Public surfaces</span></div>
+    </section>
+
+    <section id="fanoutHead" data-om-id="fanoutHead">
+      <div class="kicker">The same record leaves the register</div>
+      <div class="head">ONE RECORD,<br>EVERY SURFACE.</div>
+      <div class="sub">The connected catalog can render on Google Search, Shopping and Maps, in the VisibleShelf directory, and through QR entry points.</div>
+    </section>
+
+    <section id="pipeline" data-om-id="pipeline" data-layout-allow-overlap>
+      <svg id="pipesIn" viewBox="0 0 1920 820" aria-hidden="true" data-layout-allow-occlusion>
+        <path pathLength="1" d="M422 96 C610 96 780 250 1040 310" />
+        <path pathLength="1" d="M422 250 C610 250 780 310 1040 350" />
+        <path pathLength="1" d="M422 404 C610 404 780 390 1040 405" />
+        <path pathLength="1" d="M422 558 C610 558 780 470 1040 470" />
+        <path pathLength="1" d="M422 712 C610 712 780 540 1040 520" />
+      </svg>
+      <svg id="pipesOut" viewBox="0 0 1920 820" aria-hidden="true" data-layout-allow-occlusion>
+        <path pathLength="1" d="M1020 310 C1110 310 1160 105 1260 105" />
+        <path pathLength="1" d="M1020 390 C1110 390 1160 295 1260 295" />
+        <path pathLength="1" d="M1020 470 C1110 470 1160 485 1260 485" />
+        <path pathLength="1" d="M1020 550 C1110 550 1160 675 1260 675" />
+      </svg>
+
+      <div id="srcClover" class="src-card slab-sm" data-om-id="sourceClover"><div class="icon">C</div><div><div class="t">Clover POS</div><div class="s">register sync</div></div></div>
+      <div id="srcSquare" class="src-card slab-sm" data-om-id="sourceSquare"><div class="icon">S</div><div><div class="t">Square POS</div><div class="s">register sync</div></div></div>
+      <div id="srcNrs" class="src-card slab-sm" data-om-id="sourceNrs"><div class="icon">N</div><div><div class="t">NRS pricebook</div><div class="s">upload</div></div></div>
+      <div id="srcCsv" class="src-card slab-sm" data-om-id="sourceCsv"><div class="icon">CSV</div><div><div class="t">CSV / spreadsheet</div><div class="s">import</div></div></div>
+      <div id="srcScan" class="src-card slab-sm" data-om-id="sourceManual"><div class="icon">⌁</div><div><div class="t">Scan or manual</div><div class="s">items added by hand</div></div></div>
+
+      <div id="recordCard" class="record-card slab" data-om-id="productTruth">
+        <div id="truthStamp" data-om-id="truthStamp"><div class="n">ONE<br>TRUTH</div><div class="l">product record</div></div>
+        <div class="k"><span>Product truth</span><span>VS-042</span></div>
+        <div class="img"><img src="assets/product-space-station.png" alt="Galactic Explorer Space Station Playset"></div>
+        <div class="field"><div class="name">Galactic Explorer Space Station Playset</div><div class="meta">Clover Import · Place Shelf</div></div>
+        <div class="price-row field"><div class="price">$49.99</div><div class="stock">In stock (98)</div></div>
+        <div class="truth field"><span>structured product record</span><span class="ok">READY</span></div>
+      </div>
+
+      <div class="packet" id="packet1"></div><div class="packet" id="packet2"></div><div class="packet" id="packet3"></div><div class="packet" id="packet4"></div><div class="packet" id="packet5"></div>
+      <div class="packet" id="packet6"></div><div class="packet" id="packet7"></div><div class="packet" id="packet8"></div><div class="packet" id="packet9"></div>
+
+      <div id="surfaceGoogle" class="surface-card slab-sm" data-om-id="surfaceGoogle">
+        <div class="label"><span>Google surfaces</span><span>Search · Shopping · Maps</span></div>
+        <div class="gsearch">⌕ “space station playset near me”</div>
+        <div class="meta">A surface card using real Place Shelf product data — not a Google screenshot.</div>
+      </div>
+      <div id="surfaceDirectory" class="surface-card slab-sm" data-om-id="surfaceDirectory">
+        <div class="label"><span>VisibleShelf directory</span><span>public</span></div>
+        <h3>Place Shelf</h3>
+        <div class="dir-mini"><span class="badge-green">✓ Claimed</span><span class="mini-chip">Indianapolis, IN</span><span class="mini-chip" id="dirProducts">42 products</span><span class="visit" style="color:var(--blue);font-weight:700;font-size:14px">Visit Store →</span></div>
+      </div>
+      <div id="surfaceStorefront" class="surface-card slab-sm" data-om-id="surfaceStorefront">
+        <div class="label"><span>Storefront</span><span>merchant-owned</span></div>
+        <div class="store-shot"><img src="assets/screen-storefront.png" alt="Place Shelf storefront inventory"></div>
+        <div class="meta">Store Inventory · Browse our complete catalog of <span data-var-text="products">42</span> products</div>
+      </div>
+      <div id="surfaceQr" class="surface-card slab-sm" data-om-id="surfaceQr">
+        <div class="label"><span>QR entry point</span><span>print → digital</span></div>
+        <div class="qr-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="meta">A physical sign or receipt can open the same product truth.</div>
+      </div>
+    </section>
+
+    <section id="heroCol" data-om-id="heroCopy">
+      <div class="kicker">VisibleShelf</div>
+      <h1 id="heroTitle" data-om-var="promise"></h1>
+      <p id="heroSub" data-var-text="proofLine"></p>
+      <div id="heroTruth">✓ The register becomes the catalog shoppers can find</div>
+    </section>
+
+    <section id="heroBoard" data-om-id="heroBoard" data-layout-allow-overlap>
+      <div id="hGoogle" class="h-card slab-sm"><div class="label">Google surfaces</div><h3>Search · Shopping · Maps</h3><div class="meta">Space Station Playset · Place Shelf</div></div>
+      <div id="hQr" class="h-card slab-sm"><div class="label">QR entry point</div><h3>Print → digital</h3><div class="mini-qr"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="hero-record slab"><div class="img"><img src="assets/product-space-station.png" alt="Galactic Explorer Space Station Playset"></div><div class="name">Galactic Explorer Space Station Playset</div><div class="price">$49.99</div><div class="stock">In stock (98) · Place Shelf</div></div>
+      <div id="hDirectory" class="h-card slab-sm"><div class="label">Directory</div><h3>Place Shelf</h3><div class="meta">✓ Claimed · Indianapolis, IN</div><div class="meta" style="color:var(--blue);font-weight:700">Visit Store →</div></div>
+      <div id="hStorefront" class="h-card slab-sm"><div class="label">Storefront</div><h3>Store Inventory</h3><div class="shot"><img src="assets/screen-storefront.png" alt="Place Shelf storefront"></div></div>
+    </section>
+
+    <svg id="cursor" viewBox="0 0 46 46" aria-hidden="true"><path d="M9 4 L36 23 L24 26 L19 39 Z" fill="#fff" stroke="#171717" stroke-width="3" stroke-linejoin="round"/><path d="M24 26 L31 36" stroke="#171717" stroke-width="3" stroke-linecap="round"/></svg>
+    <div id="ripple"></div>
+  </div>
+
+  <section id="stop" class="overlay" data-om-id="stop" data-layout-allow-occlusion>
+    <div class="top-rule"></div>
+    <div class="brand"><img src="assets/logo.png" alt="VisibleShelf"><span class="word">VisibleShelf</span></div>
+    <div id="stopLine1" class="stop-line">SAME PRODUCT.</div>
+    <div id="stopLine2" class="stop-line">EVERY PUBLIC SURFACE.</div>
+    <div id="stopRule"></div>
+    <div id="stopSub">Not another website to maintain. Not another catalog to retype.</div>
+  </section>
+
+  <section id="proof" class="overlay" data-om-id="proof" data-layout-allow-occlusion>
+    <div class="top-rule"></div>
+    <div class="brand"><img src="assets/logo.png" alt="VisibleShelf"><span class="word">VisibleShelf</span></div>
+    <div class="proof-kicker">From catalog truth to public surfaces</div>
+    <div id="proofGrid">
+      <div id="proofCard1" class="proof-card slab-sm"><div class="label">Your page</div><h3>A storefront built from real product truth</h3><div class="meta">Search, categories, product cards and stock.</div><div class="spacer"></div><div class="shot"><img src="assets/screen-storefront.png" alt="Place Shelf storefront"></div></div>
+      <div id="proofCard2" class="proof-card slab-sm"><div class="label">The directory</div><h3>Place Shelf</h3><div class="meta">✓ Claimed · Indianapolis, IN · <span id="proofProducts">42 products</span></div><div class="spacer"></div><div class="visit">Visit Store →</div></div>
+      <div id="proofCard3" class="proof-card slab-sm"><div class="label">Google surfaces</div><h3>Search · Shopping · Maps</h3><div class="meta">Connected catalog visibility where nearby shoppers search.</div><div class="spacer"></div><div class="gsearch">⌕ “space station playset near me”</div></div>
+      <div id="proofCard4" class="proof-card slab-sm"><div class="label">QR entry points</div><h3>Print → digital</h3><div class="meta">The same catalog can open from physical signs and receipts.</div><div class="spacer"></div><div class="mini-qr" style="display:grid;grid-template-columns:repeat(8,12px);gap:4px"><i style="width:12px;height:12px;background:var(--ink)"></i><i style="width:12px;height:12px;background:var(--blue)"></i><i style="width:12px;height:12px;background:var(--ink)"></i><i style="width:12px;height:12px;background:var(--ink)"></i><i style="width:12px;height:12px;background:var(--blue)"></i><i style="width:12px;height:12px;background:var(--ink)"></i><i style="width:12px;height:12px;background:var(--ink)"></i><i style="width:12px;height:12px;background:var(--ink)"></i><i style="width:12px;height:12px;background:var(--blue)"></i><i style="width:12px;height:12px;background:var(--ink)"></i><i style="width:12px;height:12px;background:var(--ink)"></i><i style="width:12px;height:12px;background:var(--blue)"></i><i style="width:12px;height:12px;background:var(--ink)"></i><i style="width:12px;height:12px;background:var(--ink)"></i><i style="width:12px;height:12px;background:var(--ink)"></i><i style="width:12px;height:12px;background:var(--blue)"></i></div></div>
+    </div>
+    <div id="proofSlab"><div class="k">What changes</div><h2>No website rebuild.<br>No double entry.</h2><p>Connect the inventory you already keep. VisibleShelf turns it into a product list that can appear where shoppers look.</p><div class="small">Clover · Square · NRS pricebook · CSV · scan · manual</div></div>
+    <div id="proofStamp"><div class="n" id="proofCount">42</div><div class="l">products live</div></div>
+  </section>
+
+  <section id="end" class="overlay" data-om-id="end" data-layout-allow-occlusion>
+    <div class="top-rule"></div>
+    <img id="endLogo" src="assets/logo.png" alt="VisibleShelf">
+    <div id="endWord" data-var-text="brand">VisibleShelf</div>
+    <div id="endPromise" data-om-var="promise"></div>
+    <div id="endCta" class="btn btn-blue" data-var-text="cta">Ask about POS connection</div>
+    <div id="endUrl" data-var-text="url">visibleshelf.com</div>
+    <div id="endSmall">Clover POS · Square POS · NRS pricebook · CSV · scan · manual</div>
+    <div id="endCard" class="slab"><div class="img"><img src="assets/product-space-station.png" alt="Galactic Explorer Space Station Playset"></div><div class="name">Galactic Explorer Space Station Playset</div><div class="price">$49.99</div><div class="stock">In stock (98) · Place Shelf</div></div>
+    <svg id="endCursor" viewBox="0 0 46 46" aria-hidden="true"><path d="M9 4 L36 23 L24 26 L19 39 Z" fill="#fff" stroke="#171717" stroke-width="3" stroke-linejoin="round"/><path d="M24 26 L31 36" stroke="#171717" stroke-width="3" stroke-linecap="round"/></svg>
+  </section>
+
+  <div id="blueWipe"></div>
+  <div id="heroFlash"></div>
+</div>
+
+<script src="vendor/om.js"></script>
+<script>
+  OM.music({ src: 'assets/music/forward-motion.mp3', name: 'Forward Motion', start: 0.37, burst: 'hero', landing: 'end' });
+
+  const V = OM.vars();
+  const D = (n) => OM.downbeat(n);
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+  const set = (sel, vars) => gsap.set(sel, vars);
+  const at = (sel, from, to, pos, dur, ease) => tl.fromTo(sel, from, { ...to, duration: dur, ease: ease || 'power3.out', immediateRender: false }, pos);
+
+  document.getElementById('hookTitle').textContent = V.hookTitle;
+  document.getElementById('heroTitle').textContent = V.promise;
+  document.getElementById('endPromise').textContent = V.promise;
+  document.getElementById('dirProducts').textContent = `${V.products} products`;
+  document.getElementById('proofProducts').textContent = `${V.products} products`;
+  document.getElementById('proofCount').textContent = V.products;
+
+  // Initial states, explicit for clean seeks and stills.
+  set('#cursor', { x: 352, y: 742, scale: 1, autoAlpha: 1 });
+  set('#ripple', { x: 310, y: 707, scale: 0.2, opacity: 0 });
+  set('.src-card', { autoAlpha: 0, x: -80 });
+  set('#pipesIn path', { strokeDashoffset: 1 });
+  set('#pipesOut path', { strokeDashoffset: 1 });
+  set('#packet1', { x: 430, y: 86, autoAlpha: 0 });
+  set('#packet2', { x: 430, y: 240, autoAlpha: 0 });
+  set('#packet3', { x: 430, y: 394, autoAlpha: 0 });
+  set('#packet4', { x: 430, y: 548, autoAlpha: 0 });
+  set('#packet5', { x: 430, y: 702, autoAlpha: 0 });
+  set('#packet6', { x: 1030, y: 300, autoAlpha: 0 });
+  set('#packet7', { x: 1030, y: 390, autoAlpha: 0 });
+  set('#packet8', { x: 1030, y: 470, autoAlpha: 0 });
+  set('#packet9', { x: 1030, y: 550, autoAlpha: 0 });
+  set('.record-card .field', { autoAlpha: 0, y: 18 });
+  set('#truthStamp', { autoAlpha: 0, scale: 1.45, rotation: 7 });
+  set('#fanoutHead', { autoAlpha: 0, y: 24 });
+  set('.surface-card', { autoAlpha: 0, x: 90, y: 24, rotation: 3 });
+  set('#heroCol', { autoAlpha: 0, y: 30 });
+  set('#heroBoard', { autoAlpha: 0, scale: 0.96 });
+  set('.h-card', { autoAlpha: 0, y: 40, scale: 1.05 });
+  set('.hero-record', { autoAlpha: 0, scale: 0.9 });
+  set('#heroTruth', { autoAlpha: 0, y: 22 });
+  set('#stop', { autoAlpha: 0 });
+  set('#stopLine1', { autoAlpha: 0, x: -70 });
+  set('#stopLine2', { autoAlpha: 0, x: -70 });
+  set('#stopRule', { scaleX: 0 });
+  set('#stopSub', { autoAlpha: 0, y: 20 });
+  set('#proof', { autoAlpha: 0 });
+  set('.proof-card', { autoAlpha: 0, y: 42, scale: 1.04 });
+  set('#proofSlab', { autoAlpha: 0, y: 42 });
+  set('#proofStamp', { autoAlpha: 0, scale: 1.35, rotation: 6 });
+  set('#end', { autoAlpha: 0 });
+  set('#endLogo', { scale: 0.78, rotation: -8, opacity: 0 });
+  set('#endWord', { opacity: 0, y: 26 });
+  set('#endPromise', { opacity: 0, y: 24 });
+  set('#endCta', { opacity: 0, scale: 0.9 });
+  set('#endUrl', { opacity: 0, y: 18 });
+  set('#endSmall', { opacity: 0 });
+  set('#endCard', { opacity: 0, x: 70, rotation: 8 });
+  set('#endCursor', { x: 292, y: 728, opacity: 0 });
+
+  tl.addLabel('scene:hook', 0)
+    .addLabel('scene:inputs', D(1))
+    .addLabel('scene:truth', D(2))
+    .addLabel('scene:fanout', D(5))
+    .addLabel('scene:stop', D(7))
+    .addLabel('scene:hero', D(9))
+    .addLabel('scene:proof', D(11))
+    .addLabel('scene:end', D(13));
+
+  // Hook: one merchant action.
+  tl.to('#cursor', { scale: 0.84, duration: 0.08, ease: 'power2.in' }, 0.4)
+    .to('#cursor', { scale: 1, duration: 0.22, ease: 'power2.out' }, 0.48)
+    .fromTo('#ripple', { x: 310, y: 707, scale: 0.2, opacity: 0.9 }, { scale: 1.9, opacity: 0, duration: 0.65, ease: 'expo.out', immediateRender: false }, 0.42)
+    .set('#blueWipe', { x: 0 }, 0.86)
+    .to('#blueWipe', { x: 1920, duration: 0.42, ease: 'power2.inOut' }, 0.86)
+    .set('#blueWipe', { x: -1920 }, 1.3);
+  OM.sfx('click', 0.4);
+  OM.sfx('whoosh', 0.86);
+
+  // Inputs: every source becomes a candidate for the same record.
+  tl.to('#hookCol', { autoAlpha: 0, y: -22, duration: 0.45, ease: 'power2.inOut' }, 1.55);
+  at('#srcClover', { autoAlpha: 0, x: -80 }, { autoAlpha: 1, x: 0 }, D(1), 0.38, 'expo.out');
+  at('#srcSquare', { autoAlpha: 0, x: -80 }, { autoAlpha: 1, x: 0 }, D(1) + 0.12, 0.38, 'expo.out');
+  at('#srcNrs', { autoAlpha: 0, x: -80 }, { autoAlpha: 1, x: 0 }, D(1) + 0.24, 0.38, 'expo.out');
+  at('#srcCsv', { autoAlpha: 0, x: -80 }, { autoAlpha: 1, x: 0 }, D(1) + 0.36, 0.38, 'expo.out');
+  at('#srcScan', { autoAlpha: 0, x: -80 }, { autoAlpha: 1, x: 0 }, D(1) + 0.48, 0.38, 'expo.out');
+  tl.to('#pipesIn path', { strokeDashoffset: 0, duration: 1.15, stagger: 0.1, ease: 'power2.inOut' }, D(1) + 0.25);
+  const packetTargets = [310, 350, 405, 470, 520];
+  packetTargets.forEach((y, i) => {
+    tl.to(`#packet${i + 1}`, { autoAlpha: 1, duration: 0.08 }, D(1) + 0.32 + i * 0.12)
+      .to(`#packet${i + 1}`, { x: 1020, y, duration: 1.0, ease: 'power2.inOut' }, D(1) + 0.34 + i * 0.12)
+      .to(`#packet${i + 1}`, { autoAlpha: 0, duration: 0.16 }, D(1) + 1.34 + i * 0.12);
+  });
+  OM.sfx('hit', D(1));
+  OM.sfx('tick', D(1) + 0.55, { dur: 1.2 });
+  tl.to('#cursor', { x: 1010, y: 390, duration: 0.75, ease: 'power3.inOut' }, D(1) + 0.35)
+    .to('#cursor', { autoAlpha: 0, duration: 0.25 }, D(1) + 1.25);
+
+  // Product truth: fields assemble into the carried product.
+  tl.to('#recordCard', { x: -460, duration: 0.8, ease: 'expo.inOut' }, D(2));
+  at('.record-card .field', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, stagger: 0.12 }, D(2) + 0.18, 0.42, 'expo.out');
+  OM.sfx('pop', D(2));
+  at('#truthStamp', { autoAlpha: 0, scale: 1.45, rotation: 7 }, { autoAlpha: 1, scale: 1, rotation: 7 }, D(3), 0.42, 'expo.out');
+  OM.sfx('stamp', D(3));
+
+  // Fanout: one record becomes public surfaces.
+  tl.to('#pipesIn', { opacity: 0, duration: 0.4 }, D(4))
+    .to('.topbar', { autoAlpha: 0, duration: 0.35 }, D(4))
+    .to(['.src-card', '#packet1', '#packet2', '#packet3', '#packet4', '#packet5'], { autoAlpha: 0, duration: 0.45 }, D(4));
+  at('#fanoutHead', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0 }, D(4) + 0.15, 0.45, 'expo.out');
+  tl.to('#pipesOut path', { strokeDashoffset: 0, duration: 0.75, stagger: 0.1, ease: 'power2.inOut' }, D(4) + 0.35);
+  at('#surfaceGoogle', { autoAlpha: 0, x: 90, y: 24, rotation: 3 }, { autoAlpha: 1, x: 0, y: 0, rotation: -1 }, D(5), 0.35, 'expo.out');
+  at('#surfaceDirectory', { autoAlpha: 0, x: 90, y: 24, rotation: 3 }, { autoAlpha: 1, x: 0, y: 0, rotation: 1 }, D(5) + 0.5, 0.35, 'expo.out');
+  at('#surfaceStorefront', { autoAlpha: 0, x: 90, y: 24, rotation: 3 }, { autoAlpha: 1, x: 0, y: 0, rotation: -1 }, D(5) + 1.0, 0.35, 'expo.out');
+  at('#surfaceQr', { autoAlpha: 0, x: 90, y: 24, rotation: 3 }, { autoAlpha: 1, x: 0, y: 0, rotation: 1 }, D(5) + 1.5, 0.35, 'expo.out');
+  OM.sfx('hit', D(5));
+  OM.sfx('hit', D(5) + 0.5);
+  OM.sfx('hit', D(5) + 1.0);
+  OM.sfx('hit', D(5) + 1.5);
+  [[6, 105, 'packet6'], [6.5, 295, 'packet7'], [7, 485, 'packet8'], [7.5, 675, 'packet9']].forEach(([beatOffset, y, id], i) => {
+    tl.to(`#${id}`, { autoAlpha: 1, duration: 0.08 }, D(5) + i * 0.5 + 0.05)
+      .to(`#${id}`, { x: 1250, y, duration: 0.5, ease: 'power2.inOut' }, D(5) + i * 0.5 + 0.05)
+      .to(`#${id}`, { autoAlpha: 0, duration: 0.12 }, D(5) + i * 0.5 + 0.55);
+  });
+  tl.to(['#surfaceGoogle', '#surfaceDirectory', '#surfaceStorefront', '#surfaceQr'], { scale: 1.025, duration: 0.2, stagger: 0.18, yoyo: true, repeat: 1 }, D(6));
+
+  // Stop: the sentence gets its own breath.
+  tl.set('#world', { autoAlpha: 0 }, D(7))
+    .set('#stop', { autoAlpha: 1 }, D(7));
+  at('#stopLine1', { autoAlpha: 0, x: -70 }, { autoAlpha: 1, x: 0 }, D(7), 0.32, 'expo.out');
+  at('#stopLine2', { autoAlpha: 0, x: -70 }, { autoAlpha: 1, x: 0 }, D(7) + 0.5, 0.32, 'expo.out');
+  at('#stopSub', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0 }, D(7) + 1.0, 0.45, 'power2.out');
+  at('#stopRule', { scaleX: 0 }, { scaleX: 1 }, D(8), 0.75, 'expo.inOut');
+  OM.sfx('whoosh', D(7));
+  OM.sfx('thud', D(7) + 0.5);
+
+  // Hero: the surfaces assemble around the product.
+  tl.set('#stop', { autoAlpha: 0 }, D(9))
+    .set('#world', { autoAlpha: 1 }, D(9))
+    .set(['#pipeline', '#fanoutHead'], { autoAlpha: 0 }, D(9))
+    .set(['#heroCol', '#heroBoard'], { autoAlpha: 1 }, D(9))
+    .fromTo('#heroFlash', { opacity: 0.35 }, { opacity: 0, duration: 0.45, immediateRender: false }, D(9));
+  at('#heroCol', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0 }, D(9), 0.52, 'expo.out');
+  at('#heroBoard', { autoAlpha: 0, scale: 0.96 }, { autoAlpha: 1, scale: 1 }, D(9), 0.55, 'expo.out');
+  at('#hGoogle', { autoAlpha: 0, y: 40, scale: 1.05 }, { autoAlpha: 1, y: 0, scale: 1 }, D(9) + 0.1, 0.36, 'expo.out');
+  at('#hQr', { autoAlpha: 0, y: 40, scale: 1.05 }, { autoAlpha: 1, y: 0, scale: 1 }, D(9) + 0.25, 0.36, 'expo.out');
+  at('.hero-record', { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1 }, D(9) + 0.35, 0.42, 'expo.out');
+  at('#hDirectory', { autoAlpha: 0, y: 40, scale: 1.05 }, { autoAlpha: 1, y: 0, scale: 1 }, D(9) + 0.55, 0.36, 'expo.out');
+  at('#hStorefront', { autoAlpha: 0, y: 40, scale: 1.05 }, { autoAlpha: 1, y: 0, scale: 1 }, D(9) + 0.7, 0.36, 'expo.out');
+  at('#heroTruth', { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0 }, D(10), 0.42, 'expo.out');
+  OM.sfx('impact', D(9));
+  OM.sfx('thud', D(10));
+
+  // Proof: every destination is a concrete surface.
+  tl.set('#world', { autoAlpha: 0 }, D(11))
+    .set('#proof', { autoAlpha: 1 }, D(11));
+  at('#proofCard1', { autoAlpha: 0, y: 42, scale: 1.04 }, { autoAlpha: 1, y: 0, scale: 1 }, D(11), 0.32, 'expo.out');
+  at('#proofCard2', { autoAlpha: 0, y: 42, scale: 1.04 }, { autoAlpha: 1, y: 0, scale: 1 }, D(11) + 0.5, 0.32, 'expo.out');
+  at('#proofCard3', { autoAlpha: 0, y: 42, scale: 1.04 }, { autoAlpha: 1, y: 0, scale: 1 }, D(11) + 1.0, 0.32, 'expo.out');
+  at('#proofCard4', { autoAlpha: 0, y: 42, scale: 1.04 }, { autoAlpha: 1, y: 0, scale: 1 }, D(11) + 1.5, 0.32, 'expo.out');
+  at('#proofSlab', { autoAlpha: 0, y: 42 }, { autoAlpha: 1, y: 0 }, D(12), 0.42, 'expo.out');
+  at('#proofStamp', { autoAlpha: 0, scale: 1.35, rotation: 6 }, { autoAlpha: 1, scale: 1, rotation: 6 }, D(12) + 0.25, 0.42, 'expo.out');
+  OM.sfx('hit', D(11));
+  OM.sfx('hit', D(11) + 0.5);
+  OM.sfx('hit', D(11) + 1.0);
+  OM.sfx('hit', D(11) + 1.5);
+  OM.sfx('thud', D(12));
+  OM.sfx('stamp', D(12) + 0.25);
+
+  // End: one promise, one action.
+  tl.set('#proof', { autoAlpha: 0 }, D(13))
+    .set('#end', { autoAlpha: 1 }, D(13));
+  at('#endLogo', { scale: 0.78, rotation: -8, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1 }, D(13), 0.6, 'expo.out');
+  at('#endWord', { opacity: 0, y: 26 }, { opacity: 1, y: 0 }, D(13) + 0.08, 0.5, 'expo.out');
+  at('#endPromise', { opacity: 0, y: 24 }, { opacity: 1, y: 0 }, D(13) + 0.22, 0.5, 'expo.out');
+  at('#endCta', { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1 }, D(13) + 0.48, 0.38, 'expo.out');
+  at('#endUrl', { opacity: 0, y: 18 }, { opacity: 1, y: 0 }, D(13) + 0.62, 0.45, 'power2.out');
+  at('#endSmall', { opacity: 0 }, { opacity: 1 }, D(13) + 0.74, 0.45, 'power2.out');
+  at('#endCard', { opacity: 0, x: 70, rotation: 8 }, { opacity: 1, x: 0, rotation: 3 }, D(13) + 0.2, 0.55, 'expo.out');
+  at('#endCursor', { opacity: 0, x: 292, y: 728 }, { opacity: 1, x: 292, y: 728 }, D(13) + 0.82, 0.3, 'power2.out');
+  OM.sfx('chime', D(13));
+
+  tl.to({}, { duration: V.endHold }, D(13));
+  window.__timelines['film'] = tl;
+</script>
+</body>
+</html>

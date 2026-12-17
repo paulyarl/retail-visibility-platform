@@ -22,9 +22,14 @@ Do **not** invent a second film pipeline. huashu-motion is the renderer and the 
 | `motion/visibleshelf-launch/materials.md` + `materials/` | Real material sources, what was found and what could not be got. |
 | `motion/visibleshelf-launch/assets/` | Real logo, product photos, screenshots, Onest/Syne WOFF2, music track, `sound.wav`. |
 | `motion/visibleshelf-launch/out/` | Renders (`visibleshelf-launch-vN.mp4`); current final is `v4.mp4` (30 s, 1920×1080, 30 fps, `--blur 3`). `out/share/` holds the GIF and `share.md`. |
+| `motion/visibleshelf-launch/out/upload/` | Local upload package: `visibleshelf-launch-30s-16x9.mp4`, `thumbnail-hero-1280x720.png`, `youtube-upload.md` (YouTube title/description/tags + social captions). |
+| `motion/visibleshelf-launch/out/social/` | Social posting kit: `social-posting-kit.md` (per-platform copy, hashtags, UTM links, checklist), `posts.json` (structured copy), `covers/` (platform-sized covers). |
+| `motion/visibleshelf-launch/covers/` | Cover source HTML/CSS (`cover.css`, `cover-16x9.html`, `cover-1.91x1.html`, `cover-1x1.html`, `cover-4x5.html`, `cover-2x3.html`, `cover-9x16.html`, `cover-16x9-1600x900.html`). |
 | `tmp/huashu-motion/` | Gitignored clone of the upstream repo. Re-clone if missing. |
 
 The current film: **30.00 s · 1920×1080 · 30 fps · 120 BPM · Forward Motion · music + SFX · no narration**. Message: **“Your shelves, visible where neighbors search.”**
+
+**Distribution is local-only:** the film is stored locally under `motion/visibleshelf-launch/out/` (gitignored on purpose) and is expected to be uploaded manually to YouTube or direct-uploaded to social channels. It is **not** embedded on the platform website, not in `apps/web/public`, and no app route or marketing page should display it. Do not add a website page for it unless the user explicitly changes this rule.
 
 ## Setup (once per machine / clone)
 
@@ -85,6 +90,50 @@ Follow the upstream nine steps; do not skip the gates:
 8. **Export** — `om render .` (iterate without blur; final optional `--blur`), `om qa .`, `om share .`.
 9. **Harvest** — `om learn harvest .`.
 
+## Social posting kit (added 2026-12-17)
+
+The platform has profile pages on **YouTube, Facebook, Instagram, TikTok, LinkedIn (company), Pinterest, Threads, and X** that can consume the film. The kit is local-only, manual upload, **not** embedded on the website or any app route.
+
+- Master: `out/upload/visibleshelf-launch-30s-16x9.mp4` (same as `out/visibleshelf-launch-v4.mp4`), 30.0 s, 1920×1080, 30 fps, H.264/AAC, −14 LUFS.
+- Copy and posting checklist: `out/social/social-posting-kit.md`; structured mirror: `out/social/posts.json`.
+- Covers in `out/social/covers/`:
+  - YouTube `youtube-1280x720.png` (16:9)
+  - Facebook `facebook-1200x630.png` and LinkedIn `linkedin-1200x630.png` (1.91:1; LinkedIn can also use the 1:1)
+  - X `x-1600x900.png` (16:9)
+  - Instagram feed `instagram-feed-1080x1080.png` (1:1) and `instagram-portrait-1080x1350.png` (4:5)
+  - TikTok / Instagram Reels / YouTube Shorts `tiktok-reels-shorts-1080x1920.png` (9:16)
+  - Pinterest `pinterest-1000x1500.png` (2:3)
+- Cover source: `covers/cover-*.html` + `covers/cover.css`. Render from `motion/visibleshelf-launch/` with `om still covers/<file>.html --out out/social/covers/<name>.png`.
+- **Gotcha:** `om still` reads `data-width`/`data-height` from the page to set the viewport; without them it defaults to 1920×1080. Every cover root (`#cover`) carries those attributes. The X 1600×900 cover is the 1280×720 layout with `zoom: 1.25` on the body; `om still` reports the 1600×900 viewport.
+- Platform specs and copy:
+  - YouTube: title, description, tags, category, thumbnail, end screen, 3–5 hashtags; UTM `utm_source=youtube`.
+  - Facebook: long + short captions, 2–3 hashtags, 1200×630 cover; Reels wants 9:16.
+  - Instagram: feed caption with link in bio, 8–12 hashtags, 4:5 or 1:1 cover; Reels caption + 9:16 cover.
+  - TikTok: short caption, 4–6 hashtags, 9:16 cover, original sound (music embedded), link in bio; 9:16 cut preferred.
+  - LinkedIn company page: professional caption, 3–5 hashtags, 1200×630 or 1:1 cover.
+  - Pinterest: pin title, keyword-rich description, 2:3 cover, board suggestions, 4–6 hashtags.
+  - Threads: short conversational post, 1–3 tags, 1:1 or 16:9 cover.
+  - X: ≤280 chars, 2–3 hashtags, 1600×900 cover.
+- UTM links use `utm_source=<channel>&utm_medium=video|social&utm_campaign=launch-film-2026-12`.
+- **Vertical note:** the master is 16:9. TikTok/Reels/Shorts prefer 9:16; the 9:16 cover is ready, but a true 9:16 cut is a separate `om fork ... --size 1080x1920` re-layout. The 16:9 master can be uploaded to vertical channels, but it will letterbox — say so in the kit.
+- Reproduce: update copy in `social-posting-kit.md` + `posts.json`; render covers with `om still`; verify every link has its channel UTM; upload manually; never add the film to the website/app routes.
+
+## Iterative storyboard variant — The Invisible Shelf (added 2026-12-17)
+
+A second narrative direction for the first film, captured as a script + one-page visual storyboard:
+
+- Script: `motion/visibleshelf-launch/storyboard-variant-invisible-shelf.md` — 30 s, 16:9, 120 BPM; **bright shelf → lights out → dark “?” → re-light**; 9 on-screen lines, optional 30 s voice-over, 15 s vertical cutdown, production notes.
+- Visual storyboard sheet: `motion/visibleshelf-launch/storyboard-variant/storyboard-sheet.png` (2400×1600) — 6 panels using the real frames.
+- Variant key frames: `storyboard-variant/frame-bright-shelf-variant.png` (new opening: bright shelf + “You know exactly what's on your shelves.”) and `storyboard-variant/frame-dark-question-variant.png` (dark “?” + “Your neighbors don't.” + search bar “yellow onions near me” + faint shelf silhouette).
+- Key change from film 1: start with the merchant's own lit shelf; move the dark `#storeVeil` “?” from the opening to the middle; the blue claim action is the first light back; the rest of the film's spine (claim → connect → three places → hero → proof → end) stays.
+- Build notes: fork the project (don't overwrite the first film); reuse the real storefront/product cards/directory card/`#storeVeil`; retime to 30 s / 15 bars; keep the dark section 2–4 s so it doesn't feel gloomy; the film must work muted.
+- Storyboard-sheet gotcha: the sheet root needs `data-width="2400" data-height="1600"` for `om still`; same `data-width`/`data-height` rule as the covers.
+
+### Future narrative ideas (recorded 2026-12-17)
+
+1. **Product-driven store discovery (flip the funnel).** The issue with store-driven product discovery: the shopper must already know the store URL/location before discovering products on its shelf. The idea: make the product the entry point — a shopper searches for “yellow onions near me” or a Space Station playset, finds the product on Google Maps / Search / the directory, and the product listing drives traffic to the store (and pickup at the counter). The shelf is the source; the product is the door; the store is the destination. Recorded in `storyboard-variant-invisible-shelf.md` §12.1.
+2. **The benefits of claiming a seed.** Already specified in `docs/LocalBiz/SEED_CLAIM_CONNECTIVE_FIXTURES.md` §3 (B1–B11), with `docs/LocalBiz/directory_presence_claim_handoff_spec.md` and `.devin/skills/directory-presence-seed-claim/SKILL.md`. Use these as the “what claiming unlocks” story, not as new claims: presence already exists; free website (storefront render + 5 product pages); products browsable within days; own `{slug}.visibleshelf.com` address; fix the record; you are the authority; taste bundle (flyer + QR, one year); proof of work; free forever; shoppers see what you carry; special hours. Honesty boundaries: “free website,” never “free online store”; omission never error; surface real disagreements, never plant them; everything on the platform is the claim, everything pushed to Google's surfaces is the subscription. Recorded in `storyboard-variant-invisible-shelf.md` §12.2.
+
 ## Build contract (what `om check` enforces)
 
 - One root composition `index.html`; root `data-composition-id`, `data-width="1920"`, `data-height="1080"`. Drafts/directions live in subfolders.
@@ -126,6 +175,8 @@ node $OM render . --blur 3          # final export (v4 on 2026-12-17)
 node $OM qa .                       # no pops; stills only on reading holds/end card
 node $OM qa . --sheet               # read the contact sheets
 node $OM share .                    # GIF + out/share/share.md
+# local upload package: copy out/<latest>.mp4 to out/upload/ + thumbnail + youtube-upload.md
+# social kit: render covers from covers/*.html to out/social/covers/, update out/social/social-posting-kit.md + posts.json
 node $OM learn harvest .            # keep what this film taught
 ```
 
