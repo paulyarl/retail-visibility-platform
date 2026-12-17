@@ -163,6 +163,7 @@ if (process.env.NODE_ENV !== "test") {
           { name: 'affiliate-click-expiry', scheduleLabel: 'daily', description: 'Marks pending affiliate clicks expired after 30 days' },
           { name: 'marketing-ops-stage-autoadvance', scheduleLabel: 'daily', description: 'Advances stale shown campaigns to lost' },
           { name: 'marketing-ops-auto-followup', scheduleLabel: 'every 6 hours', description: 'Schedules follow-ups for no-response hot prospects' },
+          { name: 'gtm-daily-snapshot', scheduleLabel: 'daily at 02:00 UTC', description: 'Stores daily GTM prospect funnel snapshot' },
           { name: 'proving-ground-hold-release', scheduleLabel: 'hourly', description: 'Re-enters hold prospects into the queued worklist' },
           { name: 'seed-outreach-no-response', scheduleLabel: 'daily', description: 'Marks stale outreach seeds as no_response' },
           { name: 'seed-report-backfill', scheduleLabel: 'daily', description: 'Generates first report version for live seeds' },
@@ -555,6 +556,16 @@ if (process.env.NODE_ENV !== "test") {
         logger.info('Marketing ops auto-follow-up scheduler started');
       } catch (err) {
         logger.error('Failed to start marketing ops auto-follow-up scheduler', undefined, { error: { name: err instanceof Error ? err.name : 'Error', message: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined } });
+      }
+
+      // Start GTM daily snapshot job (daily at 02:00 UTC) — stores the GTM
+      // prospect funnel snapshot for trend charts (migration 425).
+      try {
+        const { startGtmDailySnapshot } = await import('./jobs/gtm-daily-snapshot');
+        await startGtmDailySnapshot();
+        logger.info('GTM daily snapshot job started (daily at 02:00 UTC)');
+      } catch (err) {
+        logger.error('Failed to start GTM daily snapshot job', undefined, { error: { name: err instanceof Error ? err.name : 'Error', message: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined } });
       }
 
       // Start proving-ground hold-release job (hourly) — re-enters `hold`

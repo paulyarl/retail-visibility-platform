@@ -4598,6 +4598,31 @@ model mkt_inbound_touches {
   @@index([seed_id], map: "idx_mit_seed")
 }
 
+/// Daily GTM prospect funnel snapshot (migration 425) — written by the
+/// gtm-daily-snapshot job; backs the GTM dashboard trend charts.
+model mkt_gtm_daily_snapshots {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  snapshot_date      DateTime @unique @db.Date
+  total_prospects    Int
+  by_status          Json
+  by_source_kind     Json
+  outbound_touches   Int
+  inbound_touches    Int
+  claims_pending     Int
+  claims_approved    Int
+  claims_rejected    Int
+  claims_withdrawn   Int
+  claim_cohort       Json?
+  total_views        BigInt
+  unique_sessions    Int
+  ctr_percent        Decimal? @db.Decimal(5, 2)
+  qr_scans           Int
+  active_campaigns   Int
+  paid_subscriptions Int
+  mrr_cents          BigInt
+  created_at         DateTime @default(now()) @db.Timestamptz(6)
+}
+
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model mkt_prospect_dedup_verdicts {

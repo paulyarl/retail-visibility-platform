@@ -1996,6 +1996,20 @@ export interface GtmDashboardResponse {
   pagination: { page: number; page_size: number; total: number; total_pages: number };
 }
 
+export interface GtmTrendPoint {
+  snapshot_date: string;
+  total_prospects: number;
+  outbound_touches: number;
+  inbound_touches: number;
+  claims_pending: number;
+  claims_approved: number;
+  total_views: number;
+  ctr_percent: number | null;
+  active_campaigns: number;
+  paid_subscriptions: number;
+  mrr_cents: number;
+}
+
 export interface LogInboundTouchInput {
   channel: 'phone' | 'email' | 'sms' | 'form' | 'website' | 'social' | 'whatsapp' | 'messenger' | 'other';
   outcome: 'interested' | 'not_interested' | 'question' | 'callback_requested' | 'opt_out' | 'spam' | 'other';
@@ -6652,6 +6666,20 @@ class MarketingOpsService extends AdminApiSingleton {
       throw new Error(typeof result.error === 'string' ? result.error : 'Failed to load GTM dashboard');
     }
     return result.data?.data ?? result.data;
+  }
+
+  async getGtmTrends(days = 30): Promise<GtmTrendPoint[]> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/gtm/dashboard/trends?days=${encodeURIComponent(String(days))}`,
+      {},
+      `mkt-ops-gtm-trends-${days}`,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to load GTM trends');
+    }
+    const data = result.data?.data ?? result.data;
+    return Array.isArray(data) ? data : [];
   }
 
   gtmDashboardExportUrl(params: Record<string, string | number | undefined> = {}): string {

@@ -12,6 +12,7 @@ const { mockGtmService, mockCommService } = vi.hoisted(() => ({
   mockGtmService: {
     getDashboard: vi.fn(),
     exportCsv: vi.fn(),
+    getTrends: vi.fn(),
   },
   mockCommService: {
     getTimeline: vi.fn(),
@@ -140,6 +141,34 @@ describe('GTM dashboard routes', () => {
         expect.objectContaining({ preset: 'stale_7d', caller_id: 'admin-1' }),
         expect.anything(),
       );
+    });
+  });
+
+  describe('GET /gtm/dashboard/trends', () => {
+    it('returns trend points and forwards days', async () => {
+      mockGtmService.getTrends.mockResolvedValueOnce([
+        { snapshot_date: '2026-12-16', total_prospects: 10, outbound_touches: 4, inbound_touches: 2 },
+      ]);
+
+      const res = await request(app)
+        .get('/api/admin/marketing-ops/gtm/dashboard/trends')
+        .query({ days: '14' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data).toHaveLength(1);
+      expect(mockGtmService.getTrends).toHaveBeenCalledWith(14, expect.anything());
+    });
+
+    it('defaults to 30 days and rejects out-of-range days', async () => {
+      mockGtmService.getTrends.mockResolvedValueOnce([]);
+      await request(app).get('/api/admin/marketing-ops/gtm/dashboard/trends');
+      expect(mockGtmService.getTrends).toHaveBeenCalledWith(30, expect.anything());
+
+      const bad = await request(app)
+        .get('/api/admin/marketing-ops/gtm/dashboard/trends')
+        .query({ days: '9999' });
+      expect(bad.status).toBe(400);
     });
   });
 

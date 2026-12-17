@@ -7057,6 +7057,24 @@ router.get('/gtm/dashboard/export', async (req: any, res: Response) => {
   }
 });
 
+const gtmTrendsQuerySchema = z.object({
+  days: z.coerce.number().int().min(1).max(365).optional(),
+});
+
+// GET /gtm/dashboard/trends — daily snapshot series for trend charts.
+router.get('/gtm/dashboard/trends', async (req: any, res: Response) => {
+  try {
+    const parsed = gtmTrendsQuerySchema.parse({ days: req.query.days });
+    const data = await GtmDashboardService.getTrends(parsed.days ?? 30, getCtx(req));
+    res.json({ success: true, data });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
 const gtmInboundTouchSchema = z.object({
   channel: z.enum(INBOUND_CHANNELS as unknown as [string, ...string[]]),
   outcome: z.enum(INBOUND_OUTCOMES as unknown as [string, ...string[]]),

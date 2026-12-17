@@ -5,14 +5,16 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // prisma.$queryRawUnsafe. The mock dispatches canned rows by SQL shape so the
 // tests pin the mapping, filter building, summary blocks and CSV escaping.
 
-const { mockQueryRaw, mockCohortFunnel } = vi.hoisted(() => ({
+const { mockQueryRaw, mockCohortFunnel, mockSnapshots } = vi.hoisted(() => ({
   mockQueryRaw: vi.fn(),
   mockCohortFunnel: vi.fn(),
+  mockSnapshots: { upsert: vi.fn(), findMany: vi.fn() },
 }));
 
 vi.mock('../../prisma', () => ({
   prisma: {
     $queryRawUnsafe: mockQueryRaw,
+    mkt_gtm_daily_snapshots: mockSnapshots,
   },
 }));
 
@@ -348,6 +350,72 @@ describe('GtmDashboardService.getDashboard', () => {
     expect(res.summary.cohort.total_prospects).toBe(0);
     expect(res.summary.activity.outbound_touches).toBe(0);
     expect(res.summary.activity.inbound_touches).toBe(0);
+  });
+});
+
+describe('GtmDashboardService.snapshotDaily + getTrends', () => {
+  it('upserts a snapshot for today (UTC) with the global summary values', async () => {
+    setupDispatcher({
+      rows: [baseRow()],
+      claimRows: [{ status: 'pending', n: 2 }, { status: 'approved', n: 1 }],
+    });
+    mockSnapshots.upsert.mockResolvedValue({});
+
+    const res = await GtmDashboardService.snapshotDaily();
+
+    expect(res.snapshot_date).toBe(new Date().toISOString().slice(0, 10));
+    expect(res.total_prospects).toBe(1);
+    expect(mockSnapshots.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { snapshot_date: expect.any(Date) },
+        create: expect.objectContaining({
+          total_prospects: 1,
+          outbound_touches: 2,
+          inbound_touches: 1,
+          claims_pending: 2,
+          claims_approved: 1,
+          active_campaigns: 5,
+          paid_subscriptions: 3,
+          mrr_cents: BigInt(11800),
+        }),
+        update: expect.objectContaining({ total_prospects: 1 }),
+      }),
+    );
+  });
+
+  it('maps trend rows from the snapshot table', async () => {
+    mockSnapshots.findMany.mockResolvedValue([
+      {
+        snapshot_date: new Date('2026-12-16T00:00:00Z'),
+        total_prospects: 10,
+        outbound_touches: 4,
+        inbound_touches: 2,
+        claims_pending: 1,
+        claims_approved: 3,
+        total_views: BigInt(200),
+        ctr_percent: '4.50',
+        active_campaigns: 2,
+        paid_subscriptions: 5,
+        mrr_cents: BigInt(5900),
+      },
+    ]);
+
+    const trends = await GtmDashboardService.getTrends(14);
+    expect(trends).toEqual([
+      {
+        snapshot_date: '2026-12-16',
+        total_prospects: 10,
+        outbound_touches: 4,
+        inbound_touches: 2,
+        claims_pending: 1,
+        claims_approved: 3,
+        total_views: 200,
+        ctr_percent: 4.5,
+        active_campaigns: 2,
+        paid_subscriptions: 5,
+        mrr_cents: 5900,
+      },
+    ]);
   });
 });
 

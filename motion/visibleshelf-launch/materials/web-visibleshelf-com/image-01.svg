@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="860" viewBox="590 85 390 430">
+<title>VisibleShelf — fragmented stores to connected network</title>
+<defs><g id="store"><path d="M-15 -6 L-11 -15 H11 L15 -6 V-2 Q10 4 5 -2 Q0 4 -5 -2 Q-10 4 -15 -2 Z M-12 2 V15 H12 V2 M-7 15 V5 H0 V15 M4 5 H9 V10 H4 Z M-5 -6 L-3 -15 M5 -6 L3 -15"/></g></defs>
+<g fill="none" stroke="#171717" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path opacity=".4" d="M748.36 194.54 L806.64 145.46"/>
+<path opacity=".4" d="M747.42 226.51 L807.58 283.49"/>
+<path opacity=".4" d="M760.06 372.16 L808.94 317.84"/>
+<path opacity=".4" d="M761.08 406.86 L807.92 453.14"/>
+<path opacity=".4" d="M825.00 154.00 L825.00 276.00"/>
+<path opacity=".4" d="M844.41 144.12 L915.59 195.88"/>
+<path opacity=".4" d="M843.57 284.80 L916.43 225.20"/>
+<path opacity=".4" d="M843.57 315.20 L916.43 374.80"/>
+<path opacity=".4" d="M825.00 324.00 L825.00 446.00"/>
+<path opacity=".4" d="M844.41 455.88 L915.59 404.12"/>
+<path opacity=".4" d="M935.00 234.00 L935.00 366.00"/>
+<g opacity="0.3" transform="translate(635 160)"><circle r="24"/><use href="#store"/></g>
+<g opacity="0.3" transform="translate(665 290)"><circle r="24"/><use href="#store"/></g>
+<g opacity="0.3" transform="translate(632 440)"><circle r="24"/><use href="#store"/></g>
+<g opacity="0.9" transform="translate(730 210)"><circle r="24"/><use href="#store"/></g>
+<g opacity="0.9" transform="translate(744 390)"><circle r="24"/><use href="#store"/></g>
+<g opacity="0.9" transform="translate(825 130)"><circle r="24"/><use href="#store"/></g>
+<g opacity="0.9" transform="translate(825 300)"><circle r="24"/><use href="#store"/></g>
+<g opacity="0.9" transform="translate(825 470)"><circle r="24"/><use href="#store"/></g>
+<g opacity="0.9" transform="translate(935 210)"><circle r="24"/><use href="#store"/></g>
+<g opacity="0.9" transform="translate(935 390)"><circle r="24"/><use href="#store"/></g>
+<path opacity=".4" d="M955 197 L960 194 M955 403 L960 406"/>
+</g></svg>

@@ -5,7 +5,10 @@
 **Owner:** Eng Lead + Marketing Ops
 **Module:** Marketing Ops (read-only aggregator over `MarketingProspectQueueService`, `ProspectCommunicationService`, `SeedFunnelAnalyticsService`, `DirectoryPresenceTrafficService`, `DirectoryPresenceAnalyticsService` + manual inbound-touch capture)
 **Decisions log:** §10 (resolved 2026-12-17)
-**Implementation status (2026-12-17):** Phase 1 API core + Phase 2 web UI landed — migrations 423/424 (applied to stg + prd), Prisma model `mkt_inbound_touches`, `GtmDashboardService`, `POST /prospects/:id/inbound-touches`, timeline extensions (`include`, inbound events, `direction`), `/gtm/dashboard` + `/gtm/dashboard/export` routes, web `MarketingOpsService` types/methods, page at `/settings/admin/marketing-ops/gtm` + nav entry, shared `ProspectTimelineEvents` (reused by the communications page), inbound toggle in `ProspectTouchLogModal` (queue list/board + GTM row/drawer), `partner_referral` badge/filter. Phases 3–5 pending.
+**Implementation status (2026-12-17):** Phases 1–5 implemented.
+- **API:** migrations 423 (`mkt_inbound_touches`), 424 (`partner_referral` CHECK), 425 (`mkt_gtm_daily_snapshots`) — all applied to stg + prd and verified; Prisma models regenerated; `GtmDashboardService` (`getDashboard`, `getSummary`, `exportCsv`, `snapshotDaily`, `getTrends`); `POST /prospects/:id/inbound-touches`; timeline extensions (`include`, inbound events, `direction`, `logged_at`); routes `/gtm/dashboard`, `/gtm/dashboard/export`, `/gtm/dashboard/trends`; `gtm-daily-snapshot` job (daily 02:00 UTC) wired into `index.ts` job registry + startup.
+- **Web:** page at `/settings/admin/marketing-ops/gtm` + nav entry; 8 cards + secondary strip + 30-day trend sparklines + source attribution panel; filter bar (date/preset/source/status/claim/assigned/search) + saved views (localStorage) + column picker; server-sorted/paged table with row checkboxes + bulk "Log touch for selected" (outbound/inbound) modal; desktop table + mobile card stack; timeline drawer with detail block + claim-funnel visual; inbound toggle in `ProspectTouchLogModal` (queue list/board + GTM row/drawer); `partner_referral` badge/filter; 60s auto-refresh toggle; `/` search focus + `Esc` close overlays.
+- **Shared:** `ProspectTimelineEvents` extracted and reused by the communications page and the GTM drawer.
 
 ---
 

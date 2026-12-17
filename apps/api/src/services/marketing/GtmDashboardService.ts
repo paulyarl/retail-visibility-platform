@@ -173,6 +173,20 @@ export interface GtmDashboardResponse {
   pagination: { page: number; page_size: number; total: number; total_pages: number };
 }
 
+export interface GtmTrendPoint {
+  snapshot_date: string; // YYYY-MM-DD (UTC)
+  total_prospects: number;
+  outbound_touches: number;
+  inbound_touches: number;
+  claims_pending: number;
+  claims_approved: number;
+  total_views: number;
+  ctr_percent: number | null;
+  active_campaigns: number;
+  paid_subscriptions: number;
+  mrr_cents: number;
+}
+
 // ─── SQL fragments ──────────────────────────────────────────────────────
 
 const LAST_CONTACT_EXPR = `GREATEST(
@@ -384,6 +398,95 @@ class GtmDashboardServiceClass extends BaseService {
       return lines.join('\n');
     } catch (error) {
       logger.error('Failed to export GTM dashboard CSV', ctx, { error: (error as Error).message });
+      throw this.handleError(error, ctx);
+    }
+  }
+
+  /**
+   * Store the daily funnel snapshot for today's UTC date (idempotent upsert).
+   * Called by the gtm-daily-snapshot job at 02:00 UTC.
+   */
+  async snapshotDaily(ctx?: RequestCtx): Promise<{ snapshot_date: string; total_prospects: number }> {
+    try {
+      const summary = await this.getSummary({}, ctx);
+      const now = new Date();
+      const snapshotDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+
+      await this.prisma.mkt_gtm_daily_snapshots.upsert({
+        where: { snapshot_date: snapshotDate },
+        create: {
+          snapshot_date: snapshotDate,
+          total_prospects: summary.cohort.total_prospects,
+          by_status: summary.cohort.by_status,
+          by_source_kind: summary.cohort.by_source_kind,
+          outbound_touches: summary.activity.outbound_touches,
+          inbound_touches: summary.activity.inbound_touches,
+          claims_pending: summary.cohort.claims_pending,
+          claims_approved: summary.cohort.claims_approved,
+          claims_rejected: summary.cohort.claims_rejected,
+          claims_withdrawn: summary.cohort.claims_withdrawn,
+          claim_cohort: summary.claim_cohort as any,
+          total_views: BigInt(summary.activity.total_views),
+          unique_sessions: summary.activity.unique_sessions,
+          ctr_percent: summary.activity.ctr_percent as any,
+          qr_scans: summary.activity.qr_scans,
+          active_campaigns: summary.pipeline.active_campaigns,
+          paid_subscriptions: summary.pipeline.paid_subscriptions,
+          mrr_cents: BigInt(summary.pipeline.mrr_cents),
+        },
+        update: {
+          total_prospects: summary.cohort.total_prospects,
+          by_status: summary.cohort.by_status,
+          by_source_kind: summary.cohort.by_source_kind,
+          outbound_touches: summary.activity.outbound_touches,
+          inbound_touches: summary.activity.inbound_touches,
+          claims_pending: summary.cohort.claims_pending,
+          claims_approved: summary.cohort.claims_approved,
+          claims_rejected: summary.cohort.claims_rejected,
+          claims_withdrawn: summary.cohort.claims_withdrawn,
+          claim_cohort: summary.claim_cohort as any,
+          total_views: BigInt(summary.activity.total_views),
+          unique_sessions: summary.activity.unique_sessions,
+          ctr_percent: summary.activity.ctr_percent as any,
+          qr_scans: summary.activity.qr_scans,
+          active_campaigns: summary.pipeline.active_campaigns,
+          paid_subscriptions: summary.pipeline.paid_subscriptions,
+          mrr_cents: BigInt(summary.pipeline.mrr_cents),
+        },
+      });
+
+      const dateStr = snapshotDate.toISOString().slice(0, 10);
+      return { snapshot_date: dateStr, total_prospects: summary.cohort.total_prospects };
+    } catch (error) {
+      logger.error('Failed to snapshot GTM daily metrics', ctx, { error: (error as Error).message });
+      throw this.handleError(error, ctx);
+    }
+  }
+
+  /** Daily snapshot series for the trend charts (ascending by date). */
+  async getTrends(days = 30, ctx?: RequestCtx): Promise<GtmTrendPoint[]> {
+    try {
+      const clamped = Math.max(1, Math.min(Number(days) || 30, 365));
+      const cutoff = new Date(Date.now() - clamped * 24 * 60 * 60 * 1000);
+      const rows = await this.prisma.mkt_gtm_daily_snapshots.findMany({
+        where: { snapshot_date: { gte: cutoff } },
+        orderBy: { snapshot_date: 'asc' },
+      });
+      return rows.map((r: any) => ({
+        snapshot_date: new Date(r.snapshot_date).toISOString().slice(0, 10),
+        total_prospects: num(r.total_prospects),
+        outbound_touches: num(r.outbound_touches),
+        inbound_touches: num(r.inbound_touches),
+        claims_pending: num(r.claims_pending),
+        claims_approved: num(r.claims_approved),
+        total_views: num(r.total_views),
+        ctr_percent: r.ctr_percent != null ? Number(r.ctr_percent) : null,
+        active_campaigns: num(r.active_campaigns),
+        paid_subscriptions: num(r.paid_subscriptions),
+        mrr_cents: num(r.mrr_cents),
+      }));
+    } catch (error) {
+      logger.error('Failed to load GTM trends', ctx, { error: (error as Error).message });
       throw this.handleError(error, ctx);
     }
   }
