@@ -2,7 +2,7 @@
 
 **Direction:** A · Shelf, visible (chosen by the user).
 **Format:** 30 s · 16:9 · 1920×1080 · 30 fps · no narration · music + sound effects.
-**Track:** `assets/music/forward-motion.mp3` — Forward Motion, 120 BPM, 3:28, from the huashu-motion default library (licence in the repo's `music/LICENSE.md`). First bar line 0.37 s; 1 bar = 2 s. Track sections in the first 30 s: intro 0–2.4, main 2.4–12.4, build 12.4–18.4, main 18.4–30+. The film is cut to the track's real grid with `OM.downbeat` / `OM.beat`; `om sound` arranges the ending and reports the fit.
+**Track:** `assets/music/forward-motion.mp3` — Forward Motion, 120 BPM, 3:28, from the huashu-motion default library (licence in the repo's `music/LICENSE.md`). `OM.music({ start: 0.37 })` plays the track from its first bar line; in film time the first bar line is 0.00 s, 1 bar = 2 s, 15 bars = 30 s. The track's first 30 s: intro 0–2.4, main 2.4–12.4, build 12.4–18.4, main 18.4–30+; `om sound` fades it out 28.0→30.0 s (no arrange/joins, because `start` disables arrange). The film is cut to the track's real grid with `OM.downbeat` / `OM.beat`; `om sound` reports 7/7 scene cuts within 80 ms of a beat. Actual energy: hook -21.2 · claim -17.6 · connect -15.7 · places -16.0 · stop -17.2 · hero -15.9 · proof -15.2 · end -16.4 dB RMS.
 
 **The one thing left behind:** “Your shelves, visible where neighbors search.”
 **Message shape:** workflow / transformation. **Personality:** bold, practical, friendly, high-contrast, new — a local-shop poster built with SaaS clarity. **Look:** the product's own paper-and-ink slab world (`#FAFAFA`, `#171717`, `#2563EB`, Onest + Syne, hard 2px borders, offset shadows), real storefront/directory UI and real product photography.
@@ -31,40 +31,42 @@ Energy shape: hook 7 → climb 8 → burst 9 at 10.4–12.4 s (≈35–41 % of 3
 | 0.0 | 0.00 | Poster frame: real Place Shelf storefront on the right, ink hook slab + blue “Claim your free listing” + cursor on the left | static poster, already full of product | — |
 | 0.1 | 0.40 | Cursor clicks the blue button | press shrink, blue ripple | `click` |
 | 0.2 | 0.90 | Blue sweep wipes the hook slab; the storefront veil lifts and the product cards pop in | wipe + spring | `whoosh` |
-| 1.0 | 2.37 | Directory card lands with “✓ Claimed”; URL types in | slide + spring | `thud` |
-| 2.0 | 4.37 | Camera pushes into the storefront; sync chips appear; product cards cascade | camera `expo.inOut` + card slam | `hit` |
-| 2.2 | 4.87 | “42 products live” counts up; green connected checks | counter + spring | `tick` |
-| 3.0 | 6.37 | Camera pans across the product grid; Space Station / Sofa / Onions hold | pan + card scale | — |
-| 4.0 | 8.37 | “42 products live” stamp lands; camera begins pull-back | stamp slam | `thud` |
-| 5.0 | 10.37 | Directory card slams in (left) | 3-up slam | `hit` |
-| 5.1 | 10.87 | Google Search & Shopping card slams in (centre) | card slam | `hit` |
-| 5.2 | 11.37 | Storefront card slams in (right) | card slam | `hit` |
-| 5.3 | 11.87 | “SAME PRODUCTS, THREE PLACES.” slams in | type slam + blue underline | `hit` |
-| 6.0 | 12.37 | Pull back; three surfaces pulse on the beat | camera pull-back | — |
-| 7.0 | 14.37 | Blue wipe to paper; “NO DEVELOPER.” | full-screen wipe + type slam | `whoosh` |
-| 7.1 | 14.87 | “NO ENTERPRISE BUDGET.” | type slam | `thud` |
-| 7.2 | 15.37 | “NO MONTHS OF SETUP.” | type slam | `thud` |
-| 8.0 | 16.37 | Held breath: line holds, blue bar draws, only a small drift | stillness | — |
-| 9.0 | 18.37 | Hero composition slams in: storefront + promise headline + three surfaces | cut on the lift; hero entrance | `impact` |
-| 9.2 | 19.37 | Product cards pop in sequence; stat counters start | stagger + counter | `tick` |
-| 10.0 | 20.37 | “163 shops · 521 products” stat slab punches in | punch-in + count | `thud` |
-| 11.0 | 22.37 | 2×2 real directory cards slam in (Place Shelf, Money Saver, Viet Hua, Siddique's) | montage grid | `hit` |
-| 11.1 | 22.87 | Card 2 | cut on the beat | `hit` |
-| 11.2 | 23.37 | Card 3 | cut on the beat | `hit` |
-| 11.3 | 23.87 | Card 4 | cut on the beat | `hit` |
-| 12.0 | 24.37 | “PICKUP AT YOUR COUNTER.” + “No delivery fleet. No 30% commission.” | type slam + blue slab | `thud` |
-| 13.0 | 26.37 | End card: logo + wordmark + promise + CTA + URL | land on the mark | `chime` |
-| 14.0 | 28.37 | Hold; bottom-right corner left clear for the signature | hold | — |
+| 1.0 | 2.00 | Directory card lands with “✓ Claimed”; URL types in | slide + spring | `thud` |
+| 2.0 | 4.00 | Camera pushes into the storefront; sync chips appear; product cards cascade | camera `expo.inOut` + card slam | `hit` |
+| 2.2 | 4.50 | “42 products live” counts up; green connected checks | counter + spring | `tick` |
+| 3.0 | 6.00 | Camera pans across the product grid; Space Station / Sofa / Onions hold | pan + card scale | — |
+| 4.0 | 8.00 | “42 products live” stamp lands; camera begins pull-back | stamp slam | `thud` |
+| 5.0 | 10.00 | Directory card slams in (left) | 3-up slam | `hit` |
+| 5.1 | 10.50 | Google Search & Shopping card slams in (centre) | card slam | `hit` |
+| 5.2 | 11.00 | Storefront card slams in (right) | card slam | `hit` |
+| 5.3 | 11.50 | “SAME PRODUCTS, THREE PLACES.” slams in | type slam + blue underline | `hit` |
+| 6.0 | 12.00 | Pull back; three surfaces pulse on the beat | camera pull-back | — |
+| 7.0 | 14.00 | Blue wipe to paper; “NO DEVELOPER.” | full-screen wipe + type slam | `whoosh` |
+| 7.1 | 14.50 | “NO ENTERPRISE BUDGET.” | type slam | `thud` |
+| 7.2 | 15.00 | “NO MONTHS OF SETUP.” | type slam | `thud` |
+| 8.0 | 16.00 | Held breath: line holds, blue bar draws, only a small drift | stillness | — |
+| 9.0 | 18.00 | Hero composition slams in: storefront + promise headline + three surfaces | cut on the lift; hero entrance | `impact` |
+| 9.2 | 18.50 | Product cards pop in sequence; stat counters start | stagger + counter | `tick` |
+| 10.0 | 20.00 | “163 shops · 521 products” stat slab punches in | punch-in + count | `thud` |
+| 11.0 | 22.00 | 2×2 real directory cards slam in (Place Shelf, Money Saver, Viet Hua, Siddique's) | montage grid | `hit` |
+| 11.1 | 22.50 | Card 2 | cut on the beat | `hit` |
+| 11.2 | 23.00 | Card 3 | cut on the beat | `hit` |
+| 11.3 | 23.50 | Card 4 | cut on the beat | `hit` |
+| 12.0 | 24.00 | “PICKUP AT YOUR COUNTER.” + “No delivery fleet. No 30% commission.” | type slam + blue slab | `thud` |
+| 13.0 | 26.00 | End card: logo + wordmark + promise + CTA + URL | land on the mark | `chime` |
+| 14.0 | 28.00 | Hold; bottom-right corner left clear for the signature | hold | — |
 | 15.0 | 30.00 | End | — | — |
 
 ## Four stills
 
-To be rendered from the built film with `om still . --at 0.4,18.8,11.0,27.5` and checked before delivery:
+Rendered from the built film with `om still . --at …` and checked before delivery:
 
-- **Hook** — 0.4 s: poster frame with the hook slab, storefront and cursor on the claim button.
-- **Densest** — 11.0 s: the three surfaces slamming in around the storefront.
-- **Hero** — 18.8 s: the hero composition with the promise headline and real storefront.
-- **End** — 27.5 s: end card, logo and promise.
+- **Hook** — 0.4 s: `stills/hook.png` — poster frame with the hook slab, storefront veil and cursor on the claim button.
+- **Densest** — 11.5 s: `stills/places2.png` — the three surfaces around the storefront, “Same products, three places.”
+- **Hero** — 18.5 s: `stills/hero.png` — the hero composition with the promise headline and real storefront.
+- **End** — 27.5 s: `stills/end.png` — end card, logo, promise, CTA and the real product card.
+
+The `om qa --sheet` contact sheets for the final render are in `.om/sheets/`; the end-card hold is the only ≥1 s still and is a reading hold. The automatic “Made with huashu-motion” signature sits in the free bottom-right corner for the last 1.2 s.
 
 ## Continuity chain
 

@@ -1,0 +1,141 @@
+---
+name: platform-motion-video
+description: "Create or update the VisibleShelf platform motion/launch video with the huashu-motion skill, using the repo and live site as project context. Use when asked to make a promo/launch/motion video for the platform, or to edit the film in motion/visibleshelf-launch."
+version: 1.0.0
+---
+
+# Platform Motion Video (VisibleShelf × huashu-motion)
+
+## When to use
+
+Use this when the user asks for a motion video, launch film, promo, explainer, or animated social clip for **the platform** (VisibleShelf), or asks to change the existing film in `motion/visibleshelf-launch/`. The upstream skill is [huashu-motion](https://github.com/alchaincyf/huashu-motion) (MIT); this file is the platform-specific adapter and the record of what worked.
+
+Do **not** invent a second film pipeline. huashu-motion is the renderer and the contract; this skill tells you where the platform's real material is and which huashu-motion gates and gotchas bit us.
+
+## Existing film
+
+| Path | What |
+|---|---|
+| `motion/visibleshelf-launch/index.html` | The 30 s 16:9 composition (HTML + GSAP). The only root `*.html` composition. |
+| `motion/visibleshelf-launch/directions/` | Three direction key frames (`a.html` / `b.html` / `c.html`) and `directions.md`; A was chosen. |
+| `motion/visibleshelf-launch/treatment.md` | Rhythm sheet, beat map, four stills, continuity chain. |
+| `motion/visibleshelf-launch/materials.md` + `materials/` | Real material sources, what was found and what could not be got. |
+| `motion/visibleshelf-launch/assets/` | Real logo, product photos, screenshots, Onest/Syne WOFF2, music track, `sound.wav`. |
+| `motion/visibleshelf-launch/out/` | Renders (`visibleshelf-launch-vN.mp4`) and `share/`. |
+| `tmp/huashu-motion/` | Gitignored clone of the upstream repo. Re-clone if missing. |
+
+The current film: **30.00 s · 1920×1080 · 30 fps · 120 BPM · Forward Motion · music + SFX · no narration**. Message: **“Your shelves, visible where neighbors search.”**
+
+## Setup (once per machine / clone)
+
+```bash
+# from repo root
+git clone --depth 1 https://github.com/alchaincyf/huashu-motion.git tmp/huashu-motion
+node tmp/huashu-motion/cli/om.js doctor          # Node, FFmpeg, Chrome/Edge
+node tmp/huashu-motion/cli/om.js learn launch rhythm sound
+```
+
+Read the upstream skill before changing the film:
+
+- `tmp/huashu-motion/skills/huashu-motion/SKILL.md`
+- `.../references/director.md`, `contract.md`, `rhythm.md`, `colour.md`, `sound.md`, `depth.md`
+- `.../references/library/README.md`, `library/formats.md`, `library/techniques.md`, `library/languages/cursor-demo.md`
+
+`tmp/` is gitignored; do not commit the upstream clone.
+
+## Gather the platform's real material
+
+The film is made of the product, not mock-ups. Sources:
+
+1. **Live public site** — `https://visibleshelf.com`:
+   - `/` — “Your shelves, visible where neighbors search.”, “Stocked shelves shouldn't be a secret”, “The invisible shelf problem”, 163 shops / 521 products, the six-step journey (Found → Claimed → Connected → Visible → Chosen → Measured), pricing.
+   - `/features` — “Make your physical shelves visible.”, capability chapters, Clover/Square/NRS pricebook/spreadsheet.
+   - `/tenant/tid-25we5qgj` — the live demo storefront “Place Shelf — African Grocery Store”, 42 products, real product photos (Galactic Explorer Space Station Playset $49.99, Magnolia Home Cozy Corner Sectional Sofa $2999.99, Yellow Onions 2 lb Bag), real storefront UI.
+   - `/directory` — real directory listings (Place Shelf, Money Saver International Food Market, Viet Hua Food Market — Madison Ave, Siddique's Farmers Market), statuses, “Visit Store →”.
+2. **Repo brand tokens** — `apps/web/src/app/vs-home-redesign.css`:
+   `--vs-paper #FAFAFA`, `--vs-plate #FFFFFF`, `--vs-ink #171717`, `--vs-ink-2 #404040`, `--vs-muted #525252`, `--vs-rule #D4D4D4`, `--vs-blue #2563EB`, `--vs-blue-dark #1D4ED8`, `--vs-blue-50 #EFF6FF`, `--vs-success-700 #15803D`, `--vs-success-50 #DCFCE7`; fonts **Onest** (body/headline) and **Syne** (display), loaded from Google Fonts. The public chrome is in `apps/web/src/components/PublicChromeHeader.tsx` and `apps/web/src/app/vs-public-chrome.css`. The Hallmark redesign adapter `.devin/skills/hallmark-platform-redesign/SKILL.md` records the wider brand context (Terrazzo direction); the live site's blue/paper/ink is what this film uses.
+3. **Grab it into the project**:
+   ```bash
+   cd motion/visibleshelf-launch
+   OM=../../tmp/huashu-motion/cli/om.js
+   node $OM grab https://visibleshelf.com .
+   node $OM grab https://visibleshelf.com/features .
+   node $OM grab https://visibleshelf.com/tenant/tid-25we5qgj .
+   node $OM grab https://visibleshelf.com/directory .
+   ```
+   `om grab` writes `materials/web-*/` and appends to `materials.md`.
+4. **Copy real assets into `assets/`** (logo from the site icon, product photos, storefront/directory captures). Onest/Syne are not in huashu-motion's bundled fonts; download the latin WOFF2 from Google Fonts into `assets/fonts/`:
+   ```bash
+   # fetch css2?family=Onest:wght@400;500;700&family=Syne:wght@700 with a browser UA,
+   # then download the "/* latin */" block URLs as Onest-400/500/700.woff2 and Syne-700.woff2
+   ```
+5. **What could not be got (keep honest):** a real Google Search/Shopping/Maps capture (Google pages are not scrapable headlessly here) and a confirmed price for the Yellow Onions product. The Google surface is a **code-built card using real store/product data**, labelled as a surface, not a Google screenshot; the onions card carries no price. Do not invent a price or metric.
+
+## huashu-motion workflow (the gates)
+
+Follow the upstream nine steps; do not skip the gates:
+
+1. **Direct it** — `om learn launch rhythm sound`; read the product; write `materials.md` and look at every file.
+2. **Three directions** — `directions/a.html`, `b.html`, `c.html`, each one real key frame rendered with `om still`; `directions.md` with the palette source lines; `om swatch directions.md`. Exactly one direction is depth. Ask the user to pick (we used `ask_user_question`; A was chosen). For VisibleShelf the message shape is workflow/transformation, personality bold/practical/friendly/high-contrast/new → **A · cursor-demo + kinetic-type** recommended; B kinetic-type poster; C CSS-3D `ui-space` depth.
+3. **Treatment** — `treatment.md` before the full build: rhythm sheet, beat map, four stills, continuity chain.
+4. **Build the hardest shot first** — the storefront/hero composition, at full resolution.
+5. **Look at it** — `om check .` (0 errors), `om still . --at …`, look at the frames; after render `om qa .` and `om qa . --sheet`.
+6. **Sound** — real track first (`om music build forward-motion`, `om music use forward-motion .`), then `om sound .`. Check the `energy` line.
+7. **Studio** — `om studio . --no-open` and `om inbox` for live comments (optional in an autonomous run).
+8. **Export** — `om render .` (iterate without blur; final optional `--blur`), `om qa .`, `om share .`.
+9. **Harvest** — `om learn harvest .`.
+
+## Build contract (what `om check` enforces)
+
+- One root composition `index.html`; root `data-composition-id`, `data-width="1920"`, `data-height="1080"`. Drafts/directions live in subfolders.
+- One paused GSAP timeline in `window.__timelines['film']`; timeline labels `scene:<id>`; leave `data-duration` off and end with `tl.to({}, { duration: V.endHold })`.
+- Variables on `<html data-composition-variables='[…]'>` (JSON): `brand`, `cta`, `url`, `shops`, `products`, `paper`, `ink`, `blue`, `endHold`; bind with `data-var-text` and `var(--…)`. `OM.vars()` reads them.
+- `data-om-id` on major objects; `data-om-var` for script-built text.
+- `OM.music({ src, start: 0.37, … })` for the real track; `OM.sfx(name, at, { gain, dur })` on the landings; `OM.camera('#world')` for the storefront camera.
+- Animate transforms (`x`, `y`, `scale`, `rotation`, `scaleX`) — never `left`/`top`/`width`.
+- Use `fromTo` with both ends written and `immediateRender: false`; no `overwrite: true`; hide groups with `autoAlpha`/opacity, not a child `visibility`.
+- Leave a free corner on the end frame for the automatic “Made with huashu-motion” signature (last 1.2 s). The current film leaves the bottom-right clear. Switch off only for commissioned client work (`data-om-signature="off"`).
+- **Full-frame overlays** (`#kinetic`, `#proof`, `#end`, `#storeVeil`) need `data-layout-allow-occlusion`; also hide `#world` with `autoAlpha: 0` while an overlay is up, otherwise `om check` reports hidden-overlay text overlaps.
+
+## Gotchas from the VisibleShelf film (2026-12-17)
+
+1. **`om check` sees opacity-0 layers.** Hiding an overlay with only `opacity: 0` still produces text-overlap warnings against the world behind it. Use `autoAlpha` (GSAP) / `visibility: hidden` on the overlay, and set `#world { autoAlpha: 0 }` while `#kinetic`/`#proof` are up; restore at the hero. The `.overlay` CSS class starts `visibility: hidden`.
+2. **Do not bind the storefront's local “42 products” to the platform-wide `products` variable (521).** Keep real local data static; `products`/`shops` are for the platform stats (163 / 521). The first build showed “Browse our complete catalog of 521 products” — wrong.
+3. **`om check` flags the cursor covering text.** Move the cursor to blank areas/icons, or hide it (`autoAlpha: 0`) when it is not doing something; don't leave it parked over a product name or nav label.
+4. **A scale pulse on the storefront can overlap the topbar.** Use `scale: 1.035` (or `transform-origin: top`) instead of `1.06` for the hero/places pulse.
+5. **The `.secret-strike` child needed CSS `transform: scaleX(1) rotate(-1.6deg)`** (not `scaleX(0)`) plus the GSAP `set(scaleX: 0)`/`fromTo` draw; with CSS `scaleX(0)` the draw stayed invisible. Verify with a still at 0.4 s (hidden) and 2.2 s (visible).
+6. **`om sound` `arrange: 'auto'` picked the track's outro for the 30 s film** (film 20–30 s ← track bars 96–100, energy 0.00) and gave a bad energy curve (`proof -20.1 dB`). Setting `start: 0.37` plays the track's first 30 s straight (fades 28→30 s), giving the intended rise/dip/peak: hook -21.2 · claim -17.6 · connect -15.7 · places -16.0 · stop -17.2 · hero -15.9 · proof -15.2 · end -16.4 dB RMS. With `start`, `om sound` reports first bar line 0.00 s and 120 BPM; `OM.downbeat(n)` is in film time (bar 0 = 0.0, bar 2 = 4.0, bar 9 = 18.0, bar 13 = 26.0). The track's drop is at 4.0 s (the connect push) and the bar-9 main lift is the hero at 18.0 s.
+7. **The `start` option disables arrange** — the film ends on the track's fade, not its natural ending. That was the right trade for this 30 s cut; note it in `treatment.md` when changing.
+8. **`om qa` flags the end-card hold** (`26.6–29.97 s`) as still ≥1 s; that is a reading hold/end card and is fine. Keep the hold ≥ 1.5 s.
+9. **Render time is slow in this environment.** A 30 s 1080p render took ~90–140 s without blur; the exec tool caps a foreground wait at 4m40s, so run `om render .` in the background and poll `get_output`. `--blur` (subframes) will be slower; if it times out, keep the latest complete `out/*-vN.mp4` (the renderer never overwrites previous versions).
+10. **`om render` refreshes the soundtrack first**; after any timing/scene change, re-run `om sound` (or just `om render`). `om check` lists cuts >80 ms off a beat — the current film has 7/7 cuts within 80 ms.
+11. **The brand logo file** is the circular `assets/logo.png` (from the site's icon), used on paper/end card; the site header uses a Lucide `Store` icon in a bordered square, which is recreated inline in the storefront UI. The logo is never redrawn.
+12. **Signatures and `om share`:** `om render` draws the automatic signature; `om share` makes the ≤10 MB GIF and `out/share/share.md`. Never post anything yourself.
+
+## Replication checklist
+
+```bash
+# from repo root
+cd motion/visibleshelf-launch
+OM=../../tmp/huashu-motion/cli/om.js
+
+node $OM check .                    # must be 0 errors (warnings: fix or note)
+node $OM sound .                    # writes assets/sound.wav + assets/music.beats.json
+node $OM render .                   # → out/visibleshelf-launch-vN.mp4
+node $OM qa .                       # no pops; stills only on reading holds/end card
+node $OM qa . --sheet               # read the contact sheets
+node $OM share .                    # GIF + out/share/share.md
+node $OM learn harvest .            # keep what this film taught
+```
+
+When editing the film:
+
+- Keep the single `index.html` contract, the scene labels, the `OM.music` `start: 0.37` and the `OM.sfx` calls.
+- Re-run `om check` after any layout/overlay change; re-run `om sound` after any timing change.
+- Do not add invented numbers, prices, reviews, or a fake Google screenshot. New copy must trace to the live site or the repo; add it to `materials.md`.
+- If the user asks for a different format (9:16, 15 s, narration), use `om fork` / a new project and re-run the gates; `om voice --text` for system narration.
+- If the user points at a frame in the studio, use `om inbox` → `om look` → minimal edit → `om done` (the upstream comment loop).
+
+## Upstream version check
+
+The huashu-motion clone is at `tmp/huashu-motion` (v0.6.1 at time of writing). If the upstream skill says to check for updates, run `git -C tmp/huashu-motion ls-remote --tags --refs --sort=-v:refname origin 'v*'` and tell the user only if a newer tag exists; do not auto-pull.
