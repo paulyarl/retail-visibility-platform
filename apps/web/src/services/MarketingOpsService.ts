@@ -1799,7 +1799,7 @@ export interface ProspectQueueEntry {
   // source campaign being a PG / child of one). Null when ungrouped.
   proving_ground?: { id: string; title: string | null; category?: string | null; city?: string | null } | null;
   channel_sequence?: Array<{
-    channel: 'call' | 'email' | 'sms' | 'mail' | 'form' | 'referral' | 'other';
+    channel: 'call' | 'email' | 'sms' | 'mail' | 'form' | 'referral' | 'social_dm' | 'other';
     contact?: string;
     evidence?: string;
     status?: 'verified' | 'unverified' | 'dead';
@@ -6878,7 +6878,7 @@ class MarketingOpsService extends AdminApiSingleton {
   /** POST /prospect-queue/:id/log-touch — canonical seed touch + cadence
    *  advance + seed write-through (spec §4.7–§4.8). */
   async logProspectTouch(id: string, input: {
-    channel: 'call' | 'email' | 'sms' | 'whatsapp' | 'mail' | 'form' | 'referral' | 'other';
+    channel: 'call' | 'email' | 'sms' | 'whatsapp' | 'mail' | 'form' | 'referral' | 'social_dm' | 'other';
     outcome?: 'connected' | 'no_response' | 'no_answer' | 'no_reply' | 'voicemail'
       | 'bad_number' | 'bounce' | 'unread' | 'read_no_reply' | 'form_submitted'
       | 'referral_asked' | 'claimed' | 'not_interested';

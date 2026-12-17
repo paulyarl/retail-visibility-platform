@@ -4851,7 +4851,7 @@ class DirectoryPresenceSeedService {
       // Migration 262 — 'form' + 'referral' added for the proving-ground
       // channel ladder (spec §4.8). Migration 273 — 'visit' added for
       // same-town walk-in touches (leave-behind QR cards).
-      channel: 'call' | 'email' | 'sms' | 'whatsapp' | 'mail' | 'form' | 'referral' | 'visit' | 'other';
+      channel: 'call' | 'email' | 'sms' | 'whatsapp' | 'mail' | 'form' | 'referral' | 'visit' | 'social_dm' | 'other';
       // Migration 262 — extended with the full cadence signal set
       // ('no_answer','no_reply','bounce','unread','read_no_reply',
       // 'form_submitted','referral_asked'); 'no_response' remains as the

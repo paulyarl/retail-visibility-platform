@@ -254,6 +254,7 @@ function normChannel(raw: string | null | undefined): GtmChannel {
   if (!raw) return 'other';
   if (raw === 'call') return 'phone';
   if (raw === 'visit') return 'in_person';
+  if (raw === 'social_dm') return 'social';
   return (GTM_CHANNELS as readonly string[]).includes(raw) ? (raw as GtmChannel) : 'other';
 }
 

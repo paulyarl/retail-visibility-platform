@@ -392,7 +392,7 @@ function PresenceSeedDetailClient() {
   const [contactAnchorId, setContactAnchorId] = useState<string | null>(null);
   const [contactForm, setContactForm] = useState<{
     callResult: string;
-    channel: 'call' | 'email' | 'sms' | 'whatsapp' | 'mail' | 'form' | 'referral' | 'visit' | 'other';
+    channel: 'call' | 'email' | 'sms' | 'whatsapp' | 'mail' | 'form' | 'referral' | 'visit' | 'social_dm' | 'other';
     resultType: '' | AnchorVerificationResultType;
     field: string;
     newValue: string;
@@ -422,7 +422,7 @@ function PresenceSeedDetailClient() {
   >(null);
   const [touches, setTouches] = useState<OutreachTouch[]>([]);
   const [touchChannel, setTouchChannel] = useState<
-    'call' | 'email' | 'sms' | 'whatsapp' | 'mail' | 'form' | 'referral' | 'visit' | 'other'
+    'call' | 'email' | 'sms' | 'whatsapp' | 'mail' | 'form' | 'referral' | 'visit' | 'social_dm' | 'other'
   >('call');
   const [touchOutcome, setTouchOutcome] = useState('');
   const [touchNotes, setTouchNotes] = useState('');
@@ -3368,6 +3368,7 @@ function PresenceSeedDetailClient() {
                           <option value="form">form</option>
                           <option value="referral">referral</option>
                           <option value="visit">visit</option>
+              <option value="social_dm">social media DM</option>
                           <option value="other">other</option>
                         </select>
                       </div>

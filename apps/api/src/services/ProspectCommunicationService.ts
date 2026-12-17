@@ -153,6 +153,7 @@ interface SeedLinkedCampaign {
 const CHANNEL_ALIASES: Record<string, string> = {
   call: 'phone',
   visit: 'in_person',
+  social_dm: 'social',
 };
 
 export function normalizeChannel(channel: string | null | undefined): string {
