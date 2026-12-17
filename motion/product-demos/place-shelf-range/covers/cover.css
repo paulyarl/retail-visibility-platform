@@ -1,0 +1,209 @@
+@font-face { font-family: "Onest"; src: url("../assets/fonts/Onest-400.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Onest"; src: url("../assets/fonts/Onest-500.woff2") format("woff2"); font-weight: 500; font-style: normal; }
+@font-face { font-family: "Onest"; src: url("../assets/fonts/Onest-700.woff2") format("woff2"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "Syne"; src: url("../assets/fonts/Syne-700.woff2") format("woff2"); font-weight: 700; font-style: normal; }
+
+:root {
+  --paper: #FAFAFA;
+  --plate: #FFFFFF;
+  --ink: #171717;
+  --ink-2: #404040;
+  --muted: #525252;
+  --rule: #D4D4D4;
+  --blue: #2563EB;
+  --blue-dark: #1D4ED8;
+  --blue-50: #EFF6FF;
+  --success: #166534;
+  --success-50: #DCFCE7;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; overflow: hidden; background: var(--paper); }
+body { font-family: "Onest", system-ui, sans-serif; color: var(--ink); }
+body.s16x9 { width: 1280px; height: 720px; }
+body.s1x1 { width: 1080px; height: 1080px; }
+body.s4x5 { width: 1080px; height: 1350px; }
+body.s9x16 { width: 1080px; height: 1920px; }
+body.s2x3 { width: 1000px; height: 1500px; }
+body.s1x191 { width: 1200px; height: 630px; }
+
+#cover {
+  position: relative; width: 100%; height: 100%; overflow: hidden;
+  background:
+    linear-gradient(#17171708 1px, transparent 1px),
+    linear-gradient(90deg, #17171708 1px, transparent 1px),
+    var(--paper);
+  background-size: 48px 48px;
+}
+.top-rule { position: absolute; left: 0; top: 0; width: 100%; height: 8px; background: var(--ink); }
+.top { position: absolute; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand img { object-fit: contain; }
+.brand .word { font-family: "Syne", "Onest", sans-serif; font-weight: 700; letter-spacing: -0.035em; }
+.tag { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--ink); background: var(--plate); font-weight: 700; letter-spacing: .04em; }
+.tag .dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; display: inline-block; }
+
+.kicker { position: absolute; color: var(--blue); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+h1 { position: absolute; margin: 0; font-weight: 700; letter-spacing: -0.055em; line-height: 1.02; }
+h1 .blue { color: var(--blue); position: relative; display: inline-block; }
+h1 .blue::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: 0.08em; height: 0.12em; background: var(--blue); }
+.sub { position: absolute; margin: 0; color: var(--muted); font-weight: 500; line-height: 1.35; }
+.cta-row { position: absolute; display: flex; align-items: center; gap: 16px; z-index: 30; }
+.btn { display: inline-flex; align-items: center; justify-content: center; background: var(--blue); color: #fff; border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); font-weight: 700; white-space: nowrap; }
+.url { font-family: "Syne", "Onest", sans-serif; font-weight: 700; letter-spacing: -0.02em; }
+
+.cards { position: absolute; display: grid; grid-template-columns: repeat(3, 1fr); }
+.card { border: 2px solid var(--ink); background: var(--plate); box-shadow: 4px 4px 0 var(--ink); padding: 10px; display: flex; flex-direction: column; min-width: 0; }
+.card .img { background: #f5f5f5; border: 1px solid var(--rule); overflow: hidden; }
+.card .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card .name { color: var(--blue); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+.card .price { font-weight: 700; letter-spacing: -0.03em; }
+.card .stock { color: var(--success); font-weight: 700; }
+
+.dir { position: absolute; border: 2px solid var(--ink); background: var(--plate); box-shadow: 4px 4px 0 var(--ink); transform: rotate(-3deg); z-index: 8; }
+.dir .label { color: var(--blue); font-weight: 700; letter-spacing: .14em; }
+.dir h3 { margin: 4px 0; font-weight: 700; letter-spacing: -0.03em; }
+.dir .badge { display: inline-flex; align-items: center; gap: 4px; background: var(--success-50); color: var(--success); border: 1.5px solid #86efac; font-weight: 700; }
+.dir .meta { color: var(--muted); }
+.dir .visit { color: var(--blue); font-weight: 700; }
+
+.strip { position: absolute; left: 0; bottom: 0; width: 100%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: space-between; border-top: 2px solid var(--ink); z-index: 20; }
+.strip .s1, .strip .s2 { font-weight: 700; }
+.strip .s3 { font-family: "Syne", "Onest", sans-serif; font-weight: 700; letter-spacing: -0.02em; display: none; }
+
+/* ---------- 16:9 / YouTube 1280x720 ---------- */
+body.s16x9 .top { left: 48px; top: 28px; right: 48px; }
+body.s16x9 .brand img { width: 52px; height: 52px; }
+body.s16x9 .brand .word { font-size: 26px; }
+body.s16x9 .tag { font-size: 11px; padding: 5px 9px; }
+body.s16x9 .kicker { left: 48px; top: 112px; font-size: 13px; }
+body.s16x9 h1 { left: 48px; top: 140px; width: 650px; font-size: 62px; }
+body.s16x9 .sub { left: 48px; top: 362px; width: 570px; font-size: 18px; }
+body.s16x9 .cta-row { left: 48px; top: 446px; }
+body.s16x9 .btn { height: 52px; padding: 0 22px; font-size: 18px; }
+body.s16x9 .url { font-size: 20px; }
+body.s16x9 .cards { left: 720px; top: 120px; width: 512px; gap: 10px; }
+body.s16x9 .card { padding: 8px; }
+body.s16x9 .card .img { height: 112px; }
+body.s16x9 .card .name { font-size: 11px; margin-top: 8px; }
+body.s16x9 .card .price { font-size: 18px; margin-top: 5px; }
+body.s16x9 .card .stock { font-size: 10px; margin-top: 3px; }
+body.s16x9 .dir { left: 626px; top: 52px; width: 206px; padding: 10px 12px; }
+body.s16x9 .dir .label { font-size: 9px; }
+body.s16x9 .dir h3 { font-size: 17px; }
+body.s16x9 .dir .badge { font-size: 9px; padding: 2px 5px; }
+body.s16x9 .dir .meta { font-size: 10px; margin-top: 4px; }
+body.s16x9 .dir .visit { font-size: 12px; margin-top: 6px; }
+body.s16x9 .strip { height: 48px; padding: 0 48px; }
+body.s16x9 .strip .s1, body.s16x9 .strip .s2 { font-size: 13px; }
+
+/* ---------- 1.91:1 / Facebook 1200x630 ---------- */
+body.s1x191 .top { left: 44px; top: 24px; right: 44px; }
+body.s1x191 .brand img { width: 46px; height: 46px; }
+body.s1x191 .brand .word { font-size: 23px; }
+body.s1x191 .tag { font-size: 10px; padding: 4px 8px; }
+body.s1x191 .kicker { left: 44px; top: 96px; font-size: 12px; }
+body.s1x191 h1 { left: 44px; top: 120px; width: 590px; font-size: 56px; }
+body.s1x191 .sub { left: 44px; top: 318px; width: 530px; font-size: 16px; }
+body.s1x191 .cta-row { left: 44px; top: 392px; }
+body.s1x191 .btn { height: 46px; padding: 0 18px; font-size: 16px; }
+body.s1x191 .url { font-size: 18px; }
+body.s1x191 .cards { left: 664px; top: 104px; width: 492px; gap: 9px; }
+body.s1x191 .card { padding: 7px; }
+body.s1x191 .card .img { height: 100px; }
+body.s1x191 .card .name { font-size: 10px; margin-top: 7px; }
+body.s1x191 .card .price { font-size: 16px; margin-top: 4px; }
+body.s1x191 .card .stock { font-size: 9px; margin-top: 2px; }
+body.s1x191 .dir { left: 576px; top: 42px; width: 190px; padding: 9px 11px; }
+body.s1x191 .dir .label { font-size: 8px; }
+body.s1x191 .dir h3 { font-size: 15px; }
+body.s1x191 .dir .badge { font-size: 8px; padding: 2px 4px; }
+body.s1x191 .dir .meta { font-size: 9px; margin-top: 3px; }
+body.s1x191 .dir .visit { font-size: 11px; margin-top: 5px; }
+body.s1x191 .strip { height: 42px; padding: 0 44px; }
+body.s1x191 .strip .s1, body.s1x191 .strip .s2 { font-size: 12px; }
+
+/* ---------- 1:1 / Instagram feed 1080x1080 ---------- */
+body.s1x1 .top { left: 56px; top: 44px; right: 56px; }
+body.s1x1 .brand img { width: 56px; height: 56px; }
+body.s1x1 .brand .word { font-size: 28px; }
+body.s1x1 .tag { font-size: 12px; padding: 5px 10px; }
+body.s1x1 .kicker { left: 56px; top: 132px; font-size: 14px; }
+body.s1x1 h1 { left: 56px; top: 160px; width: 968px; font-size: 86px; }
+body.s1x1 .sub { left: 56px; top: 452px; width: 920px; font-size: 21px; }
+body.s1x1 .cards { left: 56px; top: 552px; width: 968px; gap: 20px; }
+body.s1x1 .card .img { height: 150px; }
+body.s1x1 .card .name { font-size: 17px; margin-top: 10px; }
+body.s1x1 .card .price { font-size: 26px; margin-top: 6px; }
+body.s1x1 .card .stock { font-size: 12px; margin-top: 4px; }
+body.s1x1 .dir { display: none; }
+body.s1x1 .cta-row { left: 56px; bottom: 52px; }
+body.s1x1 .btn { height: 56px; padding: 0 26px; font-size: 20px; background: #fff; color: var(--ink); }
+body.s1x1 .url { font-size: 24px; color: #fff; }
+body.s1x1 .strip { height: 150px; padding: 0 56px 26px; align-items: flex-end; }
+body.s1x1 .strip .s1, body.s1x1 .strip .s2 { font-size: 14px; }
+
+/* ---------- 4:5 / Instagram portrait 1080x1350 ---------- */
+body.s4x5 .top { left: 56px; top: 48px; right: 56px; }
+body.s4x5 .brand img { width: 58px; height: 58px; }
+body.s4x5 .brand .word { font-size: 29px; }
+body.s4x5 .tag { font-size: 12px; padding: 5px 10px; }
+body.s4x5 .kicker { left: 56px; top: 150px; font-size: 15px; }
+body.s4x5 h1 { left: 56px; top: 182px; width: 968px; font-size: 96px; }
+body.s4x5 .sub { left: 56px; top: 510px; width: 940px; font-size: 23px; }
+body.s4x5 .cards { left: 56px; top: 620px; width: 968px; gap: 20px; }
+body.s4x5 .card .img { height: 180px; }
+body.s4x5 .card .name { font-size: 18px; margin-top: 10px; }
+body.s4x5 .card .price { font-size: 28px; margin-top: 6px; }
+body.s4x5 .card .stock { font-size: 12px; margin-top: 4px; }
+body.s4x5 .dir { display: none; }
+body.s4x5 .cta-row { left: 56px; bottom: 64px; }
+body.s4x5 .btn { height: 60px; padding: 0 28px; font-size: 21px; background: #fff; color: var(--ink); }
+body.s4x5 .url { font-size: 26px; color: #fff; }
+body.s4x5 .strip { height: 280px; padding: 0 56px 30px; align-items: flex-end; }
+body.s4x5 .strip .s1, body.s4x5 .strip .s2 { font-size: 15px; }
+
+/* ---------- 9:16 / TikTok, Reels, Shorts 1080x1920 ---------- */
+body.s9x16 .top { left: 64px; top: 70px; right: 64px; }
+body.s9x16 .brand img { width: 64px; height: 64px; }
+body.s9x16 .brand .word { font-size: 32px; }
+body.s9x16 .tag { font-size: 13px; padding: 6px 11px; }
+body.s9x16 .kicker { left: 64px; top: 210px; font-size: 16px; }
+body.s9x16 h1 { left: 64px; top: 250px; width: 952px; font-size: 118px; }
+body.s9x16 .sub { left: 64px; top: 660px; width: 920px; font-size: 26px; }
+body.s9x16 .cards { left: 64px; top: 800px; width: 952px; gap: 16px; }
+body.s9x16 .card .img { height: 160px; }
+body.s9x16 .card .name { font-size: 17px; margin-top: 10px; }
+body.s9x16 .card .price { font-size: 26px; margin-top: 6px; }
+body.s9x16 .card .stock { font-size: 12px; margin-top: 4px; }
+body.s9x16 .dir { display: none; }
+body.s9x16 .cta-row { left: 64px; top: 1160px; }
+body.s9x16 .btn { height: 64px; padding: 0 30px; font-size: 22px; }
+body.s9x16 .url { font-size: 26px; }
+body.s9x16 .strip { top: 1320px; bottom: auto; height: 600px; padding: 34px 64px; align-items: flex-start; justify-content: flex-start; flex-direction: column; gap: 10px; }
+body.s9x16 .strip .s1, body.s9x16 .strip .s2 { font-size: 18px; }
+body.s9x16 .strip .s3 { display: block; font-size: 46px; margin-top: 26px; }
+
+
+/* ---------- 2:3 / Pinterest 1000x1500 ---------- */
+body.s2x3 .top { left: 48px; top: 44px; right: 48px; }
+body.s2x3 .brand img { width: 54px; height: 54px; }
+body.s2x3 .brand .word { font-size: 27px; }
+body.s2x3 .tag { font-size: 11px; padding: 5px 9px; }
+body.s2x3 .kicker { left: 48px; top: 136px; font-size: 14px; }
+body.s2x3 h1 { left: 48px; top: 166px; width: 904px; font-size: 90px; }
+body.s2x3 .sub { left: 48px; top: 474px; width: 880px; font-size: 21px; }
+body.s2x3 .cards { left: 48px; top: 600px; width: 904px; gap: 16px; }
+body.s2x3 .card .img { height: 190px; }
+body.s2x3 .card .name { font-size: 16px; margin-top: 9px; }
+body.s2x3 .card .price { font-size: 24px; margin-top: 5px; }
+body.s2x3 .card .stock { font-size: 12px; margin-top: 3px; }
+body.s2x3 .dir { display: none; }
+body.s2x3 .cta-row { left: 48px; bottom: 66px; }
+body.s2x3 .btn { height: 58px; padding: 0 26px; font-size: 20px; background: #fff; color: var(--ink); }
+body.s2x3 .url { font-size: 24px; color: #fff; }
+body.s2x3 .strip { height: 320px; padding: 0 48px 30px; align-items: flex-end; }
+body.s2x3 .strip .s1, body.s2x3 .strip .s2 { font-size: 14px; }
+
+/* psr: headline is one long line — keep it clear of the rotated directory card */
+body.s16x9 h1 { width: 560px; font-size: 58px; }
+body.s1x191 h1 { width: 500px; font-size: 50px; }
