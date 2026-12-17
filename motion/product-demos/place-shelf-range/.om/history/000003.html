@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[
+  {"id":"brand","type":"string","label":"Brand","default":"VisibleShelf"},
+  {"id":"cta","type":"string","label":"CTA","default":"Claim your free listing"},
+  {"id":"url","type":"string","label":"URL","default":"visibleshelf.com"},
+  {"id":"storeName","type":"string","label":"Store","default":"Place Shelf — African Grocery Store"},
+  {"id":"storeCity","type":"string","label":"City","default":"Indianapolis, IN"},
+  {"id":"paper","type":"color","label":"Paper","default":"#FAFAFA"},
+  {"id":"ink","type":"color","label":"Ink","default":"#171717"},
+  {"id":"blue","type":"color","label":"Blue","default":"#2563EB"},
+  {"id":"endHold","type":"number","label":"End hold (s)","default":3.0,"min":0,"max":8,"step":0.1,"group":"Timing"}
+]'>
+<head>
+<meta charset="utf-8">
+<title>Place Shelf — Range & Value · Product Comparison Demo</title>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/music/forward-motion.mp3","name":"Forward Motion","start":0,"bpm":120,"confidence":0.574,"usable":true,"looped":false,"arranged":true,"arrange":{"score":-2.639,"pickup":0,"steps":[[0,0],[2.37,1],[4.37,2],[6.37,3],[8.37,95],[10.37,96],[12.37,97],[14.37,98],[16.37,99],[18.37,100]],"joins":[[8.37,3,95,0.659]],"ending":{"kind":"natural","type":"fade","bar":95,"bars":6,"chord":"G#m","tonic":false,"landing":18.37,"finalChord":16.37,"finalChordName":"G#m","accentBar":100,"musicEnds":20.194,"slack":0.356,"fromFilm":8.37,"decaySec":7.824}},"duration":20.55,"beats":[0.37,0.87,1.37,1.87,2.37,2.87,3.37,3.87,4.37,4.87,5.37,5.87,6.37,6.87,7.37,7.87,8.37,8.87,9.37,9.87,10.37,10.87,11.37,11.87,12.37,12.87,13.37,13.87,14.37,14.87,15.37,15.87,16.37,16.87,17.37,17.87,18.37,18.87,19.37,19.87],"downbeats":[0.37,2.37,4.37,6.37,8.37,10.37,12.37,14.37,16.37,18.37],"sections":[{"start":0,"end":2.37,"energy":0.213},{"start":2.37,"end":6.37,"energy":0.549},{"start":6.37,"end":8.37,"energy":0.873},{"start":8.37,"end":10.37,"energy":0.532},{"start":10.37,"end":14.37,"energy":0.305},{"start":14.37,"end":18.37,"energy":0.193},{"start":18.37,"end":20.194,"energy":0.375}],"drops":[{"t":4.37,"score":0.286}]}</script>
+<script src="vendor/gsap.min.js"></script>
+<style>
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-700.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "Syne"; src: url("assets/fonts/Syne-700.woff2") format("woff2"); font-weight: 700; }
+
+:root {
+  --paper: #FAFAFA;
+  --plate: #FFFFFF;
+  --ink: #171717;
+  --ink-2: #404040;
+  --muted: #525252;
+  --rule: #D4D4D4;
+  --blue: #2563EB;
+  --blue-50: #EFF6FF;
+  --green: #16a34a;
+}
+
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Onest", sans-serif; }
+#film { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+#world { position: absolute; inset: 0; background: var(--paper); }
+
+/* Persistent brand header — sits under the 8% status-bar zone */
+.header {
+  position: absolute; top: 168px; left: 72px; right: 72px;
+  display: flex; align-items: center; gap: 18px; z-index: 10;
+}
+.logo { width: 52px; height: 52px; }
+.header-tag { font-family: "Syne", sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+.header-sub { margin-left: auto; font-size: 17px; color: var(--muted); }
+
+/* Scenes */
+.scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; }
+
+/* Scene 1: hook */
+#scene-hook { justify-content: flex-start; padding-top: 460px; }
+.hook-kicker { font-size: 22px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--blue); margin-bottom: 28px; }
+.hook-title { font-family: "Syne", sans-serif; font-size: 92px; font-weight: 700; line-height: 1.02; text-align: center; letter-spacing: -0.02em; }
+.hook-title em { font-style: normal; color: var(--blue); }
+.hook-store { margin-top: 36px; font-size: 26px; font-weight: 500; color: var(--ink-2); }
+.hook-city { margin-top: 8px; font-size: 20px; color: var(--muted); }
+
+/* Product card scenes */
+.pcard {
+  margin-top: 300px;
+  width: 800px;
+  background: var(--plate);
+  border: 2px solid var(--ink);
+  border-radius: 28px;
+  box-shadow: 10px 10px 0 var(--ink);
+  padding: 48px;
+  display: flex; flex-direction: column; align-items: center;
+}
+.pcard-aisle {
+  align-self: flex-start;
+  font-size: 19px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--blue); background: var(--blue-50);
+  padding: 10px 22px; border-radius: 999px;
+}
+.pcard-img { width: 460px; height: 460px; object-fit: contain; margin: 36px 0 8px; }
+.pcard-name { font-size: 46px; font-weight: 700; line-height: 1.12; text-align: center; letter-spacing: -0.01em; }
+.pcard-price { margin-top: 18px; font-size: 34px; font-weight: 700; color: var(--blue); }
+.pcard-note { margin-top: 18px; font-size: 24px; font-weight: 500; color: var(--muted); }
+.pcard-stock { margin-top: 10px; font-size: 20px; font-weight: 500; color: var(--green); display: flex; align-items: center; gap: 10px; }
+.stock-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--green); }
+
+/* Progress dots — bottom safe zone (above the 25% caption band) */
+.dots { position: absolute; bottom: 500px; left: 0; right: 0; display: flex; justify-content: center; gap: 18px; }
+.dot { width: 16px; height: 16px; border-radius: 50%; background: var(--rule); }
+.dot.on { background: var(--ink); }
+
+/* Scene: range line */
+#scene-range { justify-content: flex-start; padding-top: 560px; }
+.range-line { font-family: "Syne", sans-serif; font-size: 64px; font-weight: 700; line-height: 1.12; text-align: center; letter-spacing: -0.015em; max-width: 880px; }
+.range-line em { font-style: normal; color: var(--blue); }
+.range-sub { margin-top: 32px; font-size: 26px; font-weight: 500; color: var(--ink-2); text-align: center; max-width: 760px; }
+
+/* End card */
+#scene-end { justify-content: flex-start; padding-top: 500px; }
+.end-logo { width: 96px; height: 96px; margin-bottom: 40px; }
+.end-title { font-family: "Syne", sans-serif; font-size: 56px; font-weight: 700; text-align: center; line-height: 1.1; letter-spacing: -0.015em; max-width: 840px; }
+.end-cta {
+  margin-top: 48px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 24px 56px; border: 2px solid var(--ink); border-radius: 14px;
+  box-shadow: 8px 8px 0 var(--ink);
+  font-size: 30px; font-weight: 700; letter-spacing: -0.01em;
+  background: var(--blue); color: #fff;
+}
+.end-url { margin-top: 32px; font-size: 22px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="film" data-composition-id="film" data-width="1080" data-height="1920">
+  <div id="world">
+
+    <div class="header">
+      <img src="assets/logo.png" class="logo" alt="VisibleShelf">
+      <div class="header-tag" data-var-text="brand">VisibleShelf</div>
+      <div class="header-sub">product demo</div>
+    </div>
+
+    <!-- Hook -->
+    <div id="scene-hook" class="scene" data-om-id="hook">
+      <div class="hook-kicker">One store · Three aisles</div>
+      <div class="hook-title">What fits on<br>one <em>shelf?</em></div>
+      <div class="hook-store" data-var-text="storeName">Place Shelf — African Grocery Store</div>
+      <div class="hook-city" data-var-text="storeCity">Indianapolis, IN</div>
+    </div>
+
+    <!-- Product 1: pantry -->
+    <div id="scene-p1" class="scene" data-om-id="p1">
+      <div class="pcard">
+        <div class="pcard-aisle">Pantry</div>
+        <img class="pcard-img" src="assets/product-onions.png" alt="Yellow Onions, 2 lb Bag">
+        <div class="pcard-name">Yellow Onions,<br>2 lb Bag</div>
+        <div class="pcard-note">The everyday staple</div>
+        <div class="pcard-stock"><span class="stock-dot"></span>In stock now</div>
+      </div>
+      <div class="dots"><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div>
+    </div>
+
+    <!-- Product 2: playroom -->
+    <div id="scene-p2" class="scene" data-om-id="p2">
+      <div class="pcard">
+        <div class="pcard-aisle">Playroom</div>
+        <img class="pcard-img" src="assets/product-space-station.png" alt="Galactic Explorer Space Station Playset">
+        <div class="pcard-name">Galactic Explorer<br>Space Station Playset</div>
+        <div class="pcard-price">$49.99</div>
+        <div class="pcard-stock"><span class="stock-dot"></span>In stock · 98</div>
+      </div>
+      <div class="dots"><span class="dot"></span><span class="dot on"></span><span class="dot"></span></div>
+    </div>
+
+    <!-- Product 3: living room -->
+    <div id="scene-p3" class="scene" data-om-id="p3">
+      <div class="pcard">
+        <div class="pcard-aisle">Living room</div>
+        <img class="pcard-img" src="assets/product-sofa.png" alt="Magnolia Home Cozy Corner Sectional Sofa">
+        <div class="pcard-name">Magnolia Home Cozy Corner<br>Sectional Sofa</div>
+        <div class="pcard-price">$2,999.99</div>
+        <div class="pcard-stock"><span class="stock-dot"></span>In stock · 52</div>
+      </div>
+      <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot on"></span></div>
+    </div>
+
+    <!-- Range line -->
+    <div id="scene-range" class="scene" data-om-id="range">
+      <div class="range-line">Pantry staples to <em>living-room centerpieces.</em></div>
+      <div class="range-sub">All on the shelves of a real store — findable where neighbors search.</div>
+    </div>
+
+    <!-- End card -->
+    <div id="scene-end" class="scene" data-om-id="end">
+      <img src="assets/logo.png" alt="VisibleShelf" class="end-logo">
+      <div class="end-title">Your shelves could be<br>this visible.</div>
+      <div class="end-cta" data-var-text="cta">Claim your free listing</div>
+      <div class="end-url" data-var-text="url">visibleshelf.com</div>
+    </div>
+
+  </div>
+</div>
+
+<script src="vendor/om.js"></script>
+<script>
+OM.music({ src: 'assets/music/forward-motion.mp3', name: 'Forward Motion' });
+
+gsap.set('#scene-p1, #scene-p2, #scene-p3, #scene-range, #scene-end', { autoAlpha: 0 });
+
+// sfx marks: card landings, transitions, end card
+OM.sfx('impact', 0.4);
+OM.sfx('paper', 2.6);
+OM.sfx('paper', 6.4);
+OM.sfx('paper', 10.2);
+OM.sfx('whoosh', 13.9);
+OM.sfx('chime', 16.8);
+
+window.__timelines = {};
+window.__timelines['film'] = gsap.timeline()
+
+  // Hook (0 - 2.4)
+  .from('.hook-kicker', { autoAlpha: 0, y: 16, duration: 0.4, ease: 'power2.out' }, 0.2)
+  .from('.hook-title', { autoAlpha: 0, y: 34, scale: 0.96, duration: 0.6, ease: 'power3.out' }, 0.35)
+  .from('.hook-store', { autoAlpha: 0, y: 18, duration: 0.5, ease: 'power2.out' }, 0.9)
+  .from('.hook-city', { autoAlpha: 0, y: 12, duration: 0.4, ease: 'power2.out' }, 1.1)
+  .to('#scene-hook', { autoAlpha: 0, y: -40, duration: 0.4, ease: 'power2.in' }, 2.4)
+
+  // Product 1 — onions (2.6 - 6.2)
+  .to('#scene-p1', { autoAlpha: 1, duration: 0.15 }, 2.6)
+  .from('#scene-p1 .pcard', { autoAlpha: 0, y: 80, scale: 0.92, rotation: -2, duration: 0.55, ease: 'back.out(1.4)' }, 2.6)
+  .from('#scene-p1 .pcard-name, #scene-p1 .pcard-note, #scene-p1 .pcard-stock', { autoAlpha: 0, y: 16, stagger: 0.08, duration: 0.35, ease: 'power2.out' }, 2.9)
+  .to('#scene-p1', { autoAlpha: 0, y: -40, duration: 0.35, ease: 'power2.in' }, 6.2)
+
+  // Product 2 — playset (6.4 - 10.0)
+  .to('#scene-p2', { autoAlpha: 1, duration: 0.15 }, 6.4)
+  .from('#scene-p2 .pcard', { autoAlpha: 0, y: 80, scale: 0.92, rotation: 2, duration: 0.55, ease: 'back.out(1.4)' }, 6.4)
+  .from('#scene-p2 .pcard-name, #scene-p2 .pcard-price, #scene-p2 .pcard-stock', { autoAlpha: 0, y: 16, stagger: 0.08, duration: 0.35, ease: 'power2.out' }, 6.7)
+  .to('#scene-p2', { autoAlpha: 0, y: -40, duration: 0.35, ease: 'power2.in' }, 10.0)
+
+  // Product 3 — sofa (10.2 - 13.8)
+  .to('#scene-p3', { autoAlpha: 1, duration: 0.15 }, 10.2)
+  .from('#scene-p3 .pcard', { autoAlpha: 0, y: 80, scale: 0.92, rotation: -2, duration: 0.55, ease: 'back.out(1.4)' }, 10.2)
+  .from('#scene-p3 .pcard-name, #scene-p3 .pcard-price, #scene-p3 .pcard-stock', { autoAlpha: 0, y: 16, stagger: 0.08, duration: 0.35, ease: 'power2.out' }, 10.5)
+  .to('#scene-p3', { autoAlpha: 0, y: -40, duration: 0.35, ease: 'power2.in' }, 13.8)
+
+  // Range line (14.0 - 16.6)
+  .to('#scene-range', { autoAlpha: 1, duration: 0.2 }, 14.0)
+  .from('.range-line', { autoAlpha: 0, y: 28, duration: 0.55, ease: 'power3.out' }, 14.0)
+  .from('.range-sub', { autoAlpha: 0, y: 18, duration: 0.45, ease: 'power2.out' }, 14.6)
+  .to('#scene-range', { autoAlpha: 0, y: -30, duration: 0.35, ease: 'power2.in' }, 16.4)
+
+  // End card (16.8 - 20)
+  .to('#scene-end', { autoAlpha: 1, duration: 0.25 }, 16.8)
+  .from('#scene-end .end-logo', { autoAlpha: 0, scale: 0.6, duration: 0.45, ease: 'back.out(1.6)' }, 16.8)
+  .from('#scene-end .end-title', { autoAlpha: 0, y: 24, duration: 0.45, ease: 'power2.out' }, 17.0)
+  .from('#scene-end .end-cta', { autoAlpha: 0, y: 20, duration: 0.4, ease: 'power2.out' }, 17.4)
+  .from('#scene-end .end-url', { autoAlpha: 0, y: 12, duration: 0.35, ease: 'power2.out' }, 17.8)
+
+  // hold
+  .to({}, { duration: 2.4 });
+</script>
+</body>
+</html>

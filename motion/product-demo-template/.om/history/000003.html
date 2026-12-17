@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" data-width="1080" data-height="1920" data-composition-variables='[
+  {"id":"brand","type":"string","label":"Brand","default":"VisibleShelf"},
+  {"id":"cta","type":"string","label":"CTA","default":"Discover products at visibleshelf.com"},
+  {"id":"url","type":"string","label":"URL","default":"visibleshelf.com/product"},
+  {"id":"productName","type":"string","label":"Product Name","default":"Product"},
+  {"id":"productPrice","type":"string","label":"Product Price","default":"$X.XX"},
+  {"id":"paper","type":"color","label":"Paper","default":"#FAFAFA"},
+  {"id":"ink","type":"color","label":"Ink","default":"#171717"},
+  {"id":"blue","type":"color","label":"Blue","default":"#2563EB"},
+  {"id":"endHold","type":"number","label":"End hold (s)","default":4.0,"min":0,"max":8,"step":0.1,"group":"Timing"}
+]'>
+<head>
+<meta charset="utf-8">
+<title>Product Demo Video Template</title>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/music/forward-motion.mp3","name":"Forward Motion","start":0,"bpm":120,"confidence":0.574,"usable":true,"looped":false,"arranged":true,"arrange":{"score":-2.134,"pickup":0,"steps":[[0,0],[2.37,1],[4.37,2],[6.37,3],[8.37,4],[10.369,5],[12.369,6],[14.37,95],[16.37,96],[18.37,97],[20.37,98],[22.37,99],[24.37,100]],"joins":[[14.37,6,95,0.79]],"ending":{"kind":"natural","type":"fade","bar":95,"bars":6,"chord":"G#m","tonic":false,"landing":24.37,"finalChord":22.37,"finalChordName":"G#m","accentBar":100,"musicEnds":26.194,"slack":-0.794,"fromFilm":14.37,"decaySec":7.824}},"duration":25.4,"beats":[0.37,0.87,1.37,1.87,2.37,2.87,3.37,3.87,4.37,4.87,5.37,5.87,6.37,6.87,7.37,7.87,8.37,8.87,9.37,9.87,10.369,10.869,11.369,11.869,12.369,12.869,13.369,13.869,14.369,14.37,14.87,15.37,15.87,16.37,16.87,17.37,17.87,18.37,18.87,19.37,19.87,20.37,20.87,21.37,21.87,22.37,22.87,23.37,23.87,24.37,24.87,25.37,25.87],"downbeats":[0.37,2.37,4.37,6.37,8.37,10.369,12.369,14.369,14.37,16.37,18.37,20.37,22.37,24.37],"sections":[{"start":0,"end":2.37,"energy":0.213},{"start":2.37,"end":6.37,"energy":0.549},{"start":6.37,"end":12.369,"energy":0.873},{"start":12.369,"end":14.37,"energy":0.573},{"start":14.37,"end":16.37,"energy":0.532},{"start":16.37,"end":20.37,"energy":0.305},{"start":20.37,"end":24.37,"energy":0.193},{"start":24.37,"end":26.194,"energy":0.375}],"drops":[{"t":4.37,"score":0.286}]}</script>
+<script src="vendor/gsap.min.js"></script>
+<style>
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-700.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "Syne"; src: url("assets/fonts/Syne-700.woff2") format("woff2"); font-weight: 700; }
+
+:root {
+  --paper: #FAFAFA;
+  --ink: #171717;
+  --blue: #2563EB;
+  --blue-dark: #1D4ED8;
+}
+
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Onest", sans-serif; }
+#film { position: relative; width: 1080px; height: 1920px; overflow: hidden; display: flex; flex-direction: column; }
+#world { position: absolute; inset: 0; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 60px; }
+
+/* Scene containers */
+.scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 48px 72px; }
+.scene.hidden { autoAlpha: 0; }
+
+/* Header */
+.header { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.logo { width: 48px; height: 48px; }
+
+/* Product hero section */
+.hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.product-image {
+  width: 300px;
+  height: 300px;
+  border-radius: 16px;
+  background: #fff;
+  object-fit: contain;
+  box-shadow: 0 8px 24px rgba(23, 23, 23, 0.08);
+  margin-bottom: 32px;
+}
+.product-name {
+  font-size: 48px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+.product-price {
+  font-size: 28px;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+/* Feature highlight */
+.features { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
+.feature { display: flex; align-items: center; gap: 16px; font-size: 18px; }
+.feature-check { width: 24px; height: 24px; background: #16a34a; border-radius: 50%; }
+
+/* Proof section */
+.proof { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 32px;
+  text-align: center;
+}
+.stat-value { font-size: 36px; font-weight: 700; color: var(--blue); }
+.stat-label { font-size: 14px; color: #6b7280; margin-top: 8px; }
+
+/* End card */
+.end {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 48px 72px;
+}
+.end-logo { width: 68px; height: 68px; margin-bottom: 24px; }
+.end-title { font-size: 28px; font-weight: 700; margin-bottom: 24px; }
+.end-cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 16px 32px; border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  font-size: 18px; font-weight: 700; letter-spacing: -0.01em;
+  background: var(--blue); color: #fff;
+  margin-bottom: 24px;
+}
+.end-url { font-size: 16px; color: var(--ink-dark); }
+</style>
+</head>
+<body>
+<div id="film" data-composition-id="film" data-width="1080" data-height="1920">
+  <div id="world">
+    <!-- Scene 1: Product Introduction -->
+    <div id="scene1" class="scene" data-om-id="scene1">
+      <div class="hero">
+        <img class="product-image" id="productImage" src="assets/product-onions.png" alt="Product photo">
+        <div class="product-name" data-var-text="productName">Product</div>
+        <div class="product-price" data-var-text="productPrice">$X.XX</div>
+        <div class="features">
+          <div class="feature"><div class="feature-check"></div>High quality material</div>
+          <div class="feature"><div class="feature-check"></div>Durable construction</div>
+          <div class="feature"><div class="feature-check"></div>Satisfaction guaranteed</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scene 2: In context -->
+    <div id="scene2" class="scene hidden" data-om-id="scene2">
+      <div class="proof">
+        <div class="stat-grid">
+          <div>
+            <div class="stat-value" id="storeCount">163</div>
+            <div class="stat-label">Shops on VisibleShelf</div>
+          </div>
+          <div>
+            <div class="stat-value" id="productCount">521</div>
+            <div class="stat-label">Products listed</div>
+          </div>
+        </div>
+        <p style="color: #6b7280; margin-top: 24px; max-width: 600px; text-align: center;">
+          Discovered by neighbors searching on Google Maps, the directory, and storefront search.
+        </p>
+      </div>
+    </div>
+
+    <!-- Scene 3: End card -->
+    <div id="scene3" class="scene hidden" data-om-id="scene3">
+      <div class="end">
+        <img src="assets/logo.png" alt="VisibleShelf" class="end-logo">
+        <div class="end-title">Your shelves, visible where neighbors search.</div>
+        <a href="https://visibleshelf.com" class="end-cta">Discover products at visibleshelf.com</a>
+        <div class="end-url">visibleshelf.com</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/om.js"></script>
+<script>
+OM.music({ src: 'assets/music/forward-motion.mp3', name: 'Forward Motion' });
+window.__timelines = {};
+window.__timelines['film'] = gsap.timeline()
+  // Scene 1: Product intro (0-10s)
+  .from('#scene1 .product-image', { autoAlpha: 0, scale: 0.8, duration: 0.8, ease: 'power2.out' })
+  .from('#scene1 .product-name', { autoAlpha: 0, y: 20, duration: 0.6, ease: 'power2.out' }, 0.3)
+  .from('#scene1 .product-price', { autoAlpha: 0, y: 20, duration: 0.6, ease: 'power2.out' }, 0.4)
+  .from('.feature', { autoAlpha: 0, x: -20, stagger: 0.1, duration: 0.4, ease: 'power2.out' }, 0.8)
+
+  // Scene 2: Proof (10-20s)
+  .from('#scene2', { autoAlpha: 0, duration: 0.5 }, 10)
+  .from('.stat-value', { autoAlpha: 0, scale: 0, duration: 0.4, ease: 'back.out(1.7)', stagger: 0.1 }, 10.3)
+  .from('.stat-label', { autoAlpha: 0, y: 10, duration: 0.4, ease: 'power2.out', stagger: 0.1 }, 10.7)
+  .from('p', { autoAlpha: 0, y: 20, duration: 0.6, ease: 'power2.out' }, 11.5)
+
+  // Scene 3: End card (20-30s)
+  .from('#scene3 .end-logo', { autoAlpha: 0, scale: 0.5, duration: 0.5, ease: 'power2.out' }, 20)
+  .from('#scene3 .end-title', { autoAlpha: 0, y: 20, duration: 0.4, ease: 'power2.out' }, 20.3)
+  .from('#scene3 .end-cta', { autoAlpha: 0, y: 20, duration: 0.4, ease: 'power2.out' }, 20.7)
+  .from('#scene3 .end-url', { autoAlpha: 0, y: 10, duration: 0.4, ease: 'power2.out' }, 21)
+
+  // Hold on final frame
+  .to({}, { duration: 4 });
+</script>
+</body>
+</html>
