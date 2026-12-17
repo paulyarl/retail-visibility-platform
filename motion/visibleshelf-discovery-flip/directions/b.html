@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Direction B — path reversal</title>
+<style>
+@font-face { font-family: "Onest"; src: url("../assets/fonts/Onest-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Onest"; src: url("../assets/fonts/Onest-700.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "Syne"; src: url("../assets/fonts/Syne-700.woff2") format("woff2"); font-weight: 700; }
+:root { --paper:#FAFAFA; --plate:#FFFFFF; --ink:#171717; --muted:#525252; --blue:#2563EB; --blue50:#EFF6FF; }
+html,body { margin:0; width:1920px; height:1080px; overflow:hidden; background:var(--paper); color:var(--ink); font-family:"Onest",sans-serif; }
+#cover { position:relative; width:1920px; height:1080px; }
+
+.kicker { position:absolute; top:120px; left:0; right:0; text-align:center; font-size:26px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--blue); }
+.title { position:absolute; top:170px; left:0; right:0; text-align:center; font-family:"Syne",sans-serif; font-size:64px; font-weight:700; letter-spacing:-.02em; }
+.sub { position:absolute; top:252px; left:0; right:0; text-align:center; font-size:26px; color:var(--muted); }
+
+/* two rows of cards; a path line threads them — mid-reversal */
+.row { position:absolute; left:200px; right:200px; display:flex; align-items:center; justify-content:space-between; }
+.row-top { top:400px; } /* old path — dying */
+.row-bot { top:700px; } /* new path — drawing */
+
+.node {
+  width:340px; height:200px; background:var(--plate);
+  border:3px solid var(--ink); border-radius:20px; box-shadow:8px 8px 0 var(--ink);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+}
+.node .who { font-size:28px; font-weight:700; }
+.node .tag { font-size:16px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; padding:6px 18px; border-radius:999px; background:var(--blue50); color:var(--blue); }
+.node img { width:100px; height:100px; object-fit:contain; }
+.node.dead { opacity:.45; border-style:dashed; box-shadow:none; }
+.node.hot { border-color:var(--blue); }
+
+svg.path { position:absolute; inset:0; pointer-events:none; }
+path.old { stroke:var(--muted); stroke-width:10; fill:none; stroke-dasharray:14 12; opacity:.5; }
+path.new { stroke:var(--blue); stroke-width:14; fill:none; }
+path.wall { stroke:var(--muted); stroke-width:8; }
+
+.lbl { position:absolute; font-size:24px; font-weight:700; }
+.lbl-old { top:352px; left:240px; color:var(--muted); }
+.lbl-new { top:652px; left:240px; color:var(--blue); }
+</style>
+</head>
+<body>
+<div id="cover" data-width="1920" data-height="1080">
+  <div class="kicker">Direction B — path reversal</div>
+  <div class="title">The path reverses.</div>
+  <div class="sub">the search that died at a door is redrawn through the product</div>
+
+  <div class="lbl lbl-old">OLD — dies at the store you don't know</div>
+  <div class="row row-top">
+    <div class="node"><div class="who">SHOPPER</div><div class="tag">searches</div></div>
+    <div class="node dead"><div class="who">STORE?</div><div class="tag">unknown door</div></div>
+    <div class="node dead"><div class="who">products</div><div class="tag">locked inside</div></div>
+  </div>
+
+  <div class="lbl lbl-new">NEW — the product is the door</div>
+  <div class="row row-bot">
+    <div class="node"><div class="who">SHOPPER</div><div class="tag">searches</div></div>
+    <div class="node hot"><img src="../assets/product-onions.png" alt=""><div class="who">PRODUCT</div><div class="tag">the door</div></div>
+    <div class="node"><div class="who">STORE</div><div class="tag">destination</div></div>
+  </div>
+
+  <svg class="path" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+    <path class="old" d="M 370 470 L 700 470 L 700 380 L 700 470 L 1030 470"/>
+    <path class="wall" d="M 1035 435 L 1035 505"/>
+    <path class="new" d="M 370 770 L 700 770 L 1030 770 L 1370 770 L 1700 770" stroke-dasharray="1400" stroke-dashoffset="500"/>
+    <path class="new" d="M 1005 745 L 1033 770 L 1005 795" stroke-width="14"/>
+  </svg>
+</div>
+</body>
+</html>

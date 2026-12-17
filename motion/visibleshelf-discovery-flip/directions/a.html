@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Direction A — literal rotation</title>
+<style>
+@font-face { font-family: "Onest"; src: url("../assets/fonts/Onest-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Onest"; src: url("../assets/fonts/Onest-700.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "Syne"; src: url("../assets/fonts/Syne-700.woff2") format("woff2"); font-weight: 700; }
+:root { --paper:#FAFAFA; --plate:#FFFFFF; --ink:#171717; --muted:#525252; --blue:#2563EB; --blue50:#EFF6FF; }
+html,body { margin:0; width:1920px; height:1080px; overflow:hidden; background:var(--paper); color:var(--ink); font-family:"Onest",sans-serif; }
+#cover { position:relative; width:1920px; height:1080px; }
+
+.kicker { position:absolute; top:120px; left:0; right:0; text-align:center; font-size:26px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--blue); }
+.title { position:absolute; top:170px; left:0; right:0; text-align:center; font-family:"Syne",sans-serif; font-size:64px; font-weight:700; letter-spacing:-.02em; }
+.sub { position:absolute; top:252px; left:0; right:0; text-align:center; font-size:26px; color:var(--muted); }
+
+/* the flipping chain — captured mid-rotation (118deg) */
+.chainwrap { position:absolute; left:0; right:0; top:430px; height:260px; perspective:1400px; }
+.chain {
+  position:absolute; left:260px; right:260px; top:0; height:240px;
+  transform: rotateX(55deg); transform-style:preserve-3d;
+}
+.card {
+  position:absolute; top:0; height:240px; width:380px;
+  background:var(--plate); border:3px solid var(--ink); border-radius:22px;
+  box-shadow:8px 8px 0 var(--ink);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+}
+.card .who { font-size:30px; font-weight:700; letter-spacing:-.01em; }
+.card .tag { font-size:18px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; padding:8px 20px; border-radius:999px; background:var(--blue50); color:var(--blue); }
+.card img { width:120px; height:120px; object-fit:contain; }
+.c1 { left:0; }
+.c2 { left:530px; }
+.c3 { right:0; }
+.c2 { border-color:var(--blue); }
+.arrow { position:absolute; top:96px; font-size:64px; font-weight:700; color:var(--muted); }
+.a1 { left:430px; } .a2 { left:950px; }
+
+/* falling-away store door label */
+.doorold { position:absolute; left:0; right:0; top:760px; text-align:center; font-size:28px; color:var(--muted); }
+.doorold b { color:var(--ink); }
+.doornew { position:absolute; left:0; right:0; top:820px; text-align:center; font-size:34px; font-weight:700; color:var(--blue); }
+</style>
+</head>
+<body>
+<div id="cover" data-width="1920" data-height="1080">
+  <div class="kicker">Direction A — literal rotation</div>
+  <div class="title">The product is the door.</div>
+  <div class="sub">the discovery chain flips in place</div>
+
+  <div class="chainwrap">
+    <div class="chain">
+      <div class="card c1"><div class="who">SHOPPER</div><div class="tag">searches</div></div>
+      <div class="card c2"><img src="../assets/product-onions.png" alt=""><div class="who">PRODUCT</div><div class="tag">the door</div></div>
+      <div class="card c3"><div class="who">STORE</div><div class="tag">destination</div></div>
+      <div class="arrow a1">→</div>
+      <div class="arrow a2">→</div>
+    </div>
+  </div>
+
+  <div class="doorold">was: <b>store first</b> — find the store, then see its products</div>
+  <div class="doornew">now: product first — find the product, discover the store</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[
+  {"id":"brand","type":"string","label":"Brand","default":"VisibleShelf"},
+  {"id":"tagline","type":"string","label":"Tagline","default":"Your shelves, visible where neighbors search."},
+  {"id":"url","type":"string","label":"URL","default":"visibleshelf.com"},
+  {"id":"query","type":"string","label":"Search query","default":"yellow onions near me"},
+  {"id":"paper","type":"color","label":"Paper","default":"#FAFAFA"},
+  {"id":"ink","type":"color","label":"Ink","default":"#171717"},
+  {"id":"blue","type":"color","label":"Blue","default":"#2563EB"},
+  {"id":"endHold","type":"number","label":"End hold (s)","default":3.0,"min":0,"max":8,"step":0.1,"group":"Timing"}
+]'>
+<head>
+<meta charset="utf-8">
+<title>VisibleShelf — The Flip (store-led → product-led)</title>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/music/forward-motion.mp3","name":"Forward Motion","start":0.37,"bpm":120,"confidence":0.574,"usable":true,"looped":false,"duration":29.8,"beats":[0,0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,9.999,10.499,10.999,11.499,11.999,12.499,12.999,13.499,13.999,14.499,14.999,15.499,15.999,16.499,16.999,17.499,17.999,18.499,18.999,19.499,19.999,20.499,20.999,21.499,21.999,22.499,22.999,23.499,23.999,24.499,24.999,25.499,25.999,26.499,26.999,27.499,27.999,28.499,28.999,29.499,29.999,30.499,30.999,31.499,31.999,32.499,32.999,33.499,33.999,34.499,34.999,35.499,35.999,36.499,36.999,37.499,37.999,38.499,38.999,39.499],"downbeats":[0,2,4,6,8,9.999,11.999,13.999,15.999,17.999,19.999,21.999,23.999,25.999,27.999,29.999,31.999,33.999,35.999,37.999],"sections":[{"start":0,"end":2,"energy":0.213},{"start":2,"end":6,"energy":0.549},{"start":6,"end":11.999,"energy":0.873},{"start":11.999,"end":17.999,"energy":0.573},{"start":17.999,"end":37.999,"energy":0.892},{"start":37.999,"end":45.999,"energy":0.72}],"drops":[{"t":4,"score":0.286}]}</script>
+<script src="vendor/gsap.min.js"></script>
+<style>
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-700.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "Syne"; src: url("assets/fonts/Syne-700.woff2") format("woff2"); font-weight: 700; }
+
+:root {
+  --paper: #FAFAFA; --plate: #FFFFFF; --ink: #171717; --ink-2: #404040;
+  --muted: #525252; --rule: #D4D4D4; --blue: #2563EB; --blue-50: #EFF6FF; --blue-dark: #1D4ED8;
+  --green: #15803D;
+}
+html, body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--paper); color:var(--ink); font-family:"Onest",sans-serif; }
+#film { position:relative; width:1920px; height:1080px; overflow:hidden; }
+#world { position:absolute; inset:0; background:var(--paper); }
+
+/* header */
+.header { position:absolute; top:36px; left:64px; right:64px; display:flex; align-items:center; gap:16px; z-index:20; }
+.logo { width:44px; height:44px; }
+.header-tag { font-family:"Syne",sans-serif; font-size:22px; font-weight:700; }
+.header-sub { margin-left:auto; font-size:15px; color:var(--muted); }
+
+/* title zone */
+#titles { position:absolute; top:96px; left:0; right:0; text-align:center; z-index:15; }
+.tk { font-size:21px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--blue); margin-bottom:14px; }
+.tt { font-family:"Syne",sans-serif; font-size:62px; font-weight:700; letter-spacing:-.02em; line-height:1.05; }
+.ts { margin-top:14px; font-size:24px; color:var(--ink-2); font-weight:500; }
+.t { position:absolute; left:0; right:0; }
+
+/* search bar */
+#sbar {
+  position:absolute; top:300px; left:50%; margin-left:-330px; width:660px; height:64px;
+  background:var(--plate); border:2px solid var(--ink); border-radius:999px;
+  box-shadow:5px 5px 0 var(--ink); display:flex; align-items:center; padding:0 26px; gap:14px;
+  z-index:18;
+}
+#sbar .lens { width:26px; height:26px; border:4px solid var(--ink); border-radius:50%; position:relative; }
+#sbar .lens::after { content:""; position:absolute; width:12px; height:4px; background:var(--ink); transform:rotate(45deg); left:20px; top:22px; }
+#stext { font-size:27px; font-weight:500; color:var(--ink); position:relative; }
+#stext .caret { display:inline-block; width:3px; height:30px; background:var(--blue); vertical-align:middle; margin-left:2px; }
+#smask { position:absolute; left:56px; top:0; bottom:0; width:560px; background:var(--plate); transform-origin:right; }
+
+/* the flipping chain */
+#chainwrap { position:absolute; left:0; right:0; top:430px; height:300px; perspective:1600px; z-index:10; }
+#chain { position:absolute; left:170px; right:170px; top:0; height:290px; transform-style:preserve-3d; }
+.face { position:absolute; inset:0; backface-visibility:hidden; }
+#faceB { transform:rotateX(180deg); }
+
+.card {
+  position:absolute; top:0; height:280px; width:400px;
+  background:var(--plate); border:3px solid var(--ink); border-radius:20px;
+  box-shadow:8px 8px 0 var(--ink);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
+}
+.c1 { left:0; } .c2 { left:590px; } .c3 { right:0; }
+.card .who { font-size:32px; font-weight:700; letter-spacing:-.01em; }
+.card .tag { font-size:17px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; padding:8px 20px; border-radius:999px; background:var(--blue-50); color:var(--blue-dark); }
+.card img { width:130px; height:130px; object-fit:contain; }
+.card.dead { opacity:.5; border-style:dashed; box-shadow:none; }
+.card.hot { border-color:var(--blue); }
+.card .prow { display:flex; gap:14px; }
+.card .prow img { width:84px; height:84px; object-fit:contain; }
+
+/* shopper glyph */
+.shop { position:relative; width:110px; height:110px; }
+.shop .head { position:absolute; top:0; left:35px; width:40px; height:40px; border-radius:50%; background:var(--ink); }
+.shop .body { position:absolute; top:52px; left:15px; width:80px; height:58px; border-radius:40px 40px 12px 12px; background:var(--ink); }
+.shop .bag { position:absolute; top:62px; right:-6px; width:34px; height:30px; border:4px solid var(--ink); border-radius:6px; }
+
+/* storefront glyph */
+.store { position:relative; width:150px; height:110px; }
+.store .roof { position:absolute; top:0; left:0; right:0; height:30px; background:var(--ink); border-radius:6px 6px 0 0; }
+.store .awn { position:absolute; top:30px; left:-8px; right:-8px; height:18px; background:var(--blue); border-radius:0 0 8px 8px; }
+.store .wall { position:absolute; top:48px; left:8px; right:8px; bottom:0; border:4px solid var(--ink); border-top:none; }
+.store .door { position:absolute; bottom:0; left:62px; width:26px; height:44px; background:var(--ink); }
+
+/* path svg inside each face */
+svg.chainpath { position:absolute; inset:0; pointer-events:none; overflow:visible; }
+path.old { stroke:var(--muted); stroke-width:9; fill:none; stroke-dasharray:16 14; }
+path.new { stroke:var(--blue); stroke-width:13; fill:none; }
+#wall { position:absolute; left:560px; top:60px; width:10px; height:160px; background:var(--muted); border-radius:5px; }
+
+/* proof row: result cards */
+#proof { position:absolute; left:0; right:0; top:800px; height:240px; display:flex; justify-content:center; gap:70px; z-index:12; }
+.res {
+  width:380px; height:210px; background:var(--plate);
+  border:2px solid var(--ink); border-radius:16px; box-shadow:6px 6px 0 var(--ink);
+  display:flex; align-items:center; gap:18px; padding:0 26px;
+}
+.res img { width:120px; height:120px; object-fit:contain; }
+.res .rn { font-size:22px; font-weight:700; line-height:1.15; }
+.res .rt { margin-top:8px; font-size:15px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--green); display:flex; align-items:center; gap:8px; }
+.rt .dot { width:10px; height:10px; border-radius:50%; background:var(--green); }
+
+/* end card */
+#endcard { position:absolute; inset:0; background:var(--paper); display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:270px; z-index:30; }
+#endcard .elogo { width:110px; height:110px; margin-bottom:44px; }
+#endcard .etitle { font-family:"Syne",sans-serif; font-size:60px; font-weight:700; letter-spacing:-.02em; text-align:center; line-height:1.1; }
+#endcard .eurl { margin-top:40px; font-size:24px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="film" data-composition-id="film" data-width="1920" data-height="1080">
+  <div id="world">
+
+    <div class="header">
+      <img src="assets/logo.png" class="logo" alt="VisibleShelf">
+      <div class="header-tag" data-var-text="brand">VisibleShelf</div>
+      <div class="header-sub">platform story</div>
+    </div>
+
+    <div id="titles">
+      <div class="t" id="t-old">
+        <div class="tk">The old way</div>
+        <div class="tt">Store first.</div>
+        <div class="ts">To see the shelf, you must find the store.</div>
+      </div>
+      <div class="t" id="t-dead" style="display:none">
+        <div class="tk">The catch</div>
+        <div class="tt">A store you don't know is a door you can't open.</div>
+        <div class="ts">The search ends before it starts.</div>
+      </div>
+      <div class="t" id="t-flip" style="display:none">
+        <div class="tk">VisibleShelf flips it</div>
+        <div class="tt">The product is the door.</div>
+        <div class="ts">Find the product — the store comes attached.</div>
+      </div>
+    </div>
+
+    <div id="sbar">
+      <div class="lens"></div>
+      <div id="stext"><span id="sq" data-var-text="query">yellow onions near me</span><span class="caret"></span></div>
+      <div id="smask" data-layout-allow-occlusion></div>
+    </div>
+
+    <div id="chainwrap" data-om-id="chain">
+      <div id="chain">
+        <div class="face" id="faceA">
+          <svg class="chainpath" viewBox="0 0 1580 290" preserveAspectRatio="none">
+            <path class="old" id="pathOld" d="M 400 145 L 540 145"/>
+            <path class="old" id="pathOld2" d="M 990 145 L 1130 145"/>
+          </svg>
+          <div class="card c1"><div class="shop"><div class="head"></div><div class="body"></div><div class="bag"></div></div><div class="who">SHOPPER</div><div class="tag">searches</div></div>
+          <div class="card c2"><div class="store"><div class="roof"></div><div class="awn"></div><div class="wall"></div><div class="door"></div></div><div class="who">STORE</div><div class="tag">the door</div></div>
+          <div class="card c3 dead"><div class="prow"><img src="assets/product-onions.png"><img src="assets/product-space-station.png"><img src="assets/product-sofa.png"></div><div class="who">products</div><div class="tag">locked inside</div></div>
+          <div id="wall"></div>
+        </div>
+        <div class="face" id="faceB">
+          <svg class="chainpath" viewBox="0 0 1580 290" preserveAspectRatio="none">
+            <path class="new" id="pathNew" d="M 400 145 L 540 145 L 990 145 L 1130 145"/>
+          </svg>
+          <div class="card c1"><div class="shop"><div class="head"></div><div class="body"></div><div class="bag"></div></div><div class="who">SHOPPER</div><div class="tag">searches</div></div>
+          <div class="card c2 hot"><img src="assets/product-onions.png"><div class="who">PRODUCT</div><div class="tag">the door</div></div>
+          <div class="card c3"><div class="store"><div class="roof"></div><div class="awn"></div><div class="wall"></div><div class="door"></div></div><div class="who">STORE</div><div class="tag">destination</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="proof">
+      <div class="res"><img src="assets/product-onions.png"><div><div class="rn">Yellow Onions, 2 lb Bag</div><div class="rt"><span class="dot"></span>→ carries its store</div></div></div>
+      <div class="res"><img src="assets/product-space-station.png"><div><div class="rn">Space Station Playset</div><div class="rt"><span class="dot"></span>→ carries its store</div></div></div>
+      <div class="res"><img src="assets/product-sofa.png"><div><div class="rn">Sectional Sofa</div><div class="rt"><span class="dot"></span>→ carries its store</div></div></div>
+    </div>
+
+    <div id="endcard" data-layout-allow-occlusion>
+      <img src="assets/logo.png" class="elogo" alt="VisibleShelf">
+      <div class="etitle" data-var-text="tagline">Your shelves, visible where neighbors search.</div>
+      <div class="eurl" data-var-text="url">visibleshelf.com</div>
+    </div>
+
+  </div>
+</div>
+
+<script src="vendor/om.js"></script>
+<script>
+OM.music({ src: 'assets/music/forward-motion.mp3', name: 'Forward Motion', start: 0.37 });
+
+gsap.set('#faceB', { rotationX: 180 });
+gsap.set('#sbar, #proof, #endcard, #t-dead, #t-flip', { autoAlpha: 0 });
+gsap.set('#smask', { scaleX: 1 });
+gsap.set('#pathNew', { attr: { 'stroke-dasharray': 1400, 'stroke-dashoffset': 1400 } });
+gsap.set('#wall', { autoAlpha: 0, scaleY: 0 });
+
+// sfx marks
+OM.sfx('tick', 0.4); OM.sfx('tick', 0.8); OM.sfx('tick', 1.2);
+OM.sfx('type', 5.6, { dur: 2.2 });
+OM.sfx('thud', 8.2);
+OM.sfx('whoosh', 11.0);
+OM.sfx('subdrop', 12.3, { dur: 1.0 });
+OM.sfx('impact', 13.6);
+OM.sfx('sparkle', 15.4);
+OM.sfx('paper', 19.2); OM.sfx('paper', 19.6); OM.sfx('paper', 20.0);
+OM.sfx('chime', 26.0);
+
+const pathLen = 1400;
+
+window.__timelines = {};
+window.__timelines['film'] = gsap.timeline()
+
+  // ---- Act 1: store-led world (0 - 5) ----
+  .from('.header', { autoAlpha: 0, y: -14, duration: 0.4, ease: 'power2.out' }, 0)
+  .from('#t-old .tk', { autoAlpha: 0, y: 16, duration: 0.35 }, 0.1)
+  .from('#t-old .tt', { autoAlpha: 0, y: 30, scale: 1.06, duration: 0.6, ease: 'power3.out' }, 0.2)
+  .from('#t-old .ts', { autoAlpha: 0, y: 18, duration: 0.4 }, 0.6)
+  .from('#faceA .card', { autoAlpha: 0, y: 60, scale: 0.92, stagger: 0.25, duration: 0.55, ease: 'back.out(1.4)' }, 0.4)
+  .fromTo('#pathOld', { attr: { 'stroke-dashoffset': 200 }, drawSVG: 0 }, { attr: { 'stroke-dashoffset': 0 }, duration: 0.8, ease: 'power1.inOut' }, 1.4)
+  .fromTo('#pathOld2', { attr: { 'stroke-dashoffset': 200 } }, { attr: { 'stroke-dashoffset': 0 }, duration: 0.8, ease: 'power1.inOut' }, 2.0)
+  .to('#faceA .card', { y: -8, duration: 2.4, ease: 'sine.inOut' }, 2.2)
+
+  // ---- Act 2: the dead end (5 - 11) ----
+  .to('#t-old', { autoAlpha: 0, y: -20, duration: 0.4 }, 4.6)
+  .set('#t-dead', { display: 'block' }, 5.0)
+  .to('#t-dead', { autoAlpha: 1, duration: 0.4 }, 5.0)
+  .from('#t-dead .tt, #t-dead .ts', { autoAlpha: 0, y: 24, stagger: 0.15, duration: 0.5, ease: 'power2.out' }, 5.1)
+  .to('#sbar', { autoAlpha: 1, duration: 0.3 }, 5.4)
+  .from('#sbar', { y: -30, scale: 0.96, duration: 0.5, ease: 'back.out(1.6)' }, 5.4)
+  // typing: mask shrinks (text revealed left→right)
+  .to('#smask', { scaleX: 0, duration: 2.4, ease: 'steps(22)' }, 5.6)
+  // path pushes to the wall and dies
+  .to('#wall', { autoAlpha: 1, scaleY: 1, duration: 0.25, ease: 'power3.out' }, 8.2)
+  .to('#chain', { x: 14, duration: 0.08, repeat: 3, yoyo: true, ease: 'power1.inOut' }, 8.2)
+  .to('#pathOld, #pathOld2', { opacity: 0.35, duration: 0.5 }, 8.4)
+  .to('#faceA .c3', { y: 20, duration: 0.8, ease: 'power1.out' }, 8.6)
+  .to('#faceA .card', { opacity: 0.6, duration: 0.8 }, 9.0)
+  .to('#sbar', { y: 10, duration: 1.4, ease: 'none' }, 9.2)
+
+  // ---- Act 3: THE FLIP (11 - 14) ----
+  .to('#sbar', { autoAlpha: 0, y: -40, duration: 0.4, ease: 'power2.in' }, 10.8)
+  .to('#t-dead', { autoAlpha: 0, y: -20, duration: 0.35 }, 10.9)
+  .set('#t-flip', { display: 'block' }, 11.0)
+  .to('#t-flip', { autoAlpha: 1, duration: 0.4 }, 11.2)
+  .from('#t-flip .tt', { autoAlpha: 0, scale: 1.15, duration: 0.6, ease: 'power3.out' }, 11.3)
+  .from('#t-flip .ts', { autoAlpha: 0, y: 18, duration: 0.4 }, 11.6)
+  // chain lifts and tumbles 180°
+  .to('#chain', { y: -40, scale: 1.04, duration: 0.7, ease: 'power2.out' }, 11.0)
+  .to('#chain', { rotationX: 180, duration: 2.6, ease: 'power2.inOut' }, 11.3)
+  .to('#wall', { autoAlpha: 0, duration: 0.3 }, 11.3)
+  .to('#chain', { y: 0, scale: 1, duration: 0.6, ease: 'back.out(1.6)' }, 13.3)
+  .to('#faceA', { autoAlpha: 0, duration: 0.05 }, 12.55)   // belt & suspenders past 90°
+  .to('#faceB', { autoAlpha: 1, duration: 0.05 }, 12.55)
+
+  // ---- Act 4: product-led world (14 - 24) ----
+  .to('#pathNew', { attr: { 'stroke-dashoffset': 0 }, duration: 1.8, ease: 'power2.inOut' }, 14.2)
+  .to('#faceB .c2', { scale: 1.04, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 14.6)
+  .to('#faceB .c3', { borderColor: '#2563EB', duration: 0.4 }, 16.0)
+  .to('#faceB .card', { y: -6, duration: 2.6, ease: 'sine.inOut' }, 16.4)
+  // proof cascade: every product carries its store
+  .to('#proof', { autoAlpha: 1, duration: 0.3 }, 19.0)
+  .from('#proof .res', { autoAlpha: 0, y: 80, rotation: -3, stagger: 0.4, duration: 0.55, ease: 'back.out(1.5)' }, 19.2)
+  .to('#proof .res', { y: -10, duration: 3.0, ease: 'none' }, 20.4)
+
+  // ---- Act 5: end card (24.5 - 30) ----
+  .to('#chainwrap, #proof, #t-flip', { autoAlpha: 0, y: -30, stagger: 0.05, duration: 0.5, ease: 'power2.in' }, 24.4)
+  .to('#endcard', { autoAlpha: 1, duration: 0.4 }, 25.6)
+  .from('#endcard .elogo', { autoAlpha: 0, scale: 0.5, y: -30, duration: 0.55, ease: 'back.out(1.7)' }, 25.7)
+  .from('#endcard .etitle', { autoAlpha: 0, y: 26, duration: 0.5, ease: 'power2.out' }, 26.0)
+  .from('#endcard .eurl', { autoAlpha: 0, y: 14, duration: 0.4 }, 26.5)
+  .to('#endcard .elogo', { scale: 1.04, duration: 3.0, ease: 'none' }, 26.2)
+
+  .to({}, { duration: 0.6 });
+</script>
+</body>
+</html>
