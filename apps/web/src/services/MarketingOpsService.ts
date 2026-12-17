@@ -6646,7 +6646,7 @@ class MarketingOpsService extends AdminApiSingleton {
       `${BASE_URL}/gtm/dashboard${query ? `?${query}` : ''}`,
       {},
       `mkt-ops-gtm-dashboard-${query}`,
-      this.cacheTTL,
+      0, // no cache — live operational worklist
     );
     if (!result.success) {
       throw new Error(typeof result.error === 'string' ? result.error : 'Failed to load GTM dashboard');
@@ -6674,6 +6674,7 @@ class MarketingOpsService extends AdminApiSingleton {
       throw new Error(typeof result.error === 'string' ? result.error : 'Failed to log inbound touch');
     }
     await this.invalidateCachePattern('mkt-ops-prospect-timeline');
+    await this.invalidateCachePattern('mkt-ops-gtm-dashboard');
     return result.data?.data ?? result.data;
   }
 

@@ -30,6 +30,7 @@ import {
   IconPackages,
   IconSearch,
   IconAntenna,
+  IconInbox,
 } from '@tabler/icons-react';
 
 /**
@@ -39,6 +40,7 @@ import {
  */
 export const NAV_ITEMS = [
   { href: '/settings/admin/marketing-ops', label: 'Dashboard', icon: IconLayoutDashboard, emoji: '📊' },
+  { href: '/settings/admin/marketing-ops/gtm', label: 'GTM Prospects', icon: IconInbox, emoji: '🎯' },
   { href: '/settings/admin/marketing-ops/coverage', label: 'Coverage', icon: IconMap2, emoji: '🗺️' },
   { href: '/settings/admin/marketing-ops/queue', label: 'Queue', icon: IconListCheck, emoji: '📥' },
   { href: '/settings/admin/marketing-ops/search-demand', label: 'Search Demand', icon: IconSearch, emoji: '🔎' },

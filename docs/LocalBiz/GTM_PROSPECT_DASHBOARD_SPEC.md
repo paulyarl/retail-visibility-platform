@@ -5,7 +5,7 @@
 **Owner:** Eng Lead + Marketing Ops
 **Module:** Marketing Ops (read-only aggregator over `MarketingProspectQueueService`, `ProspectCommunicationService`, `SeedFunnelAnalyticsService`, `DirectoryPresenceTrafficService`, `DirectoryPresenceAnalyticsService` + manual inbound-touch capture)
 **Decisions log:** §10 (resolved 2026-12-17)
-**Implementation status (2026-12-17):** Phase 1 API core landed — migrations 423/424, Prisma model `mkt_inbound_touches`, `GtmDashboardService`, `POST /prospects/:id/inbound-touches`, timeline extensions (`include`, inbound events, `direction`), `/gtm/dashboard` + `/gtm/dashboard/export` routes, web `MarketingOpsService` types/methods. Phase 2 web UI pending.
+**Implementation status (2026-12-17):** Phase 1 API core + Phase 2 web UI landed — migrations 423/424 (applied to stg + prd), Prisma model `mkt_inbound_touches`, `GtmDashboardService`, `POST /prospects/:id/inbound-touches`, timeline extensions (`include`, inbound events, `direction`), `/gtm/dashboard` + `/gtm/dashboard/export` routes, web `MarketingOpsService` types/methods, page at `/settings/admin/marketing-ops/gtm` + nav entry, shared `ProspectTimelineEvents` (reused by the communications page), inbound toggle in `ProspectTouchLogModal` (queue list/board + GTM row/drawer), `partner_referral` badge/filter. Phases 3–5 pending.
 
 ---
 
@@ -406,8 +406,9 @@ GET /api/admin/marketing-ops/gtm/dashboard/export
 
 ### 4.6 Inbound Logging UI (MVP)
 
-- Extend the shared `LogContactModal` with an **inbound / outbound toggle**. Inbound mode posts to §3.6 (`POST /prospects/:id/inbound-touches`); outbound mode keeps the existing campaign-log / seed-touch behavior unchanged.
-- Entry points: the GTM dashboard row actions (**Log inbound**) and the existing queue row (both already carry the queue-entry id).
+- Extend the shared **`ProspectTouchLogModal`** (not `LogContactModal`, which is campaign-scoped) with an **outbound / inbound toggle**. Inbound mode posts to §3.6 (`POST /prospects/:id/inbound-touches`); outbound mode keeps the existing prospect-touch behavior unchanged. The toggle is hidden in seed-scoped mode (`seedId` prop).
+- Entry points: the GTM dashboard row actions (**Log inbound**) and the queue row (**Inbound** button on list rows; **Inbound** on board worklist cards) — all open the same modal with `initialDirection="inbound"`. Communications page gets the toggle automatically through its existing modal usage.
+- Timeline rendering: `EventRow` + channel helpers extracted to `apps/web/src/components/marketing-ops/ProspectTimelineEvents.tsx` and shared by the communications page and the GTM timeline drawer (incl. `messenger`, `claim`, `analytics` channel chips and the Inbound / System badges).
 - The dashboard **Inbound** secondary card shows `activity.inbound_touches` (window) and can be clicked to preset the table to rows with `inbound_touches_total > 0` (client-side quick filter over the loaded page only — no new server preset in MVP).
 - New `partner_referral` source renders with its own badge in the Source column and select filter (shared `source_kind` badge map).
 
@@ -592,7 +593,7 @@ Actual platform roles (`apps/api/src/utils/platform-admin.ts`, `config/role-grou
 | 10 | `pipelineForCampaign` helper | **Shared module — implemented via existing API `pipelineFor`** | API reuses `MarketingCampaignService.pipelineFor`; web mirror stays. Root `shared/*.ts` is blocked by API `rootDir: src` (TS6059) — promote to a workspace package if drift becomes a problem. |
 | 11 | Search scope | **Include JSONB search** | `business_name`/`title`/`city` + `business_snapshot` email/phone ILIKE; no new index in MVP (seq scan acceptable at current size). |
 | 12 | Inbound store shape | **New `mkt_inbound_touches`** | Queue-anchored (`prospect_id`), nullable `seed_id`/`campaign_id`; one table for pre- and post-campaign replies. |
-| 13 | Inbound logging entry points | **Shared modal + queue row** | Extend `LogContactModal` with inbound/outbound toggle; expose "Log inbound" from GTM dashboard row actions and the queue row. |
+| 13 | Inbound logging entry points | **Shared modal + queue row** | Implemented on `ProspectTouchLogModal` (prospect-scoped; `LogContactModal` is campaign-scoped) with an outbound/inbound toggle; "Log inbound" on GTM dashboard row/drawer and "Inbound" on queue list rows + board cards. |
 | 14 | Inbound metrics shape | **Split by direction** | `activity.outbound_touches` + `activity.inbound_touches`, `outbound_channels` + `inbound_channels` (`ChannelCounts`, zero-filled); "Inbound" card in secondary strip. |
 
 ### Remaining open questions (not blocking MVP)

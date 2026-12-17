@@ -106,6 +106,7 @@ export default function ProspectQueueBoard({ entries, statusFocus, onRefresh, on
   const [resolveEntry, setResolveEntry] = useState<ProspectQueueEntry | null>(null);
   // Proving-ground worklist lanes (in_thread / hold) — log-outcome modal.
   const [logModalEntry, setLogModalEntry] = useState<ProspectQueueEntry | null>(null);
+  const [logModalDirection, setLogModalDirection] = useState<'outbound' | 'inbound'>('outbound');
 
   const staffUsers = useStaffUsers();
   const currentUserId = staffUsers[0]?.id ?? null;
@@ -471,7 +472,10 @@ export default function ProspectQueueBoard({ entries, statusFocus, onRefresh, on
                       onRequestVerify={() => handleRequestVerification(entry.id)}
                       onGraduate={(target) => handleGraduate(entry.id, target)}
                       onOpenResolve={() => setResolveEntry(entry)}
-                      onLogTouch={() => setLogModalEntry(entry)}
+                      onLogTouch={(direction = 'outbound') => {
+                        setLogModalDirection(direction);
+                        setLogModalEntry(entry);
+                      }}
                     />
                   ))}
                 </div>
@@ -534,6 +538,7 @@ export default function ProspectQueueBoard({ entries, statusFocus, onRefresh, on
       {logModalEntry && (
         <ProspectTouchLogModal
           entry={logModalEntry}
+          initialDirection={logModalDirection}
           onClose={() => setLogModalEntry(null)}
           onLogged={async () => {
             setLogModalEntry(null);
@@ -577,7 +582,7 @@ interface BoardCardProps {
   onRequestVerify: () => void;
   onGraduate: (target: 'queued' | 'verify_then_outreach') => void;
   onOpenResolve: () => void;
-  onLogTouch: () => void;
+  onLogTouch: (direction?: 'outbound' | 'inbound') => void;
 }
 
 function BoardCard({
@@ -948,7 +953,7 @@ function BoardCard({
             (entry.status === 'hold' && entry.next_touch_at && new Date(entry.next_touch_at) <= new Date())
           ) && (
             <button
-              onClick={onLogTouch}
+              onClick={() => onLogTouch('outbound')}
               className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-900/30 border border-teal-200 dark:border-teal-700 rounded hover:bg-teal-100 dark:hover:bg-teal-900/50"
               title="Log an outreach outcome — the cadence advances the ladder and schedules the next touch"
             >
@@ -956,6 +961,14 @@ function BoardCard({
               Log
             </button>
           )}
+          <button
+            onClick={() => onLogTouch('inbound')}
+            className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded hover:bg-blue-100 dark:hover:bg-blue-900/50"
+            title="Log an inbound reply (email, phone, SMS, form)"
+          >
+            <Phone className="w-2.5 h-2.5" />
+            Inbound
+          </button>
           {entry.processed_campaign_id && (
             <Link
               href={`/settings/admin/marketing-ops/campaigns/${entry.processed_campaign_id}`}

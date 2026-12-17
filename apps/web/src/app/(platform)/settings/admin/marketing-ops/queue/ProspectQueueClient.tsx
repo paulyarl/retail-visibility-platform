@@ -42,6 +42,7 @@ const SOURCE_KIND_LABELS: Record<string, string> = {
   owner_submission: 'Owner Submission',
   gold_standard_candidate: 'Gold Standard Discovery',
   search_batch: 'Search Demand',
+  partner_referral: 'Partner Referral',
 };
 
 const DISMISS_REASONS: ProspectDismissReason[] = ['already_customer', 'bad_fit', 'duplicate', 'unverified_closed', 'other'];
@@ -203,6 +204,7 @@ export default function ProspectQueueClient() {
 
   // Proving ground (Migration 262) — log-outcome modal state
   const [logModalEntry, setLogModalEntry] = useState<ProspectQueueEntry | null>(null);
+  const [logModalDirection, setLogModalDirection] = useState<'outbound' | 'inbound'>('outbound');
 
   // Queue-list PG initiation (Migration 282) — multi-select + group action.
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -519,7 +521,10 @@ export default function ProspectQueueClient() {
   // notes state, shows the prospect's resolved contact channels, and writes
   // the canonical seed touch via logProspectTouch.
 
-  const openLogModal = (entry: ProspectQueueEntry) => setLogModalEntry(entry);
+  const openLogModal = (entry: ProspectQueueEntry, direction: 'outbound' | 'inbound' = 'outbound') => {
+    setLogModalDirection(direction);
+    setLogModalEntry(entry);
+  };
 
   // Account family — identity patch (also allowed on hold/in_thread).
   const handleSetFamily = async (entry: ProspectQueueEntry) => {
@@ -1312,6 +1317,13 @@ export default function ProspectQueueClient() {
                                 Log
                               </button>
                             )}
+                            <button
+                              onClick={() => openLogModal(entry, 'inbound')}
+                              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded hover:bg-blue-100 dark:hover:bg-blue-900/50"
+                              title="Log an inbound reply (email, phone, SMS, form)"
+                            >
+                              Inbound
+                            </button>
                             {entry.status === 'intake' ? (
                               <>
                                 <button
@@ -1484,6 +1496,7 @@ export default function ProspectQueueClient() {
       {logModalEntry && (
         <ProspectTouchLogModal
           entry={logModalEntry}
+          initialDirection={logModalDirection}
           onClose={() => setLogModalEntry(null)}
           onLogged={async () => {
             setLogModalEntry(null);

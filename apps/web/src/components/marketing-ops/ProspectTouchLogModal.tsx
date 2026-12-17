@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { X, PhoneCall, Loader2 } from 'lucide-react';
-import { marketingOpsService } from '@/services/MarketingOpsService';
+import { marketingOpsService, type LogInboundTouchInput } from '@/services/MarketingOpsService';
 import directoryPresenceAdminService from '@/services/DirectoryPresenceAdminService';
 import ProspectChannelTargets from './ProspectChannelTargets';
 import { resolveProspectChannels, type ProspectChannelSource } from '@/lib/prospect-channels';
@@ -51,9 +51,43 @@ interface ProspectTouchLogModalProps {
   /** Seed-scoped mode: log against the seed touch ledger instead of the
    *  queue entry. Used by the announce queue for campaign-less seeds. */
   seedId?: string;
+  /** Initial direction for the outbound/inbound toggle (default 'outbound'). */
+  initialDirection?: 'outbound' | 'inbound';
 }
 
-export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId }: ProspectTouchLogModalProps) {
+const INBOUND_CHANNEL_OPTIONS: { value: LogInboundTouchInput['channel']; label: string }[] = [
+  { value: 'phone', label: 'Phone' },
+  { value: 'email', label: 'Email' },
+  { value: 'sms', label: 'SMS' },
+  { value: 'form', label: 'Form' },
+  { value: 'website', label: 'Website' },
+  { value: 'social', label: 'Social' },
+  { value: 'whatsapp', label: 'WhatsApp' },
+  { value: 'messenger', label: 'Messenger' },
+  { value: 'other', label: 'Other' },
+];
+
+const INBOUND_OUTCOME_OPTIONS: { value: LogInboundTouchInput['outcome']; label: string }[] = [
+  { value: 'interested', label: 'Interested' },
+  { value: 'not_interested', label: 'Not interested' },
+  { value: 'question', label: 'Question' },
+  { value: 'callback_requested', label: 'Callback requested' },
+  { value: 'opt_out', label: 'Opt out' },
+  { value: 'spam', label: 'Spam' },
+  { value: 'other', label: 'Other' },
+];
+
+export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId, initialDirection }: ProspectTouchLogModalProps) {
+  const [direction, setDirection] = useState<'outbound' | 'inbound'>(
+    seedId ? 'outbound' : (initialDirection ?? 'outbound'),
+  );
+  const [inboundChannel, setInboundChannel] = useState<LogInboundTouchInput['channel']>('email');
+  const [inboundOutcome, setInboundOutcome] = useState<LogInboundTouchInput['outcome']>('interested');
+  const [inboundOccurredAt, setInboundOccurredAt] = useState('');
+  const [inboundContactName, setInboundContactName] = useState('');
+  const [inboundContactEmail, setInboundContactEmail] = useState('');
+  const [inboundContactPhone, setInboundContactPhone] = useState('');
+  const [inboundMessage, setInboundMessage] = useState('');
   const ladder = entry.channel_sequence ?? [];
   const [channel, setChannel] = useState<TouchChannel>(
     () => ladder[entry.current_channel_index ?? 0]?.channel ?? 'call',
@@ -77,6 +111,19 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
     setBusy(true);
     setError(null);
     try {
+      if (direction === 'inbound' && !seedId) {
+        await marketingOpsService.logInboundTouch(entry.id, {
+          channel: inboundChannel,
+          outcome: inboundOutcome,
+          occurred_at: inboundOccurredAt ? new Date(inboundOccurredAt).toISOString() : undefined,
+          contact_name: inboundContactName.trim() || null,
+          contact_email: inboundContactEmail.trim() || null,
+          contact_phone: inboundContactPhone.trim() || null,
+          message: inboundMessage.trim() || null,
+        });
+        await onLogged();
+        return;
+      }
       const verificationResults: Array<Record<string, any>> = [];
       if (painOutcome === 'confirmed') verificationResults.push({ type: 'pain_confirmed' });
       if (painOutcome === 'disputed') verificationResults.push({ type: 'fact_disputed' });
@@ -131,6 +178,147 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
     }
   };
 
+  if (direction === 'inbound' && !seedId) {
+    return (
+      <div
+        className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4"
+        onClick={() => !busy && onClose()}
+      >
+        <div
+          className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-6 max-w-md w-full max-h-[90vh] overflow-auto"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-start gap-3 mb-3">
+            <PhoneCall className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Log inbound touch</h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 truncate">
+                {name} · inbound reply
+              </p>
+            </div>
+            <button onClick={onClose} disabled={busy} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="mb-3 inline-flex rounded-lg border border-gray-300 dark:border-neutral-600 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setDirection('outbound')}
+              className="px-2.5 py-1 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-neutral-700"
+            >
+              Outbound touch
+            </button>
+            <button
+              type="button"
+              onClick={() => setDirection('inbound')}
+              className="px-2.5 py-1 text-xs font-medium bg-blue-600 text-white"
+            >
+              Inbound reply
+            </button>
+          </div>
+
+          {error && (
+            <div className="mb-3 rounded-md bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-3 py-2 text-xs text-red-700 dark:text-red-400">
+              {error}
+            </div>
+          )}
+
+          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Channel</label>
+          <select
+            value={inboundChannel}
+            onChange={(e) => setInboundChannel(e.target.value as LogInboundTouchInput['channel'])}
+            className="w-full mb-3 px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white"
+          >
+            {INBOUND_CHANNEL_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+
+          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Outcome</label>
+          <select
+            value={inboundOutcome}
+            onChange={(e) => setInboundOutcome(e.target.value as LogInboundTouchInput['outcome'])}
+            className="w-full mb-3 px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white"
+          >
+            {INBOUND_OUTCOME_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+
+          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+            Received at <span className="font-normal text-gray-400 dark:text-gray-500">— optional, defaults to now</span>
+          </label>
+          <input
+            type="datetime-local"
+            value={inboundOccurredAt}
+            onChange={(e) => setInboundOccurredAt(e.target.value)}
+            className="w-full mb-3 px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white"
+          />
+
+          <div className="grid grid-cols-2 gap-2 mb-3">
+            <div>
+              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Contact name</label>
+              <input
+                type="text"
+                value={inboundContactName}
+                onChange={(e) => setInboundContactName(e.target.value)}
+                placeholder="Owner name"
+                className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Contact phone</label>
+              <input
+                type="text"
+                value={inboundContactPhone}
+                onChange={(e) => setInboundContactPhone(e.target.value)}
+                placeholder="Phone"
+                className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white"
+              />
+            </div>
+          </div>
+
+          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Contact email</label>
+          <input
+            type="email"
+            value={inboundContactEmail}
+            onChange={(e) => setInboundContactEmail(e.target.value)}
+            placeholder="owner@business.com"
+            className="w-full mb-3 px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white"
+          />
+
+          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Message</label>
+          <textarea
+            value={inboundMessage}
+            onChange={(e) => setInboundMessage(e.target.value)}
+            rows={3}
+            placeholder="What did they say?"
+            className="w-full mb-4 px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white"
+          />
+
+          <div className="flex justify-end gap-2">
+            <button
+              onClick={onClose}
+              disabled={busy}
+              className="px-3 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-700 rounded-lg"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleSubmit}
+              disabled={busy}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+            >
+              {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <PhoneCall className="w-3.5 h-3.5" />}
+              Log inbound
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4"
@@ -140,7 +328,7 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
         className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-6 max-w-md w-full max-h-[90vh] overflow-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start gap-3 mb-4">
+        <div className="flex items-start gap-3 mb-3">
           <PhoneCall className="w-5 h-5 text-teal-500 flex-shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Log touch</h3>
@@ -152,6 +340,25 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
             <X className="w-4 h-4" />
           </button>
         </div>
+
+        {!seedId && (
+          <div className="mb-3 inline-flex rounded-lg border border-gray-300 dark:border-neutral-600 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setDirection('outbound')}
+              className="px-2.5 py-1 text-xs font-medium bg-teal-600 text-white"
+            >
+              Outbound touch
+            </button>
+            <button
+              type="button"
+              onClick={() => setDirection('inbound')}
+              className="px-2.5 py-1 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-neutral-700"
+            >
+              Inbound reply
+            </button>
+          </div>
+        )}
 
         {error && (
           <div className="mb-3 rounded-md bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-3 py-2 text-xs text-red-700 dark:text-red-400">
