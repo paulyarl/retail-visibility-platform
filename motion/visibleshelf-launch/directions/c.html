@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Direction C — The shelf in space</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  #frame {
+    background:
+      radial-gradient(1100px 700px at 72% 48%, #dbeafe 0%, #eff6ff 44%, #fafafa 74%),
+      var(--paper);
+  }
+  .top-rule { position: absolute; left: 0; top: 0; width: 100%; height: 8px; background: var(--ink); z-index: 100; }
+  .topbar { position: absolute; left: 96px; top: 56px; right: 96px; display: flex; align-items: center; justify-content: space-between; z-index: 100; }
+  .topbar .tag { font-size: 15px; font-weight: 700; letter-spacing: .14em; color: var(--blue); text-transform: uppercase; }
+
+  #scene { position: absolute; inset: 0; perspective: 2200px; perspective-origin: 50% 46%; }
+  #world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-style: preserve-3d; transform: translate3d(0, 0, -140px) rotateX(8deg) rotateY(-16deg) rotateZ(1deg); }
+  #world * { transform-style: preserve-3d; }
+
+  .glow { position: absolute; left: 560px; top: -220px; width: 1400px; height: 1400px; border-radius: 50%; background: radial-gradient(circle, #2563eb22 0%, #2563eb0a 38%, transparent 68%); transform: translateZ(-760px); }
+
+  .floor { position: absolute; left: -700px; top: 820px; width: 3400px; height: 1700px; background:
+      repeating-linear-gradient(90deg, #17171712 0 2px, transparent 2px 120px),
+      repeating-linear-gradient(0deg, #17171712 0 2px, transparent 2px 120px),
+      #eff6ff;
+    border-top: 2px solid #17171726; transform: translateZ(-560px) rotateX(76deg); transform-origin: 50% 0; }
+
+  .store-shot { position: absolute; left: 590px; top: 190px; width: 1020px; height: 638px; border: 2px solid var(--ink); box-shadow: 16px 16px 0 var(--ink); background: url("../assets/screen-storefront.png") center/cover no-repeat; transform: translateZ(-360px) rotateY(6deg); }
+  .store-shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #fafafa26, transparent 40%, #2563eb10); }
+
+  .search { position: absolute; left: 760px; top: 96px; width: 560px; height: 82px; background: var(--plate); border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); display: flex; align-items: center; gap: 14px; padding: 0 14px 0 22px; transform: translateZ(90px) rotateY(-4deg); }
+  .search .q { flex: 1; font-size: 24px; font-weight: 500; color: var(--ink-2); }
+  .search .go { background: var(--blue); color: #fff; border: 2px solid var(--ink); font-size: 18px; font-weight: 700; padding: 10px 22px; }
+
+  .dir-card { position: absolute; left: 310px; top: 196px; width: 320px; padding: 18px 20px; transform: translateZ(150px) rotateY(10deg) rotateZ(-3deg); }
+  .dir-card .label { font-size: 11px; font-weight: 700; letter-spacing: .16em; color: var(--blue); }
+  .dir-card h3 { margin: 8px 0 8px; font-size: 25px; letter-spacing: -0.04em; line-height: 1; }
+  .dir-card .meta { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .dir-card .visit { margin-top: 10px; color: var(--blue); font-weight: 700; font-size: 15px; }
+  .badge-green { display: inline-flex; align-items: center; gap: 6px; background: var(--success-50); color: var(--success); border: 1.5px solid #86efac; padding: 4px 8px; font-size: 12px; font-weight: 700; }
+
+  .prod { position: absolute; padding: 13px; }
+  .prod img { width: 100%; height: 100%; object-fit: cover; border: 2px solid var(--ink); display: block; }
+  .prod .name { margin-top: 10px; font-size: 19px; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; color: var(--blue); }
+  .prod .price { margin-top: 7px; font-size: 28px; font-weight: 700; letter-spacing: -0.04em; }
+  .prod .stock { margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--success); }
+
+  .space { left: 1130px; top: 520px; width: 360px; transform: translateZ(220px) rotateY(-8deg) rotateZ(1.5deg); }
+  .space img { height: 190px; }
+  .sofa { left: 1500px; top: 130px; width: 320px; transform: translateZ(110px) rotateY(-12deg) rotateZ(-2deg); }
+  .sofa img { height: 160px; }
+  .onions { left: 120px; top: 520px; width: 370px; transform: translateZ(330px) rotateY(12deg) rotateZ(2.5deg); }
+  .onions img { height: 190px; }
+
+  .logo-slab { position: absolute; left: 1560px; top: 650px; width: 250px; height: 250px; background: var(--plate); border: 2px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); display: flex; align-items: center; justify-content: center; transform: translateZ(380px) rotateY(-6deg) rotateZ(4deg); }
+  .logo-slab img { width: 204px; height: 204px; object-fit: contain; }
+
+  .type-slab { position: absolute; left: 70px; top: 840px; width: 880px; padding: 18px 24px 20px; transform: translateZ(280px) rotateY(4deg); }
+  .type-slab .k { font-size: 12px; font-weight: 700; letter-spacing: .16em; color: var(--blue); text-transform: uppercase; }
+  .type-slab h1 { margin: 7px 0 0; font-size: 58px; line-height: 1.02; letter-spacing: -0.055em; }
+  .type-slab h1 span { color: var(--blue); }
+
+  .pin { position: absolute; left: 1380px; top: 252px; width: 62px; height: 62px; border-radius: 50% 50% 50% 0; background: var(--blue); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); transform: translateZ(300px) rotateZ(-45deg); }
+  .pin::after { content: ""; position: absolute; left: 18px; top: 18px; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+</style>
+</head>
+<body>
+<div id="frame">
+  <div class="top-rule"></div>
+  <div class="topbar">
+    <div class="brand">
+      <img src="../assets/logo.png" alt="VisibleShelf logo">
+      <span class="word">VisibleShelf</span>
+    </div>
+    <div class="tag">The shelf in space</div>
+  </div>
+
+  <div id="scene">
+    <div id="world">
+      <div class="glow"></div>
+      <div class="floor"></div>
+
+      <div class="store-shot"></div>
+
+      <div class="search slab">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#525252" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <div class="q">yellow onions near me</div>
+        <div class="go">Search</div>
+      </div>
+
+      <div class="dir-card slab">
+        <div class="label">THE DIRECTORY</div>
+        <h3>Place Shelf</h3>
+        <span class="badge-green">✓ Claimed</span>
+        <div class="meta">Indianapolis, IN · 42 products</div>
+        <div class="visit">Visit Store →</div>
+      </div>
+
+      <div class="prod slab space">
+        <img src="../assets/product-space-station.png" alt="Galactic Explorer Space Station Playset">
+        <div class="name">Galactic Explorer Space Station Playset</div>
+        <div class="price">$49.99</div>
+        <div class="stock">In stock (98)</div>
+      </div>
+
+      <div class="prod slab sofa">
+        <img src="../assets/product-sofa.png" alt="Magnolia Home Cozy Corner Sectional Sofa">
+        <div class="name">Magnolia Home Cozy Corner Sectional Sofa</div>
+        <div class="price">$2999.99</div>
+        <div class="stock">In stock (52)</div>
+      </div>
+
+      <div class="prod slab onions">
+        <img src="../assets/product-onions.png" alt="Yellow Onions, 2 lb Bag">
+        <div class="name">Yellow Onions, 2 lb Bag</div>
+        <div class="stock" style="margin-top:10px;">In stock (40)</div>
+      </div>
+
+      <div class="logo-slab">
+        <img src="../assets/logo.png" alt="VisibleShelf">
+      </div>
+
+      <div class="pin"></div>
+
+      <div class="type-slab slab">
+        <div class="k">Your shelf, made visible.</div>
+        <h1>Your shelves, <span>visible</span> where neighbors search.</h1>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

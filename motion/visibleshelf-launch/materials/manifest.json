@@ -912,6 +912,269 @@
       "missing": [
         "page continues below 7200px (raise --shots)"
       ]
+    },
+    {
+      "kind": "web",
+      "from": "https://visibleshelf.com/directory",
+      "at": "2026-12-17T13:48:35.510Z",
+      "title": "VisibleShelf Directory - Find Local Stores & Products | VisibleShelf",
+      "description": "Discover local businesses and their products in the VisibleShelf directory. Browse stores by category, location, and store type.",
+      "files": [
+        {
+          "kind": "screen",
+          "file": "materials/web-visibleshelf-com-directory/screen-01.png",
+          "from": "https://visibleshelf.com/directory",
+          "note": "y=0px, 2x"
+        },
+        {
+          "kind": "screen",
+          "file": "materials/web-visibleshelf-com-directory/screen-02.png",
+          "from": "https://visibleshelf.com/directory",
+          "note": "y=900px, 2x"
+        },
+        {
+          "kind": "screen",
+          "file": "materials/web-visibleshelf-com-directory/screen-03.png",
+          "from": "https://visibleshelf.com/directory",
+          "note": "y=1800px, 2x"
+        },
+        {
+          "kind": "screen",
+          "file": "materials/web-visibleshelf-com-directory/screen-04.png",
+          "from": "https://visibleshelf.com/directory",
+          "note": "y=2700px, 2x"
+        },
+        {
+          "kind": "screen",
+          "file": "materials/web-visibleshelf-com-directory/screen-05.png",
+          "from": "https://visibleshelf.com/directory",
+          "note": "y=3600px, 2x"
+        },
+        {
+          "kind": "screen",
+          "file": "materials/web-visibleshelf-com-directory/screen-06.png",
+          "from": "https://visibleshelf.com/directory",
+          "note": "y=4500px, 2x"
+        },
+        {
+          "kind": "logo",
+          "file": "materials/web-visibleshelf-com-directory/logo-01.png",
+          "from": "https://visibleshelf.com/icons/icon-96x96.png",
+          "note": "shortcut icon"
+        },
+        {
+          "kind": "logo",
+          "file": "materials/web-visibleshelf-com-directory/logo-02.ico",
+          "from": "https://visibleshelf.com/favicon.ico?favicon.22ahqlx1vfybs.ico",
+          "note": "icon 512x512"
+        },
+        {
+          "kind": "logo",
+          "file": "materials/web-visibleshelf-com-directory/logo-03.png",
+          "from": "https://visibleshelf.com/icons/icon-32x32.png",
+          "note": "icon 32x32"
+        },
+        {
+          "kind": "logo",
+          "file": "materials/web-visibleshelf-com-directory/logo-04.png",
+          "from": "https://visibleshelf.com/icons/icon-16x16.png",
+          "note": "icon 16x16"
+        },
+        {
+          "kind": "logo",
+          "file": "materials/web-visibleshelf-com-directory/logo-05.png",
+          "from": "https://visibleshelf.com/icons/icon-180x180.png",
+          "note": "apple-touch-icon 180x180"
+        },
+        {
+          "kind": "logo",
+          "file": "materials/web-visibleshelf-com-directory/logo-06.png",
+          "from": "https://visibleshelf.com/icons/icon-512x512.png",
+          "note": "mask-icon"
+        },
+        {
+          "kind": "logo",
+          "file": "materials/web-visibleshelf-com-directory/logo-07.ico",
+          "from": "https://visibleshelf.com/favicon.ico",
+          "note": "og:image"
+        },
+        {
+          "kind": "logo",
+          "file": "materials/web-visibleshelf-com-directory/logo-09.png",
+          "from": "https://visibleshelf.com/_next/image?url=https%3A%2F%2Fnbwsiobosqawrugnqddo.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fbrands%2Fplatform%2Flogo-1765012405316.png&w=64&q=75",
+          "note": "img VisibleShelf"
+        },
+        {
+          "kind": "logo",
+          "file": "materials/web-visibleshelf-com-directory/logo-10.png",
+          "from": "https://nbwsiobosqawrugnqddo.supabase.co/storage/v1/object/public/brands/platform/logo-1765012405316.png",
+          "note": "img VisibleShelf"
+        }
+      ],
+      "colours": [
+        {
+          "role": "ground",
+          "hex": "#f4f7fb",
+          "w": 8514104
+        },
+        {
+          "role": "ground",
+          "hex": "#ffffff",
+          "w": 6894881.4765625
+        },
+        {
+          "role": "ground",
+          "hex": "#fafafa",
+          "w": 1075522.5
+        },
+        {
+          "role": "ground",
+          "hex": "#e8eef8",
+          "w": 182591.125
+        },
+        {
+          "role": "type",
+          "hex": "#171717",
+          "w": 1185
+        },
+        {
+          "role": "type",
+          "hex": "#404040",
+          "w": 983
+        },
+        {
+          "role": "type",
+          "hex": "#1d4ed8",
+          "w": 776
+        },
+        {
+          "role": "accent",
+          "hex": "lab(90.952 0 -0.0000119209)",
+          "w": 3800
+        },
+        {
+          "role": "accent",
+          "hex": "#2563eb",
+          "w": 1200
+        },
+        {
+          "role": "accent",
+          "hex": "#1a73e8",
+          "w": 1120
+        },
+        {
+          "role": "accent",
+          "hex": "#ffffff",
+          "w": 860
+        },
+        {
+          "role": "css --mantine-color-white",
+          "hex": "#fff"
+        },
+        {
+          "role": "css --mantine-color-black",
+          "hex": "#000"
+        },
+        {
+          "role": "css --mantine-color-dark-0",
+          "hex": "#c9c9c9"
+        },
+        {
+          "role": "css --mantine-color-dark-1",
+          "hex": "#b8b8b8"
+        },
+        {
+          "role": "css --mantine-color-dark-2",
+          "hex": "#828282"
+        },
+        {
+          "role": "css --mantine-color-dark-3",
+          "hex": "#696969"
+        },
+        {
+          "role": "css --mantine-color-dark-4",
+          "hex": "#424242"
+        },
+        {
+          "role": "css --mantine-color-dark-5",
+          "hex": "#3b3b3b"
+        },
+        {
+          "role": "css --mantine-color-dark-6",
+          "hex": "#2e2e2e"
+        },
+        {
+          "role": "css --mantine-color-dark-7",
+          "hex": "#242424"
+        },
+        {
+          "role": "css --mantine-color-dark-8",
+          "hex": "#1f1f1f"
+        },
+        {
+          "role": "css --mantine-color-dark-9",
+          "hex": "#141414"
+        },
+        {
+          "role": "css --mantine-color-gray-0",
+          "hex": "#f8f9fa"
+        },
+        {
+          "role": "css --mantine-color-gray-1",
+          "hex": "#f1f3f5"
+        },
+        {
+          "role": "css --mantine-color-gray-2",
+          "hex": "#e9ecef"
+        },
+        {
+          "role": "css --mantine-color-gray-3",
+          "hex": "#dee2e6"
+        },
+        {
+          "role": "css --mantine-color-gray-4",
+          "hex": "#ced4da"
+        },
+        {
+          "role": "css --mantine-color-gray-5",
+          "hex": "#adb5bd"
+        },
+        {
+          "role": "css --mantine-color-gray-6",
+          "hex": "#868e96"
+        },
+        {
+          "role": "css --mantine-color-gray-7",
+          "hex": "#495057"
+        },
+        {
+          "role": "css --mantine-color-gray-8",
+          "hex": "#343a40"
+        },
+        {
+          "role": "css --mantine-color-gray-9",
+          "hex": "#212529"
+        },
+        {
+          "role": "css --mantine-color-red-0",
+          "hex": "#ffe8e7"
+        },
+        {
+          "role": "css --mantine-color-red-1",
+          "hex": "#ffd1d0"
+        }
+      ],
+      "fonts": [
+        {
+          "family": "Onest",
+          "chars": 4592
+        },
+        {
+          "family": "Syne",
+          "chars": 207
+        }
+      ],
+      "missing": []
     }
   ]
 }

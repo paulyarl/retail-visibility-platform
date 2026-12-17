@@ -25,6 +25,7 @@ import marketingOpsService, {
   type ProspectTimeline,
 } from '@/services/MarketingOpsService';
 import ProspectTouchLogModal, { type ProspectTouchEntry } from '@/components/marketing-ops/ProspectTouchLogModal';
+import SeedAnnounceEmailAction from '@/components/marketing-ops/SeedAnnounceEmailAction';
 import { EventRow, formatDate, CHANNEL_LABELS } from '@/components/marketing-ops/ProspectTimelineEvents';
 
 // ─── Vocabularies ─────────────────────────────────────────────────────────
@@ -173,6 +174,9 @@ export default function GtmProspectsClient() {
   const [sort, setSort] = useState('next_touch_at');
   const [order, setOrder] = useState<'asc' | 'desc'>('asc');
   const [inboundOnly, setInboundOnly] = useState(false);
+  // Client-side quick filters over the loaded page rows (options derived from loaded data).
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [cityFilter, setCityFilter] = useState('');
 
   // Table interaction state
   const [visibleCols, setVisibleCols] = useState<Record<string, boolean>>(DEFAULT_VISIBLE_COLS);
@@ -349,6 +353,8 @@ export default function GtmProspectsClient() {
     setSearchInput('');
     setSearch('');
     setInboundOnly(false);
+    setCategoryFilter('');
+    setCityFilter('');
   };
 
   const currentFilters = (): SavedFilters => ({
@@ -386,10 +392,34 @@ export default function GtmProspectsClient() {
   };
 
   const summary: GtmSummary | null = data?.summary ?? null;
+
+  // Category / City-State options derived from the loaded rows.
+  const categoryOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const r of data?.prospects ?? []) if (r.category) set.add(r.category);
+    return [...set].sort((a, b) => a.localeCompare(b));
+  }, [data]);
+
+  const cityOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const r of data?.prospects ?? []) {
+      if (!r.city && !r.state) continue;
+      const key = `${r.city ?? ''}|${r.state ?? ''}`;
+      map.set(key, [r.city, r.state].filter(Boolean).join(', '));
+    }
+    return [...map.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  }, [data]);
+
   const rows = useMemo(() => {
-    const all = data?.prospects ?? [];
-    return inboundOnly ? all.filter((r) => r.inbound_touches_total > 0) : all;
-  }, [data, inboundOnly]);
+    let all = data?.prospects ?? [];
+    if (inboundOnly) all = all.filter((r) => r.inbound_touches_total > 0);
+    if (categoryFilter) all = all.filter((r) => (r.category ?? '') === categoryFilter);
+    if (cityFilter) {
+      const [city, state] = cityFilter.split('|');
+      all = all.filter((r) => (r.city ?? '') === city && (r.state ?? '') === state);
+    }
+    return all;
+  }, [data, inboundOnly, categoryFilter, cityFilter]);
 
   const visibleSortColumns = useMemo(
     () => COLUMN_DEFS.filter((c) => !c.optional || visibleCols[c.key]),
@@ -696,6 +726,14 @@ export default function GtmProspectsClient() {
             <option value="">All</option>
             {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </FilterSelect>
+          <FilterSelect label="Category" value={categoryFilter} onChange={setCategoryFilter}>
+            <option value="">All</option>
+            {categoryOptions.map((c) => <option key={c} value={c}>{c}</option>)}
+          </FilterSelect>
+          <FilterSelect label="City/State" value={cityFilter} onChange={setCityFilter}>
+            <option value="">All</option>
+            {cityOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </FilterSelect>
           <FilterSelect label="Claim" value={claimStatus} onChange={setClaimStatus}>
             <option value="">All</option>
             {CLAIM_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -732,7 +770,7 @@ export default function GtmProspectsClient() {
               Apply
             </button>
           </form>
-          {(sourceKind || status || claimStatus || assignedTo || preset || search || inboundOnly || rangeDays !== 30) && (
+          {(sourceKind || status || claimStatus || assignedTo || preset || search || inboundOnly || categoryFilter || cityFilter || rangeDays !== 30) && (
             <button
               type="button"
               onClick={clearFilters}
@@ -912,6 +950,20 @@ export default function GtmProspectsClient() {
                           <Inbox className="h-3 w-3" />
                           Log inbound
                         </button>
+                        {r.seed_id && (r.seed_status === 'published' || r.seed_status === 'invited') && (
+                          <span onClick={(e) => e.stopPropagation()} className="inline-flex">
+                            <SeedAnnounceEmailAction
+                              seedId={r.seed_id}
+                              businessName={r.business_name}
+                              label="Email"
+                              className="inline-flex items-center gap-1 px-1.5 py-1 text-[10px] font-medium text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-neutral-600 rounded hover:bg-gray-50 dark:hover:bg-neutral-700"
+                              onSent={async () => {
+                                await fetchDashboard();
+                                if (drawerRow?.prospect_id === r.prospect_id) await refreshTimeline(r.prospect_id);
+                              }}
+                            />
+                          </span>
+                        )}
                         <Link
                           href={`/settings/admin/marketing-ops/communications?prospect=${encodeURIComponent(r.prospect_id)}`}
                           onClick={(e) => e.stopPropagation()}
@@ -1034,6 +1086,20 @@ export default function GtmProspectsClient() {
                 >
                   <Inbox className="h-3 w-3" /> Log inbound
                 </button>
+                {r.seed_id && (r.seed_status === 'published' || r.seed_status === 'invited') && (
+                  <span onClick={(e) => e.stopPropagation()} className="inline-flex">
+                    <SeedAnnounceEmailAction
+                      seedId={r.seed_id}
+                      businessName={r.business_name}
+                      label="Email"
+                      className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-neutral-600 rounded"
+                      onSent={async () => {
+                        await fetchDashboard();
+                        if (drawerRow?.prospect_id === r.prospect_id) await refreshTimeline(r.prospect_id);
+                      }}
+                    />
+                  </span>
+                )}
               </div>
             </div>
           );

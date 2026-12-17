@@ -1,0 +1,38 @@
+@font-face { font-family: "Onest"; src: url("../assets/fonts/Onest-400.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Onest"; src: url("../assets/fonts/Onest-500.woff2") format("woff2"); font-weight: 500; font-style: normal; }
+@font-face { font-family: "Onest"; src: url("../assets/fonts/Onest-700.woff2") format("woff2"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "Syne"; src: url("../assets/fonts/Syne-700.woff2") format("woff2"); font-weight: 700; font-style: normal; }
+
+:root {
+  --paper: #fafafa;
+  --plate: #ffffff;
+  --ink: #171717;
+  --ink-2: #404040;
+  --muted: #525252;
+  --rule: #d4d4d4;
+  --blue: #2563eb;
+  --blue-dark: #1d4ed8;
+  --blue-50: #eff6ff;
+  --blue-100: #dbeafe;
+  --success: #15803d;
+  --success-50: #dcfce7;
+  --shadow: #e5e5e5;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
+#frame { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Onest", system-ui, sans-serif; }
+
+.brand { display: flex; align-items: center; gap: 18px; }
+.brand img { width: 68px; height: 68px; object-fit: contain; }
+.brand .word { font-family: "Syne", "Onest", sans-serif; font-weight: 700; font-size: 34px; letter-spacing: -0.035em; }
+
+.slab { border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); background: var(--plate); }
+.slab-sm { border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--plate); }
+.chip { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--ink); background: var(--plate); padding: 6px 12px; font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.dot-green { background: #16a34a; }
+.dot-red { background: #dc2626; }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 66px; padding: 0 30px; border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-white { background: var(--plate); color: var(--ink); }

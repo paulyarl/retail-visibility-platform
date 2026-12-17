@@ -975,6 +975,19 @@ export default function AdminDashboardPage() {
           badge: 'NEW',
         },
         {
+          title: 'GTM Prospect Dashboard',
+          description: 'Prospect-level GTM worklist — outreach, inbound replies, claim funnel, engagement, and daily trends',
+          href: '/settings/admin/marketing-ops/gtm',
+          icon: (
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3v18h18M7 15l3-3 3 2 4-5" />
+            </svg>
+          ),
+          color: 'bg-blue-600',
+          stats: 'GTM funnel & worklist',
+          badge: 'NEW',
+        },
+        {
           title: 'Proving Grounds',
           description: 'City/category proving-ground campaigns — preflight checklist, cadence worklists, funnel gates, and gap log',
           href: '/settings/admin/marketing-ops/proving-grounds',

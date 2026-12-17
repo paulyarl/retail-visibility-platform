@@ -27,3 +27,10 @@ What the film is made of, and where each piece came from. Real material first: t
 - Colours it uses: #ffffff (ground) · #fafafa (ground) · #171717 (ground) · #f5f5f5 (ground) · #171717 (type) · #525252 (type) · #262626 (type) · #ffffff (accent) · #2563eb (accent) · #171717 (accent)
 - Typefaces: Onest · Syne · ui-serif
 - Not captured: page continues below 7200px (raise --shots)
+
+## Web · https://visibleshelf.com/directory  (2026-12-17)
+
+- Logo / icon (9): `materials/web-visibleshelf-com-directory/logo-01.png` shortcut icon, `materials/web-visibleshelf-com-directory/logo-02.ico` icon 512x512, `materials/web-visibleshelf-com-directory/logo-03.png` icon 32x32, `materials/web-visibleshelf-com-directory/logo-04.png` icon 16x16, `materials/web-visibleshelf-com-directory/logo-05.png` apple-touch-icon 180x180, `materials/web-visibleshelf-com-directory/logo-06.png` mask-icon, `materials/web-visibleshelf-com-directory/logo-07.ico` og:image, `materials/web-visibleshelf-com-directory/logo-09.png` img VisibleShelf, `materials/web-visibleshelf-com-directory/logo-10.png` img VisibleShelf
+- Screenshots of the page (6): `materials/web-visibleshelf-com-directory/screen-01.png` y=0px, 2x, `materials/web-visibleshelf-com-directory/screen-02.png` y=900px, 2x, `materials/web-visibleshelf-com-directory/screen-03.png` y=1800px, 2x, `materials/web-visibleshelf-com-directory/screen-04.png` y=2700px, 2x, `materials/web-visibleshelf-com-directory/screen-05.png` y=3600px, 2x, `materials/web-visibleshelf-com-directory/screen-06.png` y=4500px, 2x
+- Colours it uses: #f4f7fb (ground) · #ffffff (ground) · #fafafa (ground) · #e8eef8 (ground) · #171717 (type) · #404040 (type) · #1d4ed8 (type) · lab(90.952 0 -0.0000119209) (accent) · #2563eb (accent) · #1a73e8 (accent)
+- Typefaces: Onest · Syne
