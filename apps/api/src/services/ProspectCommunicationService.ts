@@ -28,17 +28,23 @@
 import { BaseService } from './BaseService';
 import { logger } from '../logger';
 import type { RequestCtx } from '../context';
-import { NotFoundError } from '../middleware/errorHandler';
+import { NotFoundError, ValidationError } from '../middleware/errorHandler';
 import DirectoryPresenceSeedService from './DirectoryPresenceSeedService';
 import { resolveProvingGroundBadges, type ProvingGroundBadge } from './provingGroundBadge';
 
 // ─── Types ──────────────────────────────────────────────────────────────
 
+export type ProspectCommunicationDirection = 'inbound' | 'outbound' | 'system';
+
 export interface ProspectCommunicationEvent {
   id: string;
   /** Which record the event came from. */
-  source: 'campaign_outreach' | 'seed_touch';
+  source: 'campaign_outreach' | 'seed_touch' | 'inbound_touch' | 'claim_request' | 'analytics' | 'system';
+  /** Inbound replies are 'inbound'; outbound touches 'outbound'; claims/analytics 'system'. */
+  direction: ProspectCommunicationDirection;
   occurred_at: string;
+  /** Timestamptz the row was logged (campaign logs: created_at); null for other sources. */
+  logged_at: string | null;
   /** Normalized channel vocabulary (see CHANNEL_ALIASES). */
   channel: string;
   /** The channel exactly as stored on the source row. */
@@ -74,7 +80,7 @@ export interface ProspectCommunicationSummary {
   last_outcome: string | null;
   last_channel: string | null;
   by_channel: Record<string, number>;
-  by_source: { campaign_outreach: number; seed_touch: number };
+  by_source: { campaign_outreach: number; seed_touch: number; inbound_touch: number };
   next_follow_up_at: string | null;
 }
 
@@ -206,6 +212,16 @@ const OUTCOME_LABELS: Record<string, string> = {
   claim_qr_generated: 'Claim QR generated',
   announce_scheduled: 'Announce scheduled',
   announce_delivered: 'Announce delivered',
+  // inbound-touch outcomes (mkt_inbound_touches)
+  question: 'Question',
+  callback_requested: 'Callback requested',
+  opt_out: 'Opted out',
+  spam: 'Spam',
+  // claim lifecycle events (include=claims)
+  claim_submitted: 'Claim submitted',
+  claim_approved: 'Claim approved',
+  claim_rejected: 'Claim rejected',
+  claim_withdrawn: 'Claim withdrawn',
   other: 'Other',
 };
 
@@ -224,7 +240,34 @@ const SYSTEM_OUTCOMES = new Set([
   'report_declined',
   'claim_qr_generated',
   'announce_scheduled',
+  // claim lifecycle events (include=claims)
+  'claim_submitted',
+  'claim_approved',
+  'claim_rejected',
+  'claim_withdrawn',
 ]);
+
+// Inbound-touch capture (mkt_inbound_touches, migration 423). Channel and
+// outcome vocabularies mirror the DB CHECKs.
+export const INBOUND_CHANNELS = [
+  'phone', 'email', 'sms', 'form', 'website', 'social', 'whatsapp', 'messenger', 'other',
+] as const;
+export type InboundChannel = (typeof INBOUND_CHANNELS)[number];
+
+export const INBOUND_OUTCOMES = [
+  'interested', 'not_interested', 'question', 'callback_requested', 'opt_out', 'spam', 'other',
+] as const;
+export type InboundOutcome = (typeof INBOUND_OUTCOMES)[number];
+
+export interface LogInboundTouchInput {
+  channel: InboundChannel;
+  outcome: InboundOutcome;
+  occurred_at?: string;
+  contact_name?: string | null;
+  contact_email?: string | null;
+  contact_phone?: string | null;
+  message?: string | null;
+}
 
 // ─── Service ────────────────────────────────────────────────────────────
 
@@ -393,12 +436,18 @@ class ProspectCommunicationServiceClass extends BaseService {
    * Folds in the processed campaign plus any sibling campaigns sharing its
    * business_prospect_id, and the prospect's seed touches.
    */
-  async getTimeline(queueEntryId: string, ctx?: RequestCtx): Promise<ProspectTimeline> {
+  async getTimeline(
+    queueEntryId: string,
+    ctx?: RequestCtx,
+    options: { include?: string[] } = {},
+  ): Promise<ProspectTimeline> {
     try {
       const entry = await this.prisma.mkt_prospect_queue.findUnique({
         where: { id: queueEntryId },
       });
       if (!entry) throw new NotFoundError(`Prospect ${queueEntryId} not found`);
+
+      const include = new Set(options.include ?? []);
 
       // Resolve the campaign set: the processed campaign, any business-scope
       // campaign linked to the prospect's seed (seed-spawned campaigns don't
@@ -442,7 +491,7 @@ class ProspectCommunicationServiceClass extends BaseService {
         : [];
       const campaignById = new Map(campaigns.map((c) => [c.id, c]));
 
-      const [logs, touches] = await Promise.all([
+      const [logs, touches, inboundRows] = await Promise.all([
         idList.length
           ? this.prisma.mkt_outreach_log.findMany({
               where: { campaign_id: { in: idList } },
@@ -452,12 +501,32 @@ class ProspectCommunicationServiceClass extends BaseService {
         entry.seed_id
           ? DirectoryPresenceSeedService.listOutreachTouches(entry.seed_id)
           : Promise.resolve([] as any[]),
+        this.prisma.mkt_inbound_touches.findMany({
+          where: { prospect_id: queueEntryId },
+          orderBy: { occurred_at: 'desc' },
+        }),
+      ]);
+
+      const [claimEvents, engagementEvents] = await Promise.all([
+        include.has('claims') && entry.seed_id
+          ? this.claimEvents(entry.seed_id)
+          : Promise.resolve([] as ProspectCommunicationEvent[]),
+        include.has('engagement') && entry.seed_id
+          ? this.engagementEvents(entry.seed_id)
+          : Promise.resolve([] as ProspectCommunicationEvent[]),
       ]);
 
       const events: ProspectCommunicationEvent[] = [
         ...logs.map((l: any) => this.campaignEvent(l, campaignById)),
         ...touches.map((t: any) => this.seedEvent(t)),
-      ].sort((a, b) => new Date(b.occurred_at).getTime() - new Date(a.occurred_at).getTime());
+        ...(inboundRows as any[]).map((r: any) => this.inboundEvent(r)),
+        ...claimEvents,
+        ...engagementEvents,
+      ].sort((a, b) => {
+        const delta = new Date(b.occurred_at).getTime() - new Date(a.occurred_at).getTime();
+        if (delta !== 0) return delta;
+        return new Date(b.logged_at ?? b.occurred_at).getTime() - new Date(a.logged_at ?? a.occurred_at).getTime();
+      });
 
       const summary = this.buildSummary(events, logs as any[]);
 
@@ -600,7 +669,9 @@ class ProspectCommunicationServiceClass extends BaseService {
     return {
       id: log.id,
       source: 'campaign_outreach',
+      direction: 'outbound',
       occurred_at: new Date(log.contact_date).toISOString(),
+      logged_at: log.created_at ? new Date(log.created_at).toISOString() : null,
       channel,
       raw_channel: log.contact_channel,
       outcome: log.outcome ?? null,
@@ -634,7 +705,9 @@ class ProspectCommunicationServiceClass extends BaseService {
     return {
       id: touch.id,
       source: 'seed_touch',
+      direction: 'outbound',
       occurred_at: new Date(touch.occurred_at).toISOString(),
+      logged_at: null,
       channel,
       raw_channel: touch.channel,
       outcome: touch.outcome ?? null,
@@ -659,13 +732,200 @@ class ProspectCommunicationServiceClass extends BaseService {
     };
   }
 
+  private inboundEvent(row: any): ProspectCommunicationEvent {
+    const channel = normalizeChannel(row.channel);
+    return {
+      id: String(row.id),
+      source: 'inbound_touch',
+      direction: 'inbound',
+      occurred_at: new Date(row.occurred_at).toISOString(),
+      logged_at: row.created_at ? new Date(row.created_at).toISOString() : null,
+      channel,
+      raw_channel: row.channel,
+      outcome: row.outcome ?? null,
+      outcome_label: outcomeLabel(row.outcome ?? null),
+      subject: null,
+      message: row.message ?? null,
+      notes: row.message ?? null,
+      contacted_by: row.logged_by ?? null,
+      campaign_id: row.campaign_id ?? null,
+      campaign_title: null,
+      stage_at_time: null,
+      follow_up_date: null,
+      follow_up_completed_at: null,
+      delivery_status: null,
+      call_details: null,
+      recording_url: null,
+      recording_duration_seconds: null,
+      anchor_snapshot: null,
+      verification_results: null,
+      system_generated: false,
+    };
+  }
+
+  private async claimEvents(seedId: string): Promise<ProspectCommunicationEvent[]> {
+    const requests = await this.prisma.directory_claim_requests.findMany({
+      where: { seed_id: seedId },
+      orderBy: { submitted_at: 'asc' },
+    });
+    const events: ProspectCommunicationEvent[] = [];
+    for (const r of requests as any[]) {
+      const base = {
+        source: 'claim_request' as const,
+        direction: 'system' as const,
+        channel: 'claim',
+        raw_channel: 'claim',
+        subject: null,
+        message: null,
+        notes: r.rejection_reason ?? null,
+        contacted_by: r.reviewed_by ?? null,
+        campaign_id: null,
+        campaign_title: null,
+        stage_at_time: null,
+        follow_up_date: null,
+        follow_up_completed_at: null,
+        delivery_status: null,
+        call_details: null,
+        recording_url: null,
+        recording_duration_seconds: null,
+        anchor_snapshot: null,
+        verification_results: null,
+        system_generated: true,
+      };
+      events.push({
+        ...base,
+        id: `${r.id}:submitted`,
+        occurred_at: new Date(r.submitted_at).toISOString(),
+        logged_at: null,
+        outcome: 'claim_submitted',
+        outcome_label: outcomeLabel('claim_submitted'),
+      });
+      if (r.status && r.status !== 'pending') {
+        const outcome = `claim_${r.status}`;
+        events.push({
+          ...base,
+          id: `${r.id}:${r.status}`,
+          occurred_at: new Date(r.reviewed_at ?? r.submitted_at).toISOString(),
+          logged_at: null,
+          outcome,
+          outcome_label: outcomeLabel(outcome),
+        });
+      }
+    }
+    return events;
+  }
+
+  private async engagementEvents(seedId: string): Promise<ProspectCommunicationEvent[]> {
+    const seed = await this.prisma.directory_presence_seeds.findUnique({
+      where: { id: seedId },
+      select: { tenant_id: true },
+    });
+    const tenantId = seed?.tenant_id;
+    if (!tenantId) return [];
+    const [presence, qr] = await Promise.all([
+      this.prisma.directory_presence_events.findMany({
+        where: { tenant_id: tenantId },
+        orderBy: { created_at: 'desc' },
+        take: 200,
+      }),
+      this.prisma.qr_scan_events.findMany({
+        where: { tenant_id: tenantId, surface: { startsWith: 'claim_invite' }, consumer: 'merchant' },
+        orderBy: { created_at: 'desc' },
+        take: 100,
+      }),
+    ]);
+    const events: ProspectCommunicationEvent[] = [];
+    const push = (id: string, outcome: string, at: any) => {
+      events.push({
+        id,
+        source: 'analytics',
+        direction: 'system',
+        occurred_at: new Date(at).toISOString(),
+        logged_at: null,
+        channel: 'analytics',
+        raw_channel: 'analytics',
+        outcome,
+        outcome_label: outcomeLabel(outcome),
+        subject: null,
+        message: null,
+        notes: null,
+        contacted_by: null,
+        campaign_id: null,
+        campaign_title: null,
+        stage_at_time: null,
+        follow_up_date: null,
+        follow_up_completed_at: null,
+        delivery_status: null,
+        call_details: null,
+        recording_url: null,
+        recording_duration_seconds: null,
+        anchor_snapshot: null,
+        verification_results: null,
+        system_generated: true,
+      });
+    };
+    for (const p of presence as any[]) push(`dpe:${p.id}`, p.event_type, p.created_at);
+    for (const q of qr as any[]) push(`qrs:${q.id}`, 'qr_scan', q.created_at);
+    return events;
+  }
+
+  /**
+   * Log a manual inbound touch (mkt_inbound_touches, migration 423).
+   * Queue-anchored; seed_id / campaign_id are derived from the prospect row.
+   */
+  async logInboundTouch(
+    prospectId: string,
+    input: LogInboundTouchInput,
+    ctx?: RequestCtx,
+  ): Promise<any> {
+    try {
+      if (!(INBOUND_CHANNELS as readonly string[]).includes(input.channel)) {
+        throw new ValidationError(`Invalid inbound channel: ${input.channel}`);
+      }
+      if (!(INBOUND_OUTCOMES as readonly string[]).includes(input.outcome)) {
+        throw new ValidationError(`Invalid inbound outcome: ${input.outcome}`);
+      }
+      const entry = await this.prisma.mkt_prospect_queue.findUnique({
+        where: { id: prospectId },
+        select: { id: true, seed_id: true, processed_campaign_id: true },
+      });
+      if (!entry) throw new NotFoundError(`Prospect ${prospectId} not found`);
+
+      const occurredAt = input.occurred_at ? new Date(input.occurred_at) : new Date();
+      if (Number.isNaN(occurredAt.getTime())) {
+        throw new ValidationError('Invalid occurred_at');
+      }
+
+      return await this.prisma.mkt_inbound_touches.create({
+        data: {
+          prospect_id: entry.id,
+          seed_id: entry.seed_id ?? null,
+          campaign_id: entry.processed_campaign_id ?? null,
+          channel: input.channel,
+          outcome: input.outcome,
+          contact_name: input.contact_name ?? null,
+          contact_email: input.contact_email ?? null,
+          contact_phone: input.contact_phone ?? null,
+          message: input.message ?? null,
+          occurred_at: occurredAt,
+          logged_by: ctx?.userId ?? 'unknown',
+        },
+      });
+    } catch (error) {
+      throw this.handleError(error, ctx);
+    }
+  }
+
   private buildSummary(
     events: ProspectCommunicationEvent[],
     logs: any[],
   ): ProspectCommunicationSummary {
     // Pending delivery drafts haven't been sent — they stay in the event
     // list (the UI shows their 'pending' status) but don't count as contact.
-    const contacts = events.filter((e) => e.delivery_status !== 'pending');
+    // System events (claims, analytics) are not contacts either.
+    const contacts = events.filter(
+      (e) => e.delivery_status !== 'pending' && e.direction !== 'system',
+    );
 
     const byChannel: Record<string, number> = {};
     for (const e of contacts) byChannel[e.channel] = (byChannel[e.channel] ?? 0) + 1;
@@ -693,6 +953,7 @@ class ProspectCommunicationServiceClass extends BaseService {
       by_source: {
         campaign_outreach: contacts.filter((e) => e.source === 'campaign_outreach').length,
         seed_touch: contacts.filter((e) => e.source === 'seed_touch').length,
+        inbound_touch: contacts.filter((e) => e.source === 'inbound_touch').length,
       },
       next_follow_up_at: nextFollowUp ? nextFollowUp.toISOString() : null,
     };

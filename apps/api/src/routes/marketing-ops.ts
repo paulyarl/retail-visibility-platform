@@ -205,7 +205,11 @@ import type {
   ProspectReportTier,
 } from '../validators/prospect-report-dto.schema';
 import MarketingProspectQueueService from '../services/MarketingProspectQueueService';
-import ProspectCommunicationService from '../services/ProspectCommunicationService';
+import ProspectCommunicationService, {
+  INBOUND_CHANNELS,
+  INBOUND_OUTCOMES,
+} from '../services/ProspectCommunicationService';
+import GtmDashboardService from '../services/marketing/GtmDashboardService';
 import ProvingGroundCadenceService from '../services/ProvingGroundCadenceService';
 import OutreachIntelligenceService, {
   UpsertInput,
@@ -6410,7 +6414,7 @@ const prospectQueueAddSchema = z.object({
   category: z.string().max(255).optional(),
   city: z.string().max(255).optional(),
   state: z.string().max(255).optional(),
-  source_kind: z.enum(['category_analysis', 'city_category_audit', 'scan_unmatched', 'manual', 'intelligence_seek', 'category_identification', 'public_suggestion', 'owner_submission', 'gold_standard_candidate', 'search_batch']),
+  source_kind: z.enum(['category_analysis', 'city_category_audit', 'scan_unmatched', 'manual', 'intelligence_seek', 'category_identification', 'public_suggestion', 'owner_submission', 'gold_standard_candidate', 'search_batch', 'partner_referral']),
   // source_campaign_id is required for audit-derived entries; optional for
   // manual + public_suggestion + owner_submission + gold_standard_candidate
   // entries (no parent campaign — the originating surface is a
@@ -6446,7 +6450,7 @@ const prospectQueueAddSchema = z.object({
 }).superRefine((data, ctx) => {
   // manual + public_suggestion + owner_submission + gold_standard_candidate
   // are parentless kinds — no source campaign.
-  if (!['manual', 'public_suggestion', 'owner_submission', 'gold_standard_candidate', 'search_batch'].includes(data.source_kind) && !data.source_campaign_id) {
+  if (!['manual', 'public_suggestion', 'owner_submission', 'gold_standard_candidate', 'search_batch', 'partner_referral'].includes(data.source_kind) && !data.source_campaign_id) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ['source_campaign_id'],
@@ -6946,11 +6950,137 @@ router.get('/prospects', async (req: any, res: Response) => {
 });
 
 // GET /prospects/:id/timeline — unified communication timeline for one prospect.
+// ?include=claims,engagement appends claim lifecycle / analytics events
+// (inbound touches are always included).
 router.get('/prospects/:id/timeline', async (req: any, res: Response) => {
   try {
-    const timeline = await ProspectCommunicationService.getTimeline(req.params.id, getCtx(req));
+    const includeRaw = req.query.include as string | undefined;
+    const include = includeRaw
+      ? includeRaw.split(',').map((s) => s.trim()).filter(Boolean)
+      : undefined;
+    const timeline = await ProspectCommunicationService.getTimeline(
+      req.params.id,
+      getCtx(req),
+      { include },
+    );
     res.json({ success: true, data: timeline });
   } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// ====================
+// GTM PROSPECT DASHBOARD ROUTES
+// ====================
+// Spec: docs/LocalBiz/GTM_PROSPECT_DASHBOARD_SPEC.md. Read-only aggregator
+// over the prospect queue + touches/claims/engagement, plus manual inbound
+// touch capture (mkt_inbound_touches). Admin-only via router-level middleware.
+
+const gtmDashboardQuerySchema = z.object({
+  date_from: z.string().optional(),
+  date_to: z.string().optional(),
+  source_kind: z.string().max(30).optional(),
+  status: z.string().optional(),
+  claim_status: z.enum(['pending', 'approved', 'rejected', 'withdrawn']).optional(),
+  assigned_to: z.string().max(255).optional(),
+  preset: z.enum(['needs_outreach', 'stale_7d', 'hot_claims', 'no_campaign', 'engaged_no_claim']).optional(),
+  search: z.string().max(255).optional(),
+  page: z.coerce.number().int().min(1).optional(),
+  page_size: z.coerce.number().int().min(1).max(200).optional(),
+  sort: z.string().max(40).optional(),
+  order: z.enum(['asc', 'desc']).optional(),
+});
+
+function parseGtmDashboardParams(req: any) {
+  const parsed = gtmDashboardQuerySchema.parse({
+    date_from: req.query.date_from,
+    date_to: req.query.date_to,
+    source_kind: req.query.source_kind,
+    status: req.query.status,
+    claim_status: req.query.claim_status,
+    assigned_to: req.query.assigned_to,
+    preset: req.query.preset,
+    search: req.query.search,
+    page: req.query.page,
+    page_size: req.query.page_size,
+    sort: req.query.sort,
+    order: req.query.order,
+  });
+  const statusRaw = parsed.status as string | undefined;
+  const status = statusRaw
+    ? statusRaw.split(',').map((s) => s.trim()).filter(Boolean)
+    : undefined;
+  return {
+    date_from: parsed.date_from,
+    date_to: parsed.date_to,
+    source_kind: parsed.source_kind,
+    status,
+    claim_status: parsed.claim_status,
+    assigned_to: parsed.assigned_to,
+    caller_id: req.user?.id,
+    preset: parsed.preset,
+    search: parsed.search,
+    page: parsed.page,
+    page_size: parsed.page_size,
+    sort: parsed.sort,
+    order: parsed.order,
+  };
+}
+
+// GET /gtm/dashboard — GTM prospect dashboard (summary + paginated rows).
+router.get('/gtm/dashboard', async (req: any, res: Response) => {
+  try {
+    const params = parseGtmDashboardParams(req);
+    const data = await GtmDashboardService.getDashboard(params, getCtx(req));
+    res.json({ success: true, data });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// GET /gtm/dashboard/export — CSV export (same filters, capped at 10k rows).
+router.get('/gtm/dashboard/export', async (req: any, res: Response) => {
+  try {
+    const params = parseGtmDashboardParams(req);
+    const csv = await GtmDashboardService.exportCsv(params, getCtx(req));
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename=gtm-prospects.csv');
+    res.send(csv);
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+const gtmInboundTouchSchema = z.object({
+  channel: z.enum(INBOUND_CHANNELS as unknown as [string, ...string[]]),
+  outcome: z.enum(INBOUND_OUTCOMES as unknown as [string, ...string[]]),
+  occurred_at: z.string().datetime().optional(),
+  contact_name: z.string().max(200).nullable().optional(),
+  contact_email: z.string().max(255).nullable().optional(),
+  contact_phone: z.string().max(40).nullable().optional(),
+  message: z.string().max(5000).nullable().optional(),
+});
+
+// POST /prospects/:id/inbound-touches — manual inbound touch capture (MVP create-only).
+router.post('/prospects/:id/inbound-touches', async (req: any, res: Response) => {
+  try {
+    const parsed = gtmInboundTouchSchema.parse(req.body ?? {});
+    const touch = await ProspectCommunicationService.logInboundTouch(
+      req.params.id,
+      parsed as any,
+      getCtx(req),
+    );
+    res.status(201).json({ success: true, data: touch });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
     handleServiceError(res, error, getCtx(req));
   }
 });

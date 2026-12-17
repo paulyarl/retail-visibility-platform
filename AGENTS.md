@@ -10,6 +10,7 @@
 - `cd apps/web && npx vitest run` — web unit tests (vitest, node environment, `src/**/*.test.ts`). Run a single file by path.
 - `pnpm test` — both app vitest suites (`pnpm -r test`); `pnpm test:watch` for watch mode
 - `pnpm build` — `pnpm -r build` (api → shared → web). Both app builds must exit 0 before a deploy.
+- **`apps/api/tsconfig.json` sets `rootDir: "src"`** — `apps/api/src` cannot import a `.ts` file outside the folder (repo-root `shared/*.ts` fails `pnpm checkapi` with TS6059). JSON imports from `shared/` are fine (`shared/tier-contract.json` is imported by `DecisionMatrixService`). Cross-app TS code needs a `packages/*` workspace package; otherwise mirror the helper (e.g. `MarketingCampaignService.pipelineFor` ↔ web `pipelineForCampaign`).
 
 ### `pnpm build` — the two failure modes it used to have (fixed 2026-10-23)
 

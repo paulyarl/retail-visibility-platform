@@ -1518,7 +1518,7 @@ export interface DeriveAllUnmatchedResult {
 
 // ─── Prospect Queue types (Add to Queue sprint) ──────────────────────────
 
-export type ProspectSourceKind = 'category_analysis' | 'city_category_audit' | 'scan_unmatched' | 'manual' | 'intelligence_seek' | 'category_identification' | 'directory_lead_gen' | 'public_suggestion' | 'owner_submission' | 'gold_standard_candidate' | 'search_batch';
+export type ProspectSourceKind = 'category_analysis' | 'city_category_audit' | 'scan_unmatched' | 'manual' | 'intelligence_seek' | 'category_identification' | 'directory_lead_gen' | 'public_suggestion' | 'owner_submission' | 'gold_standard_candidate' | 'search_batch' | 'partner_referral';
 export type ProspectStatus = 'intake' | 'queued' | 'verify_then_outreach' | 'campaign_created' | 'dismissed'
   // Migration 262 — proving-ground cadence states
   | 'hold' | 'in_thread';
@@ -1850,8 +1850,10 @@ export interface ProspectSummary {
 
 export interface ProspectCommunicationEvent {
   id: string;
-  source: 'campaign_outreach' | 'seed_touch';
+  source: 'campaign_outreach' | 'seed_touch' | 'inbound_touch' | 'claim_request' | 'analytics' | 'system';
+  direction: 'inbound' | 'outbound' | 'system';
   occurred_at: string;
+  logged_at?: string | null;
   /** Normalized channel vocabulary (call→phone, visit→in_person). */
   channel: string;
   raw_channel: string;
@@ -1883,7 +1885,7 @@ export interface ProspectCommunicationSummary {
   last_outcome: string | null;
   last_channel: string | null;
   by_channel: Record<string, number>;
-  by_source: { campaign_outreach: number; seed_touch: number };
+  by_source: { campaign_outreach: number; seed_touch: number; inbound_touch?: number };
   next_follow_up_at: string | null;
 }
 
@@ -1892,6 +1894,116 @@ export interface ProspectTimeline {
   summary: ProspectCommunicationSummary;
   events: ProspectCommunicationEvent[];
   campaigns: Array<{ id: string; title: string | null; stage: string | null }>;
+}
+
+// ─── GTM Prospect Dashboard ──────────────────────────────────────────────
+
+export type GtmChannel = 'phone' | 'email' | 'sms' | 'mail' | 'form' | 'referral'
+  | 'in_person' | 'website' | 'social' | 'whatsapp' | 'messenger' | 'other';
+export type GtmChannelCounts = Record<GtmChannel, number>;
+
+export interface GtmSummary {
+  cohort: {
+    total_prospects: number;
+    by_status: Record<string, number>;
+    by_source_kind: Record<string, number>;
+    claims_pending: number;
+    claims_approved: number;
+    claims_rejected: number;
+    claims_withdrawn: number;
+  };
+  activity: {
+    outbound_touches: number;
+    inbound_touches: number;
+    outbound_channels: GtmChannelCounts;
+    inbound_channels: GtmChannelCounts;
+    recordings: number;
+    total_views: number;
+    unique_sessions: number;
+    avg_dwell_seconds: number | null;
+    ctr_percent: number | null;
+    qr_scans: number;
+  };
+  pipeline: {
+    active_campaigns: number;
+    paid_subscriptions: number;
+    mrr_cents: number;
+  };
+  claim_cohort: {
+    claimed: number;
+    converted: number;
+    claim_to_converted_rate: number | null;
+    retention_90d: number | null;
+  };
+}
+
+export interface GtmProspectRow {
+  prospect_id: string;
+  business_name: string | null;
+  title: string | null;
+  category: string | null;
+  city: string | null;
+  state: string | null;
+  phone: string | null;
+  email: string | null;
+  website: string | null;
+  source_kind: ProspectSourceKind;
+  source_campaign_id: string | null;
+  source_campaign_name: string | null;
+  status: ProspectStatus;
+  latest_claim_request_id: string | null;
+  claim_status: 'pending' | 'approved' | 'rejected' | 'withdrawn' | null;
+  claim_submitted_at: string | null;
+  claim_approved_at: string | null;
+  claim_token_created_at: string | null;
+  seed_claimed_at: string | null;
+  processed_campaign_id: string | null;
+  campaign_stage: string | null;
+  campaign_pipeline: 'review' | 'recovery' | null;
+  campaign_category: string | null;
+  business_prospect_id: string | null;
+  sibling_count: number;
+  seed_id: string | null;
+  seed_status: string | null;
+  seed_fidelity: string | null;
+  listing_id: string | null;
+  listing_slug: string | null;
+  listing_origin: string | null;
+  last_contact_at: string | null;
+  last_contact_channel: string | null;
+  last_contact_outcome: string | null;
+  contact_source: 'log' | 'verify' | 'manual' | null;
+  next_touch_at: string | null;
+  contacted: boolean;
+  total_touches: number;
+  inbound_touches_total: number;
+  last_inbound_at: string | null;
+  touches_last_7d: number;
+  touches_last_30d: number;
+  has_recording: boolean;
+  views_30d: number;
+  unique_sessions_30d: number;
+  avg_dwell_seconds_30d: number | null;
+  ctr_30d: number | null;
+  shelf_referrals_30d: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GtmDashboardResponse {
+  summary: GtmSummary;
+  prospects: GtmProspectRow[];
+  pagination: { page: number; page_size: number; total: number; total_pages: number };
+}
+
+export interface LogInboundTouchInput {
+  channel: 'phone' | 'email' | 'sms' | 'form' | 'website' | 'social' | 'whatsapp' | 'messenger' | 'other';
+  outcome: 'interested' | 'not_interested' | 'question' | 'callback_requested' | 'opt_out' | 'spam' | 'other';
+  occurred_at?: string;
+  contact_name?: string | null;
+  contact_email?: string | null;
+  contact_phone?: string | null;
+  message?: string | null;
 }
 
 export interface LogContactInput {
@@ -6508,16 +6620,60 @@ class MarketingOpsService extends AdminApiSingleton {
     return Array.isArray(data) ? data : [];
   }
 
-  async getProspectTimeline(prospectId: string): Promise<ProspectTimeline> {
+  async getProspectTimeline(prospectId: string, include?: string[]): Promise<ProspectTimeline> {
+    const query = include?.length ? `?include=${encodeURIComponent(include.join(','))}` : '';
     const result = await this.makeDefaultRequest<any>(
-      `${BASE_URL}/prospects/${encodeURIComponent(prospectId)}/timeline`,
+      `${BASE_URL}/prospects/${encodeURIComponent(prospectId)}/timeline${query}`,
       {},
-      `mkt-ops-prospect-timeline-${prospectId}`,
+      `mkt-ops-prospect-timeline-${prospectId}${query}`,
       this.cacheTTL,
     );
     if (!result.success) {
       throw new Error(typeof result.error === 'string' ? result.error : 'Failed to load prospect timeline');
     }
+    return result.data?.data ?? result.data;
+  }
+
+  // ─── GTM Prospect Dashboard (spec: GTM_PROSPECT_DASHBOARD_SPEC.md) ──────
+
+  async getGtmDashboard(params: Record<string, string | number | undefined> = {}): Promise<GtmDashboardResponse> {
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) {
+      if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+    }
+    const query = qs.toString();
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/gtm/dashboard${query ? `?${query}` : ''}`,
+      {},
+      `mkt-ops-gtm-dashboard-${query}`,
+      this.cacheTTL,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to load GTM dashboard');
+    }
+    return result.data?.data ?? result.data;
+  }
+
+  gtmDashboardExportUrl(params: Record<string, string | number | undefined> = {}): string {
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) {
+      if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+    }
+    const query = qs.toString();
+    return `${BASE_URL}/gtm/dashboard/export${query ? `?${query}` : ''}`;
+  }
+
+  async logInboundTouch(prospectId: string, input: LogInboundTouchInput): Promise<any> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/prospects/${encodeURIComponent(prospectId)}/inbound-touches`,
+      { method: 'POST', body: JSON.stringify(input) },
+      `mkt-ops-inbound-touch-${prospectId}`,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to log inbound touch');
+    }
+    await this.invalidateCachePattern('mkt-ops-prospect-timeline');
     return result.data?.data ?? result.data;
   }
 

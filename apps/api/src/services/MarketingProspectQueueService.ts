@@ -55,7 +55,8 @@ export type ProspectSourceKind =
   | 'public_suggestion'
   | 'owner_submission'
   | 'gold_standard_candidate'
-  | 'search_batch';
+  | 'search_batch'
+  | 'partner_referral';
 
 // Migration 262 — 'hold' parks the prospect (touch-cap / nurture; re-enters
 // at next_touch_at) and 'in_thread' marks a live conversation (the ladder is

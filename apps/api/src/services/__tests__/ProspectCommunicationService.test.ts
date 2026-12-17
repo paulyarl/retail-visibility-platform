@@ -6,15 +6,23 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // (post-campaign rows), and directory_seed_outreach_touches (pre-campaign
 // rows, reached via the DirectoryPresenceSeedService singleton).
 
-const { mockQueue, mockCampaigns, mockOutreachLog, mockSeedTouches, mockSeedCampaignLinks, mockListOutreachTouches } =
-  vi.hoisted(() => ({
-    mockQueue: { findUnique: vi.fn(), findMany: vi.fn() },
-    mockCampaigns: { findUnique: vi.fn(), findMany: vi.fn() },
-    mockOutreachLog: { findMany: vi.fn(), groupBy: vi.fn() },
-    mockSeedTouches: { groupBy: vi.fn() },
-    mockSeedCampaignLinks: { findMany: vi.fn() },
-    mockListOutreachTouches: vi.fn(),
-  }));
+const {
+  mockQueue, mockCampaigns, mockOutreachLog, mockSeedTouches, mockSeedCampaignLinks,
+  mockListOutreachTouches, mockInbound, mockClaimRequests, mockSeeds, mockPresenceEvents,
+  mockQrEvents,
+} = vi.hoisted(() => ({
+  mockQueue: { findUnique: vi.fn(), findMany: vi.fn() },
+  mockCampaigns: { findUnique: vi.fn(), findMany: vi.fn() },
+  mockOutreachLog: { findMany: vi.fn(), groupBy: vi.fn() },
+  mockSeedTouches: { groupBy: vi.fn() },
+  mockSeedCampaignLinks: { findMany: vi.fn() },
+  mockListOutreachTouches: vi.fn(),
+  mockInbound: { findMany: vi.fn(), create: vi.fn() },
+  mockClaimRequests: { findMany: vi.fn() },
+  mockSeeds: { findUnique: vi.fn() },
+  mockPresenceEvents: { findMany: vi.fn() },
+  mockQrEvents: { findMany: vi.fn() },
+}));
 
 vi.mock('../../prisma', () => ({
   prisma: {
@@ -23,6 +31,11 @@ vi.mock('../../prisma', () => ({
     mkt_outreach_log: mockOutreachLog,
     directory_seed_outreach_touches: mockSeedTouches,
     directory_seed_campaign_links: mockSeedCampaignLinks,
+    mkt_inbound_touches: mockInbound,
+    directory_claim_requests: mockClaimRequests,
+    directory_presence_seeds: mockSeeds,
+    directory_presence_events: mockPresenceEvents,
+    qr_scan_events: mockQrEvents,
   },
 }));
 
@@ -107,6 +120,17 @@ beforeEach(() => {
   mockOutreachLog.findMany.mockResolvedValue([]);
   mockSeedCampaignLinks.findMany.mockResolvedValue([]);
   mockListOutreachTouches.mockResolvedValue([]);
+  mockInbound.findMany.mockResolvedValue([]);
+  mockInbound.create.mockImplementation(async ({ data }: any) => ({
+    id: 'inb-001',
+    ...data,
+    created_at: new Date('2026-09-12T00:00:00Z'),
+    updated_at: new Date('2026-09-12T00:00:00Z'),
+  }));
+  mockClaimRequests.findMany.mockResolvedValue([]);
+  mockSeeds.findUnique.mockResolvedValue({ tenant_id: 'tenant-001' });
+  mockPresenceEvents.findMany.mockResolvedValue([]);
+  mockQrEvents.findMany.mockResolvedValue([]);
 });
 
 const seedCampaignLink = (overrides: Partial<any> = {}) => ({
@@ -459,5 +483,136 @@ describe('ProspectCommunicationService.listProspects', () => {
         where: expect.objectContaining({ campaign_id: { in: ['mcamp-linked'] } }),
       }),
     );
+  });
+});
+
+// ─── Inbound touches + include flags ──────────────────────────────────────
+
+const inboundRow = (overrides: Partial<any> = {}) => ({
+  id: 'inb-001',
+  prospect_id: QUEUE_ID,
+  seed_id: SEED_ID,
+  campaign_id: CAMPAIGN_ID,
+  channel: 'email',
+  outcome: 'interested',
+  contact_name: 'Owner',
+  contact_email: 'owner@joepizza.com',
+  contact_phone: null,
+  message: 'Please send details',
+  occurred_at: new Date('2026-09-12T15:00:00Z'),
+  logged_by: 'uid-1',
+  created_at: new Date('2026-09-12T15:05:00Z'),
+  ...overrides,
+});
+
+describe('ProspectCommunicationService — inbound + include', () => {
+  it('always includes inbound touches with direction=inbound', async () => {
+    mockQueue.findUnique.mockResolvedValue(queueEntry({ processed_campaign_id: null, status: 'queued' }));
+    mockInbound.findMany.mockResolvedValue([inboundRow()]);
+
+    const timeline = await ProspectCommunicationService.getTimeline(QUEUE_ID);
+
+    expect(timeline.events).toHaveLength(1);
+    const ev = timeline.events[0];
+    expect(ev.source).toBe('inbound_touch');
+    expect(ev.direction).toBe('inbound');
+    expect(ev.channel).toBe('email');
+    expect(ev.outcome_label).toBe('Interested');
+    expect(ev.notes).toBe('Please send details');
+    expect(timeline.summary.total_events).toBe(1);
+    expect(timeline.summary.by_source.inbound_touch).toBe(1);
+  });
+
+  it('appends claim lifecycle events only when include=claims', async () => {
+    mockQueue.findUnique.mockResolvedValue(queueEntry({ processed_campaign_id: null, status: 'queued' }));
+    mockClaimRequests.findMany.mockResolvedValue([
+      {
+        id: 'dcr-001',
+        seed_id: SEED_ID,
+        status: 'approved',
+        submitted_at: new Date('2026-09-13T10:00:00Z'),
+        reviewed_at: new Date('2026-09-13T12:00:00Z'),
+        rejection_reason: null,
+        reviewed_by: 'admin-1',
+      },
+    ]);
+
+    const without = await ProspectCommunicationService.getTimeline(QUEUE_ID);
+    expect(without.events).toHaveLength(0);
+    expect(mockClaimRequests.findMany).not.toHaveBeenCalled();
+
+    const timeline = await ProspectCommunicationService.getTimeline(QUEUE_ID, undefined, {
+      include: ['claims'],
+    });
+    expect(timeline.events.map((e) => e.outcome)).toEqual(['claim_approved', 'claim_submitted']);
+    expect(timeline.events.every((e) => e.direction === 'system')).toBe(true);
+    // System events are not counted as contacts.
+    expect(timeline.summary.total_events).toBe(0);
+  });
+
+  it('appends analytics events when include=engagement', async () => {
+    mockQueue.findUnique.mockResolvedValue(queueEntry({ processed_campaign_id: null, status: 'queued' }));
+    mockPresenceEvents.findMany.mockResolvedValue([
+      { id: 'dpe-1', event_type: 'listing_viewed', created_at: new Date('2026-09-14T10:00:00Z') },
+    ]);
+    mockQrEvents.findMany.mockResolvedValue([
+      { id: 'qrs-1', created_at: new Date('2026-09-14T11:00:00Z') },
+    ]);
+
+    const timeline = await ProspectCommunicationService.getTimeline(QUEUE_ID, undefined, {
+      include: ['engagement'],
+    });
+
+    expect(timeline.events.map((e) => e.source)).toEqual(['analytics', 'analytics']);
+    expect(timeline.events.map((e) => e.outcome)).toEqual(['qr_scan', 'listing_viewed']);
+    expect(timeline.events.every((e) => e.direction === 'system')).toBe(true);
+  });
+});
+
+describe('ProspectCommunicationService.logInboundTouch', () => {
+  it('creates an inbound touch with derived seed/campaign and logged_by', async () => {
+    mockQueue.findUnique.mockResolvedValue({
+      id: QUEUE_ID,
+      seed_id: SEED_ID,
+      processed_campaign_id: CAMPAIGN_ID,
+    });
+
+    const created = await ProspectCommunicationService.logInboundTouch(
+      QUEUE_ID,
+      { channel: 'phone', outcome: 'callback_requested', message: 'Call me back' },
+      { region: 'us-east-1', userId: 'uid-9' },
+    );
+
+    expect(mockInbound.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          prospect_id: QUEUE_ID,
+          seed_id: SEED_ID,
+          campaign_id: CAMPAIGN_ID,
+          channel: 'phone',
+          outcome: 'callback_requested',
+          logged_by: 'uid-9',
+        }),
+      }),
+    );
+    expect(created.id).toBe('inb-001');
+  });
+
+  it('rejects an invalid channel or outcome', async () => {
+    mockQueue.findUnique.mockResolvedValue({ id: QUEUE_ID, seed_id: SEED_ID, processed_campaign_id: null });
+    await expect(
+      ProspectCommunicationService.logInboundTouch(QUEUE_ID, { channel: 'pigeon' as any, outcome: 'other' }),
+    ).rejects.toThrow(/Invalid inbound channel/i);
+    await expect(
+      ProspectCommunicationService.logInboundTouch(QUEUE_ID, { channel: 'email', outcome: 'nope' as any }),
+    ).rejects.toThrow(/Invalid inbound outcome/i);
+    expect(mockInbound.create).not.toHaveBeenCalled();
+  });
+
+  it('throws NotFoundError for an unknown prospect', async () => {
+    mockQueue.findUnique.mockResolvedValue(null);
+    await expect(
+      ProspectCommunicationService.logInboundTouch('missing', { channel: 'email', outcome: 'other' }),
+    ).rejects.toThrow(/not found/i);
   });
 });
