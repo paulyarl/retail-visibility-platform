@@ -49,6 +49,14 @@
 
 ## Render settings
 
-- `om render . --blur 3` final → `out/visibleshelf-discovery-flip-vN.mp4`
-- Gates: `om check` 0/0 (faces carry `data-layout-allow-occlusion`; `#smask` typed-reveal occluder flagged)
-- `om qa`: end-card hold expected; other stills get micro-motion (drift/pulse)
+- `om render . --blur 3` final → `out/visibleshelf-discovery-flip-v8.mp4` (30.1s, 1920×1080)
+- `om check`: 0 errors, 1 advisory — 6.93s frame differs ~9 grey levels between scrubbed and played playback (dotA repeat cycle boundary; om render replays the timeline so the mp4 is the played version — still verified visually)
+- `om qa` (v8): only remaining still ≥1s is the end-card hold (permitted). "Reads as slides" advisory is the aggregate mean (0.46) vs a montage benchmark — this is a single-scene diagram narrative by design; every dwell carries micro-motion (marching dashes, traveler dots, card bob, lens wiggle, ambient blob drift, push-ins)
+
+## Motion design (post-QA passes)
+
+- Frame 0: cards slam in already visible (scale punch 1.3→1 + shake + white flash) — no fade-from-blank
+- Ambient: `#blob1`/`#blob2` blurred fields drift across the whole film; dashed path marches continuously; cards bob on loop
+- Story motion: gray shopper-dot makes repeated runs along the dead path, then bounces off the wall and dies; blue dot loops shopper→product→store in the new world
+- Punch hits: white `#flash` pulses at the opening slam, wall slam, mid-flip face-swap, and end-card transition; snap-zoom "cuts" via `#chainwrap` scale jumps at 4.65s (in), 11.0s (whip-out), 19.0s (reset)
+- Landing flash removed — its white wash tripped a low-contrast flag at the 13.77s sample

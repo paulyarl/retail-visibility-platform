@@ -12,7 +12,7 @@
 <head>
 <meta charset="utf-8">
 <title>VisibleShelf — The Flip (store-led → product-led)</title>
-<script type="application/json" id="om-beats">{"version":1,"src":"assets/music/forward-motion.mp3","name":"Forward Motion","start":0.37,"bpm":120,"confidence":0.574,"usable":true,"looped":false,"duration":29.8,"beats":[0,0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,9.999,10.499,10.999,11.499,11.999,12.499,12.999,13.499,13.999,14.499,14.999,15.499,15.999,16.499,16.999,17.499,17.999,18.499,18.999,19.499,19.999,20.499,20.999,21.499,21.999,22.499,22.999,23.499,23.999,24.499,24.999,25.499,25.999,26.499,26.999,27.499,27.999,28.499,28.999,29.499,29.999,30.499,30.999,31.499,31.999,32.499,32.999,33.499,33.999,34.499,34.999,35.499,35.999,36.499,36.999,37.499,37.999,38.499,38.999,39.499],"downbeats":[0,2,4,6,8,9.999,11.999,13.999,15.999,17.999,19.999,21.999,23.999,25.999,27.999,29.999,31.999,33.999,35.999,37.999],"sections":[{"start":0,"end":2,"energy":0.213},{"start":2,"end":6,"energy":0.549},{"start":6,"end":11.999,"energy":0.873},{"start":11.999,"end":17.999,"energy":0.573},{"start":17.999,"end":37.999,"energy":0.892},{"start":37.999,"end":45.999,"energy":0.72}],"drops":[{"t":4,"score":0.286}]}</script>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/music/forward-motion.mp3","name":"Forward Motion","start":0.37,"bpm":120,"confidence":0.574,"usable":true,"looped":false,"duration":30.1,"beats":[0,0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,9.999,10.499,10.999,11.499,11.999,12.499,12.999,13.499,13.999,14.499,14.999,15.499,15.999,16.499,16.999,17.499,17.999,18.499,18.999,19.499,19.999,20.499,20.999,21.499,21.999,22.499,22.999,23.499,23.999,24.499,24.999,25.499,25.999,26.499,26.999,27.499,27.999,28.499,28.999,29.499,29.999,30.499,30.999,31.499,31.999,32.499,32.999,33.499,33.999,34.499,34.999,35.499,35.999,36.499,36.999,37.499,37.999,38.499,38.999,39.499,39.999],"downbeats":[0,2,4,6,8,9.999,11.999,13.999,15.999,17.999,19.999,21.999,23.999,25.999,27.999,29.999,31.999,33.999,35.999,37.999,39.999],"sections":[{"start":0,"end":2,"energy":0.213},{"start":2,"end":6,"energy":0.549},{"start":6,"end":11.999,"energy":0.873},{"start":11.999,"end":17.999,"energy":0.573},{"start":17.999,"end":37.999,"energy":0.892},{"start":37.999,"end":45.999,"energy":0.72}],"drops":[{"t":4,"score":0.286}]}</script>
 <script src="vendor/gsap.min.js"></script>
 <style>
 @font-face { font-family: "Onest"; src: url("assets/fonts/Onest-400.woff2") format("woff2"); font-weight: 400; }
@@ -109,6 +109,13 @@ path.new { stroke:var(--blue); stroke-width:13; fill:none; }
 .res .rt { margin-top:8px; font-size:15px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--green); display:flex; align-items:center; gap:8px; }
 .rt .dot { width:10px; height:10px; border-radius:50%; background:var(--green); }
 
+#flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:25; }
+
+/* ambient depth field — always drifting */
+.blob { position:absolute; border-radius:50%; filter:blur(110px); z-index:1; pointer-events:none; }
+#blob1 { width:900px; height:900px; background:var(--blue); opacity:.07; left:-260px; top:-320px; }
+#blob2 { width:1100px; height:1100px; background:#94A3B8; opacity:.09; right:-340px; bottom:-420px; }
+
 /* end card */
 #endcard { position:absolute; inset:0; background:var(--paper); display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:270px; z-index:30; }
 #endcard .elogo { width:110px; height:110px; margin-bottom:44px; }
@@ -118,8 +125,11 @@ path.new { stroke:var(--blue); stroke-width:13; fill:none; }
 </head>
 <body>
 <div id="film" data-composition-id="film" data-width="1920" data-height="1080">
-  <audio id="om-sound" src="assets/sound.wav" data-start="0" data-duration="29.8" data-track-index="8" data-volume="1"></audio>
+  <audio id="om-sound" src="assets/sound.wav" data-start="0" data-duration="30.1" data-track-index="8" data-volume="1"></audio>
   <div id="world">
+
+    <div class="blob" id="blob1"></div>
+    <div class="blob" id="blob2"></div>
 
     <div class="header">
       <img src="assets/logo.png" class="logo" alt="VisibleShelf">
@@ -182,6 +192,8 @@ path.new { stroke:var(--blue); stroke-width:13; fill:none; }
       <div class="res"><img src="assets/product-sofa.png"><div><div class="rn">Sectional Sofa</div><div class="rt"><span class="dot"></span>→ carries its store</div></div></div>
     </div>
 
+    <div id="flash"></div>
+
     <div id="endcard" data-layout-allow-occlusion>
       <img src="assets/logo.png" class="elogo" alt="VisibleShelf">
       <div class="etitle" data-var-text="tagline">Your shelves, visible where neighbors search.</div>
@@ -220,6 +232,12 @@ window.__timelines['film'] = gsap.timeline()
 
   // ---- Act 1: store-led world (0 - 5) ----
   // frame 0: cards + path already in frame, slamming in — no fade-from-blank
+  .fromTo('#chain', { scale: 1.3 }, { scale: 1, duration: 0.45, ease: 'power3.out' }, 0)
+  .to('#chain', { x: 18, duration: 0.06, repeat: 4, yoyo: true, ease: 'power1.inOut' }, 0.48)
+  .fromTo('#flash', { opacity: 0.7 }, { opacity: 0, duration: 0.35 }, 0.1)
+  // ambient depth field drifts the whole film
+  .fromTo('#blob1', { x: 0, y: 0 }, { x: 520, y: 380, duration: 29.5, ease: 'none' }, 0)
+  .fromTo('#blob2', { x: 0, y: 0 }, { x: -460, y: -340, duration: 29.5, ease: 'none' }, 0)
   .from('.header', { autoAlpha: 0, y: -14, duration: 0.4, ease: 'power2.out' }, 0)
   .from('#t-old .tk', { autoAlpha: 0, y: 16, duration: 0.35 }, 0.1)
   .from('#t-old .tt', { autoAlpha: 0, y: 30, scale: 1.06, duration: 0.6, ease: 'power3.out' }, 0.2)
@@ -235,10 +253,13 @@ window.__timelines['film'] = gsap.timeline()
   // cards breathe on loop
   .to('#faceA .card', { y: -14, duration: 0.85, ease: 'sine.inOut', yoyo: true, repeat: 7, stagger: 0.18 }, 1.2)
   // slow push-in carries us toward the wall
-  .to('#chainwrap', { scale: 1.12, transformOrigin: '50% 60%', duration: 8.8, ease: 'none' }, 2.2)
+  .to('#chainwrap', { scale: 1.08, transformOrigin: '50% 60%', duration: 2.4, ease: 'none' }, 2.2)
 
   // ---- Act 2: the dead end (5 - 11) ----
   .to('#t-old', { autoAlpha: 0, y: -20, duration: 0.4 }, 4.6)
+  // snap-zoom cut into the problem
+  .set('#chainwrap', { scale: 1.15 }, 4.65)
+  .to('#chainwrap', { scale: 1.2, duration: 5.8, ease: 'none' }, 4.7)
   .set('#t-dead', { display: 'block' }, 5.0)
   .to('#t-dead', { autoAlpha: 1, duration: 0.4 }, 5.0)
   .from('#t-dead .tt, #t-dead .ts', { autoAlpha: 0, y: 24, stagger: 0.15, duration: 0.5, ease: 'power2.out' }, 5.1)
@@ -249,6 +270,7 @@ window.__timelines['film'] = gsap.timeline()
   .to('#sbar .lens', { rotation: 10, duration: 0.6, yoyo: true, repeat: 7, ease: 'sine.inOut' }, 5.8)
   // wall slams; the dot's last run bounces off it and dies
   .to('#wall', { autoAlpha: 1, scaleY: 1, duration: 0.25, ease: 'power3.out' }, 8.2)
+  .fromTo('#flash', { opacity: 0.5 }, { opacity: 0, duration: 0.3 }, 8.2)
   .to('#chain', { x: 14, duration: 0.08, repeat: 3, yoyo: true, ease: 'power1.inOut' }, 8.2)
   .fromTo('#dotA', { attr: { cx: 400 }, autoAlpha: 1 }, { attr: { cx: 534 }, duration: 0.5, ease: 'power2.in' }, 7.9)
   .to('#dotA', { attr: { cx: 468 }, duration: 0.45, ease: 'power2.out' }, 8.45)
@@ -267,29 +289,34 @@ window.__timelines['film'] = gsap.timeline()
   .to('#t-flip', { autoAlpha: 1, duration: 0.4 }, 11.2)
   .from('#t-flip .tt', { autoAlpha: 0, scale: 1.15, duration: 0.6, ease: 'power3.out' }, 11.3)
   .from('#t-flip .ts', { autoAlpha: 0, y: 18, duration: 0.4 }, 11.6)
-  // chain lifts and tumbles 180° (push-in resets as it lifts)
-  .to('#chainwrap', { scale: 1, duration: 0.8, ease: 'power2.inOut' }, 11.0)
+  // chain lifts and tumbles 180° (whip-out cut as it lifts)
+  .set('#chainwrap', { scale: 0.96 }, 11.0)
+  .to('#chainwrap', { scale: 1.05, duration: 0.25, ease: 'power2.out' }, 13.9)
   .to('#chain', { y: -40, scale: 1.04, duration: 0.7, ease: 'power2.out' }, 11.0)
   .to('#chain', { rotationX: 180, duration: 2.6, ease: 'power2.inOut' }, 11.3)
   .to('#wall', { autoAlpha: 0, duration: 0.3 }, 11.3)
   .to('#chain', { y: 0, scale: 1, duration: 0.6, ease: 'back.out(1.6)' }, 13.3)
   .to('#faceA', { autoAlpha: 0, duration: 0.05 }, 12.55)   // belt & suspenders past 90°
   .to('#faceB', { autoAlpha: 1, duration: 0.05 }, 12.55)
+  .fromTo('#flash', { opacity: 0.6 }, { opacity: 0, duration: 0.35 }, 12.55)
+  .to('#chain', { x: 10, duration: 0.07, repeat: 3, yoyo: true, ease: 'power1.inOut' }, 13.6)
 
   // ---- Act 4: product-led world (14 - 24) ----
-  .to('#pathNew', { attr: { 'stroke-dashoffset': 0 }, duration: 1.8, ease: 'power2.inOut' }, 14.2)
-  .to('#faceB .c2', { scale: 1.04, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 14.6)
+  .fromTo('#faceB .card', { scale: 0.88 }, { scale: 1, stagger: 0.12, duration: 0.45, ease: 'back.out(2)' }, 14.0)
+  .to('#pathNew', { attr: { 'stroke-dashoffset': 0 }, duration: 1.2, ease: 'power2.inOut' }, 14.2)
+  .to('#faceB .c2', { scale: 1.04, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 14.8)
   .to('#faceB .c3', { borderColor: '#2563EB', duration: 0.4 }, 16.0)
   // blue path throbs; the shopper dot runs it end-to-end on loop
-  .to('#pathNew', { attr: { 'stroke-width': 18 }, duration: 0.7, yoyo: true, repeat: 10, ease: 'sine.inOut' }, 16.2)
-  .to('#dotB', { autoAlpha: 1, duration: 0.15 }, 16.1)
-  .fromTo('#dotB', { attr: { cx: 400 } }, { attr: { cx: 1130 }, duration: 1.7, ease: 'power1.inOut', repeat: 3, repeatDelay: 0.4 }, 16.2)
+  .to('#pathNew', { attr: { 'stroke-width': 18 }, duration: 0.7, yoyo: true, repeat: 10, ease: 'sine.inOut' }, 15.0)
+  .to('#dotB', { autoAlpha: 1, duration: 0.15 }, 14.6)
+  .fromTo('#dotB', { attr: { cx: 400 } }, { attr: { cx: 1130 }, duration: 1.7, ease: 'power1.inOut', repeat: 3, repeatDelay: 0.4 }, 14.7)
   .to('#dotB', { autoAlpha: 0, duration: 0.3 }, 24.0)
-  .to('#faceB .card', { y: -14, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: 7, stagger: 0.18 }, 16.4)
-  .to('#faceB .c2 img', { scale: 1.14, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 16.4)
-  .to('#chainwrap', { scale: 1.05, transformOrigin: '50% 60%', duration: 6.5, ease: 'none' }, 16.5)
+  .to('#faceB .card', { y: -14, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: 7, stagger: 0.18 }, 15.0)
+  .to('#faceB .c2 img', { scale: 1.14, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 15.0)
+  .to('#chainwrap', { scale: 1.1, transformOrigin: '50% 60%', duration: 8.0, ease: 'none' }, 15.0)
   .to('#t-flip', { y: 10, duration: 2.0, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 18.0)
-  // proof cascade: every product carries its store
+  // proof cascade: every product carries its store (scale cut into the reveal)
+  .set('#chainwrap', { scale: 1.0 }, 19.0)
   .to('#proof', { autoAlpha: 1, duration: 0.3 }, 19.0)
   .from('#proof .res', { autoAlpha: 0, y: 80, rotation: -3, stagger: 0.4, duration: 0.55, ease: 'back.out(1.5)' }, 19.2)
   .to('#proof .res', { y: -14, duration: 1.0, yoyo: true, repeat: 3, ease: 'sine.inOut', stagger: 0.15 }, 20.6)
@@ -298,6 +325,7 @@ window.__timelines['film'] = gsap.timeline()
 
   // ---- Act 5: end card (24.5 - 30) ----
   .to('#chainwrap, #proof, #t-flip', { autoAlpha: 0, y: -30, stagger: 0.05, duration: 0.5, ease: 'power2.in' }, 24.4)
+  .fromTo('#flash', { opacity: 0.6 }, { opacity: 0, duration: 0.4 }, 24.7)
   .to('#endcard', { autoAlpha: 1, duration: 0.4 }, 25.6)
   .from('#endcard .elogo', { autoAlpha: 0, scale: 0.5, y: -30, duration: 0.55, ease: 'back.out(1.7)' }, 25.7)
   .from('#endcard .etitle', { autoAlpha: 0, y: 26, duration: 0.5, ease: 'power2.out' }, 26.0)
