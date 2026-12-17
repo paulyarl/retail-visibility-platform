@@ -21,7 +21,7 @@ Do **not** invent a second film pipeline. huashu-motion is the renderer and the 
 | `motion/visibleshelf-launch/treatment.md` | Rhythm sheet, beat map, four stills, continuity chain. |
 | `motion/visibleshelf-launch/materials.md` + `materials/` | Real material sources, what was found and what could not be got. |
 | `motion/visibleshelf-launch/assets/` | Real logo, product photos, screenshots, Onest/Syne WOFF2, music track, `sound.wav`. |
-| `motion/visibleshelf-launch/out/` | Renders (`visibleshelf-launch-vN.mp4`) and `share/`. |
+| `motion/visibleshelf-launch/out/` | Renders (`visibleshelf-launch-vN.mp4`); current final is `v4.mp4` (30 s, 1920×1080, 30 fps, `--blur 3`). `out/share/` holds the GIF and `share.md`. |
 | `tmp/huashu-motion/` | Gitignored clone of the upstream repo. Re-clone if missing. |
 
 The current film: **30.00 s · 1920×1080 · 30 fps · 120 BPM · Forward Motion · music + SFX · no narration**. Message: **“Your shelves, visible where neighbors search.”**
@@ -121,7 +121,8 @@ OM=../../tmp/huashu-motion/cli/om.js
 
 node $OM check .                    # must be 0 errors (warnings: fix or note)
 node $OM sound .                    # writes assets/sound.wav + assets/music.beats.json
-node $OM render .                   # → out/visibleshelf-launch-vN.mp4
+node $OM render .                   # → out/visibleshelf-launch-vN.mp4 (iterate)
+node $OM render . --blur 3          # final export (v4 on 2026-12-17)
 node $OM qa .                       # no pops; stills only on reading holds/end card
 node $OM qa . --sheet               # read the contact sheets
 node $OM share .                    # GIF + out/share/share.md

@@ -170,7 +170,9 @@ const CHANNEL_LABELS: Record<string, string> = {
   referral: 'Referral',
   in_person: 'In person',
   website: 'Website',
-  social: 'Social',
+  social: 'Social Media DM',
+  social_dm: 'Social Media DM',
+  messenger: 'Messenger',
   other: 'Other',
 };
 

@@ -9,8 +9,10 @@ const CHANNEL_LABELS: Record<ContactChannel, string> = {
   phone: 'Phone',
   email: 'Email',
   website: 'Website',
-  social: 'Social',
+  social: 'Social Media DM',
+  social_dm: 'Social Media DM',
   whatsapp: 'WhatsApp',
+  messenger: 'Messenger',
   in_person: 'In Person',
   other: 'Other',
 };
@@ -53,6 +55,8 @@ function channelIcon(channel: ContactChannel) {
     case 'email': return <Mail className="h-3 w-3" />;
     case 'website': return <Globe className="h-3 w-3" />;
     case 'social': return <Share2 className="h-3 w-3" />;
+    case 'social_dm': return <Share2 className="h-3 w-3" />;
+    case 'messenger': return <MessageSquare className="h-3 w-3" />;
     case 'in_person': return <MapPin className="h-3 w-3" />;
     default: return <MessageSquare className="h-3 w-3" />;
   }

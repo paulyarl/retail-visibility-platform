@@ -25,7 +25,7 @@ export const CHANNEL_LABELS: Record<string, string> = {
   referral: 'Referral',
   in_person: 'In person',
   website: 'Website',
-  social: 'Social',
+  social: 'Social Media DM',
   whatsapp: 'WhatsApp',
   messenger: 'Messenger',
   social_dm: 'Social Media DM',
@@ -61,6 +61,7 @@ export function channelIcon(channel: string) {
     case 'in_person': return <MapPin className="h-3.5 w-3.5" />;
     case 'website': return <Globe className="h-3.5 w-3.5" />;
     case 'social': return <Share2 className="h-3.5 w-3.5" />;
+    case 'social_dm': return <Share2 className="h-3.5 w-3.5" />;
     case 'whatsapp': return <MessageCircle className="h-3.5 w-3.5" />;
     case 'messenger': return <MessageCircle className="h-3.5 w-3.5" />;
     default: return <MessageSquare className="h-3.5 w-3.5" />;

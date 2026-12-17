@@ -11,8 +11,9 @@ const CHANNEL_OPTIONS: { value: ContactChannel; label: string }[] = [
   { value: 'phone', label: 'Phone' },
   { value: 'email', label: 'Email' },
   { value: 'website', label: 'Website' },
-  { value: 'social', label: 'Social' },
   { value: 'whatsapp', label: 'WhatsApp' },
+  { value: 'messenger', label: 'Messenger' },
+  { value: 'social_dm', label: 'Social Media DM' },
   { value: 'in_person', label: 'In Person' },
   { value: 'other', label: 'Other' },
 ];
@@ -80,6 +81,8 @@ function contactResultOptionsForChannel(channel: ContactChannel): { value: Conta
     case 'email': return EMAIL_RESULT_OPTIONS;
     case 'website': return WEBSITE_RESULT_OPTIONS;
     case 'social': return SOCIAL_RESULT_OPTIONS;
+    case 'social_dm': return SOCIAL_RESULT_OPTIONS;
+    case 'messenger': return SOCIAL_RESULT_OPTIONS;
     case 'whatsapp': return WHATSAPP_RESULT_OPTIONS;
     case 'in_person': return IN_PERSON_RESULT_OPTIONS;
     case 'other': return OTHER_RESULT_OPTIONS;
@@ -178,13 +181,13 @@ type LogContactTab = 'details' | 'writeback' | 'notes';
 
 export default function LogContactModal({ campaign, onClose, onLogged, initialAngleUsed, initialScriptKind, initialTab, initialWorksheet }: LogContactModalProps) {
   // Pre-fill channel selector with channels the campaign actually has.
+  // WhatsApp, Messenger, and Social Media DM are always available (operators
+  // can reach a business on them even when the campaign lacks a number/profile).
   const availableChannels: ContactChannel[] = [];
   if (campaign.phone) availableChannels.push('phone');
   if (campaign.email) availableChannels.push('email');
   if (campaign.website_url) availableChannels.push('website');
-  if (campaign.social_profiles && campaign.social_profiles.length > 0) availableChannels.push('social');
-  if (campaign.whatsapp_number) availableChannels.push('whatsapp');
-  availableChannels.push('in_person', 'other');
+  availableChannels.push('whatsapp', 'messenger', 'social_dm', 'in_person', 'other');
 
   const [channel, setChannel] = useState<ContactChannel>(availableChannels[0] ?? 'phone');
 
@@ -516,7 +519,11 @@ export default function LogContactModal({ campaign, onClose, onLogged, initialAn
           {/* Contact channels — the value behind each channel option. The
               action links reach the prospect in place; the row itself
               selects that channel for the log entry. */}
-          <ProspectChannelTargets campaign={campaign} onSelect={setChannel} activeChannel={channel} />
+          <ProspectChannelTargets
+            campaign={campaign}
+            onSelect={(ch) => setChannel(ch === 'social' ? 'social_dm' : ch)}
+            activeChannel={channel === 'social_dm' ? 'social' : channel}
+          />
 
           <div className="grid grid-cols-2 gap-3">
             <label className="block">

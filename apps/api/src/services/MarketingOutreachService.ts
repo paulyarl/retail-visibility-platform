@@ -23,7 +23,7 @@ import type { RequestCtx } from '../context';
 import { NotFoundError, ValidationError } from '../middleware/errorHandler';
 import { generateOutreachLogId } from '../lib/id-generator';
 
-export type ContactChannel = 'phone' | 'email' | 'website' | 'social' | 'whatsapp' | 'in_person' | 'other';
+export type ContactChannel = 'phone' | 'email' | 'website' | 'social' | 'social_dm' | 'whatsapp' | 'messenger' | 'in_person' | 'other';
 export type ContactOutcome = 'reached' | 'no_answer' | 'left_message' | 'interested' | 'not_interested' | 'callback_scheduled' | 'other' | 'auto_follow_up_scheduled' | 'wrong_number' | 'disconnected_number' | 'seed_outreach_scheduled' | 'freshness_verified' | 'freshness_failed';
 export type DeliveryStatus = 'pending' | 'sent' | 'failed' | 'retrying';
 
