@@ -6677,7 +6677,7 @@ router.patch('/prospect-queue/:id', async (req: any, res: Response) => {
 // to the seed outreach_state machine, and mirrors to mkt_outreach_log once
 // the prospect has graduated (processed_campaign_id set).
 const logTouchSchema = z.object({
-  channel: z.enum(['call', 'email', 'sms', 'whatsapp', 'mail', 'form', 'referral', 'social_dm', 'other']),
+  channel: z.enum(['call', 'email', 'sms', 'whatsapp', 'messenger', 'mail', 'form', 'referral', 'social_dm', 'other']),
   outcome: z.enum([
     'connected', 'no_response', 'no_answer', 'no_reply', 'voicemail',
     'bad_number', 'bounce', 'unread', 'read_no_reply', 'form_submitted',

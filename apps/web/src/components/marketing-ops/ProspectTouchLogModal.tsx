@@ -21,13 +21,14 @@ import { resolveProspectChannels, type ProspectChannelSource } from '@/lib/prosp
  */
 
 /** Channel union accepted by the canonical seed-touch log (logProspectTouch). */
-type TouchChannel = 'call' | 'email' | 'sms' | 'whatsapp' | 'mail' | 'form' | 'referral' | 'social_dm' | 'other';
+type TouchChannel = 'call' | 'email' | 'sms' | 'whatsapp' | 'messenger' | 'mail' | 'form' | 'referral' | 'social_dm' | 'other';
 
 const TOUCH_CHANNEL_LABELS: Record<string, string> = {
   call: 'call',
   email: 'email',
   sms: 'sms',
   whatsapp: 'WhatsApp',
+  messenger: 'Messenger',
   mail: 'mail',
   form: 'form',
   referral: 'referral',
@@ -44,6 +45,7 @@ const RUNG_CHIP: Record<string, string> = {
   email: 'bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-300',
   sms: 'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300',
   whatsapp: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
+  messenger: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300',
   mail: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
   form: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300',
   referral: 'bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-300',
@@ -442,7 +444,7 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
           onChange={(e) => setChannel(e.target.value as TouchChannel)}
           className="w-full mb-3 px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white"
         >
-          {(['call', 'whatsapp', 'email', 'sms', 'mail', 'form', 'referral', 'social_dm', 'other'] as TouchChannel[]).map((c) => (
+          {(['call', 'whatsapp', 'messenger', 'social_dm', 'email', 'sms', 'mail', 'form', 'referral', 'other'] as TouchChannel[]).map((c) => (
             <option key={c} value={c}>{touchChannelLabel(c)}</option>
           ))}
         </select>

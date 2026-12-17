@@ -42,7 +42,7 @@ import { generateOutreachLogId } from '../lib/id-generator';
 
 // ─── Types ───────────────────────────────────────────────────────────────
 
-export type TouchChannel = 'call' | 'email' | 'sms' | 'whatsapp' | 'mail' | 'form' | 'referral' | 'social_dm' | 'other';
+export type TouchChannel = 'call' | 'email' | 'sms' | 'whatsapp' | 'messenger' | 'mail' | 'form' | 'referral' | 'social_dm' | 'other';
 export type TouchOutcome =
   | 'connected' | 'no_response' | 'no_answer' | 'no_reply' | 'voicemail'
   | 'bad_number' | 'bounce' | 'unread' | 'read_no_reply' | 'form_submitted'
@@ -116,7 +116,7 @@ const DEAD_SIGNALS = new Set(['bad_number', 'bounce']);
 // Seed-touch channel → campaign outreach-log channel (mkt_outreach_log
 // taxonomy: phone | email | website | social | in_person | other).
 const CHANNEL_TO_OUTREACH: Record<TouchChannel, string> = {
-  call: 'phone', email: 'email', sms: 'social', whatsapp: 'social',
+  call: 'phone', email: 'email', sms: 'social', whatsapp: 'social', messenger: 'social',
   mail: 'other', form: 'website', referral: 'other', social_dm: 'social', other: 'other',
 };
 

@@ -181,8 +181,11 @@ type LogContactTab = 'details' | 'writeback' | 'notes';
 
 export default function LogContactModal({ campaign, onClose, onLogged, initialAngleUsed, initialScriptKind, initialTab, initialWorksheet }: LogContactModalProps) {
   // Pre-fill channel selector with channels the campaign actually has.
-  // WhatsApp, Messenger, and Social Media DM are always available (operators
-  // can reach a business on them even when the campaign lacks a number/profile).
+  // WhatsApp, Messenger, and Social Media DM are ALWAYS available: even when
+  // the campaign's data-gathering phase did not capture those channels, the
+  // operator may manually seek out additional channels during the prospect
+  // communication phase. Do not gate them on campaign.whatsapp_number /
+  // campaign.social_profiles.
   const availableChannels: ContactChannel[] = [];
   if (campaign.phone) availableChannels.push('phone');
   if (campaign.email) availableChannels.push('email');

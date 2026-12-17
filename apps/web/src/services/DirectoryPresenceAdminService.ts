@@ -1986,7 +1986,7 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
   async addOutreachTouch(
     seedId: string,
     input: {
-      channel: 'call' | 'email' | 'sms' | 'whatsapp' | 'mail' | 'form' | 'referral' | 'visit' | 'social_dm' | 'other';
+      channel: 'call' | 'email' | 'sms' | 'whatsapp' | 'messenger' | 'mail' | 'form' | 'referral' | 'visit' | 'social_dm' | 'other';
       outcome?:
         | 'connected' | 'no_response' | 'no_answer' | 'no_reply' | 'voicemail'
         | 'bad_number' | 'bounce' | 'unread' | 'read_no_reply' | 'form_submitted'

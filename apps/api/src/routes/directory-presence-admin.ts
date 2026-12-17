@@ -698,7 +698,7 @@ router.post('/presence-seeds/backfill-enrichment', requirePlatformAdmin, async (
  * directory_seed_outreach_touches CHECK constraints (migrations 259, 262, 273).
  */
 const touchSchema = z.object({
-  channel: z.enum(['call', 'email', 'sms', 'whatsapp', 'mail', 'form', 'referral', 'visit', 'social_dm', 'other']),
+  channel: z.enum(['call', 'email', 'sms', 'whatsapp', 'messenger', 'mail', 'form', 'referral', 'visit', 'social_dm', 'other']),
   outcome: z.enum([
     'connected', 'no_response', 'no_answer', 'no_reply', 'voicemail',
     'bad_number', 'bounce', 'unread', 'read_no_reply', 'form_submitted',
