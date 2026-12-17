@@ -64,7 +64,10 @@
   <section id="s-end" class="end" data-om-id="end"><span>made with <b>huashu-motion</b></span></section>
 </div>
 
+<script src="vendor/om.js"></script>
 <script>
+OM.music({ src: 'assets/music/forward-motion.mp3', name: 'Forward Motion' });
+
   const V = OM.vars();
   const esc = (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c] || c;
   const title = document.querySelector('.title');

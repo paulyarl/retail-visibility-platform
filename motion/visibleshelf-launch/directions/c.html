@@ -11,10 +11,10 @@
       var(--paper);
   }
   .top-rule { position: absolute; left: 0; top: 0; width: 100%; height: 8px; background: var(--ink); z-index: 100; }
-  .topbar { position: absolute; left: 96px; top: 56px; right: 96px; display: flex; align-items: center; justify-content: space-between; z-index: 100; }
+  .topbar { position: absolute; left: 96px; top: 56px; right: 96px; display: flex; align-items: center; justify-content: flex-start; gap: 46px; z-index: 200; }
   .topbar .tag { font-size: 15px; font-weight: 700; letter-spacing: .14em; color: var(--blue); text-transform: uppercase; }
 
-  #scene { position: absolute; inset: 0; perspective: 2200px; perspective-origin: 50% 46%; }
+  #scene { position: absolute; inset: 0; perspective: 2200px; perspective-origin: 50% 46%; z-index: 1; }
   #world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-style: preserve-3d; transform: translate3d(0, 0, -140px) rotateX(8deg) rotateY(-16deg) rotateZ(1deg); }
   #world * { transform-style: preserve-3d; }
 
