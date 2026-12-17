@@ -157,7 +157,7 @@ path.new { stroke:var(--blue); stroke-width:13; fill:none; }
           <svg class="chainpath" data-layout-allow-occlusion viewBox="0 0 1580 290" preserveAspectRatio="none">
             <path class="old" id="pathOld" d="M 400 145 L 540 145"/>
             <path class="old" id="pathOld2" d="M 990 145 L 1130 145"/>
-            <circle id="dotA" r="11" cx="400" cy="145" fill="#404040"/>
+            <circle id="dotA" r="14" cx="400" cy="145" fill="#404040"/>
           </svg>
           <div class="card c1"><div class="shop"><div class="head"></div><div class="body"></div><div class="bag"></div></div><div class="who">SHOPPER</div><div class="tag">searches</div></div>
           <div class="card c2"><div class="store"><div class="roof"></div><div class="awn"></div><div class="wall"></div><div class="door"></div></div><div class="who">STORE</div><div class="tag">the door</div></div>
@@ -167,7 +167,7 @@ path.new { stroke:var(--blue); stroke-width:13; fill:none; }
         <div class="face" id="faceB" data-layout-allow-occlusion>
           <svg class="chainpath" data-layout-allow-occlusion viewBox="0 0 1580 290" preserveAspectRatio="none">
             <path class="new" id="pathNew" d="M 400 145 L 540 145 L 990 145 L 1130 145"/>
-            <circle id="dotB" r="11" cx="400" cy="145" fill="#2563EB"/>
+            <circle id="dotB" r="14" cx="400" cy="145" fill="#2563EB"/>
           </svg>
           <div class="card c1"><div class="shop"><div class="head"></div><div class="body"></div><div class="bag"></div></div><div class="who">SHOPPER</div><div class="tag">searches</div></div>
           <div class="card c2 hot"><img src="assets/product-onions.png"><div class="who">PRODUCT</div><div class="tag">the door</div></div>
@@ -226,16 +226,16 @@ window.__timelines['film'] = gsap.timeline()
   .from('#t-old .ts', { autoAlpha: 0, y: 18, duration: 0.4 }, 0.6)
   .from('#faceA .card', { y: 90, scale: 0.9, rotation: -2, stagger: 0.15, duration: 0.65, ease: 'back.out(1.5)' }, 0)
   // marching dashes: paths slide continuously through the whole act
-  .fromTo('#pathOld', { attr: { 'stroke-dashoffset': 160 } }, { attr: { 'stroke-dashoffset': -560 }, duration: 10.2, ease: 'none' }, 0.4)
-  .fromTo('#pathOld2', { attr: { 'stroke-dashoffset': 160 } }, { attr: { 'stroke-dashoffset': -560 }, duration: 10.2, ease: 'none' }, 0.7)
+  .fromTo('#pathOld', { attr: { 'stroke-dashoffset': 160 } }, { attr: { 'stroke-dashoffset': -1300 }, duration: 10.2, ease: 'none' }, 0.4)
+  .fromTo('#pathOld2', { attr: { 'stroke-dashoffset': 160 } }, { attr: { 'stroke-dashoffset': -1300 }, duration: 10.2, ease: 'none' }, 0.7)
   // shopper dot makes repeated attempts along the dead path
   .to('#dotA', { autoAlpha: 1, duration: 0.15 }, 1.6)
-  .fromTo('#dotA', { attr: { cx: 400 } }, { attr: { cx: 538 }, duration: 1.2, ease: 'power1.in', repeat: 2, repeatDelay: 0.7 }, 1.7)
+  .fromTo('#dotA', { attr: { cx: 400 } }, { attr: { cx: 538 }, duration: 0.9, ease: 'power1.in', repeat: 2, repeatDelay: 0.7 }, 1.7)
   .to('#dotA', { autoAlpha: 0, duration: 0.3 }, 7.2)
   // cards breathe on loop
-  .to('#faceA .card', { y: -7, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: 5, stagger: 0.2 }, 1.2)
+  .to('#faceA .card', { y: -14, duration: 0.85, ease: 'sine.inOut', yoyo: true, repeat: 7, stagger: 0.18 }, 1.2)
   // slow push-in carries us toward the wall
-  .to('#chainwrap', { scale: 1.07, transformOrigin: '50% 60%', duration: 8.8, ease: 'none' }, 2.2)
+  .to('#chainwrap', { scale: 1.12, transformOrigin: '50% 60%', duration: 8.8, ease: 'none' }, 2.2)
 
   // ---- Act 2: the dead end (5 - 11) ----
   .to('#t-old', { autoAlpha: 0, y: -20, duration: 0.4 }, 4.6)
@@ -246,6 +246,7 @@ window.__timelines['film'] = gsap.timeline()
   .from('#sbar', { y: -30, scale: 0.96, duration: 0.5, ease: 'back.out(1.6)' }, 5.4)
   // typing: mask shrinks (text revealed left→right)
   .to('#smask', { scaleX: 0, duration: 2.4, ease: 'steps(22)' }, 5.6)
+  .to('#sbar .lens', { rotation: 10, duration: 0.6, yoyo: true, repeat: 7, ease: 'sine.inOut' }, 5.8)
   // wall slams; the dot's last run bounces off it and dies
   .to('#wall', { autoAlpha: 1, scaleY: 1, duration: 0.25, ease: 'power3.out' }, 8.2)
   .to('#chain', { x: 14, duration: 0.08, repeat: 3, yoyo: true, ease: 'power1.inOut' }, 8.2)
@@ -256,7 +257,7 @@ window.__timelines['film'] = gsap.timeline()
   .to('#pathOld, #pathOld2', { opacity: 0.35, duration: 0.5 }, 8.4)
   .to('#faceA .c3', { y: 20, duration: 0.8, ease: 'power1.out' }, 8.6)
   .to('#faceA .card', { opacity: 0.6, duration: 0.8 }, 9.0)
-  .to('#faceA .card', { y: '+=6', duration: 0.9, yoyo: true, repeat: 2, ease: 'sine.inOut', stagger: 0.15 }, 9.4)
+  .to('#faceA .card', { y: '+=12', duration: 0.8, yoyo: true, repeat: 2, ease: 'sine.inOut', stagger: 0.15 }, 9.4)
   .to('#sbar', { y: 10, duration: 1.4, ease: 'none' }, 9.2)
 
   // ---- Act 3: THE FLIP (11 - 14) ----
@@ -280,19 +281,20 @@ window.__timelines['film'] = gsap.timeline()
   .to('#faceB .c2', { scale: 1.04, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 14.6)
   .to('#faceB .c3', { borderColor: '#2563EB', duration: 0.4 }, 16.0)
   // blue path throbs; the shopper dot runs it end-to-end on loop
-  .to('#pathNew', { attr: { 'stroke-width': 16 }, duration: 0.8, yoyo: true, repeat: 8, ease: 'sine.inOut' }, 16.2)
+  .to('#pathNew', { attr: { 'stroke-width': 18 }, duration: 0.7, yoyo: true, repeat: 10, ease: 'sine.inOut' }, 16.2)
   .to('#dotB', { autoAlpha: 1, duration: 0.15 }, 16.1)
-  .fromTo('#dotB', { attr: { cx: 400 } }, { attr: { cx: 1130 }, duration: 2.2, ease: 'power1.inOut', repeat: 2, repeatDelay: 0.5 }, 16.2)
+  .fromTo('#dotB', { attr: { cx: 400 } }, { attr: { cx: 1130 }, duration: 1.7, ease: 'power1.inOut', repeat: 3, repeatDelay: 0.4 }, 16.2)
   .to('#dotB', { autoAlpha: 0, duration: 0.3 }, 24.0)
-  .to('#faceB .card', { y: -7, duration: 1.15, ease: 'sine.inOut', yoyo: true, repeat: 5, stagger: 0.2 }, 16.4)
-  .to('#faceB .c2 img', { scale: 1.08, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: 2 }, 16.4)
-  .to('#t-flip', { y: 6, duration: 2.0, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 18.0)
+  .to('#faceB .card', { y: -14, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: 7, stagger: 0.18 }, 16.4)
+  .to('#faceB .c2 img', { scale: 1.14, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 16.4)
+  .to('#chainwrap', { scale: 1.05, transformOrigin: '50% 60%', duration: 6.5, ease: 'none' }, 16.5)
+  .to('#t-flip', { y: 10, duration: 2.0, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 18.0)
   // proof cascade: every product carries its store
   .to('#proof', { autoAlpha: 1, duration: 0.3 }, 19.0)
   .from('#proof .res', { autoAlpha: 0, y: 80, rotation: -3, stagger: 0.4, duration: 0.55, ease: 'back.out(1.5)' }, 19.2)
-  .to('#proof .res', { y: -9, duration: 1.2, yoyo: true, repeat: 2, ease: 'sine.inOut', stagger: 0.15 }, 20.6)
-  .to('#proof .res img', { scale: 1.05, duration: 1.8, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 20.8)
-  .to('.rt .dot', { scale: 1.6, transformOrigin: '50% 50%', duration: 0.55, yoyo: true, repeat: 5, stagger: 0.3, ease: 'sine.inOut' }, 20.6)
+  .to('#proof .res', { y: -14, duration: 1.0, yoyo: true, repeat: 3, ease: 'sine.inOut', stagger: 0.15 }, 20.6)
+  .to('#proof .res img', { scale: 1.1, duration: 1.6, yoyo: true, repeat: 2, ease: 'sine.inOut' }, 20.8)
+  .to('.rt .dot', { scale: 2, transformOrigin: '50% 50%', duration: 0.5, yoyo: true, repeat: 7, stagger: 0.3, ease: 'sine.inOut' }, 20.6)
 
   // ---- Act 5: end card (24.5 - 30) ----
   .to('#chainwrap, #proof, #t-flip', { autoAlpha: 0, y: -30, stagger: 0.05, duration: 0.5, ease: 'power2.in' }, 24.4)
