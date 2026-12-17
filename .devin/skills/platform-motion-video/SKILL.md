@@ -1,6 +1,6 @@
 ---
 name: platform-motion-video
-description: "Create or update the VisibleShelf platform motion/launch video with the huashu-motion skill, using the repo and live site as project context. Use when asked to make a promo/launch/motion video for the platform, or to edit the film in motion/visibleshelf-launch."
+description: "Create or update VisibleShelf platform motion videos with the huashu-motion skill, using the repo and live site as project context. Use when asked to make a promo/launch/motion video for the platform, or to edit the films in motion/visibleshelf-launch and motion/visibleshelf-pos-flow."
 version: 1.0.0
 ---
 
@@ -12,11 +12,11 @@ Use this when the user asks for a motion video, launch film, promo, explainer, o
 
 Do **not** invent a second film pipeline. huashu-motion is the renderer and the contract; this skill tells you where the platform's real material is and which huashu-motion gates and gotchas bit us.
 
-## Existing film
+## Existing films
 
 | Path | What |
 |---|---|
-| `motion/visibleshelf-launch/index.html` | The 30 s 16:9 composition (HTML + GSAP). The only root `*.html` composition. |
+| `motion/visibleshelf-launch/index.html` | The first 30 s 16:9 composition (HTML + GSAP). The only root `*.html` composition in that project. |
 | `motion/visibleshelf-launch/directions/` | Three direction key frames (`a.html` / `b.html` / `c.html`) and `directions.md`; A was chosen. |
 | `motion/visibleshelf-launch/treatment.md` | Rhythm sheet, beat map, four stills, continuity chain. |
 | `motion/visibleshelf-launch/materials.md` + `materials/` | Real material sources, what was found and what could not be got. |
@@ -25,11 +25,20 @@ Do **not** invent a second film pipeline. huashu-motion is the renderer and the 
 | `motion/visibleshelf-launch/out/upload/` | Local upload package: `visibleshelf-launch-30s-16x9.mp4`, `thumbnail-hero-1280x720.png`, `youtube-upload.md` (YouTube title/description/tags + social captions). |
 | `motion/visibleshelf-launch/out/social/` | Social posting kit: `social-posting-kit.md` (per-platform copy, hashtags, UTM links, checklist), `posts.json` (structured copy), `covers/` (platform-sized covers). |
 | `motion/visibleshelf-launch/covers/` | Cover source HTML/CSS (`cover.css`, `cover-16x9.html`, `cover-1.91x1.html`, `cover-1x1.html`, `cover-4x5.html`, `cover-2x3.html`, `cover-9x16.html`, `cover-16x9-1600x900.html`). |
+| `motion/visibleshelf-pos-flow/storyboard.md` | Second-film merchant storyboard: stocked but invisible → connect once → one product truth → public surfaces → counter pickup. |
+| `motion/visibleshelf-pos-flow/index.html` | Second 30 s 16:9 composition about POS integrations flowing to public surfaces. |
+| `motion/visibleshelf-pos-flow/treatment.md` + `materials.md` + `assets/` | Second-film rhythm/material notes and reused brand/music/product assets. |
+| `motion/visibleshelf-pos-flow/out/` | Renders (`visibleshelf-pos-flow-vN.mp4`); current final is `v4.mp4` (30 s, 1920×1080, 30 fps, `--blur 3`). `out/share/` holds the GIF and `share.md`. |
+| `motion/visibleshelf-pos-flow/out/upload/` | Local upload package: `visibleshelf-pos-flow-30s-16x9.mp4`, `thumbnail-hero-1280x720.png`, `youtube-upload.md`. |
+| `motion/visibleshelf-pos-flow/out/social/` | Social posting kit: `social-posting-kit.md` (merchant-voice captions/descriptions/hashtags/checklist), `posts.json`, `covers/` (platform-sized covers). |
+| `motion/visibleshelf-pos-flow/covers/` | Cover source HTML/CSS for the POS-flow film. |
 | `tmp/huashu-motion/` | Gitignored clone of the upstream repo. Re-clone if missing. |
 
-The current film: **30.00 s · 1920×1080 · 30 fps · 120 BPM · Forward Motion · music + SFX · no narration**. Message: **“Your shelves, visible where neighbors search.”**
+The first film: **30.00 s · 1920×1080 · 30 fps · 120 BPM · Forward Motion · music + SFX · no narration**. Message: **“Your shelves, visible where neighbors search.”**
 
-**Distribution is local-only:** the film is stored locally under `motion/visibleshelf-launch/out/` (gitignored on purpose) and is expected to be uploaded manually to YouTube or direct-uploaded to social channels. It is **not** embedded on the platform website, not in `apps/web/public`, and no app route or marketing page should display it. Do not add a website page for it unless the user explicitly changes this rule.
+The second film (`motion/visibleshelf-pos-flow/`): **30.00 s · 1920×1080 · 30 fps · 120 BPM · Forward Motion · music + SFX · no narration**. Message: **“Your register is already the catalog — connect once, then one product truth reaches every public surface.”** The honest chain is Clover POS / Square POS / NRS pricebook / CSV / scan / manual entry → one record → storefront, directory, Google surfaces, QR → pickup at the counter.
+
+**Distribution is local-only:** the films are stored locally under each project's `out/` folder (`motion/visibleshelf-launch/out/`, `motion/visibleshelf-pos-flow/out/`; gitignored on purpose) and are expected to be uploaded manually to YouTube or direct-uploaded to social channels. They are **not** embedded on the platform website, not in `apps/web/public`, and no app route or marketing page should display them. Do not add a website page for a film unless the user explicitly changes this rule.
 
 ## Setup (once per machine / clone)
 
@@ -59,16 +68,16 @@ The film is made of the product, not mock-ups. Sources:
    - `/directory` — real directory listings (Place Shelf, Money Saver International Food Market, Viet Hua Food Market — Madison Ave, Siddique's Farmers Market), statuses, “Visit Store →”.
 2. **Repo brand tokens** — `apps/web/src/app/vs-home-redesign.css`:
    `--vs-paper #FAFAFA`, `--vs-plate #FFFFFF`, `--vs-ink #171717`, `--vs-ink-2 #404040`, `--vs-muted #525252`, `--vs-rule #D4D4D4`, `--vs-blue #2563EB`, `--vs-blue-dark #1D4ED8`, `--vs-blue-50 #EFF6FF`, `--vs-success-700 #15803D`, `--vs-success-50 #DCFCE7`; fonts **Onest** (body/headline) and **Syne** (display), loaded from Google Fonts. The public chrome is in `apps/web/src/components/PublicChromeHeader.tsx` and `apps/web/src/app/vs-public-chrome.css`. The Hallmark redesign adapter `.devin/skills/hallmark-platform-redesign/SKILL.md` records the wider brand context (Terrazzo direction); the live site's blue/paper/ink is what this film uses.
-3. **Grab it into the project**:
+3. **Grab it into the project** (from whichever film project you are building):
    ```bash
-   cd motion/visibleshelf-launch
+   cd motion/<film-project>          # visibleshelf-launch or visibleshelf-pos-flow
    OM=../../tmp/huashu-motion/cli/om.js
    node $OM grab https://visibleshelf.com .
    node $OM grab https://visibleshelf.com/features .
    node $OM grab https://visibleshelf.com/tenant/tid-25we5qgj .
    node $OM grab https://visibleshelf.com/directory .
    ```
-   `om grab` writes `materials/web-*/` and appends to `materials.md`.
+   `om grab` writes `materials/web-*/` and appends to `materials.md`. For the POS-flow film, also trace the integration copy in `apps/web/src/app/features/catalog/page.tsx` and `apps/web/src/app/features/visibility/page.tsx`: “Connect your inventory once”, “Every input becomes one record”, and “One record, every surface”.
 4. **Copy real assets into `assets/`** (logo from the site icon, product photos, storefront/directory captures). Onest/Syne are not in huashu-motion's bundled fonts; download the latin WOFF2 from Google Fonts into `assets/fonts/`:
    ```bash
    # fetch css2?family=Onest:wght@400;500;700&family=Syne:wght@700 with a browser UA,
@@ -78,21 +87,22 @@ The film is made of the product, not mock-ups. Sources:
 
 ## huashu-motion workflow (the gates)
 
-Follow the upstream nine steps; do not skip the gates:
+Follow the upstream gates; do not skip them:
 
 1. **Direct it** — `om learn launch rhythm sound`; read the product; write `materials.md` and look at every file.
 2. **Three directions** — `directions/a.html`, `b.html`, `c.html`, each one real key frame rendered with `om still`; `directions.md` with the palette source lines; `om swatch directions.md`. Exactly one direction is depth. Ask the user to pick (we used `ask_user_question`; A was chosen). For VisibleShelf the message shape is workflow/transformation, personality bold/practical/friendly/high-contrast/new → **A · cursor-demo + kinetic-type** recommended; B kinetic-type poster; C CSS-3D `ui-space` depth.
-3. **Treatment** — `treatment.md` before the full build: rhythm sheet, beat map, four stills, continuity chain.
-4. **Build the hardest shot first** — the storefront/hero composition, at full resolution.
-5. **Look at it** — `om check .` (0 errors), `om still . --at …`, look at the frames; after render `om qa .` and `om qa . --sheet`.
-6. **Sound** — real track first (`om music build forward-motion`, `om music use forward-motion .`), then `om sound .`. Check the `energy` line.
-7. **Studio** — `om studio . --no-open` and `om inbox` for live comments (optional in an autonomous run).
-8. **Export** — `om render .` (iterate without blur; final optional `--blur`), `om qa .`, `om share .`.
-9. **Harvest** — `om learn harvest .`.
+3. **Storyboard the merchant arc** — for a new film, write `storyboard.md` before treatment/build. The POS-flow storyboard's arc is stocked but invisible → connect once → one product truth → public surfaces → shopper action at the counter. The user asked for this explicitly: “a relatable narrative arc that merchants can consume” and “a compelling storyboard before the motion design.”
+4. **Treatment** — `treatment.md` before the full build: rhythm sheet, beat map, four stills, continuity chain.
+5. **Build the hardest shot first** — the storefront/hero composition, at full resolution.
+6. **Look at it** — `om check .` (0 errors), `om still . --at …`, look at the frames; after render `om qa .` and `om qa . --sheet`.
+7. **Sound** — real track first (`om music build forward-motion`, `om music use forward-motion .`), then `om sound .`. Check the `energy` line.
+8. **Studio** — `om studio . --no-open` and `om inbox` for live comments (optional in an autonomous run).
+9. **Export** — `om render .` (iterate without blur; final optional `--blur`), `om qa .`, `om share .`.
+10. **Harvest** — `om learn harvest .`.
 
-## Social posting kit (added 2026-12-17)
+## Social posting kit (launch film; added 2026-12-17)
 
-The platform has profile pages on **YouTube, Facebook, Instagram, TikTok, LinkedIn (company), Pinterest, Threads, and X** that can consume the film. The kit is local-only, manual upload, **not** embedded on the website or any app route.
+The platform has profile pages on **YouTube, Facebook, Instagram, TikTok, LinkedIn (company), Pinterest, Threads, and X** that can consume the launch film. The kit is local-only, manual upload, **not** embedded on the website or any app route.
 
 - Master: `out/upload/visibleshelf-launch-30s-16x9.mp4` (same as `out/visibleshelf-launch-v4.mp4`), 30.0 s, 1920×1080, 30 fps, H.264/AAC, −14 LUFS.
 - Copy and posting checklist: `out/social/social-posting-kit.md`; structured mirror: `out/social/posts.json`.
@@ -115,8 +125,18 @@ The platform has profile pages on **YouTube, Facebook, Instagram, TikTok, Linked
   - Threads: short conversational post, 1–3 tags, 1:1 or 16:9 cover.
   - X: ≤280 chars, 2–3 hashtags, 1600×900 cover.
 - UTM links use `utm_source=<channel>&utm_medium=video|social&utm_campaign=launch-film-2026-12`.
+- **Voice:** all social copy follows `docs/MERCHANT_VOICE_GUIDE.md` (v1.0, Active). Brand in copy is **Visible Shelf** (the logo/wordmark and domain remain `VisibleShelf` / `visibleshelf.com`). Use the exact ladder names and one-liners (Get Found free — 5 product slots; Get Nearby $29/mo — 75 product slots, synced to Google Search, Shopping, and Maps; Get Seen $49/mo — designed storefront + Visible Shelf address), no banned phrases (platform, solution, unlock, seamless, omnichannel, digital presence, online visibility, etc.), 3–5 hashtags max (local + category: #independentretail #mainstreet #cloverpos), one CTA per post, and the guide's channel character ranges (LinkedIn 150–300, Instagram 125–200, Facebook 200–400, X/Threads ≤280). No invented merchant testimonials; the demo storefront is not tagged as a customer. `social-posting-kit.md` §15 is the voice checklist and §14 has peer-expert comment replies.
 - **Vertical note:** the master is 16:9. TikTok/Reels/Shorts prefer 9:16; the 9:16 cover is ready, but a true 9:16 cut is a separate `om fork ... --size 1080x1920` re-layout. The 16:9 master can be uploaded to vertical channels, but it will letterbox — say so in the kit.
 - Reproduce: update copy in `social-posting-kit.md` + `posts.json`; render covers with `om still`; verify every link has its channel UTM; upload manually; never add the film to the website/app routes.
+
+### POS-flow social kit (added 2026-12-17)
+
+- Master: `motion/visibleshelf-pos-flow/out/upload/visibleshelf-pos-flow-30s-16x9.mp4` (same as `out/visibleshelf-pos-flow-v4.mp4`), 30.0 s, 1920×1080, 30 fps, H.264/AAC, −14 LUFS.
+- YouTube upload package: `out/upload/youtube-upload.md` + `out/upload/thumbnail-hero-1280x720.png`.
+- Copy and posting checklist: `motion/visibleshelf-pos-flow/out/social/social-posting-kit.md`; structured mirror: `out/social/posts.json`.
+- Covers in `out/social/covers/` use the same eight outputs as the launch kit: YouTube 1280×720, Facebook/LinkedIn 1200×630, X 1600×900, Instagram 1080×1080 and 1080×1350, TikTok/Reels/Shorts 1080×1920, Pinterest 1000×1500.
+- Cover source: `motion/visibleshelf-pos-flow/covers/cover-*.html` + `cover.css`; render from `motion/visibleshelf-pos-flow/` with `om still covers/<file>.html --out out/social/covers/<name>.png`.
+- Voice: the kit was aligned to `docs/MERCHANT_VOICE_GUIDE.md` §4/§11.1 after the user asked for consistency — say “works with your register,” not “POS integration”; one CTA per post; 3–5 hashtags; LinkedIn ≤300 chars, Instagram ≤200, Facebook ≤400, X/Threads ≤280; no banned phrases. Links land on `/features` with `utm_campaign=pos-flow-film-2026-12`.
 
 ## Iterative storyboard variant — The Invisible Shelf (added 2026-12-17)
 
@@ -126,6 +146,7 @@ A second narrative direction for the first film, captured as a script + one-page
 - Visual storyboard sheet: `motion/visibleshelf-launch/storyboard-variant/storyboard-sheet.png` (2400×1600) — 6 panels using the real frames.
 - Variant key frames: `storyboard-variant/frame-bright-shelf-variant.png` (new opening: bright shelf + “You know exactly what's on your shelves.”) and `storyboard-variant/frame-dark-question-variant.png` (dark “?” + “Your neighbors don't.” + search bar “yellow onions near me” + faint shelf silhouette).
 - Key change from film 1: start with the merchant's own lit shelf; move the dark `#storeVeil` “?” from the opening to the middle; the blue claim action is the first light back; the rest of the film's spine (claim → connect → three places → hero → proof → end) stays.
+- **Rendered variant:** `motion/visibleshelf-launch-invisible-shelf/out/visibleshelf-launch-invisible-shelf-v5.mp4` — 30 s, 1920×1080, 30 fps; `om check` 0/0; `om qa` only the end-card hold. Final timings: bright 0–2 · dark 2–8 (lights out 2–4, search 4–6, bridge 6–8) · claim 8–10 · connect 10–14 · places 14–18 · hero 18–22 · proof 22–26 · end 26–30. The dark section needed visible motion to pass `om qa` (soft blue scan band, search-bar sweep, blinking cursor, slow content push); a 6 s static dark “?” reads as dead time.
 - Build notes: fork the project (don't overwrite the first film); reuse the real storefront/product cards/directory card/`#storeVeil`; retime to 30 s / 15 bars; keep the dark section 2–4 s so it doesn't feel gloomy; the film must work muted.
 - Storyboard-sheet gotcha: the sheet root needs `data-width="2400" data-height="1600"` for `om still`; same `data-width`/`data-height` rule as the covers.
 
@@ -146,7 +167,7 @@ A second narrative direction for the first film, captured as a script + one-page
 - Leave a free corner on the end frame for the automatic “Made with huashu-motion” signature (last 1.2 s). The current film leaves the bottom-right clear. Switch off only for commissioned client work (`data-om-signature="off"`).
 - **Full-frame overlays** (`#kinetic`, `#proof`, `#end`, `#storeVeil`) need `data-layout-allow-occlusion`; also hide `#world` with `autoAlpha: 0` while an overlay is up, otherwise `om check` reports hidden-overlay text overlaps.
 
-## Gotchas from the VisibleShelf film (2026-12-17)
+## Gotchas from the VisibleShelf films (2026-12-17)
 
 1. **`om check` sees opacity-0 layers.** Hiding an overlay with only `opacity: 0` still produces text-overlap warnings against the world behind it. Use `autoAlpha` (GSAP) / `visibility: hidden` on the overlay, and set `#world { autoAlpha: 0 }` while `#kinetic`/`#proof` are up; restore at the hero. The `.overlay` CSS class starts `visibility: hidden`.
 2. **Do not bind the storefront's local “42 products” to the platform-wide `products` variable (521).** Keep real local data static; `products`/`shops` are for the platform stats (163 / 521). The first build showed “Browse our complete catalog of 521 products” — wrong.
@@ -160,23 +181,25 @@ A second narrative direction for the first film, captured as a script + one-page
 10. **`om render` refreshes the soundtrack first**; after any timing/scene change, re-run `om sound` (or just `om render`). `om check` lists cuts >80 ms off a beat — the current film has 7/7 cuts within 80 ms.
 11. **The brand logo file** is the circular `assets/logo.png` (from the site's icon), used on paper/end card; the site header uses a Lucide `Store` icon in a bordered square, which is recreated inline in the storefront UI. The logo is never redrawn.
 12. **Signatures and `om share`:** `om render` draws the automatic signature; `om share` makes the ≤10 MB GIF and `out/share/share.md`. Never post anything yourself.
+13. **`om share` regenerates `share.md`.** If you run it again after a final render, rewrite the post copy — the command restores the agent comment.
+14. **`om qa` treats real dead air as a failure.** The POS-flow cut initially had six ≥1 s stills between its UI beats. The fix was not to shorten every hold; it was to give each waiting stretch continuous micro-motion (slow drift, pulse, progress line, cursor travel) so the viewer still feels the system working. Reserve stillness for deliberate reading holds and the end card.
+15. **New films should be sibling projects, not edits in place.** `motion/visibleshelf-pos-flow/` reuses the launch film's real logo/product/music/font assets but keeps its own `storyboard.md`, `treatment.md`, `materials.md`, `index.html`, and `out/visibleshelf-pos-flow-vN.mp4` lineage.
 
 ## Replication checklist
 
 ```bash
-# from repo root
-cd motion/visibleshelf-launch
+# from repo root — use whichever film project you are building/editing
+cd motion/<film-project>            # visibleshelf-launch or visibleshelf-pos-flow
 OM=../../tmp/huashu-motion/cli/om.js
 
 node $OM check .                    # must be 0 errors (warnings: fix or note)
 node $OM sound .                    # writes assets/sound.wav + assets/music.beats.json
-node $OM render .                   # → out/visibleshelf-launch-vN.mp4 (iterate)
-node $OM render . --blur 3          # final export (v4 on 2026-12-17)
+node $OM render .                   # → out/<film-project>-vN.mp4 (iterate)
+node $OM render . --blur 3          # final polished export when wanted
 node $OM qa .                       # no pops; stills only on reading holds/end card
 node $OM qa . --sheet               # read the contact sheets
 node $OM share .                    # GIF + out/share/share.md
-# local upload package: copy out/<latest>.mp4 to out/upload/ + thumbnail + youtube-upload.md
-# social kit: render covers from covers/*.html to out/social/covers/, update out/social/social-posting-kit.md + posts.json
+# launch film extras: out/upload/ package + out/social/ kit + covers/*.html renders
 node $OM learn harvest .            # keep what this film taught
 ```
 

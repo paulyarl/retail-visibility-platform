@@ -8,6 +8,8 @@ An iterative variant of the 30-second VisibleShelf launch film.
 **Audience:** independent physical retailers — grocers, specialty shops, furniture and toy stores, any local shop owner who knows every item on their shelf.
 **Tone:** warm, plain-spoken, confident. A neighbor talking to a shop owner — not a SaaS pitch.
 
+**Final render timing (v5, `motion/visibleshelf-launch-invisible-shelf`):** bright 0–2 s · dark 2–8 s (lights out 2–4, search 4–6, bridge 6–8) · claim 8–10 s · connect 10–14 s · places 14–18 s · hero 18–22 s · proof 22–26 s · end 26–30 s. The hero lands on the track's bar-9 lift. The beat map below is the 30 s story; the rendered timings moved the claim/connect/places/hero/proof/end to the music grid. See `motion/visibleshelf-launch-invisible-shelf/treatment.md` for the final sheet.
+
 ---
 
 ## 1. What changes from the first film
