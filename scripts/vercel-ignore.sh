@@ -12,6 +12,12 @@
 
 set -u
 
+# Never skip the production branch. VERCEL_GIT_PREVIOUS_SHA tracks the last
+# built deployment across ALL environments, so when a staging preview built
+# the same (or newer) SHA first, a main push diffs empty and production gets
+# silently canceled — staging stays ahead of prod indefinitely.
+[ "${VERCEL_GIT_REF:-}" = "main" ] && exit 1
+
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 1
 cd "$ROOT" || exit 1
 

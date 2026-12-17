@@ -213,8 +213,8 @@ importers:
         specifier: ^8.0.1
         version: 8.0.1(supports-color@8.1.1)
       square:
-        specifier: ^46.1.0
-        version: 46.1.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+        specifier: ^47.0.0
+        version: 47.0.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       stripe-cli:
         specifier: ^0.42.42
         version: 0.42.42
@@ -10800,6 +10800,10 @@ packages:
 
   square@46.1.0:
     resolution: {integrity: sha512-qSvoG8VmnWajom89A/DQijAjlv6xePwIc44SP3qzEgAqgw1Uj+HRjmyJsvOnaYt8ke3nlenIHzRDOqotzXjXpw==}
+    engines: {node: '>=18.0.0'}
+
+  square@47.0.0:
+    resolution: {integrity: sha512-21BC6QUFjwBLJOPdb5uSPihHTxBg4y972gIqgE0jjCFoD4EMDlwfX8HXi5vpUhWmpbsAQjxXyHjSa0Yz1XfDUQ==}
     engines: {node: '>=18.0.0'}
 
   srvx@0.11.16:
@@ -23126,7 +23130,7 @@ snapshots:
       - encoding
       - supports-color
 
-  square@46.1.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1):
+  square@47.0.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
       form-data: 4.0.6
       form-data-encoder: 4.1.0
