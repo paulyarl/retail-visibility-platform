@@ -15,8 +15,8 @@ export default function CommerceModelSections() {
   const shopperSteps = [
     ['Find', 'A nearby shopper finds your product through search, the directory, or your storefront.'],
     ['Choose', 'They select the payment path you allow: deposit, full payment, or either option.'],
-    ['Order', 'The order arrives in your dashboard with items, customer details, payment state, and fulfillment method together.'],
-    ['Fulfill', 'You prepare it for counter pickup, or for delivery or shipping when you offer those options.'],
+    ['Order', 'The order lands in your dashboard as a pick ticket — items, customer details, payment state, and fulfillment method together.'],
+    ['Fulfill', 'You pick the order while they’re en route for counter pickup — or prepare it for delivery or shipping when you offer those options.'],
   ];
 
   const setupCards = [
@@ -34,7 +34,7 @@ export default function CommerceModelSections() {
     },
     {
       title: 'Order handling',
-      body: 'Orders, payment state, fulfillment status, and customer details stay in one merchant dashboard.',
+      body: 'Your store is the fulfillment center — each order is a pick ticket staff fill before pickup, or route to delivery or shipping.',
     },
   ];
 
@@ -101,6 +101,7 @@ export default function CommerceModelSections() {
                 <li className="flex gap-2"><CheckMark /><span>Default deposit starts at 15%; you can set the percentage from 5% to 50%.</span></li>
                 <li className="flex gap-2"><CheckMark /><span>Minimum and maximum deposit amounts keep small and large orders practical.</span></li>
                 <li className="flex gap-2"><CheckMark /><span>The deposit is credited toward the purchase when the order is completed.</span></li>
+                <li className="flex gap-2"><CheckMark /><span>You can pick the order while the shopper is en route — it&rsquo;s waiting at the counter when they arrive.</span></li>
                 <li className="flex gap-2"><CheckMark /><span>Best for higher-consideration items, inspection-first purchases, and counter pickup.</span></li>
               </ul>
             </article>
@@ -160,8 +161,8 @@ export default function CommerceModelSections() {
               <h3 className="text-xl font-bold text-neutral-900">When the shopper picks up</h3>
               <ul className="mt-4 space-y-3 text-neutral-700">
                 <li className="flex gap-2"><CheckMark /><span>The deposit is credited toward the order total.</span></li>
-                <li className="flex gap-2"><CheckMark /><span>The shopper pays the remaining balance at the counter.</span></li>
-                <li className="flex gap-2"><CheckMark /><span>You mark the order fulfilled in the dashboard.</span></li>
+                <li className="flex gap-2"><CheckMark /><span>You can pick the order while the customer is en route — it&rsquo;s waiting when they walk in.</span></li>
+                <li className="flex gap-2"><CheckMark /><span>They pay the remaining balance at the register; you mark the order fulfilled in the dashboard.</span></li>
               </ul>
             </article>
             <article className="border-2 border-neutral-900 bg-white p-6">

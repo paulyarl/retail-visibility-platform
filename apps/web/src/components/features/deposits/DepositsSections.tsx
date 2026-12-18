@@ -18,8 +18,8 @@ export default function DepositsSections() {
   const shopperSteps = [
     ['Find', 'A nearby shopper finds your product through search, the directory, or your storefront.'],
     ['Reserve', 'They pay a deposit online — a slice of the price, not the whole order.'],
-    ['Order', 'The order arrives in your dashboard with items, customer details, and deposit state together.'],
-    ['Pickup', 'They come to your counter, see the item, and pay the remaining balance in person.'],
+    ['Order', 'The order lands in your dashboard as a pick ticket — items, customer details, and deposit state together.'],
+    ['Pickup', 'You pick the order while they’re en route — they pay the balance at the register and walk out.'],
   ];
 
   const setupCards = [
@@ -37,7 +37,7 @@ export default function DepositsSections() {
     },
     {
       title: 'Order handling',
-      body: 'Orders, deposit state, and customer details stay in one merchant dashboard.',
+      body: 'Each deposit order is a pick ticket — your staff fills it from the shelf while the customer is on the way.',
     },
   ];
 
@@ -50,7 +50,7 @@ export default function DepositsSections() {
               What happens when a shopper reserves
             </h2>
             <p className="mt-4 text-lg text-neutral-600">
-              {tierName} adds deposit checkout to your storefront — enough commitment online to hold the item, with the rest settled at your counter.
+              {tierName} adds deposit checkout to your storefront — enough commitment online to hold the item, with the rest settled at your counter. Your store is the fulfillment center: each order arrives as a pick ticket your staff fills before the customer walks in.
             </p>
           </div>
           <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_380px]">
@@ -121,8 +121,8 @@ export default function DepositsSections() {
               <h3 className="text-xl font-bold text-neutral-900">When the shopper picks up</h3>
               <ul className="mt-4 space-y-3 text-neutral-700">
                 <li className="flex gap-2"><CheckMark /><span>The deposit is credited toward the order total.</span></li>
-                <li className="flex gap-2"><CheckMark /><span>The shopper pays the remaining balance at the counter.</span></li>
-                <li className="flex gap-2"><CheckMark /><span>You mark the order fulfilled in the dashboard.</span></li>
+                <li className="flex gap-2"><CheckMark /><span>You can pick the order while the customer is en route — it&rsquo;s waiting when they walk in.</span></li>
+                <li className="flex gap-2"><CheckMark /><span>They pay the remaining balance at the register; you mark the order fulfilled in the dashboard.</span></li>
               </ul>
             </article>
             <article className="border-2 border-neutral-900 bg-neutral-50 p-6">
@@ -153,7 +153,7 @@ export default function DepositsSections() {
               <h3 className="mt-2 text-2xl font-bold text-neutral-900">{tierName} — ${tierPrice}/mo</h3>
               <ul className="mt-5 space-y-3 text-neutral-700">
                 <li className="flex gap-2"><CheckMark /><span>Deposit checkout — shoppers reserve online, settle at pickup.</span></li>
-                <li className="flex gap-2"><CheckMark /><span>Counter pickup as the fulfillment path.</span></li>
+                <li className="flex gap-2"><CheckMark /><span>Pick-ahead fulfillment — the order is waiting when they arrive, not shopped for.</span></li>
                 <li className="flex gap-2"><CheckMark /><span>Everything in {TIER_DISPLAY_NAMES.storefront}: designed storefront, gallery, hours, 200 products.</span></li>
                 <li className="flex gap-2"><CheckMark /><span>Best for higher-consideration items and budget-aware stores starting to take money online.</span></li>
               </ul>
