@@ -71,7 +71,9 @@ export default function CommerceModelSections() {
                 {tierName} is the subscription rung that enables deposit checkout, full online payment, QR ordering, pickup, and optional delivery or shipping. It includes the {TIER_DISPLAY_NAMES.storefront} storefront beneath it.
               </p>
               <div className="mt-5 border border-neutral-300 bg-white p-4 text-sm text-neutral-600">
-                You can still start free: claim your listing, build your catalog, and add commerce when your store is ready to take orders online.
+                Only need deposits? {TIER_DISPLAY_NAMES.deposits} takes deposit checkout for ${TIER_PRICING.deposits}/mo —{' '}
+                <a href="/features/deposits" className="font-medium text-blue-700 hover:underline">see Deposits</a>.
+                You can still start free: claim your listing, build your catalog, and add commerce when your store is ready.
               </div>
             </aside>
           </div>

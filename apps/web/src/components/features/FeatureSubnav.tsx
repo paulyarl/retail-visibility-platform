@@ -12,6 +12,7 @@ const LINKS = [
   { href: '/features/website', label: 'Website' },
   { href: '/features/storefront', label: 'Storefront' },
   { href: '/features/reputation', label: 'Reputation' },
+  { href: '/features/deposits', label: 'Deposits' },
   { href: '/features/commerce', label: 'Commerce' },
   { href: '/features/multi-location', label: 'Multi-location' },
   { href: '/why-visibleshelf', label: 'Why VisibleShelf' },

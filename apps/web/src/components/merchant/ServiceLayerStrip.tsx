@@ -125,7 +125,7 @@ const LAYERS = [
     icon: CreditCard,
     layer: 'Commerce',
     does: 'Deposits, full payments, QR ordering, counter pickup',
-    at: 'Get Sales',
+    at: 'Get Deposits · Get Sales',
     pricing: 'subscription',
     href: '/features/commerce',
     detail: 'Take deposits or full payments online, and let shoppers order with a QR code before picking up at your counter.',

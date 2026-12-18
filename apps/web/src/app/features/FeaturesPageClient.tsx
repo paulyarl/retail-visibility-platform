@@ -145,6 +145,11 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
               <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Reputation</h3>
               <p className="relative text-sm text-neutral-700">Google review monitoring, AI-drafted replies, testimonials on your pages — and repair when a profile needs it.</p>
             </Link>
+            <Link href="/features/deposits" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/deposits' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+              <img src="/images/marketing/hero-art/deposits-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-deposits" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
+              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Deposits</h3>
+              <p className="relative text-sm text-neutral-700">Get Deposits — shoppers reserve online with a deposit and pay the rest at your counter. Commerce without the full register.</p>
+            </Link>
             <Link href="/features/commerce" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/commerce' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
               <img src="/images/marketing/hero-art/commerce-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-commerce" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
               <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Commerce &amp; Pickup</h3>

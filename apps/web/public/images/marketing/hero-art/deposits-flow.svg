@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480" fill="none">
+<title>Deposits flow diagram</title>
+<g stroke="#171717" opacity="0.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="80" y="160" width="220" height="160" rx="6"/>
+<path d="M80 192H300 M104 176h10 M120 176h10 M136 176h10"/>
+<rect x="104" y="216" width="80" height="56"/>
+<path d="M104 272l24-28 20 20 30-24"/>
+<path d="M200 224h76 M200 240h76 M200 256h48 M104 296h172"/>
+<path d="M340 240h80 M404 224l16 16-16 16"/>
+<rect x="460" y="180" width="280" height="120" rx="6"/>
+<circle cx="500" cy="240" r="20"/>
+<path d="M500 228v24 M492 236c0-5 3.5-8 8-8s8 3 8 8c0 9-16 5-16 13 0 5 3.5 8 8 8s8-3 8-8"/>
+<path d="M540 220h170 M540 250h170 M540 275h110"/>
+<path d="M780 240h80 M844 224l16 16-16 16"/>
+<rect x="900" y="160" width="220" height="160" rx="6"/>
+<path d="M900 192h220 M924 176h10 M940 176h10 M956 176h10"/>
+<circle cx="960" cy="250" r="16"/>
+<path d="M956 250l4 4 8-8 M990 224h100 M990 240h70 M990 264h100 M990 280h84"/>
+</g></svg>
