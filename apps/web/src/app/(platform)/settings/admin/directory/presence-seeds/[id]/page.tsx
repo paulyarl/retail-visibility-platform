@@ -6,8 +6,6 @@ import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
 import { MarketingOpsNavShell } from '@/components/marketing-ops/MarketingOpsPageShell';
 import directoryPresenceAdminService, {
-  AnchorVerificationResult,
-  AnchorVerificationResultType,
   AssembledSeedCallScript,
   BannerQrStyleUpdate,
   ClaimInviteQrKitMeta,
@@ -390,25 +388,9 @@ function PresenceSeedDetailClient() {
     painQuestion: '',
     recommendedTransition: '',
   });
-  const [contactAnchorId, setContactAnchorId] = useState<string | null>(null);
-  const [contactForm, setContactForm] = useState<{
-    callResult: string;
-    channel: 'call' | 'email' | 'sms' | 'whatsapp' | 'messenger' | 'mail' | 'form' | 'referral' | 'visit' | 'social_dm' | 'other';
-    resultType: '' | AnchorVerificationResultType;
-    field: string;
-    newValue: string;
-    ownerResponse: string;
-    notes: string;
-  }>({
-    callResult: 'connected',
-    channel: 'call',
-    resultType: '',
-    field: '',
-    newValue: '',
-    ownerResponse: '',
-    notes: '',
-  });
-  const [recordingContact, setRecordingContact] = useState(false);
+  // Anchor provenance for the shared touch modal (§5 row 9) — set by the
+  // per-anchor "Record contact" buttons; delegates to recordContactWithAnchor.
+  const [touchAnchorId, setTouchAnchorId] = useState<string | null>(null);
   const [scriptAnchorId, setScriptAnchorId] = useState<string>('');
   const [seedScript, setSeedScript] = useState<AssembledSeedCallScript | null>(null);
   const [scriptLoading, setScriptLoading] = useState(false);
@@ -678,53 +660,6 @@ function PresenceSeedDetailClient() {
       setPreviewCopied(true);
       setTimeout(() => setPreviewCopied(false), 2000);
     });
-  };
-
-  const handleRecordContact = async (anchorId: string) => {
-    setActionError(null);
-    setRecordingContact(true);
-    try {
-      const verificationResults: AnchorVerificationResult[] = [];
-      if (contactForm.resultType) {
-        verificationResults.push({
-          type: contactForm.resultType,
-          field: contactForm.field || undefined,
-          new_value:
-            contactForm.resultType === 'fact_corrected'
-              ? contactForm.newValue || undefined
-              : undefined,
-          owner_response: contactForm.ownerResponse || undefined,
-        });
-      }
-      const res = await directoryPresenceAdminService.recordAnchorContact(anchorId, {
-        seedId,
-        callResult: contactForm.callResult,
-        channel: contactForm.channel,
-        verificationResults,
-        notes: contactForm.notes || undefined,
-      });
-      if (!res) {
-        setActionError('Failed to record contact.');
-        return;
-      }
-      setContactAnchorId(null);
-      setContactForm({
-        callResult: 'connected',
-        channel: 'call',
-        resultType: '',
-        field: '',
-        newValue: '',
-        ownerResponse: '',
-        notes: '',
-      });
-      setActionSuccess('Contact recorded.');
-      loadAnchors();
-      loadTouches();
-    } catch {
-      setActionError('Failed to record contact.');
-    } finally {
-      setRecordingContact(false);
-    }
   };
 
   const loadComposed = useCallback(async () => {
@@ -3279,9 +3214,10 @@ function PresenceSeedDetailClient() {
                   )}
                   {a.status === 'active' && (
                     <button
-                      onClick={() =>
-                        setContactAnchorId(contactAnchorId === a.id ? null : a.id)
-                      }
+                      onClick={() => {
+                        setTouchAnchorId(a.id);
+                        setTouchModalOpen(true);
+                      }}
                       className="inline-flex items-center gap-1 px-2.5 py-1 border border-blue-300 text-blue-700 rounded text-xs font-medium hover:bg-blue-50"
                     >
                       <Phone className="w-3 h-3" />
@@ -3289,133 +3225,6 @@ function PresenceSeedDetailClient() {
                     </button>
                   )}
                 </div>
-                {contactAnchorId === a.id && (
-                  <div className="border-t border-gray-100 pt-3 space-y-3">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                      <div>
-                        <label className="block text-xs font-medium text-gray-500 mb-1">Call result</label>
-                        <select
-                          value={contactForm.callResult}
-                          onChange={(e) => setContactForm({ ...contactForm, callResult: e.target.value })}
-                          className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
-                        >
-                          <option value="connected">connected</option>
-                          <option value="no_answer">no_answer</option>
-                          <option value="voicemail">voicemail</option>
-                          <option value="refused">refused</option>
-                          <option value="wrong_number">wrong_number</option>
-                          <option value="follow_up">follow_up</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-xs font-medium text-gray-500 mb-1">Channel</label>
-                        <select
-                          value={contactForm.channel}
-                          onChange={(e) => setContactForm({ ...contactForm, channel: e.target.value as typeof contactForm.channel })}
-                          className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
-                        >
-                          <option value="call">call</option>
-                          <option value="email">email</option>
-                          <option value="sms">sms</option>
-                          <option value="whatsapp">whatsapp</option>
-              <option value="messenger">messenger</option>
-                          <option value="mail">mail</option>
-                          <option value="form">form</option>
-                          <option value="referral">referral</option>
-                          <option value="visit">visit</option>
-              <option value="social_dm">social media DM</option>
-                          <option value="other">other</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-xs font-medium text-gray-500 mb-1">Verification result</label>
-                        <select
-                          value={contactForm.resultType}
-                          onChange={(e) => setContactForm({ ...contactForm, resultType: e.target.value as typeof contactForm.resultType })}
-                          className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
-                        >
-                          <option value="">(none)</option>
-                          <option value="identity_confirmed">identity_confirmed</option>
-                          <option value="identity_not_confirmed">identity_not_confirmed</option>
-                          <option value="fact_confirmed">fact_confirmed</option>
-                          <option value="fact_corrected">fact_corrected</option>
-                          <option value="fact_disputed">fact_disputed</option>
-                          <option value="pain_confirmed">pain_confirmed</option>
-                          <option value="pain_not_present">pain_not_present</option>
-                          <option value="pain_discovered">pain_discovered</option>
-                          <option value="claim_accepted">claim_accepted</option>
-                          <option value="claim_declined">claim_declined</option>
-                          <option value="unreachable">unreachable</option>
-                          <option value="not_attempted">not_attempted</option>
-                          <option value="follow_up_requested">follow_up_requested</option>
-                          <option value="other">other</option>
-                        </select>
-                      </div>
-                    </div>
-                    {contactForm.resultType && contactForm.resultType.startsWith('fact_') && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-xs font-medium text-gray-500 mb-1">Field</label>
-                          <input
-                            type="text"
-                            value={contactForm.field}
-                            onChange={(e) => setContactForm({ ...contactForm, field: e.target.value })}
-                            placeholder="e.g. phone, address, hours"
-                            className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
-                          />
-                        </div>
-                        {contactForm.resultType === 'fact_corrected' && (
-                          <div>
-                            <label className="block text-xs font-medium text-gray-500 mb-1">Corrected value (owner-reported)</label>
-                            <input
-                              type="text"
-                              value={contactForm.newValue}
-                              onChange={(e) => setContactForm({ ...contactForm, newValue: e.target.value })}
-                              className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
-                            />
-                          </div>
-                        )}
-                      </div>
-                    )}
-                    {contactForm.resultType && (
-                      <div>
-                        <label className="block text-xs font-medium text-gray-500 mb-1">Owner response</label>
-                        <input
-                          type="text"
-                          value={contactForm.ownerResponse}
-                          onChange={(e) => setContactForm({ ...contactForm, ownerResponse: e.target.value })}
-                          placeholder="What the owner said"
-                          className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
-                        />
-                      </div>
-                    )}
-                    <div>
-                      <label className="block text-xs font-medium text-gray-500 mb-1">Notes</label>
-                      <input
-                        type="text"
-                        value={contactForm.notes}
-                        onChange={(e) => setContactForm({ ...contactForm, notes: e.target.value })}
-                        className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
-                      />
-                    </div>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleRecordContact(a.id)}
-                        disabled={recordingContact}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded text-xs font-medium hover:bg-blue-700 disabled:opacity-50"
-                      >
-                        <CheckCircle className="w-3 h-3" />
-                        {recordingContact ? 'Recording…' : 'Save contact'}
-                      </button>
-                      <button
-                        onClick={() => setContactAnchorId(null)}
-                        className="px-3 py-1.5 border border-gray-300 text-gray-600 rounded text-xs font-medium hover:bg-gray-50"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                )}
               </div>
             ))}
           </div>
@@ -3830,8 +3639,9 @@ function PresenceSeedDetailClient() {
             {seedScript.anchor && (
               <button
                 onClick={() => {
-                  setContactAnchorId(seedScript.anchor!.id);
+                  setTouchAnchorId(seedScript.anchor!.id);
                   setScriptAnchorId(seedScript.anchor!.id);
+                  setTouchModalOpen(true);
                 }}
                 className="inline-flex items-center gap-1 px-3 py-1.5 border border-blue-300 text-blue-700 rounded text-xs font-medium hover:bg-blue-50"
               >
@@ -4870,38 +4680,49 @@ function PresenceSeedDetailClient() {
         />
       )}
 
-      {/* Shared touch modal (spec §5 row 1) — queue-entry mode when the seed
-          has a producing queue row (cadence-aware), seed-scoped otherwise. */}
-      {touchModalOpen && detail && (
-        <ProspectTouchLogModal
-          entry={
-            detail.producingQueueEntry
-              ? {
-                  id: detail.producingQueueEntry.id,
-                  business_name: detail.producingQueueEntry.business_name ?? listing?.business_name ?? null,
-                  title: detail.producingQueueEntry.title ?? listing?.business_name ?? null,
-                  seed_id: seedId,
-                  business_snapshot: detail.producingQueueEntry.business_snapshot ?? null,
-                  channel_sequence: (detail.producingQueueEntry as any).channel_sequence ?? null,
-                  current_channel_index: (detail.producingQueueEntry as any).current_channel_index ?? null,
-                }
-              : {
-                  id: seedId,
-                  business_name: listing?.business_name ?? seed?.business_name ?? null,
-                  title: listing?.business_name ?? seed?.business_name ?? null,
-                  seed_id: seedId,
-                  business_snapshot: seed?.business_snapshot ?? null,
-                }
-          }
-          seedId={detail.producingQueueEntry ? undefined : seedId}
-          onClose={() => setTouchModalOpen(false)}
-          onLogged={async () => {
-            setTouchModalOpen(false);
-            setActionSuccess('Touch logged.');
-            await Promise.all([loadTouches(), fetchDetail()]);
-          }}
-        />
-      )}
+      {/* Shared touch modal (spec §5 rows 1 + 9) — anchor mode delegates to
+          recordContactWithAnchor; otherwise queue-entry mode when the seed has
+          a producing queue row (cadence-aware), seed-scoped otherwise. */}
+      {touchModalOpen && detail && (() => {
+        const anchorMode = !!touchAnchorId;
+        const q = detail.producingQueueEntry;
+        const useQueueEntry = !anchorMode && !!q;
+        return (
+          <ProspectTouchLogModal
+            entry={
+              useQueueEntry && q
+                ? {
+                    id: q.id,
+                    business_name: q.business_name ?? listing?.business_name ?? null,
+                    title: q.title ?? listing?.business_name ?? null,
+                    seed_id: seedId,
+                    business_snapshot: q.business_snapshot ?? null,
+                    channel_sequence: (q as any).channel_sequence ?? null,
+                    current_channel_index: (q as any).current_channel_index ?? null,
+                  }
+                : {
+                    id: seedId,
+                    business_name: listing?.business_name ?? seed?.business_name ?? null,
+                    title: listing?.business_name ?? seed?.business_name ?? null,
+                    seed_id: seedId,
+                    business_snapshot: seed?.business_snapshot ?? null,
+                  }
+            }
+            seedId={useQueueEntry ? undefined : seedId}
+            anchorId={touchAnchorId ?? undefined}
+            onClose={() => {
+              setTouchModalOpen(false);
+              setTouchAnchorId(null);
+            }}
+            onLogged={async () => {
+              setTouchModalOpen(false);
+              setTouchAnchorId(null);
+              setActionSuccess(anchorMode ? 'Contact recorded.' : 'Touch logged.');
+              await Promise.all([loadTouches(), loadAnchors(), fetchDetail()]);
+            }}
+          />
+        );
+      })()}
     </div>
   );
 }

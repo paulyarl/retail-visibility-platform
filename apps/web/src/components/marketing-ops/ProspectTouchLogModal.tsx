@@ -71,6 +71,10 @@ interface ProspectTouchLogModalProps {
   /** Seed-scoped mode: log against the seed touch ledger instead of the
    *  queue entry. Used by the announce queue for campaign-less seeds. */
   seedId?: string;
+  /** Anchor provenance (spec §5 row 9) — delegates the submit to
+   *  recordContactWithAnchor (dual-write with anchor_snapshot) instead of
+   *  the plain touch write. Requires seedId. */
+  anchorId?: string;
   /** Initial direction for the outbound/inbound toggle (default 'outbound'). */
   initialDirection?: 'outbound' | 'inbound';
 }
@@ -97,7 +101,7 @@ const INBOUND_OUTCOME_OPTIONS: { value: LogInboundTouchInput['outcome']; label: 
   { value: 'other', label: 'Other' },
 ];
 
-export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId, initialDirection }: ProspectTouchLogModalProps) {
+export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId, anchorId, initialDirection }: ProspectTouchLogModalProps) {
   const [direction, setDirection] = useState<'outbound' | 'inbound'>(
     seedId ? 'outbound' : (initialDirection ?? 'outbound'),
   );
@@ -167,6 +171,34 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
               owner_contact_hint: reconContactHint.trim() || null,
             }
           : undefined;
+
+      if (anchorId && seedId) {
+        // Anchor provenance — delegate to recordContactWithAnchor (dual-write:
+        // mkt_outreach_log.anchor_snapshot + seed-touch mirror). No new write
+        // path is invented (spec §5 row 9).
+        const anchorChannel =
+          channel === 'call' ? 'phone'
+            : channel === 'visit' ? 'in_person'
+              : channel === 'form' ? 'website'
+                : channel === 'referral' ? 'other'
+                  : channel;
+        const callResult =
+          outcome === 'no_answer' ? 'no_answer'
+            : outcome === 'voicemail' ? 'voicemail'
+              : outcome === 'bad_number' ? 'wrong_number'
+                : outcome === 'not_interested' ? 'refused'
+                  : 'connected';
+        const res = await directoryPresenceAdminService.recordAnchorContact(anchorId, {
+          seedId,
+          callResult,
+          channel: anchorChannel,
+          verificationResults: verificationResults as any,
+          notes: notes || undefined,
+        });
+        if (!res) throw new Error('Failed to record contact');
+        await onLogged();
+        return;
+      }
 
       if (seedId) {
         // Seed-scoped mode — campaign-less announce queue rows. The canonical

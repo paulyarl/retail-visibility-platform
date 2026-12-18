@@ -45,6 +45,14 @@ const KIND_ORDER: CommsFragmentKind[] = [
   'manual_script', 'anchor', 'problem_pair', 'benefit', 'hook', 'announce_draft', 'cascade_step',
 ];
 
+// Lazy per-kind loading (§3.3) — the call-script assemblers, hook ranking
+// and announce draft are the expensive reads; they load on demand.
+const CHEAP_KINDS: CommsFragmentKind[] = [
+  'opener', 'pitch', 'pitch_part', 'manual_script', 'anchor',
+  'problem_pair', 'benefit', 'link', 'qr_artifact', 'cascade_step',
+];
+const EXPENSIVE_KINDS: CommsFragmentKind[] = ['call_script_stage', 'hook', 'announce_draft'];
+
 interface ChannelOption {
   value: ComposerChannel;
   label: string;
@@ -116,6 +124,8 @@ export default function ProspectComposerDrawer({
   const [copiedRef, setCopiedRef] = useState<string | null>(null);
   const [draftId, setDraftId] = useState<string | null>(draft?.id ?? null);
   const [campaignFilter, setCampaignFilter] = useState<string>('all');
+  const [expensiveLoaded, setExpensiveLoaded] = useState(false);
+  const [loadingExpensive, setLoadingExpensive] = useState(false);
 
   const campaignTitleById = useMemo(() => {
     const map = new Map<string, string>();
@@ -132,13 +142,38 @@ export default function ProspectComposerDrawer({
     setLoading(true);
     setError(null);
     try {
-      const res = await marketingOpsService.getProspectFragments(prospectId);
+      const res = await marketingOpsService.getProspectFragments(prospectId, CHEAP_KINDS);
       setFragments(res.fragments);
       setChannels(res.channels);
     } catch (err: any) {
       setError(err.message || 'Failed to load fragments');
     } finally {
       setLoading(false);
+    }
+  }, [prospectId]);
+
+  const loadExpensiveFragments = useCallback(async () => {
+    setLoadingExpensive(true);
+    setError(null);
+    try {
+      const res = await marketingOpsService.getProspectFragments(prospectId, EXPENSIVE_KINDS);
+      setFragments((prev) => {
+        const seen = new Set(prev.map((f) => `${f.kind}:${f.ref}`));
+        const merged = [...prev];
+        for (const f of res.fragments) {
+          const key = `${f.kind}:${f.ref}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            merged.push(f);
+          }
+        }
+        return merged;
+      });
+      setExpensiveLoaded(true);
+    } catch (err: any) {
+      setError(err.message || 'Failed to load extra fragments');
+    } finally {
+      setLoadingExpensive(false);
     }
   }, [prospectId]);
 
@@ -211,6 +246,36 @@ export default function ProspectComposerDrawer({
       return [...prev, { kind: 'multi_issue_summary', text }];
     });
   };
+
+  // Dedupe hint (not enforcement) — flags blocks that repeat the same text or
+  // a problem pair's problem statement.
+  const duplicateHints = useMemo(() => {
+    const hints: string[] = [];
+    const normalized = blocks.map((b) => b.text.trim().toLowerCase());
+    for (let i = 0; i < normalized.length; i++) {
+      for (let j = i + 1; j < normalized.length; j++) {
+        const a = normalized[i];
+        const b = normalized[j];
+        if (a.length < 20 || b.length < 20) continue;
+        if (a.includes(b) || b.includes(a)) {
+          hints.push(`Blocks ${i + 1} and ${j + 1} repeat the same text.`);
+        }
+      }
+    }
+    for (const b of blocks) {
+      if (b.kind !== 'problem_pair' && b.kind !== 'anchor') continue;
+      const frag = fragments.find((f) => f.ref === b.ref);
+      const problem = typeof frag?.meta?.problem === 'string' ? frag.meta.problem.trim().toLowerCase() : '';
+      if (problem.length < 12) continue;
+      for (const other of blocks) {
+        if (other === b) continue;
+        if (['opener', 'pitch', 'hook'].includes(other.kind) && other.text.toLowerCase().includes(problem)) {
+          hints.push(`The ${other.kind} block appears to cite the same fact as the problem pair.`);
+        }
+      }
+    }
+    return [...new Set(hints)];
+  }, [blocks, fragments]);
 
   const options = useMemo(() => channelOptions(channels), [channels]);
 
@@ -397,6 +462,13 @@ export default function ProspectComposerDrawer({
                 </button>
               </div>
             </div>
+            {duplicateHints.length > 0 && (
+              <div className="mb-2 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+                {duplicateHints.map((h, i) => (
+                  <div key={i}>Same fact? {h}</div>
+                ))}
+              </div>
+            )}
             {blocks.length === 0 ? (
               <p className="rounded-lg border border-dashed border-gray-300 px-3 py-4 text-center text-xs text-gray-500 dark:border-neutral-700 dark:text-gray-400">
                 Insert fragments from below, or add a free-text block.
@@ -546,6 +618,17 @@ export default function ProspectComposerDrawer({
                   </div>
                 </div>
               ))}
+              {!expensiveLoaded && (
+                <button
+                  type="button"
+                  onClick={loadExpensiveFragments}
+                  disabled={loadingExpensive}
+                  className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-800"
+                >
+                  {loadingExpensive ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
+                  Load call-script stages, hooks &amp; announce draft
+                </button>
+              )}
             </section>
           )}
         </div>

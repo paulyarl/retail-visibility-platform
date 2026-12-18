@@ -4053,7 +4053,7 @@ router.post('/outreach-anchors/:anchorId/contact', requirePlatformStaff, async (
     const { default: manualOutreachAnchorService } = await import(
       '../services/intelligence/ManualOutreachAnchorService.js'
     );
-    const { seedId, callResult, verificationResults, contactEventId, notes } = req.body;
+    const { seedId, callResult, channel, verificationResults, contactEventId, notes } = req.body;
     if (!seedId || !callResult) {
       return res.status(400).json({ error: 'seedId and callResult are required' });
     }
@@ -4061,6 +4061,7 @@ router.post('/outreach-anchors/:anchorId/contact', requirePlatformStaff, async (
       {
         anchorId: req.params.anchorId,
         seedId,
+        channel,
         callResult,
         verificationResults: verificationResults ?? [],
         contactEventId,
