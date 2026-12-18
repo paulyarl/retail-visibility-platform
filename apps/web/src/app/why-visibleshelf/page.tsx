@@ -70,7 +70,7 @@ export default function WhyVisibleShelfPage() {
                   Browse the directory
                 </Link>
                 <Link href="/features#pricing" className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-white px-6 py-2.5 font-semibold text-neutral-900 hover:bg-neutral-50">
-                  See plans and pricing
+                  See packages and pricing
                 </Link>
               </div>
             </div>

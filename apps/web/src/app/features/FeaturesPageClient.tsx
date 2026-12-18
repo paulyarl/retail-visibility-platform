@@ -18,6 +18,7 @@ import MerchantProofSection from '@/components/merchant/MerchantProofSection';
 import TrialTermsCard from '@/components/merchant/TrialTermsCard';
 import CapabilityMatrixModal from '@/components/merchant/CapabilityMatrixModal';
 import { trackPublicEvent } from '@/lib/analytics';
+import { Zap, Network } from 'lucide-react';
 import { useState } from 'react';
 
 function CheckMark({ className = '' }: { className?: string }) {
@@ -129,6 +130,11 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
               <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Local Visibility</h3>
               <p className="relative text-sm text-neutral-700">Google Search, Shopping, and Maps surfaces, Business Profile sync, directory presence, and QR codes, so shoppers find you where they search.</p>
             </Link>
+            <Link href="/features/website" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/website' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+              <img src="/images/marketing/hero-art/website-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-website" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
+              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Designed Website</h3>
+              <p className="relative text-sm text-neutral-700">Get Established — your hours, photos, and story on a designed website, set up once. No catalog, no monthly bill.</p>
+            </Link>
             <Link href="/features/storefront" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/storefront' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
               <img src="/images/marketing/hero-art/storefront-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-storefront" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
               <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Storefront &amp; Addresses</h3>
@@ -152,7 +158,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
             <Link href="#capabilities" onClick={() => trackPublicEvent('section_anchor_click', { page: '/features', anchor: '#capabilities' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
               <img src="/images/marketing/hero-art/why-visibleshelf-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-measurement" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
               <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Measurement &amp; Operations</h3>
-              <p className="relative text-sm text-neutral-700">The capability matrix and tier progression below: what each plan includes, grouped by journey stage, surface, and tier.</p>
+              <p className="relative text-sm text-neutral-700">The capability matrix and package progression below: what each package includes, grouped by journey stage, surface, and package.</p>
             </Link>
           </div>
         </div>
@@ -343,7 +349,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
               Capabilities, not just features
             </h2>
             <p className="text-xl text-neutral-600 max-w-3xl mx-auto">
-              Your plan includes capabilities: commerce types, fulfillment, storefront options, coupons, funnels, and more. "Flexible" means every option in that capability is included.
+              Your package includes capabilities: commerce types, fulfillment, storefront options, coupons, funnels, and more. "Flexible" means every option in that capability is included.
             </p>
           </div>
 
@@ -392,6 +398,23 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
                 </div>
                 <h4 className="font-semibold text-amber-600 mb-1">Get Scale</h4>
                 <p className="text-sm text-neutral-600">Every tool, all included</p>
+              </div>
+            </div>
+            <p className="mt-10 text-xs font-semibold uppercase tracking-widest text-neutral-400">Beyond the ladder</p>
+            <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-10 max-w-3xl mx-auto">
+              <div className="text-center">
+                <div className="w-16 h-16 border-2 border-dashed border-violet-400 rounded-full flex items-center justify-center mx-auto mb-3 text-violet-600">
+                  <Zap className="h-6 w-6" aria-label="One-time purchase" />
+                </div>
+                <h4 className="font-semibold text-violet-700 mb-1">Get Established</h4>
+                <p className="text-sm text-neutral-600">A designed website — once, not monthly</p>
+              </div>
+              <div className="text-center">
+                <div className="w-16 h-16 border-2 border-dashed border-slate-400 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-600">
+                  <Network className="h-6 w-6" aria-label="Talk to us" />
+                </div>
+                <h4 className="font-semibold text-slate-700 mb-1">Get Franchised</h4>
+                <p className="text-sm text-neutral-600">Every location, one business — talk to us</p>
               </div>
             </div>
           </div>

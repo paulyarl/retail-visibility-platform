@@ -81,7 +81,7 @@ export default function ReputationFeaturePage() {
                   Claim your free listing
                 </TrackedLink>
                 <TrackedLink href="/features#pricing" event="pricing_anchor_click" eventParams={{ page: '/features/reputation' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-white px-6 py-2.5 font-semibold text-neutral-900 hover:bg-neutral-50">
-                  See plans and pricing
+                  See packages and pricing
                 </TrackedLink>
               </div>
             </div>

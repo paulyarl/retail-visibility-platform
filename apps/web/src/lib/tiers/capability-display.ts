@@ -7,7 +7,12 @@ const EXTRA_FEATURES_BY_CAPABILITY: Record<string, string[]> = {
   directory_promotion: ['directory_promotion_level_basic', 'directory_promotion_level_premium', 'directory_promotion_level_featured'],
 };
 
-export const COMPARISON_TIERS = ['directory_presence', 'presence', 'discovery', 'storefront', 'commitment', 'ecommerce', 'omnichannel', 'professional', 'organization', 'enterprise'];
+// Public comparison columns are the published merchant ladder only.
+// Demoted legacy tiers (presence/commitment/ecommerce) and unpublished org
+// tiers (organization/enterprise) stay off the public matrix — tenant mode
+// appends the tenant's own tier so a legacy subscriber still sees a column.
+export const PUBLISHED_COMPARISON_TIERS = ['directory_presence', 'discovery', 'storefront', 'omnichannel', 'professional'];
+export const COMPARISON_TIERS = [...PUBLISHED_COMPARISON_TIERS, 'presence', 'commitment', 'ecommerce', 'organization', 'enterprise'];
 
 export const CAPABILITY_GROUPS = [
   'Clover & Inventory',
@@ -187,6 +192,7 @@ export function getCapabilityFeatureRows(
   currentTierKey: string,
   currentTierCapStatus: Record<string, { enabled: boolean; flexible: boolean }> | null,
   capKey: string,
+  tierKeys: readonly string[] = COMPARISON_TIERS,
 ): FeatureRow[] {
   const allFeaturesInCap = new Set<string>();
   Object.values(tierInfos).forEach(info => {
@@ -194,8 +200,9 @@ export function getCapabilityFeatureRows(
   });
   return Array.from(allFeaturesInCap).sort().map(feature => {
     const featureName = FEATURE_DISPLAY_NAMES[feature] || feature.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-    const tiersWithFeature = COMPARISON_TIERS.filter(t => {
+    const tiersWithFeature = tierKeys.filter(t => {
       const info = tierInfos[t];
+      if (!info) return false;
       const isCurrent = t === currentTierKey;
       const resolvedInfo = currentTierCapStatus?.[capKey];
       if (isCurrent && resolvedInfo) {

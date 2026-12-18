@@ -7,7 +7,7 @@ import { useTierConfig } from '@/lib/tiers/useTierConfig';
 import { usePublicAllCapabilities } from '@/hooks/tenant-access/usePublicCapabilityAccess';
 import { TIER_DISPLAY_NAMES, TIER_PRICING } from '@/lib/tiers/tier-features';
 import {
-  COMPARISON_TIERS,
+  PUBLISHED_COMPARISON_TIERS,
   CAPABILITY_META,
   CAPABILITY_GROUPS,
   summarizeResolvedCapabilities,
@@ -27,7 +27,7 @@ export interface CapabilityComparisonMatrixProps {
 export default function CapabilityComparisonMatrix({
   tenantId,
   title = 'Capability Comparison',
-  description = 'Capabilities available at each tier — flexible means all features in the capability are unlocked',
+  description = 'Capabilities available at each package — flexible means all features in the capability are unlocked',
 }: CapabilityComparisonMatrixProps) {
   const isTenantMode = !!tenantId;
   const { tenant, tier, loading: tenantLoading } = useTenantComplete(isTenantMode ? tenantId! : null);
@@ -41,6 +41,16 @@ export default function CapabilityComparisonMatrix({
     ? (tier?.effective?.id || tenant?.subscriptionTier || 'discovery')
     : '';
 
+  // Columns are the published package ladder. In tenant mode a tenant on a
+  // demoted or org-scope tier gets their own column appended so the matrix
+  // still describes what they have.
+  const visibleTiers = useMemo(() => {
+    if (isTenantMode && currentTierKey && !PUBLISHED_COMPARISON_TIERS.includes(currentTierKey)) {
+      return [...PUBLISHED_COMPARISON_TIERS, currentTierKey];
+    }
+    return PUBLISHED_COMPARISON_TIERS;
+  }, [isTenantMode, currentTierKey]);
+
   const resolvedCaps = useMemo(() => {
     if (!allCaps) return null;
     return summarizeResolvedCapabilities(allCaps);
@@ -48,18 +58,18 @@ export default function CapabilityComparisonMatrix({
 
   const comparisonMatrix = useMemo(() => {
     const tierFeaturesMap: Record<string, string[]> = {};
-    COMPARISON_TIERS.forEach(t => {
+    visibleTiers.forEach(t => {
       tierFeaturesMap[t] = getTierFeatures(t);
     });
 
     return CAPABILITY_META.map(capMeta => {
       const tierInfos: Record<string, ReturnType<typeof getTierCapabilityInfo>> = {};
-      COMPARISON_TIERS.forEach(t => {
+      visibleTiers.forEach(t => {
         tierInfos[t] = getTierCapabilityInfo(tierFeaturesMap[t], capMeta.key, capMeta.flexibleKeys);
       });
       return { ...capMeta, tierInfos };
     });
-  }, [getTierFeatures]);
+  }, [getTierFeatures, visibleTiers]);
 
   const currentTierCapStatus = useMemo(() => {
     if (!resolvedCaps) return null;
@@ -99,7 +109,7 @@ export default function CapabilityComparisonMatrix({
               <th className="text-left p-4 font-semibold text-neutral-900 sticky left-0 bg-neutral-50 z-10 min-w-[200px]">
                 Capability
               </th>
-              {COMPARISON_TIERS.map(t => {
+              {visibleTiers.map(t => {
                 const isCurrent = t === currentTierKey;
                 return (
                   <th key={t} className={`text-center p-4 font-semibold min-w-[120px] ${isCurrent ? 'bg-blue-50 text-blue-700' : 'text-neutral-700'}`}>
@@ -108,7 +118,7 @@ export default function CapabilityComparisonMatrix({
                       ${TIER_PRICING[t] ?? 0}/mo
                     </div>
                     {isCurrent && (
-                      <div className="text-xs text-blue-600 font-medium mt-1">Your Plan</div>
+                      <div className="text-xs text-blue-600 font-medium mt-1">Your package</div>
                     )}
                   </th>
                 );
@@ -122,7 +132,7 @@ export default function CapabilityComparisonMatrix({
               return (
                 <Fragment key={group}>
                   <tr className="border-b border-neutral-200">
-                    <td colSpan={COMPARISON_TIERS.length + 1} className="p-3 bg-neutral-100 font-semibold text-neutral-800 text-xs uppercase tracking-wide">
+                    <td colSpan={visibleTiers.length + 1} className="p-3 bg-neutral-100 font-semibold text-neutral-800 text-xs uppercase tracking-wide">
                       {group}
                     </td>
                   </tr>
@@ -145,7 +155,7 @@ export default function CapabilityComparisonMatrix({
                         <span className="font-medium">{row.label}</span>
                       </div>
                     </td>
-                    {COMPARISON_TIERS.map(t => {
+                    {visibleTiers.map(t => {
                       const info = row.tierInfos[t];
                       const isCurrent = t === currentTierKey;
                       const displayEnabled = isCurrent && resolvedInfo ? resolvedInfo.enabled : info.enabled;
@@ -170,17 +180,17 @@ export default function CapabilityComparisonMatrix({
                   </tr>
                   {isExpanded && (
                     <tr key={`${row.key}-detail`} className="bg-neutral-50/50">
-                      <td colSpan={COMPARISON_TIERS.length + 1} className="p-4">
+                      <td colSpan={visibleTiers.length + 1} className="p-4">
                         <div className="ml-6 space-y-2">
                           <div className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-2">
                             Features in {row.label}
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                            {row.tierInfos[COMPARISON_TIERS[0]].features.length === 0 &&
-                              row.tierInfos[COMPARISON_TIERS[COMPARISON_TIERS.length - 1]].features.length === 0 ? (
-                              <span className="text-xs text-neutral-400">No features defined for this capability in any tier.</span>
+                            {row.tierInfos[visibleTiers[0]].features.length === 0 &&
+                              row.tierInfos[visibleTiers[visibleTiers.length - 1]].features.length === 0 ? (
+                              <span className="text-xs text-neutral-400">No features defined for this capability in any package.</span>
                             ) : (
-                              getCapabilityFeatureRows(row.tierInfos, currentTierKey, currentTierCapStatus, row.key).map(fr => (
+                              getCapabilityFeatureRows(row.tierInfos, currentTierKey, currentTierCapStatus, row.key, visibleTiers).map(fr => (
                                 <div key={fr.feature} className="flex items-center gap-2 text-xs">
                                   <div className={`flex-shrink-0 w-4 h-4 rounded-full flex items-center justify-center ${fr.available ? 'bg-green-100' : 'bg-neutral-200'}`}>
                                     {fr.available ? (
@@ -191,7 +201,7 @@ export default function CapabilityComparisonMatrix({
                                   </div>
                                   <span className="text-neutral-700">{fr.featureName}</span>
                                   <span className="text-neutral-400 ml-auto text-[10px]">
-                                    {fr.tiersWithFeature}/{COMPARISON_TIERS.length} tiers
+                                    {fr.tiersWithFeature}/{visibleTiers.length} packages
                                   </span>
                                 </div>
                               ))

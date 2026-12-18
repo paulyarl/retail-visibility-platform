@@ -58,9 +58,10 @@ describe('FeaturesShowcase', () => {
   it('renders one card per package and no growth-ladder cards while org/enterprise stay unpublished', () => {
     const html = render('grid');
     // GridFeatureCard emits a "Mindset Shift" block per growth tier; the
-    // packages render as TriadCard ("Retailer Growth Mindset") instead.
+    // packages render as TriadCard ("Retailer Growth Mindset") instead —
+    // 4 subscription rungs + the 2 published non-subscription packages.
     expect(html.match(/Mindset Shift/g) ?? []).toHaveLength(0);
-    expect(html.match(/Retailer Growth Mindset/g)).toHaveLength(4);
+    expect(html.match(/Retailer Growth Mindset/g)).toHaveLength(6);
   });
 
   it('reads prices from TIER_PRICING rather than hardcoded strings', () => {

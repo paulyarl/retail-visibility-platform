@@ -17,7 +17,7 @@ describe('/features/catalog hero POS clarity', () => {
     expect(source).toContain("label: 'ask_about_pos_connection'");
     expect(source).toContain('Ask about POS connection');
 
-    const pricingCta = source.indexOf('See plans and pricing');
+    const pricingCta = source.indexOf('See packages and pricing');
     const posCta = source.indexOf('Ask about POS connection');
     expect(pricingCta).toBeGreaterThan(-1);
     expect(posCta).toBeGreaterThan(pricingCta);

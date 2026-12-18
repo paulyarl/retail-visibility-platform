@@ -9,6 +9,7 @@ import Link from 'next/link';
 const LINKS = [
   { href: '/features/catalog', label: 'Catalog' },
   { href: '/features/visibility', label: 'Visibility' },
+  { href: '/features/website', label: 'Website' },
   { href: '/features/storefront', label: 'Storefront' },
   { href: '/features/reputation', label: 'Reputation' },
   { href: '/features/commerce', label: 'Commerce' },

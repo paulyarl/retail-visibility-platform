@@ -112,6 +112,7 @@ const businessJourney = [
     priority: 3,
     price: `$${ADDON_PRICING.established_storefront} once`,
     cta: { href: '/auth/signup?package=established', label: 'Get a website' },
+    upgradeTrigger: 'My listing is claimed — now I want a website that looks like my shop, without a monthly bill.',
   },
   {
     // Org-scope package (spec §2.4) — the org tier lives on
@@ -126,6 +127,7 @@ const businessJourney = [
     priority: 3,
     price: 'Per-location pricing',
     cta: { href: '/contact?topic=sales', label: 'Talk to us' },
+    upgradeTrigger: 'My locations each run well — now I want them run as one business.',
   },
 ];
 
@@ -707,14 +709,14 @@ function DetailedFeatureCard({ feature }: any) {
           </div>
         )}
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-          <Link href={`/auth/signup?tier=${feature.id}`} className="w-full sm:w-auto">
+          <Link href={feature.cta?.href ?? `/auth/signup?tier=${feature.id}`} className="w-full sm:w-auto">
             <Button size="lg" variant="secondary" className="bg-white text-neutral-900 hover:bg-neutral-100 w-full sm:w-auto">
-              Start with {feature.badge}
+              {feature.cta?.label ?? `Start with ${feature.badge}`}
             </Button>
           </Link>
           <Link href="/features#pricing" className="w-full sm:w-auto">
             <Button size="lg" variant="ghost" className="text-white border-white hover:bg-white/10 w-full sm:w-auto">
-              Compare Tiers
+              Compare Packages
             </Button>
           </Link>
         </div>
@@ -757,7 +759,7 @@ function CTAButton() {
     >
       <a href="/features">
         <Button size="lg" className="shadow-lg hover:shadow-xl transition-colors duration-300 transform hover:scale-105">
-          <span>Explore All Tiers</span>
+          <span>Explore All Packages</span>
           <svg aria-hidden="true" className="w-5 h-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
           </svg>

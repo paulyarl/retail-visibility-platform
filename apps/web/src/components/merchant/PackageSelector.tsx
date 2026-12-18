@@ -84,7 +84,7 @@ function PackageCard({
         }
         className={`mt-5 inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${
           isOneTime
-            ? 'bg-amber-500 text-white hover:bg-amber-600'
+            ? 'border border-amber-400 text-amber-800 hover:bg-amber-50'
             : highlighted
               ? 'bg-teal-600 text-white hover:bg-teal-700'
               : 'border border-slate-300 text-slate-800 hover:bg-slate-50'

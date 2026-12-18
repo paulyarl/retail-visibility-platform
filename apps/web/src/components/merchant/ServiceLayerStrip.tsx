@@ -63,7 +63,7 @@ const LAYERS = [
     does: 'A designed website, set up once',
     at: 'Get Established',
     pricing: 'once',
-    href: '/features/storefront',
+    href: '/features/website',
     detail: 'We design and set up your website once — your hours, photos, and story. No catalog, no monthly bill.',
     accent: {
       chipIdle: 'bg-violet-50 text-violet-700',
