@@ -207,6 +207,42 @@ export interface CaptureResponse {
   categories?: string[];
 }
 
+/** Package catalog row (TENANT_PACKAGE_CATALOG_SPEC — migration 431). */
+export interface PackageCatalogRow {
+  package_key: string;
+  display_name: string | null;
+  expected_tier_key: string | null;
+  scope: 'tenant' | 'organization';
+  public_key: string | null;
+  auto_apply: boolean;
+  notes: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  latest_version: number | null;
+  latest_status: string | null;
+  serving_version: number | null;
+}
+
+export interface PackageTierOption {
+  tier_key: string;
+  display_name: string | null;
+  price_monthly: number | null;
+  db_active: boolean;
+  tier_class: 'active' | 'inactive_legacy' | 'contract' | 'unknown';
+  in_contract: boolean;
+}
+
+export interface PackageInput {
+  display_name: string;
+  package_key?: string;
+  expected_tier_key?: string | null;
+  scope?: 'tenant' | 'organization';
+  public_key?: string | null;
+  auto_apply?: boolean;
+  notes?: string | null;
+}
+
 export class PackageTemplatesAdminService extends AdminApiSingleton {
   private static instance: PackageTemplatesAdminService;
 
@@ -441,6 +477,39 @@ export class PackageTemplatesAdminService extends AdminApiSingleton {
     const r = await this.post('/api/admin/package-templates/registry/import', { bundle });
     this.clearCache?.();
     return r!.data!.version!;
+  }
+
+  // ── Package catalog (TENANT_PACKAGE_CATALOG_SPEC) ───────────────────
+  async listPackageCatalog(): Promise<PackageCatalogRow[]> {
+    const r = await this.makeDefaultRequest<{ packages: PackageCatalogRow[] }>(
+      '/api/admin/package-templates/registry/packages', {}, 'pkg-tpl-catalog', 15 * 1000,
+    );
+    return r?.data?.packages ?? [];
+  }
+
+  async listPackageTiers(): Promise<PackageTierOption[]> {
+    const r = await this.makeDefaultRequest<{ tiers: PackageTierOption[] }>(
+      '/api/admin/package-templates/registry/package-tiers', {}, 'pkg-tpl-tiers', 60 * 1000,
+    );
+    return r?.data?.tiers ?? [];
+  }
+
+  async createPackage(input: PackageInput): Promise<PackageCatalogRow> {
+    const r = await this.post('/api/admin/package-templates/registry/packages', input);
+    this.clearCache?.();
+    const data = r!.data as { package?: PackageCatalogRow; error?: string };
+    if (!data?.package) throw new Error(data?.error ?? 'package create failed');
+    return data.package;
+  }
+
+  async updatePackage(packageKey: string, input: Partial<PackageInput>): Promise<PackageCatalogRow> {
+    const r = await this.makeDefaultRequest<{ package?: PackageCatalogRow; error?: string }>(
+      `/api/admin/package-templates/registry/packages/${encodeURIComponent(packageKey)}`,
+      { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) },
+    );
+    this.clearCache?.();
+    if (!r?.data?.package) throw new Error(r?.data?.error ?? 'package update failed');
+    return r.data.package;
   }
 }
 

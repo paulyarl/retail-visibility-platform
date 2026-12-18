@@ -319,6 +319,71 @@ router.post('/registry/import', async (req: Request, res: Response) => {
   } catch (err) { registryError(res, err); }
 });
 
+// ── Package catalog (catalog spec §4) — registered before /registry/:id ──
+const packageCreateSchema = z.object({
+  display_name: z.string().min(1),
+  package_key: z.string().regex(/^[a-z][a-z0-9_]*$/).optional(),
+  expected_tier_key: z.string().regex(/^[a-z][a-z0-9_]*$/).nullable().optional(),
+  scope: z.enum(['tenant', 'organization']).optional(),
+  public_key: z.string().regex(/^[a-z][a-z0-9_]*$/).nullable().optional(),
+  auto_apply: z.boolean().optional(),
+  notes: z.string().nullable().optional(),
+});
+const packagePatchSchema = packageCreateSchema.partial().omit({ package_key: true });
+
+router.get('/registry/package-tiers', async (_req: Request, res: Response) => {
+  try {
+    res.json({ tiers: await TemplateRegistryService.listPackageTiers() });
+  } catch (err) { registryError(res, err); }
+});
+
+router.get('/registry/packages', async (_req: Request, res: Response) => {
+  try {
+    res.json({ packages: await TemplateRegistryService.listPackageCatalog() });
+  } catch (err) { registryError(res, err); }
+});
+
+router.post('/registry/packages', async (req: Request, res: Response) => {
+  const parsed = packageCreateSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid_package', issues: parsed.error.issues });
+  try {
+    const d = parsed.data;
+    const row = await TemplateRegistryService.createPackage({
+      displayName: d.display_name,
+      packageKey: d.package_key,
+      expectedTierKey: d.expected_tier_key ?? null,
+      scope: d.scope,
+      publicKey: d.public_key ?? null,
+      autoApply: d.auto_apply,
+      notes: d.notes ?? null,
+      actor: userId(req),
+    });
+    audit({ actor: userId(req), actorType: 'user', action: 'package_template_package_create',
+            payload: { packageKey: row.package_key, expectedTierKey: d.expected_tier_key ?? null, scope: d.scope ?? 'tenant' } });
+    res.status(201).json({ package: row });
+  } catch (err) { registryError(res, err); }
+});
+
+router.patch('/registry/packages/:packageKey', async (req: Request, res: Response) => {
+  const parsed = packagePatchSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid_package', issues: parsed.error.issues });
+  try {
+    const d = parsed.data;
+    const row = await TemplateRegistryService.updatePackage(req.params.packageKey, {
+      displayName: d.display_name,
+      expectedTierKey: d.expected_tier_key,
+      scope: d.scope,
+      publicKey: d.public_key,
+      autoApply: d.auto_apply,
+      notes: d.notes,
+      actor: userId(req),
+    });
+    audit({ actor: userId(req), actorType: 'user', action: 'package_template_package_update',
+            payload: { packageKey: req.params.packageKey, fields: Object.keys(d) } });
+    res.json({ package: row });
+  } catch (err) { registryError(res, err); }
+});
+
 router.post('/registry/drafts', async (req: Request, res: Response) => {
   const parsed = draftSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'invalid_draft' });

@@ -34,6 +34,8 @@ import {
   type RegistryDriftRow,
   type RegistryDiff,
   type ValidationReport,
+  type PackageCatalogRow,
+  type PackageTierOption,
 } from '@/services/PackageTemplatesAdminService';
 
 type Tab = 'ledger' | 'coverage' | 'distribution' | 'analytics' | 'registry';
@@ -46,21 +48,16 @@ const SOURCE_LABELS: Record<string, string> = {
   rung_selection: 'Auto: rung pick',
 };
 
-const PACKAGE_TIER_MAP: Record<string, string> = {
-  get_found: 'directory_presence',
-  get_nearby: 'discovery',
-  get_seen: 'storefront',
-  get_sales: 'omnichannel',
-  get_scale: 'professional',
-};
-
 /** subscription_tier → suggested package for the coverage dry-run (mirrors
  *  the API's TIER_TO_PACKAGE + baseTier normalization; enterprise → the
  *  billing-coupled design package; expired → the free re-entry rung;
  *  chain_* tiers → the organization-scoped get_franchised package — apply
  *  lands on the org's hero tenant, gated on org membership + hero flag). */
-function suggestedPackage(tier: string | null | undefined): string | null {
+function suggestedPackage(tier: string | null | undefined, catalog: PackageCatalogRow[] = []): string | null {
   const base = (tier ?? '').replace(/^trial_/, '');
+  // Catalog-first (431): auto_apply rows are the DB tier→package map.
+  const bound = catalog.find((r) => r.expected_tier_key === base && r.auto_apply);
+  if (bound) return bound.package_key;
   const map: Record<string, string> = {
     directory_presence: 'get_found',
     discovery: 'get_nearby',
@@ -257,6 +254,21 @@ export default function PackageTemplatesPage() {
   const [regBulkBusy, setRegBulkBusy] = useState(false);
   const importInputRef = useRef<HTMLInputElement | null>(null);
 
+  // ── Package catalog (TENANT_PACKAGE_CATALOG_SPEC — 431) ─────────────
+  const [catalog, setCatalog] = useState<PackageCatalogRow[]>([]);
+  const [pkgTiers, setPkgTiers] = useState<PackageTierOption[]>([]);
+  const [pkgModal, setPkgModal] = useState<{
+    editing: PackageCatalogRow | null;
+    displayName: string;
+    packageKey: string;
+    expectedTier: string;   // '' = non-tier package
+    scope: 'tenant' | 'organization';
+    publicKey: string;
+    autoApply: boolean;
+    notes: string;
+    busy: boolean;
+  } | null>(null);
+
   // Bulk pipeline — each Advance applies the next legal transition per
   // selected row (draft→submit, in_review→approve, approved→publish), so
   // a same-source batch moves through the lifecycle together while the
@@ -375,7 +387,7 @@ export default function PackageTemplatesPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [ledgerRes, coverageRes, distRes, analyticsRes, registryRes, driftRes] = await Promise.all([
+      const [ledgerRes, coverageRes, distRes, analyticsRes, registryRes, driftRes, catalogRes, tierRes] = await Promise.all([
         packageTemplatesAdminService.getLedger({
           package: filterPackage || undefined,
           source: filterSource || undefined,
@@ -385,6 +397,8 @@ export default function PackageTemplatesPage() {
         packageTemplatesAdminService.getAnalytics(),
         packageTemplatesAdminService.listRegistry().catch(() => []),
         packageTemplatesAdminService.getDrift().catch(() => []),
+        packageTemplatesAdminService.listPackageCatalog().catch(() => []),
+        packageTemplatesAdminService.listPackageTiers().catch(() => []),
       ]);
       if (ledgerRes) {
         setLedger(ledgerRes.ledger);
@@ -410,6 +424,8 @@ export default function PackageTemplatesPage() {
       if (analyticsRes) setAnalytics(analyticsRes);
       setRegistry(registryRes);
       setDrift(driftRes);
+      setCatalog(catalogRes);
+      setPkgTiers(tierRes);
     } catch (err) {
       clientLogger.error('Failed to load package templates cockpit:', { detail: err });
       notifications.show({ color: 'red', message: 'Failed to load package templates data' });
@@ -550,6 +566,67 @@ export default function PackageTemplatesPage() {
     }
   };
 
+  // ── Package catalog actions (TENANT_PACKAGE_CATALOG_SPEC) ─────────
+  const openPkgModal = (editing: PackageCatalogRow | null = null) => {
+    setPkgModal({
+      editing,
+      displayName: editing?.display_name ?? '',
+      packageKey: editing?.package_key ?? '',
+      expectedTier: editing?.expected_tier_key ?? '',
+      scope: editing?.scope ?? 'tenant',
+      publicKey: editing?.public_key ?? '',
+      autoApply: editing?.auto_apply ?? false,
+      notes: editing?.notes ?? '',
+      busy: false,
+    });
+  };
+
+  /** Client mirror of the server's name→key slug: 'Get Commerce' → 'get_commerce'. */
+  const slugPreview = (name: string) => {
+    const slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    return slug ? (slug.startsWith('get_') || slug === 'talk_to_us' ? slug : `get_${slug}`) : '';
+  };
+
+  const savePackage = async (andDraft: boolean) => {
+    if (!pkgModal?.displayName.trim()) return;
+    setPkgModal({ ...pkgModal, busy: true });
+    try {
+      const input = {
+        display_name: pkgModal.displayName.trim(),
+        ...(pkgModal.editing ? {} : { package_key: pkgModal.packageKey.trim() || undefined }),
+        expected_tier_key: pkgModal.expectedTier || null,
+        scope: pkgModal.scope,
+        public_key: pkgModal.publicKey.trim() || null,
+        auto_apply: pkgModal.autoApply,
+        notes: pkgModal.notes.trim() || null,
+      };
+      const row = pkgModal.editing
+        ? await packageTemplatesAdminService.updatePackage(pkgModal.editing.package_key, input)
+        : await packageTemplatesAdminService.createPackage(input);
+      notifications.show({ color: 'green', message: `${pkgModal.editing ? 'Updated' : 'Created'} ${row.package_key}` });
+      const tier = pkgModal.expectedTier;
+      setPkgModal(null);
+      void load();
+      if (andDraft) {
+        setNewDraft({
+          packageKey: row.package_key,
+          category: '',
+          content: JSON.stringify({
+            meta: { package_key: row.package_key },
+            tier: tier ? { tier_key: tier, trial: true } : { tier_key: null, trial: false },
+            capabilities: { grants: [], module_config: {} },
+            settings: {},
+            sample_catalog: { source_stamp: 'TEMPLATE_DEMO', items: [] },
+          }, null, 2),
+          busy: false,
+        });
+      }
+    } catch (err) {
+      notifications.show({ color: 'red', message: errMsg(err) });
+      setPkgModal({ ...pkgModal, busy: false });
+    }
+  };
+
   const packageOptions = [
     { value: '', label: 'All packages' },
     ...packages.map((p) => ({ value: p.packageKey, label: `${p.packageKey} (v${p.current}, ${p.status})` })),
@@ -685,7 +762,7 @@ export default function PackageTemplatesPage() {
                 </thead>
                 <tbody>
                   {coverage.map((row) => {
-                    const pkg = suggestedPackage(row.subscription_tier);
+                    const pkg = suggestedPackage(row.subscription_tier, catalog);
                     const blocker = dryRunBlocker(pkg, row);
                     const expanded = !!expandedTenants[row.id];
                     const siblings = row.siblings ?? [];
@@ -754,7 +831,7 @@ export default function PackageTemplatesPage() {
                         </td>
                       </tr>
                       {expanded && siblings.map((s) => {
-                        const sPkg = suggestedPackage(s.subscription_tier);
+                        const sPkg = suggestedPackage(s.subscription_tier, catalog);
                         const sBlocker = dryRunBlocker(sPkg, { organization_id: row.organization_id, org_has_hero: row.org_has_hero });
                         return (
                           <tr key={s.id} className="border-b border-neutral-100 bg-indigo-50/40">
@@ -940,6 +1017,70 @@ export default function PackageTemplatesPage() {
               ))}
             </div>
           )}
+          {/* Package catalog — TENANT_PACKAGE_CATALOG_SPEC. The package →
+              tier binding + public vocab live here now; creating a package is
+              an operator write, not a code change. */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Packages</CardTitle>
+              <CardDescription>
+                The catalog — what each package binds to. New packages bind an existing tier
+                (inactive tiers allowed); new tiers stay fixture-first contract work.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="mb-4">
+                <Button size="xs" variant="light" leftSection={<Plus size={12} />} onClick={() => openPkgModal()}>
+                  New package
+                </Button>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-neutral-500 border-b">
+                      <th className="py-2 pr-4">Package</th>
+                      <th className="py-2 pr-4">Key</th>
+                      <th className="py-2 pr-4">Bound tier</th>
+                      <th className="py-2 pr-4">Scope</th>
+                      <th className="py-2 pr-4">Public key</th>
+                      <th className="py-2 pr-4">Auto-apply</th>
+                      <th className="py-2 pr-4">Serving</th>
+                      <th className="py-2 pr-4"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {catalog.map((p) => {
+                      const tierOpt = pkgTiers.find((t) => t.tier_key === p.expected_tier_key);
+                      return (
+                        <tr key={p.package_key} className="border-b border-neutral-100">
+                          <td className="py-2 pr-4">{p.display_name ?? '—'}</td>
+                          <td className="py-2 pr-4 font-mono text-xs">{p.package_key}</td>
+                          <td className="py-2 pr-4 font-mono text-xs">
+                            {p.expected_tier_key ?? <span className="text-neutral-400">non-tier</span>}
+                            {tierOpt && tierOpt.tier_class !== 'active' && (
+                              <Badge variant="outline" className="ml-1 border-amber-300 text-amber-700">{tierOpt.tier_class.replace('_', ' ')}</Badge>
+                            )}
+                          </td>
+                          <td className="py-2 pr-4 text-xs">{p.scope}</td>
+                          <td className="py-2 pr-4 font-mono text-xs">{p.public_key ?? <span className="text-neutral-400">unpublished</span>}</td>
+                          <td className="py-2 pr-4 text-xs">{p.auto_apply ? 'tier flip' : '—'}</td>
+                          <td className="py-2 pr-4 font-mono text-xs">
+                            {p.serving_version != null ? `v${p.serving_version}` : <span className="text-neutral-400">—</span>}
+                          </td>
+                          <td className="py-2 pr-4">
+                            <Button size="xs" variant="subtle" onClick={() => openPkgModal(p)}>Edit</Button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    {catalog.length === 0 && !loading && (
+                      <tr><td colSpan={8} className="py-6 text-center text-neutral-400">Catalog empty — migration 431 not applied on this env</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
           <Card>
             <CardHeader>
               <CardTitle>Template registry</CardTitle>
@@ -950,6 +1091,14 @@ export default function PackageTemplatesPage() {
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap items-center gap-3 mb-4">
+                <Button
+                  size="xs"
+                  variant="light"
+                  leftSection={<Plus size={12} />}
+                  onClick={() => openPkgModal()}
+                >
+                  New package
+                </Button>
                 <Button
                   size="xs"
                   variant="light"
@@ -1119,17 +1268,17 @@ export default function PackageTemplatesPage() {
             )}
 
             <div className="flex flex-col gap-2">
-              {suggestedPackage(actionsRow.subscription_tier) && !dryRunBlocker(suggestedPackage(actionsRow.subscription_tier), actionsRow) && (
+              {suggestedPackage(actionsRow.subscription_tier, catalog) && !dryRunBlocker(suggestedPackage(actionsRow.subscription_tier, catalog), actionsRow) && (
                 <Button
                   variant="light"
                   leftSection={<Eye size={14} />}
                   onClick={() => {
                     const row = actionsRow;
                     setActionsRow(null);
-                    void openDryRun(row.id, row.name, suggestedPackage(row.subscription_tier)!);
+                    void openDryRun(row.id, row.name, suggestedPackage(row.subscription_tier, catalog)!);
                   }}
                 >
-                  Dry-run {suggestedPackage(actionsRow.subscription_tier)}
+                  Dry-run {suggestedPackage(actionsRow.subscription_tier, catalog)}
                 </Button>
               )}
 
@@ -1214,7 +1363,7 @@ export default function PackageTemplatesPage() {
                       tierFilter: tier,
                       // Prefill the natural package for the tier — tenant
                       // selection may still refine it; both overridable.
-                      packageKey: (tier && suggestedPackage(tier)) || capture.packageKey,
+                      packageKey: (tier && suggestedPackage(tier, catalog)) || capture.packageKey,
                       // Drop the tenant pick when it's outside the new tier.
                       tenantId: (!tier || tenantTiers.current[capture.tenantId] === tier)
                         ? capture.tenantId : '',
@@ -1240,7 +1389,7 @@ export default function PackageTemplatesPage() {
                       tenantId: v ?? '',
                       // Prefill the natural package for the tenant's tier —
                       // overridable: cross-tier captures are legitimate.
-                      packageKey: (v && suggestedPackage(tenantTiers.current[v])) || capture.packageKey,
+                      packageKey: (v && suggestedPackage(tenantTiers.current[v], catalog)) || capture.packageKey,
                     });
                     // Non-coverage tenants (e.g. already-templated) have no
                     // map entry — resolve their shelves from the API union.
@@ -1564,7 +1713,10 @@ export default function PackageTemplatesPage() {
             <div className="grid grid-cols-2 gap-3">
               <Select value={newDraft.packageKey} onChange={(e) => setNewDraft({ ...newDraft, packageKey: e.target.value })}>
                 <option value="">— select package —</option>
-                {packages.map((p) => <option key={p.packageKey} value={p.packageKey}>{p.packageKey}</option>)}
+                {[...new Set([
+                  ...packages.map((p) => p.packageKey),
+                  ...catalog.map((c) => c.package_key),
+                ])].sort().map((k) => <option key={k} value={k}>{k}</option>)}
               </Select>
               <Autocomplete
                 label="Variant (optional)"
@@ -1602,6 +1754,103 @@ export default function PackageTemplatesPage() {
               <Button variant="subtle" onClick={() => setNewDraft(null)}>Cancel</Button>
               <Button loading={newDraft.busy} disabled={!newDraft.packageKey} onClick={() => void createDraft()}>
                 Create draft
+              </Button>
+            </ModalFooter>
+          </div>
+        )}
+      </Modal>
+
+      {/* Package catalog — create/edit a package's binding (catalog spec).
+          This is the platform-operation path: no code change, no migration. */}
+      <Modal
+        isOpen={pkgModal !== null}
+        onClose={() => setPkgModal(null)}
+        title={pkgModal?.editing ? `Edit package — ${pkgModal.editing.package_key}` : 'New package'}
+        size="lg"
+      >
+        {pkgModal && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <TextInput
+                label="Display name"
+                description="Public-facing name, e.g. Get Commerce"
+                value={pkgModal.displayName}
+                onChange={(e) => setPkgModal({ ...pkgModal, displayName: e.currentTarget.value })}
+                disabled={pkgModal.busy}
+              />
+              <TextInput
+                label="Package key"
+                description={pkgModal.editing ? 'Keys are immutable' : `Derived from the name — ${slugPreview(pkgModal.displayName) || 'get_…'} (override only for special shapes)`}
+                value={pkgModal.editing ? pkgModal.editing.package_key : pkgModal.packageKey || slugPreview(pkgModal.displayName)}
+                onChange={(e) => setPkgModal({ ...pkgModal, packageKey: e.currentTarget.value })}
+                disabled={!!pkgModal.editing || pkgModal.busy}
+                classNames={{ input: 'font-mono' }}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <SearchableSelect
+                label="Bound tier"
+                description="The tier the template declares (S1). Non-tier packages (established/franchised) leave this empty."
+                value={pkgModal.expectedTier}
+                onChange={(v) => setPkgModal({ ...pkgModal, expectedTier: v ?? '' })}
+                disabled={pkgModal.scope === 'organization' || pkgModal.busy}
+                data={[
+                  { value: '', label: '— non-tier package —' },
+                  ...pkgTiers.map((t) => ({
+                    value: t.tier_key,
+                    label: `${t.tier_key}${t.display_name ? ` — ${t.display_name}` : ''}${t.tier_class !== 'active' ? ` (${t.tier_class.replace('_', ' ')})` : ''}`,
+                  })),
+                ]}
+              />
+              <SearchableSelect
+                label="Scope"
+                description="organization packages write on the org hero tenant"
+                value={pkgModal.scope}
+                onChange={(v) => setPkgModal({ ...pkgModal, scope: (v as 'tenant' | 'organization') ?? 'tenant', ...(v === 'organization' ? { expectedTier: '' } : {}) })}
+                disabled={pkgModal.busy}
+                data={[
+                  { value: 'tenant', label: 'tenant' },
+                  { value: 'organization', label: 'organization' },
+                ]}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <TextInput
+                label="Public key (optional)"
+                description="The ?package= wire vocabulary — empty = unpublished (S9 warns, never blocks)"
+                value={pkgModal.publicKey}
+                onChange={(e) => setPkgModal({ ...pkgModal, publicKey: e.currentTarget.value })}
+                disabled={pkgModal.busy}
+                classNames={{ input: 'font-mono' }}
+              />
+              <TextInput
+                label="Notes (optional)"
+                value={pkgModal.notes}
+                onChange={(e) => setPkgModal({ ...pkgModal, notes: e.currentTarget.value })}
+                disabled={pkgModal.busy}
+              />
+            </div>
+            <Checkbox
+              label="Auto-apply on tier flip (Path D — subscription activation / rung selection)"
+              checked={pkgModal.autoApply}
+              onChange={(e) => setPkgModal({ ...pkgModal, autoApply: e.currentTarget.checked })}
+              disabled={!pkgModal.expectedTier || pkgModal.busy}
+            />
+            {pkgModal.expectedTier && pkgTiers.find((t) => t.tier_key === pkgModal.expectedTier)?.tier_class !== 'active' && (
+              <div className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                {pkgModal.expectedTier} is inactive legacy — drafts will validate with the
+                standard "not in tier_classes.active" warning, not an error.
+              </div>
+            )}
+            <ModalFooter>
+              <Button variant="subtle" onClick={() => setPkgModal(null)}>Cancel</Button>
+              {!pkgModal.editing && (
+                <Button variant="light" loading={pkgModal.busy} disabled={!pkgModal.displayName.trim()} onClick={() => void savePackage(true)}>
+                  Create + new draft
+                </Button>
+              )}
+              <Button loading={pkgModal.busy} disabled={!pkgModal.displayName.trim()} onClick={() => void savePackage(false)}>
+                {pkgModal.editing ? 'Save' : 'Create package'}
               </Button>
             </ModalFooter>
           </div>

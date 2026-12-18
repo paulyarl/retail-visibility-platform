@@ -6,7 +6,7 @@ import { USER_ROLES } from '../config/role-groups';
 import { TRIAL_CONFIG } from '../config/tenant-limits';
 import { generateTenantId, generateUserTenantId } from '../lib/id-generator';
 import slugSingletonService from '../services/SlugSingletonService';
-import { TenantPackageTemplateService, normalizeTemplatePackageKey } from '../services/TenantPackageTemplateService';
+import { TenantPackageTemplateService, resolveTemplatePackageKey } from '../services/TenantPackageTemplateService';
 import { PartnerProvisioningService, getPartnerProvisioningService } from '../services/partner/PartnerProvisioningService';
 import { logger } from '../logger';
 
@@ -61,7 +61,7 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
     // The signup wizard sends the public package vocabulary (?package=nearby);
     // the template registry is keyed get_nearby. Normalize both vocabularies.
     const templatePackageKey = packageKey
-      ? normalizeTemplatePackageKey(String(packageKey))
+      ? await resolveTemplatePackageKey(String(packageKey))
       : undefined;
 
     // talk_to_us is the sales-assisted organization/enterprise package —

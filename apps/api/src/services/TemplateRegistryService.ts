@@ -259,8 +259,8 @@ export class TemplateRegistryService {
       actor: string;
     },
   ): Promise<Record<string, unknown>> {
-    const existing = await prisma.$queryRawUnsafe<{ package_key: string; scope: string }[]>(
-      `SELECT package_key, scope FROM tenant_package_templates WHERE package_key = $1`, packageKey,
+    const existing = await prisma.$queryRawUnsafe<{ package_key: string; scope: string; expected_tier_key: string | null }[]>(
+      `SELECT package_key, scope, expected_tier_key FROM tenant_package_templates WHERE package_key = $1`, packageKey,
     );
     if (!existing[0]) throw new Error('package_not_found');
     if (input.expectedTierKey != null) await this.assertBindableTier(input.expectedTierKey);
@@ -268,7 +268,7 @@ export class TemplateRegistryService {
       throw new Error(`scope "${input.scope}" not in the scope enum (tenant|organization)`);
     }
     const nextScope = input.scope ?? existing[0].scope;
-    const nextTier = input.expectedTierKey !== undefined ? input.expectedTierKey : undefined;
+    const nextTier = input.expectedTierKey !== undefined ? input.expectedTierKey : existing[0].expected_tier_key;
     if (nextScope === 'organization' && nextTier != null) {
       throw new Error('organization-scoped packages must not bind a tier — org tier lives on organizations_list');
     }
