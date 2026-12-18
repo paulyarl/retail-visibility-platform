@@ -141,6 +141,12 @@ export interface ListProspectsFilters {
   category?: string;
   city?: string;
   search?: string;
+  /** Resolve the prospect anchored on a seed (deep-link from the seed page). */
+  seedId?: string;
+  /** Resolve the prospect for a campaign — the queue row's processed
+   *  campaign, a seed-linked campaign, or a sibling sharing the business
+   *  prospect (deep-link from the campaign page). */
+  campaignId?: string;
   limit?: number;
 }
 
@@ -318,6 +324,32 @@ class ProspectCommunicationServiceClass extends BaseService {
           { title: { contains: q, mode: 'insensitive' } },
           { city: { contains: q, mode: 'insensitive' } },
         ];
+      }
+      if (filters.seedId) where.seed_id = filters.seedId;
+      if (filters.campaignId) {
+        // Campaign → prospect anchor: the queue row's processed campaign, a
+        // seed-linked campaign (directory_seed_campaign_links), or a sibling
+        // campaign sharing the business_prospect_id.
+        const campaign = await this.prisma.mkt_campaigns_list.findUnique({
+          where: { id: filters.campaignId },
+          select: { business_prospect_id: true },
+        });
+        const siblingIds = new Set<string>([filters.campaignId]);
+        if (campaign?.business_prospect_id) {
+          const siblings = await this.prisma.mkt_campaigns_list.findMany({
+            where: { business_prospect_id: campaign.business_prospect_id, scope: 'business' } as any,
+            select: { id: true },
+          });
+          for (const s of siblings) siblingIds.add(s.id);
+        }
+        const seedLinks = await this.prisma.directory_seed_campaign_links.findMany({
+          where: { campaign_id: { in: [...siblingIds] } },
+          select: { seed_id: true },
+        });
+        const seedIds = [...new Set((seedLinks as any[]).map((l) => l.seed_id))];
+        const orClauses: any[] = [{ processed_campaign_id: { in: [...siblingIds] } }];
+        if (seedIds.length) orClauses.push({ seed_id: { in: seedIds } });
+        where.AND = [...(where.AND ?? []), { OR: orClauses }];
       }
 
       // Suppressed seeds are terminal — hide their queue rows from the picker.

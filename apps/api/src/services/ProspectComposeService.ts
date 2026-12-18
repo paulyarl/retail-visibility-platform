@@ -958,7 +958,7 @@ class ProspectComposeServiceClass extends BaseService {
         throw new ValidationError(`Invalid channel: ${channel}`);
       }
       if (input.mode === 'send_now') {
-        // Seed-only send-now lands in P2; campaign sends go compose → send.
+        // send_now goes through sendNow() — compose stays draft-only.
         throw new ValidationError('send_now_not_enabled');
       }
 
@@ -1057,8 +1057,8 @@ class ProspectComposeServiceClass extends BaseService {
         if (!blocks.length) throw new ValidationError('empty_message');
         data.message_snapshot = blocks.map((b) => b.text).join('\n\n');
         data.composition_refs = blocks.filter((b) => b.ref).map((b) => ({ kind: b.kind, ref: b.ref as string }));
-        const previewToken = firstGalleryToken(blocks);
-        if (previewToken) data.preview_token = previewToken;
+        // Clearing the last gallery link must clear the carry-through too.
+        data.preview_token = firstGalleryToken(blocks);
       }
       if (input.subject !== undefined) {
         data.message_subject = input.subject?.trim() || null;

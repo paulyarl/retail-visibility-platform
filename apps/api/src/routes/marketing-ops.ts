@@ -6957,6 +6957,8 @@ router.get('/prospects', async (req: any, res: Response) => {
       category: req.query.category as string | undefined,
       city: req.query.city as string | undefined,
       search: req.query.search as string | undefined,
+      seedId: req.query.seed_id as string | undefined,
+      campaignId: req.query.campaign_id as string | undefined,
       limit: req.query.limit ? parseInt(req.query.limit as string, 10) : undefined,
     }, getCtx(req));
     res.json({ success: true, data: prospects });

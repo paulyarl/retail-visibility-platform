@@ -6684,17 +6684,27 @@ class MarketingOpsService extends AdminApiSingleton {
     };
   }
 
-  async listProspects(filters?: { status?: string[]; category?: string; city?: string; search?: string; limit?: number }): Promise<ProspectSummary[]> {
+  async listProspects(filters?: {
+    status?: string[];
+    category?: string;
+    city?: string;
+    search?: string;
+    seed_id?: string;
+    campaign_id?: string;
+    limit?: number;
+  }): Promise<ProspectSummary[]> {
     const params = new URLSearchParams();
     if (filters?.status?.length) params.set('status', filters.status.join(','));
     if (filters?.category) params.set('category', filters.category);
     if (filters?.city) params.set('city', filters.city);
     if (filters?.search) params.set('search', filters.search);
+    if (filters?.seed_id) params.set('seed_id', filters.seed_id);
+    if (filters?.campaign_id) params.set('campaign_id', filters.campaign_id);
     if (filters?.limit) params.set('limit', String(filters.limit));
     const query = params.toString();
     const url = `${BASE_URL}/prospects${query ? `?${query}` : ''}`;
 
-    const result = await this.makeDefaultRequest<any>(url, {}, 'mkt-ops-prospects', this.cacheTTL);
+    const result = await this.makeDefaultRequest<any>(url, {}, `mkt-ops-prospects-${query}`, this.cacheTTL);
     if (!result.success) {
       throw new Error(typeof result.error === 'string' ? result.error : 'Failed to list prospects');
     }

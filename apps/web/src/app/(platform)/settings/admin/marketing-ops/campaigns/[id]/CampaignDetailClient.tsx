@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { RefreshCw, Pencil, Trash2, ChevronRight, FileText, Download, Send, Sparkles, Store, Link2, Copy, ExternalLink, Flame, ArrowRight, Circle, Phone, AlertTriangle, FlaskConical, MapPin } from 'lucide-react';
+import { RefreshCw, Pencil, Trash2, ChevronRight, FileText, Download, Send, Sparkles, Store, Link2, Copy, ExternalLink, Flame, ArrowRight, Circle, Phone, AlertTriangle, FlaskConical, MapPin, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import marketingOpsService, { Campaign, CampaignDetail, CampaignStage, PipelineStage, Audit, MarketingFile, StageHistory, Deliverable, DeliverableType, DeliverableTemplate, DemoStorefrontResult, MarketingRevenue, PromptTemplate, PromptType, TriageResult, PromptExecution, OperatingStatusOutcome } from '@/services/MarketingOpsService';
@@ -1332,6 +1332,14 @@ export default function CampaignDetailClient({
                   <Store className={`w-4 h-4 ${generatingDemo ? 'animate-pulse' : ''}`} />
                   {generatingDemo ? 'Generating...' : campaign.demo_tenant_id ? 'Get Demo Link' : 'Demo Storefront'}
                 </button>
+                <Link
+                  href={`/settings/admin/marketing-ops/communications?campaign=${encodeURIComponent(campaign.id)}`}
+                  className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-violet-700 bg-white border border-violet-300 rounded-lg hover:bg-violet-50 dark:bg-neutral-800 dark:text-violet-400 dark:border-violet-800 dark:hover:bg-violet-900/20"
+                  title="Open the Prospect Communications hub preloaded with this campaign's prospect"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  Communications
+                </Link>
                 <Link
                   href="/settings/admin/marketing-ops/prompts"
                   className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-indigo-700 bg-white border border-indigo-300 rounded-lg hover:bg-indigo-50 dark:bg-neutral-800 dark:text-indigo-400 dark:border-indigo-800 dark:hover:bg-indigo-900/20"

@@ -215,7 +215,7 @@ The page should never dead-end. A **Related** button row on the prospect header 
 | Claimed → tenant | Tenant comms / CRM |
 | Worklist exits | Back to queue · Back to GTM dashboard · Back to PG cockpit Communications tab (when the prospect sits in a PG) |
 
-Existing header links (`Open campaign →`, `Open seed →`) fold into this row; the pattern matches the page's own `?prospect=` deep-link contract — every button is a plain `Link`, no state carried.
+Existing header links (`Open campaign →`, `Open seed →`) fold into this row; the pattern matches the page's own `?prospect=` deep-link contract — every button is a plain `Link`, no state carried. The page also accepts `?seed=<seedId>` / `?campaign=<campaignId>`, which resolve the queue-entry anchor through the filtered prospect list (`GET /prospects?seed_id=|campaign_id=`) — the seed header, cascade page and campaign header each link in with one click so the operator never has to remember the page and re-pick the prospect.
 
 ---
 

@@ -272,6 +272,21 @@ function CascadeContent() {
                 </Link>
               </ActionBox>
 
+              {seedId && (
+                <ActionBox
+                  title="Communications"
+                  description="Full prospect timeline and Composer — preloaded with this seed's prospect."
+                >
+                  <Link
+                    href={`/settings/admin/marketing-ops/communications?seed=${encodeURIComponent(seedId)}`}
+                    className="inline-flex items-center gap-2 rounded-lg border border-violet-300 bg-white px-3 py-1.5 text-xs font-medium text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:bg-neutral-800 dark:text-violet-300 dark:hover:bg-violet-900/20"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    Open communications
+                  </Link>
+                </ActionBox>
+              )}
+
               <ActionBox
                 title="Announce queue"
                 description="The cohort worklist — every published seed still awaiting its announce, oldest first."

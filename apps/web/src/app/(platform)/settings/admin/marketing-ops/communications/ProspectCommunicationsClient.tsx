@@ -112,12 +112,22 @@ function prospectLabel(p: ProspectSummary): string {
 interface Props {
   /** Deep-link prefill (?prospect=<queueEntryId>). */
   initialProspectId?: string;
+  /** Deep-link resolution (?seed=<seedId>) — resolves the queue-entry anchor. */
+  initialSeedId?: string;
+  /** Deep-link resolution (?campaign=<campaignId>) — resolves the anchor via
+   *  processed campaign / seed link / siblings. */
+  initialCampaignId?: string;
   /** Deep-link auto-open (?compose=1) — opens the Composer drawer once the
    *  prospect is resolved. */
   initialCompose?: boolean;
 }
 
-export default function ProspectCommunicationsClient({ initialProspectId, initialCompose }: Props) {
+export default function ProspectCommunicationsClient({
+  initialProspectId,
+  initialSeedId,
+  initialCampaignId,
+  initialCompose,
+}: Props) {
   const [prospects, setProspects] = useState<ProspectSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -192,15 +202,37 @@ export default function ProspectCommunicationsClient({ initialProspectId, initia
     fetchProspects();
   }, [fetchProspects]);
 
-  // Apply the ?prospect= deep link once prospects load.
+  // Apply the deep link once prospects load — ?prospect=<queueEntryId> directly,
+  // or ?seed= / ?campaign= resolved through the filtered prospect list so
+  // campaign and seed surfaces can link without knowing the queue-entry id.
   const [appliedUrlParams, setAppliedUrlParams] = useState(false);
   useEffect(() => {
     if (appliedUrlParams || loading) return;
-    if (initialProspectId && prospects.some((p) => p.id === initialProspectId)) {
-      setSelectedId(initialProspectId);
-    }
-    setAppliedUrlParams(true);
-  }, [appliedUrlParams, loading, prospects, initialProspectId]);
+    let cancelled = false;
+    (async () => {
+      try {
+        if (initialProspectId) {
+          if (prospects.some((p) => p.id === initialProspectId)) {
+            if (!cancelled) setSelectedId(initialProspectId);
+          }
+        } else if (initialSeedId || initialCampaignId) {
+          const matches = await marketingOpsService.listProspects(
+            initialSeedId ? { seed_id: initialSeedId } : { campaign_id: initialCampaignId },
+          );
+          const match = matches[0];
+          if (match && !cancelled) {
+            setProspects((prev) => (prev.some((p) => p.id === match.id) ? prev : [match, ...prev]));
+            setSelectedId(match.id);
+          }
+        }
+      } catch {
+        // Resolution is best-effort — the picker still works.
+      } finally {
+        if (!cancelled) setAppliedUrlParams(true);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [appliedUrlParams, loading, prospects, initialProspectId, initialSeedId, initialCampaignId]);
 
   const fetchTimeline = useCallback(async (id: string) => {
     setTimelineLoading(true);

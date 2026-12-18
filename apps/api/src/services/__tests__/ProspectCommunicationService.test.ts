@@ -426,6 +426,37 @@ describe('ProspectCommunicationService.listProspects', () => {
     expect(mockOutreachLog.groupBy).not.toHaveBeenCalled();
   });
 
+  it('filters by seed_id (deep-link from the seed page)', async () => {
+    mockQueue.findMany.mockResolvedValue([]);
+
+    await ProspectCommunicationService.listProspects({ seedId: SEED_ID });
+
+    expect(mockQueue.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({ seed_id: SEED_ID }) }),
+    );
+  });
+
+  it('resolves campaign_id to the queue anchor via processed campaign / seed link / siblings', async () => {
+    mockQueue.findMany.mockResolvedValue([]);
+    mockCampaigns.findUnique.mockResolvedValue({ business_prospect_id: 'bp-001' });
+    mockCampaigns.findMany.mockResolvedValue([{ id: CAMPAIGN_ID }, { id: SIBLING_ID }]);
+    mockSeedCampaignLinks.findMany.mockResolvedValue([{ seed_id: SEED_ID }]);
+
+    await ProspectCommunicationService.listProspects({ campaignId: CAMPAIGN_ID });
+
+    const arg = mockQueue.findMany.mock.calls[0][0];
+    expect(arg.where.AND).toEqual(
+      expect.arrayContaining([
+        {
+          OR: [
+            { processed_campaign_id: { in: expect.arrayContaining([CAMPAIGN_ID, SIBLING_ID]) } },
+            { seed_id: { in: [SEED_ID] } },
+          ],
+        },
+      ]),
+    );
+  });
+
   it('decorates prospects with their proving-ground badge', async () => {
     mockQueue.findMany.mockResolvedValue([{ ...queueEntry(), proving_ground_id: 'pg-1' }]);
     mockCampaigns.findMany.mockResolvedValue([

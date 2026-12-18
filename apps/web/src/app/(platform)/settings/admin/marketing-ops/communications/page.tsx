@@ -3,8 +3,11 @@ import ProspectCommunicationsClient from './ProspectCommunicationsClient';
 
 interface PageProps {
   // ?prospect=<queueEntryId> prefills the selector on load (the openers /
-  // follow-ups deep-link pattern). ?compose=1 auto-opens the Composer drawer.
-  searchParams: Promise<{ prospect?: string; compose?: string }>;
+  // follow-ups deep-link pattern). ?seed=<seedId> / ?campaign=<campaignId>
+  // resolve the prospect anchor server-side so campaign/seed surfaces can
+  // deep-link without knowing the queue-entry id. ?compose=1 auto-opens the
+  // Composer drawer.
+  searchParams: Promise<{ prospect?: string; seed?: string; campaign?: string; compose?: string }>;
 }
 
 export default async function ProspectCommunicationsPage({ searchParams }: PageProps) {
@@ -22,6 +25,8 @@ export default async function ProspectCommunicationsPage({ searchParams }: PageP
     >
       <ProspectCommunicationsClient
         initialProspectId={params.prospect}
+        initialSeedId={params.seed}
+        initialCampaignId={params.campaign}
         initialCompose={params.compose === '1' || params.compose === 'true'}
       />
     </MarketingOpsPageShell>

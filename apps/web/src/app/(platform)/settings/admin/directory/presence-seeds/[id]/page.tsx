@@ -61,6 +61,7 @@ import {
   QrCode,
   Download,
   Palette,
+  MessageSquare,
 } from 'lucide-react';
 import DirectoryCategorySelectorAdapter from '@/components/directory/DirectoryCategorySelectorAdapter';
 import SlugPatternSelector from '@/components/tenants/SlugPatternSelector';
@@ -1882,6 +1883,15 @@ function PresenceSeedDetailClient() {
             <Sparkles className="w-4 h-4" /> Customize Retail Preview
           </Link>
         )}
+        <Link
+          href={detail?.producingQueueEntry?.id
+            ? `/settings/admin/marketing-ops/communications?prospect=${encodeURIComponent(detail.producingQueueEntry.id)}`
+            : `/settings/admin/marketing-ops/communications?seed=${encodeURIComponent(seedId)}`}
+          className="inline-flex items-center justify-center gap-2 w-full sm:w-auto whitespace-nowrap px-4 py-2 border border-violet-300 text-violet-700 rounded-lg text-sm font-medium hover:bg-violet-50"
+          title="Open the Prospect Communications hub preloaded with this seed's prospect"
+        >
+          <MessageSquare className="w-4 h-4" /> Communications
+        </Link>
         {/* Status changer — select + button travel as one pair */}
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <select
