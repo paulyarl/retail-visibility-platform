@@ -110,7 +110,13 @@ export class TemplateRegistryService {
     const manifest = TenantPackageTemplateService.manifestPins();
     return rows.map((r) => {
       const key = r.category ? `${r.package_key}.${r.category}` : r.package_key;
-      const repo = manifest[key]?.[String(r.version)] ?? null;
+      const slotPins = manifest[key];
+      const repo = slotPins?.[String(r.version)] ?? null;
+      // A lineage that exists only in the DB (captured/variant templates
+      // created in-env) is authoritative-by-design, not drift. Drift means a
+      // repo-pinned lineage whose DB hash differs, or a repo lineage whose
+      // DB version is not in the manifest.
+      const dbOnly = !slotPins;
       return {
         package_key: r.package_key,
         category: r.category,
@@ -118,7 +124,8 @@ export class TemplateRegistryService {
         is_pointer: r.is_pointer,
         db_sha256: r.sha256,
         repo_pin: repo,
-        in_sync: repo === r.sha256,
+        db_only: dbOnly,
+        in_sync: dbOnly || repo === r.sha256,
       };
     });
   }

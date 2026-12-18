@@ -1,14 +1,16 @@
 /**
- * Tier-Aware Growth Tip Engine
+ * Package-Aware Growth Tip Engine
  *
  * Multi-dimensional tip selection based on:
- * - Tier level (published ladder: directory_presence → discovery → storefront → omnichannel → professional)
+ * - Package level (published ladder: Get Found → Get Nearby → Get Seen → Get Sales → Get Scale;
+ *   Get Established and Get Franchised are the non-ladder packages)
  * - Capability availability (commerce, payment gateway, storefront, chatbot, CRM, etc.)
  * - Usage state (products, orders, active items)
  * - Business model alignment (physical vs online vs omnichannel)
  * - Subscription status (trial, active, past_due, frozen, canceled)
  * - Visibility status (directory published, storefront enabled, Google indexing, slug/logo)
- * - Growth path from PLATFORM_STRATEGY_V3 (Entry Presence + Commerce dual triads)
+ * - Growth path: the canonical package ladder (the retired Entry Presence / Commerce
+ *   dual triads are never projected to merchants)
  *
  * Tips are scored by relevance and the top N are returned for rotation.
  */
@@ -101,10 +103,6 @@ function isDiscoveryOrBelow(level: TierInfo['level']): boolean {
   return tierIndex(level) <= tierIndex('discovery');
 }
 
-function isStorefront(level: TierInfo['level']): boolean {
-  return level === 'storefront' || level === 'chain_starter';
-}
-
 function isCommitment(level: TierInfo['level']): boolean {
   return level === 'commitment';
 }
@@ -115,16 +113,57 @@ function isEcommerce(level: TierInfo['level']): boolean {
 
 function isOmnichannelOrAbove(level: TierInfo['level']): boolean {
   return tierIndex(level) >= tierIndex('omnichannel');
+}// ── Package projection helpers ─────────────────────────────────────────
+// Merchant-facing communication always names packages, never internal tier
+// keys. Legacy tier keys map to the closest current package (or "your
+// current package" when there is no clean equivalent).
+
+const PACKAGE_NAMES: Record<string, string> = {
+  get_found: 'Get Found',
+  get_established: 'Get Established',
+  get_nearby: 'Get Nearby',
+  get_seen: 'Get Seen',
+  get_sales: 'Get Sales',
+  get_scale: 'Get Scale',
+  get_franchised: 'Get Franchised',
+};
+
+function baseTierKey(key: string): string {
+  return key.startsWith('trial_') ? key.slice('trial_'.length) : key;
 }
 
-function isOmnichannel(level: TierInfo['level']): boolean {
-  return level === 'omnichannel';
+function packageKeyForTier(key: string): string | null {
+  switch (baseTierKey(key)) {
+    case 'directory_presence':
+    case 'expired_trial':
+      return 'get_found';
+    case 'discovery':
+      return 'get_nearby';
+    case 'storefront':
+      return 'get_seen';
+    case 'omnichannel':
+      return 'get_sales';
+    case 'professional':
+      return 'get_scale';
+    case 'organization':
+    case 'enterprise':
+    case 'chain_starter':
+    case 'chain_professional':
+    case 'chain_enterprise':
+    case 'custom':
+      return 'get_franchised';
+    default:
+      return null;
+  }
 }
 
-function isEnterprise(level: TierInfo['level']): boolean {
-  // organization + enterprise are unpublished "Talk to us" rungs; chain
-  // mirrors are legacy — all get the org-tier tip cohort.
-  return level === 'enterprise' || level === 'chain_enterprise' || level === 'organization';
+export function packageNameForTier(key: string): string {
+  const pkg = packageKeyForTier(key);
+  return pkg ? PACKAGE_NAMES[pkg] : 'your current package';
+}
+
+function isPackage(key: string, pkg: string): boolean {
+  return packageKeyForTier(key) === pkg;
 }
 
 function nextTierName(level: TierInfo['level']): string | null {
@@ -139,7 +178,7 @@ function nextTierName(level: TierInfo['level']): string | null {
     'ecommerce': 'Get Sales',
     'omnichannel': 'Get Scale',
   };
-  return map[level] ?? null;
+  return map[baseTierKey(level) as TierInfo['level']] ?? null;
 }
 
 // ====================
@@ -428,20 +467,137 @@ const TIPS: TipDefinition[] = [
   },
 
   // ═══════════════════════════════════════════════════════
-  // TIER-SPECIFIC: Discovery (Tier 1) — "Get Found on Google"
+  // PACKAGE-SPECIFIC: Get Found (free gateway)
   // ═══════════════════════════════════════════════════════
 
   {
-    id: 'discovery-to-seen',
+    id: 'get-found-choose-your-package',
     category: 'upgrade',
     priority: 'high',
-    title: `Upgrade to Get Seen — own your storefront`,
-    body: 'You\'re getting found on Google. Get Seen adds a designed storefront page, product galleries, and shopper inquiries to convert browsers into customers.',
+    title: 'Your listing is live — choose your package',
+    body: 'Your free Get Found listing is live. Four packages build on it: Get Nearby puts your products in Google Search, Get Seen adds a designed storefront, Get Sales opens full online checkout, and Get Scale adds wholesale + marketing automation. You can also add Get Established — a one-time storefront design set.',
+    cta: 'Compare packages',
+    ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
+    icon: 'Compass',
+    gradient: 'from-blue-500 to-indigo-600',
+    condition: (ctx) => isPackage(ctx.tierLevel, 'get_found') && !ctx.isReadOnly,
+    score: (ctx) => {
+      let s = 88;
+      if (ctx.businessState.hasPublishedDirectory) s += 10;
+      if (ctx.businessState.hasLogo) s += 5;
+      if (ctx.businessState.hasHours) s += 5;
+      return s;
+    },
+  },
+
+  {
+    id: 'get-found-to-nearby',
+    category: 'upgrade',
+    priority: 'medium',
+    title: 'Put your products on Google with Get Nearby',
+    body: 'Get Nearby syncs your products and business info to Google Search and Maps — shoppers find you where they\'re already searching, no storefront needed.',
+    cta: 'Explore Get Nearby',
+    ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
+    icon: 'LayoutGrid',
+    gradient: 'from-emerald-500 to-teal-600',
+    condition: (ctx) => nextTierName(ctx.tierLevel) === 'Get Nearby' && !ctx.isReadOnly,
+    score: (ctx) => {
+      let s = 68;
+      if (ctx.businessState.hasPublishedDirectory) s += 10;
+      if (ctx.businessState.hasStoreCategory) s += 5;
+      if (!ctx.businessState.hasProducts) s += 5;
+      return s;
+    },
+  },
+
+  {
+    id: 'get-found-complete-profile',
+    category: 'optimization',
+    priority: 'high',
+    title: 'Complete your Get Found listing to attract more shoppers',
+    body: 'Your free Get Found listing is live but incomplete. Add your logo, business hours, store category, and location to make your listing more discoverable and trustworthy — these details help shoppers find and choose you.',
+    cta: 'Edit profile',
+    ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/tenant`,
+    icon: 'ClipboardCheck',
+    gradient: 'from-amber-500 to-orange-600',
+    condition: (ctx) => isPackage(ctx.tierLevel, 'get_found') && (!ctx.businessState.hasLogo || !ctx.businessState.hasHours || !ctx.businessState.hasStoreCategory || !ctx.businessState.hasMap),
+    score: (ctx) => {
+      let s = 72;
+      if (!ctx.businessState.hasLogo) s += 8;
+      if (!ctx.businessState.hasHours) s += 12;
+      if (!ctx.businessState.hasStoreCategory) s += 10;
+      if (!ctx.businessState.hasMap) s += 8;
+      return s;
+    },
+  },
+
+  {
+    id: 'get-found-publish-directory',
+    category: 'onboarding',
+    priority: 'high',
+    title: 'Publish your Get Found listing',
+    body: 'Your Get Found listing isn\'t published in the platform directory yet. Publish it so shoppers browsing the directory can find you — the Get Found package includes a live directory listing.',
+    cta: 'Publish listing',
+    ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/directory`,
+    icon: 'MapPin',
+    gradient: 'from-emerald-600 to-teal-700',
+    condition: (ctx) => isPackage(ctx.tierLevel, 'get_found') && !ctx.businessState.hasPublishedDirectory,
+    score: () => 82,
+  },
+
+  {
+    id: 'get-found-app-store',
+    category: 'upgrade',
+    priority: 'medium',
+    title: 'Add capabilities without changing your package — browse the App Store',
+    body: 'Not ready to upgrade your package? The App Store lets you add individual capabilities like featured products, directory promotions, and AI chatbot — one at a time, with free trials available. Build your own bundle without committing to a full package.',
+    cta: 'Browse App Store',
+    ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/store`,
+    icon: 'Store',
+    gradient: 'from-blue-500 to-purple-600',
+    condition: (ctx) => isPackage(ctx.tierLevel, 'get_found') && !ctx.isReadOnly,
+    score: (ctx) => {
+      let s = 50;
+      if (ctx.businessState.hasPublishedDirectory) s += 10;
+      if (ctx.businessState.hasLogo) s += 5;
+      return s;
+    },
+  },
+
+  {
+    id: 'get-found-trial-available',
+    category: 'upgrade',
+    priority: 'high',
+    title: 'Try any paid package free — no payment upfront',
+    body: 'Every paid package offers a free trial with no payment required upfront. Test Get Nearby, Get Seen, or Get Sales and see which package works best for your business before committing. Trial lengths vary by package — check each package for details.',
+    cta: 'Start a free trial',
+    ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
+    icon: 'Sparkles',
+    gradient: 'from-indigo-500 to-blue-600',
+    condition: (ctx) => isPackage(ctx.tierLevel, 'get_found') && !ctx.isTrial && !ctx.isReadOnly,
+    score: (ctx) => {
+      let s = 70;
+      if (ctx.businessState.hasPublishedDirectory) s += 10;
+      if (ctx.businessState.hasHours) s += 5;
+      return s;
+    },
+  },
+
+  // ═══════════════════════════════════════════════════════
+  // PACKAGE-SPECIFIC: Get Nearby (discovery)
+  // ═══════════════════════════════════════════════════════
+
+  {
+    id: 'get-nearby-to-seen',
+    category: 'upgrade',
+    priority: 'high',
+    title: 'Upgrade to Get Seen — own your storefront',
+    body: 'Your products are getting found on Google. Get Seen adds a designed storefront page, product galleries, and shopper inquiries to convert browsers into customers.',
     cta: 'Explore Get Seen',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'Store',
     gradient: 'from-blue-600 to-indigo-700',
-    condition: (ctx) => isDiscoveryOrBelow(ctx.tierLevel) && ctx.canUpgrade && ctx.businessState.hasProducts,
+    condition: (ctx) => nextTierName(ctx.tierLevel) === 'Get Seen' && ctx.canUpgrade && ctx.businessState.hasProducts,
     score: (ctx) => {
       let s = 75;
       if (ctx.businessState.hasPublishedDirectory) s += 10;
@@ -451,16 +607,16 @@ const TIPS: TipDefinition[] = [
   },
 
   {
-    id: 'discovery-complete-profile',
+    id: 'get-nearby-complete-profile',
     category: 'optimization',
     priority: 'medium',
-    title: 'Complete your Google visibility profile',
+    title: 'Complete your Get Nearby Google profile',
     body: 'You\'re on Get Nearby — maximize your Google presence by ensuring all products are indexed, your hours are set, and your category is accurate.',
     cta: 'Review profile',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/tenant`,
     icon: 'Search',
     gradient: 'from-blue-500 to-cyan-600',
-    condition: (ctx) => isDiscoveryOrBelow(ctx.tierLevel) && (!ctx.businessState.hasHours || !ctx.businessState.hasStoreCategory || !ctx.businessState.hasMap),
+    condition: (ctx) => isPackage(ctx.tierLevel, 'get_nearby') && (!ctx.businessState.hasHours || !ctx.businessState.hasStoreCategory || !ctx.businessState.hasMap),
     score: (ctx) => {
       let s = 50;
       if (!ctx.businessState.hasHours) s += 15;
@@ -471,7 +627,7 @@ const TIPS: TipDefinition[] = [
   },
 
   // ═══════════════════════════════════════════════════════
-  // TIER-SPECIFIC: Storefront (Tier 2) — "Own Your Platform Presence"
+  // PACKAGE-SPECIFIC: Get Seen (storefront)
   // ═══════════════════════════════════════════════════════
 
   {
@@ -492,7 +648,7 @@ const TIPS: TipDefinition[] = [
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'ShoppingCart',
     gradient: 'from-violet-600 to-purple-700',
-    condition: (ctx) => isStorefront(ctx.tierLevel) && ctx.canUpgrade && ctx.businessState.hasProducts && ctx.businessState.hasPublishedDirectory,
+    condition: (ctx) => isPackage(ctx.tierLevel, 'get_seen') && ctx.canUpgrade && ctx.businessState.hasProducts && ctx.businessState.hasPublishedDirectory,
     score: (ctx) => {
       let s = 78;
       if (ctx.usage.activeItems > 20) s += 10;
@@ -506,12 +662,12 @@ const TIPS: TipDefinition[] = [
     category: 'engagement',
     priority: 'medium',
     title: 'Enable shopper inquiries',
-    body: 'Your Get Seen plan includes shopper inquiry / contact seller. Make sure it\'s enabled so browsers can reach out about products they\'re interested in.',
+    body: 'Your Get Seen package includes shopper inquiry / contact seller. Make sure it\'s enabled so browsers can reach out about products they\'re interested in.',
     cta: 'Check settings',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/storefront`,
     icon: 'MessageSquare',
     gradient: 'from-teal-500 to-cyan-600',
-    condition: (ctx) => isStorefront(ctx.tierLevel) && hasStorefrontCapability(ctx),
+    condition: (ctx) => isPackage(ctx.tierLevel, 'get_seen') && hasStorefrontCapability(ctx),
     score: () => 55,
   },
 
@@ -530,15 +686,15 @@ const TIPS: TipDefinition[] = [
   },
 
   // ═══════════════════════════════════════════════════════
-  // TIER-SPECIFIC: Legacy e-commerce cohort
+  // PACKAGE-SPECIFIC: legacy commerce cohorts → Get Sales
   // ═══════════════════════════════════════════════════════
 
   {
     id: 'ecommerce-to-sales',
     category: 'upgrade',
     priority: 'high',
-    title: 'Add physical pickup options with Get Sales',
-    body: 'You\'re selling online successfully — now add deposit/pickup options for local customers. Get Sales offers both full payment with delivery AND deposit with in-store pickup.',
+    title: 'Move to Get Sales — the current commerce package',
+    body: 'You\'re selling online on a legacy package. Get Sales is the current commerce package — full online payment, pickup and delivery fulfillment, coupons, and a shopper assistant.',
     cta: 'Explore Get Sales',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'ArrowUpCircle',
@@ -553,7 +709,7 @@ const TIPS: TipDefinition[] = [
   },
 
   // ═══════════════════════════════════════════════════════
-  // TIER-SPECIFIC: Commitment (legacy tier — legacy cohort only)
+  // PACKAGE-SPECIFIC: legacy deposit cohort (fires for the legacy cohort only)
   // ═══════════════════════════════════════════════════════
 
   {
@@ -561,7 +717,7 @@ const TIPS: TipDefinition[] = [
     category: 'onboarding',
     priority: 'critical',
     title: 'Configure your deposit checkout',
-    body: 'Your plan includes deposit commerce — shoppers pay a 15% holding deposit (adjustable by the store) to reserve items. Configure your deposit settings to start capturing intent and driving foot traffic.',
+    body: 'Your current package includes deposit commerce — shoppers pay a holding deposit to reserve items. Configure your deposit settings to start capturing intent and driving foot traffic.',
     cta: 'Configure checkout',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/commerce`,
     icon: 'ShoppingCart',
@@ -594,7 +750,7 @@ const TIPS: TipDefinition[] = [
     category: 'optimization',
     priority: 'medium',
     title: 'Promote BOPIS to your customers',
-    body: 'Your tier supports Buy Online, Pick Up In Store. Let your shoppers know they can reserve online and pick up in-store — it drives foot traffic and increases in-store sales.',
+    body: 'Your package supports Buy Online, Pick Up In Store. Let your shoppers know they can reserve online and pick up in-store — it drives foot traffic and increases in-store sales.',
     cta: 'View fulfillment settings',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/fulfillment`,
     icon: 'PackageCheck',
@@ -604,7 +760,7 @@ const TIPS: TipDefinition[] = [
   },
 
   // ═══════════════════════════════════════════════════════
-  // TIER-SPECIFIC: Commerce rung (legacy e-commerce + omnichannel)
+  // PACKAGE-SPECIFIC: Get Sales (commerce)
   // ═══════════════════════════════════════════════════════
 
   {
@@ -631,7 +787,7 @@ const TIPS: TipDefinition[] = [
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'ArrowUpCircle',
     gradient: 'from-violet-600 to-purple-700',
-    condition: (ctx) => isOmnichannel(ctx.tierLevel) && ctx.canUpgrade,
+    condition: (ctx) => isPackage(ctx.tierLevel, 'get_sales') && ctx.canUpgrade,
     score: (ctx) => {
       let s = 45;
       if (ctx.usage.activeItems > 200) s += 15;
@@ -649,7 +805,7 @@ const TIPS: TipDefinition[] = [
     category: 'engagement',
     priority: 'medium',
     title: 'Activate your AI chatbot',
-    body: 'Your plan includes an AI chatbot that answers shopper questions 24/7, captures leads, and routes complex inquiries to you. Turn it on to engage visitors even when you\'re busy.',
+    body: 'Your package includes an AI chatbot that answers shopper questions 24/7, captures leads, and routes complex inquiries to you. Turn it on to engage visitors even when you\'re busy.',
     cta: 'Configure bot',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/bot`,
     icon: 'Bot',
@@ -686,7 +842,7 @@ const TIPS: TipDefinition[] = [
     category: 'engagement',
     priority: 'low',
     title: 'Track customer inquiries with CRM',
-    body: 'Your plan includes a CRM system. Use it to track shopper tickets, manage tasks, and respond to inquiries — all from one dashboard.',
+    body: 'Your package includes a CRM system. Use it to track shopper tickets, manage tasks, and respond to inquiries — all from one dashboard.',
     cta: 'Open CRM',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/support`,
     icon: 'Headset',
@@ -781,7 +937,7 @@ const TIPS: TipDefinition[] = [
     category: 'onboarding',
     priority: 'high',
     title: 'Enable your branded storefront',
-    body: 'Your tier includes a branded storefront page. Enable it to give shoppers a full store experience with products, categories, and store details.',
+    body: 'Your package includes a branded storefront page. Enable it to give shoppers a full store experience with products, categories, and store details.',
     cta: 'Enable storefront',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/storefront`,
     icon: 'Store',
@@ -810,34 +966,34 @@ const TIPS: TipDefinition[] = [
   },
 
   // ═══════════════════════════════════════════════════════
-  // ENTERPRISE
+  // PACKAGE-SPECIFIC: Get Franchised (organization scope)
   // ═══════════════════════════════════════════════════════
 
   {
-    id: 'enterprise-api-access',
+    id: 'get-franchised-api-access',
     category: 'optimization',
     priority: 'low',
     title: 'Put your API access to work',
-    body: 'Your plan includes API access for custom integrations. Build custom workflows, sync with external systems, and automate your operations.',
+    body: 'Your Get Franchised package includes API access for custom integrations. Build custom workflows, sync with external systems, and automate your operations.',
     cta: 'API docs',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/integrations`,
     icon: 'Code',
     gradient: 'from-slate-600 to-gray-700',
-    condition: (ctx) => isEnterprise(ctx.tierLevel),
+    condition: (ctx) => isPackage(ctx.tierLevel, 'get_franchised'),
     score: () => 25,
   },
 
   {
-    id: 'enterprise-multi-location',
+    id: 'get-franchised-multi-location',
     category: 'optimization',
     priority: 'medium',
     title: 'Manage multiple locations',
-    body: 'Your plan supports multi-location management. Add and manage all your store locations from a single dashboard — each location bills at its own package.',
+    body: 'Your Get Franchised package supports multi-location management. Add and manage all your store locations from a single dashboard — each location bills at its own package.',
     cta: 'Manage locations',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/organization`,
     icon: 'Building2',
     gradient: 'from-slate-600 to-gray-700',
-    condition: (ctx) => isEnterprise(ctx.tierLevel),
+    condition: (ctx) => isPackage(ctx.tierLevel, 'get_franchised'),
     score: () => 30,
   },
 

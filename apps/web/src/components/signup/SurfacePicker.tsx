@@ -68,17 +68,21 @@ export default function SurfacePicker({ onPick }: { onPick: (tier: string) => vo
 
       {/* Get Established — the one-time design card (D5). Not a tier: the
           tenant is created on directory_presence and the BSaaS design grant
-          is purchased post-signup. */}
+          is purchased post-signup. Rendered as a gateway strip like Get
+          Found since it's an alternative entry path, not a monthly rung. */}
       <button
         type="button"
         onClick={() => onPick('directory_presence')}
-        className="vs-pick-row focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:scale-[0.99] disabled:opacity-50 mt-3"
+        aria-label="Get a designed storefront — one-time setup"
+        className="vs-pick-gateway focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:scale-[0.99] disabled:opacity-50 mt-3 mb-0"
       >
-        <span className="vs-pick-name">Get Established</span>
-        <span className="vs-pick-row-price">${ADDON_PRICING.established_storefront} once</span>
-        <span className="vs-pick-desc">
-          A designed storefront, set up once — no catalog, no monthly bill
+        <span className="vs-pick-gateway-body">
+          <span className="vs-pick-name">Get Established (${ADDON_PRICING.established_storefront} once)</span>
+          <span className="vs-pick-desc">
+            A designed storefront, set up once — no catalog, no monthly bill.
+          </span>
         </span>
+        <span className="vs-pick-gateway-cta">Get a storefront</span>
       </button>
 
       <p className="text-center text-sm text-neutral-600 mt-6">

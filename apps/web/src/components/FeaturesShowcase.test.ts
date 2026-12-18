@@ -24,7 +24,7 @@ describe('FeaturesShowcase', () => {
   it.each(MODES)('leads with the free directory gateway in %s mode', (mode) => {
     const html = render(mode);
     expect(html).toContain('Claim your free listing');
-    expect(html).toContain('First step — Free');
+    expect(html).toContain('Get Found — Free');
     expect(html).toContain('/directory/add-business');
   });
 
@@ -47,6 +47,12 @@ describe('FeaturesShowcase', () => {
       expect(html).toContain(surface);
       expect(html).toContain(`$${TIER_PRICING[id]}/mo`);
     }
+    // Non-subscription published packages render as a second row.
+    expect(html).toContain('Get Established');
+    expect(html).toContain('$249 once');
+    expect(html).toContain('Get Franchised');
+    expect(html).toContain('Per-location pricing');
+    expect(html).toContain('Talk to us');
   });
 
   it('renders one card per package and no growth-ladder cards while org/enterprise stay unpublished', () => {
@@ -78,6 +84,7 @@ describe('FeaturesShowcase', () => {
 
   it('uses the canonical package names, not the retired marketing labels', () => {
     const html = render('hybrid');
+    expect(html).toContain('Get Found');
     expect(html).toContain('Get Seen');
     expect(html).toContain('Get Nearby');
     expect(html).toContain('Get Sales');

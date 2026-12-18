@@ -2,7 +2,7 @@
  * Organization-Aware Growth Tip Engine
  *
  * Multi-dimensional tip selection for organization dashboards based on:
- * - Org tier (chain_starter → chain_professional → chain_enterprise)
+ * - Org package (Get Franchised; internal chain rungs stay out of copy)
  * - Org capability availability (allowed tabs, panels, propagation types)
  * - Org data state (location count, SKU count, limits, status)
  * - Subscription status (trial, active, past_due, frozen)
@@ -348,7 +348,7 @@ const ORG_TIPS: OrgTipDefinition[] = [
     category: 'engagement',
     priority: 'medium',
     title: 'Activate your organization chatbot',
-    body: 'Your plan includes an AI chatbot that can answer shopper questions across all your locations. Configure it to engage visitors 24/7 and capture leads even when you\'re busy.',
+    body: 'Your Get Franchised package includes an AI chatbot that can answer shopper questions across all your locations. Configure it to engage visitors 24/7 and capture leads even when you\'re busy.',
     cta: 'Configure bot',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/bot` : '/settings/organization',
     icon: 'Bot',
@@ -362,16 +362,16 @@ const ORG_TIPS: OrgTipDefinition[] = [
   },
 
   // ═══════════════════════════════════════════════════════
-  // UPGRADE: Tier-specific
+  // UPGRADE: Get Franchised package
   // ═══════════════════════════════════════════════════════
 
   {
     id: 'org-upgrade-to-professional',
     category: 'upgrade',
     priority: 'high',
-    title: 'Upgrade to Chain Professional',
+    title: 'Add advanced controls to Get Franchised',
     body: 'Unlock advanced propagation (products, categories, business info, settings), team management, commerce configuration, and billing controls across all your locations.',
-    cta: 'Explore upgrade',
+    cta: 'Explore Get Franchised',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/subscription` : '/settings/subscription',
     icon: 'ArrowUpCircle',
     gradient: 'from-violet-600 to-purple-700',
@@ -388,9 +388,9 @@ const ORG_TIPS: OrgTipDefinition[] = [
     id: 'org-upgrade-to-enterprise',
     category: 'upgrade',
     priority: 'medium',
-    title: 'Upgrade to Chain Enterprise',
+    title: 'Scale your Get Franchised package',
     body: 'Get unlimited locations, advanced analytics, API access, dedicated support, and white-label options. Everything you need to scale your chain across all markets.',
-    cta: 'Explore Enterprise',
+    cta: 'Explore Get Franchised',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/subscription` : '/settings/subscription',
     icon: 'Building2',
     gradient: 'from-slate-700 to-gray-800',
@@ -413,9 +413,9 @@ const ORG_TIPS: OrgTipDefinition[] = [
       const pct = locPct(ctx);
       const current = locationCount(ctx);
       const max = maxLocations(ctx);
-      return `You're using ${current} of ${max} locations (${pct.toFixed(0)}% capacity). Upgrade your plan to add more locations and continue scaling your chain.`;
+      return `You're using ${current} of ${max} locations (${pct.toFixed(0)}% capacity). Upgrade your Get Franchised package to add more locations and continue scaling your chain.`;
     }) as unknown as string,
-    cta: 'View plans',
+    cta: 'View packages',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/subscription` : '/settings/subscription',
     icon: 'CreditCard',
     gradient: 'from-amber-500 to-orange-600',
@@ -437,9 +437,9 @@ const ORG_TIPS: OrgTipDefinition[] = [
       const pct = skuPct(ctx);
       const current = totalSKUs(ctx);
       const max = maxTotalSKUs(ctx);
-      return `You have ${current} of ${max} total SKUs (${pct.toFixed(0)}% capacity). Upgrade to add more products across your chain.`;
+      return `You have ${current} of ${max} total SKUs (${pct.toFixed(0)}% capacity). Upgrade your Get Franchised package to add more products across your chain.`;
     }) as unknown as string,
-    cta: 'View plans',
+    cta: 'View packages',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/subscription` : '/settings/subscription',
     icon: 'CreditCard',
     gradient: 'from-amber-500 to-orange-600',
@@ -460,8 +460,8 @@ const ORG_TIPS: OrgTipDefinition[] = [
     category: 'upgrade',
     priority: 'high',
     title: 'Unlock product propagation across your chain',
-    body: 'Propagation is locked on your current plan. Upgrade to sync products, categories, and business info from your hero location to all locations with one click.',
-    cta: 'Upgrade plan',
+    body: 'Propagation is locked on your current package. Upgrade your Get Franchised package to sync products, categories, and business info from your hero location to all locations with one click.',
+    cta: 'Upgrade package',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/subscription` : '/settings/subscription',
     icon: 'Lock',
     gradient: 'from-violet-600 to-purple-700',
@@ -474,8 +474,8 @@ const ORG_TIPS: OrgTipDefinition[] = [
     category: 'upgrade',
     priority: 'medium',
     title: 'Unlock team management',
-    body: 'Team management is locked on your current plan. Upgrade to invite team members, assign roles, and delegate management across your chain locations.',
-    cta: 'Upgrade plan',
+    body: 'Team management is locked on your current package. Upgrade your Get Franchised package to invite team members, assign roles, and delegate management across your chain locations.',
+    cta: 'Upgrade package',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/subscription` : '/settings/subscription',
     icon: 'Lock',
     gradient: 'from-blue-600 to-indigo-700',
@@ -488,8 +488,8 @@ const ORG_TIPS: OrgTipDefinition[] = [
     category: 'upgrade',
     priority: 'medium',
     title: 'Unlock unified commerce settings',
-    body: 'Commerce configuration is locked on your current plan. Upgrade to configure payment options, order settings, and checkout flows across all your locations.',
-    cta: 'Upgrade plan',
+    body: 'Commerce configuration is locked on your current package. Upgrade your Get Franchised package to configure payment options, order settings, and checkout flows across all your locations.',
+    cta: 'Upgrade package',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/subscription` : '/settings/subscription',
     icon: 'Lock',
     gradient: 'from-cyan-500 to-blue-600',
@@ -502,8 +502,8 @@ const ORG_TIPS: OrgTipDefinition[] = [
     category: 'upgrade',
     priority: 'low',
     title: 'Unlock billing management',
-    body: 'Billing controls are locked on your current plan. Upgrade to view detailed billing, manage invoices, and control payment methods for your entire organization.',
-    cta: 'Upgrade plan',
+    body: 'Billing controls are locked on your current package. Upgrade your Get Franchised package to view detailed billing, manage invoices, and control payment methods for your entire organization.',
+    cta: 'Upgrade package',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/subscription` : '/settings/subscription',
     icon: 'Lock',
     gradient: 'from-slate-600 to-gray-700',
@@ -539,7 +539,7 @@ const ORG_TIPS: OrgTipDefinition[] = [
     category: 'optimization',
     priority: 'medium',
     title: 'Boost your chain with à la carte features',
-    body: 'Your plan supports flexible feature purchases. Add capabilities like advanced CRM, social commerce, or directory promotion to individual locations or across your chain.',
+    body: 'Your Get Franchised package supports flexible feature purchases. Add capabilities like advanced CRM, social commerce, or directory promotion to individual locations or across your chain.',
     cta: 'Browse feature store',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/feature-store` : '/settings/feature-store',
     icon: 'Sparkles',
@@ -581,7 +581,7 @@ const ORG_TIPS: OrgTipDefinition[] = [
     category: 'optimization',
     priority: 'low',
     title: 'Leverage your API access for chain integrations',
-    body: 'Your Chain Enterprise tier includes API access. Build custom integrations, sync with external POS systems, and automate operations across all your locations.',
+    body: 'Your Get Franchised package includes API access. Build custom integrations, sync with external POS systems, and automate operations across all your locations.',
     cta: 'API settings',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/integrations` : '/settings/organization',
     icon: 'Code',

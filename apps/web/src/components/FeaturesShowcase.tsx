@@ -5,9 +5,10 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
 import { TIER_PRICING } from '@/lib/tiers/tier-features';
+import { ADDON_PRICING } from '@/lib/tiers/public-pricing';
 import { PACKAGE_ADDONS } from '@/lib/package-ladder';
 import AddonsStrip from '@/components/AddonsStrip';
-import { MapPin, Search, Store, Globe, Building2, Play } from 'lucide-react';
+import { MapPin, Search, Store, Globe, Building2, Play, Palette, Network } from 'lucide-react';
 
 // Prices are read off the tier ladder rather than hand-typed, so the
 // showcase can't drift from TIER_PRICING when a price changes.
@@ -20,7 +21,9 @@ function tierPrice(id: string): string {
 // (merchant-communication pivot, D1). `priority` drives layout: 0 = the
 // free gateway strip, 1 = the published package row (four rungs), 2 = the
 // growth ladder above it — currently empty: organization/enterprise are
-// unpublished "Talk to us" paths, not rendered cards.
+// unpublished "Talk to us" paths, not rendered cards. 3 = the published
+// non-subscription packages (one-time Get Established, org-scope Get
+// Franchised) rendered as a second row under the rungs.
 // Package copy mirrors the claim-upgrade options payload
 // (DirectoryPresenceUpgradeOptionsService GATEWAY_PACKAGE_RUNGS) so a
 // claimed tenant sees the same packages here as on the claim screen.
@@ -95,6 +98,34 @@ const businessJourney = [
     priority: 1,
     price: tierPrice('professional'),
     upgradeTrigger: 'My locations run on the same playbook — now I want to manage them as one.',
+  },
+  {
+    // Not a tier — directory_presence + established_storefront BSaaS
+    // design grant (D5). One-time purchase, no monthly package.
+    id: 'established',
+    icon: <Palette className="h-8 w-8" aria-hidden="true" />,
+    surface: 'One-time setup',
+    title: 'A designed storefront, set up once',
+    description: 'We build your branded storefront for you — no catalog sync and no monthly bill.',
+    gradient: 'from-violet-500 to-fuchsia-600',
+    badge: 'Get Established',
+    priority: 3,
+    price: `$${ADDON_PRICING.established_storefront} once`,
+    cta: { href: '/auth/signup?package=established', label: 'Get a storefront' },
+  },
+  {
+    // Org-scope package (spec §2.4) — the org tier lives on
+    // organizations_list; pricing is per-location and sales-assisted.
+    id: 'franchised',
+    icon: <Network className="h-8 w-8" aria-hidden="true" />,
+    surface: 'Multi-location organization',
+    title: 'Every location under one roof',
+    description: 'Your whole chain — every location, one dashboard, one setup. Priced per location.',
+    gradient: 'from-slate-600 to-neutral-800',
+    badge: 'Get Franchised',
+    priority: 3,
+    price: 'Per-location pricing',
+    cta: { href: '/contact?topic=sales', label: 'Talk to us' },
   },
 ];
 
@@ -220,6 +251,7 @@ function HybridMode({ stages, prefersReducedMotion, className }: any) {
   const gateway = stages.find((s: any) => s.priority === 0);
   const packageRungs = stages.filter((s: any) => s.priority === 1);
   const growth = stages.filter((s: any) => s.priority === 2);
+  const extras = stages.filter((s: any) => s.priority === 3);
   const [isPaused, setIsPaused] = useState(false);
   const duplicatedGrowth = [...growth, ...growth];
 
@@ -242,7 +274,7 @@ function HybridMode({ stages, prefersReducedMotion, className }: any) {
         <GatewayStrip stage={gateway} />
 
         {/* Published package row — the four subscription rungs */}
-        <PackageRungsSection stages={packageRungs} />
+        <PackageRungsSection stages={packageRungs} extras={extras} />
 
         {/* Growth ladder above the packages — empty while org/enterprise
             stay unpublished ("Talk to us"). */}
@@ -351,6 +383,7 @@ function GridMode({ stages, className }: any) {
   const gateway = stages.find((s: any) => s.priority === 0);
   const packageRungs = stages.filter((s: any) => s.priority === 1);
   const growth = stages.filter((s: any) => s.priority === 2);
+  const extras = stages.filter((s: any) => s.priority === 3);
 
   return (
     <div className={`py-8 bg-gradient-to-br from-neutral-50 via-primary-50/30 to-neutral-50 ${className}`}>
@@ -364,7 +397,7 @@ function GridMode({ stages, className }: any) {
 
         <GatewayStrip stage={gateway} />
 
-        <PackageRungsSection stages={packageRungs} />
+        <PackageRungsSection stages={packageRungs} extras={extras} />
 
         {growth.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
@@ -455,9 +488,14 @@ function GatewayStrip({ stage }: { stage?: any }) {
           &ldquo;
         </div>
         <div className="relative z-10 max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-neutral-200 text-neutral-700 border border-neutral-300 mb-2">
-            Baseline — the retailer's dilemma
-          </span>
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+              {stage.badge}
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-neutral-200 text-neutral-700 border border-neutral-300">
+              Baseline — the retailer's dilemma
+            </span>
+          </div>
           <p className="text-sm md:text-base text-neutral-600 font-medium italic leading-relaxed">
             &ldquo;My products are sitting on the physical shelves right now, but unless someone walks through my door, nobody in my neighborhood even knows what I have in stock.&rdquo;
           </p>
@@ -467,7 +505,7 @@ function GatewayStrip({ stage }: { stage?: any }) {
         </div>
         <div className="relative z-10 shrink-0 self-start md:self-center max-w-xs">
           <span className="text-[11px] font-bold text-neutral-600 block mb-1">
-            First step — {stage.price}
+            {stage.badge} — {stage.price}
           </span>
           <Link
             href={cta.href}
@@ -523,7 +561,7 @@ function FeatureCard({ feature }: any) {
  * (`GATEWAY_PACKAGE_RUNGS` in DirectoryPresenceUpgradeOptionsService): surface
  * key, tagline, and which package is primary.
  */
-function PackageRungsSection({ stages }: { stages: any[] }) {
+function PackageRungsSection({ stages, extras }: { stages: any[]; extras?: any[] }) {
   if (!stages.length) return null;
 
   return (
@@ -544,6 +582,18 @@ function PackageRungsSection({ stages }: { stages: any[] }) {
           <PackageRungCard key={stage.id} feature={stage} />
         ))}
       </div>
+      {extras && extras.length > 0 && (
+        <div className="mt-6">
+          <p className="text-center text-sm font-semibold text-neutral-900 mb-3">
+            Beyond the monthly packages
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 max-w-3xl mx-auto">
+            {extras.map((stage: any) => (
+              <PackageRungCard key={stage.id} feature={stage} />
+            ))}
+          </div>
+        </div>
+      )}
       <div className="text-center mt-6">
         <p className="text-sm font-semibold text-neutral-900 mb-2">
           Add-ons that run on what you already have
@@ -588,7 +638,7 @@ function PackageRungCard({ feature }: any) {
           <p className="text-sm font-semibold text-white mb-2">{feature.price}</p>
           <Link href={feature.cta?.href ?? `/auth/signup?tier=${feature.id}`}>
             <Button size="md" variant="secondary" className="bg-white text-neutral-900 hover:bg-neutral-100 w-full">
-              Choose {feature.badge}
+              {feature.cta?.label ?? `Choose ${feature.badge}`}
             </Button>
           </Link>
         </div>
