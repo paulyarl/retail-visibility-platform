@@ -132,6 +132,8 @@ export interface LogContactInput {
   /** Four-Act cascade — structured C1/C3/C4 capture from the confirm page or
    *  the log modal. Persisted on mkt_outreach_log.verification_results. */
   verificationResults?: Array<Record<string, any>>;
+  /** Composer provenance — fragments the message was built from (§4.5). */
+  compositionRefs?: Array<{ kind: string; ref: string }>;
 }
 
 export interface FreshSnapshot {
@@ -236,6 +238,7 @@ export class MarketingOutreachService extends BaseService {
           retry_after: input.retryAfter ? new Date(input.retryAfter) : null,
           call_details: (input.callDetails ?? undefined) as any,
           verification_results: (input.verificationResults ?? undefined) as any,
+          composition_refs: (input.compositionRefs ?? undefined) as any,
         },
       });
 

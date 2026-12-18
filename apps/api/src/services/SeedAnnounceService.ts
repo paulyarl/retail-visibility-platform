@@ -569,6 +569,7 @@ export class SeedAnnounceService extends BaseService {
   async getAnnounceEmailDraft(
     seedId: string,
     ctx?: SeedAnnounceCtx,
+    options: { mint?: boolean } = {},
   ): Promise<AnnounceEmailDraft | null> {
     const rows = await prisma.$queryRaw<any[]>`
       SELECT
@@ -635,7 +636,7 @@ export class SeedAnnounceService extends BaseService {
         : null;
 
     let claimUrl = await resolveClaimUrlForSeed(seedId);
-    if (!claimUrl && (row.status === 'published' || row.status === 'invited')) {
+    if (!claimUrl && options.mint !== false && (row.status === 'published' || row.status === 'invited')) {
       try {
         const { default: seedService } = await import('./DirectoryPresenceSeedService.js');
         const minted = await seedService.inviteSeed(seedId, 90, ctx);

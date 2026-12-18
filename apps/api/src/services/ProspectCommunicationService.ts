@@ -70,6 +70,10 @@ export interface ProspectCommunicationEvent {
   verification_results: Record<string, any>[] | null;
   /** True for machine-generated rows (auto follow-ups, report delivery). */
   system_generated: boolean;
+  /** Composed draft / unsent row — pending, failed, or retrying delivery. */
+  draft?: boolean;
+  /** Fragment provenance for composed messages ([{kind, ref}]). */
+  composition_refs?: Array<{ kind: string; ref: string }>;
 }
 
 export interface ProspectCommunicationSummary {
@@ -121,9 +125,16 @@ export interface ProspectTimeline {
   prospect: ProspectSummary;
   summary: ProspectCommunicationSummary;
   events: ProspectCommunicationEvent[];
+  /** Pending/failed/retrying campaign rows across every linked campaign —
+   *  the Drafts strip (§3.2). Same rows as the draft-flagged events. */
+  drafts: ProspectCommunicationEvent[];
   /** Every campaign folded into this timeline (processed + siblings). */
   campaigns: Array<{ id: string; title: string | null; stage: string | null }>;
 }
+
+/** delivery_status values that mean "not sent yet" — never a real contact. */
+export const DRAFT_DELIVERY_STATUSES = ['pending', 'failed', 'retrying'] as const;
+const DRAFT_DELIVERY_SET = new Set<string>(DRAFT_DELIVERY_STATUSES);
 
 export interface ListProspectsFilters {
   status?: string[];
@@ -532,6 +543,7 @@ class ProspectCommunicationServiceClass extends BaseService {
       });
 
       const summary = this.buildSummary(events, logs as any[]);
+      const drafts = events.filter((e) => e.draft === true);
 
       const processed = primaryCampaignId
         ? campaignById.get(primaryCampaignId)
@@ -584,6 +596,7 @@ class ProspectCommunicationServiceClass extends BaseService {
         prospect,
         summary,
         events,
+        drafts,
         campaigns: campaigns.map((c) => ({
           id: c.id,
           title: c.title ?? c.business_name ?? null,
@@ -700,6 +713,10 @@ class ProspectCommunicationServiceClass extends BaseService {
       anchor_snapshot: (log.anchor_snapshot ?? null) as Record<string, any> | null,
       verification_results: (log.verification_results ?? null) as Record<string, any>[] | null,
       system_generated: SYSTEM_OUTCOMES.has(log.outcome ?? ''),
+      draft: DRAFT_DELIVERY_SET.has(log.delivery_status ?? ''),
+      composition_refs: Array.isArray(log.composition_refs)
+        ? (log.composition_refs as Array<{ kind: string; ref: string }>)
+        : [],
     };
   }
 
@@ -732,6 +749,10 @@ class ProspectCommunicationServiceClass extends BaseService {
       anchor_snapshot: null,
       verification_results: null,
       system_generated: SYSTEM_OUTCOMES.has(touch.outcome ?? ''),
+      draft: false,
+      composition_refs: Array.isArray(touch.metadata?.composition_refs)
+        ? (touch.metadata.composition_refs as Array<{ kind: string; ref: string }>)
+        : [],
     };
   }
 
@@ -923,11 +944,11 @@ class ProspectCommunicationServiceClass extends BaseService {
     events: ProspectCommunicationEvent[],
     logs: any[],
   ): ProspectCommunicationSummary {
-    // Pending delivery drafts haven't been sent — they stay in the event
-    // list (the UI shows their 'pending' status) but don't count as contact.
-    // System events (claims, analytics) are not contacts either.
+    // Unsent drafts (pending/failed/retrying) haven't reached anyone — they
+    // stay in the event list (the UI shows their draft status) but don't
+    // count as contact. System events (claims, analytics) are not contacts.
     const contacts = events.filter(
-      (e) => e.delivery_status !== 'pending' && e.direction !== 'system',
+      (e) => !DRAFT_DELIVERY_SET.has(e.delivery_status ?? '') && e.direction !== 'system',
     );
 
     const byChannel: Record<string, number> = {};

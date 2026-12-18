@@ -972,6 +972,14 @@ export default function GtmProspectsClient() {
                         >
                           <ExternalLink className="h-3 w-3" />
                         </Link>
+                        <Link
+                          href={`/settings/admin/marketing-ops/communications?prospect=${encodeURIComponent(r.prospect_id)}&compose=1`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 px-1.5 py-1 text-[10px] font-medium text-violet-700 dark:text-violet-300 border border-violet-300 dark:border-violet-700 rounded hover:bg-violet-50 dark:hover:bg-violet-900/20"
+                          title="Compose a message from this prospect's fragments"
+                        >
+                          Compose
+                        </Link>
                       </div>
                     </td>
                   </tr>

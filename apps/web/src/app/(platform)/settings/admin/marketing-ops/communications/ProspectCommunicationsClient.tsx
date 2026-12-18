@@ -15,10 +15,11 @@
  */
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import {
   RefreshCw, Phone, Mail, MessageSquare, MessageCircle, MapPin, Globe, Share2,
   Calendar, CheckCircle2, ChevronDown, ChevronRight, Clock, AlertTriangle,
-  PlayCircle, Loader2, ShieldCheck, ClipboardList, PhoneCall, X, Filter,
+  PlayCircle, Loader2, ShieldCheck, ClipboardList, PhoneCall, X, Filter, Plus,
 } from 'lucide-react';
 import Link from 'next/link';
 import marketingOpsService, {
@@ -30,6 +31,18 @@ import marketingOpsService, {
 import ResolveVerificationModal from '@/components/marketing-ops/ResolveVerificationModal';
 import VerificationBadge from '@/components/marketing-ops/VerificationBadge';
 import LogContactModal from '@/components/marketing-ops/LogContactModal';
+import ProspectComposerDrawer from './ProspectComposerDrawer';
+
+// Framework workspaces are heavy and campaign-scoped — mount them lazily
+// (spec §3.5) so the timeline stays the fast default view.
+const OpenerWorkspaceClient = dynamic(
+  () => import('../openers/OpenerWorkspaceClient'),
+  { ssr: false, loading: () => <div className="py-10 text-center text-xs text-gray-500">Loading openers workspace…</div> },
+);
+const FollowUpWorkspaceClient = dynamic(
+  () => import('../follow-ups/FollowUpWorkspaceClient'),
+  { ssr: false, loading: () => <div className="py-10 text-center text-xs text-gray-500">Loading follow-ups workspace…</div> },
+);
 import {
   CHANNEL_LABELS,
   CHANNEL_CHIP,
@@ -99,9 +112,12 @@ function prospectLabel(p: ProspectSummary): string {
 interface Props {
   /** Deep-link prefill (?prospect=<queueEntryId>). */
   initialProspectId?: string;
+  /** Deep-link auto-open (?compose=1) — opens the Composer drawer once the
+   *  prospect is resolved. */
+  initialCompose?: boolean;
 }
 
-export default function ProspectCommunicationsClient({ initialProspectId }: Props) {
+export default function ProspectCommunicationsClient({ initialProspectId, initialCompose }: Props) {
   const [prospects, setProspects] = useState<ProspectSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -118,6 +134,13 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
   const [timelineLoading, setTimelineLoading] = useState(false);
   const [timelineError, setTimelineError] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  // ─── Composer / drafts strip / framework tabs ────────────────────────
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [composerDraft, setComposerDraft] = useState<ProspectCommunicationEvent | null>(null);
+  const [composerAutoOpened, setComposerAutoOpened] = useState(false);
+  const [activeTab, setActiveTab] = useState<'timeline' | 'openers' | 'follow-ups'>('timeline');
+  const [draftBusyId, setDraftBusyId] = useState<string | null>(null);
 
   // ─── Card actions — verify / resolve verification / log contact / log touch
   const [verifyBusy, setVerifyBusy] = useState(false);
@@ -203,6 +226,40 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
       setTimeline(null);
     }
   }, [selectedId, fetchTimeline]);
+
+  // ?compose=1 deep-link — auto-open the Composer once the prospect resolves.
+  useEffect(() => {
+    if (!initialCompose || composerAutoOpened) return;
+    if (!timeline || !selectedId) return;
+    setComposerDraft(null);
+    setComposerOpen(true);
+    setComposerAutoOpened(true);
+  }, [initialCompose, composerAutoOpened, timeline, selectedId]);
+
+  const openComposer = (draft?: ProspectCommunicationEvent) => {
+    setComposerDraft(draft ?? null);
+    setComposerOpen(true);
+  };
+
+  const handleDraftSend = async (draft: ProspectCommunicationEvent) => {
+    if (!selectedId) return;
+    setDraftBusyId(draft.id);
+    setActionError(null);
+    setActionNotice(null);
+    try {
+      const res = await marketingOpsService.sendComposedMessage(selectedId, draft.id);
+      if (!res.success) {
+        setActionError(res.error || 'Send failed');
+      } else {
+        setActionNotice('Message marked sent.');
+        await Promise.all([fetchTimeline(selectedId), fetchProspects()]);
+      }
+    } catch (err: any) {
+      setActionError(err.message || 'Send failed');
+    } finally {
+      setDraftBusyId(null);
+    }
+  };
 
   // ─── Campaign verification gates (engagement-brief spine, 4.4b) ────────
   // When the prospect has a linked campaign with a persisted engagement
@@ -580,6 +637,18 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
                   </button>
                 )}
 
+                {/* Compose — opens the Composer drawer (collect fragments →
+                    combine → channel → dispatch). Primary action (spec §3.3). */}
+                <button
+                  type="button"
+                  onClick={() => openComposer()}
+                  className="inline-flex items-center gap-1 rounded-md bg-violet-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-violet-700"
+                  title="Compose a message from the prospect's fragments"
+                >
+                  <Plus className="h-3 w-3" />
+                  Compose message
+                </button>
+
                 {/* Log a communication — campaign outreach (full method/message/
                     outcome capture) once a campaign exists, otherwise the
                     canonical pre-campaign seed touch (call notes). */}
@@ -646,23 +715,82 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
                   />
                 )}
 
-                {timeline.prospect.campaign_id && (
-                  <Link
-                    href={`/settings/admin/marketing-ops/campaigns/${timeline.prospect.campaign_id}`}
-                    className="rounded-md border border-gray-300 dark:border-neutral-600 px-2.5 py-1 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-neutral-700"
-                  >
-                    Open campaign →
-                  </Link>
-                )}
-                {timeline.prospect.seed_id && (
-                  <Link
-                    href={`/settings/admin/directory/presence-seeds/${timeline.prospect.seed_id}`}
-                    className="rounded-md border border-gray-300 dark:border-neutral-600 px-2.5 py-1 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-neutral-700"
-                  >
-                    Open seed →
-                  </Link>
-                )}
               </div>
+            </div>
+
+            {/* Related surfaces — the hub routes instead of hoarding (§3.6).
+                Rendered from what the prospect actually has. */}
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-gray-100 pt-3 dark:border-neutral-700">
+              <span className="mr-1 text-[10px] font-semibold uppercase tracking-wide text-gray-400">Related</span>
+              {timeline.prospect.campaign_id && (
+                <Link
+                  href={`/settings/admin/marketing-ops/campaigns/${timeline.prospect.campaign_id}`}
+                  className="rounded-md border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700"
+                >
+                  Open campaign →
+                </Link>
+              )}
+              {timeline.prospect.seed_id && (
+                <Link
+                  href={`/settings/admin/directory/presence-seeds/${timeline.prospect.seed_id}`}
+                  className="rounded-md border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700"
+                >
+                  Open seed →
+                </Link>
+              )}
+              <Link
+                href={`/settings/admin/marketing-ops/gtm`}
+                className="rounded-md border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700"
+              >
+                GTM dashboard →
+              </Link>
+              <Link
+                href={`/settings/admin/marketing-ops/queue`}
+                className="rounded-md border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700"
+              >
+                Queue →
+              </Link>
+              {timeline.prospect.campaign_id && (
+                <>
+                  <Link
+                    href={`/settings/admin/marketing-ops/openers?campaign=${encodeURIComponent(timeline.prospect.campaign_id)}`}
+                    className="rounded-md border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700"
+                  >
+                    Openers →
+                  </Link>
+                  <Link
+                    href={`/settings/admin/marketing-ops/follow-ups?campaign=${encodeURIComponent(timeline.prospect.campaign_id)}`}
+                    className="rounded-md border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700"
+                  >
+                    Follow-ups →
+                  </Link>
+                  <Link
+                    href={`/settings/admin/marketing-ops/campaigns/${timeline.prospect.campaign_id}?tab=outreach`}
+                    className="rounded-md border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700"
+                  >
+                    Outreach kit / Mailer →
+                  </Link>
+                </>
+              )}
+              {timeline.prospect.campaign_id &&
+                (timeline.drafts ?? []).some((d) =>
+                  /Recovery cascade|Recovery resolution delivery/.test(d.notes ?? ''),
+                ) && (
+                  <Link
+                    href={`/settings/admin/marketing-ops/recovery/${timeline.prospect.campaign_id}`}
+                    className="rounded-md border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700"
+                  >
+                    Recovery detail →
+                  </Link>
+                )}
+              {timeline.prospect.proving_ground?.id && (
+                <Link
+                  href={`/settings/admin/marketing-ops/proving-grounds/${timeline.prospect.proving_ground.id}`}
+                  className="rounded-md border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700"
+                >
+                  PG cockpit →
+                </Link>
+              )}
             </div>
 
             {/* Verification gates — the campaign brief's open questions.
@@ -854,29 +982,140 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
             })()}
           </div>
 
-          {/* Event list */}
-          <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
-            <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
-              Communication history
-            </h3>
-
-            {timeline.events.length === 0 ? (
-              <p className="py-8 text-center text-sm text-gray-500">
-                No communications logged for this prospect yet.
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {timeline.events.map((event) => (
-                  <EventRow
-                    key={`${event.source}-${event.id}`}
-                    event={event}
-                    expanded={expandedId === event.id}
-                    onToggle={() => setExpandedId(expandedId === event.id ? null : event.id)}
-                  />
-                ))}
+          {/* Drafts strip — pending/failed/retrying rows across every linked
+              campaign (§3.2). Same rows as the draft-flagged events. */}
+          {(timeline.drafts ?? []).length > 0 && (
+            <div className="rounded-xl border border-violet-200 bg-violet-50/40 p-4 dark:border-violet-800 dark:bg-violet-900/10">
+              <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                Drafts <span className="text-xs font-normal text-gray-500">({(timeline.drafts ?? []).length})</span>
+              </h3>
+              <div className="mt-2 space-y-2">
+                {(timeline.drafts ?? []).map((d) => {
+                  const isRecovery = /Recovery cascade|Recovery resolution delivery/.test(d.notes ?? '');
+                  const isEmail = d.channel === 'email';
+                  const sendBlocked = !isRecovery && isEmail;
+                  return (
+                    <div key={d.id} className="rounded-lg border border-gray-200 bg-white p-2.5 dark:border-neutral-700 dark:bg-neutral-800">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium ${CHANNEL_CHIP[d.channel] ?? CHANNEL_CHIP.other}`}>
+                              {channelIcon(d.channel)}
+                              {CHANNEL_LABELS[d.channel] ?? d.channel}
+                            </span>
+                            <span className="rounded bg-violet-100 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
+                              {isRecovery ? 'recovery cascade' : 'composed'}
+                            </span>
+                            <span className="text-[10px] text-gray-400">{d.delivery_status ?? 'pending'}</span>
+                          </div>
+                          {d.subject && (
+                            <div className="mt-1 truncate text-xs font-medium text-gray-800 dark:text-gray-200">{d.subject}</div>
+                          )}
+                          <div className="mt-0.5 line-clamp-2 text-[11px] text-gray-500 dark:text-gray-400">{d.message}</div>
+                        </div>
+                        <div className="flex flex-shrink-0 items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => openComposer(d)}
+                            className="rounded-md border border-gray-300 px-2 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDraftSend(d)}
+                            disabled={draftBusyId === d.id || sendBlocked}
+                            title={sendBlocked ? 'Email dispatch lands in P2' : 'Mark sent'}
+                            className="rounded-md bg-violet-600 px-2 py-1 text-[11px] font-medium text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {draftBusyId === d.id ? 'Sending…' : 'Send'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            )}
+            </div>
+          )}
+
+          {/* View tabs — Timeline is the default view (§3.3 glanceability);
+              the framework workspaces mount below it (§3.5). */}
+          <div className="flex flex-wrap items-center gap-1">
+            {([
+              { id: 'timeline', label: 'Timeline' },
+              { id: 'openers', label: 'Openers' },
+              { id: 'follow-ups', label: 'Follow-ups' },
+            ] as const).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setActiveTab(t.id)}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium ${
+                  activeTab === t.id
+                    ? 'bg-violet-600 text-white'
+                    : 'border border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
+
+          {activeTab === 'timeline' && (
+            <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
+              <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                Communication history
+              </h3>
+
+              {timeline.events.length === 0 ? (
+                <p className="py-8 text-center text-sm text-gray-500">
+                  No communications logged for this prospect yet.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {timeline.events.map((event) => (
+                    <EventRow
+                      key={`${event.source}-${event.id}`}
+                      event={event}
+                      expanded={expandedId === event.id}
+                      onToggle={() => setExpandedId(expandedId === event.id ? null : event.id)}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'openers' && (
+            timeline.prospect.campaign_id ? (
+              <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-800">
+                <OpenerWorkspaceClient
+                  initialCampaignId={timeline.prospect.campaign_id}
+                  hideCampaignPicker
+                />
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500 dark:border-neutral-700">
+                No campaign yet — create a campaign to generate openers.
+              </div>
+            )
+          )}
+
+          {activeTab === 'follow-ups' && (
+            timeline.prospect.campaign_id ? (
+              <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-800">
+                <FollowUpWorkspaceClient
+                  initialCampaignId={timeline.prospect.campaign_id}
+                  hideCampaignPicker
+                />
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500 dark:border-neutral-700">
+                No campaign yet — create a campaign to generate follow-ups.
+              </div>
+            )
+          )}
         </>
       )}
 
@@ -916,6 +1155,25 @@ export default function ProspectCommunicationsClient({ initialProspectId }: Prop
             setTouchOpen(false);
             setActionNotice('Touch logged.');
             if (selectedId) await Promise.all([fetchTimeline(selectedId), fetchProspects()]);
+          }}
+        />
+      )}
+
+      {/* Composer drawer — collect fragments → combine → channel → dispatch. */}
+      {composerOpen && timeline && selectedId && (
+        <ProspectComposerDrawer
+          prospectId={selectedId}
+          campaignId={timeline.prospect.campaign_id}
+          draft={composerDraft}
+          onClose={() => {
+            setComposerOpen(false);
+            setComposerDraft(null);
+          }}
+          onSaved={async (msg) => {
+            setComposerOpen(false);
+            setComposerDraft(null);
+            setActionNotice(msg);
+            await Promise.all([fetchTimeline(selectedId), fetchProspects()]);
           }}
         />
       )}

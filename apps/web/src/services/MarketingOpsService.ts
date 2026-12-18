@@ -1875,6 +1875,10 @@ export interface ProspectCommunicationEvent {
   anchor_snapshot: Record<string, any> | null;
   verification_results: Record<string, any>[] | null;
   system_generated: boolean;
+  /** Composed draft / unsent row — pending, failed, or retrying delivery. */
+  draft?: boolean;
+  /** Fragment provenance for composed messages. */
+  composition_refs?: Array<{ kind: string; ref: string }>;
 }
 
 export interface ProspectCommunicationSummary {
@@ -1893,7 +1897,58 @@ export interface ProspectTimeline {
   prospect: ProspectSummary;
   summary: ProspectCommunicationSummary;
   events: ProspectCommunicationEvent[];
+  /** Pending/failed/retrying campaign rows across every linked campaign. */
+  drafts?: ProspectCommunicationEvent[];
   campaigns: Array<{ id: string; title: string | null; stage: string | null }>;
+}
+
+// ─── Prospect Composer (PROSPECT_COMMUNICATIONS_HUB_SPEC §3.3/§4.2) ───────
+
+export type CommsFragmentKind =
+  | 'opener' | 'pitch' | 'pitch_part' | 'call_script_stage' | 'manual_script'
+  | 'anchor' | 'problem_pair' | 'benefit' | 'hook' | 'announce_draft'
+  | 'cascade_step' | 'link' | 'qr_artifact';
+
+export interface CommsFragment {
+  kind: CommsFragmentKind;
+  ref: string;
+  campaign_id: string | null;
+  title: string;
+  text: string;
+  options?: Array<{ label: string; text: string }>;
+  variants?: Array<{ channel: string; url?: string; download_url?: string }>;
+}
+
+export interface ComposeBlock {
+  kind: string;
+  ref?: string;
+  text: string;
+}
+
+export type ComposerChannel =
+  | 'phone' | 'email' | 'sms' | 'whatsapp' | 'messenger' | 'social'
+  | 'in_person' | 'mail' | 'form' | 'website' | 'referral' | 'other';
+
+export interface ComposedDraft {
+  id: string;
+  campaign_id: string;
+  channel: string;
+  raw_channel: string;
+  subject: string | null;
+  body: string;
+  delivery_status: string;
+  composition_refs: Array<{ kind: string; ref: string }>;
+  notes: string | null;
+  created_at: string | null;
+}
+
+export interface ProspectChannels {
+  phone: string | null;
+  email: string | null;
+  whatsapp: string | null;
+  website: string | null;
+  socials: { platform: string; url: string }[];
+  source: 'campaign' | 'snapshot' | 'none';
 }
 
 // ─── GTM Prospect Dashboard ──────────────────────────────────────────────
@@ -6645,6 +6700,93 @@ class MarketingOpsService extends AdminApiSingleton {
     if (!result.success) {
       throw new Error(typeof result.error === 'string' ? result.error : 'Failed to load prospect timeline');
     }
+    return result.data?.data ?? result.data;
+  }
+
+  async getProspectFragments(
+    prospectId: string,
+    kinds?: string[],
+  ): Promise<{ fragments: CommsFragment[]; channels: ProspectChannels }> {
+    const query = kinds?.length ? `?kinds=${encodeURIComponent(kinds.join(','))}` : '';
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/prospects/${encodeURIComponent(prospectId)}/fragments${query}`,
+      {},
+      `mkt-ops-prospect-fragments-${prospectId}${query}`,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to load composer fragments');
+    }
+    const data = result.data?.data ?? result.data;
+    return {
+      fragments: Array.isArray(data?.fragments) ? data.fragments : [],
+      channels: data?.channels ?? { phone: null, email: null, whatsapp: null, website: null, socials: [], source: 'none' },
+    };
+  }
+
+  async composeProspectMessage(
+    prospectId: string,
+    input: {
+      blocks: ComposeBlock[];
+      channel: ComposerChannel;
+      subject?: string;
+      outcome?: string;
+    },
+  ): Promise<ComposedDraft> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/prospects/${encodeURIComponent(prospectId)}/messages`,
+      { method: 'POST', body: JSON.stringify(input) },
+      `mkt-ops-prospect-compose-${prospectId}`,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to compose message');
+    }
+    await this.invalidateCachePattern('mkt-ops-prospect-timeline');
+    await this.invalidateCachePattern('mkt-ops-prospect-compose');
+    return (result.data?.data ?? result.data)?.draft;
+  }
+
+  async updateComposedMessage(
+    prospectId: string,
+    draftId: string,
+    input: {
+      blocks?: ComposeBlock[];
+      channel?: ComposerChannel;
+      subject?: string | null;
+      outcome?: string;
+    },
+  ): Promise<ComposedDraft> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/prospects/${encodeURIComponent(prospectId)}/messages/${encodeURIComponent(draftId)}`,
+      { method: 'PATCH', body: JSON.stringify(input) },
+      `mkt-ops-prospect-compose-${prospectId}-${draftId}`,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to update draft');
+    }
+    await this.invalidateCachePattern('mkt-ops-prospect-timeline');
+    return (result.data?.data ?? result.data)?.draft;
+  }
+
+  async sendComposedMessage(
+    prospectId: string,
+    draftId: string,
+    overrides: { to?: string; subject?: string; body?: string; outcome?: string } = {},
+  ): Promise<{ success: boolean; channel: string; to?: string; attempts?: number; error?: string }> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/prospects/${encodeURIComponent(prospectId)}/messages/${encodeURIComponent(draftId)}/send`,
+      { method: 'POST', body: JSON.stringify(overrides) },
+      `mkt-ops-prospect-compose-send-${prospectId}-${draftId}`,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to send message');
+    }
+    await this.invalidateCachePattern('mkt-ops-prospect-timeline');
+    await this.invalidateCachePattern('mkt-ops-prospect-compose');
+    await this.invalidateCachePattern('mkt-ops-gtm-dashboard');
     return result.data?.data ?? result.data;
   }
 

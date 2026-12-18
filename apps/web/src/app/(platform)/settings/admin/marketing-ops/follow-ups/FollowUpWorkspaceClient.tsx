@@ -66,9 +66,12 @@ interface Props {
    *  campaign once the list loads, which fires the existing resolution
    *  effect automatically. Used by the PG cockpit's artifact chips (§6.4). */
   initialCampaignId?: string;
+  /** Host-supplied campaign context (communications page) — hide the
+   *  in-workspace campaign selector so the operator doesn't face two pickers. */
+  hideCampaignPicker?: boolean;
 }
 
-export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
+export default function FollowUpWorkspaceClient({ initialCampaignId, hideCampaignPicker }: Props) {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [followUps, setFollowUps] = useState<OutreachFollowUp[]>([]);
   const [loading, setLoading] = useState(true);
@@ -289,6 +292,7 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
       </div>
 
       {/* ─── Campaign Selector ──────────────────────────────────────────── */}
+      {!hideCampaignPicker && (
       <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Select Campaign</h2>
@@ -331,6 +335,7 @@ export default function FollowUpWorkspaceClient({ initialCampaignId }: Props) {
           </p>
         )}
       </div>
+      )}
 
       {/* ─── Resolve Error ──────────────────────────────────────────────── */}
       {resolveError && selectedCampaignId && (

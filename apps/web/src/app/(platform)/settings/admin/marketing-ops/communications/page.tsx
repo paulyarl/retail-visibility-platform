@@ -3,8 +3,8 @@ import ProspectCommunicationsClient from './ProspectCommunicationsClient';
 
 interface PageProps {
   // ?prospect=<queueEntryId> prefills the selector on load (the openers /
-  // follow-ups deep-link pattern).
-  searchParams: Promise<{ prospect?: string }>;
+  // follow-ups deep-link pattern). ?compose=1 auto-opens the Composer drawer.
+  searchParams: Promise<{ prospect?: string; compose?: string }>;
 }
 
 export default async function ProspectCommunicationsPage({ searchParams }: PageProps) {
@@ -20,7 +20,10 @@ export default async function ProspectCommunicationsPage({ searchParams }: PageP
         { label: 'Prospect Communications' },
       ]}
     >
-      <ProspectCommunicationsClient initialProspectId={params.prospect} />
+      <ProspectCommunicationsClient
+        initialProspectId={params.prospect}
+        initialCompose={params.compose === '1' || params.compose === 'true'}
+      />
     </MarketingOpsPageShell>
   );
 }

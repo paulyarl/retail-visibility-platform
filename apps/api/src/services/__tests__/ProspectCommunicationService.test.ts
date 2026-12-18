@@ -347,6 +347,44 @@ describe('ProspectCommunicationService.getTimeline', () => {
     expect(timeline.events[0].recording_url).toBeNull();
     expect(timeline.events[0].recording_duration_seconds).toBeNull();
   });
+
+  // Prospect Communications Hub §4.6 — drafts + composition provenance.
+  it('flags pending/failed/retrying rows as drafts and excludes them from summary counts', async () => {
+    mockQueue.findUnique.mockResolvedValue(queueEntry());
+    mockCampaigns.findUnique.mockResolvedValue({ business_prospect_id: 'bp-001' });
+    mockCampaigns.findMany.mockResolvedValue([campaignRow(CAMPAIGN_ID), campaignRow(SIBLING_ID)]);
+    mockOutreachLog.findMany.mockResolvedValue([
+      outreachLog({ id: 'sent-1', delivery_status: 'sent' }),
+      outreachLog({
+        id: 'draft-1',
+        delivery_status: 'pending',
+        outcome: 'left_message',
+        message_snapshot: 'Hello',
+        composition_refs: [{ kind: 'opener', ref: 'mkt_outreach_openers_list:o1' }],
+      }),
+      outreachLog({ id: 'failed-1', delivery_status: 'failed' }),
+    ]);
+
+    const timeline = await ProspectCommunicationService.getTimeline(QUEUE_ID);
+
+    expect(timeline.summary.total_events).toBe(1);
+    expect(timeline.drafts.map((d) => d.id).sort()).toEqual(['draft-1', 'failed-1']);
+    const draft = timeline.events.find((e) => e.id === 'draft-1')!;
+    expect(draft.draft).toBe(true);
+    expect(draft.composition_refs).toEqual([{ kind: 'opener', ref: 'mkt_outreach_openers_list:o1' }]);
+  });
+
+  it('surfaces metadata.composition_refs on seed touch events', async () => {
+    mockQueue.findUnique.mockResolvedValue(queueEntry({ status: 'queued', processed_campaign_id: null }));
+    mockListOutreachTouches.mockResolvedValue([
+      seedTouch({ metadata: { composition_refs: [{ kind: 'link', ref: 'link:claim' }] } }),
+    ]);
+
+    const timeline = await ProspectCommunicationService.getTimeline(QUEUE_ID);
+
+    expect(timeline.events[0].composition_refs).toEqual([{ kind: 'link', ref: 'link:claim' }]);
+    expect(timeline.events[0].draft).toBe(false);
+  });
 });
 
 // ─── listProspects ────────────────────────────────────────────────────────

@@ -46,9 +46,12 @@ const CLOSE_VARIANT_LABELS: Record<CloseVariant, { label: string; hint: string }
 interface OpenerWorkspaceClientProps {
   initialCampaignId?: string;
   initialTab?: string;
+  /** Host-supplied campaign context (communications page) — hide the
+   *  in-workspace campaign selector so the operator doesn't face two pickers. */
+  hideCampaignPicker?: boolean;
 }
 
-export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }: OpenerWorkspaceClientProps) {
+export default function OpenerWorkspaceClient({ initialCampaignId, initialTab, hideCampaignPicker }: OpenerWorkspaceClientProps) {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [openers, setOpeners] = useState<OutreachOpener[]>([]);
   const [loading, setLoading] = useState(true);
@@ -451,6 +454,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
         {/* Left: Campaign Selector + Archetype + Fields + Execute */}
         <div className="space-y-4">
           {/* Campaign Selector */}
+          {!hideCampaignPicker && (
           <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Select Campaign</h2>
@@ -499,6 +503,7 @@ export default function OpenerWorkspaceClient({ initialCampaignId, initialTab }:
               </a>
             )}
           </div>
+          )}
 
           {/* Detected Archetype */}
           {selectedCampaignId && (

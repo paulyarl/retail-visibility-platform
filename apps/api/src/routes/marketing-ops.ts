@@ -6971,6 +6971,94 @@ router.get('/prospects/:id/timeline', async (req: any, res: Response) => {
   }
 });
 
+// ── Prospect Composer (docs/LocalBiz/PROSPECT_COMMUNICATIONS_HUB_SPEC.md §4.2) ──
+const composeCanonicalChannelEnum = z.enum([
+  'phone', 'email', 'sms', 'whatsapp', 'messenger', 'social',
+  'in_person', 'mail', 'form', 'website', 'referral', 'other',
+]);
+const composeBlockSchema = z.object({
+  kind: z.string().min(1).max(60),
+  ref: z.string().max(500).optional(),
+  text: z.string().min(1).max(20000),
+});
+const composeMessageSchema = z.object({
+  blocks: z.array(composeBlockSchema).min(1).max(100),
+  channel: composeCanonicalChannelEnum,
+  subject: z.string().max(255).optional(),
+  mode: z.enum(['draft', 'send_now']).optional(),
+  outcome: z.string().max(40).optional(),
+});
+const patchComposedMessageSchema = z.object({
+  blocks: z.array(composeBlockSchema).min(1).max(100).optional(),
+  channel: composeCanonicalChannelEnum.optional(),
+  subject: z.string().max(255).nullable().optional(),
+  outcome: z.string().max(40).optional(),
+});
+const sendComposedMessageSchema = z.object({
+  to: z.string().max(255).optional(),
+  subject: z.string().max(255).optional(),
+  body: z.string().max(20000).optional(),
+  outcome: z.string().max(40).optional(),
+});
+
+// GET /prospects/:id/fragments — composer fragment inventory (§3.3).
+router.get('/prospects/:id/fragments', async (req: any, res: Response) => {
+  try {
+    const kindsRaw = typeof req.query.kinds === 'string' ? req.query.kinds : '';
+    const kinds = kindsRaw ? kindsRaw.split(',').map((s: string) => s.trim()).filter(Boolean) : undefined;
+    const { default: composeService } = await import('../services/ProspectComposeService.js');
+    const result = await composeService.listFragments(req.params.id, kinds, getCtx(req));
+    res.json({ success: true, data: result });
+  } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// POST /prospects/:id/messages — compose → pending draft on the primary campaign.
+router.post('/prospects/:id/messages', async (req: any, res: Response) => {
+  try {
+    const parsed = composeMessageSchema.parse(req.body ?? {});
+    const { default: composeService } = await import('../services/ProspectComposeService.js');
+    const draft = await composeService.compose(req.params.id, parsed as any, getCtx(req));
+    res.status(201).json({ success: true, data: { draft } });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// PATCH /prospects/:id/messages/:draftId — edit a pending/failed draft.
+router.patch('/prospects/:id/messages/:draftId', async (req: any, res: Response) => {
+  try {
+    const parsed = patchComposedMessageSchema.parse(req.body ?? {});
+    const { default: composeService } = await import('../services/ProspectComposeService.js');
+    const draft = await composeService.updateDraft(req.params.id, req.params.draftId, parsed as any, getCtx(req));
+    res.json({ success: true, data: { draft } });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// POST /prospects/:id/messages/:draftId/send — operator-confirmed dispatch.
+router.post('/prospects/:id/messages/:draftId/send', async (req: any, res: Response) => {
+  try {
+    const parsed = sendComposedMessageSchema.parse(req.body ?? {});
+    const { default: composeService } = await import('../services/ProspectComposeService.js');
+    const result = await composeService.sendDraft(req.params.id, req.params.draftId, parsed as any, getCtx(req));
+    res.json({ success: true, data: result });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
 // ====================
 // GTM PROSPECT DASHBOARD ROUTES
 // ====================

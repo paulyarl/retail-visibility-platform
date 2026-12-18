@@ -105,6 +105,22 @@ const SOURCE_LABELS: Record<string, string> = {
   system: 'System',
 };
 
+const FRAGMENT_KIND_LABELS: Record<string, string> = {
+  opener: 'Opener',
+  pitch: 'Pitch',
+  pitch_part: 'Pitch part',
+  call_script_stage: 'Call script',
+  manual_script: 'Manual play',
+  anchor: 'Anchor',
+  problem_pair: 'Problem pair',
+  benefit: 'Benefit',
+  hook: 'Hook',
+  announce_draft: 'Announce draft',
+  cascade_step: 'Cascade step',
+  link: 'Link',
+  qr_artifact: 'QR artifact',
+};
+
 export function EventRow({
   event,
   expanded,
@@ -145,6 +161,11 @@ export function EventRow({
           {event.system_generated && (
             <span className="rounded bg-gray-100 px-1 py-0.5 text-[9px] font-medium uppercase tracking-wide text-gray-500 dark:bg-neutral-700 dark:text-gray-500 flex-shrink-0">
               System
+            </span>
+          )}
+          {event.draft && (
+            <span className="rounded bg-violet-100 px-1 py-0.5 text-[9px] font-medium uppercase tracking-wide text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 flex-shrink-0">
+              Draft
             </span>
           )}
           {event.source === 'seed_touch' && (
@@ -210,6 +231,15 @@ export function EventRow({
               <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-gray-50 p-2 text-gray-700 dark:bg-neutral-900 dark:text-gray-300">
                 {event.message}
               </pre>
+            </div>
+          )}
+
+          {event.composition_refs && event.composition_refs.length > 0 && (
+            <div>
+              <div className="mb-0.5 font-medium text-gray-500 dark:text-gray-500">Built from:</div>
+              <p className="text-xs text-gray-600 dark:text-gray-400">
+                {event.composition_refs.map((r) => FRAGMENT_KIND_LABELS[r.kind] ?? r.kind).join(' · ')}
+              </p>
             </div>
           )}
 

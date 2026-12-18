@@ -5127,7 +5127,7 @@ class DirectoryPresenceSeedService {
     return prisma.$queryRaw<any[]>`
       SELECT id, seed_id, tenant_id, channel, outcome, notes, operator_id, occurred_at, created_at,
              recording_url, recording_duration_seconds, recording_provider,
-             recording_attached_at, recording_attached_by
+             recording_attached_at, recording_attached_by, metadata
       FROM directory_seed_outreach_touches
       WHERE seed_id = ${seedId}
       ORDER BY occurred_at DESC
