@@ -992,8 +992,6 @@ export default function ProspectCommunicationsClient({ initialProspectId, initia
               <div className="mt-2 space-y-2">
                 {(timeline.drafts ?? []).map((d) => {
                   const isRecovery = /Recovery cascade|Recovery resolution delivery/.test(d.notes ?? '');
-                  const isEmail = d.channel === 'email';
-                  const sendBlocked = !isRecovery && isEmail;
                   return (
                     <div key={d.id} className="rounded-lg border border-gray-200 bg-white p-2.5 dark:border-neutral-700 dark:bg-neutral-800">
                       <div className="flex items-start justify-between gap-2">
@@ -1024,8 +1022,8 @@ export default function ProspectCommunicationsClient({ initialProspectId, initia
                           <button
                             type="button"
                             onClick={() => handleDraftSend(d)}
-                            disabled={draftBusyId === d.id || sendBlocked}
-                            title={sendBlocked ? 'Email dispatch lands in P2' : 'Mark sent'}
+                            disabled={draftBusyId === d.id}
+                            title="Send (email via emailService; other channels operator-confirmed)"
                             className="rounded-md bg-violet-600 px-2 py-1 text-[11px] font-medium text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {draftBusyId === d.id ? 'Sending…' : 'Send'}

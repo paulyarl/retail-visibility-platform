@@ -30,7 +30,7 @@ import SeedAnnounceService from './SeedAnnounceService';
 import HookSuggestionService from './HookSuggestionService';
 import SeedReportDeliveryService from './intelligence/SeedReportDeliveryService';
 import { getClaimInviteKitMeta } from './ClaimInviteQrKitService';
-import RecoveryResolutionService from './RecoveryResolutionService';
+import OutreachDispatchService from './OutreachDispatchService';
 import { buildOutreachLinkVars } from './outreach-openers/outreach-link-vars';
 import { normalizeChannel } from './ProspectCommunicationService';
 
@@ -159,11 +159,6 @@ function defaultOutcomeForChannel(channel: CanonicalChannel): ContactOutcome {
   if (channel === 'email' || channel === 'website' || channel === 'form') return 'reached';
   if (channel === 'referral' || channel === 'other') return 'other';
   return 'left_message';
-}
-
-const RECOVERY_NOTE_PREFIXES = ['Recovery resolution delivery', 'Recovery cascade'];
-function isRecoveryRow(notes: string | null | undefined): boolean {
-  return RECOVERY_NOTE_PREFIXES.some((p) => (notes ?? '').includes(p));
 }
 
 function webBase(): string {
@@ -1029,7 +1024,7 @@ class ProspectComposeServiceClass extends BaseService {
     }
   }
 
-  // ─── Dispatch (P1: non-email operator-confirmed; recovery rows delegate) ──
+  // ─── Dispatch (shared rail — OutreachDispatchService §4.3) ───────────
 
   async sendDraft(
     prospectId: string,
@@ -1040,85 +1035,40 @@ class ProspectComposeServiceClass extends BaseService {
     try {
       const scope = await this.resolveScope(prospectId);
       const log = await this.loadScopedDraft(scope, draftId);
-      if (log.delivery_status === 'sent') {
-        return { success: false, channel: normalizeChannel(log.contact_channel), error: 'already_sent' };
-      }
-
       const channel = normalizeChannel(log.contact_channel);
-
-      // Recovery-prefixed rows already have a working dispatch path (email
-      // via emailService, non-email operator-confirmed).
-      if (isRecoveryRow(log.notes)) {
-        const result = await RecoveryResolutionService.sendPendingDelivery(
-          log.id,
-          {
-            campaignId: log.campaign_id,
-            to: overrides.to,
-            subject: overrides.subject,
-            body: overrides.body,
-          },
-          ctx,
-        );
-        return {
-          success: result.success,
-          channel,
-          to: result.to,
-          attempts: result.attempts,
-          error: result.error,
-        };
+      if (log.delivery_status === 'sent') {
+        return { success: false, channel, error: 'already_sent' };
       }
 
-      // Composed drafts: email dispatch lands in P2 (shared dispatch
-      // extraction); P1 supports operator-confirmed mark-sent for the rest.
-      if (log.contact_channel === 'email') {
-        throw new ConflictError('email_dispatch_not_enabled');
+      // Composed email recipient comes from the resolved prospect channels
+      // (never the recovery dispute-intake owner — the shared dispatch
+      // keeps that fallback recovery-only). Recovery rows keep their own
+      // recipient chain.
+      const isRecovery = /Recovery cascade|Recovery resolution delivery/.test(log.notes ?? '');
+      let to = overrides.to;
+      if (!isRecovery && log.contact_channel === 'email' && !to) {
+        const channels = await this.resolveChannels(scope).catch(() => null);
+        to = channels?.email ?? undefined;
       }
 
-      const now = new Date();
-      const body = overrides.body?.trim() || parseSnapshotBody(log.message_snapshot);
-      const attempts = (log.delivery_attempts ?? 0) + 1;
-      const outcome = overrides.outcome ?? (log.outcome as ContactOutcome);
-      const notes = (log.notes ?? '').includes('pending operator send')
-        ? (log.notes ?? '').replace(/\s*—\s*pending operator send/, ' — sent by operator')
-        : `${log.notes ?? 'Composed message'} — sent by operator`;
-
-      await this.prisma.mkt_outreach_log.update({
-        where: { id: log.id },
-        data: {
-          delivery_status: 'sent',
-          delivery_attempts: attempts,
-          last_delivery_error: null,
-          retry_after: null,
-          outcome,
-          contact_date: now,
-          message_snapshot: body,
-          notes,
+      const result = await OutreachDispatchService.dispatchPendingDraft(
+        log.id,
+        {
+          campaignId: log.campaign_id,
+          to,
+          subject: overrides.subject,
+          body: overrides.body,
+          outcome: overrides.outcome,
         },
-      });
-
-      await this.prisma.mkt_campaigns_list.update({
-        where: { id: log.campaign_id },
-        data: {
-          last_contacted_at: now,
-          last_contact_channel: log.contact_channel,
-        },
-      });
-
-      // The draft now counts as real contact — fire the checklist bridge
-      // that logContact deliberately skips for pending rows (spec §8).
-      import('./OutreachChecklistBridgeService')
-        .then(({ default: bridge }) =>
-          bridge.onOutreachArtifactCreated(log.campaign_id, 'contact_log', ctx?.userId ?? 'system', ctx),
-        )
-        .catch(() => { /* best-effort */ });
-
-      logger.info('Composed draft marked sent (operator-confirmed)', ctx, {
-        draftId: log.id,
-        campaignId: log.campaign_id,
-        channel: log.contact_channel,
-      });
-
-      return { success: true, channel, attempts };
+        ctx,
+      );
+      return {
+        success: result.success,
+        channel,
+        to: result.to,
+        attempts: result.attempts,
+        error: result.error,
+      };
     } catch (error) {
       if (
         error instanceof ValidationError ||
@@ -1131,6 +1081,90 @@ class ProspectComposeServiceClass extends BaseService {
         error: (error as Error).message,
         prospectId,
         draftId,
+      });
+      throw this.handleError(error, ctx);
+    }
+  }
+
+  // ─── Send-now (P2) — campaign: compose → dispatch; seed-only: email ──
+
+  async sendNow(
+    prospectId: string,
+    input: ComposeInput,
+    ctx?: RequestCtx,
+  ): Promise<{
+    mode: 'send_now';
+    sent: true;
+    touch_id?: string;
+    draft?: ComposedDraft;
+  }> {
+    try {
+      if (!input || !Array.isArray(input.blocks) || input.blocks.length === 0) {
+        throw new ValidationError('blocks are required');
+      }
+      if (!CANONICAL_CHANNELS.includes(input.channel)) {
+        throw new ValidationError(`Invalid channel: ${input.channel}`);
+      }
+      const blocks: ComposeBlock[] = input.blocks
+        .map((b) => ({
+          kind: String(b?.kind ?? 'other'),
+          ref: b?.ref ? String(b.ref) : undefined,
+          text: String(b?.text ?? '').trim(),
+        }))
+        .filter((b) => b.text);
+      if (!blocks.length) throw new ValidationError('empty_message');
+
+      const scope = await this.resolveScope(prospectId);
+
+      // Campaign-scoped: compose the pending draft, then dispatch it.
+      if (scope.primaryCampaignId) {
+        const draft = await this.compose(prospectId, { ...input, mode: 'draft' }, ctx);
+        const result = await this.sendDraft(
+          prospectId,
+          draft.id,
+          { subject: input.subject, outcome: input.outcome },
+          ctx,
+        );
+        if (!result.success) {
+          throw new ValidationError(result.error || 'send_failed');
+        }
+        return { mode: 'send_now', sent: true, draft };
+      }
+
+      // Seed-only: send-now email writes the seed touch itself (§4.3).
+      if (input.channel !== 'email') {
+        throw new ValidationError('email_channel_required_for_send_now');
+      }
+      if (!scope.seedId) throw new NotFoundError('Seed not found for this prospect');
+      const channels = await this.resolveChannels(scope);
+      if (!channels.email) throw new ValidationError('no_email_destination');
+
+      const body = blocks.map((b) => b.text).join('\n\n');
+      const refs = blocks.filter((b) => b.ref).map((b) => ({ kind: b.kind, ref: b.ref as string }));
+      const subject =
+        input.subject?.trim()
+        || `Message for ${(scope.entry as any).business_name || (scope.entry as any).title || 'your business'}`;
+
+      const sent = await SeedAnnounceService.sendSeedEmail(
+        scope.seedId,
+        { to: channels.email, subject, body, compositionRefs: refs },
+        { actorType: 'user', actorId: ctx?.userId },
+      );
+      if (!sent.sent) {
+        throw new ValidationError(sent.error || 'send_failed');
+      }
+      return { mode: 'send_now', sent: true, touch_id: sent.touch_id };
+    } catch (error) {
+      if (
+        error instanceof ValidationError ||
+        error instanceof NotFoundError ||
+        error instanceof ConflictError
+      ) {
+        throw error;
+      }
+      logger.error('Failed to send prospect message now', ctx, {
+        error: (error as Error).message,
+        prospectId,
       });
       throw this.handleError(error, ctx);
     }

@@ -6790,6 +6790,30 @@ class MarketingOpsService extends AdminApiSingleton {
     return result.data?.data ?? result.data;
   }
 
+  /** P2 send-now — seed-only prospects send email directly (no draft ledger). */
+  async sendProspectMessageNow(
+    prospectId: string,
+    input: {
+      blocks: ComposeBlock[];
+      channel: ComposerChannel;
+      subject?: string;
+      outcome?: string;
+    },
+  ): Promise<{ mode: 'send_now'; sent: boolean; touch_id?: string }> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/prospects/${encodeURIComponent(prospectId)}/messages`,
+      { method: 'POST', body: JSON.stringify({ ...input, mode: 'send_now' }) },
+      `mkt-ops-prospect-compose-now-${prospectId}`,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to send message');
+    }
+    await this.invalidateCachePattern('mkt-ops-prospect-timeline');
+    await this.invalidateCachePattern('mkt-ops-gtm-dashboard');
+    return result.data?.data ?? result.data;
+  }
+
   // ─── GTM Prospect Dashboard (spec: GTM_PROSPECT_DASHBOARD_SPEC.md) ──────
 
   async getGtmDashboard(params: Record<string, string | number | undefined> = {}): Promise<GtmDashboardResponse> {

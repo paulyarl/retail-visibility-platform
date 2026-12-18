@@ -7015,10 +7015,15 @@ router.get('/prospects/:id/fragments', async (req: any, res: Response) => {
 });
 
 // POST /prospects/:id/messages — compose → pending draft on the primary campaign.
+// mode='send_now': campaign → compose + dispatch; seed-only → email send-now.
 router.post('/prospects/:id/messages', async (req: any, res: Response) => {
   try {
     const parsed = composeMessageSchema.parse(req.body ?? {});
     const { default: composeService } = await import('../services/ProspectComposeService.js');
+    if (parsed.mode === 'send_now') {
+      const result = await composeService.sendNow(req.params.id, parsed as any, getCtx(req));
+      return res.status(201).json({ success: true, data: result });
+    }
     const draft = await composeService.compose(req.params.id, parsed as any, getCtx(req));
     res.status(201).json({ success: true, data: { draft } });
   } catch (error) {

@@ -808,6 +808,71 @@ export class SeedAnnounceService extends BaseService {
 
     return { sent: true, delivered: true, to: input.to };
   }
+
+  /**
+   * Generalized seed email send (PROSPECT_COMMUNICATIONS_HUB_SPEC §4.3) —
+   * the announce transport without the announce marker. Used by the
+   * composer's seed-only send-now path: sends arbitrary subject/body via
+   * emailService and records the seed touch itself (channel='email',
+   * metadata.message_snapshot + metadata.composition_refs) so provenance
+   * survives on the seed ledger.
+   */
+  async sendSeedEmail(
+    seedId: string,
+    input: {
+      to: string;
+      subject: string;
+      body: string;
+      compositionRefs?: Array<{ kind: string; ref: string }>;
+    },
+    ctx?: SeedAnnounceCtx,
+  ): Promise<{ sent: boolean; touch_id?: string; error?: string }> {
+    const rows = await prisma.$queryRaw<any[]>`
+      SELECT id, tenant_id FROM directory_presence_seeds WHERE id = ${seedId} LIMIT 1
+    `;
+    if (!rows[0]) return { sent: false, error: 'seed_not_found' };
+
+    const escaped = input.body
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    const html = escaped
+      .split(/\n{2,}/)
+      .map((para) => `<p>${para.replace(/\n/g, '<br/>')}</p>`)
+      .join('\n');
+
+    const { emailService } = await import('./email-service.js');
+    const result = await emailService.sendEmail({
+      to: input.to,
+      from: unifiedConfig.emailReplyTo,
+      replyTo: unifiedConfig.emailReplyTo,
+      subject: input.subject,
+      html,
+      text: input.body,
+    });
+    if (!result.success) {
+      return { sent: false, error: result.error || 'Email send failed' };
+    }
+
+    const { default: seedService } = await import('./DirectoryPresenceSeedService.js');
+    const touch = await seedService.addOutreachTouch(
+      seedId,
+      {
+        channel: 'email',
+        notes: `Email sent to ${input.to}: ${input.subject}`,
+        metadata: {
+          to: input.to,
+          subject: input.subject,
+          message_snapshot: input.body,
+          composition_refs: input.compositionRefs ?? [],
+          trigger_source: 'composer',
+        },
+      },
+      ctx,
+    );
+
+    return { sent: true, touch_id: touch.id };
+  }
 }
 
 export default SeedAnnounceService.getInstance();

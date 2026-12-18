@@ -576,16 +576,11 @@ export class RecoveryResolutionService extends BaseService {
   }
 
   /**
-   * Dispatch a pending (or previously-failed) outreach draft. This is the
-   * single real send path for recovery outreach:
-   *   - email rows → emailService (SendGrid/SES/Mailtrap with fallback)
-   *   - phone/social rows → operator-confirmed manual send (mark sent)
-   *
-   * On success the log row flips to delivery_status='sent' with the actual
-   * contact timestamp, the campaign's last_contacted_at is stamped, the
-   * checklist bridge fires, and a linked resolution deliverable is marked
-   * delivered. On failure the row is 'failed' with retry_after +15min so
-   * the recovery-delivery-retry job can re-attempt.
+   * Dispatch a pending (or previously-failed) outreach draft. Delegates to
+   * the shared OutreachDispatchService (PROSPECT_COMMUNICATIONS_HUB_SPEC
+   * §4.3) — recovery rows keep their original semantics there (intake
+   * recipient fallback, JSON snapshot rewrite, deliverable mark, retry_after
+   * on failure), while composed drafts share the same dispatch rail.
    */
   async sendPendingDelivery(
     outreachLogId: string,
@@ -593,170 +588,8 @@ export class RecoveryResolutionService extends BaseService {
     ctx?: RequestCtx,
   ): Promise<{ success: boolean; attempts: number; error?: string; to?: string }> {
     try {
-      const log = await this.prisma.mkt_outreach_log.findUnique({
-        where: { id: outreachLogId },
-      });
-      if (!log) throw new Error(`Outreach log ${outreachLogId} not found`);
-      if (opts.campaignId && log.campaign_id !== opts.campaignId) {
-        throw new Error('Outreach log does not belong to this campaign');
-      }
-      if (log.delivery_status === 'sent') {
-        return { success: false, attempts: log.delivery_attempts ?? 0, error: 'already_sent' };
-      }
-
-      const campaign = await this.prisma.mkt_campaigns_list.findUnique({
-        where: { id: log.campaign_id },
-        include: {
-          mkt_dispute_intake: { select: { owner_email: true } },
-        },
-      });
-      if (!campaign) throw new Error(`Campaign ${log.campaign_id} not found`);
-
-      const attempts = (log.delivery_attempts ?? 0) + 1;
-      const snapshot = this.parseMessageSnapshot(log.message_snapshot);
-      const isEmail = log.contact_channel === 'email';
-      const isResolutionDelivery = (log.notes ?? '').includes('Recovery resolution delivery');
-
-      // Recipient: operator override → intake owner email → snapshot →
-      // campaign email. Non-email channels are operator-sent outside the
-      // platform, so they don't need a resolved recipient.
-      const to = isEmail
-        ? (opts.to?.trim()
-          || campaign.mkt_dispute_intake?.[0]?.owner_email
-          || snapshot?.deliveryEmail
-          || campaign.email
-          || '')
-        : '';
-      const subject = opts.subject || log.message_subject || `Message for ${campaign.business_name || 'your business'}`;
-      const body = opts.body
-        || snapshot?.body
-        || (snapshot?.responseDraft || snapshot?.submissionGuide
-          ? this.composeResolutionBody(campaign.business_name, snapshot.responseDraft || '', snapshot.submissionGuide || '')
-          : '');
-
-      if (!body.trim()) {
-        return { success: false, attempts: log.delivery_attempts ?? 0, error: 'No message body to send' };
-      }
-
-      if (isEmail && !to) {
-        await this.prisma.mkt_outreach_log.update({
-          where: { id: outreachLogId },
-          data: {
-            delivery_status: 'failed',
-            delivery_attempts: attempts,
-            last_delivery_error: 'No email destination available',
-            retry_after: null,
-          },
-        });
-        if (isResolutionDelivery) {
-          await this.markResolutionDeliverable(log.campaign_id, 'failed');
-        }
-        return { success: false, attempts, error: 'No email destination available' };
-      }
-
-      if (isEmail) {
-        // Real send — text body becomes paragraph HTML (same convention as
-        // SeedAnnounceService.sendAnnounceEmail).
-        const escaped = body
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
-        const html = escaped
-          .split(/\n{2,}/)
-          .map((para: string) => `<p>${para.replace(/\n/g, '<br/>')}</p>`)
-          .join('\n');
-
-        const { emailService } = await import('./email-service.js');
-        const result = await emailService.sendEmail({
-          to,
-          from: unifiedConfig.emailReplyTo,
-          replyTo: unifiedConfig.emailReplyTo,
-          subject,
-          html,
-          text: body,
-        });
-
-        if (!result.success) {
-          const errMsg = result.error || 'Email send failed';
-          await this.prisma.mkt_outreach_log.update({
-            where: { id: outreachLogId },
-            data: {
-              delivery_status: 'failed',
-              delivery_attempts: attempts,
-              last_delivery_error: errMsg,
-              retry_after: new Date(Date.now() + 15 * 60 * 1000),
-            },
-          });
-          if (isResolutionDelivery) {
-            await this.markResolutionDeliverable(log.campaign_id, 'failed');
-          }
-          logger.warn('Pending outreach delivery failed', ctx, {
-            outreachLogId,
-            campaignId: log.campaign_id,
-            attempts,
-            error: errMsg,
-          });
-          return { success: false, attempts, error: errMsg };
-        }
-      }
-
-      // Delivered (real email send, or operator-confirmed manual send for
-      // non-email channels). Rewrite the snapshot so the audit record holds
-      // exactly what went out — including any operator edits at send time.
-      const now = new Date();
-      const updatedSnapshot = JSON.stringify({
-        ...snapshot,
-        body,
-        to: to || undefined,
-        sentAt: now.toISOString(),
-        sentBy: ctx?.userId || 'operator',
-        manualChannelSend: !isEmail,
-      });
-
-      await this.prisma.mkt_outreach_log.update({
-        where: { id: outreachLogId },
-        data: {
-          delivery_status: 'sent',
-          delivery_attempts: attempts,
-          last_delivery_error: null,
-          retry_after: null,
-          outcome: 'left_message',
-          contact_date: now,
-          message_snapshot: updatedSnapshot,
-          message_subject: subject,
-          notes: (log.notes ?? '').replace(/\s*—\s*pending operator send/, '— sent by operator'),
-        },
-      });
-
-      await this.prisma.mkt_campaigns_list.update({
-        where: { id: log.campaign_id },
-        data: {
-          last_contacted_at: now,
-          last_contact_channel: log.contact_channel,
-        },
-      });
-
-      if (isResolutionDelivery) {
-        await this.markResolutionDeliverable(log.campaign_id, 'sent');
-      }
-
-      // The draft now counts as real contact — fire the checklist bridge
-      // that logContact deliberately skips for pending rows.
-      import('./OutreachChecklistBridgeService')
-        .then(({ default: bridge }) =>
-          bridge.onOutreachArtifactCreated(log.campaign_id, 'contact_log', ctx?.userId ?? 'system', ctx),
-        )
-        .catch(() => { /* best-effort */ });
-
-      logger.info('Pending outreach delivery dispatched', ctx, {
-        outreachLogId,
-        campaignId: log.campaign_id,
-        channel: log.contact_channel,
-        attempts,
-        manual: !isEmail,
-      });
-
-      return { success: true, attempts, to: to || undefined };
+      const { default: dispatch } = await import('./OutreachDispatchService.js');
+      return await dispatch.dispatchPendingDraft(outreachLogId, opts, ctx);
     } catch (error) {
       const errMsg = (error as Error).message;
       logger.error('sendPendingDelivery failed', ctx, {
@@ -764,30 +597,6 @@ export class RecoveryResolutionService extends BaseService {
         error: errMsg,
       });
       throw this.handleError(error, ctx);
-    }
-  }
-
-  private async markResolutionDeliverable(campaignId: string, status: 'sent' | 'failed'): Promise<void> {
-    const deliverable = await this.prisma.mkt_deliverables_list.findFirst({
-      where: { campaign_id: campaignId, deliverable_type: 'recovery_resolution', status: 'approved' },
-    });
-    if (!deliverable) return;
-    await this.prisma.mkt_deliverables_list.update({
-      where: { id: deliverable.id },
-      data: {
-        delivery_status: status,
-        delivered_at: status === 'sent' ? new Date() : null,
-      },
-    });
-  }
-
-  private parseMessageSnapshot(raw: string | null): Record<string, any> | null {
-    if (!raw) return null;
-    try {
-      const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === 'object' ? parsed : null;
-    } catch {
-      return { body: raw }; // legacy plaintext snapshot — treat as the body
     }
   }
 

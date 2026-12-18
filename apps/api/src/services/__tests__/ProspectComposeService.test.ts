@@ -5,7 +5,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const {
   mockQueue, mockCampaigns, mockSeedLinks, mockOutreachLog, mockOpeners, mockPitches,
   mockHeaders, mockClosers, mockContacts, mockManualScripts, mockAnchors, mockPreviewTokens,
-  mockQueryRaw, mockLogContact, mockSendPendingDelivery, mockGetAnnounceDraft, mockGetAudit,
+  mockDeliverables, mockQueryRaw, mockLogContact, mockSendEmail, mockSendSeedEmail,
+  mockGetAnnounceDraft, mockGetAudit,
   mockAssembleCampaign, mockAssembleSeed, mockSuggestHooks, mockGetClaimKit, mockGetReportKit,
   mockBuildLinkVars,
 } = vi.hoisted(() => ({
@@ -21,9 +22,11 @@ const {
   mockManualScripts: { findMany: vi.fn() },
   mockAnchors: { findMany: vi.fn() },
   mockPreviewTokens: { findMany: vi.fn() },
+  mockDeliverables: { findFirst: vi.fn(), update: vi.fn() },
   mockQueryRaw: vi.fn(),
   mockLogContact: vi.fn(),
-  mockSendPendingDelivery: vi.fn(),
+  mockSendEmail: vi.fn(),
+  mockSendSeedEmail: vi.fn(),
   mockGetAnnounceDraft: vi.fn(),
   mockGetAudit: vi.fn(),
   mockAssembleCampaign: vi.fn(),
@@ -48,8 +51,16 @@ vi.mock('../../prisma', () => ({
     mkt_campaign_manual_scripts: mockManualScripts,
     mkt_outreach_anchors: mockAnchors,
     mkt_deliverable_preview_tokens: mockPreviewTokens,
+    mkt_deliverables_list: mockDeliverables,
     $queryRaw: mockQueryRaw,
   },
+}));
+
+vi.mock('../email-service', () => ({
+  emailService: { sendEmail: mockSendEmail },
+}));
+vi.mock('../email-service.js', () => ({
+  emailService: { sendEmail: mockSendEmail },
 }));
 
 vi.mock('../../logger', () => ({
@@ -62,12 +73,8 @@ vi.mock('../MarketingOutreachService', () => ({
   },
 }));
 
-vi.mock('../RecoveryResolutionService', () => ({
-  default: { sendPendingDelivery: mockSendPendingDelivery },
-}));
-
 vi.mock('../SeedAnnounceService', () => ({
-  default: { getAnnounceEmailDraft: mockGetAnnounceDraft },
+  default: { getAnnounceEmailDraft: mockGetAnnounceDraft, sendSeedEmail: mockSendSeedEmail },
 }));
 
 vi.mock('../deliverable/BusinessContextService', () => ({
@@ -165,7 +172,11 @@ beforeEach(() => {
   mockManualScripts.findMany.mockResolvedValue([]);
   mockAnchors.findMany.mockResolvedValue([]);
   mockPreviewTokens.findMany.mockResolvedValue([]);
+  mockDeliverables.findFirst.mockResolvedValue(null);
+  mockDeliverables.update.mockResolvedValue({});
   mockQueryRaw.mockResolvedValue([]);
+  mockSendEmail.mockResolvedValue({ success: true });
+  mockSendSeedEmail.mockResolvedValue({ sent: true, touch_id: 'touch-new' });
   mockGetAudit.mockResolvedValue(null);
   mockBuildLinkVars.mockResolvedValue({});
   mockGetClaimKit.mockResolvedValue(null);
@@ -281,7 +292,7 @@ describe('ProspectComposeService.compose', () => {
   });
 });
 
-// ─── sendDraft (P1) ──────────────────────────────────────────────────────
+// ─── sendDraft (shared dispatch) ─────────────────────────────────────────
 
 describe('ProspectComposeService.sendDraft', () => {
   const draftRow = (overrides: Partial<any> = {}) => ({
@@ -314,33 +325,61 @@ describe('ProspectComposeService.sendDraft', () => {
         }),
       }),
     );
-    expect(mockSendPendingDelivery).not.toHaveBeenCalled();
+    expect(mockSendEmail).not.toHaveBeenCalled();
   });
 
-  it('blocks composed email dispatch in P1', async () => {
-    mockOutreachLog.findUnique.mockResolvedValue(draftRow({ contact_channel: 'email' }));
-    await expect(
-      ProspectComposeService.sendDraft(PROSPECT_ID, 'olog-draft'),
-    ).rejects.toThrow(/email_dispatch_not_enabled/);
+  it('sends composed email via emailService to the resolved channel recipient', async () => {
+    mockOutreachLog.findUnique.mockResolvedValue(
+      draftRow({ contact_channel: 'email', message_snapshot: 'Email body', message_subject: 'Hi' }),
+    );
+    mockCampaigns.findMany.mockResolvedValue([campaignRow({ email: 'channel@right.test' })]);
+    mockCampaigns.findUnique.mockResolvedValue({
+      business_prospect_id: null,
+      business_name: 'Joe Pizza',
+      email: 'campaign@fallback.test',
+      mkt_dispute_intake: [{ owner_email: 'intake@wrong.test' }],
+    });
+
+    const result = await ProspectComposeService.sendDraft(PROSPECT_ID, 'olog-draft');
+
+    expect(result.success).toBe(true);
+    expect(result.channel).toBe('email');
+    expect(mockSendEmail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: 'channel@right.test',
+        subject: 'Hi',
+        text: 'Email body',
+      }),
+    );
+    expect(mockOutreachLog.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ delivery_status: 'sent', message_snapshot: 'Email body' }),
+      }),
+    );
   });
 
-  it('delegates recovery-prefixed rows to sendPendingDelivery', async () => {
+  it('keeps the recovery recipient chain for recovery-prefixed rows', async () => {
     mockOutreachLog.findUnique.mockResolvedValue(
       draftRow({
         contact_channel: 'email',
         notes: 'Recovery cascade Day 1: Primary email — pending operator send',
+        message_snapshot: '{"body":"Recovery body"}',
+        message_subject: 'Recovery',
       }),
     );
-    mockSendPendingDelivery.mockResolvedValue({ success: true, attempts: 1, to: 'joe@pizza.test' });
+    mockCampaigns.findUnique.mockResolvedValue({
+      business_prospect_id: null,
+      business_name: 'Joe Pizza',
+      email: 'campaign@fallback.test',
+      mkt_dispute_intake: [{ owner_email: 'intake@recovery.test' }],
+    });
 
-    const result = await ProspectComposeService.sendDraft(PROSPECT_ID, 'olog-draft', { to: 'joe@pizza.test' });
+    const result = await ProspectComposeService.sendDraft(PROSPECT_ID, 'olog-draft');
 
-    expect(mockSendPendingDelivery).toHaveBeenCalledWith(
-      'olog-draft',
-      expect.objectContaining({ campaignId: CAMPAIGN_ID, to: 'joe@pizza.test' }),
-      undefined,
+    expect(result.success).toBe(true);
+    expect(mockSendEmail).toHaveBeenCalledWith(
+      expect.objectContaining({ to: 'intake@recovery.test', text: 'Recovery body' }),
     );
-    expect(result).toEqual({ success: true, channel: 'email', to: 'joe@pizza.test', attempts: 1, error: undefined });
   });
 
   it('rejects drafts outside the prospect campaign scope', async () => {
@@ -355,6 +394,104 @@ describe('ProspectComposeService.sendDraft', () => {
     const result = await ProspectComposeService.sendDraft(PROSPECT_ID, 'olog-draft');
     expect(result.success).toBe(false);
     expect(result.error).toBe('already_sent');
+  });
+});
+
+// ─── sendNow (P2) ────────────────────────────────────────────────────────
+
+describe('ProspectComposeService.sendNow', () => {
+  it('seed-only email sends now and records the seed touch', async () => {
+    mockQueue.findUnique.mockResolvedValue(
+      queueEntry({ processed_campaign_id: null, status: 'queued' }),
+    );
+
+    const result = await ProspectComposeService.sendNow(PROSPECT_ID, {
+      blocks: [
+        { kind: 'opener', ref: 'mkt_outreach_openers_list:o1', text: 'Hello Joe' },
+        { kind: 'link', ref: 'link:claim', text: 'https://app.example.com/place/claim/tok' },
+      ],
+      channel: 'email',
+      subject: 'Your listing',
+    } as any);
+
+    expect(mockSendSeedEmail).toHaveBeenCalledWith(
+      SEED_ID,
+      expect.objectContaining({
+        to: 'joe@pizza.test',
+        subject: 'Your listing',
+        body: 'Hello Joe\n\nhttps://app.example.com/place/claim/tok',
+        compositionRefs: [
+          { kind: 'opener', ref: 'mkt_outreach_openers_list:o1' },
+          { kind: 'link', ref: 'link:claim' },
+        ],
+      }),
+      expect.objectContaining({ actorType: 'user' }),
+    );
+    expect(result).toEqual({ mode: 'send_now', sent: true, touch_id: 'touch-new' });
+  });
+
+  it('seed-only send-now requires the email channel', async () => {
+    mockQueue.findUnique.mockResolvedValue(
+      queueEntry({ processed_campaign_id: null, status: 'queued' }),
+    );
+    await expect(
+      ProspectComposeService.sendNow(PROSPECT_ID, {
+        blocks: [{ kind: 'opener', text: 'Hello' }],
+        channel: 'phone',
+      } as any),
+    ).rejects.toThrow(/email_channel_required_for_send_now/);
+  });
+
+  it('seed-only send-now requires an email destination', async () => {
+    mockQueue.findUnique.mockResolvedValue(
+      queueEntry({
+        processed_campaign_id: null,
+        status: 'queued',
+        business_snapshot: {},
+      }),
+    );
+    await expect(
+      ProspectComposeService.sendNow(PROSPECT_ID, {
+        blocks: [{ kind: 'opener', text: 'Hello' }],
+        channel: 'email',
+      } as any),
+    ).rejects.toThrow(/no_email_destination/);
+  });
+
+  it('campaign send-now composes a pending draft then dispatches it', async () => {
+    mockCampaigns.findUnique
+      .mockResolvedValueOnce({ business_prospect_id: null }) // sendNow scope
+      .mockResolvedValueOnce({ business_prospect_id: null }) // compose scope
+      .mockResolvedValueOnce({ id: CAMPAIGN_ID, stage: 'preview_built' }) // compose stage
+      .mockResolvedValueOnce({ business_prospect_id: null, business_name: 'Joe Pizza', email: null, mkt_dispute_intake: null }); // dispatch campaign
+    mockOutreachLog.findUnique.mockResolvedValue({
+      id: 'olog-new',
+      campaign_id: CAMPAIGN_ID,
+      contact_channel: 'phone',
+      outcome: 'left_message',
+      delivery_status: 'pending',
+      delivery_attempts: 0,
+      notes: 'Composed message — pending operator send',
+      message_snapshot: 'Hello',
+      message_subject: null,
+      composition_refs: [],
+    });
+
+    const result = await ProspectComposeService.sendNow(PROSPECT_ID, {
+      blocks: [{ kind: 'opener', ref: 'mkt_outreach_openers_list:o1', text: 'Hello' }],
+      channel: 'phone',
+    } as any);
+
+    expect(result.mode).toBe('send_now');
+    expect(result.sent).toBe(true);
+    expect(result.draft?.id).toBe('olog-new');
+    expect(mockLogContact).toHaveBeenCalledWith(
+      expect.objectContaining({ campaignId: CAMPAIGN_ID, deliveryStatus: 'pending' }),
+      undefined,
+    );
+    expect(mockOutreachLog.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ delivery_status: 'sent' }) }),
+    );
   });
 });
 

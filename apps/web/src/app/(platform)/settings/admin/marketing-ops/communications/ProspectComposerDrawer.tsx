@@ -243,8 +243,34 @@ export default function ProspectComposerDrawer({
     }
   };
 
-  const emailBlocked = channel === 'email';
+  const handleSeedSendNow = async () => {
+    const clean = cleanBlocks();
+    if (!clean.length) {
+      setError('Add at least one block before sending.');
+      return;
+    }
+    if (channel !== 'email') {
+      setError('Seed-only prospects can send email; other channels are copy-only.');
+      return;
+    }
+    setSending(true);
+    setError(null);
+    try {
+      await marketingOpsService.sendProspectMessageNow(prospectId, {
+        blocks: clean,
+        channel,
+        subject: channel === 'email' ? subject : undefined,
+      });
+      onSaved('Email sent.');
+    } catch (err: any) {
+      setError(err.message || 'Failed to send email');
+    } finally {
+      setSending(false);
+    }
+  };
+
   const canDraft = !!campaignId;
+  const seedEmailReady = !canDraft && channel === 'email' && !!channels?.email;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -460,10 +486,10 @@ export default function ProspectComposerDrawer({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-[10px] text-gray-500 dark:text-gray-400">
               {!canDraft
-                ? 'Seed-only prospect — copy the composed message into your channel (saving a draft needs a campaign).'
-                : emailBlocked
-                  ? 'Email dispatch arrives in P2 — save the draft for now.'
-                  : 'Sending marks the draft sent on the primary campaign (operator-confirmed).'}
+                ? (seedEmailReady
+                  ? 'Seed-only prospect — email sends now and logs the seed touch; other channels are copy-only.'
+                  : 'Seed-only prospect — copy the composed message into your channel (saving a draft needs a campaign; email send needs an email on file).')
+                : 'Sending marks the draft sent on the primary campaign (email via emailService; other channels operator-confirmed).'}
             </p>
             <div className="flex items-center gap-2">
               <button
@@ -473,25 +499,40 @@ export default function ProspectComposerDrawer({
               >
                 Close
               </button>
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={saving || sending || !canDraft}
-                className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-800"
-              >
-                {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
-                Save draft
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveAndSend}
-                disabled={saving || sending || !canDraft || emailBlocked}
-                className="inline-flex items-center gap-1 rounded-md bg-violet-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
-                title={emailBlocked ? 'Email dispatch lands in P2' : 'Save and mark sent'}
-              >
-                {sending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
-                Save &amp; mark sent
-              </button>
+              {canDraft ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleSave}
+                    disabled={saving || sending}
+                    className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-800"
+                  >
+                    {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
+                    Save draft
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSaveAndSend}
+                    disabled={saving || sending}
+                    className="inline-flex items-center gap-1 rounded-md bg-violet-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    title="Save and send"
+                  >
+                    {sending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
+                    Save &amp; send
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleSeedSendNow}
+                  disabled={sending || !seedEmailReady}
+                  className="inline-flex items-center gap-1 rounded-md bg-violet-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  title={seedEmailReady ? 'Send email now' : 'Email channel + email on file required'}
+                >
+                  {sending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
+                  Send email
+                </button>
+              )}
             </div>
           </div>
         </div>
