@@ -449,6 +449,7 @@ export function buildContractFallback(): MatrixSnapshot {
   const surfaces: MatrixSurface[] = [
     { key: 'presence', label: 'Be findable & correct', description: 'Claimed listing / place page — functional and operational presence.', journey_stage: 'awareness', sort_order: 10 },
     { key: 'products', label: 'Make products visible', description: 'Google visibility, directory discovery, product surfaces — merchandise visibility.', journey_stage: 'consideration', sort_order: 20 },
+    { key: 'website', label: 'Own a website', description: 'A designed website, set up once — merchant-controlled surface.', journey_stage: 'decision', sort_order: 25 },
     { key: 'storefront', label: 'Own a storefront', description: 'Platform storefront, subdomain, custom domain — merchant-controlled surface.', journey_stage: 'decision', sort_order: 30 },
     { key: 'commerce', label: 'Sell, reserve, pickup', description: 'Commerce and pickup capabilities — transactional surface.', journey_stage: 'decision', sort_order: 40 },
     { key: 'scale', label: 'Scale locations', description: 'Multi-location organization controls — scale layer.', journey_stage: 'retention', sort_order: 50 },
@@ -469,10 +470,11 @@ export function buildContractFallback(): MatrixSnapshot {
   const cells: PublishedCell[] = [
     { surface_key: 'presence', mode_key: 'free', compatibility: 'compatible', tier_key: 'directory_presence', feature_key: null, cta_label: 'Claim your free listing', cta_href: '/directory', evidence: [], notes: null, sort_order: 10, offer: tierOffer('directory_presence') },
     // Get Established — BSaaS design set on directory_presence (D5), not a tier.
+    // Lives on the 'website' surface: a designed website is not a storefront.
     // Price mirrors bsaas_catalog.established_storefront ($249 one-time); the
     // published path re-resolves it from the catalog, so this static mirror is
     // the only place the number can drift.
-    { surface_key: 'storefront', mode_key: 'one_time', compatibility: 'compatible', tier_key: null, feature_key: 'established_storefront', cta_label: 'Get a website', cta_href: '/auth/signup?package=established', evidence: [], notes: null, sort_order: 15, offer: { kind: 'feature', ref: 'established_storefront', name: 'Get Established', price_cents: 24900, billing: 'one_time' } },
+    { surface_key: 'website', mode_key: 'one_time', compatibility: 'compatible', tier_key: null, feature_key: 'established_storefront', cta_label: 'Get a website', cta_href: '/auth/signup?package=established', evidence: [], notes: null, sort_order: 15, offer: { kind: 'feature', ref: 'established_storefront', name: 'Get Established', price_cents: 24900, billing: 'one_time' } },
     { surface_key: 'products', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'discovery', feature_key: null, cta_label: 'Start free trial', cta_href: '/auth/signup?package=nearby', evidence: [], notes: null, sort_order: 20, offer: tierOffer('discovery') },
     { surface_key: 'storefront', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'storefront', feature_key: null, cta_label: 'Start free trial', cta_href: '/auth/signup?package=seen', evidence: [], notes: null, sort_order: 30, offer: tierOffer('storefront') },
     { surface_key: 'commerce', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'omnichannel', feature_key: null, cta_label: 'Start free trial', cta_href: '/auth/signup?package=sales', evidence: [], notes: null, sort_order: 40, offer: tierOffer('omnichannel') },

@@ -55,7 +55,7 @@ describe('buildContractFallback', () => {
     expect(m.source).toBe('contract_fallback');
     expect(m.version).toBe(0);
     expect(m.surfaces.map((s) => s.key)).toEqual([
-      'presence', 'products', 'storefront', 'commerce', 'scale',
+      'presence', 'products', 'website', 'storefront', 'commerce', 'scale',
     ]);
     expect(m.modes.map((x) => x.key)).toEqual(['free', 'one_time', 'subscription', 'assisted']);
     const offered = m.cells.filter((c) => c.compatibility === 'compatible');
@@ -66,10 +66,10 @@ describe('buildContractFallback', () => {
     expect(tierCells.map((c) => c.tier_key)).toEqual([
       'directory_presence', 'discovery', 'storefront', 'omnichannel', 'professional',
     ]);
-    // Get Established — one-time BSaaS design set on the storefront surface.
+    // Get Established — one-time BSaaS design set on the website surface.
     const established = m.cells.find((c) => c.feature_key === 'established_storefront');
     expect(established?.mode_key).toBe('one_time');
-    expect(established?.surface_key).toBe('storefront');
+    expect(established?.surface_key).toBe('website');
     expect(established?.offer).toMatchObject({ name: 'Get Established', price_cents: 24900, billing: 'one_time' });
     // Get Franchised — org-scope, no tier/feature ref, assisted mode.
     const franchised = m.cells.find((c) => c.offer?.ref === 'get_franchised');
