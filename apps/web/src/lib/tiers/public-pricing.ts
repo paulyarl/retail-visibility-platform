@@ -80,10 +80,10 @@ export const PUBLIC_PACKAGES: PublicPackage[] = [
     key: 'established',
     tierKey: null, // BSaaS grant on directory_presence, not a tier (D5)
     displayName: 'Get Established',
-    promise: 'A designed storefront, set up once — no catalog, no monthly bill.',
+    promise: 'A designed website, set up once — no catalog, no monthly bill.',
     priceLabel: `$${ADDON_PRICING.established_storefront} once`, // bsaas_catalog: established_storefront; $99/yr care = established_storefront_annual
     billing: 'one-time',
-    cta: { label: 'Get a storefront', href: '/auth/signup?package=established' },
+    cta: { label: 'Get a website', href: '/auth/signup?package=established' },
   },
   {
     key: 'nearby',

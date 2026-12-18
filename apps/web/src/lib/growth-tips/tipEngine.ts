@@ -475,7 +475,7 @@ const TIPS: TipDefinition[] = [
     category: 'upgrade',
     priority: 'high',
     title: 'Your listing is live — choose your package',
-    body: 'Your free Get Found listing is live. Four packages build on it: Get Nearby puts your products in Google Search, Get Seen adds a designed storefront, Get Sales opens full online checkout, and Get Scale adds wholesale + marketing automation. You can also add Get Established — a one-time storefront design set.',
+    body: 'Your free Get Found listing is live. Four packages build on it: Get Nearby puts your products in Google Search, Get Seen adds a designed storefront, Get Sales opens full online checkout, and Get Scale adds wholesale + marketing automation. You can also add Get Established — a one-time designed website.',
     cta: 'Compare packages',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/subscription`,
     icon: 'Compass',

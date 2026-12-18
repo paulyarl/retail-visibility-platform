@@ -62,7 +62,7 @@ To the merchant, **the package is the tier.** There is no distinction to explain
 | $49/mo | **Get Seen** | What it adds: a designed storefront |
 | $149/mo | **Get Sales** | What it enables: take money online |
 | $199/mo | **Get Scale** | What you get: the full toolset |
-| One-time storefront | **Get Established** | Set up once, own it |
+| One-time designed page | **Get Established** — "a designed website" | Merchants say website; "your storefront" stays for the hosted catalog surface (Get Seen+) |
 | Multi-location / chain | **Get Franchised** | Org-wide, per-location — Talk to us |
 | Google Business Profile | **Google listing** or **Google Maps listing** | What merchants call it |
 | Product catalog | **Your products** / **Your inventory** | Their mental model |
@@ -177,7 +177,7 @@ Each rung has a **one-liner** (headline), **three bullets** (what you get), and 
 | **Get Seen** | A designed storefront that shows your work. | • Everything in Get Nearby<br>• Designed layouts, gallery & hours<br>• Your Visible Shelf address (`you.visibleshelf.com`) | "Ready to take orders online? Get Sales — $149/mo." |
 | **Get Sales** | Take deposits & payments — online & in-store. | • Everything in Get Seen<br>• Deposits, full payments & QR ordering<br>• Works with your register (Clover, Square, NRS, more)<br>• Your own domain (+$10/mo) | "Multiple locations or the full toolset? Get Scale — $199/mo." |
 | **Get Scale** | Every tool, all included. | • Everything in Get Sales<br>• Your own domain included<br>• Google review management + AI-drafted responses<br>• Social posting & full design flexibility | "Multi-location or franchise? Talk to us — we'll build a custom package." |
-| **Get Established** | One-time payment. A designed storefront, done. | • Editorial & immersive layouts, gallery, hours<br>• Your Visible Shelf address (`you.visibleshelf.com`)<br>• No catalog, no checkout, no subscription<br>• $99/yr Site Care keeps it current | "Need catalog & checkout later? Upgrade to Get Seen — $49/mo." |
+| **Get Established** | One-time payment. A designed website, done. | • Editorial & immersive layouts, gallery, hours<br>• Your Visible Shelf address (`you.visibleshelf.com`)<br>• No catalog, no checkout, no subscription<br>• $99/yr Site Care keeps it current | "Need catalog & checkout later? Upgrade to Get Seen — $49/mo." |
 | **Get Franchised** | Your whole chain under one roof. | • Every location, one dashboard, one setup<br>• Per-location pricing — sales-assisted<br>• Org-wide catalog & reporting | Sales-assisted — "Talk to us." |
 
 ---
@@ -320,6 +320,11 @@ Output: Subject line + body. No preamble.
 | **Joint webinar** | "How [Shop] increased foot traffic 23% with Google + storefront" — case study format |
 
 **Rule:** Partner surfaces may use *their* vocabulary for *their* concepts. We don't translate "POS" to "register" on a Clover page. But **our** product names, prices, and claims stay governed by this guide.
+
+**Vocabulary split on partner surfaces:**
+- **Client offerings are packages.** What a partner provisions for a client merchant is the merchant's package — "client packages," "the Get Seen package" — never "client tier."
+- **Program membership is a level.** The partner program rungs (Certified / Growth / Strategic) render as "levels" on `/partner` surfaces — "Certified level," "move up a level." "Tier," "rung," and "ladder" stay internal (`agencyTier`, `PARTNER_TIERS`) there too.
+- **Partner Certification is a package card** (`partner_certified` in `PUBLIC_PACKAGES`) — it renders on partner surfaces only, never merchant pickers (`audience: 'partner'`).
 
 ---
 

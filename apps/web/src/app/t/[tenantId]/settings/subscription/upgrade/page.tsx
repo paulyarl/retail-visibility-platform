@@ -340,7 +340,7 @@ export default function TierUpgradePage() {
           </h1>
           <p className="text-gray-500 mt-2">
             {isGateway
-              ? `You’re on ${currentTier?.displayName || 'the free Get Found plan'}. Pick a package — or get a designed storefront set up once.`
+              ? `You’re on ${currentTier?.displayName || 'the free Get Found package'}. Pick a package — or get a designed website set up once.`
               : 'Upgrade to sell online, manage inventory, and unlock the full platform.'}
           </p>
         </div>

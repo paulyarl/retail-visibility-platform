@@ -26,7 +26,7 @@ export default function SurfacePicker({ onPick }: { onPick: (tier: string) => vo
         <h2 className="text-2xl font-bold mb-2">Pick the package that fits</h2>
         <p className="text-neutral-600">
           Every paid package starts with connecting your inventory — or pay once for a
-          designed storefront and skip the catalog. The rest is a step up from here, not
+          designed website and skip the catalog. The rest is a step up from here, not
           a replacement.
         </p>
       </div>
@@ -73,16 +73,16 @@ export default function SurfacePicker({ onPick }: { onPick: (tier: string) => vo
       <button
         type="button"
         onClick={() => onPick('directory_presence')}
-        aria-label="Get a designed storefront — one-time setup"
+        aria-label="Get a designed website — one-time setup"
         className="vs-pick-gateway focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:scale-[0.99] disabled:opacity-50 mt-3 mb-0"
       >
         <span className="vs-pick-gateway-body">
           <span className="vs-pick-name">Get Established (${ADDON_PRICING.established_storefront} once)</span>
           <span className="vs-pick-desc">
-            A designed storefront, set up once — no catalog, no monthly bill.
+            A designed website, set up once — no catalog, no monthly bill.
           </span>
         </span>
-        <span className="vs-pick-gateway-cta">Get a storefront</span>
+        <span className="vs-pick-gateway-cta">Get a website</span>
       </button>
 
       <p className="text-center text-sm text-neutral-600 mt-6">

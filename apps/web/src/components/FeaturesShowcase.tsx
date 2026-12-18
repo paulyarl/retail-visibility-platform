@@ -105,13 +105,13 @@ const businessJourney = [
     id: 'established',
     icon: <Palette className="h-8 w-8" aria-hidden="true" />,
     surface: 'One-time setup',
-    title: 'A designed storefront, set up once',
-    description: 'We build your branded storefront for you — no catalog sync and no monthly bill.',
+    title: 'A designed website, set up once',
+    description: 'We build a designed website for your business — no catalog sync and no monthly bill.',
     gradient: 'from-violet-500 to-fuchsia-600',
     badge: 'Get Established',
     priority: 3,
     price: `$${ADDON_PRICING.established_storefront} once`,
-    cta: { href: '/auth/signup?package=established', label: 'Get a storefront' },
+    cta: { href: '/auth/signup?package=established', label: 'Get a website' },
   },
   {
     // Org-scope package (spec §2.4) — the org tier lives on

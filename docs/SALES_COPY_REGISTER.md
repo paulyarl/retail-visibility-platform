@@ -19,8 +19,11 @@
 | revenue share | sales/investor | "revenue share" | Only for partnership contexts — never confuse with merchant pricing (we charge subscriptions, not commission on merchant sales). |
 | wholesale discount | sales | "chain pricing" | Same rule as volume discount — per-location package rates, org baseline applies automatically. |
 
+| partner program rung | partner | "level" — "Certified level," "Growth level," "Strategic level" | The agency program rungs (Certified/Growth/Strategic) are internal vocabulary (`agencyTier`, `PARTNER_TIERS`); partner-facing copy calls them levels. "Tier," "rung," and "ladder" never render on `/partner` surfaces either — same package-over-tier rule as merchant copy. |
+| client package (partner context) | partner | "package" — "client packages," "the Get Seen package" | What a partner provisions for a client merchant is the merchant's package — never "client tier." Wholesale/retail language wraps the package, it doesn't rename it. |
+
 ## Rules
 
 1. Numbers that aren't in the database don't get quoted — pipeline, ARPU, NRR figures come from the billing witness, not aspirations.
-2. Package names (Get Found/Nearby/Seen/Sales/Scale/Established) are binding even in sales copy; internal tier keys never appear.
+2. Package names (Get Found/Nearby/Seen/Sales/Scale/Established/Franchised, plus Partner Certification for the program card) are binding even in sales copy; internal tier keys never appear. To the merchant — and to a partner describing their client — the package *is* the tier (MERCHANT_VOICE_GUIDE.md §4).
 3. "Free. No cost, always." applies to Get Found; "14-day trial" applies to the mechanism — same vocabulary split as merchant surfaces.

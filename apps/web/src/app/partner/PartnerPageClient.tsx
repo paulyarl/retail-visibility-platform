@@ -33,7 +33,7 @@ export default function PartnerPageClient() {
 
       <section className="vs-partner-section">
         <div className="vs-partner-container">
-          <h2 className="vs-partner-h2">Three rungs, one ladder</h2>
+          <h2 className="vs-partner-h2">Three levels, one program</h2>
           <div className="vs-partner-grid">
             {PARTNER_TIERS.map((tier) => (
               <div key={tier.key} className="vs-partner-card">

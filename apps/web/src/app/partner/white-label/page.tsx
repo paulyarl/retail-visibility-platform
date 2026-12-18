@@ -29,7 +29,7 @@ export default function PartnerWhiteLabelPage() {
           <div className="vs-partner-table-wrap">
             <table className="vs-partner-table">
               <tbody>
-                <tr><td>Platform fee</td><td className="mono">$49/mo flat per active merchant</td><td>Replaces the per-package wholesale ladder, any package at the flat rate</td></tr>
+                <tr><td>Platform fee</td><td className="mono">$49/mo flat per active merchant</td><td>Replaces the per-package wholesale rate card, any package at the flat rate</td></tr>
                 <tr><td>Minimum commitment</td><td className="mono">25 merchants or $1,225/mo floor</td><td>25 × flat rate</td></tr>
                 <tr><td>Setup fee</td><td className="mono">$5,000 one-time</td><td>Branding, domain, config, training</td></tr>
                 <tr><td>Upsell share</td><td className="mono">30% to you</td><td>On platform-billed add-ons and multi-location upgrades, never both margin and share on one charge</td></tr>
@@ -46,7 +46,7 @@ export default function PartnerWhiteLabelPage() {
         <div className="vs-partner-container">
           <h2 className="vs-partner-h2">Eligibility</h2>
           <ol className="vs-partner-steps">
-            <li><span>Strategic tier, 25+ clients, billings threshold.</span></li>
+            <li><span>Strategic level, 25+ clients, billings threshold.</span></li>
             <li><span>A dedicated ops person on your side.</span></li>
             <li><span>Technical capability: DNS, SSL, email deliverability.</span></li>
             <li><span>Compliance readiness: merchant agreements, data addenda.</span></li>

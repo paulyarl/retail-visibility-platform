@@ -38,11 +38,11 @@ const GROUPS: { head: string; items: { q: string; a: string }[] }[] = [
     ],
   },
   {
-    head: 'Rungs and pilots',
+    head: 'Levels and pilots',
     items: [
       {
-        q: 'How do I move up a rung?',
-        a: 'Monthly from billings. Upper rungs add co-marketing and the white-label path.',
+        q: 'How do I move up a level?',
+        a: 'Monthly from billings. Upper levels add co-marketing and the white-label path.',
       },
       {
         q: 'How do pilot clients work?',
