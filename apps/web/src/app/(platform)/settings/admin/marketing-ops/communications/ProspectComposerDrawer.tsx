@@ -40,9 +40,14 @@ const KIND_LABELS: Record<CommsFragmentKind, string> = {
   qr_artifact: 'QR kits',
 };
 
+// Picker flow, message → supplementary: the copy the recipient reads first
+// (lead line, full message, scripts, follow-ups), then supporting evidence and
+// alternate angles, then the attachable artifacts (links, QR kits).
 const KIND_ORDER: CommsFragmentKind[] = [
-  'link', 'qr_artifact', 'opener', 'pitch', 'pitch_part', 'call_script_stage',
-  'manual_script', 'anchor', 'problem_pair', 'benefit', 'hook', 'announce_draft', 'cascade_step',
+  'opener', 'pitch', 'pitch_part', 'announce_draft', 'call_script_stage',
+  'manual_script', 'cascade_step', 'hook',
+  'problem_pair', 'benefit', 'anchor',
+  'link', 'qr_artifact',
 ];
 
 // Lazy per-kind loading (§3.3) — the call-script assemblers, hook ranking
