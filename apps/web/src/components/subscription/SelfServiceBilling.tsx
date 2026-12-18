@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Card, Badge, Button, Modal, Group, Text, Stack, Alert, Loader, SegmentedControl } from '@mantine/core';
 import { IconCreditCard, IconPlus, IconTrash, IconStar, IconCheck, IconAlertCircle, IconBrandPaypal } from '@tabler/icons-react';
 import { subscriptionBillingService, type TierPricing, type PaymentMethod, type SubscriptionPreview } from '@/services/SubscriptionBillingService';
+import { bsaasPurchaseService } from '@/services/BsaasPurchaseService';
 import { PayPalSmartButtons } from './PayPalButtons';
 import { clientLogger } from '@/lib/client-logger';
 import { merchantErrorMessage } from '@/lib/merchant-errors';
@@ -17,6 +18,10 @@ import { publicPackage } from '@/lib/tiers/public-pricing';
 // never new-purchase targets.
 const MERCHANT_PACKAGE_TIERS = ['directory_presence', 'discovery', 'storefront', 'omnichannel', 'professional'];
 const TRIAL_PACKAGE_TIERS = ['trial_discovery', 'trial_storefront', 'trial_omnichannel', 'trial_professional'];
+// Get Established is the one-time design package (D5): a directory_presence
+// tenant buys a designed website once. It only makes sense while the tenant
+// sits at the free entry level — a paid package already includes a storefront.
+const ENTRY_PACKAGE_TIERS = ['directory_presence', 'expired_trial', 'seed_preview'];
 const tierDisplayName = (tier: { tier: string; displayName?: string }) =>
   tier.displayName || tier.tier.replace(/_/g, ' ');
 
@@ -90,6 +95,7 @@ export function SelfServiceBilling({
 }: SelfServiceBillingProps) {
   const [tiers, setTiers] = useState<TierPricing[]>([]);
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
+  const [establishedOwned, setEstablishedOwned] = useState(false);
   const [selectedTier, setSelectedTier] = useState<string | null>(null);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
   const [preview, setPreview] = useState<SubscriptionPreview | null>(null);
@@ -181,6 +187,17 @@ export function SelfServiceBilling({
       ]);
       setTiers(Array.isArray(tiersData) ? tiersData : []);
       setPaymentMethods(Array.isArray(methodsData) ? methodsData : []);
+
+      // Get Established ownership — only relevant at the free entry level;
+      // skip the call entirely for paid packages.
+      if (ENTRY_PACKAGE_TIERS.includes(currentTier)) {
+        try {
+          const purchases = await bsaasPurchaseService.getFeaturePurchases();
+          setEstablishedOwned(purchases.some(p => p.feature_key === 'established_storefront' && p.status === 'active'));
+        } catch {
+          setEstablishedOwned(false);
+        }
+      }
     } catch (err: any) {
       setError(err.message || 'Failed to load billing data');
     } finally {
@@ -191,7 +208,7 @@ export function SelfServiceBilling({
   // Preview tier change
   // Quick validation function for immediate feedback
   const getTierValidationStatus = useCallback((tier: string) => {
-    if (tier === currentTier) return { allowed: true, reason: 'Current plan' };
+    if (tier === currentTier) return { allowed: true, reason: 'Current package' };
     
     const isCurrentTrial = currentTier?.startsWith('trial_');
     const isCurrentPaid = currentTier && !currentTier.startsWith('trial_') && currentTier !== 'directory_presence';
@@ -200,7 +217,7 @@ export function SelfServiceBilling({
 
     // Quick frontend validation (same logic as backend)
     if (isCurrentPaid && isNewTrial) {
-      return { allowed: false, reason: 'Cannot downgrade from paid plan to trial' };
+      return { allowed: false, reason: 'Cannot downgrade from a paid package to a trial' };
     }
     
     // Allow trial tier switching during active trial, but not during grace period
@@ -223,7 +240,7 @@ export function SelfServiceBilling({
     // Quick frontend validation first
     const validation = getTierValidationStatus(tier);
     if (!validation.allowed) {
-      setError(validation.reason || 'This plan change is not allowed');
+      setError(validation.reason || 'This package change is not allowed');
       return;
     }
     
@@ -240,11 +257,11 @@ export function SelfServiceBilling({
       if (err.errorCode) {
         switch (err.errorCode) {
           case 'PAID_TO_TRIAL_NOT_ALLOWED':
-            errorMessage = 'Cannot downgrade from paid plan to trial. Please contact support for assistance.';
+            errorMessage = 'Cannot downgrade from a paid package to a trial. Please contact support for assistance.';
             break;
           case 'TRIAL_RENEWAL_NOT_ALLOWED':
           case 'TRIAL_CHANGE_NOT_ALLOWED':
-            errorMessage = err.message || 'Trial renewals are not allowed. Please select a paid plan to continue.';
+            errorMessage = err.message || 'Trial renewals are not allowed. Please select a paid package to continue.';
             break;
           case 'TRIAL_ALREADY_USED':
             errorMessage = 'You have already used a trial. Only one trial per customer is allowed.';
@@ -256,7 +273,7 @@ export function SelfServiceBilling({
             errorMessage = 'Please update your payment method before changing your subscription.';
             break;
           case 'GRACE_PERIOD_RESTRICTION':
-            errorMessage = 'Only plan upgrades are allowed during the grace period.';
+            errorMessage = 'Only package upgrades are allowed during the grace period.';
             break;
           case 'MANUAL_CONTROL_RESTRICTION':
             errorMessage = 'This subscription is manually managed. Please contact support to make changes.';
@@ -636,13 +653,13 @@ export function SelfServiceBilling({
         </div>
       </Card>
 
-      {/* Tier Selection Section */}
+      {/* Package Selection Section */}
       <Card withBorder padding="lg" radius="md">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-semibold flex items-center gap-2">
               <IconStar size="1.25rem" />
-              Change Plan
+              Change Package
             </h3>
             <SegmentedControl
               value={billingCycle}
@@ -859,6 +876,48 @@ export function SelfServiceBilling({
             </div>
           </div>
 
+          {/* One-time — the Get Established package (a designed website, set
+              up once). Only while the tenant is at the free entry level —
+              every paid package already includes a storefront. The BSaaS
+              purchase itself lives in the Feature Store (same as the
+              upgrade page's Established card). */}
+          {ENTRY_PACKAGE_TIERS.includes(currentTier) && (() => {
+            const establishedPkg = publicPackage('established');
+            return (
+              <div className="mb-8">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-1 h-5 bg-amber-500 rounded-full"></div>
+                  <h4 className="text-lg font-semibold text-neutral-900">One-Time</h4>
+                </div>
+                <div className="p-4 rounded-lg border-2 border-dashed border-amber-300 bg-amber-50/50 flex flex-col sm:flex-row sm:items-center gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <h4 className="font-semibold text-neutral-900">{establishedPkg.displayName}</h4>
+                      <span className="text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded bg-amber-100 text-amber-700">
+                        One-time setup
+                      </span>
+                    </div>
+                    <p className="text-sm text-neutral-600 mt-1">{establishedPkg.promise}</p>
+                    <p className="text-sm font-medium text-neutral-500 mt-2">
+                      {establishedOwned ? 'Purchased' : establishedPkg.priceLabel}
+                    </p>
+                  </div>
+                  {establishedOwned ? (
+                    <Badge color="green" variant="light">Active</Badge>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      component="a"
+                      href={`/t/${tenantId}/settings/feature-store`}
+                    >
+                      {establishedPkg.cta.label}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
+
           {/* Multi-location — the Get Franchised package is org-scope and
               sales-assisted (spec §2.4); chain_* tiers are never self-serve
               checkouts, so this section is a Talk-to-us card, not a grid. */}
@@ -905,7 +964,7 @@ export function SelfServiceBilling({
       <Modal
         opened={showConfirmTier}
         onClose={() => setShowConfirmTier(false)}
-        title="Confirm Plan Change"
+        title="Confirm Package Change"
         size="md"
       >
         {preview && (
@@ -918,11 +977,11 @@ export function SelfServiceBilling({
 
             <div className="space-y-2">
               <div className="flex justify-between">
-                <Text>Current plan:</Text>
+                <Text>Current package:</Text>
                 <Text fw={500}>{formatPrice(preview.currentPrice || 0)}/{billingCycle === 'monthly' ? 'mo' : 'yr'}</Text>
               </div>
               <div className="flex justify-between">
-                <Text>New plan:</Text>
+                <Text>New package:</Text>
                 <Text fw={500}>{formatPrice(preview.newPrice || 0)}/{billingCycle === 'monthly' ? 'mo' : 'yr'}</Text>
               </div>
               {preview.proratedAmount !== 0 && (

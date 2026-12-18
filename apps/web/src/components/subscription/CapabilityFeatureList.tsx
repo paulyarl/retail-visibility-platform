@@ -27,7 +27,7 @@ export default function CapabilityFeatureList({
   tenantId,
   compact = false,
   showFeatureStoreLink = false,
-  title = 'Your Plan Includes:',
+  title = 'Your package includes:',
 }: CapabilityFeatureListProps) {
   const { tenant, tier, loading: tenantLoading } = useTenantComplete(tenantId);
   const tierConfig = useTierConfig();
@@ -74,7 +74,7 @@ export default function CapabilityFeatureList({
     return (
       <div>
         <h3 className="text-sm font-semibold text-neutral-900 mb-3">{title}</h3>
-        <p className="text-sm text-neutral-400">No features found for your current plan.</p>
+        <p className="text-sm text-neutral-400">No features found for your current package.</p>
       </div>
     );
   }

@@ -218,8 +218,8 @@ export default function SubscriptionPage({ embedded = false, tenantId: propTenan
                 : 'View available subscription tiers for reference.'}
             </p>
 
-            {/* Individual Plans */}
-            <h3 className="text-lg font-semibold text-neutral-900 mb-4">Individual Location Plans</h3>
+            {/* Individual Packages */}
+            <h3 className="text-lg font-semibold text-neutral-900 mb-4">Individual Location Packages</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
               {individualTiers.length > 0 ? (
                 individualTiers.map((tier) => {
@@ -291,8 +291,8 @@ export default function SubscriptionPage({ embedded = false, tenantId: propTenan
               )}
             </div>
 
-            {/* Chain Plans */}
-            <h3 className="text-lg font-semibold text-neutral-900 mb-4">Multi-Location Chain Plans</h3>
+            {/* Chain Packages */}
+            <h3 className="text-lg font-semibold text-neutral-900 mb-4">Multi-Location Packages (Get Franchised)</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {organizationTiers.length > 0 ? (
                 organizationTiers.map((tier) => {
@@ -406,45 +406,6 @@ export default function SubscriptionPage({ embedded = false, tenantId: propTenan
     : (tierInfo as any).maxSkus);
   const usagePercent = capacityData?.skuPercent || 0;
 
-  // Use dynamic tiers from API, fallback to static if unavailable
-  const availableTiers = individualTiers.length > 0 ? 
-    individualTiers.filter(tier => tier.tierKey !== 'expired_trial') :
-    (['directory_presence', 'discovery', 'storefront', 'omnichannel', 'professional'] as SubscriptionTier[]).map(tier => ({
-      id: tier,
-      tierKey: tier,
-      name: tier,
-      displayName: TIER_LIMITS[tier].name,
-      description: TIER_LIMITS[tier].description,
-      priceMonthly: TIER_LIMITS[tier].pricePerMonth,
-      maxSkus: TIER_LIMITS[tier].maxSkus,
-      maxLocations: TIER_LIMITS[tier].maxLocations,
-      tierType: 'individual',
-      isActive: true,
-      sortOrder: ['directory_presence', 'discovery', 'storefront', 'omnichannel', 'professional'].indexOf(tier),
-      features: TIER_LIMITS[tier].features,
-      createdAt: '',
-      updatedAt: '',
-    }));
-  
-  const availableChainTiers = organizationTiers.length > 0 ? 
-    organizationTiers.filter(tier => tier.tierKey !== 'expired_trial') :
-    (['chain_starter', 'chain_professional', 'chain_enterprise'] as ChainTier[]).map(tier => ({
-      id: tier,
-      tierKey: tier,
-      name: tier,
-      displayName: CHAIN_TIERS[tier].name,
-      description: '',
-      priceMonthly: CHAIN_TIERS[tier].pricePerMonth,
-      maxSkus: CHAIN_TIERS[tier].maxTotalSKUs,
-      maxLocations: CHAIN_TIERS[tier].maxLocations,
-      tierType: 'organization',
-      isActive: true,
-      sortOrder: ['chain_starter', 'chain_professional', 'chain_enterprise'].indexOf(tier),
-      features: CHAIN_TIERS[tier].features,
-      createdAt: '',
-      updatedAt: '',
-    }));
-
   return (
     <div className={embedded ? "" : "min-h-screen bg-neutral-50 dark:bg-neutral-900"}>
       {!embedded && (
@@ -477,7 +438,7 @@ export default function SubscriptionPage({ embedded = false, tenantId: propTenan
           />
         )}
         
-        {/* Current Plan */}
+        {/* Current Package */}
         {/* SKU Overage Alert */}
         {skuLimit !== Infinity && usagePercent > 100 && (
           <Card className="border-2 border-red-500 bg-red-50" withBorder padding="lg" radius="md">
@@ -491,7 +452,7 @@ export default function SubscriptionPage({ embedded = false, tenantId: propTenan
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold text-red-900">⚠️ SKU Limit Exceeded</h3>
                   <p className="text-sm text-red-800 mt-1">
-                    You are currently using <strong>{skuUsage.toLocaleString()} SKUs</strong>, which exceeds your plan limit of <strong>{skuLimit.toLocaleString()} SKUs</strong>.
+                    You are currently using <strong>{skuUsage.toLocaleString()} SKUs</strong>, which exceeds your package limit of <strong>{skuLimit.toLocaleString()} SKUs</strong>.
                   </p>
                 </div>
               </div>
@@ -531,7 +492,7 @@ export default function SubscriptionPage({ embedded = false, tenantId: propTenan
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-red-500 font-bold">•</span>
-                    <span><strong>Option 2:</strong> Upgrade to a higher tier plan to accommodate your inventory</span>
+                    <span><strong>Option 2:</strong> Move up to a higher package to accommodate your inventory</span>
                   </li>
                 </ul>
                 <div className="mt-4 flex gap-3">
@@ -584,7 +545,7 @@ export default function SubscriptionPage({ embedded = false, tenantId: propTenan
         <Card className="border-2 border-primary-500" withBorder padding="lg" radius="md">
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <h3>Current Plan</h3>
+              <h3>Current Package</h3>
               <Badge variant="default" className={tierInfo.color}>
                 {tierInfo.name}
               </Badge>
@@ -909,7 +870,7 @@ export default function SubscriptionPage({ embedded = false, tenantId: propTenan
                     <span className="font-medium">Click "Add PayPal"</span> to connect your PayPal account for payments
                   </p>
                   <p className="flex items-center gap-2">
-                    <span className="font-medium">Click "Change Plan"</span> to pick a different plan
+                    <span className="font-medium">Click "Change Package"</span> to pick a different package
                   </p>
                 </div>
                 <div className="mt-3 p-2 bg-blue-100/50 rounded-md border border-blue-200 dark:bg-blue-800/30 dark:border-blue-600">
@@ -1050,7 +1011,7 @@ export default function SubscriptionPage({ embedded = false, tenantId: propTenan
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                     <p className="text-sm text-blue-900">
                       <span className="font-semibold">💡 Transparency Note:</span> This history shows all your subscription changes. 
-                      If you're wondering why certain features are no longer available, check here to see when your plan changed and why.
+                      If you're wondering why certain features are no longer available, check here to see when your package changed and why.
                     </p>
                   </div>
                   <div className="space-y-3">
@@ -1148,230 +1109,15 @@ export default function SubscriptionPage({ embedded = false, tenantId: propTenan
           </Card>
         )}
 
-        {/* Change Plan Section */}
+        {/* All packages — the exhaustive tier browser that used to live here
+            duplicated the Change Package card and leaked unpublished tiers
+            (enterprise, organization, chain_*, trial_*). The offerings page is
+            the designated reference surface for the full catalog. */}
         <div id="available-plans">
-          <h2 className="text-xl font-bold text-neutral-900 mb-4">Additional Plan Details</h2>
+          <h2 className="text-xl font-bold text-neutral-900 mb-4">Explore More</h2>
           <p className="text-neutral-600 mb-6">
-            Explore all available plans and their features. Use the self-service billing above to upgrade your subscription.
+            Browse the full package list, add-ons, and managed services on the offerings page. Use Change Package above to switch packages.
           </p>
-
-          {/* Individual Plans Section */}
-          <div className="mb-12">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-1 h-6 bg-blue-500 rounded-full"></div>
-              <h3 className="text-xl font-bold text-neutral-900">Individual Plans</h3>
-            </div>
-            <p className="text-neutral-600 mb-6">Perfect for single-location businesses and startups.</p>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {availableTiers.filter(tier => !tier.tierKey?.startsWith('trial_')).map((tier) => {
-                const tierKey = tier.tierKey || tier.id;
-                const info = getDynamicTierInfo(tierKey);
-                const isCurrent = tierKey === currentTier || tier.name === currentTier;
-                
-                return (
-                  <Card 
-                    key={tier.id}
-                    className={`${isCurrent ? 'border-2 border-primary-500 opacity-60 p-6 rounded-lg' : 'border-2 border-neutral-200 hover:border-primary-300 transition-colors p-6 rounded-lg'}`}
-                  >
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between mb-2">
-                        <h3 className="text-lg">{tier.displayName}</h3>
-                        {isCurrent && (
-                          <Badge variant="default" className="bg-primary-500 text-white">Current</Badge>
-                        )}
-                      </div>
-                      <div className="text-2xl font-bold text-neutral-900">
-                        {tier.priceMonthly > 0 ? `$${tier.priceMonthly}/month` : 'Free / 14-day'}
-                      </div>
-                      <p className="text-sm text-neutral-600">{tier.description || info.description}</p>
-                      
-                      <div className="space-y-2">
-                        <div className="text-sm bg-amber-50 px-3 py-2 rounded-lg border border-amber-200">
-                          <span className="font-semibold text-amber-900">Locations:</span>{' '}
-                          <span className="text-amber-700 font-medium">
-                            {tier.maxLocations === null || tier.maxLocations === Infinity ? 'Unlimited' : tier.maxLocations}
-                          </span>
-                        </div>
-                        <div className="text-sm bg-orange-50 px-3 py-2 rounded-lg border border-orange-200">
-                          <span className="font-semibold text-orange-900">SKUs:</span>{' '}
-                          <span className="text-orange-700 font-medium">
-                            {tier.maxSkus === null || tier.maxSkus === Infinity ? 'Unlimited' : tier.maxSkus.toLocaleString()}
-                          </span>
-                        </div>
-                      </div>
-
-                      <ul className="space-y-1.5 text-xs">
-                        {(tier.features || info.features)?.slice(0, 4).map((feature: any, idx) => (
-                          <li key={idx} className="flex items-start gap-1.5">
-                            <span className="text-green-500 mt-0.5"></span>
-                            <span className="text-neutral-700">
-                              {typeof feature === 'object' ? feature.featureName || feature.featureKey : feature}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      {isCurrent && (
-                        <Button
-                          variant="secondary"
-                          className="w-full"
-                          disabled
-                        >
-                          Current Plan
-                        </Button>
-                      )}
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Trial Plans Section */}
-          <div className="mb-12">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-1 h-6 bg-green-500 rounded-full"></div>
-              <h3 className="text-xl font-bold text-neutral-900">Trial Plans</h3>
-            </div>
-            <p className="text-neutral-600 mb-6">Try our features risk-free for 14 days. No credit card required.</p>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {availableTiers.filter(tier => tier.tierKey?.startsWith('trial_')).map((tier) => {
-                const tierKey = tier.tierKey || tier.id;
-                const info = getDynamicTierInfo(tierKey);
-                const isCurrent = tierKey === currentTier || tier.name === currentTier;
-                
-                return (
-                  <Card 
-                    key={tier.id}
-                    className={`${isCurrent ? 'border-2 border-primary-500 opacity-60 p-6 rounded-lg' : 'border-2 border-neutral-200 hover:border-primary-300 transition-colors p-6 rounded-lg'}`}
-                  >
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between mb-2">
-                        <h3 className="text-lg">{tier.displayName}</h3>
-                        {isCurrent && (
-                          <Badge variant="default" className="bg-primary-500 text-white">Current</Badge>
-                        )}
-                      </div>
-                      <div className="text-2xl font-bold text-neutral-900">
-                        {tier.priceMonthly > 0 ? `$${tier.priceMonthly}/month` : 'Free / 14-day'}
-                      </div>
-                      <p className="text-sm text-neutral-600">{tier.description || info.description}</p>
-                      
-                      <div className="space-y-2">
-                        <div className="text-sm bg-amber-50 px-3 py-2 rounded-lg border border-amber-200">
-                          <span className="font-semibold text-amber-900">Locations:</span>{' '}
-                          <span className="text-amber-700 font-medium">
-                            {tier.maxLocations === null || tier.maxLocations === Infinity ? 'Unlimited' : tier.maxLocations}
-                          </span>
-                        </div>
-                        <div className="text-sm bg-orange-50 px-3 py-2 rounded-lg border border-orange-200">
-                          <span className="font-semibold text-orange-900">SKUs:</span>{' '}
-                          <span className="text-orange-700 font-medium">
-                            {tier.maxSkus === null || tier.maxSkus === Infinity ? 'Unlimited' : tier.maxSkus.toLocaleString()}
-                          </span>
-                        </div>
-                      </div>
-
-                      <ul className="space-y-1.5 text-xs">
-                        {(tier.features || info.features)?.slice(0, 4).map((feature: any, idx) => (
-                          <li key={idx} className="flex items-start gap-1.5">
-                            <span className="text-green-500 mt-0.5"></span>
-                            <span className="text-neutral-700">
-                              {typeof feature === 'object' ? feature.featureName || feature.featureKey : feature}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      {isCurrent && (
-                        <Button
-                          variant="secondary"
-                          className="w-full"
-                          disabled
-                        >
-                          Current Plan
-                        </Button>
-                      )}
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Organization Plans Section */}
-          <div className="mb-12">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-1 h-6 bg-purple-500 rounded-full"></div>
-              <h3 className="text-xl font-bold text-neutral-900">Organization Plans</h3>
-            </div>
-            <p className="text-neutral-600 mb-6">Perfect for businesses with multiple locations. Massive savings compared to individual plans.</p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {availableChainTiers.map((tier) => {
-                const tierKey = tier.tierKey || tier.id;
-                const info = getDynamicTierInfo(tierKey);
-                const isCurrent = tierKey === currentTier || tier.name === currentTier;
-                
-                return (
-                  <Card 
-                    key={tier.id}
-                    className={`${isCurrent ? 'border-2 border-primary-500 opacity-60 p-6 rounded-lg' : 'border-2 border-neutral-200 hover:border-primary-300 transition-colors p-6 rounded-lg'}`}
-                  >
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between mb-2">
-                        <h3 className="text-lg">{tier.displayName}</h3>
-                        {isCurrent && (
-                          <Badge variant="default" className="bg-primary-500 text-white">Current</Badge>
-                        )}
-                      </div>
-                      <div className="text-2xl font-bold text-neutral-900">
-                        {tier.priceMonthly > 0 ? `$${tier.priceMonthly}/month` : 'Free / 14-day'}
-                      </div>
-                      <p className="text-sm text-neutral-600">{tier.description || info.description}</p>
-                      
-                      <div className="space-y-2">
-                        <div className="text-sm bg-amber-50 px-3 py-2 rounded-lg border border-amber-200">
-                          <span className="font-semibold text-amber-900">Locations:</span>{' '}
-                          <span className="text-amber-700 font-medium">
-                            {tier.maxLocations === null || tier.maxLocations === Infinity ? 'Unlimited' : tier.maxLocations}
-                          </span>
-                        </div>
-                        <div className="text-sm bg-orange-50 px-3 py-2 rounded-lg border border-orange-200">
-                          <span className="font-semibold text-orange-900">Total SKUs:</span>{' '}
-                          <span className="text-orange-700 font-medium">
-                            {tier.maxSkus === null || tier.maxSkus === Infinity ? 'Unlimited' : tier.maxSkus.toLocaleString()}
-                          </span>
-                        </div>
-                      </div>
-
-                      <ul className="space-y-1.5 text-xs">
-                        {(tier.features || info.features)?.slice(0, 4).map((feature: any, idx) => (
-                          <li key={idx} className="flex items-start gap-1.5">
-                            <span className="text-green-500 mt-0.5"></span>
-                            <span className="text-neutral-700">
-                              {typeof feature === 'object' ? feature.featureName || feature.featureKey : feature}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      {isCurrent && (
-                        <Button
-                          variant="secondary"
-                          className="w-full"
-                          disabled
-                        >
-                          Current Plan
-                        </Button>
-                      )}
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
-          </div>
 
           {/* View All Offerings */}
           <Card className="bg-gradient-to-r from-primary-50 to-primary-100 border-primary-200 p-6 rounded-lg">
@@ -1381,7 +1127,7 @@ export default function SubscriptionPage({ embedded = false, tenantId: propTenan
                   Explore All Platform Offerings
                 </h3>
                 <p className="text-neutral-700">
-                  View all subscription tiers, chain pricing, and managed services options
+                  View all packages, add-ons, and managed services options
                 </p>
               </div>
               <Button
