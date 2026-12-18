@@ -45,14 +45,15 @@ Scale            professional | organization | enterprise
 | 5 | `storefront` | Get Seen | $49 | Entry Presence | active |
 | 6 | `commitment` | Commitment | $79 | — | inactive legacy |
 | 7 | `ecommerce` | E-commerce | $99 | — | inactive legacy |
-| 8 | `omnichannel` | Get Sales | $149 | Commerce | active |
-| 9 | `professional` | Get Scale | $199 | Scale | active |
-| 10 | `organization` | Organization | $499 | Scale | active |
-| 11 | `enterprise` | Enterprise | $499 | Scale | active |
-| 12 | `chain_starter` | Chain Starter | — | — | inactive legacy |
-| 13 | `chain_professional` | Chain Professional | — | — | inactive legacy |
-| 14 | `chain_enterprise` | Chain Enterprise | — | — | inactive legacy |
-| 15 | `custom` | — | — | — | inactive legacy |
+| 8 | `deposits` | Get Deposits | $99 | Commerce | active |
+| 9 | `omnichannel` | Get Sales | $149 | Commerce | active |
+| 10 | `professional` | Get Scale | $199 | Scale | active |
+| 11 | `organization` | Organization | $499 | Scale | active |
+| 12 | `enterprise` | Enterprise | $499 | Scale | active |
+| 13 | `chain_starter` | Chain Starter | — | — | inactive legacy |
+| 14 | `chain_professional` | Chain Professional | — | — | inactive legacy |
+| 15 | `chain_enterprise` | Chain Enterprise | — | — | inactive legacy |
+| 16 | `custom` | — | — | — | inactive legacy |
 
 _Price `—` = unpinned (0.4 dormant-price decision pending) or never-priced. Display `—` = no catalog-facing name by rule._
 <!-- END tier-contract:tier-order-table -->
@@ -76,9 +77,9 @@ Prefer this ordering for `tierIndex()`-style compares:
 <!-- BEGIN tier-contract:tier-order-array -->
 ```
 ['directory_presence', 'google_only', 'presence', 'starter', 'discovery',
- 'storefront', 'commitment', 'ecommerce', 'omnichannel', 'professional',
- 'organization', 'enterprise', 'chain_starter', 'chain_professional', 'chain_enterprise',
- 'custom'
+ 'storefront', 'commitment', 'ecommerce', 'deposits', 'omnichannel',
+ 'professional', 'organization', 'enterprise', 'chain_starter', 'chain_professional',
+ 'chain_enterprise', 'custom'
 ]
 ```
 <!-- END tier-contract:tier-order-array -->

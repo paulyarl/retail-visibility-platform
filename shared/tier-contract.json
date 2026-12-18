@@ -11,6 +11,7 @@
     "storefront",
     "commitment",
     "ecommerce",
+    "deposits",
     "omnichannel",
     "professional",
     "organization",
@@ -27,6 +28,7 @@
       "directory_presence",
       "discovery",
       "storefront",
+      "deposits",
       "omnichannel",
       "professional",
       "organization",
@@ -54,6 +56,7 @@
       "trial_storefront",
       "trial_commitment",
       "trial_ecommerce",
+      "trial_deposits",
       "trial_omnichannel",
       "trial_professional",
       "trial_organization",
@@ -70,6 +73,7 @@
     "presence": 29,
     "discovery": 29,
     "storefront": 49,
+    "deposits": 99,
     "commitment": 79,
     "ecommerce": 99,
     "omnichannel": 149,
@@ -85,6 +89,7 @@
     "starter": "Starter",
     "discovery": "Get Nearby",
     "storefront": "Get Seen",
+    "deposits": "Get Deposits",
     "commitment": "Commitment",
     "ecommerce": "E-commerce",
     "omnichannel": "Get Sales",
@@ -112,6 +117,7 @@
       "storefront"
     ],
     "commerce": [
+      "deposits",
       "omnichannel"
     ],
     "scale": [
@@ -221,7 +227,14 @@
         "google_only",
         "directory_presence"
       ],
+      "deposits": [
+        "storefront",
+        "discovery",
+        "google_only",
+        "directory_presence"
+      ],
       "omnichannel": [
+        "deposits",
         "commitment",
         "ecommerce",
         "storefront",
@@ -231,6 +244,7 @@
       ],
       "professional": [
         "omnichannel",
+        "deposits",
         "commitment",
         "ecommerce",
         "storefront",
@@ -241,6 +255,7 @@
       "enterprise": [
         "professional",
         "omnichannel",
+        "deposits",
         "commitment",
         "ecommerce",
         "storefront",
@@ -251,6 +266,7 @@
       "organization": [
         "professional",
         "omnichannel",
+        "deposits",
         "commitment",
         "ecommerce",
         "storefront",
@@ -266,6 +282,7 @@
       "chain_professional": [
         "professional",
         "omnichannel",
+        "deposits",
         "commitment",
         "ecommerce",
         "storefront",
@@ -277,6 +294,7 @@
         "enterprise",
         "professional",
         "omnichannel",
+        "deposits",
         "commitment",
         "ecommerce",
         "storefront",
@@ -362,6 +380,7 @@
       "trial_commitment": "commitment",
       "trial_professional": "professional",
       "trial_ecommerce": "ecommerce",
+      "trial_deposits": "deposits",
       "trial_omnichannel": "omnichannel",
       "trial_enterprise": "enterprise",
       "trial_organization": "organization",
@@ -400,6 +419,7 @@
         "discovery",
         "storefront",
         "commitment",
+        "deposits",
         "professional",
         "chain_starter"
       ],
@@ -409,6 +429,7 @@
         "starter",
         "storefront",
         "commitment",
+        "deposits",
         "professional",
         "chain_starter"
       ],
@@ -418,6 +439,7 @@
         "starter",
         "storefront",
         "commitment",
+        "deposits",
         "professional",
         "chain_starter"
       ],

@@ -145,7 +145,7 @@ router.post('/:tenantId/upgrade', authenticateToken, checkTenantAccess, async (r
     // (chain_*/organization/enterprise) are exempt: those accounts are
     // operator-driven, not self-serve.
     if (!/^(chain_|organization$|enterprise$)/.test(currentTierKey ?? '')) {
-      if (!['discovery', 'storefront', 'omnichannel', 'professional'].includes(targetTier)) {
+      if (!['discovery', 'storefront', 'deposits', 'omnichannel', 'professional'].includes(targetTier)) {
         return res.status(400).json({
           error: isGatewayUpgrade ? 'invalid_gateway_upgrade_target' : 'invalid_upgrade_target',
         });

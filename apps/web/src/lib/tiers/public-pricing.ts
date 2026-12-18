@@ -11,6 +11,7 @@
  *   found     → directory_presence  ($0)
  *   nearby    → discovery           ($29)
  *   seen      → storefront          ($49, repriced from $59)
+ *   deposits  → deposits            ($99 — deposit-only commerce, D-new)
  *   sales     → omnichannel         ($149)
  *   scale     → professional        ($199)
  *   established → NOT a tier: directory_presence + BSaaS storefront-design
@@ -43,7 +44,7 @@ export const ADDON_PRICING = {
   design_layouts_pack: 10, // monthly (decision 2026-12-17 — Seen add-on; included on Sales/Scale via storefront_layouts_flexible)
 } as const;
 
-export type PublicPackageKey = 'found' | 'established' | 'nearby' | 'seen' | 'sales' | 'scale' | 'franchised' | 'partner_certified';
+export type PublicPackageKey = 'found' | 'established' | 'nearby' | 'seen' | 'deposits' | 'sales' | 'scale' | 'franchised' | 'partner_certified';
 
 export interface PublicPackage {
   key: PublicPackageKey;
@@ -102,6 +103,15 @@ export const PUBLIC_PACKAGES: PublicPackage[] = [
     priceLabel: `$${TIER_PRICING.storefront}/mo`,
     billing: 'monthly',
     cta: { label: 'Start free trial', href: '/auth/signup?package=seen' },
+  },
+  {
+    key: 'deposits',
+    tierKey: 'deposits',
+    displayName: 'Get Deposits',
+    promise: 'Take deposits online — shoppers reserve now, pay the rest at pickup.',
+    priceLabel: `$${TIER_PRICING.deposits}/mo`,
+    billing: 'monthly',
+    cta: { label: 'Start free trial', href: '/auth/signup?package=deposits' },
   },
   {
     key: 'sales',
@@ -216,8 +226,14 @@ export const PUBLIC_FEATURES: Record<PublicPackageKey, string[]> = {
     '200 products',
     'Checkout, domain & reviews as add-ons',
   ],
-  sales: [
+  deposits: [
     'Everything in Get Seen',
+    'Deposit checkout (Stripe)',
+    'Reserve now, pay the rest at pickup',
+    'Full payments & QR ordering on Get Sales',
+  ],
+  sales: [
+    'Everything in Get Deposits',
     'Deposits, full payments & QR ordering',
     'Works with your register (Clover, Square, NRS)',
     '2,000 products',
@@ -259,19 +275,19 @@ const A: MatrixCell = 'addon';
 const N: MatrixCell = 'no';
 
 export const CAPABILITY_MATRIX: MatrixRow[] = [
-  { label: 'Directory listing & claim',        cells: { found: Y, established: Y, nearby: Y, seen: Y, sales: Y, scale: Y, franchised: Y, partner_certified: N } },
-  { label: 'Product slots',                    cells: { found: Y, established: Y, nearby: Y, seen: Y, sales: Y, scale: Y, franchised: Y, partner_certified: N } }, // counts rendered per-tier by the modal
-  { label: 'Products synced to Google',        cells: { found: N, established: N, nearby: Y, seen: Y, sales: Y, scale: Y, franchised: A, partner_certified: N } },
-  { label: 'Designed storefront',              cells: { found: N, established: Y, nearby: N, seen: Y, sales: Y, scale: Y, franchised: A, partner_certified: N } },
-  { label: 'Editorial & immersive layouts',    cells: { found: N, established: Y, nearby: N, seen: A, sales: Y, scale: Y, franchised: A, partner_certified: N } },
-  { label: 'Checkout (deposits & payments)',   cells: { found: N, established: N, nearby: N, seen: A, sales: Y, scale: Y, franchised: A, partner_certified: N } },
-  { label: 'QR ordering',                      cells: { found: N, established: N, nearby: N, seen: A, sales: Y, scale: Y, franchised: A, partner_certified: N } },
-  { label: 'Your own domain',                  cells: { found: N, established: N, nearby: A, seen: A, sales: A, scale: Y, franchised: A, partner_certified: Y } }, // get_agency grants storefront_domains_flexible
-  { label: 'Google review management + AI',    cells: { found: N, established: N, nearby: A, seen: A, sales: A, scale: Y, franchised: A, partner_certified: N } },
-  { label: 'Social posting',                   cells: { found: N, established: N, nearby: N, seen: N, sales: Y, scale: Y, franchised: A, partner_certified: N } },
-  { label: 'Organization dashboard & locations', cells: { found: N, established: N, nearby: N, seen: N, sales: N, scale: N, franchised: Y, partner_certified: Y } },
-  { label: 'Chain branding & propagation',       cells: { found: N, established: N, nearby: N, seen: N, sales: N, scale: N, franchised: Y, partner_certified: Y } },
-  { label: 'Cross-location team & commerce',     cells: { found: N, established: N, nearby: N, seen: N, sales: N, scale: N, franchised: Y, partner_certified: Y } },
+  { label: 'Directory listing & claim',        cells: { found: Y, established: Y, nearby: Y, seen: Y, deposits: Y, sales: Y, scale: Y, franchised: Y, partner_certified: N } },
+  { label: 'Product slots',                    cells: { found: Y, established: Y, nearby: Y, seen: Y, deposits: Y, sales: Y, scale: Y, franchised: Y, partner_certified: N } }, // counts rendered per-tier by the modal
+  { label: 'Products synced to Google',        cells: { found: N, established: N, nearby: Y, seen: Y, deposits: Y, sales: Y, scale: Y, franchised: A, partner_certified: N } },
+  { label: 'Designed storefront',              cells: { found: N, established: Y, nearby: N, seen: Y, deposits: Y, sales: Y, scale: Y, franchised: A, partner_certified: N } },
+  { label: 'Editorial & immersive layouts',    cells: { found: N, established: Y, nearby: N, seen: A, deposits: A, sales: Y, scale: Y, franchised: A, partner_certified: N } },
+  { label: 'Checkout (deposits & payments)',   cells: { found: N, established: N, nearby: N, seen: A, deposits: Y, sales: Y, scale: Y, franchised: A, partner_certified: N } },
+  { label: 'QR ordering',                      cells: { found: N, established: N, nearby: N, seen: A, deposits: A, sales: Y, scale: Y, franchised: A, partner_certified: N } },
+  { label: 'Your own domain',                  cells: { found: N, established: N, nearby: A, seen: A, deposits: A, sales: A, scale: Y, franchised: A, partner_certified: Y } }, // get_agency grants storefront_domains_flexible
+  { label: 'Google review management + AI',    cells: { found: N, established: N, nearby: A, seen: A, deposits: A, sales: A, scale: Y, franchised: A, partner_certified: N } },
+  { label: 'Social posting',                   cells: { found: N, established: N, nearby: N, seen: N, deposits: N, sales: Y, scale: Y, franchised: A, partner_certified: N } },
+  { label: 'Organization dashboard & locations', cells: { found: N, established: N, nearby: N, seen: N, deposits: N, sales: N, scale: N, franchised: Y, partner_certified: Y } },
+  { label: 'Chain branding & propagation',       cells: { found: N, established: N, nearby: N, seen: N, deposits: N, sales: N, scale: N, franchised: Y, partner_certified: Y } },
+  { label: 'Cross-location team & commerce',     cells: { found: N, established: N, nearby: N, seen: N, deposits: N, sales: N, scale: N, franchised: Y, partner_certified: Y } },
 ];
 
 /** Slot counts per package — separate row render, not a bool cell. */
@@ -280,6 +296,7 @@ export const PACKAGE_SLOT_COUNTS: Record<PublicPackageKey, number> = {
   established: 5,
   nearby: 75,
   seen: 200,
+  deposits: 200, // storefront parity — deposit commerce rides the same catalog
   sales: 2000,
   scale: 2000,
   franchised: 2500, // org-wide budget (organizations_list.max_total_skus default) — per-location ceilings stay per-tier; S9 skips org-scope

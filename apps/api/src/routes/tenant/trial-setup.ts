@@ -21,7 +21,7 @@ import { checkTierFeatureAccess, isValidTier } from '../../services/TierService'
 // startable as new trials. trial_omnichannel was missing here entirely,
 // which made the D8 no-card trial of Get Sales unrequestable on this path.
 const trialSetupSchema = z.object({
-  trialTier: z.enum(['trial_discovery', 'trial_storefront', 'trial_omnichannel', 'trial_professional', 'trial_organization', 'trial_enterprise']),
+  trialTier: z.enum(['trial_discovery', 'trial_storefront', 'trial_deposits', 'trial_omnichannel', 'trial_professional', 'trial_organization', 'trial_enterprise']),
   paymentMethodId: z.string().optional(), // For future payment integration
 });
 

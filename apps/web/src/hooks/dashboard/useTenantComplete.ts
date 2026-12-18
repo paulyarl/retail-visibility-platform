@@ -524,6 +524,7 @@ function mapTierLevel(tierId: string): TierInfo['level'] {
     case 'storefront': return 'storefront';
     case 'commitment': return 'commitment';
     case 'ecommerce': return 'ecommerce';
+    case 'deposits': return 'deposits';
     case 'omnichannel': return 'omnichannel';
     case 'professional': return 'professional';
     case 'enterprise': return 'enterprise';

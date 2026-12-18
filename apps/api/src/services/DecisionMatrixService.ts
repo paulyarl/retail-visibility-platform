@@ -451,6 +451,7 @@ export function buildContractFallback(): MatrixSnapshot {
     { key: 'products', label: 'Make products visible', description: 'Google visibility, directory discovery, product surfaces — merchandise visibility.', journey_stage: 'consideration', sort_order: 20 },
     { key: 'website', label: 'Own a website', description: 'A designed website, set up once — merchant-controlled surface.', journey_stage: 'decision', sort_order: 25 },
     { key: 'storefront', label: 'Own a storefront', description: 'Platform storefront, subdomain, custom domain — merchant-controlled surface.', journey_stage: 'decision', sort_order: 30 },
+    { key: 'deposits', label: 'Take a deposit', description: 'Deposits and reservations — pay part now, the rest at pickup.', journey_stage: 'decision', sort_order: 35 },
     { key: 'commerce', label: 'Sell, reserve, pickup', description: 'Commerce and pickup capabilities — transactional surface.', journey_stage: 'decision', sort_order: 40 },
     { key: 'scale', label: 'Scale locations', description: 'Multi-location organization controls — scale layer.', journey_stage: 'retention', sort_order: 50 },
   ];
@@ -477,6 +478,9 @@ export function buildContractFallback(): MatrixSnapshot {
     { surface_key: 'website', mode_key: 'one_time', compatibility: 'compatible', tier_key: null, feature_key: 'established_storefront', cta_label: 'Get a website', cta_href: '/auth/signup?package=established', evidence: [], notes: null, sort_order: 15, offer: { kind: 'feature', ref: 'established_storefront', name: 'Get Established', price_cents: 24900, billing: 'one_time' } },
     { surface_key: 'products', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'discovery', feature_key: null, cta_label: 'Start free trial', cta_href: '/auth/signup?package=nearby', evidence: [], notes: null, sort_order: 20, offer: tierOffer('discovery') },
     { surface_key: 'storefront', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'storefront', feature_key: null, cta_label: 'Start free trial', cta_href: '/auth/signup?package=seen', evidence: [], notes: null, sort_order: 30, offer: tierOffer('storefront') },
+    // Get Deposits — the $99 deposit-only commerce rung (its own surface;
+    // commerce × subscription already belongs to Get Sales).
+    { surface_key: 'deposits', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'deposits', feature_key: null, cta_label: 'Start free trial', cta_href: '/auth/signup?package=deposits', evidence: [], notes: null, sort_order: 35, offer: tierOffer('deposits') },
     { surface_key: 'commerce', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'omnichannel', feature_key: null, cta_label: 'Start free trial', cta_href: '/auth/signup?package=sales', evidence: [], notes: null, sort_order: 40, offer: tierOffer('omnichannel') },
     { surface_key: 'scale', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'professional', feature_key: null, cta_label: 'Talk to us', cta_href: '/contact?topic=sales', evidence: [], notes: null, sort_order: 50, offer: tierOffer('professional') },
     // Get Franchised — org-scope package (spec §2.4), no tier_key/feature_key:

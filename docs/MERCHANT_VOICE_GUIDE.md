@@ -37,7 +37,7 @@ Before tone, understand the reader.
 | **Formality** | Professional, not stiff | "We'll help you claim your Google listing" — not "We facilitate the claiming process for your Google Business Profile" |
 | **Warmth** | Warm, not chummy | "Get Found puts your business on the map — free, no card required" — not "Hey there! Ready to get discovered? 🎉" |
 | **Directness** | High | "5 product slots on Get Found" — not "Unlock your product potential with our Found tier" |
-| **Authority** | Quiet confidence | The ladder speaks: Found → Nearby → Seen → Sales → Scale. No need to oversell. |
+| **Authority** | Quiet confidence | The ladder speaks: Found → Nearby → Seen → Deposits → Sales → Scale. No need to oversell. |
 | **Helpfulness** | Action-oriented | Every sentence answers "what do I do next?" or "what does this do for me?" |
 | **Humility** | We earn trust daily | "We monitor your Google reviews and draft responses" — not "Our AI-powered reputation engine dominates the competition" |
 
@@ -60,6 +60,7 @@ To the merchant, **the package is the tier.** There is no distinction to explain
 | Free | **Get Found** | Named package, not "free plan" |
 | $29/mo | **Get Nearby** | What it does: nearby shoppers find you |
 | $49/mo | **Get Seen** | What it adds: a designed storefront |
+| $99/mo | **Get Deposits** | What it enables: take deposits online — budget-aware commerce |
 | $149/mo | **Get Sales** | What it enables: take money online |
 | $199/mo | **Get Scale** | What you get: the full toolset |
 | One-time designed page | **Get Established** — "a designed website" | Merchants say website; "your storefront" stays for the hosted catalog surface (Get Seen+) |
@@ -174,8 +175,9 @@ Each rung has a **one-liner** (headline), **three bullets** (what you get), and 
 |---------|-----------|-----------|--------------|
 | **Get Found** | Free. Your business, listed. | • Claim & verify your listing<br>• 5 product slots<br>• Basic hours & contact info | "Need more products or a storefront? Get Nearby — $29/mo." |
 | **Get Nearby** | Get found by nearby shoppers on Google. | • Everything in Get Found<br>• 75 product slots<br>• Your products synced to Google | "Want a designed storefront? Get Seen — $49/mo." |
-| **Get Seen** | A designed storefront that shows your work. | • Everything in Get Nearby<br>• Designed layouts, gallery & hours<br>• Your Visible Shelf address (`you.visibleshelf.com`) | "Ready to take orders online? Get Sales — $149/mo." |
-| **Get Sales** | Take deposits & payments — online & in-store. | • Everything in Get Seen<br>• Deposits, full payments & QR ordering<br>• Works with your register (Clover, Square, NRS, more)<br>• Your own domain (+$10/mo) | "Multiple locations or the full toolset? Get Scale — $199/mo." |
+| **Get Seen** | A designed storefront that shows your work. | • Everything in Get Nearby<br>• Designed layouts, gallery & hours<br>• Your Visible Shelf address (`you.visibleshelf.com`) | "Ready to take deposits online? Get Deposits — $99/mo." |
+| **Get Deposits** | Take deposits online — reserve now, pay the rest at pickup. | • Everything in Get Seen<br>• Deposit checkout via Stripe<br>• Reserve-with-deposit orders | "Need full payments & QR ordering? Get Sales — $149/mo." |
+| **Get Sales** | Take deposits & payments — online & in-store. | • Everything in Get Deposits<br>• Full payments & QR ordering<br>• Works with your register (Clover, Square, NRS, more)<br>• Your own domain (+$10/mo) | "Multiple locations or the full toolset? Get Scale — $199/mo." |
 | **Get Scale** | Every tool, all included. | • Everything in Get Sales<br>• Your own domain included<br>• Google review management + AI-drafted responses<br>• Social posting & full design flexibility | "Multi-location or franchise? Talk to us — we'll build a custom package." |
 | **Get Established** | One-time payment. A designed website, done. | • Editorial & immersive layouts, gallery, hours<br>• Your Visible Shelf address (`you.visibleshelf.com`)<br>• No catalog, no checkout, no subscription<br>• $99/yr Site Care keeps it current | "Need catalog & checkout later? Upgrade to Get Seen — $49/mo." |
 | **Get Franchised** | Your whole chain under one roof. | • Every location, one dashboard, one setup<br>• Per-location pricing — sales-assisted<br>• Org-wide catalog & reporting | Sales-assisted — "Talk to us." |

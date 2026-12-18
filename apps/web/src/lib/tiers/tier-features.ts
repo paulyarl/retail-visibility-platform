@@ -41,6 +41,14 @@ export const TIER_FEATURES = {
     'storefront_enabled',
     'storefront_retail',
   ],
+  // Get Deposits ($99) — deposit-only commerce on the storefront surface.
+  // Full-payment commerce stays a Get Sales capability.
+  deposits: [
+    'commerce_enabled',
+    'commerce_deposit_only',
+    'payment_gateway_enabled',
+    'payment_gateway_stripe',
+  ],
   google_only: [
     'google_shopping',
     'google_merchant_center',
@@ -155,13 +163,14 @@ export const TIER_HIERARCHY: Record<string, string[]> = {
   storefront: ['discovery', 'google_only', 'directory_presence'],
   commitment: ['storefront', 'discovery', 'google_only', 'directory_presence'],
   ecommerce: ['storefront', 'discovery', 'google_only', 'directory_presence'],
-  omnichannel: ['commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
-  professional: ['omnichannel', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
-  enterprise: ['professional', 'omnichannel', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
-  organization: ['professional', 'omnichannel', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
+  deposits: ['storefront', 'discovery', 'google_only', 'directory_presence'],
+  omnichannel: ['deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
+  professional: ['omnichannel', 'deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
+  enterprise: ['professional', 'omnichannel', 'deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
+  organization: ['professional', 'omnichannel', 'deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
   chain_starter: ['starter', 'google_only', 'directory_presence'],
-  chain_professional: ['professional', 'omnichannel', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
-  chain_enterprise: ['enterprise', 'professional', 'omnichannel', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
+  chain_professional: ['professional', 'omnichannel', 'deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
+  chain_enterprise: ['enterprise', 'professional', 'omnichannel', 'deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
 };
 
 // Feature to minimum required tier mapping
@@ -240,6 +249,7 @@ export const TIER_DISPLAY_NAMES: Record<string, string> = {
   storefront: 'Get Seen',
   commitment: 'Commitment',
   ecommerce: 'E-commerce',
+  deposits: 'Get Deposits',
   omnichannel: 'Get Sales',
   professional: 'Get Scale',
   enterprise: 'Enterprise',
@@ -389,6 +399,7 @@ export const TIER_PRICING: Record<string, number> = {
   storefront: 49,
   commitment: 79,  // V2 pricing
   ecommerce: 99,   // V2 new tier
+  deposits: 99,    // Get Deposits — deposit-only commerce rung
   omnichannel: 149, // V2 new tier
   professional: 199,
   enterprise: 499,  // V2 pricing

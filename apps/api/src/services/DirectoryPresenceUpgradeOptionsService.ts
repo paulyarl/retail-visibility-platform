@@ -27,6 +27,7 @@ import { prisma } from '../prisma';
 const GATEWAY_PACKAGE_RUNGS: Record<string, { surfaceKey: string; surface: string; tagline: string; primary: boolean }> = {
   discovery:    { surfaceKey: 'google',   surface: 'Google Search, Shopping, and Maps',          tagline: 'Put your products on Google',                        primary: false },
   storefront:   { surfaceKey: 'platform', surface: 'Visible Shelf storefront',           tagline: 'A designed storefront that shows your work',         primary: true  },
+  deposits:     { surfaceKey: 'deposits', surface: 'Storefront + deposit checkout', tagline: 'Take deposits without the full register',            primary: false },
   omnichannel:  { surfaceKey: 'commerce', surface: 'Storefront + checkout',         tagline: 'Sell with deposit checkout and pickup',              primary: false },
   professional: { surfaceKey: 'scale',    surface: 'Everything included',           tagline: 'Every tool, all included',                           primary: false },
 };
@@ -38,7 +39,7 @@ const GATEWAY_PACKAGE_RUNGS: Record<string, { surfaceKey: string; surface: strin
  * Org/chain tiers and seed_preview are never upgrade *targets* and never
  * receive merchant-rung options.
  */
-const PUBLISHED_PACKAGE_TIERS = ['discovery', 'storefront', 'omnichannel', 'professional'] as const;
+const PUBLISHED_PACKAGE_TIERS = ['discovery', 'storefront', 'deposits', 'omnichannel', 'professional'] as const;
 const NON_LADDER_TIER = /^(chain_|seed_preview|organization$|enterprise$)/;
 
 /** trial_X → X (canonical `trial_<base>` → `<base>` convention). */

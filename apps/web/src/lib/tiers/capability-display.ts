@@ -11,7 +11,7 @@ const EXTRA_FEATURES_BY_CAPABILITY: Record<string, string[]> = {
 // Demoted legacy tiers (presence/commitment/ecommerce) and unpublished org
 // tiers (organization/enterprise) stay off the public matrix — tenant mode
 // appends the tenant's own tier so a legacy subscriber still sees a column.
-export const PUBLISHED_COMPARISON_TIERS = ['directory_presence', 'discovery', 'storefront', 'omnichannel', 'professional'];
+export const PUBLISHED_COMPARISON_TIERS = ['directory_presence', 'discovery', 'storefront', 'deposits', 'omnichannel', 'professional'];
 export const COMPARISON_TIERS = [...PUBLISHED_COMPARISON_TIERS, 'presence', 'commitment', 'ecommerce', 'organization', 'enterprise'];
 
 export const CAPABILITY_GROUPS = [

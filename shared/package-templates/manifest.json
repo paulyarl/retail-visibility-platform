@@ -8,6 +8,12 @@
         "1": "sha256:6573c517065e65a5e762eb6da7fa83baf3416463769eacddebe1dc667613779f"
       }
     },
+    "get_deposits": {
+      "current": 1,
+      "versions": {
+        "1": "PENDING"
+      }
+    },
     "get_found": {
       "current": 1,
       "versions": {

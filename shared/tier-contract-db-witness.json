@@ -313,6 +313,30 @@
       "max_skus": 20,
       "pos_ingress_max_skus": null,
       "gmc_egress_max_skus": null
+    },
+    {
+      "tier_key": "deposits",
+      "display_name": "Get Deposits",
+      "name": "Get Deposits",
+      "price_monthly": 99,
+      "is_active": true,
+      "sort_order": 35,
+      "tier_type": "individual",
+      "max_skus": 200,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": 100
+    },
+    {
+      "tier_key": "trial_deposits",
+      "display_name": "Trial: Get Deposits",
+      "name": "Trial: Get Deposits",
+      "price_monthly": 0,
+      "is_active": true,
+      "sort_order": 113,
+      "tier_type": "individual",
+      "max_skus": null,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": 100
     }
   ],
   "tier_features": {
@@ -19623,6 +19647,42 @@
         "feature_key": "wholesale_matching_enabled",
         "is_enabled": true
       }
+    ],
+    "deposits": [
+      {
+        "feature_key": "commerce_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "commerce_deposit_only",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "payment_gateway_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "payment_gateway_stripe",
+        "is_enabled": true
+      }
+    ],
+    "trial_deposits": [
+      {
+        "feature_key": "commerce_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "commerce_deposit_only",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "payment_gateway_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "payment_gateway_stripe",
+        "is_enabled": true
+      }
     ]
   },
   "capability_features": {
@@ -20416,6 +20476,46 @@
     {
       "child_tier_key": "storefront",
       "parent_tier_key": "google_only"
+    },
+    {
+      "child_tier_key": "deposits",
+      "parent_tier_key": "storefront"
+    },
+    {
+      "child_tier_key": "deposits",
+      "parent_tier_key": "discovery"
+    },
+    {
+      "child_tier_key": "deposits",
+      "parent_tier_key": "google_only"
+    },
+    {
+      "child_tier_key": "deposits",
+      "parent_tier_key": "directory_presence"
+    },
+    {
+      "child_tier_key": "omnichannel",
+      "parent_tier_key": "deposits"
+    },
+    {
+      "child_tier_key": "professional",
+      "parent_tier_key": "deposits"
+    },
+    {
+      "child_tier_key": "enterprise",
+      "parent_tier_key": "deposits"
+    },
+    {
+      "child_tier_key": "organization",
+      "parent_tier_key": "deposits"
+    },
+    {
+      "child_tier_key": "chain_professional",
+      "parent_tier_key": "deposits"
+    },
+    {
+      "child_tier_key": "chain_enterprise",
+      "parent_tier_key": "deposits"
     }
   ]
 }

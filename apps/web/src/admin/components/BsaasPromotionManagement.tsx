@@ -37,7 +37,7 @@ function formatDuration(coupon: BsaasCoupon): string {
   return coupon.duration;
 }
 
-const TIER_OPTIONS = ['discovery', 'storefront', 'commitment', 'ecommerce', 'omnichannel', 'professional', 'chain_starter', 'chain_professional', 'organization', 'enterprise'];
+const TIER_OPTIONS = ['discovery', 'storefront', 'commitment', 'ecommerce', 'deposits', 'omnichannel', 'professional', 'chain_starter', 'chain_professional', 'organization', 'enterprise'];
 const TIER_TYPE_OPTIONS = ['individual', 'organization'];
 const DEMO_STATUS_OPTIONS = ['demo', 'non_demo'];
 const SUBSCRIPTION_STATUS_OPTIONS = ['trial', 'active', 'past_due', 'canceled', 'incomplete'];

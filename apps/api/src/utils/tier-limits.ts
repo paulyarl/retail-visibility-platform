@@ -9,7 +9,7 @@
 
 import { DEFAULT_TIER } from './tier-defaults';
 
-export type SubscriptionTier = 'directory_presence'|'google_only'|'presence'| 'discovery'|'storefront'|'commitment' | 'ecommerce' | 'omnichannel' | 'starter' | 'professional' | 'enterprise' | 'organization' | 'seed_preview';
+export type SubscriptionTier = 'directory_presence'|'google_only'|'presence'| 'discovery'|'storefront'|'commitment' | 'ecommerce' | 'deposits' | 'omnichannel' | 'starter' | 'professional' | 'enterprise' | 'organization' | 'seed_preview';
 
 /**
  * Map trial tiers to their base tiers **for limit proxying**.
@@ -42,6 +42,7 @@ export const LIMIT_TRIAL_BASE_TIERS: Record<string, SubscriptionTier> = {
   'trial_storefront': 'storefront',
   'trial_commitment': 'commitment',
   'trial_ecommerce': 'ecommerce',
+  'trial_deposits': 'deposits',
   'trial_omnichannel': 'omnichannel',
   'trial_organization': 'organization',
   'trial_starter': 'starter',
@@ -96,6 +97,10 @@ export const TIER_LIMITS: Record<SubscriptionTier, TierLimits> = {
   ecommerce: {
     name: 'E-commerce',
     maxSkus: 1000, // V2: New tier
+  },
+  deposits: {
+    name: 'Get Deposits',
+    maxSkus: 200, // storefront parity — deposits is commerce on the Get Seen catalog surface
   },
   omnichannel: {
     name: 'Get Sales',

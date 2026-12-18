@@ -24,6 +24,7 @@ export const FEATURE_GATE_TIER_LEVELS = {
   storefront: 3,
   commitment: 4,
   ecommerce: 4,
+  deposits: 4,
   omnichannel: 5,
   professional: 5,
   organization: 7,

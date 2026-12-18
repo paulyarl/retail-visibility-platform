@@ -55,16 +55,16 @@ describe('buildContractFallback', () => {
     expect(m.source).toBe('contract_fallback');
     expect(m.version).toBe(0);
     expect(m.surfaces.map((s) => s.key)).toEqual([
-      'presence', 'products', 'website', 'storefront', 'commerce', 'scale',
+      'presence', 'products', 'website', 'storefront', 'deposits', 'commerce', 'scale',
     ]);
     expect(m.modes.map((x) => x.key)).toEqual(['free', 'one_time', 'subscription', 'assisted']);
     const offered = m.cells.filter((c) => c.compatibility === 'compatible');
-    expect(offered).toHaveLength(7);
+    expect(offered).toHaveLength(8);
     // Tier-backed packages — the pivot 'Get X' ladder, never the demoted
     // legacy tiers (presence/commitment/ecommerce).
     const tierCells = offered.filter((c) => c.tier_key);
     expect(tierCells.map((c) => c.tier_key)).toEqual([
-      'directory_presence', 'discovery', 'storefront', 'omnichannel', 'professional',
+      'directory_presence', 'discovery', 'storefront', 'deposits', 'omnichannel', 'professional',
     ]);
     // Get Established — one-time BSaaS design set on the website surface.
     const established = m.cells.find((c) => c.feature_key === 'established_storefront');

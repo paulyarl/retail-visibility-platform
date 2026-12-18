@@ -13,6 +13,7 @@ import { publicPackage } from '@/lib/tiers/public-pricing';
 
 export default function WebsiteSections() {
   const established = publicPackage('established');
+  const seen = publicPackage('seen');
   return (
     <>
       <section className="py-24 bg-white border-b border-neutral-200">
@@ -142,7 +143,7 @@ export default function WebsiteSections() {
             </li>
             <li className="border-l-4 border-neutral-900 pl-4">
               <strong className="text-neutral-900">Get Seen</strong>
-              <span className="text-neutral-700"> — a hosted storefront with your live catalog, from $49/mo.</span>
+              <span className="text-neutral-700"> — a hosted storefront with your live catalog, {seen.priceLabel}.</span>
             </li>
           </ol>
           <p className="text-sm text-neutral-600 border-t border-neutral-200 pt-4">Site Care ($99/yr) keeps your website current — seasonal hours, new photos, small changes handled for you.</p>

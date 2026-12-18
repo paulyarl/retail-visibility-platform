@@ -190,7 +190,7 @@ function needsFulfillmentMethodSelection(ctx: TaskContext): boolean {
 // docs/LocalBiz/TIER_CAPABILITY_CONTRACT_SPRINT_PLAN.md, D1: assert first).
 export const TIER_ORDER: string[] = [
   'directory_presence', 'google_only', 'presence', 'starter', 'discovery', 'storefront',
-  'commitment', 'ecommerce', 'omnichannel', 'professional', 'organization', 'enterprise',
+  'commitment', 'ecommerce', 'deposits', 'omnichannel', 'professional', 'organization', 'enterprise',
   'chain_starter', 'chain_professional', 'chain_enterprise', 'custom',
 ];
 

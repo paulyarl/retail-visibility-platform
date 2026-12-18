@@ -360,6 +360,7 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
     get_established: 'established',
     get_nearby: 'nearby',
     get_seen: 'seen',
+    get_deposits: 'deposits',
     get_sales: 'sales',
     get_scale: 'scale',
     get_franchised: 'franchised',
@@ -474,11 +475,12 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
     const PKG_DISPLAY: Record<string, string> = {
       get_nearby: 'Get Nearby',
       get_seen: 'Get Seen',
+      get_deposits: 'Get Deposits',
       get_sales: 'Get Sales',
       get_scale: 'Get Scale',
     };
     // Ladder rungs in order — for each rung, the next rung's package.
-    const LADDER = ['directory_presence', 'discovery', 'storefront', 'omnichannel', 'professional'];
+    const LADDER = ['directory_presence', 'discovery', 'storefront', 'deposits', 'omnichannel', 'professional'];
     const TIER_TO_PACKAGE = (() => {
       const src = fs.readFileSync(
         path.join(REPO_ROOT, 'apps', 'api', 'src', 'services', 'TenantPackageTemplateService.ts'),

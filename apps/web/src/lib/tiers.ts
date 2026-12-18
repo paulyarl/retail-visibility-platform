@@ -15,8 +15,8 @@
 import { DEFAULT_TIER } from './tiers/tier-defaults';
 
 export type SubscriptionTier =
-  | 'directory_presence' | 'google_only' | 'presence' | 'starter' | 'discovery' | 'storefront' | 'commitment' | 'ecommerce' | 'omnichannel' | 'professional' | 'enterprise' | 'organization' | 'seed_preview' | 'chain_starter'
-  | 'trial_google_only' | 'trial_directory_presence' | 'trial_presence' | 'trial_starter' | 'trial_discovery' | 'trial_storefront' | 'trial_commitment' | 'trial_ecommerce' | 'trial_omnichannel' | 'trial_professional' | 'trial_organization' | 'trial_enterprise' | 'trial_chain_starter'
+  | 'directory_presence' | 'google_only' | 'presence' | 'starter' | 'discovery' | 'storefront' | 'commitment' | 'ecommerce' | 'deposits' | 'omnichannel' | 'professional' | 'enterprise' | 'organization' | 'seed_preview' | 'chain_starter'
+  | 'trial_google_only' | 'trial_directory_presence' | 'trial_presence' | 'trial_starter' | 'trial_discovery' | 'trial_storefront' | 'trial_commitment' | 'trial_ecommerce' | 'trial_deposits' | 'trial_omnichannel' | 'trial_professional' | 'trial_organization' | 'trial_enterprise' | 'trial_chain_starter'
   | 'expired_trial';
 
 export interface TierLimits {
@@ -39,7 +39,7 @@ export const GRACE_DURATION_DAYS = 14;
 export const TOTAL_TRIAL_DAYS = TRIAL_DURATION_DAYS + GRACE_DURATION_DAYS; // 30 days
 
 // Trial-eligible tiers (can be wrapped in trial_*)
-export const TRIAL_ELIGIBLE_TIERS = ['google_only', 'starter', 'discovery', 'commitment', 'storefront', 'chain_starter'] as const;
+export const TRIAL_ELIGIBLE_TIERS = ['google_only', 'starter', 'discovery', 'commitment', 'storefront', 'deposits', 'chain_starter'] as const;
 export type TrialEligibleTier = typeof TRIAL_ELIGIBLE_TIERS[number];
 
 const BASE_TIERS: Record<Exclude<SubscriptionTier, `trial_${string}` | 'expired_trial'>, TierLimits> = {
@@ -147,6 +147,23 @@ const BASE_TIERS: Record<Exclude<SubscriptionTier, `trial_${string}` | 'expired_
       'Priority support',
     ],
     color: 'bg-green-100 text-green-900',
+  },
+  deposits: {
+    name: 'Get Deposits',
+    price: '$99/month',
+    pricePerMonth: 99,
+    maxSkus: 200,
+    maxLocations: 1,
+    description: 'Deposit checkout on your storefront — reserve now, pay the rest at pickup',
+    features: [
+      'Up to 200 SKUs',
+      'Deposit checkout via Stripe',
+      'Reserve-with-deposit orders',
+      'Browsable hosted storefront on your subdomain',
+      'Directory listing chrome',
+      'Upgrade to add full payments and QR ordering',
+    ],
+    color: 'bg-cyan-100 text-cyan-900',
   },
   ecommerce: {
     name: 'E-commerce',
@@ -296,6 +313,7 @@ const TRIAL_DEFS: Array<{ key: `trial_${string}`; target: Exclude<SubscriptionTi
   { key: 'trial_storefront', target: 'storefront', border: 'border-purple-500' },
   { key: 'trial_commitment', target: 'commitment', border: 'border-green-500' },
   { key: 'trial_ecommerce', target: 'ecommerce', border: 'border-cyan-500' },
+  { key: 'trial_deposits', target: 'deposits', border: 'border-cyan-500' },
   { key: 'trial_omnichannel', target: 'omnichannel', border: 'border-indigo-500' },
   { key: 'trial_professional', target: 'professional', border: 'border-orange-500' },
   { key: 'trial_organization', target: 'organization', border: 'border-emerald-500' },

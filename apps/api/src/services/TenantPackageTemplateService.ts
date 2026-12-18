@@ -161,6 +161,7 @@ const TIER_TO_PACKAGE: Record<string, string> = {
   directory_presence: 'get_found',
   discovery: 'get_nearby',
   storefront: 'get_seen',
+  deposits: 'get_deposits',
   omnichannel: 'get_sales',
   professional: 'get_scale',
 };
@@ -176,6 +177,7 @@ const PUBLIC_TO_TEMPLATE: Record<string, string> = {
   established: 'get_established',
   nearby: 'get_nearby',
   seen: 'get_seen',
+  deposits: 'get_deposits',
   sales: 'get_sales',
   scale: 'get_scale',
   franchised: 'get_franchised',
@@ -192,6 +194,7 @@ const PACKAGE_EXPECTED_TIER: Record<string, string | null> = {
   get_established: null,
   get_nearby: 'discovery',
   get_seen: 'storefront',
+  get_deposits: 'deposits',
   get_sales: 'omnichannel',
   get_scale: 'professional',
   get_franchised: null,

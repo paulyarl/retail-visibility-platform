@@ -8,7 +8,7 @@ import { TIER_PRICING } from '@/lib/tiers/tier-features';
 import { ADDON_PRICING } from '@/lib/tiers/public-pricing';
 import { PACKAGE_ADDONS } from '@/lib/package-ladder';
 import AddonsStrip from '@/components/AddonsStrip';
-import { MapPin, Search, Store, Globe, Building2, Play, Palette, Network } from 'lucide-react';
+import { MapPin, Search, Store, Globe, Building2, Play, Palette, Network, HandCoins } from 'lucide-react';
 
 // Prices are read off the tier ladder rather than hand-typed, so the
 // showcase can't drift from TIER_PRICING when a price changes.
@@ -70,6 +70,20 @@ const businessJourney = [
     isPrimary: true,
     price: tierPrice('storefront'),
     upgradeTrigger: 'Shoppers are browsing — now I want them to commit to buying.',
+  },
+  {
+    id: 'deposits',
+    icon: <HandCoins className="h-8 w-8" aria-hidden="true" />,
+    surfaceKey: 'commerce',
+    surface: 'Storefront + deposit checkout',
+    title: 'Take deposits without the full register',
+    description: 'Shoppers pay a deposit online to reserve an item, and settle the rest at your counter — real commitment without paying for the full checkout suite.',
+    subtext: 'Get Deposits — deposit checkout, no full payments.',
+    gradient: 'from-purple-500 to-pink-600',
+    badge: 'Get Deposits',
+    priority: 1,
+    price: tierPrice('deposits'),
+    upgradeTrigger: 'Deposits are working — now I want full payments, QR ordering, and delivery.',
   },
   {
     id: 'omnichannel',

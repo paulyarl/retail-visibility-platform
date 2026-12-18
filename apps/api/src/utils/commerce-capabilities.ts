@@ -65,6 +65,7 @@ export const COMMERCE_TRIAL_BASE_TIERS: Record<string, string> = {
   'trial_commitment': 'commitment',
   'trial_professional': 'professional',
   'trial_ecommerce': 'ecommerce',
+  'trial_deposits': 'deposits',
   'trial_omnichannel': 'omnichannel',
   'trial_enterprise': 'enterprise',
   'trial_organization': 'organization',

@@ -144,7 +144,7 @@ function hasIntegrations(ctx: TipContext): boolean {
 // docs/LocalBiz/TIER_CAPABILITY_CONTRACT_SPRINT_PLAN.md, D1: assert first).
 export const TIER_ORDER: string[] = [
   'directory_presence', 'google_only', 'presence', 'starter', 'discovery', 'storefront', 'commitment',
-  'ecommerce', 'omnichannel', 'professional', 'organization', 'enterprise',
+  'ecommerce', 'deposits', 'omnichannel', 'professional', 'organization', 'enterprise',
   'chain_starter', 'chain_professional', 'chain_enterprise', 'custom',
 ];
 
@@ -232,7 +232,8 @@ function nextTierName(key: string): string | null {
     presence: 'Get Seen',
     starter: 'Get Seen',
     discovery: 'Get Seen',
-    storefront: 'Get Sales',
+    storefront: 'Get Deposits',
+    deposits: 'Get Sales',
     commitment: 'Get Sales',
     ecommerce: 'Get Sales',
     omnichannel: 'Get Scale',

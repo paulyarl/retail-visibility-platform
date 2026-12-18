@@ -148,13 +148,14 @@ export const TIER_HIERARCHY: Record<string, string[]> = {
   storefront: ['discovery', 'google_only', 'directory_presence'],
   commitment: ['storefront', 'discovery', 'google_only', 'directory_presence'],
   ecommerce: ['storefront', 'discovery', 'google_only', 'directory_presence'],
-  omnichannel: ['commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
-  professional: ['omnichannel', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
-  enterprise: ['professional', 'omnichannel', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
-  organization: ['professional', 'omnichannel', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
+  deposits: ['storefront', 'discovery', 'google_only', 'directory_presence'],
+  omnichannel: ['deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
+  professional: ['omnichannel', 'deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
+  enterprise: ['professional', 'omnichannel', 'deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
+  organization: ['professional', 'omnichannel', 'deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
   chain_starter: ['starter', 'google_only', 'directory_presence'],
-  chain_professional: ['professional', 'omnichannel', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
-  chain_enterprise: ['enterprise', 'professional', 'omnichannel', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
+  chain_professional: ['professional', 'omnichannel', 'deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
+  chain_enterprise: ['enterprise', 'professional', 'omnichannel', 'deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
 };
 
 // Feature to minimum required tier mapping
@@ -208,7 +209,7 @@ const FEATURE_TIER_MAP: Record<string, string> = {
 // shared/tier-contract.json and exported for the contract test (D1).
 export const FALLBACK_TIER_ORDER: string[] = [
   'directory_presence', 'google_only', 'presence', 'starter', 'discovery', 'storefront',
-  'commitment', 'ecommerce', 'omnichannel', 'professional', 'organization', 'enterprise',
+  'commitment', 'ecommerce', 'deposits', 'omnichannel', 'professional', 'organization', 'enterprise',
   'chain_starter', 'chain_professional', 'chain_enterprise', 'custom',
 ];
 

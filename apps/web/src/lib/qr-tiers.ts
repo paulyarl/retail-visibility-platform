@@ -143,6 +143,7 @@ export const QR_TIER_FEATURES: Record<SubscriptionTier, QRCodeFeatures> = {
   storefront: QR_FEATURES_STOREFRONT,
   commitment: QR_FEATURES_COMMITMENT,
   ecommerce: QR_FEATURES_ECOMMERCE,
+  deposits: QR_FEATURES_COMMITMENT, // commerce begins — deposit checkout
   omnichannel: QR_FEATURES_OMNICHANNEL,
   professional: QR_FEATURES_PROFESSIONAL,
   starter: QR_FEATURES_STOREFRONT,
@@ -158,6 +159,7 @@ export const QR_TIER_FEATURES: Record<SubscriptionTier, QRCodeFeatures> = {
   trial_storefront: QR_FEATURES_STOREFRONT,
   trial_commitment: QR_FEATURES_COMMITMENT,
   trial_ecommerce: QR_FEATURES_ECOMMERCE,
+  trial_deposits: QR_FEATURES_COMMITMENT,
   trial_omnichannel: QR_FEATURES_OMNICHANNEL,
   trial_starter: QR_FEATURES_STOREFRONT,
   trial_professional: QR_FEATURES_PROFESSIONAL,

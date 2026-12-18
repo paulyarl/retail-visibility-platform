@@ -25,5 +25,5 @@
 ## Rules
 
 1. Numbers that aren't in the database don't get quoted — pipeline, ARPU, NRR figures come from the billing witness, not aspirations.
-2. Package names (Get Found/Nearby/Seen/Sales/Scale/Established/Franchised, plus Partner Certification for the program card) are binding even in sales copy; internal tier keys never appear. To the merchant — and to a partner describing their client — the package *is* the tier (MERCHANT_VOICE_GUIDE.md §4).
+2. Package names (Get Found/Nearby/Seen/Deposits/Sales/Scale/Established/Franchised, plus Partner Certification for the program card) are binding even in sales copy; internal tier keys never appear. To the merchant — and to a partner describing their client — the package *is* the tier (MERCHANT_VOICE_GUIDE.md §4).
 3. "Free. No cost, always." applies to Get Found; "14-day trial" applies to the mechanism — same vocabulary split as merchant surfaces.

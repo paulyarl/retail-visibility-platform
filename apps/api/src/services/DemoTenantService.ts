@@ -977,7 +977,7 @@ class DemoTenantService {
     newTier: string
   ): Promise<{ changed: boolean; tenantId: string; oldTier: string; newTier: string; reason: string }> {
     const VALID_TIERS = [
-      'discovery', 'storefront', 'commitment', 'ecommerce', 'omnichannel',
+      'discovery', 'storefront', 'commitment', 'ecommerce', 'deposits', 'omnichannel',
       'professional', 'chain_starter', 'chain_professional', 'enterprise', 'organization',
     ];
 

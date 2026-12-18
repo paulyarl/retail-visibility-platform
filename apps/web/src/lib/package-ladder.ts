@@ -44,6 +44,20 @@ export const FALLBACK_PACKAGE_RUNGS: UpgradeTierOption[] = [
     newFeatures: [],
   },
   {
+    tierKey: 'deposits',
+    name: 'Get Deposits',
+    displayName: 'Get Deposits',
+    description: null,
+    priceMonthly: 99,
+    priceAnnual: 1188,
+    sortOrder: 40,
+    billingType: 'subscription',
+    surfaceKey: 'deposits',
+    tagline: 'Take deposits without the full register',
+    isPrimary: false,
+    newFeatures: [],
+  },
+  {
     tierKey: 'omnichannel',
     name: 'Get Sales',
     displayName: 'Get Sales',
@@ -81,6 +95,8 @@ export const PACKAGE_UNLOCK_COPY: Record<string, string> = {
     'Your products on Google — Merchant Center feed, Shopping and local inventory visibility, hosted on your platform subdomain.',
   storefront:
     'A designed storefront on your Visible Shelf address — gallery, hours and your browsable catalog. Checkout, custom domain and review management are à-la-carte add-ons.',
+  deposits:
+    'Deposit checkout on your storefront — shoppers reserve with a deposit and settle the rest at pickup. Full payments, QR ordering and delivery stay on Get Sales.',
   omnichannel:
     'Deposit checkout, full online payment, QR ordering and pickup — works with your register (Clover, Square, NRS).',
   professional:

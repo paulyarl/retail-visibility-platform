@@ -90,6 +90,7 @@ export const TIER_BADGE_CLASSES: Record<string, string> = {
   commitment:
     'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300',
   ecommerce: 'bg-cyan-50 dark:bg-cyan-900/20 text-cyan-700 dark:text-cyan-300',
+  deposits: 'bg-cyan-50 dark:bg-cyan-900/20 text-cyan-700 dark:text-cyan-300',
   omnichannel:
     'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300',
   professional:
@@ -119,6 +120,7 @@ export const TENANT_TIER_DISPLAY_NAMES: Record<string, string> = {
   storefront: 'Get Seen',
   commitment: 'Commitment',
   ecommerce: 'E-commerce',
+  deposits: 'Get Deposits',
   omnichannel: 'Get Sales',
   professional: 'Get Scale',
   organization: 'Organization',

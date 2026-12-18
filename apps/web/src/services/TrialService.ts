@@ -18,7 +18,7 @@ export interface TrialStatus {
 }
 
 export interface TrialActivationRequest {
-  trialTier: 'trial_google_only' | 'trial_starter' | 'trial_professional' | 'trial_chain_starter'| 'trial_discovery'| 'trial_commitment'| 'trial_storefront';
+  trialTier: 'trial_google_only' | 'trial_starter' | 'trial_professional' | 'trial_chain_starter'| 'trial_discovery'| 'trial_commitment'| 'trial_storefront'| 'trial_deposits';
   paymentMethodId?: string;
 }
 

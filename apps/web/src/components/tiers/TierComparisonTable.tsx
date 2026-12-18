@@ -14,7 +14,7 @@ interface TierComparisonTableProps {
 export function TierComparisonTable({
   // Published package ladder (merchant-communication pivot D1) —
   // commitment is demoted; organization/enterprise are unpublished.
-  tiers = ['discovery', 'storefront', 'omnichannel', 'professional'],
+  tiers = ['discovery', 'storefront', 'deposits', 'omnichannel', 'professional'],
   compact = false
 }: TierComparisonTableProps) {
   const [expandedFeatures, setExpandedFeatures] = useState<Set<string>>(new Set());

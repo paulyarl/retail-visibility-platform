@@ -15,7 +15,7 @@ import CapabilityFeatureList from '@/components/subscription/CapabilityFeatureLi
 // the upgrade path deliberately excludes the gateway/entry tiers, organization,
 // chain_*, and custom. Relative order must match the fixture order.
 export const TIER_UPGRADE_PATHS: string[][] = [
-  ['google_only', 'starter', 'discovery', 'storefront', 'commitment', 'ecommerce', 'omnichannel', 'professional', 'enterprise'],
+  ['google_only', 'starter', 'discovery', 'storefront', 'commitment', 'ecommerce', 'deposits', 'omnichannel', 'professional', 'enterprise'],
   ['chain_starter', 'chain_professional', 'chain_enterprise'],
   ['organization'],
 ];

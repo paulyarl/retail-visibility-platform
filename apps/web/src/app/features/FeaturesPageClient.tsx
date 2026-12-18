@@ -391,8 +391,16 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
               </div>
               <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
-                <div className="w-16 h-16 bg-neutral-900 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
+                <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
                   5
+                </div>
+                <h4 className="font-semibold text-pink-600 mb-1">Get Deposits</h4>
+                <p className="text-sm text-neutral-600">Reserve with a deposit</p>
+              </div>
+              <div className="hidden lg:block text-2xl text-neutral-400"></div>
+              <div className="flex-1 text-center">
+                <div className="w-16 h-16 bg-neutral-900 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
+                  6
                 </div>
                 <h4 className="font-semibold text-purple-600 mb-1">Get Sales</h4>
                 <p className="text-sm text-neutral-600">Sell at your counter</p>
@@ -400,7 +408,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
               <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
                 <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
-                  6
+                  7
                 </div>
                 <h4 className="font-semibold text-amber-600 mb-1">Get Scale</h4>
                 <p className="text-sm text-neutral-600">Every tool, all included</p>

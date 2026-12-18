@@ -310,6 +310,8 @@ const updateTenantTierSchema = z.object({
     'trial_discovery',
     'trial_storefront',
     'trial_commitment',
+    'trial_deposits',
+    'trial_omnichannel',
     'trial_professional',
     'trial_chain_starter',
     'expired_trial', // deprecated — kept for backward compat, maps to presence
