@@ -18,7 +18,7 @@ import MerchantProofSection from '@/components/merchant/MerchantProofSection';
 import TrialTermsCard from '@/components/merchant/TrialTermsCard';
 import CapabilityMatrixModal from '@/components/merchant/CapabilityMatrixModal';
 import { trackPublicEvent } from '@/lib/analytics';
-import { Zap, Network } from 'lucide-react';
+import { Network } from 'lucide-react';
 import { useState } from 'react';
 
 function CheckMark({ className = '' }: { className?: string }) {
@@ -357,18 +357,26 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
           {/* Tier Progression Visual — the V3 layer journey */}
           <div className="mt-16 text-center">
             <h3 className="text-2xl font-bold text-neutral-900 mb-8">Your growth journey</h3>
-            <div className="flex flex-col lg:flex-row items-center justify-between gap-4 max-w-5xl mx-auto">
+            <div className="flex flex-col lg:flex-row items-center justify-between gap-4 max-w-6xl mx-auto">
               <div className="flex-1 text-center">
                 <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
                   1
                 </div>
-                <h4 className="font-semibold text-emerald-600 mb-1">Free</h4>
+                <h4 className="font-semibold text-emerald-600 mb-1">Get Found</h4>
                 <p className="text-sm text-neutral-600">You're on the map</p>
               </div>
               <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
-                <div className="w-16 h-16 bg-neutral-900 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
+                <div className="w-16 h-16 bg-gradient-to-br from-violet-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
                   2
+                </div>
+                <h4 className="font-semibold text-violet-600 mb-1">Get Established</h4>
+                <p className="text-sm text-neutral-600">A designed website — once, not monthly</p>
+              </div>
+              <div className="hidden lg:block text-2xl text-neutral-400"></div>
+              <div className="flex-1 text-center">
+                <div className="w-16 h-16 bg-neutral-900 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
+                  3
                 </div>
                 <h4 className="font-semibold text-blue-600 mb-1">Get Nearby</h4>
                 <p className="text-sm text-neutral-600">Products on Google</p>
@@ -376,7 +384,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
               <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
                 <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
-                  3
+                  4
                 </div>
                 <h4 className="font-semibold text-green-600 mb-1">Get Seen</h4>
                 <p className="text-sm text-neutral-600">Your storefront, designed</p>
@@ -384,7 +392,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
               <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
                 <div className="w-16 h-16 bg-neutral-900 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
-                  4
+                  5
                 </div>
                 <h4 className="font-semibold text-purple-600 mb-1">Get Sales</h4>
                 <p className="text-sm text-neutral-600">Sell at your counter</p>
@@ -392,21 +400,14 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
               <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
                 <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
-                  5
+                  6
                 </div>
                 <h4 className="font-semibold text-amber-600 mb-1">Get Scale</h4>
                 <p className="text-sm text-neutral-600">Every tool, all included</p>
               </div>
             </div>
             <p className="mt-10 text-xs font-semibold uppercase tracking-widest text-neutral-400">Beyond the ladder</p>
-            <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-10 max-w-3xl mx-auto">
-              <div className="text-center">
-                <div className="w-16 h-16 border-2 border-dashed border-violet-400 rounded-full flex items-center justify-center mx-auto mb-3 text-violet-600">
-                  <Zap className="h-6 w-6" aria-label="One-time purchase" />
-                </div>
-                <h4 className="font-semibold text-violet-700 mb-1">Get Established</h4>
-                <p className="text-sm text-neutral-600">A designed website — once, not monthly</p>
-              </div>
+            <div className="mt-4 flex items-center justify-center">
               <div className="text-center">
                 <div className="w-16 h-16 border-2 border-dashed border-slate-400 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-600">
                   <Network className="h-6 w-6" aria-label="Talk to us" />
