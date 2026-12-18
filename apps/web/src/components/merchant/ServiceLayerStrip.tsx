@@ -164,13 +164,13 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
 
   return (
     <section
-      className={className}
+      className={`flex flex-col ${className}`}
       aria-labelledby="capability-layers-title"
     >
       {/* Visible heading + context (guide §6: outcome first, what happens
           next). The hint matches the interaction: click/tap only — hover
           does nothing, on purpose (see file header). */}
-      <div className="mb-6">
+      <div className="mb-10">
         <h2
           id="capability-layers-title"
           className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 leading-tight mb-3"
@@ -190,7 +190,7 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
           </span>
         </p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 relative">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 relative">
         {LAYERS.map(({ icon: Icon, layer, does, at, pricing, detail, href, accent }) => {
           const isExpanded = expandedLayer === layer;
 

@@ -706,6 +706,9 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
 }
 .vs-features-page h1 { font-size: clamp(3rem, 5.5vw, 5rem) !important; }
 .vs-features-page h2 { font-size: clamp(2rem, 3.4vw, 3.35rem) !important; }
+/* The layer-strip heading is a subsection label inside the page — keep it
+   well under the section h2s the clamp above was written for. */
+.vs-features-page #capability-layers-title { font-size: clamp(1.5rem, 2.2vw, 2rem) !important; }
 .vs-features-page h3,
 .vs-features-page h4 {
   color: var(--vs-ink) !important;

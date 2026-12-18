@@ -102,9 +102,6 @@ export default function WhyVisibleShelfPage() {
         {/* What each capability layer does — and which package brings it */}
         <section className="border-t-2 border-neutral-900 bg-white py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-3xl font-bold text-neutral-900 mb-8 text-center">
-              What you get, layer by layer
-            </h2>
             <ServiceLayerStrip />
           </div>
         </section>

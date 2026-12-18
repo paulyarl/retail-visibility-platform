@@ -261,12 +261,10 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
       {/* Decision matrix — surface × buying-mode selector (Slice 6.6) */}
       <DecisionMatrixSection matrix={matrix} />
 
-      {/* Capability layers → where each becomes part of the deal */}
-      <section className="py-12 bg-white">
+      {/* Capability layers → where each becomes part of the deal.
+          The strip carries its own heading; no page-level h2 here. */}
+      <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
-            What each layer does for you
-          </h2>
           <ServiceLayerStrip />
         </div>
       </section>
