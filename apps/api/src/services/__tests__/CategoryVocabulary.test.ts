@@ -11,15 +11,17 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { mockFindMany, mockListCategories, mockQueryRaw } = vi.hoisted(() => ({
+const { mockFindMany, mockFindFirst, mockCreate, mockListCategories, mockQueryRaw } = vi.hoisted(() => ({
   mockFindMany: vi.fn(),
+  mockFindFirst: vi.fn(),
+  mockCreate: vi.fn(),
   mockListCategories: vi.fn(),
   mockQueryRaw: vi.fn(),
 }));
 
 vi.mock('../../prisma', () => ({
   prisma: {
-    platform_categories: { findMany: mockFindMany },
+    platform_categories: { findMany: mockFindMany, findFirst: mockFindFirst, create: mockCreate },
     $queryRaw: mockQueryRaw,
   },
 }));
@@ -40,6 +42,8 @@ const service = CategoryVocabularyService.getInstance();
 
 beforeEach(() => {
   mockFindMany.mockReset();
+  mockFindFirst.mockReset();
+  mockCreate.mockReset();
   mockListCategories.mockReset();
   mockQueryRaw.mockReset();
   mockQueryRaw.mockResolvedValue([]);
@@ -493,5 +497,88 @@ describe('CategoryVocabularyService.findRegisteredValue', () => {
 
     expect(await service.findRegisteredValue('missing')).toBeNull();
     expect(await service.findRegisteredValue('')).toBeNull();
+  });
+});
+
+// ─── ensurePlatformShelf ────────────────────────────────────────────────
+// Registered labels are assignable vocab, but public shelves resolve
+// platform_categories only — a newly registered label must mint its shelf
+// or the listing's category chips link to a 404.
+
+describe('CategoryVocabularyService.ensurePlatformShelf', () => {
+  it('mints a shelf with slug, gcid, and grocery-anchor conventions', async () => {
+    mockFindFirst
+      .mockResolvedValueOnce(null) // no existing row for the label
+      .mockResolvedValueOnce({ icon_emoji: '🛒', sort_order: 1670, level: 0 }); // grocery anchor
+
+    const result = await service.ensurePlatformShelf('Burmese Grocery Store');
+
+    expect(result).toEqual({ slug: 'burmese-grocery-store', minted: true });
+    expect(mockCreate).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        name: 'Burmese Grocery Store',
+        slug: 'burmese-grocery-store',
+        google_category_id: 'gcid:burmese-grocery-store',
+        icon_emoji: '🛒',
+        sort_order: 1670,
+        level: 0,
+        is_active: true,
+      }),
+    });
+  });
+
+  it('is a no-op when an active shelf already exists', async () => {
+    mockFindFirst.mockResolvedValue({ id: 'cat_1', slug: 'burmese-grocery-store', is_active: true });
+
+    const result = await service.ensurePlatformShelf('Burmese Grocery Store');
+
+    expect(result).toEqual({ slug: 'burmese-grocery-store', minted: false });
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it('does not reactivate a deliberately deactivated row', async () => {
+    mockFindFirst.mockResolvedValue({ id: 'cat_2', slug: 'wholesale-food-store', is_active: false });
+
+    const result = await service.ensurePlatformShelf('Wholesale Food Store');
+
+    expect(result).toEqual({ slug: 'wholesale-food-store', minted: false });
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it('matches an existing row by name even when slugs differ', async () => {
+    mockFindFirst.mockResolvedValue({ id: 'cat_3', slug: 'african-grocery-store', is_active: true });
+
+    const result = await service.ensurePlatformShelf('African Grocery');
+
+    expect(result).toEqual({ slug: 'african-grocery-store', minted: false });
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it('picks a restaurant icon for restaurant labels', async () => {
+    mockFindFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ icon_emoji: '🛒', sort_order: 1670, level: 0 });
+
+    await service.ensurePlatformShelf('Ethiopian Restaurant');
+
+    expect(mockCreate).toHaveBeenCalledWith({
+      data: expect.objectContaining({ icon_emoji: '🍽️' }),
+    });
+  });
+
+  it('returns minted:false for empty or unslugifiable labels', async () => {
+    expect(await service.ensurePlatformShelf('   ')).toEqual({ slug: '', minted: false });
+    expect(await service.ensurePlatformShelf('ဆိုင်')).toEqual({ slug: '', minted: false });
+    expect(mockFindFirst).not.toHaveBeenCalled();
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it('never throws — write failures degrade to minted:false', async () => {
+    mockFindFirst.mockRejectedValue(new Error('down'));
+
+    const result = await service.ensurePlatformShelf('Burmese Grocery Store');
+
+    expect(result).toEqual({ slug: 'burmese-grocery-store', minted: false });
+    expect(mockCreate).not.toHaveBeenCalled();
   });
 });

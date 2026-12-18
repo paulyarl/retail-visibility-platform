@@ -3153,6 +3153,9 @@ class DirectoryPresenceSeedService {
         ctx as any,
       );
 
+      const { default: categoryVocabularyService } = await import('./CategoryVocabularyService');
+      await categoryVocabularyService.ensurePlatformShelf(acceptedLabel, ctx as any);
+
       const listingRows = await prisma.$queryRaw<any[]>`
         SELECT primary_category, secondary_categories
         FROM directory_listings_list WHERE id = ${seed[0].listing_id} LIMIT 1

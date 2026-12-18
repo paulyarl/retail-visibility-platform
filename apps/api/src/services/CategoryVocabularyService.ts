@@ -58,6 +58,20 @@ interface VocabularyCache {
 // scopes — never a shelf label.
 const SENTINEL_CATEGORIES = new Set(['__location__', '__all__']);
 
+// Display hint for auto-minted shelves — the grocery anchor's icon is the
+// fallback; operators can curate icons in admin later.
+const SHELF_ICON_RULES: Array<[RegExp, string]> = [
+  [/restaurant|pizza|sushi|bbq|barbecue|diner|eatery/i, '🍽️'],
+  [/baker|bakery|donut|dessert|pastry|cake/i, '🥖'],
+  [/print/i, '🖨️'],
+  [/liquidat/i, '🏷️'],
+];
+
+function shelfIconFor(name: string): string | null {
+  const rule = SHELF_ICON_RULES.find(([re]) => re.test(name));
+  return rule ? rule[1] : null;
+}
+
 export class CategoryVocabularyService extends BaseService {
   private static instance: CategoryVocabularyService;
   private static readonly CACHE_TTL_MS = 5 * 60 * 1000;
@@ -126,6 +140,71 @@ export class CategoryVocabularyService extends BaseService {
       vocab.registeredLabels.some((l) => l.trim().toLowerCase() === needle) ||
       vocab.supplementLabels.some((l) => l.trim().toLowerCase() === needle)
     );
+  }
+
+  /**
+   * Mint a platform_categories shelf for a registered label so the public
+   * /directory/categories/<slug> page resolves. Registered vocab labels are
+   * assignable to listings, but the mv shelf endpoints resolve
+   * platform_categories only — a registered-only label produces category
+   * chips that link to a 404.
+   *
+   * Idempotent: an existing row (by slug, or name case-insensitive) is a
+   * no-op when active; an inactive row is left alone — deactivation is an
+   * operator decision (e.g. the B2B cleanup pass) and registration must not
+   * silently undo it. Never throws — shelf minting is a best-effort
+   * side-effect of registration, not a failure mode for it.
+   */
+  async ensurePlatformShelf(label: string, ctx?: RequestCtx): Promise<{ slug: string; minted: boolean }> {
+    const name = label.trim();
+    const slug = name.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
+    if (!name || !slug) return { slug, minted: false };
+
+    try {
+      const existing = await this.prisma.platform_categories.findFirst({
+        where: { OR: [{ slug }, { name: { equals: name, mode: 'insensitive' } }] },
+        select: { id: true, slug: true, is_active: true },
+      });
+      if (existing) {
+        if (!existing.is_active) {
+          logger.warn('Platform shelf exists but is inactive — leaving deactivated', ctx, {
+            label: name,
+            slug: existing.slug,
+          });
+        }
+        return { slug: existing.slug, minted: false };
+      }
+
+      const anchor = await this.prisma.platform_categories.findFirst({
+        where: { slug: 'grocery-store' },
+        select: { icon_emoji: true, sort_order: true, level: true },
+      });
+      await this.prisma.platform_categories.create({
+        data: {
+          name,
+          slug,
+          google_category_id: `gcid:${slug}`,
+          icon_emoji: shelfIconFor(name) ?? anchor?.icon_emoji ?? null,
+          sort_order: anchor?.sort_order ?? 0,
+          level: anchor?.level ?? 0,
+          is_active: true,
+        },
+      });
+      // Keep the cached vocabulary honest for the rest of the TTL.
+      if (this.cache && !this.cache.directory.some((d) => d.trim().toLowerCase() === name.toLowerCase())) {
+        this.cache.directory.push(name);
+        this.cache.directory.sort();
+      }
+      logger.info('Minted platform_categories shelf for registered label', ctx, { label: name, slug });
+      return { slug, minted: true };
+    } catch (err) {
+      logger.warn('Failed to mint platform_categories shelf', ctx, {
+        label: name,
+        slug,
+        error: (err as Error).message,
+      });
+      return { slug, minted: false };
+    }
   }
 
   /**

@@ -201,13 +201,14 @@ beforeEach(() => {
 // ─── Channel normalization (§4.4) ────────────────────────────────────────
 
 describe('channel normalization', () => {
-  it('maps canonical channels to the campaign ledger vocabulary', () => {
+  it('stores the canonical channel verbatim on the campaign ledger (VARCHAR(20), no CHECK)', () => {
     expect(canonicalToCampaignChannel('phone')).toBe('phone');
     expect(canonicalToCampaignChannel('social')).toBe('social');
     expect(canonicalToCampaignChannel('in_person')).toBe('in_person');
-    expect(canonicalToCampaignChannel('sms')).toBe('other');
-    expect(canonicalToCampaignChannel('mail')).toBe('other');
-    expect(canonicalToCampaignChannel('form')).toBe('website');
+    expect(canonicalToCampaignChannel('sms')).toBe('sms');
+    expect(canonicalToCampaignChannel('mail')).toBe('mail');
+    expect(canonicalToCampaignChannel('form')).toBe('form');
+    expect(canonicalToCampaignChannel('referral')).toBe('referral');
   });
 
   it('maps canonical channels to the seed ledger vocabulary (social collapses to social_dm)', () => {
@@ -259,7 +260,7 @@ describe('ProspectComposeService.compose', () => {
     expect(draft.composition_refs).toHaveLength(2);
   });
 
-  it('maps the canonical channel to the raw campaign channel', async () => {
+  it('writes the canonical channel verbatim so it round-trips on reopen', async () => {
     mockCampaigns.findUnique
       .mockResolvedValueOnce({ business_prospect_id: null })
       .mockResolvedValueOnce({ id: CAMPAIGN_ID, stage: 'preview_built' });
@@ -267,7 +268,7 @@ describe('ProspectComposeService.compose', () => {
     await ProspectComposeService.compose(PROSPECT_ID, composeInput({ channel: 'sms' }) as any);
 
     expect(mockLogContact).toHaveBeenCalledWith(
-      expect.objectContaining({ contactChannel: 'other', outcome: 'left_message' }),
+      expect.objectContaining({ contactChannel: 'sms', outcome: 'left_message' }),
       undefined,
     );
   });
@@ -358,12 +359,12 @@ describe('ProspectComposeService.sendDraft', () => {
     );
   });
 
-  it('keeps the recovery recipient chain for recovery-prefixed rows', async () => {
+  it('keeps the recovery recipient chain for intakeKind-stamped rows', async () => {
     mockOutreachLog.findUnique.mockResolvedValue(
       draftRow({
         contact_channel: 'email',
         notes: 'Recovery cascade Day 1: Primary email — pending operator send',
-        message_snapshot: '{"body":"Recovery body"}',
+        message_snapshot: '{"body":"Recovery body","intakeKind":"dispute"}',
         message_subject: 'Recovery',
       }),
     );

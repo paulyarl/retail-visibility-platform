@@ -2859,6 +2859,7 @@ router.post('/:id/category-identification/act', async (req: any, res: Response) 
           label: categoryLabel,
           isActive: true,
         }, ctx);
+        await CategoryVocabularyService.ensurePlatformShelf(categoryLabel, ctx);
         categoryAdded = true;
       }
     }

@@ -180,24 +180,12 @@ const ISSUE_SUMMARY_KIND_LABELS: Record<string, string> = {
   cascade_step: 'Cascade steps',
 };
 
-// Canonical → per-ledger raw vocabulary (§4.4). Social collapses to one
-// canonical value: campaign `social`, seed `social_dm`. `text` is not a
-// vocabulary value anywhere — use `sms`.
-const CAMPAIGN_CHANNEL_MAP: Record<CanonicalChannel, string> = {
-  phone: 'phone',
-  email: 'email',
-  sms: 'other',
-  whatsapp: 'whatsapp',
-  messenger: 'messenger',
-  social: 'social',
-  in_person: 'in_person',
-  mail: 'other',
-  form: 'website',
-  website: 'website',
-  referral: 'other',
-  other: 'other',
-};
-
+// Canonical → per-ledger raw vocabulary (§4.4). mkt_outreach_log.contact_channel
+// is VARCHAR(20) with no CHECK (migration 138) — the campaign ledger stores the
+// canonical channel verbatim so a composed draft's pick (sms, mail, referral…)
+// round-trips through normalizeChannel. The seed-touch CHECK is real
+// (migration 262), so the seed map stays — canonical `social` collapses to
+// `social_dm` there; `text` is not a vocabulary value anywhere, use `sms`.
 const SEED_CHANNEL_MAP: Record<CanonicalChannel, string> = {
   phone: 'call',
   email: 'email',
@@ -214,7 +202,7 @@ const SEED_CHANNEL_MAP: Record<CanonicalChannel, string> = {
 };
 
 export function canonicalToCampaignChannel(channel: CanonicalChannel): string {
-  return CAMPAIGN_CHANNEL_MAP[channel] ?? 'other';
+  return channel;
 }
 
 export function canonicalToSeedChannel(channel: CanonicalChannel): string {
@@ -259,6 +247,19 @@ function parseSnapshotBody(raw: string | null | undefined): string {
     // plaintext snapshot — treat as the body
   }
   return raw;
+}
+
+/** Recovery rows stamp `intakeKind` inside the message_snapshot JSON
+ *  (cascade: 'dispute' | 'profile_repair'; resolution delivery:
+ *  'resolution_delivery'). Composed drafts store plain text — never flagged. */
+function isRecoverySnapshot(raw: string | null | undefined): boolean {
+  if (!raw) return false;
+  try {
+    const parsed = JSON.parse(raw);
+    return typeof parsed?.intakeKind === 'string' && parsed.intakeKind.length > 0;
+  } catch {
+    return false;
+  }
 }
 
 function firstGalleryToken(blocks: ComposeBlock[]): string | null {
@@ -1109,9 +1110,9 @@ class ProspectComposeServiceClass extends BaseService {
 
       // Composed email recipient comes from the resolved prospect channels
       // (never the recovery dispute-intake owner — the shared dispatch
-      // keeps that fallback recovery-only). Recovery rows keep their own
-      // recipient chain.
-      const isRecovery = /Recovery cascade|Recovery resolution delivery/.test(log.notes ?? '');
+      // keeps that fallback recovery-only). Recovery rows are detected
+      // structurally (intakeKind in message_snapshot), not by notes text.
+      const isRecovery = isRecoverySnapshot(log.message_snapshot);
       let to = overrides.to;
       if (!isRecovery && log.contact_channel === 'email' && !to) {
         const channels = await this.resolveChannels(scope).catch(() => null);
