@@ -88,6 +88,13 @@ export const STOREFRONT_SECTION_META: Record<string, SectionMeta> = {
     pages: ['pickup-delivery', 'about', 'home', 'shop'],
     editableFields: [{ key: 'heading', label: 'Heading', type: 'text' }],
   },
+  attributes: {
+    key: 'attributes',
+    surface: 'storefront',
+    label: 'Key Facts',
+    description: 'Owner-confirmed and reported store attributes from the directory listing.',
+    pages: ['home', 'about', 'contact', 'shop'],
+  },
   'find-us': {
     key: 'find-us',
     surface: 'storefront',

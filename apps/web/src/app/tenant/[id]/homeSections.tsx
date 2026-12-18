@@ -2,6 +2,7 @@
 
 import React from 'react';
 import LastViewed from '@/components/directory/LastViewed';
+import ListingAttributeSections from '@/components/directory/ListingAttributeSections';
 import CollapsibleCatalogSidebar from '@/components/storefront/CollapsibleCatalogSidebar';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicReviewsSection';
@@ -251,6 +252,18 @@ export const HOME_SECTION_RENDERERS: Record<string, (c: HomeSectionCtx) => React
         showsInteractiveMaps={c.showsInteractiveMaps}
         showsReviews={c.showsReviews}
       />
+    ),
+
+  // Directory listing attribute chips (migration 267) — owner-confirmed +
+  // reported facts on the merchant's owned surface; rendered chips double as
+  // machine-readable signal for audit scans.
+  'attributes': (c) =>
+    !c.storefrontStatus.shouldShowPanel &&
+    Array.isArray(c.tenant?.listingAttributes) &&
+    c.tenant.listingAttributes.length > 0 && (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <ListingAttributeSections attributes={c.tenant.listingAttributes} tone="classic" />
+      </div>
     ),
 
   'catalog-sidebar': (c) =>

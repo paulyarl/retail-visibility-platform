@@ -37,6 +37,69 @@ export function slugifyAttributeKey(label: string): string {
 }
 
 /**
+ * Attribute keys that duplicate a first-class listing column. When the
+ * column already carries a determination, minting the chip is redundant —
+ * the card badge reads the column, so the attribute becomes a second,
+ * weaker-stamped representation of the same fact. Key sets cover the
+ * key spellings audits actually emit (slugified labels + platform-style
+ * keys); checked against the raw key, the slugified label, and any
+ * matched definition key.
+ */
+export const COLUMN_COVERED_ATTRIBUTE_KEYS = {
+  delivery: new Set([
+    'delivery', 'offers_delivery', 'delivery_available', 'local_delivery',
+    'has_delivery', 'has_delivery_option', 'delivery_service', 'delivery_offered',
+  ]),
+  pickup: new Set([
+    'pickup', 'curbside_pickup', 'in_store_pickup', 'offers_pickup',
+    'pickup_available', 'has_pickup_ordering', 'pickup_offered',
+    'buy_online_pickup_in_store', 'bopis', 'curbside',
+  ]),
+  snapEbt: new Set([
+    'snap_ebt', 'accepts_snap_ebt', 'accepts_ebt', 'ebt', 'snap',
+    'ebt_accepted', 'snap_accepted', 'snap_ebt_accepted', 'accepts_snap',
+    'takes_ebt',
+  ]),
+} as const;
+
+/** Keys covered by a determined column — delivery/pickup suppress when the
+ *  tri-state is non-NULL (a `false` explicit negative makes the rec wrong,
+ *  not just redundant); SNAP suppresses only when reported (no negative
+ *  state — an unreported flag keeps "verify with owner" useful). */
+export function columnCoveredAttributeKeys(listing: {
+  delivery_offered?: boolean | null;
+  pickup_offered?: boolean | null;
+  snap_ebt_reported?: boolean | null;
+}): Set<string> {
+  const covered = new Set<string>();
+  if (listing.delivery_offered !== null && listing.delivery_offered !== undefined) {
+    for (const k of COLUMN_COVERED_ATTRIBUTE_KEYS.delivery) covered.add(k);
+  }
+  if (listing.pickup_offered !== null && listing.pickup_offered !== undefined) {
+    for (const k of COLUMN_COVERED_ATTRIBUTE_KEYS.pickup) covered.add(k);
+  }
+  if (listing.snap_ebt_reported === true) {
+    for (const k of COLUMN_COVERED_ATTRIBUTE_KEYS.snapEbt) covered.add(k);
+  }
+  return covered;
+}
+
+/** True when an attribute (key, label, or matched definition key) collides
+ *  with a fact a determined first-class column already carries. */
+export function isColumnCoveredAttribute(
+  covered: Set<string>,
+  attr: { key?: string | null; label?: string | null; matchedDefinitionKey?: string | null },
+): boolean {
+  if (covered.size === 0) return false;
+  const candidates = [
+    attr.key,
+    attr.label ? slugifyAttributeKey(attr.label) : null,
+    attr.matchedDefinitionKey,
+  ];
+  return candidates.some((c) => !!c && covered.has(String(c).trim().toLowerCase()));
+}
+
+/**
  * Normalize one attribute entry — analysts may emit a bare string (label
  * only) or a structured object ({ key, label, source_url, as_of }).
  */

@@ -39,6 +39,10 @@ export interface SectionDataBag {
     website: string | null;
   };
   socialLinks: { platform: string; url: string }[];
+  /** Directory listing attribute chips (migration 267) — owner-confirmed +
+   *  reported; the `attributes` section renders them as audit-visible
+   *  signal. */
+  attributes?: any[];
   categories?: { id: string; name: string; slug: string; productCount: number }[];
   photos: any[];
   galleryState?: {

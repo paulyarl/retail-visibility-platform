@@ -69,6 +69,11 @@ export async function getStorefrontPageData(idOrSlug: string) {
       faqState,
       crmState,
       products: (productsData as any)?.items || [],
+      // Directory listing attribute chips — rides the tenant-info response;
+      // the `attributes` section renders them as audit-visible signal.
+      listingAttributes: Array.isArray((tenantData as any)?.listingAttributes)
+        ? (tenantData as any).listingAttributes
+        : [],
     };
   } catch (error) {
     clientLogger.error('Error fetching storefront page data:', { detail: error });
@@ -121,6 +126,7 @@ export async function buildStorefrontBag(params: { id: string; data: NonNullable
       website: profile.website || meta.website || null,
     },
     socialLinks,
+    attributes: data.listingAttributes,
     categories: data.categories,
     photos: data.photos,
     galleryState: data.galleryState,

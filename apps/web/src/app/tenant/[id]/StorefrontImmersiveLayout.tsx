@@ -23,6 +23,7 @@ import { ServiceSection } from '@/components/storefront/sections/ServiceSection'
 import { DigitalSection } from '@/components/storefront/sections/DigitalSection';
 import { HybridSection } from '@/components/storefront/sections/HybridSection';
 import { SocialProofSection } from '@/components/storefront/sections/SocialProofSection';
+import ListingAttributeSections from '@/components/directory/ListingAttributeSections';
 import FaqStorefrontDisplay from '@/components/faq/FaqStorefrontDisplay';
 import PublicInquiryForm from '@/components/crm/PublicInquiryForm';
 import { useStorefrontState } from './layouts/hooks/useStorefrontState';
@@ -313,7 +314,7 @@ export default function StorefrontImmersiveLayout({
   const storedHome = (tenant as any)?.storefront_pages?.home;
   const mergedHome = mergeWithDefaults('storefront', 'home', storedHome);
   const mergedEnabled = new Map((mergedHome.sections || []).map((s) => [s.key, s.enabled !== false]));
-  const IMMERSIVE_ORDER = ['products', 'services', 'digital', 'hybrid', 'social-proof', 'flyer', 'featured-buckets', 'store-info', 'faq', 'curated-reviews', 'recommendations', 'last-viewed'];
+  const IMMERSIVE_ORDER = ['products', 'services', 'digital', 'hybrid', 'social-proof', 'flyer', 'featured-buckets', 'store-info', 'attributes', 'faq', 'curated-reviews', 'recommendations', 'last-viewed'];
   const orderKeys = (() => {
     if (!storedHome?.sections) return IMMERSIVE_ORDER;
     const out = (mergedHome.sections || []).map((s) => s.key);
@@ -550,6 +551,20 @@ export default function StorefrontImmersiveLayout({
           isSocialStore={isSocialStore}
           socialCommerceFlags={socialCommerceFlags}
         />
+      )}
+    </>
+  ),
+  'attributes': (
+    <>
+      {/* KEY FACTS — directory listing attributes (audit-visible signal) */}
+      {!isProductsOnly && !storefrontStatus.shouldShowPanel &&
+        Array.isArray((tenant as any)?.listingAttributes) &&
+        (tenant as any).listingAttributes.length > 0 && (
+        <section className="bg-white dark:bg-neutral-950 py-8" aria-label="Key facts">
+          <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 space-y-6">
+            <ListingAttributeSections attributes={(tenant as any).listingAttributes} tone="immersive" />
+          </div>
+        </section>
       )}
     </>
   ),

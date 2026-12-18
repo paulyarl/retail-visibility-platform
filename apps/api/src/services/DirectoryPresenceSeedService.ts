@@ -62,8 +62,10 @@ import {
 import { resolveCatIdPublicNarrative } from './intelligence/auditPublicNarrative';
 import {
   ATTRIBUTE_AUDIT_PLATFORMS,
+  columnCoveredAttributeKeys,
   extractAttributesFromAuditData,
   extractAttributesFromAudits,
+  isColumnCoveredAttribute,
   normalizeAttributeEntry,
   type DirectoryListingAttribute,
 } from './directory/listingAttributes';
@@ -6577,7 +6579,7 @@ class DirectoryPresenceSeedService {
     }>;
   }> {
     const seedRows = await prisma.$queryRaw<any[]>`
-      SELECT dps.category, dl.attributes
+      SELECT dps.category, dl.attributes, dl.delivery_offered, dl.pickup_offered, dl.snap_ebt_reported
       FROM directory_presence_seeds dps
       JOIN directory_listings_list dl ON dl.id = dps.listing_id
       WHERE dps.id = ${seedId} LIMIT 1
@@ -6590,6 +6592,12 @@ class DirectoryPresenceSeedService {
         .map((a: any) => String(a?.key ?? '').trim().toLowerCase())
         .filter(Boolean),
     );
+
+    // Facts a first-class column already carries (fulfillment tri-state,
+    // SNAP flag) — suggesting or recommending the chip form is redundant:
+    // the card badge reads the column, and accepting would mint a second,
+    // weaker-stamped representation of the same fact.
+    const columnCovered = columnCoveredAttributeKeys(seedRow);
 
     const auditRows = await prisma.$queryRaw<any[]>`
       SELECT a.id, a.campaign_id, a.platform, a.audit_data, a.created_at
@@ -6644,6 +6652,7 @@ class DirectoryPresenceSeedService {
     for (const [key, a] of attrByKey) {
       if (existingKeys.has(key)) continue;
       const def = defByKey.get(key);
+      if (isColumnCoveredAttribute(columnCovered, { key, label: a.label, matchedDefinitionKey: def?.attributeKey })) continue;
       out.push({
         key: def?.attributeKey ?? a.key,
         label: a.label,
@@ -6671,6 +6680,7 @@ class DirectoryPresenceSeedService {
         const key = String(r?.key ?? '').trim().toLowerCase();
         const label = String(r?.label ?? '').trim();
         if (!key || !label || existingKeys.has(key) || originByKey.has(key) || recByKey.has(key)) continue;
+        if (isColumnCoveredAttribute(columnCovered, { key, label, matchedDefinitionKey: defByKey.get(key)?.attributeKey })) continue;
         recByKey.set(key, r);
         if (recByKey.size >= 40) break;
       }

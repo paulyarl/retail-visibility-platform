@@ -13,6 +13,11 @@ import { CategoryCardsSection } from '@/components/storefront/sections/about/Cat
 import { GallerySection } from '@/components/storefront/sections/about/GallerySection';
 import { PillarsSection } from '@/components/storefront/sections/about/PillarsSection';
 import { FulfillmentSection } from '@/components/storefront/sections/about/FulfillmentSection';
+import {
+  AttributesSection,
+  AttributesEditorialSection,
+  AttributesImmersiveSection,
+} from '@/components/storefront/sections/about/AttributesSection';
 import { FindUsSection } from '@/components/storefront/sections/about/FindUsSection';
 import { SocialSection } from '@/components/storefront/sections/about/SocialSection';
 import { HoursSection } from '@/components/storefront/sections/contact/HoursSection';
@@ -44,6 +49,7 @@ const STOREFRONT_SECTIONS: Record<string, SectionEntry> = {
   gallery: { meta: sf('gallery'), renderers: { classic: GallerySection } },
   pillars: { meta: sf('pillars'), renderers: { classic: PillarsSection } },
   fulfillment: { meta: sf('fulfillment'), renderers: { classic: FulfillmentSection } },
+  attributes: { meta: sf('attributes'), renderers: { classic: AttributesSection, editorial: AttributesEditorialSection, immersive: AttributesImmersiveSection } },
   'find-us': { meta: sf('find-us'), renderers: { classic: FindUsSection } },
   social: { meta: sf('social'), renderers: { classic: SocialSection } },
   hours: { meta: sf('hours'), renderers: { classic: HoursSection } },

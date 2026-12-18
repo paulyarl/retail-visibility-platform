@@ -8,8 +8,10 @@
 
 import { describe, it, expect } from 'vitest';
 import {
+  columnCoveredAttributeKeys,
   extractAttributesFromAuditData,
   extractAttributesFromAudits,
+  isColumnCoveredAttribute,
   normalizeAttributeEntry,
 } from '../listingAttributes';
 
@@ -119,5 +121,39 @@ describe('normalizeAttributeEntry', () => {
     ).toMatchObject({ key: 'delivery', sourceUrl: 'https://x', asOf: '2026-01-01' });
     expect(normalizeAttributeEntry('   ', 'prospect_queue')).toBeNull();
     expect(normalizeAttributeEntry({ nope: true }, 'prospect_queue')).toBeNull();
+  });
+});
+
+describe('columnCoveredAttributeKeys / isColumnCoveredAttribute', () => {
+  it('covers delivery + pickup keys when the tri-state is determined', () => {
+    const covered = columnCoveredAttributeKeys({
+      delivery_offered: true,
+      pickup_offered: false,
+      snap_ebt_reported: false,
+    });
+    expect(isColumnCoveredAttribute(covered, { key: 'delivery' })).toBe(true);
+    expect(isColumnCoveredAttribute(covered, { key: 'offers_delivery' })).toBe(true);
+    expect(isColumnCoveredAttribute(covered, { key: 'curbside_pickup' })).toBe(true);
+    // SNAP unreported → 'verify with owner' recs stay visible.
+    expect(isColumnCoveredAttribute(covered, { key: 'accepts_snap_ebt' })).toBe(false);
+    expect(isColumnCoveredAttribute(covered, { key: 'accepts_credit_cards' })).toBe(false);
+  });
+
+  it('keeps unobserved (NULL) fulfillment recommendations visible', () => {
+    const covered = columnCoveredAttributeKeys({
+      delivery_offered: null,
+      pickup_offered: null,
+      snap_ebt_reported: true,
+    });
+    expect(covered.size).toBeGreaterThan(0);
+    expect(isColumnCoveredAttribute(covered, { key: 'delivery' })).toBe(false);
+    expect(isColumnCoveredAttribute(covered, { key: 'accepts_snap_ebt' })).toBe(true);
+  });
+
+  it('matches on slugified label and matched definition key, not just key', () => {
+    const covered = columnCoveredAttributeKeys({ delivery_offered: true });
+    expect(isColumnCoveredAttribute(covered, { key: 'svc_1', label: 'Offers delivery' })).toBe(true);
+    expect(isColumnCoveredAttribute(covered, { key: 'svc_2', matchedDefinitionKey: 'delivery' })).toBe(true);
+    expect(isColumnCoveredAttribute(covered, { key: 'great_produce', label: 'Great produce' })).toBe(false);
   });
 });

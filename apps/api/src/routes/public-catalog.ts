@@ -739,6 +739,7 @@ router.get('/tenant/:identifier', async (req, res) => {
         }
       });
 
+      let listingAttributes: any[] = [];
       if (!tenant) {
         console.log(`[TenantService] Tenant not found: ${resolvedTenant.id}`);
         return null;
@@ -755,6 +756,14 @@ router.get('/tenant/:identifier', async (req, res) => {
           featured_until: true,
           slug: true,
         }});
+        // Listing attribute chips (migration 267) — the storefront emits them
+        // as signals for audit scans; the same array the /place and
+        // /directory surfaces render.
+        const attrRow = await prisma.directory_listings_list.findFirst({
+          where: { tenant_id: resolvedTenant.id, is_published: true },
+          select: { attributes: true },
+        });
+        listingAttributes = Array.isArray(attrRow?.attributes) ? attrRow.attributes : [];
         profileResult = await prisma.tenant_business_profiles_list.findUnique({
           where: { tenant_id: resolvedTenant.id },
           select: {
@@ -871,6 +880,7 @@ router.get('/tenant/:identifier', async (req, res) => {
         showSubscriptionPanel: showSubscriptionPanel,
         hasDirectory: hasDirectory,
         directoryData: tenantResult,
+        listingAttributes: listingAttributes,
         profileData: profileResult,
         metadata: resolvedTenant.metadata,
         createdAt: new Date().toISOString(), // We don't have created_at in cache

@@ -34,6 +34,7 @@ export const SECTION_PAGES: Record<SurfaceKey, Record<string, readonly string[]>
     social: ['about', 'contact', 'shop'],
     hours: ['contact', 'about', 'shop'],
     map: ['contact', 'shop'],
+    attributes: ['home', 'about', 'contact', 'shop'],
     // home-surface keys (P3) — order/enabled editable; no props
     'about-strip': ['home'],
     coupons: ['home', 'shop', 'about', 'contact', 'pickup-delivery'],

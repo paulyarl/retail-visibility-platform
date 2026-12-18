@@ -51,6 +51,7 @@ export interface PublicTenantInfo {
   showSubscriptionPanel?: boolean;
   hasDirectory: boolean;
   directoryData?: any;
+  listingAttributes?: any[];
   profileData?: any;
   metadata?: any;
   logoUrl?: string;
