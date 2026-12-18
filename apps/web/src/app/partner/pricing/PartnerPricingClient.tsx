@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import PartnerChrome from '@/components/partner-marketing/PartnerChrome';
 import { PARTNER_PACKAGES, PARTNER_REVSHARE, PARTNER_WHOLESALE_RATE } from '@/lib/tiers/partner-pricing';
+import { publicPackage } from '@/lib/tiers/public-pricing';
 import { useUTM } from '@/hooks/useUTM';
 
 const fmt = (n: number, unit: string) => {
@@ -13,8 +14,6 @@ const fmt = (n: number, unit: string) => {
 
 export default function PartnerPricingClient() {
   const { withUTM } = useUTM();
-  const monthly = PARTNER_PACKAGES.filter((p) => p.unit === 'mo' && p.list > 0);
-  const extras = PARTNER_PACKAGES.filter((p) => p.unit !== 'mo');
   return (
     <PartnerChrome>
       <section className="vs-partner-hero">
@@ -43,18 +42,27 @@ export default function PartnerPricingClient() {
                 </tr>
               </thead>
               <tbody>
-                {monthly.map((p) => (
+                {PARTNER_PACKAGES.map((p) => (
                   <tr key={p.key}>
                     <td>{p.label}</td>
                     <td align="right" className="mono">{fmt(p.list, p.unit)}</td>
                     <td align="right" className="mono">{fmt(p.wholesale, p.unit)}</td>
                   </tr>
                 ))}
+                {/* Get Franchised is org-scope and sales-assisted — no
+                    self-serve wholesale rate; every deal is quoted. */}
+                <tr>
+                  <td>{publicPackage('franchised').displayName}</td>
+                  <td align="right" className="mono">Custom</td>
+                  <td align="right" className="mono">
+                    <Link href={publicPackage('franchised').cta.href}>{publicPackage('franchised').cta.label}</Link>
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
           <p className="vs-partner-note">
-            Suggested retail starts at list. Also wholesale: {extras.map((p) => `${p.label} ${fmt(p.wholesale, p.unit)}`).join(', ')}. Rates are provisional pending the launch pricing pass.
+            Suggested retail starts at list. Rates are provisional pending the launch pricing pass.
           </p>
         </div>
       </section>

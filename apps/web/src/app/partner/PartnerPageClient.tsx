@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import PartnerChrome from '@/components/partner-marketing/PartnerChrome';
 import { PARTNER_PACKAGES, PARTNER_TIERS } from '@/lib/tiers/partner-pricing';
+import { publicPackage } from '@/lib/tiers/public-pricing';
 import { useUTM } from '@/hooks/useUTM';
 
 const fmt = (n: number, unit: string) => {
@@ -13,7 +14,6 @@ const fmt = (n: number, unit: string) => {
 
 export default function PartnerPageClient() {
   const { withUTM } = useUTM();
-  const monthly = PARTNER_PACKAGES.filter((p) => p.unit === 'mo' && p.list > 0);
 
   return (
     <PartnerChrome>
@@ -65,13 +65,22 @@ export default function PartnerPageClient() {
                 </tr>
               </thead>
               <tbody>
-                {monthly.map((p) => (
+                {PARTNER_PACKAGES.map((p) => (
                   <tr key={p.key}>
                     <td>{p.label}</td>
                     <td align="right" className="mono">{fmt(p.list, p.unit)}</td>
                     <td align="right" className="mono">{fmt(p.wholesale, p.unit)}</td>
                   </tr>
                 ))}
+                {/* Get Franchised is org-scope and sales-assisted — no
+                    self-serve wholesale rate; every deal is quoted. */}
+                <tr>
+                  <td>{publicPackage('franchised').displayName}</td>
+                  <td align="right" className="mono">Custom</td>
+                  <td align="right" className="mono">
+                    <Link href={publicPackage('franchised').cta.href}>{publicPackage('franchised').cta.label}</Link>
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>

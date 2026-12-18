@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, Package, Store, Star, CreditCard, Building2, ChevronRight, X, MousePointerClick } from 'lucide-react';
+import { MapPin, Package, Store, Star, CreditCard, Building2, ChevronRight, X, MousePointerClick, Globe, Zap, Repeat, Gift, MessagesSquare } from 'lucide-react';
 import Link from 'next/link';
 
 /**
@@ -29,12 +29,24 @@ interface ServiceLayerStripProps {
 // per layer — matching the blue/green/amber pillars in PlatformSummaryBand —
 // instead of off-palette teal. To retune a card, change its three classes;
 // Tailwind scans this file, so full class names must stay literal.
+// `pricing` marks the package's billing shape on the attribution line —
+// one-time (Zap) vs monthly subscription (Repeat). Free (Gift) and
+// sales-assisted (MessagesSquare) get their own glyphs so every card's
+// price model is scannable at a glance.
+const PRICING_ICONS = {
+  free: { icon: Gift, label: 'Free' },
+  once: { icon: Zap, label: 'One-time purchase' },
+  subscription: { icon: Repeat, label: 'Monthly subscription' },
+  assisted: { icon: MessagesSquare, label: 'Talk to us' },
+} as const;
+
 const LAYERS = [
   {
     icon: MapPin,
     layer: 'Presence',
     does: 'A real listing shoppers can find and verify',
     at: 'Get Found',
+    pricing: 'free',
     href: '/features/visibility',
     detail: 'You claim your listing free and verify your hours, address, and phone. Shoppers find the right details first time.',
     accent: {
@@ -46,10 +58,27 @@ const LAYERS = [
     },
   },
   {
+    icon: Globe,
+    layer: 'Website',
+    does: 'A designed website, set up once',
+    at: 'Get Established',
+    pricing: 'once',
+    href: '/features/storefront',
+    detail: 'We design and set up your website once — your hours, photos, and story. No catalog, no monthly bill.',
+    accent: {
+      chipIdle: 'bg-violet-50 text-violet-700',
+      chipActive: 'bg-violet-600 text-white',
+      text: 'text-violet-700',
+      border: 'border-violet-600',
+      shadow: 'shadow-[6px_6px_0_0_#7c3aed]',
+    },
+  },
+  {
     icon: Package,
     layer: 'Catalog',
     does: 'Your products synced to Google Search & Shopping',
     at: 'Get Nearby',
+    pricing: 'subscription',
     href: '/features/catalog',
     detail: 'Connect your register (Clover, Square, NRS) or a spreadsheet — your inventory stays in sync automatically.',
     accent: {
@@ -65,6 +94,7 @@ const LAYERS = [
     layer: 'Storefront',
     does: 'A designed storefront — layouts, gallery, hours',
     at: 'Get Seen',
+    pricing: 'subscription',
     href: '/features/storefront',
     detail: 'Your storefront at your Visible Shelf address (you.visibleshelf.com) — your hours, photos, and products in one place.',
     accent: {
@@ -80,6 +110,7 @@ const LAYERS = [
     layer: 'Reputation',
     does: 'Google review management with AI-drafted responses',
     at: 'Get Seen (add-on) · Get Scale',
+    pricing: 'subscription',
     href: '/features/reputation',
     detail: 'We monitor your Google reviews and draft responses for you, so you reply in seconds rather than after close.',
     accent: {
@@ -95,6 +126,7 @@ const LAYERS = [
     layer: 'Commerce',
     does: 'Deposits, full payments, QR ordering, counter pickup',
     at: 'Get Sales',
+    pricing: 'subscription',
     href: '/features/commerce',
     detail: 'Take deposits or full payments online, and let shoppers order with a QR code before picking up at your counter.',
     accent: {
@@ -109,7 +141,8 @@ const LAYERS = [
     icon: Building2,
     layer: 'Multi-Location',
     does: 'Multiple locations, one operation',
-    at: 'Get Scale — talk to us',
+    at: 'Get Franchised — talk to us',
+    pricing: 'assisted',
     href: '/features/multi-location',
     detail: 'Multiple locations, one operation — your inventory and listings for every store in one place.',
     accent: {
@@ -157,8 +190,8 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
           </span>
         </p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 relative">
-        {LAYERS.map(({ icon: Icon, layer, does, at, detail, href, accent }) => {
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 relative">
+        {LAYERS.map(({ icon: Icon, layer, does, at, pricing, detail, href, accent }) => {
           const isExpanded = expandedLayer === layer;
 
           return (
@@ -221,7 +254,19 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
                 </AnimatePresence>
 
                 <div className="mt-auto pt-3 flex items-center justify-between">
-                  <p className={`text-[10px] font-bold uppercase tracking-wider ${accent.text}`}>{at}</p>
+                  <p className={`flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider ${accent.text}`}>
+                    {(() => {
+                      const PricingIcon = PRICING_ICONS[pricing].icon;
+                      return (
+                        <PricingIcon
+                          className="h-3 w-3 shrink-0"
+                          aria-label={PRICING_ICONS[pricing].label}
+                          role="img"
+                        />
+                      );
+                    })()}
+                    <span>{at}</span>
+                  </p>
                   {isExpanded ? (
                     <X className="h-3 w-3 text-slate-400" aria-hidden="true" />
                   ) : (
