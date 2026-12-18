@@ -14,6 +14,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle, Check, Copy, Download, GripVertical, Loader2, Plus, X, ArrowUp, ArrowDown, Trash2, Send, Save,
+  Sparkles, ClipboardPaste, ScrollText,
 } from 'lucide-react';
 import marketingOpsService, {
   type CommsFragment,
@@ -137,6 +138,13 @@ export default function ProspectComposerDrawer({
   const [campaignFilter, setCampaignFilter] = useState<string>('all');
   const [expensiveLoaded, setExpensiveLoaded] = useState(false);
   const [loadingExpensive, setLoadingExpensive] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const [summaryMode, setSummaryMode] = useState<'ai' | 'external'>('ai');
+  const [summaryBusy, setSummaryBusy] = useState<'run' | 'render' | 'import' | null>(null);
+  const [summaryPrompt, setSummaryPrompt] = useState('');
+  const [summaryPasted, setSummaryPasted] = useState('');
+  const [summaryCopied, setSummaryCopied] = useState(false);
+  const [summaryError, setSummaryError] = useState<string | null>(null);
 
   const campaignTitleById = useMemo(() => {
     const map = new Map<string, string>();
@@ -215,47 +223,96 @@ export default function ProspectComposerDrawer({
       .filter((g) => g.items.length > 0);
   }, [visibleFragments]);
 
-  // P4 "Summarize issues" (§7.1 template realization) — one bullet per
-  // sibling's top-ranked problem pair (first entry per campaign, primary
-  // campaign first; falls back to the sibling's anchor thesis).
-  const summarizeIssues = () => {
-    const order: string[] = [];
-    if (campaignId) order.push(campaignId);
-    for (const c of campaigns) if (!order.includes(c.id)) order.push(c.id);
-    const seen = new Set<string>();
-    const bullets: string[] = [];
-    const pick = (f: CommsFragment): string => {
-      const problem = typeof f.meta?.problem === 'string' ? f.meta.problem : '';
-      return problem || f.title.replace(/^Problem pair · /, '');
-    };
-    for (const cid of order) {
-      const frag = fragments.find((f) => f.kind === 'problem_pair' && f.campaign_id === cid)
-        ?? fragments.find((f) => f.kind === 'anchor' && f.campaign_id === cid);
-      if (!frag) continue;
-      seen.add(cid);
-      bullets.push(frag.kind === 'problem_pair' ? pick(frag) : frag.text);
-    }
-    for (const f of fragments) {
-      if (f.kind !== 'problem_pair' && f.kind !== 'anchor') continue;
-      const key = f.campaign_id ?? '__seed__';
-      if (seen.has(key)) continue;
-      seen.add(key);
-      bullets.push(f.kind === 'problem_pair' ? pick(f) : f.text);
-    }
-    if (!bullets.length) {
-      setError('No problem pairs or anchors available to summarize.');
-      return;
-    }
-    const text = bullets.map((b) => `• ${b}`).join('\n');
+  // P4 "Summarize issues" (§7.1 template realization) — analyst-backed
+  // summary merging the composed message copy with the prospect's analyst
+  // artifacts (engagement brief, business_analysis audit, fragments). Dual
+  // execution mirrors the briefing panels: AI run in-platform, or render the
+  // prompt → external LLM → import the validated JSON result.
+  const summaryBlocks = () =>
+    blocks
+      .map((b) => ({ ...b, text: b.text.trim() }))
+      .filter((b) => b.text.length > 0 && b.kind !== 'multi_issue_summary');
+
+  const insertSummaryText = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
     setBlocks((prev) => {
       const idx = prev.findIndex((b) => b.kind === 'multi_issue_summary');
       if (idx >= 0) {
         const next = [...prev];
-        next[idx] = { ...next[idx], text };
+        next[idx] = { ...next[idx], text: trimmed };
         return next;
       }
-      return [...prev, { kind: 'multi_issue_summary', text }];
+      return [...prev, { kind: 'multi_issue_summary', text: trimmed }];
     });
+  };
+
+  const summaryRequest = () => ({
+    blocks: summaryBlocks(),
+    campaignFilter: campaignFilter === 'all' ? null : campaignFilter,
+  });
+
+  const handleRunSummary = async () => {
+    setSummaryBusy('run');
+    setSummaryError(null);
+    try {
+      const result = await marketingOpsService.runProspectIssueSummary(prospectId, summaryRequest());
+      insertSummaryText(result.summary);
+      setSummaryOpen(false);
+    } catch (err: any) {
+      setSummaryError(err.message || 'Failed to summarize issues');
+    } finally {
+      setSummaryBusy(null);
+    }
+  };
+
+  const handleRenderSummaryPrompt = async () => {
+    setSummaryBusy('render');
+    setSummaryError(null);
+    try {
+      const res = await marketingOpsService.renderProspectIssueSummaryPrompt(
+        prospectId,
+        summaryRequest(),
+      );
+      setSummaryPrompt(res.renderedPrompt);
+    } catch (err: any) {
+      setSummaryError(err.message || 'Failed to render issue summary prompt');
+    } finally {
+      setSummaryBusy(null);
+    }
+  };
+
+  const handleCopySummaryPrompt = async () => {
+    if (!summaryPrompt) return;
+    try {
+      await navigator.clipboard.writeText(summaryPrompt);
+      setSummaryCopied(true);
+      setTimeout(() => setSummaryCopied(false), 2000);
+    } catch {
+      // textarea is selectable as fallback
+    }
+  };
+
+  const handleImportSummary = async () => {
+    if (!summaryPasted.trim()) {
+      setSummaryError('Paste the external LLM output before importing.');
+      return;
+    }
+    setSummaryBusy('import');
+    setSummaryError(null);
+    try {
+      const result = await marketingOpsService.importProspectIssueSummary(prospectId, {
+        rawOutput: summaryPasted,
+      });
+      insertSummaryText(result.summary);
+      setSummaryPasted('');
+      setSummaryPrompt('');
+      setSummaryOpen(false);
+    } catch (err: any) {
+      setSummaryError(err.message || 'Failed to import issue summary');
+    } finally {
+      setSummaryBusy(null);
+    }
   };
 
   // Dedupe hint (not enforcement) — flags blocks that repeat the same text or
@@ -491,10 +548,18 @@ export default function ProspectComposerDrawer({
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={summarizeIssues}
-                  className="inline-flex items-center gap-1 rounded-md border border-violet-300 px-2 py-1 text-xs font-medium text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-900/20"
-                  title="Insert one bullet per sibling's top-ranked problem pair"
+                  onClick={() => {
+                    setSummaryOpen((open) => !open);
+                    setSummaryError(null);
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium ${
+                    summaryOpen
+                      ? 'border-violet-400 bg-violet-100 text-violet-800 dark:border-violet-600 dark:bg-violet-900/30 dark:text-violet-200'
+                      : 'border-violet-300 text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-900/20'
+                  }`}
+                  title="Merge the composed message copy and analyst context into an issue summary (AI run or external prompt)"
                 >
+                  <Sparkles className="h-3 w-3" />
                   Summarize issues
                 </button>
                 <button
@@ -506,6 +571,124 @@ export default function ProspectComposerDrawer({
                 </button>
               </div>
             </div>
+            {summaryOpen && (
+              <div className="mb-3 rounded-lg border border-violet-200 bg-violet-50/50 p-3 dark:border-violet-800 dark:bg-violet-900/10">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-medium text-violet-800 dark:text-violet-200">
+                    Issue summary — merges the composed message copy with the analyst brief and audit evidence
+                  </div>
+                  <div className="inline-flex rounded-md border border-violet-200 bg-white p-0.5 text-[11px] font-medium dark:border-violet-800 dark:bg-neutral-800">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSummaryMode('ai');
+                        setSummaryError(null);
+                      }}
+                      className={`rounded px-2 py-0.5 ${
+                        summaryMode === 'ai'
+                          ? 'bg-violet-600 text-white'
+                          : 'text-gray-600 dark:text-gray-300'
+                      }`}
+                    >
+                      AI Run
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSummaryMode('external');
+                        setSummaryError(null);
+                      }}
+                      className={`rounded px-2 py-0.5 ${
+                        summaryMode === 'external'
+                          ? 'bg-violet-600 text-white'
+                          : 'text-gray-600 dark:text-gray-300'
+                      }`}
+                    >
+                      External
+                    </button>
+                  </div>
+                </div>
+                {summaryMode === 'ai' ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleRunSummary}
+                      disabled={summaryBusy !== null}
+                      className="inline-flex items-center gap-1 rounded-md bg-violet-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {summaryBusy === 'run' ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <Sparkles className="h-3 w-3" />
+                      )}
+                      {summaryBusy === 'run' ? 'Summarizing…' : 'Generate summary'}
+                    </button>
+                    <span className="text-[11px] text-gray-500 dark:text-gray-400">
+                      Reads the current blocks, problem pairs, benefits, hooks, engagement brief and audit evidence.
+                    </span>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleRenderSummaryPrompt}
+                        disabled={summaryBusy !== null}
+                        className="inline-flex items-center gap-1 rounded-md border border-violet-300 bg-white px-2.5 py-1.5 text-xs font-medium text-violet-700 hover:bg-violet-50 disabled:opacity-50 dark:border-violet-700 dark:bg-neutral-800 dark:text-violet-300 dark:hover:bg-violet-900/20"
+                      >
+                        {summaryBusy === 'render' ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <ScrollText className="h-3 w-3" />
+                        )}
+                        Render prompt
+                      </button>
+                      {summaryPrompt && (
+                        <button
+                          type="button"
+                          onClick={handleCopySummaryPrompt}
+                          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-violet-700 hover:bg-violet-100/70 dark:text-violet-300 dark:hover:bg-violet-900/30"
+                        >
+                          {summaryCopied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                          {summaryCopied ? 'Copied!' : 'Copy prompt'}
+                        </button>
+                      )}
+                    </div>
+                    {summaryPrompt && (
+                      <textarea
+                        readOnly
+                        value={summaryPrompt}
+                        rows={8}
+                        className="w-full rounded-lg border border-gray-200 bg-gray-50 p-2 text-[11px] font-mono text-gray-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-gray-300"
+                      />
+                    )}
+                    <textarea
+                      value={summaryPasted}
+                      onChange={(e) => setSummaryPasted(e.target.value)}
+                      placeholder='Paste the external LLM JSON output here ({"summary": "...", "issues": [...]})'
+                      rows={5}
+                      className="w-full rounded-lg border border-gray-200 bg-white p-2 text-[11px] font-mono text-gray-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-gray-300"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleImportSummary}
+                      disabled={summaryBusy !== null || !summaryPasted.trim()}
+                      className="inline-flex items-center gap-1 rounded-md bg-violet-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {summaryBusy === 'import' ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <ClipboardPaste className="h-3 w-3" />
+                      )}
+                      Import result
+                    </button>
+                  </div>
+                )}
+                {summaryError && (
+                  <p className="mt-2 text-xs text-red-600 dark:text-red-400">{summaryError}</p>
+                )}
+              </div>
+            )}
             {duplicateHints.length > 0 && (
               <div className="mb-2 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
                 {duplicateHints.map((h, i) => (

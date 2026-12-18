@@ -1952,6 +1952,18 @@ export interface ProspectChannels {
   source: 'campaign' | 'snapshot' | 'none';
 }
 
+export interface IssueSummaryIssue {
+  issue: string;
+  why_it_matters?: string | null;
+  priority?: string | null;
+}
+
+export interface IssueSummaryResult {
+  summary: string;
+  issues: IssueSummaryIssue[];
+  mode: 'ai' | 'external';
+}
+
 // ─── GTM Prospect Dashboard ──────────────────────────────────────────────
 
 export type GtmChannel = 'phone' | 'email' | 'sms' | 'mail' | 'form' | 'referral'
@@ -6829,6 +6841,60 @@ class MarketingOpsService extends AdminApiSingleton {
     }
     await this.invalidateCachePattern('mkt-ops-prospect-timeline');
     await this.invalidateCachePattern('mkt-ops-gtm-dashboard');
+    return result.data?.data ?? result.data;
+  }
+
+  // ─── Composer issue summary — AI analyst + dual execution (§3.3) ────────
+
+  /** AI lane: merge the composed message copy + analyst artifacts into a summary. */
+  async runProspectIssueSummary(
+    prospectId: string,
+    input: { blocks?: ComposeBlock[]; campaignFilter?: string | null } = {},
+  ): Promise<IssueSummaryResult> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/prospects/${encodeURIComponent(prospectId)}/issue-summary/run`,
+      { method: 'POST', body: JSON.stringify(input) },
+      `mkt-ops-prospect-issue-summary-run-${prospectId}`,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to summarize issues');
+    }
+    return result.data?.data ?? result.data;
+  }
+
+  /** External lane: render the analyst prompt for copy/paste into an external LLM. */
+  async renderProspectIssueSummaryPrompt(
+    prospectId: string,
+    input: { blocks?: ComposeBlock[]; campaignFilter?: string | null } = {},
+  ): Promise<{ renderedPrompt: string }> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/prospects/${encodeURIComponent(prospectId)}/issue-summary/render`,
+      { method: 'POST', body: JSON.stringify(input) },
+      `mkt-ops-prospect-issue-summary-render-${prospectId}`,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to render issue summary prompt');
+    }
+    const data = result.data?.data ?? result.data;
+    return { renderedPrompt: data?.renderedPrompt ?? '' };
+  }
+
+  /** External lane: validate and import the external LLM's JSON result. */
+  async importProspectIssueSummary(
+    prospectId: string,
+    input: { rawOutput: string },
+  ): Promise<IssueSummaryResult> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/prospects/${encodeURIComponent(prospectId)}/issue-summary/import`,
+      { method: 'POST', body: JSON.stringify(input) },
+      `mkt-ops-prospect-issue-summary-import-${prospectId}`,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to import issue summary');
+    }
     return result.data?.data ?? result.data;
   }
 

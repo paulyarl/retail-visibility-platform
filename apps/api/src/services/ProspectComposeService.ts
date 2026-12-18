@@ -33,6 +33,18 @@ import { getClaimInviteKitMeta } from './ClaimInviteQrKitService';
 import OutreachDispatchService from './OutreachDispatchService';
 import { buildOutreachLinkVars } from './outreach-openers/outreach-link-vars';
 import { normalizeChannel } from './ProspectCommunicationService';
+import aiProviderFactory from './ai-providers';
+import { extractJsonCandidates, stripLlmJsonArtifacts } from './MarketingPromptService';
+import { resolveOutputSchema } from '../validators/market-analysis.schema';
+import {
+  PROSPECT_ISSUE_SUMMARY_SCHEMA_NAME,
+  PROSPECT_ISSUE_SUMMARY_PROMPT_SUFFIX,
+  prospectIssueSummarySchema,
+} from '../validators/prospect-issue-summary.schema';
+import {
+  PROSPECT_ISSUE_SUMMARY_TEMPLATE_ID,
+  PROSPECT_ISSUE_SUMMARY_DEFAULT_BODY,
+} from './prospect-issue-summary-prompt';
 
 // ─── Types ──────────────────────────────────────────────────────────────
 
@@ -128,6 +140,45 @@ export interface ProspectChannels {
   socials: { platform: string; url: string }[];
   source: 'campaign' | 'snapshot' | 'none';
 }
+
+export interface IssueSummaryIssue {
+  issue: string;
+  why_it_matters?: string | null;
+  priority?: string | null;
+}
+
+export interface IssueSummaryInput {
+  /** The operator's current composed blocks — merged into the summary. */
+  blocks?: ComposeBlock[];
+  /** Optional sibling filter, mirroring the composer's campaign selector. */
+  campaignFilter?: string | null;
+}
+
+export interface IssueSummaryResult {
+  summary: string;
+  issues: IssueSummaryIssue[];
+  mode: 'ai' | 'external';
+}
+
+/** Fragment kinds fed to the issue-summary analyst (artifacts excluded). */
+const ISSUE_SUMMARY_FRAGMENT_KINDS: FragmentKind[] = [
+  'opener', 'pitch', 'pitch_part', 'call_script_stage', 'manual_script',
+  'anchor', 'problem_pair', 'benefit', 'hook', 'announce_draft', 'cascade_step',
+];
+
+const ISSUE_SUMMARY_KIND_LABELS: Record<string, string> = {
+  opener: 'Openers & follow-ups',
+  pitch: 'Pitches',
+  pitch_part: 'Pitch parts',
+  call_script_stage: 'Call script stages',
+  manual_script: 'Manual plays',
+  anchor: 'Anchors',
+  problem_pair: 'Problem pairs',
+  benefit: 'Benefits',
+  hook: 'Hooks',
+  announce_draft: 'Announce draft',
+  cascade_step: 'Cascade steps',
+};
 
 // Canonical → per-ledger raw vocabulary (§4.4). Social collapses to one
 // canonical value: campaign `social`, seed `social_dm`. `text` is not a
@@ -1258,6 +1309,491 @@ class ProspectComposeServiceClass extends BaseService {
       });
       throw this.handleError(error, ctx);
     }
+  }
+
+  // ─── Issue summary (AI analyst + dual execution, §3.3) ───────────────
+  //
+  // "Summarize issues" merges the operator's current message copy with the
+  // prospect's analyst artifacts (engagement brief, business_analysis audit,
+  // fragments) into one prioritized summary block. Mirrors the briefing /
+  // engagement-brief dual-execution pattern: AI run in-platform, or render
+  // the prompt → run in an external LLM → import the validated JSON result.
+
+  async renderIssueSummaryPrompt(
+    prospectId: string,
+    input: IssueSummaryInput = {},
+    ctx?: RequestCtx,
+  ): Promise<{ renderedPrompt: string }> {
+    try {
+      const { prompt } = await this.buildIssueSummaryPrompt(prospectId, input, ctx);
+      return { renderedPrompt: prompt };
+    } catch (error) {
+      if (
+        error instanceof ValidationError ||
+        error instanceof NotFoundError ||
+        error instanceof ConflictError
+      ) {
+        throw error;
+      }
+      logger.error('Failed to render issue summary prompt', ctx, {
+        error: (error as Error).message,
+        prospectId,
+      });
+      throw this.handleError(error, ctx);
+    }
+  }
+
+  async runIssueSummary(
+    prospectId: string,
+    input: IssueSummaryInput = {},
+    ctx?: RequestCtx,
+  ): Promise<IssueSummaryResult> {
+    try {
+      const { prompt } = await this.buildIssueSummaryPrompt(prospectId, input, ctx);
+      const chatConfig = await aiProviderFactory.getChatConfig();
+      const result = await chatConfig.provider.generateChatCompletion({
+        model: unifiedConfig.marketingOpsAiModel || chatConfig.model,
+        messages: [
+          {
+            role: 'system',
+            content:
+              'You are a marketing analyst writing an issue summary for a local-business outreach message. Follow the prompt instructions precisely and return valid JSON.',
+          },
+          { role: 'user', content: prompt },
+        ],
+        maxTokens: 2000,
+        temperature: 0.4,
+      });
+      const parsed = this.parseIssueSummaryOutput(result.content ?? '', false);
+      if (!parsed) {
+        throw new ValidationError(
+          'The AI response did not contain a usable issue summary. Try the External lane.',
+        );
+      }
+      return { ...parsed, mode: 'ai' };
+    } catch (error) {
+      if (
+        error instanceof ValidationError ||
+        error instanceof NotFoundError ||
+        error instanceof ConflictError
+      ) {
+        throw error;
+      }
+      logger.error('Failed to run issue summary', ctx, {
+        error: (error as Error).message,
+        prospectId,
+      });
+      throw this.handleError(error, ctx);
+    }
+  }
+
+  async importIssueSummary(
+    prospectId: string,
+    input: { rawOutput: string },
+    ctx?: RequestCtx,
+  ): Promise<IssueSummaryResult> {
+    try {
+      // Validate the prospect exists before parsing so a bad id is a 404,
+      // not a validation error.
+      await this.resolveScope(prospectId);
+      const raw = String(input?.rawOutput ?? '').trim();
+      if (!raw) throw new ValidationError('rawOutput is required');
+      const parsed = this.parseIssueSummaryOutput(raw, true);
+      if (!parsed) {
+        throw new ValidationError(
+          'External output must be JSON matching the issue summary schema.',
+        );
+      }
+      return { ...parsed, mode: 'external' };
+    } catch (error) {
+      if (
+        error instanceof ValidationError ||
+        error instanceof NotFoundError ||
+        error instanceof ConflictError
+      ) {
+        throw error;
+      }
+      logger.error('Failed to import issue summary', ctx, {
+        error: (error as Error).message,
+        prospectId,
+      });
+      throw this.handleError(error, ctx);
+    }
+  }
+
+  private async buildIssueSummaryPrompt(
+    prospectId: string,
+    input: IssueSummaryInput,
+    ctx?: RequestCtx,
+  ): Promise<{ prompt: string; variables: Record<string, string> }> {
+    const variables = await this.buildIssueSummaryContext(prospectId, input, ctx);
+    const body = await this.loadIssueSummaryTemplateBody();
+    const rendered = this.renderIssueSummaryBody(body, variables);
+    const schemaEntry = resolveOutputSchema(PROSPECT_ISSUE_SUMMARY_SCHEMA_NAME);
+    const suffix = schemaEntry?.promptSuffix ?? PROSPECT_ISSUE_SUMMARY_PROMPT_SUFFIX;
+    return { prompt: rendered + suffix, variables };
+  }
+
+  private async loadIssueSummaryTemplateBody(): Promise<string> {
+    try {
+      const tpl = await this.prisma.mkt_prompt_templates_list.findUnique({
+        where: { id: PROSPECT_ISSUE_SUMMARY_TEMPLATE_ID },
+      });
+      if (tpl?.is_active && typeof tpl.body === 'string' && tpl.body.trim()) {
+        return tpl.body;
+      }
+    } catch {
+      // fall through to the bundled default body
+    }
+    return PROSPECT_ISSUE_SUMMARY_DEFAULT_BODY;
+  }
+
+  private renderIssueSummaryBody(body: string, variables: Record<string, string>): string {
+    let rendered = body;
+    for (const [key, value] of Object.entries(variables)) {
+      rendered = rendered.replace(new RegExp(`\\{\\{${key}\\}\\}`, 'g'), value);
+    }
+    return rendered;
+  }
+
+  private parseIssueSummaryOutput(
+    raw: string,
+    strict: boolean,
+  ): { summary: string; issues: IssueSummaryIssue[] } | null {
+    const text = String(raw ?? '').trim();
+    if (!text) return null;
+    let lastError: string | null = null;
+    for (const candidate of extractJsonCandidates(text)) {
+      try {
+        const parsed = JSON.parse(stripLlmJsonArtifacts(candidate));
+        const result = prospectIssueSummarySchema.safeParse(parsed);
+        if (!result.success) {
+          lastError = result.error.issues
+            .map((i) => `${i.path.join('.') || 'root'}: ${i.message}`)
+            .join('; ');
+          continue;
+        }
+        const summary = String(result.data.summary ?? '').trim();
+        if (!summary) continue;
+        return {
+          summary,
+          issues: (result.data.issues ?? [])
+            .map((i) => ({
+              issue: String(i.issue ?? '').trim(),
+              why_it_matters: i.why_it_matters ?? null,
+              priority: i.priority ?? null,
+            }))
+            .filter((i) => i.issue),
+        };
+      } catch (err) {
+        lastError = (err as Error).message;
+      }
+    }
+    if (strict) {
+      throw new ValidationError(
+        `External output must be JSON matching the issue summary schema${lastError ? ` (${lastError})` : ''}.`,
+      );
+    }
+    // AI lane convenience: accept plain-text summary output when the model
+    // ignored the JSON contract.
+    const plain = text.replace(/^```(?:json)?\s*|\s*```$/g, '').trim();
+    if (plain && !plain.startsWith('{')) {
+      return { summary: plain, issues: [] };
+    }
+    return null;
+  }
+
+  private async buildIssueSummaryContext(
+    prospectId: string,
+    input: IssueSummaryInput,
+    ctx?: RequestCtx,
+  ): Promise<Record<string, string>> {
+    const scope = await this.resolveScope(prospectId);
+    const { entry, primaryCampaignId, campaignIds, campaigns, campaignById } = scope;
+    const snap = ((entry as any).business_snapshot ?? {}) as Record<string, any>;
+    const primary: any = primaryCampaignId ? campaignById.get(primaryCampaignId) : campaigns[0];
+
+    const businessName =
+      (entry as any).business_name || primary?.business_name || snap.name || snap.business_name || '';
+    const category = (entry as any).category || snap.category || '';
+    const city = (entry as any).city || snap.city || '';
+    const state = (entry as any).state || snap.state || '';
+
+    const campaignTitleById = new Map<string, string>();
+    for (const c of campaigns as any[]) {
+      campaignTitleById.set(c.id, c.title || c.business_name || c.id);
+    }
+
+    const identityLines: string[] = [];
+    const nap = (snap.verified_nap ?? snap.nap ?? {}) as Record<string, any>;
+    const address = snap.address || snap.formatted_address || nap.address;
+    if (address) identityLines.push(`address: ${address}`);
+    const website = snap.website || snap.website_url || nap.website || primary?.website_url;
+    if (website) identityLines.push(`website: ${website}`);
+    const phone = snap.phone || snap.business_phone || nap.phone || primary?.phone;
+    if (phone) identityLines.push(`phone: ${phone}`);
+    if ((entry as any).rating != null) {
+      identityLines.push(
+        `rating: ${(entry as any).rating}${(entry as any).review_count != null ? ` (${(entry as any).review_count} reviews)` : ''}`,
+      );
+    }
+
+    const sections: string[] = [];
+    if (identityLines.length) {
+      sections.push(`### Business profile\n${identityLines.join('\n')}`);
+    }
+    if (campaigns.length > 1) {
+      const siblingLines = (campaigns as any[]).map((c) => {
+        const bits = [campaignTitleById.get(c.id) || c.id];
+        if (c.stage) bits.push(`stage: ${c.stage}`);
+        if (c.id === primaryCampaignId) bits.push('primary');
+        return `- ${bits.join(' | ')}`;
+      });
+      sections.push(`### Campaign siblings\n${siblingLines.join('\n')}`);
+    }
+
+    // Engagement briefs — latest per campaign, primary first, capped at 3.
+    if (campaignIds.length) {
+      try {
+        const rows = await this.prisma.mkt_audits_list.findMany({
+          where: { campaign_id: { in: campaignIds }, platform: 'engagement_brief' },
+          orderBy: { created_at: 'desc' },
+          take: 12,
+        });
+        const latestByCampaign = new Map<string, any>();
+        for (const row of rows as any[]) {
+          if (!latestByCampaign.has(row.campaign_id)) latestByCampaign.set(row.campaign_id, row);
+        }
+        const orderedIds = [
+          ...(primaryCampaignId ? [primaryCampaignId] : []),
+          ...campaignIds.filter((id) => id !== primaryCampaignId),
+        ];
+        for (const cid of orderedIds) {
+          const brief = latestByCampaign.get(cid);
+          if (!brief) continue;
+          sections.push(
+            this.formatIssueSummaryBrief(brief, campaignTitleById.get(cid) || cid),
+          );
+          if (sections.filter((s) => s.startsWith('#### Engagement brief')).length >= 3) break;
+        }
+      } catch {
+        // Best-effort — brief context is optional
+      }
+    }
+
+    // Business analysis audit (sibling-aware) — the evidence layer.
+    const auditOrder = [
+      ...(primaryCampaignId ? [primaryCampaignId] : []),
+      ...campaignIds.filter((id) => id !== primaryCampaignId),
+    ];
+    for (const cid of auditOrder) {
+      try {
+        const latest = await BusinessContextService.getLatestAuditData(cid, ctx);
+        if (latest?.auditData) {
+          sections.push(this.formatIssueSummaryAudit(latest.auditData, latest.auditId));
+          break;
+        }
+      } catch {
+        // Try the next sibling
+      }
+    }
+
+    const { fragments } = await this.listFragments(prospectId, ISSUE_SUMMARY_FRAGMENT_KINDS, ctx);
+
+    return {
+      business_name: String(businessName || 'the business'),
+      category: String(category || ''),
+      city: String(city || ''),
+      state: String(state || ''),
+      analyst_context: sections.join('\n\n') || '(no analyst artifacts available)',
+      message_copy: this.formatIssueSummaryMessageCopy(input.blocks),
+      fragment_inventory: this.formatIssueSummaryFragments(
+        fragments,
+        input.campaignFilter,
+        campaignTitleById,
+        campaigns.length > 1,
+      ),
+    };
+  }
+
+  private formatIssueSummaryBrief(brief: any, campaignLabel: string): string {
+    const d = (brief?.audit_data ?? {}) as any;
+    const lines: string[] = [`#### Engagement brief — ${campaignLabel}`];
+    const shape = d.engagement_shape ?? {};
+    if (d.side?.value) {
+      lines.push(
+        `side: ${d.side.value}${typeof d.side.density_score === 'number' ? ` (density ${d.side.density_score})` : ''}`,
+      );
+    }
+    if (shape.lead_with) lines.push(`lead_with: ${shape.lead_with}`);
+    if (shape.primary_hook_ref) lines.push(`primary_hook_ref: ${shape.primary_hook_ref}`);
+
+    const pains = Array.isArray(d.pains) ? d.pains.slice(0, 8) : [];
+    if (pains.length) {
+      lines.push('ranked pains:');
+      pains.forEach((p: any, i: number) => {
+        const bits = [
+          p.ref_id ? `[${p.ref_id}]` : `[#${i + 1}]`,
+          p.severity ? `(${p.severity})` : '',
+          p.business_consequence ? `consequence: ${p.business_consequence}` : '',
+          p.regular ? `say: ${p.regular}` : '',
+          p.hook ? `hook: ${p.hook}` : '',
+          p.fix ? `fix: ${p.fix}` : '',
+          p.domain ? `domain: ${p.domain}` : '',
+          p.visibility ? `visibility: ${p.visibility}` : '',
+        ].filter(Boolean);
+        if (bits.length) lines.push(`- ${bits.join(' | ')}`);
+      });
+    }
+
+    const assets = Array.isArray(d.assets) ? d.assets.slice(0, 6) : [];
+    if (assets.length) {
+      lines.push('assets:');
+      for (const a of assets) {
+        const bits = [
+          a.asset ? `${a.asset}` : '',
+          a.how_to_use ? `how_to_use: ${a.how_to_use}` : '',
+          a.underexposure === true ? 'underexposed' : '',
+          a.visibility ? `visibility: ${a.visibility}` : '',
+        ].filter(Boolean);
+        if (bits.length) lines.push(`- ${bits.join(' | ')}`);
+      }
+    }
+
+    const fits = Array.isArray(d.capability_fits) ? d.capability_fits.slice(0, 6) : [];
+    if (fits.length) {
+      lines.push('capability_fits:');
+      for (const f of fits) {
+        const bits = [
+          f.capability ? `${f.capability}` : '',
+          f.addresses_ref ? `addresses: ${f.addresses_ref}` : '',
+          f.why_it_fits ? `why: ${f.why_it_fits}` : '',
+        ].filter(Boolean);
+        if (bits.length) lines.push(`- ${bits.join(' | ')}`);
+      }
+    }
+
+    const doNotClaim = Array.isArray(shape.do_not_claim) ? shape.do_not_claim.slice(0, 8) : [];
+    if (doNotClaim.length) {
+      lines.push(`do_not_claim: ${doNotClaim.join(' | ')}`);
+    }
+    return lines.join('\n');
+  }
+
+  private formatIssueSummaryAudit(auditData: any, auditId: string): string {
+    const lines: string[] = [`#### Business analysis audit (${auditId})`];
+    if (typeof auditData.summary === 'string' && auditData.summary.trim()) {
+      lines.push(`summary: ${truncate(auditData.summary.trim(), 1500)}`);
+    }
+    if (typeof auditData.public_narrative === 'string' && auditData.public_narrative.trim()) {
+      lines.push(`public_narrative: ${truncate(auditData.public_narrative.trim(), 1200)}`);
+    }
+    const problems = Array.isArray(auditData.outreach_problems)
+      ? auditData.outreach_problems.slice(0, 8)
+      : [];
+    if (problems.length) {
+      lines.push('outreach_problems (ranked):');
+      for (const p of problems) {
+        const bits = [
+          p.problem ? `problem: ${p.problem}` : '',
+          p.regular ? `regular: ${p.regular}` : '',
+          p.hook ? `hook: ${p.hook}` : '',
+          p.solution ? `solution: ${p.solution}` : '',
+          p.evidence ? `evidence: ${p.evidence}` : '',
+        ].filter(Boolean);
+        if (bits.length) lines.push(`- ${bits.join(' | ')}`);
+      }
+    }
+    const benefits = Array.isArray(auditData.benefits) ? auditData.benefits.slice(0, 8) : [];
+    if (benefits.length) {
+      lines.push('benefits:');
+      for (const b of benefits) {
+        const text = typeof b === 'string' ? b : JSON.stringify(b);
+        if (text) lines.push(`- ${truncate(text, 400)}`);
+      }
+    }
+    const hook =
+      auditData.alignment_scoring?.primary_outreach_hook ?? auditData.primary_outreach_hook;
+    if (typeof hook === 'string' && hook.trim()) {
+      lines.push(`primary_outreach_hook: ${hook.trim()}`);
+    }
+    const signals = Array.isArray(auditData.detected_signals)
+      ? auditData.detected_signals.slice(0, 15)
+      : [];
+    if (signals.length) {
+      const codes = signals
+        .map((s: any) => (typeof s === 'string' ? s : s?.code ?? s?.signal ?? ''))
+        .filter(Boolean);
+      if (codes.length) lines.push(`detected_signals: ${codes.join(', ')}`);
+    }
+    return lines.join('\n');
+  }
+
+  private formatIssueSummaryMessageCopy(blocks?: ComposeBlock[]): string {
+    const clean = (blocks ?? [])
+      .map((b) => ({
+        kind: String(b?.kind ?? 'other'),
+        ref: b?.ref ? String(b.ref) : undefined,
+        text: String(b?.text ?? '').trim(),
+      }))
+      .filter((b) => b.text.length > 0);
+    if (!clean.length) {
+      return '(no blocks composed yet — derive the issues from the analyst context and fragment inventory below)';
+    }
+    return clean
+      .map((b, i) => {
+        const label = `${b.kind}${b.ref ? ` · ${b.ref}` : ''}`;
+        return `[Block ${i + 1} · ${label}]\n${b.text}`;
+      })
+      .join('\n\n');
+  }
+
+  private formatIssueSummaryFragments(
+    fragments: CommsFragment[],
+    campaignFilter: string | null | undefined,
+    campaignTitleById: Map<string, string>,
+    multiCampaign: boolean,
+  ): string {
+    const filtered =
+      campaignFilter && campaignFilter !== 'all'
+        ? fragments.filter((f) => f.campaign_id === campaignFilter || f.campaign_id == null)
+        : fragments;
+    if (!filtered.length) return '(no fragments available)';
+
+    const byKind = new Map<string, CommsFragment[]>();
+    for (const f of filtered) {
+      const list = byKind.get(f.kind) ?? [];
+      list.push(f);
+      byKind.set(f.kind, list);
+    }
+
+    const MAX_ITEMS = 40;
+    let count = 0;
+    const sections: string[] = [];
+    for (const kind of ISSUE_SUMMARY_FRAGMENT_KINDS) {
+      if (count >= MAX_ITEMS) break;
+      const items = byKind.get(kind);
+      if (!items?.length) continue;
+      const lines: string[] = [];
+      for (const f of items) {
+        if (count >= MAX_ITEMS) break;
+        const campaignTag =
+          multiCampaign && f.campaign_id
+            ? ` [${campaignTitleById.get(f.campaign_id) ?? f.campaign_id}]`
+            : '';
+        const extras = (f.options ?? [])
+          .map((opt) => `${opt.label}: ${truncate(opt.text, 300)}`)
+          .join(' | ');
+        lines.push(
+          `- ${f.title}${campaignTag}: ${truncate(f.text, 500)}${extras ? ` (${extras})` : ''}`,
+        );
+        count++;
+      }
+      if (lines.length) {
+        sections.push(`### ${ISSUE_SUMMARY_KIND_LABELS[kind] ?? kind}\n${lines.join('\n')}`);
+      }
+    }
+    return sections.join('\n\n') || '(no fragments available)';
   }
 
   // ─── Helpers ─────────────────────────────────────────────────────────

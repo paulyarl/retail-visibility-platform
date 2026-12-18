@@ -7019,6 +7019,18 @@ const testComposedMessageSchema = z.object({
   subject: z.string().max(255).optional(),
   to: z.string().email(),
 });
+const issueSummaryBlockSchema = z.object({
+  kind: z.string().min(1).max(60),
+  ref: z.string().max(500).optional(),
+  text: z.string().max(20000),
+});
+const issueSummaryInputSchema = z.object({
+  blocks: z.array(issueSummaryBlockSchema).max(100).optional(),
+  campaignFilter: z.string().max(255).nullish(),
+});
+const issueSummaryImportSchema = z.object({
+  rawOutput: z.string().min(1).max(50000),
+});
 
 // GET /prospects/:id/fragments — composer fragment inventory (§3.3).
 router.get('/prospects/:id/fragments', async (req: any, res: Response) => {
@@ -7029,6 +7041,66 @@ router.get('/prospects/:id/fragments', async (req: any, res: Response) => {
     const result = await composeService.listFragments(req.params.id, kinds, getCtx(req));
     res.json({ success: true, data: result });
   } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// POST /prospects/:id/issue-summary/render — external lane: render the
+// analyst prompt with the prospect's composed blocks + analyst artifacts.
+router.post('/prospects/:id/issue-summary/render', async (req: any, res: Response) => {
+  try {
+    const parsed = issueSummaryInputSchema.parse(req.body ?? {});
+    const { default: composeService } = await import('../services/ProspectComposeService.js');
+    const result = await composeService.renderIssueSummaryPrompt(
+      req.params.id,
+      parsed as any,
+      getCtx(req),
+    );
+    res.json({ success: true, data: result });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// POST /prospects/:id/issue-summary/run — AI lane: merge the message copy +
+// analyst artifacts into a prioritized issue summary.
+router.post('/prospects/:id/issue-summary/run', async (req: any, res: Response) => {
+  try {
+    const parsed = issueSummaryInputSchema.parse(req.body ?? {});
+    const { default: composeService } = await import('../services/ProspectComposeService.js');
+    const result = await composeService.runIssueSummary(
+      req.params.id,
+      parsed as any,
+      getCtx(req),
+    );
+    res.json({ success: true, data: result });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// POST /prospects/:id/issue-summary/import — external lane: validate pasted
+// JSON output against the prospect_issue_summary schema.
+router.post('/prospects/:id/issue-summary/import', async (req: any, res: Response) => {
+  try {
+    const parsed = issueSummaryImportSchema.parse(req.body ?? {});
+    const { default: composeService } = await import('../services/ProspectComposeService.js');
+    const result = await composeService.importIssueSummary(
+      req.params.id,
+      parsed as any,
+      getCtx(req),
+    );
+    res.json({ success: true, data: result });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
     handleServiceError(res, error, getCtx(req));
   }
 });

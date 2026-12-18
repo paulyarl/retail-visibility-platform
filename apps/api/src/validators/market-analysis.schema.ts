@@ -121,6 +121,12 @@ import {
   CURATED_REVIEW_SELECTION_PROMPT_SUFFIX,
   type CuratedReviewSelection,
 } from './curated-review-selection.schema';
+import {
+  prospectIssueSummarySchema,
+  PROSPECT_ISSUE_SUMMARY_SCHEMA_NAME,
+  PROSPECT_ISSUE_SUMMARY_PROMPT_SUFFIX,
+  type ProspectIssueSummary,
+} from './prospect-issue-summary.schema';
 
 export {
   profileRepairTriageSchema,
@@ -171,6 +177,10 @@ export {
   CURATED_REVIEW_SELECTION_SCHEMA_NAME,
   CURATED_REVIEW_SELECTION_PROMPT_SUFFIX,
   type CuratedReviewSelection,
+  prospectIssueSummarySchema,
+  PROSPECT_ISSUE_SUMMARY_SCHEMA_NAME,
+  PROSPECT_ISSUE_SUMMARY_PROMPT_SUFFIX,
+  type ProspectIssueSummary,
 };
 
 // ============================================================================
@@ -464,6 +474,12 @@ export const OUTPUT_SCHEMA_REGISTRY: Record<
     // source_audit_id / brief_version authoritatively post-validation.
     auditPlatform: 'engagement_brief',
     promptSuffix: ENGAGEMENT_BRIEF_PROMPT_SUFFIX,
+  },
+  [PROSPECT_ISSUE_SUMMARY_SCHEMA_NAME]: {
+    validator: prospectIssueSummarySchema,
+    // Composer helper output — inserted into a message block, never an audit.
+    auditPlatform: null,
+    promptSuffix: PROSPECT_ISSUE_SUMMARY_PROMPT_SUFFIX,
   },
 };
 
