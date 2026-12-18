@@ -48,6 +48,7 @@ describe('package template tier alignment', () => {
     expect(expectedTierForTemplatePackage('get_scale')).toBe('professional');
     expect(expectedTierForTemplatePackage('get_franchised')).toBeNull();
     expect(expectedTierForTemplatePackage('get_agency')).toBeNull();
+    expect(expectedTierForTemplatePackage('talk_to_us')).toBeNull();
     expect(expectedTierForTemplatePackage('not_a_package')).toBeUndefined();
   });
 
@@ -72,5 +73,7 @@ describe('package template tier alignment', () => {
     expect(packageTierAlignmentError('get_nearby', null)).toContain('must declare tier.tier_key "discovery"');
     expect(packageTierAlignmentError('get_established', 'discovery')).toContain('non-tier package');
     expect(packageTierAlignmentError('get_franchised', 'professional')).toContain('non-tier package');
+    expect(packageTierAlignmentError('talk_to_us', 'organization')).toContain('non-tier package');
+    expect(packageTierAlignmentError('talk_to_us', null)).toBeNull();
   });
 });

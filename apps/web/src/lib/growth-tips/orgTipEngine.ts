@@ -91,12 +91,23 @@ function isChainEnterprise(tier: string): boolean {
   return tier === 'chain_enterprise';
 }
 
-function nextOrgTierName(tier: string): string | null {
-  const map: Record<string, string> = {
-    chain_starter: 'Chain Professional',
-    chain_professional: 'Chain Enterprise',
-  };
-  return map[tier] ?? null;
+// Tier upgrade signal → package projection: the org tier(s) above the
+// current tier belong to the Get Franchised package. Merchant-facing copy
+// names the package, never the internal chain rung.
+const ORG_NEXT_TIER: Record<string, string> = {
+  chain_starter: 'chain_professional',
+  chain_professional: 'chain_enterprise',
+};
+
+const ORG_TIER_PACKAGE: Record<string, string> = {
+  chain_starter: 'Get Franchised',
+  chain_professional: 'Get Franchised',
+  chain_enterprise: 'Get Franchised',
+};
+
+export function nextOrgTierName(tier: string): string | null {
+  const next = ORG_NEXT_TIER[tier];
+  return next ? ORG_TIER_PACKAGE[next] ?? null : null;
 }
 
 // ====================
@@ -369,7 +380,8 @@ const ORG_TIPS: OrgTipDefinition[] = [
     id: 'org-upgrade-to-professional',
     category: 'upgrade',
     priority: 'high',
-    title: 'Add advanced controls to Get Franchised',
+    title: ((ctx: OrgTipContext) =>
+      `Upgrade to ${nextOrgTierName(ctx.orgTier) ?? 'Get Franchised'} — more locations and controls`) as unknown as string,
     body: 'Unlock advanced propagation (products, categories, business info, settings), team management, commerce configuration, and billing controls across all your locations.',
     cta: 'Explore Get Franchised',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/subscription` : '/settings/subscription',
@@ -388,7 +400,8 @@ const ORG_TIPS: OrgTipDefinition[] = [
     id: 'org-upgrade-to-enterprise',
     category: 'upgrade',
     priority: 'medium',
-    title: 'Scale your Get Franchised package',
+    title: ((ctx: OrgTipContext) =>
+      `Upgrade to ${nextOrgTierName(ctx.orgTier) ?? 'Get Franchised'} — unlimited scale`) as unknown as string,
     body: 'Get unlimited locations, advanced analytics, API access, dedicated support, and white-label options. Everything you need to scale your chain across all markets.',
     cta: 'Explore Get Franchised',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/subscription` : '/settings/subscription',

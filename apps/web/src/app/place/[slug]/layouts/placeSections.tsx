@@ -18,6 +18,7 @@ import SuggestBusinessCta from '@/components/directory/SuggestBusinessCta';
 import UnclaimedDirectoryBanner from '@/components/directory/UnclaimedDirectoryBanner';
 import AddBusinessCta from '@/components/directory/AddBusinessCta';
 import ListingAttributeSections from '@/components/directory/ListingAttributeSections';
+import { fulfillmentFromListing } from '@/lib/attribute-column-facts';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 import FlyerSection from '@/components/storefront/FlyerSection';
@@ -258,7 +259,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
     ),
 
   attributes: (c) => (
-    <ListingAttributeSections attributes={c.listing.attributes} tone="editorial" claimUrl={c.claimHref} />
+    <ListingAttributeSections attributes={c.listing.attributes} fulfillment={fulfillmentFromListing(c.listing)} tone="editorial" claimUrl={c.claimHref} />
   ),
 
   provenance: (c) => (

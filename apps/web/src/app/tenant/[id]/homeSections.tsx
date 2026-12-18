@@ -3,6 +3,7 @@
 import React from 'react';
 import LastViewed from '@/components/directory/LastViewed';
 import ListingAttributeSections from '@/components/directory/ListingAttributeSections';
+import { fulfillmentFromListing, hasColumnFacts } from '@/lib/attribute-column-facts';
 import CollapsibleCatalogSidebar from '@/components/storefront/CollapsibleCatalogSidebar';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicReviewsSection';
@@ -259,10 +260,14 @@ export const HOME_SECTION_RENDERERS: Record<string, (c: HomeSectionCtx) => React
   // machine-readable signal for audit scans.
   'attributes': (c) =>
     !c.storefrontStatus.shouldShowPanel &&
-    Array.isArray(c.tenant?.listingAttributes) &&
-    c.tenant.listingAttributes.length > 0 && (
+    ((Array.isArray(c.tenant?.listingAttributes) && c.tenant.listingAttributes.length > 0) ||
+      hasColumnFacts(fulfillmentFromListing(c.tenant?.listingFulfillment))) && (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <ListingAttributeSections attributes={c.tenant.listingAttributes} tone="classic" />
+        <ListingAttributeSections
+          attributes={c.tenant.listingAttributes}
+          fulfillment={fulfillmentFromListing(c.tenant?.listingFulfillment)}
+          tone="classic"
+        />
       </div>
     ),
 

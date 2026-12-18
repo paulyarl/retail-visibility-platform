@@ -43,6 +43,10 @@ export interface SectionDataBag {
    *  reported; the `attributes` section renders them as audit-visible
    *  signal. */
   attributes?: any[];
+  /** First-class column facts (delivery_offered/pickup_offered/
+   *  snap_ebt_reported + provenance) — merged into the `attributes`
+   *  section's partitions at render. */
+  fulfillment?: import('@/lib/attribute-column-facts').ListingColumnFacts | null;
   categories?: { id: string; name: string; slug: string; productCount: number }[];
   photos: any[];
   galleryState?: {

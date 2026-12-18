@@ -1,4 +1,5 @@
 import AttributeChips from '@/components/directory/AttributeChips';
+import { mergeColumnFacts, type ListingColumnFacts } from '@/lib/attribute-column-facts';
 
 /**
  * Owner-confirmed attribute sections for public listing surfaces — the
@@ -221,14 +222,21 @@ export default function ListingAttributeSections({
   attributes,
   tone = 'classic',
   claimUrl,
+  fulfillment,
 }: {
   attributes: unknown;
   tone?: Tone;
   /** When provided (unclaimed seed surfaces), reported sections close with a
    *  claim-and-correct call to action — the evidence display is the hook. */
   claimUrl?: string | null;
+  /** First-class column facts (delivery_offered/pickup_offered/
+   *  snap_ebt_reported) — the same facts the store cards badge. Positive
+   *  determinations merge into the partitions as chips unless an existing
+   *  attribute already covers the fact. */
+  fulfillment?: ListingColumnFacts | null;
 }) {
-  const { carried, features, reportedCarried, reportedFeatures } = partitionListingAttributes(attributes);
+  const { carried, features, reportedCarried, reportedFeatures } =
+    partitionListingAttributes(mergeColumnFacts(attributes, fulfillment));
   const hasReported = reportedCarried.length > 0 || reportedFeatures.length > 0;
   if (carried.length === 0 && features.length === 0 && !hasReported) return null;
 

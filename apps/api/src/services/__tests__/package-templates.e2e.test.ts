@@ -379,6 +379,64 @@ describeIf('package-template E2E (R1/R2 — TEMPLATE_E2E gated)', () => {
     });
   });
 
+  describe('talk_to_us — sales-assisted organization/enterprise package', () => {
+    it('refuses non-organization/enterprise tenants', { timeout: 60_000 }, async () => {
+      const id = `tpl-e2e-g-${nanoid(6)}`;
+      await createTenant(id);
+      try {
+        await expect(
+          TenantPackageTemplateService.apply(id, 'talk_to_us', { source: 'operator' }),
+        ).rejects.toThrow(/organization\/enterprise/);
+      } finally {
+        await destroyTenant(id);
+      }
+    });
+
+    it('applies to an enterprise tenant: full module picks + settings, no tier change', { timeout: 60_000 }, async () => {
+      const id = `tpl-e2e-h-${nanoid(6)}`;
+      await prisma.tenants.create({
+        data: {
+          id,
+          name: `TEMPLATE E2E ${id}`,
+          slug: `tpl-e2e-${nanoid(6)}`,
+          subscription_tier: 'enterprise',
+          subscription_status: 'active',
+          location_status: 'active',
+        },
+      });
+      try {
+        const result = await TenantPackageTemplateService.apply(id, 'talk_to_us', {
+          source: 'operator',
+          appliedBy: 'e2e-suite',
+        });
+        expect(result.ledgerId).toBeTruthy();
+        expect(result.diff.tier_changed).toBeNull();
+        expect(result.diff.capabilities_added.length).toBeGreaterThan(0);
+        expect(result.diff.sample_items_inserted).toBe(0);
+
+        const des = await prisma.$queryRawUnsafe<{ directory_entry_layout: string }[]>(
+          `SELECT directory_entry_layout FROM tenant_directory_entry_settings WHERE tenant_id = $1`,
+          id,
+        );
+        expect(des[0]?.directory_entry_layout).toBe('editorial');
+
+        const grants = await prisma.tenant_feature_purchases.findMany({
+          where: { tenant_id: id, source: 'template' },
+        });
+        expect(grants.length).toBe(result.diff.capabilities_added.length);
+
+        const ledger = await prisma.$queryRawUnsafe<{ package_key: string; version: number; source: string }[]>(
+          `SELECT package_key, version, source FROM tenant_template_applications WHERE tenant_id = $1`,
+          id,
+        );
+        expect(ledger).toHaveLength(1);
+        expect(ledger[0]).toMatchObject({ package_key: 'talk_to_us', version: 1, source: 'operator' });
+      } finally {
+        await destroyTenant(id);
+      }
+    });
+  });
+
   describe('§7.3 — category-variant resolution', () => {
     it('services-category tenant gets the services sample catalog', { timeout: 60_000 }, async () => {
       const id = `tpl-e2e-d-${nanoid(6)}`;

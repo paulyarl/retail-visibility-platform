@@ -1,0 +1,230 @@
+{
+  "meta": {
+    "package_key": "talk_to_us",
+    "version": 1,
+    "status": "approved",
+    "approved_at": "2026-12-18T00:00:00.000Z",
+    "approved_by": "pauly",
+    "sha256": "sha256:72e722c540787be921d2583ae1d7f89917e31ab7c744e956ac0d1ad6733862c8",
+    "notes": "v1 — Talk to Us (organization / enterprise, unpublished, sales-assisted). Resolves the Phase 3+ deferred package: an operator applies it via Path C when sales closes an organization/enterprise deal. Non-tier package (tier_key null) — never moves the tenant tier and never auto-applies (TIER_TO_PACKAGE keeps org/enterprise out of Path D/E). Organization/enterprise tier bags already carry the non-module tier features (API access, dedicated manager, white label, etc.); this template materializes the flexible module picks across the full envelope (commerce, storefront layouts/gallery/domains, GBP management, social posting/commerce, chatbot, CRM, FAQ, fulfillment, promotions, organization dashboard surface) plus the standard entry settings. Config-only — no sample catalog (sales-assisted accounts bring a real catalog)."
+  },
+  "tier": {
+    "tier_key": null,
+    "trial": false
+  },
+  "capabilities": {
+    "grants": [],
+    "module_config": {
+      "barcode_scan_options": [
+        "barcode_camera",
+        "barcode_manual",
+        "barcode_scan",
+        "barcode_usb"
+      ],
+      "chatbot_options": [
+        "chatbot_widget_custom_theme",
+        "chatbot_widget_after_hours",
+        "chatbot_widget_embed",
+        "chatbot_widget_skill_cards",
+        "chatbot_kb_auto_sync",
+        "chatbot_skills_enabled"
+      ],
+      "commerce_types": [
+        "commerce_full_payment"
+      ],
+      "coupon_options": [
+        "coupon_targeted",
+        "coupon_bogo",
+        "coupon_analytics",
+        "coupon_qr_sharing"
+      ],
+      "crm_options": [
+        "crm_customer_tickets",
+        "crm_contact_management",
+        "crm_requests_hub",
+        "crm_ticket_priority",
+        "crm_message_templates"
+      ],
+      "directory_entry": [
+        "directory_entry_enabled",
+        "directory_entry_layout_premium",
+        "directory_entry_hours_animated",
+        "directory_entry_qr_on",
+        "directory_entry_seo_on",
+        "directory_entry_social_on"
+      ],
+      "directory_promotion": [
+        "directory_promotion_level_premium"
+      ],
+      "faq_options": [
+        "faq_display_bot_handoff",
+        "faq_display_feedback",
+        "faq_display_product_accordion",
+        "faq_display_storefront_accordion",
+        "faq_kb_auto_sync",
+        "faq_management_hub"
+      ],
+      "featured_options": [
+        "featured_staff_pick",
+        "featured_bestseller",
+        "featured_custom_badge_slots",
+        "featured_new_arrival",
+        "featured_sale"
+      ],
+      "flyer_gbp": [
+        "flyer_gbp_publish"
+      ],
+      "fulfillment_options": [
+        "fulfillment_pickup",
+        "fulfillment_delivery",
+        "fulfillment_shipping",
+        "fulfillment_service"
+      ],
+      "funnel_options": [
+        "funnel_options_builder_coupon_offer",
+        "funnel_options_builder_upsell",
+        "funnel_options_builder_order_bump",
+        "funnel_options_builder_oto"
+      ],
+      "gbp_management": [
+        "gbp_directory_reviews",
+        "gbp_ai_response",
+        "gbp_attributes",
+        "gbp_directory_content",
+        "gbp_media_upload",
+        "gbp_posts_scheduler"
+      ],
+      "integration_options": [
+        "integration_clover",
+        "integration_square",
+        "integration_google_merchant_center",
+        "integration_google_shopping",
+        "integration_gmc_sync",
+        "integration_gbp"
+      ],
+      "organization_options": [
+        "org_bot_management",
+        "org_branding_control",
+        "org_tab_locations",
+        "org_tab_propagation",
+        "org_tab_capabilities",
+        "org_tab_team",
+        "org_tab_commerce",
+        "org_panel_task_checklist",
+        "org_panel_quick_links",
+        "org_panel_system_status",
+        "org_panel_recommendations",
+        "org_panel_crm_summary",
+        "org_propagation_products",
+        "org_propagation_categories",
+        "org_propagation_business_info",
+        "org_propagation_settings"
+      ],
+      "payment_gateway_options": [
+        "payment_gateway_stripe",
+        "payment_gateway_paypal",
+        "payment_gateway_square"
+      ],
+      "product_options": [
+        "product_options_creation_variants",
+        "product_options_creation_gallery",
+        "product_options_creation_video",
+        "product_options_layout_editorial",
+        "product_options_layout_immersive",
+        "product_options_sections_enhanced_seo",
+        "product_options_sections_qr_codes",
+        "product_options_sections_reviews",
+        "product_options_sections_recommended",
+        "product_options_sections_recently_viewed"
+      ],
+      "product_types": [
+        "product_types_physical",
+        "product_types_digital",
+        "product_types_service",
+        "product_types_hybrid"
+      ],
+      "quickstart_options": [
+        "quickstart_wizard",
+        "quickstart_wizard_ai",
+        "quickstart_ai_gemini",
+        "quickstart_ai_openai",
+        "quickstart_category_generator",
+        "quickstart_image_gen",
+        "quickstart_image_hd"
+      ],
+      "social_commerce_options": [
+        "social_commerce_meta_catalog",
+        "social_commerce_meta_shop",
+        "social_commerce_tiktok_catalog",
+        "social_commerce_tiktok_shop",
+        "social_commerce_abandoned_cart",
+        "social_commerce_share_buttons"
+      ],
+      "social_posting": [
+        "social_posting_meta",
+        "social_posting_instagram",
+        "social_posting_linkedin",
+        "social_posting_threads",
+        "social_posting_scheduler"
+      ],
+      "storefront_domains": [
+        "storefront_domains_custom_domain",
+        "storefront_domains_platform_subdomain"
+      ],
+      "storefront_gallery": [
+        "storefront_gallery_magazine",
+        "storefront_gallery_limit_15"
+      ],
+      "storefront_hours": [
+        "storefront_hours_animated",
+        "storefront_hours_display",
+        "storefront_hours_status"
+      ],
+      "storefront_layouts": [
+        "storefront_layouts_editorial",
+        "storefront_layouts_immersive"
+      ],
+      "storefront_maps": [
+        "storefront_maps_interactive"
+      ],
+      "storefront_options": [
+        "storefront_opt_enhanced_seo",
+        "storefront_opt_recently_viewed",
+        "storefront_opt_recommend_products",
+        "storefront_opt_recommend_store",
+        "storefront_opt_storefront_contact",
+        "storefront_opt_storefront_social_media"
+      ],
+      "storefront_qr": [
+        "storefront_qr_styled",
+        "storefront_qr_logo",
+        "storefront_qr_resolution_2048",
+        "storefront_qr_analytics"
+      ],
+      "storefront_types": [
+        "storefront_online",
+        "storefront_retail",
+        "storefront_service",
+        "storefront_social"
+      ],
+      "wholesale_matching_options": [
+        "wholesale_matching_full"
+      ]
+    }
+  },
+  "settings": {
+    "tenant_directory_entry_settings.directory_entry_layout": "editorial",
+    "tenant_directory_entry_settings.gallery_display_mode": "magazine",
+    "tenant_directory_entry_settings.hours_display": true,
+    "tenant_directory_entry_settings.map_display": true,
+    "tenant_directory_entry_settings.location_display": true,
+    "metadata.notification_defaults": {
+      "email": true,
+      "push": true
+    }
+  },
+  "sample_catalog": {
+    "source_stamp": "TEMPLATE_DEMO",
+    "items": []
+  }
+}

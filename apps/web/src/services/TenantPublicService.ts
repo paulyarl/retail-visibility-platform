@@ -52,6 +52,7 @@ export interface PublicTenantInfo {
   hasDirectory: boolean;
   directoryData?: any;
   listingAttributes?: any[];
+  listingFulfillment?: import('@/lib/attribute-column-facts').ListingColumnFacts | null;
   profileData?: any;
   metadata?: any;
   logoUrl?: string;

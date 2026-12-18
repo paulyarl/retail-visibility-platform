@@ -64,6 +64,16 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
       ? normalizeTemplatePackageKey(String(packageKey))
       : undefined;
 
+    // talk_to_us is the sales-assisted organization/enterprise package —
+    // never a self-serve signup lane.
+    if (templatePackageKey === 'talk_to_us') {
+      return res.status(409).json({
+        success: false,
+        error: 'talk_to_us_package',
+        message: `'talk_to_us' is a sales-assisted package — contact sales to set up organization or enterprise onboarding`,
+      });
+    }
+
     // Path-A org-scope guard (§9.5.3): partner-program packages provision an
     // organization + hero tenant, not a bare merchant tenant — refuse loudly
     // rather than swallowing into a merchant signup. Get Franchised is

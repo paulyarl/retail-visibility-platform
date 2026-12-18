@@ -156,7 +156,8 @@ function tierIndex(tierKey: string): number {
   return (tierContract().tier_order ?? []).indexOf(baseTier(tierKey));
 }
 
-/** tier_key → package_key (published ladder only; org/enterprise → null, Phase 3) */
+/** tier_key → package_key (published ladder only; organization/enterprise are
+ *  sales-assisted — talk_to_us is operator-applied via Path C, never auto) */
 const TIER_TO_PACKAGE: Record<string, string> = {
   directory_presence: 'get_found',
   discovery: 'get_nearby',
@@ -165,6 +166,9 @@ const TIER_TO_PACKAGE: Record<string, string> = {
   omnichannel: 'get_sales',
   professional: 'get_scale',
 };
+
+/** talk_to_us is the unpublished sales-assisted package for these tiers. */
+const TALK_TO_US_TIERS = new Set(['organization', 'enterprise']);
 
 /**
  * Merchant-facing public package vocabulary (web public-pricing.ts keys) →
@@ -182,6 +186,7 @@ const PUBLIC_TO_TEMPLATE: Record<string, string> = {
   scale: 'get_scale',
   franchised: 'get_franchised',
   partner_certified: 'get_agency',
+  talk_to_us: 'talk_to_us',
 };
 
 /**
@@ -199,6 +204,7 @@ const PACKAGE_EXPECTED_TIER: Record<string, string | null> = {
   get_scale: 'professional',
   get_franchised: null,
   get_agency: null,
+  talk_to_us: null,
 };
 
 export function normalizeTemplatePackageKey(packageKey: string): string {
@@ -672,6 +678,17 @@ export class TenantPackageTemplateService {
     });
     if (!tenant) throw new Error(`Store not found: ${tenantId}`);
     const tenantTier = tenant.subscription_tier ?? 'directory_presence';
+
+    // talk_to_us is the unpublished sales-assisted package for the
+    // organization/enterprise cohorts — never applied to a lower rung.
+    if (
+      normalizeTemplatePackageKey(packageKey) === 'talk_to_us' &&
+      !TALK_TO_US_TIERS.has(baseTier(tenantTier))
+    ) {
+      throw new Error(
+        `Package talk_to_us targets organization/enterprise — tenant ${tenantId} is on '${tenantTier}'`,
+      );
+    }
 
     // Org-scope packages (chain segment): the apply target is the org's
     // hero tenant and the baseline tier is the ORG's subscription tier —
@@ -1217,6 +1234,11 @@ export class TenantPackageTemplateService {
       throw new Error(
         `Package get_established targets the free directory_presence baseline — ` +
           `tenant ${tenantId} is on '${base}'`,
+      );
+    }
+    if (normalizedPackageKey === 'talk_to_us' && !TALK_TO_US_TIERS.has(base)) {
+      throw new Error(
+        `Package talk_to_us targets organization/enterprise — tenant ${tenantId} is on '${base}'`,
       );
     }
 

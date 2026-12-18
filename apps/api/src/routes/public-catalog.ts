@@ -740,6 +740,7 @@ router.get('/tenant/:identifier', async (req, res) => {
       });
 
       let listingAttributes: any[] = [];
+      let listingFulfillment: any = null;
       if (!tenant) {
         console.log(`[TenantService] Tenant not found: ${resolvedTenant.id}`);
         return null;
@@ -761,9 +762,33 @@ router.get('/tenant/:identifier', async (req, res) => {
         // /directory surfaces render.
         const attrRow = await prisma.directory_listings_list.findFirst({
           where: { tenant_id: resolvedTenant.id, is_published: true },
-          select: { attributes: true },
+          select: {
+            attributes: true,
+            delivery_offered: true,
+            pickup_offered: true,
+            fulfillment_as_of: true,
+            fulfillment_source: true,
+            fulfillment_source_name: true,
+            snap_ebt_reported: true,
+            snap_ebt_as_of: true,
+            snap_ebt_source: true,
+            snap_ebt_source_name: true,
+          },
         });
         listingAttributes = Array.isArray(attrRow?.attributes) ? attrRow.attributes : [];
+        if (attrRow) {
+          listingFulfillment = {
+            deliveryOffered: attrRow.delivery_offered === true,
+            pickupOffered: attrRow.pickup_offered === true,
+            fulfillmentAsOf: attrRow.fulfillment_as_of,
+            fulfillmentSource: attrRow.fulfillment_source,
+            fulfillmentSourceName: attrRow.fulfillment_source_name,
+            snapEbtReported: attrRow.snap_ebt_reported === true,
+            snapEbtAsOf: attrRow.snap_ebt_as_of,
+            snapEbtSource: attrRow.snap_ebt_source,
+            snapEbtSourceName: attrRow.snap_ebt_source_name,
+          };
+        }
         profileResult = await prisma.tenant_business_profiles_list.findUnique({
           where: { tenant_id: resolvedTenant.id },
           select: {
@@ -881,6 +906,7 @@ router.get('/tenant/:identifier', async (req, res) => {
         hasDirectory: hasDirectory,
         directoryData: tenantResult,
         listingAttributes: listingAttributes,
+        listingFulfillment: listingFulfillment,
         profileData: profileResult,
         metadata: resolvedTenant.metadata,
         createdAt: new Date().toISOString(), // We don't have created_at in cache

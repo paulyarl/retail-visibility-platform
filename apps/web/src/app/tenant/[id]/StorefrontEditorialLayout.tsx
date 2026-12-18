@@ -49,6 +49,7 @@ import { DigitalSection } from '@/components/storefront/sections/DigitalSection'
 import { HybridSection } from '@/components/storefront/sections/HybridSection';
 import { SocialProofSection } from '@/components/storefront/sections/SocialProofSection';
 import ListingAttributeSections from '@/components/directory/ListingAttributeSections';
+import { fulfillmentFromListing, hasColumnFacts } from '@/lib/attribute-column-facts';
 
 // FAQ & CRM
 import FaqStorefrontDisplay from '@/components/faq/FaqStorefrontDisplay';
@@ -864,11 +865,15 @@ export default function StorefrontEditorialLayout({
       {/* KEY FACTS — directory listing attributes (audit-visible signal)     */}
       {/* ================================================================= */}
       {!isProductsOnly && !storefrontStatus.shouldShowPanel &&
-        Array.isArray((tenant as any)?.listingAttributes) &&
-        (tenant as any).listingAttributes.length > 0 && (
+        ((Array.isArray((tenant as any)?.listingAttributes) && (tenant as any).listingAttributes.length > 0) ||
+          hasColumnFacts(fulfillmentFromListing((tenant as any)?.listingFulfillment))) && (
         <section className="bg-white dark:bg-neutral-900" aria-label="Key facts">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
-            <ListingAttributeSections attributes={(tenant as any).listingAttributes} tone="editorial" />
+            <ListingAttributeSections
+              attributes={(tenant as any).listingAttributes}
+              fulfillment={fulfillmentFromListing((tenant as any).listingFulfillment)}
+              tone="editorial"
+            />
           </div>
         </section>
       )}

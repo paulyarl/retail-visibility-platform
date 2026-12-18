@@ -156,6 +156,17 @@ export interface DirectoryConsolidated {
      *  projection of tenant_storefront_qr_settings). */
     qrStyle?: import('@/lib/qr-engine').PersistedQrStyle | null;
     seedId?: string | null;
+    /** First-class column facts (migrations 337/207) — the card badges;
+     *  merged into the attribute display by ListingAttributeSections. */
+    deliveryOffered?: boolean;
+    pickupOffered?: boolean;
+    fulfillmentAsOf?: string | null;
+    fulfillmentSource?: string | null;
+    fulfillmentSourceName?: string | null;
+    snapEbtReported?: boolean;
+    snapEbtAsOf?: string | null;
+    snapEbtSource?: string | null;
+    snapEbtSourceName?: string | null;
   };
   storeTypes: any[];
   categoryCounts: any[];

@@ -374,7 +374,7 @@ Nothing in the operator path. The surviving scripts turn into developer tooling 
 1. **Editor fidelity** — start with JSON-with-validation (cheap, honest) vs structured form fields (nicer, more surface). Recommend JSON v1: operators who author templates already speak the shape; the validation service makes errors legible.
 2. **Second-approver for prd publish** — one admin confirm vs explicit two-person rule on prd. Recommend single-admin + confirm-with-hash v1; revisit if SOP demands.
 3. **Draft expiry** — drafts auto-retire after N days untouched? Recommend no (audit noise > clutter risk), revisit if the draft list grows.
-4. **`talk_to_us` package** — unchanged by this spec; still Phase 3+ product call.
+4. **`talk_to_us` package** — resolved: approved v1 artifact + manifest pin; unpublished sales-assisted package applied via Path C to organization/enterprise tenants (tier null, config-only).
 5. **Bundle secret transport** — `TEMPLATE_BUNDLE_SECRET` in Doppler on both envs; rotation is an env change. Alternative: asymmetric signing keys per env — overkill until the payload carries more than template content.
 
 ---

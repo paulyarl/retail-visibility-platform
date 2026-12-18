@@ -74,6 +74,9 @@ export async function getStorefrontPageData(idOrSlug: string) {
       listingAttributes: Array.isArray((tenantData as any)?.listingAttributes)
         ? (tenantData as any).listingAttributes
         : [],
+      // First-class fulfillment/SNAP columns — merged into the attributes
+      // display as chips (same facts the store cards badge).
+      listingFulfillment: (tenantData as any)?.listingFulfillment ?? null,
     };
   } catch (error) {
     clientLogger.error('Error fetching storefront page data:', { detail: error });
@@ -127,6 +130,7 @@ export async function buildStorefrontBag(params: { id: string; data: NonNullable
     },
     socialLinks,
     attributes: data.listingAttributes,
+    fulfillment: data.listingFulfillment,
     categories: data.categories,
     photos: data.photos,
     galleryState: data.galleryState,

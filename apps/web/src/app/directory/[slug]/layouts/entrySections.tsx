@@ -10,6 +10,7 @@ import StoreRatingsSection from '@/components/directory/StoreRatingsSection';
 import GoogleMapEmbed from '@/components/shared/GoogleMapEmbed';
 import BusinessHoursCollapsible from '@/components/storefront/BusinessHoursCollapsible';
 import ListingAttributeSections from '@/components/directory/ListingAttributeSections';
+import { fulfillmentFromListing } from '@/lib/attribute-column-facts';
 import ContactInformationCollapsible from '@/components/directory/ContactInformationCollapsible';
 import WhatsAppCtaButton from '@/components/directory/WhatsAppCtaButton';
 import DirectoryPhotoGalleryDisplay from '@/components/directory/DirectoryPhotoGalleryDisplay';
@@ -230,7 +231,7 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
 
   attributes: (c) =>
     !c.showStatusPanel && c.attributesVisible && (
-      <ListingAttributeSections attributes={c.listing?.attributes} tone="classic" />
+      <ListingAttributeSections attributes={c.listing?.attributes} fulfillment={fulfillmentFromListing(c.listing)} tone="classic" />
     ),
 
   map: (c) =>

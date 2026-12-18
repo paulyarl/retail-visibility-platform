@@ -39,7 +39,7 @@ A template keyed to `directory_presence` the tier could not express the differen
 | `get_sales` | `omnichannel` | $149/mo | Commerce-enabled template — deposit/full-payment mode defaults, QR ordering config |
 | `get_scale` | `professional` | $199/mo | Full keys incl. `storefront_domains_flexible`, GBP review management, social posting |
 | `get_franchised` | org-scope (tier null) | chain segment | Organization-scoped package — writes land on the org's **hero tenant**, blinded to member tenants (§2.4). Grants the full `organization_options` module surface so a chain lands the complete org dashboard. Prerequisites: org membership + hero flag |
-| `talk_to_us` | `organization` / `enterprise` | unpublished | Deferred — sales-assisted onboarding is human-driven; a template here is Phase 3+ |
+| `talk_to_us` | `organization` / `enterprise` (tier null) | unpublished | Sales-assisted package — operator-applied via Path C only (never auto). Materializes the full flexible module picks + standard settings; config-only, no samples. Refuses non-organization/enterprise tenants |
 
 One template per package. Category variants (§7.3) are a later multiplication of the same structure, not additional packages.
 
@@ -339,7 +339,7 @@ async function autoApplyTemplate(tenantId: string, oldTier: string, newTier: str
   if (tierIndex(baseOf(newTier)) <= tierIndex(baseOf(oldTier))) return  // §3.4: downgrades/expiry never trigger
 
   const packageKey = tierToPackageKey(baseOf(newTier))  // discovery → 'get_nearby', storefront → 'get_seen', etc.
-  if (!packageKey) return  // no template for this tier (org/enterprise → talk_to_us is Phase 3)
+  if (!packageKey) return  // no template for this tier (org/enterprise → talk_to_us is operator-applied, not auto)
 
   // Idempotency: check ledger for existing application of this package
   const already = await TenantPackageTemplateService.hasApplied(tenantId, packageKey)
@@ -897,7 +897,7 @@ D3's Launch Pack ($299 "we set up your store") and Managed+ are fulfillment-trac
 
 - Category variants: template = (package × category) — restaurant / retail / services sample catalogs and module configs. Variant resolution: category-specific template where one exists, base package template otherwise.
 - Analytics: `applied_template` cohort conversion tracking (does templated onboarding measurably accelerate time-to-first-real-product / upgrade).
-- `talk_to_us` operator-assisted template, if the sales motion wants it.
+- `talk_to_us` operator-assisted template — shipped v1 (approved, config-only, Path C on organization/enterprise tenants).
 
 ### Related migration-alignment debt (flagged during the pivot fit review, 2026-12-17)
 
