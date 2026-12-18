@@ -709,7 +709,7 @@ export class SeedAnnounceService extends BaseService {
       '',
       `Once claimed, you can post flyers/specials publicly and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps.`,
       ...(secondaryShelves.length
-        ? [`Claiming also unlocks ${secondaryShelves.length} additional category ${secondaryShelves.length === 1 ? 'shelf' : 'shelves'} we've already prepared — ${secondaryShelves.join(', ')}. Shelf filing decides which searches you show up in, and claiming is the one step that turns them on.`]
+        ? [`Claiming also unlocks ${secondaryShelves.length} additional category ${secondaryShelves.length === 1 ? 'shelf' : 'shelves'} we've already staged — ${secondaryShelves.join(', ')} — and the final list is yours to shape once you're in. Shelf filing decides which searches you show up in.`]
         : []),
       '',
       `Reply to this email anytime if you'd like a quick walkthrough.`,
