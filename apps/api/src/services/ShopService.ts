@@ -715,6 +715,7 @@ class ShopService extends UniversalSingleton {
           dl.longitude,
           dl.primary_category,
           dl.secondary_categories,
+          dl.listing_origin,
           dl.logo_url,
           dl.description,
           dl.business_hours,
@@ -816,7 +817,8 @@ class ShopService extends UniversalSingleton {
         latitude: rawShop.latitude || rawShop.fallback_latitude,
         longitude: rawShop.longitude || rawShop.fallback_longitude,
         primaryCategory: rawShop.primary_category || rawShop.fallback_gbp_category_name || 'grocery',
-        secondaryCategories: rawShop.secondary_categories,
+        // Claim gate: unclaimed seed listings project primary only.
+        secondaryCategories: rawShop.listing_origin === 'directory_seed' ? [] : rawShop.secondary_categories,
         logoUrl: rawShop.logo_url || rawShop.fallback_logo_url,
         bannerUrl: rawShop.fallback_banner_url,
         description: rawShop.description || rawShop.fallback_business_description || 'Shop description',

@@ -885,9 +885,9 @@ router.post('/claim-requests/verify', async (req: Request, res: Response) => {
 router.get('/places', async (req: Request, res: Response) => {
   try {
     const pool = getDirectPool();
-    // Listings render on every shelf they belong to — primary + each
-    // secondary category (visibility-first: unclaimed seeds get full shelf
-    // coverage as a conversion motivator).
+    // Primary-shelf coverage only — multi-shelf projection (secondary
+    // categories) is a claim-gated benefit: it unlocks on /directory when the
+    // owner claims (listing_origin flips 'directory_seed' → 'claimed').
     const result = await pool.query(
       `SELECT
          shelf.category,
@@ -905,15 +905,6 @@ router.get('/places', async (req: Request, res: Response) => {
          JOIN directory_listings_list dll ON dll.id = dps.listing_id
          WHERE dps.status IN ('published', 'invited', 'claimed') AND dll.is_published = true
            AND dll.listing_origin = 'directory_seed'
-         UNION ALL
-         SELECT TRIM(sec), dps.city, dps.state
-         FROM directory_presence_seeds dps
-         JOIN directory_listings_list dll ON dll.id = dps.listing_id
-         CROSS JOIN LATERAL unnest(dll.secondary_categories) sec
-         WHERE dps.status IN ('published', 'invited', 'claimed') AND dll.is_published = true
-           AND dll.listing_origin = 'directory_seed'
-           AND NULLIF(TRIM(sec), '') IS NOT NULL
-           AND LOWER(TRIM(sec)) <> LOWER(TRIM(dps.category))
        ) shelf
        LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(shelf.category)
        GROUP BY shelf.category, pc.slug, pc.id, pc.icon_emoji, pc.parent_id, pc.level, shelf.city, shelf.state
@@ -1046,13 +1037,9 @@ router.get('/places/search', async (req: Request, res: Response) => {
       paramIdx += 2;
     }
     if (category) {
-      whereClause += ` AND (
-        LOWER(dps.category) = LOWER($${paramIdx})
-        OR EXISTS (
-          SELECT 1 FROM unnest(dll.secondary_categories) sec
-          WHERE LOWER(TRIM(sec)) = LOWER($${paramIdx})
-        )
-      )`;
+      // Primary only — secondary-shelf matches unlock on claim (they live on
+      // the /directory surfaces, which all rows here have left).
+      whereClause += ` AND LOWER(dps.category) = LOWER($${paramIdx})`;
       params.push(category);
       paramIdx++;
     }
@@ -1172,9 +1159,9 @@ router.get('/places/:categorySlug', async (req: Request, res: Response) => {
       paramIdx++;
     }
 
-    // Listings render on every shelf they belong to — the requested slug is
-    // matched against the primary category AND each secondary category
-    // (secondary shelves are no longer gated on claim).
+    // Unclaimed seeds occupy their primary shelf only — secondary shelf
+    // projection is the claim incentive and unlocks on /directory once the
+    // owner claims (listing_origin 'directory_seed' → 'claimed').
     const result = await pool.query(
       `SELECT
          dll.id,
@@ -1216,12 +1203,6 @@ router.get('/places/:categorySlug', async (req: Request, res: Response) => {
            OR LOWER(REGEXP_REPLACE(REGEXP_REPLACE(LOWER(dps.category), '[^a-z0-9 ]', '', 'g'), '\s+', '-', 'g')) = LOWER($${paramIdx})
            OR LOWER(REGEXP_REPLACE(LOWER(dps.category), '[^a-z0-9]+', '-', 'g')) = LOWER($${paramIdx})
            OR LOWER(dps.category) = LOWER(REPLACE(REPLACE(LOWER($${paramIdx}), '-', ' '), '  ', ' '))
-           OR EXISTS (
-             SELECT 1 FROM unnest(dll.secondary_categories) sec
-             WHERE LOWER(REGEXP_REPLACE(REGEXP_REPLACE(LOWER(TRIM(sec)), '[^a-z0-9 ]', '', 'g'), '\s+', '-', 'g')) = LOWER($${paramIdx})
-                OR LOWER(REGEXP_REPLACE(LOWER(TRIM(sec)), '[^a-z0-9]+', '-', 'g')) = LOWER($${paramIdx})
-                OR LOWER(TRIM(sec)) = LOWER(REPLACE(REPLACE(LOWER($${paramIdx}), '-', ' '), '  ', ' '))
-           )
          )
          ${cityClause}
        ORDER BY dll.business_name ASC`,
@@ -1482,7 +1463,7 @@ router.get('/places/city/:citySlug', async (req: Request, res: Response) => {
          dll.city, dll.state, dll.zip_code, dll.phone, dll.latitude, dll.longitude,
          dll.logo_url, dll.description, dll.snap_ebt_reported, dll.snap_ebt_source,
          dll.delivery_offered, dll.pickup_offered,
-         dll.attributes, dll.public_disclaimer, dll.secondary_categories,
+         dll.attributes, dll.public_disclaimer,
          dps.category, dps.city as seed_city, dps.state as seed_state,
          pc.slug AS category_slug, pc.id AS category_id, pc.icon_emoji
        FROM directory_presence_seeds dps
@@ -1517,23 +1498,19 @@ router.get('/places/city/:citySlug', async (req: Request, res: Response) => {
       attributes: Array.isArray(row.attributes) ? row.attributes : [],
       publicDisclaimer: row.public_disclaimer,
       category: row.category,
-      secondaryCategories: Array.isArray(row.secondary_categories) ? row.secondary_categories : [],
+      // Claim-gated — secondary shelves unlock when the owner claims; the
+      // unclaimed /place surface never projects them.
+      secondaryCategories: [] as string[],
       categorySlug: row.category_slug || (row.category || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-'),
       iconEmoji: row.icon_emoji || null,
     }));
 
-    // Group by category — a place lands in its primary shelf group AND each
-    // secondary category group (shelf coverage mirrors /places/:categorySlug).
-    const deriveSlug = (name: string) =>
-      name.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
+    // Group by category — the primary shelf only while the seed is unclaimed
+    // (mirrors /places/:categorySlug; secondary filings go live on claim).
     const categoryMap: Record<string, { category: string; slug: string; iconEmoji: string | null; places: any[] }> = {};
     for (const p of places) {
       const shelfCats = [
         { name: p.category, slug: p.categorySlug, iconEmoji: p.iconEmoji },
-        ...p.secondaryCategories
-          .map((s: string) => s.trim())
-          .filter((s: string) => s && s.toLowerCase() !== (p.category || '').trim().toLowerCase())
-          .map((s: string) => ({ name: s, slug: deriveSlug(s), iconEmoji: null as string | null })),
       ];
       for (const shelf of shelfCats) {
         if (!categoryMap[shelf.name]) {
@@ -1631,13 +1608,8 @@ router.get('/places-map', async (req: Request, res: Response) => {
     let paramIdx = 1;
 
     if (category) {
-      whereClause += ` AND (
-        LOWER(dps.category) = LOWER($${paramIdx})
-        OR EXISTS (
-          SELECT 1 FROM unnest(dll.secondary_categories) sec
-          WHERE LOWER(TRIM(sec)) = LOWER($${paramIdx})
-        )
-      )`;
+      // Primary only — secondary filings are claim-gated.
+      whereClause += ` AND LOWER(dps.category) = LOWER($${paramIdx})`;
       params.push(category);
       paramIdx++;
     }
@@ -1750,9 +1722,10 @@ async function loadPlacesEntries(pool: any, baseUrl: string) {
      ORDER BY dll.slug`,
   );
 
-  // Shelf categories — primary AND secondary, including vocab-registered
-  // labels with no platform_categories row (fallback: name-derived slug,
-  // matching the /places/:categorySlug resolution).
+  // Shelf categories — primary only while unclaimed (secondary shelves are
+  // the claim incentive; a sitemap must not advertise empty secondary
+  // shelves). Vocab-registered labels with no platform_categories row keep
+  // the name-derived slug fallback, matching /places/:categorySlug.
   const categoriesResult = await pool.query(
     `SELECT DISTINCT shelf.category, pc.slug AS category_slug
      FROM (
@@ -1761,15 +1734,6 @@ async function loadPlacesEntries(pool: any, baseUrl: string) {
        JOIN directory_listings_list dll ON dll.id = dps.listing_id
        WHERE dps.status IN ('published', 'invited', 'claimed') AND dll.is_published = true
          AND dll.listing_origin = 'directory_seed'
-         AND ${publishable}
-       UNION
-       SELECT TRIM(sec)
-       FROM directory_presence_seeds dps
-       JOIN directory_listings_list dll ON dll.id = dps.listing_id
-       CROSS JOIN LATERAL unnest(dll.secondary_categories) sec
-       WHERE dps.status IN ('published', 'invited', 'claimed') AND dll.is_published = true
-         AND dll.listing_origin = 'directory_seed'
-         AND NULLIF(TRIM(sec), '') IS NOT NULL
          AND ${publishable}
      ) shelf
      LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(shelf.category)

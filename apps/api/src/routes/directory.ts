@@ -108,7 +108,10 @@ router.get('/search', async (req, res) => {
         dll.latitude,
         dll.longitude,
         dll.primary_category as "primaryCategory",
-        dll.secondary_categories as "secondaryCategories",
+        -- Claim gate: unclaimed seeds project primary only; the stored
+        -- secondary filings go live when listing_origin flips on claim.
+        CASE WHEN dll.listing_origin = 'directory_seed' THEN NULL
+             ELSE dll.secondary_categories END as "secondaryCategories",
         dll.logo_url as "logoUrl",
         dll.description,
         dll.rating_avg as "ratingAvg",
@@ -152,10 +155,11 @@ router.get('/search', async (req, res) => {
       `;
     }
 
-    // Category filter
+    // Category filter — the secondary arm is claim-gated (unclaimed seeds
+    // project primary only; origin flips 'directory_seed' → 'claimed').
     if (category) {
       query = Prisma.sql`${query}
-        AND (dll.primary_category = ${category} OR ${category} = ANY(dll.secondary_categories))
+        AND (dll.primary_category = ${category} OR (${category} = ANY(dll.secondary_categories) AND dll.listing_origin IS DISTINCT FROM 'directory_seed'))
       `;
     }
 
@@ -163,8 +167,8 @@ router.get('/search', async (req, res) => {
     if (categories.length > 0) {
       const categoryList = categories.map((c: string) => `'${c.replace(/'/g, "''")}'`).join(',');
       query = Prisma.sql`${query}
-        AND (dll.primary_category = ANY(ARRAY[${Prisma.raw(categoryList)}]) 
-             OR dll.secondary_categories && ARRAY[${Prisma.raw(categoryList)}])
+        AND (dll.primary_category = ANY(ARRAY[${Prisma.raw(categoryList)}])
+             OR (dll.secondary_categories && ARRAY[${Prisma.raw(categoryList)}] AND dll.listing_origin IS DISTINCT FROM 'directory_seed'))
       `;
     }
 
@@ -271,7 +275,7 @@ router.get('/search', async (req, res) => {
     }
     if (category) {
       countQuery = Prisma.sql`${countQuery}
-        AND (dll.primary_category = ${category} OR ${category} = ANY(dll.secondary_categories))
+        AND (dll.primary_category = ${category} OR (${category} = ANY(dll.secondary_categories) AND dll.listing_origin IS DISTINCT FROM 'directory_seed'))
       `;
     }
     if (city) {

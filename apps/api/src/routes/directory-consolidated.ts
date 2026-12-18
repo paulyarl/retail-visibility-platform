@@ -374,7 +374,11 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
       }
     }
     
-    if (listing?.secondary_categories) {
+    // Secondary category chips are claim-gated: while the seed is unclaimed
+    // (listing_origin='directory_seed') the public surface projects the
+    // primary only; claiming unlocks the stored secondary filings.
+    const secondaryProjected = listing?.listing_origin !== 'directory_seed';
+    if (secondaryProjected && listing?.secondary_categories) {
       try {
         let secondary;
         if (typeof listing.secondary_categories === 'string') {
@@ -427,7 +431,7 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
       latitude: listing.latitude,
       longitude: listing.longitude,
       primaryCategory: listing.primary_category,
-      secondaryCategories: listing.secondary_categories,
+      secondaryCategories: secondaryProjected ? listing.secondary_categories : [],
       logoUrl: listing.logo_url,
       description: listing.description,
       // Merchant's About-section preference (migration 383): 'owner' means

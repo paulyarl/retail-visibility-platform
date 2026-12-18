@@ -39,9 +39,9 @@ export function buildDirectoryMapQuery(input: DirectoryMapQueryInput): {
   const params: any[] = [];
   let paramIndex = 1;
 
-  // Filter by category (GBP primary or secondary)
+  // Filter by category (primary or claimed-listing secondary; seed secondaries are staged until claim)
   if (category) {
-    conditions.push(`(dll.primary_category = $${paramIndex} OR $${paramIndex} = ANY(dll.secondary_categories))`);
+    conditions.push(`(dll.primary_category = $${paramIndex} OR ($${paramIndex} = ANY(dll.secondary_categories) AND dll.listing_origin IS DISTINCT FROM 'directory_seed'))`);
     params.push(category);
     paramIndex++;
   }
@@ -53,7 +53,7 @@ export function buildDirectoryMapQuery(input: DirectoryMapQueryInput): {
     };
 
     const actualCategory = storeTypeToCategory[storeType] || storeType;
-    conditions.push(`(dll.primary_category = $${paramIndex} OR $${paramIndex} = ANY(dll.secondary_categories))`);
+    conditions.push(`(dll.primary_category = $${paramIndex} OR ($${paramIndex} = ANY(dll.secondary_categories) AND dll.listing_origin IS DISTINCT FROM 'directory_seed'))`);
     params.push(actualCategory);
     paramIndex++;
   }
@@ -280,7 +280,7 @@ export function buildDirectoryProductsQuery(input: DirectoryProductsQueryInput):
   let paramIndex = 1;
 
   if (category) {
-    conditions.push(`(dll.primary_category = $${paramIndex} OR $${paramIndex} = ANY(dll.secondary_categories))`);
+    conditions.push(`(dll.primary_category = $${paramIndex} OR ($${paramIndex} = ANY(dll.secondary_categories) AND dll.listing_origin IS DISTINCT FROM 'directory_seed'))`);
     params.push(category);
     paramIndex++;
   }

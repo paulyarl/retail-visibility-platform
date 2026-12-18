@@ -240,8 +240,8 @@ router.get('/:slug/related', async (req: Request, res: Response) => {
             CASE
               WHEN dll.primary_category = $1 THEN 3
               WHEN dll.primary_category = ANY($6) THEN 2
-              WHEN $1 = ANY(dll.secondary_categories) THEN 2
-              WHEN $6 && dll.secondary_categories THEN 1
+              WHEN $1 = ANY(dll.secondary_categories) AND dll.listing_origin IS DISTINCT FROM 'directory_seed' THEN 2
+              WHEN $6 && dll.secondary_categories AND dll.listing_origin IS DISTINCT FROM 'directory_seed' THEN 1
               ELSE 0
             END
           ) * 2 + -- Category score weighted 2x
@@ -341,7 +341,7 @@ router.get('/:slug/related', async (req: Request, res: Response) => {
           latitude: row.latitude,
           longitude: row.longitude,
           primaryCategory: row.primary_category,
-          secondaryCategories: row.secondary_categories || [],
+          secondaryCategories: row.listing_origin === 'directory_seed' ? [] : (row.secondary_categories || []),
           logoUrl: row.logo_url,
           description: row.description,
           ratingAvg: row.rating_avg || 0,
@@ -397,7 +397,7 @@ router.get('/:slug/related', async (req: Request, res: Response) => {
           latitude: row.latitude,
           longitude: row.longitude,
           primaryCategory: row.primary_category,
-          secondaryCategories: row.secondary_categories || [],
+          secondaryCategories: row.listing_origin === 'directory_seed' ? [] : (row.secondary_categories || []),
           logoUrl: row.logo_url,
           description: row.description,
           ratingAvg: row.rating_avg || 0,
@@ -447,7 +447,7 @@ router.get('/:slug/related', async (req: Request, res: Response) => {
             latitude: row.latitude,
             longitude: row.longitude,
             primaryCategory: row.primary_category,
-            secondaryCategories: row.secondary_categories || [],
+            secondaryCategories: row.listing_origin === 'directory_seed' ? [] : (row.secondary_categories || []),
             logoUrl: row.logo_url,
             description: row.description,
             ratingAvg: row.rating_avg || 0,

@@ -263,7 +263,12 @@ export class TenantService {
         isFeatured: tenantResult?.is_featured,
         featuredUntil: tenantResult?.featured_until,
         isPublished: tenantResult?.is_published,
-        secondaryCategories: tenantResult?.secondary_categories,
+        // Claim gate: unclaimed directory seeds project their primary
+        // category only; secondary filings go live when the owner claims
+        // (org_standing_mode flips 'directory_seed' → 'independent').
+        secondaryCategories: tenant.org_standing_mode === 'directory_seed'
+          ? []
+          : tenantResult?.secondary_categories,
         metadata: tenant.metadata,
         createdAt: tenant.created_at.toISOString(),
         updatedAt: tenant.created_at.toISOString(), // Use created_at as fallback

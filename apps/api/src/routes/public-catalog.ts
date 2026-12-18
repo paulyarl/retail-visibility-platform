@@ -904,7 +904,12 @@ router.get('/tenant/:identifier', async (req, res) => {
         subscriptionStatusInfo: subscriptionStatusInfo,
         showSubscriptionPanel: showSubscriptionPanel,
         hasDirectory: hasDirectory,
-        directoryData: tenantResult,
+        // Claim gate: while the listing is an unclaimed seed the public
+        // payload projects the primary category only; secondary filings
+        // go live when the owner claims (listing_origin → 'claimed').
+        directoryData: tenantResult
+          ? { ...tenantResult, secondary_categories: unclaimedSeedListing ? [] : tenantResult.secondary_categories }
+          : tenantResult,
         listingAttributes: listingAttributes,
         listingFulfillment: listingFulfillment,
         profileData: profileResult,

@@ -139,9 +139,11 @@ router.get('/search', async (req: Request, res: Response) => {
         .map(word => word.charAt(0).toUpperCase() + word.slice(1))
         .join(' ');
       
-      // Add category filter to conditions
+      // Add category filter to conditions — the secondary arm is claim-gated:
+      // unclaimed seeds (listing_origin='directory_seed') project only their
+      // primary shelf; claiming flips the origin and unlocks multi-shelf.
       categoryParamIndex = paramIndex;
-      conditions.push(`(dll.primary_category = $${paramIndex}::text OR $${paramIndex}::text = ANY(dll.secondary_categories))`);
+      conditions.push(`(dll.primary_category = $${paramIndex}::text OR ($${paramIndex}::text = ANY(dll.secondary_categories) AND dll.listing_origin IS DISTINCT FROM 'directory_seed'))`);
       params.push(categoryName);
       paramIndex++;
     }
@@ -166,6 +168,7 @@ router.get('/search', async (req: Request, res: Response) => {
           EXISTS (
             SELECT 1 FROM unnest(dll.secondary_categories) AS cat 
             WHERE cat ILIKE $${paramIndex + 4}
+              AND dll.listing_origin IS DISTINCT FROM 'directory_seed'
           )
         )
       `);
@@ -540,6 +543,7 @@ router.get('/categories', async (req: Request, res: Response) => {
           FROM directory_listings_list dll
           INNER JOIN tenants t ON dll.tenant_id = t.id
           WHERE dll.is_published = true AND dll.secondary_categories IS NOT NULL
+            AND dll.listing_origin IS DISTINCT FROM 'directory_seed'
         ) all_categories
         GROUP BY category_name
       )
@@ -651,6 +655,7 @@ router.get('/categories/:idOrSlug', async (req: Request, res: Response) => {
           JOIN platform_categories pc ON pc.name = ANY(dll.secondary_categories)
           INNER JOIN tenants t ON dll.tenant_id = t.id
           WHERE dll.is_published = true AND dll.secondary_categories IS NOT NULL
+            AND dll.listing_origin IS DISTINCT FROM 'directory_seed'
         ) all_categories
         GROUP BY category_name
       ) dll ON dll.category_name = pc.name
@@ -736,7 +741,7 @@ router.get('/categories/:idOrSlug', async (req: Request, res: Response) => {
         GROUP BY tenant_id
       ) real_counts ON dll.tenant_id = real_counts.tenant_id
       WHERE dll.is_published = true
-        AND (dll.primary_category = '${category.category_name}' OR '${category.category_name}' = ANY(dll.secondary_categories))
+        AND (dll.primary_category = '${category.category_name}' OR ('${category.category_name}' = ANY(dll.secondary_categories) AND dll.listing_origin IS DISTINCT FROM 'directory_seed'))
       ORDER BY 
         dll.rating_avg DESC NULLS LAST,
         real_counts.product_count DESC NULLS LAST,
@@ -752,7 +757,7 @@ router.get('/categories/:idOrSlug', async (req: Request, res: Response) => {
       FROM directory_listings_list dll
       INNER JOIN tenants t ON dll.tenant_id = t.id
       WHERE dll.is_published = true
-        AND (dll.primary_category = '${category.category_name}' OR '${category.category_name}' = ANY(dll.secondary_categories))
+        AND (dll.primary_category = '${category.category_name}' OR ('${category.category_name}' = ANY(dll.secondary_categories) AND dll.listing_origin IS DISTINCT FROM 'directory_seed'))
     `;
     const countResult = await getDirectPool().query(countQuery);
 

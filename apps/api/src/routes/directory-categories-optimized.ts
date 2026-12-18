@@ -187,6 +187,9 @@ router.get('/counts-by-name', async (req: Request, res: Response) => {
         SELECT unnest(secondary_categories) as category_name, COUNT(*) as count
         FROM directory_listings_list
         WHERE secondary_categories IS NOT NULL AND array_length(secondary_categories, 1) > 0
+          -- Secondary filings of unclaimed seeds are claim-gated (origin
+          -- flips 'directory_seed' → 'claimed' when the owner claims).
+          AND listing_origin IS DISTINCT FROM 'directory_seed'
         GROUP BY category_name
       ),
       combined AS (

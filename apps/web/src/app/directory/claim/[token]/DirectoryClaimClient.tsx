@@ -1004,9 +1004,11 @@ export default function DirectoryClaimClient() {
               ))}
             </div>
             <p className="vs-claim-sub vs-claim-sub--xs" style={{ marginTop: '0.375rem' }}>
-              Your listing is already assigned to {(summary?.secondaryCategories?.length ?? 0) + 1} category
-              shelves: {[summary?.category, ...(summary?.secondaryCategories || [])].filter(Boolean).join(', ')}.
-              Claiming lets you confirm or correct them on the claimed directory surface.
+              We've prepared {(summary?.secondaryCategories?.length ?? 0)} additional category{' '}
+              {(summary?.secondaryCategories?.length ?? 0) === 1 ? 'shelf' : 'shelves'} for your
+              listing: {(summary?.secondaryCategories || []).join(', ')}. They go live the moment
+              you claim — shoppers browsing those categories will find you there too — and you can
+              confirm or correct them on the claimed directory surface.
             </p>
           </>
         )}

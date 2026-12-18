@@ -597,6 +597,7 @@ export class SeedAnnounceService extends BaseService {
         dps.owner_email,
         dl.business_name,
         dl.slug,
+        dl.secondary_categories,
         dl.phone AS listing_phone,
         dl.email AS listing_email,
         dl.website AS listing_website,
@@ -691,6 +692,13 @@ export class SeedAnnounceService extends BaseService {
     const to = row.owner_email || row.listing_email || snapEmail || row.campaign_email || '';
     const location = row.city && row.state ? ` in ${row.city}, ${row.state}` : '';
     const subject = `Your ${businessName} listing is live on ${platformName}`;
+    // Secondary shelf filings are claim-gated — while unclaimed, the listing
+    // occupies only its primary category shelf, so the staged extra shelves
+    // are pitched as a claim benefit (multi-shelf projection is a platform
+    // exclusive most directories don't offer).
+    const secondaryShelves = Array.isArray(row.secondary_categories)
+      ? row.secondary_categories.filter((c: any) => typeof c === 'string' && c.trim())
+      : [];
     const lines = [
       `Hi ${businessName} team,`,
       '',
@@ -700,6 +708,9 @@ export class SeedAnnounceService extends BaseService {
       ...(claimUrl ? [`Claim & manage your listing free (includes 5 free product slots):`, `  ${claimUrl}`] : []),
       '',
       `Once claimed, you can post flyers/specials publicly and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps.`,
+      ...(secondaryShelves.length
+        ? [`Claiming also unlocks ${secondaryShelves.length} additional category ${secondaryShelves.length === 1 ? 'shelf' : 'shelves'} we've already prepared — ${secondaryShelves.join(', ')}. Shelf filing decides which searches you show up in, and claiming is the one step that turns them on.`]
+        : []),
       '',
       `Reply to this email anytime if you'd like a quick walkthrough.`,
       `— The ${platformName} Team`,

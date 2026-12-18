@@ -301,7 +301,9 @@ class DirectoryService {
       latitude: listing.latitude,
       longitude: listing.longitude,
       primaryCategory: listing.primary_category,
-      secondaryCategories: listing.secondary_categories,
+      // Claim gate: unclaimed seeds (listing_origin='directory_seed') emit
+      // no secondary categories publicly; claiming unlocks them.
+      secondaryCategories: listing.listing_origin === 'directory_seed' ? [] : listing.secondary_categories,
       logoUrl: listing.logo_url,
       description: listing.description,
       businessHours: listing.business_hours,
@@ -358,7 +360,7 @@ class DirectoryService {
       }
     }
 
-    if (listing.secondary_categories) {
+    if (listing.listing_origin !== 'directory_seed' && listing.secondary_categories) {
       try {
         let secondary: any;
         if (typeof listing.secondary_categories === 'string') {
