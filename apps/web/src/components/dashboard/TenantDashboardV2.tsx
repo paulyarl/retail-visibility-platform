@@ -57,6 +57,7 @@ import PublicBotWidget from '@/components/bot/PublicBotWidget';
 import { crmTenantCrmService } from '@/services/crm/CrmTenantCrmService';
 import { useTenantBehaviorAccess } from '@/hooks/tenant-access/useTenantBehaviorAccess';
 import DirectoryClaimWelcomeBanner from '@/components/dashboard/DirectoryClaimWelcomeBanner';
+import SampleCatalogBanner from '@/components/items/SampleCatalogBanner';
 import TierUpgradeCard from '@/components/dashboard/TierUpgradeCard';
 import DashboardThemeSelector, { useDashboardTheme } from './DashboardThemeSelector';
 
@@ -286,6 +287,7 @@ export default function TenantDashboardV2({ tenantId }: TenantDashboardV2Props) 
           businessName={tenantData?.name}
           show={showWelcomeBanner}
         />
+        <SampleCatalogBanner tenantId={tenantId} />
         {tenantData?.locationStatus && (
           <LocationStatusBanner
             locationStatus={tenantData.locationStatus as any}

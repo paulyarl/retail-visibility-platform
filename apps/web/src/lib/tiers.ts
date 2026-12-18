@@ -44,8 +44,8 @@ export type TrialEligibleTier = typeof TRIAL_ELIGIBLE_TIERS[number];
 
 const BASE_TIERS: Record<Exclude<SubscriptionTier, `trial_${string}` | 'expired_trial'>, TierLimits> = {
   directory_presence: {
-    name: 'Directory Presence',
-    price: 'Free / Invite-only',
+    name: 'Get Found',
+    price: 'Free',
     pricePerMonth: 0,
     maxSkus: 5,
     maxLocations: 1,
@@ -115,7 +115,7 @@ const BASE_TIERS: Record<Exclude<SubscriptionTier, `trial_${string}` | 'expired_
     color: 'bg-blue-100 text-blue-900',
   },
   discovery: {
-    name: 'Nearby',
+    name: 'Get Nearby',
     price: '$29/month',
     pricePerMonth: 29,
     maxSkus: 75,
@@ -167,7 +167,7 @@ const BASE_TIERS: Record<Exclude<SubscriptionTier, `trial_${string}` | 'expired_
     color: 'bg-cyan-100 text-cyan-900',
   },
   omnichannel: {
-    name: 'Omnichannel',
+    name: 'Get Sales',
     price: '$149/month',
     pricePerMonth: 149,
     maxSkus: 2000,
@@ -185,9 +185,9 @@ const BASE_TIERS: Record<Exclude<SubscriptionTier, `trial_${string}` | 'expired_
     color: 'bg-indigo-100 text-indigo-900',
   },
   storefront: {
-    name: 'Storefront+',
-    price: '$59/month',
-    pricePerMonth: 59,
+    name: 'Get Seen',
+    price: '$49/month',
+    pricePerMonth: 49,
     maxSkus: 200,
     maxLocations: 1,
     description: 'Browsable hosted storefront with POS integrations',
@@ -203,7 +203,7 @@ const BASE_TIERS: Record<Exclude<SubscriptionTier, `trial_${string}` | 'expired_
     color: 'bg-purple-100 text-purple-900',
   },
   professional: {
-    name: 'Professional',
+    name: 'Get Scale',
     price: '$199/month',
     pricePerMonth: 199,
     maxSkus: 2000,

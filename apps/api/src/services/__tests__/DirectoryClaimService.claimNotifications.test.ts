@@ -226,6 +226,7 @@ describe('approveClaimRequest — post-claim notifications', () => {
         customer_email: 'claimant@example.com',
         customer_name: 'Claim Ant',
         status: 'pending',
+        verification_method: 'phone',
         expires_at: new Date(Date.now() + 86400000),
         consumed_at: null,
         single_use: true,

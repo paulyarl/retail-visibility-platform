@@ -7,6 +7,18 @@ import { subscriptionBillingService, type TierPricing, type PaymentMethod, type 
 import { PayPalSmartButtons } from './PayPalButtons';
 import { clientLogger } from '@/lib/client-logger';
 import { merchantErrorMessage } from '@/lib/merchant-errors';
+import { publicPackage } from '@/lib/tiers/public-pricing';
+
+// Merchant-communication pivot (D1): the self-serve purchasable set is the
+// published package ladder — Get Found → Get Nearby/Seen/Sales/Scale — not
+// every active tier. organization/enterprise/chain_* are the org-scope Get
+// Franchised package (sales-assisted, "Talk to us"), seed_preview is
+// demo-only, and demoted legacy tiers (presence/commitment/ecommerce) are
+// never new-purchase targets.
+const MERCHANT_PACKAGE_TIERS = ['directory_presence', 'discovery', 'storefront', 'omnichannel', 'professional'];
+const TRIAL_PACKAGE_TIERS = ['trial_discovery', 'trial_storefront', 'trial_omnichannel', 'trial_professional'];
+const tierDisplayName = (tier: { tier: string; displayName?: string }) =>
+  tier.displayName || tier.tier.replace(/_/g, ' ');
 
 // Stripe packages are optional - may not be installed or configured
 let stripePromise: Promise<any> | null = null;
@@ -182,9 +194,9 @@ export function SelfServiceBilling({
     if (tier === currentTier) return { allowed: true, reason: 'Current plan' };
     
     const isCurrentTrial = currentTier?.startsWith('trial_');
-    const isCurrentPaid = currentTier && !currentTier.startsWith('trial_') && currentTier !== 'discovery';
+    const isCurrentPaid = currentTier && !currentTier.startsWith('trial_') && currentTier !== 'directory_presence';
     const isNewTrial = tier.startsWith('trial_');
-    const isNewPaid = !tier.startsWith('trial_') && tier !== 'discovery';
+    const isNewPaid = !tier.startsWith('trial_') && tier !== 'directory_presence';
 
     // Quick frontend validation (same logic as backend)
     if (isCurrentPaid && isNewTrial) {
@@ -371,7 +383,7 @@ export function SelfServiceBilling({
             // console.log('[SelfServiceBilling] Confirm result:', confirmResult);
             
             if (confirmResult.success) {
-              setSuccess(`Successfully subscribed to ${selectedTier} tier!`);
+              setSuccess(`Successfully subscribed to ${nameForTierKey(selectedTier)}!`);
               setShowConfirmTier(false);
               onTierChange?.(selectedTier);
               await loadData();
@@ -383,7 +395,7 @@ export function SelfServiceBilling({
           }
         } else {
           // No action required - immediate success
-          setSuccess(`Successfully subscribed to ${selectedTier} tier!`);
+          setSuccess(`Successfully subscribed to ${nameForTierKey(selectedTier)}!`);
           setShowConfirmTier(false);
           onTierChange?.(selectedTier);
           await loadData();
@@ -452,6 +464,11 @@ export function SelfServiceBilling({
     const safeCents = cents || 0;
     return `$${(safeCents / 100).toFixed(2)}`;
   };
+
+  // Tier keys stay internal — the customer-facing label is always the
+  // package display name (Get Found / Get Nearby / Get Seen / …).
+  const nameForTierKey = (key: string) =>
+    tiers.find((t) => t.tier === key)?.displayName || key.replace(/_/g, ' ');
 
   return (
     <div className="space-y-6">
@@ -638,14 +655,14 @@ export function SelfServiceBilling({
             />
           </div>
 
-          {/* Individual Plans Section */}
+          {/* Packages — the published merchant ladder */}
           <div className="mb-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-1 h-5 bg-blue-500 rounded-full"></div>
-              <h4 className="text-lg font-semibold text-neutral-900">Individual Plans</h4>
+              <h4 className="text-lg font-semibold text-neutral-900">Packages</h4>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {tiers.filter(tier => !tier.tier.includes('trial') && !tier.tier.includes('chain') && !tier.tier.includes('expired')).map((tier) => {
+              {tiers.filter(tier => MERCHANT_PACKAGE_TIERS.includes(tier.tier)).map((tier) => {
               const price = billingCycle === 'monthly' 
                 ? (tier.monthlyPriceCents || 0)
                 : (tier.annualPriceCents || 0);
@@ -702,8 +719,8 @@ export function SelfServiceBilling({
                   
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <h4 className={`font-semibold capitalize ${isDisabled ? 'text-neutral-500' : ''}`}>
-                        {tier.tier.replace(/_/g, ' ')}
+                      <h4 className={`font-semibold ${isDisabled ? 'text-neutral-500' : ''}`}>
+                        {tierDisplayName(tier)}
                       </h4>
                       {!isCurrent && !isDisabled && (
                         <div className="opacity-0 group-hover:opacity-100 transition-opacity">
@@ -714,14 +731,14 @@ export function SelfServiceBilling({
                       )}
                     </div>
                     <div className="text-2xl font-bold">
-                      {price === 0 ? 'Free / 14-day' : formatPrice(price)}
+                      {price === 0 ? (tier.tier === 'directory_presence' ? 'Free' : 'Free / 14-day') : formatPrice(price)}
                       {price > 0 && (
                         <span className="text-sm font-normal text-neutral-500">
                           /{billingCycle === 'monthly' ? 'mo' : 'yr'}
                         </span>
                       )}
                     </div>
-                    
+
                     {/* Payment methods indicator for paid tiers */}
                     {price > 0 && (
                       <div className="flex items-center gap-2 text-xs text-neutral-500">
@@ -753,14 +770,14 @@ export function SelfServiceBilling({
             </div>
           </div>
 
-          {/* Trial Plans Section */}
+          {/* Free Trials — trials of the published packages only */}
           <div className="mb-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-1 h-5 bg-green-500 rounded-full"></div>
-              <h4 className="text-lg font-semibold text-neutral-900">Trial Plans</h4>
+              <h4 className="text-lg font-semibold text-neutral-900">Free Trials</h4>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {tiers.filter(tier => tier.tier.startsWith('trial_') && !tier.tier.includes('expired')).map((tier) => {
+              {tiers.filter(tier => TRIAL_PACKAGE_TIERS.includes(tier.tier)).map((tier) => {
               const price = billingCycle === 'monthly' 
                 ? (tier.monthlyPriceCents || 0)
                 : (tier.annualPriceCents || 0);
@@ -808,7 +825,7 @@ export function SelfServiceBilling({
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <h4 className="font-semibold text-neutral-900">
-                        {tier.tier.replace(/_/g, ' ')}
+                        {tierDisplayName(tier)}
                       </h4>
                       {!isCurrent && (
                         <div className="opacity-0 group-hover:opacity-100 transition-opacity">
@@ -826,7 +843,7 @@ export function SelfServiceBilling({
                         </span>
                       )}
                     </div>
-                    
+
                     <ul className="space-y-1 text-xs text-neutral-600">
                       {(tier.features || []).slice(0, 3).map((feature: any, idx) => (
                         <li key={idx} className="flex items-start gap-1">
@@ -842,108 +859,27 @@ export function SelfServiceBilling({
             </div>
           </div>
 
-          {/* Organization Plans Section */}
+          {/* Multi-location — the Get Franchised package is org-scope and
+              sales-assisted (spec §2.4); chain_* tiers are never self-serve
+              checkouts, so this section is a Talk-to-us card, not a grid. */}
           <div className="mb-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-1 h-5 bg-purple-500 rounded-full"></div>
-              <h4 className="text-lg font-semibold text-neutral-900">Organization Plans</h4>
+              <h4 className="text-lg font-semibold text-neutral-900">Multi-Location</h4>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {tiers.filter(tier => tier.tier.startsWith('chain_') && !tier.tier.includes('expired')).map((tier) => {
-              const price = billingCycle === 'monthly' 
-                ? (tier.monthlyPriceCents || 0)
-                : (tier.annualPriceCents || 0);
-              const isCurrent = tier.tier === currentTier;
-              const isSelected = tier.tier === selectedTier;
-              const validation = getTierValidationStatus(tier.tier);
-              const isDisabled = !validation.allowed && !isCurrent;
-
-              return (
-                <div
-                  key={tier.id}
-                  className={`relative p-4 rounded-lg border-2 transition-all group ${
-                    isCurrent 
-                      ? 'border-primary-500 bg-primary-50' 
-                      : isSelected
-                        ? 'border-blue-500 bg-blue-50'
-                        : isDisabled
-                          ? 'border-neutral-200 bg-neutral-50 opacity-60 cursor-not-allowed'
-                          : 'border-neutral-200 hover:border-blue-300 hover:shadow-md cursor-pointer'
-                  }`}
-                  onClick={() => !isCurrent && !isDisabled && handlePreviewTier(tier.tier)}
-                  title={isDisabled ? (validation.reason || undefined) : undefined}
-                >
-                  {isCurrent && (
-                    <Badge 
-                      color="green" 
-                      variant="light" 
-                      className="absolute -top-2 left-4"
-                    >
-                      Current
-                    </Badge>
-                  )}
-                  
-                  {/* Click indicator for non-current tiers */}
-                  {!isCurrent && (
-                    <div className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <div className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center shadow-lg">
-                        <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-                        </svg>
-                      </div>
-                    </div>
-                  )}
-                  
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-semibold text-neutral-900">
-                        {tier.tier.replace(/_/g, ' ')}
-                      </h4>
-                      {!isCurrent && (
-                        <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                          <svg className="w-4 h-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                          </svg>
-                        </div>
-                      )}
-                    </div>
-                    <div className="text-lg font-bold text-neutral-900">
-                      {price === 0 ? 'Free / 14-day' : formatPrice(price)}
-                      {price > 0 && (
-                        <span className="text-sm font-normal text-neutral-500">
-                          /{billingCycle === 'monthly' ? 'mo' : 'yr'}
-                        </span>
-                      )}
-                    </div>
-                    
-                    {/* Payment methods indicator for paid tiers */}
-                    {price > 0 && (
-                      <div className="flex items-center gap-2 text-xs text-neutral-500">
-                        <span>Pay with:</span>
-                        <div className="flex items-center gap-1">
-                          <IconCreditCard size="0.875rem" />
-                          <span>Card</span>
-                        </div>
-                        <span>·</span>
-                        <div className="flex items-center gap-1 text-blue-600">
-                          <IconBrandPaypal size="0.875rem" />
-                          <span>PayPal</span>
-                        </div>
-                      </div>
-                    )}
-                    
-                    <ul className="space-y-1 text-xs text-neutral-600">
-                      {(tier.features || []).slice(0, 3).map((feature: any, idx) => (
-                        <li key={idx} className="flex items-start gap-1">
-                          <IconCheck size="0.75rem" className="text-green-500 mt-0.5" />
-                          {typeof feature === 'object' ? feature.featureName || feature.featureKey : feature}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              );
-            })}
+            <div className="p-4 rounded-lg border-2 border-dashed border-neutral-300 flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="flex-1">
+                <h4 className="font-semibold text-neutral-900">{publicPackage('franchised').displayName}</h4>
+                <p className="text-sm text-neutral-600 mt-1">{publicPackage('franchised').promise}</p>
+                <p className="text-sm font-medium text-neutral-500 mt-2">{publicPackage('franchised').priceLabel}</p>
+              </div>
+              <Button
+                variant="outline"
+                component="a"
+                href={publicPackage('franchised').cta.href}
+              >
+                {publicPackage('franchised').cta.label}
+              </Button>
             </div>
           </div>
         </div>
@@ -976,7 +912,7 @@ export function SelfServiceBilling({
           <Stack gap="md">
             <Alert color="blue" variant="light">
               <Text size="sm">
-                You are changing from <strong>{preview.currentTier}</strong> to <strong>{preview.newTier}</strong>
+                You are changing from <strong>{nameForTierKey(preview.currentTier)}</strong> to <strong>{nameForTierKey(preview.newTier)}</strong>
               </Text>
             </Alert>
 

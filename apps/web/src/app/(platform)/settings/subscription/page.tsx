@@ -258,7 +258,7 @@ export default function SubscriptionPage({ embedded = false, tenantId: propTenan
                 })
               ) : (
                 // Fallback to static tiers if API unavailable
-                (['starter', 'discovery', 'commitment', 'storefront', 'professional', 'enterprise', 'organization'] as SubscriptionTier[]).map((tier) => {
+                (['directory_presence', 'discovery', 'storefront', 'omnichannel', 'professional'] as SubscriptionTier[]).map((tier) => {
                   const info = TIER_LIMITS[tier];
                   return (
                     <Card key={tier} className="border-2 border-neutral-200" withBorder padding="lg" radius="md">
@@ -409,7 +409,7 @@ export default function SubscriptionPage({ embedded = false, tenantId: propTenan
   // Use dynamic tiers from API, fallback to static if unavailable
   const availableTiers = individualTiers.length > 0 ? 
     individualTiers.filter(tier => tier.tierKey !== 'expired_trial') :
-    (['starter', 'discovery', 'commitment', 'storefront', 'professional', 'enterprise', 'organization'] as SubscriptionTier[]).map(tier => ({
+    (['directory_presence', 'discovery', 'storefront', 'omnichannel', 'professional'] as SubscriptionTier[]).map(tier => ({
       id: tier,
       tierKey: tier,
       name: tier,
@@ -420,7 +420,7 @@ export default function SubscriptionPage({ embedded = false, tenantId: propTenan
       maxLocations: TIER_LIMITS[tier].maxLocations,
       tierType: 'individual',
       isActive: true,
-      sortOrder: ['starter', 'discovery', 'commitment', 'storefront', 'professional', 'enterprise', 'organization'].indexOf(tier),
+      sortOrder: ['directory_presence', 'discovery', 'storefront', 'omnichannel', 'professional'].indexOf(tier),
       features: TIER_LIMITS[tier].features,
       createdAt: '',
       updatedAt: '',

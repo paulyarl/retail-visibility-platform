@@ -33,6 +33,7 @@ const NOT_TIER_PRICING = new Set([
   'lib/chain-tiers.ts', // chain pricing has its own fixture
   'app/solutions/clover-storefront/page.tsx', // marketing prose ("plans from $29/mo")
   'app/faq/page.tsx', // managed-services pricing
+  'app/partner/white-label/page.tsx', // partner program fees (platform fee, floor, setup) — not tier prices
 ]);
 
 const PRICE_LITERAL = /\$\d{2,5}\s*\/\s*mo/;

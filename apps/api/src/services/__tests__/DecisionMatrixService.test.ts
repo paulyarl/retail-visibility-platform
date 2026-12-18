@@ -50,7 +50,7 @@ import {
 // ─── Fallback ─────────────────────────────────────────────────────────────
 
 describe('buildContractFallback', () => {
-  it('exposes only unconditionally-real offers (free gateway + triad/commerce subscriptions)', () => {
+  it('exposes the full published package ladder (pivot D1/D5)', () => {
     const m = buildContractFallback();
     expect(m.source).toBe('contract_fallback');
     expect(m.version).toBe(0);
@@ -58,13 +58,24 @@ describe('buildContractFallback', () => {
       'presence', 'products', 'storefront', 'commerce', 'scale',
     ]);
     expect(m.modes.map((x) => x.key)).toEqual(['free', 'one_time', 'subscription', 'assisted']);
-    // No one_time/assisted cells — the fallback never invents offers.
     const offered = m.cells.filter((c) => c.compatibility === 'compatible');
-    expect(offered).toHaveLength(4);
-    expect(offered.every((c) => c.offer?.kind === 'tier')).toBe(true);
-    expect(offered.map((c) => c.tier_key)).toEqual([
-      'directory_presence', 'discovery', 'presence', 'commitment',
+    expect(offered).toHaveLength(7);
+    // Tier-backed packages — the pivot 'Get X' ladder, never the demoted
+    // legacy tiers (presence/commitment/ecommerce).
+    const tierCells = offered.filter((c) => c.tier_key);
+    expect(tierCells.map((c) => c.tier_key)).toEqual([
+      'directory_presence', 'discovery', 'storefront', 'omnichannel', 'professional',
     ]);
+    // Get Established — one-time BSaaS design set on the storefront surface.
+    const established = m.cells.find((c) => c.feature_key === 'established_storefront');
+    expect(established?.mode_key).toBe('one_time');
+    expect(established?.surface_key).toBe('storefront');
+    expect(established?.offer).toMatchObject({ name: 'Get Established', price_cents: 24900, billing: 'one_time' });
+    // Get Franchised — org-scope, no tier/feature ref, assisted mode.
+    const franchised = m.cells.find((c) => c.offer?.ref === 'get_franchised');
+    expect(franchised?.mode_key).toBe('assisted');
+    expect(franchised?.surface_key).toBe('scale');
+    expect(franchised?.offer?.name).toBe('Get Franchised');
   });
 
   it('resolves display names and cents prices from the contract fixture', () => {
@@ -72,6 +83,15 @@ describe('buildContractFallback', () => {
     const nearby = m.cells.find((c) => c.tier_key === 'discovery');
     expect(nearby?.offer?.name).toBe('Get Nearby');
     expect(nearby?.offer?.price_cents).toBe(2900);
+    const seen = m.cells.find((c) => c.tier_key === 'storefront');
+    expect(seen?.offer?.name).toBe('Get Seen');
+    expect(seen?.offer?.price_cents).toBe(4900);
+    const sales = m.cells.find((c) => c.tier_key === 'omnichannel');
+    expect(sales?.offer?.name).toBe('Get Sales');
+    expect(sales?.offer?.price_cents).toBe(14900);
+    const scale = m.cells.find((c) => c.tier_key === 'professional');
+    expect(scale?.offer?.name).toBe('Get Scale');
+    expect(scale?.offer?.price_cents).toBe(19900);
     const gateway = m.cells.find((c) => c.tier_key === 'directory_presence');
     expect(gateway?.offer?.price_cents).toBe(0);
     expect(gateway?.offer?.billing).toBe('none');

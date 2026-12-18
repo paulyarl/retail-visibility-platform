@@ -48,7 +48,7 @@ function OnboardingContent() {
     // Try to restore existing state
     const existingState = onboardingStateService.getPhase1();
     setIsPartnerSignup(
-      PUBLIC_PACKAGES.find((p) => p.key === existingState?.packageKey)?.scope === 'organization'
+      PUBLIC_PACKAGES.find((p) => p.key === existingState?.packageKey)?.audience === 'partner'
     );
     // console.log('[Onboarding] Restoring from onboardingStateService:', existingState);
     

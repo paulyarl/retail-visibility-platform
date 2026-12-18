@@ -436,9 +436,10 @@ export async function getPublicMatrix(): Promise<MatrixSnapshot> {
 /**
  * Contract-derived fallback — used only when no release has been published.
  * Offers come from shared/tier-contract.json pricing/display_names plus the
- * §6.0 operational-mode audit; it deliberately exposes only the offers that
- * are unconditionally real (free gateway + triad subscriptions), never
- * inventing one-time/assisted cells.
+ * §6.0 operational-mode audit; it exposes the full published package ladder
+ * (pivot D1/D5, spec §1.2): Get Found free, Get Established one-time, the
+ * Get Nearby/Seen/Sales/Scale subscriptions, and Get Franchised assisted —
+ * never inventing cells beyond those.
  */
 export function buildContractFallback(): MatrixSnapshot {
   const pricing = (contract as any).pricing ?? {};
@@ -467,9 +468,18 @@ export function buildContractFallback(): MatrixSnapshot {
   });
   const cells: PublishedCell[] = [
     { surface_key: 'presence', mode_key: 'free', compatibility: 'compatible', tier_key: 'directory_presence', feature_key: null, cta_label: 'Claim your free listing', cta_href: '/directory', evidence: [], notes: null, sort_order: 10, offer: tierOffer('directory_presence') },
-    { surface_key: 'products', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'discovery', feature_key: null, cta_label: 'See Nearby', cta_href: '/features#pricing', evidence: [], notes: null, sort_order: 20, offer: tierOffer('discovery') },
-    { surface_key: 'storefront', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'presence', feature_key: null, cta_label: 'See Storefront', cta_href: '/features#pricing', evidence: [], notes: null, sort_order: 30, offer: tierOffer('presence') },
-    { surface_key: 'commerce', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'commitment', feature_key: null, cta_label: 'See Commerce plans', cta_href: '/features#pricing', evidence: [], notes: null, sort_order: 40, offer: tierOffer('commitment') },
+    // Get Established — BSaaS design set on directory_presence (D5), not a tier.
+    // Price mirrors bsaas_catalog.established_storefront ($249 one-time); the
+    // published path re-resolves it from the catalog, so this static mirror is
+    // the only place the number can drift.
+    { surface_key: 'storefront', mode_key: 'one_time', compatibility: 'compatible', tier_key: null, feature_key: 'established_storefront', cta_label: 'Get a storefront', cta_href: '/auth/signup?package=established', evidence: [], notes: null, sort_order: 15, offer: { kind: 'feature', ref: 'established_storefront', name: 'Get Established', price_cents: 24900, billing: 'one_time' } },
+    { surface_key: 'products', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'discovery', feature_key: null, cta_label: 'Start free trial', cta_href: '/auth/signup?package=nearby', evidence: [], notes: null, sort_order: 20, offer: tierOffer('discovery') },
+    { surface_key: 'storefront', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'storefront', feature_key: null, cta_label: 'Start free trial', cta_href: '/auth/signup?package=seen', evidence: [], notes: null, sort_order: 30, offer: tierOffer('storefront') },
+    { surface_key: 'commerce', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'omnichannel', feature_key: null, cta_label: 'Start free trial', cta_href: '/auth/signup?package=sales', evidence: [], notes: null, sort_order: 40, offer: tierOffer('omnichannel') },
+    { surface_key: 'scale', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'professional', feature_key: null, cta_label: 'Talk to us', cta_href: '/contact?topic=sales', evidence: [], notes: null, sort_order: 50, offer: tierOffer('professional') },
+    // Get Franchised — org-scope package (spec §2.4), no tier_key/feature_key:
+    // the org tier lives on organizations_list and pricing is sales-assisted.
+    { surface_key: 'scale', mode_key: 'assisted', compatibility: 'compatible', tier_key: null, feature_key: null, cta_label: 'Talk to us', cta_href: '/contact?topic=sales', evidence: [], notes: null, sort_order: 60, offer: { kind: 'feature', ref: 'get_franchised', name: 'Get Franchised', price_cents: null, billing: null } },
   ];
   return { version: 0, published_at: null, source: 'contract_fallback', surfaces, modes, cells };
 }

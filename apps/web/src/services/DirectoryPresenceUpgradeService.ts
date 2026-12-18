@@ -32,6 +32,15 @@ export interface UpgradeSolution {
   tagline: string;
 }
 
+/** Get Established — the one-time BSaaS design set (D5). Gateway payload
+ *  only; null once purchased or when the catalog row is inactive. */
+export interface EstablishedOffer {
+  featureKey: string;
+  name: string;
+  priceCents: number;
+  billingCycle: string;
+}
+
 export interface UpgradeOptions {
   currentTier: {
     tierKey: string;
@@ -46,6 +55,8 @@ export interface UpgradeOptions {
   // Merchant-readable solutions available on every option as add-ons
   // (POS sync etc.) — populated on gateway upgrades.
   solutions?: UpgradeSolution[];
+  // Get Established — one-time design set available on the free baseline.
+  establishedOffer?: EstablishedOffer | null;
 }
 
 export interface UpgradeResult {

@@ -89,14 +89,23 @@ export class TemplateRegistryService {
     return diff;
   }
 
-  /** DB current vs bundled manifest pins — the drift card (§10). */
+  /**
+   * DB serving state vs bundled manifest pins — the drift card (§10).
+   * Covers every pointer row (including a superseded pointer served by the
+   * dual-read) AND every approved version without a pointer (the latest-
+   * approved fallback serves those; a missing pointer must not hide drift).
+   */
   static async driftReport(): Promise<Record<string, unknown>[]> {
     const rows = await prisma.$queryRawUnsafe<
-      { package_key: string; category: string; version: number; sha256: string }[]
+      { package_key: string; category: string; version: number; sha256: string; is_pointer: boolean }[]
     >(
-      `SELECT v.package_key, v.category, v.version, v.sha256
-         FROM tenant_package_template_current c
-         JOIN tenant_package_template_versions v ON v.id = c.version_id`,
+      `SELECT v.package_key, v.category, v.version, v.sha256,
+              (c.version_id = v.id) AS is_pointer
+         FROM tenant_package_template_versions v
+         LEFT JOIN tenant_package_template_current c
+           ON c.package_key = v.package_key AND c.category = v.category
+        WHERE v.status = 'approved' OR c.version_id = v.id
+        ORDER BY v.package_key, v.category, v.version DESC`,
     );
     const manifest = TenantPackageTemplateService.manifestPins();
     return rows.map((r) => {
@@ -106,6 +115,7 @@ export class TemplateRegistryService {
         package_key: r.package_key,
         category: r.category,
         version: r.version,
+        is_pointer: r.is_pointer,
         db_sha256: r.sha256,
         repo_pin: repo,
         in_sync: repo === r.sha256,

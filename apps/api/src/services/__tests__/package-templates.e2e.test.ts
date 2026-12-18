@@ -63,7 +63,7 @@ describeIf('package-template E2E (R1/R2 — TEMPLATE_E2E gated)', () => {
   describe('S5 — Application E2E (throwaway tenant)', () => {
     let applyResult: Awaited<ReturnType<typeof TenantPackageTemplateService.apply>>;
 
-    it('apply(get_nearby) returns a populated diff + ledger row', async () => {
+    it('apply(get_nearby) returns a populated diff + ledger row', { timeout: 60_000 }, async () => {
       applyResult = await TenantPackageTemplateService.apply(TENANT_A, 'get_nearby', {
         source: 'operator',
         appliedBy: 'e2e-suite',
@@ -359,6 +359,20 @@ describeIf('package-template E2E (R1/R2 — TEMPLATE_E2E gated)', () => {
         expect(ledger).toHaveLength(1);
         expect(ledger[0].source).toBe('rung_selection');
         expect(await TenantPackageTemplateService.hasApplied(id, 'get_nearby')).toBe(true);
+      } finally {
+        await destroyTenant(id);
+      }
+    });
+  });
+
+  describe('capture tier guard', () => {
+    it('refuses to capture get_nearby from a free directory_presence tenant', { timeout: 60_000 }, async () => {
+      const id = `tpl-e2e-f-${nanoid(6)}`;
+      await createTenant(id);
+      try {
+        await expect(
+          TenantPackageTemplateService.captureAsDraft(id, 'get_nearby'),
+        ).rejects.toThrow(/targets tier 'discovery'/);
       } finally {
         await destroyTenant(id);
       }

@@ -15,6 +15,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
 import { prisma } from '../prisma';
+import { expectedTierForTemplatePackage } from './TenantPackageTemplateService';
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const FIXTURE = JSON.parse(
@@ -269,6 +270,20 @@ export function canonicalHash(template: unknown): string {
   return 'sha256:' + crypto.createHash('sha256').update(JSON.stringify(canon(content))).digest('hex');
 }
 
+/** S1 package → tier alignment. null = aligned (or unknown package). */
+export function packageTierAlignmentError(pkg: string, tierKey: string | null): string | null {
+  const expectedTier = expectedTierForTemplatePackage(pkg);
+  if (expectedTier === undefined) return null;
+  if (expectedTier === null) {
+    return tierKey != null
+      ? `S1: ${pkg} is a non-tier package — tier.tier_key must be null (got "${tierKey}")`
+      : null;
+  }
+  return tierKey === expectedTier
+    ? null
+    : `S1: ${pkg} must declare tier.tier_key "${expectedTier}" (got ${tierKey ?? 'null'})`;
+}
+
 // ---------------------------------------------------------------------------
 // Validation
 // ---------------------------------------------------------------------------
@@ -336,6 +351,15 @@ export class TemplateValidationService {
       if (t.tier?.trial === true && !TRIAL_BASES.has(tierKey)) {
         errors.push(`S1: tier "${tierKey}" is marked trial but has no trial_map canonical`);
       }
+    }
+
+    // Package → tier alignment (the guard that catches a captured draft from
+    // a wrong-tier donor, e.g. get_nearby captured off a free tenant).
+    if (expectedTierForTemplatePackage(pkg) === undefined) {
+      warnings.push(`S1: package_key "${pkg}" is not in the published package map — tier alignment unchecked`);
+    } else {
+      const alignmentError = packageTierAlignmentError(pkg, tierKey);
+      if (alignmentError) errors.push(alignmentError);
     }
 
     const grants: string[] = t.capabilities?.grants ?? [];

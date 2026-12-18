@@ -1441,6 +1441,9 @@ function ClaimUpgradeTeaser({ options, solutions, solutionHref, connectHref, she
           <p style={{ textAlign: 'center', fontSize: '0.875rem', fontWeight: 500, marginTop: '0.5rem' }}>
             {CONNECT_CONNECTIVE_LINE}
           </p>
+          <p className="vs-claim-sub vs-claim-sub--xs" style={{ textAlign: 'center' }}>
+            {ASSEMBLED_START_LINE}
+          </p>
           <div className="vs-rung-grid">
             {sorted.map((mode) => (
               <article key={mode.tierKey} className="vs-rung" data-primary={mode.isPrimary || undefined}>

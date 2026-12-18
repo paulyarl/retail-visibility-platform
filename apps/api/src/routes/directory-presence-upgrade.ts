@@ -70,6 +70,7 @@ router.get('/:tenantId/upgrade/options', authenticateToken, checkTenantAccess, a
       isGatewayUpgrade: payload.isGatewayUpgrade,
       upgradeOptions: payload.upgradeOptions,
       solutions: payload.solutions,
+      establishedOffer: payload.establishedOffer ?? null,
     });
   } catch (error) {
     logger.error('[GET /api/tenant/:tenantId/upgrade/options] Error:', undefined, {
@@ -132,14 +133,23 @@ router.post('/:tenantId/upgrade', authenticateToken, checkTenantAccess, async (r
     const currentTierKey = currentTenant?.subscription_tier;
     const isGatewayUpgrade = currentTierKey === 'directory_presence';
 
-    // From the gateway, only the published package rungs are valid upgrade
-    // targets. This prevents flipping to arbitrary tiers bypassing the
-    // package picker — and must mirror the rungs offered by
+    // Only the published package rungs are valid self-serve targets for
+    // merchant-ladder tenants. This prevents flipping to arbitrary tiers
+    // bypassing the package picker — and must mirror the rungs offered by
     // buildTenantUpgradeOptions (pivot alignment: the retired V3.1 triad
     // list presence/discovery/storefront rejected omnichannel/professional
-    // selections while still permitting demoted presence).
-    if (isGatewayUpgrade && !['discovery', 'storefront', 'omnichannel', 'professional'].includes(targetTier)) {
-      return res.status(400).json({ error: 'invalid_gateway_upgrade_target' });
+    // selections while still permitting demoted presence). The rung set also
+    // blocks paid→directory_presence free flips, trial_* targets (trials go
+    // through trial-setup), and self-serve organization/enterprise purchases
+    // — the org-scope step is Get Franchised, sales-assisted. Managed tiers
+    // (chain_*/organization/enterprise) are exempt: those accounts are
+    // operator-driven, not self-serve.
+    if (!/^(chain_|organization$|enterprise$)/.test(currentTierKey ?? '')) {
+      if (!['discovery', 'storefront', 'omnichannel', 'professional'].includes(targetTier)) {
+        return res.status(400).json({
+          error: isGatewayUpgrade ? 'invalid_gateway_upgrade_target' : 'invalid_upgrade_target',
+        });
+      }
     }
 
     const billingService = getSubscriptionBillingService();

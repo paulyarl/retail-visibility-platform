@@ -6,7 +6,7 @@ import { USER_ROLES } from '../config/role-groups';
 import { TRIAL_CONFIG } from '../config/tenant-limits';
 import { generateTenantId, generateUserTenantId } from '../lib/id-generator';
 import slugSingletonService from '../services/SlugSingletonService';
-import { TenantPackageTemplateService } from '../services/TenantPackageTemplateService';
+import { TenantPackageTemplateService, normalizeTemplatePackageKey } from '../services/TenantPackageTemplateService';
 import { PartnerProvisioningService, getPartnerProvisioningService } from '../services/partner/PartnerProvisioningService';
 import { logger } from '../logger';
 
@@ -58,9 +58,17 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
       });
     }
 
-    // Path-A org-scope guard (§9.5.3): org packages provision an organization
-    // + hero tenant, not a bare merchant tenant — refuse loudly rather than
-    // swallowing into a merchant signup (the try/catch degradation target).
+    // The signup wizard sends the public package vocabulary (?package=nearby);
+    // the template registry is keyed get_nearby. Normalize both vocabularies.
+    const templatePackageKey = packageKey
+      ? normalizeTemplatePackageKey(String(packageKey))
+      : undefined;
+
+    // Path-A org-scope guard (§9.5.3): partner-program packages provision an
+    // organization + hero tenant, not a bare merchant tenant — refuse loudly
+    // rather than swallowing into a merchant signup. Get Franchised is
+    // org-scope too, but its signup degrades to the free gateway (§2.4) —
+    // it stays on Path A and the apply fails non-blocking.
     if (packageKey && PartnerProvisioningService.templateKeyForPackage(packageKey)) {
       return res.status(409).json({
         success: false,
@@ -68,9 +76,9 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
         message: `'${packageKey}' is a partner-program package — use the partner signup flow (POST /api/auth/onboarding/partner)`,
       });
     }
-    if (packageKey) {
+    if (templatePackageKey && templatePackageKey !== 'get_franchised') {
       try {
-        const { template } = await TenantPackageTemplateService.resolveCurrent(packageKey);
+        const { template } = await TenantPackageTemplateService.resolveCurrent(templatePackageKey);
         if (template.meta?.scope === 'organization') {
           return res.status(409).json({
             success: false,
@@ -168,16 +176,21 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
       // carries a packageKey, the tenant starts on that package's trial
       // (trial_<base> per D8) and the template applies post-create.
       let initialTier = 'discovery';
-      if (packageKey) {
+      if (templatePackageKey) {
         try {
-          const { template } = await TenantPackageTemplateService.resolveCurrent(packageKey);
+          const { template } = await TenantPackageTemplateService.resolveCurrent(templatePackageKey);
           if (template.tier?.tier_key) {
             initialTier = template.tier.trial ? `trial_${template.tier.tier_key}` : template.tier.tier_key;
+          } else {
+            // Non-tier packages (Get Established, Get Franchised degrade)
+            // start on the free gateway baseline (§2.4).
+            initialTier = 'directory_presence';
           }
         } catch {
           // Unknown packageKey → default onboarding tier; template apply is skipped below too.
         }
       }
+      const isFreeBaseline = initialTier === 'directory_presence';
       const tenantId = generateTenantId();
       const tenantSlug = await slugSingletonService.generateSlug(businessName, {}, tenantId);
       tenant = await prisma.tenants.create({
@@ -187,23 +200,23 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
           slug: tenantSlug,
           created_by: userId,
           subscription_tier: initialTier,
-          subscription_status: 'trial',
-          trial_ends_at: trial_ends_at,
+          subscription_status: isFreeBaseline ? 'active' : 'trial',
+          trial_ends_at: isFreeBaseline ? null : trial_ends_at,
           location_status: 'active',
         },
       });
 
       // Path A: apply the package template (fill-in semantics). Failure is
       // non-blocking — bare onboarding is the degradation target (§3.4).
-      if (packageKey) {
+      if (templatePackageKey) {
         try {
-          await TenantPackageTemplateService.apply(tenantId, packageKey, {
+          await TenantPackageTemplateService.apply(tenantId, templatePackageKey, {
             source: 'signup',
             appliedBy: userId,
           });
         } catch (tplErr) {
           logger.error('[Onboarding] package template apply failed', undefined, {
-            tenantId, packageKey, error: tplErr instanceof Error ? tplErr.message : String(tplErr),
+            tenantId, packageKey: templatePackageKey, error: tplErr instanceof Error ? tplErr.message : String(tplErr),
           });
         }
       }

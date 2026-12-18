@@ -14,6 +14,7 @@ import tenantPackageTemplateService, {
   ApplyDiff,
 } from '@/services/TenantPackageTemplateService';
 import { PACKAGE_ADDONS, SOLUTION_SETTINGS_PATH } from '@/lib/package-ladder';
+import { publicPackage } from '@/lib/tiers/public-pricing';
 import AddonsStrip from '@/components/AddonsStrip';
 import { ArrowLeft, Check, Loader2, Sparkles, CreditCard, AlertCircle } from 'lucide-react';
 import { merchantErrorMessage } from '@/lib/merchant-errors';
@@ -309,6 +310,11 @@ export default function TierUpgradePage() {
   const currentTier = options?.currentTier;
   const upgradeTiers = options?.upgradeOptions ?? [];
   const isGateway = options?.isGatewayUpgrade === true;
+  // Org/chain tenants are already past the merchant ladder — Get Franchised
+  // (org-scope, sales-assisted) is not offered to them again.
+  const isOrgTier = !!currentTier && /^(chain_|organization$|enterprise$)/.test(currentTier.tierKey);
+  const franchisedPkg = publicPackage('franchised');
+  const establishedPkg = publicPackage('established');
 
   // Sort gateway options so the primary rung (storefront / Get Seen) is first
   const sortedTiers = isGateway
@@ -330,11 +336,11 @@ export default function TierUpgradePage() {
         <div className="mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 flex items-center gap-2">
             <Sparkles className="w-7 h-7 text-blue-600" />
-            {isGateway ? 'Choose Your Presence Mode' : 'Upgrade Your Plan'}
+            {isGateway ? 'Choose your package' : 'Upgrade your package'}
           </h1>
           <p className="text-gray-500 mt-2">
             {isGateway
-              ? 'You\u2019re on the free Directory Presence plan. Pick a visibility surface to unlock richer features.'
+              ? `You’re on ${currentTier?.displayName || 'the free Get Found plan'}. Pick a package — or get a designed storefront set up once.`
               : 'Upgrade to sell online, manage inventory, and unlock the full platform.'}
           </p>
         </div>
@@ -412,16 +418,16 @@ export default function TierUpgradePage() {
                   }`}
                 >
                   {/* surface badge (gateway package rungs) */}
-                  {isGateway && tier.surfaceKey && (
+                  {isGateway && tier.surface && (
                     <div className="mb-3">
                       <span
-                        className={`inline-block text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded ${
+                        className={`inline-block text-xs font-semibold px-2 py-1 rounded ${
                           tier.isPrimary
                             ? 'bg-blue-100 text-blue-700'
                             : 'bg-gray-100 text-gray-600'
                         }`}
                       >
-                        {tier.surfaceKey}
+                        {tier.surface}
                       </span>
                       {tier.isPrimary && (
                         <span className="ml-2 text-xs font-medium text-blue-600">
@@ -580,6 +586,56 @@ export default function TierUpgradePage() {
           </div>
         )}
 
+        {/* Get Established — the one-time design set (D5). The purchase is a
+            BSaaS feature, completed in the Feature Store where the grant
+            lives; shown only while the catalog row is live and unpurchased. */}
+        {isGateway && options?.establishedOffer && (
+          <div className="mt-6 bg-white rounded-xl border border-gray-200 p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex-1">
+              <div className="flex items-center gap-3">
+                <h3 className="text-lg font-bold text-gray-900">{options.establishedOffer.name}</h3>
+                <span className="text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded bg-amber-100 text-amber-700">
+                  One-time setup
+                </span>
+              </div>
+              <p className="text-sm text-gray-600 mt-1">{establishedPkg.promise}</p>
+              <p className="text-2xl font-bold text-gray-900 mt-2">
+                ${(options.establishedOffer.priceCents / 100).toFixed(0)}
+                <span className="text-sm font-normal text-gray-500"> once</span>
+              </p>
+            </div>
+            <Link
+              href={`/t/${tenantId}/settings/feature-store`}
+              className="inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white font-medium py-2.5 px-5 rounded-lg transition-colors"
+            >
+              {establishedPkg.cta.label}
+            </Link>
+          </div>
+        )}
+
+        {/* Get Franchised — the parallel chain ladder (org-scope, spec §2.4).
+            Sales-assisted; never a Stripe checkout. */}
+        {!isOrgTier && (
+          <div className="mt-6 bg-white rounded-xl border border-dashed border-gray-300 p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex-1">
+              <div className="flex items-center gap-3">
+                <h3 className="text-lg font-bold text-gray-900">{franchisedPkg.displayName}</h3>
+                <span className="text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded bg-emerald-100 text-emerald-700">
+                  Multi-location
+                </span>
+              </div>
+              <p className="text-sm text-gray-600 mt-1">{franchisedPkg.promise}</p>
+              <p className="text-sm font-medium text-gray-500 mt-2">{franchisedPkg.priceLabel}</p>
+            </div>
+            <Link
+              href={franchisedPkg.cta.href}
+              className="inline-flex items-center justify-center gap-2 border border-gray-300 hover:border-gray-900 text-gray-900 font-medium py-2.5 px-5 rounded-lg transition-colors"
+            >
+              {franchisedPkg.cta.label}
+            </Link>
+          </div>
+        )}
+
         {/* Register-level solutions — merchant outcomes, not tier features.
             Live list from the options payload; shared fallback otherwise. */}
         {isGateway && (
@@ -609,7 +665,9 @@ export default function TierUpgradePage() {
             {upgradeError === 'payment_method_required'
               ? 'A payment method is required to upgrade to a paid tier. Add a payment method in your billing settings first.'
               : upgradeError === 'invalid_gateway_upgrade_target'
-                ? 'This tier is not available from the free plan. Choose one of the three presence modes above.'
+                ? 'That package is not available from the free plan — pick one of the packages above.'
+                : upgradeError === 'invalid_upgrade_target'
+                  ? 'That package is not available for self-serve purchase — talk to us and we will set it up.'
                 : upgradeError === 'upgrade_failed'
                   ? 'Upgrade failed. Please try again or contact support.'
                   : upgradeError}
