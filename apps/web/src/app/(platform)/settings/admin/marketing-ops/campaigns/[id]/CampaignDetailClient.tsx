@@ -1221,10 +1221,10 @@ export default function CampaignDetailClient({
         ) : campaign ? (
           <>
             {/* Header */}
-            <div className="flex items-start justify-between mb-6">
-              <div>
-                <div className="flex items-center gap-3 mb-1">
-                  <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{displayCampaignTitle(campaign.title || campaign.business_name || campaign.category || campaign.city)}</h1>
+            <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4 mb-6">
+              <div className="min-w-0 grow basis-80">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-1">
+                  <h1 className="min-w-0 break-words text-2xl font-bold text-gray-900 dark:text-white">{displayCampaignTitle(campaign.title || campaign.business_name || campaign.category || campaign.city)}</h1>
                   <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700 dark:bg-neutral-700 dark:text-gray-300 uppercase">
                     {campaign.scope}
                   </span>
@@ -1273,12 +1273,12 @@ export default function CampaignDetailClient({
                   )}
                 </div>
                 {campaign.title && (campaign.business_name || campaign.category || campaign.city) && (
-                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-0.5">
+                  <p className="break-words text-sm font-medium text-gray-700 dark:text-gray-300 mb-0.5">
                     {displayCampaignTitle(campaign.business_name || campaign.category || campaign.city)}
                   </p>
                 )}
-                <div className="flex items-center gap-2">
-                  <p className="text-sm text-gray-500 dark:text-gray-500">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <p className="min-w-0 break-words text-sm text-gray-500 dark:text-gray-500">
                     {/* Canonical NAP display — structured business address fields
                         first, market scope as the fallback (non-business scopes
                         carry no address_* columns). */}
@@ -1323,7 +1323,7 @@ export default function CampaignDetailClient({
                   </p>
                 )}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2 whitespace-nowrap">
                 <button
                   onClick={handleGenerateDemo}
                   disabled={generatingDemo}
