@@ -21,7 +21,7 @@ import { resolveProspectChannels, type ProspectChannelSource } from '@/lib/prosp
  */
 
 /** Channel union accepted by the canonical seed-touch log (logProspectTouch). */
-type TouchChannel = 'call' | 'email' | 'sms' | 'whatsapp' | 'messenger' | 'mail' | 'form' | 'referral' | 'social_dm' | 'other';
+type TouchChannel = 'call' | 'email' | 'sms' | 'whatsapp' | 'messenger' | 'mail' | 'form' | 'referral' | 'visit' | 'social_dm' | 'other';
 
 const TOUCH_CHANNEL_LABELS: Record<string, string> = {
   call: 'call',
@@ -32,6 +32,7 @@ const TOUCH_CHANNEL_LABELS: Record<string, string> = {
   mail: 'mail',
   form: 'form',
   referral: 'referral',
+  visit: 'visit (walk-in)',
   social_dm: 'Social Media DM',
   other: 'other',
 };
@@ -118,6 +119,12 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
   const [announceDelivered, setAnnounceDelivered] = useState(false);
   const [recordingUrl, setRecordingUrl] = useState('');
   const [recordingDuration, setRecordingDuration] = useState('');
+  // TOUCH LADDER §7.5 recon intel — shared across queue + seed modes so the
+  // seed page can drop its bespoke inline form (spec §5 row 1).
+  const [reconRole, setReconRole] = useState('');
+  const [reconGatekeeperName, setReconGatekeeperName] = useState('');
+  const [reconOwnerTiming, setReconOwnerTiming] = useState('');
+  const [reconContactHint, setReconContactHint] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -151,6 +158,16 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
         verificationResults.push({ type: 'other', field: 'follow_up_permission', value: 'no' });
       }
 
+      const recon =
+        reconRole || reconGatekeeperName.trim() || reconOwnerTiming.trim() || reconContactHint.trim()
+          ? {
+              contact_reached_role: (reconRole || null) as any,
+              gatekeeper_name: reconGatekeeperName.trim() || null,
+              owner_presence_timing: reconOwnerTiming.trim() || null,
+              owner_contact_hint: reconContactHint.trim() || null,
+            }
+          : undefined;
+
       if (seedId) {
         // Seed-scoped mode — campaign-less announce queue rows. The canonical
         // seed touch ledger is the anchor; the delivered marker is separate.
@@ -159,6 +176,7 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
           outcome: (outcome || undefined) as any,
           notes: notes || undefined,
           verification_results: verificationResults.length > 0 ? verificationResults : undefined,
+          recon,
         });
         if (announceDelivered && announceSeedId) {
           const announceChannel =
@@ -171,7 +189,8 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
         }
       } else {
         await marketingOpsService.logProspectTouch(entry.id, {
-          channel,
+          // Queue-mode dropdown never offers 'visit' (seed-scoped only).
+          channel: channel as Exclude<TouchChannel, 'visit'>,
           outcome: (outcome || undefined) as any,
           notes: notes || undefined,
           recording_url: recordingUrl.trim() || undefined,
@@ -179,6 +198,7 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
             ? Number(recordingDuration.trim())
             : undefined,
           verification_results: verificationResults.length > 0 ? verificationResults : undefined,
+          recon,
         });
         if (announceDelivered && announceSeedId) {
           const announceChannel =
@@ -444,7 +464,10 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
           onChange={(e) => setChannel(e.target.value as TouchChannel)}
           className="w-full mb-3 px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white"
         >
-          {(['call', 'whatsapp', 'messenger', 'social_dm', 'email', 'sms', 'mail', 'form', 'referral', 'other'] as TouchChannel[]).map((c) => (
+          {(seedId
+            ? ['call', 'whatsapp', 'messenger', 'social_dm', 'email', 'sms', 'mail', 'form', 'referral', 'visit', 'other']
+            : ['call', 'whatsapp', 'messenger', 'social_dm', 'email', 'sms', 'mail', 'form', 'referral', 'other']
+          ).map((c) => (
             <option key={c} value={c}>{touchChannelLabel(c)}</option>
           ))}
         </select>
@@ -489,6 +512,62 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
           placeholder="What happened…"
           className="w-full mb-4 px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white"
         />
+
+        {/* Recon intel (§7.5/§13.2) — call touches only. Rides touch
+            metadata.recon_* so the recon script's gap labels and the
+            pre-campaign authority map fill before any worksheet exists. */}
+        {channel === 'call' && (
+          <div className="mb-4 space-y-2 rounded-md border border-gray-200 p-2 dark:border-neutral-700">
+            <p className="text-[11px] font-semibold text-gray-700 dark:text-gray-300">Recon intel</p>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="block">
+                <span className="mb-1 block text-[10px] font-medium text-gray-500 dark:text-gray-400">Who answered</span>
+                <select
+                  value={reconRole}
+                  onChange={(e) => setReconRole(e.target.value)}
+                  className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white"
+                >
+                  <option value="">—</option>
+                  <option value="owner">owner</option>
+                  <option value="manager">manager</option>
+                  <option value="staffer">staffer</option>
+                  <option value="answering_service">answering service</option>
+                  <option value="none">no one</option>
+                </select>
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-[10px] font-medium text-gray-500 dark:text-gray-400">Gatekeeper name</span>
+                <input
+                  type="text"
+                  value={reconGatekeeperName}
+                  onChange={(e) => setReconGatekeeperName(e.target.value)}
+                  placeholder="Name"
+                  className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-[10px] font-medium text-gray-500 dark:text-gray-400">Owner usually in</span>
+                <input
+                  type="text"
+                  value={reconOwnerTiming}
+                  onChange={(e) => setReconOwnerTiming(e.target.value)}
+                  placeholder="e.g. weekday mornings"
+                  className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-[10px] font-medium text-gray-500 dark:text-gray-400">Owner contact hint</span>
+                <input
+                  type="text"
+                  value={reconContactHint}
+                  onChange={(e) => setReconContactHint(e.target.value)}
+                  placeholder="e.g. ask for Sam"
+                  className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white"
+                />
+              </label>
+            </div>
+          </div>
+        )}
 
         {/* Four-Act cascade — C3 pain + C4 permission. Structured so the
             act-1 gate and the funnel are measurable; not a pitch. */}

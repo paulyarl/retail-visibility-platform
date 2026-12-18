@@ -55,6 +55,8 @@ export interface AnnounceQueueRow {
   listingPhone: string | null;
   listingEmail: string | null;
   listingWhatsapp: string | null;
+  /** Prospect queue entry id — deep-link anchor for the communications hub. */
+  queueEntryId: string | null;
 }
 
 export interface ScheduleAnnounceResult {
@@ -442,9 +444,16 @@ export class SeedAnnounceService extends BaseService {
         ) AS channel,
         sched.metadata->>'claim_url' AS claim_url,
         sched.metadata->>'place_url' AS place_url,
+        pq.id AS queue_entry_id,
         COUNT(*) OVER () AS total_count
       FROM directory_presence_seeds dps
       JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      LEFT JOIN LATERAL (
+        SELECT id FROM mkt_prospect_queue
+        WHERE seed_id = dps.id
+        ORDER BY created_at DESC
+        LIMIT 1
+      ) pq ON true
       LEFT JOIN LATERAL (
         SELECT occurred_at, metadata
         FROM directory_seed_outreach_touches
@@ -549,6 +558,7 @@ export class SeedAnnounceService extends BaseService {
         listingPhone: r.listing_phone ?? null,
         listingEmail: r.listing_email ?? null,
         listingWhatsapp: r.listing_whatsapp ?? null,
+        queueEntryId: r.queue_entry_id ?? null,
       };
     });
 

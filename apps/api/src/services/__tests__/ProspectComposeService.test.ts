@@ -551,6 +551,7 @@ describe('ProspectComposeService.listFragments', () => {
     const pair = fragments.find((f) => f.kind === 'problem_pair');
     expect(pair?.options?.map((o) => o.label)).toEqual(['Regular', 'Hook']);
     expect(pair?.text).toBe('You have unanswered reviews.');
+    expect(pair?.meta?.problem).toBe('Reviews unanswered');
 
     const benefit = fragments.find((f) => f.kind === 'benefit');
     expect(benefit?.text).toBe('Faster replies');

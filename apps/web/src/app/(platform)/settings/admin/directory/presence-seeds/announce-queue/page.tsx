@@ -11,7 +11,6 @@ import directoryPresenceAdminService, {
 import AnnounceQueueTable from './AnnounceQueueTable';
 import ProspectTouchLogModal from '@/components/marketing-ops/ProspectTouchLogModal';
 import SendAnnounceEmailModal from '@/components/marketing-ops/SendAnnounceEmailModal';
-import SeedOutreachHistoryModal from '@/components/marketing-ops/SeedOutreachHistoryModal';
 import MarkAnnouncedModal, { type AnnounceChannelChoice } from '@/components/marketing-ops/MarkAnnouncedModal';
 import { ArrowLeft, Clock, List, RefreshCw } from 'lucide-react';
 
@@ -42,7 +41,6 @@ function AnnounceQueueContent() {
   const [busySeedId, setBusySeedId] = useState<string | null>(null);
   const [logRow, setLogRow] = useState<DirectoryAnnounceQueueRow | null>(null);
   const [emailRow, setEmailRow] = useState<DirectoryAnnounceQueueRow | null>(null);
-  const [historyRow, setHistoryRow] = useState<DirectoryAnnounceQueueRow | null>(null);
   const [markRow, setMarkRow] = useState<DirectoryAnnounceQueueRow | null>(null);
 
   const loadQueue = useCallback(
@@ -240,7 +238,6 @@ function AnnounceQueueContent() {
             }}
             onLogAnnounce={(row) => setLogRow(row)}
             onSendEmail={(row) => setEmailRow(row)}
-            onViewHistory={(row) => setHistoryRow(row)}
           />
           {hasMore && (
             <div className="flex justify-center">
@@ -265,21 +262,6 @@ function AnnounceQueueContent() {
           error={error}
           onClose={() => busySeedId !== markRow.seedId && setMarkRow(null)}
           onConfirm={(channel) => handleMarkAnnounced(markRow, channel)}
-        />
-      )}
-
-      {historyRow && (
-        <SeedOutreachHistoryModal
-          row={historyRow}
-          onClose={() => setHistoryRow(null)}
-          onFollowUpEmail={(r) => {
-            setHistoryRow(null);
-            setEmailRow(r);
-          }}
-          onLogTouch={(r) => {
-            setHistoryRow(null);
-            setLogRow(r);
-          }}
         />
       )}
 

@@ -83,14 +83,23 @@ function parseDraftBody(raw: string | null | undefined): string {
 interface Props {
   prospectId: string;
   campaignId: string | null;
+  /** Every campaign folded into the prospect timeline — drives the
+   *  sibling-aware fragment filter (§3.3/P4). */
+  campaigns?: Array<{ id: string; title: string | null; stage: string | null }>;
   draft?: ProspectCommunicationEvent | null;
   onClose: () => void;
   onSaved: (message: string) => void;
 }
 
+const BLOCK_KIND_LABELS: Record<string, string> = {
+  ...KIND_LABELS,
+  multi_issue_summary: 'Issue summary',
+};
+
 export default function ProspectComposerDrawer({
   prospectId,
   campaignId,
+  campaigns = [],
   draft,
   onClose,
   onSaved,
@@ -106,6 +115,18 @@ export default function ProspectComposerDrawer({
   const [sending, setSending] = useState(false);
   const [copiedRef, setCopiedRef] = useState<string | null>(null);
   const [draftId, setDraftId] = useState<string | null>(draft?.id ?? null);
+  const [campaignFilter, setCampaignFilter] = useState<string>('all');
+
+  const campaignTitleById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const c of campaigns) map.set(c.id, c.title || c.id);
+    return map;
+  }, [campaigns]);
+
+  const visibleFragments = useMemo(() => {
+    if (campaignFilter === 'all') return fragments;
+    return fragments.filter((f) => f.campaign_id === campaignFilter || f.campaign_id == null);
+  }, [fragments, campaignFilter]);
 
   const loadFragments = useCallback(async () => {
     setLoading(true);
@@ -138,7 +159,7 @@ export default function ProspectComposerDrawer({
 
   const grouped = useMemo(() => {
     const map = new Map<CommsFragmentKind, CommsFragment[]>();
-    for (const f of fragments) {
+    for (const f of visibleFragments) {
       const list = map.get(f.kind) ?? [];
       list.push(f);
       map.set(f.kind, list);
@@ -146,7 +167,50 @@ export default function ProspectComposerDrawer({
     return KIND_ORDER
       .map((kind) => ({ kind, items: map.get(kind) ?? [] }))
       .filter((g) => g.items.length > 0);
-  }, [fragments]);
+  }, [visibleFragments]);
+
+  // P4 "Summarize issues" (§7.1 template realization) — one bullet per
+  // sibling's top-ranked problem pair (first entry per campaign, primary
+  // campaign first; falls back to the sibling's anchor thesis).
+  const summarizeIssues = () => {
+    const order: string[] = [];
+    if (campaignId) order.push(campaignId);
+    for (const c of campaigns) if (!order.includes(c.id)) order.push(c.id);
+    const seen = new Set<string>();
+    const bullets: string[] = [];
+    const pick = (f: CommsFragment): string => {
+      const problem = typeof f.meta?.problem === 'string' ? f.meta.problem : '';
+      return problem || f.title.replace(/^Problem pair · /, '');
+    };
+    for (const cid of order) {
+      const frag = fragments.find((f) => f.kind === 'problem_pair' && f.campaign_id === cid)
+        ?? fragments.find((f) => f.kind === 'anchor' && f.campaign_id === cid);
+      if (!frag) continue;
+      seen.add(cid);
+      bullets.push(frag.kind === 'problem_pair' ? pick(frag) : frag.text);
+    }
+    for (const f of fragments) {
+      if (f.kind !== 'problem_pair' && f.kind !== 'anchor') continue;
+      const key = f.campaign_id ?? '__seed__';
+      if (seen.has(key)) continue;
+      seen.add(key);
+      bullets.push(f.kind === 'problem_pair' ? pick(f) : f.text);
+    }
+    if (!bullets.length) {
+      setError('No problem pairs or anchors available to summarize.');
+      return;
+    }
+    const text = bullets.map((b) => `• ${b}`).join('\n');
+    setBlocks((prev) => {
+      const idx = prev.findIndex((b) => b.kind === 'multi_issue_summary');
+      if (idx >= 0) {
+        const next = [...prev];
+        next[idx] = { ...next[idx], text };
+        return next;
+      }
+      return [...prev, { kind: 'multi_issue_summary', text }];
+    });
+  };
 
   const options = useMemo(() => channelOptions(channels), [channels]);
 
@@ -315,13 +379,23 @@ export default function ProspectComposerDrawer({
               <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
                 Composed message
               </h3>
-              <button
-                type="button"
-                onClick={() => setBlocks((prev) => [...prev, { kind: 'free_text', text: '' }])}
-                className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-800"
-              >
-                <Plus className="h-3 w-3" /> Free-text block
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={summarizeIssues}
+                  className="inline-flex items-center gap-1 rounded-md border border-violet-300 px-2 py-1 text-xs font-medium text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-900/20"
+                  title="Insert one bullet per sibling's top-ranked problem pair"
+                >
+                  Summarize issues
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBlocks((prev) => [...prev, { kind: 'free_text', text: '' }])}
+                  className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-800"
+                >
+                  <Plus className="h-3 w-3" /> Free-text block
+                </button>
+              </div>
             </div>
             {blocks.length === 0 ? (
               <p className="rounded-lg border border-dashed border-gray-300 px-3 py-4 text-center text-xs text-gray-500 dark:border-neutral-700 dark:text-gray-400">
@@ -334,7 +408,7 @@ export default function ProspectComposerDrawer({
                     <div className="flex items-center justify-between border-b border-gray-100 px-2 py-1 text-[10px] text-gray-500 dark:border-neutral-800 dark:text-gray-400">
                       <span className="inline-flex items-center gap-1">
                         <GripVertical className="h-3 w-3" />
-                        {KIND_LABELS[b.kind as CommsFragmentKind] ?? b.kind}
+                        {BLOCK_KIND_LABELS[b.kind] ?? KIND_LABELS[b.kind as CommsFragmentKind] ?? b.kind}
                         {b.ref && <span className="ml-1 font-mono text-[9px] opacity-60">{b.ref}</span>}
                       </span>
                       <span className="flex items-center gap-1">
@@ -364,9 +438,26 @@ export default function ProspectComposerDrawer({
           {/* Fragment picker */}
           {!loading && (
             <section className="space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                Fragments
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  Fragments
+                </h3>
+                {campaigns.length > 1 && (
+                  <select
+                    value={campaignFilter}
+                    onChange={(e) => setCampaignFilter(e.target.value)}
+                    className="rounded-md border border-gray-300 bg-white px-2 py-1 text-[11px] text-gray-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200"
+                    title="Filter fragments by sibling campaign"
+                  >
+                    <option value="all">All campaigns ({campaigns.length})</option>
+                    {campaigns.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.title || c.id}{c.id === campaignId ? ' (primary)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
               {grouped.length === 0 && (
                 <p className="text-xs text-gray-500 dark:text-gray-400">No fragments available for this prospect.</p>
               )}
@@ -380,7 +471,14 @@ export default function ProspectComposerDrawer({
                       <div key={f.ref} className="rounded-lg border border-gray-200 p-2 dark:border-neutral-700">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="truncate text-xs font-medium text-gray-800 dark:text-gray-200">{f.title}</div>
+                            <div className="truncate text-xs font-medium text-gray-800 dark:text-gray-200">
+                              {f.title}
+                              {campaigns.length > 1 && f.campaign_id && (
+                                <span className="ml-1.5 rounded bg-gray-100 px-1 py-0.5 text-[9px] font-normal text-gray-500 dark:bg-neutral-700 dark:text-gray-400">
+                                  {campaignTitleById.get(f.campaign_id) ?? f.campaign_id}
+                                </span>
+                              )}
+                            </div>
                             <div className="mt-0.5 line-clamp-2 text-[11px] text-gray-500 dark:text-gray-400">{f.text}</div>
                           </div>
                           <div className="flex flex-shrink-0 items-center gap-1">

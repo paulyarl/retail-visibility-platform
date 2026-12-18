@@ -6691,6 +6691,19 @@ const logTouchSchema = z.object({
   // Four-Act cascade — C3 pain / C4 permission as structured verification
   // results (stored on the seed touch metadata).
   verification_results: z.array(z.record(z.string(), z.any())).optional(),
+  // TOUCH LADDER §7.5 recon intel — flattened onto metadata.recon_* keys
+  // (same shape the seed-scoped touch route accepts).
+  recon: z.object({
+    contact_reached_role: z.enum(['owner', 'manager', 'staffer', 'answering_service', 'none']).nullable().optional(),
+    phone_reachability: z.enum(['answered_live', 'voicemail', 'dead_air', 'wrong_number', 'disconnected']).nullable().optional(),
+    owner_presence_timing: z.string().max(255).nullable().optional(),
+    can_act_at_floor: z.boolean().nullable().optional(),
+    owner_contact_hint: z.string().max(255).nullable().optional(),
+    gatekeeper_relationship: z.enum(['ally', 'neutral', 'blocker', 'unknown']).nullable().optional(),
+    gatekeeper_name: z.string().max(255).nullable().optional(),
+    contact_digital_literacy: z.enum(['low', 'moderate', 'high', 'unknown']).nullable().optional(),
+    preferred_contact_channel: z.string().max(50).nullable().optional(),
+  }).optional(),
 });
 
 router.post('/prospect-queue/:id/log-touch', async (req: any, res: Response) => {
@@ -6704,6 +6717,7 @@ router.post('/prospect-queue/:id/log-touch', async (req: any, res: Response) => 
       recordingDurationSeconds: parsed.recording_duration_seconds,
       recordingProvider: parsed.recording_provider,
       verificationResults: parsed.verification_results,
+      recon: parsed.recon,
     }, getCtx(req));
     res.json({ success: true, data: result });
   } catch (error) {

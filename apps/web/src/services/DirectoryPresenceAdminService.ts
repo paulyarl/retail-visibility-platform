@@ -146,6 +146,8 @@ export interface DirectoryAnnounceQueueRow {
   listingPhone: string | null;
   listingEmail: string | null;
   listingWhatsapp: string | null;
+  /** Prospect queue entry id — deep-link anchor for the communications hub. */
+  queueEntryId?: string | null;
 }
 
 /** A city/state market facet for the announce queue filter dropdown. */

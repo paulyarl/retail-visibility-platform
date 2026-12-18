@@ -65,6 +65,19 @@ export interface LogTouchInput {
   recordingProvider?: string;
   // Four-Act cascade (C3 pain / C4 permission) — stored on the touch metadata.
   verificationResults?: Array<Record<string, any>>;
+  // TOUCH LADDER §7.5 recon intel — flattened onto metadata.recon_* keys
+  // (same shape the seed-scoped touch route accepts).
+  recon?: {
+    contact_reached_role?: string | null;
+    phone_reachability?: string | null;
+    owner_presence_timing?: string | null;
+    can_act_at_floor?: boolean | null;
+    owner_contact_hint?: string | null;
+    gatekeeper_relationship?: string | null;
+    gatekeeper_name?: string | null;
+    contact_digital_literacy?: string | null;
+    preferred_contact_channel?: string | null;
+  };
 }
 
 export interface LogTouchResult {
@@ -181,6 +194,28 @@ class ProvingGroundCadenceServiceClass extends BaseService {
       const now = new Date();
 
       // 1. Canonical record — the seed touch.
+      const reconMeta = input.recon
+        ? Object.fromEntries(
+            Object.entries({
+              recon_contact_reached_role: input.recon.contact_reached_role,
+              recon_phone_reachability: input.recon.phone_reachability,
+              recon_owner_presence_timing: input.recon.owner_presence_timing,
+              recon_can_act_at_floor: input.recon.can_act_at_floor,
+              recon_owner_contact_hint: input.recon.owner_contact_hint,
+              recon_gatekeeper_relationship: input.recon.gatekeeper_relationship,
+              recon_gatekeeper_name: input.recon.gatekeeper_name,
+              recon_contact_digital_literacy: input.recon.contact_digital_literacy,
+              recon_preferred_contact_channel: input.recon.preferred_contact_channel,
+            }).filter(([, v]) => v !== undefined && v !== null),
+          )
+        : {};
+      const metadata =
+        input.verificationResults || Object.keys(reconMeta).length > 0
+          ? {
+              ...(input.verificationResults ? { verification_results: input.verificationResults } : {}),
+              ...reconMeta,
+            }
+          : undefined;
       const touch = await DirectoryPresenceSeedService.addOutreachTouch(
         entry.seed_id,
         {
@@ -191,9 +226,7 @@ class ProvingGroundCadenceServiceClass extends BaseService {
           recordingUrl: input.recordingUrl,
           recordingDurationSeconds: input.recordingDurationSeconds,
           recordingProvider: input.recordingProvider,
-          metadata: input.verificationResults
-            ? { verification_results: input.verificationResults }
-            : undefined,
+          metadata,
         },
         ctx ? { actorId: ctx.userId, actorType: 'user' } : undefined,
       );

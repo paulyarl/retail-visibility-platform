@@ -1162,6 +1162,7 @@ export default function ProspectCommunicationsClient({ initialProspectId, initia
         <ProspectComposerDrawer
           prospectId={selectedId}
           campaignId={timeline.prospect.campaign_id}
+          campaigns={timeline.campaigns}
           draft={composerDraft}
           onClose={() => {
             setComposerOpen(false);

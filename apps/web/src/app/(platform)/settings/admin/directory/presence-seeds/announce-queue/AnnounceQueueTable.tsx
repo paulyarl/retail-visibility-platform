@@ -30,7 +30,6 @@ export interface AnnounceQueueTableProps {
   onMarkAnnounced: (row: DirectoryAnnounceQueueRow) => void;
   onLogAnnounce: (row: DirectoryAnnounceQueueRow) => void;
   onSendEmail?: (row: DirectoryAnnounceQueueRow) => void;
-  onViewHistory?: (row: DirectoryAnnounceQueueRow) => void;
 }
 
 export default function AnnounceQueueTable({
@@ -39,7 +38,6 @@ export default function AnnounceQueueTable({
   onMarkAnnounced,
   onLogAnnounce,
   onSendEmail,
-  onViewHistory,
 }: AnnounceQueueTableProps) {
   if (rows.length === 0) {
     return (
@@ -133,14 +131,13 @@ export default function AnnounceQueueTable({
               </td>
               <td className="px-4 py-3 text-right">
                 <div className="flex flex-wrap items-center justify-end gap-2">
-                  {onViewHistory && (
-                    <button
-                      type="button"
-                      onClick={() => onViewHistory(row)}
+                  {row.queueEntryId && (
+                    <Link
+                      href={`/settings/admin/marketing-ops/communications?prospect=${encodeURIComponent(row.queueEntryId)}`}
                       className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:bg-neutral-800 dark:text-gray-200 dark:hover:bg-neutral-700"
                     >
                       History
-                    </button>
+                    </Link>
                   )}
                   {onSendEmail && (
                     <button

@@ -61,6 +61,8 @@ export interface CommsFragment {
   options?: Array<{ label: string; text: string }>;
   /** Per-channel variants (QR kits / links). */
   variants?: Array<{ channel: string; url?: string; download_url?: string }>;
+  /** Structured fragment metadata (problem_pair: { problem }). */
+  meta?: Record<string, any>;
 }
 
 export interface ComposeBlock {
@@ -491,6 +493,7 @@ class ProspectComposeServiceClass extends BaseService {
                   title: `Problem pair · ${truncate(problem, 90)}`,
                   text: regular || hook,
                   options,
+                  meta: { problem },
                 });
               });
             }

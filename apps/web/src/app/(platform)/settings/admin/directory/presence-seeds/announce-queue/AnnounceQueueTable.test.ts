@@ -30,6 +30,7 @@ const row = (overrides: Partial<DirectoryAnnounceQueueRow> = {}): DirectoryAnnou
   listingPhone: '317-555-0100',
   listingEmail: null,
   listingWhatsapp: null,
+  queueEntryId: 'pque-001',
   ...overrides,
 });
 
@@ -40,7 +41,6 @@ const render = (rows: DirectoryAnnounceQueueRow[]) =>
       onMarkAnnounced: () => {},
       onLogAnnounce: () => {},
       onSendEmail: () => {},
-      onViewHistory: () => {},
     }),
   );
 
@@ -56,6 +56,7 @@ describe('AnnounceQueueTable', () => {
     expect(html).toContain('href="https://example.com/place/claim/TOKEN"');
     expect(html).toContain('href="https://example.com/place/marias-market"');
     expect(html).toContain('History');
+    expect(html).toContain('/settings/admin/marketing-ops/communications?prospect=pque-001');
     expect(html).toContain('Send email');
     expect(html).toContain('Log announce');
     expect(html).toContain('Mark announced');

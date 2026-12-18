@@ -77,6 +77,7 @@ import SeedLogoUploadPanel from './SeedLogoUploadPanel';
 import DemoWindowPanel from './DemoWindowPanel';
 import SeedCascadeCard from '@/components/marketing-ops/SeedCascadeCard';
 import ResolveVerificationModal from '@/components/marketing-ops/ResolveVerificationModal';
+import ProspectTouchLogModal from '@/components/marketing-ops/ProspectTouchLogModal';
 import OwnerRequestsPanel from './OwnerRequestsPanel';
 import { slugify, getPlaceCityShelfUrl } from '@/utils/slug';
 import { whatsappHref } from '@/lib/whatsapp';
@@ -421,18 +422,9 @@ function PresenceSeedDetailClient() {
     'in_person' | 'text' | 'email' | 'social' | 'phone' | 'banner' | null
   >(null);
   const [touches, setTouches] = useState<OutreachTouch[]>([]);
-  const [touchChannel, setTouchChannel] = useState<
-    'call' | 'email' | 'sms' | 'whatsapp' | 'messenger' | 'mail' | 'form' | 'referral' | 'visit' | 'social_dm' | 'other'
-  >('call');
-  const [touchOutcome, setTouchOutcome] = useState('');
-  const [touchNotes, setTouchNotes] = useState('');
-  const [loggingTouch, setLoggingTouch] = useState(false);
-  // TOUCH LADDER §7.5 — recon intel captured on call/visit touches; rides
-  // metadata.recon_* (no campaign worksheet exists for seeds).
-  const [touchReconRole, setTouchReconRole] = useState('');
-  const [touchReconGk, setTouchReconGk] = useState('');
-  const [touchReconTiming, setTouchReconTiming] = useState('');
-  const [touchReconHint, setTouchReconHint] = useState('');
+  // Shared touch modal (spec §5 row 1) — queue-entry mode when the seed has
+  // a producing queue row (cadence-aware), seed-scoped otherwise.
+  const [touchModalOpen, setTouchModalOpen] = useState(false);
   const [decidingProposal, setDecidingProposal] = useState<string | null>(null);
 
   // Edit mode state
@@ -1027,44 +1019,6 @@ function PresenceSeedDetailClient() {
       );
     } finally {
       setSavingOwner(false);
-    }
-  };
-
-  const handleLogTouch = async () => {
-    setActionError(null);
-    setActionSuccess(null);
-    try {
-      setLoggingTouch(true);
-      const recon =
-        touchReconRole || touchReconGk || touchReconTiming || touchReconHint
-          ? {
-              contact_reached_role: (touchReconRole || null) as any,
-              gatekeeper_name: touchReconGk || null,
-              owner_presence_timing: touchReconTiming || null,
-              owner_contact_hint: touchReconHint || null,
-            }
-          : undefined;
-      const result = await directoryPresenceAdminService.addOutreachTouch(seedId, {
-        channel: touchChannel,
-        outcome: (touchOutcome || undefined) as any,
-        notes: touchNotes.trim() || undefined,
-        recon,
-      });
-      if (!result) throw new Error('Failed to log touch');
-      setActionSuccess(`Touch logged (${touchChannel.replace(/_/g, ' ')}).`);
-      setTouchNotes('');
-      setTouchOutcome('');
-      setTouchReconRole('');
-      setTouchReconGk('');
-      setTouchReconTiming('');
-      setTouchReconHint('');
-      loadTouches();
-    } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : 'Failed to log touch',
-      );
-    } finally {
-      setLoggingTouch(false);
     }
   };
 
@@ -4150,94 +4104,17 @@ function PresenceSeedDetailClient() {
             Log a touch
           </label>
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={touchChannel}
-              onChange={(e) => setTouchChannel(e.target.value as typeof touchChannel)}
-              className="border border-gray-300 rounded-lg px-2 py-1.5 text-xs text-gray-700"
-              title="Touch channel"
-            >
-              <option value="call">call</option>
-              <option value="email">email</option>
-              <option value="sms">sms</option>
-              <option value="whatsapp">whatsapp</option>
-              <option value="mail">mail</option>
-              <option value="form">form</option>
-              <option value="referral">referral</option>
-              <option value="visit">visit</option>
-              <option value="other">other</option>
-            </select>
-            <select
-              value={touchOutcome}
-              onChange={(e) => setTouchOutcome(e.target.value)}
-              className="border border-gray-300 rounded-lg px-2 py-1.5 text-xs text-gray-700"
-              title="Outcome (optional)"
-            >
-              <option value="">outcome…</option>
-              {[
-                'connected', 'no_response', 'no_answer', 'no_reply', 'voicemail',
-                'bad_number', 'bounce', 'unread', 'read_no_reply', 'form_submitted',
-                'referral_asked', 'claimed', 'not_interested',
-              ].map((o) => (
-                <option key={o} value={o}>{o.replace(/_/g, ' ')}</option>
-              ))}
-            </select>
-            <input
-              type="text"
-              value={touchNotes}
-              onChange={(e) => setTouchNotes(e.target.value)}
-              placeholder="Notes (optional)"
-              className="flex-1 min-w-[160px] border border-gray-300 rounded-lg px-2 py-1.5 text-xs text-gray-700"
-            />
             <button
-              onClick={handleLogTouch}
-              disabled={loggingTouch}
-              className="px-3 py-1.5 text-xs font-medium rounded-lg bg-gray-700 text-white hover:bg-gray-800 disabled:opacity-50"
+              type="button"
+              onClick={() => setTouchModalOpen(true)}
+              className="px-3 py-1.5 text-xs font-medium rounded-lg bg-gray-700 text-white hover:bg-gray-800"
             >
-              {loggingTouch ? 'Logging…' : 'Log touch'}
+              Log touch
             </button>
+            <span className="text-[11px] text-gray-500">
+              Opens the shared touch modal — channel, outcome, notes and recon intel.
+            </span>
           </div>
-          {/* Recon intel (§7.5/§13.2) — shown for call/visit touches. Rides
-              touch metadata.recon_* so the recon script's gap labels and the
-              pre-campaign authority map fill before any worksheet exists. */}
-          {(touchChannel === 'call' || touchChannel === 'visit') && (
-            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-gray-100 bg-gray-50 p-2">
-              <span className="text-[10px] font-medium uppercase tracking-wide text-gray-400">Recon intel</span>
-              <select
-                value={touchReconRole}
-                onChange={(e) => setTouchReconRole(e.target.value)}
-                className="border border-gray-300 rounded-lg px-2 py-1 text-xs text-gray-700"
-                title="Who answered"
-              >
-                <option value="">who answered…</option>
-                <option value="owner">owner</option>
-                <option value="manager">manager</option>
-                <option value="staffer">staffer</option>
-                <option value="answering_service">answering svc</option>
-                <option value="none">no one</option>
-              </select>
-              <input
-                type="text"
-                value={touchReconGk}
-                onChange={(e) => setTouchReconGk(e.target.value)}
-                placeholder="Gatekeeper name"
-                className="w-28 border border-gray-300 rounded-lg px-2 py-1 text-xs text-gray-700"
-              />
-              <input
-                type="text"
-                value={touchReconTiming}
-                onChange={(e) => setTouchReconTiming(e.target.value)}
-                placeholder="Owner usually in"
-                className="w-32 border border-gray-300 rounded-lg px-2 py-1 text-xs text-gray-700"
-              />
-              <input
-                type="text"
-                value={touchReconHint}
-                onChange={(e) => setTouchReconHint(e.target.value)}
-                placeholder="Owner contact hint"
-                className="w-36 border border-gray-300 rounded-lg px-2 py-1 text-xs text-gray-700"
-              />
-            </div>
-          )}
           {touches.length > 0 && (
             <div className="space-y-1">
               {touches.slice(0, 5).map((t) => (
@@ -4989,6 +4866,39 @@ function PresenceSeedDetailClient() {
           onResolved={async () => {
             setShowSeedVerifyModal(false);
             await fetchDetail();
+          }}
+        />
+      )}
+
+      {/* Shared touch modal (spec §5 row 1) — queue-entry mode when the seed
+          has a producing queue row (cadence-aware), seed-scoped otherwise. */}
+      {touchModalOpen && detail && (
+        <ProspectTouchLogModal
+          entry={
+            detail.producingQueueEntry
+              ? {
+                  id: detail.producingQueueEntry.id,
+                  business_name: detail.producingQueueEntry.business_name ?? listing?.business_name ?? null,
+                  title: detail.producingQueueEntry.title ?? listing?.business_name ?? null,
+                  seed_id: seedId,
+                  business_snapshot: detail.producingQueueEntry.business_snapshot ?? null,
+                  channel_sequence: (detail.producingQueueEntry as any).channel_sequence ?? null,
+                  current_channel_index: (detail.producingQueueEntry as any).current_channel_index ?? null,
+                }
+              : {
+                  id: seedId,
+                  business_name: listing?.business_name ?? seed?.business_name ?? null,
+                  title: listing?.business_name ?? seed?.business_name ?? null,
+                  seed_id: seedId,
+                  business_snapshot: seed?.business_snapshot ?? null,
+                }
+          }
+          seedId={detail.producingQueueEntry ? undefined : seedId}
+          onClose={() => setTouchModalOpen(false)}
+          onLogged={async () => {
+            setTouchModalOpen(false);
+            setActionSuccess('Touch logged.');
+            await Promise.all([loadTouches(), fetchDetail()]);
           }}
         />
       )}

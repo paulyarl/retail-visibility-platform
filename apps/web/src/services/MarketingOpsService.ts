@@ -1917,6 +1917,7 @@ export interface CommsFragment {
   text: string;
   options?: Array<{ label: string; text: string }>;
   variants?: Array<{ channel: string; url?: string; download_url?: string }>;
+  meta?: Record<string, any>;
 }
 
 export interface ComposeBlock {
@@ -7053,6 +7054,17 @@ class MarketingOpsService extends AdminApiSingleton {
     recording_duration_seconds?: number;
     recording_provider?: string;
     verification_results?: Array<Record<string, any>>;
+    recon?: {
+      contact_reached_role?: 'owner' | 'manager' | 'staffer' | 'answering_service' | 'none' | null;
+      phone_reachability?: 'answered_live' | 'voicemail' | 'dead_air' | 'wrong_number' | 'disconnected' | null;
+      owner_presence_timing?: string | null;
+      can_act_at_floor?: boolean | null;
+      owner_contact_hint?: string | null;
+      gatekeeper_relationship?: 'ally' | 'neutral' | 'blocker' | 'unknown' | null;
+      gatekeeper_name?: string | null;
+      contact_digital_literacy?: 'low' | 'moderate' | 'high' | 'unknown' | null;
+      preferred_contact_channel?: string | null;
+    };
   }): Promise<{
     touchId: string;
     queueEntryId: string;
