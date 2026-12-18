@@ -21,12 +21,13 @@ import SeedMatchCard from '@/components/signup/SeedMatchCard';
  * Auth0-Connected Signup Wizard
  *
  * Two phases on one page:
- *   1. Choose your surface — a one-screen picker (free claim gateway → Entry
- *      Presence triad → growth ladder). Shown only when the entrant arrives
- *      without ?tier=/?lane=; param'd entrants land on the form with a recap.
+ *   1. Pick your package — a one-screen picker (Get Found gateway strip →
+ *      the four published package rungs → Get Established one-time strip).
+ *      Shown only when the entrant arrives without ?tier=/?lane=; param'd
+ *      entrants land on the form with a recap.
  *   2. Your details — the data form. A confident directory-seed match swaps
  *      the submit for a claim-first card (the seed's place page resolves the
- *      claim path); the triad preview shows what claiming unlocks.
+ *      claim path); the package preview shows what claiming unlocks.
  * Submit → Auth0 hosted signup → /auth/callback → /onboarding.
  */
 export default function SignupWizardPage() {
@@ -372,7 +373,7 @@ export default function SignupWizardPage() {
             onClick={() => { setPickerSeen(true); setPhase('pick'); }}
             className="vs-btn-ghost w-full mb-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:scale-[0.99] disabled:opacity-50"
           >
-            Choose your surface
+            Pick your package
           </button>
         )}
 
@@ -608,7 +609,7 @@ export default function SignupWizardPage() {
 
             {pickerSeen && (
               <p className="vs-spec-index">
-                <span>1. Choose your surface</span>
+                <span>1. Pick your package</span>
                 <span className="vs-spec-hairline" aria-hidden="true" />
                 <span>2. Your details</span>
               </p>

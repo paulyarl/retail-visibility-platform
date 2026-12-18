@@ -60,7 +60,10 @@ export const BANNED_PHRASES: readonly string[] = [
  * §4 vocabulary rules that are deliberately NOT lint-enforced — too many
  * legitimate collisions to survive a bare-word scan: 'platform' ("platform
  * subdomain"), 'solution', 'tenant' (code identifiers), 'omnichannel' (a real
- * tier key), 'instance'. These stay review-time guidance per
+ * tier key), 'instance', and the package-rule words 'tier', 'plan', 'rung',
+ * 'ladder' — "package" is the merchant word but these collide with real code
+ * identifiers (`tier-features`, `TIER_PRICING`, tier keys) and ordinary
+ * usage ("plan ahead"). They stay review-time guidance per
  * docs/MERCHANT_VOICE_GUIDE.md §4 / §8 checklist.
  */
 

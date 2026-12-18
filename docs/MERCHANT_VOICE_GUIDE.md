@@ -1,6 +1,6 @@
 # Merchant Voice Guide
 
-**Version:** 1.0
+**Version:** 1.1
 **Status:** Active — governs all merchant-facing copy
 **Owner:** Product Marketing
 **Review cadence:** Quarterly (or when ladder/packaging changes)
@@ -45,16 +45,25 @@ Before tone, understand the reader.
 
 ## 4. Vocabulary Rules
 
+### The Merchant Word Is "Package"
+
+To the merchant, **the package is the tier.** There is no distinction to explain: what the codebase calls a tier (`subscription_tiers_list`, `TIER_PRICING`, the tier contract) is, on every merchant-facing surface, simply the package they picked.
+
+- **Merchant-facing:** "package" — "Pick your package," "your Get Seen package," "move up to Get Sales."
+- **Internal-only:** "tier," "plan," "subscription level," "rung," "ladder," "presence mode." These live in code, schemas, specs, and internal docs (including this one) — never in copy a merchant can read: no UI labels, emails, support replies, pricing pages, or ads.
+- **PR test:** if the string can render on a merchant surface, "tier/plan" is wrong. "Upgrade your tier" → "Move up to Get Seen." "Choose a plan" → "Pick your package."
+
 ### Use These (Merchant Language)
 
 | Concept | Our Word | Why |
 |---------|----------|-----|
-| Free tier | **Get Found** | Named rung, not "free plan" |
-| $29 tier | **Get Nearby** | What it does: nearby shoppers find you |
-| $49 tier | **Get Seen** | What it adds: a designed storefront |
-| $149 tier | **Get Sales** | What it enables: take money online |
-| $199 tier | **Get Scale** | What you get: multi-location |
+| Free | **Get Found** | Named package, not "free plan" |
+| $29/mo | **Get Nearby** | What it does: nearby shoppers find you |
+| $49/mo | **Get Seen** | What it adds: a designed storefront |
+| $149/mo | **Get Sales** | What it enables: take money online |
+| $199/mo | **Get Scale** | What you get: the full toolset |
 | One-time storefront | **Get Established** | Set up once, own it |
+| Multi-location / chain | **Get Franchised** | Org-wide, per-location — Talk to us |
 | Google Business Profile | **Google listing** or **Google Maps listing** | What merchants call it |
 | Product catalog | **Your products** / **Your inventory** | Their mental model |
 | POS integration | **Works with your register** / **Connects to [Clover/Square/NRS]** | Concrete |
@@ -69,6 +78,8 @@ Before tone, understand the reader.
 
 | Banned / Discouraged | Replace With |
 |---------------------|--------------|
+| "Tier" / "Plan" / "Subscription level" | "Package" (or the package name — "Get Seen") |
+| "Rung" / "Ladder" / "Presence mode" | "Package" / "the next package up" |
 | "Unlock" | "Get" / "Add" / "Enable" |
 | "Seamless" / "Seamlessly" | (Cut — show the flow instead) |
 | "Robust" / "Powerful" / "Comprehensive" | Specific capability |
@@ -108,7 +119,7 @@ Before tone, understand the reader.
 | Weak | Strong |
 |------|--------|
 | "Affordable pricing starting at $29" | "$29/mo for Get Nearby. $49/mo for Get Seen. No hidden fees." |
-| "Contact us for enterprise pricing" | "10+ locations? Talk to us — we'll build a custom plan." |
+| "Contact us for enterprise pricing" | "10+ locations? Talk to us — we'll build a custom package." |
 
 ### Frame Limits Honestly
 
@@ -165,8 +176,9 @@ Each rung has a **one-liner** (headline), **three bullets** (what you get), and 
 | **Get Nearby** | Get found by nearby shoppers on Google. | • Everything in Get Found<br>• 75 product slots<br>• Your products synced to Google | "Want a designed storefront? Get Seen — $49/mo." |
 | **Get Seen** | A designed storefront that shows your work. | • Everything in Get Nearby<br>• Designed layouts, gallery & hours<br>• Your Visible Shelf address (`you.visibleshelf.com`) | "Ready to take orders online? Get Sales — $149/mo." |
 | **Get Sales** | Take deposits & payments — online & in-store. | • Everything in Get Seen<br>• Deposits, full payments & QR ordering<br>• Works with your register (Clover, Square, NRS, more)<br>• Your own domain (+$10/mo) | "Multiple locations or the full toolset? Get Scale — $199/mo." |
-| **Get Scale** | Every tool, all included. | • Everything in Get Sales<br>• Your own domain included<br>• Google review management + AI-drafted responses<br>• Social posting & full design flexibility | "Multi-location or franchise? Talk to us — we'll build a custom plan." |
+| **Get Scale** | Every tool, all included. | • Everything in Get Sales<br>• Your own domain included<br>• Google review management + AI-drafted responses<br>• Social posting & full design flexibility | "Multi-location or franchise? Talk to us — we'll build a custom package." |
 | **Get Established** | One-time payment. A designed storefront, done. | • Editorial & immersive layouts, gallery, hours<br>• Your Visible Shelf address (`you.visibleshelf.com`)<br>• No catalog, no checkout, no subscription<br>• $99/yr Site Care keeps it current | "Need catalog & checkout later? Upgrade to Get Seen — $49/mo." |
+| **Get Franchised** | Your whole chain under one roof. | • Every location, one dashboard, one setup<br>• Per-location pricing — sales-assisted<br>• Org-wide catalog & reporting | Sales-assisted — "Talk to us." |
 
 ---
 
@@ -175,6 +187,7 @@ Each rung has a **one-liner** (headline), **three bullets** (what you get), and 
 Before merging copy changes, the author confirms:
 
 - [ ] No banned phrases (§4) — run `pnpm test:banned-phrases`
+- [ ] Merchant word is "package" (§4) — no "tier," "plan," "rung," or "ladder" in anything a merchant can read
 - [ ] Merchant vocabulary used (§4) — no "tenant," "provisioning," "omnichannel"
 - [ ] Leads with merchant outcome (§5) — not "We provide..."
 - [ ] Prices concrete (§5) — no "starting at," no hidden fees
