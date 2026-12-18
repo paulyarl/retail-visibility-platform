@@ -31,7 +31,11 @@ export interface SeedAnnounceCtx {
   userAgent?: string;
 }
 
-export type AnnounceChannel = 'call' | 'email' | 'other';
+/** Same union as the directory_seed_outreach_touches channel CHECK
+ *  (migration 426) — the announce marker records the real delivery channel. */
+export type AnnounceChannel =
+  | 'call' | 'email' | 'sms' | 'whatsapp' | 'messenger' | 'mail'
+  | 'form' | 'referral' | 'visit' | 'social_dm' | 'other';
 
 export interface AnnounceQueueRow {
   seedId: string;
@@ -130,7 +134,7 @@ function baseUrl(): string {
   return (unifiedConfig.frontendUrl || unifiedConfig.webUrl || '').replace(/\/+$/, '');
 }
 
-function toTouchChannel(channel: AnnounceChannel): 'call' | 'email' | 'other' {
+function toTouchChannel(channel: AnnounceChannel): AnnounceChannel {
   return channel;
 }
 

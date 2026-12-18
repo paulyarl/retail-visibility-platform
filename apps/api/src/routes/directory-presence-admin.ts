@@ -1193,7 +1193,10 @@ router.get('/presence-seeds/announce-queue', requirePlatformStaff, async (req: R
 });
 
 const announceDeliveredSchema = z.object({
-  channel: z.enum(['call', 'email', 'other']).optional(),
+  channel: z.enum([
+    'call', 'whatsapp', 'messenger', 'social_dm', 'email', 'sms',
+    'mail', 'form', 'referral', 'visit', 'other',
+  ]).optional(),
   notes: z.string().max(4000).optional(),
   verification_results: z.array(z.record(z.string(), z.any())).optional(),
 });

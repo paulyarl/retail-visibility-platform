@@ -3,7 +3,26 @@
 import { useState } from 'react';
 import { Loader2, Megaphone, X } from 'lucide-react';
 
-export type AnnounceChannelChoice = 'call' | 'email' | 'other';
+/** Same union as the Log touch modal / directory_seed_outreach_touches
+ *  channel CHECK (migration 426) — the announce records the real channel. */
+export type AnnounceChannelChoice =
+  | 'call' | 'email' | 'sms' | 'whatsapp' | 'messenger' | 'mail'
+  | 'form' | 'referral' | 'visit' | 'social_dm' | 'other';
+
+/** Order mirrors ProspectTouchLogModal's outbound channel select. */
+const ANNOUNCE_CHANNELS: { value: AnnounceChannelChoice; label: string }[] = [
+  { value: 'call', label: 'Call' },
+  { value: 'whatsapp', label: 'WhatsApp' },
+  { value: 'messenger', label: 'Messenger' },
+  { value: 'social_dm', label: 'Social Media DM' },
+  { value: 'email', label: 'Email' },
+  { value: 'sms', label: 'SMS / text' },
+  { value: 'mail', label: 'Mail (postcard)' },
+  { value: 'form', label: 'Form (website)' },
+  { value: 'referral', label: 'Referral' },
+  { value: 'visit', label: 'Visit (walk-in)' },
+  { value: 'other', label: 'Other' },
+];
 
 interface MarkAnnouncedModalProps {
   businessName: string | null;
@@ -28,8 +47,9 @@ export default function MarkAnnouncedModal({
   onClose,
   onConfirm,
 }: MarkAnnouncedModalProps) {
-  const [channel, setChannel] = useState<AnnounceChannelChoice>(() =>
-    defaultChannel === 'email' ? 'email' : defaultChannel === 'other' ? 'other' : 'call',
+  const [channel, setChannel] = useState<AnnounceChannelChoice>(
+    () =>
+      ANNOUNCE_CHANNELS.find((c) => c.value === defaultChannel)?.value ?? 'call',
   );
 
   return (
@@ -75,9 +95,9 @@ export default function MarkAnnouncedModal({
           disabled={busy}
           className="mb-3 w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs text-gray-900 disabled:opacity-60 dark:border-neutral-600 dark:bg-neutral-900 dark:text-white"
         >
-          <option value="call">Call</option>
-          <option value="email">Email</option>
-          <option value="other">Other (visit, in person, social, etc.)</option>
+          {ANNOUNCE_CHANNELS.map((c) => (
+            <option key={c.value} value={c.value}>{c.label}</option>
+          ))}
         </select>
 
         <p className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-[11px] text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">

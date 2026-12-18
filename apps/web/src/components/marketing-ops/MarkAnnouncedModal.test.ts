@@ -19,8 +19,12 @@ describe('MarkAnnouncedModal', () => {
     expect(html).toContain('Confirm announced');
     expect(html).toContain('Cancel');
     expect(html).toContain('value="call" selected');
-    expect(html).toContain('value="email"');
-    expect(html).toContain('value="other"');
+    for (const c of [
+      'email', 'sms', 'whatsapp', 'messenger', 'mail',
+      'form', 'referral', 'visit', 'social_dm', 'other',
+    ]) {
+      expect(html).toContain(`value="${c}"`);
+    }
     expect(html).toContain('not automatically reversible');
   });
 });

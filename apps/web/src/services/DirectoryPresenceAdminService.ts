@@ -1538,7 +1538,9 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
   async markAnnounceDelivered(
     id: string,
     input: {
-      channel?: 'call' | 'email' | 'other';
+      channel?:
+        | 'call' | 'email' | 'sms' | 'whatsapp' | 'messenger' | 'mail'
+        | 'form' | 'referral' | 'visit' | 'social_dm' | 'other';
       notes?: string;
       verification_results?: Array<Record<string, any>>;
     } = {},
