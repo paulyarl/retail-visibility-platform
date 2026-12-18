@@ -7014,6 +7014,11 @@ const sendComposedMessageSchema = z.object({
   body: z.string().max(20000).optional(),
   outcome: z.string().max(40).optional(),
 });
+const testComposedMessageSchema = z.object({
+  blocks: z.array(composeBlockSchema).min(1).max(100),
+  subject: z.string().max(255).optional(),
+  to: z.string().email(),
+});
 
 // GET /prospects/:id/fragments — composer fragment inventory (§3.3).
 router.get('/prospects/:id/fragments', async (req: any, res: Response) => {
@@ -7040,6 +7045,22 @@ router.post('/prospects/:id/messages', async (req: any, res: Response) => {
     }
     const draft = await composeService.compose(req.params.id, parsed as any, getCtx(req));
     res.status(201).json({ success: true, data: { draft } });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// POST /prospects/:id/messages/test-send — [TEST] copy to an operator-entered
+// recipient; writes nothing (mirrors the announce modal's Test send).
+router.post('/prospects/:id/messages/test-send', async (req: any, res: Response) => {
+  try {
+    const parsed = testComposedMessageSchema.parse(req.body ?? {});
+    const { default: composeService } = await import('../services/ProspectComposeService.js');
+    const result = await composeService.testSend(req.params.id, parsed as any, getCtx(req));
+    res.json({ success: true, data: result });
   } catch (error) {
     if (error instanceof z.ZodError) {
       return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });

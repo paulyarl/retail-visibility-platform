@@ -107,6 +107,19 @@ export interface SendDraftResult {
   error?: string;
 }
 
+export interface TestSendInput {
+  blocks: ComposeBlock[];
+  subject?: string;
+  to: string;
+}
+
+export interface TestSendResult {
+  sent: boolean;
+  test: true;
+  to: string;
+  error?: string;
+}
+
 export interface ProspectChannels {
   phone: string | null;
   email: string | null;
@@ -1166,6 +1179,80 @@ class ProspectComposeServiceClass extends BaseService {
         throw error;
       }
       logger.error('Failed to send prospect message now', ctx, {
+        error: (error as Error).message,
+        prospectId,
+      });
+      throw this.handleError(error, ctx);
+    }
+  }
+
+  // ─── Test send (mirrors the announce modal's Test send pattern) ──────
+
+  /**
+   * Send a [TEST] copy of the composed message to an operator-entered
+   * recipient without writing anything — no draft row, no seed touch, no
+   * rollups, no checklist bridge. Mirrors SendAnnounceEmailModal's test
+   * mode: the operator verifies copy/rendering before the live send.
+   */
+  async testSend(
+    prospectId: string,
+    input: TestSendInput,
+    ctx?: RequestCtx,
+  ): Promise<TestSendResult> {
+    try {
+      if (!input || !Array.isArray(input.blocks) || input.blocks.length === 0) {
+        throw new ValidationError('blocks are required');
+      }
+      const to = input.to?.trim();
+      if (!to) throw new ValidationError('test recipient is required');
+      const blocks = input.blocks
+        .map((b) => ({
+          kind: String(b?.kind ?? 'other'),
+          ref: b?.ref ? String(b.ref) : undefined,
+          text: String(b?.text ?? '').trim(),
+        }))
+        .filter((b) => b.text);
+      if (!blocks.length) throw new ValidationError('empty_message');
+
+      const scope = await this.resolveScope(prospectId);
+      const body = blocks.map((b) => b.text).join('\n\n');
+      const baseSubject =
+        input.subject?.trim()
+        || `Message for ${(scope.entry as any).business_name || (scope.entry as any).title || 'your business'}`;
+      const subject = baseSubject.startsWith('[TEST]') ? baseSubject : `[TEST] ${baseSubject}`;
+
+      const escaped = body
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      const html = escaped
+        .split(/\n{2,}/)
+        .map((para) => `<p>${para.replace(/\n/g, '<br/>')}</p>`)
+        .join('\n');
+
+      const { emailService } = await import('./email-service.js');
+      const result = await emailService.sendEmail({
+        to,
+        from: unifiedConfig.emailReplyTo,
+        replyTo: unifiedConfig.emailReplyTo,
+        subject,
+        html,
+        text: body,
+      });
+      if (!result.success) {
+        return { sent: false, test: true, to, error: result.error || 'Email send failed' };
+      }
+      logger.info('Composer test email sent', ctx, { prospectId, to });
+      return { sent: true, test: true, to };
+    } catch (error) {
+      if (
+        error instanceof ValidationError ||
+        error instanceof NotFoundError ||
+        error instanceof ConflictError
+      ) {
+        throw error;
+      }
+      logger.error('Failed to send composer test email', ctx, {
         error: (error as Error).message,
         prospectId,
       });

@@ -6791,6 +6791,23 @@ class MarketingOpsService extends AdminApiSingleton {
     return result.data?.data ?? result.data;
   }
 
+  /** Test send — [TEST] copy to an operator-entered recipient; writes nothing. */
+  async testProspectMessage(
+    prospectId: string,
+    input: { blocks: ComposeBlock[]; subject?: string; to: string },
+  ): Promise<{ sent: boolean; test: boolean; to: string; error?: string }> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/prospects/${encodeURIComponent(prospectId)}/messages/test-send`,
+      { method: 'POST', body: JSON.stringify(input) },
+      `mkt-ops-prospect-compose-test-${prospectId}`,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to send test email');
+    }
+    return result.data?.data ?? result.data;
+  }
+
   /** P2 send-now — seed-only prospects send email directly (no draft ledger). */
   async sendProspectMessageNow(
     prospectId: string,

@@ -62,7 +62,10 @@ interface ChannelOption {
 
 function channelOptions(channels: ProspectChannels | null): ChannelOption[] {
   return [
-    { value: 'email', label: 'Email', available: !!channels?.email, reason: 'No email on file' },
+    // Email stays selectable even without an email on file — the announce
+    // modal's Test send pattern works with any test recipient, and live send
+    // surfaces the missing destination.
+    { value: 'email', label: 'Email', available: true },
     { value: 'phone', label: 'Phone call', available: !!channels?.phone, reason: 'No phone on file' },
     { value: 'sms', label: 'SMS / text', available: !!channels?.phone, reason: 'No phone on file' },
     { value: 'whatsapp', label: 'WhatsApp', available: !!channels?.whatsapp, reason: 'No WhatsApp number' },
@@ -121,6 +124,9 @@ export default function ProspectComposerDrawer({
   const [subject, setSubject] = useState('');
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
+  const [sendMode, setSendMode] = useState<'live' | 'test'>('live');
+  const [testTo, setTestTo] = useState('');
+  const [testSentMessage, setTestSentMessage] = useState<string | null>(null);
   const [copiedRef, setCopiedRef] = useState<string | null>(null);
   const [draftId, setDraftId] = useState<string | null>(draft?.id ?? null);
   const [campaignFilter, setCampaignFilter] = useState<string>('all');
@@ -367,6 +373,39 @@ export default function ProspectComposerDrawer({
       onSaved('Message marked sent.');
     } catch (err: any) {
       setError(err.message || 'Failed to send message');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleTestSend = async () => {
+    const clean = cleanBlocks();
+    if (!clean.length) {
+      setError('Add at least one block before sending a test.');
+      return;
+    }
+    if (!testTo.trim()) {
+      setError('Test recipient email is required.');
+      return;
+    }
+    setSending(true);
+    setError(null);
+    setTestSentMessage(null);
+    try {
+      const res = await marketingOpsService.testProspectMessage(prospectId, {
+        blocks: clean,
+        subject: subject.trim() || undefined,
+        to: testTo.trim(),
+      });
+      if (!res.sent) {
+        setError(res.error || 'Test send failed');
+        return;
+      }
+      setTestSentMessage(
+        `Test email sent to ${testTo.trim()}. Nothing was logged — send live when ready.`,
+      );
+    } catch (err: any) {
+      setError(err.message || 'Failed to send test email');
     } finally {
       setSending(false);
     }
@@ -656,6 +695,64 @@ export default function ProspectComposerDrawer({
             )}
           </div>
           {channel === 'email' && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-800">
+              <div className="inline-flex rounded-lg bg-gray-200 p-0.5 text-xs font-medium dark:bg-neutral-700">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSendMode('live');
+                    setError(null);
+                  }}
+                  className={`rounded-md px-3 py-1 transition-colors ${
+                    sendMode === 'live'
+                      ? 'bg-white text-gray-900 shadow-sm dark:bg-neutral-900 dark:text-white'
+                      : 'text-gray-600 hover:text-gray-900 dark:text-gray-300'
+                  }`}
+                >
+                  Live send
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSendMode('test');
+                    setError(null);
+                    setTestSentMessage(null);
+                  }}
+                  className={`rounded-md px-3 py-1 transition-colors ${
+                    sendMode === 'test'
+                      ? 'bg-amber-500 text-white shadow-sm'
+                      : 'text-gray-600 hover:text-gray-900 dark:text-gray-300'
+                  }`}
+                >
+                  Test send
+                </button>
+              </div>
+              <span className="text-[11px] text-gray-500 dark:text-gray-400">
+                {sendMode === 'test'
+                  ? 'Sends [TEST] copy without logging delivery'
+                  : !channels?.email
+                    ? 'No email on file — live send needs a destination; use Test send to verify copy'
+                    : canDraft
+                      ? 'Saves a pending draft; Send marks it sent on the primary campaign'
+                      : 'Sends the email and logs the seed touch'}
+              </span>
+            </div>
+          )}
+          {channel === 'email' && sendMode === 'test' && (
+            <div>
+              <label className="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                Test recipient email
+              </label>
+              <input
+                type="email"
+                value={testTo}
+                onChange={(e) => setTestTo(e.target.value)}
+                placeholder="you@visibleshelf.com"
+                className="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-900 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+              />
+            </div>
+          )}
+          {channel === 'email' && (
             <input
               type="text"
               value={subject}
@@ -664,13 +761,20 @@ export default function ProspectComposerDrawer({
               className="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-900 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
             />
           )}
+          {testSentMessage && (
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300">
+              {testSentMessage}
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-[10px] text-gray-500 dark:text-gray-400">
-              {!canDraft
-                ? (seedEmailReady
-                  ? 'Seed-only prospect — email sends now and logs the seed touch; other channels are copy-only.'
-                  : 'Seed-only prospect — copy the composed message into your channel (saving a draft needs a campaign; email send needs an email on file).')
-                : 'Sending marks the draft sent on the primary campaign (email via emailService; other channels operator-confirmed).'}
+              {channel === 'email' && sendMode === 'test'
+                ? 'Test send writes nothing — no draft, no touch, no rollups.'
+                : !canDraft
+                  ? (seedEmailReady
+                    ? 'Seed-only prospect — email sends now and logs the seed touch; other channels are copy-only.'
+                    : 'Seed-only prospect — copy the composed message into your channel (saving a draft needs a campaign; email send needs an email on file).')
+                  : 'Sending marks the draft sent on the primary campaign (email via emailService; other channels operator-confirmed).'}
             </p>
             <div className="flex items-center gap-2">
               <button
@@ -680,7 +784,17 @@ export default function ProspectComposerDrawer({
               >
                 Close
               </button>
-              {canDraft ? (
+              {channel === 'email' && sendMode === 'test' ? (
+                <button
+                  type="button"
+                  onClick={handleTestSend}
+                  disabled={sending}
+                  className="inline-flex items-center gap-1 rounded-md bg-amber-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {sending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
+                  Send test email
+                </button>
+              ) : canDraft ? (
                 <>
                   <button
                     type="button"

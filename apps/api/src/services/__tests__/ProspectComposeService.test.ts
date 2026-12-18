@@ -495,6 +495,65 @@ describe('ProspectComposeService.sendNow', () => {
   });
 });
 
+// ─── testSend (announce-modal Test send pattern) ─────────────────────────
+
+describe('ProspectComposeService.testSend', () => {
+  it('sends a [TEST] copy to the test recipient and writes nothing', async () => {
+    const result = await ProspectComposeService.testSend(PROSPECT_ID, {
+      blocks: [
+        { kind: 'opener', ref: 'mkt_outreach_openers_list:o1', text: 'Hello Joe' },
+        { kind: 'link', ref: 'link:claim', text: 'https://app.example.com/place/claim/tok' },
+      ],
+      subject: 'Your listing',
+      to: 'you@visibleshelf.com',
+    });
+
+    expect(mockSendEmail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: 'you@visibleshelf.com',
+        subject: '[TEST] Your listing',
+        text: 'Hello Joe\n\nhttps://app.example.com/place/claim/tok',
+      }),
+    );
+    expect(result).toEqual({ sent: true, test: true, to: 'you@visibleshelf.com' });
+    expect(mockLogContact).not.toHaveBeenCalled();
+    expect(mockOutreachLog.update).not.toHaveBeenCalled();
+    expect(mockSendSeedEmail).not.toHaveBeenCalled();
+  });
+
+  it('does not double-prefix an already [TEST] subject', async () => {
+    await ProspectComposeService.testSend(PROSPECT_ID, {
+      blocks: [{ kind: 'opener', text: 'Hello' }],
+      subject: '[TEST] Already marked',
+      to: 'you@visibleshelf.com',
+    });
+
+    expect(mockSendEmail).toHaveBeenCalledWith(
+      expect.objectContaining({ subject: '[TEST] Already marked' }),
+    );
+  });
+
+  it('requires a test recipient', async () => {
+    await expect(
+      ProspectComposeService.testSend(PROSPECT_ID, {
+        blocks: [{ kind: 'opener', text: 'Hello' }],
+        to: '   ',
+      }),
+    ).rejects.toThrow(/test recipient is required/);
+  });
+
+  it('surfaces a provider failure without throwing', async () => {
+    mockSendEmail.mockResolvedValue({ success: false, error: 'provider down' });
+
+    const result = await ProspectComposeService.testSend(PROSPECT_ID, {
+      blocks: [{ kind: 'opener', text: 'Hello' }],
+      to: 'you@visibleshelf.com',
+    });
+
+    expect(result).toEqual({ sent: false, test: true, to: 'you@visibleshelf.com', error: 'provider down' });
+  });
+});
+
 // ─── listFragments ───────────────────────────────────────────────────────
 
 describe('ProspectComposeService.listFragments', () => {
