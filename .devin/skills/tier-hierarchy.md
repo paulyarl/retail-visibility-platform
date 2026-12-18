@@ -99,7 +99,8 @@ discovery:           [directory_presence]                 // Google mode; thin d
 storefront:          [discovery, directory_presence]      // platform + Google combine-up
 commitment:          [storefront, discovery, directory_presence]
 ecommerce:           [storefront, discovery, directory_presence]
-omnichannel:         [commitment, ecommerce, storefront, discovery, directory_presence]
+deposits:            [commitment, storefront, discovery, directory_presence]
+omnichannel:         [deposits, commitment, ecommerce, storefront, discovery, directory_presence]
 professional+:       [omnichannel, ...]
 ```
 

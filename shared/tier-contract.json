@@ -228,6 +228,7 @@
         "directory_presence"
       ],
       "deposits": [
+        "commitment",
         "storefront",
         "discovery",
         "google_only",

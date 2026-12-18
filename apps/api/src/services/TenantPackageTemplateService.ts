@@ -218,6 +218,72 @@ export function expectedTierForTemplatePackage(packageKey: string): string | nul
     : undefined;
 }
 
+// ---------------------------------------------------------------------------
+// Package catalog (TENANT_PACKAGE_CATALOG_SPEC — migration 431)
+//
+// The DB catalog is authoritative for the package→tier binding, public
+// vocab key, and auto-apply flag; the code maps above are the committed
+// baseline + offline fallback (dual-read convention, same as
+// resolveCurrent / contractData).
+// ---------------------------------------------------------------------------
+
+export interface PackageCatalogRow {
+  package_key: string;
+  display_name: string | null;
+  expected_tier_key: string | null;
+  scope: 'tenant' | 'organization';
+  public_key: string | null;
+  auto_apply: boolean;
+  notes: string | null;
+  created_by: string | null;
+}
+
+/** Raw catalog read — null when the 431 columns/table aren't there yet. */
+async function catalogRows(): Promise<PackageCatalogRow[]> {
+  return prisma.$queryRawUnsafe<PackageCatalogRow[]>(
+    `SELECT package_key, display_name, expected_tier_key, scope, public_key,
+            auto_apply, notes, created_by
+       FROM tenant_package_templates`,
+  ).catch(() => []);
+}
+
+/** Catalog-aware tier binding: catalog row → code-map baseline. */
+export async function resolveExpectedTierForPackage(
+  packageKey: string,
+): Promise<string | null | undefined> {
+  const key = normalizeTemplatePackageKey(packageKey);
+  const row = (await catalogRows()).find((r) => r.package_key === key);
+  if (row) return row.expected_tier_key;
+  return expectedTierForTemplatePackage(key);
+}
+
+/** Wire vocab → template key, catalog-aware: public_key → code map → raw. */
+export async function resolveTemplatePackageKey(wireKey: string): Promise<string> {
+  const row = (await catalogRows()).find((r) => r.public_key === wireKey);
+  return row?.package_key ?? normalizeTemplatePackageKey(wireKey);
+}
+
+/** Path-D tier→package, catalog-aware: first auto_apply row on the tier. */
+export async function resolvePackageForTier(baseTierKey: string): Promise<string | undefined> {
+  const row = (await catalogRows()).find(
+    (r) => r.expected_tier_key === baseTierKey && r.auto_apply,
+  );
+  return row?.package_key ?? TIER_TO_PACKAGE[baseTierKey];
+}
+
+/** Public vocab key for S9/matrix wiring: catalog → PKG_TO_PUBLIC baseline. */
+export async function resolvePublicKeyForPackage(packageKey: string): Promise<string | undefined> {
+  const row = (await catalogRows()).find((r) => r.package_key === packageKey);
+  if (row?.public_key) return row.public_key;
+  return undefined;
+}
+
+/** True when the key is a known package (catalog or manifest baseline). */
+export async function isKnownPackage(packageKey: string): Promise<boolean> {
+  if (loadManifest().packages[packageKey]) return true;
+  return (await catalogRows()).some((r) => r.package_key === packageKey);
+}
+
 const nanoid = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 12);
 
 // ---------------------------------------------------------------------------
@@ -353,6 +419,13 @@ export class TenantPackageTemplateService {
         packageKey,
         ...(cat ? { category: cat } : {}),
       };
+    }
+    // Catalog-known packages without a registry version have no artifact to
+    // serve — say that instead of the manifest's "unknown package" (431).
+    if (await isKnownPackage(packageKey)) {
+      throw new Error(
+        `Package ${packageKey} has no approved or bundled version — publish a registry version first`,
+      );
     }
     return this.resolveFromManifest(packageKey, category);
   }
@@ -1219,8 +1292,8 @@ export class TenantPackageTemplateService {
     });
     if (!tenant) throw new Error(`Store not found: ${tenantId}`);
     const base = baseTier(tenant.subscription_tier ?? 'directory_presence');
-    const normalizedPackageKey = normalizeTemplatePackageKey(packageKey);
-    const expectedTier = expectedTierForTemplatePackage(normalizedPackageKey);
+    const normalizedPackageKey = await resolveTemplatePackageKey(packageKey);
+    const expectedTier = await resolveExpectedTierForPackage(normalizedPackageKey);
     if (expectedTier === undefined) {
       throw new Error(`Unknown package template: ${packageKey}`);
     }
@@ -1319,10 +1392,9 @@ export class TenantPackageTemplateService {
   ): Promise<void> {
     try {
       if (tierIndex(newTier) <= tierIndex(oldTier)) return; // downgrades/expiry never trigger
-      const packageKey = TIER_TO_PACKAGE[baseTier(newTier)];
+      const packageKey = await resolvePackageForTier(baseTier(newTier));
       if (!packageKey) return;
-      const manifest = loadManifest();
-      if (!manifest.packages[packageKey]) return; // template not published yet
+      if (!(await isKnownPackage(packageKey))) return; // template not published yet
       if (await this.hasApplied(tenantId, packageKey)) return;
       const result = await this.apply(tenantId, packageKey, {
         source,

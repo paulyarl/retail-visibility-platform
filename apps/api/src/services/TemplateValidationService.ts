@@ -15,7 +15,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
 import { prisma } from '../prisma';
-import { expectedTierForTemplatePackage } from './TenantPackageTemplateService';
+import { expectedTierForTemplatePackage, resolveExpectedTierForPackage, resolvePublicKeyForPackage } from './TenantPackageTemplateService';
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const FIXTURE = JSON.parse(
@@ -270,9 +270,17 @@ export function canonicalHash(template: unknown): string {
   return 'sha256:' + crypto.createHash('sha256').update(JSON.stringify(canon(content))).digest('hex');
 }
 
-/** S1 package → tier alignment. null = aligned (or unknown package). */
-export function packageTierAlignmentError(pkg: string, tierKey: string | null): string | null {
-  const expectedTier = expectedTierForTemplatePackage(pkg);
+/** S1 package → tier alignment. null = aligned (or unknown package).
+ *  `expectedOverride` lets the async catalog resolver inject the DB binding;
+ *  omitted, it reads the committed code-map baseline (guard-test path). */
+export function packageTierAlignmentError(
+  pkg: string,
+  tierKey: string | null,
+  expectedOverride?: string | null,
+): string | null {
+  const expectedTier = expectedOverride !== undefined
+    ? expectedOverride
+    : expectedTierForTemplatePackage(pkg);
   if (expectedTier === undefined) return null;
   if (expectedTier === null) {
     return tierKey != null
@@ -355,10 +363,13 @@ export class TemplateValidationService {
 
     // Package → tier alignment (the guard that catches a captured draft from
     // a wrong-tier donor, e.g. get_nearby captured off a free tenant).
-    if (expectedTierForTemplatePackage(pkg) === undefined) {
+    // Catalog-aware (431): the DB catalog is authoritative, the code map
+    // is the baseline/fallback.
+    const expectedTier = await resolveExpectedTierForPackage(pkg);
+    if (expectedTier === undefined) {
       warnings.push(`S1: package_key "${pkg}" is not in the published package map — tier alignment unchecked`);
     } else {
-      const alignmentError = packageTierAlignmentError(pkg, tierKey);
+      const alignmentError = packageTierAlignmentError(pkg, tierKey, expectedTier);
       if (alignmentError) errors.push(alignmentError);
     }
 
@@ -487,7 +498,7 @@ export class TemplateValidationService {
 
     // ── S9 — matrix + slot-count alignment ────────────────────────────
     const md = loadMatrix();
-    const publicKey = PKG_TO_PUBLIC[pkg];
+    const publicKey = PKG_TO_PUBLIC[pkg] ?? await resolvePublicKeyForPackage(pkg);
     if (!md) {
       warnings.push('S9: public-pricing source unavailable in this runtime — matrix alignment unchecked (CI smoke suite still pins it)');
     } else if (publicKey) {

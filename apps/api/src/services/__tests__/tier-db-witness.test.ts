@@ -311,6 +311,8 @@ const ANCESTOR_VETO_EXPOSURE: Record<string, string[]> = {
   storefront: FULL_LADDER_EXPOSURE,
   commitment: FULL_LADDER_EXPOSURE,
   ecommerce: FULL_LADDER_EXPOSURE,
+  // deposits ⊃ commitment (430): inherits the same storefront-chain vetoes.
+  deposits: FULL_LADDER_EXPOSURE,
   omnichannel: FULL_LADDER_EXPOSURE,
   professional: FULL_LADDER_EXPOSURE,
   enterprise: FULL_LADDER_EXPOSURE,

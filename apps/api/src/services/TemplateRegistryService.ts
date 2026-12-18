@@ -16,12 +16,20 @@
  * Tables are raw-SQL (not in schema.prisma — ledger convention).
  */
 import * as crypto from 'crypto';
+import * as fs from 'fs';
+import * as path from 'path';
 import { customAlphabet } from 'nanoid';
 import { prisma } from '../prisma';
 import { TenantPackageTemplateService } from './TenantPackageTemplateService';
 import { TemplateValidationService, canonicalHash } from './TemplateValidationService';
 
 const nanoid = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 12);
+
+// Contract tier vocabulary for catalog binding (catalog spec §4 — a tier
+// outside tier_order would fail every draft's S1; refuse at the edge).
+const FIXTURE = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '..', '..', '..', '..', 'shared', 'tier-contract.json'), 'utf-8'),
+) as { tier_order?: string[]; tier_classes?: { active?: string[]; inactive_legacy?: string[] } };
 
 export interface RegistryRow {
   id: string;
@@ -128,6 +136,163 @@ export class TemplateRegistryService {
         in_sync: dbOnly || repo === r.sha256,
       };
     });
+  }
+
+  // ── package catalog (TENANT_PACKAGE_CATALOG_SPEC — 431) ─────────────
+  /** Every catalog row + its serving state, for the cockpit strip. */
+  static async listPackageCatalog(): Promise<Record<string, unknown>[]> {
+    return prisma.$queryRawUnsafe<Record<string, unknown>[]>(
+      `SELECT t.package_key, t.display_name, t.expected_tier_key, t.scope,
+              t.public_key, t.auto_apply, t.notes, t.created_by, t.created_at, t.updated_at,
+              (SELECT max(v.version) FROM tenant_package_template_versions v
+                WHERE v.package_key = t.package_key AND v.category = '') AS latest_version,
+              (SELECT v.status FROM tenant_package_template_versions v
+                WHERE v.package_key = t.package_key AND v.category = ''
+                ORDER BY v.version DESC LIMIT 1) AS latest_status,
+              (SELECT v.version FROM tenant_package_template_current c
+                JOIN tenant_package_template_versions v ON v.id = c.version_id
+                WHERE c.package_key = t.package_key AND c.category = '') AS serving_version
+         FROM tenant_package_templates t
+        ORDER BY t.package_key`,
+    ).catch(() => []);
+  }
+
+  /** Tier options for the package-binding select: DB rows + contract class. */
+  static async listPackageTiers(): Promise<Record<string, unknown>[]> {
+    const rows = await prisma.$queryRawUnsafe<{ tier_key: string; display_name: string | null; price_monthly: string | null; is_active: boolean }[]>(
+      `SELECT tier_key, display_name, price_monthly::text, is_active
+         FROM subscription_tiers_list ORDER BY sort_order, tier_key`,
+    ).catch(() => []);
+    const contractOrder = new Set(FIXTURE.tier_order ?? []);
+    const active = new Set(FIXTURE.tier_classes?.active ?? []);
+    const legacy = new Set(FIXTURE.tier_classes?.inactive_legacy ?? []);
+    const tierClass = (k: string) =>
+      active.has(k) ? 'active' : legacy.has(k) ? 'inactive_legacy' : contractOrder.has(k) ? 'contract' : 'unknown';
+    const seen = new Set(rows.map((r) => r.tier_key));
+    const out = rows.map((r) => ({
+      tier_key: r.tier_key,
+      display_name: r.display_name,
+      price_monthly: r.price_monthly != null ? Number(r.price_monthly) : null,
+      db_active: r.is_active,
+      tier_class: tierClass(r.tier_key),
+      in_contract: contractOrder.has(r.tier_key),
+    }));
+    // Contract keys with no DB row yet (a not-yet-migrated tier) still show —
+    // binding to one fails S1 at submit, which the flag makes visible.
+    for (const k of FIXTURE.tier_order ?? []) {
+      if (!seen.has(k)) out.push({ tier_key: k, display_name: null, price_monthly: null, db_active: false, tier_class: tierClass(k), in_contract: true });
+    }
+    return out;
+  }
+
+  private static async assertBindableTier(tierKey: string): Promise<void> {
+    if (!(FIXTURE.tier_order ?? []).includes(tierKey)) {
+      throw new Error(`tier "${tierKey}" is not a contract tier — add it fixture-first before binding a package`);
+    }
+    const rows = await prisma.$queryRawUnsafe<{ n: number }[]>(
+      `SELECT count(*)::int AS n FROM subscription_tiers_list WHERE tier_key = $1`,
+      tierKey,
+    ).catch(() => [{ n: 0 }]);
+    if (!rows[0]?.n) {
+      throw new Error(`tier "${tierKey}" has no subscription_tiers_list row — run the tier migration first`);
+    }
+  }
+
+  /** 'Get Commerce' → 'get_commerce'; already-shaped keys pass through. */
+  private static packageKeyFromName(name: string): string {
+    const slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    return slug.startsWith('get_') || slug === 'talk_to_us' ? slug : `get_${slug}`;
+  }
+
+  static async createPackage(input: {
+    displayName: string;
+    packageKey?: string;
+    expectedTierKey?: string | null;
+    scope?: string;
+    publicKey?: string | null;
+    autoApply?: boolean;
+    notes?: string | null;
+    actor: string;
+  }): Promise<Record<string, unknown>> {
+    const packageKey = (input.packageKey ?? this.packageKeyFromName(input.displayName)).trim();
+    if (!/^get_[a-z0-9_]+$|^talk_to_us$/.test(packageKey)) {
+      throw new Error(`package_key "${packageKey}" is not a package key shape (get_* | talk_to_us)`);
+    }
+    const expectedTierKey = input.expectedTierKey ?? null;
+    if (expectedTierKey != null) await this.assertBindableTier(expectedTierKey);
+    const scope = input.scope ?? 'tenant';
+    if (scope !== 'tenant' && scope !== 'organization') {
+      throw new Error(`scope "${scope}" not in the scope enum (tenant|organization)`);
+    }
+    if (scope === 'organization' && expectedTierKey != null) {
+      throw new Error('organization-scoped packages must not bind a tier — org tier lives on organizations_list');
+    }
+    const publicKey = input.publicKey?.trim() || null;
+    if (publicKey != null && !/^[a-z][a-z0-9_]*$/.test(publicKey)) {
+      throw new Error(`public_key "${publicKey}" is not a slug`);
+    }
+    if (publicKey) {
+      const clash = await prisma.$queryRawUnsafe<{ package_key: string }[]>(
+        `SELECT package_key FROM tenant_package_templates WHERE public_key = $1`, publicKey,
+      ).catch(() => []);
+      if (clash[0]) throw new Error(`public_key "${publicKey}" is already bound to ${clash[0].package_key}`);
+    }
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO tenant_package_templates
+         (id, package_key, display_name, expected_tier_key, scope, public_key, auto_apply, notes, created_by, updated_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9)`,
+      `tpt_${packageKey}`, packageKey, input.displayName.trim(), expectedTierKey,
+      scope, publicKey, input.autoApply ?? false, input.notes ?? null, input.actor,
+    );
+    return (await this.listPackageCatalog()).find((r) => r.package_key === packageKey)!;
+  }
+
+  static async updatePackage(
+    packageKey: string,
+    input: {
+      displayName?: string;
+      expectedTierKey?: string | null;
+      scope?: string;
+      publicKey?: string | null;
+      autoApply?: boolean;
+      notes?: string | null;
+      actor: string;
+    },
+  ): Promise<Record<string, unknown>> {
+    const existing = await prisma.$queryRawUnsafe<{ package_key: string; scope: string }[]>(
+      `SELECT package_key, scope FROM tenant_package_templates WHERE package_key = $1`, packageKey,
+    );
+    if (!existing[0]) throw new Error('package_not_found');
+    if (input.expectedTierKey != null) await this.assertBindableTier(input.expectedTierKey);
+    if (input.scope !== undefined && input.scope !== 'tenant' && input.scope !== 'organization') {
+      throw new Error(`scope "${input.scope}" not in the scope enum (tenant|organization)`);
+    }
+    const nextScope = input.scope ?? existing[0].scope;
+    const nextTier = input.expectedTierKey !== undefined ? input.expectedTierKey : undefined;
+    if (nextScope === 'organization' && nextTier != null) {
+      throw new Error('organization-scoped packages must not bind a tier — org tier lives on organizations_list');
+    }
+    if (input.publicKey) {
+      const clash = await prisma.$queryRawUnsafe<{ package_key: string }[]>(
+        `SELECT package_key FROM tenant_package_templates WHERE public_key = $1 AND package_key <> $2`,
+        input.publicKey, packageKey,
+      ).catch(() => []);
+      if (clash[0]) throw new Error(`public_key "${input.publicKey}" is already bound to ${clash[0].package_key}`);
+    }
+    const sets: string[] = ['updated_by = $2'];
+    const params: unknown[] = [packageKey, input.actor];
+    const set = (col: string, val: unknown) => { params.push(val); sets.push(`${col} = $${params.length}`); };
+    if (input.displayName !== undefined) set('display_name', input.displayName);
+    if (input.expectedTierKey !== undefined) set('expected_tier_key', input.expectedTierKey);
+    if (input.scope !== undefined) set('scope', input.scope);
+    if (input.publicKey !== undefined) set('public_key', input.publicKey);
+    if (input.autoApply !== undefined) set('auto_apply', input.autoApply);
+    if (input.notes !== undefined) set('notes', input.notes);
+    await prisma.$executeRawUnsafe(
+      `UPDATE tenant_package_templates SET ${sets.join(', ')} WHERE package_key = $1`,
+      ...params,
+    );
+    return (await this.listPackageCatalog()).find((r) => r.package_key === packageKey)!;
   }
 
   // ── draft lifecycle ─────────────────────────────────────────────────

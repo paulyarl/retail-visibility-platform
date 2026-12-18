@@ -148,7 +148,7 @@ export const TIER_HIERARCHY: Record<string, string[]> = {
   storefront: ['discovery', 'google_only', 'directory_presence'],
   commitment: ['storefront', 'discovery', 'google_only', 'directory_presence'],
   ecommerce: ['storefront', 'discovery', 'google_only', 'directory_presence'],
-  deposits: ['storefront', 'discovery', 'google_only', 'directory_presence'],
+  deposits: ['commitment', 'storefront', 'discovery', 'google_only', 'directory_presence'],
   omnichannel: ['deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
   professional: ['omnichannel', 'deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
   enterprise: ['professional', 'omnichannel', 'deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
