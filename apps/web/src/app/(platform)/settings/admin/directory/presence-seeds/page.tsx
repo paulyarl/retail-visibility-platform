@@ -301,9 +301,12 @@ function PresenceSeedsContent() {
     }
   };
 
+  const WORKSHEET_METHODS = ['phone', 'email', 'website', 'in_person', 'document', 'other'];
   const handleOpenVerify = async (req: DirectoryClaimRequest) => {
     setVerifyRequest(req);
-    setVerifyMethod(req.verificationMethod || 'phone');
+    // Claimant-attested stamps ('claimant_session', 'claimant_email') aren't
+    // worksheet methods — fall back to 'phone' so the select stays valid.
+    setVerifyMethod(WORKSHEET_METHODS.includes(req.verificationMethod || '') ? req.verificationMethod! : 'phone');
     setVerifyNotes(req.verificationNotes || '');
     setVerifyAttachments([]);
     setVerifyAttachmentsLoading(true);
@@ -453,7 +456,12 @@ function PresenceSeedsContent() {
             {claimRequests.map((req) => {
               const claimantFullName = [req.claimantFirstName, req.claimantLastName]
                 .filter(Boolean).join(' ') || req.customerName || '—';
-              const isVerified = !!req.verificationCompletedAt;
+              // 'system'-stamped verifications are claimant self-proofs
+              // (confirmation-link click / authenticated session), not
+              // operator verification — they get their own badge so an
+              // operator can't mistake inbox-proof for a completed review.
+              const isVerified = !!req.verificationCompletedAt && req.verificationCompletedBy !== 'system';
+              const isSelfVerified = !!req.verificationCompletedAt && req.verificationCompletedBy === 'system';
               return (
                 <div key={req.id} className="px-4 py-3">
                   <div className="flex items-center justify-between gap-4">
@@ -471,7 +479,16 @@ function PresenceSeedsContent() {
                         {isVerified && (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-xs font-medium">
                             <ShieldCheck className="w-3 h-3" />
-                            Verified
+                            Operator verified
+                          </span>
+                        )}
+                        {isSelfVerified && (
+                          <span
+                            className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs font-medium"
+                            title="Claimant self-proof only (email link or signed-in session) — not operator verification"
+                          >
+                            <UserCheck className="w-3 h-3" />
+                            Self-verified
                           </span>
                         )}
                         {req.claimantEmailVerifiedAt && (
@@ -590,8 +607,67 @@ function PresenceSeedsContent() {
                   <p><span className="font-medium">Business phone on file:</span> {verifyRequest.businessPhone}</p>
                 )}
                 <p><span className="font-medium">Listing address:</span> {verifyRequest.address}, {verifyRequest.city}, {verifyRequest.state}</p>
+                {verifyRequest.website && (
+                  <p><span className="font-medium">Business website:</span> {verifyRequest.website}</p>
+                )}
+                <p>
+                  <span className="font-medium">Token binding:</span>{' '}
+                  {verifyRequest.boundEmail || verifyRequest.boundPhone
+                    ? [verifyRequest.boundEmail, verifyRequest.boundPhone].filter(Boolean).join(' · ')
+                    : 'unbound — no operator-verified owner contact'}
+                </p>
               </div>
             </div>
+
+            {/* Claimant ↔ listing match signals (server-computed heuristics) */}
+            {verifyRequest.signals && (
+              <div className="mb-4">
+                <p className="text-sm font-medium text-gray-700 mb-1">Match signals</p>
+                <div className="rounded-md border border-gray-200 divide-y divide-gray-100 text-xs">
+                  {([
+                    {
+                      label: 'Claimant phone ↔ business phone',
+                      value: verifyRequest.signals.phoneMatch,
+                      detail: `${verifyRequest.claimantPhone || '—'} vs ${verifyRequest.businessPhone || '—'}`,
+                    },
+                    {
+                      label: 'Stated address ↔ listing address',
+                      value: verifyRequest.signals.addressMatch,
+                      detail: null,
+                    },
+                    {
+                      label: 'Email domain ↔ business website',
+                      value: verifyRequest.signals.emailDomainMatch,
+                      detail: verifyRequest.website || null,
+                    },
+                    {
+                      label: 'Claimant email ↔ bound email',
+                      value: verifyRequest.signals.boundEmailMatch,
+                      detail: verifyRequest.boundEmail || null,
+                    },
+                  ] as const).map((sig) => (
+                    <div key={sig.label} className="flex items-center justify-between gap-3 px-3 py-1.5">
+                      <span className="text-gray-600">
+                        {sig.label}
+                        {sig.detail && <span className="text-gray-400"> ({sig.detail})</span>}
+                      </span>
+                      {sig.value === 'match' ? (
+                        <span className="font-medium text-green-700">Match</span>
+                      ) : sig.value === 'partial' ? (
+                        <span className="font-medium text-amber-700">Partial</span>
+                      ) : sig.value === 'mismatch' ? (
+                        <span className="font-medium text-red-700">Mismatch</span>
+                      ) : (
+                        <span className="text-gray-400">n/a</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-400 mt-1">
+                  Heuristics only — a match supports approval, a mismatch needs an explanation in notes.
+                </p>
+              </div>
+            )}
 
             {/* Proof attachments uploaded by claimant */}
             <div className="mb-4">
@@ -656,6 +732,20 @@ function PresenceSeedsContent() {
                 <p className="text-xs text-gray-500 mt-1">
                   Notes are visible to other operators. Record the outcome of your verification
                   before approving or rejecting.
+                </p>
+              </div>
+
+              {/* Sufficiency rubric — what the approve gate requires */}
+              <div className="rounded-md bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
+                <p className="font-medium mb-1">Sufficient evidence to approve — at least one of:</p>
+                <ul className="list-disc list-inside space-y-0.5">
+                  <li>This worksheet saved with a real verification method (phone, in-person, document, …)</li>
+                  <li>A proof document reviewed from the claimant's uploads above</li>
+                  <li>Claimant email matching the operator-bound address</li>
+                </ul>
+                <p className="mt-1.5">
+                  Inbox confirmation alone ("Self-verified") is <span className="font-medium">not</span> sufficient —
+                  it proves the claimant received our link, not that they own the business.
                 </p>
               </div>
 

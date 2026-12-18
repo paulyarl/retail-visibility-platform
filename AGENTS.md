@@ -1554,9 +1554,10 @@ Closes the gap where `DirectoryClaimService.initiateClaim` returned `operatorApp
 - `apps/api/src/services/DirectoryClaimService.ts`:
   - `initiateClaim` now persists a `directory_claim_requests` row (status='pending') when `operator_approval_required` is true (idempotent — returns existing pending request if one exists for the token)
   - Fires a platform-scoped CRM alert (`type='directory_claim_pending'`) so operators see it in their feed
-  - `listClaimRequests({ status })` — admin review queue (joins seed + listing for business name, category, location)
-  - `approveClaimRequest(requestId, adminUserId)` — consumes token, flips `org_standing_mode` to `independent`, promotes customer to platform user, updates request to 'approved'
+  - `listClaimRequests({ status })` — admin review queue (joins seed + listing + claim token; returns bound contact + `signals` claimant↔listing match heuristics: `phoneMatch`/`addressMatch`/`emailDomainMatch`/`boundEmailMatch`, null = can't compare)
+  - `approveClaimRequest(requestId, adminUserId)` — consumes token, flips `org_standing_mode` to `independent`, promotes customer to platform user, updates request to 'approved'. **Evidence gate** (hardened 2026-12-18): refuses `verification_required` unless ≥1 operator-grade leg holds — (a) worksheet method in `OPERATOR_VERIFICATION_METHODS` (`phone|email|website|in_person|document|other`), (b) ≥1 `directory_claim_attachments` row, or (c) claimant email == `bound_email`. Claimant-attested stamps `claimant_session`/`claimant_email` (written at filing by the migration-358 proof-of-inbox gate) do NOT count — every queued request already has one
   - `rejectClaimRequest(requestId, adminUserId, reason)` — revokes token, updates request to 'rejected'
+  - `saveVerification` — worksheet write; refuses `request_already_reviewed` on non-pending requests
 - `apps/api/src/routes/directory-presence-public.ts` — `/initiate` now passes `customerEmail` + `customerName` from auth context to `initiateClaim`
 - `apps/api/src/routes/directory-presence-admin.ts` — new routes:
   - `GET  /api/admin/directory-presence/claim-requests` — list (default: pending)
@@ -1571,7 +1572,7 @@ Closes the gap where `DirectoryClaimService.initiateClaim` returned `operatorApp
 
 ### Frontend
 - `apps/web/src/services/DirectoryPresenceAdminService.ts` — `listClaimRequests`, `approveClaimRequest`, `rejectClaimRequest` methods + `DirectoryClaimRequest` interface
-- `apps/web/src/app/(platform)/settings/admin/directory/presence-seeds/page.tsx` — "Pending Claim Requests" section at the top of the seeds page with Approve/Reject buttons (only renders when there are pending requests)
+- `apps/web/src/app/(platform)/settings/admin/directory/presence-seeds/page.tsx` — "Pending Claim Requests" section at the top of the seeds page with Approve/Reject buttons (only renders when there are pending requests). Verification worksheet modal shows bound contact, claimant↔listing match signals, proof attachments, and the sufficiency rubric; request cards distinguish "Operator verified" (human worksheet) from "Self-verified" (claimant proof-of-inbox/session — `verification_completed_by='system'`)
 
 ## Owner Claim Verification (Migration 274)
 

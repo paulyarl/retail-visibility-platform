@@ -2013,6 +2013,12 @@ router.post(
       if (!token || typeof token !== 'string') {
         return res.status(400).json({ success: false, error: 'token_required' });
       }
+
+      const ip = req.ip || req.connection.remoteAddress || 'unknown';
+      if (!checkDirectoryPresenceRateLimit(ip)) {
+        return res.status(429).json({ success: false, error: 'rate_limited', message: 'Too many attempts. Please slow down.' });
+      }
+
       if (!req.file) {
         return res.status(400).json({ success: false, error: 'No file uploaded' });
       }

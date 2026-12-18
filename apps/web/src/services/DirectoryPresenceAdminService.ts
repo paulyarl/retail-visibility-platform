@@ -3837,9 +3837,22 @@ export interface DirectoryClaimRequest {
   category: string;
   address: string;
   businessPhone: string | null;
+  website: string | null;
   city: string;
   state: string;
+  /** Contact the operator bound at invite time — the verification target
+   *  the claimant should be checked against. Null = unbound token. */
+  boundEmail: string | null;
+  boundPhone: string | null;
   attachmentCount: number;
+  /** Heuristic claimant↔listing match signals ('match' | 'partial' |
+   *  'mismatch' | null — null = insufficient data to compare). */
+  signals: {
+    phoneMatch: 'match' | 'mismatch' | null;
+    addressMatch: 'match' | 'partial' | 'mismatch' | null;
+    emailDomainMatch: 'match' | 'mismatch' | null;
+    boundEmailMatch: 'match' | 'mismatch' | null;
+  } | null;
   /** Claimant proof-of-inbox (migration 358). Null when the claimant's
    *  email was already account-verified or the request predates the gate. */
   claimantEmailVerifiedAt: string | null;

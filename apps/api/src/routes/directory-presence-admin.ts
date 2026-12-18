@@ -3297,6 +3297,7 @@ router.post('/claim-requests/:id/verify', requirePlatformAdmin, async (req: Requ
     if (!result.success) {
       const statusMap: Record<string, number> = {
         request_not_found: 404,
+        request_already_reviewed: 409,
       };
       return res.status(statusMap[result.message] || 400).json({ error: result.message });
     }

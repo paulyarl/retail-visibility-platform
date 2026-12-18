@@ -59,6 +59,116 @@ const SEED_CLAIM_PROMO_DAYS = 365;
 /** Sources that represent money attached — a claim promo never overwrites them. */
 const PAID_PURCHASE_SOURCES = ['bsaas', 'bsaas_bundle', 'addon', 'tier_overage'];
 
+/**
+ * Verification methods that count as OPERATOR-grade evidence in the
+ * approve gate — the worksheet enum plus the operator-presence methods
+ * fileClaimRequestForSeed writes ('in_person' | 'phone'). Claimant-attested
+ * stamps are deliberately excluded: 'claimant_session' (authenticated
+ * session at filing) and 'claimant_email' (migration-358 confirmation-link
+ * click) prove the claimant controls an inbox — they do not prove an
+ * operator verified ownership.
+ */
+const OPERATOR_VERIFICATION_METHODS = new Set([
+  'phone',
+  'email',
+  'website',
+  'in_person',
+  'document',
+  'other',
+]);
+
+/** Digits-only phone normalization for claimant-vs-listing comparison. */
+function digitsOnly(v?: string | null): string {
+  return (v || '').replace(/\D/g, '');
+}
+
+/** Consumer mailbox providers — a claimant address on one of these can
+ *  never corroborate a business domain, so the signal is n/a, not a
+ *  mismatch. */
+const FREEMAIL_DOMAINS = new Set([
+  'gmail.com', 'googlemail.com', 'yahoo.com', 'ymail.com', 'outlook.com',
+  'hotmail.com', 'icloud.com', 'me.com', 'aol.com', 'proton.me',
+  'protonmail.com', 'live.com', 'msn.com', 'mail.com', 'comcast.net',
+  'att.net', 'verizon.net',
+]);
+
+/** hostname extraction tolerant of missing scheme + www prefix. */
+function websiteHost(url?: string | null): string | null {
+  if (!url) return null;
+  const host = String(url).trim().toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .split('/')[0];
+  return host || null;
+}
+
+/**
+ * Claimant-vs-listing match signals for the operator worksheet. Each leg
+ * is 'match' | 'partial' | 'mismatch' | null — null means "not enough data
+ * to compare", never a negative signal. Heuristics only: they order the
+ * operator's attention, they are not a verdict.
+ */
+function claimMatchSignals(row: {
+  claimant_phone?: string | null;
+  business_phone?: string | null;
+  claimant_business_address?: string | null;
+  address?: string | null;
+  customer_email?: string | null;
+  website?: string | null;
+  bound_email?: string | null;
+}): {
+  phoneMatch: 'match' | 'mismatch' | null;
+  addressMatch: 'match' | 'partial' | 'mismatch' | null;
+  emailDomainMatch: 'match' | 'mismatch' | null;
+  boundEmailMatch: 'match' | 'mismatch' | null;
+} {
+  // Phone — last-10-digit compare tolerates country code + formatting.
+  let phoneMatch: 'match' | 'mismatch' | null = null;
+  const claimantDigits = digitsOnly(row.claimant_phone);
+  const businessDigits = digitsOnly(row.business_phone);
+  if (claimantDigits.length >= 7 && businessDigits.length >= 7) {
+    phoneMatch =
+      claimantDigits.slice(-10) === businessDigits.slice(-10) ? 'match' : 'mismatch';
+  }
+
+  // Address — normalized contains → match; same street number → partial.
+  let addressMatch: 'match' | 'partial' | 'mismatch' | null = null;
+  const normAddr = (v?: string | null) =>
+    (v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const claimantAddr = normAddr(row.claimant_business_address);
+  const listingAddr = normAddr(row.address);
+  if (claimantAddr && listingAddr) {
+    if (claimantAddr === listingAddr || claimantAddr.includes(listingAddr) || listingAddr.includes(claimantAddr)) {
+      addressMatch = 'match';
+    } else {
+      const claimantNum = claimantAddr.match(/\d+/)?.[0];
+      const listingNum = listingAddr.match(/\d+/)?.[0];
+      addressMatch = claimantNum && claimantNum === listingNum ? 'partial' : 'mismatch';
+    }
+  }
+
+  // Email domain vs listing website host — suffix match tolerates
+  // mail.example.com ↔ example.com either direction.
+  let emailDomainMatch: 'match' | 'mismatch' | null = null;
+  const emailDomain = (row.customer_email || '').split('@')[1]?.toLowerCase() || null;
+  const siteHost = websiteHost(row.website);
+  if (emailDomain && siteHost && !FREEMAIL_DOMAINS.has(emailDomain)) {
+    emailDomainMatch =
+      emailDomain === siteHost || emailDomain.endsWith(`.${siteHost}`) || siteHost.endsWith(`.${emailDomain}`)
+        ? 'match'
+        : 'mismatch';
+  }
+
+  // Claimant email vs the token's bound email — the approve gate's leg 3.
+  const boundEmailMatch: 'match' | 'mismatch' | null = row.bound_email
+    ? String(row.customer_email || '').toLowerCase() === String(row.bound_email).toLowerCase()
+      ? 'match'
+      : 'mismatch'
+    : null;
+
+  return { phoneMatch, addressMatch, emailDomainMatch, boundEmailMatch };
+}
+
 /** Audit context for claim operations */
 interface ClaimAuditCtx {
   actorType?: 'user' | 'system' | 'integration' | 'customer';
@@ -1818,11 +1928,15 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
         dl.business_name,
         dl.address,
         dl.phone AS business_phone,
+        dl.website,
         dps.city,
-        dps.state
+        dps.state,
+        dct.bound_email,
+        dct.bound_phone
       FROM directory_claim_requests dcr
       JOIN directory_presence_seeds dps ON dps.id = dcr.seed_id
       JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      LEFT JOIN directory_claim_tokens dct ON dct.id = dcr.token_id
       WHERE dcr.status = ${status}
       ORDER BY dcr.submitted_at DESC
     `;
@@ -1902,9 +2016,18 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
       category: r.category,
       address: r.address,
       businessPhone: r.business_phone,
+      website: r.website ?? null,
       city: r.city,
       state: r.state,
+      // Token binding — the contact the operator captured at invite time.
+      // Surfaced so the worksheet can compare claimant-stated contact
+      // against the operator-verified target.
+      boundEmail: r.bound_email ?? null,
+      boundPhone: r.bound_phone ?? null,
       attachmentCount: attachmentCounts[r.id] || 0,
+      // Heuristic claimant↔listing match signals for the worksheet —
+      // 'match' | 'partial' | 'mismatch' | null (null = can't compare).
+      signals: claimMatchSignals(r),
       // Claimant proof-of-inbox (migration 358). Null when the claimant's
       // email was already account-verified or the request predates the gate.
       claimantEmailVerifiedAt: verificationsByToken[r.token_id]?.verifiedAt ?? null,
@@ -1975,13 +2098,17 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
     // status='pending' — anyone could file a claim to someone else's seed
     // and be approved on a bare request. Approval now refuses unless at
     // least one evidence leg holds:
-    //   1. verification worksheet saved (phone/email/website/in_person/
-    //      document/other — an operator live with the owner satisfies this
-    //      via 'in_person' or 'phone'), OR
+    //   1. operator verification worksheet saved — a method in
+    //      OPERATOR_VERIFICATION_METHODS (an operator live with the owner
+    //      satisfies this via 'in_person' or 'phone'), OR
     //   2. ≥1 proof attachment on the request, OR
     //   3. claimant email matches the token's bound email (equivalent to
     //      the OTP proof without OTP configured).
-    if (!r.verification_method) {
+    // Claimant-attested methods ('claimant_session' / 'claimant_email',
+    // stamped at filing by the migration-358 proof-of-inbox gate) do NOT
+    // satisfy leg 1 — every queued request already passed one of those, so
+    // counting them would make the gate a no-op.
+    if (!r.verification_method || !OPERATOR_VERIFICATION_METHODS.has(r.verification_method)) {
       const evidence = await prisma.$queryRaw<any[]>`
         SELECT
           (SELECT COUNT(*)::int FROM directory_claim_attachments
@@ -2266,6 +2393,9 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
     `;
     if (!rows[0]) {
       return { success: false, message: 'request_not_found' };
+    }
+    if (rows[0].status !== 'pending') {
+      return { success: false, message: 'request_already_reviewed' };
     }
 
     await prisma.$executeRaw`
