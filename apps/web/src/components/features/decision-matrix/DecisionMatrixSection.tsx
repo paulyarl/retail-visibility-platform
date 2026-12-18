@@ -20,7 +20,7 @@ export default function DecisionMatrixSection({ matrix }: { matrix: PublicMatrix
             Choose your surface. Choose how you pay.
           </h2>
           <p className="mt-3 text-neutral-600">
-            Visibility is a set of surfaces, not a single plan. Start free, buy a bounded
+            Visibility is a set of surfaces, not a single package. Start free, buy a bounded
             setup once, or subscribe to continuously maintained visibility.
           </p>
         </div>

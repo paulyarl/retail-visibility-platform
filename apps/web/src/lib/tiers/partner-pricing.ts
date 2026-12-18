@@ -83,6 +83,14 @@ export const PARTNER_PACKAGES: PartnerPriceRow[] = [
     retailFrom: TIER_PRICING.storefront,
   },
   {
+    key: 'deposits',
+    label: 'Get Deposits',
+    list: TIER_PRICING.deposits,
+    wholesale: partnerWholesale(TIER_PRICING.deposits),
+    unit: 'mo',
+    retailFrom: TIER_PRICING.deposits,
+  },
+  {
     key: 'sales',
     label: 'Get Sales',
     list: TIER_PRICING.omnichannel,

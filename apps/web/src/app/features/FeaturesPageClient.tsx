@@ -375,7 +375,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
               </div>
               <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
-                <div className="w-16 h-16 bg-neutral-900 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
+                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
                   3
                 </div>
                 <h4 className="font-semibold text-blue-600 mb-1">Get Nearby</h4>
@@ -399,10 +399,10 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
               </div>
               <div className="hidden lg:block text-2xl text-neutral-400"></div>
               <div className="flex-1 text-center">
-                <div className="w-16 h-16 bg-neutral-900 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
+                <div className="w-16 h-16 bg-gradient-to-br from-rose-500 to-orange-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-3">
                   6
                 </div>
-                <h4 className="font-semibold text-purple-600 mb-1">Get Sales</h4>
+                <h4 className="font-semibold text-rose-600 mb-1">Get Sales</h4>
                 <p className="text-sm text-neutral-600">Sell at your counter</p>
               </div>
               <div className="hidden lg:block text-2xl text-neutral-400"></div>

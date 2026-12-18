@@ -68,7 +68,7 @@ export default function DecisionMatrixGrid({ matrix }: { matrix: PublicMatrix })
     <div>
       <p className="mb-4 text-sm text-neutral-500">
         Pick a surface to see how you can get it — or a buying mode to see what it covers.
-        {matrix.source === 'contract_fallback' && ' Showing the standard plan matrix.'}
+        {matrix.source === 'contract_fallback' && ' Showing the standard package matrix.'}
       </p>
       <div className="overflow-x-auto">
         <table className="min-w-full border-2 border-neutral-900 text-sm">
