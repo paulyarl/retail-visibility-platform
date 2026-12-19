@@ -94,6 +94,10 @@ export interface ApplyDiff {
   capabilities_added: string[];
   capabilities_skipped: { key: string; reason: 'already_exists' | 'vetoed' | 'not_applicable' }[];
   settings_written: Record<string, unknown>;
+  /** Keys overwritten on a transition: the incoming template's value
+   *  replaced a value a prior mint of the same package stamped (the
+   *  tenant never customized it — receipt-equal ⇒ template-owned). */
+  settings_overridden?: string[];
   settings_skipped: { key: string; reason: 'tenant_customized' | 'not_applicable' }[];
   sample_items_inserted: number;
   sample_items_inserted_categories: string[];
@@ -159,6 +163,26 @@ function baseTier(tierKey: string): string {
 
 function tierIndex(tierKey: string): number {
   return (tierContract().tier_order ?? []).indexOf(baseTier(tierKey));
+}
+
+/** JSON-value deep equality — settings values are jsonb, so a stamped
+ *  receipt and a read-back value compare structurally, not by identity. */
+function deepEqual(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((v, i) => deepEqual(v, b[i]));
+  }
+  const ka = Object.keys(a as object);
+  const kb = Object.keys(b as object);
+  return (
+    ka.length === kb.length &&
+    ka.every((k) => deepEqual(
+      (a as Record<string, unknown>)[k],
+      (b as Record<string, unknown>)[k],
+    ))
+  );
 }
 
 /** tier_key → package_key (published ladder only; organization/enterprise are
@@ -521,6 +545,10 @@ export class TenantPackageTemplateService {
     tenantTier: string,
     template: PackageTemplate,
     skipSamples?: boolean,
+    /** Prior mints' settings_written receipts for (tenant, package):
+     *  key → stamped values. A current value that still equals a stamped
+     *  one is template-owned — a transition may overwrite it. */
+    templateOwned?: Map<string, unknown[]>,
   ): Promise<ApplyDiff> {
     const enabledKeys = await this.effectiveFeatureKeys(tenantId, tenantTier);
     // Any tfp row (active or not) blocks a duplicate insert via
@@ -593,13 +621,20 @@ export class TenantPackageTemplateService {
       }
     }
 
-    // 2. Settings — "<table>.<column>" fill-in (tenant-customized wins)
+    // 2. Settings — "<table>.<column>" fill-in (tenant-customized wins).
+    // Exception: a value still equal to a prior mint's stamped value is
+    // template-owned — a transition (variant re-wrap or version upgrade)
+    // overwrites it instead of skipping.
     const settings_written: Record<string, unknown> = {};
+    const settings_overridden: string[] = [];
     const settings_skipped: ApplyDiff['settings_skipped'] = [];
     for (const [key, value] of Object.entries(template.settings ?? {})) {
       const current = await this.readSetting(tenantId, key);
       if (current === undefined || current === null || current === '') {
         settings_written[key] = value;
+      } else if (templateOwned?.get(key)?.some((stamped) => deepEqual(stamped, current))) {
+        settings_written[key] = value;
+        if (!deepEqual(value, current)) settings_overridden.push(key);
       } else {
         settings_skipped.push({ key, reason: 'tenant_customized' });
       }
@@ -656,6 +691,7 @@ export class TenantPackageTemplateService {
       capabilities_added,
       capabilities_skipped: capabilities_skipped_unique,
       settings_written,
+      ...(settings_overridden.length ? { settings_overridden } : {}),
       settings_skipped,
       sample_items_inserted,
       sample_items_inserted_categories,
@@ -931,13 +967,42 @@ export class TenantPackageTemplateService {
       appliedOrganizationId = target.organizationId;
     }
 
-    const diff = await this.computeDiff(targetTenantId, targetTier, template, options.skipSamples);
+    // Prior mints' settings receipts — a value still stamped at a mint's
+    // written value is template-owned (the tenant never customized it),
+    // so a transition may overwrite it rather than skip (§transitions).
+    const priorMints = await prisma.$queryRawUnsafe<
+      { diff: { settings_written?: Record<string, unknown> } | null }[]
+    >(
+      `SELECT diff FROM tenant_template_applications
+        WHERE tenant_id = $1 AND package_key = $2`,
+      targetTenantId,
+      packageKey,
+    );
+    const templateOwned = new Map<string, unknown[]>();
+    for (const mint of priorMints) {
+      for (const [k, v] of Object.entries(mint.diff?.settings_written ?? {})) {
+        const list = templateOwned.get(k) ?? [];
+        list.push(v);
+        templateOwned.set(k, list);
+      }
+    }
+
+    const diff = await this.computeDiff(
+      targetTenantId,
+      targetTier,
+      template,
+      options.skipSamples,
+      templateOwned.size ? templateOwned : undefined,
+    );
     const warnings: string[] = [];
     if (diff.capabilities_skipped.length) {
       warnings.push(`${diff.capabilities_skipped.length} grant(s) skipped`);
     }
     if (diff.settings_skipped.length) {
       warnings.push(`${diff.settings_skipped.length} setting(s) kept (tenant customized)`);
+    }
+    if (diff.settings_overridden?.length) {
+      warnings.push(`${diff.settings_overridden.length} setting(s) overwritten (template transition)`);
     }
 
     const resolved = {
@@ -965,21 +1030,25 @@ export class TenantPackageTemplateService {
         .map(([t, c]) => this.settingsColumnType(t, c)),
     );
     const outcome = await prisma.$transaction(async (tx) => {
-      // Idempotency: ledger unique (tenant_id, package_key, variant) —
-      // migration 432. Base and category-variant wraps are separate
-      // lineages (purchase-landed base → operator variant re-wrap);
-      // re-checked inside the transaction so a concurrent apply cannot
-      // double-write.
-      const existing = await tx.$queryRawUnsafe<{ id: string }[]>(
-        `SELECT id FROM tenant_template_applications
+      // Idempotency: ledger unique (tenant_id, package_key, variant,
+      // version) — migrations 432/433. Distinct variants are separate
+      // lineages (restaurant → bakery transitions mint a second row);
+      // same lineage re-applies only when the resolved version is newer
+      // than the latest mint — version upgrades mint a second row,
+      // re-apply at the same or an older (rolled-back) version stays
+      // idempotent. Re-checked inside the transaction so a concurrent
+      // apply cannot double-write.
+      const existing = await tx.$queryRawUnsafe<{ id: string; version: number }[]>(
+        `SELECT id, version FROM tenant_template_applications
           WHERE tenant_id = $1 AND package_key = $2
             AND COALESCE(diff->>'variant', '') = $3
+          ORDER BY version DESC
           LIMIT 1`,
         targetTenantId,
         packageKey,
         resolvedVariant ?? '',
       );
-      if (existing.length > 0) {
+      if (existing.length > 0 && existing[0].version >= version) {
         return { ledgerId: existing[0].id, already: true };
       }
 

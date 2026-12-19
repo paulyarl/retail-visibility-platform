@@ -128,6 +128,7 @@ function diffSummary(row: LedgerRow): string {
     (d.settings_skipped?.length ?? 0) +
     (d.sample_items_skipped?.length ?? 0);
   const parts = [`+${grants} grants`, `+${settings} settings`, `+${items} items`];
+  if (d.settings_overridden?.length) parts.push(`${d.settings_overridden.length} overridden`);
   if (skipped) parts.push(`${skipped} skipped`);
   if (d.tier_changed) parts.push(`${d.tier_changed.from} → ${d.tier_changed.to}`);
   return parts.join(' · ');
@@ -435,6 +436,16 @@ export default function PackageTemplatesPage() {
   // coverage row actions modal (seeds get seed/campaign/claim actions;
   // real tenants get the tenant dashboard)
   const [actionsRow, setActionsRow] = useState<CoverageRow | null>(null);
+  // Ledger-row re-wrap: transition a minted tenant onto another variant
+  // of the same package, or upgrade the lineage to a newer version.
+  const [rewrap, setRewrap] = useState<{
+    tenantId: string;
+    tenantName: string;
+    packageKey: string;
+    mintedVariant: string;
+    mintedVersion: number;
+    variant: string;
+  } | null>(null);
   const [actionVariant, setActionVariant] = useState('');
   const [mintingClaim, setMintingClaim] = useState(false);
   // coverage org expanders — tenant id → siblings visible
@@ -1070,10 +1081,17 @@ export default function PackageTemplatesPage() {
                     <th className="py-2 pr-4">By</th>
                     <th className="py-2 pr-4">Diff</th>
                     <th className="py-2 pr-4">Samples left</th>
+                    <th className="py-2 pr-4"></th>
                   </tr>
                 </thead>
                 <tbody>
-                  {ledger.map((row) => (
+                  {ledger.map((row) => {
+                    const servingV = registry.find((r) =>
+                      r.package_key === row.package_key &&
+                      (r.category ?? '') === (row.diff?.variant ?? '') &&
+                      r.is_current,
+                    )?.version ?? null;
+                    return (
                     <tr key={row.id} className="border-b border-neutral-100 align-top">
                       <td className="py-2 pr-4">
                         <Link href={`/t/${row.tenant_id}/dashboard`} className="text-blue-700 hover:underline">
@@ -1083,6 +1101,11 @@ export default function PackageTemplatesPage() {
                       </td>
                       <td className="py-2 pr-4 font-mono">
                         {row.package_key}{row.diff?.variant ? `.${row.diff.variant}` : ''} v{row.version}
+                        {servingV !== null && servingV !== row.version && (
+                          <Badge variant="outline" className="ml-1.5 border-amber-300 text-amber-700">
+                            v{servingV} serving
+                          </Badge>
+                        )}
                         {row.diff?.applied_organization_id && (
                           <div className="text-xs text-neutral-400">org: {row.diff.applied_organization_id}</div>
                         )}
@@ -1094,10 +1117,27 @@ export default function PackageTemplatesPage() {
                       <td className="py-2 pr-4">{row.applied_by ?? '—'}</td>
                       <td className="py-2 pr-4 text-xs text-neutral-600">{diffSummary(row)}</td>
                       <td className="py-2 pr-4 font-mono">{row.demo_items_remaining}</td>
+                      <td className="py-2 pr-4">
+                        <Button
+                          size="xs"
+                          variant="subtle"
+                          onClick={() => setRewrap({
+                            tenantId: row.tenant_id,
+                            tenantName: row.tenant_name ?? row.tenant_id,
+                            packageKey: row.package_key,
+                            mintedVariant: row.diff?.variant ?? '',
+                            mintedVersion: row.version,
+                            variant: '',
+                          })}
+                        >
+                          Re-wrap…
+                        </Button>
+                      </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                   {ledger.length === 0 && !loading && (
-                    <tr><td colSpan={7} className="py-6 text-center text-neutral-400">No applications recorded yet</td></tr>
+                    <tr><td colSpan={8} className="py-6 text-center text-neutral-400">No applications recorded yet</td></tr>
                   )}
                 </tbody>
               </table>
@@ -1759,6 +1799,66 @@ export default function PackageTemplatesPage() {
 
             <ModalFooter>
               <Button variant="subtle" onClick={() => setActionsRow(null)}>Close</Button>
+            </ModalFooter>
+          </div>
+        )}
+      </Modal>
+
+      {/* Ledger-row re-wrap — transition a minted tenant to another
+          variant of the same package, or pick up a newer version. Same
+          variant lock semantics as the coverage actions modal; the
+          dry-run/apply modal does the rest. */}
+      <Modal
+        isOpen={rewrap !== null}
+        onClose={() => setRewrap(null)}
+        title={rewrap ? `Re-wrap ${rewrap.tenantName}` : ''}
+      >
+        {rewrap && (
+          <div className="space-y-4">
+            <div className="text-sm">
+              Minted on <span className="font-mono">{rewrap.packageKey}{rewrap.mintedVariant ? `.${rewrap.mintedVariant}` : ''} v{rewrap.mintedVersion}</span>.
+              A re-wrap mints a new ledger row — settings the prior mint stamped and the
+              tenant never customized transition to the new template's values; anything
+              the tenant changed stays theirs.
+            </div>
+            {(() => {
+              const variants = [...new Set([
+                ...(packages.find((p) => p.packageKey === rewrap.packageKey)?.variants ?? []),
+                ...registry
+                  .filter((r) => r.package_key === rewrap.packageKey && r.category && (r.status === 'approved' || r.is_current))
+                  .map((r) => r.category as string),
+              ])];
+              return (
+                <>
+                  {variants.length > 0 && (
+                    <Select
+                      label="Target variant"
+                      value={rewrap.variant}
+                      onChange={(e) => setRewrap({ ...rewrap, variant: e.target.value })}
+                    >
+                      <option value="">Auto — from tenant category</option>
+                      <option value="__base">Base artifact</option>
+                      {variants.map((v) => (
+                        <option key={v} value={v}>{v}{v === rewrap.mintedVariant ? ' (current)' : ''}</option>
+                      ))}
+                    </Select>
+                  )}
+                  <Button
+                    variant="light"
+                    leftSection={<Eye size={14} />}
+                    onClick={() => {
+                      const r = rewrap;
+                      setRewrap(null);
+                      void openDryRun(r.tenantId, r.tenantName, r.packageKey, r.variant);
+                    }}
+                  >
+                    Dry-run {rewrap.packageKey}
+                  </Button>
+                </>
+              );
+            })()}
+            <ModalFooter>
+              <Button variant="subtle" onClick={() => setRewrap(null)}>Close</Button>
             </ModalFooter>
           </div>
         )}

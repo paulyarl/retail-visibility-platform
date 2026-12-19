@@ -30,6 +30,7 @@ export interface LedgerRow {
     capabilities_added?: string[];
     capabilities_skipped?: unknown[];
     settings_written?: Record<string, unknown>;
+    settings_overridden?: string[];
     settings_skipped?: unknown[];
     sample_items_inserted?: number;
     sample_items_skipped?: unknown[];
@@ -142,6 +143,8 @@ export interface ApplyDiff {
   capabilities_added: string[];
   capabilities_skipped: { key: string; reason: string }[];
   settings_written: Record<string, unknown>;
+  /** Keys a transition overwrote (prior-mint stamped value replaced). */
+  settings_overridden?: string[];
   settings_skipped: { key: string; reason: string }[];
   sample_items_inserted: number;
   sample_items_inserted_categories: string[];
