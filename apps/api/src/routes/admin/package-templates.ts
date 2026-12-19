@@ -173,6 +173,17 @@ router.get('/tenants/:tenantId', async (req: Request, res: Response) => {
   }
 });
 
+// ── Composer vocabulary — module→keys, settings columns, feature keys ──
+router.get('/vocabulary', async (_req: Request, res: Response) => {
+  try {
+    res.json(await TenantPackageTemplateService.composerVocabulary());
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    logger.error('[Admin package-templates] vocabulary failed', undefined, { error: msg });
+    res.status(500).json({ error: msg });
+  }
+});
+
 // ── Dry-run diff preview (Path C, §7.2 one-click) ──────────────────────
 router.post('/tenants/:tenantId/dry-run', async (req: Request, res: Response) => {
   const parsed = dryRunSchema.safeParse(req.body);

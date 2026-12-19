@@ -37,6 +37,7 @@ import {
   type PackageCatalogRow,
   type PackageTierOption,
   type PackageInfo,
+  type ComposerVocabulary,
 } from '@/services/PackageTemplatesAdminService';
 
 type Tab = 'ledger' | 'coverage' | 'distribution' | 'analytics' | 'registry';
@@ -281,7 +282,24 @@ export default function PackageTemplatesPage() {
   const [regDiff, setRegDiff] = useState<{ from: { id: string; label: string }; to: { id: string; label: string }; diff: RegistryDiff } | null>(null);
   const [regMode, setRegMode] = useState<'' | 'reject' | 'rollback'>('');
   const [regNote, setRegNote] = useState('');
-  const [newDraft, setNewDraft] = useState<{ packageKey: string; category: string; content: string; busy: boolean } | null>(null);
+  const [newDraft, setNewDraft] = useState<{
+    packageKey: string;
+    category: string;
+    content: string;
+    busy: boolean;
+    /** Assisted composer state — composes capture-shaped
+     *  capabilities/settings into `content` on demand. */
+    pickModule: string;
+    pickKey: string;
+    grantKey: string;
+    settingKey: string;
+    settingValue: string;
+    picks: Record<string, string[]>;
+    grants: string[];
+    settingPairs: Record<string, unknown>;
+  } | null>(null);
+  const [vocabulary, setVocabulary] = useState<ComposerVocabulary | null>(null);
+  const vocabularyLoaded = useRef(false);
   const [regSelected, setRegSelected] = useState<Set<string>>(new Set());
   const [regBulkBusy, setRegBulkBusy] = useState(false);
   const importInputRef = useRef<HTMLInputElement | null>(null);
@@ -586,6 +604,25 @@ export default function PackageTemplatesPage() {
     }
   };
 
+  /** Merge the composer's picks/grants/settings into the draft JSON —
+   *  emits the exact shape captureAsDraft produces. */
+  const composeIntoJson = () => {
+    if (!newDraft) return;
+    let doc: Record<string, unknown> = {};
+    try { doc = JSON.parse(newDraft.content); } catch { doc = {}; }
+    const caps = { ...((doc.capabilities as Record<string, unknown>) ?? {}) };
+    caps.grants = [...new Set([...((caps.grants as string[]) ?? []), ...newDraft.grants])].sort();
+    const mc = { ...((caps.module_config as Record<string, string[]>) ?? {}) };
+    for (const [mod, keys] of Object.entries(newDraft.picks)) {
+      if (!keys.length) continue;
+      mc[mod] = [...new Set([...(mc[mod] ?? []), ...keys])].sort();
+    }
+    caps.module_config = mc;
+    doc.capabilities = caps;
+    doc.settings = { ...((doc.settings as Record<string, unknown>) ?? {}), ...newDraft.settingPairs };
+    setNewDraft({ ...newDraft, content: JSON.stringify(doc, null, 2) });
+  };
+
   const createDraft = async () => {
     if (!newDraft?.packageKey) return;
     let content: Record<string, unknown>;
@@ -653,6 +690,10 @@ export default function PackageTemplatesPage() {
       setPkgModal(null);
       void load();
       if (andDraft) {
+        if (!vocabularyLoaded.current) {
+          vocabularyLoaded.current = true;
+          void packageTemplatesAdminService.getVocabulary().then(setVocabulary);
+        }
         setNewDraft({
           packageKey: row.package_key,
           category: '',
@@ -664,6 +705,8 @@ export default function PackageTemplatesPage() {
             sample_catalog: { source_stamp: 'TEMPLATE_DEMO', items: [] },
           }, null, 2),
           busy: false,
+          pickModule: '', pickKey: '', grantKey: '', settingKey: '', settingValue: '',
+          picks: {}, grants: [], settingPairs: {},
         });
       }
     } catch (err) {
@@ -1154,7 +1197,18 @@ export default function PackageTemplatesPage() {
                   size="xs"
                   variant="light"
                   leftSection={<Plus size={12} />}
-                  onClick={() => setNewDraft({ packageKey: '', category: '', content: '{\n  "meta": {\n    "package_key": ""\n  },\n  "tier": null,\n  "capabilities": { "grant": [] },\n  "settings": {},\n  "sample_catalog": []\n}', busy: false })}
+                  onClick={() => {
+                    if (!vocabularyLoaded.current) {
+                      vocabularyLoaded.current = true;
+                      void packageTemplatesAdminService.getVocabulary().then(setVocabulary);
+                    }
+                    setNewDraft({
+                      packageKey: '', category: '', busy: false,
+                      content: '{\n  "meta": {\n    "package_key": ""\n  },\n  "tier": null,\n  "capabilities": {\n    "grants": [],\n    "module_config": {}\n  },\n  "settings": {},\n  "sample_catalog": { "source_stamp": "TEMPLATE_DEMO", "items": [] }\n}',
+                      pickModule: '', pickKey: '', grantKey: '', settingKey: '', settingValue: '',
+                      picks: {}, grants: [], settingPairs: {},
+                    });
+                  }}
                 >
                   New draft
                 </Button>
@@ -1904,6 +1958,135 @@ export default function PackageTemplatesPage() {
                   .sort((a, b) => a.localeCompare(b))}
               />
             </div>
+            {vocabulary && (
+              <div className="rounded border border-neutral-200 p-3 space-y-3">
+                <div className="text-xs font-medium text-neutral-500">
+                  Composer — build the artifact's capability + settings blocks from the real vocabulary, then merge into the JSON below
+                </div>
+
+                {/* module_config picks */}
+                <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
+                  <Autocomplete
+                    label="Module"
+                    value={newDraft.pickModule}
+                    onChange={(v) => setNewDraft({ ...newDraft, pickModule: v, pickKey: '' })}
+                    data={Object.keys(vocabulary.modules)}
+                    limit={20}
+                  />
+                  <Autocomplete
+                    label="Pick"
+                    value={newDraft.pickKey}
+                    onChange={(v) => setNewDraft({ ...newDraft, pickKey: v })}
+                    data={vocabulary.modules[newDraft.pickModule] ?? []}
+                    limit={25}
+                    disabled={!newDraft.pickModule}
+                  />
+                  <Button
+                    size="xs" variant="light"
+                    disabled={!newDraft.pickModule || !(vocabulary.modules[newDraft.pickModule] ?? []).includes(newDraft.pickKey)}
+                    onClick={() => setNewDraft({
+                      ...newDraft,
+                      pickKey: '',
+                      picks: {
+                        ...newDraft.picks,
+                        [newDraft.pickModule]: [...new Set([...(newDraft.picks[newDraft.pickModule] ?? []), newDraft.pickKey])],
+                      },
+                    })}
+                  >+ pick</Button>
+                </div>
+                {Object.entries(newDraft.picks).map(([mod, keys]) => keys.length > 0 && (
+                  <div key={mod} className="flex flex-wrap items-center gap-1">
+                    <span className="text-xs font-mono text-neutral-500">{mod}:</span>
+                    {keys.map((k) => (
+                      <Badge key={k} variant="outline">
+                        {k}
+                        <CloseButton size={10} className="ml-1" onClick={() => setNewDraft({
+                          ...newDraft,
+                          picks: { ...newDraft.picks, [mod]: keys.filter((x) => x !== k) },
+                        })} />
+                      </Badge>
+                    ))}
+                  </div>
+                ))}
+
+                {/* grants */}
+                <div className="grid grid-cols-[1fr_auto] gap-2 items-end">
+                  <Autocomplete
+                    label="Grant key"
+                    value={newDraft.grantKey}
+                    onChange={(v) => setNewDraft({ ...newDraft, grantKey: v })}
+                    data={vocabulary.features}
+                    limit={25}
+                  />
+                  <Button
+                    size="xs" variant="light"
+                    disabled={!vocabulary.features.includes(newDraft.grantKey)}
+                    onClick={() => setNewDraft({
+                      ...newDraft, grantKey: '',
+                      grants: [...new Set([...newDraft.grants, newDraft.grantKey])],
+                    })}
+                  >+ grant</Button>
+                </div>
+                {newDraft.grants.length > 0 && (
+                  <div className="flex flex-wrap gap-1">
+                    {newDraft.grants.map((k) => (
+                      <Badge key={k} variant="outline">
+                        {k}
+                        <CloseButton size={10} className="ml-1" onClick={() => setNewDraft({ ...newDraft, grants: newDraft.grants.filter((x) => x !== k) })} />
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+
+                {/* settings */}
+                <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
+                  <Autocomplete
+                    label="Setting column"
+                    value={newDraft.settingKey}
+                    onChange={(v) => setNewDraft({ ...newDraft, settingKey: v })}
+                    data={vocabulary.settingsColumns}
+                    limit={25}
+                  />
+                  <TextInput
+                    label="Value"
+                    placeholder='"immersive", true, {"key": …}'
+                    value={newDraft.settingValue}
+                    onChange={(e) => setNewDraft({ ...newDraft, settingValue: e.currentTarget.value })}
+                  />
+                  <Button
+                    size="xs" variant="light"
+                    disabled={!vocabulary.settingsColumns.includes(newDraft.settingKey)}
+                    onClick={() => {
+                      let v: unknown = newDraft.settingValue;
+                      try { v = JSON.parse(newDraft.settingValue); } catch { /* raw string */ }
+                      setNewDraft({
+                        ...newDraft, settingKey: '', settingValue: '',
+                        settingPairs: { ...newDraft.settingPairs, [newDraft.settingKey]: v },
+                      });
+                    }}
+                  >+ setting</Button>
+                </div>
+                {Object.keys(newDraft.settingPairs).length > 0 && (
+                  <div className="space-y-0.5">
+                    {Object.entries(newDraft.settingPairs).map(([k, v]) => (
+                      <div key={k} className="flex items-center gap-2 text-xs font-mono">
+                        <span className="text-neutral-500">{k}</span>
+                        <span className="truncate">{JSON.stringify(v)}</span>
+                        <CloseButton size={10} onClick={() => {
+                          const { [k]: _d, ...rest } = newDraft.settingPairs;
+                          setNewDraft({ ...newDraft, settingPairs: rest });
+                        }} />
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <Button size="xs" variant="default" onClick={composeIntoJson}
+                  disabled={!newDraft.grants.length && !Object.values(newDraft.picks).some((k) => k.length) && !Object.keys(newDraft.settingPairs).length}>
+                  Compose into JSON ↓
+                </Button>
+              </div>
+            )}
             <Textarea
               label="Template content (JSON)"
               description="meta.package_key/version/status are stamped by the service — shape errors surface at submit/validate"

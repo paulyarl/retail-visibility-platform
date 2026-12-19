@@ -157,6 +157,12 @@ export interface ApplyResult {
   resolved?: { packageKey: string; variant: string | null; version: number };
 }
 
+export interface ComposerVocabulary {
+  modules: Record<string, string[]>;
+  settingsColumns: string[];
+  features: string[];
+}
+
 export interface RegistryVersion {
   id: string;
   template_id?: string;
@@ -406,6 +412,18 @@ export class PackageTemplatesAdminService extends AdminApiSingleton {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(input),
       },
+    );
+    return response?.data ?? null;
+  }
+
+  /** Draft-composer vocabulary: module→keys, settings columns, all
+   *  feature keys — the real choice-space for authoring artifact JSON. */
+  async getVocabulary(): Promise<ComposerVocabulary | null> {
+    const response = await this.makeDefaultRequest<ComposerVocabulary>(
+      '/api/admin/package-templates/vocabulary',
+      { method: 'GET' },
+      'pkg-tpl-vocabulary',
+      5 * 60 * 1000,
     );
     return response?.data ?? null;
   }

@@ -653,6 +653,31 @@ export class TenantPackageTemplateService {
     return keys;
   }
 
+  /** Vocabulary for the draft composer: module → feature keys, every
+   *  writable settings column, and all active feature keys (for grants
+   *  that may not have a module home). */
+  static async composerVocabulary(): Promise<{
+    modules: Record<string, string[]>;
+    settingsColumns: string[];
+    features: string[];
+  }> {
+    const moduleMap = await this.moduleKeyMap();
+    const modules = Object.fromEntries(
+      [...moduleMap.entries()].map(([m, keys]) => [m, [...keys].sort()]),
+    );
+    const features = (
+      await prisma.features_list.findMany({
+        where: { is_active: true },
+        select: { key: true },
+        orderBy: { key: 'asc' },
+      })
+    ).map((f) => f.key);
+    const settingsColumns = [
+      ...new Set([...this.templateSettingsSurface(), ...(await this.tenantSettingsColumns())]),
+    ].sort();
+    return { modules, settingsColumns, features };
+  }
+
   /** capability_type key → its feature keys (module → option keyspace). */
   private static moduleKeyMapCache?: Map<string, Set<string>>;
   private static async moduleKeyMap(): Promise<Map<string, Set<string>>> {
