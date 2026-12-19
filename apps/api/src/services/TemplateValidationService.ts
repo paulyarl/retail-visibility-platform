@@ -123,6 +123,21 @@ function resolvedBag(data: ContractData, tier: string, seen = new Set<string>())
   return out;
 }
 
+/** Veto check: key X is vetoed on a tier when any underscore-prefix p of X
+ *  has `p_disabled` in the resolved bag. Covers module vetoes
+ *  (social_commerce_disabled → all social_commerce_* keys), sub-group
+ *  vetoes (product_options_creation_disabled) and single-feature vetoes
+ *  (directory_entry_whatsapp_disabled). Veto keys are NOT derivable from
+ *  the capability-type key — module `social_commerce_options` is vetoed
+ *  by `social_commerce_disabled`, `organization_options` by `org_disabled`. */
+export function vetoedByBag(key: string, bag: Set<string>): boolean {
+  const parts = key.split('_');
+  for (let i = 1; i <= parts.length; i++) {
+    if (bag.has(`${parts.slice(0, i).join('_')}_disabled`)) return true;
+  }
+  return false;
+}
+
 // ---------------------------------------------------------------------------
 // S9 support data — public-pricing matrix (same source-parse convention as
 // tier-surface-guard / the smoke suite)
@@ -248,7 +263,12 @@ const ESTABLISHED_BILLING_KEYS = new Set([
   'storefront_domains_platform_subdomain',
 ]);
 
-const SENTINEL_SUFFIXES = ['_disabled', '_flexible', '_paid'];
+// _disabled sentinels are veto-injection — subtractive, never additive.
+// _flexible is NOT a flat sentinel: premier tiers carry <mod>_flexible
+// keys in their bags (get_agency's storefront_domains_flexible pick is
+// deliberate); S4 rules it per bound tier — forbidden only where the
+// tier doesn't already carry it.
+const SENTINEL_SUFFIXES = ['_disabled'];
 
 // ---------------------------------------------------------------------------
 // Canonical hash — the S8 pin rule (stamp fields excluded); shared by the
@@ -412,6 +432,18 @@ export class TemplateValidationService {
         errors.push(`S2: grant "${g}" is billing-coupled — templates never write revenue keys`);
       }
     }
+    // Sentinel keys are equally forbidden as module picks — a
+    // "mod: ['mod_flexible']" pick grants the premier-tier chooser
+    // mechanism through a field S2's grant loop never saw.
+    for (const [mod, picks] of Object.entries(moduleConfig)) {
+      for (const pick of [picks].flat() as string[]) {
+        for (const suffix of SENTINEL_SUFFIXES) {
+          if (pick.endsWith(suffix)) {
+            errors.push(`S2: module_config "${mod}" pick "${pick}" carries forbidden sentinel ${suffix}`);
+          }
+        }
+      }
+    }
 
     // ── S3 — SKU ceiling + sample shape ───────────────────────────────
     const items: any[] = t.sample_catalog?.items ?? [];
@@ -476,6 +508,24 @@ export class TemplateValidationService {
       }
     }
 
+    // Bound-tier veto surface — a grant whose module the tier disables
+    // would hand the recipient a capability their plan vetoes (the
+    // get_scale-donor-into-get_seen leak). Tier-null packages have no
+    // single bag — org-scope vetoing resolves at apply time. In-bag
+    // grants are redundant noise, not errors.
+    if (tierKey) {
+      const bag = resolvedBag(data, bagTier);
+      for (const g of granted) {
+        if (bag.has(g)) {
+          warnings.push(`S4: grant "${g}" is already provided by the ${bagTier} tier bag — redundant`);
+        } else if (vetoedByBag(g, bag)) {
+          errors.push(`S4: grant "${g}" is vetoed on ${bagTier} — a prefix/module _disabled sentinel sits in the tier bag`);
+        } else if (g.endsWith('_flexible')) {
+          errors.push(`S4: grant "${g}" confers module flexibility the ${bagTier} tier doesn't carry — <mod>_flexible is premier-tier mechanics, not grantable below it`);
+        }
+      }
+    }
+
     // Billing/provider identifiers must never ride a template — applying
     // one would stamp the donor tenant's payment linkage onto recipients.
     for (const key of Object.keys(settings)) {
@@ -535,5 +585,38 @@ export class TemplateValidationService {
     }
 
     return { errors, warnings };
+  }
+
+  /** Resolved tier bag (live contract probe primary, witness fallback) —
+   *  shared with the capture reconcile in TemplateRegistryService. */
+  static async tierBag(tierKey: string): Promise<Set<string>> {
+    return resolvedBag(await contractData(), tierKey);
+  }
+
+  /** S3's sample limit for a bound tier: ceiling minus the 20% headroom,
+   *  or 5 on a no-ceiling package. null tier → the directory_presence
+   *  baseline (same default S3 applies). */
+  static async sampleLimit(tierKey: string | null): Promise<number> {
+    const bagTier = tierKey ?? 'directory_presence';
+    const ceiling =
+      (FIXTURE.sku_ceilings?.[bagTier] as number | undefined) ??
+      (await contractData()).maxSkus[bagTier];
+    return ceiling == null ? 5 : ceiling - Math.ceil(ceiling * 0.2);
+  }
+
+  /** Keys the package's public-pricing column markets as addon/no —
+   *  granting them fails S9. null when the matrix source is unavailable
+   *  in this runtime or the package has no public row. */
+  static async marketedExcludedKeys(packageKey: string): Promise<Set<string> | null> {
+    const md = loadMatrix();
+    const publicKey = PKG_TO_PUBLIC[packageKey] ?? (await resolvePublicKeyForPackage(packageKey));
+    if (!md || !publicKey) return null;
+    const out = new Set<string>();
+    for (const row of md.matrix) {
+      const cell = row.cells[publicKey];
+      if (cell !== 'addon' && cell !== 'no') continue;
+      for (const k of MATRIX_KEYS[row.label] ?? []) out.add(k);
+    }
+    return out;
   }
 }

@@ -4,7 +4,7 @@
  * the normal promote → publish gate locks it.
  *
  *   cd apps/api && doppler run --config stg -- \
- *     npx tsx scripts/capture-template-draft.ts <tenantId> <packageKey> [--variant <category>] [--no-samples]
+ *     npx tsx scripts/capture-template-draft.ts <tenantId> <packageKey> [--variant <category>] [--no-samples] [--samples 5|10|20|40]
  *
  * Writes shared/package-templates/<pkg>/[<variant>/]v<N>.json (N = next free
  * version) and registers it in manifest.json as PENDING with `current` moved
@@ -35,13 +35,15 @@ async function main() {
   const [tenantId, packageKey] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
   const variant = arg('--variant');
   const includeSamples = !process.argv.includes('--no-samples');
-  if (!tenantId || !packageKey || arg('--variant') === '') {
-    console.error('usage: capture-template-draft.ts <tenantId> <packageKey> [--variant <category>] [--no-samples]');
+  const sampleCount = Number(arg('--samples'));
+  if (!tenantId || !packageKey || arg('--variant') === '' || (arg('--samples') !== undefined && ![5, 10, 20, 40].includes(sampleCount))) {
+    console.error('usage: capture-template-draft.ts <tenantId> <packageKey> [--variant <category>] [--no-samples] [--samples 5|10|20|40]');
     process.exit(1);
   }
 
   const draft = await TenantPackageTemplateService.captureAsDraft(tenantId, packageKey!, {
     includeSampleCatalog: includeSamples,
+    sampleCount: arg('--samples') !== undefined ? sampleCount : undefined,
   });
 
   const manifestPath = path.join(TEMPLATES_DIR, 'manifest.json');

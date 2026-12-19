@@ -154,7 +154,7 @@ export interface RegistryVersion {
   category: string;
   version: number;
   status: 'draft' | 'in_review' | 'approved' | 'retired' | 'superseded';
-  source: 'authored' | 'captured' | 'imported';
+  source: 'authored' | 'captured' | 'imported' | 'copied';
   content?: Record<string, unknown>;
   sha256: string;
   created_by: string | null;
@@ -205,6 +205,18 @@ export interface CaptureResponse {
   /** Fan-out mode: one draft per live category shelf. */
   drafts?: RegistryVersion[];
   categories?: string[];
+  /** Capture reconcile — donor grants dropped because the bound tier
+   *  already provides them, vetoes their module, or markets them
+   *  addon/no on the package's public row. */
+  reconcile?: {
+    kept: string[];
+    droppedInBag: string[];
+    droppedVetoed: string[];
+    droppedMarketed: string[];
+    droppedSentinels: string[];
+    trimmedSamples: number;
+    droppedPicks: string[];
+  };
 }
 
 /** Package catalog row (TENANT_PACKAGE_CATALOG_SPEC — migration 431). */
@@ -360,11 +372,17 @@ export class PackageTemplatesAdminService extends AdminApiSingleton {
    *  status='draft' registry row (source='captured') that enters the
    *  normal submit → approve → publish lifecycle. */
   async capture(input: {
-    tenant_id: string;
+    tenant_id?: string;
     package_key: string;
     variant?: string;
     include_samples?: boolean;
+    sample_count?: 5 | 10 | 20 | 40;
     fan_out?: boolean;
+    /** Package→package copy — clone this package's serving/approved
+     *  artifact as the draft base (tenant_id then unused). */
+    source_package?: string;
+    source_variant?: string;
+    source_version?: number;
   }): Promise<CaptureResponse | null> {
     const response = await this.makeDefaultRequest<CaptureResponse>(
       `/api/admin/package-templates/capture`,

@@ -216,6 +216,11 @@ export default function PackageTemplatesPage() {
     variant: string;
     fanOut: boolean;
     includeSamples: boolean;
+    sampleCount: 5 | 10 | 20 | 40;
+    mode: 'tenant' | 'package';
+    sourcePackage: string;
+    sourceVariant: string;
+    sourceVersion: number | '';
     busy: boolean;
     result: CaptureResponse | null;
   } | null>(null);
@@ -328,7 +333,7 @@ export default function PackageTemplatesPage() {
   };
 
   const openCapture = (tenantId = '', category = '') => {
-    setCapture({ tenantId, tierFilter: '', packageKey: 'get_nearby', variant: '', fanOut: false, includeSamples: true, busy: false, result: null });
+    setCapture({ tenantId, tierFilter: '', packageKey: 'get_nearby', variant: '', fanOut: false, includeSamples: true, sampleCount: 10, mode: 'tenant', sourcePackage: '', sourceVariant: '', sourceVersion: '', busy: false, result: null });
     if (!tenantsLoaded.current) {
       tenantsLoaded.current = true;
       void platformHomeService.getTenants().then((list) => {
@@ -357,13 +362,24 @@ export default function PackageTemplatesPage() {
   const runCapture = async () => {
     if (!capture?.tenantId || !capture.packageKey) return;
     setCapture({ ...capture, busy: true, result: null });
-    const result = await packageTemplatesAdminService.capture({
-      tenant_id: capture.tenantId,
-      package_key: capture.packageKey,
-      variant: capture.fanOut ? undefined : capture.variant || undefined,
-      include_samples: capture.includeSamples,
-      fan_out: capture.fanOut || undefined,
-    });
+    const result = await packageTemplatesAdminService.capture(
+      capture.mode === 'package'
+        ? {
+            package_key: capture.packageKey,
+            variant: capture.variant || undefined,
+            source_package: capture.sourcePackage,
+            source_variant: capture.sourceVariant || undefined,
+            source_version: capture.sourceVersion === '' ? undefined : capture.sourceVersion,
+          }
+        : {
+            tenant_id: capture.tenantId,
+            package_key: capture.packageKey,
+            variant: capture.fanOut ? undefined : capture.variant || undefined,
+            include_samples: capture.includeSamples,
+            sample_count: capture.includeSamples ? capture.sampleCount : undefined,
+            fan_out: capture.fanOut || undefined,
+          },
+    );
     if (!result) {
       notifications.show({ color: 'red', message: 'Capture failed — tenant not found or server error' });
       setCapture({ ...capture, busy: false });
@@ -1358,13 +1374,57 @@ export default function PackageTemplatesPage() {
       <Modal
         isOpen={capture !== null}
         onClose={() => setCapture(null)}
-        title={capture?.result ? `Draft captured — ${registryLabel(capture.result.draft)}` : 'Capture reference tenant as draft'}
+        title={capture?.result ? `Draft captured — ${registryLabel(capture.result.draft)}` : 'Capture as draft'}
         size="lg"
       >
         {capture && (
           <div className="space-y-4">
             {!capture.result ? (
               <>
+                <Select
+                  label="Capture from"
+                  value={capture.mode}
+                  onChange={(e) => setCapture({ ...capture, mode: e.target.value as 'tenant' | 'package' })}
+                >
+                  <option value="tenant">Donor tenant</option>
+                  <option value="package">Existing package version</option>
+                </Select>
+                {capture.mode === 'package' && (
+                  <div className="grid grid-cols-3 gap-3">
+                    <Select
+                      label="Source package"
+                      value={capture.sourcePackage}
+                      onChange={(e) => setCapture({ ...capture, sourcePackage: e.target.value, sourceVariant: '', sourceVersion: '' })}
+                    >
+                      <option value="">Select…</option>
+                      {[...new Set(registry.filter((r) => r.status === 'approved' || r.is_current).map((r) => r.package_key))]
+                        .sort().map((p) => <option key={p} value={p}>{p}</option>)}
+                    </Select>
+                    <Select
+                      label="Source variant"
+                      value={capture.sourceVariant}
+                      onChange={(e) => setCapture({ ...capture, sourceVariant: e.target.value, sourceVersion: '' })}
+                    >
+                      <option value="">base</option>
+                      {[...new Set(registry
+                        .filter((r) => r.package_key === capture.sourcePackage && r.category && (r.status === 'approved' || r.is_current))
+                        .map((r) => r.category))]
+                        .sort().map((c) => <option key={c} value={c}>{c}</option>)}
+                    </Select>
+                    <Select
+                      label="Source version"
+                      value={String(capture.sourceVersion)}
+                      onChange={(e) => setCapture({ ...capture, sourceVersion: e.target.value === '' ? '' : Number(e.target.value) })}
+                    >
+                      <option value="">serving / latest approved</option>
+                      {registry
+                        .filter((r) => r.package_key === capture.sourcePackage && r.category === capture.sourceVariant && (r.status === 'approved' || r.is_current))
+                        .sort((a, b) => b.version - a.version)
+                        .map((r) => <option key={r.version} value={r.version}>v{r.version}{r.is_current ? ' (serving)' : ''}</option>)}
+                    </Select>
+                  </div>
+                )}
+                {capture.mode === 'tenant' && <>
                 <Select
                   label="Tier"
                   value={capture.tierFilter}
@@ -1418,6 +1478,7 @@ export default function PackageTemplatesPage() {
                     }
                   }}
                 />
+                </>}
                 <div className="grid grid-cols-2 gap-3">
                   <Select
                     value={capture.packageKey}
@@ -1454,23 +1515,36 @@ export default function PackageTemplatesPage() {
                     ])]}
                   />
                 </div>
-                <Checkbox
-                  label={`Capture all shelves — one draft per category (${tenantCategoryOptions(capture.tenantId).length || 'no categories → single base draft'})`}
-                  description="Fans out across the tenant's live category surfaces: primary + every secondary becomes its own variant draft"
-                  checked={capture.fanOut}
-                  onChange={(e) => setCapture({ ...capture, fanOut: e.currentTarget.checked })}
-                />
-                <Checkbox
-                  label="Include sample catalog (active items → sanitized TEMPLATE_DEMO samples)"
-                  checked={capture.includeSamples}
-                  onChange={(e) => setCapture({ ...capture, includeSamples: e.currentTarget.checked })}
-                />
+                {capture.mode === 'tenant' && <>
+                  <Checkbox
+                    label={`Capture all shelves — one draft per category (${tenantCategoryOptions(capture.tenantId).length || 'no categories → single base draft'})`}
+                    description="Fans out across the tenant's live category surfaces: primary + every secondary becomes its own variant draft"
+                    checked={capture.fanOut}
+                    onChange={(e) => setCapture({ ...capture, fanOut: e.currentTarget.checked })}
+                  />
+                  <div className="flex items-end justify-between gap-4">
+                    <Checkbox
+                      label="Include sample catalog (platform items → sanitized TEMPLATE_DEMO samples; POS-synced excluded)"
+                      checked={capture.includeSamples}
+                      onChange={(e) => setCapture({ ...capture, includeSamples: e.currentTarget.checked })}
+                    />
+                    <Select
+                      value={String(capture.sampleCount)}
+                      onChange={(e) => setCapture({ ...capture, sampleCount: Number(e.target.value) as 5 | 10 | 20 | 40 })}
+                      disabled={!capture.includeSamples}
+                      className="w-24 shrink-0"
+                      aria-label="Sample items"
+                    >
+                      {[5, 10, 20, 40].map((n) => <option key={n} value={n}>{n} items</option>)}
+                    </Select>
+                  </div>
+                </>}
                 <ModalFooter>
                   <Button variant="subtle" onClick={() => setCapture(null)}>Cancel</Button>
                   <Button
                     leftSection={<Camera size={14} />}
                     loading={capture.busy}
-                    disabled={!capture.tenantId || !capture.packageKey}
+                    disabled={!capture.packageKey || (capture.mode === 'tenant' ? !capture.tenantId : !capture.sourcePackage)}
                     onClick={() => void runCapture()}
                   >
                     Capture
@@ -1491,6 +1565,26 @@ export default function PackageTemplatesPage() {
                     <p>
                       <code className="font-mono text-xs">{registryLabel(capture.result.draft)}</code> captured
                       as a registry <b>draft</b> — it is now in the review queue.
+                    </p>
+                  )}
+                  {capture.result.reconcile && (
+                    capture.result.reconcile.droppedInBag.length +
+                    capture.result.reconcile.droppedVetoed.length +
+                    capture.result.reconcile.droppedMarketed.length +
+                    capture.result.reconcile.droppedSentinels.length +
+                    capture.result.reconcile.droppedPicks.length +
+                    capture.result.reconcile.trimmedSamples
+                  ) > 0 && (
+                    <p className="text-xs">
+                      Capture reconcile — kept {capture.result.reconcile!.kept.length} grants; dropped{' '}
+                      {[
+                        capture.result.reconcile!.droppedSentinels.length ? `${capture.result.reconcile!.droppedSentinels.length} sentinel (${capture.result.reconcile!.droppedSentinels.join(', ')})` : null,
+                        capture.result.reconcile!.droppedInBag.length ? `${capture.result.reconcile!.droppedInBag.length} already-in-tier` : null,
+                        capture.result.reconcile!.droppedVetoed.length ? `${capture.result.reconcile!.droppedVetoed.length} tier-vetoed (${capture.result.reconcile!.droppedVetoed.join(', ')})` : null,
+                        capture.result.reconcile!.droppedMarketed.length ? `${capture.result.reconcile!.droppedMarketed.length} marketed-addon (${capture.result.reconcile!.droppedMarketed.join(', ')})` : null,
+                        capture.result.reconcile!.droppedPicks.length ? `${capture.result.reconcile!.droppedPicks.length} module picks (${capture.result.reconcile!.droppedPicks.join(', ')})` : null,
+                        capture.result.reconcile!.trimmedSamples ? `${capture.result.reconcile!.trimmedSamples} samples over limit` : null,
+                      ].filter(Boolean).join('; ')}.
                     </p>
                   )}
                   <p className="text-xs text-neutral-500">

@@ -20,8 +20,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { customAlphabet } from 'nanoid';
 import { prisma } from '../prisma';
-import { TenantPackageTemplateService } from './TenantPackageTemplateService';
-import { TemplateValidationService, canonicalHash } from './TemplateValidationService';
+import { TenantPackageTemplateService, resolveExpectedTierForPackage, type PackageTemplate } from './TenantPackageTemplateService';
+import { TemplateValidationService, canonicalHash, vetoedByBag } from './TemplateValidationService';
 
 const nanoid = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 12);
 
@@ -30,6 +30,22 @@ const nanoid = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 12);
 const FIXTURE = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', '..', '..', '..', 'shared', 'tier-contract.json'), 'utf-8'),
 ) as { tier_order?: string[]; tier_classes?: { active?: string[]; inactive_legacy?: string[] } };
+
+export interface CaptureReconcile {
+  kept: string[];
+  droppedInBag: string[];
+  droppedVetoed: string[];
+  droppedMarketed: string[];
+  /** Sentinel keys — _disabled always; _flexible only where the bound
+   *  tier's bag doesn't carry it (premier flexibility isn't grantable
+   *  below the tier that sells it; tier-null packages are premier
+   *  contexts — allowed). */
+  droppedSentinels: string[];
+  /** Sample items trimmed to the target tier's S3 limit. */
+  trimmedSamples: number;
+  /** module_config picks dropped by the same filters. */
+  droppedPicks: string[];
+}
 
 export interface RegistryRow {
   id: string;
@@ -313,7 +329,7 @@ export class TemplateRegistryService {
     category?: string;
     content: unknown;
     actor: string;
-    source?: 'authored' | 'captured';
+    source?: 'authored' | 'captured' | 'copied';
     sourceTenant?: string;
   }): Promise<RegistryRow> {
     const category = input.category ?? '';
@@ -584,20 +600,184 @@ export class TemplateRegistryService {
   }
 
   // ── capture → draft row ─────────────────────────────────────────────
+  /** Capture reconcile — the donor's grant set is its billing state, not
+   *  package intent. A captured grant survives only if the bound package
+   *  could legitimately confer it: keys the target tier already provides
+   *  (in_bag), keys whose module the tier vetoes (vetoed — the
+   *  get_scale-donor-into-get_seen leak), and keys the public matrix
+   *  markets as addon/no (marketed — S9 would fail submit anyway) are
+   *  dropped and reported. Tier-null packages have no bag to diff —
+   *  only the marketed filter applies. */
+  static async reconcileCaptureGrants(
+    packageKey: string,
+    content: PackageTemplate,
+  ): Promise<CaptureReconcile> {
+    const grants = content.capabilities?.grants ?? [];
+    const expectedTier = (await resolveExpectedTierForPackage(packageKey)) ?? null;
+    const [marketed, sampleLimit] = await Promise.all([
+      TemplateValidationService.marketedExcludedKeys(packageKey),
+      TemplateValidationService.sampleLimit(expectedTier),
+    ]);
+    const bag = expectedTier ? await TemplateValidationService.tierBag(expectedTier) : new Set<string>();
+    const classify = (g: string): 'sentinel' | 'vetoed' | 'in_bag' | 'marketed' | 'keep' =>
+      /_disabled$/.test(g)
+        ? 'sentinel'
+        : bag.has(g)
+          ? 'in_bag'
+          : expectedTier && /_flexible$/.test(g)
+            ? 'sentinel' // premier chooser the bound tier doesn't carry
+            : expectedTier && vetoedByBag(g, bag)
+              ? 'vetoed'
+              : marketed?.has(g)
+                ? 'marketed'
+                : 'keep';
+    const kept: string[] = [];
+    const droppedInBag: string[] = [];
+    const droppedVetoed: string[] = [];
+    const droppedMarketed: string[] = [];
+    const droppedSentinels: string[] = [];
+    for (const g of grants) {
+      const c = classify(g);
+      if (c === 'sentinel') droppedSentinels.push(g);
+      else if (c === 'vetoed') droppedVetoed.push(g);
+      else if (c === 'in_bag') droppedInBag.push(g);
+      else if (c === 'marketed') droppedMarketed.push(g);
+      else kept.push(g);
+    }
+    if (content.capabilities) content.capabilities.grants = kept;
+
+    // Module picks are grants wearing module provenance — same filters.
+    const droppedPicks: string[] = [];
+    const moduleConfig = content.capabilities?.module_config ?? {};
+    for (const [mod, picksRaw] of Object.entries(moduleConfig)) {
+      const picks = [picksRaw].flat() as string[];
+      const keptPicks = picks.filter((p) => {
+        const c = classify(p);
+        if (c === 'keep') return true;
+        droppedPicks.push(p);
+        return false;
+      });
+      if (keptPicks.length === 0) delete moduleConfig[mod];
+      else moduleConfig[mod] = keptPicks;
+    }
+
+    // Samples cap at the target tier's S3 limit — a package→package copy
+    // can't carry more than the new tier would validate.
+    const items = content.sample_catalog?.items ?? [];
+    const trimmedSamples = Math.max(0, items.length - sampleLimit);
+    if (trimmedSamples > 0 && content.sample_catalog) {
+      content.sample_catalog.items = items.slice(0, sampleLimit);
+    }
+
+    const dropped = droppedInBag.length + droppedVetoed.length + droppedMarketed.length + droppedSentinels.length;
+    if (dropped > 0 || droppedPicks.length > 0 || trimmedSamples > 0) {
+      const parts = [
+        droppedSentinels.length ? `${droppedSentinels.length} sentinel` : null,
+        droppedInBag.length ? `${droppedInBag.length} in-tier` : null,
+        droppedVetoed.length ? `${droppedVetoed.length} vetoed` : null,
+        droppedMarketed.length ? `${droppedMarketed.length} marketed-addon` : null,
+        droppedPicks.length ? `${droppedPicks.length} module picks` : null,
+        trimmedSamples ? `${trimmedSamples} samples over limit` : null,
+      ].filter(Boolean).join(', ');
+      content.meta.notes = `${content.meta.notes ?? ''} — capture reconcile: kept ${kept.length}/${grants.length} grants (dropped ${parts})`;
+    }
+    return { kept, droppedInBag, droppedVetoed, droppedMarketed, droppedSentinels, trimmedSamples, droppedPicks };
+  }
+
   static async captureToDraft(input: {
-    tenantId: string; packageKey: string; variant?: string; includeSamples?: boolean; actor: string;
-  }): Promise<RegistryRow> {
+    tenantId: string; packageKey: string; variant?: string; includeSamples?: boolean; sampleCount?: number; actor: string;
+  }): Promise<{ draft: RegistryRow; reconcile: CaptureReconcile }> {
     const draft = await TenantPackageTemplateService.captureAsDraft(input.tenantId, input.packageKey, {
       includeSampleCatalog: input.includeSamples ?? true,
+      sampleCount: input.sampleCount,
     });
-    return this.createDraft({
-      packageKey: input.packageKey,
-      category: input.variant,
-      content: draft,
-      actor: input.actor,
-      source: 'captured',
-      sourceTenant: input.tenantId,
-    });
+    const reconcile = await this.reconcileCaptureGrants(input.packageKey, draft);
+    return {
+      draft: await this.createDraft({
+        packageKey: input.packageKey,
+        category: input.variant,
+        content: draft,
+        actor: input.actor,
+        source: 'captured',
+        sourceTenant: input.tenantId,
+      }),
+      reconcile,
+    };
+  }
+
+  /** Package→package capture: clone an existing package's artifact as the
+   *  base for another package's draft. The source's grants, module picks,
+   *  settings and samples carry over, then the same capture reconcile
+   *  filters them against the TARGET's bound tier — a get_scale source
+   *  copied into get_seen drops its vetoed/marketed/in-tier keys by
+   *  construction. sourceVersion unset → the serving row, else latest
+   *  approved in the slot. */
+  static async capturePackageToDraft(input: {
+    sourcePackageKey: string;
+    sourceCategory?: string;
+    sourceVersion?: number;
+    packageKey: string;
+    variant?: string;
+    actor: string;
+  }): Promise<{ draft: RegistryRow; reconcile: CaptureReconcile }> {
+    const sourceCategory = input.sourceCategory ?? '';
+    const rows = input.sourceVersion
+      ? await prisma.$queryRawUnsafe<(RegistryRow & { content: unknown })[]>(
+          `SELECT v.*, (c.version_id = v.id) AS is_current
+             FROM tenant_package_template_versions v
+             LEFT JOIN tenant_package_template_current c
+               ON c.package_key = v.package_key AND c.category = v.category
+            WHERE v.package_key = $1 AND v.category = $2 AND v.version = $3
+            LIMIT 1`,
+          input.sourcePackageKey, sourceCategory, input.sourceVersion,
+        )
+      : await prisma.$queryRawUnsafe<(RegistryRow & { content: unknown })[]>(
+          `SELECT v.*, (c.version_id = v.id) AS is_current
+             FROM tenant_package_template_versions v
+             LEFT JOIN tenant_package_template_current c
+               ON c.package_key = v.package_key AND c.category = v.category
+            WHERE v.package_key = $1 AND v.category = $2
+              AND v.status IN ('approved', 'superseded')
+            ORDER BY (c.version_id = v.id) DESC, (v.status = 'approved') DESC, v.version DESC
+            LIMIT 1`,
+          input.sourcePackageKey, sourceCategory,
+        );
+    const src = rows[0];
+    if (!src) {
+      throw new Error(
+        `No servable version of ${input.sourcePackageKey}${sourceCategory ? `/${sourceCategory}` : ''}` +
+          (input.sourceVersion ? ` v${input.sourceVersion}` : ' — nothing approved yet'),
+      );
+    }
+    const expectedTier = (await resolveExpectedTierForPackage(input.packageKey)) ?? null;
+    const content = JSON.parse(JSON.stringify(src.content)) as PackageTemplate;
+    const sourceRef = `${src.package_key}${src.category ? `/${src.category}` : ''}/v${src.version}`;
+    content.meta = {
+      ...(content.meta ?? {}),
+      package_key: input.packageKey,
+      version: 0,
+      status: 'draft',
+      approved_at: null,
+      approved_by: null,
+      sha256: null,
+      notes: `Copied from ${sourceRef}`,
+    };
+    delete (content.meta as Record<string, unknown>).category;
+    content.tier = expectedTier
+      ? { tier_key: expectedTier, trial: true }
+      : { tier_key: null, trial: false };
+    const reconcile = await this.reconcileCaptureGrants(input.packageKey, content);
+    return {
+      draft: await this.createDraft({
+        packageKey: input.packageKey,
+        category: input.variant,
+        content,
+        actor: input.actor,
+        source: 'copied',
+        sourceTenant: `pkg:${sourceRef}`,
+      }),
+      reconcile,
+    };
   }
 
   /** Display-name category → slot-safe key, mirroring the web-side slug. */
@@ -610,8 +790,8 @@ export class TemplateRegistryService {
    *  snapshotted once — only the slot key differs per draft. A tenant
    *  with no categories falls back to a single base-slot draft. */
   static async captureFanOut(input: {
-    tenantId: string; packageKey: string; includeSamples?: boolean; actor: string;
-  }): Promise<{ drafts: RegistryRow[]; categories: string[] }> {
+    tenantId: string; packageKey: string; includeSamples?: boolean; sampleCount?: number; actor: string;
+  }): Promise<{ drafts: RegistryRow[]; categories: string[]; reconcile: CaptureReconcile }> {
     const { primary, secondaries } = await TenantPackageTemplateService.tenantCategories(input.tenantId);
     const categories = [...new Set([primary, ...secondaries]
       .filter((c): c is string => !!c)
@@ -619,14 +799,16 @@ export class TemplateRegistryService {
       .filter((s) => /^[a-z][a-z0-9_]*$/.test(s)))];
     const content = await TenantPackageTemplateService.captureAsDraft(input.tenantId, input.packageKey, {
       includeSampleCatalog: input.includeSamples ?? true,
+      sampleCount: input.sampleCount,
     });
+    const reconcile = await this.reconcileCaptureGrants(input.packageKey, content);
     const drafts: RegistryRow[] = [];
     if (categories.length === 0) {
       drafts.push(await this.createDraft({
         packageKey: input.packageKey, content, actor: input.actor,
         source: 'captured', sourceTenant: input.tenantId,
       }));
-      return { drafts, categories };
+      return { drafts, categories, reconcile };
     }
     for (const category of categories) {
       drafts.push(await this.createDraft({
@@ -634,7 +816,7 @@ export class TemplateRegistryService {
         source: 'captured', sourceTenant: input.tenantId,
       }));
     }
-    return { drafts, categories };
+    return { drafts, categories, reconcile };
   }
 
   // ── cross-env bundle (§8) ───────────────────────────────────────────

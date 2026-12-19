@@ -37,13 +37,28 @@ const dryRunSchema = z.object({
 // Golden-tenant capture (§2.3) — produces the draft artifact + manifest
 // patch; the repo write is operator-side (artifacts are committed files,
 // never API-written per §7.6).
-const captureSchema = z.object({
-  tenant_id: z.string().min(1),
-  package_key: z.string().regex(/^[a-z][a-z0-9_]*$/),
-  variant: z.string().regex(/^[a-z][a-z0-9_]*$/).optional(),
-  include_samples: z.boolean().optional(),
-  fan_out: z.boolean().optional(),
-});
+const captureSchema = z
+  .object({
+    tenant_id: z.string().min(1).optional(),
+    package_key: z.string().regex(/^[a-z][a-z0-9_]*$/),
+    variant: z.string().regex(/^[a-z][a-z0-9_]*$/).optional(),
+    include_samples: z.boolean().optional(),
+    sample_count: z
+      .union([z.literal(5), z.literal(10), z.literal(20), z.literal(40)])
+      .optional(),
+    fan_out: z.boolean().optional(),
+    // Package→package copy: clone a serving/approved artifact as the
+    // draft's base — no donor tenant involved.
+    source_package: z.string().regex(/^[a-z][a-z0-9_]*$/).optional(),
+    source_variant: z.string().regex(/^[a-z][a-z0-9_]*$/).optional(),
+    source_version: z.number().int().positive().optional(),
+  })
+  .refine((d) => d.tenant_id || d.source_package, {
+    message: 'tenant_id or source_package required',
+  })
+  .refine((d) => !(d.source_package && d.fan_out), {
+    message: 'source_package cannot fan out (no tenant shelves)',
+  });
 
 function userId(req: Request): string {
   return (req as any).user?.userId || (req as any).user?.id || 'unknown';
@@ -218,13 +233,41 @@ router.post('/capture', async (req: Request, res: Response) => {
     return res.status(400).json({ error: 'invalid_capture_request' });
   }
   try {
-    const { tenant_id, package_key, variant, include_samples, fan_out } = parsed.data;
+    const { tenant_id, package_key, variant, include_samples, sample_count, fan_out, source_package, source_variant, source_version } = parsed.data;
+    if (source_package) {
+      // Package→package copy — clone the source artifact into a draft
+      // under the target package, reconciled to the target's bound tier.
+      const { draft, reconcile } = await TemplateRegistryService.capturePackageToDraft({
+        sourcePackageKey: source_package,
+        sourceCategory: source_variant,
+        sourceVersion: source_version,
+        packageKey: package_key,
+        variant,
+        actor: userId(req),
+      });
+      audit({
+        actor: userId(req),
+        actorType: 'user',
+        action: 'package_template_capture',
+        payload: {
+          packageKey: package_key,
+          sourcePackage: `${source_package}${source_variant ? `/${source_variant}` : ''}${source_version ? ` v${source_version}` : ''}`,
+          variant: variant ?? null,
+          versionId: draft.id,
+        },
+      });
+      return res.json({ draft, reconcile });
+    }
+    if (!tenant_id) {
+      return res.status(400).json({ error: 'invalid_capture_request' });
+    }
     if (fan_out) {
       // One draft per live category shelf (primary + all secondaries)
-      const { drafts, categories } = await TemplateRegistryService.captureFanOut({
+      const { drafts, categories, reconcile } = await TemplateRegistryService.captureFanOut({
         tenantId: tenant_id,
         packageKey: package_key,
         includeSamples: include_samples,
+        sampleCount: sample_count,
         actor: userId(req),
       });
       audit({
@@ -233,13 +276,14 @@ router.post('/capture', async (req: Request, res: Response) => {
         action: 'package_template_capture',
         payload: { tenantId: tenant_id, packageKey: package_key, fanOut: true, categories, versionIds: drafts.map((d) => d.id) },
       });
-      return res.json({ drafts, categories });
+      return res.json({ drafts, categories, reconcile });
     }
-    const draft = await TemplateRegistryService.captureToDraft({
+    const { draft, reconcile } = await TemplateRegistryService.captureToDraft({
       tenantId: tenant_id,
       packageKey: package_key,
       variant,
       includeSamples: include_samples,
+      sampleCount: sample_count,
       actor: userId(req),
     });
     audit({
@@ -248,7 +292,7 @@ router.post('/capture', async (req: Request, res: Response) => {
       action: 'package_template_capture',
       payload: { tenantId: tenant_id, packageKey: package_key, variant: variant ?? null, versionId: draft.id },
     });
-    res.json({ draft });
+    res.json({ draft, reconcile });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     logger.error('[Admin package-templates] capture failed', undefined, { error: msg });

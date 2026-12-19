@@ -234,7 +234,7 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
   describe.each(TEMPLATES.map((t) => [`${t.packageKey}${t.category ? `.${t.category}` : ''}`, t] as const))(
     'S2 — Additive-Only: %s',
     (_name, { template }) => {
-      const SENTINEL_SUFFIXES = ['_disabled', '_flexible', '_paid'];
+      const SENTINEL_SUFFIXES = ['_disabled'];
 
       it('grants contain no veto/sentinel keys', () => {
         for (const grant of template.capabilities?.grants ?? []) {
@@ -243,6 +243,16 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
               grant.endsWith(suffix),
               `grant "${grant}" carries forbidden sentinel ${suffix}`,
             ).toBe(false);
+          }
+        }
+        for (const [mod, picks] of Object.entries(template.capabilities?.module_config ?? {})) {
+          for (const pick of [picks].flat()) {
+            for (const suffix of SENTINEL_SUFFIXES) {
+              expect(
+                pick.endsWith(suffix),
+                `module_config "${mod}" pick "${pick}" carries forbidden sentinel ${suffix}`,
+              ).toBe(false);
+            }
           }
         }
       });

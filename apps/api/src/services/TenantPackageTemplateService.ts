@@ -1308,7 +1308,7 @@ export class TenantPackageTemplateService {
   static async captureAsDraft(
     tenantId: string,
     packageKey: string,
-    opts: { includeSampleCatalog?: boolean } = {},
+    opts: { includeSampleCatalog?: boolean; sampleCount?: number } = {},
   ): Promise<PackageTemplate> {
     const tenant = await prisma.tenants.findUnique({
       where: { id: tenantId },
@@ -1361,9 +1361,27 @@ export class TenantPackageTemplateService {
     const includeSamples = opts.includeSampleCatalog ?? true;
     let sample_catalog: PackageTemplate['sample_catalog'];
     if (includeSamples) {
+      // Sample the donor's platform-authored catalog — the items it manages
+      // on VisibleShelf. POS-mapped items (clover_item_mappings_list) are the
+      // register's catalog, not the donor's; CLOVER_DEMO/TEMPLATE_DEMO rows
+      // are overlays and prior samples, never template-worthy products.
+      const mappedItemIds = (
+        await prisma.clover_item_mappings_list.findMany({
+          where: {
+            rvp_item_id: { not: null },
+            clover_integrations_list: { tenant_id: tenantId },
+          },
+          select: { rvp_item_id: true },
+        })
+      ).map((m) => m.rvp_item_id as string);
       const items = await prisma.inventory_items.findMany({
-        where: { tenant_id: tenantId, item_status: 'active' },
-        take: 12,
+        where: {
+          tenant_id: tenantId,
+          item_status: 'active',
+          source: { notIn: ['CLOVER_DEMO', 'TEMPLATE_DEMO'] },
+          ...(mappedItemIds.length > 0 ? { id: { notIn: mappedItemIds } } : {}),
+        },
+        take: opts.sampleCount ?? 12,
       });
       sample_catalog = {
         source_stamp: 'TEMPLATE_DEMO',
