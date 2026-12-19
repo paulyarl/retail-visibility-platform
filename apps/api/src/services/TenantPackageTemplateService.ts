@@ -311,6 +311,15 @@ function categoryGroup(primaryCategory: string | null | undefined): string | nul
   return null;
 }
 
+/** Shelf display category → variant slot key ('African Grocery Store' →
+ *  'african_grocery') — mirrors the web's categorySlug. Variant slots
+ *  ARE shelf-category slugs, so a shelf match IS a variant match: new
+ *  variants registered as categories auto-resolve with no map edit.
+ *  CATEGORY_GROUPS stays as the coarse-group fallback (restaurant/
+ *  services are group names, not shelf categories). */
+const categorySlotKey = (c: string) =>
+  c.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+
 export class TenantPackageTemplateService {
 
   /** True if `to` is the same or a higher rung than `from` (trial_* → base). */
@@ -318,14 +327,28 @@ export class TenantPackageTemplateService {
     return tierIndex(to) >= tierIndex(from);
   }
 
-  /** Tenant's variant group from its directory listing's primary_category. */
-  private static async tenantCategoryKey(tenantId: string): Promise<string | null> {
-    const listing = await prisma.directory_listings_list.findFirst({
-      where: { tenant_id: tenantId },
-      select: { primary_category: true },
-      orderBy: { created_at: 'asc' },
-    });
-    return categoryGroup(listing?.primary_category);
+  /** Tenant's variant resolution key from its full category shelf —
+   *  the same shelf the directory/place surfaces union (dsl ∪ seed ∪
+   *  prospect-queue ∪ listing). Pass 1: exact shelf-slug match against
+   *  the package's known slots (primary first, then secondaries —
+   *  specific variants like 'african_grocery' resolve without a
+   *  CATEGORY_GROUPS entry). Pass 2: the coarse group regexes as
+   *  fallback, gated on the group being an actual slot. */
+  private static async tenantCategoryKey(
+    tenantId: string,
+    known: Set<string>,
+  ): Promise<string | null> {
+    const { primary, secondaries } = await this.tenantCategories(tenantId);
+    const shelf = [primary, ...secondaries].filter((c): c is string => !!c);
+    for (const cat of shelf) {
+      const slug = categorySlotKey(cat);
+      if (slug && known.has(slug)) return slug;
+    }
+    for (const cat of shelf) {
+      const g = categoryGroup(cat);
+      if (g && known.has(g)) return g;
+    }
+    return null;
   }
 
   /**
@@ -807,11 +830,12 @@ export class TenantPackageTemplateService {
    */
   static async apply(tenantId: string, packageKey: string, options: ApplyOptions): Promise<ApplyResult> {
     // §7.3 variant resolution: explicit operator lock wins; otherwise the
-    // tenant's primary_category drives it. An explicit variant must be a
-    // declared key — resolveCurrent silently falls back to base on an
-    // unknown category, which would silently break the lock.
+    // tenant's category shelf drives it (slug match → group fallback).
+    // An explicit variant must be a declared key — resolveCurrent silently
+    // falls back to base on an unknown category, which would silently
+    // break the lock.
+    const known = await this.knownVariantKeys(packageKey);
     if (options.variant && options.variant !== '__base') {
-      const known = await this.knownVariantKeys(packageKey);
       if (!known.has(options.variant)) {
         throw new Error(
           `Package ${packageKey} has no '${options.variant}' variant ` +
@@ -821,7 +845,7 @@ export class TenantPackageTemplateService {
     }
     const category =
       options.variant === undefined
-        ? await this.tenantCategoryKey(tenantId)
+        ? await this.tenantCategoryKey(tenantId, known)
         : options.variant === '__base'
           ? null
           : options.variant;
@@ -1184,7 +1208,9 @@ export class TenantPackageTemplateService {
                  FROM tenants s
                 WHERE s.organization_id = t.organization_id
                   AND s.id <> t.id) AS siblings,
-              COALESCE(dsl.primary_category, dps.category) AS primary_category,
+              COALESCE(dsl.primary_category, dps.category,
+                       (SELECT l3.primary_category FROM directory_listings_list l3
+                         WHERE l3.tenant_id = t.id ORDER BY l3.created_at LIMIT 1)) AS primary_category,
               -- Union all three sources — the seed card's secondaries
               -- live on the stub listing (richest); dsl and the
               -- prospect-queue snapshot each carry a subset
@@ -1237,7 +1263,9 @@ export class TenantPackageTemplateService {
     tenantId: string,
   ): Promise<{ primary: string | null; secondaries: string[] }> {
     const rows = await prisma.$queryRawUnsafe<{ pc: string | null; sc: string[] | null }[]>(
-      `SELECT COALESCE(dsl.primary_category, dps.category) AS pc,
+      `SELECT COALESCE(dsl.primary_category, dps.category,
+                (SELECT l3.primary_category FROM directory_listings_list l3
+                  WHERE l3.tenant_id = t.id ORDER BY l3.created_at LIMIT 1)) AS pc,
               COALESCE(
                 (SELECT array_agg(DISTINCT v.val ORDER BY v.val)
                    FROM (SELECT unnest(dsl.secondary_categories) AS val

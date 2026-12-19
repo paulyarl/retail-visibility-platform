@@ -741,24 +741,46 @@ export default function PackageTemplatesPage() {
 
   /** Enter draft-content edit mode — seed the composer from the row's
    *  current content so existing grants/picks/settings show as chips. */
-  const startRegEdit = () => {
-    if (!regDetail?.content) return;
+  const startRegEdit = (row = regDetail) => {
+    if (!row?.content) return;
     if (!vocabularyLoaded.current) {
       vocabularyLoaded.current = true;
       void packageTemplatesAdminService.getVocabulary().then(setVocabulary);
     }
-    const c = regDetail.content as {
+    const c = row.content as {
       capabilities?: { grants?: string[]; module_config?: Record<string, string[]> };
       settings?: Record<string, unknown>;
     };
     setRegEdit({
       busy: false,
-      content: JSON.stringify(regDetail.content, null, 2),
+      content: JSON.stringify(row.content, null, 2),
       pickModule: '', pickKey: '', grantKey: '', settingKey: '', settingValue: '',
       picks: { ...(c.capabilities?.module_config ?? {}) },
       grants: [...(c.capabilities?.grants ?? [])],
       settingPairs: { ...(c.settings ?? {}) },
     });
+  };
+
+  /** One-step "customize before approval": reject (note required, audited)
+   *  returns the row to draft, then drops straight into the composer —
+   *  the only legal edit path once a version is in_review. */
+  const rejectAndEdit = async () => {
+    if (!regDetail || !regNote.trim()) return;
+    setRegBusy(true);
+    try {
+      await packageTemplatesAdminService.reject(regDetail.id, regNote.trim());
+      const row = await packageTemplatesAdminService.getVersion(regDetail.id);
+      notifications.show({ color: 'green', message: 'Rejected — edit, then resubmit' });
+      setRegDetail(row);
+      setRegMode('');
+      setRegNote('');
+      startRegEdit(row);
+      void load();
+    } catch (err) {
+      notifications.show({ color: 'red', message: errMsg(err) });
+    } finally {
+      setRegBusy(false);
+    }
   };
 
   const saveRegEdit = async () => {
@@ -2081,7 +2103,7 @@ export default function PackageTemplatesPage() {
                     onClick={() => void regAction(() => packageTemplatesAdminService.discardDraft(regDetail.id), 'Draft discarded')}>
                     Discard
                   </Button>
-                  <Button size="xs" variant="light" onClick={startRegEdit}>
+                  <Button size="xs" variant="light" onClick={() => startRegEdit()}>
                     Edit content
                   </Button>
                   <Button size="xs" leftSection={<Send size={12} />} loading={regBusy}
@@ -2102,10 +2124,16 @@ export default function PackageTemplatesPage() {
                 </>
               )}
               {regDetail.status === 'in_review' && regMode === 'reject' && (
-                <Button size="xs" color="red" leftSection={<XCircle size={12} />} loading={regBusy} disabled={!regNote.trim()}
-                  onClick={() => void regAction(() => packageTemplatesAdminService.reject(regDetail.id, regNote.trim()), 'Rejected — returned to draft')}>
-                  Confirm reject
-                </Button>
+                <>
+                  <Button size="xs" color="red" leftSection={<XCircle size={12} />} loading={regBusy} disabled={!regNote.trim()}
+                    onClick={() => void regAction(() => packageTemplatesAdminService.reject(regDetail.id, regNote.trim()), 'Rejected — returned to draft')}>
+                    Confirm reject
+                  </Button>
+                  <Button size="xs" variant="light" loading={regBusy} disabled={!regNote.trim()}
+                    onClick={() => void rejectAndEdit()}>
+                    Reject &amp; edit
+                  </Button>
+                </>
               )}
               {regDetail.status === 'approved' && regMode !== 'rollback' && (
                 <>
