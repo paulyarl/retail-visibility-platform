@@ -1,9 +1,11 @@
-import { MapPin, Phone, Mail, Globe, ShoppingBag } from 'lucide-react';
+import { MapPin, Phone, Mail, Globe, ShoppingBag, MessageCircle } from 'lucide-react';
 import type { SectionDataBag } from '@/lib/page-sections/types';
+import { whatsappHref } from '@/lib/whatsapp';
+import PublicWhatsAppCta from '@/components/public/PublicWhatsAppCta';
 
 export function FindUsSection({ data, props }: { data: SectionDataBag; props: Record<string, unknown> }) {
-  const { address, phone, email, website } = data.contact;
-  if (!address && !phone && !email && !website) return null;
+  const { address, phone, email, website, whatsapp } = data.contact;
+  if (!address && !phone && !email && !website && !whatsapp) return null;
 
   const heading = (props.heading as string) || 'Visit Us';
   const ctaLabel = (props.ctaLabel as string) || 'Shop Online';
@@ -33,6 +35,19 @@ export function FindUsSection({ data, props }: { data: SectionDataBag; props: Re
             <a href={`mailto:${email}`} className="text-primary-600 dark:text-primary-400 hover:underline">{email}</a>
           </li>
         )}
+        {whatsapp && whatsappHref(whatsapp) && (
+          <li className="flex items-start gap-3">
+            <MessageCircle className="h-5 w-5 text-primary-600 mt-0.5 shrink-0" />
+            <a
+              href={whatsappHref(whatsapp)!}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary-600 dark:text-primary-400 hover:underline"
+            >
+              WhatsApp +{whatsapp}
+            </a>
+          </li>
+        )}
         {website && (
           <li className="flex items-start gap-3">
             <Globe className="h-5 w-5 text-primary-600 mt-0.5 shrink-0" />
@@ -53,6 +68,14 @@ export function FindUsSection({ data, props }: { data: SectionDataBag; props: Re
             <MapPin className="h-4 w-4" />
             Get Directions
           </a>
+        )}
+        {whatsapp && (
+          <PublicWhatsAppCta
+            number={whatsapp}
+            surface="storefront"
+            businessName={data.displayName}
+            variant="labeled"
+          />
         )}
         <a
           href={data.pathFor('/')}

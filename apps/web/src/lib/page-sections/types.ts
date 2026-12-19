@@ -37,6 +37,9 @@ export interface SectionDataBag {
     phone: string | null;
     email: string | null;
     website: string | null;
+    /** E.164 digits for the WhatsApp click-to-chat — only set when the
+     *  capability + merchant toggle allow it (WHATSAPP_PUBLIC_CTA_SPEC). */
+    whatsapp?: string | null;
   };
   socialLinks: { platform: string; url: string }[];
   /** Directory listing attribute chips (migration 267) — owner-confirmed +

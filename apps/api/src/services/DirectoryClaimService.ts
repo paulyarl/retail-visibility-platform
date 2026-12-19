@@ -16,7 +16,7 @@
 import { prisma } from '../prisma';
 import { logger } from '../logger';
 import { audit } from '../audit';
-import { generateUserId, generateUserTenantId, generateTenantKey, generateDirectoryClaimRequestId, generateDirectoryClaimRequestVerificationId } from '../lib/id-generator';
+import { generateUserId, generateUserTenantId, generateTenantKey, generateDirectoryClaimRequestId, generateDirectoryClaimRequestVerificationId, generateDirectoryEntrySettingsId } from '../lib/id-generator';
 import { PLATFORM_SCOPE, PLATFORM_CRM_PROJECT_ID } from '../lib/platform-scope';
 import { authService } from '../auth/auth.service';
 import { user_role } from '@prisma/client';
@@ -29,6 +29,7 @@ import { MarketIntelAccessService } from './MarketIntelAccessService';
 import { invalidateEffectiveCapabilities } from './EffectiveCapabilityResolver';
 import { slugifyAttributeKey, type DirectoryListingAttribute } from './directory/listingAttributes';
 import { assignSubdomain } from '../lib/subdomain';
+import { resolveStorefrontCanonical, canonicalStorefrontBaseUrl, platformApex } from '../lib/storefront-url';
 import { CLAIM_LEGAL_DOCUMENTS, validateLegalAcceptance } from '../lib/legal-documents';
 
 /**
@@ -341,6 +342,52 @@ export interface InitiateClaimResult {
    *  pending rather than live. */
   proposedCategories?: string[];
   error?: string;
+}
+
+/** Listing `same_as` URL hosts → tenant profile `social_links` keys (Edit
+ * Business Profile modal writes the same six keys). */
+const SAME_AS_PLATFORM_DOMAINS: Array<[string, string[]]> = [
+  ['facebook', ['facebook.com', 'fb.com']],
+  ['instagram', ['instagram.com']],
+  ['twitter', ['twitter.com', 'x.com']],
+  ['linkedin', ['linkedin.com']],
+  ['youtube', ['youtube.com', 'youtu.be']],
+  ['tiktok', ['tiktok.com']],
+];
+
+/** Parse a listing's `same_as` URL array into a `{platform: url}` object for
+ * `social_links`. Unrecognized hosts are dropped; first URL per platform wins. */
+function socialLinksFromSameAs(sameAs: unknown): Record<string, string> {
+  if (!Array.isArray(sameAs)) return {};
+  const links: Record<string, string> = {};
+  for (const raw of sameAs) {
+    if (typeof raw !== 'string' || !raw) continue;
+    let host: string;
+    try {
+      host = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).hostname.toLowerCase();
+    } catch {
+      continue;
+    }
+    host = host.replace(/^(www|m)\./, '');
+    for (const [key, domains] of SAME_AS_PLATFORM_DOMAINS) {
+      if (!links[key] && domains.some((d) => host === d || host.endsWith(`.${d}`))) {
+        links[key] = raw;
+        break;
+      }
+    }
+  }
+  return links;
+}
+
+/** The tenant's canonical platform storefront URL — used as the website
+ * fallback when a claimed seed filed no external site (the platform is the
+ * website of choice). Custom domain → subdomain → platform path. */
+async function platformStorefrontUrlForTenant(tenantId: string): Promise<string> {
+  const canon = await resolveStorefrontCanonical(tenantId);
+  const base = canonicalStorefrontBaseUrl(canon);
+  if (base) return base;
+  const tenant = await prisma.tenants.findUnique({ where: { id: tenantId }, select: { slug: true } });
+  return `https://${platformApex()}/tenant/${tenant?.slug || tenantId}`;
 }
 
 class DirectoryClaimService {
@@ -3052,6 +3099,8 @@ View the seed at Settings → Directory → Presence Seeds.`,
           dl.state,
           dl.zip_code,
           dl.phone,
+          dl.whatsapp_number,
+          dl.same_as,
           dl.email,
           dl.website,
           dl.logo_url,
@@ -3069,6 +3118,10 @@ View the seed at Settings → Directory → Presence Seeds.`,
         logger.warn('[DirectoryClaim] No listing found for seed — skipping profile population', undefined, { seedId });
         return;
       }
+      const seedSocialLinks = socialLinksFromSameAs(listing.same_as);
+      // Website of choice: the seed's external site wins when filed; when the
+      // merchant has none their platform storefront IS the website.
+      const platformStorefrontUrl = listing.website ? null : await platformStorefrontUrlForTenant(tenantId);
 
       // Check if a tenant business profile already exists
       const existingRows = await prisma.$queryRaw<any[]>`
@@ -3083,7 +3136,7 @@ View the seed at Settings → Directory → Presence Seeds.`,
           SELECT
             business_name, address_line1, city, state, postal_code, country_code,
             phone_number, email, website, logo_url, business_description, hours,
-            latitude, longitude
+            social_links, latitude, longitude
           FROM tenant_business_profiles_list
           WHERE tenant_id = ${tenantId}
         `;
@@ -3106,12 +3159,23 @@ View the seed at Settings → Directory → Presence Seeds.`,
         maybeAdd('postal_code', listing.zip_code, current.postal_code);
         maybeAdd('phone_number', listing.phone, current.phone_number);
         maybeAdd('email', listing.email, current.email);
-        maybeAdd('website', listing.website, current.website);
+        maybeAdd('website', listing.website || platformStorefrontUrl, current.website);
         maybeAdd('logo_url', listing.logo_url, current.logo_url);
         maybeAdd('business_description', listing.description, current.business_description);
         if (listing.business_hours && (current.hours === null || current.hours === undefined)) {
           values.push(listing.business_hours);
           updates.push(`"hours" = $${values.length}::jsonb`);
+        }
+        // same_as → social_links: merge per platform — owner-entered keys win,
+        // seed-captured URLs fill the platforms still empty.
+        const currentSocials =
+          current.social_links && typeof current.social_links === 'object' && !Array.isArray(current.social_links)
+            ? (current.social_links as Record<string, string>)
+            : {};
+        const mergedSocials = { ...seedSocialLinks, ...currentSocials };
+        if (Object.keys(mergedSocials).length !== Object.keys(currentSocials).length) {
+          values.push(JSON.stringify(mergedSocials));
+          updates.push(`"social_links" = $${values.length}::jsonb`);
         }
         if (listing.latitude !== null && listing.latitude !== undefined && (current.latitude === null || current.latitude === undefined)) {
           values.push(listing.latitude);
@@ -3144,7 +3208,7 @@ View the seed at Settings → Directory → Presence Seeds.`,
           INSERT INTO tenant_business_profiles_list (
             tenant_id, business_name, address_line1, city, state, postal_code, country_code,
             phone_number, email, website, logo_url, business_description, hours,
-            latitude, longitude, display_map, map_privacy_mode, updated_at
+            social_links, latitude, longitude, display_map, map_privacy_mode, updated_at
           ) VALUES (
             ${tenantId},
             ${businessName},
@@ -3155,10 +3219,11 @@ View the seed at Settings → Directory → Presence Seeds.`,
             ${countryCode},
             ${listing.phone || null},
             ${listing.email || null},
-            ${listing.website || null},
+            ${listing.website || platformStorefrontUrl},
             ${listing.logo_url || null},
             ${listing.description || null},
             ${listing.business_hours || null}::jsonb,
+            ${Object.keys(seedSocialLinks).length > 0 ? JSON.stringify(seedSocialLinks) : null}::jsonb,
             ${listing.latitude || null},
             ${listing.longitude || null},
             false,
@@ -3167,6 +3232,33 @@ View the seed at Settings → Directory → Presence Seeds.`,
           )
           ON CONFLICT (tenant_id) DO NOTHING
         `;
+      }
+
+      // Carry the seed-captured WhatsApp into the owner's directory-entry
+      // settings — the number is pre-filled but whatsapp_display stays off so
+      // the CTA only goes live once the owner toggles it on (owner opt-in).
+      // Fill-in-the-blanks on conflict: never overwrite a number the owner
+      // already entered.
+      if (listing.whatsapp_number) {
+        const waDigits = String(listing.whatsapp_number).replace(/\D/g, '');
+        if (waDigits.length >= 8 && waDigits.length <= 15) {
+          await prisma.$executeRaw`
+            INSERT INTO tenant_directory_entry_settings (
+              id, tenant_id, whatsapp_number, whatsapp_display, created_at, updated_at
+            ) VALUES (
+              ${generateDirectoryEntrySettingsId(tenantId)},
+              ${tenantId},
+              ${waDigits},
+              false,
+              now(), now()
+            )
+            ON CONFLICT (tenant_id) DO UPDATE SET
+              whatsapp_number = EXCLUDED.whatsapp_number,
+              updated_at = now()
+            WHERE tenant_directory_entry_settings.whatsapp_number IS NULL
+               OR tenant_directory_entry_settings.whatsapp_number = ''
+          `;
+        }
       }
 
       // Update tenant name if it's empty or a placeholder

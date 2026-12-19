@@ -39,7 +39,7 @@ export async function getStorefrontPageData(idOrSlug: string) {
     const tenantData = (tenant as any)?.data || tenant;
     if (!tenantData) return null;
 
-    const [galleryState, photos, categoriesData, hoursResponse, mapLocation, optionFlags, faqState, crmState, productsData] = await Promise.all([
+    const [galleryState, photos, categoriesData, hoursResponse, mapLocation, optionFlags, faqState, crmState, productsData, dirEntryOptions] = await Promise.all([
       publicUnifiedCapabilityService.getStorefrontGalleryState(resolvedTenantId).catch(() => null),
       directoryListingService.getDirectoryListingPhotos(resolvedTenantId).catch(() => []),
       storefrontSingletonService.getStorefrontCategories(resolvedTenantId).catch(() => null),
@@ -49,6 +49,9 @@ export async function getStorefrontPageData(idOrSlug: string) {
       publicUnifiedCapabilityService.getFaqOptionsState(resolvedTenantId).catch(() => null),
       publicUnifiedCapabilityService.getCrmOptionsState(resolvedTenantId).catch(() => null),
       storefrontSingletonService.getStorefrontProducts(resolvedTenantId, { limit: 48 }).catch(() => null),
+      // WhatsApp CTA state (capability + merchant toggle) — same resolution
+      // the storefront header uses for the chat icon.
+      publicUnifiedCapabilityService.getDirectoryEntryOptionsState(resolvedTenantId).catch(() => null),
     ]);
 
     const categories = (categoriesData?.categories || [])
@@ -68,6 +71,7 @@ export async function getStorefrontPageData(idOrSlug: string) {
       optionFlags,
       faqState,
       crmState,
+      dirEntryOptions,
       products: (productsData as any)?.items || [],
       // Directory listing attribute chips — rides the tenant-info response;
       // the `attributes` section renders them as audit-visible signal.
@@ -127,6 +131,11 @@ export async function buildStorefrontBag(params: { id: string; data: NonNullable
       phone: profile.phone_number || meta.phone || null,
       email: profile.email || meta.email || null,
       website: profile.website || meta.website || null,
+      // WhatsApp CTA — same capability/consent resolution as the header icon
+      // (owner-opted-in whatsapp_number or their WhatsApp channel, never NAP).
+      whatsapp: data.dirEntryOptions?.whatsappEnabled
+        ? (data.dirEntryOptions.whatsappCtaNumber ?? null)
+        : null,
     },
     socialLinks,
     attributes: data.listingAttributes,
