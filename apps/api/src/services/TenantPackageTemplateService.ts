@@ -723,6 +723,29 @@ export class TenantPackageTemplateService {
     return rows[0]?.v;
   }
 
+  /** Cached information_schema udt_name for a tenant_*_settings column —
+   *  typed targets (jsonb, numeric, text[]) need an explicit cast on write:
+   *  raw params arrive as text and Postgres refuses the implicit conversion. */
+  private static _settingsColumnTypes = new Map<string, string>();
+
+  private static async settingsColumnType(
+    table: string,
+    column: string,
+    client: Prisma.TransactionClient | typeof prisma = prisma,
+  ): Promise<string | null> {
+    const key = `${table}.${column}`;
+    if (!this._settingsColumnTypes.has(key)) {
+      const rows = await client.$queryRawUnsafe<{ udt_name: string }[]>(
+        `SELECT udt_name FROM information_schema.columns
+          WHERE table_schema = 'public' AND table_name = $1 AND column_name = $2`,
+        table,
+        column,
+      );
+      this._settingsColumnTypes.set(key, rows[0]?.udt_name ?? '');
+    }
+    return this._settingsColumnTypes.get(key) || null;
+  }
+
   /** Write a "<table>.<column>" or "metadata.<key>" setting (fill-in caller guarantees absence). */
   private static async writeSetting(
     tenantId: string,
@@ -749,17 +772,29 @@ export class TenantPackageTemplateService {
       `SELECT id FROM ${table} WHERE tenant_id = $1 LIMIT 1`,
       tenantId,
     );
-    const jsonValue = typeof value === 'object' ? JSON.stringify(value) : String(value);
-    const param = typeof value === 'boolean' || typeof value === 'number' ? value : jsonValue;
+    const udt = await this.settingsColumnType(table, column, client);
+    const cast = udt && /^_?[a-z0-9]+$/.test(udt) ? `::${udt}` : '';
+    const param =
+      value === null || value === undefined
+        ? null
+        : udt === 'jsonb' || udt === 'json'
+          ? JSON.stringify(value)
+          : udt?.startsWith('_')
+            ? Array.isArray(value)
+              ? `{${value.map((v) => `"${String(v).replace(/"/g, '\\"')}"`).join(',')}}`
+              : String(value)
+            : value instanceof Date
+              ? value.toISOString()
+              : String(value);
     if (exists.length > 0) {
       await client.$executeRawUnsafe(
-        `UPDATE ${table} SET "${column}" = $2 WHERE tenant_id = $1`,
+        `UPDATE ${table} SET "${column}" = $2${cast} WHERE tenant_id = $1`,
         tenantId,
         param,
       );
     } else {
       await client.$executeRawUnsafe(
-        `INSERT INTO ${table} (id, tenant_id, "${column}") VALUES (gen_random_uuid()::text, $1, $2)`,
+        `INSERT INTO ${table} (id, tenant_id, "${column}") VALUES (gen_random_uuid()::text, $1, $2${cast})`,
         tenantId,
         param,
       );
@@ -866,6 +901,15 @@ export class TenantPackageTemplateService {
       ...(resolvedVariant ? { variant: resolvedVariant } : {}),
       ...(appliedOrganizationId ? { applied_organization_id: appliedOrganizationId } : {}),
     };
+    // Pre-warm the settings column-type cache outside the transaction —
+    // each writeSetting would otherwise spend an information_schema
+    // round-trip inside the tx window (captured artifacts carry 100+ keys).
+    await Promise.all(
+      Object.keys(diff.settings_written)
+        .map((k) => k.split('.', 2))
+        .filter(([t]) => /^tenant_\w+_settings$/.test(t))
+        .map(([t, c]) => this.settingsColumnType(t, c)),
+    );
     const outcome = await prisma.$transaction(async (tx) => {
       // Idempotency: ledger unique (tenant_id, package_key, variant) —
       // migration 432. Base and category-variant wraps are separate
@@ -992,7 +1036,7 @@ export class TenantPackageTemplateService {
         JSON.stringify(ledgerDiff),
       );
       return { ledgerId, already: false };
-    });
+    }, { timeout: 60_000 });
 
     if (outcome.already) {
       return {
