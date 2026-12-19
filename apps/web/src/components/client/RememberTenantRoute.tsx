@@ -12,6 +12,8 @@ export default function RememberTenantRoute({ tenantId }: { tenantId: string }) 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (!pathname) return;
+    // Pages framed by PageActionDrawer are embeds, not visits
+    if (window.self !== window.top) return;
     
     // Only update if pathname actually changed
     if (pathname === lastPathnameRef.current) {

@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, Badge, Skeleton } from '@/components/ui';
 import EditBusinessProfileModal from './EditBusinessProfileModal';
 import { BusinessProfile, calculateSEOReadiness, isSEOReady, getMissingProfileFields, getOptionalProfileFields, formatPhoneNumber, countries } from '@/lib/validation/businessProfile';
 import { Button } from '@mantine/core';
+
+// CopyByPageCard dispatches this so its profile-field chips can open the
+// edit modal without duplicating the editor surface.
+export const EDIT_BUSINESS_PROFILE_EVENT = 'vs:edit-business-profile';
 
 interface BusinessProfileCardProps {
   profile: BusinessProfile | null;
@@ -19,6 +23,12 @@ interface BusinessProfileCardProps {
 
 export default function BusinessProfileCard({ profile, loading, onUpdate, tenantName, tenantId }: BusinessProfileCardProps) {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  useEffect(() => {
+    const open = () => setIsEditModalOpen(true);
+    window.addEventListener(EDIT_BUSINESS_PROFILE_EVENT, open);
+    return () => window.removeEventListener(EDIT_BUSINESS_PROFILE_EVENT, open);
+  }, []);
 
   if (loading) {
     return (

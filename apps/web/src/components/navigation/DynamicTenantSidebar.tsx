@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, ReactNode, useMemo } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { directoryService } from '@/services/DirectorySingletonService';
@@ -660,6 +660,17 @@ function SidebarSkeleton() {
  */
 export default function DynamicTenantSidebar({ tenantId, slug, hasPublishedDirectory, children }: DynamicTenantSidebarProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  // ?embed=1 — PageActionDrawer iframes tenant pages; render the bare
+  // content region with no sidebar/topbar chrome inside the frame.
+  // window.self !== window.top keeps it embedded if the user navigates to
+  // another tenant page inside the drawer (the param only marks the entry).
+  const isEmbedParam = searchParams.get('embed') === '1';
+  const [isFramed, setIsFramed] = useState(false);
+  useEffect(() => {
+    if (window.self !== window.top) setIsFramed(true);
+  }, []);
+  const isEmbed = isEmbedParam || isFramed;
   const { filterNavItems, isPlatformAdmin } = useRBAC();
   const { user } = useAuth();
   const managedByAgency = useManagedByAgency(tenantId);
@@ -898,6 +909,14 @@ export default function DynamicTenantSidebar({ tenantId, slug, hasPublishedDirec
       return next;
     });
   };
+
+  if (isEmbed) {
+    return (
+      <main className="min-h-screen bg-neutral-50 dark:bg-neutral-950">
+        {children}
+      </main>
+    );
+  }
 
   return (
     <div className="vs-tenant-shell flex h-screen bg-neutral-50 dark:bg-neutral-950 overflow-hidden">

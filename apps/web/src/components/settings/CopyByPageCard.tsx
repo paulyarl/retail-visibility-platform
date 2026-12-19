@@ -1,19 +1,21 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Circle } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui';
 import { STOREFRONT_SECTION_META, STOREFRONT_EDITABLE_PAGES } from '@/lib/page-sections/meta';
 import type { SectionsConfig, PageKey } from '@/lib/page-sections/types';
 import type { BusinessProfile } from '@/lib/validation/businessProfile';
 import { tenantInfoService } from '@/services/TenantInfoService';
+import PageActionDrawer from './PageActionDrawer';
+import { EDIT_BUSINESS_PROFILE_EVENT } from './BusinessProfileCard';
 
 /**
  * Copy-by-page map — mirrors the Pages & Sections tabs on Storefront
  * Layouts settings and answers "what will this page say, and where do I
  * edit it". Profile-owned copy is edited in the profile card above; the
- * rest deep-links to the surface that owns it.
+ * rest opens the owning surface in a right-side drawer (same pattern as
+ * the Communications compose drawer) instead of navigating away.
  */
 
 type ProfileField =
@@ -36,8 +38,9 @@ const PROFILE_FIELDS: Record<ProfileField, { label: string; filled: (p: Business
   social_links: { label: 'Social links', filled: (p) => !!p.social_links && Object.values(p.social_links).some(Boolean) },
 };
 
-// section key → where its copy comes from. Surfaces are deep-linked under
-// /t/{tenantId}; profile fields are edited via the profile card above.
+// section key → where its copy comes from. Surface/editor actions open the
+// owning /t/{tenantId} page in the PageActionDrawer; profile fields open the
+// profile card's edit modal via EDIT_BUSINESS_PROFILE_EVENT.
 const SECTION_COPY: Record<string, CopySource[]> = {
   'about-strip': [{ kind: 'profile', fields: ['logo', 'description'] }],
   hero: [{ kind: 'profile', fields: ['logo', 'banner'] }, { kind: 'editor' }],
@@ -52,10 +55,10 @@ const SECTION_COPY: Record<string, CopySource[]> = {
   hours: [{ kind: 'surface', label: 'Business hours', path: '/settings/hours' }],
   map: [{ kind: 'profile', fields: ['address'] }],
   coupons: [{ kind: 'surface', label: 'Coupons', path: '/settings/coupons' }],
-  products: [{ kind: 'surface', label: 'Product catalog', path: '/settings/products' }],
-  services: [{ kind: 'surface', label: 'Service items', path: '/settings/products' }],
-  digital: [{ kind: 'surface', label: 'Digital items', path: '/settings/products' }],
-  hybrid: [{ kind: 'surface', label: 'Hybrid items', path: '/settings/products' }],
+  products: [{ kind: 'surface', label: 'Product catalog', path: '/catalog' }],
+  services: [{ kind: 'surface', label: 'Service items', path: '/items' }],
+  digital: [{ kind: 'surface', label: 'Digital items', path: '/items' }],
+  hybrid: [{ kind: 'surface', label: 'Hybrid items', path: '/items' }],
   'social-proof': [{ kind: 'surface', label: 'Social proof', path: '/settings/social-proof' }],
   'store-info': [
     { kind: 'profile', fields: ['address', 'phone', 'email'] },
@@ -80,12 +83,17 @@ interface CopyByPageCardProps {
 export default function CopyByPageCard({ profile, tenantId }: CopyByPageCardProps) {
   const [pageKey, setPageKey] = useState<PageKey>('home');
   const [sections, setSections] = useState<SectionsConfig | null>(null);
+  const [drawer, setDrawer] = useState<{ href: string; title: string; subtitle: string } | null>(null);
 
-  useEffect(() => {
+  const loadSections = () =>
     tenantInfoService
       .getStorefrontLayoutsSettings(tenantId)
       .then((r) => setSections(((r as { sections?: SectionsConfig } | null)?.sections) ?? null))
       .catch(() => setSections(null));
+
+  useEffect(() => {
+    loadSections();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantId]);
 
   const pageSections = useMemo(
@@ -101,6 +109,24 @@ export default function CopyByPageCard({ profile, tenantId }: CopyByPageCardProp
   }, [sections, pageKey]);
 
   const hasProfileSource = pageSections.some((m) => SECTION_COPY[m.key]?.some((s) => s.kind === 'profile'));
+
+  const pageLabel = STOREFRONT_EDITABLE_PAGES.find((p) => p.key === pageKey)?.label ?? pageKey;
+
+  const openDrawer = (href: string, title: string, sectionLabel: string) =>
+    setDrawer({ href, title, subtitle: `${sectionLabel} · ${pageLabel}` });
+
+  // Profile fields are owned by the BusinessProfileCard above — its edit
+  // modal listens for this event so the chips stay on-page too.
+  const openProfileEditor = () => {
+    window.dispatchEvent(new Event(EDIT_BUSINESS_PROFILE_EVENT));
+  };
+
+  // Edits made inside the drawer (e.g. a section toggled off in the Pages &
+  // Sections editor) land in the same settings store — refresh the badges.
+  const closeDrawer = () => {
+    setDrawer(null);
+    loadSections();
+  };
 
   return (
     <Card className="mt-6">
@@ -151,12 +177,15 @@ export default function CopyByPageCard({ profile, tenantId }: CopyByPageCardProp
                         const def = PROFILE_FIELDS[f];
                         const filled = profile ? def.filled(profile) : false;
                         return (
-                          <span
+                          <button
                             key={`${i}-${f}`}
+                            type="button"
+                            onClick={openProfileEditor}
+                            title={`Edit ${def.label} in Business Profile above`}
                             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${
                               filled
-                                ? 'bg-success-50 text-success-700'
-                                : 'bg-amber-50 text-amber-700'
+                                ? 'bg-success-50 text-success-700 hover:bg-success-100'
+                                : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
                             }`}
                           >
                             {filled ? (
@@ -165,32 +194,36 @@ export default function CopyByPageCard({ profile, tenantId }: CopyByPageCardProp
                               <Circle className="h-3 w-3" />
                             )}
                             {def.label}
-                          </span>
+                          </button>
                         );
                       });
                     }
                     if (src.kind === 'editor') {
                       return (
-                        <Link
+                        <button
                           key={i}
-                          href={`/t/${tenantId}/settings/storefront-layouts`}
+                          type="button"
+                          onClick={() => openDrawer(`/t/${tenantId}/settings/storefront-layouts`, 'Pages & Sections editor', meta.label)}
+                          title="Open in a drawer"
                           className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs bg-primary-50 text-primary-700 hover:bg-primary-100"
                         >
                           Pages &amp; Sections editor
                           <ArrowRight className="h-3 w-3" />
-                        </Link>
+                        </button>
                       );
                     }
                     if (src.kind === 'surface') {
                       return (
-                        <Link
+                        <button
                           key={i}
-                          href={`/t/${tenantId}${src.path}`}
+                          type="button"
+                          onClick={() => openDrawer(`/t/${tenantId}${src.path}`, src.label, meta.label)}
+                          title="Open in a drawer"
                           className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
                         >
                           {src.label}
                           <ArrowRight className="h-3 w-3" />
-                        </Link>
+                        </button>
                       );
                     }
                     return (
@@ -210,10 +243,19 @@ export default function CopyByPageCard({ profile, tenantId }: CopyByPageCardProp
 
         {hasProfileSource && (
           <p className="text-xs text-neutral-500 mt-4 pt-3 border-t border-neutral-100">
-            Amber chips are profile fields still empty — fill them via <span className="font-medium">Edit Business Profile</span> above.
+            Amber chips are profile fields still empty — click one to fill it via <span className="font-medium">Edit Business Profile</span> above.
           </p>
         )}
       </CardContent>
+
+      {drawer && (
+        <PageActionDrawer
+          title={drawer.title}
+          subtitle={drawer.subtitle}
+          href={drawer.href}
+          onClose={closeDrawer}
+        />
+      )}
     </Card>
   );
 }
