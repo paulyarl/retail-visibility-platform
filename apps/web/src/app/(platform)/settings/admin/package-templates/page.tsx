@@ -16,7 +16,7 @@ import { Badge } from '@/components/ui';
 import { Modal, ModalFooter } from '@/components/ui';
 import { Select } from '@/components/ui';
 import { Button, TextInput, Checkbox, Textarea, Select as SearchableSelect, Autocomplete, CloseButton } from '@mantine/core';
-import { Package, RefreshCw, Eye, Play, ExternalLink, Link2, LayoutDashboard, Megaphone, Sprout, Camera, Send, CheckCircle2, XCircle, RotateCcw, Download, Upload, FileDiff, Trash2, Plus, ShieldCheck, Network, ChevronDown, ChevronRight } from 'lucide-react';
+import { Package, RefreshCw, Eye, Play, ExternalLink, Link2, LayoutDashboard, Megaphone, Sprout, Camera, Send, CheckCircle2, XCircle, RotateCcw, Download, Upload, FileDiff, Trash2, Plus, ShieldCheck, Network, ChevronDown, ChevronRight, Pencil } from 'lucide-react';
 import { notifications } from '@mantine/notifications';
 import { clientLogger } from '@/lib/client-logger';
 import { getErrorMessage } from '@/providers/base/FlexibleApiSingleton';
@@ -1120,7 +1120,8 @@ export default function PackageTemplatesPage() {
                       <td className="py-2 pr-4">
                         <Button
                           size="xs"
-                          variant="subtle"
+                          variant="light"
+                          leftSection={<RefreshCw size={12} />}
                           onClick={() => setRewrap({
                             tenantId: row.tenant_id,
                             tenantName: row.tenant_name ?? row.tenant_id,
@@ -1667,7 +1668,7 @@ export default function PackageTemplatesPage() {
                             {p.serving_version != null ? `v${p.serving_version}` : <span className="text-neutral-400">—</span>}
                           </td>
                           <td className="py-2 pr-4">
-                            <Button size="xs" variant="subtle" onClick={() => openPkgModal(p)}>Edit</Button>
+                            <Button size="xs" variant="light" leftSection={<Pencil size={12} />} onClick={() => openPkgModal(p)}>Edit</Button>
                           </td>
                         </tr>
                       );
