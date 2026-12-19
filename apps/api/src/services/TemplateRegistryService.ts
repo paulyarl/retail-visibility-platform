@@ -21,7 +21,7 @@ import * as path from 'path';
 import { customAlphabet } from 'nanoid';
 import { prisma } from '../prisma';
 import { TenantPackageTemplateService, resolveExpectedTierForPackage, type PackageTemplate } from './TenantPackageTemplateService';
-import { TemplateValidationService, canonicalHash, vetoedByBag } from './TemplateValidationService';
+import { TemplateValidationService, canonicalHash, canonicalJson, vetoedByBag } from './TemplateValidationService';
 
 const nanoid = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 12);
 
@@ -843,16 +843,14 @@ export class TemplateRegistryService {
       exported_from: process.env.APP_ENV ?? 'unknown',
       exported_at: new Date().toISOString(),
     };
-    const canonical = JSON.stringify(payload, Object.keys(payload).sort());
-    const signature = crypto.createHmac('sha256', this.bundleSecret()).update(canonical).digest('hex');
+    const signature = crypto.createHmac('sha256', this.bundleSecret()).update(canonicalJson(payload)).digest('hex');
     return { ...payload, signature };
   }
 
   static async importBundle(bundle: Record<string, unknown>, actor: string): Promise<RegistryRow> {
     const { signature, ...payload } = bundle as { signature?: string } & Record<string, unknown>;
     if (!signature) throw new Error('bundle_signature_missing');
-    const canonical = JSON.stringify(payload, Object.keys(payload).sort());
-    const expected = crypto.createHmac('sha256', this.bundleSecret()).update(canonical).digest('hex');
+    const expected = crypto.createHmac('sha256', this.bundleSecret()).update(canonicalJson(payload)).digest('hex');
     if (signature !== expected) throw new Error('bundle_signature_invalid');
     if (canonicalHash(payload.content) !== payload.sha256) {
       throw new Error('bundle_hash_mismatch — content does not match its pinned sha256');

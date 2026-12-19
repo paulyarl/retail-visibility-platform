@@ -290,6 +290,13 @@ export function canonicalHash(template: unknown): string {
   return 'sha256:' + crypto.createHash('sha256').update(JSON.stringify(canon(content))).digest('hex');
 }
 
+/** Deterministic serialization for signing — deep key sort at every
+ *  level. (The naive `JSON.stringify(obj, keys.sort())` is a recursive
+ *  key WHITELIST, not a sort — it silently drops nested content.) */
+export function canonicalJson(v: unknown): string {
+  return JSON.stringify(canon(v));
+}
+
 /** S1 package → tier alignment. null = aligned (or unknown package).
  *  `expectedOverride` lets the async catalog resolver inject the DB binding;
  *  omitted, it reads the committed code-map baseline (guard-test path). */
