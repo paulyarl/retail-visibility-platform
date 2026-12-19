@@ -15,7 +15,7 @@ import * as path from 'path';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../prisma';
 import { logger } from '../logger';
-import { generateItemId } from '../lib/id-generator';
+import { generateItemId, generateProductCatId } from '../lib/id-generator';
 import { customAlphabet } from 'nanoid';
 
 // ---------------------------------------------------------------------------
@@ -840,6 +840,29 @@ export class TenantPackageTemplateService {
           i.category_path.some((c) => realCats.has(c)),
         );
         const now = new Date();
+        // Category is two fields on inventory_items: the slug path plus the
+        // tenant's directory_category row. Artifacts carry the portable slug;
+        // the per-tenant id is resolved here (find-or-create by slug, same as
+        // the Clover/quick-start importers).
+        const leafSlugs = [...new Set(toInsert
+          .map((i) => i.category_path[i.category_path.length - 1])
+          .filter((s): s is string => !!s))];
+        const categoryIds = new Map<string, string>();
+        for (const slug of leafSlugs) {
+          const existing = await tx.directory_category.findFirst({
+            where: { tenantId: targetTenantId, slug },
+          });
+          categoryIds.set(slug, existing?.id ?? (await tx.directory_category.create({
+            data: {
+              id: generateProductCatId(targetTenantId),
+              tenantId: targetTenantId,
+              name: slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+              slug,
+              isActive: true,
+              updatedAt: now,
+            },
+          })).id);
+        }
         await tx.inventory_items.createMany({
           data: toInsert.map((item) => ({
             id: generateItemId(),
@@ -852,6 +875,7 @@ export class TenantPackageTemplateService {
             price_cents: item.price_cents,
             currency: 'USD',
             category_path: item.category_path,
+            directory_category_id: categoryIds.get(item.category_path[item.category_path.length - 1]) ?? null,
             description: item.description ?? null,
             image_url: item.image_url ?? null,
             stock: item.stock,
