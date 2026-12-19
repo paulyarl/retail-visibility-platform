@@ -1139,7 +1139,7 @@ router.post('/:tenantId/clover/demo/simulate/:eventId/execute', authenticateToke
             currency: 'USD',
             availability: 'in_stock',
             directory_category_id: directoryCategoryId,
-            category_path: [categoryName],
+            category_path: [slug],
             updated_at: new Date()
           } as any
         });
@@ -1486,7 +1486,7 @@ router.post('/:tenantId/clover/demo/simulate/:eventId/execute', authenticateToke
                 where: { id: item.id },
                 data: {
                   directory_category_id: destCategory.id,
-                  category_path: [toCatName],
+                  category_path: [destCategory.slug],
                   updated_at: new Date()
                 }
               });
@@ -2153,7 +2153,16 @@ router.post('/:tenantId/clover/sync', authenticateToken, checkTenantAccess, requ
     // STEP 2: Sync Items (Clover → VisibleShelf)
     // ========================================
     console.log(`[Clover Sync] Syncing ${cloverData.items.length} items...`);
-    
+
+    // Category is two fields on inventory_items — the tenant's
+    // directory_category row AND the slug path. Resolve id → slug once so the
+    // item writes below can stamp both (the mapping table only carries the id).
+    const tenantCatRows = await prisma.directory_category.findMany({
+      where: { tenantId: tenantId },
+      select: { id: true, slug: true }
+    });
+    const categorySlugById = new Map(tenantCatRows.map((c) => [c.id, c.slug]));
+
     for (const cloverItem of cloverData.items) {
       try {
         // Find category mapping for this item
@@ -2164,6 +2173,7 @@ router.post('/:tenantId/clover/sync', authenticateToken, checkTenantAccess, requ
           }
         });
         const rvpCategoryId = categoryMapping?.rvp_category_id || null;
+        const rvpCategorySlug = rvpCategoryId ? categorySlugById.get(rvpCategoryId) ?? null : null;
 
         // Check if item mapping already exists
         let itemMapping = await prisma.clover_item_mappings_list.findFirst({
@@ -2194,6 +2204,7 @@ router.post('/:tenantId/clover/sync', authenticateToken, checkTenantAccess, requ
                 sale_price_cents: cloverItem.salePrice || null,
                 stock: cloverItem.stockCount,
                 directory_category_id: rvpCategoryId,
+                category_path: rvpCategorySlug ? [rvpCategorySlug] : [],
                 updated_at: new Date()
               }
             });
@@ -2294,6 +2305,7 @@ router.post('/:tenantId/clover/sync', authenticateToken, checkTenantAccess, requ
               stock: cloverItem.stockCount,
               source: 'API_IMPORT',
               directory_category_id: rvpCategoryId,
+              category_path: rvpCategorySlug ? [rvpCategorySlug] : [],
               item_status: 'active',
               visibility: 'public',
               product_type: 'physical',
@@ -2577,7 +2589,7 @@ router.get('/:tenantId/clover/mappings', authenticateToken, checkTenantAccess, a
         item_status: { in: ['active', 'inactive'] },
         ...(rvpItemIds.length > 0 ? { id: { notIn: rvpItemIds } } : {})
       },
-      select: { id: true, name: true, sku: true, price_cents: true, stock: true, source: true, item_status: true },
+      select: { id: true, name: true, sku: true, price_cents: true, stock: true, source: true, item_status: true, visibility: true },
       orderBy: { name: 'asc' }
     });
 

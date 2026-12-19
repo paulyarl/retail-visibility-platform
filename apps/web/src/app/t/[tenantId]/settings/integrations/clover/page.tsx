@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { integrationService } from '@/services/IntegrationService';
+import { itemsSingletonService } from '@/services/ItemsSingletonService';
 import { ArrowLeft, Play, CheckCircle, XCircle, AlertTriangle, RefreshCw, Zap, Package, DollarSign, Trash2, AlertOctagon, Layers, FolderPlus, FolderEdit, FolderSync, FolderX } from 'lucide-react';
 import { Button } from '@mantine/core';
 import { clientLogger } from '@/lib/client-logger';
@@ -85,6 +86,7 @@ interface PlatformOnlyItem {
   stock: number;
   source: string;
   item_status: string;
+  visibility: 'public' | 'private' | null;
 }
 
 interface CategoryMapping {
@@ -205,6 +207,37 @@ export default function CloverIntegrationPage() {
       clientLogger.error('Failed to fetch sync history:', { detail: err });
     }
   }, [tenantId, status?.mode]);
+
+  // Platform-only → storefront projection. visibility='public' projects the
+  // item to the storefront / local search / Google; 'private' pulls it back
+  // while keeping it in inventory.
+  const [visibilityBusy, setVisibilityBusy] = useState<string | 'all' | null>(null);
+
+  const setItemStorefront = useCallback(async (item: PlatformOnlyItem, on: boolean) => {
+    setVisibilityBusy(item.id);
+    try {
+      const updated = await itemsSingletonService.updateItem(item.id, { visibility: on ? 'public' : 'private' }, tenantId);
+      if (!updated) throw new Error('update failed');
+      setPlatformOnlyItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, visibility: on ? 'public' : 'private' } : i)));
+    } catch (err) {
+      clientLogger.error('Failed to toggle storefront visibility:', { detail: err });
+      setError(`Could not ${on ? 'project' : 'hide'} ${item.name}`);
+    } finally {
+      setVisibilityBusy(null);
+    }
+  }, [tenantId]);
+
+  const setAllStorefront = useCallback(async (on: boolean) => {
+    setVisibilityBusy('all');
+    const targets = platformOnlyItems.filter((i) => (i.visibility ?? 'public') !== (on ? 'public' : 'private'));
+    const results = await Promise.allSettled(
+      targets.map((i) => itemsSingletonService.updateItem(i.id, { visibility: on ? 'public' : 'private' }, tenantId)),
+    );
+    const ok = new Set(targets.filter((_, idx) => results[idx].status === 'fulfilled').map((i) => i.id));
+    setPlatformOnlyItems((prev) => prev.map((i) => (ok.has(i.id) ? { ...i, visibility: on ? 'public' : 'private' } : i)));
+    if (ok.size < targets.length) setError(`${targets.length - ok.size} item(s) failed to update`);
+    setVisibilityBusy(null);
+  }, [platformOnlyItems, tenantId]);
 
   // Fetch category mappings
   const fetchCategoryMappings = useCallback(async () => {
@@ -1022,13 +1055,29 @@ export default function CloverIntegrationPage() {
               )}
 
               {/* Platform-only Items Section */}
-              {platformOnlyItems.length > 0 && (
+              {platformOnlyItems.length > 0 && (() => {
+                const projected = platformOnlyItems.filter((i) => (i.visibility ?? 'public') === 'public').length;
+                const allOn = projected === platformOnlyItems.length;
+                return (
                 <div className="mt-8">
-                  <div className="mb-4">
-                    <h3 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">Platform-Only Items</h3>
-                    <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
-                      Items that live on VisibleShelf but not in Clover — managed here only, still visible in local search and Google listings.
-                    </p>
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h3 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">Platform-Only Items</h3>
+                      <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
+                        Items that live on VisibleShelf but not in Clover — the Storefront switch projects them to your
+                        storefront, local search and Google listings ({projected} of {platformOnlyItems.length} on).
+                      </p>
+                    </div>
+                    <label className="flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 accent-blue-600"
+                        checked={allOn}
+                        disabled={visibilityBusy !== null}
+                        onChange={(e) => void setAllStorefront(e.target.checked)}
+                      />
+                      All on storefront
+                    </label>
                   </div>
                   <div className="bg-white dark:bg-neutral-800 rounded-lg border border-blue-200 dark:border-blue-800 overflow-hidden">
                     <table className="w-full">
@@ -1038,10 +1087,13 @@ export default function CloverIntegrationPage() {
                           <th className="px-4 py-3 text-left text-xs font-medium text-neutral-500 uppercase">Price</th>
                           <th className="px-4 py-3 text-left text-xs font-medium text-neutral-500 uppercase">Stock</th>
                           <th className="px-4 py-3 text-left text-xs font-medium text-neutral-500 uppercase">Source</th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-neutral-500 uppercase">Storefront</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-neutral-200 dark:divide-neutral-700">
-                        {platformOnlyItems.map((item) => (
+                        {platformOnlyItems.map((item) => {
+                          const on = (item.visibility ?? 'public') === 'public';
+                          return (
                           <tr key={item.id}>
                             <td className="px-4 py-3">
                               <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100">{item.name}</div>
@@ -1063,13 +1115,30 @@ export default function CloverIntegrationPage() {
                                           item.source === 'CLOVER_DEMO' ? 'Demo' : item.source}
                               </span>
                             </td>
+                            <td className="px-4 py-3">
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={on}
+                                title={on ? 'On storefront — click to hide' : 'Hidden — click to project to storefront'}
+                                disabled={visibilityBusy !== null}
+                                onClick={() => void setItemStorefront(item, !on)}
+                                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors disabled:opacity-50 ${
+                                  on ? 'bg-blue-600' : 'bg-neutral-300 dark:bg-neutral-600'
+                                }`}
+                              >
+                                <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${on ? 'translate-x-5' : 'translate-x-1'}`} />
+                              </button>
+                            </td>
                           </tr>
-                        ))}
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
                 </div>
-              )}
+                );
+              })()}
 
               {/* Category Mappings Section */}
               <div className="mt-8">
