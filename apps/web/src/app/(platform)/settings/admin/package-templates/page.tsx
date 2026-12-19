@@ -504,6 +504,9 @@ export default function PackageTemplatesPage() {
   // saved via PATCH /registry/drafts/:id (drafts only; in_review rejects
   // back to draft first).
   const [regEdit, setRegEdit] = useState<(ComposerState & { busy: boolean }) | null>(null);
+  // Inline import result — persists below the toolbar so the outcome is
+  // visible even if the toast is missed under modals/stacking.
+  const [importNotice, setImportNotice] = useState<{ ok: boolean; message: string } | null>(null);
   const [newDraft, setNewDraft] = useState<{
     packageKey: string;
     category: string;
@@ -884,13 +887,18 @@ export default function PackageTemplatesPage() {
   };
 
   const importBundleFile = async (file: File) => {
+    setImportNotice({ ok: true, message: `Importing ${file.name}…` });
     try {
       const bundle = JSON.parse(await file.text());
       const row = await packageTemplatesAdminService.importBundle(bundle);
-      notifications.show({ color: 'green', message: `Imported ${registryLabel(row)} — approved with pin preserved` });
+      const msg = `Imported ${registryLabel(row)} — approved with pin preserved`;
+      notifications.show({ color: 'green', message: msg });
+      setImportNotice({ ok: true, message: msg });
       void load();
     } catch (err) {
-      notifications.show({ color: 'red', message: errMsg(err) });
+      const msg = `Import failed: ${errMsg(err)}`;
+      notifications.show({ color: 'red', message: msg });
+      setImportNotice({ ok: false, message: msg });
     }
   };
 
@@ -1525,6 +1533,16 @@ export default function PackageTemplatesPage() {
                   ))}
                 </Select>
               </div>
+              {importNotice && (
+                <div className={`flex items-center justify-between gap-3 mb-3 rounded border px-3 py-2 text-xs ${
+                  importNotice.ok
+                    ? 'border-green-200 bg-green-50 text-green-800'
+                    : 'border-red-200 bg-red-50 text-red-800'
+                }`}>
+                  <span>{importNotice.message}</span>
+                  <button className="text-current opacity-60 hover:opacity-100" onClick={() => setImportNotice(null)}>✕</button>
+                </div>
+              )}
               {(() => {
                 const filtered = registry.filter((v) =>
                   (!regFilterPackage || v.package_key === regFilterPackage) &&
