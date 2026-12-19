@@ -15,6 +15,36 @@ import { useSocialCommerceOptionsCapability } from '@/hooks/tenant-access/useCap
 import Link from 'next/link';
 import { clientLogger } from '@/lib/client-logger';
 
+export type ProfileTab = 'profile' | 'address' | 'url' | 'socials' | 'description';
+
+const TABS: { key: ProfileTab; label: string }[] = [
+  { key: 'profile', label: 'Profile' },
+  { key: 'address', label: 'Address' },
+  { key: 'url', label: 'Shop URL' },
+  { key: 'socials', label: 'Socials' },
+  { key: 'description', label: 'Description' },
+];
+
+// field key → the tab that renders it (drives error focus on submit + the
+// red dot on tabs holding invalid fields)
+const FIELD_TAB: Record<string, ProfileTab> = {
+  business_name: 'profile',
+  phone_number: 'profile',
+  email: 'profile',
+  website: 'profile',
+  contact_person: 'profile',
+  logo_url: 'profile',
+  city: 'address',
+  state: 'address',
+  address_line1: 'address',
+  address_line2: 'address',
+  postal_code: 'address',
+  country_code: 'address',
+  slug: 'url',
+  social_links: 'socials',
+  business_description: 'description',
+};
+
 const SOCIAL_PLATFORMS = [
   { key: 'facebook', label: 'Facebook', placeholder: 'https://facebook.com/yourpage', helperText: 'Your Facebook page URL' },
   { key: 'instagram', label: 'Instagram', placeholder: 'https://instagram.com/yourhandle', helperText: 'Your Instagram profile URL' },
@@ -30,6 +60,8 @@ interface EditBusinessProfileModalProps {
   profile: BusinessProfile | Partial<BusinessProfile> | null;
   onSave?: (profile: BusinessProfile) => void;
   tenantId?: string;
+  /** Deep link from the Copy-by-Page chips — which tab to open on. */
+  initialTab?: ProfileTab;
 }
 
 
@@ -39,9 +71,11 @@ export default function EditBusinessProfileModal({
   onClose, 
   profile,
   onSave,
-  tenantId
+  tenantId,
+  initialTab
 }: EditBusinessProfileModalProps) {
   const [formData, setFormData] = useState<Partial<BusinessProfile>>(profile || {});
+  const [activeTab, setActiveTab] = useState<ProfileTab>(initialTab ?? 'profile');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [saving, setSaving] = useState(false);
@@ -78,6 +112,7 @@ export default function EditBusinessProfileModal({
       setError(null);
       setLogoUploadError(null);
       setSuccess(false);
+      setActiveTab(initialTab ?? 'profile');
       setLogoPreview(profile?.logo_url || null);
 
       // Fetch OAuth connection status for Meta and TikTok
@@ -368,6 +403,9 @@ export default function EditBusinessProfileModal({
           }
         });
         setErrors(newErrors);
+        // Jump to the tab holding the first invalid field so the error is seen
+        const firstKey = Object.keys(newErrors)[0];
+        if (firstKey && FIELD_TAB[firstKey]) setActiveTab(FIELD_TAB[firstKey]);
         // Mark errored fields as touched so per-field errors show
         setTouched((prev) => {
           const next = { ...prev } as Record<string, boolean>;
@@ -394,7 +432,8 @@ export default function EditBusinessProfileModal({
       size="lg"
     >
       <form onSubmit={handleSubmit}>
-        <div className="space-y-4 max-h-[60vh] overflow-y-auto px-1">
+        {/* Alerts sit above the tabs so they're visible no matter which tab is open */}
+        <div className="space-y-3 px-1">
           {error && !success && (
             <Alert variant="error" title="Error" onClose={() => setError(null)}>
               {error}
@@ -406,7 +445,34 @@ export default function EditBusinessProfileModal({
               Business profile saved successfully
             </Alert>
           )}
+        </div>
 
+        <div className="flex gap-1 border-b border-neutral-200 dark:border-neutral-700 mt-3 mb-4 px-1 overflow-x-auto">
+          {TABS.map((t) => {
+            const tabHasError = Object.keys(errors).some((k) => FIELD_TAB[k] === t.key);
+            return (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setActiveTab(t.key)}
+                className={`px-3 py-2 text-sm font-medium border-b-2 -mb-px whitespace-nowrap transition-colors ${
+                  activeTab === t.key
+                    ? 'border-primary-600 text-primary-700'
+                    : 'border-transparent text-neutral-500 hover:text-neutral-700'
+                }`}
+              >
+                {t.label}
+                {tabHasError && (
+                  <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-red-500 align-middle" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="space-y-4 max-h-[55vh] overflow-y-auto px-1">
+          {activeTab === 'profile' && (
+            <>
           {/* Business Name */}
           <Input
             label="Business Name"
@@ -417,7 +483,11 @@ export default function EditBusinessProfileModal({
             error={errors.business_name}
             required
           />
+            </>
+          )}
 
+          {activeTab === 'address' && (
+            <>
           {/* City and State - moved before slug selector */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input
@@ -440,10 +510,15 @@ export default function EditBusinessProfileModal({
             />
           </div>
 
+            </>
+          )}
+
+          {activeTab === 'url' && (
+            <>
           {/* Info box explaining why location helps */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <p className="text-sm text-blue-800">
-              💡 <strong>Tip:</strong> Adding your city and state helps generate better URL options that are easier to find in search results.
+              💡 <strong>Tip:</strong> Filling in your city and state on the Address tab helps generate better URL options that are easier to find in search results.
             </p>
           </div>
 
@@ -459,7 +534,11 @@ export default function EditBusinessProfileModal({
             selectedSlug={(formData as any).slug || ''}
             onSlugSelect={(slug) => handleChange('slug' as any, slug)}
           />
+            </>
+          )}
 
+          {activeTab === 'address' && (
+            <>
           {/* Address Line 1 */}
           <Input
             label="Address Line 1"
@@ -545,6 +624,11 @@ export default function EditBusinessProfileModal({
             )}
           </div>
 
+            </>
+          )}
+
+          {activeTab === 'profile' && (
+            <>
           {/* Phone Number */}
           <Input
             label="Phone Number"
@@ -591,6 +675,11 @@ export default function EditBusinessProfileModal({
             helperText="Optional - Primary contact for this location"
           />
 
+            </>
+          )}
+
+          {activeTab === 'socials' && (
+            <>
           {/* Social Links (Optional) */}
           <div className="space-y-3">
             <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
@@ -689,6 +778,11 @@ export default function EditBusinessProfileModal({
             })}
           </div>
 
+            </>
+          )}
+
+          {activeTab === 'profile' && (
+            <>
           {/* Logo URL (Professional+ Tier) - with upload option */}
           <div>
             <label className="block text-sm font-medium text-neutral-700 mb-1">
@@ -796,6 +890,11 @@ export default function EditBusinessProfileModal({
             </div>
           </div>
 
+            </>
+          )}
+
+          {activeTab === 'description' && (
+            <>
           {/* Business Description */}
           <div>
             <label className="block text-sm font-medium text-neutral-700 mb-1">
@@ -817,6 +916,8 @@ export default function EditBusinessProfileModal({
               Optional - Describe your business (for platform use, not sent to Google Shopping)
             </p>
           </div>
+            </>
+          )}
         </div>
 
         <ModalFooter>

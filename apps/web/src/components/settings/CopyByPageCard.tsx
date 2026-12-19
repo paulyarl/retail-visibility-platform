@@ -9,6 +9,7 @@ import type { BusinessProfile } from '@/lib/validation/businessProfile';
 import { tenantInfoService } from '@/services/TenantInfoService';
 import PageActionDrawer from './PageActionDrawer';
 import { EDIT_BUSINESS_PROFILE_EVENT } from './BusinessProfileCard';
+import type { ProfileTab } from './EditBusinessProfileModal';
 
 /**
  * Copy-by-page map — mirrors the Pages & Sections tabs on Storefront
@@ -31,15 +32,15 @@ type CopySource =
 // owner: branding-owned fields (logo/banner/tagline/identity/colors) open
 // the Branding page in the drawer; contact/NAP fields open the profile
 // card's edit modal.
-const PROFILE_FIELDS: Record<ProfileField, { label: string; owner: 'branding' | 'profile'; filled: (p: BusinessProfile) => boolean }> = {
+const PROFILE_FIELDS: Record<ProfileField, { label: string; owner: 'branding' | 'profile'; tab?: ProfileTab; filled: (p: BusinessProfile) => boolean }> = {
   logo: { label: 'Logo', owner: 'branding', filled: (p) => !!p.logo_url },
   banner: { label: 'Banner image', owner: 'branding', filled: (p) => !!p.banner_url },
   description: { label: 'Story / description', owner: 'branding', filled: (p) => !!p.business_description?.trim() },
-  address: { label: 'Address', owner: 'profile', filled: (p) => !!p.address_line1 },
-  phone: { label: 'Phone', owner: 'profile', filled: (p) => !!p.phone_number },
-  email: { label: 'Email', owner: 'profile', filled: (p) => !!p.email },
-  website: { label: 'Website', owner: 'profile', filled: (p) => !!p.website },
-  social_links: { label: 'Social links', owner: 'profile', filled: (p) => !!p.social_links && Object.values(p.social_links).some(Boolean) },
+  address: { label: 'Address', owner: 'profile', tab: 'address', filled: (p) => !!p.address_line1 },
+  phone: { label: 'Phone', owner: 'profile', tab: 'profile', filled: (p) => !!p.phone_number },
+  email: { label: 'Email', owner: 'profile', tab: 'profile', filled: (p) => !!p.email },
+  website: { label: 'Website', owner: 'profile', tab: 'profile', filled: (p) => !!p.website },
+  social_links: { label: 'Social links', owner: 'profile', tab: 'socials', filled: (p) => !!p.social_links && Object.values(p.social_links).some(Boolean) },
 };
 
 // section key → where its copy comes from. Surface/editor actions and
@@ -121,9 +122,10 @@ export default function CopyByPageCard({ profile, tenantId }: CopyByPageCardProp
     setDrawer({ href, title, subtitle: `${sectionLabel} · ${pageLabel}` });
 
   // Profile fields are owned by the BusinessProfileCard above — its edit
-  // modal listens for this event so the chips stay on-page too.
-  const openProfileEditor = () => {
-    window.dispatchEvent(new Event(EDIT_BUSINESS_PROFILE_EVENT));
+  // modal listens for this event so the chips stay on-page too. The detail
+  // carries which tab to open on (Address → Address tab, Socials → Socials).
+  const openProfileEditor = (tab?: ProfileTab) => {
+    window.dispatchEvent(new CustomEvent(EDIT_BUSINESS_PROFILE_EVENT, { detail: tab }));
   };
 
   // Edits made inside the drawer (e.g. a section toggled off in the Pages &
@@ -188,7 +190,7 @@ export default function CopyByPageCard({ profile, tenantId }: CopyByPageCardProp
                             onClick={() =>
                               def.owner === 'branding'
                                 ? openDrawer(`/t/${tenantId}/settings/branding`, 'Branding', meta.label)
-                                : openProfileEditor()
+                                : openProfileEditor(def.tab)
                             }
                             title={
                               def.owner === 'branding'

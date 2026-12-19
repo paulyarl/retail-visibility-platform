@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, Badge, Skeleton } from '@/components/ui';
-import EditBusinessProfileModal from './EditBusinessProfileModal';
+import EditBusinessProfileModal, { type ProfileTab } from './EditBusinessProfileModal';
 import { BusinessProfile, calculateSEOReadiness, isSEOReady, getMissingProfileFields, getOptionalProfileFields, formatPhoneNumber, countries } from '@/lib/validation/businessProfile';
 import { Button } from '@mantine/core';
 
@@ -23,9 +23,15 @@ interface BusinessProfileCardProps {
 
 export default function BusinessProfileCard({ profile, loading, onUpdate, tenantName, tenantId }: BusinessProfileCardProps) {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [initialTab, setInitialTab] = useState<ProfileTab | undefined>(undefined);
 
   useEffect(() => {
-    const open = () => setIsEditModalOpen(true);
+    // The chip's CustomEvent carries the tab it should open on (address,
+    // socials, ...) so one click lands on the right section of the modal.
+    const open = (e: Event) => {
+      setInitialTab((e as CustomEvent<ProfileTab>).detail || undefined);
+      setIsEditModalOpen(true);
+    };
     window.addEventListener(EDIT_BUSINESS_PROFILE_EVENT, open);
     return () => window.removeEventListener(EDIT_BUSINESS_PROFILE_EVENT, open);
   }, []);
@@ -67,7 +73,7 @@ export default function BusinessProfileCard({ profile, loading, onUpdate, tenant
             <p className="text-sm text-neutral-500 mb-4">
               Add your business information to improve SEO and customer trust
             </p>
-            <Button variant="gradient" style={{ color: 'white' }} onClick={() => setIsEditModalOpen(true)}>
+            <Button variant="gradient" style={{ color: 'white' }} onClick={() => { setInitialTab(undefined); setIsEditModalOpen(true); }}>
               <svg className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
               </svg>
@@ -81,6 +87,7 @@ export default function BusinessProfileCard({ profile, loading, onUpdate, tenant
           profile={tenantName ? { business_name: tenantName } as Partial<BusinessProfile> : null}
           onSave={onUpdate}
           tenantId={tenantId}
+          initialTab={initialTab}
         />
       </Card>
     );
@@ -288,7 +295,7 @@ export default function BusinessProfileCard({ profile, loading, onUpdate, tenant
 
           {/* Edit Button */}
           <div className="pt-4 space-y-3">
-            <Button variant="gradient" style={{ color: 'white' }} size='lg' onClick={() => setIsEditModalOpen(true)} className="w-full">
+            <Button variant="gradient" style={{ color: 'white' }} size='lg' onClick={() => { setInitialTab(undefined); setIsEditModalOpen(true); }} className="w-full">
               <svg className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
               </svg>
@@ -315,6 +322,7 @@ export default function BusinessProfileCard({ profile, loading, onUpdate, tenant
         profile={profile}
         onSave={onUpdate}
         tenantId={tenantId}
+        initialTab={initialTab}
       />
     </>
   );
