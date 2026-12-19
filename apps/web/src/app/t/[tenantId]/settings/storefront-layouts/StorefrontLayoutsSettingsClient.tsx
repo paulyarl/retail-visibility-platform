@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Save, AlertCircle, CheckCircle2, Lock, Zap, ArrowRight, Globe, MapPin, LayoutGrid } from 'lucide-react';
+import { Save, AlertCircle, CheckCircle2, Lock, Zap, ArrowRight, Globe, MapPin, LayoutGrid, Store } from 'lucide-react';
 import Link from 'next/link';
 import { useStorefrontLayoutsCapability, useAllCapabilities } from '@/hooks/tenant-access/useCapabilityAccess';
 import { tenantInfoService } from '@/services/TenantInfoService';
@@ -330,6 +330,17 @@ export default function StorefrontLayoutsSettingsClient({ tenantId }: Storefront
                 <div className="min-w-0">
                   <p className="font-medium text-sm">Storefront Options</p>
                   <p className="text-xs opacity-80 truncate">Configure additional storefront display features</p>
+                </div>
+                <ArrowRight className="h-4 w-4 ml-auto shrink-0 opacity-60" />
+              </Link>
+              <Link
+                href={`/t/${tenantId}/settings/tenant`}
+                className="flex items-center gap-3 p-4 rounded-lg border border-gray-200 bg-gray-50 hover:border-gray-300 text-neutral-900 transition-colors"
+              >
+                <Store className="h-5 w-5 shrink-0 text-neutral-600" />
+                <div className="min-w-0">
+                  <p className="font-medium text-sm">Business Profile</p>
+                  <p className="text-xs opacity-80 truncate">Write your store's story, contact details and logo</p>
                 </div>
                 <ArrowRight className="h-4 w-4 ml-auto shrink-0 opacity-60" />
               </Link>

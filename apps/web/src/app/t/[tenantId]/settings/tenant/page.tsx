@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import PageHeader, { Icons } from '@/components/PageHeader';
 import BusinessProfileCard from '@/components/settings/BusinessProfileCard';
 import GBPLocationCard from '@/components/settings/GBPLocationCard';
+import CopyByPageCard from '@/components/settings/CopyByPageCard';
 import { BusinessProfile } from '@/lib/validation/businessProfile';
 import { platformHomeService } from '@/services/PlatformHomeSingletonService';
 import { useAccessControl, AccessPresets } from '@/lib/auth/useAccessControl';
@@ -165,14 +166,16 @@ export default function TenantBusinessProfilePage() {
       />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <BusinessProfileCard 
-          profile={mergedProfile} 
+        <BusinessProfileCard
+          profile={mergedProfile}
           loading={loading}
           onUpdate={handleUpdate}
           tenantName={tenantName}
           tenantId={tenantId}
         />
-        
+
+        <CopyByPageCard profile={mergedProfile} tenantId={tenantId} />
+
         {/* GBP Location Linking */}
         <GBPLocationCard tenantId={tenantId} />
       </div>
