@@ -95,6 +95,18 @@ const STATUS_BADGES: Record<string, { label: string; cls: string }> = {
   retired: { label: 'retired', cls: 'border-neutral-300 text-neutral-400 line-through' },
 };
 
+/** 'approved' is not terminal — publish is a per-env pointer move. Split it:
+ *  serving (green) when this env's pointer is on it, 'ready to publish'
+ *  (amber) when it's approved but waiting on the pointer. */
+function statusBadge(v: Pick<RegistryVersion, 'status' | 'is_current'>): { label: string; cls: string } {
+  if (v.status === 'approved') {
+    return v.is_current
+      ? { label: 'serving', cls: 'border-emerald-400 text-emerald-700 bg-emerald-50' }
+      : { label: 'ready to publish', cls: 'border-amber-400 text-amber-700 bg-amber-50' };
+  }
+  return STATUS_BADGES[v.status] ?? STATUS_BADGES.draft;
+}
+
 function registryLabel(v: Pick<RegistryVersion, 'package_key' | 'category' | 'version'>): string {
   return `${v.package_key}${v.category ? `.${v.category}` : ''} v${v.version}`;
 }
@@ -1196,7 +1208,7 @@ export default function PackageTemplatesPage() {
                   <tbody>
                     {filtered
                       .map((v) => {
-                      const badge = STATUS_BADGES[v.status] ?? STATUS_BADGES.draft;
+                      const badge = statusBadge(v);
                       return (
                         <tr
                           key={v.id}
@@ -1560,8 +1572,8 @@ export default function PackageTemplatesPage() {
         {regDetail && (
           <div className="space-y-4 text-sm">
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`inline-block rounded border px-1.5 py-0.5 text-xs ${STATUS_BADGES[regDetail.status]?.cls ?? ''}`}>
-                {STATUS_BADGES[regDetail.status]?.label ?? regDetail.status}
+              <span className={`inline-block rounded border px-1.5 py-0.5 text-xs ${statusBadge(regDetail).cls}`}>
+                {statusBadge(regDetail).label}
               </span>
               {regDetail.is_current && <Badge>serving this env</Badge>}
               <Badge variant="outline">{regDetail.source}</Badge>
