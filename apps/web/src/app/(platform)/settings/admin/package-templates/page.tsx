@@ -313,22 +313,57 @@ function ComposerPanel({ state, setState, vocabulary }: {
             <Autocomplete
               label="Setting column"
               value={state.settingKey}
-              onChange={(v) => setState({ ...state, settingKey: v })}
+              onChange={(v) => setState({ ...state, settingKey: v, settingValue: '' })}
               data={vocabulary.settingsColumns}
               limit={25}
             />
-            <TextInput
-              label="Value"
-              placeholder='"immersive", true, {"key": …}'
-              value={state.settingValue}
-              onChange={(e) => setState({ ...state, settingValue: e.currentTarget.value })}
-            />
+            {(() => {
+              const t = vocabulary.settingsTypes?.[state.settingKey];
+              return t === 'bool' ? (
+                <Select label="Value" value={state.settingValue}
+                  onChange={(e) => setState({ ...state, settingValue: e.target.value })}>
+                  <option value="">—</option>
+                  <option value="true">true</option>
+                  <option value="false">false</option>
+                </Select>
+              ) : (
+                <TextInput
+                  label="Value"
+                  description={t ? `column type: ${t}` : undefined}
+                  placeholder='"immersive", true, {"key": …}'
+                  value={state.settingValue}
+                  onChange={(e) => setState({ ...state, settingValue: e.currentTarget.value })}
+                />
+              );
+            })()}
             <Button
               size="xs" variant="light"
               disabled={!vocabulary.settingsColumns.includes(state.settingKey)}
               onClick={() => {
-                let v: unknown = state.settingValue;
-                try { v = JSON.parse(state.settingValue); } catch { /* raw string */ }
+                const t = vocabulary.settingsTypes?.[state.settingKey];
+                const raw = state.settingValue;
+                let v: unknown;
+                if (t === 'bool') {
+                  if (raw !== 'true' && raw !== 'false') {
+                    notifications.show({ color: 'red', message: `${state.settingKey} is boolean — pick true or false` });
+                    return;
+                  }
+                  v = raw === 'true';
+                } else if (['int2', 'int4', 'int8', 'numeric', 'float4', 'float8'].includes(t ?? '')) {
+                  const n = Number(raw);
+                  if (raw.trim() === '' || !Number.isFinite(n)) {
+                    notifications.show({ color: 'red', message: `${state.settingKey} is ${t} — enter a number` });
+                    return;
+                  }
+                  v = n;
+                } else if (t === 'json' || t === 'jsonb' || (t ?? '').startsWith('_')) {
+                  try { v = JSON.parse(raw); } catch {
+                    notifications.show({ color: 'red', message: `${state.settingKey} is ${t} — enter valid JSON` });
+                    return;
+                  }
+                } else {
+                  try { v = JSON.parse(raw); } catch { v = raw; }
+                }
                 setState({
                   ...state, settingKey: '', settingValue: '',
                   settingPairs: { ...state.settingPairs, [state.settingKey]: v },

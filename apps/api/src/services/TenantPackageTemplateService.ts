@@ -682,6 +682,11 @@ export class TenantPackageTemplateService {
   static async composerVocabulary(): Promise<{
     modules: Record<string, string[]>;
     settingsColumns: string[];
+    /** 'table.column' → Postgres udt_name — the composer's per-type
+     *  value control (bool select, numeric, validated JSON). Surface-
+     *  only keys outside the tenant_*_settings family fall back to
+     *  'text' (free-form). */
+    settingsTypes: Record<string, string>;
     features: string[];
   }> {
     const moduleMap = await this.moduleKeyMap();
@@ -698,7 +703,32 @@ export class TenantPackageTemplateService {
     const settingsColumns = [
       ...new Set([...this.templateSettingsSurface(), ...(await this.tenantSettingsColumns())]),
     ].sort();
-    return { modules, settingsColumns, features };
+    const types = await this.settingsColumnTypes();
+    const settingsTypes = Object.fromEntries(
+      settingsColumns.map((c) => [c, types[c] ?? 'text']),
+    );
+    return { modules, settingsColumns, settingsTypes, features };
+  }
+
+  /** 'table.column' → udt_name for the tenant_*_settings family — same
+   *  system/secret filters as tenantSettingsColumns. Cached per process:
+   *  the column inventory changes only on migration. */
+  private static settingsColumnTypesCache?: Record<string, string>;
+  private static async settingsColumnTypes(): Promise<Record<string, string>> {
+    if (this.settingsColumnTypesCache) return this.settingsColumnTypesCache;
+    const rows = await prisma.$queryRawUnsafe<{ key: string; udt: string }[]>(
+      `SELECT table_name || '.' || column_name AS key, udt_name AS udt
+         FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name LIKE 'tenant\\_%\\_settings'`,
+    );
+    const SYSTEM = new Set(['id', 'tenant_id', 'created_at', 'updated_at', 'metadata']);
+    const SECRET = /key|secret|token|password|credential|encrypted/i;
+    const map: Record<string, string> = {};
+    for (const r of rows) {
+      const col = r.key.split('.').pop()!;
+      if (!SYSTEM.has(col) && !SECRET.test(col)) map[r.key] = r.udt;
+    }
+    return (this.settingsColumnTypesCache = map);
   }
 
   /** capability_type key → its feature keys (module → option keyspace). */

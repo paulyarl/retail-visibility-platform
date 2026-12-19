@@ -160,6 +160,9 @@ export interface ApplyResult {
 export interface ComposerVocabulary {
   modules: Record<string, string[]>;
   settingsColumns: string[];
+  /** 'table.column' → Postgres udt_name — drives the composer's
+   *  per-type value control (bool select, numeric, validated JSON). */
+  settingsTypes: Record<string, string>;
   features: string[];
 }
 
