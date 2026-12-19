@@ -13,9 +13,10 @@ import { EDIT_BUSINESS_PROFILE_EVENT } from './BusinessProfileCard';
 /**
  * Copy-by-page map — mirrors the Pages & Sections tabs on Storefront
  * Layouts settings and answers "what will this page say, and where do I
- * edit it". Profile-owned copy is edited in the profile card above; the
- * rest opens the owning surface in a right-side drawer (same pattern as
- * the Communications compose drawer) instead of navigating away.
+ * edit it". Brand-owned chips (logo, banner, tagline) open the Branding
+ * page and contact chips open the profile edit modal; surface/editor
+ * chips open the owning page — all in a right-side drawer (same pattern
+ * as the Communications compose drawer) instead of navigating away.
  */
 
 type ProfileField =
@@ -27,20 +28,24 @@ type CopySource =
   | { kind: 'auto' }
   | { kind: 'surface'; label: string; path: string };
 
-const PROFILE_FIELDS: Record<ProfileField, { label: string; filled: (p: BusinessProfile) => boolean }> = {
-  logo: { label: 'Logo', filled: (p) => !!p.logo_url },
-  banner: { label: 'Banner image', filled: (p) => !!p.banner_url },
-  description: { label: 'Story / description', filled: (p) => !!p.business_description?.trim() },
-  address: { label: 'Address', filled: (p) => !!p.address_line1 },
-  phone: { label: 'Phone', filled: (p) => !!p.phone_number },
-  email: { label: 'Email', filled: (p) => !!p.email },
-  website: { label: 'Website', filled: (p) => !!p.website },
-  social_links: { label: 'Social links', filled: (p) => !!p.social_links && Object.values(p.social_links).some(Boolean) },
+// owner: branding-owned fields (logo/banner/tagline/identity/colors) open
+// the Branding page in the drawer; contact/NAP fields open the profile
+// card's edit modal.
+const PROFILE_FIELDS: Record<ProfileField, { label: string; owner: 'branding' | 'profile'; filled: (p: BusinessProfile) => boolean }> = {
+  logo: { label: 'Logo', owner: 'branding', filled: (p) => !!p.logo_url },
+  banner: { label: 'Banner image', owner: 'branding', filled: (p) => !!p.banner_url },
+  description: { label: 'Story / description', owner: 'branding', filled: (p) => !!p.business_description?.trim() },
+  address: { label: 'Address', owner: 'profile', filled: (p) => !!p.address_line1 },
+  phone: { label: 'Phone', owner: 'profile', filled: (p) => !!p.phone_number },
+  email: { label: 'Email', owner: 'profile', filled: (p) => !!p.email },
+  website: { label: 'Website', owner: 'profile', filled: (p) => !!p.website },
+  social_links: { label: 'Social links', owner: 'profile', filled: (p) => !!p.social_links && Object.values(p.social_links).some(Boolean) },
 };
 
-// section key → where its copy comes from. Surface/editor actions open the
-// owning /t/{tenantId} page in the PageActionDrawer; profile fields open the
-// profile card's edit modal via EDIT_BUSINESS_PROFILE_EVENT.
+// section key → where its copy comes from. Surface/editor actions and
+// branding-owned fields open the owning /t/{tenantId} page in the
+// PageActionDrawer; contact fields open the profile card's edit modal via
+// EDIT_BUSINESS_PROFILE_EVENT.
 const SECTION_COPY: Record<string, CopySource[]> = {
   'about-strip': [{ kind: 'profile', fields: ['logo', 'description'] }],
   hero: [{ kind: 'profile', fields: ['logo', 'banner'] }, { kind: 'editor' }],
@@ -133,7 +138,7 @@ export default function CopyByPageCard({ profile, tenantId }: CopyByPageCardProp
       <CardHeader>
         <CardTitle>Copy by page</CardTitle>
         <CardDescription>
-          What each storefront page will say — profile fields are edited above; the rest link to the surface that owns them
+          What each storefront page will say — click a chip to edit it in place; brand fields open Branding, contact fields open the profile above
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -180,8 +185,16 @@ export default function CopyByPageCard({ profile, tenantId }: CopyByPageCardProp
                           <button
                             key={`${i}-${f}`}
                             type="button"
-                            onClick={openProfileEditor}
-                            title={`Edit ${def.label} in Business Profile above`}
+                            onClick={() =>
+                              def.owner === 'branding'
+                                ? openDrawer(`/t/${tenantId}/settings/branding`, 'Branding', meta.label)
+                                : openProfileEditor()
+                            }
+                            title={
+                              def.owner === 'branding'
+                                ? `Edit ${def.label} in Branding`
+                                : `Edit ${def.label} in Business Profile above`
+                            }
                             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${
                               filled
                                 ? 'bg-success-50 text-success-700 hover:bg-success-100'
@@ -243,7 +256,7 @@ export default function CopyByPageCard({ profile, tenantId }: CopyByPageCardProp
 
         {hasProfileSource && (
           <p className="text-xs text-neutral-500 mt-4 pt-3 border-t border-neutral-100">
-            Amber chips are profile fields still empty — click one to fill it via <span className="font-medium">Edit Business Profile</span> above.
+            Amber chips are fields still empty — click one to fill it (brand fields open <span className="font-medium">Branding</span>, contact fields open <span className="font-medium">Edit Business Profile</span> above).
           </p>
         )}
       </CardContent>
