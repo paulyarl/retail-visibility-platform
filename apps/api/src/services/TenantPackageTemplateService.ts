@@ -1136,7 +1136,9 @@ export class TenantPackageTemplateService {
    * tombstones are excluded.
    */
   private static readonly COVERAGE_STATUS_CLAUSE =
-    `(t.location_status IS NULL OR t.location_status NOT IN ('archived','closed'))`;
+    `(t.location_status IS NULL OR t.location_status NOT IN ('archived','closed'))
+       AND NOT EXISTS (SELECT 1 FROM directory_presence_seeds sp
+                        WHERE sp.tenant_id = t.id AND sp.status = 'suppressed')`;
   static async coverage(filters: { tier?: string; limit?: number; offset?: number } = {}): Promise<{
     rows: Record<string, unknown>[];
     byTier: { subscription_tier: string; count: number }[];
