@@ -153,6 +153,8 @@ export interface ApplyResult {
   diff: ApplyDiff;
   ledgerId?: string;
   warnings: string[];
+  /** Serving artifact the apply resolved — variant-aware (§7.3). */
+  resolved?: { packageKey: string; variant: string | null; version: number };
 }
 
 export interface RegistryVersion {
@@ -351,25 +353,25 @@ export class PackageTemplatesAdminService extends AdminApiSingleton {
     return response?.data ?? null;
   }
 
-  async dryRun(tenantId: string, packageKey: string): Promise<ApplyResult | null> {
+  async dryRun(tenantId: string, packageKey: string, variant?: string): Promise<ApplyResult | null> {
     const response = await this.makeDefaultRequest<ApplyResult>(
       `/api/admin/package-templates/tenants/${encodeURIComponent(tenantId)}/dry-run`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ package_key: packageKey }),
+        body: JSON.stringify({ package_key: packageKey, ...(variant ? { variant } : {}) }),
       },
     );
     return response?.data ?? null;
   }
 
-  async apply(tenantId: string, packageKey: string, skipSamples = false): Promise<ApplyResult | null> {
+  async apply(tenantId: string, packageKey: string, skipSamples = false, variant?: string): Promise<ApplyResult | null> {
     const response = await this.makeDefaultRequest<ApplyResult>(
       `/api/admin/package-templates/tenants/${encodeURIComponent(tenantId)}/apply`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ package_key: packageKey, skip_samples: skipSamples }),
+        body: JSON.stringify({ package_key: packageKey, skip_samples: skipSamples, ...(variant ? { variant } : {}) }),
       },
     );
     this.clearCache?.();
@@ -385,6 +387,11 @@ export class PackageTemplatesAdminService extends AdminApiSingleton {
     variant?: string;
     include_samples?: boolean;
     sample_count?: 5 | 10 | 20 | 40;
+    /** Donor's module selections → module_config picks (default on). */
+    include_module_picks?: boolean;
+    /** Read back every tenant_*_settings column, not just artifact-declared
+     *  keys — the look-and-feel clone (default on). */
+    include_all_settings?: boolean;
     fan_out?: boolean;
     /** Package→package copy — clone this package's serving/approved
      *  artifact as the draft base (tenant_id then unused). */

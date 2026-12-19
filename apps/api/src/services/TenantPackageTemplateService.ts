@@ -85,6 +85,9 @@ export interface ApplyOptions {
   source: TemplateApplySource;
   appliedBy?: string;
   skipSamples?: boolean;
+  /** §7.3 operator lock: '__base' forces the base artifact, another key
+   *  forces that variant; unset = resolve from tenant.primary_category. */
+  variant?: string;
 }
 
 export interface ApplyDiff {
@@ -102,6 +105,8 @@ export interface ApplyResult {
   diff: ApplyDiff;
   ledgerId?: string;
   warnings: string[];
+  /** Serving artifact this apply resolved (§7.3 variant-aware). */
+  resolved?: { packageKey: string; variant: string | null; version: number };
 }
 
 interface Manifest {
@@ -636,6 +641,18 @@ export class TenantPackageTemplateService {
     };
   }
 
+  /** Declared §7.3 variant keys for a package — manifest ∪ registry. */
+  private static async knownVariantKeys(packageKey: string): Promise<Set<string>> {
+    const keys = new Set(Object.keys(loadManifest().packages[packageKey]?.variants ?? {}));
+    const rows = await prisma.$queryRawUnsafe<{ category: string }[]>(
+      `SELECT DISTINCT category FROM tenant_package_template_versions
+        WHERE package_key = $1 AND category <> ''`,
+      packageKey,
+    ).catch(() => [] as { category: string }[]); // table absent pre-401
+    for (const r of rows) keys.add(r.category);
+    return keys;
+  }
+
   /** capability_type key → its feature keys (module → option keyspace). */
   private static moduleKeyMapCache?: Map<string, Set<string>>;
   private static async moduleKeyMap(): Promise<Map<string, Set<string>>> {
@@ -729,8 +746,25 @@ export class TenantPackageTemplateService {
    * Returns the written diff + ledger id. Idempotent per (tenant, package).
    */
   static async apply(tenantId: string, packageKey: string, options: ApplyOptions): Promise<ApplyResult> {
-    // §7.3: resolve the tenant's category variant where one exists.
-    const category = await this.tenantCategoryKey(tenantId);
+    // §7.3 variant resolution: explicit operator lock wins; otherwise the
+    // tenant's primary_category drives it. An explicit variant must be a
+    // declared key — resolveCurrent silently falls back to base on an
+    // unknown category, which would silently break the lock.
+    if (options.variant && options.variant !== '__base') {
+      const known = await this.knownVariantKeys(packageKey);
+      if (!known.has(options.variant)) {
+        throw new Error(
+          `Package ${packageKey} has no '${options.variant}' variant ` +
+            `(declared: ${[...known].join(', ') || 'none'})`,
+        );
+      }
+    }
+    const category =
+      options.variant === undefined
+        ? await this.tenantCategoryKey(tenantId)
+        : options.variant === '__base'
+          ? null
+          : options.variant;
     const { template, version, category: resolvedVariant } = await this.resolveCurrent(packageKey, category);
 
     // Env gate (spec §4.5/S10): draft artifacts apply on local/stg only —
@@ -792,8 +826,13 @@ export class TenantPackageTemplateService {
       warnings.push(`${diff.settings_skipped.length} setting(s) kept (tenant customized)`);
     }
 
+    const resolved = {
+      packageKey,
+      variant: resolvedVariant ?? null,
+      version,
+    };
     if (options.dryRun) {
-      return { diff, warnings };
+      return { diff, warnings, resolved };
     }
 
     // --- writes (one transaction: partial state + no ledger is impossible) ---
@@ -938,14 +977,15 @@ export class TenantPackageTemplateService {
           `already applied — ledger row exists for this ${resolvedVariant ? 'variant' : 'base'} lineage`,
         ],
         ledgerId: outcome.ledgerId,
+        resolved,
       };
     }
-    return { diff, warnings, ledgerId: outcome.ledgerId };
+    return { diff, warnings, ledgerId: outcome.ledgerId, resolved };
   }
 
   /** Dry-run — compute the diff without writing. */
-  static async dryRun(tenantId: string, packageKey: string): Promise<ApplyResult> {
-    return this.apply(tenantId, packageKey, { dryRun: true, source: 'operator' });
+  static async dryRun(tenantId: string, packageKey: string, variant?: string): Promise<ApplyResult> {
+    return this.apply(tenantId, packageKey, { dryRun: true, source: 'operator', variant });
   }
 
   /** Whether this package was already applied to the tenant. */
@@ -1277,6 +1317,22 @@ export class TenantPackageTemplateService {
     return out;
   }
 
+  /** Every writable column across tenant_*_settings tables as
+   *  "<table>.<column>" keys — system columns (id/tenant_id/timestamps/
+   *  metadata) and secret-bearing names excluded. The merchant-config
+   *  surface capture reads back for the look-and-feel clone. */
+  private static async tenantSettingsColumns(): Promise<string[]> {
+    const rows = await prisma.$queryRawUnsafe<{ table_name: string; column_name: string }[]>(
+      `SELECT table_name, column_name FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name LIKE 'tenant\\_%\\_settings'`,
+    );
+    const SYSTEM = new Set(['id', 'tenant_id', 'created_at', 'updated_at', 'metadata']);
+    const SECRET = /key|secret|token|password|credential|encrypted/i;
+    return rows
+      .filter((r) => !SYSTEM.has(r.column_name) && !SECRET.test(r.column_name))
+      .map((r) => `${r.table_name}.${r.column_name}`);
+  }
+
   /** Merchant action — delete all sample items for the tenant. */
   static async replaceSampleCatalog(tenantId: string): Promise<{ deleted: number }> {
     const result = await prisma.inventory_items.deleteMany({
@@ -1345,7 +1401,16 @@ export class TenantPackageTemplateService {
   static async captureAsDraft(
     tenantId: string,
     packageKey: string,
-    opts: { includeSampleCatalog?: boolean; sampleCount?: number } = {},
+    opts: {
+      includeSampleCatalog?: boolean;
+      sampleCount?: number;
+      /** Donor's module selections → module_config picks (default on —
+       *  the artifact convention). Off = everything lands as flat grants. */
+      includeModulePicks?: boolean;
+      /** Read back every tenant_*_settings column (default on — the
+       *  look-and-feel clone). Off = artifact-declared keys only. */
+      includeAllSettings?: boolean;
+    } = {},
   ): Promise<PackageTemplate> {
     const tenant = await prisma.tenants.findUnique({
       where: { id: tenantId },
@@ -1381,16 +1446,40 @@ export class TenantPackageTemplateService {
       where: { tenant_id: tenantId, status: 'active', source: { in: ['template', 'comp', 'addon'] } },
       select: { feature_key: true, source: true },
     });
-    const grants = purchases.map((p) => p.feature_key);
+    let grants = purchases.map((p) => p.feature_key);
 
-    // Settings: the template-reachable surface — every "<table>.<column>" key
-    // any artifact can write, read back for this tenant. Non-null values are
-    // captured; null means unconfigured (nothing to transfer). metadata.* keys
+    // Donor module picks: keys with a capability-module home become
+    // module_config selections — the artifact convention (the package's
+    // polite per-module choices; apply skips a module the target already
+    // configured). Unhomed keys stay flat grants.
+    const module_config: Record<string, string[]> = {};
+    if (opts.includeModulePicks ?? true) {
+      const keyToModule = new Map<string, string>();
+      for (const [mod, keys] of await this.moduleKeyMap()) {
+        for (const k of keys) keyToModule.set(k, mod);
+      }
+      grants = grants.filter((k) => {
+        const mod = keyToModule.get(k);
+        if (!mod) return true;
+        (module_config[mod] ??= []).push(k);
+        return false;
+      });
+    }
+
+    // Settings: read back the capture surface for this tenant — every
+    // "<table>.<column>" key any artifact can write, plus (default) every
+    // tenant_*_settings column so the donor's look-and-feel config
+    // (layout sections, QR style, gallery mode…) clones even when no
+    // artifact has declared the key yet. Non-null values are captured;
+    // null means unconfigured (nothing to transfer). metadata.* keys
     // ride the same surface when templates declare them — the tenant's whole
     // metadata bag is deliberately NOT copied: it carries per-tenant state
     // (stripe ids, pause flags, subdomain stamps) that must never templated.
     const settings: Record<string, unknown> = {};
-    for (const key of this.templateSettingsSurface()) {
+    const surface = (opts.includeAllSettings ?? true)
+      ? [...new Set([...this.templateSettingsSurface(), ...(await this.tenantSettingsColumns())])]
+      : this.templateSettingsSurface();
+    for (const key of surface) {
       const value = await this.readSetting(tenantId, key);
       if (value !== null && value !== undefined) settings[key] = value;
     }
@@ -1452,7 +1541,7 @@ export class TenantPackageTemplateService {
       tier: expectedTier
         ? { tier_key: expectedTier, trial: true }
         : { tier_key: null, trial: false },
-      capabilities: { grants, module_config: {} },
+      capabilities: { grants, module_config },
       settings,
       sample_catalog,
     };

@@ -25,13 +25,17 @@ import { logger } from '../../logger';
 
 const router = Router();
 
+// §7.3 operator variant lock — '__base' forces the base artifact.
+const variantSchema = z.string().regex(/^(__base|[a-z0-9_]+)$/).optional();
 const applySchema = z.object({
   package_key: z.string().regex(/^get_[a-z]+$/),
   skip_samples: z.boolean().optional(),
+  variant: variantSchema,
 });
 
 const dryRunSchema = z.object({
   package_key: z.string().regex(/^get_[a-z]+$/),
+  variant: variantSchema,
 });
 
 // Golden-tenant capture (§2.3) — produces the draft artifact + manifest
@@ -46,6 +50,8 @@ const captureSchema = z
     sample_count: z
       .union([z.literal(5), z.literal(10), z.literal(20), z.literal(40)])
       .optional(),
+    include_module_picks: z.boolean().optional(),
+    include_all_settings: z.boolean().optional(),
     fan_out: z.boolean().optional(),
     // Package→package copy: clone a serving/approved artifact as the
     // draft's base — no donor tenant involved.
@@ -177,6 +183,7 @@ router.post('/tenants/:tenantId/dry-run', async (req: Request, res: Response) =>
     const result = await TenantPackageTemplateService.dryRun(
       req.params.tenantId,
       parsed.data.package_key,
+      parsed.data.variant,
     );
     res.json(result);
   } catch (err) {
@@ -202,6 +209,7 @@ router.post('/tenants/:tenantId/apply', async (req: Request, res: Response) => {
         source: 'operator',
         appliedBy: actor,
         skipSamples: parsed.data.skip_samples ?? false,
+        variant: parsed.data.variant,
       },
     );
     audit({
@@ -233,7 +241,7 @@ router.post('/capture', async (req: Request, res: Response) => {
     return res.status(400).json({ error: 'invalid_capture_request' });
   }
   try {
-    const { tenant_id, package_key, variant, include_samples, sample_count, fan_out, source_package, source_variant, source_version } = parsed.data;
+    const { tenant_id, package_key, variant, include_samples, sample_count, include_module_picks, include_all_settings, fan_out, source_package, source_variant, source_version } = parsed.data;
     if (source_package) {
       // Package→package copy — clone the source artifact into a draft
       // under the target package, reconciled to the target's bound tier.
@@ -268,6 +276,8 @@ router.post('/capture', async (req: Request, res: Response) => {
         packageKey: package_key,
         includeSamples: include_samples,
         sampleCount: sample_count,
+        includeModulePicks: include_module_picks,
+        includeAllSettings: include_all_settings,
         actor: userId(req),
       });
       audit({
@@ -284,6 +294,8 @@ router.post('/capture', async (req: Request, res: Response) => {
       variant,
       includeSamples: include_samples,
       sampleCount: sample_count,
+      includeModulePicks: include_module_picks,
+      includeAllSettings: include_all_settings,
       actor: userId(req),
     });
     audit({

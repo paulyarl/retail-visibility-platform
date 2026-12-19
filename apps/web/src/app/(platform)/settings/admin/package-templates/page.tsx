@@ -142,6 +142,15 @@ function DiffView({ result }: { result: ApplyResult }) {
         </div>
       )}
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1">
+        {result.resolved && (
+          <>
+            <dt className="text-neutral-500">Artifact resolved</dt>
+            <dd className="font-mono">
+              {result.resolved.packageKey}
+              {result.resolved.variant ? `.${result.resolved.variant}` : ' (base)'} v{result.resolved.version}
+            </dd>
+          </>
+        )}
         <dt className="text-neutral-500">Grants added</dt>
         <dd className="font-mono">{d.capabilities_added.length}</dd>
         <dt className="text-neutral-500">Grants skipped</dt>
@@ -196,6 +205,8 @@ export default function PackageTemplatesPage() {
     tenantId: string;
     tenantName: string;
     packageKey: string;
+    /** §7.3 operator lock — '' = auto from tenant category, '__base' = base. */
+    variant: string;
     dryRun: ApplyResult | null;
     running: boolean;
     applying: boolean;
@@ -205,6 +216,7 @@ export default function PackageTemplatesPage() {
   // coverage row actions modal (seeds get seed/campaign/claim actions;
   // real tenants get the tenant dashboard)
   const [actionsRow, setActionsRow] = useState<CoverageRow | null>(null);
+  const [actionVariant, setActionVariant] = useState('');
   const [mintingClaim, setMintingClaim] = useState(false);
   // coverage org expanders — tenant id → siblings visible
   const [expandedTenants, setExpandedTenants] = useState<Record<string, boolean>>({});
@@ -218,6 +230,8 @@ export default function PackageTemplatesPage() {
     fanOut: boolean;
     includeSamples: boolean;
     sampleCount: 5 | 10 | 20 | 40;
+    includeModulePicks: boolean;
+    includeAllSettings: boolean;
     mode: 'tenant' | 'package';
     sourcePackage: string;
     sourceVariant: string;
@@ -334,7 +348,7 @@ export default function PackageTemplatesPage() {
   };
 
   const openCapture = (tenantId = '', category = '') => {
-    setCapture({ tenantId, tierFilter: '', packageKey: 'get_nearby', variant: '', fanOut: false, includeSamples: true, sampleCount: 10, mode: 'tenant', sourcePackage: '', sourceVariant: '', sourceVersion: '', busy: false, result: null });
+    setCapture({ tenantId, tierFilter: '', packageKey: 'get_nearby', variant: '', fanOut: false, includeSamples: true, sampleCount: 10, includeModulePicks: true, includeAllSettings: true, mode: 'tenant', sourcePackage: '', sourceVariant: '', sourceVersion: '', busy: false, result: null });
     if (!tenantsLoaded.current) {
       tenantsLoaded.current = true;
       void platformHomeService.getTenants().then((list) => {
@@ -378,6 +392,8 @@ export default function PackageTemplatesPage() {
             variant: capture.fanOut ? undefined : capture.variant || undefined,
             include_samples: capture.includeSamples,
             sample_count: capture.includeSamples ? capture.sampleCount : undefined,
+            include_module_picks: capture.includeModulePicks,
+            include_all_settings: capture.includeAllSettings,
             fan_out: capture.fanOut || undefined,
           },
     );
@@ -465,16 +481,16 @@ export default function PackageTemplatesPage() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const openDryRun = async (tenantId: string, tenantName: string, packageKey: string) => {
-    setModal({ tenantId, tenantName, packageKey, dryRun: null, running: true, applying: false, applied: false });
-    const result = await packageTemplatesAdminService.dryRun(tenantId, packageKey);
+  const openDryRun = async (tenantId: string, tenantName: string, packageKey: string, variant = '') => {
+    setModal({ tenantId, tenantName, packageKey, variant, dryRun: null, running: true, applying: false, applied: false });
+    const result = await packageTemplatesAdminService.dryRun(tenantId, packageKey, variant || undefined);
     setModal((m) => (m ? { ...m, dryRun: result, running: false } : m));
   };
 
   const confirmApply = async () => {
     if (!modal) return;
     setModal({ ...modal, applying: true });
-    const result = await packageTemplatesAdminService.apply(modal.tenantId, modal.packageKey);
+    const result = await packageTemplatesAdminService.apply(modal.tenantId, modal.packageKey, false, modal.variant || undefined);
     if (result) {
       notifications.show({ color: 'green', message: `Applied ${modal.packageKey} to ${modal.tenantName}` });
       setModal({ ...modal, applying: false, applied: true, dryRun: result });
@@ -805,7 +821,7 @@ export default function PackageTemplatesPage() {
                       <tr className="border-b border-neutral-100">
                         <td className="py-2 pr-4">
                           <button
-                            onClick={() => setActionsRow(row)}
+                            onClick={() => { setActionsRow(row); setActionVariant(''); }}
                             className="text-blue-700 hover:underline text-left"
                           >
                             {row.name}
@@ -1303,19 +1319,40 @@ export default function PackageTemplatesPage() {
             )}
 
             <div className="flex flex-col gap-2">
-              {suggestedPackage(actionsRow.subscription_tier, catalog) && !dryRunBlocker(suggestedPackage(actionsRow.subscription_tier, catalog), actionsRow) && (
-                <Button
-                  variant="light"
-                  leftSection={<Eye size={14} />}
-                  onClick={() => {
-                    const row = actionsRow;
-                    setActionsRow(null);
-                    void openDryRun(row.id, row.name, suggestedPackage(row.subscription_tier, catalog)!);
-                  }}
-                >
-                  Dry-run {suggestedPackage(actionsRow.subscription_tier, catalog)}
-                </Button>
-              )}
+              {(() => {
+                const pkg = suggestedPackage(actionsRow.subscription_tier, catalog);
+                if (!pkg || dryRunBlocker(pkg, actionsRow)) return null;
+                const variants = packages.find((p) => p.packageKey === pkg)?.variants ?? [];
+                return (
+                  <>
+                    {variants.length > 0 && (
+                      <Select
+                        value={actionVariant}
+                        onChange={(e) => setActionVariant(e.target.value)}
+                        aria-label="Template variant"
+                      >
+                        <option value="">Auto — from tenant category</option>
+                        <option value="__base">Base artifact</option>
+                        {variants.map((v) => (
+                          <option key={v} value={v}>{v} variant</option>
+                        ))}
+                      </Select>
+                    )}
+                    <Button
+                      variant="light"
+                      leftSection={<Eye size={14} />}
+                      onClick={() => {
+                        const row = actionsRow;
+                        const v = actionVariant;
+                        setActionsRow(null);
+                        void openDryRun(row.id, row.name, pkg, v);
+                      }}
+                    >
+                      Dry-run {pkg}
+                    </Button>
+                  </>
+                );
+              })()}
 
               {actionsRow.seed_id && (
                 <Link href={`/settings/admin/directory/presence-seeds/${actionsRow.seed_id}`}>
@@ -1528,6 +1565,18 @@ export default function PackageTemplatesPage() {
                     description="Fans out across the tenant's live category surfaces: primary + every secondary becomes its own variant draft"
                     checked={capture.fanOut}
                     onChange={(e) => setCapture({ ...capture, fanOut: e.currentTarget.checked })}
+                  />
+                  <Checkbox
+                    label="Include module picks (donor's capability-module selections → module_config — the look-and-feel layer)"
+                    description="Layout, QR style, gallery mode, widget config… captured as polite picks: a target that already configured a module keeps its own choices"
+                    checked={capture.includeModulePicks}
+                    onChange={(e) => setCapture({ ...capture, includeModulePicks: e.currentTarget.checked })}
+                  />
+                  <Checkbox
+                    label="Clone all merchant settings (every tenant_*_settings column, not just artifact-declared keys)"
+                    description="Pages &amp; Sections, option toggles, per-module config blobs — the settings half of the look-and-feel clone"
+                    checked={capture.includeAllSettings}
+                    onChange={(e) => setCapture({ ...capture, includeAllSettings: e.currentTarget.checked })}
                   />
                   <div className="flex items-end justify-between gap-4">
                     <Checkbox

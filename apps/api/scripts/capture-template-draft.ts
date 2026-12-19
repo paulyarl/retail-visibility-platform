@@ -4,7 +4,7 @@
  * the normal promote → publish gate locks it.
  *
  *   cd apps/api && doppler run --config stg -- \
- *     npx tsx scripts/capture-template-draft.ts <tenantId> <packageKey> [--variant <category>] [--no-samples] [--samples 5|10|20|40]
+ *     npx tsx scripts/capture-template-draft.ts <tenantId> <packageKey> [--variant <category>] [--no-samples] [--samples 5|10|20|40] [--no-picks] [--declared-settings-only]
  *
  * Writes shared/package-templates/<pkg>/[<variant>/]v<N>.json (N = next free
  * version) and registers it in manifest.json as PENDING with `current` moved
@@ -37,13 +37,15 @@ async function main() {
   const includeSamples = !process.argv.includes('--no-samples');
   const sampleCount = Number(arg('--samples'));
   if (!tenantId || !packageKey || arg('--variant') === '' || (arg('--samples') !== undefined && ![5, 10, 20, 40].includes(sampleCount))) {
-    console.error('usage: capture-template-draft.ts <tenantId> <packageKey> [--variant <category>] [--no-samples] [--samples 5|10|20|40]');
+    console.error('usage: capture-template-draft.ts <tenantId> <packageKey> [--variant <category>] [--no-samples] [--samples 5|10|20|40] [--no-picks] [--declared-settings-only]');
     process.exit(1);
   }
 
   const draft = await TenantPackageTemplateService.captureAsDraft(tenantId, packageKey!, {
     includeSampleCatalog: includeSamples,
     sampleCount: arg('--samples') !== undefined ? sampleCount : undefined,
+    includeModulePicks: !process.argv.includes('--no-picks'),
+    includeAllSettings: !process.argv.includes('--declared-settings-only'),
   });
 
   const manifestPath = path.join(TEMPLATES_DIR, 'manifest.json');
@@ -76,7 +78,7 @@ async function main() {
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 
   console.log(`captured ${tenantId} → ${file}`);
-  console.log(`  grants: ${draft.capabilities.grants.length}, settings: ${Object.keys(draft.settings).length}, samples: ${draft.sample_catalog?.items.length ?? 0}`);
+  console.log(`  grants: ${draft.capabilities.grants.length}, picks: ${Object.values(draft.capabilities.module_config ?? {}).flat().length} across ${Object.keys(draft.capabilities.module_config ?? {}).length} modules, settings: ${Object.keys(draft.settings).length}, samples: ${draft.sample_catalog?.items.length ?? 0}`);
   console.log(`  manifest: ${variant ? `${packageKey}.${variant}` : packageKey} v${nextVersion} = PENDING (current)`);
   console.log('\nreview the artifact, then: node scripts/promote-package-templates.cjs');
 }

@@ -685,11 +685,13 @@ export class TemplateRegistryService {
   }
 
   static async captureToDraft(input: {
-    tenantId: string; packageKey: string; variant?: string; includeSamples?: boolean; sampleCount?: number; actor: string;
+    tenantId: string; packageKey: string; variant?: string; includeSamples?: boolean; sampleCount?: number; includeModulePicks?: boolean; includeAllSettings?: boolean; actor: string;
   }): Promise<{ draft: RegistryRow; reconcile: CaptureReconcile }> {
     const draft = await TenantPackageTemplateService.captureAsDraft(input.tenantId, input.packageKey, {
       includeSampleCatalog: input.includeSamples ?? true,
       sampleCount: input.sampleCount,
+      includeModulePicks: input.includeModulePicks,
+      includeAllSettings: input.includeAllSettings,
     });
     const reconcile = await this.reconcileCaptureGrants(input.packageKey, draft);
     return {
@@ -790,7 +792,7 @@ export class TemplateRegistryService {
    *  snapshotted once — only the slot key differs per draft. A tenant
    *  with no categories falls back to a single base-slot draft. */
   static async captureFanOut(input: {
-    tenantId: string; packageKey: string; includeSamples?: boolean; sampleCount?: number; actor: string;
+    tenantId: string; packageKey: string; includeSamples?: boolean; sampleCount?: number; includeModulePicks?: boolean; includeAllSettings?: boolean; actor: string;
   }): Promise<{ drafts: RegistryRow[]; categories: string[]; reconcile: CaptureReconcile }> {
     const { primary, secondaries } = await TenantPackageTemplateService.tenantCategories(input.tenantId);
     const categories = [...new Set([primary, ...secondaries]
@@ -800,6 +802,8 @@ export class TemplateRegistryService {
     const content = await TenantPackageTemplateService.captureAsDraft(input.tenantId, input.packageKey, {
       includeSampleCatalog: input.includeSamples ?? true,
       sampleCount: input.sampleCount,
+      includeModulePicks: input.includeModulePicks,
+      includeAllSettings: input.includeAllSettings,
     });
     const reconcile = await this.reconcileCaptureGrants(input.packageKey, content);
     const drafts: RegistryRow[] = [];
