@@ -803,12 +803,19 @@ export class TenantPackageTemplateService {
       ...(appliedOrganizationId ? { applied_organization_id: appliedOrganizationId } : {}),
     };
     const outcome = await prisma.$transaction(async (tx) => {
-      // Idempotency: ledger unique (tenant_id, package_key) — re-checked
-      // inside the transaction so a concurrent apply cannot double-write.
+      // Idempotency: ledger unique (tenant_id, package_key, variant) —
+      // migration 432. Base and category-variant wraps are separate
+      // lineages (purchase-landed base → operator variant re-wrap);
+      // re-checked inside the transaction so a concurrent apply cannot
+      // double-write.
       const existing = await tx.$queryRawUnsafe<{ id: string }[]>(
-        `SELECT id FROM tenant_template_applications WHERE tenant_id = $1 AND package_key = $2 LIMIT 1`,
+        `SELECT id FROM tenant_template_applications
+          WHERE tenant_id = $1 AND package_key = $2
+            AND COALESCE(diff->>'variant', '') = $3
+          LIMIT 1`,
         targetTenantId,
         packageKey,
+        resolvedVariant ?? '',
       );
       if (existing.length > 0) {
         return { ledgerId: existing[0].id, already: true };
@@ -924,7 +931,14 @@ export class TenantPackageTemplateService {
     });
 
     if (outcome.already) {
-      return { diff, warnings: [...warnings, 'already applied — ledger row exists'], ledgerId: outcome.ledgerId };
+      return {
+        diff,
+        warnings: [
+          ...warnings,
+          `already applied — ledger row exists for this ${resolvedVariant ? 'variant' : 'base'} lineage`,
+        ],
+        ledgerId: outcome.ledgerId,
+      };
     }
     return { diff, warnings, ledgerId: outcome.ledgerId };
   }
@@ -1136,12 +1150,16 @@ export class TenantPackageTemplateService {
 
   /** Cockpit §7.4 — version distribution across the fleet. */
   static async versionDistribution(): Promise<Record<string, unknown>[]> {
+    // Variant applies are distinct populations — a base v2 and a
+    // category-variant v2 are different artifacts, so group on the
+    // resolved variant stored in the ledger diff too.
     return prisma.$queryRawUnsafe<Record<string, unknown>[]>(
-      `SELECT a.package_key, a.version, count(*)::int AS tenants,
+      `SELECT a.package_key, a.diff->>'variant' AS variant, a.version,
+              count(*)::int AS tenants,
               max(a.applied_at) AS latest_applied_at
          FROM tenant_template_applications a
-        GROUP BY a.package_key, a.version
-        ORDER BY a.package_key, a.version`,
+        GROUP BY a.package_key, a.diff->>'variant', a.version
+        ORDER BY a.package_key, a.diff->>'variant', a.version`,
     );
   }
 
@@ -1227,15 +1245,34 @@ export class TenantPackageTemplateService {
   }
 
   /** Manifest view for the cockpit: every package + its current version + status. */
-  static listPackages(): { packageKey: string; current: number; status: string; variants: string[] }[] {
+  static listPackages(): {
+    packageKey: string;
+    current: number;
+    status: string;
+    variants: string[];
+    variantCurrents: Record<string, number>;
+  }[] {
     const manifest = loadManifest();
-    const out: { packageKey: string; current: number; status: string; variants: string[] }[] = [];
+    const out: {
+      packageKey: string;
+      current: number;
+      status: string;
+      variants: string[];
+      variantCurrents: Record<string, number>;
+    }[] = [];
     for (const [packageKey, entry] of Object.entries(manifest.packages)) {
       let status = 'unpublished';
       try {
         status = this.resolveFromManifest(packageKey).template.meta.status;
       } catch { /* artifact missing — reported as unpublished */ }
-      out.push({ packageKey, current: entry.current, status, variants: Object.keys(entry.variants ?? {}) });
+      const variantEntries = Object.entries(entry.variants ?? {});
+      out.push({
+        packageKey,
+        current: entry.current,
+        status,
+        variants: variantEntries.map(([k]) => k),
+        variantCurrents: Object.fromEntries(variantEntries.map(([k, v]) => [k, v.current])),
+      });
     }
     return out;
   }

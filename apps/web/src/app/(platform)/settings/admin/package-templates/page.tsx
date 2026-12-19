@@ -36,6 +36,7 @@ import {
   type ValidationReport,
   type PackageCatalogRow,
   type PackageTierOption,
+  type PackageInfo,
 } from '@/services/PackageTemplatesAdminService';
 
 type Tab = 'ledger' | 'coverage' | 'distribution' | 'analytics' | 'registry';
@@ -180,7 +181,7 @@ export default function PackageTemplatesPage() {
   const [loading, setLoading] = useState(true);
   const [ledger, setLedger] = useState<LedgerRow[]>([]);
   const [ledgerTotal, setLedgerTotal] = useState(0);
-  const [packages, setPackages] = useState<{ packageKey: string; current: number; status: string; variants?: string[] }[]>([]);
+  const [packages, setPackages] = useState<PackageInfo[]>([]);
   const [coverage, setCoverage] = useState<CoverageRow[]>([]);
   const [coverageTotal, setCoverageTotal] = useState(0);
   const [coverageByTier, setCoverageByTier] = useState<{ subscription_tier: string; count: number }[]>([]);
@@ -742,7 +743,12 @@ export default function PackageTemplatesPage() {
                         </Link>
                         <div className="text-xs text-neutral-400 font-mono">{row.subscription_tier}</div>
                       </td>
-                      <td className="py-2 pr-4 font-mono">{row.package_key} v{row.version}</td>
+                      <td className="py-2 pr-4 font-mono">
+                        {row.package_key}{row.diff?.variant ? `.${row.diff.variant}` : ''} v{row.version}
+                        {row.diff?.applied_organization_id && (
+                          <div className="text-xs text-neutral-400">org: {row.diff.applied_organization_id}</div>
+                        )}
+                      </td>
                       <td className="py-2 pr-4">
                         <Badge variant="outline">{SOURCE_LABELS[row.source] ?? row.source}</Badge>
                       </td>
@@ -921,11 +927,12 @@ export default function PackageTemplatesPage() {
               </thead>
               <tbody>
                 {distribution.map((row) => {
-                  const current = packages.find((p) => p.packageKey === row.package_key)?.current;
+                  const pkg = packages.find((p) => p.packageKey === row.package_key);
+                  const current = row.variant ? pkg?.variantCurrents?.[row.variant] : pkg?.current;
                   const isCurrent = current === row.version;
                   return (
-                    <tr key={`${row.package_key}-${row.version}`} className="border-b border-neutral-100">
-                      <td className="py-2 pr-4 font-mono">{row.package_key}</td>
+                    <tr key={`${row.package_key}-${row.variant ?? ''}-${row.version}`} className="border-b border-neutral-100">
+                      <td className="py-2 pr-4 font-mono">{row.package_key}{row.variant ? `.${row.variant}` : ''}</td>
                       <td className="py-2 pr-4 font-mono">v{row.version}</td>
                       <td className="py-2 pr-4 font-mono">{row.tenants}</td>
                       <td className="py-2 pr-4">{new Date(row.latest_applied_at).toLocaleString()}</td>

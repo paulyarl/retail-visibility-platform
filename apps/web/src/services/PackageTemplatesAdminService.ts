@@ -12,6 +12,8 @@ export interface PackageInfo {
   current: number;
   status: string;
   variants?: string[];
+  /** Per-variant serving version — variant applies compare against their own lineage. */
+  variantCurrents?: Record<string, number>;
 }
 
 export interface LedgerRow {
@@ -32,6 +34,10 @@ export interface LedgerRow {
     sample_items_inserted?: number;
     sample_items_skipped?: unknown[];
     tier_changed?: { from: string; to: string } | null;
+    /** §7.3 resolved category variant (absent = base artifact applied). */
+    variant?: string;
+    /** Org-scope applies record the org id the package was applied under. */
+    applied_organization_id?: string;
   } | null;
   applied_at: string;
   demo_items_remaining: number;
@@ -82,6 +88,8 @@ export interface CoverageResponse {
 
 export interface DistributionRow {
   package_key: string;
+  /** Resolved §7.3 category variant (null = base artifact applied). */
+  variant?: string | null;
   version: number;
   tenants: number;
   latest_applied_at: string;
