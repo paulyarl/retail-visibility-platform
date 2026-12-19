@@ -366,7 +366,7 @@ export default function PackageTemplatesPage() {
   };
 
   const openCapture = (tenantId = '', category = '') => {
-    setCapture({ tenantId, tierFilter: '', packageKey: 'get_nearby', variant: '', fanOut: false, includeSamples: true, sampleCount: 10, includeModulePicks: true, includeAllSettings: true, mode: 'tenant', sourcePackage: '', sourceVariant: '', sourceVersion: '', busy: false, result: null });
+    setCapture({ tenantId, tierFilter: '', packageKey: 'get_nearby', variant: category ? categorySlug(category) : '', fanOut: false, includeSamples: true, sampleCount: 10, includeModulePicks: true, includeAllSettings: true, mode: 'tenant', sourcePackage: '', sourceVariant: '', sourceVersion: '', busy: false, result: null });
     if (!tenantsLoaded.current) {
       tenantsLoaded.current = true;
       void platformHomeService.getTenants().then((list) => {
@@ -393,7 +393,8 @@ export default function PackageTemplatesPage() {
   };
 
   const runCapture = async () => {
-    if (!capture?.tenantId || !capture.packageKey) return;
+    if (!capture?.packageKey) return;
+    if (capture.mode === 'tenant' ? !capture.tenantId : !capture.sourcePackage) return;
     setCapture({ ...capture, busy: true, result: null });
     const result = await packageTemplatesAdminService.capture(
       capture.mode === 'package'
@@ -1376,7 +1377,15 @@ export default function PackageTemplatesPage() {
               {(() => {
                 const pkg = suggestedPackage(actionsRow.subscription_tier, catalog);
                 if (!pkg || dryRunBlocker(pkg, actionsRow)) return null;
-                const variants = packages.find((p) => p.packageKey === pkg)?.variants ?? [];
+                // Manifest variants + every approved/serving registry category
+                // for this package — registry-only slots (captured drafts)
+                // must be lockable too.
+                const variants = [...new Set([
+                  ...(packages.find((p) => p.packageKey === pkg)?.variants ?? []),
+                  ...registry
+                    .filter((r) => r.package_key === pkg && r.category && (r.status === 'approved' || r.is_current))
+                    .map((r) => r.category as string),
+                ])];
                 return (
                   <>
                     {variants.length > 0 && (
