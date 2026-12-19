@@ -1390,70 +1390,6 @@ export default function PackageTemplatesPage() {
               ))}
             </div>
           )}
-          {/* Package catalog — TENANT_PACKAGE_CATALOG_SPEC. The package →
-              tier binding + public vocab live here now; creating a package is
-              an operator write, not a code change. */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Packages</CardTitle>
-              <CardDescription>
-                The catalog — what each package binds to. New packages bind an existing tier
-                (inactive tiers allowed); new tiers stay fixture-first contract work.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="mb-4">
-                <Button size="xs" variant="light" leftSection={<Plus size={12} />} onClick={() => openPkgModal()}>
-                  New package
-                </Button>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-left text-neutral-500 border-b">
-                      <th className="py-2 pr-4">Package</th>
-                      <th className="py-2 pr-4">Key</th>
-                      <th className="py-2 pr-4">Bound tier</th>
-                      <th className="py-2 pr-4">Scope</th>
-                      <th className="py-2 pr-4">Public key</th>
-                      <th className="py-2 pr-4">Auto-apply</th>
-                      <th className="py-2 pr-4">Serving</th>
-                      <th className="py-2 pr-4"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {catalog.map((p) => {
-                      const tierOpt = pkgTiers.find((t) => t.tier_key === p.expected_tier_key);
-                      return (
-                        <tr key={p.package_key} className="border-b border-neutral-100">
-                          <td className="py-2 pr-4">{p.display_name ?? '—'}</td>
-                          <td className="py-2 pr-4 font-mono text-xs">{p.package_key}</td>
-                          <td className="py-2 pr-4 font-mono text-xs">
-                            {p.expected_tier_key ?? <span className="text-neutral-400">non-tier</span>}
-                            {tierOpt && tierOpt.tier_class !== 'active' && (
-                              <Badge variant="outline" className="ml-1 border-amber-300 text-amber-700">{tierOpt.tier_class.replace('_', ' ')}</Badge>
-                            )}
-                          </td>
-                          <td className="py-2 pr-4 text-xs">{p.scope}</td>
-                          <td className="py-2 pr-4 font-mono text-xs">{p.public_key ?? <span className="text-neutral-400">unpublished</span>}</td>
-                          <td className="py-2 pr-4 text-xs">{p.auto_apply ? 'tier flip' : '—'}</td>
-                          <td className="py-2 pr-4 font-mono text-xs">
-                            {p.serving_version != null ? `v${p.serving_version}` : <span className="text-neutral-400">—</span>}
-                          </td>
-                          <td className="py-2 pr-4">
-                            <Button size="xs" variant="subtle" onClick={() => openPkgModal(p)}>Edit</Button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                    {catalog.length === 0 && !loading && (
-                      <tr><td colSpan={8} className="py-6 text-center text-neutral-400">Catalog empty — migration 431 not applied on this env</td></tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </CardContent>
-          </Card>
           <Card>
             <CardHeader>
               <CardTitle>Template registry</CardTitle>
@@ -1638,6 +1574,70 @@ export default function PackageTemplatesPage() {
                   </>
                 );
               })()}
+            </CardContent>
+          </Card>
+          {/* Package catalog — TENANT_PACKAGE_CATALOG_SPEC. The package →
+              tier binding + public vocab live here now; creating a package is
+              an operator write, not a code change. */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Packages</CardTitle>
+              <CardDescription>
+                The catalog — what each package binds to. New packages bind an existing tier
+                (inactive tiers allowed); new tiers stay fixture-first contract work.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="mb-4">
+                <Button size="xs" variant="light" leftSection={<Plus size={12} />} onClick={() => openPkgModal()}>
+                  New package
+                </Button>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-neutral-500 border-b">
+                      <th className="py-2 pr-4">Package</th>
+                      <th className="py-2 pr-4">Key</th>
+                      <th className="py-2 pr-4">Bound tier</th>
+                      <th className="py-2 pr-4">Scope</th>
+                      <th className="py-2 pr-4">Public key</th>
+                      <th className="py-2 pr-4">Auto-apply</th>
+                      <th className="py-2 pr-4">Serving</th>
+                      <th className="py-2 pr-4"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {catalog.map((p) => {
+                      const tierOpt = pkgTiers.find((t) => t.tier_key === p.expected_tier_key);
+                      return (
+                        <tr key={p.package_key} className="border-b border-neutral-100">
+                          <td className="py-2 pr-4">{p.display_name ?? '—'}</td>
+                          <td className="py-2 pr-4 font-mono text-xs">{p.package_key}</td>
+                          <td className="py-2 pr-4 font-mono text-xs">
+                            {p.expected_tier_key ?? <span className="text-neutral-400">non-tier</span>}
+                            {tierOpt && tierOpt.tier_class !== 'active' && (
+                              <Badge variant="outline" className="ml-1 border-amber-300 text-amber-700">{tierOpt.tier_class.replace('_', ' ')}</Badge>
+                            )}
+                          </td>
+                          <td className="py-2 pr-4 text-xs">{p.scope}</td>
+                          <td className="py-2 pr-4 font-mono text-xs">{p.public_key ?? <span className="text-neutral-400">unpublished</span>}</td>
+                          <td className="py-2 pr-4 text-xs">{p.auto_apply ? 'tier flip' : '—'}</td>
+                          <td className="py-2 pr-4 font-mono text-xs">
+                            {p.serving_version != null ? `v${p.serving_version}` : <span className="text-neutral-400">—</span>}
+                          </td>
+                          <td className="py-2 pr-4">
+                            <Button size="xs" variant="subtle" onClick={() => openPkgModal(p)}>Edit</Button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    {catalog.length === 0 && !loading && (
+                      <tr><td colSpan={8} className="py-6 text-center text-neutral-400">Catalog empty — migration 431 not applied on this env</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </CardContent>
           </Card>
         </div>
