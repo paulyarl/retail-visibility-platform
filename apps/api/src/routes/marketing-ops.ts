@@ -227,6 +227,9 @@ import { MarketingCustomerService } from '../services/MarketingCustomerService';
 import { MarketingReceiptEmailService } from '../services/marketing/MarketingReceiptEmailService';
 import PostalMailerService from '../services/marketing/PostalMailerService';
 import { generatePostcardPdf } from '../services/marketing/PostalMailerPdfService';
+import PostalPacketService from '../services/marketing/PostalPacketService';
+import { generatePacketPdf } from '../services/marketing/PostalPacketPdfService';
+import { getCampaignSeedArtifacts } from '../services/marketing/seed-artifacts';
 import GalleryEligibilityService, { type GalleryEligibility } from '../services/marketing/GalleryEligibilityService';
 import { unifiedConfig } from '../config/unifiedConfig';
 import { prisma } from '../prisma';
@@ -9303,6 +9306,85 @@ router.post('/campaigns/:id/mailer', async (req: any, res: Response) => {
     res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
     res.setHeader('Content-Length', pdfBuffer.length);
     res.send(pdfBuffer);
+  } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+/**
+ * POST /campaigns/:id/packet/preview
+ *
+ * Sections-only read for the composer's "what's inside" line — the demand
+ * rollup + brief summary the packet would carry, without resolving the QR
+ * (no token mint) or calling the model.
+ */
+router.post('/campaigns/:id/packet/preview', async (req: any, res: Response) => {
+  try {
+    const data = await PostalPacketService.getInstance().preview(req.params.id);
+    res.json({ success: true, data });
+  } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+/**
+ * POST /campaigns/:id/packet
+ *
+ * Generate the letter-size merchant packet PDF — the postcard's cover copy
+ * and QR bundle plus two structured sections: a Search-Console demand
+ * report (what customers searched) and the engagement-brief findings +
+ * capability-fits report. Same body contract as /mailer; the mailer gate
+ * (business scope, seek/seed/preview_built, mailing address) applies.
+ */
+router.post('/campaigns/:id/packet', async (req: any, res: Response) => {
+  try {
+    const { id } = req.params;
+    const ctx = getCtx(req);
+    const headline = req.body?.headline as string | undefined;
+    const body = req.body?.body as string | undefined;
+    const importCopy = headline && body ? { headline, body } : undefined;
+    const qrDestination = req.body?.qrDestination as string | undefined;
+    const customUrl = req.body?.customUrl as string | undefined;
+    if (qrDestination && !MAILER_QR_DESTINATIONS.includes(qrDestination as any)) {
+      return res.status(400).json({ success: false, error: 'invalid_qr_destination' });
+    }
+    const qrDataUrl = typeof req.body?.qrDataUrl === 'string' ? req.body.qrDataUrl : undefined;
+    if (qrDataUrl && (!qrDataUrl.startsWith('data:image/png;base64,') || qrDataUrl.length > 8_000_000)) {
+      return res.status(400).json({ success: false, error: 'invalid_qr_data_url' });
+    }
+
+    const galleryTokenId = req.body?.galleryTokenId as string | undefined;
+    const payload = await PostalPacketService.getInstance().generate(
+      id,
+      ctx,
+      importCopy,
+      { destination: qrDestination as any, customUrl, galleryTokenId },
+      qrDataUrl,
+    );
+    const { pdfBuffer, filename } = await generatePacketPdf(payload);
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+    res.setHeader('Content-Length', pdfBuffer.length);
+    res.send(pdfBuffer);
+  } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+/**
+ * GET /campaigns/:id/seed-artifacts
+ *
+ * Awareness read for the Outreach Kit tab: resolves the seed linked to this
+ * campaign (directory_seed_campaign_links) and reports which seed-side
+ * artifacts exist — the claim-invite QR kit (mail/walkin/social/email
+ * variants, gated on an active claim token) and the report-delivery QR kit
+ * (5 channels, gated on a published report). Null when no seed is linked.
+ */
+router.get('/campaigns/:id/seed-artifacts', async (req: any, res: Response) => {
+  try {
+    const data = await getCampaignSeedArtifacts(req.params.id);
+    res.json({ success: true, data });
   } catch (error) {
     handleServiceError(res, error, getCtx(req));
   }

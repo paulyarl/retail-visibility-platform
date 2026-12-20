@@ -33,6 +33,7 @@ import { createHash } from 'crypto';
 import {
   buildSocialPresenceGate,
   socialPresenceGuardrail,
+  buildSocialAbsencePain,
 } from './social-presence';
 import type { SocialPresence } from './social-presence';
 
@@ -67,6 +68,7 @@ export type PainDomain =
   | 'review'
   | 'website'
   | 'directory'
+  | 'social'
   | 'catalog'
   | 'hours'
   | 'nap'
@@ -77,6 +79,10 @@ export type PainDomain =
 const DOMAIN_PATTERNS: Array<[PainDomain, RegExp]> = [
   ['review', /review|rating|stars?|respond|response|complaint|unanswered/gi],
   ['website', /website|web_?site|domain|url|landing|\bsite\b|web_?page|cta|mobile/gi],
+  // Social before directory: platform-name hits (instagram, facebook) beat
+  // directory's generic 'profile' — "no facebook profile" is a social
+  // finding; "duplicate facebook listing" still lands directory on count.
+  ['social', /instagram|tiktok|facebook|whatsapp|nextdoor|snapchat|threads|social_?media|social_?profile|follower|\bdm\b/gi],
   ['directory', /directory|listing|yelp|bing|apple|bbb|profile|claim|duplicate|suspend/gi],
   ['catalog', /catalog|product|menu|brows|inventory|service_menu/gi],
   ['hours', /hours|opening|schedule|holiday/gi],
@@ -273,7 +279,7 @@ export interface AssembledBrief {
 // ─── Assembler ──────────────────────────────────────────────────────────
 
 interface PainSeed {
-  source: 'gap' | 'outreach_problem' | 'theme';
+  source: 'gap' | 'outreach_problem' | 'theme' | 'social_absence';
   sourceIndex: number;
   severityRank: number; // 0 non_negotiable, 1 theme-backed, 2 recommended, 3 other
   outreachIndex: number | null; // index into outreach_problems when merged/derived
@@ -436,6 +442,28 @@ export function assembleEngagementBrief(
         notes: [],
       });
     }
+  }
+
+  // Verified-absent dominant social — "the weight is at the top for the
+  // market and the prospect lacks presence there": the engagement signal.
+  // A render_controls business_specific_failure is verified absence, so it
+  // earns a pain row (rank 0 — a non-negotiable-tier visibility gap); the
+  // gate path below only fires when the audit never caught the surface.
+  const socialAbsence = buildSocialAbsencePain(opts?.socialPresence ?? null);
+  if (socialAbsence) {
+    seeds.push({
+      source: 'social_absence',
+      sourceIndex: 0,
+      severityRank: 0,
+      outreachIndex: null,
+      domain: 'social',
+      consequence: socialAbsence.consequence,
+      fragment: socialAbsence.source_fragment,
+      supportingFragments: [],
+      confidence: 'verified_on_surface',
+      fix: socialAbsence.fix,
+      notes: ['verified absence on the dominant social surface — code-folded, no say-lines'],
+    });
   }
 
   // ALL gap seeds are pain rows — merged ones carry the outreach problem's

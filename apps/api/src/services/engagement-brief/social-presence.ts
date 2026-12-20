@@ -54,7 +54,7 @@ export const SOCIAL_SIGNAL_PLATFORMS = [
 ] as const;
 
 /** Bump when the classification rules change — persisted on every block. */
-export const SOCIAL_PRESENCE_CLASSIFIER_VERSION = 1;
+export const SOCIAL_PRESENCE_CLASSIFIER_VERSION = 2;
 
 /**
  * Minimum weight before a platform may be named the category's dominant
@@ -70,6 +70,11 @@ export const MIN_DOMINANT_SOCIAL_WEIGHT = 0.3;
 export type SocialPresenceCoverage =
   /** Dominant social resolved AND its channels_scanned entry rendered. */
   | 'verified'
+  /** render_controls established business_specific_failure — the profile
+   *  is verified absent, not merely unrendered. This is the engagement
+   *  signal: invisible on the category's dominant social surface → pain,
+   *  not a gate. */
+  | 'verified_absent'
   /** An entry exists but did not render (barrier, or unrendered). */
   | 'attempted_unverifiable'
   /** Explicit not_attempted entry OR no channels_scanned entry at all. */
@@ -108,6 +113,15 @@ export interface SocialPresence {
   }>;
   /** channels_scanned evidence for each social channel the audit saw. */
   channels: SocialPresenceChannelEvidence[];
+  /** Social platforms whose render_controls entry reached
+   *  business_specific_failure — verified absence (the render control
+   *  rendered, the business profile did not). The dominant's entry — if
+   *  any — becomes the social pain's evidence path. */
+  absent_platforms: Array<{
+    platform: string;
+    display: string | null;
+    source_fragment: string;
+  }>;
   coverage: SocialPresenceCoverage;
   classifier_version: number;
 }
@@ -172,15 +186,48 @@ export function classifySocialPresence(
     });
   });
 
+  // render_controls is the audit's verified-absence contract: a control
+  // that rendered while the business profile did not records
+  // business_specific_failure — "verified absent, not merely unrendered"
+  // (Platform Availability Verification directive). Non-primary platforms
+  // (instagram/tiktok/…) carry it too — the DS_MISSING_PROFILE restriction
+  // to the four primary platforms is about the signal code, not the
+  // determination.
+  const renderControls: any[] = Array.isArray(auditData?.render_controls)
+    ? auditData.render_controls
+    : [];
+  const absentPlatforms: SocialPresence['absent_platforms'] = [];
+  renderControls.forEach((rc, i) => {
+    const key = normalizeSignalPlatformKey(rc?.platform);
+    if (!key || !SOCIAL_SET.has(key)) return;
+    if (rc?.determination === 'business_specific_failure') {
+      absentPlatforms.push({
+        platform: key,
+        display: signalPlatformDisplayName(key),
+        source_fragment: `render_controls[${i}]`,
+      });
+    }
+  });
+  const dominantRcRendered = dominant
+    ? renderControls.some(
+        (rc) =>
+          normalizeSignalPlatformKey(rc?.platform) === dominant.platform &&
+          rc?.business_rendered === true,
+      )
+    : false;
+
   let coverage: SocialPresenceCoverage;
   if (!dominant) {
     coverage = 'no_dominant_social';
   } else {
     const entry = channels.find((c) => c.channel === dominant.platform);
-    if (!entry || entry.access_barrier === 'not_attempted') {
-      coverage = 'not_attempted';
-    } else if (entry.rendered === true) {
+    const absent = absentPlatforms.find((a) => a.platform === dominant.platform);
+    if (entry?.rendered === true || dominantRcRendered) {
       coverage = 'verified';
+    } else if (absent) {
+      coverage = 'verified_absent';
+    } else if (!entry || entry.access_barrier === 'not_attempted') {
+      coverage = 'not_attempted';
     } else {
       coverage = 'attempted_unverifiable';
     }
@@ -190,6 +237,7 @@ export function classifySocialPresence(
     dominant_social: dominant,
     social_weights: socialWeights,
     channels,
+    absent_platforms: absentPlatforms,
     coverage,
     classifier_version: SOCIAL_PRESENCE_CLASSIFIER_VERSION,
   };
@@ -219,7 +267,7 @@ export function buildSocialPresenceGate(sp: SocialPresence | null | undefined): 
   kind: 'social_presence';
 } | null {
   const dominant = sp?.dominant_social;
-  if (!dominant || sp.coverage === 'verified' || sp.coverage === 'no_dominant_social') {
+  if (!dominant || sp.coverage === 'verified' || sp.coverage === 'verified_absent' || sp.coverage === 'no_dominant_social') {
     return null;
   }
   const entry = sp.channels.find((c) => c.channel === dominant.platform);
@@ -243,13 +291,47 @@ export function buildSocialPresenceGate(sp: SocialPresence | null | undefined): 
   };
 }
 
-/** The do_not_claim line paired with an unverified dominant social. */
+/**
+ * The do_not_claim line paired with an unresolved dominant social.
+ * Unverified coverage forbids both claims ("not looked" ≠ "not there");
+ * verified absence forbids only the presence claim — the absence itself
+ * is the finding the pain row asserts.
+ */
 export function socialPresenceGuardrail(sp: SocialPresence | null | undefined): string | null {
   const dominant = sp?.dominant_social;
   if (!dominant || sp.coverage === 'verified' || sp.coverage === 'no_dominant_social') {
     return null;
   }
+  if (sp.coverage === 'verified_absent') {
+    return `Do not claim ${dominant.display} presence — verified absent from the audit.`;
+  }
   return `Do not claim ${dominant.display} presence or absence — the category's dominant social surface was not verified by the audit.`;
+}
+
+/**
+ * The spine pain row for a verified-absent dominant social: "the weight
+ * is at the top for the market and the prospect lacks presence there" —
+ * invisible where the category's customers concentrate. Code-authored —
+ * no say-lines (regular/hook stay model/audit territory); the fix is the
+ * deterministic next step. Returns null unless coverage verified_absent.
+ */
+export function buildSocialAbsencePain(sp: SocialPresence | null | undefined): {
+  consequence: string;
+  fix: string;
+  source_fragment: string;
+} | null {
+  const dominant = sp?.dominant_social;
+  if (!dominant || sp?.coverage !== 'verified_absent') return null;
+  const basis = [dominant.weight.toFixed(2), dominant.scope].filter(Boolean).join(', ');
+  return {
+    consequence:
+      `No ${dominant.display} presence — the category's dominant social surface ` +
+      `(signal weight ${basis}); invisible where this market's customers concentrate`,
+    fix: `Establish a public ${dominant.display} presence — VisibleShelf listing links it where the category's customers already look`,
+    source_fragment:
+      sp.absent_platforms.find((a) => a.platform === dominant.platform)?.source_fragment
+      ?? 'render_controls',
+  };
 }
 
 // ─── Resolver (thin DB wrapper) ─────────────────────────────────────────

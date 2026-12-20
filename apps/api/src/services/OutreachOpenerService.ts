@@ -451,6 +451,21 @@ export class OutreachOpenerService extends BaseService {
       // best-effort — prompt stays as built
     }
 
+    // Search-demand context (GSC rollup via seo_query_signals): real query
+    // volume for the business's own name/category — the strongest credible
+    // line a mailer can carry. Best-effort like the spine block.
+    try {
+      const { getCampaignDemandSnapshot, demandPromptBlock } = await import(
+        './marketing/campaign-demand'
+      );
+      const demand = await getCampaignDemandSnapshot(campaignId);
+      if (demand) {
+        resolvedPrompt = `${resolvedPrompt}\n\n${demandPromptBlock(demand)}`;
+      }
+    } catch {
+      // best-effort — prompt stays as built
+    }
+
     if (operatorName && operatorName.trim()) {
       resolvedPrompt = this.substituteSignoff(resolvedPrompt, operatorName);
     }

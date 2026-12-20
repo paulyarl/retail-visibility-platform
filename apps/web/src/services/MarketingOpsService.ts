@@ -7440,6 +7440,74 @@ class MarketingOpsService extends AdminApiSingleton {
     }
   }
 
+  /** POST /:campaignId/packet/preview — the packet's sections (demand rollup
+   *  + brief summary) without minting the QR or calling the model. */
+  async previewMailerPacket(campaignId: string): Promise<MailerPacketPreview> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/marketing-ops/campaigns/${campaignId}/packet/preview`,
+      { method: 'POST' },
+    );
+    if (!result.success) {
+      const message = typeof result.error === 'string' ? result.error : result.error?.message;
+      throw new Error(message || 'Failed to load packet preview');
+    }
+    return result.data?.data ?? result.data;
+  }
+
+  /** GET /:campaignId/seed-artifacts — which seed-side QR/print artifacts
+   *  exist for the campaign's linked seed (claim kit + report kit). */
+  async getCampaignSeedArtifacts(campaignId: string): Promise<SeedArtifactsSummary | null> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/marketing-ops/campaigns/${campaignId}/seed-artifacts`,
+      { method: 'GET' },
+      undefined,
+      0,
+    );
+    if (!result.success) return null;
+    return (result.data?.data ?? result.data) as SeedArtifactsSummary | null;
+  }
+
+  /** POST /:campaignId/packet — the letter-size merchant packet (cover
+   *  letter + Search-Console demand report + brief findings report). */
+  async generateMailerPacket(
+    campaignId: string,
+    options?: {
+      headline?: string;
+      body?: string;
+      qrDestination?: MailerQrDestination;
+      customUrl?: string;
+      galleryTokenId?: string;
+      qrDataUrl?: string;
+    },
+  ): Promise<{ success: boolean; pdfUrl?: string; error?: string }> {
+    try {
+      const requestOptions: RequestInit = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(options ?? {}),
+      };
+      const result = await this.makeDefaultRequest<Blob>(
+        `/api/admin/marketing-ops/campaigns/${campaignId}/packet`,
+        requestOptions,
+        `mkt-ops-packet-${campaignId}`,
+        0,
+        { responseType: ResponseType.BLOB },
+      );
+      if (!result.success) {
+        const message = typeof result.error === 'string' ? result.error : result.error?.message;
+        return { success: false, error: message || 'Failed to generate packet PDF' };
+      }
+      const pdfUrl = URL.createObjectURL(result.data!);
+      return { success: true, pdfUrl };
+    } catch (error) {
+      clientLogger.error('Error generating packet PDF:', { detail: error });
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to generate packet PDF',
+      };
+    }
+  }
+
   async listMarketingAlertCustomers(search?: string): Promise<MarketingAlertCustomer[]> {
     const qs = search ? `?search=${encodeURIComponent(search)}` : '';
     const result = await this.makeDefaultRequest<any>(
@@ -8094,6 +8162,53 @@ export interface MailerQrTarget {
   ctaLabel: string;
   token: string | null;
   tokenExpiresAt: string | null;
+}
+
+/** Sections the letter-size merchant packet would carry — the preview
+ *  endpoint's response (no QR mint, no model call). */
+export interface MailerPacketPreview {
+  demand: {
+    campaignId: string;
+    impressions28d: number;
+    clicks28d: number;
+    impressions90d: number;
+    queryCount: number;
+    topQueries: {
+      query: string;
+      impressions28d: number;
+      clicks28d: number;
+      position28d: number | null;
+      topPage: string | null;
+    }[];
+    topPage: string | null;
+  } | null;
+  brief: {
+    pains: { consequence: string; severity: string | null; fix: string | null }[];
+    capabilityFits: { capability: string; whyItFits: string; confidence: string }[];
+    benefits: string[];
+  } | null;
+}
+
+/** Seed-side artifact inventory for the campaign's linked seed — the
+ *  awareness card on the Outreach Kit tab. Kits are absent when their
+ *  gate fails (no active claim token / no published report). */
+export interface SeedArtifactsSummary {
+  seedId: string;
+  businessName: string | null;
+  placeSlug: string | null;
+  seedStatus: string | null;
+  claimKit: {
+    claimUrl: string;
+    shortClaimUrl: string | null;
+    expiresAt: string | null;
+    variants: { variant: 'mail' | 'walkin' | 'social' | 'email'; qrUrl: string }[];
+  } | null;
+  reportKit: {
+    reportPreviewUrl: string;
+    reportVersion: number;
+    claimUrl: string;
+    channels: { channel: 'phone' | 'email' | 'social' | 'in_person' | 'text'; qrUrl: string }[];
+  } | null;
 }
 
 /**

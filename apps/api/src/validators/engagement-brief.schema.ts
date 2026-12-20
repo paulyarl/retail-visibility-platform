@@ -231,9 +231,23 @@ const socialPresenceSchema = z
           .passthrough(),
       )
       .optional(),
+    /** Social platforms verified absent via render_controls
+     *  business_specific_failure — the engagement signal (pain) lane. */
+    absent_platforms: z
+      .array(
+        z
+          .object({
+            platform: coercedString,
+            display: coercedStringNullable,
+            source_fragment: coercedString,
+          })
+          .passthrough(),
+      )
+      .optional(),
     coverage: z
       .enum([
         'verified',
+        'verified_absent',
         'attempted_unverifiable',
         'not_attempted',
         'no_dominant_social',

@@ -33,6 +33,7 @@ import {
 } from './brief-assembler';
 import {
   buildSocialPresenceGate,
+  buildSocialAbsencePain,
   resolveSocialPresenceForCampaign,
   socialPresenceGuardrail,
 } from './social-presence';
@@ -302,12 +303,57 @@ export async function applyEngagementBriefStamp<T extends Record<string, any>>(
     if (!gates.some((g: any) => g?.kind === 'social_presence')) {
       verificationGates = [...gates, socialGate];
     }
-    const guardrail = socialPresenceGuardrail(socialPresence);
+  }
+  // Guardrail is independent of the gate — verified_absent emits no gate
+  // (absence is the finding, not a missing fact) but still guards the
+  // presence claim.
+  const socialGuardrailLine = socialPresenceGuardrail(socialPresence);
+  if (socialGuardrailLine) {
     const dnc: string[] = Array.isArray(engagementShape?.do_not_claim)
       ? engagementShape.do_not_claim
       : [];
-    if (guardrail && !dnc.some((d) => d === guardrail)) {
-      engagementShape = { ...(engagementShape ?? {}), do_not_claim: [...dnc, guardrail] };
+    if (!dnc.some((d) => d === socialGuardrailLine)) {
+      engagementShape = { ...(engagementShape ?? {}), do_not_claim: [...dnc, socialGuardrailLine] };
+    }
+  }
+  // Verified-absent dominant social → the engagement signal lands as a
+  // pain row, same as the assembler's deterministic fold. The model never
+  // authors it; idempotent on the marker + fragment path.
+  let painsOut: any = (parsedJson as any).pains;
+  let evidenceIndexOut: any = (parsedJson as any).evidence_index;
+  const socialAbsence = buildSocialAbsencePain(socialPresence);
+  if (socialAbsence) {
+    const pains: any[] = Array.isArray(painsOut) ? painsOut : [];
+    const already = pains.some(
+      (p: any) =>
+        p?.social_absence === true ||
+        (p?.domain === 'social' && p?.source_fragment === socialAbsence.source_fragment),
+    );
+    if (!already) {
+      const maxN = pains.reduce((m, p: any) => {
+        const n = /^p(\d+)$/.exec(String(p?.ref_id ?? ''))?.[1];
+        return n ? Math.max(m, Number(n)) : m;
+      }, 0);
+      const refId = `p${maxN + 1}`;
+      painsOut = [
+        ...pains,
+        {
+          ref_id: refId,
+          severity: 'high',
+          business_consequence: socialAbsence.consequence,
+          evidence_ref: refId,
+          confidence: 'verified_on_surface',
+          visibility: 'client_safe',
+          source_fragment: socialAbsence.source_fragment,
+          domain: 'social',
+          fix: socialAbsence.fix,
+          social_absence: true,
+        },
+      ];
+      evidenceIndexOut = {
+        ...(evidenceIndexOut ?? {}),
+        [refId]: socialAbsence.source_fragment,
+      };
     }
   }
 
@@ -330,7 +376,8 @@ export async function applyEngagementBriefStamp<T extends Record<string, any>>(
     ...(broken.length > 0 ? { ref_integrity: { broken } } : {}),
     verification_gates: verificationGates,
     engagement_shape: engagementShape,
-    pains: flagBrokenItems(parsedJson.pains) ?? parsedJson.pains,
+    evidence_index: evidenceIndexOut,
+    pains: flagBrokenItems(painsOut) ?? painsOut,
     assets: flagBrokenItems(parsedJson.assets) ?? parsedJson.assets,
     capability_fits: flagBrokenItems(parsedJson.capability_fits) ?? parsedJson.capability_fits,
     side: {

@@ -96,6 +96,7 @@ function gateStatusBadge(status: string | undefined): { label: string; cls: stri
 function socialCoverageBadge(coverage: string | undefined): { label: string; cls: string } {
   switch (coverage) {
     case 'verified': return { label: 'presence verified', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' };
+    case 'verified_absent': return { label: 'verified absent — gap', cls: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' };
     case 'attempted_unverifiable': return { label: 'not verifiable — barrier', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' };
     case 'not_attempted': return { label: 'not caught by audit', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' };
     default: return { label: 'no dominant social', cls: 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300' };
@@ -244,6 +245,13 @@ export default function EngagementBriefAuditCard({ audit, campaignId }: Engageme
             const b = socialCoverageBadge(d.social_presence.coverage);
             return <Badge cls={b.cls}>{b.label}</Badge>;
           })()}
+          {(d.social_presence.absent_platforms ?? [])
+            .filter((a: any) => a.platform !== d.social_presence.dominant_social?.platform)
+            .map((a: any) => (
+              <Badge key={a.platform} cls="bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-300">
+                absent: {a.display ?? humanize(a.platform)}
+              </Badge>
+            ))}
         </div>
       )}
 

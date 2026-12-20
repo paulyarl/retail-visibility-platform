@@ -24,9 +24,12 @@ import marketingOpsService, {
   CampaignDetail,
   GalleryEligibility,
   GalleryToken,
+  MailerPacketPreview,
   MailerQrDestination,
   MailerQrTarget,
+  SeedArtifactsSummary,
 } from '@/services/MarketingOpsService';
+import directoryPresenceAdminService from '@/services/DirectoryPresenceAdminService';
 import { generateQrDataUrl } from '@/lib/qr-engine';
 import {
   canMintGalleryLink,
@@ -38,6 +41,21 @@ import {
 import MailerQrDesignerModal from './MailerQrDesignerModal';
 
 const MAILER_STAGES = ['seek', 'seed', 'preview_built'];
+
+const CLAIM_VARIANT_LABELS = {
+  mail: 'Mail',
+  walkin: 'Walk-in',
+  social: 'Social',
+  email: 'Email',
+} as const;
+
+const REPORT_CHANNEL_LABELS = {
+  in_person: 'In person',
+  phone: 'Phone',
+  email: 'Email',
+  social: 'Social',
+  text: 'Text',
+} as const;
 
 interface MailerPanelProps {
   campaignId: string;
@@ -62,6 +80,8 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
   const [galleryTokens, setGalleryTokens] = useState<GalleryToken[]>([]);
   const [galleryTokenId, setGalleryTokenId] = useState('');
   const [mailerLoading, setMailerLoading] = useState(false);
+  const [packetLoading, setPacketLoading] = useState(false);
+  const [packetPreview, setPacketPreview] = useState<MailerPacketPreview | null>(null);
   const [mailerError, setMailerError] = useState<string | null>(null);
 
   // Four-Act confirm page (act 2) — the desk-picked fact is stored on the
@@ -75,6 +95,55 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
     qrUrl: string;
   } | null>(null);
   const [confirmMintError, setConfirmMintError] = useState<string | null>(null);
+
+  // Linked-seed artifact awareness — which seed-side QR kits exist
+  // (independent of the mailer gate; the link lives on
+  // directory_seed_campaign_links).
+  const [seedArtifacts, setSeedArtifacts] = useState<SeedArtifactsSummary | null>(null);
+  const [seedArtifactBusy, setSeedArtifactBusy] = useState<string | null>(null);
+  const [seedArtifactError, setSeedArtifactError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    marketingOpsService
+      .getCampaignSeedArtifacts(campaignId)
+      .then((s) => {
+        if (!cancelled) setSeedArtifacts(s);
+      })
+      .catch(() => {
+        if (!cancelled) setSeedArtifacts(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [campaignId]);
+
+  // Classic server-rendered downloads only — the styled QR designs live on
+  // the seed workspace (they're saved against the seed, not the campaign).
+  const downloadSeedArtifact = async (
+    key: string,
+    promise: Promise<Blob | null>,
+    filename: string,
+  ) => {
+    setSeedArtifactError(null);
+    setSeedArtifactBusy(key);
+    try {
+      const blob = await promise;
+      if (!blob) throw new Error('Download failed');
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(objectUrl);
+    } catch (err) {
+      setSeedArtifactError(err instanceof Error ? err.message : 'Download failed');
+    } finally {
+      setSeedArtifactBusy(null);
+    }
+  };
 
   const handleMintConfirmPage = async () => {
     if (!confirmFact.trim()) {
@@ -109,6 +178,10 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
       .listGalleryTokens(campaignId)
       .then(setGalleryTokens)
       .catch(() => setGalleryTokens([]));
+    marketingOpsService
+      .previewMailerPacket(campaignId)
+      .then(setPacketPreview)
+      .catch(() => setPacketPreview(null));
   }, [campaignId, mailerAllowed]);
 
   const galleryMintEligible = canMintGalleryLink(eligibility);
@@ -224,6 +297,63 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
       setMailerLoading(false);
     }
   };
+
+  // The packet shares the postcard's QR bundle + copy mode — import copy
+  // carries through when the operator filled the fields in import mode.
+  const handleGeneratePacket = async () => {
+    setPacketLoading(true);
+    setMailerError(null);
+    const importCopy =
+      mailerMode === 'import' && importHeadline.trim() && importBody.trim()
+        ? { headline: importHeadline.trim(), body: importBody.trim() }
+        : undefined;
+    const tab = window.open('', '_blank');
+    try {
+      const result = await marketingOpsService.generateMailerPacket(campaignId, {
+        headline: importCopy?.headline,
+        body: importCopy?.body,
+        qrDestination,
+        customUrl: qrDestination === 'custom' ? customUrl.trim() : undefined,
+        galleryTokenId:
+          isGalleryDestination && galleryTokenId ? galleryTokenId : undefined,
+        qrDataUrl: styledQrDataUrl ?? undefined,
+      });
+      if (!result.success || !result.pdfUrl) {
+        throw new Error(result.error || 'Failed to generate packet');
+      }
+      if (tab) {
+        tab.location.href = result.pdfUrl;
+      } else {
+        const link = document.createElement('a');
+        link.href = result.pdfUrl;
+        link.download = `packet-${campaignId}.pdf`;
+        link.click();
+      }
+      setTimeout(() => URL.revokeObjectURL(result.pdfUrl!), 60_000);
+    } catch (err) {
+      tab?.close();
+      setMailerError(err instanceof Error ? err.message : 'Failed to generate packet');
+    } finally {
+      setPacketLoading(false);
+    }
+  };
+
+  const packetContentsLine = (() => {
+    if (!packetPreview) return null;
+    const parts: string[] = [];
+    if (packetPreview.demand) {
+      parts.push(
+        `${packetPreview.demand.queryCount} search${packetPreview.demand.queryCount === 1 ? '' : 'es'} (${packetPreview.demand.impressions28d} impressions / 28d)`,
+      );
+    }
+    const pains = packetPreview.brief?.pains.length ?? 0;
+    const fits = packetPreview.brief?.capabilityFits.length ?? 0;
+    if (pains > 0) parts.push(`${pains} finding${pains === 1 ? '' : 's'}`);
+    if (fits > 0) parts.push(`${fits} opportunit${fits === 1 ? 'y' : 'ies'}`);
+    return parts.length > 0
+      ? `Inside: ${parts.join(' · ')}`
+      : 'No demand or brief data yet — the packet ships as a one-page letter.';
+  })();
 
   const galleryOptionHint = eligibility?.eligible
     ? `${eligibility.screenshotCount} screenshot${eligibility.screenshotCount === 1 ? '' : 's'} · ${eligibility.archetype ?? ''}`
@@ -520,6 +650,30 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
             </div>
           )}
 
+          {/* Full letter packet — same QR/copy bundle, plus the demand
+              report and findings/opportunities pages. */}
+          <div className="rounded-lg border border-gray-200 dark:border-neutral-700 p-4 space-y-2">
+            <h4 className="text-sm font-semibold text-gray-900 dark:text-white">
+              Full letter packet
+            </h4>
+            <p className="text-xs text-gray-500 dark:text-gray-500">
+              Letter-size bundle: cover letter (the copy above) + a Search-Console demand report
+              + findings &amp; opportunities from the engagement brief.
+            </p>
+            {packetContentsLine && (
+              <p className="text-[11px] text-gray-600 dark:text-gray-400">{packetContentsLine}</p>
+            )}
+            <button
+              onClick={handleGeneratePacket}
+              disabled={packetLoading || mailerLoading || galleryNeedsToken}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700 disabled:opacity-50"
+              title="Generate the multi-page packet PDF (uses the QR destination and copy selected above)"
+            >
+              <Download className="w-3.5 h-3.5" />
+              {packetLoading ? 'Generating...' : 'Generate Packet PDF'}
+            </button>
+          </div>
+
           {mailerError && <p className="mt-2 text-xs text-red-600 dark:text-red-400">{mailerError}</p>}
         </div>
       )}
@@ -578,6 +732,152 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
           </div>
         )}
       </div>
+
+      {seedArtifacts && (
+        <div className="mt-5 rounded-lg border border-gray-200 dark:border-neutral-700 p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h4 className="text-sm font-semibold text-gray-900 dark:text-white">
+              Linked seed artifacts
+            </h4>
+            <Link
+              href={`/settings/admin/directory/presence-seeds/${seedArtifacts.seedId}`}
+              target="_blank"
+              className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-0.5"
+            >
+              Open seed workspace
+              <ExternalLink className="w-2.5 h-2.5" />
+            </Link>
+          </div>
+          <p className="text-xs text-gray-500 dark:text-gray-500">
+            {seedArtifacts.businessName ?? 'Linked seed'}
+            {seedArtifacts.seedStatus ? ` · seed status ${seedArtifacts.seedStatus}` : ''}.
+            Styled QR designs and the full kit cards live on the seed workspace — downloads
+            here are the classic renders.
+          </p>
+
+          {seedArtifacts.claimKit && (
+            <div>
+              <p className="text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                Claim invite kit
+                {seedArtifacts.claimKit.expiresAt
+                  ? ` · token expires ${new Date(seedArtifacts.claimKit.expiresAt).toLocaleDateString()}`
+                  : ''}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {seedArtifacts.claimKit.variants.map(({ variant }) => (
+                  <span
+                    key={variant}
+                    className="inline-flex items-center rounded border border-gray-200 dark:border-neutral-700 text-[11px] text-gray-600 dark:text-gray-400"
+                  >
+                    <span className="pl-2 py-1">{CLAIM_VARIANT_LABELS[variant]}</span>
+                    <button
+                      disabled={seedArtifactBusy !== null}
+                      onClick={() =>
+                        downloadSeedArtifact(
+                          `claim-${variant}-png`,
+                          directoryPresenceAdminService.downloadClaimInvitePng(
+                            seedArtifacts.seedId,
+                            variant,
+                          ),
+                          `claim-qr-${variant}.png`,
+                        )
+                      }
+                      className="px-1.5 py-1 text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50"
+                    >
+                      PNG
+                    </button>
+                    <button
+                      disabled={seedArtifactBusy !== null}
+                      onClick={() =>
+                        downloadSeedArtifact(
+                          `claim-${variant}-pdf`,
+                          directoryPresenceAdminService.downloadClaimInvitePostcard(
+                            seedArtifacts.seedId,
+                            variant,
+                          ),
+                          `claim-postcard-${variant}.pdf`,
+                        )
+                      }
+                      className="px-1.5 py-1 text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50"
+                    >
+                      Card
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {seedArtifacts.reportKit && (
+            <div>
+              <p className="text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                Report delivery kit · report v{seedArtifacts.reportKit.reportVersion} ·{' '}
+                <a
+                  href={seedArtifacts.reportKit.reportPreviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 dark:text-blue-400 hover:underline"
+                >
+                  preview
+                </a>
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {seedArtifacts.reportKit.channels.map(({ channel }) => (
+                  <span
+                    key={channel}
+                    className="inline-flex items-center rounded border border-gray-200 dark:border-neutral-700 text-[11px] text-gray-600 dark:text-gray-400"
+                  >
+                    <span className="pl-2 py-1">{REPORT_CHANNEL_LABELS[channel]}</span>
+                    <button
+                      disabled={seedArtifactBusy !== null}
+                      onClick={() =>
+                        downloadSeedArtifact(
+                          `report-${channel}-png`,
+                          directoryPresenceAdminService.downloadReportPng(
+                            seedArtifacts.seedId,
+                            channel,
+                          ),
+                          `report-qr-${channel}.png`,
+                        )
+                      }
+                      className="px-1.5 py-1 text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50"
+                    >
+                      PNG
+                    </button>
+                    <button
+                      disabled={seedArtifactBusy !== null}
+                      onClick={() =>
+                        downloadSeedArtifact(
+                          `report-${channel}-pdf`,
+                          directoryPresenceAdminService.downloadReportPostcard(
+                            seedArtifacts.seedId,
+                            channel,
+                          ),
+                          `report-postcard-${channel}.pdf`,
+                        )
+                      }
+                      className="px-1.5 py-1 text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50"
+                    >
+                      Card
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {!seedArtifacts.claimKit && !seedArtifacts.reportKit && (
+            <p className="text-[11px] text-gray-500 dark:text-gray-500">
+              No seed artifacts yet — the claim kit needs an active claim token and the
+              report kit needs a published report. Both are minted from the seed workspace.
+            </p>
+          )}
+
+          {seedArtifactError && (
+            <p className="text-[11px] text-red-600 dark:text-red-400">{seedArtifactError}</p>
+          )}
+        </div>
+      )}
 
       <MailerQrDesignerModal
         open={designerOpen}
