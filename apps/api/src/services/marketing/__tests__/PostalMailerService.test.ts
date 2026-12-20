@@ -9,6 +9,7 @@ const {
   mockGenerateCampaignToken,
   mockResolveGalleryTheme,
   mockIssueClaimToken,
+  mockResolveEstablishedOffer,
 } =
   vi.hoisted(() => ({
     mockCampaignsFindUnique: vi.fn(),
@@ -19,7 +20,12 @@ const {
     mockGenerateCampaignToken: vi.fn(),
     mockResolveGalleryTheme: vi.fn(),
     mockIssueClaimToken: vi.fn(),
+    mockResolveEstablishedOffer: vi.fn(),
   }));
+
+vi.mock('../established-offer', () => ({
+  resolveEstablishedOfferForCampaign: mockResolveEstablishedOffer,
+}));
 
 vi.mock('../../../prisma', () => ({
   prisma: {
@@ -130,6 +136,7 @@ beforeEach(() => {
   mockGenerateCampaignToken.mockResolvedValue({ token: 'TOK1', short_code: 'SHORT1', expires_at: new Date('2026-11-15') });
   mockResolveGalleryTheme.mockResolvedValue(null);
   mockIssueClaimToken.mockResolvedValue({ token: 'CLAIM1', campaignIds: [CAMPAIGN_ID] });
+  mockResolveEstablishedOffer.mockResolvedValue(null);
 });
 
 describe('PostalMailerService QR destination', () => {
@@ -457,6 +464,27 @@ describe('PostalMailerService AI copy merchant-voice filter', () => {
     expect(payload.headline).toBe('Your shelves are hard to find on Google');
     expect(payload.body).toContain('free, no card required');
     expect(gen).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('PostalMailerService Get Established offer', () => {
+  it('attaches the offer to the postcard payload when the brief confirms a website need', async () => {
+    mockResolveEstablishedOffer.mockResolvedValue({
+      name: 'Get Established',
+      priceLabel: '$249 once',
+      siteCareLabel: '$99/yr',
+      blurb: 'A designed website, set up once — no catalog, no checkout, no subscription.',
+    });
+
+    const payload = await PostalMailerService.getInstance().generate(
+      CAMPAIGN_ID,
+      undefined,
+      importCopy,
+      { destination: 'site' },
+    );
+
+    expect(payload.establishedOffer?.priceLabel).toBe('$249 once');
+    expect(mockResolveEstablishedOffer).toHaveBeenCalledWith(CAMPAIGN_ID, 'A5');
   });
 });
 

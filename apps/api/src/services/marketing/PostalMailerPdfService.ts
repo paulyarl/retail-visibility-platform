@@ -83,6 +83,25 @@ export async function generatePostcardPdf(payload: PostalMailerPayload): Promise
   doc.text(payload.ctaLabel, pageWidth / 2, yPos, { align: 'center' });
   yPos += 0.22;
 
+  // Typed fallback — a merchant without a scanner still has a path.
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(110, 110, 110);
+  doc.text(`or visit ${payload.qrUrl}`, pageWidth / 2, yPos, { align: 'center' });
+  yPos += 0.16;
+
+  // Conditional one-time website offer — only when the brief confirms a
+  // website need (established-offer.ts).
+  if (payload.establishedOffer) {
+    const offerLine = `No website yet? ${payload.establishedOffer.name} — a designed website, ${payload.establishedOffer.priceLabel}, no subscription.`;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.setTextColor(branding.primaryColor);
+    const offerLines = doc.splitTextToSize(offerLine, pageWidth - 2 * margin);
+    doc.text(offerLines, pageWidth / 2, yPos, { align: 'center' });
+    yPos += offerLines.length * 0.12;
+  }
+
   // ── Mailing address block (bottom right) ──────────────────────────────
   const addressX = pageWidth - margin;
   const addressY = pageHeight - 0.15;

@@ -66,6 +66,20 @@ describe('generatePostcardPdf', () => {
     expect(imageObjects.length).toBe(2);
   });
 
+  it('renders the conditional Get Established offer line when eligible', async () => {
+    const { pdfBuffer } = await generatePostcardPdf({
+      ...payload,
+      establishedOffer: {
+        name: 'Get Established',
+        priceLabel: '$249 once',
+        siteCareLabel: '$99/yr',
+        blurb: 'A designed website, set up once — no catalog, no checkout, no subscription.',
+      },
+    } as any);
+    expect(pdfBuffer.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(pdfBuffer.length).toBeGreaterThan(1000);
+  });
+
   it('keeps the postcard small enough to print and mail', async () => {
     const { pdfBuffer } = await generatePostcardPdf(payload as any);
     // Uncompressed embedding puts this render at ~4.8 MB for the 1200px logo

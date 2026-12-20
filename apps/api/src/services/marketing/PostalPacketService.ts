@@ -30,12 +30,17 @@ import {
   loadBriefSpine,
   spineBenefits,
 } from '../engagement-brief/brief-spine';
-import { classifyDomain } from '../engagement-brief/brief-assembler';
 import {
   getCampaignDemandSnapshot,
   type CampaignDemandSnapshot,
 } from './campaign-demand';
 import { merchantVoiceCleanup } from '../../lib/ai/merchant-vocabulary';
+import {
+  buildEstablishedOffer,
+  loadEstablishedCatalogRows,
+  needsWebsite,
+  type EstablishedOffer,
+} from './established-offer';
 
 export interface PacketPain {
   consequence: string;
@@ -55,12 +60,7 @@ export interface PacketBriefSummary {
   benefits: string[];
 }
 
-export interface PacketEstablishedOffer {
-  name: string;
-  priceLabel: string;
-  siteCareLabel: string | null;
-  blurb: string;
-}
+export type PacketEstablishedOffer = EstablishedOffer;
 
 export interface PacketSections {
   demand: CampaignDemandSnapshot | null;
@@ -68,7 +68,9 @@ export interface PacketSections {
   establishedOffer: PacketEstablishedOffer | null;
 }
 
-export interface PostalPacketPayload extends PostalMailerPayload, PacketSections {}
+export interface PostalPacketPayload
+  extends Omit<PostalMailerPayload, 'establishedOffer'>,
+    PacketSections {}
 
 const MAX_PAINS = 5;
 const MAX_FITS = 6;
@@ -97,59 +99,6 @@ function capabilityLabel(raw: string): string {
     return key.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
   }
   return raw.trim();
-}
-
-const ESTABLISHED_BLURB =
-  'A designed website, set up once — your hours, photos, and story on one page. No catalog, no checkout, no subscription.';
-
-/** Audit-confirmed website need: a client-safe website-domain pain, or a confident website capability fit. */
-export function needsWebsite(spine: any): boolean {
-  if (!spine) return false;
-  const pains = Array.isArray(spine.pains) ? spine.pains : [];
-  const websitePain = pains.some((p: any) => {
-    if (!clientSafe(p)) return false;
-    const text = `${p?.business_consequence ?? ''} ${p?.pain ?? ''}`;
-    const domain = p?.domain ?? classifyDomain(text);
-    if (domain !== 'website') return false;
-    return p?.confidence !== 'inferred' && p?.confidence !== 'verify_with_owner';
-  });
-  if (websitePain) return true;
-  const fits = Array.isArray(spine.capability_fits) ? spine.capability_fits : [];
-  return fits.some((f: any) => {
-    if (!clientSafe(f)) return false;
-    const cap = String(f?.capability ?? '').trim().toLowerCase();
-    if (cap !== 'hosted_storefront' && cap !== 'custom_domain') return false;
-    return f?.confidence === 'high' || f?.confidence === 'medium';
-  });
-}
-
-interface EstablishedCatalogRow {
-  feature_key: string;
-  price_cents: number;
-  billing_cycle: string | null;
-  is_active: boolean;
-  is_private: boolean;
-}
-
-function dollars(cents: number): string {
-  const value = cents / 100;
-  return Number.isInteger(value) ? `$${value}` : `$${value.toFixed(2)}`;
-}
-
-function buildEstablishedOffer(rows: EstablishedCatalogRow[]): PacketEstablishedOffer | null {
-  const base = rows.find(
-    (r) => r.feature_key === 'established_storefront' && r.is_active && !r.is_private,
-  );
-  if (!base || base.price_cents <= 0) return null;
-  const care = rows.find(
-    (r) => r.feature_key === 'established_storefront_annual' && r.is_active && !r.is_private,
-  );
-  return {
-    name: 'Get Established',
-    priceLabel: `${dollars(base.price_cents)} once`,
-    siteCareLabel: care && care.price_cents > 0 ? `${dollars(care.price_cents)}/yr` : null,
-    blurb: ESTABLISHED_BLURB,
-  };
 }
 
 function summarizeSpine(spine: any): PacketBriefSummary {
@@ -186,29 +135,6 @@ class PostalPacketService {
     return PostalPacketService.instance;
   }
 
-  private async loadCatalogRows(): Promise<EstablishedCatalogRow[]> {
-    try {
-      const rows = await prisma.bsaas_catalog.findMany({
-        where: {
-          feature_key: { in: ['established_storefront', 'established_storefront_annual'] },
-        },
-        select: {
-          feature_key: true,
-          price_cents: true,
-          billing_cycle: true,
-          is_active: true,
-          is_private: true,
-        },
-      });
-      return (rows ?? []) as EstablishedCatalogRow[];
-    } catch (err) {
-      logger.warn('PostalPacketService established offer catalog read failed', undefined, {
-        error: (err as Error).message,
-      });
-      return [];
-    }
-  }
-
   private async loadSections(
     campaignId: string,
     archetype?: string,
@@ -222,7 +148,7 @@ class PostalPacketService {
         return null;
       }),
       loadBriefSpine(prisma, campaignId).catch(() => null),
-      this.loadCatalogRows(),
+      loadEstablishedCatalogRows(),
     ]);
 
     const spine = pack?.spine
