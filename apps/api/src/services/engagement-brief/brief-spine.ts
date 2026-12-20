@@ -21,6 +21,7 @@
 import { assembleEngagementBrief, classifyDomain } from './brief-assembler';
 import type { AssembledBrief, AssembledPain } from './brief-assembler';
 import { loadBriefSourceAudit } from './engagement-brief-stamp';
+import { resolveSocialPresenceForCampaign } from './social-presence';
 import { logger } from '../../logger';
 
 // ─── Archetype → domain map (multi-archetype skill + briefing templates) ──
@@ -153,6 +154,17 @@ export async function loadBriefSpine(
             (await import('./brief-assembler')).computeEvidenceFingerprint(sourceAudit.audit_data);
       }
       const spine = isLegacy ? hydrateLegacySpine(raw, sourceAudit?.audit_data) : raw;
+      // Hydrate-on-read: briefs stamped before the social_presence block
+      // existed get it computed on the fly (read-only — the row keeps its
+      // stamp). Resolution is non-fatal; a failure just leaves it absent.
+      if (!spine.social_presence) {
+        const sp = await resolveSocialPresenceForCampaign(
+          prisma,
+          campaignId,
+          sourceAudit?.audit_data ?? null,
+        ).catch(() => null);
+        if (sp) spine.social_presence = sp;
+      }
       return {
         spine,
         source: 'persisted',
@@ -162,8 +174,16 @@ export async function loadBriefSpine(
     }
     const sourceAudit = await loadBriefSourceAudit(prisma, campaignId);
     if (!sourceAudit?.audit_data) return null;
+    const socialPresence = await resolveSocialPresenceForCampaign(
+      prisma,
+      campaignId,
+      sourceAudit.audit_data,
+    ).catch(() => null);
     return {
-      spine: assembleEngagementBrief(sourceAudit.audit_data),
+      spine: {
+        ...assembleEngagementBrief(sourceAudit.audit_data, { socialPresence }),
+        ...(socialPresence ? { social_presence: socialPresence } : {}),
+      },
       source: 'assembled',
       stale: false,
       audit_id: sourceAudit.id,
@@ -381,7 +401,12 @@ export async function refreshBriefsAfterAuditImport(
       continue;
     }
 
-    const next = assembleEngagementBrief(sourceAudit.audit_data);
+    const socialPresence = await resolveSocialPresenceForCampaign(
+      prisma,
+      cid,
+      sourceAudit.audit_data,
+    ).catch(() => null);
+    const next = assembleEngagementBrief(sourceAudit.audit_data, { socialPresence });
     // Gate carry-over by identity (D8): blocks + source_fragment.
     const oldGates: any[] = Array.isArray(brief.audit_data?.verification_gates)
       ? brief.audit_data.verification_gates
@@ -408,6 +433,9 @@ export async function refreshBriefsAfterAuditImport(
       brief_version: 2,
       source_audit_id: sourceAudit.id,
       staleness: 'current' as const,
+      // null (resolution failure) preserves any previously stamped block —
+      // a transient profile-read error must not wipe the evidence.
+      ...(socialPresence ? { social_presence: socialPresence } : {}),
       side: {
         value: side.side,
         density_score: side.density_score,

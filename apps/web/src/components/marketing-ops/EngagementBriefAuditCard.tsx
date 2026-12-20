@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertTriangle, ArrowRight, Ban, Check, CheckCircle2, Compass, Copy, KeyRound, ShieldCheck, SkipForward } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Ban, Check, CheckCircle2, Compass, Copy, KeyRound, Share2, ShieldCheck, SkipForward } from 'lucide-react';
 import type { Audit } from '@/services/MarketingOpsService';
 import { marketingOpsService } from '@/services/MarketingOpsService';
 import AuditImportMetadataBadge from './AuditImportMetadataBadge';
@@ -90,6 +90,15 @@ function gateStatusBadge(status: string | undefined): { label: string; cls: stri
     case 'skipped': return { label: 'skipped', cls: 'bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-300' };
     case 'needs_reconfirmation': return { label: 're-confirm', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' };
     default: return { label: 'pending', cls: 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300' };
+  }
+}
+
+function socialCoverageBadge(coverage: string | undefined): { label: string; cls: string } {
+  switch (coverage) {
+    case 'verified': return { label: 'presence verified', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' };
+    case 'attempted_unverifiable': return { label: 'not verifiable — barrier', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' };
+    case 'not_attempted': return { label: 'not caught by audit', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' };
+    default: return { label: 'no dominant social', cls: 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300' };
   }
 }
 
@@ -207,6 +216,35 @@ export default function EngagementBriefAuditCard({ audit, campaignId }: Engageme
           {business.category && <span className="text-gray-500 dark:text-gray-400"> · {business.category}</span>}
           {business.store_format && <span className="text-gray-400 dark:text-gray-500"> ({business.store_format})</span>}
         </p>
+      )}
+
+      {/* Social presence — dominant social surface vs audit coverage
+          (code-stamped from the category's measured signal weights) */}
+      {d.social_presence && (
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          <Share2 className="h-3 w-3 text-gray-400" />
+          {d.social_presence.dominant_social ? (
+            <>
+              <span className="text-xs text-gray-600 dark:text-gray-300">
+                dominant social: <span className="font-medium">{d.social_presence.dominant_social.display ?? humanize(d.social_presence.dominant_social.platform)}</span>
+                {typeof d.social_presence.dominant_social.weight === 'number' && (
+                  <span className="text-gray-400"> · {d.social_presence.dominant_social.weight.toFixed(2)}</span>
+                )}
+              </span>
+              {d.social_presence.dominant_social.scope && (
+                <Badge cls="bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300">
+                  {d.social_presence.dominant_social.scope}
+                </Badge>
+              )}
+            </>
+          ) : (
+            <span className="text-xs text-gray-500 dark:text-gray-400">social presence</span>
+          )}
+          {(() => {
+            const b = socialCoverageBadge(d.social_presence.coverage);
+            return <Badge cls={b.cls}>{b.label}</Badge>;
+          })()}
+        </div>
       )}
 
       {/* THE PLAY — hook + spoken lines + guardrails + fixes in one panel */}

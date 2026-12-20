@@ -184,6 +184,65 @@ const briefSideSchema = z
   })
   .passthrough();
 
+/**
+ * social_presence — code-stamped (social-presence.ts), never model-authored:
+ * the category's dominant social surface from measured platform signal
+ * weights vs whether the audit caught it. Reported context only — it
+ * grounds "where this category's customers are", never feeds scoring.
+ */
+const socialPresenceSchema = z
+  .object({
+    dominant_social: z
+      .object({
+        platform: coercedString,
+        display: coercedString,
+        weight: z.number().optional(),
+        scope: coercedStringNullable,
+        basis: coercedStringNullable,
+        confidence: z.number().nullable().optional(),
+      })
+      .passthrough()
+      .nullable()
+      .optional(),
+    social_weights: z
+      .array(
+        z
+          .object({
+            platform: coercedString,
+            display: coercedStringNullable,
+            weight: z.number().optional(),
+            scope: coercedStringNullable,
+            basis: coercedStringNullable,
+          })
+          .passthrough(),
+      )
+      .optional(),
+    channels: z
+      .array(
+        z
+          .object({
+            channel: coercedString,
+            rendered: z.boolean().nullable().optional(),
+            access_barrier: coercedStringNullable,
+            last_activity: coercedStringNullable,
+            notable_activity: stringArray,
+            source_fragment: coercedString,
+          })
+          .passthrough(),
+      )
+      .optional(),
+    coverage: z
+      .enum([
+        'verified',
+        'attempted_unverifiable',
+        'not_attempted',
+        'no_dominant_social',
+      ])
+      .optional(),
+    classifier_version: z.number().int().optional(),
+  })
+  .passthrough();
+
 // ─── Root ───────────────────────────────────────────────────────────────
 
 export const engagementBriefSchema = z
@@ -221,6 +280,9 @@ export const engagementBriefSchema = z
       .optional(),
     /** Code-stamped by applyEngagementBriefStamp — never model-authored. */
     side: briefSideSchema.optional(),
+    /** Code-stamped — the dominant-social coverage reading (null when the
+     *  weight resolution failed). Never model-authored. */
+    social_presence: socialPresenceSchema.nullable().optional(),
     /** ref_id -> audit field path. */
     evidence_index: z.record(z.string(), z.string()).optional(),
     pains: z.array(briefPainSchema).optional(),
@@ -292,4 +354,6 @@ OUTPUT FORMAT — Return ONLY valid JSON matching this schema (no markdown fence
     "do_not_claim": ["<affirmative prohibition>"]
   }
 }
+
+"social_presence", "side", "brief_version" and "source_audit_id" are stamped in code at import — echo the injected blocks verbatim or omit them; never author them.
 `;

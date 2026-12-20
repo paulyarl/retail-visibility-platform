@@ -971,10 +971,15 @@ export class MarketingExecutionService extends BaseService {
         //     empty-evidence text and the body instructs the empty-brief
         //     emission; the import stamp still resolves the side.
         if (outputSchemaName === ENGAGEMENT_BRIEF_SCHEMA_NAME) {
-          const { buildEngagementBriefVariables } = await import('./engagement-brief/engagement-brief-stamp');
+          const { buildEngagementBriefVariablesAsync } = await import('./engagement-brief/engagement-brief-stamp');
           const sourceAudit = audit?.platform === 'business_analysis' ? audit : null;
-          const briefVars = buildEngagementBriefVariables(sourceAudit);
-          for (const key of ['source_audit', 'source_audit_id', 'footprint_side'] as const) {
+          const briefVars = await buildEngagementBriefVariablesAsync(
+            this.prisma,
+            input.campaign.id,
+            sourceAudit,
+            ctx,
+          );
+          for (const key of ['source_audit', 'source_audit_id', 'footprint_side', 'social_presence'] as const) {
             if (!effectiveVariables[key] || !String(effectiveVariables[key]).trim()) {
               effectiveVariables[key] = briefVars[key];
             }

@@ -31,6 +31,11 @@ import {
   computeEvidenceFingerprint,
   resolveAuditPath,
 } from './brief-assembler';
+import {
+  buildSocialPresenceGate,
+  resolveSocialPresenceForCampaign,
+  socialPresenceGuardrail,
+} from './social-presence';
 import { isStubBusinessAnalysisAudit } from '../../lib/marketing-audits';
 import { logger } from '../../logger';
 
@@ -105,6 +110,7 @@ export function buildEngagementBriefVariables(audit: SourceAuditRow | null | und
   source_audit: string;
   source_audit_id: string;
   footprint_side: string;
+  social_presence: string;
 } {
   const side = classifyFootprintSide(audit?.audit_data ?? null);
   return {
@@ -124,6 +130,43 @@ export function buildEngagementBriefVariables(audit: SourceAuditRow | null | und
       null,
       2,
     ),
+    // {{social_presence}} is filled by the async variant — the weight
+    // resolution is DB-bound. The sync builder carries a placeholder so a
+    // caller that skipped the async path never renders a bare template
+    // variable into the prompt.
+    social_presence: '(no social-presence context resolved — treat the social coverage of this business as unmeasured)',
+  };
+}
+
+/**
+ * Async sibling of buildEngagementBriefVariables — additionally resolves
+ * the category's social_presence block (dominant social surface from the
+ * measured platform signal weights + whether the audit caught it). The
+ * template renders it as code-stamped context, like footprint_side.
+ */
+export async function buildEngagementBriefVariablesAsync(
+  prisma: any,
+  campaignId: string,
+  audit: SourceAuditRow | null | undefined,
+  ctx?: Parameters<typeof resolveSocialPresenceForCampaign>[3],
+): Promise<{
+  source_audit: string;
+  source_audit_id: string;
+  footprint_side: string;
+  social_presence: string;
+}> {
+  const base = buildEngagementBriefVariables(audit);
+  const socialPresence = await resolveSocialPresenceForCampaign(
+    prisma,
+    campaignId,
+    audit?.audit_data ?? null,
+    ctx,
+  );
+  return {
+    ...base,
+    social_presence: socialPresence
+      ? JSON.stringify(socialPresence, null, 2)
+      : base.social_presence,
   };
 }
 
@@ -238,6 +281,36 @@ export async function applyEngagementBriefStamp<T extends Record<string, any>>(
 
   const fingerprint = computeEvidenceFingerprint(sourceAudit?.audit_data);
 
+  // Social presence — code-authoritative like `side`: resolved from the
+  // category's measured platform signal weights + the source audit's
+  // channel evidence. A model-emitted block is never trusted; a failed
+  // resolution stamps null rather than keeping a fabricated one. When the
+  // dominant social surface went uncaught, the deterministic coverage gate
+  // + guardrail are injected here (idempotent via the `kind` marker) so a
+  // model-emitted brief carries the same guardrails the assembler fold
+  // produces.
+  const socialPresence = await resolveSocialPresenceForCampaign(
+    opts.prisma,
+    opts.campaignId,
+    sourceAudit?.audit_data ?? null,
+  );
+  let verificationGates = parsedJson.verification_gates;
+  let engagementShape = parsedJson.engagement_shape;
+  const socialGate = buildSocialPresenceGate(socialPresence);
+  if (socialGate) {
+    const gates: any[] = Array.isArray(verificationGates) ? verificationGates : [];
+    if (!gates.some((g: any) => g?.kind === 'social_presence')) {
+      verificationGates = [...gates, socialGate];
+    }
+    const guardrail = socialPresenceGuardrail(socialPresence);
+    const dnc: string[] = Array.isArray(engagementShape?.do_not_claim)
+      ? engagementShape.do_not_claim
+      : [];
+    if (guardrail && !dnc.some((d) => d === guardrail)) {
+      engagementShape = { ...(engagementShape ?? {}), do_not_claim: [...dnc, guardrail] };
+    }
+  }
+
   // OQ7 marker — once a brief stamps against this audit, its judgment
   // fragments (outreach_problems, benefits, primary_outreach_hook) are
   // spine-owned; the marker lets audit viewers badge them as migrated.
@@ -253,7 +326,10 @@ export async function applyEngagementBriefStamp<T extends Record<string, any>>(
     evidence_fingerprint: fingerprint,
     staleness: 'current',
     assembly: parsedJson.assembly ?? 'model',
+    social_presence: socialPresence,
     ...(broken.length > 0 ? { ref_integrity: { broken } } : {}),
+    verification_gates: verificationGates,
+    engagement_shape: engagementShape,
     pains: flagBrokenItems(parsedJson.pains) ?? parsedJson.pains,
     assets: flagBrokenItems(parsedJson.assets) ?? parsedJson.assets,
     capability_fits: flagBrokenItems(parsedJson.capability_fits) ?? parsedJson.capability_fits,

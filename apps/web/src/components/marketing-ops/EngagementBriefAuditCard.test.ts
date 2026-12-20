@@ -237,4 +237,56 @@ describe('EngagementBriefAuditCard', () => {
     expect(html).toContain('pending');
     expect(html).toContain('confirmed 11/14');
   });
+
+  // ─── social_presence — dominant social vs audit coverage ─────────────
+
+  it('renders the dominant social + uncaught coverage badge', () => {
+    const html = render(
+      auditOf({
+        ...V2_BRIEF,
+        social_presence: {
+          dominant_social: {
+            platform: 'instagram',
+            display: 'Instagram',
+            weight: 0.72,
+            scope: 'local',
+            basis: 'prevalence x depth',
+            confidence: 0.9,
+          },
+          social_weights: [],
+          channels: [],
+          coverage: 'not_attempted',
+          classifier_version: 1,
+        },
+      }),
+    );
+    expect(html).toContain('dominant social');
+    expect(html).toContain('Instagram');
+    expect(html).toContain('0.72');
+    expect(html).toContain('local');
+    expect(html).toContain('not caught by audit');
+  });
+
+  it('renders verified coverage when the audit caught the dominant surface', () => {
+    const html = render(
+      auditOf({
+        ...BRIEF,
+        social_presence: {
+          dominant_social: { platform: 'facebook', display: 'Facebook', weight: 0.8, scope: 'national', basis: null, confidence: null },
+          social_weights: [],
+          channels: [{ channel: 'facebook', rendered: true, access_barrier: null, last_activity: null, notable_activity: [], source_fragment: 'channels_scanned[2]' }],
+          coverage: 'verified',
+          classifier_version: 1,
+        },
+      }),
+    );
+    expect(html).toContain('Facebook');
+    expect(html).toContain('presence verified');
+  });
+
+  it('renders no social section when the block is absent (pre-feature briefs)', () => {
+    const html = render(auditOf(BRIEF));
+    expect(html).not.toContain('dominant social');
+    expect(html).not.toContain('social presence');
+  });
 });

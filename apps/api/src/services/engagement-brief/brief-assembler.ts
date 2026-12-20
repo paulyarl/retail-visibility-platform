@@ -30,6 +30,11 @@
  */
 
 import { createHash } from 'crypto';
+import {
+  buildSocialPresenceGate,
+  socialPresenceGuardrail,
+} from './social-presence';
+import type { SocialPresence } from './social-presence';
 
 // ─── BRIEF_INPUT_FIELDS — the canonical read manifest (G13) ─────────────
 // The assembler reads ONLY these audit_data fields; the fingerprint hashes
@@ -312,8 +317,18 @@ function tokensOverlap(a: Set<string>, b: Set<string>): boolean {
  * Fold a business_analysis audit_data payload into the spine. Pure and
  * deterministic — same audit in, same spine out. Re-runnable on every audit
  * import for free (D7 Layer A/B).
+ *
+ * `opts.socialPresence` is the pre-computed social_presence block
+ * (social-presence.ts — resolved asynchronously by the caller, since the
+ * weight lookup is DB-bound and this layer stays pure). When the
+ * category's dominant social surface was not caught by the audit it folds
+ * a verification_gate + a do_not_claim guardrail — a fact the brief needs
+ * but the audit lacks becomes a gate, never an assumption.
  */
-export function assembleEngagementBrief(auditData: any): AssembledBrief {
+export function assembleEngagementBrief(
+  auditData: any,
+  opts?: { socialPresence?: SocialPresence | null },
+): AssembledBrief {
   const audit = auditData ?? {};
   const gaps: any[] = Array.isArray(audit.gap_analysis?.gaps) ? audit.gap_analysis.gaps : [];
   const outreachProblems: any[] = Array.isArray(audit.outreach_problems) ? audit.outreach_problems : [];
@@ -646,6 +661,10 @@ export function assembleEngagementBrief(auditData: any): AssembledBrief {
       status: 'pending',
     });
   }
+  // Social coverage — the category's dominant social surface (measured
+  // signal weight) went uncaught by the audit → gate, not assumption.
+  const socialGate = buildSocialPresenceGate(opts?.socialPresence ?? null);
+  if (socialGate) gates.push(socialGate);
   // Operator-clearable gates first — the owner call shouldn't burn questions
   // on things the operator can check on a public surface.
   const whoRank = { operator: 0, public_source: 1, owner: 2 } as const;
@@ -676,6 +695,8 @@ export function assembleEngagementBrief(auditData: any): AssembledBrief {
       'Do not present syndicated or gated-platform metrics as freshly rendered live data.',
     );
   }
+  const socialGuardrail = socialPresenceGuardrail(opts?.socialPresence ?? null);
+  if (socialGuardrail) doNotClaim.push(socialGuardrail);
 
   // ── Engagement shape + coverage notes ─────────────────────────────────
 
