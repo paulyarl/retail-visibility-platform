@@ -461,6 +461,18 @@ export default function ProspectQueueDetailDrawer({
                 Seed
               </Link>
             )}
+            {entry.seed_campaign_id &&
+              entry.seed_campaign_id !== entry.processed_campaign_id &&
+              entry.seed_campaign_id !== entry.source_campaign_id && (
+              <Link
+                href={`/settings/admin/marketing-ops/campaigns/${entry.seed_campaign_id}`}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-neutral-800 border border-gray-300 dark:border-neutral-600 rounded-lg hover:bg-gray-50 dark:hover:bg-neutral-700"
+                title="Open the campaign this seed belongs to"
+              >
+                <ExternalLink className="w-3 h-3" />
+                Seed campaign
+              </Link>
+            )}
             {entry.proving_ground && (
               <Link
                 href={`/settings/admin/marketing-ops/proving-grounds/${entry.proving_ground.id}`}

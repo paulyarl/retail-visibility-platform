@@ -905,6 +905,33 @@ class MarketingProspectQueueServiceClass extends BaseService {
         }
       }
 
+      // The seed's campaign (directory_seed_campaign_links) — the reverse of
+      // the campaign→seed resolution above. Lets surfaces link to the
+      // campaign a seeded row's seed belongs to even when the row carries
+      // neither processed_campaign_id nor a matching source_campaign_id.
+      // 'primary' link_role wins when a seed is linked to several campaigns.
+      const resolvedSeedIds = Array.from(
+        new Set((decorated as any[]).map((d) => d.seed_id).filter(Boolean)),
+      ) as string[];
+      if (resolvedSeedIds.length > 0) {
+        const seedCampaignRows = await this.prisma.$queryRaw<{
+          seed_id: string;
+          campaign_id: string;
+        }[]>`
+          SELECT seed_id, campaign_id
+          FROM directory_seed_campaign_links
+          WHERE seed_id = ANY(${resolvedSeedIds})
+          ORDER BY (link_role = 'primary') DESC
+        `;
+        const campaignBySeedId = new Map<string, string>();
+        for (const r of seedCampaignRows) {
+          if (!campaignBySeedId.has(r.seed_id)) campaignBySeedId.set(r.seed_id, r.campaign_id);
+        }
+        for (const d of decorated as any[]) {
+          d.seed_campaign_id = d.seed_id ? campaignBySeedId.get(d.seed_id) ?? null : null;
+        }
+      }
+
       if (filters.includeEnrichment) {
         for (const d of decorated as any[]) {
           const s = enrichmentByEntry.get(d.id);

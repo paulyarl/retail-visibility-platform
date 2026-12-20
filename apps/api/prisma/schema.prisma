@@ -4600,6 +4600,23 @@ model mkt_inbound_touches {
   @@index([seed_id], map: "idx_mit_seed")
 }
 
+/// Operator favorites (migration 435) — shared shortlist of seeds +
+/// business campaigns, surfaced by the Favorites selector on the
+/// marketing-ops Filter Review page. label is a denormalized snapshot
+/// taken at favorite time (fallback when the entity is deleted).
+model mkt_favorites {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  entity_type String   @db.VarChar(20)
+  entity_id   String   @db.VarChar(255)
+  label       String?  @db.VarChar(255)
+  created_by  String?  @db.VarChar(255)
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([entity_type, entity_id], map: "uq_mkt_favorites_entity")
+  @@index([entity_type], map: "idx_mkt_favorites_type")
+}
+
 /// Daily GTM prospect funnel snapshot (migration 425) — written by the
 /// gtm-daily-snapshot job; backs the GTM dashboard trend charts.
 model mkt_gtm_daily_snapshots {

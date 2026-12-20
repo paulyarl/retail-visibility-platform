@@ -1791,6 +1791,10 @@ export interface ProspectQueueEntry {
   /** Seed lifecycle status — `draft` is publishable; published/invited/claimed
    *  are already live and must not be counted as "Publish drafts". */
   seed_status?: string | null;
+  /** The campaign the row's seed belongs to (directory_seed_campaign_links,
+   *  primary preferred). Lets surfaces link to the seed's campaign even when
+   *  the queue row itself carries no processed/source campaign. */
+  seed_campaign_id?: string | null;
   // Migration 282 — direct PG membership for queue-list-initiated proving
   // grounds (OR'd with source_campaign_id in all tree readers).
   proving_ground_id?: string | null;
