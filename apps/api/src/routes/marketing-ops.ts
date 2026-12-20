@@ -9354,12 +9354,14 @@ router.post('/campaigns/:id/packet', async (req: any, res: Response) => {
     }
 
     const galleryTokenId = req.body?.galleryTokenId as string | undefined;
+    const includeEstablishedOffer = req.body?.includeEstablishedOffer !== false;
     const payload = await PostalPacketService.getInstance().generate(
       id,
       ctx,
       importCopy,
       { destination: qrDestination as any, customUrl, galleryTokenId },
       qrDataUrl,
+      includeEstablishedOffer,
     );
     const { pdfBuffer, filename } = await generatePacketPdf(payload);
 

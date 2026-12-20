@@ -1,14 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { mockSignalsFindMany, mockMailerGenerate, mockLoadBriefSpine } = vi.hoisted(() => ({
+const { mockSignalsFindMany, mockMailerGenerate, mockLoadBriefSpine, mockBsaasFindMany } = vi.hoisted(() => ({
   mockSignalsFindMany: vi.fn(),
   mockMailerGenerate: vi.fn(),
   mockLoadBriefSpine: vi.fn(),
+  mockBsaasFindMany: vi.fn(),
 }));
 
 vi.mock('../../../prisma', () => ({
   prisma: {
     seo_query_signals: { findMany: mockSignalsFindMany },
+    bsaas_catalog: { findMany: mockBsaasFindMany },
   },
 }));
 
@@ -74,10 +76,15 @@ const spine = () => ({
   ],
   capability_fits: [
     {
-      capability: 'Product catalog',
+      capability: 'product_catalog',
       why_it_fits: 'Searchers want the inventory.',
       confidence: 'high',
       visibility: 'client_safe',
+    },
+    {
+      capability: 'claim_service',
+      why_it_fits: 'Untagged row must not print.',
+      confidence: 'low',
     },
     {
       capability: 'internal capability',
@@ -104,6 +111,10 @@ beforeEach(() => {
   ]);
   mockMailerGenerate.mockResolvedValue({ ...mailerPayload });
   mockLoadBriefSpine.mockResolvedValue({ spine: spine(), source: 'persisted', stale: false });
+  mockBsaasFindMany.mockResolvedValue([
+    { feature_key: 'established_storefront', price_cents: 24900, billing_cycle: 'one_time', is_active: true, is_private: false },
+    { feature_key: 'established_storefront_annual', price_cents: 9900, billing_cycle: 'annual', is_active: true, is_private: false },
+  ]);
 });
 
 describe('getCampaignDemandSnapshot', () => {
@@ -131,7 +142,8 @@ describe('demandPromptBlock', () => {
     const d = (await getCampaignDemandSnapshot(CAMPAIGN_ID))!;
     const block = demandPromptBlock(d);
     expect(block).toContain('130');
-    expect(block).toContain('5 visited');
+    expect(block).toContain('5 visits came from them');
+    expect(block).not.toContain('people saw');
     expect(block).toContain('"enson mart"');
     expect(block).toContain('visibleshelf.com/place/enson-mart');
     expect(block).toContain('never invent');
@@ -157,8 +169,122 @@ describe('PostalPacketService', () => {
     expect(payload.brief!.pains).toHaveLength(1);
     expect(payload.brief!.pains[0].consequence).toContain('shelf');
     expect(payload.brief!.capabilityFits).toHaveLength(1);
-    expect(payload.brief!.capabilityFits[0].capability).toBe('Product catalog');
+    expect(payload.brief!.capabilityFits[0].capability).toBe('Your products, browsable');
     expect(payload.brief!.benefits).toEqual(['Free page stays live', 'No card required']);
+    expect(payload.establishedOffer).toBeNull();
+  });
+
+  it('includes the Get Established offer when the brief confirms a website need', async () => {
+    mockLoadBriefSpine.mockResolvedValue({
+      spine: {
+        pains: [
+          {
+            business_consequence: 'Your website does not load.',
+            severity: 'high',
+            confidence: 'verified_on_surface',
+            visibility: 'client_safe',
+            domain: 'website',
+          },
+        ],
+        capability_fits: [],
+        benefits: [],
+      },
+      source: 'persisted',
+      stale: false,
+    });
+
+    const payload = await PostalPacketService.getInstance().generate(CAMPAIGN_ID);
+    expect(payload.establishedOffer).toEqual({
+      name: 'Get Established',
+      priceLabel: '$249 once',
+      siteCareLabel: '$99/yr',
+      blurb: expect.stringContaining('No catalog, no checkout, no subscription.'),
+    });
+  });
+
+  it('omits the offer on inferred website pain, no need, or operator opt-out', async () => {
+    mockLoadBriefSpine.mockResolvedValue({
+      spine: {
+        pains: [
+          {
+            business_consequence: 'Your website may be missing.',
+            severity: 'medium',
+            confidence: 'verify_with_owner',
+            visibility: 'client_safe',
+            domain: 'website',
+          },
+        ],
+        capability_fits: [],
+        benefits: [],
+      },
+      source: 'persisted',
+      stale: false,
+    });
+    const inferred = await PostalPacketService.getInstance().generate(CAMPAIGN_ID);
+    expect(inferred.establishedOffer).toBeNull();
+
+    mockLoadBriefSpine.mockResolvedValue({
+      spine: {
+        pains: [
+          {
+            business_consequence: 'Your website does not load.',
+            severity: 'high',
+            confidence: 'verified_on_surface',
+            visibility: 'client_safe',
+            domain: 'website',
+          },
+        ],
+        capability_fits: [],
+        benefits: [],
+      },
+      source: 'persisted',
+      stale: false,
+    });
+    const optedOut = await PostalPacketService.getInstance().generate(
+      CAMPAIGN_ID,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      false,
+    );
+    expect(optedOut.establishedOffer).toBeNull();
+
+    const preview = await PostalPacketService.getInstance().preview(CAMPAIGN_ID);
+    expect(preview.establishedOffer?.priceLabel).toBe('$249 once');
+  });
+
+  it('cleans legacy operator-voice jargon in printed brief lines', async () => {
+    mockLoadBriefSpine.mockResolvedValue({
+      spine: {
+        pains: [
+          {
+            business_consequence:
+              'The website link on your Google profile leads to a dead end — ensonmarket.com has no HTTPS and returns no content.',
+            severity: 'high',
+            visibility: 'client_safe',
+          },
+        ],
+        capability_fits: [
+          {
+            capability: 'directory_listing',
+            why_it_fits: 'A seeded directory listing gives the lobster counter a category-driven home the GBP lacks.',
+            confidence: 'medium',
+            visibility: 'client_safe',
+          },
+        ],
+        benefits: [],
+      },
+      source: 'persisted',
+      stale: false,
+    });
+
+    const payload = await PostalPacketService.getInstance().generate(CAMPAIGN_ID);
+    expect(payload.brief!.pains[0].consequence).toContain("doesn't load");
+    expect(payload.brief!.pains[0].consequence).not.toContain('HTTPS');
+    expect(payload.brief!.capabilityFits[0].capability).toBe('A listing in the directory');
+    expect(payload.brief!.capabilityFits[0].whyItFits).toContain('Google listing');
+    expect(payload.brief!.capabilityFits[0].whyItFits).not.toContain('GBP');
   });
 
   it('still builds when demand and brief are absent', async () => {

@@ -10,7 +10,12 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { hydrateLegacySpine, applyArchetypeOverlay, spineToAmmunition } from '../brief-spine';
+import {
+  hydrateLegacySpine,
+  hydrateMissingBenefits,
+  applyArchetypeOverlay,
+  spineToAmmunition,
+} from '../brief-spine';
 
 const V1_PAIN = {
   ref_id: 'p1',
@@ -83,6 +88,24 @@ describe('hydrateLegacySpine (v1 → v2 projection backfill)', () => {
     expect(ammo).toHaveLength(1);
     expect(ammo[0].problem).toContain('Six hundred');
     expect(ammo[0].hook).toContain('1-star');
+  });
+});
+
+describe('hydrateMissingBenefits', () => {
+  it('fills benefits from the source audit when the brief has none', () => {
+    const brief = { evidence_fingerprint: 'abc', benefits: null, pains: [] };
+    const hydrated = hydrateMissingBenefits(brief, {
+      benefits: ['Reviews get answers.', 'Shoppers can browse your shelves.'],
+    });
+    expect(hydrated.benefits).toEqual(['Reviews get answers.', 'Shoppers can browse your shelves.']);
+    expect(hydrated.evidence_fingerprint).toBe('abc');
+  });
+
+  it('keeps existing benefits and leaves the spine untouched when the audit has none', () => {
+    const withBenefits = { benefits: ['Existing benefit'] };
+    expect(hydrateMissingBenefits(withBenefits, { benefits: ['Other'] })).toBe(withBenefits);
+    const noSource = { benefits: null };
+    expect(hydrateMissingBenefits(noSource, {})).toBe(noSource);
   });
 });
 

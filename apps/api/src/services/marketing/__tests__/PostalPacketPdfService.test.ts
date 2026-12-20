@@ -48,6 +48,7 @@ const payload: PostalPacketPayload = {
     ],
     benefits: ['Free page stays live'],
   },
+  establishedOffer: null,
 };
 
 let logoPng: Buffer;
@@ -80,8 +81,22 @@ describe('generatePacketPdf', () => {
   });
 
   it('still renders the one-page letter when no sections resolve', async () => {
-    const { pdfBuffer } = await generatePacketPdf({ ...payload, demand: null, brief: null });
+    const { pdfBuffer } = await generatePacketPdf({ ...payload, demand: null, brief: null, establishedOffer: null });
     expect(pdfBuffer.subarray(0, 5).toString()).toBe('%PDF-');
     expect(pdfBuffer.toString('latin1')).toContain('/Count 1');
+  });
+
+  it('renders the Get Established offer block when eligible', async () => {
+    const { pdfBuffer } = await generatePacketPdf({
+      ...payload,
+      establishedOffer: {
+        name: 'Get Established',
+        priceLabel: '$249 once',
+        siteCareLabel: '$99/yr',
+        blurb: 'A designed website, set up once — no catalog, no checkout, no subscription.',
+      },
+    });
+    expect(pdfBuffer.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(pdfBuffer.length).toBeGreaterThan(1000);
   });
 });

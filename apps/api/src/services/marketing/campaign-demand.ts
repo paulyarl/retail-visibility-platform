@@ -79,7 +79,7 @@ export async function getCampaignDemandSnapshot(
 export function demandPromptBlock(d: CampaignDemandSnapshot): string {
   const lines = [
     'SEARCH DEMAND — real Google Search Console numbers for this business (last 28 days). Cite at most one or two of these; never invent demand figures:',
-    `- At least ${d.impressions28d} people saw this business's free VisibleShelf page in Google results; ${d.clicks28d} visited it.`,
+    `- In the last 28 days, this business's free VisibleShelf listing appeared at least ${d.impressions28d} times in Google search results; ${d.clicks28d} visits came from them.`,
   ];
   if (d.topQueries.length > 0) {
     lines.push(

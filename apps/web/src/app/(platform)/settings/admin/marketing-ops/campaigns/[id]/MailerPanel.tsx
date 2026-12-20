@@ -82,6 +82,7 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
   const [mailerLoading, setMailerLoading] = useState(false);
   const [packetLoading, setPacketLoading] = useState(false);
   const [packetPreview, setPacketPreview] = useState<MailerPacketPreview | null>(null);
+  const [includeEstablishedOffer, setIncludeEstablishedOffer] = useState(true);
   const [mailerError, setMailerError] = useState<string | null>(null);
 
   // Four-Act confirm page (act 2) — the desk-picked fact is stored on the
@@ -317,6 +318,7 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
         galleryTokenId:
           isGalleryDestination && galleryTokenId ? galleryTokenId : undefined,
         qrDataUrl: styledQrDataUrl ?? undefined,
+        includeEstablishedOffer,
       });
       if (!result.success || !result.pdfUrl) {
         throw new Error(result.error || 'Failed to generate packet');
@@ -350,6 +352,9 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
     const fits = packetPreview.brief?.capabilityFits.length ?? 0;
     if (pains > 0) parts.push(`${pains} finding${pains === 1 ? '' : 's'}`);
     if (fits > 0) parts.push(`${fits} opportunit${fits === 1 ? 'y' : 'ies'}`);
+    if (packetPreview.establishedOffer && includeEstablishedOffer) {
+      parts.push(`${packetPreview.establishedOffer.name} offer (${packetPreview.establishedOffer.priceLabel})`);
+    }
     return parts.length > 0
       ? `Inside: ${parts.join(' · ')}`
       : 'No demand or brief data yet — the packet ships as a one-page letter.';
@@ -662,6 +667,21 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
             </p>
             {packetContentsLine && (
               <p className="text-[11px] text-gray-600 dark:text-gray-400">{packetContentsLine}</p>
+            )}
+            {packetPreview?.establishedOffer && (
+              <label className="flex items-start gap-2 text-[11px] text-gray-600 dark:text-gray-400">
+                <input
+                  type="checkbox"
+                  checked={includeEstablishedOffer}
+                  onChange={(e) => setIncludeEstablishedOffer(e.target.checked)}
+                  className="mt-0.5"
+                />
+                <span>
+                  Include the one-time {packetPreview.establishedOffer.name} website offer —{' '}
+                  {packetPreview.establishedOffer.priceLabel}, no subscription. The brief confirms a
+                  website gap for this business.
+                </span>
+              </label>
             )}
             <button
               onClick={handleGeneratePacket}

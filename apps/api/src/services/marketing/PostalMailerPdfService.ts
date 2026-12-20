@@ -106,12 +106,6 @@ export async function generatePostcardPdf(payload: PostalMailerPayload): Promise
     doc.text(returnLines[i], margin, pageHeight - 0.15 - i * 0.12);
   }
 
-  // ── Archetype badge (top right, subtle) ───────────────────────────────
-  doc.setFont('helvetica', 'italic');
-  doc.setFontSize(7);
-  doc.setTextColor(150, 150, 150);
-  doc.text(payload.archetype, pageWidth - margin, margin + 0.05, { align: 'right' });
-
   const pdfBuffer = Buffer.from(doc.output('arraybuffer'));
   return { pdfBuffer, filename: payload.filename };
 }

@@ -45,7 +45,7 @@ const ENGAGEMENT_BRIEF_OUTPUT_SCHEMA = {
 
 // Versioned marker — bump when the canonical body changes so already-seeded
 // templates get re-applied.
-const DEFAULT_BRIEF_MARKER = '<!-- seed-version: engagement-brief-default-2026-12-20-v2 -->';
+const DEFAULT_BRIEF_MARKER = '<!-- seed-version: engagement-brief-default-2026-12-20-v3 -->';
 
 // The body references business identity vars plus the render-time sourced
 // evidence block (resolvePrompt auto-sources these when

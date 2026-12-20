@@ -131,6 +131,25 @@ export function hydrateLegacySpine(spine: any, auditData: any): any {
   return { ...spine, pains };
 }
 
+/**
+ * Fill missing `benefits` from the source Pass-1 audit. Older persisted briefs
+ * carry `benefits: null` (the field is a fragment fold, not a Pass-2 emission)
+ * which silently dropped the "Why this matters" block from projections. Fill-only
+ * — an existing benefits array is never overwritten.
+ */
+export function hydrateMissingBenefits(spine: any, auditData: any): any {
+  if (!spine) return spine;
+  const existing = Array.isArray(spine.benefits)
+    ? spine.benefits.filter((b: any) => typeof b === 'string' && b.trim())
+    : [];
+  if (existing.length > 0) return spine;
+  const source = Array.isArray(auditData?.benefits)
+    ? auditData.benefits.filter((b: any) => typeof b === 'string' && b.trim())
+    : [];
+  if (source.length === 0) return spine;
+  return { ...spine, benefits: source };
+}
+
 export async function loadBriefSpine(
   prisma: any,
   campaignId: string,
@@ -141,10 +160,12 @@ export async function loadBriefSpine(
       const raw = persisted.audit_data as AssembledBrief;
       const isLegacy = !raw.evidence_fingerprint;
       let stale = raw.staleness === 'stale';
+      const needsBenefits =
+        !Array.isArray((raw as any).benefits) || (raw as any).benefits.length === 0;
       // Fetch the source audit when it's needed — the fingerprint check for
-      // v2 rows, or spoken-line hydration for legacy v1 rows.
+      // v2 rows, spoken-line hydration for legacy v1 rows, or benefits fill.
       const sourceAudit =
-        isLegacy || (!stale && raw.evidence_fingerprint)
+        isLegacy || needsBenefits || (!stale && raw.evidence_fingerprint)
           ? await loadBriefSourceAudit(prisma, campaignId)
           : null;
       if (!stale && raw.evidence_fingerprint) {
@@ -153,7 +174,8 @@ export async function loadBriefSpine(
           raw.evidence_fingerprint !==
             (await import('./brief-assembler')).computeEvidenceFingerprint(sourceAudit.audit_data);
       }
-      const spine = isLegacy ? hydrateLegacySpine(raw, sourceAudit?.audit_data) : raw;
+      const hydrated = isLegacy ? hydrateLegacySpine(raw, sourceAudit?.audit_data) : raw;
+      const spine = hydrateMissingBenefits(hydrated, sourceAudit?.audit_data);
       // Hydrate-on-read: briefs stamped before the social_presence block
       // existed get it computed on the fly (read-only — the row keeps its
       // stamp). Resolution is non-fatal; a failure just leaves it absent.
@@ -181,7 +203,10 @@ export async function loadBriefSpine(
     ).catch(() => null);
     return {
       spine: {
-        ...assembleEngagementBrief(sourceAudit.audit_data, { socialPresence }),
+        ...hydrateMissingBenefits(
+          assembleEngagementBrief(sourceAudit.audit_data, { socialPresence }),
+          sourceAudit.audit_data,
+        ),
         ...(socialPresence ? { social_presence: socialPresence } : {}),
       },
       source: 'assembled',

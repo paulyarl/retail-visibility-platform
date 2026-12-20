@@ -7478,6 +7478,7 @@ class MarketingOpsService extends AdminApiSingleton {
       customUrl?: string;
       galleryTokenId?: string;
       qrDataUrl?: string;
+      includeEstablishedOffer?: boolean;
     },
   ): Promise<{ success: boolean; pdfUrl?: string; error?: string }> {
     try {
@@ -8186,6 +8187,13 @@ export interface MailerPacketPreview {
     pains: { consequence: string; severity: string | null; fix: string | null }[];
     capabilityFits: { capability: string; whyItFits: string; confidence: string }[];
     benefits: string[];
+  } | null;
+  /** Present only when the brief confirms a website need. */
+  establishedOffer: {
+    name: string;
+    priceLabel: string;
+    siteCareLabel: string | null;
+    blurb: string;
   } | null;
 }
 

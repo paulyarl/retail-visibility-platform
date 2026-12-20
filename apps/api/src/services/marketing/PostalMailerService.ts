@@ -25,6 +25,11 @@ import GalleryEligibilityService from './GalleryEligibilityService';
 import { resolveGalleryArchetypeDefaults } from './GalleryArchetypeDefaults';
 import { resolveGalleryTheme } from './gallery-theme';
 import type { ArchetypeCode } from '../outreach-openers/archetype-selection';
+import { merchantVoiceViolations } from '../../lib/ai/merchant-vocabulary';
+
+const FALLBACK_HEADLINE = 'Your shelves are hard to find on Google';
+const FALLBACK_BODY =
+  'Neighbors search for what you carry and find a bare listing. Scan the code to see what we found on your Google listing — free, no card required.';
 
 /**
  * Operator-picked QR destination for the mailer composer (Outreach Kit tab).
@@ -235,24 +240,48 @@ class PostalMailerService {
     }
 
     // Path 1: platform AI generation.
-    const systemPrompt = `You are writing the front of a 4x6 inch postcard for a local business owner. The user prompt contains the research and signal context. Output ONLY a valid JSON object with two keys: "headline" (5-10 words) and "body" (25-45 words). No markdown, no URLs, no pricing, no text outside the JSON. The tone is quiet, specific, and useful — prove you did the homework.`;
+    const systemPrompt = `You are writing the front of a 4x6 inch postcard for a local shop owner. The user prompt contains the research and signal context. Output ONLY a valid JSON object with two keys: "headline" (5-10 words) and "body" (25-45 words). No markdown, no URLs, no prices, no exclamation marks, no text outside the JSON.
+
+Write in the shop owner's own words, the way a helpful neighbor would say it:
+- Use "you" and "your": "your Google listing", "your products", "your register", "your storefront".
+- Say "package", never "tier", "plan", "rung", or "ladder".
+- Say "register", never "POS". Say "Google listing", never "Business Profile" or "GBP".
+- Lead with what the owner gets, not what the product does. Be quiet, specific, and useful — prove you did the homework.
+- Never use these words: unlock, seamless, empower, robust, powerful, comprehensive, solution, platform, ecosystem, leverage, elevate, supercharge, game-changer, revolutionary, digital presence, online visibility, visibility gap.
+- Never mention internal codes, scores, archetypes, or operator notes.`;
 
     try {
-      const result = await aiProviderFactory.generateChatCompletion({
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: resolvedPrompt },
-        ],
-        maxTokens: 400,
-        temperature: 0.7,
-      });
+      let lastViolations: string[] = [];
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const userPrompt =
+          attempt === 0
+            ? resolvedPrompt
+            : `${resolvedPrompt}\n\nYour previous draft used words that are not allowed in merchant copy: ${lastViolations.join(', ')}. Rewrite the headline and body without those words.`;
+        const result = await aiProviderFactory.generateChatCompletion({
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+          maxTokens: 400,
+          temperature: 0.7,
+        });
 
-      const raw = (result.content ?? '').trim();
-      const parsed = this.parsePostcardJson(raw);
-      return {
-        headline: parsed.headline || 'We found a visibility gap for your business',
-        body: parsed.body || 'Local customers are searching, but your public profile is missing key details. Scan the code to see what we found and how to fix it.',
-      };
+        const raw = (result.content ?? '').trim();
+        const parsed = this.parsePostcardJson(raw);
+        const headline = parsed.headline || FALLBACK_HEADLINE;
+        const body = parsed.body || FALLBACK_BODY;
+        const violations = merchantVoiceViolations(`${headline} ${body}`);
+        if (violations.length === 0) return { headline, body };
+        lastViolations = violations;
+        logger.warn('PostalMailerService AI copy failed merchant voice filter', undefined, {
+          attempt,
+          violations,
+        });
+      }
+      logger.warn('PostalMailerService AI copy fell back to default copy after filter misses', undefined, {
+        violations: lastViolations,
+      });
+      return { headline: FALLBACK_HEADLINE, body: FALLBACK_BODY };
     } catch (error) {
       logger.error('PostalMailerService AI copy generation failed', undefined, { error: (error as Error).message });
       throw new HttpError(

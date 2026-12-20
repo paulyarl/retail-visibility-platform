@@ -84,6 +84,7 @@ vi.mock('../GalleryArchetypeDefaults', () => ({
 vi.mock('../gallery-theme', () => ({ resolveGalleryTheme: mockResolveGalleryTheme }));
 
 import PostalMailerService from '../PostalMailerService';
+import aiProviderFactory from '../../ai-providers';
 
 const CAMPAIGN_ID = 'mcamp-uvcasj3e';
 
@@ -404,6 +405,58 @@ describe('PostalMailerService explicit QR destinations', () => {
 
     expect(payload.qrUrl).toBe('https://app.example.com/marketing/claim/CLAIM1');
     expect(mockIssueClaimToken).toHaveBeenCalledWith('owner@example.com');
+  });
+});
+
+describe('PostalMailerService AI copy merchant-voice filter', () => {
+  it('retries once and returns clean AI copy', async () => {
+    const gen = aiProviderFactory.generateChatCompletion as any;
+    gen.mockReset();
+    gen
+      .mockResolvedValueOnce({
+        content: JSON.stringify({
+          headline: 'Unlock seamless growth',
+          body: 'Our platform powers your tier.',
+        }),
+      })
+      .mockResolvedValueOnce({
+        content: JSON.stringify({
+          headline: 'Your shelves are missing on Google',
+          body: 'Neighbors search for what you carry and find a bare listing. Scan to see what we found on your Google listing — free.',
+        }),
+      });
+
+    const payload = await PostalMailerService.getInstance().generate(
+      CAMPAIGN_ID,
+      undefined,
+      undefined,
+      { destination: 'site' },
+    );
+
+    expect(payload.headline).toBe('Your shelves are missing on Google');
+    expect(gen).toHaveBeenCalledTimes(2);
+  });
+
+  it('falls back to safe merchant copy when both attempts violate the voice filter', async () => {
+    const gen = aiProviderFactory.generateChatCompletion as any;
+    gen.mockReset();
+    gen.mockResolvedValue({
+      content: JSON.stringify({
+        headline: 'Unlock more',
+        body: 'Our seamless platform solution.',
+      }),
+    });
+
+    const payload = await PostalMailerService.getInstance().generate(
+      CAMPAIGN_ID,
+      undefined,
+      undefined,
+      { destination: 'site' },
+    );
+
+    expect(payload.headline).toBe('Your shelves are hard to find on Google');
+    expect(payload.body).toContain('free, no card required');
+    expect(gen).toHaveBeenCalledTimes(2);
   });
 });
 

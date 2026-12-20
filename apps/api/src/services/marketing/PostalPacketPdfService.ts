@@ -165,7 +165,7 @@ export async function generatePacketPdf(payload: PostalPacketPayload): Promise<G
     wrappedText(
       doc,
       cursor,
-      `In the last 28 days, at least ${payload.demand.impressions28d} people saw ${payload.businessName}'s free ${branding.platformName} page in Google search results — the details are on page 2.`,
+      `In the last 28 days, ${payload.businessName}'s free ${branding.platformName} listing appeared at least ${payload.demand.impressions28d} times in Google search results — ${payload.demand.clicks28d} visits came from them. The details are on page 2.`,
       { size: 11, lineH: 0.185 },
       payload,
       branding,
@@ -250,7 +250,7 @@ export async function generatePacketPdf(payload: PostalPacketPayload): Promise<G
   wrappedText(
     doc,
     cursor,
-    `Shoppers nearby search for products, not store names. ${branding.platformName} puts your store's real inventory — photos, story, catalog — where they actually look, starting with a free listing, no card required. The same catalog grows into a designed website, Google Search / Shopping / Maps presence, review replies, and pickup orders — for one store or every location you run.`,
+    `Shoppers nearby search for products, not store names. ${branding.platformName} puts your real inventory where they look — starting with a free listing, no card required. From there it grows with you: a designed website, Google Search, Shopping, and Maps, your own storefront, review replies, deposits, and pickup orders at your counter — for one store or every location you run.`,
     { size: 9, color: [90, 90, 90], lineH: 0.155 },
     payload,
     branding,
@@ -273,18 +273,18 @@ export async function generatePacketPdf(payload: PostalPacketPayload): Promise<G
     cursor.page += 1;
     cursor.y = 0.9;
 
-    sectionTitle(doc, cursor, 'Customers are already searching for you', branding);
+    sectionTitle(doc, cursor, 'People are already searching for you on Google', branding);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9.5);
     doc.setTextColor(120, 120, 120);
-    doc.text('Google Search Console · last 28 days', MARGIN, cursor.y);
+    doc.text('From Google search results · last 28 days', MARGIN, cursor.y);
     cursor.y += 0.32;
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
     doc.setTextColor(0, 0, 0);
     doc.text(
-      `${payload.demand.impressions28d} search impressions · ${payload.demand.clicks28d} visits · ${payload.demand.queryCount} different searches`,
+      `${payload.demand.impressions28d} times shown · ${payload.demand.clicks28d} clicks · ${payload.demand.queryCount} different searches`,
       MARGIN,
       cursor.y,
     );
@@ -298,9 +298,9 @@ export async function generatePacketPdf(payload: PostalPacketPayload): Promise<G
     doc.setFontSize(9.5);
     doc.setTextColor(90, 90, 90);
     doc.text('SEARCH TERM', MARGIN, cursor.y);
-    doc.text('SHOWN', colShown, cursor.y, { align: 'right' });
-    doc.text('VISITS', colVisits, cursor.y, { align: 'right' });
-    doc.text('AVG. POS.', colPos, cursor.y, { align: 'right' });
+    doc.text('TIMES SHOWN', colShown, cursor.y, { align: 'right' });
+    doc.text('CLICKS', colVisits, cursor.y, { align: 'right' });
+    doc.text('AVG. RANK', colPos, cursor.y, { align: 'right' });
     cursor.y += 0.08;
     doc.setDrawColor(180, 180, 180);
     doc.line(MARGIN, cursor.y, PAGE_W - MARGIN, cursor.y);
@@ -323,7 +323,7 @@ export async function generatePacketPdf(payload: PostalPacketPayload): Promise<G
     cursor.y += 0.2;
 
     if (payload.demand.topPage) {
-      wrappedText(doc, cursor, `Your page: ${payload.demand.topPage}`, { size: 9.5, color: [90, 90, 90] }, payload, branding);
+      wrappedText(doc, cursor, `The page people found: ${payload.demand.topPage}`, { size: 9.5, color: [90, 90, 90] }, payload, branding);
       cursor.y += 0.1;
     }
     wrappedText(
@@ -359,7 +359,7 @@ export async function generatePacketPdf(payload: PostalPacketPayload): Promise<G
 
     if (payload.brief.capabilityFits.length > 0) {
       ensureSpace(doc, cursor, 0.6, payload, branding);
-      subsectionTitle(doc, cursor, 'Opportunities your free page can carry');
+      subsectionTitle(doc, cursor, 'What your free listing can do next');
       for (const fit of payload.brief.capabilityFits) {
         ensureSpace(doc, cursor, 0.4, payload, branding);
         wrappedText(doc, cursor, `• ${fit.capability}`, { size: 10.5, style: 'bold', lineH: 0.175, indent: 0.08, color: [0, 0, 0] }, payload, branding);
@@ -379,6 +379,42 @@ export async function generatePacketPdf(payload: PostalPacketPayload): Promise<G
         wrappedText(doc, cursor, `• ${benefit}`, { size: 10, lineH: 0.17, indent: 0.08 }, payload, branding);
         cursor.y += 0.05;
       }
+    }
+
+    // Optional one-time website offer — only present when the brief confirms
+    // a website need (PostalPacketService.needsWebsite).
+    if (payload.establishedOffer) {
+      const offer = payload.establishedOffer;
+      ensureSpace(doc, cursor, 1.5, payload, branding);
+      cursor.y += 0.12;
+      doc.setDrawColor(180, 180, 180);
+      doc.line(MARGIN, cursor.y, PAGE_W - MARGIN, cursor.y);
+      cursor.y += 0.24;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11.5);
+      doc.setTextColor(branding.primaryColor);
+      doc.text(`If you don't have a working website yet: ${offer.name}`, MARGIN, cursor.y);
+      cursor.y += 0.24;
+      wrappedText(doc, cursor, offer.blurb, { size: 10, lineH: 0.17 }, payload, branding);
+      wrappedText(
+        doc,
+        cursor,
+        `${offer.priceLabel}${offer.siteCareLabel ? ` · optional Site Care ${offer.siteCareLabel} keeps it current` : ''}`,
+        { size: 10.5, style: 'bold', lineH: 0.18 },
+        payload,
+        branding,
+      );
+      if (branding.contactWebsite) {
+        wrappedText(
+          doc,
+          cursor,
+          `Ask us about it — mention ${offer.name} when you scan the code, or see ${branding.contactWebsite.replace(/\/+$/, '')}/features/website`,
+          { size: 9, color: [110, 110, 110], lineH: 0.155 },
+          payload,
+          branding,
+        );
+      }
+      cursor.y += 0.18;
     }
 
     // Repeat CTA — the merchant shouldn't have to flip back to page 1.
@@ -410,9 +446,6 @@ export async function generatePacketPdf(payload: PostalPacketPayload): Promise<G
     doc.setTextColor(150, 150, 150);
     doc.text(branding.contactWebsite ?? branding.platformName, MARGIN, PAGE_H - 0.35);
     doc.text(`Page ${i} of ${pageCount}`, PAGE_W - MARGIN, PAGE_H - 0.35, { align: 'right' });
-    doc.setFont('helvetica', 'italic');
-    doc.setFontSize(7);
-    doc.text(payload.archetype, PAGE_W - MARGIN, PAGE_H - 0.22, { align: 'right' });
   }
 
   const pdfBuffer = Buffer.from(doc.output('arraybuffer'));
