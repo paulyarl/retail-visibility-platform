@@ -7440,8 +7440,38 @@ class MarketingOpsService extends AdminApiSingleton {
     }
   }
 
+  /** GET /:campaignId/offer-ladder — the prospect's ladder standing, offers,
+   *  evidence, and effective priority (operator preference applied). */
+  async getOfferLadder(campaignId: string): Promise<OfferLadder> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/marketing-ops/campaigns/${campaignId}/offer-ladder`,
+      { method: 'GET' },
+    );
+    if (!result.success) {
+      const message = typeof result.error === 'string' ? result.error : result.error?.message;
+      throw new Error(message || 'Failed to load offer ladder');
+    }
+    return result.data?.data ?? result.data;
+  }
+
+  /** PUT /:campaignId/offer-ladder — save operator priority/exclusions. */
+  async updateOfferLadder(
+    campaignId: string,
+    input: { priority?: string[]; excluded?: string[]; reset?: boolean },
+  ): Promise<OfferLadder> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/marketing-ops/campaigns/${campaignId}/offer-ladder`,
+      { method: 'PUT', body: JSON.stringify(input) },
+    );
+    if (!result.success) {
+      const message = typeof result.error === 'string' ? result.error : result.error?.message;
+      throw new Error(message || 'Failed to save offer ladder');
+    }
+    return result.data?.data ?? result.data;
+  }
+
   /** POST /:campaignId/packet/preview — the packet's sections (demand rollup
-   *  + brief summary) without minting the QR or calling the model. */
+   *  + brief summary + offer ladder) without minting the QR or calling the model. */
   async previewMailerPacket(campaignId: string): Promise<MailerPacketPreview> {
     const result = await this.makeDefaultRequest<any>(
       `/api/admin/marketing-ops/campaigns/${campaignId}/packet/preview`,
@@ -7478,7 +7508,6 @@ class MarketingOpsService extends AdminApiSingleton {
       customUrl?: string;
       galleryTokenId?: string;
       qrDataUrl?: string;
-      includeEstablishedOffer?: boolean;
     },
   ): Promise<{ success: boolean; pdfUrl?: string; error?: string }> {
     try {
@@ -8188,13 +8217,65 @@ export interface MailerPacketPreview {
     capabilityFits: { capability: string; whyItFits: string; confidence: string }[];
     benefits: string[];
   } | null;
-  /** Present only when the brief confirms a website need. */
-  establishedOffer: {
-    name: string;
-    priceLabel: string;
-    siteCareLabel: string | null;
-    blurb: string;
-  } | null;
+  offers: PacketOffer[];
+  offerLadder: OfferLadder;
+}
+
+/** Resolved offer on the postcard/packet offer ladder. */
+export type OfferTier = 1 | 2 | 3 | 4;
+export type OfferTerms = 'free' | 'one_time' | 'monthly' | 'scoped';
+export type OfferTierStatus = 'satisfied' | 'eligible' | 'blocked' | 'not_evidenced';
+
+export interface OfferEvidence {
+  kind: 'pain' | 'fit' | 'campaign' | 'gate';
+  ref: string | null;
+  label: string;
+}
+
+export interface ResolvedOffer {
+  id: string;
+  tier: OfferTier;
+  name: string;
+  priceLabel: string;
+  terms: OfferTerms;
+  blurb: string;
+  postcardLine: string;
+  linkPath: string;
+  siteCareLabel?: string | null;
+  eligible: boolean;
+  excluded: boolean;
+  blockedReason: string | null;
+  score: number;
+  evidence: OfferEvidence[];
+}
+
+export interface OfferTierRow {
+  tier: OfferTier;
+  label: string;
+  status: OfferTierStatus;
+  offers: ResolvedOffer[];
+}
+
+export interface OfferLadder {
+  tiers: OfferTierRow[];
+  offers: ResolvedOffer[];
+  recommendedOfferId: string | null;
+  effectivePriority: string[];
+  savedPriority: string[] | null;
+  excluded: string[];
+  generatedAt: string;
+}
+
+export interface PacketOffer {
+  id: string;
+  tier: OfferTier;
+  name: string;
+  priceLabel: string;
+  terms: OfferTerms;
+  blurb: string;
+  postcardLine: string;
+  linkPath: string;
+  siteCareLabel?: string | null;
 }
 
 /** Seed-side artifact inventory for the campaign's linked seed — the

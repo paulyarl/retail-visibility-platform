@@ -90,14 +90,13 @@ export async function generatePostcardPdf(payload: PostalMailerPayload): Promise
   doc.text(`or visit ${payload.qrUrl}`, pageWidth / 2, yPos, { align: 'center' });
   yPos += 0.16;
 
-  // Conditional one-time website offer — only when the brief confirms a
-  // website need (established-offer.ts).
-  if (payload.establishedOffer) {
-    const offerLine = `No website yet? ${payload.establishedOffer.name} — a designed website, ${payload.establishedOffer.priceLabel}, no subscription.`;
+  // Top offer from the offer ladder — present only when an evidence-backed
+  // offer is eligible (operator priority applied server-side).
+  if (payload.offer) {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8.5);
     doc.setTextColor(branding.primaryColor);
-    const offerLines = doc.splitTextToSize(offerLine, pageWidth - 2 * margin);
+    const offerLines = doc.splitTextToSize(payload.offer.postcardLine, pageWidth - 2 * margin);
     doc.text(offerLines, pageWidth / 2, yPos, { align: 'center' });
     yPos += offerLines.length * 0.12;
   }

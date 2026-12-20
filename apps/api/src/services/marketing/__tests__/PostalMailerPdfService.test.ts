@@ -66,14 +66,19 @@ describe('generatePostcardPdf', () => {
     expect(imageObjects.length).toBe(2);
   });
 
-  it('renders the conditional Get Established offer line when eligible', async () => {
+  it('renders the conditional offer line when an offer is eligible', async () => {
     const { pdfBuffer } = await generatePostcardPdf({
       ...payload,
-      establishedOffer: {
+      offer: {
+        id: 'get_established',
+        tier: 2,
         name: 'Get Established',
         priceLabel: '$249 once',
-        siteCareLabel: '$99/yr',
+        terms: 'one_time',
         blurb: 'A designed website, set up once — no catalog, no checkout, no subscription.',
+        postcardLine: 'No website yet? Get Established — a designed website, $249 once, no subscription.',
+        linkPath: '/features/website',
+        siteCareLabel: '$99/yr',
       },
     } as any);
     expect(pdfBuffer.subarray(0, 5).toString()).toBe('%PDF-');

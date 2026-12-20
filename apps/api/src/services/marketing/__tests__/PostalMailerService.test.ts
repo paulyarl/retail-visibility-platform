@@ -9,7 +9,7 @@ const {
   mockGenerateCampaignToken,
   mockResolveGalleryTheme,
   mockIssueClaimToken,
-  mockResolveEstablishedOffer,
+  mockResolveOfferLadder,
 } =
   vi.hoisted(() => ({
     mockCampaignsFindUnique: vi.fn(),
@@ -20,12 +20,40 @@ const {
     mockGenerateCampaignToken: vi.fn(),
     mockResolveGalleryTheme: vi.fn(),
     mockIssueClaimToken: vi.fn(),
-    mockResolveEstablishedOffer: vi.fn(),
+    mockResolveOfferLadder: vi.fn(),
   }));
 
-vi.mock('../established-offer', () => ({
-  resolveEstablishedOfferForCampaign: mockResolveEstablishedOffer,
-}));
+vi.mock('../offer-registry', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../offer-registry')>();
+  return { ...actual, resolveOfferLadder: mockResolveOfferLadder };
+});
+
+const emptyLadder = {
+  tiers: [],
+  offers: [],
+  recommendedOfferId: null,
+  effectivePriority: [],
+  savedPriority: null,
+  excluded: [],
+  generatedAt: '2026-01-01T00:00:00.000Z',
+};
+
+const establishedOffer = {
+  id: 'get_established',
+  tier: 2,
+  name: 'Get Established',
+  priceLabel: '$249 once',
+  terms: 'one_time',
+  blurb: 'A designed website, set up once — no catalog, no checkout, no subscription.',
+  postcardLine: 'No website yet? Get Established — a designed website, $249 once, no subscription.',
+  linkPath: '/features/website',
+  siteCareLabel: '$99/yr',
+  eligible: true,
+  excluded: false,
+  blockedReason: null,
+  score: 320,
+  evidence: [{ kind: 'pain', ref: 'p3', label: 'website · high · verified_on_surface' }],
+};
 
 vi.mock('../../../prisma', () => ({
   prisma: {
@@ -136,7 +164,7 @@ beforeEach(() => {
   mockGenerateCampaignToken.mockResolvedValue({ token: 'TOK1', short_code: 'SHORT1', expires_at: new Date('2026-11-15') });
   mockResolveGalleryTheme.mockResolvedValue(null);
   mockIssueClaimToken.mockResolvedValue({ token: 'CLAIM1', campaignIds: [CAMPAIGN_ID] });
-  mockResolveEstablishedOffer.mockResolvedValue(null);
+  mockResolveOfferLadder.mockResolvedValue(emptyLadder);
 });
 
 describe('PostalMailerService QR destination', () => {
@@ -467,13 +495,13 @@ describe('PostalMailerService AI copy merchant-voice filter', () => {
   });
 });
 
-describe('PostalMailerService Get Established offer', () => {
-  it('attaches the offer to the postcard payload when the brief confirms a website need', async () => {
-    mockResolveEstablishedOffer.mockResolvedValue({
-      name: 'Get Established',
-      priceLabel: '$249 once',
-      siteCareLabel: '$99/yr',
-      blurb: 'A designed website, set up once — no catalog, no checkout, no subscription.',
+describe('PostalMailerService offer ladder', () => {
+  it('attaches the top effective-priority offer to the postcard payload', async () => {
+    mockResolveOfferLadder.mockResolvedValue({
+      ...emptyLadder,
+      offers: [establishedOffer],
+      recommendedOfferId: 'get_established',
+      effectivePriority: ['get_established'],
     });
 
     const payload = await PostalMailerService.getInstance().generate(
@@ -483,8 +511,20 @@ describe('PostalMailerService Get Established offer', () => {
       { destination: 'site' },
     );
 
-    expect(payload.establishedOffer?.priceLabel).toBe('$249 once');
-    expect(mockResolveEstablishedOffer).toHaveBeenCalledWith(CAMPAIGN_ID, 'A5');
+    expect(payload.offer?.name).toBe('Get Established');
+    expect(payload.offer?.priceLabel).toBe('$249 once');
+    expect(payload.offer?.postcardLine).toContain('no subscription');
+    expect(mockResolveOfferLadder).toHaveBeenCalledWith(CAMPAIGN_ID, 'A5');
+  });
+
+  it('leaves the postcard offer empty when no offer is eligible', async () => {
+    const payload = await PostalMailerService.getInstance().generate(
+      CAMPAIGN_ID,
+      undefined,
+      importCopy,
+      { destination: 'site' },
+    );
+    expect(payload.offer).toBeNull();
   });
 });
 

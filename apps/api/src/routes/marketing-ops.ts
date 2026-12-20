@@ -229,6 +229,7 @@ import PostalMailerService from '../services/marketing/PostalMailerService';
 import { generatePostcardPdf } from '../services/marketing/PostalMailerPdfService';
 import PostalPacketService from '../services/marketing/PostalPacketService';
 import { generatePacketPdf } from '../services/marketing/PostalPacketPdfService';
+import { resolveOfferLadder } from '../services/marketing/offer-registry';
 import { getCampaignSeedArtifacts } from '../services/marketing/seed-artifacts';
 import GalleryEligibilityService, { type GalleryEligibility } from '../services/marketing/GalleryEligibilityService';
 import { unifiedConfig } from '../config/unifiedConfig';
@@ -9312,11 +9313,86 @@ router.post('/campaigns/:id/mailer', async (req: any, res: Response) => {
 });
 
 /**
+ * GET /campaigns/:id/offer-ladder
+ *
+ * Resolve the prospect's standing on the offer ladder (claim → website →
+ * most painful → growth), evidence, effective priority, and recommended offer.
+ */
+router.get('/campaigns/:id/offer-ladder', async (req: any, res: Response) => {
+  try {
+    const data = await resolveOfferLadder(req.params.id);
+    res.json({ success: true, data });
+  } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+const offerLadderUpdateSchema = z.object({
+  priority: z.array(z.string().min(1)).optional(),
+  excluded: z.array(z.string().min(1)).optional(),
+  reset: z.boolean().optional(),
+});
+
+/**
+ * PUT /campaigns/:id/offer-ladder
+ *
+ * Save operator priority / exclusions for the postcard + packet offer
+ * resolver. Only currently eligible offers can be prioritized; excluded
+ * offers stay out of effectivePriority. `reset: true` clears the preference.
+ */
+router.put('/campaigns/:id/offer-ladder', async (req: any, res: Response) => {
+  try {
+    const parsed = offerLadderUpdateSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, error: 'invalid_payload', details: parsed.error.flatten() });
+    }
+    const current = await resolveOfferLadder(req.params.id);
+    const knownIds = new Set(current.offers.map((o) => o.id));
+    const eligibleIds = new Set(current.offers.filter((o) => o.eligible).map((o) => o.id));
+    const { priority, excluded, reset } = parsed.data;
+    for (const id of priority ?? []) {
+      if (!knownIds.has(id)) {
+        return res.status(400).json({ success: false, error: `unknown_offer:${id}` });
+      }
+      if (!eligibleIds.has(id)) {
+        return res.status(400).json({ success: false, error: `ineligible_offer:${id}` });
+      }
+    }
+    for (const id of excluded ?? []) {
+      if (!knownIds.has(id)) {
+        return res.status(400).json({ success: false, error: `unknown_offer:${id}` });
+      }
+    }
+    const nextExcluded = excluded ?? current.excluded;
+    const nextPriority = (priority ?? current.savedPriority ?? []).filter(
+      (id) => eligibleIds.has(id) && !nextExcluded.includes(id),
+    );
+    const ctx = getCtx(req);
+    const pref = reset
+      ? null
+      : {
+          priority: nextPriority,
+          excluded: nextExcluded,
+          updated_by: (ctx as any)?.userId ?? null,
+          updated_at: new Date().toISOString(),
+        };
+    await prisma.mkt_campaigns_list.update({
+      where: { id: req.params.id },
+      data: { offer_ladder: pref as any },
+    });
+    const ladder = await resolveOfferLadder(req.params.id);
+    res.json({ success: true, data: ladder });
+  } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+/**
  * POST /campaigns/:id/packet/preview
  *
  * Sections-only read for the composer's "what's inside" line — the demand
- * rollup + brief summary the packet would carry, without resolving the QR
- * (no token mint) or calling the model.
+ * rollup + brief summary + offer ladder the packet would carry, without
+ * resolving the QR (no token mint) or calling the model.
  */
 router.post('/campaigns/:id/packet/preview', async (req: any, res: Response) => {
   try {
@@ -9354,14 +9430,12 @@ router.post('/campaigns/:id/packet', async (req: any, res: Response) => {
     }
 
     const galleryTokenId = req.body?.galleryTokenId as string | undefined;
-    const includeEstablishedOffer = req.body?.includeEstablishedOffer !== false;
     const payload = await PostalPacketService.getInstance().generate(
       id,
       ctx,
       importCopy,
       { destination: qrDestination as any, customUrl, galleryTokenId },
       qrDataUrl,
-      includeEstablishedOffer,
     );
     const { pdfBuffer, filename } = await generatePacketPdf(payload);
 

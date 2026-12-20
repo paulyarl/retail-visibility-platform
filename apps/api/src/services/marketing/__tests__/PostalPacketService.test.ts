@@ -1,16 +1,24 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { mockSignalsFindMany, mockMailerGenerate, mockLoadBriefSpine, mockBsaasFindMany } = vi.hoisted(() => ({
+const {
+  mockSignalsFindMany,
+  mockMailerGenerate,
+  mockLoadBriefSpine,
+  mockBsaasFindMany,
+  mockCampaignFindUnique,
+} = vi.hoisted(() => ({
   mockSignalsFindMany: vi.fn(),
   mockMailerGenerate: vi.fn(),
   mockLoadBriefSpine: vi.fn(),
   mockBsaasFindMany: vi.fn(),
+  mockCampaignFindUnique: vi.fn(),
 }));
 
 vi.mock('../../../prisma', () => ({
   prisma: {
     seo_query_signals: { findMany: mockSignalsFindMany },
     bsaas_catalog: { findMany: mockBsaasFindMany },
+    mkt_campaigns_list: { findUnique: mockCampaignFindUnique },
   },
 }));
 
@@ -111,9 +119,12 @@ beforeEach(() => {
   ]);
   mockMailerGenerate.mockResolvedValue({ ...mailerPayload });
   mockLoadBriefSpine.mockResolvedValue({ spine: spine(), source: 'persisted', stale: false });
+  mockCampaignFindUnique.mockResolvedValue({ gbp_claimed: false, customer_id: null, offer_ladder: null });
   mockBsaasFindMany.mockResolvedValue([
     { feature_key: 'established_storefront', price_cents: 24900, billing_cycle: 'one_time', is_active: true, is_private: false },
     { feature_key: 'established_storefront_annual', price_cents: 9900, billing_cycle: 'annual', is_active: true, is_private: false },
+    { feature_key: 'managed_plus', price_cents: 9900, billing_cycle: 'monthly', is_active: true, is_private: false },
+    { feature_key: 'launch_pack', price_cents: 29900, billing_cycle: 'one_time', is_active: true, is_private: false },
   ]);
 });
 
@@ -171,7 +182,9 @@ describe('PostalPacketService', () => {
     expect(payload.brief!.capabilityFits).toHaveLength(1);
     expect(payload.brief!.capabilityFits[0].capability).toBe('Your products, browsable');
     expect(payload.brief!.benefits).toEqual(['Free page stays live', 'No card required']);
-    expect(payload.establishedOffer).toBeNull();
+    expect(payload.offerLadder.tiers).toHaveLength(4);
+    expect(payload.offers.map((o) => o.id)).toEqual(['get_found_claim', 'get_nearby']);
+    expect(payload.offers.some((o) => o.id === 'get_established')).toBe(false);
   });
 
   it('includes the Get Established offer when the brief confirms a website need', async () => {
@@ -194,12 +207,12 @@ describe('PostalPacketService', () => {
     });
 
     const payload = await PostalPacketService.getInstance().generate(CAMPAIGN_ID);
-    expect(payload.establishedOffer).toEqual({
-      name: 'Get Established',
-      priceLabel: '$249 once',
-      siteCareLabel: '$99/yr',
-      blurb: expect.stringContaining('No catalog, no checkout, no subscription.'),
-    });
+    const established = payload.offers.find((o) => o.id === 'get_established');
+    expect(established).toBeTruthy();
+    expect(established!.name).toBe('Get Established');
+    expect(established!.priceLabel).toBe('$249 once');
+    expect(established!.siteCareLabel).toBe('$99/yr');
+    expect(established!.blurb).toContain('No catalog, no checkout, no subscription.');
   });
 
   it('omits the offer on inferred website pain, no need, or operator opt-out', async () => {
@@ -221,7 +234,10 @@ describe('PostalPacketService', () => {
       stale: false,
     });
     const inferred = await PostalPacketService.getInstance().generate(CAMPAIGN_ID);
-    expect(inferred.establishedOffer).toBeNull();
+    expect(inferred.offers.some((o) => o.id === 'get_established')).toBe(false);
+    const inferredEstablished = inferred.offerLadder.offers.find((o) => o.id === 'get_established');
+    expect(inferredEstablished?.eligible).toBe(false);
+    expect(inferredEstablished?.blockedReason).toBe('no_verified_signal');
 
     mockLoadBriefSpine.mockResolvedValue({
       spine: {
@@ -240,18 +256,25 @@ describe('PostalPacketService', () => {
       source: 'persisted',
       stale: false,
     });
-    const optedOut = await PostalPacketService.getInstance().generate(
-      CAMPAIGN_ID,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      false,
-    );
-    expect(optedOut.establishedOffer).toBeNull();
+    mockCampaignFindUnique.mockResolvedValue({
+      gbp_claimed: false,
+      customer_id: null,
+      offer_ladder: { priority: [], excluded: ['get_established'] },
+    });
+    const optedOut = await PostalPacketService.getInstance().generate(CAMPAIGN_ID);
+    expect(optedOut.offers.some((o) => o.id === 'get_established')).toBe(false);
+    expect(optedOut.offerLadder.effectivePriority).not.toContain('get_established');
 
+    mockCampaignFindUnique.mockResolvedValue({
+      gbp_claimed: false,
+      customer_id: null,
+      offer_ladder: { priority: ['get_established'], excluded: [] },
+    });
+    const prioritized = await PostalPacketService.getInstance().generate(CAMPAIGN_ID);
+    expect(prioritized.offers[0].id).toBe('get_established');
+    expect(prioritized.offerLadder.recommendedOfferId).toBe('get_established');
     const preview = await PostalPacketService.getInstance().preview(CAMPAIGN_ID);
-    expect(preview.establishedOffer?.priceLabel).toBe('$249 once');
+    expect(preview.offerLadder.recommendedOfferId).toBe('get_established');
   });
 
   it('cleans legacy operator-voice jargon in printed brief lines', async () => {

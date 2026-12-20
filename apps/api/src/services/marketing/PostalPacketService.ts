@@ -1,17 +1,15 @@
 /**
  * PostalPacketService — the letter-size merchant packet. Extends the
  * postcard payload (same campaign gate, same copy, same QR resolution via
- * PostalMailerService.generate) with two structured sections:
+ * PostalMailerService.generate) with structured sections:
  *
  *   demand — Search Console rollup for the campaign (campaign-demand.ts):
  *            "N people searched for you last month" — the demand proof.
  *   brief  — engagement-brief spine (pains + capability_fits + benefits),
  *            archetype-overlaid to match the resolved copy's lane.
- *
- *   offer  — optional one-time Get Established website offer, included only
- *            when the brief confirms a website need (a client-safe website
- *            pain or a hosted_storefront/custom_domain fit). Price comes from
- *            bsaas_catalog, never a literal.
+ *   offers — effective-priority offers from the offer ladder (claim → website
+ *            → most painful evidence-backed → growth), operator-ordered and
+ *            evidence-gated. Top two print on the packet.
  *
  * Merchant-facing rule: only rows explicitly tagged client_safe or public_safe
  * print — a missing visibility tag is not a pass. The spine's internal
@@ -36,11 +34,14 @@ import {
 } from './campaign-demand';
 import { merchantVoiceCleanup } from '../../lib/ai/merchant-vocabulary';
 import {
-  buildEstablishedOffer,
-  loadEstablishedCatalogRows,
-  needsWebsite,
-  type EstablishedOffer,
-} from './established-offer';
+  effectiveOffers,
+  loadCatalogRows,
+  loadOfferCampaign,
+  resolveOfferLadderFromContext,
+  toPacketOffer,
+  type OfferLadder,
+  type PacketOffer,
+} from './offer-registry';
 
 export interface PacketPain {
   consequence: string;
@@ -60,21 +61,21 @@ export interface PacketBriefSummary {
   benefits: string[];
 }
 
-export type PacketEstablishedOffer = EstablishedOffer;
-
 export interface PacketSections {
   demand: CampaignDemandSnapshot | null;
   brief: PacketBriefSummary | null;
-  establishedOffer: PacketEstablishedOffer | null;
+  offers: PacketOffer[];
+  offerLadder: OfferLadder;
 }
 
 export interface PostalPacketPayload
-  extends Omit<PostalMailerPayload, 'establishedOffer'>,
+  extends Omit<PostalMailerPayload, 'offer'>,
     PacketSections {}
 
 const MAX_PAINS = 5;
 const MAX_FITS = 6;
 const MAX_BENEFITS = 4;
+const MAX_PACKET_OFFERS = 2;
 
 /** Only rows explicitly tagged for merchant eyes print — a missing tag is not a pass. */
 const clientSafe = (row: { visibility?: string }) =>
@@ -139,7 +140,7 @@ class PostalPacketService {
     campaignId: string,
     archetype?: string,
   ): Promise<PacketSections> {
-    const [demand, pack, catalogRows] = await Promise.all([
+    const [demand, pack, campaign, catalogRows] = await Promise.all([
       getCampaignDemandSnapshot(campaignId).catch((err) => {
         logger.warn('PostalPacketService demand snapshot failed', undefined, {
           campaignId,
@@ -148,17 +149,24 @@ class PostalPacketService {
         return null;
       }),
       loadBriefSpine(prisma, campaignId).catch(() => null),
-      loadEstablishedCatalogRows(),
+      loadOfferCampaign(campaignId),
+      loadCatalogRows(),
     ]);
 
     const spine = pack?.spine
       ? applyArchetypeOverlay(pack.spine, archetype ?? null)
       : null;
 
+    const offerLadder = resolveOfferLadderFromContext({ campaign, spine, catalogRows });
+    const offers = effectiveOffers(offerLadder)
+      .slice(0, MAX_PACKET_OFFERS)
+      .map(toPacketOffer);
+
     return {
       demand,
       brief: spine ? summarizeSpine(spine) : null,
-      establishedOffer: spine && needsWebsite(spine) ? buildEstablishedOffer(catalogRows) : null,
+      offers,
+      offerLadder,
     };
   }
 
@@ -180,7 +188,6 @@ class PostalPacketService {
     importCopy?: { headline: string; body: string },
     qrOptions?: MailerQrOptions,
     qrImageDataUrl?: string,
-    includeEstablishedOffer = true,
   ): Promise<PostalPacketPayload> {
     const mailer = await PostalMailerService.getInstance().generate(
       campaignId,
@@ -191,11 +198,11 @@ class PostalPacketService {
     );
 
     const sections = await this.loadSections(campaignId, mailer.archetype);
+    const { offer: _offer, ...mailerRest } = mailer;
 
     return {
-      ...mailer,
+      ...mailerRest,
       ...sections,
-      establishedOffer: includeEstablishedOffer ? sections.establishedOffer : null,
       filename: `packet-${mailer.campaignId}-${mailer.archetype.toLowerCase()}.pdf`,
     };
   }

@@ -3684,6 +3684,7 @@ model mkt_campaigns_list {
   seed_decision_by                                                                String?                              @db.VarChar(255)
   repair_fulfillment                                                              Json?
   playbook_decision                                                               Json?
+  offer_ladder                                                                    Json?
   curated_public_reviews                                                          curated_public_reviews[]
   directory_seed_campaign_links                                                   directory_seed_campaign_links[]
   marketing_revenue                                                               marketing_revenue[]

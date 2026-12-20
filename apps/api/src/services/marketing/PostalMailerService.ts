@@ -27,9 +27,11 @@ import { resolveGalleryTheme } from './gallery-theme';
 import type { ArchetypeCode } from '../outreach-openers/archetype-selection';
 import { merchantVoiceViolations } from '../../lib/ai/merchant-vocabulary';
 import {
-  resolveEstablishedOfferForCampaign,
-  type EstablishedOffer,
-} from './established-offer';
+  effectiveOffers,
+  resolveOfferLadder,
+  toPacketOffer,
+  type PacketOffer,
+} from './offer-registry';
 
 const FALLBACK_HEADLINE = 'Your shelves are hard to find on Google';
 const FALLBACK_BODY =
@@ -83,9 +85,9 @@ export interface PostalMailerPayload {
   /** Styled QR PNG data URL from the admin QR designer — when present the
    *  postcard embeds it verbatim instead of rendering a classic B/W code. */
   qrImageDataUrl?: string;
-  /** One-time Get Established website offer — present only when the brief
-   *  confirms a website need (established-offer.ts). */
-  establishedOffer?: EstablishedOffer | null;
+  /** Top effective-priority offer from the offer ladder (operator-ordered,
+   *  evidence-gated) — null when no offer is confirmed. */
+  offer?: PacketOffer | null;
   filename: string;
 }
 
@@ -153,10 +155,9 @@ class PostalMailerService {
     // Pick the QR destination and mint the right token.
     const { qrUrl, qrDestination, token } = await this.resolveQrDestination(campaign, ctx, qrOptions);
 
-    const establishedOffer = await resolveEstablishedOfferForCampaign(
-      campaignId,
-      selection.archetype,
-    ).catch(() => null);
+    const offerLadder = await resolveOfferLadder(campaignId, selection.archetype).catch(() => null);
+    const topOffer = offerLadder ? effectiveOffers(offerLadder)[0] : null;
+    const offer = topOffer ? toPacketOffer(topOffer) : null;
 
     const addressLines = this.formatAddressLines(campaign);
 
@@ -178,7 +179,7 @@ class PostalMailerService {
       archetype: selection.archetype,
       token,
       qrImageDataUrl,
-      establishedOffer,
+      offer,
       filename: `postcard-${campaign.id}-${selection.archetype.toLowerCase()}.pdf`,
     };
   }

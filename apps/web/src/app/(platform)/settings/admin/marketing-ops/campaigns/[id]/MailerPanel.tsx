@@ -39,6 +39,7 @@ import {
   resolveMailerDestinations,
 } from '@/lib/mailer-qr-destinations';
 import MailerQrDesignerModal from './MailerQrDesignerModal';
+import OfferLadderCard from './OfferLadderCard';
 
 const MAILER_STAGES = ['seek', 'seed', 'preview_built'];
 
@@ -82,7 +83,6 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
   const [mailerLoading, setMailerLoading] = useState(false);
   const [packetLoading, setPacketLoading] = useState(false);
   const [packetPreview, setPacketPreview] = useState<MailerPacketPreview | null>(null);
-  const [includeEstablishedOffer, setIncludeEstablishedOffer] = useState(true);
   const [mailerError, setMailerError] = useState<string | null>(null);
 
   // Four-Act confirm page (act 2) — the desk-picked fact is stored on the
@@ -318,7 +318,6 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
         galleryTokenId:
           isGalleryDestination && galleryTokenId ? galleryTokenId : undefined,
         qrDataUrl: styledQrDataUrl ?? undefined,
-        includeEstablishedOffer,
       });
       if (!result.success || !result.pdfUrl) {
         throw new Error(result.error || 'Failed to generate packet');
@@ -352,9 +351,12 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
     const fits = packetPreview.brief?.capabilityFits.length ?? 0;
     if (pains > 0) parts.push(`${pains} finding${pains === 1 ? '' : 's'}`);
     if (fits > 0) parts.push(`${fits} opportunit${fits === 1 ? 'y' : 'ies'}`);
-    if (packetPreview.establishedOffer && includeEstablishedOffer) {
-      parts.push(`${packetPreview.establishedOffer.name} offer (${packetPreview.establishedOffer.priceLabel})`);
-    }
+    const ladder = packetPreview.offerLadder;
+    const topId = ladder?.effectivePriority?.[0];
+    const topOffer = topId
+      ? ladder.offers.find((o) => o.id === topId)
+      : packetPreview.offers?.[0];
+    if (topOffer) parts.push(`Offer: ${topOffer.name} (${topOffer.priceLabel})`);
     return parts.length > 0
       ? `Inside: ${parts.join(' · ')}`
       : 'No demand or brief data yet — the packet ships as a one-page letter.';
@@ -655,6 +657,17 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
             </div>
           )}
 
+          {/* Offer ladder — standing + mail priority, right beside the
+              postcard/packet generate controls so the operator can reorder
+              before generating. */}
+          <OfferLadderCard
+            campaignId={campaignId}
+            ladder={packetPreview?.offerLadder ?? null}
+            onUpdated={(ladder) =>
+              setPacketPreview((prev) => (prev ? { ...prev, offerLadder: ladder } : prev))
+            }
+          />
+
           {/* Full letter packet — same QR/copy bundle, plus the demand
               report and findings/opportunities pages. */}
           <div className="rounded-lg border border-gray-200 dark:border-neutral-700 p-4 space-y-2">
@@ -667,21 +680,6 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
             </p>
             {packetContentsLine && (
               <p className="text-[11px] text-gray-600 dark:text-gray-400">{packetContentsLine}</p>
-            )}
-            {packetPreview?.establishedOffer && (
-              <label className="flex items-start gap-2 text-[11px] text-gray-600 dark:text-gray-400">
-                <input
-                  type="checkbox"
-                  checked={includeEstablishedOffer}
-                  onChange={(e) => setIncludeEstablishedOffer(e.target.checked)}
-                  className="mt-0.5"
-                />
-                <span>
-                  Include the one-time {packetPreview.establishedOffer.name} website offer —{' '}
-                  {packetPreview.establishedOffer.priceLabel}, no subscription. The brief confirms a
-                  website gap for this business.
-                </span>
-              </label>
             )}
             <button
               onClick={handleGeneratePacket}

@@ -381,10 +381,11 @@ export async function generatePacketPdf(payload: PostalPacketPayload): Promise<G
       }
     }
 
-    // Optional one-time website offer — only present when the brief confirms
-    // a website need (PostalPacketService.needsWebsite).
-    if (payload.establishedOffer) {
-      const offer = payload.establishedOffer;
+    // Offers — effective-priority order from the offer ladder (operator
+    // priority applied, evidence-gated). Primary gets a full block, the
+    // runner-up gets a one-line "also" note.
+    if (payload.offers.length > 0) {
+      const [primary, secondary] = payload.offers;
       ensureSpace(doc, cursor, 1.5, payload, branding);
       cursor.y += 0.12;
       doc.setDrawColor(180, 180, 180);
@@ -393,13 +394,13 @@ export async function generatePacketPdf(payload: PostalPacketPayload): Promise<G
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(11.5);
       doc.setTextColor(branding.primaryColor);
-      doc.text(`If you don't have a working website yet: ${offer.name}`, MARGIN, cursor.y);
+      doc.text(primary.name, MARGIN, cursor.y);
       cursor.y += 0.24;
-      wrappedText(doc, cursor, offer.blurb, { size: 10, lineH: 0.17 }, payload, branding);
+      wrappedText(doc, cursor, primary.blurb, { size: 10, lineH: 0.17 }, payload, branding);
       wrappedText(
         doc,
         cursor,
-        `${offer.priceLabel}${offer.siteCareLabel ? ` · optional Site Care ${offer.siteCareLabel} keeps it current` : ''}`,
+        `${primary.priceLabel}${primary.siteCareLabel ? ` · optional Site Care ${primary.siteCareLabel} keeps it current` : ''}`,
         { size: 10.5, style: 'bold', lineH: 0.18 },
         payload,
         branding,
@@ -408,11 +409,19 @@ export async function generatePacketPdf(payload: PostalPacketPayload): Promise<G
         wrappedText(
           doc,
           cursor,
-          `Ask us about it — mention ${offer.name} when you scan the code, or see ${branding.contactWebsite.replace(/\/+$/, '')}/features/website`,
+          `Ask us about it — mention ${primary.name} when you scan the code, or see ${branding.contactWebsite.replace(/\/+$/, '')}${primary.linkPath}`,
           { size: 9, color: [110, 110, 110], lineH: 0.155 },
           payload,
           branding,
         );
+      }
+      if (secondary) {
+        cursor.y += 0.06;
+        wrappedText(doc, cursor, `Also worth a look: ${secondary.postcardLine}`, {
+          size: 9.5,
+          color: [90, 90, 90],
+          lineH: 0.16,
+        }, payload, branding);
       }
       cursor.y += 0.18;
     }
