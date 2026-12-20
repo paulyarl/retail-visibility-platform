@@ -3,7 +3,7 @@ import PartnerChrome from '@/components/partner-marketing/PartnerChrome';
 
 export const metadata: Metadata = {
   title: 'Getting Started - VisibleShelf Partners',
-  description: 'The path from signup to first ledgered payout: certify, link clients, grant features, get paid.',
+  description: 'The path from signup to first payout: certify, link clients, grant features, get paid.',
 };
 
 export default function PartnerGettingStartedPage() {
@@ -33,7 +33,7 @@ export default function PartnerGettingStartedPage() {
           <ol className="vs-partner-steps" style={{ counterReset: 'step 3' }}>
             <li><span><strong>Grant features per client,</strong> scoped to what each merchant bought.</span></li>
             <li><span><strong>Set your retail.</strong> Wholesale hits your invoice monthly; bands start at list.</span></li>
-            <li><span><strong>Get ledgered.</strong> One invoice or payout on the first of each month.</span></li>
+            <li><span><strong>Get paid.</strong> One invoice or payout on the first of each month.</span></li>
           </ol>
           <div className="vs-partner-actions">
             <a href="/auth/signup?package=partner_certified" className="vs-partner-btn vs-partner-btn-primary">Start free certification</a>

@@ -132,25 +132,40 @@ export const PARTNER_PACKAGES: PartnerPriceRow[] = [
   },
 ];
 
-/** Partnership rungs (§2.1) — the program itself is free; rungs gate surface, not price. */
+/** Partnership levels (§2.1) — the program itself is free; levels gate surface, not price. */
 export const PARTNER_TIERS = [
   {
     key: 'certified',
     name: 'Certified',
-    entry: 'Free certification, ~9 hours',
-    gets: 'Portal, wholesale pricing, consent tooling',
+    entry: 'Free certification, about 9 hours',
+    gets: 'Wholesale about 40% below list — keep the margin. 20% year-one revenue share when we bill your client.',
+    bullets: [
+      'Partner portal: roster, grants, billing, progress',
+      'Co-branded assets and consent tooling',
+      'Full client feature set — Get Found through Get Sales',
+    ],
   },
   {
     key: 'growth',
     name: 'Growth',
-    entry: 'Client billings threshold',
-    gets: 'Co-marketing, priority feature requests',
+    entry: '10+ clients live, $2k+ monthly client billings',
+    gets: 'Dedicated partner manager, joint planning, and a co-marketing budget. 25% year-one revenue share.',
+    bullets: [
+      'Everything in Certified',
+      'Dedicated partner manager + joint GTM planning',
+      'Co-marketing budget',
+    ],
   },
   {
     key: 'strategic',
     name: 'Strategic',
-    entry: 'Higher billings threshold',
-    gets: 'White-label, named partnership contact',
+    entry: '25+ clients live, $6k+ monthly client billings',
+    gets: 'White-label path, executive sponsor, and revenue share on upsells. 30% year-one revenue share.',
+    bullets: [
+      'Everything in Growth',
+      'White-label path: your brand, your domain',
+      'Executive sponsor + revenue share on upsells',
+    ],
   },
 ] as const;
 

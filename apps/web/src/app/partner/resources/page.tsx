@@ -35,7 +35,7 @@ export default function PartnerResourcesPage() {
             </div>
             <div className="vs-partner-card">
               <h3>Co-branded assets</h3>
-              <p>Merchant explainers carrying your brand.</p>
+              <p>Client explainers carrying your brand.</p>
             </div>
           </div>
         </div>

@@ -3,7 +3,7 @@ import PartnerChrome from '@/components/partner-marketing/PartnerChrome';
 
 export const metadata: Metadata = {
   title: 'Partner FAQ - VisibleShelf',
-  description: 'Common questions about the agency partner program, billing, consent, ownership, and tiers.',
+  description: 'Common questions about the agency partner program, billing, consent, ownership, and levels.',
 };
 
 const GROUPS: { head: string; items: { q: string; a: string }[] }[] = [
@@ -15,12 +15,12 @@ const GROUPS: { head: string; items: { q: string; a: string }[] }[] = [
         a: 'Nothing. Certification is free, about nine hours.',
       },
       {
-        q: 'Who bills the merchant, you or us?',
+        q: 'Who bills the client, you or us?',
         a: `Either, per client, never both. Agency-billed keeps the margin; platform-billed pays rev-share.`,
       },
       {
         q: 'Can a client be charged by both sides?',
-        a: 'No. Agency-billed leaves platform invoicing and dunning entirely.',
+        a: 'No. With agency-billed, you invoice your client — we never bill them.',
       },
     ],
   },
@@ -28,12 +28,12 @@ const GROUPS: { head: string; items: { q: string; a: string }[] }[] = [
     head: 'Ownership and deals',
     items: [
       {
-        q: 'Does the merchant keep ownership?',
+        q: 'Does the client keep ownership?',
         a: 'Always. Every link needs signed, scoped authorization; they can revoke anytime.',
       },
       {
-        q: 'Will the platform undercut or poach clients?',
-        a: 'The platform does not target or migrate an active link. Sell at list or above.',
+        q: 'Will you undercut us or poach clients?',
+        a: 'We do not market to or move a client while your link is active. Sell at list or above.',
       },
     ],
   },

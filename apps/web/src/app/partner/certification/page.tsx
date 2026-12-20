@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 const MODULES = [
-  { name: 'Platform Fundamentals', hours: 2, covers: 'Architecture, tiers, capabilities, POS integrations' },
+  { name: 'Platform Fundamentals', hours: 2, covers: 'How the platform works: client packages, features, and POS integrations' },
   { name: 'Client Onboarding Mastery', hours: 3, covers: 'Claim flow, POS connect, catalog sync, Google checklist' },
   { name: 'Agency Workflows', hours: 2, covers: 'Multi-client dashboard, bulk operations, reporting, white-label settings' },
   { name: 'Sales & Positioning', hours: 2, covers: 'Pitch deck, objection handling, pricing, competitive differentiation' },
