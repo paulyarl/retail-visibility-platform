@@ -334,6 +334,12 @@ export default function GtmProspectsClient() {
     }
   }, []);
 
+  // Keep the drawer's detail view in sync with refreshed dashboard rows.
+  const drawerProspect = useMemo(
+    () => (drawerRow ? data?.prospects.find((p) => p.prospect_id === drawerRow.prospect_id) ?? drawerRow : null),
+    [drawerRow, data],
+  );
+
   const handleSort = (key: string) => {
     if (sort === key) {
       setOrder(order === 'asc' ? 'desc' : 'asc');
@@ -932,55 +938,16 @@ export default function GtmProspectsClient() {
                       <td className="px-3 py-2 text-gray-600 dark:text-gray-400">{fmtNumber(r.views_30d)}</td>
                     )}
                     <td className="px-3 py-2 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={(e) => { e.stopPropagation(); openTimeline(r); }}
-                          className="inline-flex items-center gap-1 px-1.5 py-1 text-[10px] font-medium text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-neutral-600 rounded hover:bg-gray-50 dark:hover:bg-neutral-700"
-                          title="Open timeline"
-                        >
-                          <Eye className="h-3 w-3" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => { e.stopPropagation(); openInboundModal(r); }}
-                          className="inline-flex items-center gap-1 px-1.5 py-1 text-[10px] font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded hover:bg-blue-100 dark:hover:bg-blue-900/50"
-                          title="Log inbound reply"
-                        >
-                          <Inbox className="h-3 w-3" />
-                          Log inbound
-                        </button>
-                        {r.seed_id && (r.seed_status === 'published' || r.seed_status === 'invited') && (
-                          <span onClick={(e) => e.stopPropagation()} className="inline-flex">
-                            <SeedAnnounceEmailAction
-                              seedId={r.seed_id}
-                              businessName={r.business_name}
-                              label="Email"
-                              className="inline-flex items-center gap-1 px-1.5 py-1 text-[10px] font-medium text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-neutral-600 rounded hover:bg-gray-50 dark:hover:bg-neutral-700"
-                              onSent={async () => {
-                                await fetchDashboard();
-                                if (drawerRow?.prospect_id === r.prospect_id) await refreshTimeline(r.prospect_id);
-                              }}
-                            />
-                          </span>
-                        )}
-                        <Link
-                          href={`/settings/admin/marketing-ops/communications?prospect=${encodeURIComponent(r.prospect_id)}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 px-1.5 py-1 text-[10px] font-medium text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-neutral-600 rounded hover:bg-gray-50 dark:hover:bg-neutral-700"
-                          title="Open in Prospect Communications (log outbound contact)"
-                        >
-                          <ExternalLink className="h-3 w-3" />
-                        </Link>
-                        <Link
-                          href={`/settings/admin/marketing-ops/communications?prospect=${encodeURIComponent(r.prospect_id)}&compose=1`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 px-1.5 py-1 text-[10px] font-medium text-violet-700 dark:text-violet-300 border border-violet-300 dark:border-violet-700 rounded hover:bg-violet-50 dark:hover:bg-violet-900/20"
-                          title="Compose a message from this prospect's fragments"
-                        >
-                          Compose
-                        </Link>
-                      </div>
+                      <ProspectActionButtons
+                        row={r}
+                        showTimeline
+                        onOpenTimeline={() => openTimeline(r)}
+                        onLogInbound={() => openInboundModal(r)}
+                        onEmailSent={async () => {
+                          await fetchDashboard();
+                          if (drawerRow?.prospect_id === r.prospect_id) await refreshTimeline(r.prospect_id);
+                        }}
+                      />
                     </td>
                   </tr>
                 );
@@ -1135,51 +1102,56 @@ export default function GtmProspectsClient() {
       </div>
 
       {/* Timeline drawer */}
-      {drawerRow && (
+      {drawerProspect && (
         <div className="fixed inset-0 z-40 flex justify-end bg-black/30" onClick={() => setDrawerRow(null)}>
           <aside
             className="w-full sm:w-[560px] h-full bg-white dark:bg-neutral-800 border-l border-gray-200 dark:border-neutral-700 overflow-y-auto p-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 mb-3">
+            <div className="flex items-start justify-between gap-3 mb-2">
               <div className="min-w-0">
                 <h2 className="text-base font-semibold text-gray-900 dark:text-white truncate">
-                  {drawerRow.business_name || drawerRow.title || 'Untitled prospect'}
+                  {drawerProspect.business_name || drawerProspect.title || 'Untitled prospect'}
                 </h2>
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                  {[drawerRow.category, drawerRow.city, drawerRow.state].filter(Boolean).join(' · ')}
+                  {[drawerProspect.category, drawerProspect.city, drawerProspect.state].filter(Boolean).join(' · ')}
                 </p>
               </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <button
-                  type="button"
-                  onClick={() => openInboundModal(drawerRow)}
-                  className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded hover:bg-blue-100 dark:hover:bg-blue-900/50"
-                >
-                  <Inbox className="h-3 w-3" />
-                  Log inbound
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDrawerRow(null)}
-                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setDrawerRow(null)}
+                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 flex-shrink-0"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Same actions as the row, in the detail view */}
+            <div className="mb-3">
+              <ProspectActionButtons
+                row={drawerProspect}
+                size="sm"
+                onLogInbound={() => openInboundModal(drawerProspect)}
+                onEmailSent={async () => {
+                  await fetchDashboard();
+                  if (drawerRow?.prospect_id === drawerProspect.prospect_id) {
+                    await refreshTimeline(drawerProspect.prospect_id);
+                  }
+                }}
+              />
             </div>
 
             {/* Prospect detail + claim funnel */}
             <div className="mb-3 rounded-lg border border-gray-200 dark:border-neutral-700 p-3 space-y-2">
               <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-gray-600 dark:text-gray-400">
-                <div><span className="text-gray-400">Phone:</span> {drawerRow.phone ?? '—'}</div>
-                <div><span className="text-gray-400">Email:</span> {drawerRow.email ?? '—'}</div>
-                <div><span className="text-gray-400">Website:</span> {drawerRow.website ?? '—'}</div>
-                <div><span className="text-gray-400">Listing:</span> {drawerRow.listing_slug ?? '—'}</div>
-                <div><span className="text-gray-400">Campaign stage:</span> {drawerRow.campaign_stage ?? '—'}</div>
-                <div><span className="text-gray-400">Pipeline:</span> {drawerRow.campaign_pipeline ?? '—'}</div>
-                <div><span className="text-gray-400">Touches:</span> {drawerRow.total_touches} ({drawerRow.inbound_touches_total} inbound)</div>
-                <div><span className="text-gray-400">Last inbound:</span> {drawerRow.last_inbound_at ? formatDate(drawerRow.last_inbound_at) : '—'}</div>
+                <div><span className="text-gray-400">Phone:</span> {drawerProspect.phone ?? '—'}</div>
+                <div><span className="text-gray-400">Email:</span> {drawerProspect.email ?? '—'}</div>
+                <div><span className="text-gray-400">Website:</span> {drawerProspect.website ?? '—'}</div>
+                <div><span className="text-gray-400">Listing:</span> {drawerProspect.listing_slug ?? '—'}</div>
+                <div><span className="text-gray-400">Campaign stage:</span> {drawerProspect.campaign_stage ?? '—'}</div>
+                <div><span className="text-gray-400">Pipeline:</span> {drawerProspect.campaign_pipeline ?? '—'}</div>
+                <div><span className="text-gray-400">Touches:</span> {drawerProspect.total_touches} ({drawerProspect.inbound_touches_total} inbound)</div>
+                <div><span className="text-gray-400">Last inbound:</span> {drawerProspect.last_inbound_at ? formatDate(drawerProspect.last_inbound_at) : '—'}</div>
               </div>
               {/* Claim funnel */}
               <div className="pt-2 border-t border-gray-100 dark:border-neutral-700">
@@ -1187,13 +1159,13 @@ export default function GtmProspectsClient() {
                   Claim funnel
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-                  <FunnelStep label="Token" done={!!drawerRow.claim_token_created_at} at={drawerRow.claim_token_created_at} />
+                  <FunnelStep label="Token" done={!!drawerProspect.claim_token_created_at} at={drawerProspect.claim_token_created_at} />
                   <span className="text-gray-300 dark:text-neutral-600">→</span>
-                  <FunnelStep label="Submitted" done={!!drawerRow.claim_submitted_at} at={drawerRow.claim_submitted_at} />
+                  <FunnelStep label="Submitted" done={!!drawerProspect.claim_submitted_at} at={drawerProspect.claim_submitted_at} />
                   <span className="text-gray-300 dark:text-neutral-600">→</span>
-                  <FunnelStep label="Approved" done={!!drawerRow.claim_approved_at} at={drawerRow.claim_approved_at} />
+                  <FunnelStep label="Approved" done={!!drawerProspect.claim_approved_at} at={drawerProspect.claim_approved_at} />
                   <span className="text-gray-300 dark:text-neutral-600">→</span>
-                  <FunnelStep label="Claimed" done={!!drawerRow.seed_claimed_at} at={drawerRow.seed_claimed_at} />
+                  <FunnelStep label="Claimed" done={!!drawerProspect.seed_claimed_at} at={drawerProspect.seed_claimed_at} />
                 </div>
               </div>
             </div>
@@ -1348,6 +1320,73 @@ function FilterSelect({
         {children}
       </select>
     </label>
+  );
+}
+
+function ProspectActionButtons({
+  row,
+  size = 'xs',
+  showTimeline = false,
+  onOpenTimeline,
+  onLogInbound,
+  onEmailSent,
+}: {
+  row: GtmProspectRow;
+  size?: 'xs' | 'sm';
+  showTimeline?: boolean;
+  onOpenTimeline?: () => void;
+  onLogInbound: () => void;
+  onEmailSent: () => void | Promise<void>;
+}) {
+  const btn = size === 'sm'
+    ? 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded border'
+    : 'inline-flex items-center gap-1 px-1.5 py-1 text-[10px] font-medium rounded border';
+  const neutral = 'text-gray-600 dark:text-gray-300 border-gray-300 dark:border-neutral-600 hover:bg-gray-50 dark:hover:bg-neutral-700';
+  return (
+    <div className="inline-flex flex-wrap items-center gap-1" onClick={(e) => e.stopPropagation()}>
+      {showTimeline && (
+        <button
+          type="button"
+          onClick={onOpenTimeline}
+          className={`${btn} ${neutral}`}
+          title="Open timeline"
+        >
+          <Eye className="h-3 w-3" />
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={onLogInbound}
+        className={`${btn} text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-700 hover:bg-blue-100 dark:hover:bg-blue-900/50`}
+        title="Log inbound reply"
+      >
+        <Inbox className="h-3 w-3" />
+        Log inbound
+      </button>
+      {row.seed_id && (row.seed_status === 'published' || row.seed_status === 'invited') && (
+        <SeedAnnounceEmailAction
+          seedId={row.seed_id}
+          businessName={row.business_name}
+          label="Email"
+          className={`${btn} ${neutral}`}
+          onSent={onEmailSent}
+        />
+      )}
+      <Link
+        href={`/settings/admin/marketing-ops/communications?prospect=${encodeURIComponent(row.prospect_id)}`}
+        className={`${btn} ${neutral}`}
+        title="Open in Prospect Communications (log outbound contact)"
+      >
+        <ExternalLink className="h-3 w-3" />
+      </Link>
+      <Link
+        href={`/settings/admin/marketing-ops/communications?prospect=${encodeURIComponent(row.prospect_id)}&compose=1`}
+        className={`${btn} text-violet-700 dark:text-violet-300 border-violet-300 dark:border-violet-700 hover:bg-violet-50 dark:hover:bg-violet-900/20`}
+        title="Compose a message from this prospect's fragments"
+      >
+        Compose
+      </Link>
+    </div>
   );
 }
 
