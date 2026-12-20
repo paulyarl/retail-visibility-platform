@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, Package, Store, Star, CreditCard, Building2, ChevronRight, X, MousePointerClick, Globe, Zap, Repeat, Gift, MessagesSquare } from 'lucide-react';
 import Link from 'next/link';
+import { ADDON_PRICING } from '@/lib/tiers/public-pricing';
 
 /**
  * ServiceLayerStrip — "what each layer does for you" cards
@@ -64,7 +65,7 @@ const LAYERS = [
     at: 'Get Established',
     pricing: 'once',
     href: '/features/website',
-    detail: 'We design and set up your website once — your hours, photos, and story. No catalog, no monthly bill.',
+    detail: `We design and set up your website once — your hours, photos, and story. No catalog, no subscription — optional $${ADDON_PRICING.established_storefront_annual}/yr Site Care keeps it current.`,
     accent: {
       chipIdle: 'bg-violet-50 text-violet-700',
       chipActive: 'bg-violet-600 text-white',

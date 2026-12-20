@@ -62,7 +62,7 @@ export default function DepositsFeaturePage() {
           <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
               <h1 className="text-balance text-5xl font-bold tracking-tight text-neutral-900 sm:text-7xl">
-                Take deposits, skip the full register
+                Take deposits, skip the full checkout
               </h1>
               <p className="mt-5 text-xl text-neutral-600">
                 {TIER_DISPLAY_NAMES.deposits} adds deposit checkout to your storefront. Shoppers reserve online and pay the rest at your counter — commitment without the full commerce bill.

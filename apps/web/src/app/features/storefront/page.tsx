@@ -15,11 +15,11 @@ import AddOnsStrip from '@/components/merchant/AddOnsStrip';
 export const metadata: Metadata = {
   title: 'Storefront: Your Owned Product Surface',
   description:
-    'A branded storefront rendered from structured catalog and business truth — product catalog with search, mobile-responsive design, and automatic SEO. No website developer needed.',
+    'A designed storefront built from the same product list that feeds Google and the directory — search, hours, photos, and directions on one page. No website developer needed.',
   openGraph: {
     title: 'VisibleShelf Storefront: Your Owned Product Surface',
     description:
-      'A branded storefront rendered from structured catalog and business truth — product catalog with search, mobile-responsive design, and automatic SEO. No website developer needed.',
+      'A designed storefront built from the same product list that feeds Google and the directory — search, hours, photos, and directions on one page. No website developer needed.',
     type: 'website',
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'VisibleShelf' }],
   },
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'VisibleShelf Storefront: Your Owned Product Surface',
     description:
-      'A branded storefront rendered from structured catalog and business truth — product catalog with search, mobile-responsive design, and automatic SEO. No website developer needed.',
+      'A designed storefront built from the same product list that feeds Google and the directory — search, hours, photos, and directions on one page. No website developer needed.',
     images: ['/opengraph-image'],
   },
 };
@@ -61,10 +61,10 @@ export default function StorefrontFeaturePage() {
           <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
               <h1 className="text-balance text-5xl font-bold tracking-tight text-neutral-900 sm:text-7xl">
-                A storefront built from real product truth
+                A storefront built from your real products
               </h1>
               <p className="mt-5 text-xl text-neutral-600">
-                Not another website builder — your storefront renders from the same structured catalog and business truth that powers every other surface.
+                Not another website builder — every product page on your storefront comes from the same catalog that feeds Google and the directory.
               </p>
               <dl className="mt-8 grid max-w-xl grid-cols-2 border-2 border-neutral-900 bg-neutral-50 text-sm">
                 <div className="border-r border-neutral-300 p-3">
@@ -73,7 +73,7 @@ export default function StorefrontFeaturePage() {
                 </div>
                 <div className="p-3">
                   <dt className="font-semibold text-neutral-900">Surface</dt>
-                  <dd className="mt-1 text-neutral-600">Merchant-owned</dd>
+                  <dd className="mt-1 text-neutral-600">Yours</dd>
                 </div>
               </dl>
               <div className="vs-feature-hero-cta mt-8 flex flex-wrap items-center gap-4">
@@ -91,9 +91,9 @@ export default function StorefrontFeaturePage() {
         <FlowFigure
           src="/images/marketing/hero-art/storefront-flow.svg"
           alt="Diagram: storefront facade above three address labels"
-          heading="One truth, three addresses"
-          lead="Your storefront renders from the same catalog — on your VisibleShelf page, a subdomain, or your own domain."
-          caption="Illustrative flow — a simplification of address resolution."
+          heading="One store, three addresses"
+          lead="Your storefront lives at your VisibleShelf page, your VisibleShelf address, or your own domain — all from the same catalog."
+          caption="Illustrative — the three addresses your storefront can live at."
         />
 
         <StorefrontSections />

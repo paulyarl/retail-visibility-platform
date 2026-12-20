@@ -26,10 +26,10 @@ export default function MultiLocationSections() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-5xl font-bold text-neutral-900 mb-4">
-              Built for Multi-Location Success
+              Built for Multiple Locations
             </h2>
             <p className="text-xl text-neutral-600 max-w-3xl mx-auto">
-              Our organization model scales from single locations to enterprise chains. Set your baseline tier and let individual locations upgrade as they grow.
+              Run one store or fifty. Pick a package for your organization, and any location can move up on its own as it grows.
             </p>
           </div>
 
@@ -79,7 +79,7 @@ export default function MultiLocationSections() {
             <div className="bg-white border-2 border-purple-500 p-6 vs-feature-hard-shadow relative">
               <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                 <span className="border-2 border-neutral-900 bg-white text-neutral-900 px-4 py-1 rounded-full text-sm font-bold tracking-wide">
-                  ORG ACCOUNT
+                  ORGANIZATION ACCOUNT
                 </span>
               </div>
               <div className="text-center mb-4 mt-2">
@@ -95,11 +95,11 @@ export default function MultiLocationSections() {
               <div className="space-y-3 text-sm">
                 <div className="flex items-start gap-2">
                   <CheckMark className="text-purple-600" />
-                  <span>Set a baseline package for all locations</span>
+                  <span>Set one package for all locations</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckMark className="text-purple-600" />
-                  <span>Individual locations can upgrade above baseline</span>
+                  <span>Any location can move up to a higher package</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckMark className="text-purple-600" />
@@ -124,25 +124,25 @@ export default function MultiLocationSections() {
           {/* Inheritance & Upgrade Model */}
           <div className="bg-white border-2 border-neutral-900 p-8 vs-feature-hard-shadow mb-12">
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
-              The Inheritance & Upgrade Model
+              One package for every store — any store can move up
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-              {/* Downward Inheritance */}
+              {/* Every location starts on the chain package */}
               <div className="p-6 bg-purple-50 ">
                 <h4 className="font-semibold text-purple-900 mb-4 flex items-center gap-2">
                   <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
                   </svg>
-                  Downward Inheritance
+                  Every store starts on the chain package
                 </h4>
                 <p className="text-sm text-purple-800 mb-4">
-                  All locations automatically receive the organization's baseline package.
+                  All locations automatically get the package your organization picks.
                 </p>
                 <div className="bg-white p-4">
                   <div className="text-sm space-y-2">
                     <div className="flex justify-between">
-                      <span>Org sets baseline:</span>
+                      <span>Your organization picks:</span>
                       <span className="font-semibold">Get Seen</span>
                     </div>
                     <div className="flex justify-between">
@@ -150,32 +150,32 @@ export default function MultiLocationSections() {
                       <span className="font-semibold text-green-700">Get Seen</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Individual upgrades:</span>
-                      <span className="font-semibold">Allowed above baseline</span>
+                      <span>Moving a store up:</span>
+                      <span className="font-semibold">Allowed any time</span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Upward Flexibility */}
+              {/* Any location can move up */}
               <div className="p-6 bg-indigo-50 ">
                 <h4 className="font-semibold text-indigo-900 mb-4 flex items-center gap-2">
                   <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
                   </svg>
-                  Upward Flexibility
+                  Any store can move up
                 </h4>
                 <p className="text-sm text-indigo-800 mb-4">
-                  Individual locations can upgrade above the organizational baseline.
+                  Any location can move up to a higher package than the rest of the chain.
                 </p>
                 <div className="bg-white p-4">
                   <div className="text-sm space-y-2">
                     <div className="flex justify-between">
-                      <span>Org baseline:</span>
+                      <span>Chain package:</span>
                       <span className="font-semibold">Get Seen</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Flagship upgrades to:</span>
+                      <span>Flagship moves up to:</span>
                       <span className="font-semibold text-amber-800">Get Sales</span>
                     </div>
                     <div className="flex justify-between">
@@ -190,15 +190,15 @@ export default function MultiLocationSections() {
             {/* Visual Flow */}
             <div className="bg-neutral-50 p-6">
               <div className="text-center mb-4">
-                <h4 className="font-semibold text-purple-900">Organizational Structure Example</h4>
+                <h4 className="font-semibold text-purple-900">Example chain</h4>
               </div>
               <div className="flex flex-col lg:flex-row items-center justify-center gap-4">
                 <div className="text-center">
                   <div className="w-20 h-20 bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-700 font-bold mb-2">
-                    ORG
+                    Chain
                   </div>
                   <p className="text-xs font-semibold">Get Seen</p>
-                  <p className="text-xs text-neutral-600">Baseline</p>
+                  <p className="text-xs text-neutral-600">Chain package</p>
                 </div>
                 <div className="hidden lg:block text-2xl text-purple-600">↓</div>
                 <div className="flex flex-col sm:flex-row gap-4">
@@ -207,28 +207,28 @@ export default function MultiLocationSections() {
                       A
                     </div>
                     <p className="text-xs font-semibold">Get Seen</p>
-                    <p className="text-xs text-neutral-600">Baseline</p>
+                    <p className="text-xs text-neutral-600">Chain package</p>
                   </div>
                   <div className="text-center">
                     <div className="w-16 h-16 bg-purple-300 flex items-center justify-center text-white font-bold mb-2">
                       B
                     </div>
                     <p className="text-xs font-semibold">Get Seen</p>
-                    <p className="text-xs text-neutral-600">Baseline</p>
+                    <p className="text-xs text-neutral-600">Chain package</p>
                   </div>
                   <div className="text-center">
                     <div className="w-16 h-16 bg-amber-500 flex items-center justify-center text-white font-bold mb-2">
                       C
                     </div>
                     <p className="text-xs font-semibold">Get Sales</p>
-                    <p className="text-xs text-amber-800">Upgraded</p>
+                    <p className="text-xs text-amber-800">Moved up</p>
                   </div>
                   <div className="text-center">
                     <div className="w-16 h-16 bg-purple-300 flex items-center justify-center text-white font-bold mb-2">
                       D
                     </div>
                     <p className="text-xs font-semibold">Get Seen</p>
-                    <p className="text-xs text-neutral-600">Baseline</p>
+                    <p className="text-xs text-neutral-600">Chain package</p>
                   </div>
                 </div>
               </div>
@@ -285,10 +285,10 @@ export default function MultiLocationSections() {
 
             <div className="bg-neutral-50 p-6 text-center">
               <p className="text-sm text-neutral-800 font-semibold mb-2">
-                  <strong>Platform advantage:</strong> checkout finds the nearest stocked location across your stores — one register or spreadsheet connection per store.
+                  <strong>How checkout works:</strong> checkout finds the nearest stocked location across your stores — one register or spreadsheet connection per store.
               </p>
               <p className="text-xs text-neutral-600">
-                Shoppers see availability across all your locations and choose their preferred store - driving traffic to your entire network.
+                Shoppers see availability across all your locations and choose their preferred store — bringing traffic to your whole chain.
               </p>
             </div>
           </div>

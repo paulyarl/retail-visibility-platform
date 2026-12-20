@@ -168,7 +168,7 @@ export function FeatureGatePrompt({
             
             <div className="flex items-center gap-2 text-sm text-gray-500">
               <Crown className="w-4 h-4" />
-              <span>Requires {requiredTier} tier or higher</span>
+              <span>Requires {requiredTier} package or higher</span>
             </div>
           </div>
           
@@ -289,7 +289,7 @@ export function FeatureGateBadge({
   }
   
   return (
-    <div title={`${op.description} - Requires ${requiredTier} tier`}>
+    <div title={`${op.description} - Requires ${requiredTier} package`}>
       {badge}
     </div>
   );

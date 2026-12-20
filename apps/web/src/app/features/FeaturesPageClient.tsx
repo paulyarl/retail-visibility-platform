@@ -81,12 +81,12 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
             </h2>
             <p className="text-lg text-neutral-600 leading-relaxed mb-4">
               When nearby shoppers search for what you carry, they should find your store, not just a
-              supermarket. Your physical store is already the fulfillment center: pickup at the counter,
+              supermarket. Your physical store is already where shoppers pick up: at the counter,
               no delivery fleet to manage, no marketplace commission on in-store sales.
             </p>
             <p className="text-neutral-600 leading-relaxed mb-4">
-              VisibleShelf is built by retailers for retailers: the bridge between physical shelves and
-              local search, without an expensive e-commerce agency.
+              VisibleShelf is built by retailers for retailers: the connection between your shelves and
+              local search, without paying an agency.
             </p>
             <p className="text-lg text-neutral-900 font-medium leading-relaxed mb-6">
               Your store&rsquo;s website — as light as a page with your story, photos and a WhatsApp button, or as full as a live catalog that shows up everywhere nearby shoppers look.
@@ -196,11 +196,11 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
                     <ul className="space-y-2 text-sm">
                       <li className="flex items-start gap-2">
                         <CheckMark className="text-green-600" />
-                        <span>Trial any paid tier before you commit</span>
+                        <span>Try any paid package before you commit</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckMark className="text-green-600" />
-                        <span>Full access to all tier features</span>
+                        <span>Full access to every feature in your package</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckMark className="text-green-600" />
@@ -212,7 +212,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckMark className="text-green-600" />
-                        <span>Platform directory & storefront (Get Seen)</span>
+                        <span>VisibleShelf directory & storefront (Get Seen)</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckMark className="text-green-600" />
@@ -234,7 +234,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="text-neutral-400 mt-0.5">•</span>
-                        <span>Choose your tier at signup</span>
+                        <span>Pick your package at signup</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="text-neutral-400 mt-0.5">•</span>
@@ -246,7 +246,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="text-neutral-400 mt-0.5">•</span>
-                        <span>When the trial ends you keep Get Found: your listing stays online in read-only mode — free, no cost, always — but you can't add or update products until you choose a paid plan.</span>
+                        <span>When the trial ends you keep Get Found: your listing stays online in read-only mode — free, no cost, always — but you can't add or update products until you pick a paid package.</span>
                       </li>
                     </ul>
                   </div>
@@ -419,7 +419,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
                 <p className="text-sm text-neutral-600">Every tool, all included</p>
               </div>
             </div>
-            <p className="mt-10 text-xs font-semibold uppercase tracking-widest text-neutral-400">Beyond the ladder</p>
+            <p className="mt-10 text-xs font-semibold uppercase tracking-widest text-neutral-400">Beyond the packages</p>
             <div className="mt-4 flex items-center justify-center">
               <div className="text-center">
                 <div className="w-16 h-16 border-2 border-dashed border-slate-400 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-600">

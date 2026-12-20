@@ -64,7 +64,7 @@ export default function ReputationFeaturePage() {
                 Reviews decide whether shoppers try you. Answer every one.
               </h1>
               <p className="mt-5 text-xl text-neutral-600">
-                Every Google review lands in your dashboard with a reply already drafted — three versions, in your voice, waiting for your yes. Your best reviews can show on your storefront and directory listing. And if you'd rather not watch any of it, we can do that part too.
+                Every Google review lands in your VisibleShelf account with a reply already drafted — three versions, in your voice, waiting for your yes. Your best reviews can show on your storefront and directory listing. And if you'd rather not watch any of it, we can do that part too.
               </p>
               <dl className="mt-8 grid max-w-xl grid-cols-2 border-2 border-neutral-900 bg-neutral-50 text-sm">
                 <div className="border-r border-neutral-300 p-3">

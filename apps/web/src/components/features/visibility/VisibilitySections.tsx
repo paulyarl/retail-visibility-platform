@@ -22,15 +22,15 @@ export default function VisibilitySections() {
           {/* Google Integration */}
           <div className="bg-neutral-50 border-2 border-neutral-900 p-6">
             <div className="text-4xl mb-3"></div>
-            <h3 className="text-lg font-bold text-neutral-900 mb-2">Google Integration Suite</h3>
+            <h3 className="text-lg font-bold text-neutral-900 mb-2">Google Search, Shopping &amp; Maps</h3>
             <ul className="space-y-1 text-sm text-neutral-700">
-              <li>• Google Shopping feeds</li>
-              <li>• Business Profile sync</li>
-              <li>• Google Maps integration</li>
-              <li>• Local SEO optimization</li>
+              <li>• Products on Google Search and Shopping</li>
+              <li>• Your Google listing stays current</li>
+              <li>• Directions and map pin</li>
+              <li>• Found when nearby shoppers search</li>
             </ul>
               <p className="text-xs text-neutral-600 mt-4 border-t border-neutral-200 pt-3">
-                Google visibility is controlled by Google and by your settings. Reviews, posts, and photos on your Google listing follow your entitlement and display choices; your VisibleShelf pages are separate from your Google listing.
+                What shows on Google is controlled by Google and your settings. Reviews, posts, and photos follow your Google listing; your VisibleShelf pages are separate from it.
               </p>
             <div className="mt-3 pt-3 border-t border-green-300">
               <span className="text-xs font-semibold text-green-800">Show up where shoppers search</span>
@@ -40,30 +40,30 @@ export default function VisibilitySections() {
           {/* QR Marketing */}
           <div id="qr" className="bg-neutral-50 border-2 border-neutral-900 p-6">
             <div className="text-4xl mb-3"></div>
-            <h3 className="text-lg font-bold text-neutral-900 mb-2">QR Code Marketing</h3>
+            <h3 className="text-lg font-bold text-neutral-900 mb-2">QR Codes</h3>
             <ul className="space-y-1 text-sm text-neutral-700">
               <li>• High-res QR codes</li>
               <li>• Print-ready formats</li>
               <li>• Product-specific codes</li>
-              <li>• QR scan analytics</li>
+              <li>• See how many people scan</li>
             </ul>
             <div className="mt-3 pt-3 border-t border-purple-300">
-              <span className="text-xs font-semibold text-purple-800">Bridge print to digital!</span>
+              <span className="text-xs font-semibold text-purple-800">Turn a printed QR code into a product page</span>
             </div>
           </div>
 
           {/* Analytics */}
           <div className="bg-neutral-50 border-2 border-neutral-900 p-6">
             <div className="text-4xl mb-3"></div>
-            <h3 className="text-lg font-bold text-neutral-900 mb-2">Performance Analytics</h3>
+            <h3 className="text-lg font-bold text-neutral-900 mb-2">Performance</h3>
             <ul className="space-y-1 text-sm text-neutral-700">
-              <li>• Impression tracking</li>
-              <li>• Click analytics</li>
+              <li>• See how many people see your products</li>
+              <li>• See which products get clicked</li>
               <li>• Product performance</li>
-              <li>• Order analytics</li>
+              <li>• Order activity</li>
             </ul>
             <div className="mt-3 pt-3 border-t border-amber-300">
-              <span className="text-xs font-semibold text-amber-800">Data-driven decisions!</span>
+              <span className="text-xs font-semibold text-amber-800">See which products shoppers look at</span>
             </div>
           </div>
         </div>

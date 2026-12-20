@@ -50,7 +50,7 @@ export default function DepositsSections() {
               What happens when a shopper reserves
             </h2>
             <p className="mt-4 text-lg text-neutral-600">
-              {tierName} adds deposit checkout to your storefront — enough commitment online to hold the item, with the rest settled at your counter. Your store is the fulfillment center: each order arrives as a pick ticket your staff fills before the customer walks in.
+              {tierName} adds deposit checkout to your storefront — enough commitment online to hold the item, with the rest settled at your counter. Your counter is the pickup point: each order arrives as a pick ticket your staff fills before the customer walks in.
             </p>
           </div>
           <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_380px]">
@@ -71,7 +71,7 @@ export default function DepositsSections() {
               <p className="text-sm font-semibold text-neutral-600">Package requirement</p>
               <h3 className="mt-3 text-2xl font-bold text-neutral-900">{tierName}: ${tierPrice}/mo</h3>
               <p className="mt-4 text-neutral-700">
-                {tierName} is the subscription rung that enables deposit checkout and counter pickup. It includes the {TIER_DISPLAY_NAMES.storefront} storefront beneath it.
+                {tierName} is the ${tierPrice}/mo package that adds deposit checkout and counter pickup. It includes everything in {TIER_DISPLAY_NAMES.storefront}.
               </p>
               <div className="mt-5 border border-neutral-300 bg-white p-4 text-sm text-neutral-600">
                 Need full payments, QR ordering, or delivery too? {sales.displayName} covers the full checkout for {sales.priceLabel} —{' '}
@@ -129,7 +129,7 @@ export default function DepositsSections() {
               <h3 className="text-xl font-bold text-neutral-900">When the shopper does not pick up</h3>
               <ul className="mt-4 space-y-3 text-neutral-700">
                 <li className="flex gap-2"><CheckMark /><span>If the pickup deadline passes without fulfillment or cancellation, the deposit is forfeited and the item goes back on sale.</span></li>
-                <li className="flex gap-2"><CheckMark /><span>The current forfeiture split is 80% retailer compensation and 20% platform fee.</span></li>
+                <li className="flex gap-2"><CheckMark /><span>You keep 80% of a forfeited deposit; VisibleShelf keeps 20%.</span></li>
                 <li className="flex gap-2"><CheckMark /><span>You can also cancel and refund the deposit yourself when the situation calls for it.</span></li>
               </ul>
             </article>
@@ -144,7 +144,7 @@ export default function DepositsSections() {
               Deposits only, or the full checkout
             </h2>
             <p className="mt-4 text-lg text-neutral-600">
-              {tierName} is deliberately narrow: it takes money without asking for the full commerce stack. If you later want more ways to take payment, you move up — nothing is thrown away.
+              {tierName} is deliberately narrow: it takes money without the full checkout. If you later want more ways to take payment, you move up — nothing is thrown away.
             </p>
           </div>
           <div className="mt-10 grid gap-6 lg:grid-cols-2">
@@ -153,13 +153,13 @@ export default function DepositsSections() {
               <h3 className="mt-2 text-2xl font-bold text-neutral-900">{tierName} — ${tierPrice}/mo</h3>
               <ul className="mt-5 space-y-3 text-neutral-700">
                 <li className="flex gap-2"><CheckMark /><span>Deposit checkout — shoppers reserve online, settle at pickup.</span></li>
-                <li className="flex gap-2"><CheckMark /><span>Pick-ahead fulfillment — the order is waiting when they arrive, not shopped for.</span></li>
+                <li className="flex gap-2"><CheckMark /><span>Pick-ahead orders — it&rsquo;s waiting when they arrive, not shopped for.</span></li>
                 <li className="flex gap-2"><CheckMark /><span>Everything in {TIER_DISPLAY_NAMES.storefront}: designed storefront, gallery, hours, 200 products.</span></li>
-                <li className="flex gap-2"><CheckMark /><span>Best for higher-consideration items and budget-aware stores starting to take money online.</span></li>
+                <li className="flex gap-2"><CheckMark /><span>Good for pricier items and for stores starting to take money online.</span></li>
               </ul>
             </article>
             <article className="border-2 border-neutral-900 bg-white p-6 vs-feature-hard-shadow-sm">
-              <p className="text-sm font-semibold text-neutral-600">One rung up</p>
+              <p className="text-sm font-semibold text-neutral-600">The next package up</p>
               <h3 className="mt-2 text-2xl font-bold text-neutral-900">{sales.displayName} — {sales.priceLabel}</h3>
               <ul className="mt-5 space-y-3 text-neutral-700">
                 <li className="flex gap-2"><CheckMark /><span>Everything in {tierName}, plus full online payment.</span></li>

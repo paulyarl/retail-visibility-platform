@@ -78,11 +78,11 @@ export default function CatalogSections() {
               <ul className="space-y-2 text-sm text-neutral-700">
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-700" />
-                  <span><strong>Detects matching products</strong></span>
+                  <span><strong>Finds the matching product</strong></span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-700" />
-                  <span>Adds professional images (3+)</span>
+                  <span>Adds product images (3+)</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-700" />
@@ -90,7 +90,7 @@ export default function CatalogSections() {
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-700" />
-                  <span>Enriches existing products (no duplicates!)</span>
+                  <span>Enriches existing products — no duplicates</span>
                 </li>
               </ul>
             </div>
@@ -108,11 +108,11 @@ export default function CatalogSections() {
               <ul className="space-y-2 text-sm text-neutral-700">
                 <li className="flex items-start gap-2">
                   <StarMark className="text-amber-500" />
-                  <span><strong>A fully enriched starter catalog</strong></span>
+                  <span><strong>A complete starter catalog</strong></span>
                 </li>
                 <li className="flex items-start gap-2">
                   <StarMark className="text-amber-500" />
-                  <span>Professional images & descriptions</span>
+                  <span>Product images & descriptions</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <StarMark className="text-amber-500" />
@@ -134,13 +134,13 @@ export default function CatalogSections() {
               Generate first, then enrich
             </h4>
             <p className="text-neutral-700 leading-relaxed mb-3">
-              Quick Start gives you a starter catalog quickly; scanning adds the professional product
-              data (images, descriptions, specifications) as you go. The wizard creates the
+              Quick Start gives you a starter catalog in minutes; scanning adds the product
+              details (images, descriptions, specifications) as you go. The wizard creates the
               foundation, scanning completes it.
             </p>
             <p className="text-sm text-neutral-600">
-              Already have your own product data? Register sync, NRS pricebook, the item wizard, and a
-              merchant-built CSV are peer paths, covered below.
+              Already have your own product data? Register sync, NRS pricebook, the item wizard, and your
+              own CSV are peer paths, covered below.
             </p>
           </div>
 
@@ -149,11 +149,11 @@ export default function CatalogSections() {
             className="mt-8 bg-neutral-100 p-6 text-center"
           >
             <p className="text-xl font-bold text-neutral-900 mb-2">
-                The Key: They Work TOGETHER, Not Against Each Other
+                Start with a starter catalog, then let scanning fill it in
             </p>
             <p className="text-neutral-800 max-w-3xl mx-auto">
-              Quick Start Wizard creates the foundation quickly. Product Scanning enriches it with professional product data.
-              The result is a more complete catalog with far less manual work.
+              Quick Start gives you a catalog in minutes. Scanning adds images, descriptions, and
+              specifications as you go — so the catalog gets more complete with every scan.
             </p>
           </div>
         </div>
@@ -180,12 +180,12 @@ export default function CatalogSections() {
             </div>
             {[
               {
-                path: 'Clover POS',
+                path: 'Clover register',
                 bring: 'A Clover register connection: items and stock sync straight from the register.',
                 freshness: 'Automatic sync',
               },
               {
-                path: 'Square POS',
+                path: 'Square register',
                 bring: 'A Square register connection: items and stock sync straight from the register.',
                 freshness: 'Automatic sync',
               },
@@ -200,7 +200,7 @@ export default function CatalogSections() {
                 freshness: 'As you enter',
               },
               {
-                path: 'Merchant-built CSV',
+                path: 'Your own CSV',
                 bring: 'A spreadsheet export you build yourself, imported as your catalog.',
                 freshness: 'On import',
               },
@@ -232,7 +232,7 @@ export default function CatalogSections() {
               className="mx-auto w-full max-w-2xl"
             />
             <figcaption className="mt-3 text-center text-xs text-neutral-500">
-              Illustrative — every path normalizes into the same product record.
+              Illustrative — every path ends up in the same product list.
             </figcaption>
           </figure>
         </div>
@@ -344,23 +344,23 @@ export default function CatalogSections() {
           {/* Analytics Dashboard Highlight */}
           <div className="mt-8 bg-white border-2 border-neutral-900 p-6 vs-feature-hard-shadow">
             <div className="text-center">
-              <h3 className="text-2xl font-bold mb-3">PLUS: Inventory Intelligence</h3>
+              <h3 className="text-2xl font-bold mb-3">Plus: know what's in your catalog</h3>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
                 <div className="bg-neutral-50 border border-neutral-200 p-4">
-                  <p className="font-semibold">Analytics Dashboard</p>
-                  <p className="text-xs mt-1 opacity-90">Track your scanning activity</p>
+                  <p className="font-semibold">Scanning activity</p>
+                  <p className="text-xs mt-1 opacity-90">Track what you've scanned</p>
                 </div>
                 <div className="bg-neutral-50 border border-neutral-200 p-4">
-                  <p className="font-semibold">Data Quality</p>
-                  <p className="text-xs mt-1 opacity-90">See completeness metrics</p>
+                  <p className="font-semibold">Completeness</p>
+                  <p className="text-xs mt-1 opacity-90">See what's still missing</p>
                 </div>
                 <div className="bg-neutral-50 border border-neutral-200 p-4">
-                  <p className="font-semibold">Preview Tool</p>
-                  <p className="text-xs mt-1 opacity-90">Check before you scan</p>
+                  <p className="font-semibold">Preview</p>
+                  <p className="text-xs mt-1 opacity-90">Check a product before you scan</p>
                 </div>
                 <div className="bg-neutral-50 border border-neutral-200 p-4">
-                  <p className="font-semibold">Cost Savings</p>
-                  <p className="text-xs mt-1 opacity-90">See your ROI</p>
+                  <p className="font-semibold">Savings</p>
+                  <p className="text-xs mt-1 opacity-90">See what you've saved</p>
                 </div>
               </div>
             </div>

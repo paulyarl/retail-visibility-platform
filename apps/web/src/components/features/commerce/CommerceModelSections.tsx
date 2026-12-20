@@ -34,7 +34,7 @@ export default function CommerceModelSections() {
     },
     {
       title: 'Order handling',
-      body: 'Your store is the fulfillment center — each order is a pick ticket staff fill before pickup, or route to delivery or shipping.',
+      body: 'Each order arrives as a pick ticket your staff fill before pickup, or route to delivery or shipping.',
     },
   ];
 
@@ -68,7 +68,7 @@ export default function CommerceModelSections() {
               <p className="text-sm font-semibold text-neutral-600">Package requirement</p>
               <h3 className="mt-3 text-2xl font-bold text-neutral-900">{tierName}: ${tierPrice}/mo</h3>
               <p className="mt-4 text-neutral-700">
-                {tierName} is the subscription rung that enables deposit checkout, full online payment, QR ordering, pickup, and optional delivery or shipping. It includes the {TIER_DISPLAY_NAMES.storefront} storefront beneath it.
+                {tierName} is the ${tierPrice}/mo package that adds deposit checkout, full online payment, QR ordering, pickup, and optional delivery or shipping. It includes everything in {TIER_DISPLAY_NAMES.storefront}.
               </p>
               <div className="mt-5 border border-neutral-300 bg-white p-4 text-sm text-neutral-600">
                 Only need deposits? {TIER_DISPLAY_NAMES.deposits} takes deposit checkout for ${TIER_PRICING.deposits}/mo —{' '}
@@ -132,7 +132,7 @@ export default function CommerceModelSections() {
               What you set up before the first order
             </h2>
             <p className="mt-4 text-lg text-neutral-600">
-              Commerce is merchant-controlled checkout, not a marketplace takeover. Your store sets the payment and fulfillment rules before shoppers use them.
+              You set the checkout rules — not a marketplace. Your store sets the payment and fulfillment rules before shoppers use them.
             </p>
           </div>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -170,7 +170,7 @@ export default function CommerceModelSections() {
               <ul className="mt-4 space-y-3 text-neutral-700">
                 <li className="flex gap-2"><CheckMark /><span>Deposit orders carry a pickup deadline.</span></li>
                 <li className="flex gap-2"><CheckMark /><span>If the deadline passes without fulfillment or cancellation, the deposit is forfeited and reserved inventory is released.</span></li>
-                <li className="flex gap-2"><CheckMark /><span>The current forfeiture split is 80% retailer compensation and 20% platform fee.</span></li>
+                <li className="flex gap-2"><CheckMark /><span>You keep 80% of a forfeited deposit; VisibleShelf keeps 20%.</span></li>
               </ul>
             </article>
           </div>
@@ -193,7 +193,7 @@ export default function CommerceModelSections() {
                 ['Order record', 'Items, quantities, customer contact details, totals, and timestamps.'],
                 ['Payment state', 'Online payment or deposit status, remaining balance, refunds, and transaction references.'],
                 ['Fulfillment state', 'Pickup, delivery, or shipping method plus pending, fulfilled, or cancelled status.'],
-                ['Staff workflow', 'Search, filter, review, fulfill, refund, or archive orders from the merchant dashboard.'],
+                ['Staff workflow', 'Search, filter, review, fulfill, refund, or archive orders from your VisibleShelf account.'],
               ].map(([title, body]) => (
                 <article key={title} className="border border-neutral-300 bg-neutral-50 p-5">
                   <h3 className="font-semibold text-neutral-900">{title}</h3>

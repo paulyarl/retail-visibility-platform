@@ -27,7 +27,7 @@ import { prisma } from '../prisma';
 const GATEWAY_PACKAGE_RUNGS: Record<string, { surfaceKey: string; surface: string; tagline: string; primary: boolean }> = {
   discovery:    { surfaceKey: 'google',   surface: 'Google Search, Shopping, and Maps',          tagline: 'Put your products on Google',                        primary: false },
   storefront:   { surfaceKey: 'platform', surface: 'Visible Shelf storefront',           tagline: 'A designed storefront that shows your work',         primary: true  },
-  deposits:     { surfaceKey: 'deposits', surface: 'Storefront + deposit checkout', tagline: 'Take deposits without the full register',            primary: false },
+  deposits:     { surfaceKey: 'deposits', surface: 'Storefront + deposit checkout', tagline: 'Take deposits without the full checkout',            primary: false },
   omnichannel:  { surfaceKey: 'commerce', surface: 'Storefront + checkout',         tagline: 'Sell with deposit checkout and pickup',              primary: false },
   professional: { surfaceKey: 'scale',    surface: 'Everything included',           tagline: 'Every tool, all included',                           primary: false },
 };
@@ -57,8 +57,8 @@ function baseTierOf(tierKey: string): string {
  * from web, so edit both.
  */
 const GATEWAY_UPGRADE_SOLUTIONS: UpgradeSolutionDto[] = [
-  { key: 'clover_pos', label: 'Clover POS', tagline: 'Sync your real catalog from the register you already run' },
-  { key: 'square_pos', label: 'Square POS', tagline: 'Same catalog sync if your register is Square' },
+  { key: 'clover_pos', label: 'Clover register', tagline: 'Sync your real catalog from the register you already run' },
+  { key: 'square_pos', label: 'Square register', tagline: 'Same catalog sync if your register is Square' },
 ];
 
 export interface UpgradeSolutionDto {

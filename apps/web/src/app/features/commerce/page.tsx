@@ -84,7 +84,7 @@ export default function CommerceFeaturePage() {
               </div>
 
               <div className="border-2 border-neutral-900 bg-neutral-50 p-5 vs-feature-hard-shadow">
-                <h2 className="text-xl font-bold text-neutral-900">What the merchant can expect</h2>
+                <h2 className="text-xl font-bold text-neutral-900">What you can expect</h2>
                 <ol className="mt-4 divide-y divide-neutral-300 border border-neutral-300 bg-white">
                   {[
                     ['1', 'A shopper finds a product', 'They arrive from Google, the directory, or your storefront.'],
@@ -110,7 +110,7 @@ export default function CommerceFeaturePage() {
           src="/images/marketing/hero-art/commerce-flow.svg"
           alt="Diagram: discovery, reserve, payment and pickup steps in sequence"
           heading="From discovery to counter"
-          lead="Shoppers find a product, reserve it with a deposit or pay in full, and you fulfill the order from your dashboard."
+          lead="Shoppers find a product, reserve it with a deposit or pay in full, and you fulfill the order from your VisibleShelf account."
           caption="Illustrative flow: a simplification of the shopper journey."
         />
 

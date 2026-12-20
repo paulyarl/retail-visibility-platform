@@ -17,7 +17,7 @@ import { getDeviceInfo } from '@/lib/device-info';
 
 const INQUIRY_OPTIONS = [
   { value: '', label: 'Select (optional)' },
-  { value: 'pos', label: 'POS connection / inventory sync' },
+  { value: 'pos', label: 'Register connection / inventory sync' },
   { value: 'packages', label: 'Packages & pricing' },
   { value: 'services', label: 'Done-for-you services' },
   { value: 'repair', label: 'Reputation repair' },
@@ -47,13 +47,13 @@ const INQUIRY_DETAILS: Record<string, { label: string; options: string[] }> = {
 const TOPIC_CONFIG: Record<string, { inquiry: string; title: string; description: string }> = {
   pos: {
     inquiry: 'pos',
-    title: 'POS connection inquiries',
-    description: 'Connecting Clover, Square, NRS, or another POS — or trying to get inventory syncing? This is the right form.',
+    title: 'Register connection inquiries',
+    description: 'Connecting Clover, Square, NRS, or another register — or trying to get inventory syncing? This is the right form.',
   },
   sales: {
     inquiry: 'packages',
     title: 'Talk to us',
-    description: "Questions about packages, pricing, or which plan fits your shop — tell us about your store and we'll take it from there.",
+    description: "Questions about packages, pricing, or which package fits your shop — tell us about your store and we'll take it from there.",
   },
   repair: {
     inquiry: 'repair',
@@ -74,7 +74,7 @@ const TOPIC_CONFIG: Record<string, { inquiry: string; title: string; description
 
 const DEFAULT_HEADER = {
   title: 'Contact us',
-  description: "Questions about packages, services, POS setup, or anything else — tell us about your store and we'll take it from there.",
+  description: "Questions about packages, services, register setup, or anything else — tell us about your store and we'll take it from there.",
 };
 
 export default function ContactPage() {
@@ -376,7 +376,7 @@ export default function ContactPage() {
                   {formData.inquiryType === 'pos' && (
                     <div>
                       <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                        POS system
+                        Register system
                       </label>
                       <select
                         value={formData.posSystem}
@@ -388,7 +388,7 @@ export default function ContactPage() {
                         <option value="square">Square</option>
                         <option value="nrs">NRS</option>
                         <option value="other">Other</option>
-                        <option value="none">No POS yet</option>
+                        <option value="none">No register yet</option>
                       </select>
                     </div>
                   )}

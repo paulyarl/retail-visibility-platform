@@ -16,7 +16,7 @@ describe('CommerceModelSections', () => {
     expect(html).toContain('You can see what happened after the click');
     expect(html).toContain('Get Sales');
     expect(html).toContain('$149/mo');
-    expect(html).toContain('80% retailer compensation and 20% platform fee');
+    expect(html).toContain('You keep 80% of a forfeited deposit; VisibleShelf keeps 20%.');
   });
 
   it('uses hard-edged surfaces rather than the legacy gradient card treatment', () => {

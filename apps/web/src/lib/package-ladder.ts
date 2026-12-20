@@ -53,7 +53,7 @@ export const FALLBACK_PACKAGE_RUNGS: UpgradeTierOption[] = [
     sortOrder: 40,
     billingType: 'subscription',
     surfaceKey: 'deposits',
-    tagline: 'Take deposits without the full register',
+    tagline: 'Take deposits without the full checkout',
     isPrimary: false,
     newFeatures: [],
   },
@@ -92,7 +92,7 @@ export const FALLBACK_PACKAGE_RUNGS: UpgradeTierOption[] = [
 // gbp_directory_reviews / gbp_ai_response — not the five-platform suite).
 export const PACKAGE_UNLOCK_COPY: Record<string, string> = {
   discovery:
-    'Your products on Google — Merchant Center feed, Shopping and local inventory visibility, hosted on your platform subdomain.',
+    'Your products on Google — Merchant Center feed, Shopping and local inventory visibility, hosted at your VisibleShelf address.',
   storefront:
     'A designed storefront on your Visible Shelf address — gallery, hours and your browsable catalog. Checkout, custom domain and review management are à-la-carte add-ons.',
   deposits:
@@ -143,8 +143,8 @@ export const ASSEMBLED_START_LINE =
 // outcomes; the capability itself is tier/flag-gated in the capability
 // layer, so every package can carry these as add-ons.
 export const GATEWAY_UPGRADE_SOLUTIONS: UpgradeSolution[] = [
-  { key: 'clover_pos', label: 'Clover POS', tagline: 'Sync your real catalog from the register you already run' },
-  { key: 'square_pos', label: 'Square POS', tagline: 'Same catalog sync if your register is Square' },
+  { key: 'clover_pos', label: 'Clover register', tagline: 'Sync your real catalog from the register you already run' },
+  { key: 'square_pos', label: 'Square register', tagline: 'Same catalog sync if your register is Square' },
 ];
 
 // The à-la-carte add-on catalog (NRS "Premium Feature Add-Ons" parity) —
@@ -152,8 +152,8 @@ export const GATEWAY_UPGRADE_SOLUTIONS: UpgradeSolution[] = [
 // feature. Add new entries here; the strip renders on the claim teaser,
 // the upgrade page, and the public features triad.
 export const PACKAGE_ADDONS: UpgradeSolution[] = [
-  { key: 'clover_pos', label: 'Clover POS', tagline: 'Sync your real catalog from the register you already run' },
-  { key: 'square_pos', label: 'Square POS', tagline: 'Same catalog sync if your register is Square' },
+  { key: 'clover_pos', label: 'Clover register', tagline: 'Sync your real catalog from the register you already run' },
+  { key: 'square_pos', label: 'Square register', tagline: 'Same catalog sync if your register is Square' },
   { key: 'nrs_pos', label: 'NRS Pricebook', tagline: 'Upload your NRS pricebook export — catalog and stock stay in sync' },
   { key: 'gbp_sync', label: 'Google listing', tagline: 'Hours, photos & reviews synced to Google' },
   { key: 'gmc_feed', label: 'Google Shopping feed', tagline: 'Products on Search, Shopping & Maps' },

@@ -12,7 +12,7 @@ import Image from 'next/image';
 
 const faqs = [
   {
-    category: "About the Platform",
+    category: "About VisibleShelf",
     questions: [
       {
         question: "What is VisibleShelf?",
@@ -22,12 +22,12 @@ const faqs = [
       {
         question: "I'm a small retailer with no tech team. How can VisibleShelf help me compete?",
         answer:
-          "The platform is designed for owners and small teams, not IT departments. Quick Start can create a starter catalog in minutes, scanning helps fill product details, and POS integrations can reduce repetitive inventory updates. You can begin small, correct details as you go, and add richer product visibility when you are ready."
+          "VisibleShelf is designed for owners and small teams, not IT departments. Quick Start can create a starter catalog in minutes, scanning helps fill product details, and register connections can reduce repetitive inventory updates. You can begin small, correct details as you go, and add richer product visibility when you are ready."
       },
       {
-        question: "How is VisibleShelf different from having a website or using my POS?",
+        question: "How is VisibleShelf different from having a website or using my register?",
         answer:
-          "A website often goes stale, and a POS is built primarily for ringing up sales. VisibleShelf sits between them: it helps keep product information current, publishes it in shopper-friendly places, and connects discovery back to your physical store. Your website and POS still matter — this helps them work together."
+          "A website often goes stale, and a register is built primarily for ringing up sales. VisibleShelf sits between them: it helps keep product information current, publishes it in shopper-friendly places, and connects discovery back to your physical store. Your website and register still matter — this helps them work together."
       },
       {
         question: "Who is VisibleShelf designed for?",
@@ -51,7 +51,7 @@ const faqs = [
     questions: [
       {
         question: "What happens when my trial expires?",
-        answer: "During your 14-day free trial, you can use the features included with the plan you chose at signup, within that plan's location and SKU limits. When the trial ends, choose a paid plan to keep editing and syncing. If you do not upgrade, the account moves into a limited read-only mode: your data and public pages stay online for at least 90 days, but adding or editing products and locations is paused until you subscribe."
+        answer: "During your 14-day free trial, you can use the features included with the package you chose at signup, within that package's location and product limits. When the trial ends, pick a paid package to keep editing and syncing. If you do not upgrade, the account moves into a limited read-only mode: your data and public pages stay online for at least 90 days, but adding or editing products and locations is paused until you subscribe."
       },
       {
         question: "What happens if my payment fails or my subscription expires?",
@@ -66,12 +66,12 @@ const faqs = [
         answer: "Google sync continues during the short Past Due grace period. If the account later becomes frozen or canceled, new syncs pause. Existing public listings may remain online, and sync can resume when the subscription is active again."
       },
       {
-        question: "Can I change my subscription plan?",
-        answer: "Yes. You can upgrade or downgrade from the Subscription page. Upgrades take effect right away. Downgrades keep the current plan features until the next billing cycle."
+        question: "Can I change my package?",
+        answer: "Yes. You can move up or down to a different package from the Subscription page. Upgrades take effect right away. Downgrades keep the current package's features until the next billing cycle."
       },
       {
         question: "What's included in the free trial?",
-        answer: "The 14-day trial lets you try the feature set of the plan selected at signup with one location. You can import products, connect supported integrations, and prepare your storefront before choosing a paid plan. No credit card is required to start."
+        answer: "The 14-day trial lets you try the feature set of the package selected at signup with one location. You can import products, connect supported integrations, and prepare your storefront before choosing a paid package. No credit card is required to start."
       }
     ]
   },
@@ -96,16 +96,16 @@ const faqs = [
     category: "Features & Functionality",
     questions: [
       {
-        question: "How do Google Sync, Storefront, and POS integration work together?",
-        answer: "POS integration helps keep product information current, the storefront gives shoppers a browsable catalog, and Google sync shares eligible product information with Google surfaces. Together they reduce duplicate entry and help customers move from search to a confident store visit."
+        question: "How do Google sync, storefront, and my register connection work together?",
+        answer: "Your register connection helps keep product information current, the storefront gives shoppers a browsable catalog, and Google sync shares eligible product information with Google surfaces. Together they reduce duplicate entry and help customers move from search to a confident store visit."
       },
       {
         question: "Is Clover and Square integration really included, or is it another paid app?",
-        answer: "Clover and Square support is built into VisibleShelf rather than installed as a separate marketplace app. Availability depends on the plan you choose, but the connection flow is part of VisibleShelf and does not require another vendor just to link the systems."
+        answer: "Clover and Square support is built into VisibleShelf rather than installed as a separate marketplace app. Availability depends on the package you choose, but the connection flow is part of VisibleShelf and does not require another vendor just to link the systems."
       },
       {
-        question: "What happens when I connect my POS?",
-        answer: "After you authorize the connection, VisibleShelf imports supported product information and keeps the fields covered by that integration in sync. That reduces manual copying between your POS, storefront, and Google-connected catalog."
+        question: "What happens when I connect my register?",
+        answer: "After you authorize the connection, VisibleShelf imports supported product information and keeps the fields covered by that integration in sync. That reduces manual copying between your register, storefront, and Google-connected catalog."
       },
       {
         question: "What is Quick Start and when should I use it?",
@@ -132,8 +132,8 @@ const faqs = [
         answer: "Your storefront is your own branded catalog. The directory is a shared local browsing surface where shoppers can compare nearby businesses by place and category. The two work together: the directory helps people discover you, and the storefront helps them understand what you offer."
       },
       {
-        question: "How does multi-location propagation work for chains?",
-        answer: "Multi-location tools let you prepare changes in one place and push approved updates to selected locations. Depending on the plan, that can include products, categories, hours, branding, and Google listing settings while still leaving room for local differences."
+        question: "How do updates across multiple locations work for chains?",
+        answer: "Multi-location tools let you prepare changes in one place and push approved updates to selected locations. Depending on the package, that can include products, categories, hours, branding, and Google listing settings while still leaving room for local differences."
       },
       {
         question: "What are Smart Business Hours and why do they matter?",
@@ -161,7 +161,7 @@ const faqs = [
       },
       {
         question: "What are QR codes and how do they work?",
-        answer: "QR codes link directly to product or storefront pages. You can print them for packaging, signs, flyers, or the store window; when customers scan one, they land on the relevant page with current product information. Higher tiers can provide higher-resolution codes for print."
+        answer: "QR codes link directly to product or storefront pages. You can print them for packaging, signs, flyers, or the store window; when customers scan one, they land on the relevant page with current product information. Higher packages can provide higher-resolution codes for print."
       },
       {
         question: "What is Google SWIS (See What's In Store)?",
@@ -173,11 +173,11 @@ const faqs = [
       },
       {
         question: "What's the difference between individual and chain pricing?",
-        answer: "Individual-store plans are intended for single retailers and smaller groups of locations. Organization and chain arrangements are designed for larger multi-location operations and may use volume pricing, shared SKU pools, centralized controls, and organization-wide reporting."
+        answer: "Individual-store packages are intended for single retailers and smaller groups of locations. Organization and chain arrangements are designed for larger multi-location operations and may use per-location pricing, shared SKU pools, centralized controls, and organization-wide reporting."
       },
       {
         question: "Can I use my own branding?",
-        answer: "Yes. Branding options depend on the plan. These can include logo display, custom colors, reduced platform branding, custom domains, and white-label storefront treatment for higher-tier or organization accounts."
+        answer: "Yes. Branding options depend on the package. These can include logo display, custom colors, reduced VisibleShelf branding, custom domains, and white-label storefront treatment for higher packages or organization accounts."
       }
     ]
   },
@@ -190,7 +190,7 @@ const faqs = [
       },
       {
         question: "How do I connect Google Merchant Center?",
-        answer: "Open Settings, add your Google Merchant Center ID, and start the connection. VisibleShelf prepares the product feed and sync status is reported back in your dashboard. Google review and approval timing are controlled by Google."
+        answer: "Open Settings, add your Google Merchant Center ID, and start the connection. VisibleShelf prepares the product feed and sync status is reported back in your VisibleShelf account. Google review and approval timing are controlled by Google."
       },
       {
         question: "Can I bulk upload inventory?",
@@ -198,7 +198,7 @@ const faqs = [
       },
       {
         question: "Is there an API for custom integrations?",
-        answer: "API access is available on plans that include advanced integrations. It can support custom inventory, accounting, or operational workflows, with webhooks for selected real-time events. Contact the team for current API documentation and access details."
+        answer: "API access is available on packages that include advanced integrations. It can support custom inventory, accounting, or operational workflows, with webhooks for selected real-time events. Contact the team for current API documentation and access details."
       }
     ]
   },
@@ -207,14 +207,14 @@ const faqs = [
     questions: [
       {
         question: "How do I get help?",
-        answer: "Use the support form for account, sync, billing, or technical questions. Most support messages receive a reply within 24 hours. Higher-touch plans may include priority support or a dedicated contact."
+        answer: "Use the support form for account, sync, billing, or technical questions. Most support messages receive a reply within 24 hours. Higher-touch packages may include priority support or a dedicated contact."
       },
       {
         question: "Can I get help setting up my account?",
         answer: "Yes. Managed setup can help with data entry, photos, descriptions, and ongoing catalog updates if you would rather focus on running the store. Contact the team to discuss scope and current pricing."
       },
       {
-        question: "What if I need a custom solution?",
+        question: "What if I need something custom?",
         answer: "Custom integrations, specialized workflows, and white-label needs can be discussed for advanced or organization accounts. Contact the team with the problem you are trying to solve, and we will help scope the right approach."
       }
     ]
@@ -245,7 +245,7 @@ export default function FAQPage() {
             Frequently Asked Questions
           </h1>
           <p className="text-xl text-neutral-600">
-            Clear answers about listings, inventory sync, plans, data, and support
+            Clear answers about listings, inventory sync, packages, data, and support
           </p>
         </div>
       </section>

@@ -3,8 +3,8 @@ import { PinterestLandingPage } from '@/components/marketing/PinterestLandingPag
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://visibleshelf.com';
 const heroImage =
-  'https://placehold.co/1200x1800/e60023/ffffff?text=Ecommerce+Checkout';
-const title = 'Clean Ecommerce Checkout for Local Retail | VisibleShelf';
+  'https://placehold.co/1200x1800/e60023/ffffff?text=Checkout';
+const title = 'Online Checkout for Local Retail | VisibleShelf';
 const description =
   'A fast, branded checkout for local retailers. Shipping, local delivery, in-store pickup, and digital products — all in one clean experience.';
 
@@ -36,14 +36,14 @@ export default function EcommercePage() {
   return (
     <PinterestLandingPage
       title={title}
-      headline="Clean checkout built for local retail ecommerce"
+      headline="Checkout built for local stores selling online"
       subheadline="A mobile-first cart and checkout that supports shipping, local delivery, pickup, and digital products."
       description={description}
       features={[
         'Fast, branded mobile checkout',
         'Shipping, local delivery, and pickup options',
         'Digital product delivery included',
-        'E-commerce tier with built-in payments',
+        'Get Sales package with built-in payments',
       ]}
       primaryCtaLabel="Start selling online"
       primaryCtaHref="/auth/signup?ref=pinterest"

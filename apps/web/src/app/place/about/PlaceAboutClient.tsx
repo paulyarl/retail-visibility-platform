@@ -299,7 +299,7 @@ export default function PlaceAboutClient() {
             <p className="vs-place-about-section-fact">Why it happens</p>
             <p>
               Search engines treat physical stores like static pins on a map. When customers search for specific items,
-              they find big e-commerce sites or national chains, even when you have the exact item on your shelf 2 blocks away.
+              they find big online stores or national chains, even when you have the exact item on your shelf 2 blocks away.
             </p>
           </div>
 
@@ -371,9 +371,9 @@ export default function PlaceAboutClient() {
               </ol>
               <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed text-base mb-6">
                 Connect your inventory — Clover or Square sync straight from the register, an NRS
-                pricebook uploads in a click, or you add items in the dashboard. If you add items yourself,
+                pricebook uploads in a click, or you add items in your VisibleShelf account. If you add items yourself,
                 the item wizard walks you through name, price, variants, photos and categories; you can
-                also curate your own spreadsheet and import it when it&apos;s ready. Your first 5 products
+                also build your own spreadsheet and import it when it&apos;s ready. Your first 5 products
                 land on your page like the sample shelf. Pick the items customers constantly call to ask
                 about, or the specialty items chain supermarkets never stock.
               </p>

@@ -18,11 +18,11 @@ import { ADDON_PRICING } from '@/lib/tiers/public-pricing';
 export const metadata: Metadata = {
   title: 'Multi-Location & Chains',
   description:
-    'Operate many locations without copying work store by store: organization accounts, inheritance, upgrades, propagation types, and the multi-location shopper experience.',
+    'Operate many locations without copying work store by store: one package for your organization, any store can move up, and shoppers can search across every location.',
   openGraph: {
     title: 'VisibleShelf Multi-Location & Chains',
     description:
-      'Operate many locations without copying work store by store: organization accounts, inheritance, upgrades, propagation types, and the multi-location shopper experience.',
+      'Operate many locations without copying work store by store: one package for your organization, any store can move up, and shoppers can search across every location.',
     type: 'website',
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'VisibleShelf' }],
   },
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'VisibleShelf Multi-Location & Chains',
     description:
-      'Operate many locations without copying work store by store: organization accounts, inheritance, upgrades, propagation types, and the multi-location shopper experience.',
+      'Operate many locations without copying work store by store: one package for your organization, any store can move up, and shoppers can search across every location.',
     images: ['/opengraph-image'],
   },
 };
@@ -71,7 +71,7 @@ export default async function MultiLocationFeaturePage() {
                 Operate many locations without copying work — or start with one and scale when you're ready
               </h1>
               <p className="mt-5 text-xl text-neutral-600">
-                Organization accounts, inheritance, upgrades, and propagation — manage a chain as a system, not as copies.
+                One organization, one package for every store, and any location can move up on its own — manage your chain once, not store by store.
               </p>
               <dl className="mt-8 grid max-w-xl grid-cols-2 border-2 border-neutral-900 bg-neutral-50 text-sm">
                 <div className="border-r border-neutral-300 p-3">
@@ -86,7 +86,7 @@ export default async function MultiLocationFeaturePage() {
               <div className="vs-feature-hero-cta mt-8 flex flex-wrap items-center gap-4">
                 {signedIn ? (
                   <TrackedLink href="/settings/organization" eventParams={{ page: '/features/multi-location', label: 'add_location' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
-                    Add a location to your org
+                    Add a location to your organization
                   </TrackedLink>
                 ) : (
                   <TrackedLink href="/auth/signup?package=seen" eventParams={{ page: '/features/multi-location', label: 'start_seen_scale_later' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
@@ -104,9 +104,9 @@ export default async function MultiLocationFeaturePage() {
         <FlowFigure
           src="/images/marketing/hero-art/multi-location-flow.svg"
           alt="Diagram: organization node branching into three storefronts"
-          heading="Set once, inherit everywhere"
-          lead="Organization settings propagate down to every location — no copying work store by store."
-          caption="Illustrative flow — a simplification of org-level propagation."
+          heading="Set once, apply everywhere"
+          lead="Change a setting at the organization level and it applies to every location — no copying work store by store."
+          caption="Illustrative — a simplified view of how organization settings reach each store."
         />
 
         <MultiLocationSections />
@@ -125,8 +125,8 @@ export default async function MultiLocationFeaturePage() {
               </figcaption>
             </figure>
             <p className="mt-8 text-center text-lg text-neutral-700">
-              Single store today? Same platform. When you open location #2, just add it to your org —
-              the baseline package applies automatically, and any location can upgrade on its own.
+              Single store today? Start there. When you open location #2, add it to your organization —
+              your chain package applies automatically, and any location can move up on its own.
             </p>
             <div className="mt-6 rounded-2xl border border-neutral-200 bg-neutral-50 p-5 text-sm text-neutral-700">
               <p className="font-semibold text-neutral-900 text-center">Per-location pricing</p>

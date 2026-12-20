@@ -4,9 +4,9 @@ import { PinterestLandingPage } from '@/components/marketing/PinterestLandingPag
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://visibleshelf.com';
 const heroImage =
   'https://placehold.co/1200x1800/e60023/ffffff?text=Google+Visibility';
-const title = 'Google Visibility for Local Stores | VisibleShelf';
+const title = 'Get Found on Google for Local Stores | VisibleShelf';
 const description =
-  'Get found on Google Search, Maps, and Shopping. Sync your Google Business Profile, product catalog, and local listings in one place.';
+  'Get found on Google Search, Maps, and Shopping. Connect your Google listing, product catalog, and local listings in one place.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -37,15 +37,15 @@ export default function GoogleVisibilityPage() {
     <PinterestLandingPage
       title={title}
       headline="Get found on Google Search, Maps & Shopping"
-      subheadline="Connect your Google Business Profile, product catalog, and local listings so shoppers actually find you."
+      subheadline="Connect your Google listing, product catalog, and local listings so shoppers actually find you."
       description={description}
       features={[
-        'Sync GBP categories, hours, and photos',
+        "Keep your Google listing's categories, hours, and photos in sync",
         'Google Shopping product feed ready',
-        'Location-based search optimization',
-        'Discovery tier built for local retail',
+        'Found by nearby shoppers on Google',
+        'Get Nearby package built for local retail',
       ]}
-      primaryCtaLabel="Boost my Google presence"
+      primaryCtaLabel="Get found on Google"
       primaryCtaHref="/auth/signup?ref=pinterest"
       secondaryCtaLabel="Explore the directory"
       secondaryCtaHref="/directory?ref=pinterest"

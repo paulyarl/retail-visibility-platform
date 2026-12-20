@@ -64,7 +64,7 @@ export default function VisibilityFeaturePage() {
                 Put real products where nearby shoppers search
               </h1>
               <p className="mt-5 text-xl text-neutral-600">
-                Verified business truth and a connected catalog can appear on Google Search, Shopping and Maps, in the VisibleShelf directory, and through print-to-digital QR entry points.
+                Your verified hours, address, and products can show up on Google Search, Shopping and Maps, in the VisibleShelf directory, and on QR codes you print for your shop.
               </p>
               <dl className="mt-8 grid max-w-xl grid-cols-2 border-2 border-neutral-900 bg-neutral-50 text-sm">
                 <div className="border-r border-neutral-300 p-3">
@@ -92,8 +92,8 @@ export default function VisibilityFeaturePage() {
           src="/images/marketing/hero-art/visibility-flow.svg"
           alt="Diagram: one product record fanning out to map, results list, storefront and QR surfaces"
           heading="One record, every surface"
-          lead="The connected catalog can render on Google Search, Shopping and Maps, in the VisibleShelf directory, and through QR entry points."
-          caption="Illustrative flow — a simplification of the surface fan-out."
+          lead="Your product list can appear on Google Search, Shopping and Maps, in the VisibleShelf directory, and behind a QR code."
+          caption="Illustrative — one product record shown in every place shoppers look."
         />
 
         <VisibilitySections />

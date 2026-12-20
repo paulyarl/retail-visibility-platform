@@ -42,12 +42,12 @@ export default function WhySections() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                   </svg>
                 </div>
-                <h4 className="font-bold text-red-700 mb-2">Complexity</h4>
+                <h4 className="font-bold text-red-700 mb-2">Building it yourself</h4>
                 <p className="text-sm text-neutral-600 mb-3">
-                  Inventory visibility systems require sophisticated technical architecture
+                  Showing your inventory online takes real engineering
                 </p>
                 <div className="text-xs text-red-700 bg-red-50 rounded p-2">
-                  Small retailers can't build or maintain this infrastructure
+                  Small shops can't build or maintain that on their own
                 </div>
               </div>
 
@@ -58,12 +58,12 @@ export default function WhySections() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
                 </div>
-                <h4 className="font-bold text-orange-800 mb-2">Connectivity</h4>
+                <h4 className="font-bold text-orange-800 mb-2">Linking your register to Google</h4>
                 <p className="text-sm text-neutral-600 mb-3">
-                  Linking register inventory to Google requires deep platform integrations
+                  Your register and Google don't talk to each other on their own
                 </p>
                 <div className="text-xs text-orange-700 bg-orange-50 rounded p-2">
-                  Multiple platforms, APIs, and technical requirements
+                  It takes deep integration work most shops can't take on
                 </div>
               </div>
 
@@ -74,12 +74,12 @@ export default function WhySections() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
-                <h4 className="font-bold text-amber-800 mb-2">Availability</h4>
+                <h4 className="font-bold text-amber-800 mb-2">Nobody built it for small shops</h4>
                 <p className="text-sm text-neutral-600 mb-3">
-                  No existing solution built specifically for small retailers
+                  The tools that do this are made for big chains and online-only stores
                 </p>
                 <div className="text-xs text-amber-800 bg-amber-50 rounded p-2">
-                  Big-box built internally, small retailers have no path
+                  Big-box chains built theirs in-house; independent stores had no path
                 </div>
               </div>
 
@@ -90,12 +90,12 @@ export default function WhySections() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
                   </svg>
                 </div>
-                <h4 className="font-bold text-yellow-800 mb-2">Affordability</h4>
+                <h4 className="font-bold text-yellow-800 mb-2">Enterprise price tags</h4>
                 <p className="text-sm text-neutral-600 mb-3">
-                  Small retailers can't sustain enterprise-level technology costs
+                  Small shops can't carry enterprise software costs
                 </p>
                 <div className="text-xs text-yellow-900 bg-yellow-50 rounded p-2">
-                  No IT teams, no enterprise budgets, no dedicated resources
+                  No IT team, no enterprise budget, no spare hours
                 </div>
               </div>
             </div>
@@ -104,60 +104,60 @@ export default function WhySections() {
           {/* Barriers to Entry */}
           <div className="bg-white border-2 border-neutral-900 p-8 vs-feature-hard-shadow mb-12">
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
-              Why this is hard to build alone
+              Why this takes more than a website builder
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {/* Engineering Complexity */}
+              {/* What it takes to build */}
               <div className="p-6 bg-purple-50 ">
                 <h4 className="font-semibold text-purple-900 mb-4 flex items-center gap-2">
                   <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
                   </svg>
-                  Engineering Complexity
+                  What it takes to build
                 </h4>
                 <p className="text-sm text-purple-800 mb-4">
-                  The technical barrier is substantial - most underestimate the challenge and walk away.
+                  Most people underestimate the work — and stop here.
                 </p>
                 <ul className="space-y-2 text-sm text-purple-700">
                   <li className="flex items-start gap-2">
                     <span className="text-purple-600 mt-0.5">•</span>
-                    <span>Register sync + SEO infrastructure + Google Search, Shopping, and Maps</span>
+                    <span>Register sync, Google Search, Shopping, and Maps — working together</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-purple-600 mt-0.5">•</span>
-                    <span>Automated sync across multiple platforms</span>
+                    <span>Your products stay in sync everywhere they appear</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-purple-600 mt-0.5">•</span>
-                    <span>Commerce layer with commitment model</span>
+                    <span>Checkout that takes deposits and settles the balance at pickup</span>
                   </li>
                 </ul>
               </div>
 
-              {/* Time to Market */}
+              {/* Already built */}
               <div className="p-6 bg-indigo-50 ">
                 <h4 className="font-semibold text-indigo-900 mb-4 flex items-center gap-2">
                   <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  Time to Market Advantage
+                  We've already done it
                 </h4>
                 <p className="text-sm text-indigo-800 mb-4">
-                  We're years ahead - starting today means beginning months or years behind.
+                  Building this yourself takes months or years. On VisibleShelf it's already working.
                 </p>
                 <ul className="space-y-2 text-sm text-indigo-700">
                   <li className="flex items-start gap-2">
                     <span className="text-indigo-600 mt-0.5">•</span>
-                    <span>Head start compounds with every new retailer</span>
+                    <span>Each new store adds more choice for nearby shoppers</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-indigo-600 mt-0.5">•</span>
-                    <span>Network effects grow stronger over time</span>
+                    <span>More shopper activity improves search and recommendations</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-indigo-600 mt-0.5">•</span>
-                    <span>Customer acquisition costs increase for followers</span>
+                    <span>You start from what's already live, not from zero</span>
                   </li>
                 </ul>
               </div>
@@ -168,28 +168,28 @@ export default function WhySections() {
                   <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                   </svg>
-                  Google Search, Shopping, and Maps Integration
+                  Getting on Google Search, Shopping, and Maps
                 </h4>
                 <p className="text-sm text-blue-800 mb-4">
-                  Google Search, Shopping, and Maps is underutilized - we've built the bridge others haven't.
+                  Most website tools leave Google out. We built the connection.
                 </p>
                 <ul className="space-y-2 text-sm text-blue-700">
                   <li className="flex items-start gap-2">
                     <span className="text-blue-700 mt-0.5">•</span>
-                    <span>See What's In Store integration is complex</span>
+                    <span>Google's local product listings are hard to set up</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-blue-700 mt-0.5">•</span>
-                    <span>Requires deep Google Maps knowledge</span>
+                    <span>It takes real Google Maps and Shopping know-how</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-blue-700 mt-0.5">•</span>
-                    <span>Unglamorous work that doesn't attract venture attention</span>
+                    <span>Unglamorous work most software companies skip</span>
                   </li>
                 </ul>
               </div>
 
-              {/* Clover register */}
+              {/* Works with your register */}
               <div className="p-6 bg-green-50 ">
                 <h4 className="font-semibold text-green-900 mb-4 flex items-center gap-2">
                   <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -198,16 +198,16 @@ export default function WhySections() {
                   Works with Your Register
                 </h4>
                 <p className="text-sm text-green-800 mb-4">
-                  Meet retailers where they already work — at the register they use every day.
+                  Meets you where you already work — at the register you use every day.
                 </p>
                 <ul className="space-y-2 text-sm text-green-700">
                   <li className="flex items-start gap-2">
                     <span className="text-green-700 mt-0.5">•</span>
-                    <span>Native integration with your existing Clover setup</span>
+                    <span>Works with the register you already use — Clover, Square, NRS</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-green-700 mt-0.5">•</span>
-                    <span>Your catalog syncs from the system you already run</span>
+                    <span>Your products sync from the system you already run</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-green-700 mt-0.5">•</span>
@@ -221,7 +221,7 @@ export default function WhySections() {
           {/* Network Effects */}
           <div className="bg-white border-2 border-neutral-900 p-8 vs-feature-hard-shadow mb-12">
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
-              How the local network improves
+              Why every new store helps yours
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
@@ -232,9 +232,9 @@ export default function WhySections() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                   </svg>
                 </div>
-                <h4 className="font-semibold text-neutral-900 mb-2">More Retailers</h4>
+                <h4 className="font-semibold text-neutral-900 mb-2">More Stores</h4>
                 <p className="text-sm text-neutral-600">
-                  Each new retailer expands product variety and geographic coverage
+                  Each new store adds more products and more neighborhoods
                 </p>
               </div>
 
@@ -248,7 +248,7 @@ export default function WhySections() {
                 </div>
                 <h4 className="font-semibold text-neutral-900 mb-2">More Shoppers</h4>
                 <p className="text-sm text-neutral-600">
-                  Better selection attracts more shoppers to VisibleShelf
+                  Better selection brings more shoppers to VisibleShelf
                 </p>
               </div>
 
@@ -259,16 +259,16 @@ export default function WhySections() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                   </svg>
                 </div>
-                <h4 className="font-semibold text-neutral-900 mb-2">Better Data</h4>
+                <h4 className="font-semibold text-neutral-900 mb-2">Better Search</h4>
                 <p className="text-sm text-neutral-600">
-                  More activity improves search, recommendations, and insights
+                  More shopper activity improves search and recommendations
                 </p>
               </div>
             </div>
 
             <div className="bg-neutral-50 p-6 text-center">
               <p className="text-sm text-neutral-800 font-semibold">
-                  <strong>The network effect:</strong> each new retailer adds more choice for shoppers. More shopper activity improves search and insights, which makes VisibleShelf more useful for the next retailer.
+                  <strong>Why it adds up:</strong> every new store gives shoppers more to find. More shoppers make search and recommendations better, which makes the directory more useful for the next store — including yours.
               </p>
             </div>
           </div>
@@ -276,28 +276,28 @@ export default function WhySections() {
           {/* Market Positioning */}
           <div className="bg-white border-2 border-neutral-900 p-8 vs-feature-hard-shadow">
             <h3 className="text-2xl font-bold text-neutral-900 mb-6 text-center">
-              Built for the gap in local retail
+              Built for the stores that fall in between
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {/* Middle Market Neglect */}
               <div className="p-6 bg-red-50 ">
-                <h4 className="font-semibold text-red-900 mb-4">The gap local retailers are left with</h4>
+                <h4 className="font-semibold text-red-900 mb-4">What's left for local retailers</h4>
                 <p className="text-sm text-red-800 mb-4">
-                  Local retail is too small for enterprise vendors, too complex for website builders, too fragmented for large e-commerce platforms.
+                  Local retail is too small for enterprise vendors, too complex for website builders, and too spread out for the big online marketplaces.
                 </p>
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                    <span className="text-sm text-red-700">Enterprise vendors ignore small retailers</span>
+                    <span className="text-sm text-red-700">Enterprise vendors overlook small shops</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                    <span className="text-sm text-red-700">Website builders lack inventory integration</span>
+                    <span className="text-sm text-red-700">Website builders don't connect to your register</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                    <span className="text-sm text-red-700">E-commerce platforms target online-only businesses</span>
+                    <span className="text-sm text-red-700">Big online marketplaces are built for online-only sellers</span>
                   </div>
                 </div>
               </div>
@@ -306,20 +306,20 @@ export default function WhySections() {
               <div className="p-6 bg-green-50 ">
                 <h4 className="font-semibold text-green-900 mb-4">VisibleShelf is built for that gap</h4>
                 <p className="text-sm text-green-800 mb-4">
-                  VisibleShelf is built specifically for independent retailers with physical stores — with the exact tools to make their shelves visible.
+                  Built for independent stores with a physical location — with the exact tools to make your shelves visible.
                 </p>
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="text-sm text-green-700">Your store is the fulfillment hub, with no delivery fleet to manage</span>
+                    <span className="text-sm text-green-700">Your store is where shoppers pick up — no delivery fleet to manage</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="text-sm text-green-700">Native register integration with automated inventory sync</span>
+                    <span className="text-sm text-green-700">Works with your register — your products stay in sync automatically</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="text-sm text-green-700">No marketplace commission on in-store sales (protect your margins)</span>
+                    <span className="text-sm text-green-700">No commission on your in-store sales — you keep your margins</span>
                   </div>
                 </div>
               </div>
@@ -327,7 +327,7 @@ export default function WhySections() {
 
             <div className="mt-8 p-4 bg-neutral-50 text-center">
               <p className="text-sm text-neutral-800 font-semibold">
-                  <strong>In plain terms:</strong> VisibleShelf connects physical shelves to local online discovery, counter pickup, and deposit-backed visits — without asking a small team to become an IT department.
+                  <strong>In plain terms:</strong> VisibleShelf puts your shelves online so nearby shoppers can find you, reserve with a deposit, and pick up at your counter — without asking a small team to become an IT department.
               </p>
             </div>
           </div>
@@ -342,16 +342,16 @@ export default function WhySections() {
           </h2>
           <div className="text-xl mb-8 space-y-4">
             <p className="text-neutral-200">
-              <strong>VisibleShelf meets retailers where they are — and shows them where they could be.</strong>
+              <strong>We meet you where you are — and show you where you could be.</strong>
             </p>
             <p className="text-neutral-300">
-              Every tier is powered by the same platform infrastructure and register integrations.
-              Retailers move up as their ambition grows — without ever changing systems.
+              Every package runs on the same setup and register connection.
+              You move up as you grow — without ever changing systems.
             </p>
           </div>
 
           <div className="bg-white/10 border border-white/20 p-8 mb-8">
-            <h3 className="text-2xl font-bold mb-4">One mission across every tier</h3>
+            <h3 className="text-2xl font-bold mb-4">One mission across every package</h3>
             <p className="text-lg text-neutral-200 mb-6">
               Product visibility that helps neighbors choose your store — without an IT team.
             </p>
@@ -361,18 +361,18 @@ export default function WhySections() {
                 <div className="w-12 h-12 bg-neutral-700 flex items-center justify-center mx-auto mb-3">
                   <span className="text-white font-bold">1</span>
                 </div>
-                <h4 className="font-semibold mb-2">Single Integration</h4>
+                <h4 className="font-semibold mb-2">One Connection</h4>
                 <p className="text-neutral-300">
-                  One register connection powers everything from Google visibility to e-commerce
+                  One register connection powers everything from Google Search to taking orders online
                 </p>
               </div>
               <div className="bg-white/5 p-4">
                 <div className="w-12 h-12 bg-neutral-700 flex items-center justify-center mx-auto mb-3">
                   <span className="text-white font-bold">2</span>
                 </div>
-                <h4 className="font-semibold mb-2">Progressive Growth</h4>
+                <h4 className="font-semibold mb-2">Grow at Your Pace</h4>
                 <p className="text-neutral-300">
-                  Start with visibility, grow to full e-commerce at your own pace
+                  Start with a free listing, grow to full checkout when you're ready
                 </p>
               </div>
               <div className="bg-white/5 p-4">
@@ -381,7 +381,7 @@ export default function WhySections() {
                 </div>
                 <h4 className="font-semibold mb-2">Built to Deliver</h4>
                 <p className="text-neutral-300">
-                  From Google indexing to deposit-backed visits, every tier delivers value
+                  From Google Search to deposit-backed visits, every package adds something you use
                 </p>
               </div>
             </div>
@@ -389,7 +389,7 @@ export default function WhySections() {
 
           <div className="text-center">
             <p className="text-lg text-neutral-300 mb-6">
-              Start with a free listing. Connect your inventory. Turn on commerce when it pays.
+              Start with a free listing. Connect your inventory. Turn on checkout when it pays.
             </p>
             <a href={withUTM('/directory')}>
               <Button size="lg" className="bg-white text-neutral-900 hover:bg-neutral-100">

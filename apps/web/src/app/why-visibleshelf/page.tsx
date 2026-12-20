@@ -11,11 +11,11 @@ import MerchantProofSection from '@/components/merchant/MerchantProofSection';
 export const metadata: Metadata = {
   title: 'Why VisibleShelf',
   description:
-    'Why local retail visibility is hard, why the position is difficult to copy, and what guides VisibleShelf: the four barriers, network effects, and the middle-market gap.',
+    'Why local retail visibility is hard — the four barriers local stores face, what it takes to build, and what guides VisibleShelf.',
   openGraph: {
     title: 'Why VisibleShelf',
     description:
-      'Why local retail visibility is hard, why the position is difficult to copy, and what guides VisibleShelf.',
+      'Why local retail visibility is hard — the barriers local stores face and what guides VisibleShelf.',
     type: 'website',
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'VisibleShelf' }],
   },
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Why VisibleShelf',
     description:
-      'Why local retail visibility is hard, why the position is difficult to copy, and what guides VisibleShelf.',
+      'Why local retail visibility is hard — the barriers local stores face and what guides VisibleShelf.',
     images: ['/opengraph-image'],
   },
 };
@@ -60,14 +60,14 @@ export default function WhyVisibleShelfPage() {
                 Why local retail visibility is hard
               </h1>
               <p className="mt-5 text-xl text-neutral-600">
-                The barriers local stores face, why this position is difficult to copy, and what guides VisibleShelf.
+                The barriers local stores face, and how VisibleShelf gets your shelves in front of nearby shoppers.
               </p>
               <p className="mt-3 text-lg font-medium text-neutral-900">
-                Your store&rsquo;s website — as light as a page with your story, photos and a WhatsApp button, or as full as a live catalog that shows up everywhere nearby shoppers look.
+                Your store&rsquo;s website — as light as a page with your story, photos and a WhatsApp button for shoppers to message you, or as full as a live catalog that shows up everywhere nearby shoppers look.
               </p>
               <div className="vs-feature-hero-cta mt-8 flex flex-wrap items-center gap-4">
                 <Link href="/directory" className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
-                  Browse the directory
+                  Claim your free listing — no card
                 </Link>
                 <Link href="/features#pricing" className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-white px-6 py-2.5 font-semibold text-neutral-900 hover:bg-neutral-50">
                   See packages and pricing
@@ -96,8 +96,8 @@ export default function WhyVisibleShelfPage() {
           src="/images/marketing/hero-art/why-visibleshelf-flow.svg"
           alt="Diagram: scattered store nodes resolving into a connected network"
           heading="From scattered to connected"
-          lead="Fragmented public records resolve into a connected network of local stores."
-          caption="Illustrative flow — a simplification of the network effect."
+          lead="Scattered store listings become a connected directory of local stores."
+          caption="Illustrative — a simplified view of how local stores add up to a directory shoppers can search."
         />
 
         <WhySections />

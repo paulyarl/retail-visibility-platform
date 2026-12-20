@@ -25,7 +25,7 @@ export default function WebsiteSections() {
               <h3 className="text-lg font-bold text-neutral-900 mb-2">Designed, not do-it-yourself</h3>
               <ul className="space-y-1 text-sm text-neutral-700">
                 <li>• Your hours, photos, and story</li>
-                <li>• Mobile-responsive layouts</li>
+                <li>• Looks right on phones</li>
                 <li>• Map and contact details</li>
                 <li>• Set up by us, not a builder</li>
               </ul>
@@ -135,7 +135,7 @@ export default function WebsiteSections() {
       <section className="py-16 bg-white border-t-2 border-neutral-900">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl md:text-4xl font-bold text-neutral-900 mb-6">A website or a storefront — pick the one that fits.</h2>
-          <p className="text-lg text-neutral-700 mb-6">Get Established is a designed website: your story, hours, and photos, set up once. When you're ready to sell from a real product catalog, Get Seen turns that into a storefront — same address, same truth, monthly package.</p>
+          <p className="text-lg text-neutral-700 mb-6">Get Established is a designed website: your story, hours, and photos, set up once. When you're ready to sell from a real product catalog, Get Seen turns that into a storefront — same address, same details, now with your products.</p>
           <ol className="space-y-4 mb-6">
             <li className="border-l-4 border-neutral-900 pl-4">
               <strong className="text-neutral-900">Get Established</strong>

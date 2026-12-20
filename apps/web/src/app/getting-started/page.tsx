@@ -22,7 +22,7 @@ const STEPS = [
   {
     n: 2,
     title: 'Connect your inventory',
-    body: 'Clover or Square syncs your real catalog. NRS pricebooks upload as a CSV. Neither? The item wizard or a curated CSV works too.',
+    body: 'Clover or Square syncs your real catalog. NRS pricebooks upload as a CSV. Neither? The item wizard or your own spreadsheet works too.',
   },
   {
     n: 3,
@@ -78,7 +78,7 @@ export default function GettingStartedPage() {
               className="mx-auto w-full max-w-2xl"
             />
             <figcaption className="mt-3 text-center text-xs text-neutral-500">
-              Typical timing — Register syncs vary by catalog size; a Launch Pack does the connecting for you.
+              Typical timing — register syncs vary by catalog size; a Launch Pack does the connecting for you.
             </figcaption>
           </figure>
 

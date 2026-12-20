@@ -3,14 +3,14 @@ import Link from 'next/link';
 import { platformOrigin } from '@/lib/storefront-routing';
 
 export const metadata: Metadata = {
-  title: 'Clover to Google Maps & SWIS — Live In-Store Inventory',
+  title: 'Clover Register to Google Maps — Live In-Store Inventory',
   description:
-    'Clover Online Ordering gives regulars a link. VisibleShelf connects your Clover POS inventory to Google Maps and Search (See What\'s In Store / SWIS) automatically — zero double-entry. Free listing, plans from $29/mo.',
+    'Clover Online Ordering gives regulars a link. VisibleShelf connects your Clover register inventory to Google Maps and Search (See What\'s In Store) automatically — no double entry. Free listing, packages from $29/mo.',
   alternates: { canonical: `${platformOrigin()}/solutions/clover-storefront` },
   openGraph: {
-    title: 'Clover to Google Maps & SWIS — Live In-Store Inventory',
+    title: 'Clover Register to Google Maps — Live In-Store Inventory',
     description:
-      'Connect your Clover POS once. VisibleShelf syncs your live shelf inventory to Google Maps (SWIS), Google Search, and a local storefront automatically.',
+      'Connect your Clover register once. VisibleShelf syncs your live shelf inventory to Google Maps (See What\'s In Store), Google Search, and a local storefront automatically.',
     type: 'website',
     siteName: 'VisibleShelf',
   },
@@ -19,12 +19,12 @@ export const metadata: Metadata = {
 const STEPS = [
   {
     n: '1',
-    title: 'Connect Clover (read-only)',
-    body: 'One-time OAuth — authorize read-only access and your Clover catalog and stock counts flow in automatically.',
+    title: 'Connect your Clover register (read-only)',
+    body: 'One-time read-only connection — authorize access and your Clover catalog and stock counts flow in automatically.',
   },
   {
     n: '2',
-    title: 'We sync to Google SWIS',
+    title: 'We sync to Google',
     body: 'Your live inventory feeds Google "See What\'s In Store" (Merchant Center) and your local storefront — alongside Clover Online Ordering.',
   },
   {
@@ -41,19 +41,19 @@ const COMPARISON_ROWS = [
     visibleshelf: 'Nearby shoppers searching Google Maps & Search',
   },
   {
-    feature: 'Google "See What\'s In Store" (SWIS)',
+    feature: 'Google "See What\'s In Store"',
     clover: 'Not included',
     visibleshelf: 'Included (Google Merchant Center local feed)',
   },
   {
-    feature: 'Clover POS inventory sync',
+    feature: 'Clover register inventory sync',
     clover: 'Native',
-    visibleshelf: 'Same Clover POS — read-only OAuth, zero double-entry',
+    visibleshelf: 'Same Clover register — read-only connection, no double entry',
   },
   {
     feature: 'Product photos & rich details',
-    clover: 'POS-bound',
-    visibleshelf: 'Merchant-controlled photos (never overwritten by sync)',
+    clover: 'Tied to your register',
+    visibleshelf: 'Your photos and descriptions — never overwritten by sync',
   },
   {
     feature: 'Works together?',
@@ -63,12 +63,12 @@ const COMPARISON_ROWS = [
 ];
 
 const FEATURES = [
-  'Automatic Clover inventory & stock sync — zero manual data entry',
-  'Google "See What\'s In Store" (SWIS) & Merchant Center feed handled for you',
+  'Automatic Clover inventory & stock sync — no manual data entry',
+  'Google "See What\'s In Store" & Merchant Center feed handled for you',
   'Works alongside Clover Online Ordering — no need to replace your setup',
-  'Merchant-controlled product photos & descriptions (preserved across syncs)',
+  'Your product photos & descriptions (preserved across syncs)',
   'Local storefront + QR codes for in-store signage',
-  'Free directory claim — paid SWIS & storefront plans from $29/mo',
+  'Free directory claim — paid packages from $29/mo',
 ];
 
 export default function CloverStorefrontPage() {
@@ -76,16 +76,16 @@ export default function CloverStorefrontPage() {
     <div className="min-h-screen bg-neutral-950 text-white">
       <main className="max-w-4xl mx-auto px-6 py-16 sm:py-24">
         <p className="text-blue-400 text-sm font-medium uppercase tracking-[0.22em] mb-4">
-          Clover POS → Google Maps &amp; Search
+          Clover register → Google Maps &amp; Search
         </p>
         <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight mb-4">
-          Clover puts your menu online. VisibleShelf puts your shelves on Google Maps.
+          Clover puts your products online. VisibleShelf puts your shelves on Google Maps.
         </h1>
         <p className="text-lg text-white/70 max-w-2xl mb-8">
           Clover Online Ordering gives regulars a link to buy. VisibleShelf connects your live
-          Clover inventory to Google&apos;s &ldquo;See What&apos;s In Store&rdquo; (SWIS) so nearby
-          shoppers searching for products find your store on Google Maps — automatically, with zero
-          double-entry.
+          Clover inventory to Google&apos;s &ldquo;See What&apos;s In Store&rdquo; so nearby
+          shoppers searching for products find your store on Google Maps — automatically, with no
+          double entry.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-3 mb-16">

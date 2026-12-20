@@ -40,7 +40,7 @@ describe('FeaturesShowcase', () => {
     const html = render(mode);
     expect(html).toContain('Pick the package that fits');
     expect(html).toContain('Recommended');
-    expect(html).toContain('Clover POS');
+    expect(html).toContain('Clover register');
     expect(html).toContain('Google Shopping feed');
     expect(html).toContain('Add-ons that run on what you already have');
     for (const { id, surface } of PACKAGES) {

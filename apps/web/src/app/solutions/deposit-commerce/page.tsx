@@ -3,8 +3,8 @@ import { PinterestLandingPage } from '@/components/marketing/PinterestLandingPag
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://visibleshelf.com';
 const heroImage =
-  'https://placehold.co/1200x1800/e60023/ffffff?text=Deposit+Commerce';
-const title = 'Deposit Commerce & BOPIS for Retailers | VisibleShelf';
+  'https://placehold.co/1200x1800/e60023/ffffff?text=Deposits';
+const title = 'Take Deposits Online for Local Retailers | VisibleShelf';
 const description =
   'Collect deposits online, reserve items, and let customers pay the balance in-store. Reduce no-shows and drive foot traffic.';
 
@@ -40,10 +40,10 @@ export default function DepositCommercePage() {
       subheadline="Reserve products with a partial deposit, then let shoppers complete the purchase when they pick up."
       description={description}
       features={[
-        'Partial deposit or pay-in-full flexibility',
-        'Built-in BOPIS workflow and pickup scheduling',
-        'Inventory holds until balance is collected',
-        'Foot-traffic proof and conversion tracking',
+        'Deposit or pay in full',
+        'Built-in pickup scheduling and counter workflow',
+        'Inventory holds until the balance is collected',
+        'See which deposits turn into pickups',
       ]}
       primaryCtaLabel="Start taking deposits"
       primaryCtaHref="/auth/signup?ref=pinterest"

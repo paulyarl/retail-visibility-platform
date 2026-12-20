@@ -64,7 +64,7 @@ export default function WebsiteFeaturePage() {
                 A designed website, set up once
               </h1>
               <p className="mt-5 text-xl text-neutral-600">
-                Not a website builder — we design it for you. Your hours, photos, and story at your own address. Pay once; no catalog, no monthly bill.
+                Not a website builder — we design it for you. Your hours, photos, and story at your VisibleShelf address. Pay once; no catalog, no monthly bill.
               </p>
               <dl className="mt-8 grid max-w-xl grid-cols-2 border-2 border-neutral-900 bg-neutral-50 text-sm">
                 <div className="border-r border-neutral-300 p-3">

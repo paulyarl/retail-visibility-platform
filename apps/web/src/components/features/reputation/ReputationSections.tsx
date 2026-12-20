@@ -60,7 +60,7 @@ export default function ReputationSections() {
               <ul className="space-y-2 text-sm text-neutral-700">
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-600" />
-                  <span>Every new Google review lands in your dashboard</span>
+                  <span>Every new Google review lands in your VisibleShelf account</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-600" />
@@ -68,7 +68,7 @@ export default function ReputationSections() {
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckMark className="text-green-600" />
-                  <span>Rating, sentiment, and reply status at a glance</span>
+                  <span>Star rating, tone, and reply status at a glance</span>
                 </li>
               </ul>
             </div>
@@ -146,7 +146,7 @@ export default function ReputationSections() {
             </h2>
             <p className="text-lg text-neutral-600 leading-relaxed">
               These are services — people doing the work, not more software to learn.
-              Ongoing care runs as a subscription; cleanup and repair is a one-time engagement.
+              Ongoing care runs as a subscription; cleanup and repair is a one-time service.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -215,7 +215,7 @@ export default function ReputationSections() {
               </li>
               <li className="flex items-start gap-2">
                 <CheckMark className="text-green-600" />
-                <span><strong>Repair is people, not a switch.</strong> Cleaning up a damaged profile takes real work — that's why it's a scoped engagement, not a checkbox.</span>
+                <span><strong>Repair is people, not a switch.</strong> Cleaning up a damaged profile takes real work — that's why it's a scoped service, not a checkbox.</span>
               </li>
             </ul>
           </div>

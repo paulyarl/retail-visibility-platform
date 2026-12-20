@@ -35,7 +35,7 @@ export default function PublicFooter() {
               </span>
             </Link>
             <p className="vs-public-footer-description">
-              {settings?.platformDescription || 'Free directory listing, Google visibility, and a storefront — one platform to be found and get paid.'}
+              {settings?.platformDescription || 'Free directory listing, your products on Google, and a storefront — one place to be found and get paid.'}
             </p>
             <div className="vs-public-footer-social" aria-label="Social links">
               <a href="https://www.facebook.com/shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><span aria-hidden="true">Fa</span></a>
@@ -58,7 +58,7 @@ export default function PublicFooter() {
           </div>
 
           <div className="vs-public-footer-group">
-            <h2 className="vs-public-footer-heading">Platform</h2>
+            <h2 className="vs-public-footer-heading">About</h2>
             <ul>
               <li><Link href="/place/about">How it works</Link></li>
               <li><Link href="/place/about#listing-provenance">Listing provenance</Link></li>

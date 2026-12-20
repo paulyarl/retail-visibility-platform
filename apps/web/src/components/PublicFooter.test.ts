@@ -9,7 +9,7 @@ describe('PublicFooter', () => {
 
     expect(html).toContain('vs-public-footer');
     expect(html).toContain('Product');
-    expect(html).toContain('Platform');
+    expect(html).toContain('About');
     expect(html).toContain('Company');
     expect(html).toContain('href="/features"');
     expect(html).toContain('href="/features#pricing"');

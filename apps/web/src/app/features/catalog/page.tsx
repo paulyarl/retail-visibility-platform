@@ -15,11 +15,11 @@ import AddOnsStrip from '@/components/merchant/AddOnsStrip';
 export const metadata: Metadata = {
   title: 'Catalog & Inventory Connection',
   description:
-    'How a real-world assortment becomes structured product truth: Register sync, pricebook upload, manual entry, CSV import, and barcode scanning enrichment.',
+    'How your products get online: register sync, pricebook upload, manual entry, CSV import, and barcode scanning.',
   openGraph: {
     title: 'VisibleShelf Catalog & Inventory Connection',
     description:
-      'How a real-world assortment becomes structured product truth: Register sync, pricebook upload, manual entry, CSV import, and barcode scanning enrichment.',
+      'How your products get online: register sync, pricebook upload, manual entry, CSV import, and barcode scanning.',
     type: 'website',
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'VisibleShelf' }],
   },
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'VisibleShelf Catalog & Inventory Connection',
     description:
-      'How a real-world assortment becomes structured product truth: Register sync, pricebook upload, manual entry, CSV import, and barcode scanning enrichment.',
+      'How your products get online: register sync, pricebook upload, manual entry, CSV import, and barcode scanning.',
     images: ['/opengraph-image'],
   },
 };
@@ -64,7 +64,7 @@ export default function CatalogFeaturePage() {
                 Connect your inventory once
               </h1>
               <p className="mt-5 text-xl text-neutral-600">
-                Connect Clover POS or Square POS, upload an NRS pricebook, import a CSV, scan items,
+                Connect your Clover or Square register, upload an NRS pricebook, import a CSV, scan items,
                 or add them by hand. Your inventory becomes one product list — ready for your page,
                 the directory, and Google.
               </p>
@@ -75,7 +75,7 @@ export default function CatalogFeaturePage() {
                 </div>
                 <div className="p-3">
                   <dt className="font-semibold text-neutral-900">Input</dt>
-                  <dd className="mt-1 text-neutral-600">Clover POS, Square POS, NRS pricebook, CSV, scan, or manual entry</dd>
+                  <dd className="mt-1 text-neutral-600">Clover or Square register, NRS pricebook, CSV, scan, or manual entry</dd>
                 </div>
               </dl>
               <div className="vs-feature-hero-cta mt-8 flex flex-wrap items-center gap-4">
@@ -86,7 +86,7 @@ export default function CatalogFeaturePage() {
                   See packages and pricing
                 </TrackedLink>
                 <TrackedLink href="/contact?topic=pos" eventParams={{ page: '/features/catalog', label: 'ask_about_pos_connection' }} className="inline-flex min-h-11 items-center justify-center border-2 border-blue-700 bg-white px-6 py-2.5 font-semibold text-blue-700 hover:bg-blue-50">
-                  Ask about POS connection
+                  Ask about register connection
                 </TrackedLink>
               </div>
             </div>
@@ -97,8 +97,8 @@ export default function CatalogFeaturePage() {
           src="/images/marketing/hero-art/catalog-flow.svg"
           alt="Diagram: register, document and barcode feeds converging into one ruled product table"
           heading="Every input becomes one record"
-          lead="Register sync, pricebook upload, CSV import, or a barcode scan — each normalizes into the same structured product truth."
-          caption="Illustrative flow — a simplification of the ingestion pipeline."
+          lead="Register sync, pricebook upload, CSV import, or a barcode scan — every path lands in the same product list."
+          caption="Illustrative — every input ends up in one product list."
         />
 
         <CatalogSections />

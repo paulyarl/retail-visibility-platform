@@ -8,11 +8,11 @@ const propagationTypes = [
     status: 'ACTIVE',
     statusColor: 'bg-green-100 text-green-800',
     bgColor: 'bg-blue-100',
-    description: 'Sync all products from hero location to all other locations with one click',
+    description: 'Copy your full product list from your main location to every other location with one click',
     benefits: [
-      'Bulk sync from hero location',
-      'Individual product propagation',
-      'Saves 400+ hours per rollout',
+      'Copy products from your main location',
+      'Add or update one product everywhere',
+      'No retyping for every store',
     ],
   },
   {
@@ -21,11 +21,11 @@ const propagationTypes = [
     status: 'ACTIVE',
     statusColor: 'bg-green-100 text-green-800',
     bgColor: 'bg-purple-100',
-    description: 'Propagate product categories and Google taxonomy alignments across all locations',
+    description: 'Share product categories across all locations',
     benefits: [
-      'Google Product Taxonomy sync',
-      'Consistent categorization',
-      'Perfect for chain-wide updates',
+      'Matches Google product categories',
+      'Same categories at every store',
+      'Update once for the whole chain',
     ],
   },
   {
@@ -34,11 +34,11 @@ const propagationTypes = [
     status: 'ACTIVE',
     statusColor: 'bg-green-100 text-green-800',
     bgColor: 'bg-indigo-100',
-    description: 'Sync product categories to your Google listing with strategic testing',
+    description: 'Send product categories to your Google listing, starting with one store',
     benefits: [
-      'Test on 1 location first',
-      'Sync to all with one click',
-      'Strategic rollout capability',
+      'Test on one location first',
+      'Apply to every store with one click',
+      'Roll out when you are ready',
     ],
   },
   {
@@ -47,63 +47,63 @@ const propagationTypes = [
     status: 'COMING SOON',
     statusColor: 'bg-blue-100 text-blue-800',
     bgColor: 'bg-green-100',
-    description: 'Propagate regular and special hours to maintain consistent schedules',
+    description: 'Share regular and holiday hours so every location is current',
     benefits: [
       'Regular hours sync',
-      'Special hours (holidays)',
-      'Timezone-aware',
+      'Holiday hours',
+      'Time-zone aware',
     ],
   },
   {
     icon: '🏪',
-    title: 'Business Profile',
+    title: 'Store Details',
     status: 'COMING SOON',
     statusColor: 'bg-blue-100 text-blue-800',
     bgColor: 'bg-cyan-100',
-    description: 'Sync business description, attributes, and settings across all locations',
+    description: 'Share your store description, amenities, and contact info across all locations',
     benefits: [
-      'Business description',
-      'Attributes & amenities',
+      'Store description',
+      'Amenities & attributes',
       'Contact information',
     ],
   },
   {
     icon: '🚩',
-    title: 'Feature Flags',
+    title: 'Feature Settings',
     status: 'COMING SOON',
     statusColor: 'bg-blue-100 text-blue-800',
     bgColor: 'bg-indigo-100',
-    description: 'Enable or disable features across all locations from one centralized place',
+    description: 'Turn features on or off for every location from one place',
     benefits: [
-      'Centralized control',
-      'Instant enable/disable',
-      'Perfect for A/B testing',
+      'One place to manage settings',
+      'Turn on or off instantly',
+      'Try a change on one store first',
     ],
   },
   {
     icon: '👥',
-    title: 'User Roles',
+    title: 'Team Access',
     status: 'COMING SOON',
     statusColor: 'bg-blue-100 text-blue-800',
     bgColor: 'bg-pink-100',
-    description: 'Propagate user invitations and role assignments for team management',
+    description: 'Invite your team once and give each person the right access at every store',
     benefits: [
-      'Bulk user invitations',
-      'Role assignment sync',
-      'Permission management',
+      'Invite your team in bulk',
+      'Same roles at every store',
+      'Manage permissions',
     ],
   },
   {
     icon: '🎨',
-    title: 'Brand Assets',
+    title: 'Branding',
     status: 'COMING SOON',
     statusColor: 'bg-blue-100 text-blue-800',
     bgColor: 'bg-orange-100',
-    description: 'Propagate logos, colors, and branding elements for perfect consistency',
+    description: 'Share your logo, colors, and brand details so every location matches',
     benefits: [
-      'Logo distribution',
-      'Color scheme sync',
-      'Brand consistency',
+      'Logo for every store',
+      'Same colors everywhere',
+      'One place to update',
     ],
   },
 ];
@@ -116,16 +116,16 @@ export default function ChainPropagationCallout() {
           className="text-center mb-12"
         >
           <div className="inline-block bg-neutral-900 text-white text-sm px-3 py-1 font-bold mb-4">
-            Enterprise chain management
+            Multi-location management
           </div>
           <h2 className="text-4xl md:text-5xl font-bold text-neutral-900 mb-4">
-            Eight propagation types. Complete chain control.
+            Roll out a change from one location to every store.
           </h2>
           <p className="text-xl text-neutral-600 max-w-3xl mx-auto mb-2">
-            Manage your entire franchise or multi-location chain from <strong className="text-neutral-900">one centralized dashboard</strong>
+            Manage your whole chain from <strong className="text-neutral-900">one dashboard</strong>
           </p>
           <p className="text-lg text-neutral-600 max-w-3xl mx-auto">
-            Test on one location before rolling out to all.
+            Test on one location before rolling out to all. The first three tools are live today; the rest are on the way.
           </p>
         </div>
 
@@ -166,16 +166,15 @@ export default function ChainPropagationCallout() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 max-w-xl mx-auto">
             <div>
               <div className="text-4xl font-bold text-neutral-900 mb-2">8</div>
-              <div className="text-neutral-600">Propagation Types</div>
+              <div className="text-neutral-600">Ways to update every store</div>
             </div>
             <div>
-              <div className="text-4xl font-bold text-neutral-900 mb-2">1-Click</div>
-              <div className="text-neutral-600">Chain-Wide Distribution</div>
+              <div className="text-4xl font-bold text-neutral-900 mb-2">One click</div>
+              <div className="text-neutral-600">Apply to every location</div>
             </div>
           </div>
           <p className="text-neutral-600 max-w-2xl mx-auto">
-            Perfect consistency across all locations. Test on one location before rolling out to 50+. 
-            This level of control is what separates successful chains from inconsistent ones.
+            Try any change on one location first, then apply it to every store — whether you run two or fifty.
           </p>
         </div>
       </div>
