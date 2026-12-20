@@ -201,11 +201,12 @@ export default function CoverageClient() {
       }
       return true;
     });
-    // Platform-dimensioned lookups prefer the nationwide slot — a
-    // market-scoped gold profile displays only when no nationwide profile
-    // exists for that platform.
+    // Platform-dimensioned lookups resolve the true nationwide slot only
+    // (city AND state null). Market-scoped gold profiles render in the gold
+    // section's market strip — never under a platform label — so there is
+    // no market-slot fallback here.
     if (platform !== undefined) {
-      return matches.find((s) => (s.city ?? null) === null) ?? matches[0] ?? null;
+      return matches.find((s) => (s.city ?? null) === null && (s.state ?? null) === null) ?? null;
     }
     return matches[0] ?? null;
   };
@@ -364,9 +365,10 @@ export default function CoverageClient() {
         const discoveryInflightCount = cat.slots.filter(s => s.discovery_status === 'inflight').length;
         const executedCount = cat.slots.filter(s => s.discovery_status === 'executed').length;
 
-        // Cities that have emerging, competitive, bronze, proving-ground, or
-        // enrichment work for this category.
+        // Cities that have emerging, competitive, bronze, proving-ground,
+        // enrichment, or market-scoped gold work for this category.
         const categoryCities = new Set([
+          ...goldSlots.map((s) => s.city).filter(Boolean) as string[],
           ...emergingSlots.map((s) => s.city).filter(Boolean) as string[],
           ...competitiveSlots.map((s) => s.city).filter(Boolean) as string[],
           ...bronzeSlots.map((s) => s.city).filter(Boolean) as string[],
@@ -663,6 +665,26 @@ function CoverageSection({
   const isEnrichment = focus === 'enrichment';
   const isBronze = focus === 'bronze_standards';
   const isCityDim = dimensionKey === 'city';
+  // Market-scoped gold establishments — the platform row is nationwide-only,
+  // so gold slots carrying a city/state scope (the profiles that hold the
+  // local platform signal weights) render in their own strip below it, the
+  // way bronze city columns sit under the Nationwide establishment. One
+  // pair per (market, platform) position; first slot wins on duplicates,
+  // matching the platform column's matches[0] precedence.
+  const isGoldDim = focus === 'gold_standards' && dimensionKey === 'platform';
+  const marketGoldSlots = isGoldDim
+    ? Array.from(
+        slots
+          .filter((s) => ((s.city ?? null) !== null || (s.state ?? null) !== null) &&
+            (!cityFilter || s.city === cityFilter))
+          .reduce((map, s) => {
+            const key = `${s.city ?? ''}|${s.state ?? ''}|${s.platform ?? ''}`;
+            if (!map.has(key)) map.set(key, s);
+            return map;
+          }, new Map<string, CoverageSlot>())
+          .values(),
+      )
+    : [];
 
   // Proxy establishment: the national (city-null) establishment profile is a
   // superset of every market — the resolvers cascade city → state →
@@ -773,6 +795,51 @@ function CoverageSection({
           </Text>
         )}
       </Group>
+
+      {/* Market establishments strip (gold only) — each chip is a
+          market-scoped gold profile: the establishment that carries the
+          local platform signal weights, with its market scan below. The
+          "+ Market" chip opens the establishment form (fill city + state). */}
+      {isGoldDim && (
+        <Group gap="xs" pl="md" align="flex-start" mt={6}>
+          <Text size="xs" c="dimmed" fs="italic">market:</Text>
+          {marketGoldSlots.map((s) => (
+            <SlotPair
+              key={`gold-market-${s.city ?? s.state}-${s.platform ?? 'all'}`}
+              label={
+                (s.city ?? `${s.state} (state)`) +
+                (s.platform && s.platform !== 'all'
+                  ? ` · ${dimensionLabels?.[s.platform] ?? s.platform}`
+                  : '')
+              }
+              slot={s}
+              focus={focus}
+              category={category}
+              city={s.city}
+              platform={s.platform ?? 'all'}
+              proxyEstablishmentActive={proxyEstablishmentActive}
+              createLink={createLink}
+            />
+          ))}
+          <Link href={createLink({
+            focus, kind: 'establishment',
+            category: category.category_name, platform: 'all',
+          })}>
+            <Tooltip label="Add a market-scoped gold establishment — fill city + state on the form; the profile carries the local signal weights">
+              <Group gap={4} style={{
+                padding: '4px 10px',
+                borderRadius: 6,
+                background: 'var(--mantine-color-gray-1)',
+                border: '1px dashed var(--mantine-color-gray-4)',
+                cursor: 'pointer',
+              }}>
+                <IconPlus size={14} color="var(--mantine-color-gray-5)" />
+                <Text size="xs" c="dimmed">Market</Text>
+              </Group>
+            </Tooltip>
+          </Link>
+        </Group>
+      )}
     </Box>
   );
 }
@@ -811,13 +878,18 @@ function SlotPair({
   // establishment profile the resolver falls back to for every city.
   const isGold = focus === 'gold_standards';
   const isBronze = focus === 'bronze_standards';
-  // A market-scoped gold profile (city set) displays on its platform column
-  // but does NOT back a nationwide platform discovery scan — the unlock needs
-  // a null-city slot or the All Platforms proxy.
+  // A market-scoped gold position (city prop set — rendered in the gold
+  // market strip) is backed by its own active market profile, AND the
+  // nationwide All Platforms profile resolves for its market scan via the
+  // city → state → nationwide cascade. On the platform row a market-scoped
+  // profile does NOT back a nationwide scan — the unlock needs the
+  // nationwide slot or the All Platforms proxy.
+  const isMarketGold = isGold && (city ?? null) !== null;
   const slotBacksDiscovery = slot?.status === 'active' &&
-    (!isGold || (slot.city ?? null) === null);
+    (!isGold || isMarketGold || (slot.city ?? null) === null);
   const establishmentActive = slotBacksDiscovery ||
-    (isGold && !!platform && platform !== 'all' && proxyEstablishmentActive) ||
+    (isGold && proxyEstablishmentActive &&
+      ((!!platform && platform !== 'all') || isMarketGold)) ||
     (!isGold && !isNational && proxyEstablishmentActive);
 
   // The Nationwide column's create links carry the '__all__' sentinel for
