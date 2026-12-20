@@ -692,7 +692,7 @@ export default function ProspectQueueClient() {
             )}
             {queuedCount} queued prospect{queuedCount !== 1 ? 's' : ''} awaiting action
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {/* List / Board view toggle */}
             <div className="inline-flex rounded-lg border border-gray-200 dark:border-neutral-700 overflow-hidden">
               <button
@@ -742,12 +742,12 @@ export default function ProspectQueueClient() {
             The status tab doubles as the board's lane focus. */}
         <div className="mb-4 flex flex-wrap items-center gap-2">
           {/* Status tabs */}
-          <div className="inline-flex rounded-lg border border-gray-200 dark:border-neutral-700 overflow-hidden">
+          <div className="flex flex-wrap rounded-lg border border-gray-200 dark:border-neutral-700 overflow-hidden">
             {statusTabs.map((tab) => (
               <button
                 key={tab.key}
                 onClick={() => setStatusTab(tab.key)}
-                className={`px-3 py-1.5 text-xs font-medium ${
+                className={`px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
                   statusTab === tab.key
                     ? 'bg-violet-600 text-white'
                     : 'bg-white text-gray-700 hover:bg-gray-50 dark:bg-neutral-800 dark:text-gray-300 dark:hover:bg-neutral-700'
@@ -883,12 +883,12 @@ export default function ProspectQueueClient() {
                     </th>
                     <th className="px-3 py-2">Business</th>
                     <th className="px-3 py-2">Signals</th>
-                    <th className="px-3 py-2">Rating</th>
-                    <th className="px-3 py-2">Source</th>
-                    <th className="px-3 py-2">Queued</th>
+                    <th className="px-3 py-2 hidden md:table-cell">Rating</th>
+                    <th className="px-3 py-2 hidden xl:table-cell">Source</th>
+                    <th className="px-3 py-2 hidden lg:table-cell">Queued</th>
                     <th className="px-3 py-2">Priority</th>
-                    <th className="px-3 py-2">Assigned</th>
-                    <th className="px-3 py-2">Note</th>
+                    <th className="px-3 py-2 hidden xl:table-cell">Assigned</th>
+                    <th className="px-3 py-2 hidden 2xl:table-cell">Note</th>
                     <th className="px-3 py-2 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -900,7 +900,7 @@ export default function ProspectQueueClient() {
                     return (
                       <tr key={entry.id} className={`border-l-4 ${rowBorderClass(entry)} hover:bg-gray-50 dark:hover:bg-neutral-700/20`}>
                         {/* PG-group selection */}
-                        <td className="px-3 py-2">
+                        <td className="px-3 py-2 align-top">
                           <input
                             type="checkbox"
                             checked={selectedIds.has(entry.id)}
@@ -910,9 +910,9 @@ export default function ProspectQueueClient() {
                           />
                         </td>
                         {/* Business / Title */}
-                        <td className="px-3 py-2">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-medium text-gray-900 dark:text-white">
+                        <td className="px-3 py-2 align-top">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-medium text-gray-900 dark:text-white min-w-0 break-words">
                               {entry.title || entry.business_name || `${entry.category ?? ''} · ${entry.city ?? ''}`.trim().replace(/^·|·$/g, '').trim() || 'Untitled prospect'}
                             </span>
                             {entry.is_hot_prospect && <Flame className="w-3 h-3 text-orange-500 flex-shrink-0" />}
@@ -1011,7 +1011,7 @@ export default function ProspectQueueClient() {
                         </td>
 
                         {/* Signals */}
-                        <td className="px-3 py-2">
+                        <td className="px-3 py-2 align-top">
                           {signals.length > 0 ? (
                             <div className="flex flex-wrap items-center gap-1 max-w-[180px]">
                               <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${
@@ -1026,7 +1026,7 @@ export default function ProspectQueueClient() {
                                 return (
                                   <span
                                     key={code}
-                                    className={`inline-block rounded px-1 py-0.5 text-[9px] font-mono ${SIGNAL_FAMILY_COLORS[family] ?? 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'}`}
+                                    className={`inline-block rounded px-1 py-0.5 text-[9px] font-mono break-all ${SIGNAL_FAMILY_COLORS[family] ?? 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'}`}
                                     title={code}
                                   >
                                     {code}
@@ -1048,7 +1048,7 @@ export default function ProspectQueueClient() {
                               {entry.discovery_signals.slice(0, 3).map((code) => (
                                 <span
                                   key={code}
-                                  className="inline-block rounded px-1 py-0.5 text-[9px] font-mono bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300"
+                                  className="inline-block rounded px-1 py-0.5 text-[9px] font-mono break-all bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300"
                                   title={code}
                                 >
                                   {code}
@@ -1128,7 +1128,7 @@ export default function ProspectQueueClient() {
                                 {hasBronze && attribution.slice(0, 2).map((a: any) => (
                                   <span
                                     key={a.reason_key}
-                                    className="inline-block rounded px-1 py-0.5 text-[9px] font-mono bg-amber-50 text-amber-800 border border-amber-300 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-700"
+                                    className="inline-block rounded px-1 py-0.5 text-[9px] font-mono break-all bg-amber-50 text-amber-800 border border-amber-300 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-700"
                                     title={a.basis ? `${a.reason_key} — ${a.basis}` : a.reason_key}
                                   >
                                     bronze:{a.reason_key}
@@ -1145,7 +1145,7 @@ export default function ProspectQueueClient() {
                                 {hasWeaknesses && weaknesses.slice(0, 2).map((w: any) => (
                                   <span
                                     key={w.weakness_key}
-                                    className="inline-block rounded px-1 py-0.5 text-[9px] font-mono bg-rose-50 text-rose-800 border border-rose-300 dark:bg-rose-900/20 dark:text-rose-300 dark:border-rose-700"
+                                    className="inline-block rounded px-1 py-0.5 text-[9px] font-mono break-all bg-rose-50 text-rose-800 border border-rose-300 dark:bg-rose-900/20 dark:text-rose-300 dark:border-rose-700"
                                     title={w.basis ? `${w.weakness_key} — ${w.basis}` : w.weakness_key}
                                   >
                                     weakness:{w.weakness_key}
@@ -1162,7 +1162,7 @@ export default function ProspectQueueClient() {
                         </td>
 
                         {/* Rating */}
-                        <td className="px-3 py-2 text-xs text-gray-600 dark:text-gray-500">
+                        <td className="px-3 py-2 align-top text-xs text-gray-600 dark:text-gray-500 hidden md:table-cell">
                           {entry.rating != null ? (
                             <div className="flex items-center gap-0.5">
                               <Star className="w-3 h-3 text-amber-400" />
@@ -1173,8 +1173,8 @@ export default function ProspectQueueClient() {
                         </td>
 
                         {/* Source */}
-                        <td className="px-3 py-2 text-xs">
-                          <div className="flex items-center gap-1">
+                        <td className="px-3 py-2 align-top text-xs hidden xl:table-cell">
+                          <div className="flex flex-wrap items-center gap-1">
                             <span className="text-gray-600 dark:text-gray-500">{SOURCE_KIND_LABELS[entry.source_kind] ?? entry.source_kind}</span>
                             {entry.source_scope && entry.source_scope !== 'business' && (
                               <span
@@ -1196,7 +1196,7 @@ export default function ProspectQueueClient() {
                         </td>
 
                         {/* Queued */}
-                        <td className="px-3 py-2 text-xs text-gray-500 dark:text-gray-500">
+                        <td className="px-3 py-2 align-top text-xs text-gray-500 dark:text-gray-500 hidden lg:table-cell">
                           {relativeTime(entry.created_at)}
                           {entry.next_touch_at && (() => {
                             const label = dueLabel(entry.next_touch_at);
@@ -1208,14 +1208,14 @@ export default function ProspectQueueClient() {
                             );
                           })()}
                           {entry.queued_by && (
-                            <div className="text-[10px] text-gray-500">
+                            <div className="text-[10px] text-gray-500 break-all">
                               by {staffDisplayName(staffUsers, entry.queued_by) ?? entry.queued_by.slice(0, 8)}
                             </div>
                           )}
                         </td>
 
                         {/* Priority */}
-                        <td className="px-3 py-2">
+                        <td className="px-3 py-2 align-top">
                           {(entry.status === 'intake' || entry.status === 'queued' || entry.status === 'verify_then_outreach') ? (
                             <button
                               onClick={() => handleTogglePriority(entry)}
@@ -1236,10 +1236,10 @@ export default function ProspectQueueClient() {
                         </td>
 
                         {/* Assigned */}
-                        <td className="px-3 py-2 text-xs">
+                        <td className="px-3 py-2 align-top text-xs hidden xl:table-cell">
                           {(entry.status === 'intake' || entry.status === 'queued' || entry.status === 'verify_then_outreach') ? (
                             <div className="flex items-center gap-1">
-                              <span className={assigneeLabel ? 'text-gray-700 dark:text-gray-300' : 'text-gray-500'}>
+                              <span className={`${assigneeLabel ? 'text-gray-700 dark:text-gray-300' : 'text-gray-500'} break-all`}>
                                 {assigneeLabel ?? 'Unassigned'}
                               </span>
                               {assigningId === entry.id ? (
@@ -1268,7 +1268,7 @@ export default function ProspectQueueClient() {
                         </td>
 
                         {/* Note */}
-                        <td className="px-3 py-2 text-xs">
+                        <td className="px-3 py-2 align-top text-xs hidden 2xl:table-cell">
                           {editingNoteId === entry.id ? (
                             <div className="flex items-center gap-1">
                               <input
@@ -1300,8 +1300,8 @@ export default function ProspectQueueClient() {
                         </td>
 
                         {/* Actions */}
-                        <td className="px-3 py-2 text-right">
-                          <div className="inline-flex items-center gap-1.5">
+                        <td className="px-3 py-2 align-top text-right">
+                          <div className="flex flex-wrap items-center justify-end gap-1">
                             {/* Proving ground: log-outcome action on seeded rows
                                 (hold rows unlock when the hold date passes). */}
                             {entry.seed_id && (
