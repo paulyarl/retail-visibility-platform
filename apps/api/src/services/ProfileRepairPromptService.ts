@@ -1154,6 +1154,11 @@ export class ProfileRepairPromptService extends BaseService {
       try {
         parsedJson = JSON.parse(this.stripJsonArtifacts(aiResult.content));
       } catch (e) {
+        await promptService.createFilterFlag({
+          executionId,
+          failedChecks: [{ issue: 'invalid_json', detail: `AI output was not valid JSON: ${(e as Error).message}` }],
+          suggestedFix: 'Re-run the execution with a more explicit JSON instruction in the prompt.',
+        }, ctx);
         await promptService.updateExecution(executionId, {
           status: 'failed',
           flaggedCount: 1,
@@ -1384,6 +1389,11 @@ export class ProfileRepairPromptService extends BaseService {
       try {
         parsedJson = JSON.parse(this.stripJsonArtifacts(rawOutput));
       } catch (e) {
+        await promptService.createFilterFlag({
+          executionId: execution.id,
+          failedChecks: [{ issue: 'invalid_json', detail: `Output is not valid JSON: ${(e as Error).message}` }],
+          suggestedFix: 'Check the pasted output is a complete JSON payload, then re-import.',
+        }, ctx);
         await promptService.updateExecution(
           execution.id,
           { rawOutput, status: 'failed', flaggedCount: 1, errorMessage: `Output is not valid JSON: ${(e as Error).message}` },
@@ -1403,6 +1413,11 @@ export class ProfileRepairPromptService extends BaseService {
         const validation = schemaEntry.validator.safeParse(parsedJson);
         if (!validation.success) {
           const errors = validation.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`);
+          await promptService.createFilterFlag({
+            executionId: execution.id,
+            failedChecks: validation.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
+            suggestedFix: 'Edit the output to match the declared output schema, then re-import.',
+          }, ctx);
           await promptService.updateExecution(
             execution.id,
             { rawOutput, status: 'failed', flaggedCount: 1, errorMessage: `Schema validation failed: ${errors.join('; ')}` },

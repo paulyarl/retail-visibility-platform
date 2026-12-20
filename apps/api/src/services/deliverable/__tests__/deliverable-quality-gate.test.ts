@@ -47,6 +47,34 @@ describe('runDeliverableQualityGate', () => {
     const r = runDeliverableQualityGate('gbp_audit', 'Short.');
     expect(r.issues.some((i) => /very short/i.test(i))).toBe(true);
   });
+
+  // Platform-compliance checks apply only to review_responses — the type
+  // whose output gets posted to Google/Yelp. Other deliverable types are
+  // owner-facing documents where the same phrases are legitimate.
+  it('flags review solicitation in review_responses', () => {
+    const r = runDeliverableQualityGate('review_responses', `${CLEAN} Please leave us a review on Google.`);
+    expect(r.passed).toBe(false);
+    expect(r.issues.some((i) => /solicits a review/i.test(i))).toBe(true);
+  });
+
+  it('flags AI authorship disclosure in review_responses', () => {
+    const r = runDeliverableQualityGate('review_responses', `${CLEAN} This reply was AI-generated for convenience.`);
+    expect(r.passed).toBe(false);
+    expect(r.issues.some((i) => /AI authorship/i.test(i))).toBe(true);
+  });
+
+  it('flags promotional offers in review_responses', () => {
+    const r = runDeliverableQualityGate('review_responses', `${CLEAN} Mention this reply for 10% off your next visit.`);
+    expect(r.passed).toBe(false);
+    expect(r.issues.some((i) => /promotional offer/i.test(i))).toBe(true);
+  });
+
+  it('does not apply platform-compliance checks to other deliverable types', () => {
+    // A service menu legitimately lists free consultations and a strategy doc
+    // may advise asking for reviews — these must not flag.
+    const menu = runDeliverableQualityGate('service_menu', `${CLEAN} Free consultation for new customers. Ask happy customers to leave a review.`);
+    expect(menu.issues.some((i) => /promotional offer|solicits a review|AI authorship/i.test(i))).toBe(false);
+  });
 });
 
 describe('runRepetitionGate', () => {

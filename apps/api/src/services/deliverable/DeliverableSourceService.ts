@@ -655,6 +655,32 @@ export class DeliverableSourceService extends BaseService {
         qualityIssues: qualityGate.issues,
         repetitionIssues: repetitionGate.issues,
       });
+
+      // Filter-flag lane — gate issues become a pending flag on the fulfill
+      // execution so the Filter Review inbox surfaces them for triage. The
+      // execution stays 'completed' (gates are warnings per §7.4) but carries
+      // flagged_count so list views reflect the open flag.
+      if (execution?.id) {
+        const failedChecks = [
+          ...qualityGate.issues.map((issue) => ({ check: 'deliverable_quality', issue })),
+          ...repetitionGate.issues.map((issue) => ({ check: 'repetition', issue })),
+        ];
+        try {
+          const promptService = MarketingPromptService.getInstance();
+          await promptService.createFilterFlag({
+            executionId: execution.id,
+            failedChecks,
+            suggestedFix: 'Review the flagged issues, edit the fulfill output, or regenerate the deliverable.',
+          }, ctx);
+          await promptService.updateExecution(execution.id, { flaggedCount: failedChecks.length }, ctx);
+        } catch (flagErr) {
+          logger.warn('Failed to create filter flag for gate issues', ctx, {
+            error: (flagErr as Error).message,
+            executionId: execution.id,
+            campaignId,
+          });
+        }
+      }
     }
 
     return {

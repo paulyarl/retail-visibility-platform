@@ -70,6 +70,47 @@ const INT_SIGNAL_LABELS: Record<string, string> = {
 export { ScopeMismatchError, assertScopeCompatible };
 
 /**
+ * Quality gate for schema'd template output (filter-flag lane).
+ *
+ * Spec: `local_marketing_ops_gap_analysis_and_optimized_plan.md` assigns this
+ * service "filter flag creation"; the Filter Review inbox reads
+ * mkt_filter_flags_list. When a template declares an output_schema that
+ * resolves in OUTPUT_SCHEMA_REGISTRY, the AI output must contain at least one
+ * JSON candidate that validates — mirroring the candidate-extraction contract
+ * used by importExternalResult(). Returns 'skipped' when no gate applies
+ * (no output_schema, or a name not in the registry).
+ */
+export interface OutputGateResult {
+  status: 'skipped' | 'pass' | 'fail';
+  /** Zod issues from the first candidate that failed validation (null on pass/skip). */
+  issues: { path: string; message: string }[] | null;
+}
+
+export function checkOutputAgainstSchema(
+  rawOutput: string,
+  schemaName: string | null | undefined,
+): OutputGateResult {
+  const resolved = resolveOutputSchema(schemaName);
+  if (!resolved) return { status: 'skipped', issues: null };
+
+  let firstIssues: { path: string; message: string }[] | null = null;
+  for (const candidate of extractJsonCandidates(rawOutput)) {
+    let parsed: any;
+    try {
+      parsed = JSON.parse(stripLlmJsonArtifacts(candidate));
+    } catch {
+      continue; // unparseable candidate — try the next
+    }
+    const vr = resolved.validator.safeParse(parsed);
+    if (vr.success) return { status: 'pass', issues: null };
+    if (!firstIssues) {
+      firstIssues = vr.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message }));
+    }
+  }
+  return { status: 'fail', issues: firstIssues };
+}
+
+/**
  * National establishment template (sprint: national layer). A '__all__'
  * establishment campaign renders this city-agnostic §10 body instead of the
  * city-scoped establishment template — no geography grid, national signal
@@ -267,6 +308,41 @@ export class MarketingExecutionService extends BaseService {
 
         const tokensUsed = result.usage?.totalTokens || 0;
         const costCents = this.estimateCostCents(tokensUsed);
+        const outputSchemaName = (template.output_schema as any)?.name;
+
+        // Quality gate — schema'd templates get their output validated. A run
+        // that produces no schema-valid JSON becomes a flagged failure for the
+        // Filter Review inbox instead of a silently-broken 'completed' row.
+        const gate = checkOutputAgainstSchema(result.content, outputSchemaName);
+        if (gate.status === 'fail') {
+          await promptService.createFilterFlag({
+            executionId: execution.id,
+            failedChecks: gate.issues ?? [{
+              issue: 'invalid_json',
+              detail: `AI output contained no JSON matching the "${outputSchemaName}" output schema`,
+            }],
+            suggestedFix: 'Re-run the execution or edit the raw output to match the declared output schema.',
+          }, ctx);
+          const flagged = await promptService.updateExecution(execution.id, {
+            rawOutput: result.content,
+            filteredOutput: result.content,
+            status: 'failed',
+            flaggedCount: gate.issues?.length ?? 1,
+            passRate: 0,
+            aiProvider: result.model.split('-')[0] || 'unknown',
+            aiModel: result.model,
+            tokensUsed,
+            costCents,
+            errorMessage: `Output failed "${outputSchemaName}" schema validation`,
+          }, ctx);
+          logger.warn('Execution output failed schema validation — filter flag created', ctx, {
+            executionId: execution.id,
+            campaignId: input.campaignId,
+            outputSchemaName,
+            issueCount: gate.issues?.length ?? 0,
+          });
+          return flagged;
+        }
 
         const updated = await promptService.updateExecution(execution.id, {
           rawOutput: result.content,
@@ -294,7 +370,6 @@ export class MarketingExecutionService extends BaseService {
         // (trigger_source='campaign_run'); website_positioning_audit persists
         // the audit only — PB-08's positioning pass has no enrichment apply.
         // Best-effort: the execution stays 'completed' even if apply fails.
-        const outputSchemaName = (template.output_schema as any)?.name;
         if (
           outputSchemaName === CATEGORY_ENRICHMENT_SCHEMA_NAME ||
           outputSchemaName === LOCATION_ENRICHMENT_SCHEMA_NAME ||
