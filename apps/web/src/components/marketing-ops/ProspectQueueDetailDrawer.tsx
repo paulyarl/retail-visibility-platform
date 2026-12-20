@@ -427,8 +427,52 @@ export default function ProspectQueueDetailDrawer({
           </section>
         </div>
 
-        {/* Footer — the row's full action set */}
-        <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-gray-200 px-5 py-3 dark:border-neutral-700">
+        {/* Footer — open-related records on the left, the row's action set
+            on the right. */}
+        <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-gray-200 px-5 py-3 dark:border-neutral-700">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {entry.processed_campaign_id && (
+              <Link
+                href={`/settings/admin/marketing-ops/campaigns/${entry.processed_campaign_id}`}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-900/30 border border-violet-200 dark:border-violet-700 rounded-lg hover:bg-violet-100 dark:hover:bg-violet-900/50"
+                title="Open the campaign created from this prospect"
+              >
+                <ExternalLink className="w-3 h-3" />
+                Campaign
+              </Link>
+            )}
+            {entry.source_campaign_id && entry.source_campaign_id !== entry.processed_campaign_id && (
+              <Link
+                href={`/settings/admin/marketing-ops/campaigns/${entry.source_campaign_id}`}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-neutral-800 border border-gray-300 dark:border-neutral-600 rounded-lg hover:bg-gray-50 dark:hover:bg-neutral-700"
+                title="Open the campaign that sourced this prospect"
+              >
+                <ExternalLink className="w-3 h-3" />
+                Parent
+              </Link>
+            )}
+            {entry.seed_id && (
+              <Link
+                href={`/settings/admin/directory/presence-seeds/${entry.seed_id}`}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-neutral-800 border border-gray-300 dark:border-neutral-600 rounded-lg hover:bg-gray-50 dark:hover:bg-neutral-700"
+                title="Open this prospect's seed page"
+              >
+                <ExternalLink className="w-3 h-3" />
+                Seed
+              </Link>
+            )}
+            {entry.proving_ground && (
+              <Link
+                href={`/settings/admin/marketing-ops/proving-grounds/${entry.proving_ground.id}`}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-neutral-800 border border-gray-300 dark:border-neutral-600 rounded-lg hover:bg-gray-50 dark:hover:bg-neutral-700"
+                title="Open the proving-ground cockpit"
+              >
+                <FlaskConical className="w-3 h-3" />
+                PG
+              </Link>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
           {seedLoggable && (
             <button
               onClick={() => onOpenLog(entry)}
@@ -507,15 +551,6 @@ export default function ProspectQueueDetailDrawer({
               {dismissControl}
             </>
           )}
-          {entry.status === 'campaign_created' && entry.processed_campaign_id && (
-            <Link
-              href={`/settings/admin/marketing-ops/campaigns/${entry.processed_campaign_id}`}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
-            >
-              <ExternalLink className="w-3 h-3" />
-              View campaign
-            </Link>
-          )}
           {(entry.status === 'in_thread' || entry.status === 'hold' || entry.status === 'dismissed') && (
             <span className="text-xs text-gray-500">
               {entry.status === 'in_thread'
@@ -527,6 +562,7 @@ export default function ProspectQueueDetailDrawer({
                     : 'dismissed'}
             </span>
           )}
+          </div>
         </div>
       </div>
     </div>
