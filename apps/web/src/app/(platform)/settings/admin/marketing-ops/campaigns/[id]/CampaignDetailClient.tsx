@@ -57,6 +57,8 @@ import OutreachIntelligenceTab from './OutreachIntelligenceTab';
 import IdentityPacketCard from '@/components/marketing-ops/IdentityPacketCard';
 import SeedAnnounceEmailAction from '@/components/marketing-ops/SeedAnnounceEmailAction';
 import ExternalPromptLane from '@/components/deliverable/ExternalPromptLane';
+import FavoriteStar from '@/components/marketing-ops/FavoriteStar';
+import { useMktFavorites } from '@/hooks/useMktFavorites';
 
 type Tab = 'overview' | 'identity' | 'audits' | 'files' | 'deliverables' | 'prompts' | 'checklist' | 'outreach-prep' | 'history' | 'lineage' | 'cascade' | 'gallery' | 'siblings' | 'plan';
 
@@ -287,6 +289,7 @@ export default function CampaignDetailClient({
   const router = useRouter();
   const [campaign, setCampaign] = useState<CampaignDetail | null>(null);
   const staffUsers = useStaffUsers();
+  const { isFavorite, isBusy: favBusy, toggle: toggleFavorite } = useMktFavorites();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const validInitialTab = (initialTab && (PIPELINE_TABS as readonly string[]).includes(initialTab) ? initialTab : 'overview') as Tab;
@@ -1225,6 +1228,14 @@ export default function CampaignDetailClient({
               <div className="min-w-0 grow basis-80">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-1">
                   <h1 className="min-w-0 break-words text-2xl font-bold text-gray-900 dark:text-white">{displayCampaignTitle(campaign.title || campaign.business_name || campaign.category || campaign.city)}</h1>
+                  {campaign.scope === 'business' && (
+                    <FavoriteStar
+                      active={isFavorite('campaign', campaign.id)}
+                      busy={favBusy('campaign', campaign.id)}
+                      onToggle={() => toggleFavorite('campaign', campaign.id)}
+                      title={isFavorite('campaign', campaign.id) ? 'Remove from favorites' : 'Add to favorites'}
+                    />
+                  )}
                   <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700 dark:bg-neutral-700 dark:text-gray-300 uppercase">
                     {campaign.scope}
                   </span>

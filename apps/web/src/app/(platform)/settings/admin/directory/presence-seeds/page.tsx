@@ -12,6 +12,8 @@ import directoryPresenceAdminService, {
 import { seedBatchDisplayLabel } from '@/lib/seed-batch-label';
 import PresenceSeedsBulkUploadModal from '@/components/directory/PresenceSeedsBulkUploadModal';
 import { List, Plus, Upload, Send, CheckCircle, Eye, MapPin, Tag, Clock, ExternalLink, UserCheck, XCircle, Mail, Phone, ShieldCheck, FileText, Trash2, BarChart3 } from 'lucide-react';
+import FavoriteStar from '@/components/marketing-ops/FavoriteStar';
+import { useMktFavorites } from '@/hooks/useMktFavorites';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,6 +68,7 @@ function PresenceSeedsContent() {
   const [showBulkUpload, setShowBulkUpload] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<DirectoryPresenceSeedSummary | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const { isFavorite, isBusy: favBusy, toggle: toggleFavorite } = useMktFavorites();
 
   const fetchSeeds = useCallback(async () => {
     try {
@@ -1025,12 +1028,20 @@ function PresenceSeedsContent() {
               {seeds.map((seed) => (
                 <tr key={seed.id} className="border-b border-gray-100 hover:bg-gray-50">
                   <td className="py-3 px-4">
-                    <Link
-                      href={`/settings/admin/directory/presence-seeds/${seed.id}`}
-                      className="font-medium text-gray-900 hover:text-blue-600"
-                    >
-                      {seed.businessName}
-                    </Link>
+                    <div className="flex items-center gap-1.5">
+                      <FavoriteStar
+                        active={isFavorite('seed', seed.id)}
+                        busy={favBusy('seed', seed.id)}
+                        onToggle={() => toggleFavorite('seed', seed.id)}
+                        title={isFavorite('seed', seed.id) ? 'Remove from favorites' : 'Add to favorites'}
+                      />
+                      <Link
+                        href={`/settings/admin/directory/presence-seeds/${seed.id}`}
+                        className="font-medium text-gray-900 hover:text-blue-600"
+                      >
+                        {seed.businessName}
+                      </Link>
+                    </div>
                     <div className="text-xs text-gray-500">{seed.seedBatch}</div>
                     {(seed.pendingOwnerProposals ?? 0) > 0 && (
                       <Link

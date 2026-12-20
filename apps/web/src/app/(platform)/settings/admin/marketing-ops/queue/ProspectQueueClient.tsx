@@ -14,6 +14,8 @@ import marketingOpsService, {
 import { useStaffUsers, staffDisplayName } from '@/components/marketing-ops/PlatformUserSelect';
 import ProspectQueueBoard from '@/components/marketing-ops/ProspectQueueBoard';
 import ProspectQueueDetailDrawer from '@/components/marketing-ops/ProspectQueueDetailDrawer';
+import FavoriteStar from '@/components/marketing-ops/FavoriteStar';
+import { useMktFavorites } from '@/hooks/useMktFavorites';
 import ProspectTouchLogModal from '@/components/marketing-ops/ProspectTouchLogModal';
 import ResolveVerificationModal from '@/components/marketing-ops/ResolveVerificationModal';
 import VerificationBadge from '@/components/marketing-ops/VerificationBadge';
@@ -141,6 +143,9 @@ export default function ProspectQueueClient() {
   const [addFeedback, setAddFeedback] = useState<{ kind: 'created' | 'already' | 'exists'; campaignId?: string; message: string } | null>(null);
 
   const staffUsers = useStaffUsers();
+  // Shared operator favorites (migration 435) — stars on each row's linked
+  // seed / business campaign feed the Favorites selector on Filter Review.
+  const { isFavorite, isBusy: favBusy, toggle: toggleFavorite } = useMktFavorites();
   // The current user's id — used for "assign to me". We don't have a direct
   // hook here, so we fall back to the first staff user's id only as a last
   // resort for the assign action label; the backend uses req.user.id.
@@ -829,6 +834,38 @@ export default function ProspectQueueClient() {
                           </div>
                           {entry.title && entry.business_name && (
                             <div className="text-xs text-gray-500 dark:text-gray-500 mt-0.5">{entry.business_name}</div>
+                          )}
+                          {/* Favorites — star the row's linked seed / business
+                              campaign (source campaigns only when they're
+                              business-scope; aggregate scans can't be
+                              favorited). */}
+                          {(entry.seed_id || entry.processed_campaign_id || (entry.source_campaign_id && (entry.source_scope ?? 'business') === 'business')) && (
+                            <div className="flex items-center gap-1 mt-0.5" onClick={(e) => e.stopPropagation()}>
+                              {entry.seed_id && (
+                                <FavoriteStar
+                                  active={isFavorite('seed', entry.seed_id)}
+                                  busy={favBusy('seed', entry.seed_id)}
+                                  onToggle={() => toggleFavorite('seed', entry.seed_id!)}
+                                  title={isFavorite('seed', entry.seed_id) ? 'Remove seed from favorites' : 'Favorite this seed'}
+                                />
+                              )}
+                              {entry.processed_campaign_id && (
+                                <FavoriteStar
+                                  active={isFavorite('campaign', entry.processed_campaign_id)}
+                                  busy={favBusy('campaign', entry.processed_campaign_id)}
+                                  onToggle={() => toggleFavorite('campaign', entry.processed_campaign_id!)}
+                                  title={isFavorite('campaign', entry.processed_campaign_id) ? 'Remove campaign from favorites' : 'Favorite this campaign'}
+                                />
+                              )}
+                              {entry.source_campaign_id && entry.source_campaign_id !== entry.processed_campaign_id && (entry.source_scope ?? 'business') === 'business' && (
+                                <FavoriteStar
+                                  active={isFavorite('campaign', entry.source_campaign_id)}
+                                  busy={favBusy('campaign', entry.source_campaign_id)}
+                                  onToggle={() => toggleFavorite('campaign', entry.source_campaign_id!)}
+                                  title={isFavorite('campaign', entry.source_campaign_id) ? 'Remove parent campaign from favorites' : 'Favorite parent campaign'}
+                                />
+                              )}
+                            </div>
                           )}
                           <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-500 mt-0.5">
                             <MapPin className="w-3 h-3" />

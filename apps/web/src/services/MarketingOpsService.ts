@@ -2734,6 +2734,70 @@ export interface FilterFlagUpdateInput {
   status?: FilterFlagStatus;
 }
 
+// ─── Favorites (migration 435 — shared operator shortlist) ──────────────
+
+export type FavoriteEntityType = 'seed' | 'campaign';
+
+export interface MktFavorite {
+  id: string;
+  entity_type: FavoriteEntityType;
+  entity_id: string;
+  label: string | null;
+  meta?: {
+    status?: string;
+    stage?: string;
+    scope?: string;
+    campaign_category?: string;
+    category?: string;
+    city?: string;
+    state?: string | null;
+    display_id?: string | null;
+  } | null;
+  /** True when the underlying seed/campaign was deleted after being starred. */
+  missing?: boolean;
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface FavoriteCampaignRef {
+  id: string;
+  title: string | null;
+  business_name: string | null;
+  stage: string;
+  scope: string;
+  display_id: string | null;
+  campaign_category: string;
+  city: string;
+  state: string | null;
+}
+
+export interface FavoriteSeedRef {
+  id: string;
+  business_name: string | null;
+  category: string;
+  city: string;
+  state: string;
+  status: string;
+  slug: string | null;
+}
+
+/** GET /favorites/:type/:id payload — the favorited record plus the
+ *  entities it links to (seed ↔ campaign via directory_seed_campaign_links),
+ *  which drive the Open Seed / Open Campaign buttons. */
+export interface FavoriteDetail {
+  favorite: MktFavorite | null;
+  entity: {
+    kind: FavoriteEntityType;
+    id: string;
+    label: string;
+    [key: string]: any;
+  };
+  related: {
+    seeds: FavoriteSeedRef[];
+    campaigns: FavoriteCampaignRef[];
+  };
+}
+
 export interface ScorecardUpsertInput {
   user_id: string;
   date: string;
@@ -4030,6 +4094,64 @@ class MarketingOpsService extends AdminApiSingleton {
     }
     await this.invalidateCachePattern('mkt-ops-filter-flags');
     return result.data?.data ?? result.data;
+  }
+
+  // ─── Favorites (migration 435) ──────────────────────────────
+
+  async listFavorites(): Promise<MktFavorite[]> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/favorites`,
+      {},
+      'mkt-ops-favorites',
+      this.cacheTTL,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to fetch favorites');
+    }
+    const data = result.data?.data ?? result.data;
+    return Array.isArray(data) ? data : [];
+  }
+
+  async getFavorite(entityType: FavoriteEntityType, entityId: string): Promise<FavoriteDetail> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/favorites/${entityType}/${entityId}`,
+      {},
+      `mkt-ops-favorite-${entityType}-${entityId}`,
+      this.cacheTTL,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to fetch favorite');
+    }
+    return result.data?.data ?? result.data;
+  }
+
+  async addFavorite(entityType: FavoriteEntityType, entityId: string): Promise<MktFavorite> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/favorites`,
+      { method: 'POST', body: JSON.stringify({ entity_type: entityType, entity_id: entityId }) },
+      'mkt-ops-favorites',
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to add favorite');
+    }
+    // 'mkt-ops-favorite' prefix covers both the list key ('mkt-ops-favorites')
+    // and the per-entity detail keys ('mkt-ops-favorite-<type>-<id>').
+    await this.invalidateCachePattern('mkt-ops-favorite');
+    return result.data?.data ?? result.data;
+  }
+
+  async removeFavorite(entityType: FavoriteEntityType, entityId: string): Promise<void> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/favorites/${entityType}/${entityId}`,
+      { method: 'DELETE' },
+      'mkt-ops-favorites',
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to remove favorite');
+    }
+    await this.invalidateCachePattern('mkt-ops-favorite');
   }
 
   // ─── Scorecards ─────────────────────────────────────────────

@@ -28,6 +28,8 @@ import {
   SCOPE_LABELS, SOURCE_KIND_LABELS, STATUS_CHIP, STATUS_CHIP_LABEL,
   dueLabel, hasCrisis, relativeTime,
 } from './prospectQueueShared';
+import FavoriteStar from '@/components/marketing-ops/FavoriteStar';
+import { useMktFavorites } from '@/hooks/useMktFavorites';
 
 export interface QueueDrawerBusy {
   creating: boolean;
@@ -71,6 +73,7 @@ export default function ProspectQueueDetailDrawer({
 }: Props) {
   const [reasonOpen, setReasonOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState(entry.note ?? '');
+  const { isFavorite, isBusy: favBusy, toggle: toggleFavorite } = useMktFavorites();
 
   const signals = entry.detected_signals ?? [];
   const crisis = hasCrisis(signals);
@@ -432,34 +435,58 @@ export default function ProspectQueueDetailDrawer({
         <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-gray-200 px-5 py-3 dark:border-neutral-700">
           <div className="flex flex-wrap items-center gap-1.5">
             {entry.processed_campaign_id && (
-              <Link
-                href={`/settings/admin/marketing-ops/campaigns/${entry.processed_campaign_id}`}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-900/30 border border-violet-200 dark:border-violet-700 rounded-lg hover:bg-violet-100 dark:hover:bg-violet-900/50"
-                title="Open the campaign created from this prospect"
-              >
-                <ExternalLink className="w-3 h-3" />
-                Campaign
-              </Link>
+              <span className="inline-flex items-center gap-0.5">
+                <Link
+                  href={`/settings/admin/marketing-ops/campaigns/${entry.processed_campaign_id}`}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-900/30 border border-violet-200 dark:border-violet-700 rounded-lg hover:bg-violet-100 dark:hover:bg-violet-900/50"
+                  title="Open the campaign created from this prospect"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  Campaign
+                </Link>
+                <FavoriteStar
+                  active={isFavorite('campaign', entry.processed_campaign_id)}
+                  busy={favBusy('campaign', entry.processed_campaign_id)}
+                  onToggle={() => toggleFavorite('campaign', entry.processed_campaign_id!)}
+                  title={isFavorite('campaign', entry.processed_campaign_id) ? 'Remove campaign from favorites' : 'Favorite this campaign'}
+                />
+              </span>
             )}
-            {entry.source_campaign_id && entry.source_campaign_id !== entry.processed_campaign_id && (
-              <Link
-                href={`/settings/admin/marketing-ops/campaigns/${entry.source_campaign_id}`}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-neutral-800 border border-gray-300 dark:border-neutral-600 rounded-lg hover:bg-gray-50 dark:hover:bg-neutral-700"
-                title="Open the campaign that sourced this prospect"
-              >
-                <ExternalLink className="w-3 h-3" />
-                Parent
-              </Link>
+            {entry.source_campaign_id && entry.source_campaign_id !== entry.processed_campaign_id && (entry.source_scope ?? 'business') === 'business' && (
+              <span className="inline-flex items-center gap-0.5">
+                <Link
+                  href={`/settings/admin/marketing-ops/campaigns/${entry.source_campaign_id}`}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-neutral-800 border border-gray-300 dark:border-neutral-600 rounded-lg hover:bg-gray-50 dark:hover:bg-neutral-700"
+                  title="Open the campaign that sourced this prospect"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  Parent
+                </Link>
+                <FavoriteStar
+                  active={isFavorite('campaign', entry.source_campaign_id)}
+                  busy={favBusy('campaign', entry.source_campaign_id)}
+                  onToggle={() => toggleFavorite('campaign', entry.source_campaign_id!)}
+                  title={isFavorite('campaign', entry.source_campaign_id) ? 'Remove parent campaign from favorites' : 'Favorite parent campaign'}
+                />
+              </span>
             )}
             {entry.seed_id && (
-              <Link
-                href={`/settings/admin/directory/presence-seeds/${entry.seed_id}`}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-neutral-800 border border-gray-300 dark:border-neutral-600 rounded-lg hover:bg-gray-50 dark:hover:bg-neutral-700"
-                title="Open this prospect's seed page"
-              >
-                <ExternalLink className="w-3 h-3" />
-                Seed
-              </Link>
+              <span className="inline-flex items-center gap-0.5">
+                <Link
+                  href={`/settings/admin/directory/presence-seeds/${entry.seed_id}`}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-neutral-800 border border-gray-300 dark:border-neutral-600 rounded-lg hover:bg-gray-50 dark:hover:bg-neutral-700"
+                  title="Open this prospect's seed page"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  Seed
+                </Link>
+                <FavoriteStar
+                  active={isFavorite('seed', entry.seed_id)}
+                  busy={favBusy('seed', entry.seed_id)}
+                  onToggle={() => toggleFavorite('seed', entry.seed_id!)}
+                  title={isFavorite('seed', entry.seed_id) ? 'Remove seed from favorites' : 'Favorite this seed'}
+                />
+              </span>
             )}
             {entry.seed_campaign_id &&
               entry.seed_campaign_id !== entry.processed_campaign_id &&

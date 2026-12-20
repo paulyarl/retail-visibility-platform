@@ -81,6 +81,8 @@ import OwnerRequestsPanel from './OwnerRequestsPanel';
 import { slugify, getPlaceCityShelfUrl } from '@/utils/slug';
 import { whatsappHref } from '@/lib/whatsapp';
 import { useDirectoryCategories } from '@/hooks/directory/useDirectoryCategories';
+import FavoriteStar from '@/components/marketing-ops/FavoriteStar';
+import { useMktFavorites } from '@/hooks/useMktFavorites';
 
 const PROVENANCE_FIELD_KEYS = [
   'name',
@@ -331,6 +333,7 @@ function PresenceSeedDetailClient() {
   const params = useParams();
   const searchParams = useSearchParams();
   const seedId = decodeURIComponent(String(params?.id ?? ''));
+  const { isFavorite, isBusy: favBusy, toggle: toggleFavorite } = useMktFavorites();
   const syncCampaignId = searchParams.get('sync') || undefined;
   const [detail, setDetail] = useState<DirectoryPresenceSeedDetail | null>(
     null,
@@ -1751,13 +1754,22 @@ function PresenceSeedDetailClient() {
           </span>
         }
         actions={
-          <Link
-            href={`/settings/admin/directory/presence-seeds/${seed.id}/cascade`}
-            className="inline-flex items-center gap-2 px-3 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50"
-          >
-            <Clock className="w-4 h-4" />
-            Cascade
-          </Link>
+          <div className="flex items-center gap-2">
+            <FavoriteStar
+              active={isFavorite('seed', seed.id)}
+              busy={favBusy('seed', seed.id)}
+              onToggle={() => toggleFavorite('seed', seed.id)}
+              title={isFavorite('seed', seed.id) ? 'Remove from favorites' : 'Add to favorites'}
+              className="px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+            />
+            <Link
+              href={`/settings/admin/directory/presence-seeds/${seed.id}/cascade`}
+              className="inline-flex items-center gap-2 px-3 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50"
+            >
+              <Clock className="w-4 h-4" />
+              Cascade
+            </Link>
+          </div>
         }
       />
 

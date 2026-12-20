@@ -18,6 +18,8 @@ import {
   PipelineMode, REVIEW_COLUMNS, RECOVERY_COLUMNS, CLOSED_STAGES,
   transitionsForPipeline, pipelineForCampaign,
 } from '@/components/marketing-ops/prospectQueueStageMaps';
+import FavoriteStar from '@/components/marketing-ops/FavoriteStar';
+import { useMktFavorites } from '@/hooks/useMktFavorites';
 
 // ─── Constants ───────────────────────────────────────────────────────────
 
@@ -110,6 +112,9 @@ export default function ProspectQueueBoard({ entries, statusFocus, onRefresh, on
 
   const staffUsers = useStaffUsers();
   const currentUserId = staffUsers[0]?.id ?? null;
+  // Shared operator favorites (migration 435) — card stars feed the
+  // Favorites selector on Filter Review.
+  const favorites = useMktFavorites();
 
   // ─── Column setup ─────────────────────────────────────────────────────
 
@@ -452,6 +457,7 @@ export default function ProspectQueueBoard({ entries, statusFocus, onRefresh, on
                       isDismissedLane={isDismissedLane}
                       staffUsers={staffUsers}
                       currentUserId={currentUserId}
+                      favorites={favorites}
                       creating={creatingId === entry.id}
                       dismissing={dismissingId === entry.id}
                       togglingPriority={togglingPriorityId === entry.id}
@@ -562,6 +568,7 @@ interface BoardCardProps {
   isDismissedLane?: boolean;
   staffUsers: ReturnType<typeof useStaffUsers>;
   currentUserId: string | null;
+  favorites: ReturnType<typeof useMktFavorites>;
   creating: boolean;
   dismissing: boolean;
   togglingPriority: boolean;
@@ -586,7 +593,7 @@ interface BoardCardProps {
 }
 
 function BoardCard({
-  entry, isIntake, isQueued, isVerify, isWorklist, isDismissedLane, staffUsers, currentUserId,
+  entry, isIntake, isQueued, isVerify, isWorklist, isDismissedLane, staffUsers, currentUserId, favorites,
   creating, dismissing, togglingPriority, assigning, transitioning,
   menuOpen, dismissReasonOpen, verifying, validNextStages,
   onCreate, onDismiss, onTogglePriority, onAssignToMe, onUnassign, onToggleMenu, onTransition, onOpenDismissReason,
@@ -631,6 +638,22 @@ function BoardCard({
         )}
         <div className="flex items-center gap-1 flex-shrink-0">
           {entry.is_hot_prospect && <Flame className="w-3 h-3 text-orange-500" />}
+          {entry.seed_id && (
+            <FavoriteStar
+              active={favorites.isFavorite('seed', entry.seed_id)}
+              busy={favorites.isBusy('seed', entry.seed_id)}
+              onToggle={() => favorites.toggle('seed', entry.seed_id!)}
+              title={favorites.isFavorite('seed', entry.seed_id) ? 'Remove seed from favorites' : 'Favorite this seed'}
+            />
+          )}
+          {entry.processed_campaign_id && (
+            <FavoriteStar
+              active={favorites.isFavorite('campaign', entry.processed_campaign_id)}
+              busy={favorites.isBusy('campaign', entry.processed_campaign_id)}
+              onToggle={() => favorites.toggle('campaign', entry.processed_campaign_id!)}
+              title={favorites.isFavorite('campaign', entry.processed_campaign_id) ? 'Remove campaign from favorites' : 'Favorite this campaign'}
+            />
+          )}
           {isEditable && entry.priority === 'high' && (
             <button
               onClick={onTogglePriority}

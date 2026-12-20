@@ -54,6 +54,12 @@
  *     GET    /prompts/filter-flags      — list filter flags (filter: executionId, status)
  *     PUT    /prompts/filter-flags/:id  — update filter flag (review, override)
  *
+ *   Favorites (Migration 435 — shared operator shortlist):
+ *     GET    /favorites                        — list starred seeds/campaigns (resolved labels)
+ *     POST   /favorites                        — star an entity { entity_type, entity_id }
+ *     GET    /favorites/:entityType/:entityId  — favorite + entity + cross-links (open actions)
+ *     DELETE /favorites/:entityType/:entityId  — unstar an entity
+ *
  *   Scorecards:
  *     GET    /scorecards                — list scorecards
  *     POST   /scorecards                — upsert scorecard
@@ -209,6 +215,7 @@ import ProspectCommunicationService, {
   INBOUND_CHANNELS,
   INBOUND_OUTCOMES,
 } from '../services/ProspectCommunicationService';
+import MarketingFavoritesService from '../services/MarketingFavoritesService';
 import GtmDashboardService from '../services/marketing/GtmDashboardService';
 import ProvingGroundCadenceService from '../services/ProvingGroundCadenceService';
 import OutreachIntelligenceService, {
@@ -4407,6 +4414,65 @@ router.put('/prompts/filter-flags/:id', async (req: any, res: Response) => {
       reviewedBy: req.user?.id,
     }, getCtx(req));
     res.json({ success: true, data: flag });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// ====================
+// FAVORITES ROUTES (Migration 435 — shared operator shortlist)
+// ====================
+
+const favoriteCreateSchema = z.object({
+  entity_type: z.enum(['seed', 'campaign']),
+  entity_id: z.string().min(1).max(255),
+});
+
+const favoriteEntityTypeSchema = z.enum(['seed', 'campaign']);
+
+router.get('/favorites', async (req: any, res: Response) => {
+  try {
+    const favorites = await MarketingFavoritesService.list(getCtx(req));
+    res.json({ success: true, data: favorites });
+  } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+router.post('/favorites', async (req: any, res: Response) => {
+  try {
+    const parsed = favoriteCreateSchema.parse(req.body);
+    const favorite = await MarketingFavoritesService.add(parsed.entity_type, parsed.entity_id, req.user?.id, getCtx(req));
+    res.status(201).json({ success: true, data: favorite });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+router.get('/favorites/:entityType/:entityId', async (req: any, res: Response) => {
+  try {
+    const entityType = favoriteEntityTypeSchema.parse(req.params.entityType);
+    const detail = await MarketingFavoritesService.detail(entityType, req.params.entityId, getCtx(req));
+    res.json({ success: true, data: detail });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+router.delete('/favorites/:entityType/:entityId', async (req: any, res: Response) => {
+  try {
+    const entityType = favoriteEntityTypeSchema.parse(req.params.entityType);
+    const result = await MarketingFavoritesService.remove(entityType, req.params.entityId, getCtx(req));
+    res.json({ success: true, data: result });
   } catch (error) {
     if (error instanceof z.ZodError) {
       return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });

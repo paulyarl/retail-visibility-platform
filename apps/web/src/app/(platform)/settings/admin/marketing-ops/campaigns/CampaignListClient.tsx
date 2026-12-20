@@ -9,6 +9,8 @@ import { pipelineForCampaign } from '@/components/marketing-ops/prospectQueueSta
 import ArchetypeBadge from '@/components/marketing-ops/ArchetypeBadge';
 import { useStaffUsers, staffDisplayName } from '@/components/marketing-ops/PlatformUserSelect';
 import SuggestiveSelect, { distinctValues } from '@/components/marketing-ops/SuggestiveSelect';
+import FavoriteStar from '@/components/marketing-ops/FavoriteStar';
+import { useMktFavorites } from '@/hooks/useMktFavorites';
 
 const PIPELINE_STAGES: CampaignStage[] = ['seek', 'seed', 'preview_built', 'shown', 'paid', 'delivered', 'retainer_pitched', 'retainer_won', 'lost', 'dead', 'tenant_onboarded'];
 /** Recovery pipeline column order (excludes dead — shown behind "Show closed"). */
@@ -105,6 +107,7 @@ export default function CampaignListClient({ initialProvingGroundId, initialStag
   const [closedView, setClosedView] = useState<'active' | 'archived' | 'all'>('active');
   const [presetTones, setPresetTones] = useState<string[]>([]);
   const staffUsers = useStaffUsers();
+  const { isFavorite, isBusy: favBusy, toggle: toggleFavorite } = useMktFavorites();
 
   useEffect(() => {
     marketingOpsService.listTonePresets()
@@ -522,6 +525,15 @@ export default function CampaignListClient({ initialProvingGroundId, initialStag
                         </td>
                         <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{c.scope}</td>
                         <td className="px-4 py-3">
+                          <div className="flex items-center gap-1.5">
+                          {c.scope === 'business' && (
+                            <FavoriteStar
+                              active={isFavorite('campaign', c.id)}
+                              busy={favBusy('campaign', c.id)}
+                              onToggle={() => toggleFavorite('campaign', c.id)}
+                              title={isFavorite('campaign', c.id) ? 'Remove from favorites' : 'Add to favorites'}
+                            />
+                          )}
                           <Link href={`/settings/admin/marketing-ops/campaigns/${c.id}`} className="font-medium text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400">
                             {c.is_hot_prospect && <Flame className="inline w-3 h-3 mr-1 text-orange-500" />}
                             {displayCampaignTitle(c.title || c.business_name || c.category || c.city) || '—'}
@@ -532,6 +544,7 @@ export default function CampaignListClient({ initialProvingGroundId, initialStag
                           {c.display_id && (
                             <span className="ml-2 text-xs text-gray-500">{c.display_id}</span>
                           )}
+                          </div>
                           {c.title && (c.business_name || c.category || c.city) && (
                             <span className="block text-xs text-gray-500 dark:text-gray-500 mt-0.5">
                               {c.business_name || [c.category, displayCityPart(c.city, c.scope === 'intelligence')].filter(Boolean).join(' · ')}
