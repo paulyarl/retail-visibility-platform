@@ -5,7 +5,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const {
   mockQueue, mockCampaigns, mockSeedLinks, mockOutreachLog, mockOpeners, mockPitches,
   mockHeaders, mockClosers, mockContacts, mockManualScripts, mockAnchors, mockPreviewTokens,
-  mockDeliverables, mockQueryRaw, mockLogContact, mockSendEmail, mockSendSeedEmail,
+  mockDeliverables, mockAudits, mockQueryRaw, mockLogContact, mockSendEmail, mockSendSeedEmail,
   mockGetAnnounceDraft, mockGetAudit,
   mockAssembleCampaign, mockAssembleSeed, mockSuggestHooks, mockGetClaimKit, mockGetReportKit,
   mockBuildLinkVars,
@@ -23,6 +23,7 @@ const {
   mockAnchors: { findMany: vi.fn() },
   mockPreviewTokens: { findMany: vi.fn() },
   mockDeliverables: { findFirst: vi.fn(), update: vi.fn() },
+  mockAudits: { findMany: vi.fn() },
   mockQueryRaw: vi.fn(),
   mockLogContact: vi.fn(),
   mockSendEmail: vi.fn(),
@@ -52,6 +53,7 @@ vi.mock('../../prisma', () => ({
     mkt_outreach_anchors: mockAnchors,
     mkt_deliverable_preview_tokens: mockPreviewTokens,
     mkt_deliverables_list: mockDeliverables,
+    mkt_audits_list: mockAudits,
     $queryRaw: mockQueryRaw,
   },
 }));
@@ -174,6 +176,7 @@ beforeEach(() => {
   mockPreviewTokens.findMany.mockResolvedValue([]);
   mockDeliverables.findFirst.mockResolvedValue(null);
   mockDeliverables.update.mockResolvedValue({});
+  mockAudits.findMany.mockResolvedValue([]);
   mockQueryRaw.mockResolvedValue([]);
   mockSendEmail.mockResolvedValue({ success: true });
   mockSendSeedEmail.mockResolvedValue({ sent: true, touch_id: 'touch-new' });
@@ -637,6 +640,76 @@ describe('ProspectComposeService.listFragments', () => {
       expect.anything(),
       { mint: false },
     );
+  });
+
+  it('emits brief_pain fragments from the engagement brief spine — regular/hook/fix options, gate flag, internal rows excluded', async () => {
+    mockAudits.findMany.mockResolvedValue([
+      {
+        id: 'aud-brief-1',
+        campaign_id: CAMPAIGN_ID,
+        platform: 'engagement_brief',
+        audit_data: {
+          pains: [
+            {
+              ref_id: 'p1',
+              severity: 'high',
+              business_consequence: 'Buyers cannot find the menu online',
+              regular: 'Customers searching tonight see no menu.',
+              hook: 'Your menu is invisible where people actually look.',
+              fix: 'Publish the menu on your VisibleShelf listing.',
+              visibility: 'client_safe',
+              domain: 'website',
+            },
+            {
+              ref_id: 'p2',
+              severity: 'medium',
+              business_consequence: 'Claim state unverified',
+              regular: 'Your profile claim is pending.',
+              visibility: 'internal', // operator-only — never insertable
+            },
+            {
+              ref_id: 'p3',
+              severity: 'low',
+              business_consequence: 'Old evidence ref',
+              regular: 'This should be skipped.',
+              provenance_broken: true,
+            },
+          ],
+          verification_gates: [
+            { gate: 'Confirm menu URL on the listing', blocks: 'p1', status: 'pending', who_can_answer: 'operator' },
+            { gate: 'Answered gate — does not flag', blocks: 'p1', status: 'answered' },
+          ],
+        },
+      },
+      // stale sibling brief — only the latest per campaign is read
+      {
+        id: 'aud-brief-old',
+        campaign_id: CAMPAIGN_ID,
+        platform: 'engagement_brief',
+        audit_data: { pains: [{ ref_id: 'p1', regular: 'STALE — older row' }] },
+      },
+    ]);
+    // findMany returns newest-first; the stale row is deliberately second.
+    // (The mock above orders them; the service keys latest per campaign.)
+
+    const { fragments } = await ProspectComposeService.listFragments(PROSPECT_ID, ['brief_pain']);
+
+    expect(fragments).toHaveLength(1);
+    const pain = fragments[0];
+    expect(pain.kind).toBe('brief_pain');
+    expect(pain.ref).toBe('audit_data:aud-brief-1#pain:p1');
+    expect(pain.text).toBe('Customers searching tonight see no menu.');
+    expect(pain.options?.map((o) => o.label)).toEqual(['Regular', 'Hook', 'Fix']);
+    expect(pain.meta?.severity).toBe('high');
+    expect(pain.meta?.domain).toBe('website');
+    expect(pain.meta?.gated).toBe(true);
+    expect(pain.meta?.gate).toBe('Confirm menu URL on the listing');
+    expect(pain.title).toContain('gated');
+  });
+
+  it('brief_pain skips prospects with no engagement brief', async () => {
+    const { fragments } = await ProspectComposeService.listFragments(PROSPECT_ID, ['brief_pain']);
+    expect(fragments).toHaveLength(0);
   });
 
   it('filters by requested kinds', async () => {

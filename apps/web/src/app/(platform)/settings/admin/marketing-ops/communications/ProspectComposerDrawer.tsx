@@ -36,6 +36,7 @@ const KIND_LABELS: Record<CommsFragmentKind, string> = {
   benefit: 'Benefits',
   hook: 'Hooks',
   announce_draft: 'Announce draft',
+  brief_pain: 'Engagement brief pains',
   cascade_step: 'Cascade steps',
   link: 'Links',
   qr_artifact: 'QR kits',
@@ -47,7 +48,7 @@ const KIND_LABELS: Record<CommsFragmentKind, string> = {
 const KIND_ORDER: CommsFragmentKind[] = [
   'opener', 'pitch', 'pitch_part', 'announce_draft', 'call_script_stage',
   'manual_script', 'cascade_step', 'hook',
-  'problem_pair', 'benefit', 'anchor',
+  'brief_pain', 'problem_pair', 'benefit', 'anchor',
   'link', 'qr_artifact',
 ];
 
@@ -55,7 +56,7 @@ const KIND_ORDER: CommsFragmentKind[] = [
 // and announce draft are the expensive reads; they load on demand.
 const CHEAP_KINDS: CommsFragmentKind[] = [
   'opener', 'pitch', 'pitch_part', 'manual_script', 'anchor',
-  'problem_pair', 'benefit', 'link', 'qr_artifact', 'cascade_step',
+  'brief_pain', 'problem_pair', 'benefit', 'link', 'qr_artifact', 'cascade_step',
 ];
 const EXPENSIVE_KINDS: CommsFragmentKind[] = ['call_script_stage', 'hook', 'announce_draft'];
 
@@ -110,6 +111,7 @@ interface Props {
 
 const BLOCK_KIND_LABELS: Record<string, string> = {
   ...KIND_LABELS,
+  brief_pain: 'Brief pain',
   multi_issue_summary: 'Issue summary',
 };
 
@@ -772,6 +774,14 @@ export default function ProspectComposerDrawer({
                           <div className="min-w-0">
                             <div className="truncate text-xs font-medium text-gray-800 dark:text-gray-200">
                               {f.title}
+                              {f.meta?.gated && (
+                                <span
+                                  className="ml-1.5 rounded bg-amber-100 px-1 py-0.5 text-[9px] font-normal text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+                                  title={typeof f.meta.gate === 'string' ? f.meta.gate : 'A pending verification gate blocks this claim'}
+                                >
+                                  gated
+                                </span>
+                              )}
                               {campaigns.length > 1 && f.campaign_id && (
                                 <span className="ml-1.5 rounded bg-gray-100 px-1 py-0.5 text-[9px] font-normal text-gray-500 dark:bg-neutral-700 dark:text-gray-400">
                                   {campaignTitleById.get(f.campaign_id) ?? f.campaign_id}

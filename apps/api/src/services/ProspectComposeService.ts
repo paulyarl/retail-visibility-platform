@@ -60,7 +60,7 @@ export const CANONICAL_CHANNELS: CanonicalChannel[] = [
 export type FragmentKind =
   | 'opener' | 'pitch' | 'pitch_part' | 'call_script_stage' | 'manual_script'
   | 'anchor' | 'problem_pair' | 'benefit' | 'hook' | 'announce_draft'
-  | 'cascade_step' | 'link' | 'qr_artifact';
+  | 'brief_pain' | 'cascade_step' | 'link' | 'qr_artifact';
 
 export interface CommsFragment {
   kind: FragmentKind;
@@ -578,6 +578,80 @@ class ProspectComposeServiceClass extends BaseService {
           } catch {
             // Best-effort — a campaign without an audit contributes no pairs
           }
+        }
+      }
+
+      // ── Engagement brief pains (Pass 2 spine — the ranked bag) ─────
+      // The problem_pair fragments above carry the Pass-1 audit's raw
+      // outreach_problems; the brief's pains[] are the same facts ranked,
+      // deduplicated and reconciled by the spine ("rank once, project
+      // many") plus a fix line the audit doesn't carry. Emitting both is
+      // intentional — the brief rows land in their own group so the
+      // operator can tell ranked judgment from raw findings.
+      if (want('brief_pain') && ids.length) {
+        try {
+          const briefRows = await this.prisma.mkt_audits_list.findMany({
+            where: { campaign_id: { in: ids }, platform: 'engagement_brief' },
+            orderBy: { created_at: 'desc' },
+            take: 12,
+          });
+          const latestByCampaign = new Map<string, any>();
+          for (const row of briefRows as any[]) {
+            if (!latestByCampaign.has(row.campaign_id)) latestByCampaign.set(row.campaign_id, row);
+          }
+          const seenPainLines = new Set<string>();
+          for (const cid of ids) {
+            const brief = latestByCampaign.get(cid);
+            if (!brief) continue;
+            const data: any = brief.audit_data ?? {};
+            const pains: any[] = Array.isArray(data.pains) ? data.pains : [];
+            const gates: any[] = Array.isArray(data.verification_gates) ? data.verification_gates : [];
+            const pendingGateByBlocks = new Map<string, string>();
+            for (const g of gates) {
+              if (g?.status !== 'pending' && g?.status !== 'needs_reconfirmation') continue;
+              if (typeof g?.blocks === 'string' && typeof g?.gate === 'string' && g.blocks !== 'engagement_shape' && g.blocks !== 'social_presence') {
+                pendingGateByBlocks.set(g.blocks, g.gate);
+              }
+            }
+            pains.forEach((p: any, i: number) => {
+              if (!p || typeof p !== 'object') return;
+              if (p.visibility === 'internal' || p.provenance_broken === true) return;
+              const regular = typeof p.regular === 'string' ? p.regular.trim() : '';
+              const hook = typeof p.hook === 'string' ? p.hook.trim() : '';
+              const fix = typeof p.fix === 'string' ? p.fix.trim() : '';
+              const consequence = typeof p.business_consequence === 'string' ? p.business_consequence.trim() : '';
+              const text = regular || hook;
+              if (!text) return;
+              const dedupe = text.toLowerCase();
+              if (seenPainLines.has(dedupe)) return;
+              seenPainLines.add(dedupe);
+              const refId = typeof p.ref_id === 'string' && p.ref_id ? p.ref_id : `p${i + 1}`;
+              const gate = pendingGateByBlocks.get(refId);
+              const options = [
+                regular ? { label: 'Regular', text: regular } : null,
+                hook ? { label: 'Hook', text: hook } : null,
+                fix ? { label: 'Fix', text: fix } : null,
+              ].filter(Boolean) as Array<{ label: string; text: string }>;
+              push({
+                kind: 'brief_pain',
+                ref: `audit_data:${brief.id}#pain:${refId}`,
+                campaign_id: cid,
+                title: `Brief pain · ${p.severity ?? '—'} · ${truncate(consequence || text, 70)} · ${campaignTitle(cid)}${gate ? ' · gated' : ''}`,
+                text,
+                ...(options.length ? { options } : {}),
+                meta: {
+                  problem: consequence,
+                  severity: p.severity ?? null,
+                  domain: p.domain ?? null,
+                  ref_id: refId,
+                  ...(gate ? { gated: true, gate } : {}),
+                },
+              });
+            });
+          }
+        } catch {
+          // Brief fragments are best-effort — prospects without a brief
+          // still get the rest of the inventory.
         }
       }
 
