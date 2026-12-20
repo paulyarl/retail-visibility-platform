@@ -4,48 +4,26 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   RefreshCw, Plus, Loader2, Flag, Star, MapPin, Flame, Inbox, X,
   Pencil, Check, ExternalLink, UserPlus, UserX, Table as TableIcon, LayoutGrid,
-  Phone, FlaskConical,
+  FlaskConical, ChevronRight,
 } from 'lucide-react';
 import Link from 'next/link';
 import marketingOpsService, {
   ProspectQueueEntry, ProspectStatus, ProspectPriority, ProspectDismissReason,
-  AddToQueueInput, AddToQueueResult, CampaignScope, Campaign, verificationClearsCampaign,
+  AddToQueueInput, AddToQueueResult, CampaignScope, Campaign,
 } from '@/services/MarketingOpsService';
 import { useStaffUsers, staffDisplayName } from '@/components/marketing-ops/PlatformUserSelect';
 import ProspectQueueBoard from '@/components/marketing-ops/ProspectQueueBoard';
+import ProspectQueueDetailDrawer from '@/components/marketing-ops/ProspectQueueDetailDrawer';
 import ProspectTouchLogModal from '@/components/marketing-ops/ProspectTouchLogModal';
 import ResolveVerificationModal from '@/components/marketing-ops/ResolveVerificationModal';
 import VerificationBadge from '@/components/marketing-ops/VerificationBadge';
+import {
+  CHANNEL_CHIP, SIGNAL_FAMILY_COLORS, SCOPE_BADGE_COLORS, SCOPE_LABELS,
+  SOURCE_KIND_LABELS, STATUS_CHIP, STATUS_CHIP_LABEL,
+  dueLabel, hasCrisis, relativeTime, rowBorderClass,
+} from '@/components/marketing-ops/prospectQueueShared';
 
 // ─── Constants ───────────────────────────────────────────────────────────
-
-const CRISIS_SIGNALS = ['RA_BBB_GRADE_SUPPRESSION', 'RA_UNANSWERED_COMPLAINTS'];
-
-const SIGNAL_FAMILY_COLORS: Record<string, string> = {
-  RA: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
-  DS: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300',
-  WC: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
-  CP: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
-  VP: 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300',
-  INT: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300',
-};
-
-const SOURCE_KIND_LABELS: Record<string, string> = {
-  category_analysis: 'Category Analysis',
-  city_category_audit: 'City Category Audit',
-  scan_unmatched: 'Scan Unmatched',
-  manual: 'Manual',
-  intelligence_seek: 'Intelligence Seek',
-  category_identification: 'Category Identification',
-  directory_lead_gen: 'Get Listed (Lead Gen)',
-  public_suggestion: 'Public Suggestion',
-  owner_submission: 'Owner Submission',
-  gold_standard_candidate: 'Gold Standard Discovery',
-  search_batch: 'Search Demand',
-  partner_referral: 'Partner Referral',
-};
-
-const DISMISS_REASONS: ProspectDismissReason[] = ['already_customer', 'bad_fit', 'duplicate', 'unverified_closed', 'other'];
 
 // 'all'-tab row order — actionable statuses lead, terminal rows sink.
 const STATUS_ORDER: Record<string, number> = {
@@ -55,92 +33,6 @@ const STATUS_ORDER: Record<string, number> = {
 
 /** Shared list/board status selector — 'all' shows every status. */
 type QueueTab = 'all' | ProspectStatus;
-
-const SCOPE_LABELS: Record<string, string> = {
-  business: 'Business',
-  category: 'Category',
-  city: 'City',
-  intelligence: 'Intelligence',
-};
-
-const SCOPE_BADGE_COLORS: Record<string, string> = {
-  business: 'bg-gray-100 text-gray-600 dark:bg-neutral-700 dark:text-gray-300',
-  category: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300',
-  city: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300',
-  intelligence: 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/40 dark:text-fuchsia-300',
-};
-
-// ─── Helpers ─────────────────────────────────────────────────────────────
-
-function relativeTime(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  const now = new Date();
-  const diffMs = now.getTime() - d.getTime();
-  const diffMin = Math.floor(diffMs / 60000);
-  const diffHr = Math.floor(diffMin / 60);
-  const diffDay = Math.floor(diffHr / 24);
-  if (diffMin < 1) return 'just now';
-  if (diffMin < 60) return `${diffMin}m ago`;
-  if (diffHr < 24) return `${diffHr}h ago`;
-  if (diffDay === 1) return 'yesterday';
-  if (diffDay < 7) return `${diffDay}d ago`;
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-}
-
-function hasCrisis(signals: string[] | undefined): boolean {
-  return !!signals?.some((s) => CRISIS_SIGNALS.includes(s));
-}
-
-/** next_touch_at → "due now" / "in Nd" label (proving-ground worklist). */
-function dueLabel(iso: string | null | undefined): string | null {
-  if (!iso) return null;
-  const diffMs = new Date(iso).getTime() - Date.now();
-  if (diffMs <= 0) return 'due now';
-  const d = Math.floor(diffMs / 86400000);
-  if (d === 0) return 'today';
-  return `in ${d}d`;
-}
-
-// Status chip colors — used on 'all'-tab rows (the tab no longer labels the
-// row, so the status needs its own marker). Mirrors the board lane colors.
-const STATUS_CHIP: Record<string, string> = {
-  intake: 'bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-300',
-  queued: 'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300',
-  verify_then_outreach: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
-  in_thread: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
-  hold: 'bg-slate-100 text-slate-700 dark:bg-slate-700/40 dark:text-slate-300',
-  campaign_created: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
-  dismissed: 'bg-gray-100 text-gray-500 dark:bg-neutral-700 dark:text-gray-500',
-};
-
-const STATUS_CHIP_LABEL: Record<string, string> = {
-  intake: 'Intake',
-  queued: 'Queued',
-  verify_then_outreach: 'Verify',
-  in_thread: 'In Thread',
-  hold: 'Hold',
-  campaign_created: 'Created',
-  dismissed: 'Dismissed',
-};
-
-const CHANNEL_CHIP: Record<string, string> = {
-  call: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
-  email: 'bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-300',
-  sms: 'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300',
-  mail: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
-  form: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300',
-  referral: 'bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-300',
-  other: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300',
-};
-
-function rowBorderClass(entry: ProspectQueueEntry): string {
-  if (entry.status !== 'queued') return 'border-gray-200 dark:border-neutral-700';
-  const signals = entry.detected_signals ?? [];
-  if (hasCrisis(signals)) return 'border-red-300 dark:border-red-800';
-  if (signals.length > 0) return 'border-amber-200 dark:border-amber-800';
-  return 'border-gray-200 dark:border-neutral-700';
-}
 
 // ─── Component ───────────────────────────────────────────────────────────
 
@@ -191,12 +83,15 @@ export default function ProspectQueueClient() {
   // Row-level action state
   const [creatingId, setCreatingId] = useState<string | null>(null);
   const [dismissingId, setDismissingId] = useState<string | null>(null);
-  const [dismissReasonOpen, setDismissReasonOpen] = useState<string | null>(null);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
   const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
   const [togglingPriorityId, setTogglingPriorityId] = useState<string | null>(null);
   const [assigningId, setAssigningId] = useState<string | null>(null);
+
+  // Row detail drawer — clicking a row opens the full record + its action
+  // set in a right-side panel (keeps the list usable at narrow widths).
+  const [drawerEntry, setDrawerEntry] = useState<ProspectQueueEntry | null>(null);
 
   // Verify-then-outreach (Migration 255)
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
@@ -296,6 +191,12 @@ export default function ProspectQueueClient() {
   useEffect(() => {
     refreshPgOptions();
   }, [refreshPgOptions]);
+
+  // Keep the drawer's entry in sync after a refetch; if the row leaves the
+  // filtered set entirely, keep showing the last known copy.
+  useEffect(() => {
+    setDrawerEntry((cur) => (cur ? entries.find((e) => e.id === cur.id) ?? cur : cur));
+  }, [entries]);
 
   // ─── Row actions ──────────────────────────────────────────────────────
 
@@ -459,7 +360,6 @@ export default function ProspectQueueClient() {
       setError(err.message || 'Failed to dismiss entry');
     } finally {
       setDismissingId(null);
-      setDismissReasonOpen(null);
     }
   };
 
@@ -477,11 +377,11 @@ export default function ProspectQueueClient() {
     }
   };
 
-  const handleSaveNote = async (id: string) => {
+  const handleSaveNote = async (id: string, note: string) => {
     setSavingNoteId(id);
     try {
-      await marketingOpsService.updateProspectQueue(id, { note: noteDraft || null });
-      setEntries((prev) => prev.map((e) => e.id === id ? { ...e, note: noteDraft || null } : e));
+      await marketingOpsService.updateProspectQueue(id, { note: note || null });
+      setEntries((prev) => prev.map((e) => e.id === id ? { ...e, note: note || null } : e));
       setEditingNoteId(null);
     } catch (err: any) {
       setError(err.message || 'Failed to save note');
@@ -889,7 +789,7 @@ export default function ProspectQueueClient() {
                     <th className="px-3 py-2">Priority</th>
                     <th className="px-3 py-2 hidden xl:table-cell">Assigned</th>
                     <th className="px-3 py-2 hidden 2xl:table-cell">Note</th>
-                    <th className="px-3 py-2 text-right">Actions</th>
+                    <th className="px-2 py-2 w-8" title="Open details" />
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-neutral-700">
@@ -898,9 +798,14 @@ export default function ProspectQueueClient() {
                     const crisis = hasCrisis(signals);
                     const assigneeLabel = staffDisplayName(staffUsers, entry.assigned_to);
                     return (
-                      <tr key={entry.id} className={`border-l-4 ${rowBorderClass(entry)} hover:bg-gray-50 dark:hover:bg-neutral-700/20`}>
+                      <tr
+                        key={entry.id}
+                        onClick={() => setDrawerEntry(entry)}
+                        className={`border-l-4 ${rowBorderClass(entry)} cursor-pointer hover:bg-gray-50 dark:hover:bg-neutral-700/20`}
+                        title="Open prospect details"
+                      >
                         {/* PG-group selection */}
-                        <td className="px-3 py-2 align-top">
+                        <td className="px-3 py-2 align-top" onClick={(e) => e.stopPropagation()}>
                           <input
                             type="checkbox"
                             checked={selectedIds.has(entry.id)}
@@ -982,7 +887,7 @@ export default function ProspectQueueClient() {
                               (Migration 262). Click to set/edit. */}
                           {(entry.account_family || entry.seed_id) && (
                             <button
-                              onClick={() => handleSetFamily(entry)}
+                              onClick={(e) => { e.stopPropagation(); handleSetFamily(entry); }}
                               className={`mt-1 inline-block rounded px-1.5 py-0.5 text-[9px] font-medium ${
                                 entry.account_family
                                   ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300'
@@ -1000,6 +905,7 @@ export default function ProspectQueueClient() {
                             <div className="mt-1">
                               <Link
                                 href={`/settings/admin/marketing-ops/proving-grounds/${entry.proving_ground.id}`}
+                                onClick={(e) => e.stopPropagation()}
                                 className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[9px] font-medium bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300 hover:bg-teal-200 dark:hover:bg-teal-900/50"
                                 title={`Proving ground: ${entry.proving_ground.title ?? [entry.proving_ground.category, entry.proving_ground.city].filter(Boolean).join(' · ') ?? entry.proving_ground.id}`}
                               >
@@ -1080,7 +986,7 @@ export default function ProspectQueueClient() {
                             <div className="text-[9px] text-gray-500 mt-1" title={entry.discovery_provenance.map(p => `${p.source} (${p.role})`).join(', ')}>
                               {entry.discovery_provenance.length} source{entry.discovery_provenance.length !== 1 ? 's' : ''}
                               {entry.intelligence_run_id && (
-                                <> · <a href={`/api/admin/marketing-ops/intelligence-runs/${entry.intelligence_run_id}`} className="text-blue-500 hover:underline">run</a></>
+                                <> · <a href={`/api/admin/marketing-ops/intelligence-runs/${entry.intelligence_run_id}`} onClick={(e) => e.stopPropagation()} className="text-blue-500 hover:underline">run</a></>
                               )}
                             </div>
                           )}
@@ -1188,6 +1094,7 @@ export default function ProspectQueueClient() {
                           {entry.source_campaign_id && (
                             <Link
                               href={`/settings/admin/marketing-ops/campaigns/${entry.source_campaign_id}`}
+                              onClick={(e) => e.stopPropagation()}
                               className="block text-[10px] text-blue-600 dark:text-blue-400 hover:underline"
                             >
                               parent campaign
@@ -1215,7 +1122,7 @@ export default function ProspectQueueClient() {
                         </td>
 
                         {/* Priority */}
-                        <td className="px-3 py-2 align-top">
+                        <td className="px-3 py-2 align-top" onClick={(e) => e.stopPropagation()}>
                           {(entry.status === 'intake' || entry.status === 'queued' || entry.status === 'verify_then_outreach') ? (
                             <button
                               onClick={() => handleTogglePriority(entry)}
@@ -1236,7 +1143,7 @@ export default function ProspectQueueClient() {
                         </td>
 
                         {/* Assigned */}
-                        <td className="px-3 py-2 align-top text-xs hidden xl:table-cell">
+                        <td className="px-3 py-2 align-top text-xs hidden xl:table-cell" onClick={(e) => e.stopPropagation()}>
                           {(entry.status === 'intake' || entry.status === 'queued' || entry.status === 'verify_then_outreach') ? (
                             <div className="flex items-center gap-1">
                               <span className={`${assigneeLabel ? 'text-gray-700 dark:text-gray-300' : 'text-gray-500'} break-all`}>
@@ -1268,19 +1175,19 @@ export default function ProspectQueueClient() {
                         </td>
 
                         {/* Note */}
-                        <td className="px-3 py-2 align-top text-xs hidden 2xl:table-cell">
+                        <td className="px-3 py-2 align-top text-xs hidden 2xl:table-cell" onClick={(e) => e.stopPropagation()}>
                           {editingNoteId === entry.id ? (
                             <div className="flex items-center gap-1">
                               <input
                                 type="text"
                                 value={noteDraft}
                                 onChange={(e) => setNoteDraft(e.target.value)}
-                                onKeyDown={(e) => { if (e.key === 'Enter') handleSaveNote(entry.id); if (e.key === 'Escape') setEditingNoteId(null); }}
+                                onKeyDown={(e) => { if (e.key === 'Enter') handleSaveNote(entry.id, noteDraft); if (e.key === 'Escape') setEditingNoteId(null); }}
                                 placeholder="Add note…"
                                 autoFocus
                                 className="w-32 px-1.5 py-0.5 text-xs border border-gray-300 dark:border-neutral-600 rounded bg-white dark:bg-neutral-800 text-gray-900 dark:text-white"
                               />
-                              <button onClick={() => handleSaveNote(entry.id)} disabled={savingNoteId === entry.id} className="text-green-600 hover:text-green-700">
+                              <button onClick={() => handleSaveNote(entry.id, noteDraft)} disabled={savingNoteId === entry.id} className="text-green-600 hover:text-green-700">
                                 {savingNoteId === entry.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
                               </button>
                               <button onClick={() => setEditingNoteId(null)} className="text-gray-500 hover:text-gray-600"><X className="w-3 h-3" /></button>
@@ -1299,175 +1206,9 @@ export default function ProspectQueueClient() {
                           )}
                         </td>
 
-                        {/* Actions */}
-                        <td className="px-3 py-2 align-top text-right">
-                          <div className="flex flex-wrap items-center justify-end gap-1">
-                            {/* Proving ground: log-outcome action on seeded rows
-                                (hold rows unlock when the hold date passes). */}
-                            {entry.seed_id && (
-                              entry.status === 'queued' || entry.status === 'in_thread' ||
-                              (entry.status === 'hold' && entry.next_touch_at && new Date(entry.next_touch_at) <= new Date())
-                            ) && (
-                              <button
-                                onClick={() => openLogModal(entry)}
-                                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-900/30 border border-teal-200 dark:border-teal-700 rounded hover:bg-teal-100 dark:hover:bg-teal-900/50"
-                                title="Log an outreach outcome — the cadence advances the ladder and schedules the next touch"
-                              >
-                                <Phone className="w-3 h-3" />
-                                Log
-                              </button>
-                            )}
-                            <button
-                              onClick={() => openLogModal(entry, 'inbound')}
-                              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded hover:bg-blue-100 dark:hover:bg-blue-900/50"
-                              title="Log an inbound reply (email, phone, SMS, form)"
-                            >
-                              Inbound
-                            </button>
-                            {entry.status === 'intake' ? (
-                              <>
-                                <button
-                                  onClick={() => handleGraduate(entry.id, 'queued')}
-                                  disabled={verifyingId === entry.id}
-                                  className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-white bg-violet-600 rounded hover:bg-violet-700 disabled:opacity-50"
-                                  title="Accept — graduate this intake record into the prospect queue"
-                                >
-                                  {verifyingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Plus className="w-3 h-3" />}
-                                  Accept
-                                </button>
-                                <button
-                                  onClick={() => handleGraduate(entry.id, 'verify_then_outreach')}
-                                  disabled={verifyingId === entry.id}
-                                  className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 rounded hover:bg-amber-100 dark:hover:bg-amber-900/50 disabled:opacity-50"
-                                  title="Verify — graduate into the phone-verification gate"
-                                >
-                                  {verifyingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Phone className="w-3 h-3" />}
-                                  Verify
-                                </button>
-                                {dismissReasonOpen === entry.id ? (
-                                  <div className="inline-flex items-center gap-1">
-                                    <select
-                                      onChange={(e) => handleDismiss(entry.id, e.target.value as ProspectDismissReason)}
-                                      value=""
-                                      autoFocus
-                                      className="text-xs px-1 py-1 border border-gray-300 dark:border-neutral-600 rounded bg-white dark:bg-neutral-800 text-gray-900 dark:text-white"
-                                    >
-                                      <option value="" disabled>Reason…</option>
-                                      {DISMISS_REASONS.map((r) => <option key={r} value={r}>{r.replace(/_/g, ' ')}</option>)}
-                                    </select>
-                                    <button onClick={() => setDismissReasonOpen(null)} className="text-gray-500 hover:text-gray-600"><X className="w-3 h-3" /></button>
-                                  </div>
-                                ) : (
-                                  <button
-                                    onClick={() => setDismissReasonOpen(entry.id)}
-                                    disabled={dismissingId === entry.id}
-                                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-600 hover:text-gray-800 dark:text-gray-500 dark:hover:text-gray-200 disabled:opacity-50"
-                                  >
-                                    {dismissingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
-                                    Dismiss
-                                  </button>
-                                )}
-                              </>
-                            ) : entry.status === 'queued' ? (
-                              <>
-                                <button
-                                  onClick={() => handleCreateCampaign(entry.id)}
-                                  disabled={creatingId === entry.id || !verificationClearsCampaign(entry.verification?.outcome)}
-                                  className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-white bg-violet-600 rounded hover:bg-violet-700 disabled:opacity-50"
-                                  title={!verificationClearsCampaign(entry.verification?.outcome)
-                                    ? 'Blocked — this prospect failed verification (closed/unreachable). Re-verify as operational first.'
-                                    : `Create a ${entry.source_scope ?? 'business'}-scope campaign from this prospect`}
-                                >
-                                  {creatingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Plus className="w-3 h-3" />}
-                                  Create
-                                </button>
-                                <button
-                                  onClick={() => handleRequestVerification(entry.id)}
-                                  disabled={verifyingId === entry.id}
-                                  className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 rounded hover:bg-amber-100 dark:hover:bg-amber-900/50 disabled:opacity-50"
-                                  title="Gate outreach on a phone call to confirm operational status"
-                                >
-                                  {verifyingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Phone className="w-3 h-3" />}
-                                  Verify
-                                </button>
-                                {dismissReasonOpen === entry.id ? (
-                                  <div className="inline-flex items-center gap-1">
-                                    <select
-                                      onChange={(e) => handleDismiss(entry.id, e.target.value as ProspectDismissReason)}
-                                      value=""
-                                      autoFocus
-                                      className="text-xs px-1 py-1 border border-gray-300 dark:border-neutral-600 rounded bg-white dark:bg-neutral-800 text-gray-900 dark:text-white"
-                                    >
-                                      <option value="" disabled>Reason…</option>
-                                      {DISMISS_REASONS.map((r) => <option key={r} value={r}>{r.replace(/_/g, ' ')}</option>)}
-                                    </select>
-                                    <button onClick={() => setDismissReasonOpen(null)} className="text-gray-500 hover:text-gray-600"><X className="w-3 h-3" /></button>
-                                  </div>
-                                ) : (
-                                  <button
-                                    onClick={() => setDismissReasonOpen(entry.id)}
-                                    disabled={dismissingId === entry.id}
-                                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-600 hover:text-gray-800 dark:text-gray-500 dark:hover:text-gray-200 disabled:opacity-50"
-                                  >
-                                    {dismissingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
-                                    Dismiss
-                                  </button>
-                                )}
-                              </>
-                            ) : entry.status === 'verify_then_outreach' ? (
-                              <>
-                                <button
-                                  onClick={() => openResolveModal(entry)}
-                                  className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-white bg-amber-600 rounded hover:bg-amber-700"
-                                  title="Resolve verification — record call outcome and verified NAP"
-                                >
-                                  <Phone className="w-3 h-3" />
-                                  Resolve
-                                </button>
-                                {dismissReasonOpen === entry.id ? (
-                                  <div className="inline-flex items-center gap-1">
-                                    <select
-                                      onChange={(e) => handleDismiss(entry.id, e.target.value as ProspectDismissReason)}
-                                      value=""
-                                      autoFocus
-                                      className="text-xs px-1 py-1 border border-gray-300 dark:border-neutral-600 rounded bg-white dark:bg-neutral-800 text-gray-900 dark:text-white"
-                                    >
-                                      <option value="" disabled>Reason…</option>
-                                      {DISMISS_REASONS.map((r) => <option key={r} value={r}>{r.replace(/_/g, ' ')}</option>)}
-                                    </select>
-                                    <button onClick={() => setDismissReasonOpen(null)} className="text-gray-500 hover:text-gray-600"><X className="w-3 h-3" /></button>
-                                  </div>
-                                ) : (
-                                  <button
-                                    onClick={() => setDismissReasonOpen(entry.id)}
-                                    disabled={dismissingId === entry.id}
-                                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-600 hover:text-gray-800 dark:text-gray-500 dark:hover:text-gray-200 disabled:opacity-50"
-                                  >
-                                    {dismissingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
-                                    Dismiss
-                                  </button>
-                                )}
-                              </>
-                            ) : entry.status === 'campaign_created' && entry.processed_campaign_id ? (
-                              <Link
-                                href={`/settings/admin/marketing-ops/campaigns/${entry.processed_campaign_id}`}
-                                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
-                              >
-                                <ExternalLink className="w-3 h-3" />
-                                View campaign
-                              </Link>
-                            ) : (
-                              <span className="text-xs text-gray-500">
-                                {entry.status === 'in_thread'
-                                  ? 'in thread'
-                                  : entry.status === 'hold'
-                                    ? `hold${entry.next_touch_at ? ` · ${dueLabel(entry.next_touch_at) ?? ''}` : ''}`
-                                    : entry.dismissed_reason
-                                      ? entry.dismissed_reason.replace(/_/g, ' ')
-                                      : 'dismissed'}
-                              </span>
-                            )}
-                          </div>
+                        {/* Detail affordance — the row opens the drawer */}
+                        <td className="px-2 py-2 align-top text-right">
+                          <ChevronRight className="w-4 h-4 text-gray-400 inline-block" />
                         </td>
                       </tr>
                     );
@@ -1502,6 +1243,36 @@ export default function ProspectQueueClient() {
             setLogModalEntry(null);
             await fetchQueue();
           }}
+        />
+      )}
+
+      {/* Row detail drawer — full record + the row's action set. Replaces
+          the inline Actions column so the table stays usable at narrow
+          widths. */}
+      {drawerEntry && (
+        <ProspectQueueDetailDrawer
+          entry={drawerEntry}
+          staffUsers={staffUsers}
+          busy={{
+            creating: creatingId === drawerEntry.id,
+            dismissing: dismissingId === drawerEntry.id,
+            verifying: verifyingId === drawerEntry.id,
+            togglingPriority: togglingPriorityId === drawerEntry.id,
+            assigning: assigningId === drawerEntry.id,
+            savingNote: savingNoteId === drawerEntry.id,
+          }}
+          onClose={() => setDrawerEntry(null)}
+          onCreateCampaign={handleCreateCampaign}
+          onDismiss={handleDismiss}
+          onTogglePriority={handleTogglePriority}
+          onAssignToMe={handleAssignToMe}
+          onUnassign={handleUnassign}
+          onSaveNote={handleSaveNote}
+          onSetFamily={handleSetFamily}
+          onGraduate={handleGraduate}
+          onRequestVerification={handleRequestVerification}
+          onOpenResolve={openResolveModal}
+          onOpenLog={openLogModal}
         />
       )}
 
