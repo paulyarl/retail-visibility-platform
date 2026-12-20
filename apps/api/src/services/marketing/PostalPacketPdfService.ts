@@ -183,16 +183,89 @@ export async function generatePacketPdf(payload: PostalPacketPayload): Promise<G
   doc.setFontSize(11);
   doc.setTextColor(branding.primaryColor);
   doc.text(payload.ctaLabel, PAGE_W / 2, cursor.y, { align: 'center' });
+  cursor.y += 0.2;
+  // Typed fallback — a merchant without a scanner still has a path.
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(110, 110, 110);
+  doc.text(`or visit ${payload.qrUrl}`, PAGE_W / 2, cursor.y, { align: 'center' });
   cursor.y += 0.3;
 
-  // ── Sign-off + return address ─────────────────────────────────────────
-  ensureSpace(doc, cursor, 0.8, payload, branding);
+  // ── Sign-off + contact channels ───────────────────────────────────────
+  ensureSpace(doc, cursor, 2.0, payload, branding);
   wrappedText(doc, cursor, `— The ${branding.platformName} team`, { size: 11 }, payload, branding);
-  const returnLines = [branding.platformName];
-  if (branding.contactEmail) returnLines.push(branding.contactEmail);
-  if (branding.contactWebsite) returnLines.push(branding.contactWebsite);
-  cursor.y += 0.1;
-  wrappedText(doc, cursor, returnLines.join(' · '), { size: 9, color: [120, 120, 120] }, payload, branding);
+  cursor.y += 0.18;
+
+  // The QR is only one door — list every way the merchant can reach back.
+  const digits = (s?: string | null) => (s ?? '').replace(/\D/g, '');
+  const sameNumber =
+    !!branding.contactWhatsapp &&
+    digits(branding.contactWhatsapp) === digits(branding.contactPhone);
+  const channels: Array<[string, string]> = [];
+  if (branding.contactEmail) channels.push(['Email', branding.contactEmail]);
+  if (branding.contactPhone) {
+    channels.push([
+      sameNumber ? 'Phone / WhatsApp' : 'Phone',
+      branding.contactPhone,
+    ]);
+  }
+  if (branding.contactWhatsapp && !sameNumber) {
+    channels.push(['WhatsApp', branding.contactWhatsapp]);
+  }
+  if (branding.contactAddress) channels.push(['Mail', branding.contactAddress]);
+  if (branding.contactWebsite) channels.push(['Web', branding.contactWebsite]);
+
+  if (channels.length) {
+    ensureSpace(doc, cursor, 0.35 + channels.length * 0.19 + 0.15, payload, branding);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.5);
+    doc.setTextColor(0, 0, 0);
+    doc.text('Prefer not to scan? Reach us:', MARGIN, cursor.y);
+    cursor.y += 0.24;
+    for (const [label, value] of channels) {
+      ensureSpace(doc, cursor, 0.19, payload, branding);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(80, 80, 80);
+      doc.text(label, MARGIN + 0.1, cursor.y);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(40, 40, 40);
+      doc.text(value, MARGIN + 1.4, cursor.y);
+      cursor.y += 0.19;
+    }
+  }
+
+  // ── About the platform — a cold merchant has never heard of us. Print
+  //    variant of the /why-visibleshelf tl;dr, kept to a bottom band. ────
+  ensureSpace(doc, cursor, 1.0, payload, branding);
+  cursor.y += 0.14;
+  doc.setDrawColor(220, 220, 220);
+  doc.line(MARGIN, cursor.y, PAGE_W - MARGIN, cursor.y);
+  cursor.y += 0.22;
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.setTextColor(110, 110, 110);
+  doc.text(`ABOUT ${branding.platformName.toUpperCase()}`, MARGIN, cursor.y);
+  cursor.y += 0.18;
+  wrappedText(
+    doc,
+    cursor,
+    `Shoppers nearby search for products, not store names. ${branding.platformName} puts your store's real inventory — photos, story, catalog — where they actually look, starting with a free listing, no card required. The same catalog grows into a designed website, Google Search / Shopping / Maps presence, review replies, and pickup orders — for one store or every location you run.`,
+    { size: 9, color: [90, 90, 90], lineH: 0.155 },
+    payload,
+    branding,
+  );
+  if (branding.contactWebsite) {
+    cursor.y += 0.04;
+    wrappedText(
+      doc,
+      cursor,
+      `More: ${branding.contactWebsite.replace(/\/+$/, '')}/why-visibleshelf`,
+      { size: 8.5, style: 'italic', color: [130, 130, 130] },
+      payload,
+      branding,
+    );
+  }
 
   // ── Page 2: demand report ─────────────────────────────────────────────
   if (payload.demand) {
@@ -320,6 +393,12 @@ export async function generatePacketPdf(payload: PostalPacketPayload): Promise<G
     doc.setFontSize(8.5);
     doc.setTextColor(120, 120, 120);
     doc.text(payload.qrUrl, MARGIN + 1.1, cursor.y + 0.62);
+    const reach = [branding.contactEmail, branding.contactPhone]
+      .filter(Boolean)
+      .join(' · ');
+    if (reach) {
+      doc.text(`or reach us: ${reach}`, MARGIN + 1.1, cursor.y + 0.78);
+    }
   }
 
   // ── Page footers ──────────────────────────────────────────────────────

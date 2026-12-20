@@ -24,6 +24,10 @@ export interface ReceiptBranding {
   contactPhone: string;
   contactAddress: string;
   contactWebsite: string;
+  /** Display number of the platform-owned WhatsApp channel (whatsapp_channels),
+   *  when one is active — merchant-facing print artifacts list it as a
+   *  contact lane. */
+  contactWhatsapp?: string | null;
 }
 
 export interface ReceiptPdfInput {
@@ -43,7 +47,16 @@ export interface GeneratedReceipt {
  * Falls back to defaults if no row exists.
  */
 export async function loadPlatformBranding(): Promise<ReceiptBranding> {
-  const platformSettings = await prisma.platform_settings_list.findFirst();
+  const [platformSettings, waChannel] = await Promise.all([
+    prisma.platform_settings_list.findFirst(),
+    prisma.whatsapp_channels
+      .findFirst({
+        where: { status: 'active' },
+        orderBy: { created_at: 'asc' },
+        select: { display_phone_number: true },
+      })
+      .catch(() => null),
+  ]);
   return {
     platformName: platformSettings?.platform_name || 'VisibleShelf',
     logoUrl: platformSettings?.logo_url,
@@ -52,6 +65,7 @@ export async function loadPlatformBranding(): Promise<ReceiptBranding> {
     contactPhone: platformSettings?.contact_phone || '(913) 703-6157',
     contactAddress: platformSettings?.contact_address || '',
     contactWebsite: platformSettings?.contact_website || 'https://visibleshelf.store',
+    contactWhatsapp: waChannel?.display_phone_number ?? null,
   };
 }
 
