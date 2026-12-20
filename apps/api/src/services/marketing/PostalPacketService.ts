@@ -188,6 +188,7 @@ class PostalPacketService {
     importCopy?: { headline: string; body: string },
     qrOptions?: MailerQrOptions,
     qrImageDataUrl?: string,
+    operatorName?: string,
   ): Promise<PostalPacketPayload> {
     const mailer = await PostalMailerService.getInstance().generate(
       campaignId,
@@ -195,6 +196,7 @@ class PostalPacketService {
       importCopy,
       qrOptions,
       qrImageDataUrl,
+      operatorName,
     );
 
     const sections = await this.loadSections(campaignId, mailer.archetype);

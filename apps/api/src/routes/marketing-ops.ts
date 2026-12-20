@@ -9294,12 +9294,15 @@ router.post('/campaigns/:id/mailer', async (req: any, res: Response) => {
     }
 
     const galleryTokenId = req.body?.galleryTokenId as string | undefined;
+    const operatorName =
+      typeof req.body?.operatorName === 'string' ? req.body.operatorName.trim().slice(0, 120) : undefined;
     const payload = await PostalMailerService.getInstance().generate(
       id,
       ctx,
       importCopy,
       { destination: qrDestination as any, customUrl, galleryTokenId },
       qrDataUrl,
+      operatorName || undefined,
     );
     const { pdfBuffer, filename } = await generatePostcardPdf(payload);
 
@@ -9430,12 +9433,15 @@ router.post('/campaigns/:id/packet', async (req: any, res: Response) => {
     }
 
     const galleryTokenId = req.body?.galleryTokenId as string | undefined;
+    const operatorName =
+      typeof req.body?.operatorName === 'string' ? req.body.operatorName.trim().slice(0, 120) : undefined;
     const payload = await PostalPacketService.getInstance().generate(
       id,
       ctx,
       importCopy,
       { destination: qrDestination as any, customUrl, galleryTokenId },
       qrDataUrl,
+      operatorName || undefined,
     );
     const { pdfBuffer, filename } = await generatePacketPdf(payload);
 

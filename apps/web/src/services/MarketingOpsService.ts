@@ -7410,6 +7410,8 @@ class MarketingOpsService extends AdminApiSingleton {
       galleryTokenId?: string;
       /** Styled QR PNG data URL from the QR designer — embedded verbatim. */
       qrDataUrl?: string;
+      /** Replaces the opener prompt's "[your name]" sign-off placeholder. */
+      operatorName?: string;
     },
   ): Promise<{ success: boolean; pdfUrl?: string; error?: string }> {
     try {
@@ -7508,6 +7510,8 @@ class MarketingOpsService extends AdminApiSingleton {
       customUrl?: string;
       galleryTokenId?: string;
       qrDataUrl?: string;
+      /** Replaces the opener prompt's "[your name]" sign-off placeholder. */
+      operatorName?: string;
     },
   ): Promise<{ success: boolean; pdfUrl?: string; error?: string }> {
     try {

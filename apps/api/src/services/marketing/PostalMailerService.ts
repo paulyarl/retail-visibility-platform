@@ -32,6 +32,7 @@ import {
   toPacketOffer,
   type PacketOffer,
 } from './offer-registry';
+import MarketingBrandingService from '../MarketingBrandingService';
 
 const FALLBACK_HEADLINE = 'Your shelves are hard to find on Google';
 const FALLBACK_BODY =
@@ -134,6 +135,7 @@ class PostalMailerService {
     importCopy?: { headline: string; body: string },
     qrOptions?: MailerQrOptions,
     qrImageDataUrl?: string,
+    operatorName?: string,
   ): Promise<PostalMailerPayload> {
     const campaign = await this.loadCampaign(campaignId);
     this.assertMailerAllowed(campaign);
@@ -142,15 +144,26 @@ class PostalMailerService {
       throw new ValidationError('Campaign has no mailing address');
     }
 
+    // Operator name — explicit value wins; otherwise the active branding
+    // config (Marketing Ops → Branding) supplies it for the "[your name]"
+    // sign-off placeholder.
+    const effectiveOperatorName = await this.resolveOperatorName(operatorName, ctx);
+
     // Resolve archetype + extracted fields using the same pipeline as openers.
     const { resolvedPrompt, selection } = await OutreachOpenerService.getInstance().resolveOpener(
       campaignId,
       'direct_paid',
       ctx,
+      effectiveOperatorName,
     );
 
     // Generate postcard copy: import wins over AI.
-    const { headline, body } = await this.generateCopy(resolvedPrompt, importCopy, ctx);
+    const { headline, body } = await this.generateCopy(
+      resolvedPrompt,
+      importCopy,
+      ctx,
+      effectiveOperatorName,
+    );
 
     // Pick the QR destination and mint the right token.
     const { qrUrl, qrDestination, token } = await this.resolveQrDestination(campaign, ctx, qrOptions);
@@ -244,16 +257,24 @@ class PostalMailerService {
     resolvedPrompt: string,
     importCopy?: { headline: string; body: string },
     ctx?: RequestCtx,
+    operatorName?: string,
   ): Promise<{ headline: string; body: string }> {
     // Path 2: operator-imported copy (external AI or hand-written).
     if (importCopy?.headline?.trim() && importCopy?.body?.trim()) {
-      return {
-        headline: importCopy.headline.trim(),
-        body: importCopy.body.trim(),
-      };
+      return this.applySignoff(
+        {
+          headline: importCopy.headline.trim(),
+          body: importCopy.body.trim(),
+        },
+        operatorName,
+      );
     }
 
     // Path 1: platform AI generation.
+    const operator = operatorName?.trim().replace(/\s+/g, ' ');
+    const signoffRule = operator
+      ? `- If you sign off, end with exactly "— ${operator}".`
+      : '- Do not add a sign-off line or a placeholder name.';
     const systemPrompt = `You are writing the front of a 4x6 inch postcard for a local shop owner. The user prompt contains the research and signal context. Output ONLY a valid JSON object with two keys: "headline" (5-10 words) and "body" (25-45 words). No markdown, no URLs, no prices, no exclamation marks, no text outside the JSON.
 
 Write in the shop owner's own words, the way a helpful neighbor would say it:
@@ -262,7 +283,9 @@ Write in the shop owner's own words, the way a helpful neighbor would say it:
 - Say "register", never "POS". Say "Google listing", never "Business Profile" or "GBP".
 - Lead with what the owner gets, not what the product does. Be quiet, specific, and useful — prove you did the homework.
 - Never use these words: unlock, seamless, empower, robust, powerful, comprehensive, solution, platform, ecosystem, leverage, elevate, supercharge, game-changer, revolutionary, digital presence, online visibility, visibility gap.
-- Never mention internal codes, scores, archetypes, or operator notes.`;
+- Never mention internal codes, scores, archetypes, or operator notes.
+${signoffRule}
+- Never output "[your name]" or any bracketed placeholder.`;
 
     try {
       let lastViolations: string[] = [];
@@ -285,7 +308,7 @@ Write in the shop owner's own words, the way a helpful neighbor would say it:
         const headline = parsed.headline || FALLBACK_HEADLINE;
         const body = parsed.body || FALLBACK_BODY;
         const violations = merchantVoiceViolations(`${headline} ${body}`);
-        if (violations.length === 0) return { headline, body };
+        if (violations.length === 0) return this.applySignoff({ headline, body }, operatorName);
         lastViolations = violations;
         logger.warn('PostalMailerService AI copy failed merchant voice filter', undefined, {
           attempt,
@@ -295,7 +318,10 @@ Write in the shop owner's own words, the way a helpful neighbor would say it:
       logger.warn('PostalMailerService AI copy fell back to default copy after filter misses', undefined, {
         violations: lastViolations,
       });
-      return { headline: FALLBACK_HEADLINE, body: FALLBACK_BODY };
+      return this.applySignoff(
+        { headline: FALLBACK_HEADLINE, body: FALLBACK_BODY },
+        operatorName,
+      );
     } catch (error) {
       logger.error('PostalMailerService AI copy generation failed', undefined, { error: (error as Error).message });
       throw new HttpError(
@@ -304,6 +330,45 @@ Write in the shop owner's own words, the way a helpful neighbor would say it:
         'Platform AI is unavailable. Provide headline and body to import, or try again later.',
       );
     }
+  }
+
+  /** Explicit operator name, else the active branding config's operator_name. */
+  private async resolveOperatorName(
+    operatorName: string | undefined,
+    ctx?: RequestCtx,
+  ): Promise<string | undefined> {
+    const explicit = operatorName?.trim();
+    if (explicit) return explicit;
+    try {
+      const active = await MarketingBrandingService.getActiveConfig(ctx);
+      const fromBranding = typeof active?.operator_name === 'string' ? active.operator_name.trim() : '';
+      return fromBranding || undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * Replace the opener prompt's "[your name]" sign-off placeholder with the
+   * operator's name. With no operator name, strip the placeholder so a mailed
+   * card never carries the literal token.
+   */
+  private applySignoff(
+    copy: { headline: string; body: string },
+    operatorName?: string,
+  ): { headline: string; body: string } {
+    const name = operatorName?.trim().replace(/\s+/g, ' ');
+    const clean = (text: string) => {
+      let out = text;
+      if (name) {
+        out = out.replace(/([—–-]\s*)?\[your name\]/gi, (_m, dash) => (dash ? `— ${name}` : name));
+      } else {
+        out = out.replace(/\s*[—–-]\s*\[your name\]/gi, '');
+        out = out.replace(/\[your name\]/gi, '');
+      }
+      return out.replace(/[ \t]{2,}/g, ' ').replace(/\s+([.,;:!?])/g, '$1').trim();
+    };
+    return { headline: clean(copy.headline), body: clean(copy.body) };
   }
 
   private parsePostcardJson(raw: string): { headline: string; body: string } {

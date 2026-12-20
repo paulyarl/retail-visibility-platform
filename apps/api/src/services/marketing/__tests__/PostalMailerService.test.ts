@@ -10,6 +10,8 @@ const {
   mockResolveGalleryTheme,
   mockIssueClaimToken,
   mockResolveOfferLadder,
+  mockResolveOpener,
+  mockBrandingFindFirst,
 } =
   vi.hoisted(() => ({
     mockCampaignsFindUnique: vi.fn(),
@@ -21,6 +23,8 @@ const {
     mockResolveGalleryTheme: vi.fn(),
     mockIssueClaimToken: vi.fn(),
     mockResolveOfferLadder: vi.fn(),
+    mockResolveOpener: vi.fn(),
+    mockBrandingFindFirst: vi.fn(),
   }));
 
 vi.mock('../offer-registry', async (importOriginal) => {
@@ -60,6 +64,7 @@ vi.mock('../../../prisma', () => ({
     mkt_campaigns_list: { findUnique: mockCampaignsFindUnique },
     mkt_deliverable_preview_tokens: { updateMany: mockTokensUpdateMany, findFirst: mockTokensFindFirst },
     mkt_customer_claim_tokens: { findFirst: mockClaimTokensFindFirst },
+    mkt_branding_config: { findFirst: mockBrandingFindFirst },
   },
 }));
 
@@ -84,10 +89,7 @@ vi.mock('../../../middleware/errorHandler', () => ({
 vi.mock('../../OutreachOpenerService', () => ({
   OutreachOpenerService: {
     getInstance: () => ({
-      resolveOpener: vi.fn().mockResolvedValue({
-        resolvedPrompt: 'resolved prompt',
-        selection: { archetype: 'A5', source: 'fallback', reason: 'test' },
-      }),
+      resolveOpener: mockResolveOpener,
     }),
   },
 }));
@@ -165,6 +167,11 @@ beforeEach(() => {
   mockResolveGalleryTheme.mockResolvedValue(null);
   mockIssueClaimToken.mockResolvedValue({ token: 'CLAIM1', campaignIds: [CAMPAIGN_ID] });
   mockResolveOfferLadder.mockResolvedValue(emptyLadder);
+  mockResolveOpener.mockResolvedValue({
+    resolvedPrompt: 'resolved prompt',
+    selection: { archetype: 'A5', source: 'fallback', reason: 'test' },
+  });
+  mockBrandingFindFirst.mockResolvedValue(null);
 });
 
 describe('PostalMailerService QR destination', () => {
@@ -525,6 +532,67 @@ describe('PostalMailerService offer ladder', () => {
       { destination: 'site' },
     );
     expect(payload.offer).toBeNull();
+  });
+});
+
+describe('PostalMailerService operator sign-off', () => {
+  const copyWithPlaceholder = JSON.stringify({
+    headline: 'Addressing your seafood reviews',
+    body: 'Three previews attached — owner responses I drafted to turn each one around. — [your name]',
+  });
+
+  it('substitutes an explicit operator name for [your name]', async () => {
+    const gen = aiProviderFactory.generateChatCompletion as any;
+    gen.mockReset();
+    gen.mockResolvedValue({ content: copyWithPlaceholder });
+
+    const payload = await PostalMailerService.getInstance().generate(
+      CAMPAIGN_ID,
+      undefined,
+      undefined,
+      { destination: 'site' },
+      undefined,
+      'Dana',
+    );
+
+    expect(payload.body).toContain('— Dana');
+    expect(payload.body).not.toContain('[your name]');
+    expect(mockResolveOpener).toHaveBeenCalledWith(CAMPAIGN_ID, 'direct_paid', undefined, 'Dana');
+  });
+
+  it('falls back to the active branding config operator name', async () => {
+    const gen = aiProviderFactory.generateChatCompletion as any;
+    gen.mockReset();
+    gen.mockResolvedValue({ content: copyWithPlaceholder });
+    mockBrandingFindFirst.mockResolvedValue({ operator_name: 'Morgan' });
+
+    const payload = await PostalMailerService.getInstance().generate(
+      CAMPAIGN_ID,
+      undefined,
+      undefined,
+      { destination: 'site' },
+    );
+
+    expect(payload.body).toContain('— Morgan');
+    expect(payload.body).not.toContain('[your name]');
+    expect(mockResolveOpener).toHaveBeenCalledWith(CAMPAIGN_ID, 'direct_paid', undefined, 'Morgan');
+  });
+
+  it('strips the placeholder when neither explicit nor branding name exists', async () => {
+    const gen = aiProviderFactory.generateChatCompletion as any;
+    gen.mockReset();
+    gen.mockResolvedValue({ content: copyWithPlaceholder });
+
+    const payload = await PostalMailerService.getInstance().generate(
+      CAMPAIGN_ID,
+      undefined,
+      undefined,
+      { destination: 'site' },
+    );
+
+    expect(payload.body).not.toContain('[your name]');
+    expect(payload.body).not.toContain('your name');
+    expect(payload.body).toContain('turn each one around.');
   });
 });
 

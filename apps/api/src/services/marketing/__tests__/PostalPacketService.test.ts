@@ -171,6 +171,7 @@ describe('PostalPacketService', () => {
       undefined,
       undefined,
       undefined,
+      undefined,
     );
     expect(payload.headline).toBe(mailerPayload.headline);
     expect(payload.qrUrl).toBe(mailerPayload.qrUrl);

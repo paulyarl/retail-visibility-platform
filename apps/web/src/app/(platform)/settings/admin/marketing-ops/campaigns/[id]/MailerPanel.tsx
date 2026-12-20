@@ -68,6 +68,7 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
     campaign.scope === 'business' && MAILER_STAGES.includes(campaign.stage ?? '');
 
   const [mailerMode, setMailerMode] = useState<'ai' | 'import'>('ai');
+  const [operatorName, setOperatorName] = useState('');
   const [importHeadline, setImportHeadline] = useState('');
   const [importBody, setImportBody] = useState('');
   const [qrDestination, setQrDestination] = useState<MailerQrDestination>('auto');
@@ -103,6 +104,23 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
   const [seedArtifacts, setSeedArtifacts] = useState<SeedArtifactsSummary | null>(null);
   const [seedArtifactBusy, setSeedArtifactBusy] = useState<string | null>(null);
   const [seedArtifactError, setSeedArtifactError] = useState<string | null>(null);
+
+  // Prefill operator name from the active branding config (same source as the
+  // Openers workspace). Substituted for "[your name]" in generated copy.
+  useEffect(() => {
+    let cancelled = false;
+    marketingOpsService
+      .getActiveBrandingConfig()
+      .then((active) => {
+        if (!cancelled && active?.operator_name) {
+          setOperatorName((prev) => prev || active.operator_name!);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -278,6 +296,7 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
         galleryTokenId:
           isGalleryDestination && galleryTokenId ? galleryTokenId : undefined,
         qrDataUrl: styledQrDataUrl ?? undefined,
+        operatorName: operatorName.trim() || undefined,
       });
       if (!result.success || !result.pdfUrl) {
         throw new Error(result.error || 'Failed to generate mailer');
@@ -318,6 +337,7 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
         galleryTokenId:
           isGalleryDestination && galleryTokenId ? galleryTokenId : undefined,
         qrDataUrl: styledQrDataUrl ?? undefined,
+        operatorName: operatorName.trim() || undefined,
       });
       if (!result.success || !result.pdfUrl) {
         throw new Error(result.error || 'Failed to generate packet');
@@ -573,6 +593,31 @@ export default function MailerPanel({ campaignId, campaign }: MailerPanelProps) 
               <p className="text-[11px] text-amber-800 dark:text-amber-300">{tokenExpiryWarning}</p>
             </div>
           )}
+
+          {/* Operator name — substituted for "[your name]" in the signoff at
+              postcard/packet generation. Prefilled from the active branding
+              config (same source as the Openers workspace). */}
+          <div>
+            <label
+              htmlFor="mailer-operator-name"
+              className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1"
+            >
+              Operator name
+            </label>
+            <input
+              id="mailer-operator-name"
+              type="text"
+              value={operatorName}
+              onChange={(e) => setOperatorName(e.target.value)}
+              placeholder="e.g. Alex"
+              maxLength={120}
+              className="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-white dark:bg-neutral-900 dark:border-neutral-700 dark:text-white"
+            />
+            <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-500">
+              Replaces &quot;[your name]&quot; in the generated postcard/packet copy. Prefilled from
+              Marketing Ops → Branding; leave blank to use the branding config default.
+            </p>
+          </div>
 
           {/* Copy mode toggle */}
           <div className="flex items-center gap-2">
