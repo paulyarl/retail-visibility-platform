@@ -3956,6 +3956,40 @@ class DirectoryPresenceSeedService {
   }
 
   /**
+   * Queue convergence (mirrors deriveBusinessCampaign's back-stamp in
+   * MarketingCampaignService): a queued prospect whose seed just spawned a
+   * business campaign has graduated through a non-queue path — stamp
+   * processed_campaign_id + status='campaign_created' or the queue keeps
+   * offering Create/Verify for a prospect that already has its campaign.
+   * Non-fatal: the read-time heal in MarketingProspectQueueService.list
+   * converges the same drift on the next fetch.
+   */
+  private async stampQueueGraduation(seedId: string, campaignId: string): Promise<void> {
+    try {
+      const stamped = await prisma.$executeRaw`
+        UPDATE mkt_prospect_queue
+        SET status = 'campaign_created',
+            processed_campaign_id = ${campaignId},
+            processed_at = now(),
+            updated_at = now()
+        WHERE seed_id = ${seedId}
+          AND processed_campaign_id IS NULL
+          AND status NOT IN ('campaign_created', 'dismissed')
+      `;
+      if (stamped > 0) {
+        logger.info('stampQueueGraduation: converged queue rows', undefined, {
+          seedId, campaignId, stamped,
+        });
+      }
+    } catch (err) {
+      logger.warn('stampQueueGraduation failed (non-fatal)', undefined, {
+        seedId, campaignId,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
+  /**
    * Publish multiple seeds in batch.
    */
   async publishBatch(
@@ -5363,6 +5397,12 @@ class DirectoryPresenceSeedService {
       campaignId: campaign.id,
     });
 
+    // Queue convergence — a queued prospect whose seed spawned this business
+    // campaign is graduated; stamp it or the queue keeps offering Create.
+    // Before the link call so a primary_link_already_exists throw doesn't
+    // skip it (the campaign exists and owns the prospect either way).
+    await this.stampQueueGraduation(seedId, campaign.id);
+
     // Link the freshly created campaign back to the seed. Use the requested
     // role (default primary). linkCampaign enforces single-primary and will
     // throw primary_link_already_exists if one is already present — surface
@@ -5504,6 +5544,9 @@ class DirectoryPresenceSeedService {
           },
         );
       }
+      // Queue convergence — same stamp as createCampaignFromSeed. Runs even
+      // when the link failed: the campaign exists and owns this prospect.
+      await this.stampQueueGraduation(seedRow.id, campaign.id);
     }
 
     audit({

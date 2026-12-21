@@ -663,8 +663,8 @@ class MarketingProspectQueueServiceClass extends BaseService {
       });
       const statusCounts: Record<string, number> = {};
       for (const g of statusGroups) statusCounts[g.status] = g._count._all;
-      const queuedCount = statusCounts['queued'] ?? 0;
-      const intakeCount = statusCounts['intake'] ?? 0;
+      let queuedCount = statusCounts['queued'] ?? 0;
+      let intakeCount = statusCounts['intake'] ?? 0;
 
       // Proving-ground badge decoration — resolves each row's PG from either
       // linkage (direct proving_ground_id, or a source campaign that is a PG
@@ -917,11 +917,19 @@ class MarketingProspectQueueServiceClass extends BaseService {
         const seedCampaignRows = await this.prisma.$queryRaw<{
           seed_id: string;
           campaign_id: string;
+          scope: string | null;
+          stage: string | null;
+          category: string | null;
+          repair_track: string | null;
+          is_hot_prospect: boolean | null;
+          stage_entered_at: Date | null;
         }[]>`
-          SELECT seed_id, campaign_id
-          FROM directory_seed_campaign_links
-          WHERE seed_id = ANY(${resolvedSeedIds})
-          ORDER BY (link_role = 'primary') DESC
+          SELECT dscl.seed_id, dscl.campaign_id, c.scope, c.stage,
+                 c.category, c.repair_track, c.is_hot_prospect, c.stage_entered_at
+          FROM directory_seed_campaign_links dscl
+          JOIN mkt_campaigns_list c ON c.id = dscl.campaign_id
+          WHERE dscl.seed_id = ANY(${resolvedSeedIds})
+          ORDER BY (dscl.link_role = 'primary') DESC
         `;
         const campaignBySeedId = new Map<string, string>();
         for (const r of seedCampaignRows) {
@@ -929,6 +937,71 @@ class MarketingProspectQueueServiceClass extends BaseService {
         }
         for (const d of decorated as any[]) {
           d.seed_campaign_id = d.seed_id ? campaignBySeedId.get(d.seed_id) ?? null : null;
+        }
+
+        // Graduation heal — a business-scope campaign already linked to the
+        // row's seed means the prospect graduated through a non-queue path
+        // (seed → "spawn campaign") that never stamped processed_campaign_id,
+        // so the row still offers Create for a campaign that exists. Mirror
+        // deriveBusinessCampaign's back-stamp semantics.
+        const bizCampaignBySeedId = new Map<string, (typeof seedCampaignRows)[number]>();
+        for (const r of seedCampaignRows) {
+          if (r.scope === 'business' && !bizCampaignBySeedId.has(r.seed_id)) {
+            bizCampaignBySeedId.set(r.seed_id, r);
+          }
+        }
+        const drifted = (decorated as any[]).filter((d) =>
+          d.seed_id && !d.processed_campaign_id &&
+          d.status !== 'dismissed' && d.status !== 'campaign_created' &&
+          bizCampaignBySeedId.has(d.seed_id),
+        );
+        if (drifted.length > 0) {
+          const healIds: string[] = [];
+          const healCids: string[] = [];
+          for (const d of drifted) {
+            const biz = bizCampaignBySeedId.get(d.seed_id)!;
+            healIds.push(d.id);
+            healCids.push(biz.campaign_id);
+            statusCounts[d.status] = Math.max(0, (statusCounts[d.status] ?? 0) - 1);
+            statusCounts['campaign_created'] = (statusCounts['campaign_created'] ?? 0) + 1;
+            d.status = 'campaign_created';
+            d.processed_campaign_id = biz.campaign_id;
+            d.processed_at = new Date();
+            // Same decoration the includeCampaigns join produces, sourced
+            // from the link row so healed cards land in the right board lane.
+            if (d.campaign_stage === undefined || d.campaign_stage === null) {
+              d.campaign_stage = biz.stage;
+              d.campaign_category = biz.category;
+              d.repair_track = biz.repair_track;
+              d.is_hot_prospect = biz.is_hot_prospect;
+              d.stage_entered_at = biz.stage_entered_at;
+            }
+          }
+          try {
+            await this.prisma.$executeRaw`
+              UPDATE mkt_prospect_queue q
+              SET status = 'campaign_created',
+                  processed_campaign_id = v.cid,
+                  processed_at = now(),
+                  updated_at = now()
+              FROM (
+                SELECT UNNEST(${healIds}::text[]) AS id,
+                       UNNEST(${healCids}::text[]) AS cid
+              ) v
+              WHERE q.id = v.id
+                AND q.processed_campaign_id IS NULL
+                AND q.status NOT IN ('campaign_created', 'dismissed')
+            `;
+            logger.info('list: healed seed-graduated queue rows', ctx, {
+              count: drifted.length,
+            });
+          } catch (healErr) {
+            logger.warn('list: seed-graduation heal failed (non-fatal)', ctx, {
+              error: (healErr as Error).message,
+            });
+          }
+          queuedCount = statusCounts['queued'] ?? 0;
+          intakeCount = statusCounts['intake'] ?? 0;
         }
       }
 

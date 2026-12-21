@@ -1264,6 +1264,7 @@ export default function ProspectQueueClient() {
             statusFocus={statusTab}
             onRefresh={fetchQueue}
             onError={(msg) => setError(msg || null)}
+            onOpenEntry={setDrawerEntry}
           />
         )}
       </div>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   Plus, Loader2, Flame, Flag, Inbox, X, ChevronDown, ChevronRight,
   UserPlus, UserX, Calendar, AlertTriangle, Phone, FlaskConical,
+  Maximize2,
 } from 'lucide-react';
 import marketingOpsService, {
   ProspectQueueEntry, ProspectStatus, ProspectPriority, ProspectDismissReason, verificationClearsCampaign,
@@ -91,9 +92,12 @@ interface ProspectQueueBoardProps {
   statusFocus: 'all' | ProspectStatus;
   onRefresh: () => Promise<void>;
   onError: (msg: string) => void;
+  // Card → row detail drawer (shared with the list view). Optional: the
+  // board stays self-contained when the host doesn't pass it.
+  onOpenEntry?: (entry: ProspectQueueEntry) => void;
 }
 
-export default function ProspectQueueBoard({ entries, statusFocus, onRefresh, onError }: ProspectQueueBoardProps) {
+export default function ProspectQueueBoard({ entries, statusFocus, onRefresh, onError, onOpenEntry }: ProspectQueueBoardProps) {
   const [pipelineMode, setPipelineMode] = useState<PipelineMode>('review');
   const [showClosed, setShowClosed] = useState(false);
   const [creatingId, setCreatingId] = useState<string | null>(null);
@@ -482,6 +486,7 @@ export default function ProspectQueueBoard({ entries, statusFocus, onRefresh, on
                         setLogModalDirection(direction);
                         setLogModalEntry(entry);
                       }}
+                      onOpenEntry={onOpenEntry ? () => onOpenEntry(entry) : undefined}
                     />
                   ))}
                 </div>
@@ -590,6 +595,7 @@ interface BoardCardProps {
   onGraduate: (target: 'queued' | 'verify_then_outreach') => void;
   onOpenResolve: () => void;
   onLogTouch: (direction?: 'outbound' | 'inbound') => void;
+  onOpenEntry?: () => void;
 }
 
 function BoardCard({
@@ -597,7 +603,7 @@ function BoardCard({
   creating, dismissing, togglingPriority, assigning, transitioning,
   menuOpen, dismissReasonOpen, verifying, validNextStages,
   onCreate, onDismiss, onTogglePriority, onAssignToMe, onUnassign, onToggleMenu, onTransition, onOpenDismissReason,
-  onRequestVerify, onGraduate, onOpenResolve, onLogTouch,
+  onRequestVerify, onGraduate, onOpenResolve, onLogTouch, onOpenEntry,
 }: BoardCardProps) {
   const signals = entry.detected_signals ?? [];
   const crisis = hasCrisis(signals);
@@ -637,6 +643,15 @@ function BoardCard({
           </Link>
         )}
         <div className="flex items-center gap-1 flex-shrink-0">
+          {onOpenEntry && (
+            <button
+              onClick={onOpenEntry}
+              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+              title="Open details"
+            >
+              <Maximize2 className="w-3 h-3" />
+            </button>
+          )}
           {entry.is_hot_prospect && <Flame className="w-3 h-3 text-orange-500" />}
           {entry.seed_id && (
             <FavoriteStar
