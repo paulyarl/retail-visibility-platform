@@ -2871,6 +2871,16 @@ class DirectoryPresenceSeedService {
       callNotes?: string;
       reason?: string;
       channel?: 'call' | 'email' | 'sms' | 'visit' | 'other';
+      /** Variant A announce-by-call — this contact also told the owner the
+       *  listing is live; writes the announce_delivered marker (idempotent). */
+      announced?: boolean;
+      /** C3 — the desk-picked pain fact asked on this contact. */
+      painOutcome?: 'not_asked' | 'confirmed' | 'disputed';
+      /** Fact identity for the C3 result (field = signal code / 'desk_fact'). */
+      painFactField?: string;
+      painFactValue?: string;
+      /** C4 — follow-up permission granted/denied on the contact. */
+      followUpPermission?: 'not_asked' | 'yes' | 'no';
     },
     ctx?: SeedAuditCtx,
   ): Promise<void> {
@@ -2945,6 +2955,33 @@ class DirectoryPresenceSeedService {
       await this.applyVerificationBackfill(seedId, verified, { sourceName, note, userId });
     }
 
+    // Cascade capture on the same contact (spec §2.0 Variant A — the
+    // announce-by-call carries C1+C2+C3+C4 in one record): the C3/C4 results
+    // ride this touch's verification_results next to the record_verification
+    // outcome, and the C2 announce marker lands as its own announce_delivered
+    // touch via markDelivered. Connected outcomes only — no announce or pain
+    // result on unreachable / wrong_business.
+    const cascadeResults: Array<Record<string, any>> = [];
+    if (connected) {
+      const factFields =
+        input.painFactField || input.painFactValue
+          ? {
+              field: input.painFactField || 'desk_fact',
+              value: input.painFactValue || undefined,
+            }
+          : {};
+      if (input.painOutcome === 'confirmed') {
+        cascadeResults.push({ type: 'pain_confirmed', ...factFields });
+      } else if (input.painOutcome === 'disputed') {
+        cascadeResults.push({ type: 'fact_disputed', ...(input.painFactField ? factFields : { field: 'desk_fact' }) });
+      }
+      if (input.followUpPermission === 'yes') {
+        cascadeResults.push({ type: 'follow_up_requested' });
+      } else if (input.followUpPermission === 'no') {
+        cascadeResults.push({ type: 'other', field: 'follow_up_permission', value: 'no' });
+      }
+    }
+
     // The verification contact itself is a touch — logged on every outcome so
     // 'unreachable' still lands in the cadence ledger. The structured outcome
     // rides metadata.verification_results, the same carrier the manual-anchor
@@ -2967,11 +3004,33 @@ class DirectoryPresenceSeedService {
               outcome: input.outcome,
               owner_receptivity: input.ownerReceptivity ?? null,
             },
+            ...cascadeResults,
           ],
         },
       },
       ctx,
     );
+
+    // C2 — the contact also announced the listing (Variant A). markDelivered
+    // is idempotent, so a repeat Verify record can't double-stamp it.
+    if (connected && input.announced) {
+      try {
+        const { default: announceService } = await import('./SeedAnnounceService.js');
+        await announceService.markDelivered(
+          seedId,
+          {
+            channel,
+            notes: 'Announced on the verification contact (Verify record).',
+          },
+          ctx,
+        );
+      } catch (err) {
+        logger.warn('resolveVerification: announce marker failed (non-fatal)', undefined, {
+          seedId,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
 
     audit({
       actor: ctx?.actorId,

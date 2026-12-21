@@ -2252,6 +2252,13 @@ const resolveSeedVerificationSchema = z.object({
   callNotes: z.string().max(4000).optional(),
   reason: z.string().max(2000).optional(),
   channel: z.enum(['call', 'email', 'sms', 'visit', 'other']).optional(),
+  // Cascade capture (spec §2.0 Variant A) — the verification contact can carry
+  // C2 (announce-by-call), C3 (pain fact), and C4 (follow-up permission).
+  announced: z.boolean().optional(),
+  painOutcome: z.enum(['not_asked', 'confirmed', 'disputed']).optional(),
+  painFactField: z.string().max(120).optional(),
+  painFactValue: z.string().max(500).optional(),
+  followUpPermission: z.enum(['not_asked', 'yes', 'no']).optional(),
 });
 
 router.post('/presence-seeds/:id/resolve-verification', requirePlatformAdmin, async (req: Request, res: Response) => {

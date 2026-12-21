@@ -15,14 +15,16 @@
  * be hidden behind a tab.
  */
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Loader2, Phone, Plus, Trash2, X, Clock, Check } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 import marketingOpsService, {
   VerificationResolutionInput, VerificationOutcome, OwnerReceptivity, VerificationNextAction,
   VerifiedSocialProfile, VerifiedDirectoryProfile, verificationClearsCampaign,
 } from '@/services/MarketingOpsService';
-import directoryPresenceAdminService from '@/services/DirectoryPresenceAdminService';
+import directoryPresenceAdminService, {
+  type CascadePainCandidate,
+} from '@/services/DirectoryPresenceAdminService';
 import BusinessHoursEditor from '@/components/business-hours/BusinessHoursEditor';
 import {
   EMPTY_HOURS,
@@ -179,6 +181,39 @@ export default function ResolveVerificationModal({
   // Campaign mode — required only when the edit clears a conflict (below).
   const [reason, setReason] = useState('');
 
+  // ─── Cascade capture (seed mode, spec §2.0 Variant A) ────────────────────
+  // The verify-record contact can carry the whole act-1 record in one save:
+  // C2 announce-by-call, C3 pain fact, C4 follow-up permission. The cascade
+  // summary supplies the audit's pain candidates + whether the announce
+  // marker already landed (markDelivered is idempotent, but the checkbox
+  // shouldn't pretend it can re-deliver).
+  const [cascade, setCascade] = useState<{
+    painCandidates: CascadePainCandidate[];
+    announceDelivered: boolean;
+  } | null>(null);
+  const [announced, setAnnounced] = useState(true);
+  const [painOutcome, setPainOutcome] = useState<'not_asked' | 'confirmed' | 'disputed'>('not_asked');
+  const [painFact, setPainFact] = useState('');
+  const [followUpPermission, setFollowUpPermission] = useState<'not_asked' | 'yes' | 'no'>('not_asked');
+
+  useEffect(() => {
+    if (!isSeed) return;
+    let cancelled = false;
+    directoryPresenceAdminService
+      .getSeedCascade(entry.id)
+      .then((summary) => {
+        if (cancelled) return;
+        setCascade({
+          painCandidates: summary?.act1?.painCandidates ?? [],
+          announceDelivered: !!summary?.act1?.c2.done,
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isSeed, entry.id]);
+
   // ─── Opening hours (migration 296) ──────────────────────────────────────
   // Shared BusinessHoursEditor (same as the seed edit page): paste the GBP
   // "Hours" block and Parse & apply, or edit per day. `hours === null` means
@@ -284,12 +319,29 @@ export default function ResolveVerificationModal({
         // Seed target — the seed cockpit's Verify record. Same provenance
         // semantics as the campaign path, plus owner contact lands on the
         // seed's invite-binding fields and social URLs merge into same_as.
+        // Cascade capture (Variant A): the contact can also carry C2/C3/C4 —
+        // the picked candidate carries the confirm-page field convention
+        // ('desk_fact' for outreach problems, the signal label for detected
+        // signals), matching the touch-log modal.
+        const selectedCandidate =
+          painOutcome !== 'not_asked' && painFact && painFact !== 'other'
+            ? cascade?.painCandidates[Number(painFact)] ?? null
+            : null;
         await directoryPresenceAdminService.resolveSeedVerification(entry.id, {
           ...baseInput,
           verifiedOwnerPhone: form.verifiedOwnerPhone || undefined,
           verifiedOwnerEmail: form.verifiedOwnerEmail || undefined,
           reason: reason.trim() || undefined,
           channel: 'call',
+          announced: napApplicable && announced && !cascade?.announceDelivered,
+          painOutcome: napApplicable ? painOutcome : undefined,
+          painFactField: selectedCandidate
+            ? selectedCandidate.source === 'detected_signal'
+              ? selectedCandidate.label
+              : 'desk_fact'
+            : undefined,
+          painFactValue: selectedCandidate?.label,
+          followUpPermission: napApplicable ? followUpPermission : undefined,
         });
       } else {
         const input: VerificationResolutionInput = { ...baseInput, nextAction: form.nextAction };
@@ -353,6 +405,84 @@ export default function ResolveVerificationModal({
           <option value="unreachable">Unreachable — no answer after attempts</option>
           <option value="wrong_business">Wrong business — not the target</option>
         </select>
+
+        {/* Cascade capture — seed mode only, spec §2.0 Variant A. One contact
+            carries the whole act-1 record: C1 is the outcome above, and the
+            fields below write C2 (announce marker), C3 (pain fact), and C4
+            (follow-up permission) onto the same call touch. */}
+        {isSeed && napApplicable && (
+          <div className="mb-3 space-y-2 rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-2.5 dark:border-emerald-900/40 dark:bg-emerald-950/20">
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-800 dark:text-emerald-300">
+              Cascade capture — act 1 on this call
+            </p>
+            {cascade?.announceDelivered ? (
+              <p className="text-[11px] text-gray-600 dark:text-gray-400">
+                C2 announce already delivered — the marker is on record.
+              </p>
+            ) : (
+              <label className="flex items-start gap-2 text-[11px] text-gray-700 dark:text-gray-300">
+                <input
+                  type="checkbox"
+                  checked={announced}
+                  onChange={(e) => setAnnounced(e.target.checked)}
+                  className="mt-0.5"
+                />
+                <span>This contact announced the listing (C2 — announce-by-call)</span>
+              </label>
+            )}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div>
+                <label className="mb-0.5 block text-[11px] font-medium text-gray-600 dark:text-gray-400">
+                  Pain fact (C3)
+                </label>
+                <select
+                  value={painOutcome}
+                  onChange={(e) => {
+                    const v = e.target.value as 'not_asked' | 'confirmed' | 'disputed';
+                    setPainOutcome(v);
+                    if (v === 'not_asked') setPainFact('');
+                  }}
+                  className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-gray-900 dark:text-white"
+                >
+                  <option value="not_asked">Not asked</option>
+                  <option value="confirmed">Confirmed — the fact checks out</option>
+                  <option value="disputed">Disputed — owner says it's wrong</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-0.5 block text-[11px] font-medium text-gray-600 dark:text-gray-400">
+                  Follow-up permission (C4)
+                </label>
+                <select
+                  value={followUpPermission}
+                  onChange={(e) =>
+                    setFollowUpPermission(e.target.value as 'not_asked' | 'yes' | 'no')
+                  }
+                  className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-gray-900 dark:text-white"
+                >
+                  <option value="not_asked">Not asked</option>
+                  <option value="yes">Granted — follow up OK</option>
+                  <option value="no">Denied — do not follow up</option>
+                </select>
+              </div>
+            </div>
+            {painOutcome !== 'not_asked' && (cascade?.painCandidates.length ?? 0) > 0 && (
+              <select
+                value={painFact}
+                onChange={(e) => setPainFact(e.target.value)}
+                className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-gray-900 dark:text-white"
+              >
+                <option value="">Which fact was asked (C3)…</option>
+                {cascade!.painCandidates.map((c, i) => (
+                  <option key={i} value={String(i)}>
+                    {c.label}
+                  </option>
+                ))}
+                <option value="other">Other — not in the pre-check list</option>
+              </select>
+            )}
+          </div>
+        )}
 
         <Tabs value={tab} onValueChange={(v) => setTab(v as VerificationTab)}>
           <TabsList aria-label="Verification details" className="h-auto w-full justify-start gap-1 overflow-x-auto">

@@ -1840,6 +1840,15 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
       callNotes?: string;
       reason?: string;
       channel?: 'call' | 'email' | 'sms' | 'visit' | 'other';
+      /** Variant A — the contact also announced the listing (writes the
+       *  announce_delivered marker; idempotent). */
+      announced?: boolean;
+      /** C3 — pain fact asked on the contact. */
+      painOutcome?: 'not_asked' | 'confirmed' | 'disputed';
+      painFactField?: string;
+      painFactValue?: string;
+      /** C4 — follow-up permission on the contact. */
+      followUpPermission?: 'not_asked' | 'yes' | 'no';
     },
   ): Promise<void> {
     const result = await this.makeDefaultRequest<any>(
