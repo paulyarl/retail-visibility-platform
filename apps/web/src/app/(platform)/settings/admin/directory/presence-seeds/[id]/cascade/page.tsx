@@ -541,6 +541,7 @@ function CascadeContent() {
             },
           }}
           seedId={seedId}
+          painCandidates={summary.act1?.painCandidates}
           onClose={() => setLogOpen(false)}
           onLogged={async () => {
             setLogOpen(false);

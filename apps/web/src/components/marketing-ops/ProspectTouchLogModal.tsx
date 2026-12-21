@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { X, PhoneCall, Loader2 } from 'lucide-react';
 import { marketingOpsService, type LogInboundTouchInput } from '@/services/MarketingOpsService';
-import directoryPresenceAdminService from '@/services/DirectoryPresenceAdminService';
+import directoryPresenceAdminService, { type CascadePainCandidate } from '@/services/DirectoryPresenceAdminService';
 import ProspectChannelTargets from './ProspectChannelTargets';
 import { resolveProspectChannels, type ProspectChannelSource } from '@/lib/prospect-channels';
 
@@ -77,6 +77,11 @@ interface ProspectTouchLogModalProps {
   anchorId?: string;
   /** Initial direction for the outbound/inbound toggle (default 'outbound'). */
   initialDirection?: 'outbound' | 'inbound';
+  /** Act-1 desk pre-check candidates (the cascade page supplies them from
+   *  summary.act1.painCandidates). When present and Pain ≠ Not asked, a
+   *  selector names the fact the result applies to — persisted as
+   *  verification_results field/value so a disputed fact is identifiable. */
+  painCandidates?: CascadePainCandidate[];
 }
 
 const INBOUND_CHANNEL_OPTIONS: { value: LogInboundTouchInput['channel']; label: string }[] = [
@@ -101,7 +106,7 @@ const INBOUND_OUTCOME_OPTIONS: { value: LogInboundTouchInput['outcome']; label: 
   { value: 'other', label: 'Other' },
 ];
 
-export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId, anchorId, initialDirection }: ProspectTouchLogModalProps) {
+export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId, anchorId, initialDirection, painCandidates }: ProspectTouchLogModalProps) {
   const [direction, setDirection] = useState<'outbound' | 'inbound'>(
     seedId ? 'outbound' : (initialDirection ?? 'outbound'),
   );
@@ -119,6 +124,8 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
   const [outcome, setOutcome] = useState('');
   const [notes, setNotes] = useState('');
   const [painOutcome, setPainOutcome] = useState<'not_asked' | 'confirmed' | 'disputed'>('not_asked');
+  // '' = nothing picked yet, 'other' = a fact not in the pre-check list.
+  const [painFact, setPainFact] = useState('');
   const [followUpPermission, setFollowUpPermission] = useState<'not_asked' | 'yes' | 'no'>('not_asked');
   const [announceDelivered, setAnnounceDelivered] = useState(false);
   const [recordingUrl, setRecordingUrl] = useState('');
@@ -155,8 +162,26 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
         return;
       }
       const verificationResults: Array<Record<string, any>> = [];
-      if (painOutcome === 'confirmed') verificationResults.push({ type: 'pain_confirmed' });
-      if (painOutcome === 'disputed') verificationResults.push({ type: 'fact_disputed' });
+      // Fact identity for the C3 result — the desk-picked candidate, or the
+      // confirm-page convention ('desk_fact') when disputed without a pick.
+      const selectedCandidate =
+        painFact && painFact !== 'other' ? painCandidates?.[Number(painFact)] ?? null : null;
+      const factFields = selectedCandidate
+        ? {
+            field:
+              selectedCandidate.source === 'detected_signal'
+                ? selectedCandidate.label
+                : 'desk_fact',
+            value: selectedCandidate.label,
+          }
+        : {};
+      if (painOutcome === 'confirmed') verificationResults.push({ type: 'pain_confirmed', ...factFields });
+      if (painOutcome === 'disputed') {
+        verificationResults.push({
+          type: 'fact_disputed',
+          ...(selectedCandidate ? factFields : { field: 'desk_fact' }),
+        });
+      }
       if (followUpPermission === 'yes') verificationResults.push({ type: 'follow_up_requested' });
       if (followUpPermission === 'no') {
         verificationResults.push({ type: 'other', field: 'follow_up_permission', value: 'no' });
@@ -631,6 +656,26 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
               </select>
             </label>
           </div>
+          {painOutcome !== 'not_asked' && (painCandidates?.length ?? 0) > 0 && (
+            <label className="block">
+              <span className="mb-1 block text-[10px] font-medium text-gray-500 dark:text-gray-400">
+                Which fact was asked (C3)
+              </span>
+              <select
+                value={painFact}
+                onChange={(e) => setPainFact(e.target.value)}
+                className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white"
+              >
+                <option value="">— pick the desk-checked fact —</option>
+                {(painCandidates ?? []).map((c, i) => (
+                  <option key={i} value={String(i)}>
+                    {c.label}
+                  </option>
+                ))}
+                <option value="other">Other — not in the pre-check list</option>
+              </select>
+            </label>
+          )}
           {canMarkAnnounced && (
             <label className="flex items-center gap-2 text-[11px] text-gray-600 dark:text-gray-400">
               <input
