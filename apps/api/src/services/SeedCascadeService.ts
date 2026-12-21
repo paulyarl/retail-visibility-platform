@@ -86,6 +86,11 @@ export interface SeedCascadeSummary {
   announceScheduledAt: string | null;
   announceDeliveredAt: string | null;
   announceChannel: string | null;
+  /** Latest tracked signal (claim_invite / cascade scan) after the announce. */
+  trackedSignalAt: string | null;
+  /** §2.1 silence rule — announce + window when delivered with no signal and
+   *  no follow-up sent yet; null when suppressed or no announce. */
+  announceFollowUpDueAt: string | null;
   ownerPhone: string | null;
   ownerEmail: string | null;
   listingPhone: string | null;
@@ -158,6 +163,11 @@ const VERIFICATION_PAIN_TYPES = new Set([
   'fact_confirmed',
   'pain_discovered',
 ]);
+
+/** Four-Act §2.1 — no tracked signal within this window after a delivered
+ *  announce moves the prospect to the announce follow-up. Mirrors
+ *  ANNOUNCE_FOLLOWUP_WINDOW_DAYS in MarketingOutreachService. */
+const ANNOUNCE_FOLLOWUP_WINDOW_DAYS = 5;
 
 function hasPainResult(results: any): boolean {
   if (!Array.isArray(results)) return false;
@@ -289,11 +299,13 @@ export class SeedCascadeService extends BaseService {
         `
       : [];
 
+    // Tracked signals — cascade tags plus the announce's own claim_invite
+    // surfaces (the tracked link/QR the announce carries, spec §2.0).
     const scanRows = await prisma.$queryRaw<any[]>`
       SELECT id, surface, product_id, created_at
       FROM qr_scan_events
       WHERE tenant_id = ${seed.tenant_id}
-        AND surface LIKE 'cascade%'
+        AND (surface LIKE 'cascade%' OR surface LIKE 'claim_invite%')
       ORDER BY created_at DESC
       LIMIT 100
     `;
@@ -435,6 +447,36 @@ export class SeedCascadeService extends BaseService {
       : null;
 
     const announceAt = announceDelivered ? new Date(announceDelivered.occurred_at) : null;
+
+    // Announce silence (§2.1): a delivered announce with no tracked signal in
+    // the window → announce follow-up. A post-announce owner signal (tracked
+    // scan, form submit, claim, connected reply) or an already-sent follow-up
+    // touch suppresses the due date.
+    const trackedSignalAt = announceAt
+      ? iso(
+          latestDate(
+            scanRows
+              .filter((s) => new Date(s.created_at) >= announceAt)
+              .map((s) => new Date(s.created_at)),
+          ),
+        )
+      : null;
+    const postAnnounceEngagement =
+      !!announceAt &&
+      touches.some(
+        (t) =>
+          new Date(t.occurred_at) > announceAt &&
+          (['form_submitted', 'claimed', 'connected'].includes(String(t.outcome)) ||
+            (['email', 'mail', 'social_dm', 'whatsapp', 'messenger', 'sms'].includes(t.channel) &&
+              !['announce_scheduled', 'announce_delivered'].includes(String(t.outcome)))),
+      );
+    const announceFollowUpDueAt =
+      announceAt &&
+      !trackedSignalAt &&
+      !postAnnounceEngagement &&
+      ['published', 'invited'].includes(seed.status)
+        ? iso(new Date(announceAt.getTime() + ANNOUNCE_FOLLOWUP_WINDOW_DAYS * 24 * 60 * 60 * 1000))
+        : null;
     const awarenessTouches = touches.filter(
       (t) =>
         ['mail', 'email'].includes(t.channel) &&
@@ -565,6 +607,8 @@ export class SeedCascadeService extends BaseService {
       announceScheduledAt: iso(announceScheduled?.occurred_at ?? null),
       announceDeliveredAt: iso(announceDelivered?.occurred_at ?? null),
       announceChannel: announceDelivered?.channel ?? announceScheduled?.channel ?? null,
+      trackedSignalAt,
+      announceFollowUpDueAt,
       ownerPhone: seed.owner_phone ?? null,
       ownerEmail: seed.owner_email ?? null,
       listingPhone: seed.listing_phone ?? null,

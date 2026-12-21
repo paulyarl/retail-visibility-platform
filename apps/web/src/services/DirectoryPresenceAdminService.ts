@@ -86,6 +86,11 @@ export interface SeedCascadeSummary {
   announceScheduledAt: string | null;
   announceDeliveredAt: string | null;
   announceChannel: string | null;
+  /** Latest tracked signal (claim_invite / cascade scan) after the announce. */
+  trackedSignalAt: string | null;
+  /** §2.1 silence rule — announce + window when delivered with no signal and
+   *  no follow-up sent yet; null when suppressed or no announce. */
+  announceFollowUpDueAt: string | null;
   ownerPhone: string | null;
   ownerEmail: string | null;
   listingPhone: string | null;

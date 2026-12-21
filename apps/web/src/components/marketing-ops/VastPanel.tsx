@@ -67,7 +67,25 @@ export function buildVastRow(
 
   let nextAction = 'Complete';
   if (!seedId) nextAction = 'Promote to listings';
-  else if (v !== 'done') nextAction = 'Log announce / verify';
+  else if (v !== 'done') {
+    // Precise next action: the silence rule overrides when the announce's
+    // window elapsed with no tracked signal (spec §2.1); otherwise the first
+    // missing act-1 component in spec order C1→C2→C3→C4.
+    const silentDue =
+      summary?.announceFollowUpDueAt &&
+      new Date(summary.announceFollowUpDueAt).getTime() <= Date.now();
+    const c = summary?.act1;
+    if (silentDue) nextAction = 'Follow up — announce silent';
+    else if (!c) nextAction = 'Log announce / verify';
+    else {
+      const missing: string[] = [];
+      if (!c.c1.done) missing.push('Verify operating status (C1)');
+      if (!c.c2.done) missing.push('Deliver announce (C2)');
+      if (!c.c3.done) missing.push('Record pain on a call/touch (C3)');
+      if (!c.c4.done) missing.push('Capture a contact channel (C4)');
+      nextAction = missing.length === 4 ? 'Log announce / verify' : missing[0] ?? 'Log announce / verify';
+    }
+  }
   else if (a !== 'done') nextAction = 'Send act-2 postcard';
   else if (s !== 'done') nextAction = 'Send gallery email';
   else if (t !== 'done') nextAction = 'Schedule walk-in';

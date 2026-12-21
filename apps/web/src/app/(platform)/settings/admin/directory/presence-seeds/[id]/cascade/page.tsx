@@ -12,7 +12,7 @@ import directoryPresenceAdminService, {
 import ProspectTouchLogModal from '@/components/marketing-ops/ProspectTouchLogModal';
 import SeedAnnounceEmailAction from '@/components/marketing-ops/SeedAnnounceEmailAction';
 import MarkAnnouncedModal, { type AnnounceChannelChoice } from '@/components/marketing-ops/MarkAnnouncedModal';
-import { CheckCircle2, Circle, Clock, ExternalLink, List, Megaphone, RefreshCw, XCircle } from 'lucide-react';
+import { BellRing, CheckCircle2, Circle, Clock, ExternalLink, List, Megaphone, RefreshCw, XCircle } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
@@ -245,6 +245,17 @@ function CascadeContent() {
                       </li>
                     ))}
                   </ul>
+                  {summary.announceFollowUpDueAt &&
+                    new Date(summary.announceFollowUpDueAt).getTime() <= Date.now() && (
+                      <div className="mt-3 flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-2 dark:border-amber-900/50 dark:bg-amber-950/30">
+                        <BellRing className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                        <p className="text-[11px] text-amber-800 dark:text-amber-300">
+                          <span className="font-semibold">Announce follow-up due.</span> No tracked
+                          signal since the announce — re-send the email or DM the tracked social QR
+                          (§2.1). Due {formatDate(summary.announceFollowUpDueAt)}.
+                        </p>
+                      </div>
+                    )}
                   <div className="mt-3 border-t border-gray-100 pt-2 text-[11px] text-gray-500 dark:border-neutral-700 dark:text-gray-400">
                     <span className="font-medium text-gray-600 dark:text-gray-300">On file: </span>
                     {[
