@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X, Mail, Loader2, Send } from 'lucide-react';
 import directoryPresenceAdminService from '@/services/DirectoryPresenceAdminService';
 import ProspectChannelTargets from './ProspectChannelTargets';
@@ -50,6 +50,27 @@ export default function SendAnnounceEmailModal({
   const [testTo, setTestTo] = useState('');
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
+  const [fragments, setFragments] = useState<Array<{ key: string; label: string; text: string }>>([]);
+  const bodyRef = useRef<HTMLTextAreaElement | null>(null);
+
+  // Insert a fragment at the textarea cursor (Composer "collect" pattern) —
+  // newline-separated so a mid-paragraph insert doesn't glue words together.
+  const insertFragment = (text: string) => {
+    const ta = bodyRef.current;
+    const start = ta?.selectionStart ?? body.length;
+    const end = ta?.selectionEnd ?? start;
+    const before = body.slice(0, start);
+    const after = body.slice(end);
+    const sep1 = before && !before.endsWith('\n') ? '\n' : '';
+    const sep2 = after && !after.startsWith('\n') ? '\n' : '';
+    setBody(`${before}${sep1}${text}${sep2}${after}`);
+    requestAnimationFrame(() => {
+      if (!ta) return;
+      const pos = before.length + sep1.length + text.length;
+      ta.focus();
+      ta.setSelectionRange(pos, pos);
+    });
+  };
   const [claimUrl, setClaimUrl] = useState<string | null>(row.claimUrl ?? null);
   const [placeUrl, setPlaceUrl] = useState<string | null>(row.placeUrl ?? null);
   // Delivered marker + header copy — prefilled from the target, corrected by
@@ -86,6 +107,7 @@ export default function SendAnnounceEmailModal({
         setLiveTo(draft.to || '');
         setSubject(draft.subject || '');
         setBody(draft.body || '');
+        setFragments(Array.isArray(draft.fragments) ? draft.fragments : []);
         setClaimUrl(draft.claimUrl ?? null);
         setPlaceUrl(draft.placeUrl ?? null);
         setDeliveredAt(draft.announceDeliveredAt ?? row.announceDeliveredAt ?? null);
@@ -165,7 +187,7 @@ export default function SendAnnounceEmailModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-2xl rounded-xl border border-gray-200 bg-white shadow-xl dark:border-neutral-700 dark:bg-neutral-900">
+      <div className="w-full max-w-4xl rounded-xl border border-gray-200 bg-white shadow-xl dark:border-neutral-700 dark:bg-neutral-900">
         <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-neutral-700">
           <div className="flex items-center gap-2">
             <Mail className="h-5 w-5 text-blue-600" />
@@ -236,7 +258,8 @@ export default function SendAnnounceEmailModal({
               Pulling contact channels and drafting email…
             </div>
           ) : (
-            <>
+            <div className="flex gap-4">
+            <div className="min-w-0 flex-1 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-800">
                 <div className="inline-flex rounded-lg bg-gray-200 p-0.5 text-xs font-medium dark:bg-neutral-700">
                   <button
@@ -309,6 +332,7 @@ export default function SendAnnounceEmailModal({
                   Message
                 </label>
                 <textarea
+                  ref={bodyRef}
                   rows={8}
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
@@ -316,7 +340,41 @@ export default function SendAnnounceEmailModal({
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
                 />
               </div>
-            </>
+            </div>
+
+            {/* Fragments rail — the Composer's Collect pattern: draft-supplied
+                copy blocks (links, benefits, staged shelves, audit facts,
+                sign-off) that insert into the message at the cursor. */}
+            {fragments.length > 0 && (
+              <aside className="w-60 shrink-0 self-start rounded-lg border border-gray-200 dark:border-neutral-700">
+                <div className="border-b border-gray-100 px-3 py-2 dark:border-neutral-700">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                    Fragments
+                  </p>
+                  <p className="text-[10px] text-gray-400 dark:text-gray-500">
+                    Click to insert into the message
+                  </p>
+                </div>
+                <div className="max-h-[46vh] space-y-2 overflow-y-auto p-2">
+                  {fragments.map((f) => (
+                    <button
+                      key={f.key}
+                      type="button"
+                      onClick={() => insertFragment(f.text)}
+                      className="w-full rounded-md border border-gray-200 px-2.5 py-2 text-left transition-colors hover:border-blue-400 hover:bg-blue-50/60 dark:border-neutral-700 dark:hover:border-blue-600 dark:hover:bg-blue-950/30"
+                    >
+                      <span className="block text-[10px] font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-400">
+                        {f.label}
+                      </span>
+                      <span className="mt-0.5 block whitespace-pre-wrap text-[11px] leading-snug text-gray-600 line-clamp-4 dark:text-gray-300">
+                        {f.text}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </aside>
+            )}
+            </div>
           )}
 
           <div className="flex items-center justify-end gap-2 border-t border-gray-200 pt-4 dark:border-neutral-700">

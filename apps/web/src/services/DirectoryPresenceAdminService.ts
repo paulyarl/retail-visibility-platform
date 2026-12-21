@@ -1604,11 +1604,13 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     state: string;
     status: string;
     announceDeliveredAt?: string | null;
+    isFollowUp?: boolean;
     to: string;
     subject: string;
     body: string;
     claimUrl: string | null;
     placeUrl: string | null;
+    fragments?: Array<{ key: string; label: string; text: string }>;
     contacts: {
       phone: string | null;
       email: string | null;

@@ -88,11 +88,19 @@ export interface AnnounceEmailDraft {
    *  announce vs follow-up semantics on surfaces that don't carry queue
    *  state (seed page, campaign page, cascade page). */
   announceDeliveredAt: string | null;
+  /** True when the announce marker exists — the draft body/subject switch to
+   *  follow-up copy (the announce template verbatim reads wrong as a nudge). */
+  isFollowUp: boolean;
   to: string;
   subject: string;
   body: string;
   claimUrl: string | null;
   placeUrl: string | null;
+  /** Insertable copy fragments for the compose rail — listing/claim links,
+   *  claim benefits, staged shelves, audit pain facts, sign-off. The modal
+   *  inserts them into the body at the cursor (the Composer's Collect step,
+   *  scaled to a single send). */
+  fragments: Array<{ key: string; label: string; text: string }>;
   contacts: {
     phone: string | null;
     email: string | null;
@@ -691,7 +699,10 @@ export class SeedAnnounceService extends BaseService {
     // final recipient fallback (SeedOutreachTriggerService precedes this).
     const to = row.owner_email || row.listing_email || snapEmail || row.campaign_email || '';
     const location = row.city && row.state ? ` in ${row.city}, ${row.state}` : '';
-    const subject = `Your ${businessName} listing is live on ${platformName}`;
+    const isFollowUp = !!row.announce_delivered_at;
+    const subject = isFollowUp
+      ? `Following up — your ${businessName} listing on ${platformName}`
+      : `Your ${businessName} listing is live on ${platformName}`;
     // Secondary shelf filings are claim-gated — while unclaimed, the listing
     // occupies only its primary category shelf, so the staged extra shelves
     // are pitched as a claim benefit (multi-shelf projection is a platform
@@ -699,22 +710,107 @@ export class SeedAnnounceService extends BaseService {
     const secondaryShelves = Array.isArray(row.secondary_categories)
       ? row.secondary_categories.filter((c: any) => typeof c === 'string' && c.trim())
       : [];
-    const lines = [
-      `Hi ${businessName} team,`,
-      '',
-      `We published a free local directory listing for ${businessName}${location} on ${platformName} so nearby shoppers can find your store and what you carry.`,
-      ...(placeUrl ? ['', `View your public listing:`, `  ${placeUrl}`] : []),
-      '',
-      ...(claimUrl ? [`Claim & manage your listing free (includes 5 free product slots):`, `  ${claimUrl}`] : []),
-      '',
-      `Once claimed, you can post flyers/specials publicly and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps.`,
-      ...(secondaryShelves.length
-        ? [`Claiming also unlocks ${secondaryShelves.length} additional category ${secondaryShelves.length === 1 ? 'shelf' : 'shelves'} we've already staged — ${secondaryShelves.join(', ')} — and the final list is yours to shape once you're in. Shelf filing decides which searches you show up in.`]
-        : []),
-      '',
-      `Reply to this email anytime if you'd like a quick walkthrough.`,
-      `— The ${platformName} Team`,
-    ];
+
+    // Act-1 pain candidates (the linked campaigns' latest business_analysis
+    // audit) — follow-up fragments so the nudge can lead with an observed
+    // fact instead of a bare re-pitch. Same derivation as SeedCascadeService.
+    const linkRows = await prisma.$queryRaw<any[]>`
+      SELECT campaign_id FROM directory_seed_campaign_links WHERE seed_id = ${seedId}
+    `;
+    const campaignIds = linkRows.map((r) => String(r.campaign_id)).filter(Boolean);
+    const auditRows = campaignIds.length
+      ? await prisma.$queryRaw<any[]>`
+          SELECT audit_data
+          FROM mkt_audits_list
+          WHERE campaign_id = ANY(${campaignIds}::text[])
+            AND platform = 'business_analysis'
+          ORDER BY created_at DESC
+          LIMIT 1
+        `
+      : [];
+    const auditData = auditRows[0]?.audit_data ?? null;
+    const painCandidates: Array<{ label: string; evidence: string | null }> = [];
+    if (auditData) {
+      const problems = auditData.outreach_problems;
+      if (Array.isArray(problems)) {
+        for (const p of problems.slice(0, 4)) {
+          const label = String(p?.problem ?? p?.hook ?? '').trim();
+          if (label) painCandidates.push({ label, evidence: p?.evidence ? String(p.evidence) : null });
+        }
+      }
+      if (!painCandidates.length && Array.isArray(auditData.detected_signals)) {
+        for (const s of auditData.detected_signals.slice(0, 4)) {
+          const label = String(s ?? '').trim();
+          if (label) painCandidates.push({ label, evidence: null });
+        }
+      }
+    }
+
+    const shelvesLine = secondaryShelves.length
+      ? `Claiming also unlocks ${secondaryShelves.length} additional category ${secondaryShelves.length === 1 ? 'shelf' : 'shelves'} we've already staged — ${secondaryShelves.join(', ')} — and the final list is yours to shape once you're in. Shelf filing decides which searches you show up in.`
+      : null;
+
+    const lines = isFollowUp
+      ? [
+          `Hi ${businessName} team,`,
+          '',
+          `A quick follow-up — the free local directory listing we published for ${businessName}${location} on ${platformName} is live and already in front of nearby shoppers.`,
+          ...(placeUrl ? ['', `View your public listing:`, `  ${placeUrl}`] : []),
+          '',
+          ...(claimUrl
+            ? [
+                `Claim it free (includes 5 free product slots) to post flyers/specials, correct your details, and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps:`,
+                `  ${claimUrl}`,
+              ]
+            : []),
+          ...(shelvesLine ? ['', shelvesLine] : []),
+          '',
+          `If anything on the listing looks off, reply and we'll fix it — or if this isn't a fit, just let us know and we'll close it out.`,
+          `— The ${platformName} Team`,
+        ]
+      : [
+          `Hi ${businessName} team,`,
+          '',
+          `We published a free local directory listing for ${businessName}${location} on ${platformName} so nearby shoppers can find your store and what you carry.`,
+          ...(placeUrl ? ['', `View your public listing:`, `  ${placeUrl}`] : []),
+          '',
+          ...(claimUrl ? [`Claim & manage your listing free (includes 5 free product slots):`, `  ${claimUrl}`] : []),
+          '',
+          `Once claimed, you can post flyers/specials publicly and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps.`,
+          ...(shelvesLine ? [shelvesLine] : []),
+          '',
+          `Reply to this email anytime if you'd like a quick walkthrough.`,
+          `— The ${platformName} Team`,
+        ];
+
+    // Compose-rail fragments — same "collect → insert" pattern as the
+    // prospect Composer, scoped to this email's artifacts.
+    const fragments: Array<{ key: string; label: string; text: string }> = [];
+    if (placeUrl) {
+      fragments.push({ key: 'place_url', label: 'Listing link', text: `View your public listing:\n  ${placeUrl}` });
+    }
+    if (claimUrl) {
+      fragments.push({ key: 'claim_url', label: 'Claim link + free slots', text: `Claim & manage your listing free (includes 5 free product slots):\n  ${claimUrl}` });
+    }
+    fragments.push({
+      key: 'claim_benefits',
+      label: 'Claim benefits',
+      text: 'Once claimed, you can post flyers/specials publicly and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps.',
+    });
+    if (shelvesLine) fragments.push({ key: 'shelves', label: 'Staged shelves', text: shelvesLine });
+    for (const [i, c] of painCandidates.entries()) {
+      fragments.push({
+        key: `fact_${i}`,
+        label: 'Observed fact (audit)',
+        text: `While pulling your listing together we noticed: ${c.label}${c.evidence ? ` — ${c.evidence}` : ''}.`,
+      });
+    }
+    fragments.push({
+      key: 'walkthrough',
+      label: 'Walkthrough offer',
+      text: `Reply to this email anytime if you'd like a quick walkthrough.`,
+    });
+    fragments.push({ key: 'signoff', label: 'Sign-off', text: `— The ${platformName} Team` });
 
     return {
       seedId,
@@ -726,11 +822,13 @@ export class SeedAnnounceService extends BaseService {
       announceDeliveredAt: row.announce_delivered_at
         ? new Date(row.announce_delivered_at).toISOString()
         : null,
+      isFollowUp,
       to,
       subject,
       body: lines.join('\n'),
       claimUrl,
       placeUrl,
+      fragments,
       contacts: {
         phone: row.owner_phone || row.listing_phone || snapPhone || row.campaign_phone || null,
         email: to || null,
