@@ -12,7 +12,10 @@ import directoryPresenceAdminService, {
 import ProspectTouchLogModal from '@/components/marketing-ops/ProspectTouchLogModal';
 import SeedAnnounceEmailAction from '@/components/marketing-ops/SeedAnnounceEmailAction';
 import MarkAnnouncedModal, { type AnnounceChannelChoice } from '@/components/marketing-ops/MarkAnnouncedModal';
-import { BellRing, CheckCircle2, Circle, Clock, ExternalLink, List, Megaphone, RefreshCw, XCircle } from 'lucide-react';
+import ResolveVerificationModal, {
+  type VerificationEntryLike,
+} from '@/components/marketing-ops/ResolveVerificationModal';
+import { BellRing, CheckCircle2, Circle, Clock, ExternalLink, List, Megaphone, Phone, RefreshCw, XCircle } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,6 +41,20 @@ const STATUS_STYLES: Record<CascadeActStatus, { chip: string; icon: typeof Check
 function formatDate(value: string | null): string {
   if (!value) return '—';
   return new Date(value).toLocaleString();
+}
+
+/**
+ * Infer a platform label from a same_as URL for the Verify record modal's
+ * social-profile rows — same helper the seed cockpit uses for its prefill.
+ */
+function platformFromUrl(url: string): string {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, '');
+    const parts = host.split('.');
+    return parts.length > 1 ? parts[parts.length - 2] : host;
+  } catch {
+    return '';
+  }
 }
 
 /** One operator action on the cascade page — title, what it does, the control. */
@@ -90,10 +107,58 @@ function CascadeContent() {
   const [confirmAnnounceOpen, setConfirmAnnounceOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const [verifyEntry, setVerifyEntry] = useState<VerificationEntryLike | null>(null);
+  const [verifyLoading, setVerifyLoading] = useState(false);
 
   const canAnnounce =
     !!summary &&
     (summary.seedStatus === 'published' || summary.seedStatus === 'invited');
+
+  // Verify record — the one-call act-1 capture (C1 outcome + NAP/hours/owner,
+  // C2 announce-by-call, C3 pain, C4 permission). The modal prefills from a
+  // queue-style snapshot, so the listing + owner fields are shaped the same
+  // way the seed cockpit builds them — fetched lazily on open.
+  const handleOpenVerify = async () => {
+    if (!seedId) return;
+    setVerifyLoading(true);
+    setActionError(null);
+    try {
+      const detail = await directoryPresenceAdminService.getSeed(seedId);
+      const seed = detail?.seed as any;
+      const listing = detail?.listing as any;
+      setVerifyEntry({
+        id: seedId,
+        business_name: listing?.business_name ?? summary?.businessName ?? '',
+        category: seed?.category ?? listing?.primary_category ?? null,
+        city: listing?.city ?? seed?.city ?? null,
+        state: listing?.state ?? seed?.state ?? null,
+        business_snapshot: {
+          verified_nap: {
+            name: listing?.business_name ?? '',
+            phone: listing?.phone ?? '',
+            whatsapp: listing?.whatsapp_number ?? '',
+            address: listing?.address ?? '',
+            city: listing?.city ?? '',
+            state: listing?.state ?? '',
+            zip: listing?.zip_code ?? '',
+            website: listing?.website ?? '',
+            email: listing?.email ?? '',
+            owner_name: seed?.owner_name ?? '',
+            owner_phone: seed?.owner_phone ?? '',
+            owner_email: seed?.owner_email ?? '',
+          },
+          hours: listing?.business_hours ?? null,
+          social_profiles: (Array.isArray(listing?.same_as) ? listing.same_as : []).map(
+            (url: string) => ({ platform: platformFromUrl(url), url }),
+          ),
+        },
+      });
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to load the seed record');
+    } finally {
+      setVerifyLoading(false);
+    }
+  };
 
   const handleMarkAnnounced = async (channel: AnnounceChannelChoice) => {
     if (!seedId || !summary) return;
@@ -199,7 +264,7 @@ function CascadeContent() {
                           key: 'C1',
                           label: 'Status — is the business operating?',
                           comp: summary.act1.c1,
-                          hint: 'Call or route the confirm page — record "operational" on the touch.',
+                          hint: 'Verify record below — the call captures status plus the rest of act 1.',
                         },
                         {
                           key: 'C2',
@@ -212,7 +277,7 @@ function CascadeContent() {
                           label: 'Pain — one desk-picked fact confirmed',
                           comp: summary.act1.c3,
                           hint: summary.act1.painCandidates.length
-                            ? 'Pick ONE fact at right, ask it on the call, then log Pain: Confirmed.'
+                            ? 'Pick ONE fact at right, ask it on the call, then Confirm in Verify record or Log announce.'
                             : summary.act1.audit
                               ? 'Log Pain: Confirmed on the next touch — or desk-confirm via a confirm page.'
                               : 'No business audit on the linked campaigns — run analysis first; the audit supplies the C3 fact.',
@@ -337,6 +402,21 @@ function CascadeContent() {
               Actions
             </h2>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+              <ActionBox
+                title="Verify record"
+                description="The verification call — C1 outcome + NAP, hours, owner contact, and the act-1 capture (C2 announce, C3 pain, C4 permission) in one save."
+              >
+                <button
+                  type="button"
+                  onClick={handleOpenVerify}
+                  disabled={verifyLoading}
+                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  {verifyLoading ? 'Loading…' : 'Verify record'}
+                </button>
+              </ActionBox>
+
               <ActionBox
                 title="Send email"
                 description={
@@ -556,6 +636,19 @@ function CascadeContent() {
           onClose={() => setLogOpen(false)}
           onLogged={async () => {
             setLogOpen(false);
+            await fetchSummary();
+          }}
+        />
+      )}
+
+      {verifyEntry && (
+        <ResolveVerificationModal
+          entry={verifyEntry}
+          mode="seed"
+          onClose={() => setVerifyEntry(null)}
+          onResolved={async () => {
+            setVerifyEntry(null);
+            setActionSuccess('Record verified — touch, NAP, and cascade results saved.');
             await fetchSummary();
           }}
         />
