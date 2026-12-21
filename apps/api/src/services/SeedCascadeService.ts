@@ -40,6 +40,43 @@ export interface CascadeTimelineEvent {
   notes: string | null;
 }
 
+export interface CascadeAct1Component {
+  done: boolean;
+  evidence: string | null;
+}
+
+export interface CascadePainCandidate {
+  /** The fact/pain the operator asks about on C3. */
+  label: string;
+  /** The audit evidence behind it — the desk pre-check reference. */
+  evidence: string | null;
+  source: 'outreach_problem' | 'detected_signal';
+  campaignId: string;
+}
+
+export interface CascadeAct1Readiness {
+  /** Spec §2.1 — the four components in fixed order. */
+  c1: CascadeAct1Component;
+  c2: CascadeAct1Component;
+  c3: CascadeAct1Component;
+  c4: CascadeAct1Component;
+  /** Desk pre-check inputs — pain facts from the linked campaign's latest
+   *  business_analysis audit (outreach_problems first, detected_signals
+   *  fallback). The operator picks ONE for C3. */
+  painCandidates: CascadePainCandidate[];
+  audit: { auditId: string; campaignId: string; createdAt: string | null } | null;
+  /** The desk-picked fact riding a live confirm-page token, if minted. */
+  deskFact: {
+    label: string | null;
+    field: string | null;
+    expected: string | null;
+    actual: string | null;
+    campaignId: string;
+  } | null;
+  /** Campaign whose openers workspace carries the pitch call script. */
+  scriptCampaignId: string | null;
+}
+
 export interface SeedCascadeSummary {
   seedId: string;
   businessName: string | null;
@@ -55,6 +92,7 @@ export interface SeedCascadeSummary {
   listingEmail: string | null;
   listingWhatsapp: string | null;
   acts: CascadeAct[];
+  act1: CascadeAct1Readiness;
   gate: {
     act1Cleared: boolean;
     act3Cleared: boolean;
@@ -124,6 +162,17 @@ const VERIFICATION_PAIN_TYPES = new Set([
 function hasPainResult(results: any): boolean {
   if (!Array.isArray(results)) return false;
   return results.some((r) => r && VERIFICATION_PAIN_TYPES.has(String(r.type)));
+}
+
+/** Label the strongest pain result on a row — for the act-1 C3 evidence line. */
+function painResultLabel(results: any): string | null {
+  if (!Array.isArray(results)) return null;
+  const hit = results.find((r) => r && VERIFICATION_PAIN_TYPES.has(String(r.type)));
+  if (!hit) return null;
+  const t = String(hit.type);
+  if (t === 'pain_confirmed') return 'pain confirmed';
+  if (t === 'fact_confirmed') return 'fact confirmed';
+  return 'desk-confirmed pain';
 }
 
 function iso(value: Date | string | null | undefined): string | null {
@@ -249,6 +298,61 @@ export class SeedCascadeService extends BaseService {
       LIMIT 100
     `;
 
+    // Act-1 desk pre-check inputs (spec §2.0 triad): the linked campaigns'
+    // latest business_analysis audit carries the C3 pain candidates; a live
+    // confirm_page token carries the desk-picked fact.
+    const auditRows = campaignIds.length
+      ? await prisma.$queryRaw<any[]>`
+          SELECT id, campaign_id, audit_data, created_at
+          FROM mkt_audits_list
+          WHERE campaign_id = ANY(${campaignIds}::text[])
+            AND platform = 'business_analysis'
+          ORDER BY created_at DESC
+          LIMIT 1
+        `
+      : [];
+    const audit = auditRows[0] ?? null;
+
+    const deskFactRows = campaignIds.length
+      ? await prisma.$queryRaw<any[]>`
+          SELECT campaign_id, metadata->'fact' AS fact
+          FROM mkt_deliverable_preview_tokens
+          WHERE campaign_id = ANY(${campaignIds}::text[])
+            AND token_type = 'confirm_page'
+            AND converted_at IS NULL
+          ORDER BY created_at DESC
+          LIMIT 1
+        `
+      : [];
+    const deskFactRow = deskFactRows[0] ?? null;
+
+    const painCandidates: CascadePainCandidate[] = [];
+    if (audit) {
+      const problems = audit.audit_data?.outreach_problems;
+      if (Array.isArray(problems)) {
+        for (const p of problems.slice(0, 5)) {
+          const label = String(p?.problem ?? p?.hook ?? '').trim();
+          if (!label) continue;
+          painCandidates.push({
+            label,
+            evidence: p?.evidence ? String(p.evidence) : null,
+            source: 'outreach_problem',
+            campaignId: audit.campaign_id,
+          });
+        }
+      }
+      if (!painCandidates.length) {
+        const signals = audit.audit_data?.detected_signals;
+        if (Array.isArray(signals)) {
+          for (const s of signals.slice(0, 8)) {
+            const label = String(s ?? '').trim();
+            if (!label) continue;
+            painCandidates.push({ label, evidence: null, source: 'detected_signal', campaignId: audit.campaign_id });
+          }
+        }
+      }
+    }
+
     const announceScheduled = touches.find((t) => t.outcome === 'announce_scheduled') ?? null;
     const announceDelivered = touches.find((t) => t.outcome === 'announce_delivered') ?? null;
 
@@ -277,6 +381,58 @@ export class SeedCascadeService extends BaseService {
     if (!hasChannel) act1Missing.push('contact channel (C4)');
     if (!hasPain) act1Missing.push('confirmed/desk-confirmed pain (C3)');
     const act1Cleared = act1Missing.length === 0;
+
+    // Per-component evidence lines — what cleared each C, so the operator
+    // sees the record, not just the gap.
+    const operationalTouch = touches.find((t) =>
+      ['connected', 'form_submitted', 'claimed'].includes(String(t.outcome)),
+    );
+    const operationalLog = logs.find(
+      (l) =>
+        l.outcome === 'reached' ||
+        l.call_details?.operating_status_confirmed === true ||
+        l.outcome === 'freshness_verified',
+    );
+    const c1Evidence = seed.nap_verified_at
+      ? `NAP verified ${iso(seed.nap_verified_at)?.slice(0, 10)}`
+      : seed.outreach_state === 'freshness_verified'
+        ? 'Freshness verified'
+        : operationalTouch
+          ? `${operationalTouch.channel} · ${String(operationalTouch.outcome).replace(/_/g, ' ')}`
+          : operationalLog
+            ? `${operationalLog.contact_channel} · ${String(operationalLog.outcome).replace(/_/g, ' ')}`
+            : null;
+
+    const c2Evidence = announceDelivered
+      ? `Delivered via ${announceDelivered.channel} ${iso(announceDelivered.occurred_at)?.slice(0, 10) ?? ''}`.trim()
+      : announceScheduled
+        ? `Scheduled ${iso(announceScheduled.occurred_at)?.slice(0, 10) ?? ''}`.trim()
+        : null;
+
+    const c3Evidence = latestPainTouch
+      ? `${painResultLabel(latestPainTouch.metadata?.verification_results) ?? 'pain'} · ${latestPainTouch.channel} ${iso(latestPainTouch.occurred_at)?.slice(0, 10) ?? ''}`.trim()
+      : latestPainLog
+        ? `${painResultLabel(latestPainLog.verification_results) ?? 'pain'} · ${latestPainLog.contact_channel} ${iso(latestPainLog.created_at)?.slice(0, 10) ?? ''}`.trim()
+        : null;
+
+    const channelLabels: string[] = [];
+    if (seed.owner_phone) channelLabels.push('owner phone');
+    if (seed.owner_email) channelLabels.push('owner email');
+    if (seed.listing_phone) channelLabels.push('listing phone');
+    if (seed.listing_email) channelLabels.push('listing email');
+    if (seed.listing_whatsapp) channelLabels.push('whatsapp');
+    const followUpGranted =
+      touches.some((t) =>
+        Array.isArray(t.metadata?.verification_results) &&
+        t.metadata.verification_results.some((r: any) => r?.type === 'follow_up_requested'),
+      ) ||
+      logs.some((l) =>
+        Array.isArray(l.verification_results) &&
+        l.verification_results.some((r: any) => r?.type === 'follow_up_requested'),
+      );
+    const c4Evidence = channelLabels.length
+      ? `${channelLabels.join(' + ')} on file${followUpGranted ? ' · follow-up granted' : ''}`
+      : null;
 
     const announceAt = announceDelivered ? new Date(announceDelivered.occurred_at) : null;
     const awarenessTouches = touches.filter(
@@ -415,6 +571,26 @@ export class SeedCascadeService extends BaseService {
       listingEmail: seed.listing_email ?? null,
       listingWhatsapp: seed.listing_whatsapp ?? null,
       acts,
+      act1: {
+        c1: { done: hasOperational, evidence: c1Evidence },
+        c2: { done: !!announceDelivered, evidence: c2Evidence },
+        c3: { done: hasPain, evidence: c3Evidence },
+        c4: { done: hasChannel, evidence: c4Evidence },
+        painCandidates,
+        audit: audit
+          ? { auditId: audit.id, campaignId: audit.campaign_id, createdAt: iso(audit.created_at) }
+          : null,
+        deskFact: deskFactRow?.fact
+          ? {
+              label: deskFactRow.fact.label ?? null,
+              field: deskFactRow.fact.field ?? null,
+              expected: deskFactRow.fact.expected ?? null,
+              actual: deskFactRow.fact.actual ?? null,
+              campaignId: deskFactRow.campaign_id,
+            }
+          : null,
+        scriptCampaignId: audit?.campaign_id ?? links[0]?.campaign_id ?? null,
+      },
       gate: {
         act1Cleared,
         act3Cleared,

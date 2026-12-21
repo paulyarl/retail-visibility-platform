@@ -182,6 +182,142 @@ function CascadeContent() {
             })}
           </div>
 
+          {/* Act-1 readiness — the spec §2.1 four components (C1→C4) with the
+              desk pre-check inputs: audit pain candidates for C3, channels on
+              file for C4, and the briefing links (call script, audit). */}
+          {summary.act1 && (
+            <section aria-label="Act 1 readiness">
+              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                Act 1 · Verification readiness
+              </h2>
+              <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-800">
+                  <ul className="space-y-2.5">
+                    {(
+                      [
+                        {
+                          key: 'C1',
+                          label: 'Status — is the business operating?',
+                          comp: summary.act1.c1,
+                          hint: 'Call or route the confirm page — record "operational" on the touch.',
+                        },
+                        {
+                          key: 'C2',
+                          label: 'Announce — owner told the listing is live',
+                          comp: summary.act1.c2,
+                          hint: 'Send the announce email or mark announced below.',
+                        },
+                        {
+                          key: 'C3',
+                          label: 'Pain — one desk-picked fact confirmed',
+                          comp: summary.act1.c3,
+                          hint: summary.act1.painCandidates.length
+                            ? 'Pick ONE fact at right, ask it on the call, then log Pain: Confirmed.'
+                            : summary.act1.audit
+                              ? 'Log Pain: Confirmed on the next touch — or desk-confirm via a confirm page.'
+                              : 'No business audit on the linked campaigns — run analysis first; the audit supplies the C3 fact.',
+                        },
+                        {
+                          key: 'C4',
+                          label: 'Channels — direct contact + follow-up OK',
+                          comp: summary.act1.c4,
+                          hint: 'Capture owner name, a direct channel, and follow-up permission on the call.',
+                        },
+                      ] as const
+                    ).map((row) => (
+                      <li key={row.key} className="flex items-start gap-2.5">
+                        {row.comp.done ? (
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                        ) : (
+                          <Circle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-medium text-gray-800 dark:text-gray-200">
+                            <span className="mr-1.5 rounded bg-gray-100 px-1 py-0.5 text-[10px] font-semibold text-gray-600 dark:bg-neutral-700 dark:text-gray-300">
+                              {row.key}
+                            </span>
+                            {row.label}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
+                            {row.comp.evidence ?? (row.comp.done ? 'On record' : row.hint)}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-3 border-t border-gray-100 pt-2 text-[11px] text-gray-500 dark:border-neutral-700 dark:text-gray-400">
+                    <span className="font-medium text-gray-600 dark:text-gray-300">On file: </span>
+                    {[
+                      summary.ownerPhone && `owner ${summary.ownerPhone}`,
+                      summary.ownerEmail && summary.ownerEmail,
+                      summary.listingPhone && `listing ${summary.listingPhone}`,
+                      summary.listingEmail && summary.listingEmail,
+                      summary.listingWhatsapp && `whatsapp ${summary.listingWhatsapp}`,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ') || 'no contact channels recorded'}
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-800">
+                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+                    Desk pre-check — the C3 fact
+                  </h3>
+                  {summary.act1.deskFact && (
+                    <p className="mt-2 rounded-md border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-[11px] text-violet-800 dark:border-violet-800 dark:bg-violet-900/20 dark:text-violet-300">
+                      Confirm page carries the picked fact:{' '}
+                      <span className="font-medium">
+                        {summary.act1.deskFact.label ||
+                          summary.act1.deskFact.field ||
+                          'unnamed fact'}
+                      </span>
+                    </p>
+                  )}
+                  {summary.act1.painCandidates.length ? (
+                    <ul className="mt-2 space-y-2">
+                      {summary.act1.painCandidates.map((p, i) => (
+                        <li key={i} className="text-xs">
+                          <p className="font-medium text-gray-800 dark:text-gray-200">{p.label}</p>
+                          {p.evidence && (
+                            <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
+                              {p.evidence}
+                            </p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                      {summary.act1.audit
+                        ? 'The latest business audit carries no outreach problems — detected signals only.'
+                        : 'No business audit found on the linked campaigns.'}
+                    </p>
+                  )}
+                  <div className="mt-3 flex flex-wrap gap-2 border-t border-gray-100 pt-3 dark:border-neutral-700">
+                    {summary.act1.scriptCampaignId && (
+                      <Link
+                        href={`/settings/admin/marketing-ops/openers?campaign=${summary.act1.scriptCampaignId}`}
+                        className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:bg-neutral-800 dark:text-gray-200 dark:hover:bg-neutral-700"
+                      >
+                        Call script
+                        <ExternalLink className="h-3 w-3" />
+                      </Link>
+                    )}
+                    {summary.act1.audit && (
+                      <Link
+                        href={`/settings/admin/marketing-ops/campaigns/${summary.act1.audit.campaignId}?tab=audits#audit-${summary.act1.audit.auditId}`}
+                        className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:bg-neutral-800 dark:text-gray-200 dark:hover:bg-neutral-700"
+                      >
+                        Audit
+                        <ExternalLink className="h-3 w-3" />
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
           {/* Actions — every operator action for this seed, in boxes below the
               four acts (the same set the announce queue row carries, plus
               navigation). */}

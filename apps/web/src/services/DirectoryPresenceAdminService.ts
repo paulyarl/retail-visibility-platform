@@ -48,6 +48,35 @@ export interface CascadeTimelineEvent {
   notes: string | null;
 }
 
+export interface CascadeAct1Component {
+  done: boolean;
+  evidence: string | null;
+}
+
+export interface CascadePainCandidate {
+  label: string;
+  evidence: string | null;
+  source: 'outreach_problem' | 'detected_signal';
+  campaignId: string;
+}
+
+export interface CascadeAct1Readiness {
+  c1: CascadeAct1Component;
+  c2: CascadeAct1Component;
+  c3: CascadeAct1Component;
+  c4: CascadeAct1Component;
+  painCandidates: CascadePainCandidate[];
+  audit: { auditId: string; campaignId: string; createdAt: string | null } | null;
+  deskFact: {
+    label: string | null;
+    field: string | null;
+    expected: string | null;
+    actual: string | null;
+    campaignId: string;
+  } | null;
+  scriptCampaignId: string | null;
+}
+
 export interface SeedCascadeSummary {
   seedId: string;
   businessName: string | null;
@@ -63,6 +92,8 @@ export interface SeedCascadeSummary {
   listingEmail: string | null;
   listingWhatsapp: string | null;
   acts: CascadeAct[];
+  /** Present on fresh responses; absent from pre-act1 payloads. */
+  act1?: CascadeAct1Readiness;
   gate: {
     act1Cleared: boolean;
     act3Cleared: boolean;
