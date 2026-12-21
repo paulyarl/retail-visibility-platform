@@ -108,22 +108,11 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
             </div>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-4">
-          {c.listing.isClaimed ? null : c.hasClaimToken ? (
-            <a href={c.claimHref} onClick={c.trackClaimClick}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-white text-neutral-900 rounded-lg hover:bg-neutral-100 transition-colors font-semibold">
-              <ShieldCheck className="w-5 h-5" /> Claim this listing
-            </a>
-          ) : (
-            <a href={c.claimHref} onClick={c.trackClaimClick}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-white text-neutral-900 rounded-lg hover:bg-neutral-100 transition-colors font-semibold">
-              <Info className="w-5 h-5" /> Are you the owner?
-            </a>
-          )}
-          {c.showsHours && c.hoursStatus && (
+        {c.showsHours && c.hoursStatus && (
+          <div className="flex flex-wrap items-center gap-4">
             <HoursStatusBadge status={c.hoursStatus} size="lg" animate={true} />
-          )}
-        </div>
+          </div>
+        )}
       </div>
       {(c.listing.primaryCategory || (c.listing.city && c.listing.state)) && (
         <div className="mt-8 text-sm">
