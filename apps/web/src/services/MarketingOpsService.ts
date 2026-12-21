@@ -1459,6 +1459,30 @@ export interface FollowUpsDueResult {
   thisWeek: FollowUpEntry[];
 }
 
+export interface FollowUpWorklistEntry {
+  kind: 'campaign' | 'queue' | 'seed_announce';
+  id: string;
+  businessName: string | null;
+  dueAt: string;
+  daysOverdue?: number;
+  reason: string;
+  campaignId?: string | null;
+  seedId?: string | null;
+  queueEntryId?: string | null;
+}
+
+export interface FollowUpWorklistResult {
+  overdue: FollowUpWorklistEntry[];
+  dueToday: FollowUpWorklistEntry[];
+  upcoming: FollowUpWorklistEntry[];
+  counts: {
+    overdue: number;
+    dueToday: number;
+    upcoming: number;
+    silentAnnounces: number;
+  };
+}
+
 // ─── Hot-prospect (Sprint 3) ────────────────────────────────────────────
 export interface HotProspectEntry {
   campaign_id: string;
@@ -3557,6 +3581,21 @@ class MarketingOpsService extends AdminApiSingleton {
     );
     if (!result.success) {
       throw new Error(typeof result.error === 'string' ? result.error : 'Failed to get follow-ups due');
+    }
+    return result.data?.data ?? result.data;
+  }
+
+  /** Unified follow-up worklist — campaign rollups + queue cadence + cascade
+   *  announce silence (Four-Act §2.1), bucketed overdue / due today / upcoming. */
+  async getFollowUpsWorklist(upcomingDays = 7): Promise<FollowUpWorklistResult> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/follow-ups/worklist?upcoming_days=${upcomingDays}`,
+      { method: 'GET' },
+      `mkt-ops-follow-ups-worklist`,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to get the follow-ups worklist');
     }
     return result.data?.data ?? result.data;
   }

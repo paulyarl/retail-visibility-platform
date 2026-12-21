@@ -17,6 +17,7 @@ import {
   ChevronUp, ChevronDown, X, ExternalLink, SlidersHorizontal, Bookmark, Clock, Check,
 } from 'lucide-react';
 import marketingOpsService, {
+  type FollowUpWorklistResult,
   type GtmDashboardResponse,
   type GtmProspectRow,
   type GtmSummary,
@@ -153,6 +154,7 @@ function fmtDwell(seconds: number | null | undefined): string {
 
 export default function GtmProspectsClient() {
   const [data, setData] = useState<GtmDashboardResponse | null>(null);
+  const [worklist, setWorklist] = useState<FollowUpWorklistResult | null>(null);
   const [needsOutreach, setNeedsOutreach] = useState<number | null>(null);
   const [trends, setTrends] = useState<GtmTrendPoint[]>([]);
   const [loading, setLoading] = useState(true);
@@ -238,7 +240,7 @@ export default function GtmProspectsClient() {
     setLoading(true);
     setError(null);
     try {
-      const [res, needsRes, trendRes] = await Promise.all([
+      const [res, needsRes, trendRes, followUpRes] = await Promise.all([
         marketingOpsService.getGtmDashboard({
           ...baseParams,
           page,
@@ -253,10 +255,12 @@ export default function GtmProspectsClient() {
           page_size: 1,
         }),
         marketingOpsService.getGtmTrends(30).catch(() => [] as GtmTrendPoint[]),
+        marketingOpsService.getFollowUpsWorklist(7).catch(() => null),
       ]);
       setData(res);
       setNeedsOutreach(needsRes?.pagination?.total ?? 0);
       setTrends(trendRes ?? []);
+      setWorklist(followUpRes);
     } catch (err: any) {
       setError(err?.message || 'Failed to load GTM dashboard');
     } finally {
@@ -657,6 +661,36 @@ export default function GtmProspectsClient() {
         <SecondaryStat label="Paid Subscriptions" value={fmtNumber(summary?.pipeline.paid_subscriptions)} />
         <SecondaryStat label="MRR" value={summary ? fmtCurrencyCents(summary.pipeline.mrr_cents) : '—'} />
       </div>
+
+      {/* Follow-ups awareness — every owed next touch across the campaign
+          rollups, the queue cadence, and the cascade announce-silence rule. */}
+      {worklist && (
+        <Link
+          href="/settings/admin/marketing-ops/follow-ups"
+          className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-gray-200 bg-white px-4 py-2.5 hover:border-blue-300 dark:border-neutral-700 dark:bg-neutral-800"
+        >
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            Follow-ups
+          </span>
+          <span className={`text-xs font-medium ${worklist.counts.overdue > 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-300'}`}>
+            {worklist.counts.overdue} overdue
+          </span>
+          <span className={`text-xs font-medium ${worklist.counts.dueToday > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-600 dark:text-gray-300'}`}>
+            {worklist.counts.dueToday} due today
+          </span>
+          <span className="text-xs text-gray-600 dark:text-gray-300">
+            {worklist.counts.upcoming} upcoming · 7d
+          </span>
+          {worklist.counts.silentAnnounces > 0 && (
+            <span className="text-xs text-teal-700 dark:text-teal-300">
+              {worklist.counts.silentAnnounces} silent announce{worklist.counts.silentAnnounces !== 1 ? 's' : ''}
+            </span>
+          )}
+          <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-gray-400">
+            Open worklist <ExternalLink className="h-3 w-3" />
+          </span>
+        </Link>
+      )}
 
       {/* Trend strip + source attribution */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">

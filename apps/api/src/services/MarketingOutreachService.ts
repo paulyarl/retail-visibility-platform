@@ -162,6 +162,34 @@ export interface FollowUpEntry {
   assigned_to: string | null;
 }
 
+/** Four-Act §2.1 — no tracked signal within this window after a delivered
+ *  announce moves the prospect to the announce follow-up. */
+const ANNOUNCE_FOLLOWUP_WINDOW_DAYS = 5;
+
+export interface FollowUpWorklistEntry {
+  kind: 'campaign' | 'queue' | 'seed_announce';
+  id: string;
+  businessName: string | null;
+  dueAt: string;
+  daysOverdue?: number;
+  reason: string;
+  campaignId?: string | null;
+  seedId?: string | null;
+  queueEntryId?: string | null;
+}
+
+export interface FollowUpWorklistResult {
+  overdue: FollowUpWorklistEntry[];
+  dueToday: FollowUpWorklistEntry[];
+  upcoming: FollowUpWorklistEntry[];
+  counts: {
+    overdue: number;
+    dueToday: number;
+    upcoming: number;
+    silentAnnounces: number;
+  };
+}
+
 // ─── Dead-number data-quality loop types (Sprint 2 — §13.3) ─────────────
 
 export interface DeadNumberLogEntry {
@@ -575,6 +603,149 @@ export class MarketingOutreachService extends BaseService {
       return { overdue, dueToday, thisWeek };
     } catch (error) {
       logger.error('Failed to get follow-ups due', ctx, { error: (error as Error).message });
+      throw this.handleError(error, ctx);
+    }
+  }
+
+  /**
+   * Unified follow-up worklist — every owed next touch across the three
+   * scheduling systems, bucketed overdue / due today / upcoming:
+   *
+   *  - `campaign` — `mkt_campaigns_list.next_follow_up_at` (maintained rollup
+   *    of open log `follow_up_date`s).
+   *  - `queue` — `mkt_prospect_queue.next_touch_at` (cadence ladder).
+   *  - `seed_announce` — Four-Act §2.1 silence rule: an `announce_delivered`
+   *    touch older than the window with no tracked signal (claim_invite /
+   *    cascade QR scan, owner form submit/claim/connected reply) and no
+   *    follow-up touch since. due_at = announce + window.
+   */
+  async getFollowUpsWorklist(opts: { upcomingDays?: number }, ctx?: RequestCtx): Promise<FollowUpWorklistResult> {
+    try {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const upcomingDays = opts.upcomingDays ?? 7;
+      const horizon = new Date(today);
+      horizon.setDate(horizon.getDate() + upcomingDays);
+      const dayMs = 24 * 60 * 60 * 1000;
+
+      const entries: FollowUpWorklistEntry[] = [];
+
+      const campaigns = await this.prisma.$queryRaw<any[]>`
+        SELECT id, business_name, stage, next_follow_up_at
+        FROM mkt_campaigns_list
+        WHERE next_follow_up_at IS NOT NULL
+          AND stage NOT IN ('lost', 'dead', 'tenant_onboarded', 'retainer_won')
+      `;
+      for (const c of campaigns) {
+        entries.push({
+          kind: 'campaign',
+          id: c.id,
+          campaignId: c.id,
+          businessName: c.business_name ?? null,
+          dueAt: new Date(c.next_follow_up_at).toISOString(),
+          reason: `scheduled follow-up · ${c.stage ?? 'campaign'}`,
+        });
+      }
+
+      const queueRows = await this.prisma.$queryRaw<any[]>`
+        SELECT q.id, q.business_name, q.status, q.next_touch_at
+        FROM mkt_prospect_queue q
+        WHERE q.next_touch_at IS NOT NULL
+          AND q.status IN ('queued', 'verify_then_outreach', 'in_thread', 'hold')
+      `;
+      for (const q of queueRows) {
+        entries.push({
+          kind: 'queue',
+          id: q.id,
+          queueEntryId: q.id,
+          businessName: q.business_name ?? null,
+          dueAt: new Date(q.next_touch_at).toISOString(),
+          reason: `cadence touch · ${q.status}`,
+        });
+      }
+
+      // Cascade silence — spec §2.1: no tracked signal within the window
+      // after a delivered announce → announce follow-up. A post-announce
+      // owner signal (scan, form submit, claim, connected reply) or an
+      // already-sent follow-up touch suppresses the row.
+      const silentSeeds = await this.prisma.$queryRaw<any[]>`
+        WITH delivered AS (
+          SELECT t.seed_id, MAX(t.occurred_at) AS announce_at
+          FROM directory_seed_outreach_touches t
+          JOIN directory_presence_seeds dps ON dps.id = t.seed_id
+          WHERE t.outcome = 'announce_delivered'
+            AND dps.status IN ('published', 'invited')
+          GROUP BY t.seed_id
+        )
+        SELECT d.seed_id, d.announce_at, dps.tenant_id, dl.business_name
+        FROM delivered d
+        JOIN directory_presence_seeds dps ON dps.id = d.seed_id
+        JOIN directory_listings_list dl ON dl.id = dps.listing_id
+        WHERE NOT EXISTS (
+            SELECT 1 FROM qr_scan_events q
+            WHERE q.tenant_id = dps.tenant_id
+              AND q.created_at >= d.announce_at
+              AND (q.surface LIKE 'claim_invite%' OR q.surface LIKE 'cascade%')
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM directory_seed_outreach_touches t2
+            WHERE t2.seed_id = d.seed_id
+              AND t2.occurred_at > d.announce_at
+              AND (
+                t2.outcome IN ('form_submitted', 'claimed', 'connected')
+                OR (t2.channel IN ('email', 'mail', 'social_dm', 'whatsapp', 'messenger', 'sms')
+                    AND t2.outcome NOT IN ('announce_scheduled', 'announce_delivered'))
+              )
+          )
+      `;
+      let silentCount = 0;
+      for (const s of silentSeeds) {
+        const due = new Date(s.announce_at);
+        due.setDate(due.getDate() + ANNOUNCE_FOLLOWUP_WINDOW_DAYS);
+        entries.push({
+          kind: 'seed_announce',
+          id: s.seed_id,
+          seedId: s.seed_id,
+          businessName: s.business_name ?? null,
+          dueAt: due.toISOString(),
+          reason: `announce silent — no tracked signal in ${ANNOUNCE_FOLLOWUP_WINDOW_DAYS}d`,
+        });
+        silentCount++;
+      }
+
+      const overdue: FollowUpWorklistEntry[] = [];
+      const dueToday: FollowUpWorklistEntry[] = [];
+      const upcoming: FollowUpWorklistEntry[] = [];
+      for (const e of entries) {
+        const due = new Date(e.dueAt);
+        due.setHours(0, 0, 0, 0);
+        if (due < today) {
+          e.daysOverdue = Math.round((today.getTime() - due.getTime()) / dayMs);
+          overdue.push(e);
+        } else if (due.getTime() === today.getTime()) {
+          dueToday.push(e);
+        } else if (due <= horizon) {
+          upcoming.push(e);
+        }
+      }
+      const byDue = (a: FollowUpWorklistEntry, b: FollowUpWorklistEntry) => a.dueAt.localeCompare(b.dueAt);
+      overdue.sort(byDue);
+      dueToday.sort(byDue);
+      upcoming.sort(byDue);
+
+      return {
+        overdue,
+        dueToday,
+        upcoming,
+        counts: {
+          overdue: overdue.length,
+          dueToday: dueToday.length,
+          upcoming: upcoming.length,
+          silentAnnounces: silentCount,
+        },
+      };
+    } catch (error) {
+      logger.error('Failed to build follow-ups worklist', ctx, { error: (error as Error).message });
       throw this.handleError(error, ctx);
     }
   }

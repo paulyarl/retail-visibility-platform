@@ -2397,6 +2397,18 @@ router.post('/outreach/:logId/complete', async (req: any, res: Response) => {
   }
 });
 
+// Unified follow-up worklist — campaign rollups + queue cadence + cascade
+// announce silence (Four-Act §2.1), bucketed overdue / due today / upcoming.
+router.get('/follow-ups/worklist', async (req: any, res: Response) => {
+  try {
+    const upcomingDays = Math.min(Number(req.query.upcoming_days) || 7, 30);
+    const result = await outreachService.getFollowUpsWorklist({ upcomingDays }, getCtx(req));
+    res.json({ success: true, data: result });
+  } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
 // Dashboard: follow-ups due (overdue / due today / this week)
 router.get('/follow-ups-due', async (req: any, res: Response) => {
   try {

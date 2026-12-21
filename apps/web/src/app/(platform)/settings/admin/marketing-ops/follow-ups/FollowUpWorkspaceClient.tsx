@@ -27,6 +27,8 @@ import marketingOpsService, {
   Campaign,
   FollowUpResolution,
   FollowUpResult,
+  FollowUpWorklistEntry,
+  FollowUpWorklistResult,
   OutreachFollowUp,
   FollowUpType,
   CloseVariant,
@@ -60,6 +62,86 @@ const FOLLOWUP_TYPE_LABELS: Record<FollowUpType, { label: string; color: string;
     hint: 'Footprint unchanged — follow-up reminds the prospect of existing previews. Fallback when there\'s nothing new to show.',
   },
 };
+
+const WORKLIST_KIND: Record<FollowUpWorklistEntry['kind'], { label: string; chip: string }> = {
+  campaign: {
+    label: 'Campaign',
+    chip: 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300',
+  },
+  queue: {
+    label: 'Queue',
+    chip: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
+  },
+  seed_announce: {
+    label: 'Announce',
+    chip: 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300',
+  },
+};
+
+function worklistHref(e: FollowUpWorklistEntry): string {
+  if (e.kind === 'campaign' && e.campaignId) {
+    return `/settings/admin/marketing-ops/campaigns/${e.campaignId}`;
+  }
+  if (e.kind === 'seed_announce' && e.seedId) {
+    return `/settings/admin/directory/presence-seeds/${e.seedId}/cascade`;
+  }
+  return '/settings/admin/marketing-ops/queue';
+}
+
+function fmtDue(value: string): string {
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString();
+}
+
+function WorklistColumn({
+  title,
+  chipClass,
+  entries,
+  emptyText,
+}: {
+  title: string;
+  chipClass: string;
+  entries: FollowUpWorklistEntry[];
+  emptyText: string;
+}) {
+  const shown = entries.slice(0, 10);
+  return (
+    <div>
+      <div className="mb-2 flex items-center gap-2">
+        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${chipClass}`}>{title}</span>
+        <span className="text-[10px] text-gray-400">{entries.length}</span>
+      </div>
+      {shown.length === 0 ? (
+        <p className="text-xs text-gray-400 dark:text-gray-500">{emptyText}</p>
+      ) : (
+        <ul className="space-y-2">
+          {shown.map((e) => (
+            <li key={`${e.kind}-${e.id}`} className="text-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Link
+                  href={worklistHref(e)}
+                  className="font-medium text-blue-600 hover:underline dark:text-blue-400"
+                >
+                  {e.businessName ?? e.id}
+                </Link>
+                <span className={`rounded px-1 py-0.5 text-[9px] font-medium ${WORKLIST_KIND[e.kind].chip}`}>
+                  {WORKLIST_KIND[e.kind].label}
+                </span>
+              </div>
+              <p className="mt-0.5 text-[10px] text-gray-500 dark:text-gray-400">
+                {e.reason} · due {fmtDue(e.dueAt)}
+                {e.daysOverdue ? ` · ${e.daysOverdue}d late` : ''}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+      {entries.length > shown.length && (
+        <p className="mt-1 text-[10px] text-gray-400">…and {entries.length - shown.length} more</p>
+      )}
+    </div>
+  );
+}
 
 interface Props {
   /** Deep-link prefill (?campaign=<id>) — the openers pattern: selects the
@@ -97,6 +179,12 @@ export default function FollowUpWorkspaceClient({ initialCampaignId, hideCampaig
   const [importSuccess, setImportSuccess] = useState<string | null>(null);
 
   const [copied, setCopied] = useState(false);
+
+  // Unified follow-up worklist — campaign rollups + queue cadence + cascade
+  // announce silence, independent of the generation picker below.
+  const [worklist, setWorklist] = useState<FollowUpWorklistResult | null>(null);
+  const [worklistLoading, setWorklistLoading] = useState(true);
+  const [worklistError, setWorklistError] = useState<string | null>(null);
 
   // Eligible campaigns for follow-ups.
   // Follow-ups build on the review pipeline's opener (archetype +
@@ -141,6 +229,22 @@ export default function FollowUpWorkspaceClient({ initialCampaignId, hideCampaig
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  const fetchWorklist = useCallback(async () => {
+    setWorklistLoading(true);
+    setWorklistError(null);
+    try {
+      setWorklist(await marketingOpsService.getFollowUpsWorklist(7));
+    } catch (err: any) {
+      setWorklistError(err.message || 'Failed to load the follow-ups worklist');
+    } finally {
+      setWorklistLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchWorklist();
+  }, [fetchWorklist]);
 
   // Apply the ?campaign= URL param after campaigns load — mirrors
   // OpenerWorkspaceClient's appliedUrlParams effect. Setting
@@ -289,6 +393,60 @@ export default function FollowUpWorkspaceClient({ initialCampaignId, hideCampaig
           Follow-up messages for review-management campaigns that didn&apos;t reply to the opener.
           Recovery campaigns use their own outreach cycle (Day 1/2/4 cascade on the Recovery tab).
         </p>
+      </div>
+
+      {/* ─── Due & upcoming — the projected follow-up worklist across the
+          three scheduling systems (campaign rollups, queue cadence, cascade
+          announce silence). Generation happens per campaign below. ──────── */}
+      <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Due &amp; upcoming</h2>
+          <div className="flex items-center gap-3">
+            {worklist && (
+              <span className="text-xs text-gray-500 dark:text-gray-500">
+                {worklist.counts.overdue} overdue · {worklist.counts.dueToday} today ·{' '}
+                {worklist.counts.upcoming} upcoming
+                {worklist.counts.silentAnnounces > 0 &&
+                  ` · ${worklist.counts.silentAnnounces} silent announce${worklist.counts.silentAnnounces !== 1 ? 's' : ''}`}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={fetchWorklist}
+              disabled={worklistLoading}
+              className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 disabled:opacity-50 dark:text-gray-400 dark:hover:text-gray-200"
+            >
+              <RefreshCw className={`h-3 w-3 ${worklistLoading ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+          </div>
+        </div>
+        {worklistLoading && !worklist ? (
+          <p className="text-xs text-gray-400 dark:text-gray-500">Loading the worklist…</p>
+        ) : worklistError ? (
+          <p className="text-xs text-red-600 dark:text-red-400">{worklistError}</p>
+        ) : worklist ? (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <WorklistColumn
+              title="Overdue"
+              chipClass="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+              entries={worklist.overdue}
+              emptyText="Nothing overdue."
+            />
+            <WorklistColumn
+              title="Due today"
+              chipClass="bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
+              entries={worklist.dueToday}
+              emptyText="Nothing due today."
+            />
+            <WorklistColumn
+              title="Upcoming · 7d"
+              chipClass="bg-gray-100 text-gray-600 dark:bg-neutral-700 dark:text-gray-300"
+              entries={worklist.upcoming}
+              emptyText="Nothing scheduled in the next 7 days."
+            />
+          </div>
+        ) : null}
       </div>
 
       {/* ─── Campaign Selector ──────────────────────────────────────────── */}

@@ -656,7 +656,7 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
               </select>
             </label>
           </div>
-          {painOutcome !== 'not_asked' && (painCandidates?.length ?? 0) > 0 && (
+          {(painCandidates?.length ?? 0) > 0 && (
             <label className="block">
               <span className="mb-1 block text-[10px] font-medium text-gray-500 dark:text-gray-400">
                 Which fact was asked (C3)
@@ -664,7 +664,9 @@ export default function ProspectTouchLogModal({ entry, onClose, onLogged, seedId
               <select
                 value={painFact}
                 onChange={(e) => setPainFact(e.target.value)}
-                className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white"
+                disabled={painOutcome === 'not_asked'}
+                title={painOutcome === 'not_asked' ? 'Set Pain (C3) to Confirmed or Disputed first' : undefined}
+                className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-900 text-gray-900 dark:text-white disabled:opacity-50"
               >
                 <option value="">— pick the desk-checked fact —</option>
                 {(painCandidates ?? []).map((c, i) => (
