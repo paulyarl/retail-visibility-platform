@@ -9,7 +9,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const {
   mockQueue, mockCampaigns, mockOutreachLog, mockSeedTouches, mockSeedCampaignLinks,
   mockListOutreachTouches, mockInbound, mockClaimRequests, mockSeeds, mockPresenceEvents,
-  mockQrEvents, mockTriageResults,
+  mockQrEvents, mockTriageResults, mockPlaybookCatalog,
 } = vi.hoisted(() => ({
   mockQueue: { findUnique: vi.fn(), findMany: vi.fn() },
   mockCampaigns: { findUnique: vi.fn(), findMany: vi.fn() },
@@ -23,6 +23,7 @@ const {
   mockPresenceEvents: { findMany: vi.fn() },
   mockQrEvents: { findMany: vi.fn() },
   mockTriageResults: { findMany: vi.fn() },
+  mockPlaybookCatalog: { findMany: vi.fn() },
 }));
 
 vi.mock('../../prisma', () => ({
@@ -38,6 +39,7 @@ vi.mock('../../prisma', () => ({
     directory_presence_events: mockPresenceEvents,
     qr_scan_events: mockQrEvents,
     mkt_campaign_triage_results: mockTriageResults,
+    mkt_playbook_catalog: mockPlaybookCatalog,
   },
 }));
 
@@ -134,6 +136,7 @@ beforeEach(() => {
   mockPresenceEvents.findMany.mockResolvedValue([]);
   mockQrEvents.findMany.mockResolvedValue([]);
   mockTriageResults.findMany.mockResolvedValue([]);
+  mockPlaybookCatalog.findMany.mockResolvedValue([]);
 });
 
 const seedCampaignLink = (overrides: Partial<any> = {}) => ({
@@ -243,6 +246,40 @@ describe('ProspectCommunicationService.getTimeline', () => {
       archetype_label: 'A3_LISTING_DRIFT',
     });
     expect(timeline.summary.by_source.campaign_outreach).toBe(2);
+  });
+
+  it('falls back to the declared playbook_code lane when no triage is accepted', async () => {
+    mockQueue.findUnique.mockResolvedValue(queueEntry());
+    mockCampaigns.findUnique.mockResolvedValue(campaignRow(CAMPAIGN_ID));
+    mockCampaigns.findMany.mockResolvedValue([
+      campaignRow(CAMPAIGN_ID, { playbook_code: 'PB-01' }),
+      campaignRow(SIBLING_ID, { playbook_code: 'PB-07' }),
+    ]);
+    // Only the primary has an accepted triage — the sibling relies on its
+    // declared playbook lane.
+    mockTriageResults.findMany.mockResolvedValue([
+      {
+        campaign_id: CAMPAIGN_ID,
+        is_operator_accepted: true,
+        playbook: { archetype: 'A1', archetype_label: 'A1_REVIEW_GAP' },
+        overridden_playbook: null,
+      },
+    ]);
+    mockPlaybookCatalog.findMany.mockResolvedValue([
+      { code: 'PB-07', archetype: 'A7', archetype_label: 'A7_WEBSITE_GAP' },
+    ]);
+
+    const timeline = await ProspectCommunicationService.getTimeline(QUEUE_ID);
+
+    expect(mockPlaybookCatalog.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { code: { in: ['PB-07'] } } }),
+    );
+    expect(timeline.campaigns[0]).toMatchObject({ id: CAMPAIGN_ID, archetype: 'A1' });
+    expect(timeline.campaigns[1]).toMatchObject({
+      id: SIBLING_ID,
+      archetype: 'A7',
+      archetype_label: 'A7_WEBSITE_GAP',
+    });
   });
 
   it('computes the summary — last contact, channel breakdown, next open follow-up', async () => {

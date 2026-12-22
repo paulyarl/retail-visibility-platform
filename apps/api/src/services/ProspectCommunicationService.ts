@@ -538,7 +538,14 @@ class ProspectCommunicationServiceClass extends BaseService {
       const campaigns = idList.length
         ? await this.prisma.mkt_campaigns_list.findMany({
             where: { id: { in: idList } },
-            select: { id: true, title: true, business_name: true, stage: true, whatsapp_number: true },
+            select: {
+              id: true,
+              title: true,
+              business_name: true,
+              stage: true,
+              whatsapp_number: true,
+              playbook_code: true,
+            },
           })
         : [];
       const campaignById = new Map(campaigns.map((c) => [c.id, c]));
@@ -557,7 +564,7 @@ class ProspectCommunicationServiceClass extends BaseService {
           where: { prospect_id: queueEntryId },
           orderBy: { occurred_at: 'desc' },
         }),
-        this.resolveCampaignArchetypes(idList, ctx),
+        this.resolveCampaignArchetypes(campaigns as any[], ctx),
       ]);
 
       const [claimEvents, engagementEvents] = await Promise.all([
@@ -657,11 +664,12 @@ class ProspectCommunicationServiceClass extends BaseService {
   }
 
   private async resolveCampaignArchetypes(
-    campaignIds: string[],
+    campaigns: Array<{ id: string; playbook_code?: string | null }>,
     ctx?: RequestCtx,
   ): Promise<Map<string, { archetype: string; archetype_label: string }>> {
     const result = new Map<string, { archetype: string; archetype_label: string }>();
-    if (!campaignIds.length) return result;
+    if (!campaigns.length) return result;
+    const campaignIds = campaigns.map((c) => c.id);
     try {
       const triageRows = await this.prisma.mkt_campaign_triage_results.findMany({
         where: { campaign_id: { in: campaignIds } },
@@ -678,6 +686,31 @@ class ProspectCommunicationServiceClass extends BaseService {
             archetype: pb.archetype,
             archetype_label: pb.archetype_label ?? pb.archetype,
           });
+        }
+      }
+
+      // Campaigns without an accepted triage fall back to their declared
+      // playbook lane — a sibling campaign is created FOR a playbook and
+      // playbook_code is that declaration. Mirrors the precedence in
+      // OutreachOpenerService.resolveDeclaredArchetype (triage → declared
+      // lane); the audit-derived fallback is intentionally not recomputed
+      // per campaign on this read path.
+      const undeclared = campaigns.filter((c) => !result.has(c.id) && c.playbook_code);
+      if (undeclared.length) {
+        const codes = [...new Set(undeclared.map((c) => c.playbook_code as string))];
+        const playbooks = await this.prisma.mkt_playbook_catalog.findMany({
+          where: { code: { in: codes } },
+          select: { code: true, archetype: true, archetype_label: true },
+        });
+        const byCode = new Map((playbooks as any[]).map((p) => [p.code, p]));
+        for (const c of undeclared) {
+          const pb = byCode.get(c.playbook_code as string);
+          if (pb?.archetype) {
+            result.set(c.id, {
+              archetype: pb.archetype,
+              archetype_label: pb.archetype_label ?? pb.archetype,
+            });
+          }
         }
       }
     } catch (error) {
