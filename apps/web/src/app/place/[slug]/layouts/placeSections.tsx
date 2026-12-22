@@ -189,7 +189,10 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
     c.showsMap && c.listing.address && (
       <div className="bg-neutral-50 rounded-xl p-6">
         <h3 className="text-lg font-semibold text-neutral-900 mb-4">Location</h3>
-        <GoogleMapEmbed address={c.listing.address} />
+        <GoogleMapEmbed
+          address={c.fullAddress || c.listing.address}
+          businessName={c.listing.businessName}
+        />
         {c.listing.listingOrigin === 'directory_seed' && (
           <p className="mt-3 text-xs text-neutral-600 leading-relaxed">
             Today this map pin only shows your address. Claim your listing and connect Clover POS or your catalog to put your products on the map—on{' '}

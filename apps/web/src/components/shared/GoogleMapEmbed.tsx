@@ -5,6 +5,7 @@ import { clientLogger } from '@/lib/client-logger';
 
 interface GoogleMapEmbedProps {
   address: string;
+  businessName?: string;
   className?: string;
   height?: string;
   showDirections?: boolean;
@@ -14,6 +15,7 @@ interface GoogleMapEmbedProps {
 
 export default function GoogleMapEmbed({ 
   address, 
+  businessName,
   className = "",
   height = "h-64",
   showDirections = true 
@@ -58,8 +60,9 @@ export default function GoogleMapEmbed({
     );
   }
 
-  const embedUrl = `https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(address)}`;
-  const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+  const query = businessName?.trim() ? `${businessName.trim()}, ${address}` : address;
+  const embedUrl = `https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(query)}`;
+  const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 /* 
   console.log('[GoogleMapEmbed] Full details:', {
     hasApiKey: !!apiKey,
