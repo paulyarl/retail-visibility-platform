@@ -459,57 +459,6 @@ function CascadeContent() {
                 )}
               </ActionBox>
 
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-              <ActionBox
-                title="Verify record"
-                description="The verification call — C1 outcome + NAP, hours, owner contact, and the act-1 capture (C2 announce, C3 pain, C4 permission) in one save."
-              >
-                <button
-                  type="button"
-                  onClick={handleOpenVerify}
-                  disabled={verifyLoading}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <Phone className="w-3.5 h-3.5" />
-                  {verifyLoading ? 'Loading…' : 'Verify record'}
-                </button>
-              </ActionBox>
-
-              <ActionBox
-                title="Send email"
-                description={
-                  summary.announceDeliveredAt
-                    ? 'Send a follow-up email to the business — logs an outreach touch.'
-                    : 'Send the announce email; a live send marks the announce delivered.'
-                }
-              >
-                {seedId && (
-                  <SeedAnnounceEmailAction
-                    seedId={seedId}
-                    businessName={summary.businessName}
-                    target={{
-                      ownerEmail: summary.ownerEmail,
-                      ownerPhone: summary.ownerPhone,
-                      listingEmail: summary.listingEmail,
-                      listingPhone: summary.listingPhone,
-                      listingWhatsapp: summary.listingWhatsapp,
-                      announceDeliveredAt: summary.announceDeliveredAt,
-                    }}
-                    disabled={!canAnnounce}
-                    disabledTitle="Publish the seed first"
-                    onSent={async (to) => {
-                      setActionError(null);
-                      setActionSuccess(
-                        summary.announceDeliveredAt
-                          ? `Follow-up email sent to ${to}.`
-                          : `Announce email sent to ${to} — announce marked delivered.`,
-                      );
-                      await fetchSummary();
-                    }}
-                  />
-                )}
-              </ActionBox>
-
               <ActionBox
                 title={summary.announceDeliveredAt ? 'Log touch' : 'Log announce'}
                 description={
