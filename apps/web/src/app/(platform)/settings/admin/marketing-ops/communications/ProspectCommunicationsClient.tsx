@@ -763,12 +763,20 @@ export default function ProspectCommunicationsClient({
                 </Link>
               )}
               {timeline.prospect.seed_id && (
-                <Link
-                  href={`/settings/admin/directory/presence-seeds/${timeline.prospect.seed_id}`}
-                  className="rounded-md border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700"
-                >
-                  Open seed →
-                </Link>
+                <>
+                  <Link
+                    href={`/settings/admin/directory/presence-seeds/${timeline.prospect.seed_id}`}
+                    className="rounded-md border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700"
+                  >
+                    Open seed →
+                  </Link>
+                  <Link
+                    href={`/settings/admin/directory/presence-seeds/${timeline.prospect.seed_id}/cascade`}
+                    className="rounded-md border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700"
+                  >
+                    Cascade →
+                  </Link>
+                </>
               )}
               <Link
                 href={`/settings/admin/marketing-ops/gtm`}
@@ -797,7 +805,7 @@ export default function ProspectCommunicationsClient({
                     Follow-ups →
                   </Link>
                   <Link
-                    href={`/settings/admin/marketing-ops/campaigns/${timeline.prospect.campaign_id}?tab=outreach`}
+                    href={`/settings/admin/marketing-ops/campaigns/${timeline.prospect.campaign_id}?tab=gallery`}
                     className="rounded-md border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700"
                   >
                     Outreach kit / Mailer →
