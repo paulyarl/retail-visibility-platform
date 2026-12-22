@@ -63,7 +63,7 @@ export default function PrivateFeatureGrantDialog({ open, onClose, entries, bund
   const [customColorsEnabled, setCustomColorsEnabled] = useState(true);
   const [dotColor, setDotColor] = useState('#7c3aed');
   const [cornerColor, setCornerColor] = useState('#7c3aed');
-  const [cornerDotColor, setCornerDotColor] = useState('#ffffff');
+  const [cornerDotColor, setCornerDotColor] = useState('#7c3aed');
   const [bgColor, setBgColor] = useState('#faf5ff');
   const [gradientEnabled, setGradientEnabled] = useState(false);
   const [gradientStart, setGradientStart] = useState('#7c3aed');
@@ -125,7 +125,7 @@ export default function PrivateFeatureGrantDialog({ open, onClose, entries, bund
     setCustomColorsEnabled(true);
     setDotColor('#7c3aed');
     setCornerColor('#7c3aed');
-    setCornerDotColor('#ffffff');
+    setCornerDotColor('#7c3aed');
     setBgColor('#faf5ff');
     setGradientEnabled(false);
     setGradientStart('#7c3aed');

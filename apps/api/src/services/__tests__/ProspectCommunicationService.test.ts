@@ -9,7 +9,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const {
   mockQueue, mockCampaigns, mockOutreachLog, mockSeedTouches, mockSeedCampaignLinks,
   mockListOutreachTouches, mockInbound, mockClaimRequests, mockSeeds, mockPresenceEvents,
-  mockQrEvents,
+  mockQrEvents, mockTriageResults,
 } = vi.hoisted(() => ({
   mockQueue: { findUnique: vi.fn(), findMany: vi.fn() },
   mockCampaigns: { findUnique: vi.fn(), findMany: vi.fn() },
@@ -22,6 +22,7 @@ const {
   mockSeeds: { findUnique: vi.fn() },
   mockPresenceEvents: { findMany: vi.fn() },
   mockQrEvents: { findMany: vi.fn() },
+  mockTriageResults: { findMany: vi.fn() },
 }));
 
 vi.mock('../../prisma', () => ({
@@ -36,6 +37,7 @@ vi.mock('../../prisma', () => ({
     directory_presence_seeds: mockSeeds,
     directory_presence_events: mockPresenceEvents,
     qr_scan_events: mockQrEvents,
+    mkt_campaign_triage_results: mockTriageResults,
   },
 }));
 
@@ -131,6 +133,7 @@ beforeEach(() => {
   mockSeeds.findUnique.mockResolvedValue({ tenant_id: 'tenant-001' });
   mockPresenceEvents.findMany.mockResolvedValue([]);
   mockQrEvents.findMany.mockResolvedValue([]);
+  mockTriageResults.findMany.mockResolvedValue([]);
 });
 
 const seedCampaignLink = (overrides: Partial<any> = {}) => ({
@@ -206,6 +209,20 @@ describe('ProspectCommunicationService.getTimeline', () => {
       outreachLog(),
       outreachLog({ id: 'olog-002', campaign_id: SIBLING_ID, outcome: 'no_answer' }),
     ]);
+    mockTriageResults.findMany.mockResolvedValue([
+      {
+        campaign_id: CAMPAIGN_ID,
+        is_operator_accepted: true,
+        playbook: { archetype: 'A1', archetype_label: 'A1_REVIEW_GAP' },
+        overridden_playbook: null,
+      },
+      {
+        campaign_id: SIBLING_ID,
+        is_operator_accepted: true,
+        playbook: { archetype: 'A1', archetype_label: 'A1_REVIEW_GAP' },
+        overridden_playbook: { archetype: 'A3', archetype_label: 'A3_LISTING_DRIFT' },
+      },
+    ]);
 
     const timeline = await ProspectCommunicationService.getTimeline(QUEUE_ID);
 
@@ -215,6 +232,16 @@ describe('ProspectCommunicationService.getTimeline', () => {
       }),
     );
     expect(timeline.campaigns).toHaveLength(2);
+    expect(timeline.campaigns[0]).toMatchObject({
+      id: CAMPAIGN_ID,
+      archetype: 'A1',
+      archetype_label: 'A1_REVIEW_GAP',
+    });
+    expect(timeline.campaigns[1]).toMatchObject({
+      id: SIBLING_ID,
+      archetype: 'A3',
+      archetype_label: 'A3_LISTING_DRIFT',
+    });
     expect(timeline.summary.by_source.campaign_outreach).toBe(2);
   });
 

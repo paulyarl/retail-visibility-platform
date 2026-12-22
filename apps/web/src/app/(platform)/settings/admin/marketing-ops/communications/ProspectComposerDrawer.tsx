@@ -24,6 +24,7 @@ import marketingOpsService, {
   type ProspectChannels,
   type ProspectCommunicationEvent,
 } from '@/services/MarketingOpsService';
+import { ARCHETYPE_LABELS } from '@/components/marketing-ops/ArchetypeBadge';
 
 const KIND_LABELS: Record<CommsFragmentKind, string> = {
   opener: 'Openers & follow-ups',
@@ -98,12 +99,28 @@ function parseDraftBody(raw: string | null | undefined): string {
   return raw;
 }
 
+interface CampaignOption {
+  id: string;
+  title: string | null;
+  stage: string | null;
+  archetype?: string | null;
+  archetype_label?: string | null;
+}
+
+function formatCampaignLabel(c: CampaignOption): string {
+  const base = c.title || c.id;
+  if (!c.archetype) return base;
+  const friendly = ARCHETYPE_LABELS[c.archetype];
+  const arch = friendly ? `${c.archetype} · ${friendly}` : c.archetype_label || c.archetype;
+  return `${base} — ${arch}`;
+}
+
 interface Props {
   prospectId: string;
   campaignId: string | null;
   /** Every campaign folded into the prospect timeline — drives the
    *  sibling-aware fragment filter (§3.3/P4). */
-  campaigns?: Array<{ id: string; title: string | null; stage: string | null }>;
+  campaigns?: CampaignOption[];
   draft?: ProspectCommunicationEvent | null;
   onClose: () => void;
   onSaved: (message: string) => void;
@@ -150,7 +167,7 @@ export default function ProspectComposerDrawer({
 
   const campaignTitleById = useMemo(() => {
     const map = new Map<string, string>();
-    for (const c of campaigns) map.set(c.id, c.title || c.id);
+    for (const c of campaigns) map.set(c.id, formatCampaignLabel(c));
     return map;
   }, [campaigns]);
 
@@ -753,7 +770,7 @@ export default function ProspectComposerDrawer({
                     <option value="all">All campaigns ({campaigns.length})</option>
                     {campaigns.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {c.title || c.id}{c.id === campaignId ? ' (primary)' : ''}
+                        {formatCampaignLabel(c)}{c.id === campaignId ? ' (primary)' : ''}
                       </option>
                     ))}
                   </select>

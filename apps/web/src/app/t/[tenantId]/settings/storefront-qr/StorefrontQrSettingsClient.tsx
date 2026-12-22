@@ -68,7 +68,7 @@ const DEFAULT_SETTINGS: StorefrontQrSettings = {
   qr_dot_type: 'rounded',
   qr_corner_type: 'extra-rounded',
   qr_corner_dot_type: 'dot',
-  qr_corner_dot_color: '#ffffff',
+  qr_corner_dot_color: '#1a56db',
   qr_logo_shape: 'square',
   qr_dot_color: '#1a56db',
   qr_corner_color: '#1a56db',
@@ -453,7 +453,7 @@ export default function StorefrontQrSettingsClient({ tenantId }: StorefrontQrSet
                                 if (!v) {
                                   updateSetting('qr_dot_color', '#1a56db');
                                   updateSetting('qr_corner_color', '#1a56db');
-                                  updateSetting('qr_corner_dot_color', '#ffffff');
+                                  updateSetting('qr_corner_dot_color', '#1a56db');
                                   updateSetting('qr_bg_color', '#ffffff');
                                 }
                               }}

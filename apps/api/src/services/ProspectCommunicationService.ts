@@ -129,7 +129,13 @@ export interface ProspectTimeline {
    *  the Drafts strip (§3.2). Same rows as the draft-flagged events. */
   drafts: ProspectCommunicationEvent[];
   /** Every campaign folded into this timeline (processed + siblings). */
-  campaigns: Array<{ id: string; title: string | null; stage: string | null }>;
+  campaigns: Array<{
+    id: string;
+    title: string | null;
+    stage: string | null;
+    archetype?: string | null;
+    archetype_label?: string | null;
+  }>;
 }
 
 /** delivery_status values that mean "not sent yet" — never a real contact. */
@@ -537,7 +543,7 @@ class ProspectCommunicationServiceClass extends BaseService {
         : [];
       const campaignById = new Map(campaigns.map((c) => [c.id, c]));
 
-      const [logs, touches, inboundRows] = await Promise.all([
+      const [logs, touches, inboundRows, archetypes] = await Promise.all([
         idList.length
           ? this.prisma.mkt_outreach_log.findMany({
               where: { campaign_id: { in: idList } },
@@ -551,6 +557,7 @@ class ProspectCommunicationServiceClass extends BaseService {
           where: { prospect_id: queueEntryId },
           orderBy: { occurred_at: 'desc' },
         }),
+        this.resolveCampaignArchetypes(idList, ctx),
       ]);
 
       const [claimEvents, engagementEvents] = await Promise.all([
@@ -629,11 +636,16 @@ class ProspectCommunicationServiceClass extends BaseService {
         summary,
         events,
         drafts,
-        campaigns: campaigns.map((c) => ({
-          id: c.id,
-          title: c.title ?? c.business_name ?? null,
-          stage: c.stage,
-        })),
+        campaigns: campaigns.map((c) => {
+          const arch = archetypes.get(c.id);
+          return {
+            id: c.id,
+            title: c.title ?? c.business_name ?? null,
+            stage: c.stage,
+            archetype: arch?.archetype ?? null,
+            archetype_label: arch?.archetype_label ?? null,
+          };
+        }),
       };
     } catch (error) {
       logger.error('Failed to build prospect timeline', ctx, {
@@ -642,6 +654,39 @@ class ProspectCommunicationServiceClass extends BaseService {
       });
       throw this.handleError(error, ctx);
     }
+  }
+
+  private async resolveCampaignArchetypes(
+    campaignIds: string[],
+    ctx?: RequestCtx,
+  ): Promise<Map<string, { archetype: string; archetype_label: string }>> {
+    const result = new Map<string, { archetype: string; archetype_label: string }>();
+    if (!campaignIds.length) return result;
+    try {
+      const triageRows = await this.prisma.mkt_campaign_triage_results.findMany({
+        where: { campaign_id: { in: campaignIds } },
+        include: {
+          playbook: { select: { archetype: true, archetype_label: true } },
+          overridden_playbook: { select: { archetype: true, archetype_label: true } },
+        },
+      });
+      for (const row of triageRows as any[]) {
+        if (row.is_operator_accepted !== true) continue;
+        const pb = row.overridden_playbook ?? row.playbook;
+        if (pb?.archetype) {
+          result.set(row.campaign_id, {
+            archetype: pb.archetype,
+            archetype_label: pb.archetype_label ?? pb.archetype,
+          });
+        }
+      }
+    } catch (error) {
+      logger.warn('Failed to resolve campaign archetypes for prospect timeline', ctx, {
+        error: (error as Error).message,
+        campaignCount: campaignIds.length,
+      });
+    }
+    return result;
   }
 
   /**

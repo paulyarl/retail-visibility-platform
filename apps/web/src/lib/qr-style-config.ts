@@ -30,7 +30,7 @@ export const QR_THEMES: Record<QRThemeName, QRThemeConfig> = {
     cornerSquareType: 'extra-rounded',
     cornerSquareColor: '#1a56db',
     cornerDotType: 'dot',
-    cornerDotColor: '#ffffff',
+    cornerDotColor: '#1a56db',
     logoShape: 'square',
     backgroundColor: '#f8fafc',
     description: 'General marketing',
@@ -43,7 +43,7 @@ export const QR_THEMES: Record<QRThemeName, QRThemeConfig> = {
     cornerSquareType: 'rounded',
     cornerSquareColor: '#dc2626',
     cornerDotType: 'dot',
-    cornerDotColor: '#ffffff',
+    cornerDotColor: '#dc2626',
     logoShape: 'square',
     backgroundColor: '#fef2f2',
     description: 'Flash sales, limited-time',
@@ -56,7 +56,7 @@ export const QR_THEMES: Record<QRThemeName, QRThemeConfig> = {
     cornerSquareType: 'extra-rounded',
     cornerSquareColor: '#16a34a',
     cornerDotType: 'dot',
-    cornerDotColor: '#ffffff',
+    cornerDotColor: '#16a34a',
     logoShape: 'square',
     backgroundColor: '#f0fdf4',
     description: 'Bundle discount campaigns',
@@ -69,7 +69,7 @@ export const QR_THEMES: Record<QRThemeName, QRThemeConfig> = {
     cornerSquareType: 'dot',
     cornerSquareColor: '#7c3aed',
     cornerDotType: 'dot',
-    cornerDotColor: '#ffffff',
+    cornerDotColor: '#7c3aed',
     logoShape: 'square',
     backgroundColor: '#faf5ff',
     description: 'Enterprise deals, trade shows',
@@ -191,7 +191,7 @@ export function buildQROptionsFromSettings(
 ) {
   const dotColor = settings.customColorsEnabled ? settings.dotColor : '#1a56db';
   const cornerColor = settings.customColorsEnabled ? settings.cornerColor : '#1a56db';
-  const cornerDotColor = settings.customColorsEnabled ? settings.cornerDotColor : '#ffffff';
+  const cornerDotColor = settings.customColorsEnabled ? settings.cornerDotColor : '#1a56db';
   const bgColor = settings.customColorsEnabled ? settings.bgColor : '#ffffff';
 
   return {

@@ -1927,7 +1927,13 @@ export interface ProspectTimeline {
   events: ProspectCommunicationEvent[];
   /** Pending/failed/retrying campaign rows across every linked campaign. */
   drafts?: ProspectCommunicationEvent[];
-  campaigns: Array<{ id: string; title: string | null; stage: string | null }>;
+  campaigns: Array<{
+    id: string;
+    title: string | null;
+    stage: string | null;
+    archetype?: string | null;
+    archetype_label?: string | null;
+  }>;
 }
 
 // ─── Prospect Composer (PROSPECT_COMMUNICATIONS_HUB_SPEC §3.3/§4.2) ───────

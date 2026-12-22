@@ -44,7 +44,7 @@ export default function QrPreviewPane({ tenantId, settings, previewUrl }: QrPrev
 
   const effectiveDotColor = settings.qr_custom_colors_enabled ? settings.qr_dot_color : '#1a56db';
   const effectiveCornerColor = settings.qr_custom_colors_enabled ? settings.qr_corner_color : '#1a56db';
-  const effectiveCornerDotColor = settings.qr_custom_colors_enabled ? settings.qr_corner_dot_color : '#ffffff';
+  const effectiveCornerDotColor = settings.qr_custom_colors_enabled ? settings.qr_corner_dot_color : undefined;
   const effectiveBgColor = settings.qr_custom_colors_enabled ? settings.qr_bg_color : '#ffffff';
 
   const previewSize = 256;
