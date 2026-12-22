@@ -195,8 +195,8 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
         />
         {c.listing.listingOrigin === 'directory_seed' && (
           <p className="mt-3 text-xs text-neutral-600 leading-relaxed">
-            Today this map pin only shows your address. Claim your listing and connect Clover POS or your catalog to put your products on the map—on{' '}
-            <Link href="/directory?view=map" className="text-blue-600 hover:underline font-medium">
+            Today this map pin only shows your store location. Claim your listing and connect Clover POS or your catalog to put your products on the map—on{' '}
+            <Link href="/directory/products" className="text-blue-600 hover:underline font-medium">
               VisibleShelf&apos;s directory map
             </Link>{' '}
             and Google Maps, Search, and Shopping.
