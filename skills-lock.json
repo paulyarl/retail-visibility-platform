@@ -48,6 +48,36 @@
       "sourceType": "github",
       "skillPath": "skills/marketing-growth/video-commerce-integration/SKILL.md",
       "computedHash": "171f28d202ec9be21149aeaa325e86c582115fc6acb91d644720d6ce34ad8e30"
+    },
+    "social-auto-upload": {
+      "source": "dreammis/social-auto-upload",
+      "sourceType": "github",
+      "skillPath": "skills/social-auto-upload/SKILL.md",
+      "computedHash": "21efac8bc07512b20f1716423fb4a628d844575669d5ee0288465a2ee7d2812f"
+    },
+    "publish-to-x": {
+      "source": "aaitor/skill-publish-to-x",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "5a783c6860b6f98e360ea1e4e3496abd4fc111fde6d7f5e88825feea4dbf8c15"
+    },
+    "pinterest-skill": {
+      "source": "social-media-skills/pinterest-skill",
+      "sourceType": "github",
+      "skillPath": "skills/pinterest-skill/SKILL.md",
+      "computedHash": "4709492db79f063bddc3bfa592c81ea17ef1e8d5cfefd321de6803f2a7493b8e"
+    },
+    "linkedin-skill": {
+      "source": "social-media-skills/linkedin-skill",
+      "sourceType": "github",
+      "skillPath": "skills/linkedin-skill/SKILL.md",
+      "computedHash": "dc416af7d9858f5b2a519a8856ef7c66535946e092940bda4fb39db4b48fa096"
+    },
+    "threads-post": {
+      "source": "greeun/threads-post",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "d88d29db8db5d74e43d6a1a1ba393490539582da3fa77274146cd19398adc1db"
     }
   }
 }
