@@ -784,25 +784,53 @@ export class SeedAnnounceService extends BaseService {
         ];
 
     // Compose-rail fragments — same "collect → insert" pattern as the
-    // prospect Composer, scoped to this email's artifacts.
+    // prospect Composer, scoped to this email's artifacts. Mode-aware: a
+    // follow-up leads with its own copy (opener, nudge, observed facts,
+    // polite close) and puts the announce-pitch fragments last, so the rail
+    // matches the email's job instead of re-offering the cold open.
     const fragments: Array<{ key: string; label: string; text: string }> = [];
+    if (isFollowUp) {
+      fragments.push({
+        key: 'followup_opener',
+        label: 'Follow-up opener',
+        text: `A quick follow-up — the free local directory listing we published for ${businessName}${location} on ${platformName} is live and already in front of nearby shoppers.`,
+      });
+      fragments.push({
+        key: 'followup_nudge',
+        label: 'Gentle nudge',
+        text: `Just bumping this to the top of your inbox — claiming takes about two minutes and it's completely free.`,
+      });
+    }
     if (placeUrl) {
       fragments.push({ key: 'place_url', label: 'Listing link', text: `View your public listing:\n  ${placeUrl}` });
     }
     if (claimUrl) {
       fragments.push({ key: 'claim_url', label: 'Claim link + free slots', text: `Claim & manage your listing free (includes 5 free product slots):\n  ${claimUrl}` });
     }
-    fragments.push({
-      key: 'claim_benefits',
-      label: 'Claim benefits',
-      text: 'Once claimed, you can post flyers/specials publicly and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps.',
-    });
-    if (shelvesLine) fragments.push({ key: 'shelves', label: 'Staged shelves', text: shelvesLine });
     for (const [i, c] of painCandidates.entries()) {
       fragments.push({
         key: `fact_${i}`,
         label: 'Observed fact (audit)',
         text: `While pulling your listing together we noticed: ${c.label}${c.evidence ? ` — ${c.evidence}` : ''}.`,
+      });
+    }
+    if (isFollowUp) {
+      fragments.push({
+        key: 'followup_close',
+        label: 'Polite close',
+        text: `If anything on the listing looks off, reply and we'll fix it — or if this isn't a fit, just let us know and we'll close it out.`,
+      });
+    }
+    fragments.push({
+      key: 'claim_benefits',
+      label: isFollowUp ? 'Claim benefits (announce pitch)' : 'Claim benefits',
+      text: 'Once claimed, you can post flyers/specials publicly and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps.',
+    });
+    if (shelvesLine) {
+      fragments.push({
+        key: 'shelves',
+        label: isFollowUp ? 'Staged shelves (announce pitch)' : 'Staged shelves',
+        text: shelvesLine,
       });
     }
     fragments.push({

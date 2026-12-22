@@ -321,6 +321,13 @@ function CascadeContent() {
                         </p>
                       </div>
                     )}
+                  {summary.announceFollowUpDueAt &&
+                    new Date(summary.announceFollowUpDueAt).getTime() > Date.now() && (
+                      <p className="mt-3 text-[11px] text-gray-500 dark:text-gray-400">
+                        Follow-up due {formatDate(summary.announceFollowUpDueAt)} if no tracked
+                        signal arrives (§2.1).
+                      </p>
+                    )}
                   <div className="mt-3 border-t border-gray-100 pt-2 text-[11px] text-gray-500 dark:border-neutral-700 dark:text-gray-400">
                     <span className="font-medium text-gray-600 dark:text-gray-300">On file: </span>
                     {[
@@ -452,9 +459,64 @@ function CascadeContent() {
                 )}
               </ActionBox>
 
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
               <ActionBox
-                title="Log announce"
-                description="Record an announce or follow-up touch on the seed ledger (call, email, visit…)."
+                title="Verify record"
+                description="The verification call — C1 outcome + NAP, hours, owner contact, and the act-1 capture (C2 announce, C3 pain, C4 permission) in one save."
+              >
+                <button
+                  type="button"
+                  onClick={handleOpenVerify}
+                  disabled={verifyLoading}
+                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  {verifyLoading ? 'Loading…' : 'Verify record'}
+                </button>
+              </ActionBox>
+
+              <ActionBox
+                title="Send email"
+                description={
+                  summary.announceDeliveredAt
+                    ? 'Send a follow-up email to the business — logs an outreach touch.'
+                    : 'Send the announce email; a live send marks the announce delivered.'
+                }
+              >
+                {seedId && (
+                  <SeedAnnounceEmailAction
+                    seedId={seedId}
+                    businessName={summary.businessName}
+                    target={{
+                      ownerEmail: summary.ownerEmail,
+                      ownerPhone: summary.ownerPhone,
+                      listingEmail: summary.listingEmail,
+                      listingPhone: summary.listingPhone,
+                      listingWhatsapp: summary.listingWhatsapp,
+                      announceDeliveredAt: summary.announceDeliveredAt,
+                    }}
+                    disabled={!canAnnounce}
+                    disabledTitle="Publish the seed first"
+                    onSent={async (to) => {
+                      setActionError(null);
+                      setActionSuccess(
+                        summary.announceDeliveredAt
+                          ? `Follow-up email sent to ${to}.`
+                          : `Announce email sent to ${to} — announce marked delivered.`,
+                      );
+                      await fetchSummary();
+                    }}
+                  />
+                )}
+              </ActionBox>
+
+              <ActionBox
+                title={summary.announceDeliveredAt ? 'Log touch' : 'Log announce'}
+                description={
+                  summary.announceDeliveredAt
+                    ? 'Record a follow-up or signal touch on the seed ledger (call, reply, visit…).'
+                    : 'Record an announce or follow-up touch on the seed ledger (call, email, visit…).'
+                }
               >
                 <button
                   type="button"
@@ -464,13 +526,17 @@ function CascadeContent() {
                   className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-600 dark:bg-neutral-800 dark:text-gray-200 dark:hover:bg-neutral-700"
                 >
                   <Megaphone className="w-3.5 h-3.5" />
-                  Log announce
+                  {summary.announceDeliveredAt ? 'Log touch' : 'Log announce'}
                 </button>
               </ActionBox>
 
               <ActionBox
                 title="Mark announced"
-                description="Write the announce_delivered marker without sending an email (announced by call, visit, or another channel)."
+                description={
+                  summary.announceDeliveredAt
+                    ? `Announce delivered ${formatDate(summary.announceDeliveredAt)}.`
+                    : 'Write the announce_delivered marker without sending an email (announced by call, visit, or another channel).'
+                }
               >
                 <button
                   type="button"
