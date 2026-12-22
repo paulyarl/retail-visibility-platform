@@ -61,7 +61,7 @@ export const DEFAULT_QR_SETTINGS = {
   qr_dot_type: 'rounded',
   qr_corner_type: 'extra-rounded',
   qr_corner_dot_type: 'dot',
-  qr_corner_dot_color: '#ffffff',
+  qr_corner_dot_color: '#1a56db',
   qr_logo_shape: 'square',
   qr_dot_color: '#1a56db',
   qr_corner_color: '#1a56db',
@@ -140,7 +140,7 @@ router.get('/:tenantId/storefront-qr', authenticateToken, async (req, res) => {
       tierFilteredSettings.qr_dot_type = rawSettings.qr_dot_type || 'rounded';
       tierFilteredSettings.qr_corner_type = rawSettings.qr_corner_type || 'extra-rounded';
       tierFilteredSettings.qr_corner_dot_type = rawSettings.qr_corner_dot_type || 'dot';
-      tierFilteredSettings.qr_corner_dot_color = rawSettings.qr_corner_dot_color || '#ffffff';
+      tierFilteredSettings.qr_corner_dot_color = rawSettings.qr_corner_dot_color || '#1a56db';
       tierFilteredSettings.qr_logo_shape = rawSettings.qr_logo_shape || 'square';
       tierFilteredSettings.qr_dot_color = rawSettings.qr_dot_color || '#1a56db';
       tierFilteredSettings.qr_corner_color = rawSettings.qr_corner_color || '#1a56db';
@@ -156,7 +156,7 @@ router.get('/:tenantId/storefront-qr', authenticateToken, async (req, res) => {
       tierFilteredSettings.qr_dot_type = 'rounded';
       tierFilteredSettings.qr_corner_type = 'extra-rounded';
       tierFilteredSettings.qr_corner_dot_type = 'dot';
-      tierFilteredSettings.qr_corner_dot_color = '#ffffff';
+      tierFilteredSettings.qr_corner_dot_color = '#1a56db';
       tierFilteredSettings.qr_logo_shape = 'square';
       tierFilteredSettings.qr_dot_color = '#1a56db';
       tierFilteredSettings.qr_corner_color = '#1a56db';

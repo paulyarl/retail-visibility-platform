@@ -101,7 +101,7 @@ export default function ReportQrDesignerModal({
   const [customColorsEnabled, setCustomColorsEnabled] = useState(false);
   const [dotColor, setDotColor] = useState('#1a56db');
   const [cornerColor, setCornerColor] = useState('#1a56db');
-  const [cornerDotColor, setCornerDotColor] = useState('#ffffff');
+  const [cornerDotColor, setCornerDotColor] = useState('#1a56db');
   const [bgColor, setBgColor] = useState('#ffffff');
   const [gradientEnabled, setGradientEnabled] = useState(false);
   const [gradientStart, setGradientStart] = useState('#1a56db');

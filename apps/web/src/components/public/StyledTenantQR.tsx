@@ -69,7 +69,7 @@ export function StyledTenantQR({
       cornerDotType: prefs?.qr_corner_dot_type || 'dot',
       dotColor: prefs?.qr_dot_color || '#1a56db',
       cornerColor: prefs?.qr_corner_color || '#1a56db',
-      cornerDotColor: prefs?.qr_corner_dot_color || '#ffffff',
+      cornerDotColor: prefs?.qr_corner_dot_color || undefined,
       bgColor: prefs?.qr_bg_color || '#ffffff',
       gradientEnabled: qrState?.qrGradients && prefs?.qr_gradient_enabled,
       gradientStart: prefs?.qr_gradient_start || '#1a56db',

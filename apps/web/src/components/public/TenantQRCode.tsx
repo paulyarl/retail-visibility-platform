@@ -411,7 +411,7 @@ export function TenantQRCode({
       cornerDotType: qrPrefs?.qr_corner_dot_type || 'dot',
       dotColor: qrPrefs?.qr_dot_color || '#1a56db',
       cornerColor: qrPrefs?.qr_corner_color || '#1a56db',
-      cornerDotColor: qrPrefs?.qr_corner_dot_color || '#ffffff',
+      cornerDotColor: qrPrefs?.qr_corner_dot_color || undefined,
       bgColor: qrPrefs?.qr_bg_color || '#ffffff',
       gradientEnabled: qrState?.qrGradients && qrPrefs?.qr_gradient_enabled,
       gradientStart: qrPrefs?.qr_gradient_start || '#1a56db',

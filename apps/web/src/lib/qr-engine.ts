@@ -50,7 +50,7 @@ export const QR_TEMPLATES: Record<QrTemplateName, QrTemplate> = {
       cornerDotType: 'dot',
       dotColor: '#1a56db',
       cornerColor: '#1a56db',
-      cornerDotColor: '#ffffff',
+      cornerDotColor: '#1a56db',
       bgColor: '#ffffff',
       gradientEnabled: false,
       gradientStart: '#1a56db',
@@ -69,7 +69,7 @@ export const QR_TEMPLATES: Record<QrTemplateName, QrTemplate> = {
       cornerDotType: 'dot',
       dotColor: '#1a56db',
       cornerColor: '#1a56db',
-      cornerDotColor: '#ffffff',
+      cornerDotColor: '#1a56db',
       bgColor: '#f8fafc',
       gradientEnabled: false,
       gradientStart: '#1a56db',
@@ -88,7 +88,7 @@ export const QR_TEMPLATES: Record<QrTemplateName, QrTemplate> = {
       cornerDotType: 'dot',
       dotColor: '#dc2626',
       cornerColor: '#dc2626',
-      cornerDotColor: '#ffffff',
+      cornerDotColor: '#dc2626',
       bgColor: '#fef2f2',
       gradientEnabled: false,
       gradientStart: '#dc2626',
@@ -107,7 +107,7 @@ export const QR_TEMPLATES: Record<QrTemplateName, QrTemplate> = {
       cornerDotType: 'dot',
       dotColor: '#16a34a',
       cornerColor: '#16a34a',
-      cornerDotColor: '#ffffff',
+      cornerDotColor: '#16a34a',
       bgColor: '#f0fdf4',
       gradientEnabled: false,
       gradientStart: '#16a34a',
@@ -126,7 +126,7 @@ export const QR_TEMPLATES: Record<QrTemplateName, QrTemplate> = {
       cornerDotType: 'dot',
       dotColor: '#f59e0b',
       cornerColor: '#f59e0b',
-      cornerDotColor: '#ffffff',
+      cornerDotColor: '#f59e0b',
       bgColor: '#fffbeb',
       gradientEnabled: false,
       gradientStart: '#f59e0b',
@@ -145,7 +145,7 @@ export const QR_TEMPLATES: Record<QrTemplateName, QrTemplate> = {
       cornerDotType: 'dot',
       dotColor: '#dc2626',
       cornerColor: '#dc2626',
-      cornerDotColor: '#ffffff',
+      cornerDotColor: '#dc2626',
       bgColor: '#fef2f2',
       gradientEnabled: false,
       gradientStart: '#dc2626',
@@ -164,7 +164,7 @@ export const QR_TEMPLATES: Record<QrTemplateName, QrTemplate> = {
       cornerDotType: 'dot',
       dotColor: '#16a34a',
       cornerColor: '#16a34a',
-      cornerDotColor: '#ffffff',
+      cornerDotColor: '#16a34a',
       bgColor: '#f0fdf4',
       gradientEnabled: false,
       gradientStart: '#16a34a',
@@ -183,7 +183,7 @@ export const QR_TEMPLATES: Record<QrTemplateName, QrTemplate> = {
       cornerDotType: 'dot',
       dotColor: '#9333ea',
       cornerColor: '#9333ea',
-      cornerDotColor: '#ffffff',
+      cornerDotColor: '#9333ea',
       bgColor: '#faf5ff',
       gradientEnabled: false,
       gradientStart: '#9333ea',
@@ -202,7 +202,7 @@ export const QR_TEMPLATES: Record<QrTemplateName, QrTemplate> = {
       cornerDotType: 'dot',
       dotColor: '#7c3aed',
       cornerColor: '#7c3aed',
-      cornerDotColor: '#ffffff',
+      cornerDotColor: '#7c3aed',
       bgColor: '#faf5ff',
       gradientEnabled: false,
       gradientStart: '#7c3aed',
@@ -224,7 +224,7 @@ export const QR_TEMPLATES: Record<QrTemplateName, QrTemplate> = {
       cornerDotType: 'dot',
       dotColor: '#0f3a5f',
       cornerColor: '#0f3a5f',
-      cornerDotColor: '#ffffff',
+      cornerDotColor: '#0f3a5f',
       bgColor: '#f0f9ff',
       gradientEnabled: true,
       gradientStart: '#0f3a5f',
@@ -243,7 +243,7 @@ export const QR_TEMPLATES: Record<QrTemplateName, QrTemplate> = {
       cornerDotType: 'dot',
       dotColor: '#047857',
       cornerColor: '#047857',
-      cornerDotColor: '#ffffff',
+      cornerDotColor: '#047857',
       bgColor: '#ecfdf5',
       gradientEnabled: false,
       gradientStart: '#047857',
@@ -319,6 +319,55 @@ export interface QrEngineOptions {
   gradientOnCornerDots?: boolean;
 }
 
+function parseHexRgb(color: string): [number, number, number] | null {
+  const hex = color.trim().replace(/^#/, '');
+  if (/^[0-9a-f]{3}$/i.test(hex)) {
+    return [
+      parseInt(hex[0] + hex[0], 16),
+      parseInt(hex[1] + hex[1], 16),
+      parseInt(hex[2] + hex[2], 16),
+    ];
+  }
+  if (/^[0-9a-f]{6}$/i.test(hex)) {
+    return [
+      parseInt(hex.slice(0, 2), 16),
+      parseInt(hex.slice(2, 4), 16),
+      parseInt(hex.slice(4, 6), 16),
+    ];
+  }
+  return null;
+}
+
+function relativeLuminance([r, g, b]: [number, number, number]): number {
+  const toLinear = (c: number) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+}
+
+/**
+ * Corner finder dots must contrast with the background for a QR code to scan.
+ * Legacy rows and presets defaulted cornerDotColor to #ffffff (hidden whenever
+ * a gradient painted over it), which disappears on white/light backgrounds.
+ */
+export function resolveCornerDotColor(
+  cornerDotColor: string | undefined,
+  cornerColor: string,
+  bgColor: string,
+): string {
+  if (!cornerDotColor) return cornerColor;
+  const dotRgb = parseHexRgb(cornerDotColor);
+  const bgRgb = parseHexRgb(bgColor);
+  if (dotRgb && bgRgb) {
+    const l1 = relativeLuminance(dotRgb);
+    const l2 = relativeLuminance(bgRgb);
+    const contrast = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    if (contrast < 1.5) return cornerColor;
+  }
+  return cornerDotColor;
+}
+
 /**
  * Resolve options by merging template defaults with consumer overrides.
  * Consumer-provided values always take precedence over template defaults.
@@ -362,7 +411,7 @@ export async function generateQrInstance(opts: QrEngineOptions): Promise<any> {
     cornerDotType = 'dot',
     dotColor = '#1a56db',
     cornerColor = '#1a56db',
-    cornerDotColor = '#ffffff',
+    cornerDotColor,
     bgColor = '#ffffff',
     gradientEnabled = false,
     gradientStart = '#1a56db',
@@ -371,6 +420,8 @@ export async function generateQrInstance(opts: QrEngineOptions): Promise<any> {
     gradientOnCorners = true,
     gradientOnCornerDots = true,
   } = resolved;
+
+  const effectiveCornerDotColor = resolveCornerDotColor(cornerDotColor, cornerColor, bgColor);
 
   const gradient = gradientEnabled
     ? {
@@ -390,7 +441,7 @@ export async function generateQrInstance(opts: QrEngineOptions): Promise<any> {
     data,
     dotsOptions: { color: dotColor, type: dotType as any, gradient: gradientEnabled && gradientOnDots ? gradient : undefined },
     cornersSquareOptions: { color: cornerColor, type: cornerType as any, gradient: gradientEnabled && gradientOnCorners ? gradient : undefined },
-    cornersDotOptions: { color: cornerDotColor, type: cornerDotType as any, gradient: gradientEnabled && gradientOnCornerDots ? gradient : undefined },
+    cornersDotOptions: { color: effectiveCornerDotColor, type: cornerDotType as any, gradient: gradientEnabled && gradientOnCornerDots ? gradient : undefined },
     backgroundOptions: { color: bgColor },
     qrOptions: { errorCorrectionLevel: errorCorrection },
   });
@@ -440,7 +491,7 @@ async function generateStyledQr(opts: QrEngineOptions): Promise<string> {
     cornerDotType = 'dot',
     dotColor = '#1a56db',
     cornerColor = '#1a56db',
-    cornerDotColor = '#ffffff',
+    cornerDotColor,
     bgColor = '#ffffff',
     gradientEnabled = false,
     gradientStart = '#1a56db',
@@ -449,6 +500,8 @@ async function generateStyledQr(opts: QrEngineOptions): Promise<string> {
     gradientOnCorners = true,
     gradientOnCornerDots = true,
   } = resolved;
+
+  const effectiveCornerDotColor = resolveCornerDotColor(cornerDotColor, cornerColor, bgColor);
 
   const gradient = gradientEnabled
     ? {
@@ -477,7 +530,7 @@ async function generateStyledQr(opts: QrEngineOptions): Promise<string> {
       gradient: gradientEnabled && gradientOnCorners ? gradient : undefined,
     },
     cornersDotOptions: {
-      color: cornerDotColor,
+      color: effectiveCornerDotColor,
       type: cornerDotType as any,
       gradient: gradientEnabled && gradientOnCornerDots ? gradient : undefined,
     },

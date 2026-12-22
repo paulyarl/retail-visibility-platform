@@ -159,7 +159,7 @@ export function resolveStorefrontQr(
     qr_dot_type: merchantPrefs?.qr_dot_type ?? 'rounded',
     qr_corner_type: merchantPrefs?.qr_corner_type ?? 'extra-rounded',
     qr_corner_dot_type: merchantPrefs?.qr_corner_dot_type ?? 'dot',
-    qr_corner_dot_color: merchantPrefs?.qr_corner_dot_color ?? '#ffffff',
+    qr_corner_dot_color: merchantPrefs?.qr_corner_dot_color ?? '#1a56db',
     qr_logo_shape: merchantPrefs?.qr_logo_shape ?? 'square',
     qr_dot_color: merchantPrefs?.qr_dot_color ?? '#1a56db',
     qr_corner_color: merchantPrefs?.qr_corner_color ?? '#1a56db',
