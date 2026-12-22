@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   RefreshCw, Plus, Loader2, Flag, Star, MapPin, Flame, Inbox, X,
   Pencil, Check, ExternalLink, UserPlus, UserX, Table as TableIcon, LayoutGrid,
@@ -38,7 +38,11 @@ type QueueTab = 'all' | ProspectStatus;
 
 // ─── Component ───────────────────────────────────────────────────────────
 
-export default function ProspectQueueClient() {
+export default function ProspectQueueClient({
+  initialProspectId,
+}: {
+  initialProspectId?: string;
+} = {}) {
   const [entries, setEntries] = useState<ProspectQueueEntry[]>([]);
   // Per-status tallies under the active non-status filters (the backend drops
   // only the status filter) — drive every tab badge so non-active lanes report
@@ -74,7 +78,7 @@ export default function ProspectQueueClient() {
     return 'all';
   })();
   const [statusTab, setStatusTab] = useState<QueueTab>(initialStatus);
-  const [assignedToMe, setAssignedToMe] = useState(true);
+  const [assignedToMe, setAssignedToMe] = useState(!initialProspectId);
   const [categoryFilter, setCategoryFilter] = useState('');
   const [cityFilter, setCityFilter] = useState('');
   // Proving-ground lens — '' = every prospect, 'any' = affiliated with a PG
@@ -197,11 +201,20 @@ export default function ProspectQueueClient() {
     refreshPgOptions();
   }, [refreshPgOptions]);
 
+  const initialDrawerOpenedRef = useRef(false);
+
   // Keep the drawer's entry in sync after a refetch; if the row leaves the
   // filtered set entirely, keep showing the last known copy.
   useEffect(() => {
     setDrawerEntry((cur) => (cur ? entries.find((e) => e.id === cur.id) ?? cur : cur));
   }, [entries]);
+
+  useEffect(() => {
+    if (!initialProspectId || initialDrawerOpenedRef.current || loading) return;
+    const match = entries.find((e) => e.id === initialProspectId);
+    initialDrawerOpenedRef.current = true;
+    if (match) setDrawerEntry(match);
+  }, [initialProspectId, entries, loading]);
 
   // ─── Row actions ──────────────────────────────────────────────────────
 

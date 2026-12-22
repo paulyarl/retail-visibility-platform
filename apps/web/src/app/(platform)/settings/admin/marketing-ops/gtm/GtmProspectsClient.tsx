@@ -152,7 +152,11 @@ function fmtDwell(seconds: number | null | undefined): string {
   return `${m}m ${String(s).padStart(2, '0')}s`;
 }
 
-export default function GtmProspectsClient() {
+export default function GtmProspectsClient({
+  initialProspectId,
+}: {
+  initialProspectId?: string;
+} = {}) {
   const [data, setData] = useState<GtmDashboardResponse | null>(null);
   const [worklist, setWorklist] = useState<FollowUpWorklistResult | null>(null);
   const [needsOutreach, setNeedsOutreach] = useState<number | null>(null);
@@ -199,6 +203,7 @@ export default function GtmProspectsClient() {
   const [inboundEntry, setInboundEntry] = useState<ProspectTouchEntry | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const initialDrawerOpenedRef = useRef(false);
 
   // Saved views — load once
   useEffect(() => {
@@ -337,6 +342,13 @@ export default function GtmProspectsClient() {
       /* keep current timeline on refresh failure */
     }
   }, []);
+
+  useEffect(() => {
+    if (!initialProspectId || initialDrawerOpenedRef.current || !data) return;
+    const match = data.prospects.find((p) => p.prospect_id === initialProspectId);
+    initialDrawerOpenedRef.current = true;
+    if (match) openTimeline(match);
+  }, [initialProspectId, data, openTimeline]);
 
   // Keep the drawer's detail view in sync with refreshed dashboard rows.
   const drawerProspect = useMemo(

@@ -779,13 +779,13 @@ export default function ProspectCommunicationsClient({
                 </>
               )}
               <Link
-                href={`/settings/admin/marketing-ops/gtm`}
+                href={selectedId ? `/settings/admin/marketing-ops/gtm?prospect=${encodeURIComponent(selectedId)}` : `/settings/admin/marketing-ops/gtm`}
                 className="rounded-md border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700"
               >
                 GTM dashboard →
               </Link>
               <Link
-                href={`/settings/admin/marketing-ops/queue`}
+                href={selectedId ? `/settings/admin/marketing-ops/queue?prospect=${encodeURIComponent(selectedId)}` : `/settings/admin/marketing-ops/queue`}
                 className="rounded-md border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-gray-300 dark:hover:bg-neutral-700"
               >
                 Queue →

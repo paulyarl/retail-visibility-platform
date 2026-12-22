@@ -1,7 +1,12 @@
 import MarketingOpsPageShell from '@/components/marketing-ops/MarketingOpsPageShell';
 import ProspectQueueClient from './ProspectQueueClient';
 
-export default function ProspectQueuePage() {
+export default async function ProspectQueuePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ prospect?: string }>;
+}) {
+  const params = await searchParams;
   return (
     <MarketingOpsPageShell
       title="Prospect Queue"
@@ -13,7 +18,7 @@ export default function ProspectQueuePage() {
         { label: 'Queue' },
       ]}
     >
-      <ProspectQueueClient />
+      <ProspectQueueClient initialProspectId={params.prospect} />
     </MarketingOpsPageShell>
   );
 }

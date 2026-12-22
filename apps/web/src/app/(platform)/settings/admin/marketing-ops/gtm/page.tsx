@@ -1,7 +1,12 @@
 import MarketingOpsPageShell from '@/components/marketing-ops/MarketingOpsPageShell';
 import GtmProspectsClient from './GtmProspectsClient';
 
-export default function GtmProspectsPage() {
+export default async function GtmProspectsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ prospect?: string }>;
+}) {
+  const params = await searchParams;
   return (
     <MarketingOpsPageShell
       title="GTM Prospect Dashboard"
@@ -13,7 +18,7 @@ export default function GtmProspectsPage() {
         { label: 'GTM Prospects' },
       ]}
     >
-      <GtmProspectsClient />
+      <GtmProspectsClient initialProspectId={params.prospect} />
     </MarketingOpsPageShell>
   );
 }
