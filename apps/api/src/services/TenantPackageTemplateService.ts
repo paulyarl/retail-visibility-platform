@@ -88,6 +88,10 @@ export interface ApplyOptions {
   /** §7.3 operator lock: '__base' forces the base artifact, another key
    *  forces that variant; unset = resolve from tenant.primary_category. */
   variant?: string;
+  /** Escape hatch for the unclaimed-seed apply gate — deliberately
+   *  pre-claim templating only. Default refuses: seeds are temporary,
+   *  claim is the conversion into a platform member. */
+  allowUnclaimedSeed?: boolean;
 }
 
 export interface ApplyDiff {
@@ -967,6 +971,27 @@ export class TenantPackageTemplateService {
       appliedOrganizationId = target.organizationId;
     }
 
+    // Unclaimed-seed gate: a seed (draft/published/invited/suppressed) is
+    // temporary — claim is the conversion into a platform member, and the
+    // fewer platform surfaces an unclaimed seed touches the better. A
+    // pre-claim apply would burn the once-per-package ledger row and write
+    // TEMPLATE_DEMO items the migration-319 gate forces inactive forever.
+    // Dry-run stays open (preview only); allowUnclaimedSeed is the
+    // deliberate escape hatch.
+    if (!options.dryRun && !options.allowUnclaimedSeed) {
+      const unclaimedSeed = await prisma.directory_presence_seeds.findFirst({
+        where: { tenant_id: targetTenantId, status: { not: 'claimed' } },
+        select: { status: true },
+      });
+      if (unclaimedSeed) {
+        throw new Error(
+          `seed_unclaimed: tenant ${targetTenantId} has a seed in status ` +
+            `'${unclaimedSeed.status}' — claim converts it into a platform ` +
+            `member before templating`,
+        );
+      }
+    }
+
     // Prior mints' settings receipts — a value still stamped at a mint's
     // written value is template-owned (the tenant never customized it),
     // so a transition may overwrite it rather than skip (§transitions).
@@ -1256,13 +1281,23 @@ export class TenantPackageTemplateService {
    * acceleration target list. Ledger anti-join, segmented by tier.
    * A template is about the tenant's shape, not location liveness —
    * pending/inactive locations are listed; only archived/closed
-   * tombstones are excluded.
+   * tombstones are excluded. Unclaimed seeds are also excluded by
+   * default — claim is the conversion into a platform member;
+   * includeUnclaimedSeeds opts them back in.
    */
   private static readonly COVERAGE_STATUS_CLAUSE =
     `(t.location_status IS NULL OR t.location_status NOT IN ('archived','closed'))
        AND NOT EXISTS (SELECT 1 FROM directory_presence_seeds sp
                         WHERE sp.tenant_id = t.id AND sp.status = 'suppressed')`;
-  static async coverage(filters: { tier?: string; limit?: number; offset?: number } = {}): Promise<{
+  /** Unclaimed seeds (draft/published/invited) are excluded by default —
+   *  claim converts a seed into a platform member, and a template apply
+   *  pre-claim wastes the once-per-package ledger row on sample items the
+   *  migration-319 gate forces inactive. Opt in via includeUnclaimedSeeds
+   *  when the operator wants the pre-claim funnel view. */
+  private static readonly COVERAGE_UNCLAIMED_SEED_CLAUSE =
+    `NOT EXISTS (SELECT 1 FROM directory_presence_seeds us
+                  WHERE us.tenant_id = t.id AND us.status <> 'claimed')`;
+  static async coverage(filters: { tier?: string; limit?: number; offset?: number; includeUnclaimedSeeds?: boolean } = {}): Promise<{
     rows: Record<string, unknown>[];
     byTier: { subscription_tier: string; count: number }[];
     total: number;
@@ -1276,9 +1311,13 @@ export class TenantPackageTemplateService {
       tierClause = `AND t.subscription_tier = $${params.length}`;
     }
     const statusClause = TenantPackageTemplateService.COVERAGE_STATUS_CLAUSE;
+    const seedClause = filters.includeUnclaimedSeeds
+      ? 'TRUE'
+      : TenantPackageTemplateService.COVERAGE_UNCLAIMED_SEED_CLAUSE;
     const antiJoin = `
         FROM tenants t
        WHERE ${statusClause}
+         AND ${seedClause}
          AND NOT EXISTS (SELECT 1 FROM tenant_template_applications a
                           WHERE a.tenant_id = t.id)
          ${tierClause}`;
@@ -1286,6 +1325,7 @@ export class TenantPackageTemplateService {
       `SELECT t.subscription_tier, count(*) AS count
          FROM tenants t
         WHERE ${statusClause}
+          AND ${seedClause}
           AND NOT EXISTS (SELECT 1 FROM tenant_template_applications a
                            WHERE a.tenant_id = t.id)
         GROUP BY t.subscription_tier ORDER BY count DESC`,
@@ -1341,6 +1381,7 @@ export class TenantPackageTemplateService {
          LEFT JOIN directory_seed_campaign_links cl
            ON cl.seed_id = dps.id AND cl.link_role = 'primary'
        WHERE ${statusClause}
+         AND ${seedClause}
          AND NOT EXISTS (SELECT 1 FROM tenant_template_applications a
                           WHERE a.tenant_id = t.id)
          ${tierClause}

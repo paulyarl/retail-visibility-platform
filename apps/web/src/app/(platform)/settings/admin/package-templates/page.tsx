@@ -415,6 +415,9 @@ export default function PackageTemplatesPage() {
   const [coverageTotal, setCoverageTotal] = useState(0);
   const [coverageByTier, setCoverageByTier] = useState<{ subscription_tier: string; count: number }[]>([]);
   const [coverageTier, setCoverageTier] = useState('');
+  // Unclaimed seeds are hidden by default — claim converts a seed into a
+  // platform member, and coverage is the member-acceleration worklist.
+  const [coverageIncludeUnclaimed, setCoverageIncludeUnclaimed] = useState(false);
   const [distribution, setDistribution] = useState<DistributionRow[]>([]);
   const [analytics, setAnalytics] = useState<AnalyticsResponse | null>(null);
   const [filterPackage, setFilterPackage] = useState('');
@@ -692,7 +695,7 @@ export default function PackageTemplatesPage() {
           package: filterPackage || undefined,
           source: filterSource || undefined,
         }),
-        packageTemplatesAdminService.getCoverage(coverageTier || undefined),
+        packageTemplatesAdminService.getCoverage(coverageTier || undefined, coverageIncludeUnclaimed),
         packageTemplatesAdminService.getDistribution(),
         packageTemplatesAdminService.getAnalytics(),
         packageTemplatesAdminService.listRegistry().catch(() => []),
@@ -732,7 +735,7 @@ export default function PackageTemplatesPage() {
     } finally {
       setLoading(false);
     }
-  }, [filterPackage, filterSource, coverageTier]);
+  }, [filterPackage, filterSource, coverageTier, coverageIncludeUnclaimed]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -1152,14 +1155,19 @@ export default function PackageTemplatesPage() {
           <CardHeader>
             <CardTitle>Never-templated tenants</CardTitle>
             <CardDescription>
-              {coverageTotal} tenant{coverageTotal === 1 ? '' : 's'} with no template application — includes pending/inactive locations (a template is about the tenant's shape, not location status); archived/closed excluded. Golden = non-live, capture-reference candidate
+              {coverageTotal} tenant{coverageTotal === 1 ? '' : 's'} with no template application — includes pending/inactive locations (a template is about the tenant's shape, not location status); archived/closed excluded. Unclaimed seeds are hidden unless requested — claim converts a seed into a platform member first. Golden = non-live, capture-reference candidate
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex gap-3 mb-4">
+            <div className="flex gap-3 mb-4 items-center">
               <Select value={coverageTier} onChange={(e) => setCoverageTier(e.target.value)} className="w-64">
                 {tierOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </Select>
+              <Checkbox
+                label="Include unclaimed seeds"
+                checked={coverageIncludeUnclaimed}
+                onChange={(e) => setCoverageIncludeUnclaimed(e.currentTarget.checked)}
+              />
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -1223,6 +1231,9 @@ export default function PackageTemplatesPage() {
                           {row.subscription_status}
                           {row.location_status && row.location_status !== 'active' && (
                             <span className="text-neutral-400"> · {row.location_status}</span>
+                          )}
+                          {row.seed_status && row.seed_status !== 'claimed' && (
+                            <span className="text-amber-600"> · seed {row.seed_status}</span>
                           )}
                         </td>
                         <td className="py-2 pr-4 whitespace-nowrap">{new Date(row.created_at).toLocaleDateString()}</td>

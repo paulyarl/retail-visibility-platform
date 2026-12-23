@@ -23,7 +23,7 @@ const SUBDOMAIN_ERROR_MESSAGES: Record<SubdomainFailureCode, string> = {
   tenant_not_found: 'Store not found',
 };
 import { canViewAllTenants } from '../utils/platform-admin';
-import { andVisibleLocationTenants, isNonLiveSeedTenant } from '../utils/seed-tenant-visibility';
+import { andVisibleLocationTenants, isNonLiveSeedTenant, isUnclaimedSeedTenant, NOT_UNCLAIMED_SEED_TENANT_WHERE } from '../utils/seed-tenant-visibility';
 import { getLocationStatusInfo } from '../utils/location-status';
 import { resolveTenantAgencySignals } from '../utils/tenant-agency-signals';
 import { z } from 'zod';
@@ -71,14 +71,21 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
     const user = req.user as any;
     const userId = user?.userId || user?.user_id || user?.id;
     const isPlatformUser = canViewAllTenants(user);
+    // Unclaimed seeds are temporary — hidden from the Locations list by
+    // default; ?include_unclaimed=1 restores the live-seed visibility.
+    const includeUnclaimedSeeds =
+      req.query.include_unclaimed === '1' || req.query.include_unclaimed === 'true';
 
     let tenants;
-    
+
     if (isPlatformUser) {
       // Platform users see all tenants
       tenants = await prisma.tenants.findMany({
-        // Non-live seed tenants (draft/suppressed) aren't locations yet.
-        where: andVisibleLocationTenants(),
+        // Non-live seed tenants (draft/suppressed) aren't locations yet —
+        // and unclaimed seeds aren't members unless explicitly requested.
+        where: andVisibleLocationTenants(
+          includeUnclaimedSeeds ? undefined : NOT_UNCLAIMED_SEED_TENANT_WHERE,
+        ),
         select: {
           id: true,
           name: true,
@@ -94,8 +101,14 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
             manual_subscription_reason: true,
           }),
           location_status: true,
+          org_standing_mode: true,
           created_at: true,
           metadata: true,
+          directory_presence_seeds: {
+            select: {
+              status: true,
+            },
+          },
           organizations_list: {
             select: {
               id: true,
@@ -168,9 +181,13 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
           },
         },
       });
-      // user_tenants -> tenants is to-one so the non-live-seed exclusion can't
+      // user_tenants -> tenants is to-one so the seed exclusion can't
       // live in the query; filter here instead (mirrors the platform path).
-      tenants = userTenants.map(ut => ut.tenants).filter(t => !isNonLiveSeedTenant(t));
+      tenants = userTenants
+        .map(ut => ut.tenants)
+        .filter(t => (includeUnclaimedSeeds
+          ? !isNonLiveSeedTenant(t)
+          : !isUnclaimedSeedTenant(t)));
     }
 
     // Transform the data to match the expected format
@@ -207,6 +224,8 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
         graceEndsAt: tenant.grace_ends_at,
         createdAt: tenant.created_at,
         locationStatus: (tenant as any).location_status,
+        orgStandingMode: (tenant as any).org_standing_mode ?? null,
+        seedStatus: (tenant as any).directory_presence_seeds?.status ?? null,
         tenantLogo: (tenant as any).tenant_business_profiles_list?.logo_url || null,
         isHeroLocation: (tenant as any).metadata?.isHeroLocation === true,
         // hasPublishedDirectory: hasPublishedDirectory,

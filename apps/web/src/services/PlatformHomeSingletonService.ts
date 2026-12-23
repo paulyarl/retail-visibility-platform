@@ -640,13 +640,15 @@ export class PlatformHomeSingletonService extends TenantApiSingleton {
   }
 
   /**
-   * Get all tenants for the current user
+   * Get all tenants for the current user.
+   * Unclaimed directory seeds are hidden by default (claim converts a
+   * seed into a member) — includeUnclaimedSeeds opts them back in.
    */
-  async getTenants(): Promise<Tenant[] | null> {
+  async getTenants(includeUnclaimedSeeds = false): Promise<Tenant[] | null> {
     const result = await this.makeDefaultRequest<Tenant[]>(
-      '/api/tenants',
+      `/api/tenants${includeUnclaimedSeeds ? '?include_unclaimed=1' : ''}`,
       {},
-      'platform-tenants',
+      `platform-tenants${includeUnclaimedSeeds ? '-with-seeds' : ''}`,
       this.cacheTTL,
       {
         context: AppContext.USER,

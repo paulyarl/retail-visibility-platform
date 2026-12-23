@@ -71,7 +71,8 @@ export default function TenantsClient({ initialTenants = [] }: { initialTenants?
     (data.statusFilter !== 'all' ? 1 : 0) +
     (data.tierFilter !== 'all' ? 1 : 0) +
     (data.searchQuery ? 1 : 0) +
-    (data.sortBy !== 'name' ? 1 : 0);
+    (data.sortBy !== 'name' ? 1 : 0) +
+    (data.includeUnclaimedSeeds ? 1 : 0);
 
   const hasActiveFilters =
     activeFilterCount > 0 ||
@@ -161,6 +162,8 @@ export default function TenantsClient({ initialTenants = [] }: { initialTenants?
             setStatusFilter={data.setStatusFilter}
             tierFilter={data.tierFilter}
             setTierFilter={data.setTierFilter}
+            includeUnclaimedSeeds={data.includeUnclaimedSeeds}
+            setIncludeUnclaimedSeeds={data.setIncludeUnclaimedSeeds}
             availableTiers={data.availableTiers}
             sortBy={data.sortBy}
             setSortBy={data.setSortBy}

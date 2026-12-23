@@ -1,10 +1,11 @@
 'use client';
 
-import { Drawer } from '@mantine/core';
+import { Checkbox, Drawer } from '@mantine/core';
 import {
   SlidersHorizontal,
   Network,
   Store,
+  Sprout,
 } from 'lucide-react';
 import { formatTierDisplay } from './types';
 import type {
@@ -21,6 +22,8 @@ interface TenantsFilterRailProps {
   setStatusFilter: (v: StatusFilterValue) => void;
   tierFilter: TierFilterValue;
   setTierFilter: (v: TierFilterValue) => void;
+  includeUnclaimedSeeds: boolean;
+  setIncludeUnclaimedSeeds: (v: boolean) => void;
   availableTiers: string[];
   sortBy: SortByValue;
   setSortBy: (v: SortByValue) => void;
@@ -95,6 +98,8 @@ function FilterContent({
   setStatusFilter,
   tierFilter,
   setTierFilter,
+  includeUnclaimedSeeds,
+  setIncludeUnclaimedSeeds,
   availableTiers,
   sortBy,
   setSortBy,
@@ -208,6 +213,22 @@ function FilterContent({
         />
       </FilterSection>
 
+      {/* Directory seeds — unclaimed seeds are hidden by default; claim
+          converts a seed into a platform member. Opt-in only. */}
+      <FilterSection title="Directory Seeds" radioGroup={false}>
+        <Checkbox
+          label={
+            <span className="inline-flex items-center gap-1.5">
+              <Sprout className="w-3.5 h-3.5" />
+              Include unclaimed seeds
+            </span>
+          }
+          checked={includeUnclaimedSeeds}
+          onChange={(event) => setIncludeUnclaimedSeeds(event.currentTarget.checked)}
+          size="sm"
+        />
+      </FilterSection>
+
       {/* Sort By */}
       <FilterSection title="Sort By">
         <RadioRow
@@ -242,6 +263,8 @@ export function TenantsFilterRail({
   setStatusFilter,
   tierFilter,
   setTierFilter,
+  includeUnclaimedSeeds,
+  setIncludeUnclaimedSeeds,
   availableTiers,
   sortBy,
   setSortBy,
@@ -262,6 +285,8 @@ export function TenantsFilterRail({
             setStatusFilter={setStatusFilter}
             tierFilter={tierFilter}
             setTierFilter={setTierFilter}
+            includeUnclaimedSeeds={includeUnclaimedSeeds}
+            setIncludeUnclaimedSeeds={setIncludeUnclaimedSeeds}
             availableTiers={availableTiers}
             sortBy={sortBy}
             setSortBy={setSortBy}
@@ -289,6 +314,8 @@ export function TenantsFilterRail({
           setStatusFilter={setStatusFilter}
           tierFilter={tierFilter}
           setTierFilter={setTierFilter}
+          includeUnclaimedSeeds={includeUnclaimedSeeds}
+          setIncludeUnclaimedSeeds={setIncludeUnclaimedSeeds}
           availableTiers={availableTiers}
           sortBy={sortBy}
           setSortBy={setSortBy}

@@ -136,6 +136,14 @@ export function TenantListRow({
                       <Network className="w-3 h-3" /> {tenant.organization.name}
                     </NextLink>
                   )}
+                  {tenant.seedStatus && tenant.seedStatus !== 'claimed' && (
+                    <span
+                      title={`Unclaimed directory seed (${tenant.seedStatus}) — claim converts it into a member location`}
+                      className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-700 dark:bg-amber-900/20 dark:text-amber-400"
+                    >
+                      seed {tenant.seedStatus}
+                    </span>
+                  )}
                 </div>
                 <div className="mt-0.5 truncate font-mono text-xs text-neutral-400 dark:text-neutral-500">
                   {tenant.id}

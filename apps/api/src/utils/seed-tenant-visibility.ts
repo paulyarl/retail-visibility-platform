@@ -35,6 +35,29 @@ export function andVisibleLocationTenants(
   return where ? { AND: [where, VISIBLE_LOCATION_TENANT_WHERE] } : VISIBLE_LOCATION_TENANT_WHERE;
 }
 
+/**
+ * Unclaimed-seed exclusion — a stricter rule for member surfaces (the
+ * Locations page) where even live (published/invited) seeds are noise:
+ * seeds are temporary, and claim is the conversion into a platform
+ * member. `org_standing_mode = 'directory_seed'` IS the unclaimed marker
+ * — claim flips it to 'independent', so this covers every seed status
+ * including draft/suppressed. NULL standing is an ordinary tenant.
+ * Compose with andVisibleLocationTenants — opt back in via a request
+ * flag rather than weakening this rule.
+ */
+export const NOT_UNCLAIMED_SEED_TENANT_WHERE: Prisma.tenantsWhereInput = {
+  OR: [
+    { org_standing_mode: null },
+    { org_standing_mode: { not: 'directory_seed' } },
+  ],
+};
+
+export function isUnclaimedSeedTenant(tenant: {
+  org_standing_mode?: string | null;
+}): boolean {
+  return tenant?.org_standing_mode === 'directory_seed';
+}
+
 export function isNonLiveSeedTenant(tenant: {
   org_standing_mode?: string | null;
   directory_presence_seeds?: { status: string } | null;

@@ -88,8 +88,9 @@ router.post(
         warnings: result.warnings,
       });
     } catch (err) {
-      res.status(500).json({
-        error: err instanceof Error ? err.message : 'internal_error',
+      const msg = err instanceof Error ? err.message : 'internal_error';
+      res.status(msg.startsWith('seed_unclaimed') ? 409 : 500).json({
+        error: msg,
       });
     }
   },

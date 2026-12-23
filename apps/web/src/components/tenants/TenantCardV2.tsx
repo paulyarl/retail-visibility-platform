@@ -191,6 +191,16 @@ export function TenantCardV2({
             </span>
           )}
 
+        {/* Unclaimed directory seed badge */}
+        {tenant.seedStatus && tenant.seedStatus !== 'claimed' && !editing && (
+          <span
+            title={`Unclaimed directory seed (${tenant.seedStatus}) — claim converts it into a member location`}
+            className="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400"
+          >
+            seed {tenant.seedStatus}
+          </span>
+        )}
+
         {/* Stats */}
         {!editing && (
           <div className="flex items-center gap-3 text-sm text-neutral-500 dark:text-neutral-400">

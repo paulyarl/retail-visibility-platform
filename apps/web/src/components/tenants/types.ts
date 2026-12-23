@@ -70,6 +70,10 @@ export interface TenantItem {
   subscriptionTier?: string;
   tenantLogo?: string;
   locationStatus?: LocationStatus;
+  /** 'directory_seed' = unclaimed seed; claim flips it to 'independent'. */
+  orgStandingMode?: string | null;
+  /** Seed lifecycle status when the tenant backs a directory seed. */
+  seedStatus?: string | null;
   isHeroLocation?: boolean;
   organization?: {
     id: string;
@@ -188,6 +192,9 @@ export interface TenantsData {
   setStatusFilter: (f: StatusFilterValue) => void;
   tierFilter: TierFilterValue;
   setTierFilter: (f: TierFilterValue) => void;
+  /** Opt-in: unclaimed seeds are hidden by default. */
+  includeUnclaimedSeeds: boolean;
+  setIncludeUnclaimedSeeds: (v: boolean) => void;
   sortBy: SortByValue;
   setSortBy: (s: SortByValue) => void;
   sortDir: SortDirValue;

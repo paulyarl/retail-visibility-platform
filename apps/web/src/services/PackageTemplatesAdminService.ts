@@ -311,12 +311,15 @@ export class PackageTemplatesAdminService extends AdminApiSingleton {
     return response?.data ?? null;
   }
 
-  async getCoverage(tier?: string): Promise<CoverageResponse | null> {
-    const qs = tier ? `?tier=${encodeURIComponent(tier)}` : '';
+  async getCoverage(tier?: string, includeUnclaimedSeeds = false): Promise<CoverageResponse | null> {
+    const qs = new URLSearchParams();
+    if (tier) qs.set('tier', tier);
+    if (includeUnclaimedSeeds) qs.set('include_unclaimed', '1');
+    const q = qs.size ? `?${qs}` : '';
     const response = await this.makeDefaultRequest<CoverageResponse>(
-      `/api/admin/package-templates/coverage${qs}`,
+      `/api/admin/package-templates/coverage${q}`,
       {},
-      `pkg-tpl-coverage-${tier ?? 'all'}`,
+      `pkg-tpl-coverage-${tier ?? 'all'}-${includeUnclaimedSeeds ? 'with-seeds' : 'members'}`,
       30 * 1000,
     );
     return response?.data ?? null;

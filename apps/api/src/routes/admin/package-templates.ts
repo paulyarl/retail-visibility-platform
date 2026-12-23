@@ -119,6 +119,8 @@ router.get('/coverage', async (req: Request, res: Response) => {
       tier: typeof req.query.tier === 'string' ? req.query.tier : undefined,
       limit: req.query.limit !== undefined ? Number(req.query.limit) : undefined,
       offset: req.query.offset !== undefined ? Number(req.query.offset) : undefined,
+      includeUnclaimedSeeds:
+        req.query.include_unclaimed === '1' || req.query.include_unclaimed === 'true',
     });
     res.json(result);
   } catch (err) {
@@ -238,6 +240,9 @@ router.post('/tenants/:tenantId/apply', async (req: Request, res: Response) => {
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     logger.error('[Admin package-templates] apply failed', undefined, { error: msg });
+    if (msg.startsWith('seed_unclaimed')) {
+      return res.status(409).json({ error: msg });
+    }
     res.status(msg.includes('not found') || msg.includes('Unknown package') ? 404 : 500)
       .json({ error: msg });
   }

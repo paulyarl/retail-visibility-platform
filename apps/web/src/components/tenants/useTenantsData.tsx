@@ -61,6 +61,9 @@ export function useTenantsData(
     'active',
   );
   const [tierFilter, setTierFilter] = useState<TierFilterValue>('all');
+  // Unclaimed seeds are temporary — hidden by default; claim converts a
+  // seed into a platform member. Opt-in only.
+  const [includeUnclaimedSeeds, setIncludeUnclaimedSeeds] = useState(false);
 
   const [sortBy, setSortBy] = useState<SortByValue>('name');
   const [sortDir, setSortDir] = useState<SortDirValue>('asc');
@@ -108,7 +111,7 @@ export function useTenantsData(
       setLoading(true);
       setError(null);
       try {
-        const result = await platformHomeService.getTenants();
+        const result = await platformHomeService.getTenants(includeUnclaimedSeeds);
         let filtered: TenantItem[] = result || [];
 
         if (result) {
@@ -135,7 +138,7 @@ export function useTenantsData(
         setLoading(false);
       }
     },
-    [],
+    [includeUnclaimedSeeds],
   );
 
   const refresh = useCallback(async () => {
@@ -361,6 +364,7 @@ export function useTenantsData(
     setChainFilter('all');
     setStatusFilter('all');
     setTierFilter('all');
+    setIncludeUnclaimedSeeds(false);
     setSortBy('name');
     setSortDir('asc');
     setCurrentPage(1);
@@ -403,6 +407,8 @@ export function useTenantsData(
     setStatusFilter,
     tierFilter,
     setTierFilter,
+    includeUnclaimedSeeds,
+    setIncludeUnclaimedSeeds,
     sortBy,
     setSortBy,
     sortDir,

@@ -6,10 +6,12 @@ export async function GET(req: Request) {
   try {
     // Preserve query parameters (e.g. includeArchived, status) when proxying to the API
     const url = new URL(req.url);
-    const query = url.searchParams.toString();
-    
+    const includeUnclaimed =
+      url.searchParams.get('include_unclaimed') === '1' ||
+      url.searchParams.get('include_unclaimed') === 'true';
+
     // Get tenants using the singleton service
-    const tenants = await platformHomeService.getTenants();
+    const tenants = await platformHomeService.getTenants(includeUnclaimed);
     
     return NextResponse.json(tenants);
   } catch (error) {
