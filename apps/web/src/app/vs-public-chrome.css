@@ -274,7 +274,7 @@ a.vs-public-chrome-action {
 
 .vs-public-footer-group ul {
   display: grid;
-  gap: 0.18rem;
+  gap: 0.45rem;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -282,18 +282,20 @@ a.vs-public-chrome-action {
 
 .vs-public-footer .vs-public-footer-inner .vs-public-footer-group a {
   align-items: center;
-  color: var(--vs-muted);
+  background: var(--vs-plate);
+  border: 1px solid var(--vs-ink);
+  color: var(--vs-ink-2);
   display: inline-flex;
-  font-size: 0.88rem;
-  min-height: 34px;
+  font-size: 0.86rem;
+  min-height: 38px;
+  padding: 0 0.75rem;
   text-decoration: none;
 }
 
 .vs-public-footer .vs-public-footer-inner .vs-public-footer-group a:hover {
+  background: var(--vs-chrome-soft);
   color: var(--vs-chrome-accent-strong);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 
 .vs-public-footer-bottom {
