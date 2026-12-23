@@ -16,6 +16,7 @@
  */
 
 import { BasePermissionService, PermissionResult, FeaturePermission, LimitPermission, AccessPermission, PermissionCheckOptions, PermissionCacheEntry } from './BasePermissionService';
+import { andVisibleLocationTenants } from '../../utils/seed-tenant-visibility';
 import { SingletonCacheOptions } from '../../lib/UniversalSingleton';
 
 // Admin roles
@@ -428,7 +429,10 @@ class AdminPermissionContext extends BasePermissionService {
     try {
       // Platform admins can manage all tenants
       if (await this.isPlatformAdmin(userId)) {
+        // Platform admins manage member tenants — unclaimed seeds aren't
+        // members; their home is the seeds cockpit.
         const tenants = await this.prisma.tenants.findMany({
+          where: andVisibleLocationTenants(),
           select: { id: true }
         });
         return tenants.map(t => t.id);

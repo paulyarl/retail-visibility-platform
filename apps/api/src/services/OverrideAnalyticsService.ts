@@ -7,6 +7,7 @@
 
 import { PrismaClient } from '@prisma/client';
 import { getCacheService } from './OverrideCacheService';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
 import { logger } from '../logger';
 
 export interface AnalyticsMetrics {
@@ -135,7 +136,7 @@ export class OverrideAnalyticsService {
           reason: { contains: 'APPROVAL_REQUEST:' }
         }
       }),
-      this.prisma.tenants.count()
+      this.prisma.tenants.count({ where: andVisibleLocationTenants() })
     ]);
 
     // Override metrics

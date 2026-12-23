@@ -14,6 +14,7 @@ import { getManualBillingService } from '../../services/subscription/ManualBilli
 import { getServiceChargeService } from '../../services/subscription/ServiceChargeService';
 import { audit } from '../../audit';
 import { prisma } from '../../prisma';
+import { andVisibleLocationTenants } from '../../utils/seed-tenant-visibility';
 import { logger } from '../../logger';
 import { brandingLogoDataUri } from '../../services/marketing/MarketingReceiptPdfService';
 
@@ -813,6 +814,8 @@ router.get('/payment-methods/:tenantId', async (req, res) => {
 router.get('/tenants', async (req, res) => {
   try {
     const tenants = await prisma.tenants.findMany({
+      // Unclaimed seeds aren't billing members — their home is the seeds cockpit.
+      where: andVisibleLocationTenants(),
       select: {
         id: true,
         name: true,

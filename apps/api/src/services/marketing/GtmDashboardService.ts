@@ -1245,6 +1245,7 @@ class GtmDashboardServiceClass extends BaseService {
            JOIN subscription_tiers_list st ON st.tier_key = t.subscription_tier
           WHERE t.subscription_status = 'active'
             AND COALESCE(t.is_demo, false) = false
+            AND t.org_standing_mode IS DISTINCT FROM 'directory_seed'
             AND st.price_monthly > 0`,
         [],
       ),

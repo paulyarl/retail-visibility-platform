@@ -1,4 +1,5 @@
 import { prisma } from '../prisma';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
 import { triggerRevalidate } from '../utils/revalidate';
 import { isValidBadgeKey, isPlatformControlledKey, getBadgeByKey } from './BadgeRegistryService';
 import { logger } from '../logger';
@@ -1433,7 +1434,9 @@ export class FeaturedProductsService {
    */
   static async getAllTenantsWithFeaturedAccessStatus(): Promise<any[]> {
     try {
+      // Member tenants only — unclaimed seeds aren't featured-access clients.
       const tenants = await prisma.tenants.findMany({
+        where: andVisibleLocationTenants(),
         select: {
           id: true,
           name: true,
@@ -1490,10 +1493,10 @@ export class FeaturedProductsService {
   static async getTenantsPendingFeaturedAccess(): Promise<any[]> {
     try {
       const pendingTenants = await prisma.tenants.findMany({
-        where: {
+        where: andVisibleLocationTenants({
           featured_access_approved: false,
           featured_access_approved_by: null, // Not yet reviewed
-        } as any, // Type assertion for new fields
+        }) as any, // Type assertion for new fields
         include: {
           user_tenants: {
             include: {

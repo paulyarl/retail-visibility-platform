@@ -1,5 +1,6 @@
 import { Request, Response, Router } from 'express';
 import { prisma } from '../prisma';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
 import { logger } from '../logger';
 import { readSubdomainAssignedAt, wasSubdomainAssignedSince } from '../lib/subdomain';
 
@@ -58,9 +59,9 @@ router.get('/subdomain-stats', async (req: Request, res: Response) => {
   try {
     // Get basic subdomain adoption stats
     const subdomainStats = await prisma.tenants.findMany({
-      where: {
+      where: andVisibleLocationTenants({
         subdomain: { not: null }
-      },
+      }),
       select: {
         id: true,
         name: true,
@@ -74,7 +75,7 @@ router.get('/subdomain-stats', async (req: Request, res: Response) => {
     });
 
     // Calculate adoption metrics
-    const totalTenants = await prisma.tenants.count();
+    const totalTenants = await prisma.tenants.count({ where: andVisibleLocationTenants() });
     const tenantsWithSubdomains = subdomainStats.length;
     const adoptionRate = totalTenants > 0 ? (tenantsWithSubdomains / totalTenants) * 100 : 0;
 
@@ -132,7 +133,7 @@ router.get('/custom-domain-stats', async (req: Request, res: Response) => {
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
     const [totalTenants, totalCustomDomains, liveRows, recentAttachments] = await Promise.all([
-      prisma.tenants.count(),
+      prisma.tenants.count({ where: andVisibleLocationTenants() }),
       prisma.custom_domains.count(),
       // Distinct tenants with a domain that resolves — pending/error/disabled
       // rows are attachments, not adoptions.

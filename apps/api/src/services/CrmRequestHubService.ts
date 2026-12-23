@@ -8,6 +8,7 @@ import CrmTicketService from './CrmTicketService';
 import CrmTaskService from './CrmTaskService';
 import CrmInquiryService from './CrmInquiryService';
 import { CrmRequestReadService } from './CrmRequestReadService';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
 
 export interface RequestHubItem {
   id: string;
@@ -166,7 +167,7 @@ export class CrmRequestHubService extends BaseService {
           due_date: { lt: new Date() },
         },
       }),
-      prisma.tenants.count({ where: { subscription_status: 'active' } }),
+      prisma.tenants.count({ where: andVisibleLocationTenants({ subscription_status: 'active' }) }),
       prisma.crm_support_tickets.findMany({
         where: {
           first_responded_at: { not: null },

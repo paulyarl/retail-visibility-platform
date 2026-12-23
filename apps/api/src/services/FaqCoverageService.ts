@@ -10,6 +10,7 @@
  */
 
 import { prisma } from '../prisma';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
 import { logger } from '../logger';
 
 export interface CoverageMetrics {
@@ -160,7 +161,9 @@ class FaqCoverageService {
    * Get coverage summaries for all tenants (admin dashboard)
    */
   async getAllTenantSummaries(): Promise<TenantFaqSummary[]> {
+    // Member tenants only — unclaimed seeds aren't FAQ-coverage targets.
     const tenants = await prisma.tenants.findMany({
+      where: andVisibleLocationTenants(),
       select: { id: true, name: true },
     });
 

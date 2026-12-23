@@ -14,6 +14,7 @@
  */
 
 import { prisma } from '../prisma';
+import { andVisibleLocationTenants } from '../utils/seed-tenant-visibility';
 import { evaluateBadgeRulesForTenant } from '../services/BadgeRuleEngine';
 import { FeaturedProductsService } from '../services/FeaturedProductsService';
 import { logger } from '../logger';
@@ -40,7 +41,7 @@ export interface BadgeRuleSyncResult {
 async function getAllTenantIds(): Promise<string[]> {
   try {
     const tenants = await prisma.tenants.findMany({
-      where: { subscription_status: { not: 'cancelled' }, is_demo: { not: true } },
+      where: andVisibleLocationTenants({ subscription_status: { not: 'cancelled' }, is_demo: { not: true } }),
       select: { id: true },
     });
     return tenants.map(t => t.id);

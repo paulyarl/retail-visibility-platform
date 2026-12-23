@@ -6,6 +6,7 @@
 
 import { Router, Request, Response } from 'express';
 import { prisma } from '../../prisma';
+import { andVisibleLocationTenants } from '../../utils/seed-tenant-visibility';
 import { getDirectPool } from '../../utils/db-pool';
 import { logger } from '../../logger';
 
@@ -28,8 +29,8 @@ router.get('/stats', async (req: Request, res: Response) => {
       pendingTransfers,
       completedTransfersToday
     ] = await Promise.all([
-      prisma.tenants.count(),
-      prisma.tenants.count({ where: { location_status: 'active' } }),
+      prisma.tenants.count({ where: andVisibleLocationTenants() }),
+      prisma.tenants.count({ where: andVisibleLocationTenants({ location_status: 'active' }) }),
       prisma.inventory_items.count({ where: { item_status: 'active' } }),
       prisma.inventory_items.count({
         where: {
@@ -144,6 +145,7 @@ router.get('/by-tenant', async (req: Request, res: Response) => {
       FROM tenants t
       LEFT JOIN inventory_items ii ON ii.tenant_id = t.id AND ii.item_status = 'active'
       LEFT JOIN inventory_transfers it ON it.tenant_id = t.id AND it.status = 'pending'
+      WHERE t.org_standing_mode IS DISTINCT FROM 'directory_seed'
       GROUP BY t.id, t.name
       ORDER BY total_inventory_value DESC
       LIMIT $1
@@ -151,7 +153,7 @@ router.get('/by-tenant', async (req: Request, res: Response) => {
     `, [limitNum, offset]);
 
     const totalResult = await pool.query(`
-      SELECT COUNT(*) as count FROM tenants
+      SELECT COUNT(*) as count FROM tenants WHERE org_standing_mode IS DISTINCT FROM 'directory_seed'
     `);
 
     res.json({

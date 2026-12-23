@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { authenticateToken, requireAdmin } from '../../middleware/auth';
 import { prisma } from '../../prisma';
+import { andVisibleLocationTenants } from '../../utils/seed-tenant-visibility';
 import { z } from 'zod';
 import { logger } from '../../logger';
 
@@ -65,13 +66,14 @@ router.post('/propagate', authenticateToken, requireAdmin, async (req: Request, 
     } else if (scope === 'organization' && organizationId) {
       // All tenants in organization
       targetTenants = await prisma.tenants.findMany({
-        where: { organization_id: organizationId },
+        where: andVisibleLocationTenants({ organization_id: organizationId }),
         select: { id: true, name: true },
       });
     } else if (scope === 'platform') {
-      // All tenants on platform
+      // All member tenants on platform — unclaimed seeds aren't write
+      // targets; their home is the seeds cockpit.
       targetTenants = await prisma.tenants.findMany({
-        where: { location_status: 'active' },
+        where: andVisibleLocationTenants({ location_status: 'active' }),
         select: { id: true, name: true },
       });
     }

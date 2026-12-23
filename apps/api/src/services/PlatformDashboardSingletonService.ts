@@ -135,13 +135,13 @@ export class PlatformDashboardSingletonService extends UniversalSingleton {
         newItemsThisMonth,
         newUsersThisMonth
       ] = await Promise.all([
-        prisma.tenants.count(),
-        prisma.tenants.count({ where: { location_status: 'active' } }),
+        prisma.tenants.count({ where: andVisibleLocationTenants() }),
+        prisma.tenants.count({ where: andVisibleLocationTenants({ location_status: 'active' }) }),
         prisma.inventory_items.count(),
         prisma.inventory_items.count({ where: { item_status: 'active' } }),
         prisma.users.count(),
         prisma.users.count({ where: { last_login: { gte: startOfMonth } } }),
-        prisma.tenants.count({ where: { created_at: { gte: startOfMonth } } }),
+        prisma.tenants.count({ where: andVisibleLocationTenants({ created_at: { gte: startOfMonth } }) }),
         prisma.inventory_items.count({ where: { created_at: { gte: startOfMonth } } }),
         prisma.users.count({ where: { created_at: { gte: startOfMonth } } })
       ]);
@@ -264,7 +264,8 @@ export class PlatformDashboardSingletonService extends UniversalSingleton {
       const [recentTenants, recentItems, recentUsers] = await Promise.all([
         prisma.tenants.findMany({
           take: 5,
-          where: { created_at: { gte: oneDayAgo } },
+          // "New tenants" activity means member signups, not seed batches.
+          where: andVisibleLocationTenants({ created_at: { gte: oneDayAgo } }),
           select: { id: true, name: true, created_at: true },
           orderBy: { created_at: 'desc' }
         }),

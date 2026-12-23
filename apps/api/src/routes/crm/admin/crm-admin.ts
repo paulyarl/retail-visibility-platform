@@ -21,6 +21,7 @@ import CrmAlertService from '../../../services/CrmAlertService';
 import CrmProjectService from '../../../services/CrmProjectService';
 import { prisma } from '../../../prisma';
 import { audit } from '../../../audit';
+import { andVisibleLocationTenants } from '../../../utils/seed-tenant-visibility';
 import { logger } from '../../../logger';
 import { unifiedConfig } from '../../../config/unifiedConfig';
 
@@ -761,8 +762,9 @@ router.post('/alerts/broadcast', async (req: Request, res: Response) => {
     let targetIds: string[] = [];
 
     if (send_to_all) {
+      // Broadcast to members only — unclaimed seeds aren't members.
       const allTenants = await prisma.tenants.findMany({
-        where: { subscription_status: { notIn: ['cancelled'] } },
+        where: andVisibleLocationTenants({ subscription_status: { notIn: ['cancelled'] } }),
         select: { id: true },
       });
       targetIds = allTenants.map((t: { id: string }) => t.id);

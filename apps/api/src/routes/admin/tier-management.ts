@@ -9,6 +9,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../../prisma';
 import { audit } from '../../audit';
+import { andVisibleLocationTenants } from '../../utils/seed-tenant-visibility';
 import { TRIAL_CONFIG } from '../../config/tenant-limits';
 import { logger } from '../../logger';
 
@@ -136,22 +137,25 @@ router.get('/tenants', async (req, res) => {
     const limitNum = parseInt(limit as string, 10);
     const skip = (pageNum - 1) * limitNum;
 
-    // Build where clause
-    const where: any = {};
+    // Build where clause — unclaimed seeds aren't members; their home is
+    // the seeds cockpit.
+    const where: any = andVisibleLocationTenants({});
 
     if (tier) {
-      where.subscription_tier = tier;
+      where.AND.push({ subscription_tier: tier });
     }
 
     if (status) {
-      where.subscription_status = status;
+      where.AND.push({ subscription_status: status });
     }
 
     if (search) {
-      where.OR = [
-        { name: { contains: search as string, mode: 'insensitive' } },
-        { id: { contains: search as string, mode: 'insensitive' } },
-      ];
+      where.AND.push({
+        OR: [
+          { name: { contains: search as string, mode: 'insensitive' } },
+          { id: { contains: search as string, mode: 'insensitive' } },
+        ],
+      });
     }
 
     // Fetch tenants with pagination
@@ -567,10 +571,10 @@ router.get('/stats', async (req, res) => {
 
     // Get total counts
     const [totalTenants, totalOrganizations, totalTrialTenants, totalActiveTenants] = await Promise.all([
-      prisma.tenants.count(),
+      prisma.tenants.count({ where: andVisibleLocationTenants() }),
       prisma.organizations_list.count(),
-      prisma.tenants.count({ where: { subscription_status: { equals: 'trial' } } }),
-      prisma.tenants.count({ where: { subscription_status: { equals: 'active' } } }),
+      prisma.tenants.count({ where: andVisibleLocationTenants({ subscription_status: { equals: 'trial' } }) }),
+      prisma.tenants.count({ where: andVisibleLocationTenants({ subscription_status: { equals: 'active' } }) }),
     ]);
 
     // Calculate MRR (Monthly Recurring Revenue) estimate
@@ -591,7 +595,7 @@ router.get('/stats', async (req, res) => {
     };
 
     const activeTenants = await prisma.tenants.findMany({
-      where: { subscription_status: 'active' },
+      where: andVisibleLocationTenants({ subscription_status: 'active' }),
       select: { subscription_tier: true },
     });
 
