@@ -56,8 +56,12 @@ export interface SeoDemandGap {
   research_impressions: number;
   position: number | null;
   top_queries: string[];
+  unseeded_store_queries: string[] | null;
   seeds: number;
   published: number;
+  views_30d: number;
+  sessions_30d: number;
+  views_per_seed: number | null;
   gap_score: number;
 }
 
@@ -71,6 +75,7 @@ export interface SeoDemandMarket {
   seed_signals: number;
   category_impressions: number;
   unseeded_store_impressions: number;
+  supplier_impressions: number;
   categories: number;
   position: number | null;
   seeds: number;

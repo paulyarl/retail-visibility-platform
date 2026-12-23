@@ -211,6 +211,7 @@ const GAP_SORTS: Record<string, string> = {
   gap_score: 'gap_score', impressions: 'impressions', queries: 'queries', seeds: 'seeds',
   published: 'published', category: 'category', city: 'city', position: 'position', store_signals: 'store_signals',
   category_impressions: 'category_impressions', unseeded_store_impressions: 'unseeded_store_impressions',
+  views_30d: 'views_30d', views_per_seed: 'views_per_seed',
 };
 
 /** GET /gaps — category × market demand against seeding coverage. */
@@ -253,19 +254,30 @@ router.get('/gaps', requirePlatformAdmin, async (req: Request, res: Response) =>
                coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'supplier'), 0)::int AS supplier_impressions,
                coalesce(sum(s.${impr}) FILTER (WHERE s.intent IN ('chain', 'informational', 'noise')), 0)::int AS research_impressions,
                sum(coalesce(s.position_28d, 0) * s.impressions_28d) / nullif(sum(s.impressions_28d), 0) AS position,
-               (array_agg(s.sample_query ORDER BY s.${impr} DESC))[1:5] AS top_queries
+               (array_agg(s.sample_query ORDER BY s.${impr} DESC))[1:5] AS top_queries,
+               (array_agg(s.sample_query ORDER BY s.${impr} DESC) FILTER (WHERE s.intent = 'store' AND s.route = 'seed_signal'))[1:5] AS unseeded_store_queries
         FROM seo_query_signals s ${inner.sql}
         GROUP BY s.category, s.city, s.state
       ), j AS (
         SELECT g.*,
                coalesce(cov.seeds, 0)::int AS seeds,
                coalesce(cov.published, 0)::int AS published,
-               round((g.category_impressions + (0.25 * g.unseeded_store_impressions))::numeric / (1 + coalesce(cov.published, 0)), 2)::float AS gap_score
+               coalesce(cov.views_30d, 0)::int AS views_30d,
+               coalesce(cov.sessions_30d, 0)::int AS sessions_30d,
+               round((g.category_impressions + g.unseeded_store_impressions + (0.5 * g.supplier_impressions))::numeric / (1 + coalesce(cov.published, 0)), 2)::float AS gap_score,
+               round((coalesce(cov.views_30d, 0))::numeric / nullif(coalesce(cov.published, 0), 0), 1)::float AS views_per_seed
         FROM g
         LEFT JOIN LATERAL (
-          SELECT count(*) FILTER (WHERE d.status <> 'suppressed') AS seeds,
-                 count(*) FILTER (WHERE d.status IN ('published', 'invited')) AS published
+          SELECT count(DISTINCT d.id) FILTER (WHERE d.status <> 'suppressed') AS seeds,
+                 count(DISTINCT d.id) FILTER (WHERE d.status IN ('published', 'invited')) AS published,
+                 count(b.entity_id) FILTER (WHERE d.status IN ('published', 'invited')) AS views_30d,
+                 count(DISTINCT b.session_id) FILTER (WHERE d.status IN ('published', 'invited')) AS sessions_30d
           FROM directory_presence_seeds d
+          LEFT JOIN user_behavior_simple b
+            ON b.entity_id = d.tenant_id
+           AND b.entity_type = 'store'
+           AND b.page_type = 'directory_detail'
+           AND b.timestamp >= NOW() - INTERVAL '30 days'
           WHERE d.category ILIKE g.category
             AND (g.city IS NULL OR (d.city ILIKE g.city AND d.state ILIKE g.state))
         ) cov ON true
@@ -320,13 +332,14 @@ router.get('/markets', requirePlatformAdmin, async (req: Request, res: Response)
                count(*) FILTER (WHERE s.intent = 'store' AND s.route = 'seed_signal')::int AS seed_signals,
                coalesce(sum(s.${impr}) FILTER (WHERE s.intent IN ('category', 'category_market')), 0)::int AS category_impressions,
                coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'store' AND s.route = 'seed_signal'), 0)::int AS unseeded_store_impressions,
+               coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'supplier'), 0)::int AS supplier_impressions,
                count(DISTINCT s.category)::int AS categories,
                sum(coalesce(s.position_28d, 0) * s.impressions_28d) / nullif(sum(s.impressions_28d), 0) AS position
         FROM seo_query_signals s ${w.sql}
         GROUP BY s.city, s.state
       ), j AS (
         SELECT m.*, coalesce(cov.seeds, 0)::int AS seeds, coalesce(cov.published, 0)::int AS published,
-               round((m.category_impressions + (0.25 * m.unseeded_store_impressions))::numeric / (1 + coalesce(cov.published, 0)), 2)::float AS opportunity_score
+               round((m.category_impressions + m.unseeded_store_impressions + (0.5 * m.supplier_impressions))::numeric / (1 + coalesce(cov.published, 0)), 2)::float AS opportunity_score
         FROM m LEFT JOIN LATERAL (
           SELECT count(*) FILTER (WHERE d.status <> 'suppressed') AS seeds,
                  count(*) FILTER (WHERE d.status IN ('published', 'invited')) AS published

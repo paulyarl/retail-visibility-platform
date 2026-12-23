@@ -158,8 +158,10 @@ hook than generic copy.
 
 ## P4 — Proven-yield seed batch (process, not code)
 
-Hispanic + Burmese already in the pipeline. Order the *next* batch by measured
-views/seed: **Ethiopian Restaurant (23/1), Discount Store (17/1),
+Hispanic (24 seeds, Indianapolis) deployed — confirmed feeding the
+`shelf-siblings` rail ("More Hispanic Grocery Store in Indianapolis"). Burmese
+in flight. Order the *next* batch by measured views/seed:
+**Ethiopian Restaurant (23/1), Discount Store (17/1),
 Middle Eastern Grocery (12/1)**, then west-african reinforcement
 (14 referring views / 11 sessions). One seed pulling 12–23 views means the niche
 is under-served — cheapest SEO adds available.
@@ -185,6 +187,33 @@ Diagnose first, then one of:
 
 Decision rule: if the type page typically renders < 3 listings, prefer the
 backfill router; if it renders 0 in every market, noindex it.
+
+## P6 — Search-demand gaps page as a deploy predictor
+
+`GET /api/admin/seo-demand/gaps` + `SearchDemandClient` gaps tab. Shipped
+improvements after the page review:
+
+- **gap_score**: was `(category + 0.25·unseeded_store) ÷ (published+1)` → now
+  `(category + unseeded_store + 0.5·supplier) ÷ (published+1)`. Named-store
+  queries are the sharpest seed signal — they get full weight; retailer
+  sourcing counts at half.
+- **Layer-1 yield join** — `views_30d`, `sessions_30d`, `views_per_seed`
+  computed per category×city via `user_behavior_simple` (entity_id = seed
+  tenant_id, published/invited only). GSC demand (Layer 2) and captured
+  traffic (Layer 1) sortable side-by-side — `views_per_seed` is a sortable
+  column; Ethiopian/Discount/Middle-Eastern yield now visible next to gaps.
+- **`unseeded_store_queries`** — top named-store queries per row; demand-mix
+  cell highlights them green and lists the business names.
+- **Significance floor** — gaps tab defaults `minImpressions=10` (URL can
+  still override to 0).
+- **Differentiated actions** — unseeded-store demand → "Seed named stores";
+  `position > 40 && published > 0` → "Ranking gap" badge (seeds won't fix
+  ranking); `gap < 0.5 && published ≥ 3` → "Covered"; else "Start seek batch".
+- Same formula applied to `/markets` `opportunity_score` for consistency.
+
+Context: Fort Wayne / Kansas City were deployed then scaled back (seeds
+suppressed → published = 0) while demand persists — the corrected ranking
+surfaces exactly those re-deploy opportunities.
 
 ## Gap sweep — issues found while drafting
 

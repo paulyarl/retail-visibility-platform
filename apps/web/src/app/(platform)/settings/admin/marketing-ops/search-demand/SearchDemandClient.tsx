@@ -120,6 +120,7 @@ export default function SearchDemandClient() {
     searchParams.forEach((v, k) => { if (k !== 'tab' && v) p[k] = v; });
     if (!p.sort) p.sort = DEFAULT_SORT[tab];
     if (tab === 'gaps' && !p.marketOnly) p.marketOnly = 'true';
+    if (tab === 'gaps' && !p.minImpressions) p.minImpressions = '10';
     return p;
   }, [searchParams, tab]);
 
@@ -452,7 +453,7 @@ export default function SearchDemandClient() {
             <option value="90">90 days</option>
           </select>
         </label>
-        {text('minImpressions', 'Min impressions', '0', 'w-24')}
+        {text('minImpressions', 'Min impressions', tab === 'gaps' ? '10' : '0', 'w-24')}
         {tab !== 'markets' && facetSelect('Category', categoryInput, setCategoryInput, facets?.categories ?? [], undefined, 'Filter by category')}
         {tab !== 'markets' && facetSelect('City', cityInput, setCityInput, cityFilter.options, cityFilter.labels, 'Filter by city')}
         {text('state', 'State', 'MO', 'w-16')}
@@ -568,6 +569,7 @@ export default function SearchDemandClient() {
                   <Th k="position">Pos. 28d</Th>
                   <Th k="seeds">Seeds</Th>
                   <Th k="published">Live seeds</Th>
+                  <Th k="views_per_seed">Views/seed</Th>
                   <Th k="gap_score">Gap score</Th>
                   <Th>Top queries</Th>
                   <Th>Action</Th>
@@ -582,7 +584,14 @@ export default function SearchDemandClient() {
                     <td className="px-3 py-2 text-right tabular-nums">{g.queries}</td>
                     <td className="max-w-[13rem] px-3 py-2 text-xs text-gray-600" title={`${g.store_signals} store queries total`}>
                       <div>{g.category_impressions} cat. impr.</div>
-                      <div>{g.unseeded_store_impressions} unseeded store impr. ({g.unseeded_store_signals}q)</div>
+                      <div className={g.unseeded_store_impressions > 0 ? 'font-semibold text-green-700' : undefined}>
+                        {g.unseeded_store_impressions} unseeded store impr. ({g.unseeded_store_signals}q)
+                      </div>
+                      {!!g.unseeded_store_queries?.length && (
+                        <div className="text-green-700" title={g.unseeded_store_queries.join(', ')}>
+                          → {g.unseeded_store_queries.join(', ')}
+                        </div>
+                      )}
                       {!!g.supplier_impressions && <div>{g.supplier_impressions} retailer sourcing impr.</div>}
                       {!!g.product_impressions && <div>{g.product_impressions} product impr.</div>}
                       {!!g.research_impressions && <div>{g.research_impressions} research/noise impr.</div>}
@@ -590,14 +599,53 @@ export default function SearchDemandClient() {
                     <td className="px-3 py-2 text-right tabular-nums">{fmtPos(g.position)}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{g.seeds}</td>
                     <td className={`px-3 py-2 text-right tabular-nums ${g.published <= 2 ? 'font-semibold text-orange-700' : ''}`}>{g.published}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{g.gap_score == null ? '—' : g.gap_score.toFixed(1)}</td>
+                    <td className="px-3 py-2 text-right tabular-nums" title={`${g.views_30d} views · ${g.sessions_30d} sessions in 30d`}>
+                      {g.published > 0 ? (
+                        <>
+                          {g.views_per_seed != null ? g.views_per_seed.toFixed(1) : '—'}
+                          <div className="text-xs font-normal text-gray-500">{g.views_30d} views</div>
+                        </>
+                      ) : '—'}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums" title="(category + unseeded-store + ½ sourcing) impr. ÷ (live seeds + 1)">
+                      {g.gap_score == null ? '—' : g.gap_score.toFixed(1)}
+                    </td>
                     <td className="max-w-[18rem] truncate px-3 py-2 text-xs text-gray-500" title={(g.top_queries || []).join(', ')}>
                       {(g.top_queries || []).join(', ')}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      <Link href={seekHref(g.category, g.city, g.state)} className="rounded bg-indigo-600 px-2 py-1 text-xs font-medium text-white hover:bg-indigo-700">
-                        {g.city ? 'Start seek batch' : 'Choose market'}
-                      </Link>
+                      {(() => {
+                        if (!g.city) {
+                          return (
+                            <Link href={seekHref(g.category, g.city, g.state)} className="rounded bg-indigo-600 px-2 py-1 text-xs font-medium text-white hover:bg-indigo-700">
+                              Choose market
+                            </Link>
+                          );
+                        }
+                        if (g.unseeded_store_signals > 0) {
+                          return (
+                            <Link href={seekHref(g.category, g.city, g.state)} className="rounded bg-green-600 px-2 py-1 text-xs font-medium text-white hover:bg-green-700"
+                              title="Demand names specific stores not yet seeded">
+                              Seed named stores
+                            </Link>
+                          );
+                        }
+                        const rankingGap = g.position != null && g.position > 40 && g.published > 0;
+                        const covered = (g.gap_score ?? 0) < 0.5 && g.published >= 3;
+                        if (covered) return <span className="text-xs text-gray-400">Covered</span>;
+                        return (
+                          <span className="inline-flex flex-col items-start gap-1">
+                            {rankingGap && (
+                              <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800" title="Avg position > 40 — more seeds may not fix ranking">
+                                Ranking gap
+                              </span>
+                            )}
+                            <Link href={seekHref(g.category, g.city, g.state)} className="rounded bg-indigo-600 px-2 py-1 text-xs font-medium text-white hover:bg-indigo-700">
+                              Start seek batch
+                            </Link>
+                          </span>
+                        );
+                      })()}
                     </td>
                   </tr>
                 ))}
@@ -634,7 +682,7 @@ export default function SearchDemandClient() {
                     <td className="px-3 py-2 text-right tabular-nums">{m.store_signals}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{m.seed_signals}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{m.categories}</td>
-                    <td className={`px-3 py-2 text-right tabular-nums ${m.published <= 2 && m.opportunity_score > 0 ? 'font-semibold text-orange-700' : ''}`} title={`${m.category_impressions} category impressions + ${m.unseeded_store_impressions} unseeded-store impressions, discounted by live coverage`}>{m.opportunity_score}</td>
+                    <td className={`px-3 py-2 text-right tabular-nums ${m.published <= 2 && m.opportunity_score > 0 ? 'font-semibold text-orange-700' : ''}`} title={`${m.category_impressions} category + ${m.unseeded_store_impressions} unseeded-store + ${m.supplier_impressions ?? 0} ×½ sourcing impressions, discounted by live coverage`}>{m.opportunity_score}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{m.seeds}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{m.published}</td>
                     <td className="px-3 py-2 text-xs whitespace-nowrap">
