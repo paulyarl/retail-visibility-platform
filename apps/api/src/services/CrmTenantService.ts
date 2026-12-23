@@ -44,7 +44,7 @@ export class CrmTenantService extends BaseService {
     if (params.tier) where.subscription_tier = params.tier;
     if (params.status) where.subscription_status = params.status;
 
-    // Non-live seed tenants (draft/suppressed) aren't locations yet.
+    // Unclaimed seeds aren't members — their home is the seeds cockpit.
     const visibleWhere = andVisibleLocationTenants(where);
     const [tenants, total] = await Promise.all([
       prisma.tenants.findMany({

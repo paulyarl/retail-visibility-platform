@@ -204,7 +204,7 @@ export class PlatformDashboardSingletonService extends UniversalSingleton {
         orderBy: [
           { created_at: 'desc' }
         ],
-        // Non-live seed tenants (draft/suppressed) aren't locations yet.
+        // Unclaimed seeds aren't members — their home is the seeds cockpit.
         where: andVisibleLocationTenants({ subscription_status: 'active' })
       });
 

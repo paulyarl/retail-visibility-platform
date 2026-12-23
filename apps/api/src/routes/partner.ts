@@ -141,7 +141,7 @@ router.get('/me', authenticateToken, async (req: Request, res: Response) => {
     const org = agencyMembership.organizations_list;
     const meta = orgMetadata(org.metadata);
     const tenants = await prisma.tenants.findMany({
-      // Non-live seed tenants (draft/suppressed) aren't real clients yet.
+      // Unclaimed seeds aren't clients yet — their home is the seeds cockpit.
       where: andVisibleLocationTenants({ organization_id: org.id }),
       select: { id: true, name: true, slug: true, metadata: true, subscription_status: true, subscription_tier: true, trial_ends_at: true, is_demo: true },
       orderBy: { created_at: 'asc' },
@@ -244,7 +244,7 @@ router.get('/merchants', authenticateToken, async (req: Request, res: Response) 
     if (!membership) return res.status(404).json({ success: false, error: 'no_agency_org' });
 
     const tenants = await prisma.tenants.findMany({
-      // Non-live seed tenants (draft/suppressed) aren't real clients yet.
+      // Unclaimed seeds aren't clients yet — their home is the seeds cockpit.
       where: andVisibleLocationTenants({ organization_id: membership.org.id }),
       select: { id: true, name: true, slug: true, metadata: true, subscription_status: true, subscription_tier: true, trial_ends_at: true, is_demo: true },
       orderBy: { created_at: 'asc' },

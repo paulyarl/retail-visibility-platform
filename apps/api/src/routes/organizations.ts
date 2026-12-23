@@ -754,7 +754,7 @@ router.get('/:id/available-tenants', authenticateToken, requireOrgAdmin, async (
     }
 
     const availableTenants = await prisma.tenants.findMany({
-      // Non-live seed tenants (draft/suppressed) can't be org members yet.
+      // Unclaimed seeds can't be org members — claim first.
       where: andVisibleLocationTenants(whereClause),
       select: {
         id: true,

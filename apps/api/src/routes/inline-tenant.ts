@@ -730,7 +730,7 @@ router.get("/api/tenants/by-status/:status", authenticateToken, requireAdmin, as
     const limit = parseInt(req.query.limit as string) || 50;
     const offset = (page - 1) * limit;
 
-    // Non-live seed tenants (draft/suppressed) aren't locations yet.
+    // Unclaimed seeds aren't locations — their home is the seeds cockpit.
     const where = andVisibleLocationTenants({ location_status: status as any });
     const tenants = await prisma.tenants.findMany({
       where,

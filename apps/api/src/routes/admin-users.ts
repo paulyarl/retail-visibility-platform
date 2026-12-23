@@ -407,8 +407,8 @@ router.get('/tenants', requirePlatformUser, async (req: Request, res: Response) 
     let tenants;
 
     if (requestingUser.role === 'PLATFORM_ADMIN' || requestingUser.role === 'ADMIN') {
-      // Platform admins see all tenants — except non-live seed tenants
-      // (draft/suppressed), which aren't locations yet.
+      // Platform admins see all member tenants — unclaimed seeds aren't
+      // members; their home is the seeds cockpit.
       tenants = await prisma.tenants.findMany({
         where: andVisibleLocationTenants(),
         select: {
@@ -482,8 +482,8 @@ router.get('/tenants/all', requirePlatformUser, async (req: Request, res: Respon
       });
     }
 
-    // Return ALL tenants in the system — except non-live seed tenants
-    // (draft/suppressed), which aren't locations yet.
+    // Return ALL member tenants in the system — unclaimed seeds aren't
+    // members; their home is the seeds cockpit.
     const tenants = await prisma.tenants.findMany({
       where: andVisibleLocationTenants(),
       select: {

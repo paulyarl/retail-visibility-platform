@@ -23,7 +23,7 @@ const SUBDOMAIN_ERROR_MESSAGES: Record<SubdomainFailureCode, string> = {
   tenant_not_found: 'Store not found',
 };
 import { canViewAllTenants } from '../utils/platform-admin';
-import { andVisibleLocationTenants, isNonLiveSeedTenant, isUnclaimedSeedTenant, NOT_UNCLAIMED_SEED_TENANT_WHERE } from '../utils/seed-tenant-visibility';
+import { andVisibleLocationTenants, isNonLiveSeedTenant, isUnclaimedSeedTenant } from '../utils/seed-tenant-visibility';
 import { getLocationStatusInfo } from '../utils/location-status';
 import { resolveTenantAgencySignals } from '../utils/tenant-agency-signals';
 import { z } from 'zod';
@@ -79,13 +79,10 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
     let tenants;
 
     if (isPlatformUser) {
-      // Platform users see all tenants
+      // Platform users see all tenants — unclaimed seeds hidden unless
+      // explicitly requested (their home is the seeds cockpit).
       tenants = await prisma.tenants.findMany({
-        // Non-live seed tenants (draft/suppressed) aren't locations yet —
-        // and unclaimed seeds aren't members unless explicitly requested.
-        where: andVisibleLocationTenants(
-          includeUnclaimedSeeds ? undefined : NOT_UNCLAIMED_SEED_TENANT_WHERE,
-        ),
+        where: andVisibleLocationTenants(undefined, { includeUnclaimedSeeds }),
         select: {
           id: true,
           name: true,

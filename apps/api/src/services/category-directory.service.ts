@@ -130,21 +130,24 @@ export class CategoryDirectoryService {
         return [];
       }
       
-      // 2. Find tenants with products in this category — non-live seed
-      // tenants (draft/suppressed) aren't public locations.
+      // 2. Find tenants with products in this category — a published seed
+      // IS the public listing here, so unclaimed seeds stay visible.
       const stores = await prisma.tenants.findMany({
-        where: andVisibleLocationTenants({
-          google_sync_enabled: true,
-          directory_visible: true,
-          location_status: 'active',
-          inventory_items: {
-            some: {
-              directory_category_id: category.id,
-              item_status: 'active',
-              visibility: 'public',
+        where: andVisibleLocationTenants(
+          {
+            google_sync_enabled: true,
+            directory_visible: true,
+            location_status: 'active',
+            inventory_items: {
+              some: {
+                directory_category_id: category.id,
+                item_status: 'active',
+                visibility: 'public',
+              },
             },
           },
-        }),
+          { includeUnclaimedSeeds: true },
+        ),
         select: {
           id: true,
           name: true,

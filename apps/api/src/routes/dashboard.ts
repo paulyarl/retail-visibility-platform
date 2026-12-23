@@ -39,7 +39,8 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
     if (isPlatformAdmin) {
       // PLATFORM_ADMIN can access all tenants - get all tenants from database
       const allTenants = await prisma.tenants.findMany({
-        // Non-live seed tenants (draft/suppressed) aren't locations yet.
+        // Unclaimed seeds aren't member locations — their home is the
+        // seeds cockpit.
         where: andVisibleLocationTenants(),
         select: {
           id: true,

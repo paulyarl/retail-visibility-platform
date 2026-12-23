@@ -51,7 +51,7 @@ router.get('/roster', async (req: Request, res: Response) => {
   try {
     const orgId = (req as any).agencyOrgId;
     const tenants = await prisma.tenants.findMany({
-      // Non-live seed tenants (draft/suppressed) aren't real clients yet.
+      // Unclaimed seeds aren't clients yet — their home is the seeds cockpit.
       where: andVisibleLocationTenants({ organization_id: orgId }),
       select: { id: true, name: true, slug: true, metadata: true, subscription_status: true, subscription_tier: true, trial_ends_at: true, is_demo: true },
       orderBy: { created_at: 'asc' },

@@ -139,8 +139,9 @@ export class StoreService extends UniversalSingleton {
     const limit = Math.min(query.limit || 20, 100); // Cap at 100
     const offset = query.page ? (query.page - 1) * limit : (query.offset || 0);
 
-    // Non-live seed tenants (draft/suppressed) aren't public stores.
-    const visibleWhere = andVisibleLocationTenants(where);
+    // Public store surface — a published seed IS the listing, so
+    // unclaimed seeds stay visible here (member surfaces hide them).
+    const visibleWhere = andVisibleLocationTenants(where, { includeUnclaimedSeeds: true });
 
     // Import prisma dynamically to avoid circular imports
     const { prisma } = await import('../prisma');
@@ -323,8 +324,9 @@ export class StoreService extends UniversalSingleton {
     const { prisma } = await import('../prisma');
 
     const stores = await prisma.tenants.findMany({
-      // Non-live seed tenants (draft/suppressed) aren't public stores.
-      where: andVisibleLocationTenants(where),
+      // Public store search — published seeds are listings, so they stay
+      // visible (member surfaces hide unclaimed seeds).
+      where: andVisibleLocationTenants(where, { includeUnclaimedSeeds: true }),
       select: {
         id: true,
         name: true,

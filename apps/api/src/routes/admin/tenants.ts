@@ -23,7 +23,7 @@ router.get('/', requirePlatformAdmin, async (req: Request, res: Response) => {
     console.log('[ADMIN TENANTS] Request received from platform admin');
 
     const tenants = await prisma.tenants.findMany({
-      // Non-live seed tenants (draft/suppressed) aren't locations yet.
+      // Unclaimed seeds aren't members — their home is the seeds cockpit.
       where: andVisibleLocationTenants(),
       select: {
         id: true,
@@ -85,7 +85,7 @@ router.get('/list', requirePlatformAdmin, async (req: Request, res: Response) =>
     console.log('[ADMIN TENANTS LIST] Request received from platform admin');
 
     const tenants = await prisma.tenants.findMany({
-      // Non-live seed tenants (draft/suppressed) aren't locations yet.
+      // Unclaimed seeds aren't members — their home is the seeds cockpit.
       where: andVisibleLocationTenants(),
       select: {
         id: true,

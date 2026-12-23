@@ -251,8 +251,8 @@ router.get('/search', authenticateToken, requireSupportAccess, async (req: Reque
 
     const searchTerm = q.toLowerCase();
 
-    // Search tenants by name or ID — non-live seed tenants (draft/suppressed)
-    // aren't locations yet; their home is the seeds cockpit.
+    // Search tenants by name or ID — unclaimed seeds aren't members yet;
+    // their home is the seeds cockpit.
     const tenants = await prisma.tenants.findMany({
       where: andVisibleLocationTenants({
         OR: [

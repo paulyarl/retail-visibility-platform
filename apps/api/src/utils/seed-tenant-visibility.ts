@@ -1,21 +1,31 @@
 /**
  * Seed-tenant visibility — one rule for every tenant list.
  *
- * Seeds are experiments on public data: the backing tenant row only becomes a
- * real location once the seed is live (`published`, `invited`, `claimed`).
- * `draft` and `suppressed` seeds must not surface — or count — as tenants on
- * any list surface (Locations page, dashboards, pickers, rosters, public
- * store directories).
+ * Seeds are experiments on public data. The backing tenant row only becomes a
+ * real platform member once the seed is CLAIMED — claim flips
+ * `org_standing_mode` from 'directory_seed' to 'independent'. Unclaimed seeds
+ * are temporary by nature, so member-facing surfaces (Locations page,
+ * dashboards, rosters, pickers, CRM, admin lists) hide them by default —
+ * the fewer surfaces an unclaimed seed touches, the better. Their home is
+ * the seeds cockpit and the marketing-ops pipeline.
+ *
+ * Two tiers:
+ *  - DEFAULT (member surfaces): `org_standing_mode <> 'directory_seed'` —
+ *    hides every unclaimed seed (draft/published/invited/suppressed);
+ *    claimed seeds and ordinary tenants pass.
+ *  - `includeUnclaimedSeeds: true` (public store/directory surfaces, where
+ *    a published seed IS the listing): the legacy live-seed rule — only
+ *    `draft`/`suppressed` seeds are hidden.
  *
  * Claimed seeds flip `org_standing_mode` to 'independent', so a real customer
  * tenant is never hidden even if its seed row is later flipped back.
  *
- * Two usage modes:
- *  - `andVisibleLocationTenants(where)` merges the rule into a `tenants.findMany`
- *    / `tenants.count` where clause.
- *  - `isNonLiveSeedTenant(row)` is the post-query predicate for call sites that
- *    can't express the rule in the query (to-one nested includes). The row must
- *    carry `org_standing_mode` and `directory_presence_seeds.status`.
+ * Usage modes:
+ *  - `andVisibleLocationTenants(where, opts)` merges the rule into a
+ *    `tenants.findMany` / `tenants.count` where clause.
+ *  - `isUnclaimedSeedTenant(row)` / `isNonLiveSeedTenant(row)` are post-query
+ *    predicates for call sites that can't express the rule in the query
+ *    (to-one nested includes).
  */
 import type { Prisma } from '@prisma/client';
 
@@ -29,21 +39,11 @@ const VISIBLE_LOCATION_TENANT_WHERE: Prisma.tenantsWhereInput = {
   ],
 };
 
-export function andVisibleLocationTenants(
-  where?: Prisma.tenantsWhereInput,
-): Prisma.tenantsWhereInput {
-  return where ? { AND: [where, VISIBLE_LOCATION_TENANT_WHERE] } : VISIBLE_LOCATION_TENANT_WHERE;
-}
-
 /**
- * Unclaimed-seed exclusion — a stricter rule for member surfaces (the
- * Locations page) where even live (published/invited) seeds are noise:
- * seeds are temporary, and claim is the conversion into a platform
- * member. `org_standing_mode = 'directory_seed'` IS the unclaimed marker
- * — claim flips it to 'independent', so this covers every seed status
- * including draft/suppressed. NULL standing is an ordinary tenant.
- * Compose with andVisibleLocationTenants — opt back in via a request
- * flag rather than weakening this rule.
+ * Unclaimed-seed exclusion — `org_standing_mode = 'directory_seed'` IS the
+ * unclaimed marker: claim flips it to 'independent', so this covers every
+ * seed status including draft/suppressed. NULL standing is an ordinary
+ * tenant, not a seed.
  */
 export const NOT_UNCLAIMED_SEED_TENANT_WHERE: Prisma.tenantsWhereInput = {
   OR: [
@@ -51,6 +51,16 @@ export const NOT_UNCLAIMED_SEED_TENANT_WHERE: Prisma.tenantsWhereInput = {
     { org_standing_mode: { not: 'directory_seed' } },
   ],
 };
+
+export function andVisibleLocationTenants(
+  where?: Prisma.tenantsWhereInput,
+  opts?: { includeUnclaimedSeeds?: boolean },
+): Prisma.tenantsWhereInput {
+  const seedRule = opts?.includeUnclaimedSeeds
+    ? VISIBLE_LOCATION_TENANT_WHERE
+    : NOT_UNCLAIMED_SEED_TENANT_WHERE;
+  return where ? { AND: [where, seedRule] } : seedRule;
+}
 
 export function isUnclaimedSeedTenant(tenant: {
   org_standing_mode?: string | null;
