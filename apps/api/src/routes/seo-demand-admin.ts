@@ -72,7 +72,7 @@ function whereBuilder() {
 
 // Lower number = act first. Used for the default "priority" sort.
 const ROUTE_PRIORITY_SQL = `CASE s.route
-  WHEN 'pitch_now' THEN 1 WHEN 'audit_triage' THEN 2 WHEN 'seed_signal' THEN 3 WHEN 'seek_batch' THEN 4
+  WHEN 'pitch_now' THEN 1 WHEN 'audit_triage' THEN 2 WHEN 'seed_signal' THEN 3 WHEN 'resurface_seed' THEN 3 WHEN 'seek_batch' THEN 4
   WHEN 'b2b_signal' THEN 5 WHEN 'product_signal' THEN 6 WHEN 'content_signal' THEN 7 WHEN 'chain_signal' THEN 8
   WHEN 'in_queue' THEN 9 WHEN 'category' THEN 10 WHEN 'market' THEN 11 WHEN 'claimed_client' THEN 12
   WHEN 'brand' THEN 13 WHEN 'noise_signal' THEN 14 ELSE 15 END`;
@@ -247,15 +247,16 @@ router.get('/gaps', requirePlatformAdmin, async (req: Request, res: Response) =>
                sum(s.${impr})::int AS impressions,
                count(*)::int AS queries,
                count(*) FILTER (WHERE s.intent = 'store')::int AS store_signals,
-               count(*) FILTER (WHERE s.intent = 'store' AND s.route = 'seed_signal')::int AS unseeded_store_signals,
+               count(*) FILTER (WHERE s.intent = 'store' AND s.route IN ('seed_signal', 'resurface_seed'))::int AS unseeded_store_signals,
+               count(*) FILTER (WHERE s.intent = 'store' AND s.route = 'resurface_seed')::int AS resurface_signals,
                coalesce(sum(s.${impr}) FILTER (WHERE s.intent IN ('category', 'category_market')), 0)::int AS category_impressions,
-               coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'store' AND s.route = 'seed_signal'), 0)::int AS unseeded_store_impressions,
+               coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'store' AND s.route IN ('seed_signal', 'resurface_seed')), 0)::int AS unseeded_store_impressions,
                coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'product'), 0)::int AS product_impressions,
                coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'supplier'), 0)::int AS supplier_impressions,
                coalesce(sum(s.${impr}) FILTER (WHERE s.intent IN ('chain', 'informational', 'noise')), 0)::int AS research_impressions,
                sum(coalesce(s.position_28d, 0) * s.impressions_28d) / nullif(sum(s.impressions_28d), 0) AS position,
                (array_agg(s.sample_query ORDER BY s.${impr} DESC))[1:5] AS top_queries,
-               (array_agg(s.sample_query ORDER BY s.${impr} DESC) FILTER (WHERE s.intent = 'store' AND s.route = 'seed_signal'))[1:5] AS unseeded_store_queries
+               (array_agg(s.sample_query ORDER BY s.${impr} DESC) FILTER (WHERE s.intent = 'store' AND s.route IN ('seed_signal', 'resurface_seed')))[1:5] AS unseeded_store_queries
         FROM seo_query_signals s ${inner.sql}
         GROUP BY s.category, s.city, s.state
       ), j AS (
@@ -329,9 +330,9 @@ router.get('/markets', requirePlatformAdmin, async (req: Request, res: Response)
                sum(s.clicks_28d)::int AS clicks,
                count(*)::int AS queries,
                count(*) FILTER (WHERE s.intent = 'store')::int AS store_signals,
-               count(*) FILTER (WHERE s.intent = 'store' AND s.route = 'seed_signal')::int AS seed_signals,
+               count(*) FILTER (WHERE s.intent = 'store' AND s.route IN ('seed_signal', 'resurface_seed'))::int AS seed_signals,
                coalesce(sum(s.${impr}) FILTER (WHERE s.intent IN ('category', 'category_market')), 0)::int AS category_impressions,
-               coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'store' AND s.route = 'seed_signal'), 0)::int AS unseeded_store_impressions,
+               coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'store' AND s.route IN ('seed_signal', 'resurface_seed')), 0)::int AS unseeded_store_impressions,
                coalesce(sum(s.${impr}) FILTER (WHERE s.intent = 'supplier'), 0)::int AS supplier_impressions,
                count(DISTINCT s.category)::int AS categories,
                sum(coalesce(s.position_28d, 0) * s.impressions_28d) / nullif(sum(s.impressions_28d), 0) AS position

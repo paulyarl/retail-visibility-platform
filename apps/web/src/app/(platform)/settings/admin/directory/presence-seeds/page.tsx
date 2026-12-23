@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import PageHeader from '@/components/PageHeader';
 import { MarketingOpsNavShell } from '@/components/marketing-ops/MarketingOpsPageShell';
 import directoryPresenceAdminService, {
@@ -42,10 +43,11 @@ function PresenceSeedsContent() {
   // seeds), so picking a batch can't collapse its own options and the counts
   // describe the whole cohort rather than the current result page.
   const [batchOptions, setBatchOptions] = useState<SeedBatchSummary[]>([]);
-  const [filterStatus, setFilterStatus] = useState('');
+  const searchParams = useSearchParams();
+  const [filterStatus, setFilterStatus] = useState(() => searchParams.get('status') ?? '');
   const [filterCategory, setFilterCategory] = useState('');
-  const [filterCity, setFilterCity] = useState('');
-  const [filterState, setFilterState] = useState('');
+  const [filterCity, setFilterCity] = useState(() => searchParams.get('city') ?? '');
+  const [filterState, setFilterState] = useState(() => searchParams.get('state') ?? '');
   const [filterConfidence, setFilterConfidence] = useState('');
   const [filterCategoryFit, setFilterCategoryFit] = useState('');
   const [filterClaimToken, setFilterClaimToken] = useState('');

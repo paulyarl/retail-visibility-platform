@@ -21,6 +21,7 @@ const ROUTE_LABELS: Record<string, string> = {
   pitch_now: 'Pitch now',
   audit_triage: 'Audit → triage',
   seed_signal: 'Seed signal',
+  resurface_seed: 'Resurface seed',
   in_queue: 'In queue',
   claimed_client: 'Claimed client',
   seek_batch: 'Seek batch',
@@ -38,6 +39,7 @@ const ROUTE_COLORS: Record<string, string> = {
   pitch_now: 'bg-red-100 text-red-800',
   audit_triage: 'bg-orange-100 text-orange-800',
   seed_signal: 'bg-green-100 text-green-800',
+  resurface_seed: 'bg-emerald-100 text-emerald-800',
   in_queue: 'bg-blue-100 text-blue-800',
   claimed_client: 'bg-teal-100 text-teal-800',
   seek_batch: 'bg-indigo-100 text-indigo-800',
@@ -56,7 +58,7 @@ const PAGE_SIZES = ['25', '50', '100'];
 
 const DEFAULT_SORT: Record<Tab, string> = { signals: 'priority', gaps: 'gap_score', markets: 'opportunity' };
 
-const QUEUEABLE_ROUTES = new Set(['seed_signal']);
+const QUEUEABLE_ROUTES = new Set(['seed_signal', 'resurface_seed']);
 const MANUAL_RECLASSIFY_ROUTES = [
   'seed_signal', 'seek_batch', 'category', 'market', 'brand',
   'product_signal', 'b2b_signal', 'chain_signal', 'content_signal', 'noise_signal',
@@ -314,7 +316,7 @@ export default function SearchDemandClient() {
           className="rounded bg-blue-600 px-2 py-1 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
           title="Queue a seed signal as a search_batch prospect"
         >
-          {busy === `q:${s.query_norm}` ? '…' : 'Queue seed'}
+          {busy === `q:${s.query_norm}` ? '…' : s.route === 'resurface_seed' ? 'Resurface seed' : 'Queue seed'}
         </button>
       )}
       {(s.route === 'seek_batch' || s.route === 'category') && s.category && (
@@ -623,6 +625,17 @@ export default function SearchDemandClient() {
                           );
                         }
                         if (g.unseeded_store_signals > 0) {
+                          if ((g.resurface_signals ?? 0) >= g.unseeded_store_signals) {
+                            const qs = new URLSearchParams({ status: 'suppressed' });
+                            if (g.city) qs.set('city', g.city);
+                            if (g.state) qs.set('state', g.state);
+                            return (
+                              <Link href={`/settings/admin/directory/presence-seeds?${qs.toString()}`} className="rounded bg-emerald-600 px-2 py-1 text-xs font-medium text-white hover:bg-emerald-700"
+                                title="Demand names suppressed seeds — resurface rather than re-seed">
+                                Resurface seeds
+                              </Link>
+                            );
+                          }
                           return (
                             <Link href={seekHref(g.category, g.city, g.state)} className="rounded bg-green-600 px-2 py-1 text-xs font-medium text-white hover:bg-green-700"
                               title="Demand names specific stores not yet seeded">

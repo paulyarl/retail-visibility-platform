@@ -93,6 +93,7 @@ interface StoreEntity {
   state: string | null;
   category: string | null;
   seedId: string | null;
+  seedStatus: string | null;
   claimed: boolean;
   campaignId: string | null;
   hasAudit: boolean;
@@ -197,7 +198,7 @@ export async function loadEntities(): Promise<{ stores: StoreEntity[]; markets: 
       if (!name) continue;
       stores.push({
         kind: 'listing', id: r.id, name: r.name, slug: r.slug, city: r.city, state: r.state, category: r.category,
-        seedId: r.seed_id, claimed: r.listing_origin === 'claimed' || !!r.claimed_at,
+        seedId: r.seed_id, seedStatus: r.seed_status, claimed: r.listing_origin === 'claimed' || !!r.claimed_at,
         campaignId: r.campaign_id, hasAudit: !!r.has_audit, tokens: tokenize(name),
       });
     }
@@ -205,13 +206,13 @@ export async function loadEntities(): Promise<{ stores: StoreEntity[]; markets: 
   for (const r of campaigns.rows) {
     stores.push({
       kind: 'campaign', id: r.id, name: r.name, slug: null, city: r.city, state: r.state, category: r.category,
-      seedId: null, claimed: false, campaignId: r.id, hasAudit: !!r.has_audit, tokens: tokenize(r.name),
+      seedId: null, seedStatus: null, claimed: false, campaignId: r.id, hasAudit: !!r.has_audit, tokens: tokenize(r.name),
     });
   }
   for (const r of prospects.rows) {
     stores.push({
       kind: 'prospect', id: r.id, name: r.name, slug: null, city: r.city, state: r.state, category: r.category,
-      seedId: r.seed_id, claimed: false, campaignId: r.processed_campaign_id, hasAudit: false, tokens: tokenize(r.name),
+      seedId: r.seed_id, seedStatus: null, claimed: false, campaignId: r.processed_campaign_id, hasAudit: false, tokens: tokenize(r.name),
     });
   }
 
@@ -298,6 +299,7 @@ const STORE_MATCH_MIN = 0.6;
 
 function routeForStore(s: StoreEntity): string {
   if (s.claimed) return 'claimed_client';
+  if (s.kind === 'listing' && s.seedStatus === 'suppressed') return 'resurface_seed';
   if (s.kind === 'prospect') return s.campaignId ? 'audit_triage' : 'in_queue';
   if (s.campaignId && s.hasAudit) return 'pitch_now';
   if (s.seedId || s.campaignId) return 'audit_triage';
@@ -365,6 +367,12 @@ export function classifyQuery(
   }
 
   const matched = best && best.score >= STORE_MATCH_MIN ? best : null;
+  // The query's market (if detected) outranks the matched store's city — demand
+  // is local even when the best name match is an out-of-market entity.
+  const demandCity = market?.city ?? null;
+  const demandState = market?.state ?? null;
+  const isCrossMarket = (s: StoreEntity) =>
+    !!(demandCity && s.city && s.city.toLowerCase() !== demandCity.toLowerCase());
   const withStoreMatch = (classification: Classification): Classification => {
     if (!matched) return classification;
     const s = matched.s;
@@ -377,8 +385,8 @@ export function classifyQuery(
       seed_id: s.seedId,
       campaign_id: s.campaignId,
       category: s.category || classification.category,
-      city: s.city || classification.city,
-      state: s.state || classification.state,
+      city: demandCity || s.city || classification.city,
+      state: demandState || s.state || classification.state,
     };
   };
 
@@ -395,19 +403,23 @@ export function classifyQuery(
 
   if (matched) {
     const s = matched.s;
+    // A name match in a different market does not cover local demand — route it
+    // as an unseeded store in the query's market (no seed/campaign link: the
+    // matched entity is evidence, not coverage).
+    const crossMarket = isCrossMarket(s);
     return {
       ...base,
       intent: 'store',
-      route: routeForStore(s),
+      route: crossMarket ? 'seed_signal' : routeForStore(s),
       match_kind: s.kind,
       match_id: s.id,
       match_name: s.name,
       match_confidence: Math.round(matched.score * 1000) / 1000,
-      seed_id: s.seedId,
-      campaign_id: s.campaignId,
+      seed_id: crossMarket ? null : s.seedId,
+      campaign_id: crossMarket ? null : s.campaignId,
       category: s.category || category,
-      city: s.city || market?.city || null,
-      state: s.state || market?.state || null,
+      city: crossMarket ? demandCity : (s.city || demandCity || null),
+      state: crossMarket ? demandState : (s.state || demandState || null),
     };
   }
 

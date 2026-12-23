@@ -15,6 +15,7 @@ function store(name: string, overrides: Record<string, unknown> = {}) {
     state: 'IN',
     category: 'Grocery Store',
     seedId: null,
+    seedStatus: null,
     claimed: false,
     campaignId: null,
     hasAudit: false,
@@ -216,5 +217,28 @@ describe('classifyQuery categories and entities', () => {
     expect(c.route).toBe('seek_batch');
     expect(c.city).toBe('Whiting');
     expect(c.state).toBe('IN');
+  });
+
+  it('routes demand matched to a suppressed seed as resurface_seed', () => {
+    const s = store('Manna Market', { seedId: 'seed-fw-1', seedStatus: 'suppressed', city: 'Fort Wayne' });
+    const market = { city: 'Fort Wayne', state: 'IN', re: /\bfort wayne\b/, slug: 'fort-wayne-in', weight: 1 };
+    const c = classifyQuery({ query_norm: 'manna market fort wayne', top_page: null }, [s], [market]);
+    expect(c.intent).toBe('store');
+    expect(c.route).toBe('resurface_seed');
+    expect(c.seed_id).toBe('seed-fw-1');
+    expect(c.city).toBe('Fort Wayne');
+  });
+
+  it('attributes a cross-market name match to the query market as unseeded demand', () => {
+    const s = store('Manna Market', { seedId: 'seed-indy-1', city: 'Indianapolis', state: 'IN' });
+    const market = { city: 'Fort Wayne', state: 'IN', re: /\bfort wayne\b/, slug: 'fort-wayne-in', weight: 1 };
+    const c = classifyQuery({ query_norm: 'manna market fort wayne', top_page: null }, [s], [market]);
+    expect(c.intent).toBe('store');
+    expect(c.route).toBe('seed_signal');
+    expect(c.city).toBe('Fort Wayne');
+    expect(c.state).toBe('IN');
+    expect(c.seed_id).toBeNull();
+    expect(c.campaign_id).toBeNull();
+    expect(c.match_name).toBe('Manna Market');
   });
 });

@@ -211,6 +211,34 @@ improvements after the page review:
   ranking); `gap < 0.5 && published ≥ 3` → "Covered"; else "Start seek batch".
 - Same formula applied to `/markets` `opportunity_score` for consistency.
 
+**Signal-integrity fixes** (`SeoDemandMatchService`) — two absorptions that hid
+scaled-back-market demand:
+
+- **Suppressed seeds stayed in the match candidate set** — `loadEntities`
+  picked a listing's suppressed seed when it was the only one, so store-name
+  queries in scaled-back markets routed to `audit_triage` instead of counting
+  as unseeded. New route **`resurface_seed`**: a matched store whose seed is
+  `suppressed` (unclaimed, listing-kind) routes there; gaps/markets queries
+  count it as unseeded demand; the signals tab badges + queues it
+  ("Resurface seed"); gap rows whose unseeded signals are all resurface link
+  to `presence-seeds?status=suppressed&city=&state=` (the seeds index now
+  reads those URL params) instead of a seek batch — resurface, don't re-seed.
+- **Cross-market matches hijacked the row's market** — a name match in a
+  different city kept only a ×0.85 score penalty and stamped the *store's*
+  city on the row, erasing local demand. Now a cross-market match keeps the
+  name as evidence but routes `seed_signal` in the *query's* market with
+  `seed_id`/`campaign_id` cleared — "manna market fort wayne" matching an Indy
+  seed counts as Fort Wayne demand, not Indianapolis coverage.
+
+Note: existing signal rows keep their old routes until `POST
+/api/admin/seo-demand/classify` re-runs matching (open signals only —
+operator-confirmed rows are preserved).
+
+Process note (P4): Indian + International Grocery accumulated as *secondary*
+categories — swept incidentally by other categories' batches, never a primary
+scan. Their seed counts read "Covered" but the inventory was never
+deliberately swept; a primary-category batch is the correct deploy for them.
+
 Context: Fort Wayne / Kansas City were deployed then scaled back (seeds
 suppressed → published = 0) while demand persists — the corrected ranking
 surfaces exactly those re-deploy opportunities.

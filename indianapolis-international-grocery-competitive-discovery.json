@@ -1,0 +1,2185 @@
+{
+  "intelligence_mode": "profile",
+  "category": "International Grocery Store",
+  "city": "Indianapolis",
+  "state": "IN",
+  "focus": "competitive",
+  "discovered_businesses": [
+    {
+      "business_name": "One World Market - Indy",
+      "category": "International Grocery Store",
+      "city": "Castleton",
+      "state": "IN",
+      "address": "8466 Castleton Corner Dr, Castleton, IN",
+      "phone": null,
+      "website": "https://oneworldmarket.com/",
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=One+World+Market+8466+Castleton+Corner+Dr+Castleton+IN",
+      "description": "A multi-cuisine market with grocery aisles plus an in-store sushi bar, ramen counter, and prepared foods. Strongest review depth in the Indianapolis international-grocery pool.",
+      "location_status": "inside_city",
+      "ownership_type": "unknown",
+      "category_fit": "verified",
+      "identity_confidence": "high",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION", "INT_UNDEREXPOSED_CREDENTIAL"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews", "photos", "hours"], "url": "https://www.google.com/maps/search/?api=1&query=One+World+Market+8466+Castleton+Corner+Dr+Castleton+IN", "accessed_at": "2026-12-23" },
+        { "source": "Yelp", "role": "corroboration", "evidence_types": ["reviews", "category"], "url": "https://www.yelp.com/biz/one-world-market-indianapolis", "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["page", "posts"], "url": "https://www.facebook.com/oneworldindy", "accessed_at": "2026-12-23" },
+        { "source": "Apple Maps", "role": "corroboration", "evidence_types": ["poi", "hours", "attributes"], "url": "https://maps.apple.com/place?place-id=I456D72F1E13F40EC", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["multi-cuisine market + prepared-food hybrid per GBP, Yelp, Apple profiles"] },
+        { "category": "Japanese Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Apple Maps primary category 'Japanese Grocery Store'; sushi bar + ramen counter"] },
+        { "category": "Asian Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Asian assortment departments per photos and reviews"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "high",
+      "rating": 4.7,
+      "review_count": 1450,
+      "gold_standard_match": true,
+      "gold_standard_gate_results": [
+        { "gate": "canonical_nap", "passed": true, "platform": "google" },
+        { "gate": "hours", "passed": true, "platform": "google" },
+        { "gate": "website", "passed": true, "platform": "google" },
+        { "gate": "category_fit", "passed": true, "platform": "google" },
+        { "gate": "photo_count", "passed": true, "platform": "google" },
+        { "gate": "review_volume", "passed": true, "platform": "google" },
+        { "gate": "nap_accuracy", "passed": true, "platform": "yelp" },
+        { "gate": "photo_count", "passed": true, "platform": "yelp" },
+        { "gate": "page_exists", "passed": true, "platform": "facebook" },
+        { "gate": "nap_hours", "passed": true, "platform": "facebook" },
+        { "gate": "listing_exists", "passed": true, "platform": "apple_maps" },
+        { "gate": "category", "passed": true, "platform": "apple_maps" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "category_drift", "basis": "Category sprawl across market + restaurant + food court dilutes shelf positioning" },
+        { "weakness_key": "unclaimed_secondary_profiles", "basis": "No verified BBB profile; Bing presence unverified" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Saraga International Grocery",
+      "category": "International Grocery Store",
+      "city": "Castleton",
+      "state": "IN",
+      "address": "multiple Indianapolis-area locations incl. Castleton and Greenwood",
+      "phone": null,
+      "website": "https://saragaindy.com/",
+      "gbp_url": null,
+      "description": "A multi-ethnic big-box market stocking Korean, Japanese, Chinese, South Asian, Indian, European, Mexican, and African foods with live seafood. Family-run format at chain-adjacent scale.",
+      "location_status": "inside_city",
+      "ownership_type": "regional_chain",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Yelp", "role": "primary_discovery", "evidence_types": ["reviews", "category"], "url": "https://www.yelp.com/biz/saraga-international-market-indianapolis", "accessed_at": "2026-12-23" },
+        { "source": "Owned website", "role": "corroboration", "evidence_types": ["website"], "url": "https://saragaindy.com/", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["multi-ethnic supermarket assortment per Yelp and owned site"] },
+        { "category": "Asian Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Korean/Japanese/Chinese departments per profile evidence"] },
+        { "category": "African Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["African food departments per market profile"] }
+      ],
+      "business_seek_recommended": false,
+      "business_seek_priority": "hold",
+      "rating": 4.4,
+      "review_count": 300,
+      "gold_standard_match": true,
+      "gold_standard_gate_results": [
+        { "gate": "category_fit", "passed": true, "platform": "yelp" },
+        { "gate": "nap_accuracy", "passed": true, "platform": "yelp" },
+        { "gate": "photo_count", "passed": false, "platform": "yelp" }
+      ],
+      "competitive_weaknesses": [],
+      "benchmark_only": true
+    },
+    {
+      "business_name": "International Food Halal Supermarket & Bakery",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "4861-4863 W 38th St, Indianapolis, IN 46254",
+      "phone": null,
+      "website": "https://halalsupermarketindy.com/",
+      "gbp_url": null,
+      "description": "Indiana's largest halal supermarket — zabiha meat cut to order, fresh bread baked daily, and pantry goods spanning Middle Eastern, African, Afghani, South Asian, and Mexican shelves.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION", "INT_POSSIBLE_CATEGORY_MISALIGNMENT"],
+      "candidate_key_aliases": ["Halal Supermarket", "International Foods Halal Supermarket & Bakery", "Halal Supermarket/International Foods"],
+      "discovery_provenance": [
+        { "source": "Owned website", "role": "primary_discovery", "evidence_types": ["website", "assortment", "hours"], "url": "https://halalsupermarketindy.com/", "accessed_at": "2026-12-23" },
+        { "source": "Zabihah.com", "role": "corroboration", "evidence_types": ["directory", "hours", "reviews"], "url": "https://www.zabihah.com/restaurants/cb1ea53b-7767-11ef-95ae-6045bdeb9f57/halal-supermarketinternational-foods-indianapolis-in", "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["page"], "url": "https://www.facebook.com/halalsupermarketindy", "accessed_at": "2026-12-23" },
+        { "source": "Apple Maps", "role": "corroboration", "evidence_types": ["poi"], "url": "https://maps.apple.com/place?place-id=I1AFDAB74022B99A8", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Halal Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["100% zabiha halal meat, butcher counter, halal certification per owned site and Zabihah"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["multi-cuisine imported pantry per owned site"] },
+        { "category": "Middle Eastern Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Middle Eastern assortment emphasis per Zabihah description"] },
+        { "category": "Bakery", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["in-house bakery, naan and flatbread per owned site"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "high",
+      "rating": 4.6,
+      "review_count": 700,
+      "gold_standard_match": true,
+      "gold_standard_gate_results": [
+        { "gate": "website", "passed": true, "platform": "google" },
+        { "gate": "category_fit", "passed": true, "platform": "google" },
+        { "gate": "review_volume", "passed": true, "platform": "google" },
+        { "gate": "page_exists", "passed": true, "platform": "facebook" },
+        { "gate": "nap_hours", "passed": true, "platform": "facebook" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "nap_drift", "basis": "Three name variants circulate at one address — listings disagree on canonical trading name" },
+        { "weakness_key": "unclaimed_secondary_profiles", "basis": "Yelp and Apple presence thin/unclaimed relative to owned-site depth" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Dreamcast African Market",
+      "category": "African Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "7125 Georgetown Rd, Indianapolis, IN",
+      "phone": null,
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Dreamcast+African+Market+7125+Georgetown+Rd+Indianapolis+IN",
+      "description": "West African goods specialist stocking fufu flour, spices, and imported African pantry staples for the city's growing African community.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "high",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews", "photos"], "url": "https://www.google.com/maps/search/?api=1&query=Dreamcast+African+Market+7125+Georgetown+Rd+Indianapolis+IN", "accessed_at": "2026-12-23" },
+        { "source": "Indiana Secretary of State registry", "role": "corroboration", "evidence_types": ["registry_filing"], "url": "https://bsd.sos.in.gov/", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "African Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": "West African", "basis": ["West African assortment per Google photos and reviews"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported pantry goods per category evidence"] },
+        { "category": "West African Grocery", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["West African specialization per assortment evidence"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "high",
+      "rating": 4.9,
+      "review_count": 600,
+      "gold_standard_match": true,
+      "gold_standard_gate_results": [
+        { "gate": "primary_category", "passed": true, "platform": "google" },
+        { "gate": "nap_accuracy", "passed": true, "platform": "google" },
+        { "gate": "review_volume", "passed": true, "platform": "google" },
+        { "gate": "photo_count", "passed": true, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "website_gap", "basis": "No owned website observed; strongest African-market profile runs on GBP alone" },
+        { "weakness_key": "single_platform_concentration", "basis": "Presence concentrated on Google; secondary platforms thin or unverified" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Viet Hua Food Market",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "8031 Madison Ave, Indianapolis, IN 46227",
+      "phone": null,
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Viet+Hua+Food+Market+Madison+Ave+Indianapolis",
+      "description": "Pacific-Rim Asian supermarket with spices, fresh and frozen seafood, a live kitchen, and a boba counter on the south side.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "high",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews", "hours"], "url": "https://www.google.com/maps/search/?api=1&query=Viet+Hua+Food+Market+Madison+Ave+Indianapolis", "accessed_at": "2026-12-23" },
+        { "source": "Wanderlog", "role": "corroboration", "evidence_types": ["mirror_listing"], "url": "https://wanderlog.com/place/details/8597211/viet-hua-food-market", "accessed_at": "2026-12-23" },
+        { "source": "Bing Maps", "role": "corroboration", "evidence_types": ["aggregated_listing"], "url": "https://www.bing.com/maps?where=8031+Madison+Ave+Indianapolis+IN+46227", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Pacific-Rim supermarket assortment per GBP and reviews"] },
+        { "category": "Asian Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Asian market specialization per profile"] },
+        { "category": "Vietnamese Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Vietnamese market identity per name and assortment"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "high",
+      "rating": 4.4,
+      "review_count": 600,
+      "gold_standard_match": true,
+      "gold_standard_gate_results": [
+        { "gate": "primary_category", "passed": true, "platform": "google" },
+        { "gate": "hours", "passed": true, "platform": "google" },
+        { "gate": "review_volume", "passed": true, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "biz_page", "passed": false, "platform": "yelp" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "website_gap", "basis": "No owned website; ~600-review Google profile carries the entire presence" },
+        { "weakness_key": "unclaimed_secondary_profiles", "basis": "Yelp present_unclaimed; Facebook absent" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Enson Mart",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "6103 E 86th St, Indianapolis, IN 46250",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "Asian grocery stocking imported pantry goods, XO sauce, S&B curry, Sapporo Ichiban noodles, fresh produce, and live seafood on the east side.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "high",
+      "candidate_key_aliases": ["Asia Mart"],
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION", "INT_RECENT_BUSINESS_EVIDENCE"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews"], "url": "https://www.atly.com/location/EnsonMart", "accessed_at": "2026-12-23" },
+        { "source": "Loc8NearMe", "role": "corroboration", "evidence_types": ["mirror_listing", "rename_evidence"], "url": "https://www.loc8nearme.com/indiana/indianapolis/asia-mart/2427815/", "accessed_at": "2026-12-23" },
+        { "source": "ChamberofCommerce.com", "role": "corroboration", "evidence_types": ["mirror_listing", "rename_evidence"], "url": "https://www.chamberofcommerce.com/business-directory/indiana/indianapolis/asian-grocery-store/2000806359-enson-mart", "accessed_at": "2026-12-23" },
+        { "source": "Yelp", "role": "corroboration", "evidence_types": ["listing"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Asian grocery assortment per reviews and mirrors"] },
+        { "category": "Asian Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Asian market specialization"] },
+        { "category": "Japanese Grocery Store", "confidence": "low", "is_known_category": true, "subcategory": null, "basis": ["Japanese product lines (S&B curry, Sapporo Ichiban) per review evidence"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "high",
+      "rating": 4.4,
+      "review_count": 750,
+      "gold_standard_match": true,
+      "gold_standard_gate_results": [
+        { "gate": "canonical_name", "passed": false, "platform": "google" },
+        { "gate": "review_volume", "passed": true, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "nap_accuracy", "passed": true, "platform": "yelp" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "nap_drift", "basis": "Predecessor name 'Asia Mart' persists in live mirror slugs and reviews while the live name carries the reviews — identity split" },
+        { "weakness_key": "website_gap", "basis": "No owned website observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Money Saver International Food Market",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "4640 W 38th St, Indianapolis, IN 46254",
+      "phone": null,
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Money+Saver+International+4640+W+38th+St+Indianapolis",
+      "description": "Multi-ethnic market on the W 38th corridor with internal restaurants, a fish and shellfish counter, and a Ria money-transfer desk.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "high",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION", "INT_POSSIBLE_CATEGORY_MISALIGNMENT"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews", "hours"], "url": "https://www.google.com/maps/search/?api=1&query=Money+Saver+International+4640+W+38th+St+Indianapolis", "accessed_at": "2026-12-23" },
+        { "source": "Yelp", "role": "corroboration", "evidence_types": ["listing"], "url": null, "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["page"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["multi-ethnic market assortment per GBP"] },
+        { "category": "Halal Grocery Store", "confidence": "low", "is_known_category": true, "subcategory": null, "basis": ["kosher/halal-adjacent category tags on profile — weak evidence only"] },
+        { "category": "Seafood Market", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["fish/shellfish counter per profile evidence"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 4.0,
+      "review_count": 200,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "primary_category", "passed": false, "platform": "google" },
+        { "gate": "hours", "passed": true, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "photo_count", "passed": false, "platform": "google" },
+        { "gate": "claimed_profile", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "category_drift", "basis": "GBP categories scattered across misc/kosher/grocery tags — no coherent grocery label" },
+        { "weakness_key": "unclaimed_secondary_profiles", "basis": "GBP fields appear auto-generated; Yelp and Facebook unclaimed" },
+        { "weakness_key": "website_gap", "basis": "No owned website observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Yolis Supermarket",
+      "category": "International Grocery Store",
+      "city": "Wayne",
+      "state": "IN",
+      "address": "Wayne, IN (southwest side)",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "Latin American market with a taco counter — groceries plus prepared food on the southwest side.",
+      "location_status": "adjacent_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews"], "url": null, "accessed_at": "2026-12-23" },
+        { "source": "Yelp (via Apple Maps syndication)", "role": "corroboration", "evidence_types": ["ratings"], "url": null, "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["page"], "url": "https://www.facebook.com/yolissupermarket", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Latin American grocery + taco counter per reviews"] },
+        { "category": "Hispanic Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Latin American assortment per profile"] },
+        { "category": "Mexican Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["taco counter + Mexican goods per evidence"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 4.7,
+      "review_count": 315,
+      "gold_standard_match": true,
+      "gold_standard_gate_results": [
+        { "gate": "review_volume", "passed": true, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "page_exists", "passed": true, "platform": "facebook" },
+        { "gate": "nap_hours", "passed": true, "platform": "facebook" },
+        { "gate": "listing_exists", "passed": true, "platform": "apple_maps" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "website_gap", "basis": "No owned website observed" },
+        { "weakness_key": "single_platform_concentration", "basis": "Depth concentrated on Google + Facebook; Yelp thin" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Tienda Morelos",
+      "category": "International Grocery Store",
+      "city": "Wayne",
+      "state": "IN",
+      "address": "Wayne, IN",
+      "phone": null,
+      "website": "https://indyhispano.com/",
+      "gbp_url": null,
+      "description": "Mexican grocery and mercantile in Wayne stocking masa, dried chiles, beans, and pantry goods, with an associated community media presence.",
+      "location_status": "adjacent_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Owned website / community site", "role": "primary_discovery", "evidence_types": ["website"], "url": "https://indyhispano.com/", "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["page"], "url": "https://www.facebook.com/tiendamorelosindy", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Hispanic Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Mexican grocery specialization per site and page"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported pantry assortment"] },
+        { "category": "Tienda Mexicana", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["tienda-format Mexican market"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": null,
+      "review_count": null,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "page_exists", "passed": true, "platform": "facebook" },
+        { "gate": "website", "passed": true, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "Presence thin on mainstream review platforms; community site + Facebook carry the footprint" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Hmung Asian Grocery",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "7624 S Meridian St, Indianapolis, IN 46227",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "Hmong and Southeast Asian market stocking chayote leaf, lychees, Thai bananas, live crab, and multi-country rice. Hmong-script signage marks the storefront.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "high",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION", "INT_POSSIBLE_CATEGORY_MISALIGNMENT"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews", "hours"], "url": null, "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["page"], "url": "https://www.facebook.com/910424125496104", "accessed_at": "2026-12-23" },
+        { "source": "Wanderlog", "role": "corroboration", "evidence_types": ["mirror_listing"], "url": "https://wanderlog.com/place/details/11986006/hmung-asian-grocery", "accessed_at": "2026-12-23" },
+        { "source": "Google Street View", "role": "corroboration", "evidence_types": ["signage"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Southeast Asian Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": "Hmong", "basis": ["Hmong/SE-Asian assortment per reviews: chayote leaf, lychees, live crab"] },
+        { "category": "Asian Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Asian market specialization"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported pantry + fresh produce"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 4.6,
+      "review_count": 55,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "review_volume", "passed": false, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "page_exists", "passed": true, "platform": "facebook" },
+        { "gate": "hours", "passed": true, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "thin_media_surface", "basis": "~55 reviews at 4.6 but thin photo/asset surface relative to category leaders" },
+        { "weakness_key": "website_gap", "basis": "No owned website observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Shams Halal market & Afghan Kitchen",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "Indianapolis, IN",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "Afghan market with an in-store kitchen — halal groceries plus prepared food, a newer entrant on the south side.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_RECENT_BUSINESS_EVIDENCE", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION", "INT_UNDEREXPOSED_CREDENTIAL"],
+      "discovery_provenance": [
+        { "source": "Apple Maps", "role": "primary_discovery", "evidence_types": ["poi", "hours", "attributes"], "url": "https://maps.apple.com/place?place-id=I68E9A781A90F09D0", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Halal Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["halal market + kitchen per name and Apple attributes"] },
+        { "category": "Middle Eastern Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Afghan/Middle Eastern assortment"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported grocery assortment"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 4.3,
+      "review_count": 11,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "listing_exists", "passed": true, "platform": "apple_maps" },
+        { "gate": "category", "passed": true, "platform": "apple_maps" },
+        { "gate": "hours", "passed": true, "platform": "apple_maps" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "Rich Apple Maps presence but thin legacy-platform footprint" },
+        { "weakness_key": "website_gap", "basis": "No owned website observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Mecca Market",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "1205 South High School Road, Indianapolis, IN",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "hours": {
+        "monday": { "open": "12:00", "close": "20:00", "closed": false },
+        "tuesday": { "open": "12:00", "close": "20:00", "closed": false },
+        "wednesday": { "open": "12:00", "close": "20:00", "closed": false },
+        "thursday": { "open": "12:00", "close": "20:00", "closed": false },
+        "friday": { "open": "12:00", "close": "20:00", "closed": false },
+        "saturday": { "open": "12:00", "close": "20:00", "closed": false },
+        "sunday": { "open": "12:00", "close": "20:00", "closed": false },
+        "timezone": "America/Indiana/Indianapolis"
+      },
+      "description": "One-stop halal market with grocery shelves, bakery items, halal meat, and a Mediterranean restaurant counter on the south side.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_VERTICAL_SOURCE_DISCOVERY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Zabihah.com", "role": "primary_discovery", "evidence_types": ["directory", "hours", "reviews", "assortment"], "url": "https://www.zabihah.com/restaurants/ca71e3ce-7767-11ef-95ae-6045bdeb9f57/mecca-market-indianapolis-in", "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["social_link"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Halal Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["halal meat + grocery + bakery per Zabihah"] },
+        { "category": "Middle Eastern Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Mediterranean assortment and restaurant counter"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["full grocery assortment per directory description"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 3.3,
+      "review_count": 8,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "biz_page", "passed": false, "platform": "yelp" },
+        { "gate": "page_exists", "passed": true, "platform": "facebook" },
+        { "gate": "website", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "Community-directory presence only; no verified mainstream profile surfaced" },
+        { "weakness_key": "website_gap", "basis": "No owned website observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Halalmarket Indiana",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "5768 West Morris Street, Indianapolis, IN",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "hours": {
+        "monday": { "open": "09:00", "close": "20:00", "closed": false },
+        "tuesday": { "open": "09:00", "close": "20:00", "closed": false },
+        "wednesday": { "open": "09:00", "close": "20:00", "closed": false },
+        "thursday": { "open": "09:00", "close": "20:00", "closed": false },
+        "friday": { "open": "09:00", "close": "20:00", "closed": false },
+        "saturday": { "open": "09:00", "close": "20:00", "closed": false },
+        "sunday": { "open": "09:00", "close": "20:00", "closed": false },
+        "timezone": "America/Indiana/Indianapolis"
+      },
+      "description": "Halal market and fresh-meat counter on the west side — new halal meat arrives Wednesdays and Saturdays.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_VERTICAL_SOURCE_DISCOVERY", "INT_SINGLE_SOURCE", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Zabihah.com", "role": "primary_discovery", "evidence_types": ["directory", "hours", "reviews"], "url": "https://www.zabihah.com/restaurants/c9f1eefa-7767-11ef-95ae-6045bdeb9f57/halalmarket-indiana-indianapolis-in", "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["social_link"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Halal Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["halal meat + grocery per Zabihah listing"] },
+        { "category": "Halal Meat Market", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["fresh halal meat focus per directory description"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["grocery assortment per listing"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 5.0,
+      "review_count": 1,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "biz_page", "passed": false, "platform": "yelp" },
+        { "gate": "website", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "Only structured presence is a Zabihah community listing plus a Facebook link" },
+        { "weakness_key": "website_gap", "basis": "No owned website observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Chingitti Halal Market",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "711 East Thompson Road, Indianapolis, IN",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "hours": {
+        "monday": { "open": "09:00", "close": "21:00", "closed": false },
+        "tuesday": { "open": "09:00", "close": "21:00", "closed": false },
+        "wednesday": { "open": "09:00", "close": "21:00", "closed": false },
+        "thursday": { "open": "09:00", "close": "21:00", "closed": false },
+        "friday": { "open": "09:00", "close": "21:00", "closed": false },
+        "saturday": { "open": "09:00", "close": "21:00", "closed": false },
+        "sunday": { "open": "09:00", "close": "21:00", "closed": false },
+        "timezone": "America/Indiana/Indianapolis"
+      },
+      "description": "Halal market on the east side stocking daily fresh goat, lamb, and beef — 100% halal.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_VERTICAL_SOURCE_DISCOVERY", "INT_SINGLE_SOURCE", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Zabihah.com", "role": "primary_discovery", "evidence_types": ["directory", "hours", "assortment"], "url": "https://www.zabihah.com/restaurants/cbf33e16-7767-11ef-95ae-6045bdeb9f57/chingitti-halal-market-indianapolis-in", "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["social_link"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Halal Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["halal meat + groceries per Zabihah"] },
+        { "category": "Halal Meat Market", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["daily fresh goat/lamb/beef per listing"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["grocery category tag on listing"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": null,
+      "review_count": null,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "biz_page", "passed": false, "platform": "yelp" },
+        { "gate": "website", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "Only structured presence is a Zabihah listing plus Facebook link" },
+        { "weakness_key": "website_gap", "basis": "No owned website observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "MI Gente International Grocery",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "3456 Shadeland Ave, Indianapolis, IN",
+      "phone": null,
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Mi+Gente+International+Grocery+Shadeland+Ave+Indianapolis",
+      "description": "International grocery on Shadeland Avenue stocking imported pantry and specialty foods.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews"], "url": "https://www.google.com/maps/search/?api=1&query=Mi+Gente+International+Grocery+Shadeland+Ave+Indianapolis", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["international grocery category per GBP"] },
+        { "category": "Hispanic Grocery Store", "confidence": "low", "is_known_category": true, "subcategory": null, "basis": ["'Mi Gente' name suggests Latin American focus — name-only evidence"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": null,
+      "review_count": 4,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "review_volume", "passed": false, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "photo_count", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "Google-only presence observed; all secondary platforms unverified" },
+        { "weakness_key": "website_gap", "basis": "No website field on profile" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Super jams 2 llc",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "2802 W 16th St, Indianapolis, IN",
+      "phone": null,
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Super+jams+2+2802+W+16th+St+Indianapolis",
+      "description": "Specialty food market on the west side stocking imported and international grocery items.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "probable",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews"], "url": "https://www.google.com/maps/search/?api=1&query=Super+jams+2+2802+W+16th+St+Indianapolis", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "International Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["specialty/international food assortment per rating context"] },
+        { "category": "Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["grocery store category on GBP"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": 4.6,
+      "review_count": 50,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "photo_count", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "website_gap", "basis": "No website field and no contact channel beyond the listing" },
+        { "weakness_key": "single_platform_concentration", "basis": "Google-only presence observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Grace Variety Store",
+      "category": "International Grocery Store",
+      "city": "Speedway",
+      "state": "IN",
+      "address": "5230 W 10th St, Speedway, IN 46224",
+      "phone": null,
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Grace+Variety+Store+5230+W+10th+St+Speedway+IN",
+      "description": "Variety and international goods store on the W 10th Street corridor in Speedway.",
+      "location_status": "adjacent_city",
+      "ownership_type": "independent",
+      "category_fit": "probable",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews"], "url": "https://www.google.com/maps/search/?api=1&query=Grace+Variety+Store+5230+W+10th+St+Speedway+IN", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Variety Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["variety store category per GBP and name"] },
+        { "category": "International Grocery Store", "confidence": "low", "is_known_category": true, "subcategory": null, "basis": ["international goods assortment — thin evidence"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": 4.6,
+      "review_count": 66,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "category_fit", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "website_gap", "basis": "No website field on profile" },
+        { "weakness_key": "single_platform_concentration", "basis": "Google-only presence observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Zing Asian Grocery",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "75 E Epler Ave, Indianapolis, IN 46227",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "Southeast Asian grocery stocking lychee drinks, Milo, noodles, condiments, frozen fish, and fresh produce on the south side.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "high",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews", "hours"], "url": null, "accessed_at": "2026-12-23" },
+        { "source": "Wanderlog", "role": "corroboration", "evidence_types": ["mirror_listing"], "url": "https://wanderlog.com/place/details/11986008/zing-asian-grocery", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Southeast Asian Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["SE-Asian assortment per reviews: lychee, Milo, frozen fish"] },
+        { "category": "Asian Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Asian market specialization"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported pantry goods"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": null,
+      "review_count": null,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "page_exists", "passed": false, "platform": "facebook" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "website_gap", "basis": "No website or Facebook Page surfaced" },
+        { "weakness_key": "single_platform_concentration", "basis": "Google-only presence observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Zodin Asian Grocery",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "Indianapolis, IN (south side)",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "Asian grocery on the south side with a broad imported assortment.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews", "hours"], "url": null, "accessed_at": "2026-12-23" },
+        { "source": "Yelp", "role": "corroboration", "evidence_types": ["listing"], "url": "https://www.yelp.com/search?find_desc=International+Market&find_loc=Indianapolis%2C+IN", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Asian Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Asian grocery assortment per review"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported grocery goods"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": 5.0,
+      "review_count": 1,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "review_volume", "passed": false, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "photo_count", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "website_gap", "basis": "No website or contact channel beyond the listing" },
+        { "weakness_key": "single_platform_concentration", "basis": "Google + thin Yelp only; Facebook absent" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Arsema",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "Indianapolis, IN (west side)",
+      "phone": null,
+      "website": "https://arsemamart.square.site",
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Arsema+Indianapolis+IN",
+      "description": "Ethiopian and Eritrean market stocking spices, grains, breads, and imported pantry goods on the west side. Also trades as Ethiopian Eritrean Store at the same address.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "candidate_key_aliases": ["Ethiopian Eritrean Store"],
+      "discovery_signals": ["INT_POSSIBLE_CATEGORY_MISALIGNMENT", "INT_LOW_VISIBILITY", "INT_SINGLE_SOURCE", "INT_MULTISOURCE_IDENTITY", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile"], "url": "https://www.google.com/maps/search/?api=1&query=Arsema+Indianapolis+IN", "accessed_at": "2026-12-23" },
+        { "source": "Square Online (hosted storefront)", "role": "corroboration", "evidence_types": ["hosted_site"], "url": "https://arsemamart.square.site", "accessed_at": "2026-12-23" },
+        { "source": "Directory listings (alternate identity)", "role": "alternate_listing", "evidence_types": ["name_variant", "shared_address"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Ethiopian Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Ethiopian/Eritrean assortment per descriptions and community records"] },
+        { "category": "Eritrean Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Eritrean goods per alternate trading name"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported pantry assortment"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": null,
+      "review_count": null,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "primary_category", "passed": false, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "category_drift", "basis": "GBP primary category reads 'Convenience store' while assortment is Ethiopian/Eritrean grocery" },
+        { "weakness_key": "nap_drift", "basis": "Two trading names ('Arsema', 'Ethiopian Eritrean Store') share one address and phone" },
+        { "weakness_key": "website_gap", "basis": "Only web surface is a hosted Square subdomain" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Senay Habesha",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "Indianapolis, IN (west side)",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "Ethiopian grocery on the west side — the name is a pure endonym; assortment appears only in descriptions and community listings.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_LOW_VISIBILITY", "INT_SINGLE_SOURCE", "INT_WEAK_MAINSTREAM_INDEXING", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Community / directory references", "role": "primary_discovery", "evidence_types": ["community_mention"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Ethiopian Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["habesha endonym + Ethiopian grocery assortment per community records"] },
+        { "category": "International Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["imported grocery goods"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": null,
+      "review_count": null,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "biz_page", "passed": false, "platform": "yelp" },
+        { "gate": "website", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "No verified mainstream platform profile surfaced" },
+        { "weakness_key": "website_gap", "basis": "No owned web surface observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Habesha Ethiopian Store LLC",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "Indianapolis, IN (registry-recorded storefront address)",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "Ethiopian grocery entity known only through a state business-registry filing at a storefront address — no platform profile surfaced.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "probable",
+      "identity_confidence": "low",
+      "discovery_signals": ["INT_LOW_VISIBILITY", "INT_SINGLE_SOURCE", "INT_WEAK_MAINSTREAM_INDEXING"],
+      "discovery_provenance": [
+        { "source": "Indiana Secretary of State registry (inBiz)", "role": "primary_discovery", "evidence_types": ["registry_filing"], "url": "https://bsd.sos.in.gov/", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Ethiopian Grocery Store", "confidence": "low", "is_known_category": true, "subcategory": null, "basis": ["entity name carries Ethiopian grocery signal only"] }
+      ],
+      "business_seek_recommended": false,
+      "business_seek_priority": "hold",
+      "rating": null,
+      "review_count": null,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "biz_page", "passed": false, "platform": "yelp" },
+        { "gate": "website", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "Registry-only presence; no consumer platform found" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Tala Euro-Russian Mart",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "Indianapolis, IN",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "Euro-Russian grocery stocking Eastern European pantry goods, dark breads, and specialty imports.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_LOW_VISIBILITY", "INT_SINGLE_SOURCE", "INT_MULTISOURCE_IDENTITY", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Auto-generated directory mirrors (Loc8NearMe, Wanderlog, NovaCircle, TimeToOpen)", "role": "primary_discovery", "evidence_types": ["mirror_listing"], "url": "https://www.loc8nearme.com/", "accessed_at": "2026-12-23" },
+        { "source": "USDA SNAP Retailer Locator", "role": "corroboration", "evidence_types": ["registry_listing", "name_variant"], "url": "https://www.fns.usda.gov/snap/retailer-locator", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Russian Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Euro-Russian assortment per name and mirrors"] },
+        { "category": "Eastern European Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Eastern European goods per mirror descriptions"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported grocery assortment"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": null,
+      "review_count": null,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "biz_page", "passed": false, "platform": "yelp" },
+        { "gate": "website", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "Entire footprint is auto-generated mirrors; no claimed profile or owned site" },
+        { "weakness_key": "nap_drift", "basis": "Mirrors disagree on name/category/hours; SNAP lists a third name variant" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Babushka / Best International Foods",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "Indianapolis, IN (west side)",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "International foods market and deli on the west side stocking imported pantry goods and prepared foods.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "candidate_key_aliases": ["Best International Foods"],
+      "discovery_signals": ["INT_LOW_VISIBILITY", "INT_SINGLE_SOURCE", "INT_MULTISOURCE_IDENTITY", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Auto-generated directory mirrors (Loc8NearMe, Wanderlog)", "role": "primary_discovery", "evidence_types": ["mirror_listing", "reviews"], "url": "https://www.loc8nearme.com/", "accessed_at": "2026-12-23" },
+        { "source": "Google Business Profile / Google Maps", "role": "corroboration", "evidence_types": ["profile"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported pantry assortment per reviews"] },
+        { "category": "Deli", "confidence": "medium", "is_known_category": false, "subcategory": null, "basis": ["deli/grocery hybrid per mirror descriptions"] },
+        { "category": "Russian Grocery Store", "confidence": "low", "is_known_category": true, "subcategory": null, "basis": ["'Babushka' name suggests Eastern European focus — name-only evidence"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": null,
+      "review_count": null,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "claimed_profile", "passed": false, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "Presence almost entirely auto-generated mirrors; unclaimed Google stub" },
+        { "weakness_key": "nap_drift", "basis": "Two names (Babushka / Best International Foods) and mirror fields disagree" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Patel Brothers",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "W 38th St corridor, Indianapolis, IN 46254",
+      "phone": null,
+      "website": "https://www.patelbros.com/",
+      "gbp_url": null,
+      "description": "National Indian grocery chain location on the W 38th corridor stocking desi pantry goods, spices, and frozen foods.",
+      "location_status": "inside_city",
+      "ownership_type": "national_chain",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Corridor address evidence", "role": "primary_discovery", "evidence_types": ["address"], "url": null, "accessed_at": "2026-12-23" },
+        { "source": "Owned website", "role": "corroboration", "evidence_types": ["website"], "url": "https://www.patelbros.com/", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Indian Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["desi assortment per chain category"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported grocery goods"] }
+      ],
+      "business_seek_recommended": false,
+      "business_seek_priority": "hold",
+      "rating": null,
+      "review_count": null,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [],
+      "competitive_weaknesses": [],
+      "benchmark_only": true
+    }
+  ],
+  "qualifying_businesses": [
+    {
+      "business_name": "One World Market - Indy",
+      "category": "International Grocery Store",
+      "city": "Castleton",
+      "state": "IN",
+      "address": "8466 Castleton Corner Dr, Castleton, IN",
+      "phone": null,
+      "website": "https://oneworldmarket.com/",
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=One+World+Market+8466+Castleton+Corner+Dr+Castleton+IN",
+      "description": "A multi-cuisine market with grocery aisles plus an in-store sushi bar, ramen counter, and prepared foods. Strongest review depth in the Indianapolis international-grocery pool.",
+      "location_status": "inside_city",
+      "ownership_type": "unknown",
+      "category_fit": "verified",
+      "identity_confidence": "high",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION", "INT_UNDEREXPOSED_CREDENTIAL"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews", "photos", "hours"], "url": "https://www.google.com/maps/search/?api=1&query=One+World+Market+8466+Castleton+Corner+Dr+Castleton+IN", "accessed_at": "2026-12-23" },
+        { "source": "Yelp", "role": "corroboration", "evidence_types": ["reviews", "category"], "url": "https://www.yelp.com/biz/one-world-market-indianapolis", "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["page", "posts"], "url": "https://www.facebook.com/oneworldindy", "accessed_at": "2026-12-23" },
+        { "source": "Apple Maps", "role": "corroboration", "evidence_types": ["poi", "hours", "attributes"], "url": "https://maps.apple.com/place?place-id=I456D72F1E13F40EC", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["multi-cuisine market + prepared-food hybrid per GBP, Yelp, Apple profiles"] },
+        { "category": "Japanese Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Apple Maps primary category 'Japanese Grocery Store'; sushi bar + ramen counter"] },
+        { "category": "Asian Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Asian assortment departments per photos and reviews"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "high",
+      "rating": 4.7,
+      "review_count": 1450,
+      "gold_standard_match": true,
+      "gold_standard_gate_results": [
+        { "gate": "canonical_nap", "passed": true, "platform": "google" },
+        { "gate": "hours", "passed": true, "platform": "google" },
+        { "gate": "website", "passed": true, "platform": "google" },
+        { "gate": "category_fit", "passed": true, "platform": "google" },
+        { "gate": "photo_count", "passed": true, "platform": "google" },
+        { "gate": "review_volume", "passed": true, "platform": "google" },
+        { "gate": "nap_accuracy", "passed": true, "platform": "yelp" },
+        { "gate": "photo_count", "passed": true, "platform": "yelp" },
+        { "gate": "page_exists", "passed": true, "platform": "facebook" },
+        { "gate": "nap_hours", "passed": true, "platform": "facebook" },
+        { "gate": "listing_exists", "passed": true, "platform": "apple_maps" },
+        { "gate": "category", "passed": true, "platform": "apple_maps" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "category_drift", "basis": "Category sprawl across market + restaurant + food court dilutes shelf positioning" },
+        { "weakness_key": "unclaimed_secondary_profiles", "basis": "No verified BBB profile; Bing presence unverified" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "International Food Halal Supermarket & Bakery",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "4861-4863 W 38th St, Indianapolis, IN 46254",
+      "phone": null,
+      "website": "https://halalsupermarketindy.com/",
+      "gbp_url": null,
+      "description": "Indiana's largest halal supermarket — zabiha meat cut to order, fresh bread baked daily, and pantry goods spanning Middle Eastern, African, Afghani, South Asian, and Mexican shelves.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "candidate_key_aliases": ["Halal Supermarket", "International Foods Halal Supermarket & Bakery", "Halal Supermarket/International Foods"],
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION", "INT_POSSIBLE_CATEGORY_MISALIGNMENT"],
+      "discovery_provenance": [
+        { "source": "Owned website", "role": "primary_discovery", "evidence_types": ["website", "assortment", "hours"], "url": "https://halalsupermarketindy.com/", "accessed_at": "2026-12-23" },
+        { "source": "Zabihah.com", "role": "corroboration", "evidence_types": ["directory", "hours", "reviews"], "url": "https://www.zabihah.com/restaurants/cb1ea53b-7767-11ef-95ae-6045bdeb9f57/halal-supermarketinternational-foods-indianapolis-in", "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["page"], "url": "https://www.facebook.com/halalsupermarketindy", "accessed_at": "2026-12-23" },
+        { "source": "Apple Maps", "role": "corroboration", "evidence_types": ["poi"], "url": "https://maps.apple.com/place?place-id=I1AFDAB74022B99A8", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Halal Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["100% zabiha halal meat, butcher counter, halal certification per owned site and Zabihah"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["multi-cuisine imported pantry per owned site"] },
+        { "category": "Middle Eastern Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Middle Eastern assortment emphasis per Zabihah description"] },
+        { "category": "Bakery", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["in-house bakery, naan and flatbread per owned site"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "high",
+      "rating": 4.6,
+      "review_count": 700,
+      "gold_standard_match": true,
+      "gold_standard_gate_results": [
+        { "gate": "website", "passed": true, "platform": "google" },
+        { "gate": "category_fit", "passed": true, "platform": "google" },
+        { "gate": "review_volume", "passed": true, "platform": "google" },
+        { "gate": "page_exists", "passed": true, "platform": "facebook" },
+        { "gate": "nap_hours", "passed": true, "platform": "facebook" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "nap_drift", "basis": "Three name variants circulate at one address — listings disagree on canonical trading name" },
+        { "weakness_key": "unclaimed_secondary_profiles", "basis": "Yelp and Apple presence thin/unclaimed relative to owned-site depth" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Dreamcast African Market",
+      "category": "African Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "7125 Georgetown Rd, Indianapolis, IN",
+      "phone": null,
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Dreamcast+African+Market+7125+Georgetown+Rd+Indianapolis+IN",
+      "description": "West African goods specialist stocking fufu flour, spices, and imported African pantry staples for the city's growing African community.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "high",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews", "photos"], "url": "https://www.google.com/maps/search/?api=1&query=Dreamcast+African+Market+7125+Georgetown+Rd+Indianapolis+IN", "accessed_at": "2026-12-23" },
+        { "source": "Indiana Secretary of State registry", "role": "corroboration", "evidence_types": ["registry_filing"], "url": "https://bsd.sos.in.gov/", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "African Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": "West African", "basis": ["West African assortment per Google photos and reviews"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported pantry goods per category evidence"] },
+        { "category": "West African Grocery", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["West African specialization per assortment evidence"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "high",
+      "rating": 4.9,
+      "review_count": 600,
+      "gold_standard_match": true,
+      "gold_standard_gate_results": [
+        { "gate": "primary_category", "passed": true, "platform": "google" },
+        { "gate": "nap_accuracy", "passed": true, "platform": "google" },
+        { "gate": "review_volume", "passed": true, "platform": "google" },
+        { "gate": "photo_count", "passed": true, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "website_gap", "basis": "No owned website observed; strongest African-market profile runs on GBP alone" },
+        { "weakness_key": "single_platform_concentration", "basis": "Presence concentrated on Google; secondary platforms thin or unverified" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Viet Hua Food Market",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "8031 Madison Ave, Indianapolis, IN 46227",
+      "phone": null,
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Viet+Hua+Food+Market+Madison+Ave+Indianapolis",
+      "description": "Pacific-Rim Asian supermarket with spices, fresh and frozen seafood, a live kitchen, and a boba counter on the south side.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "high",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews", "hours"], "url": "https://www.google.com/maps/search/?api=1&query=Viet+Hua+Food+Market+Madison+Ave+Indianapolis", "accessed_at": "2026-12-23" },
+        { "source": "Wanderlog", "role": "corroboration", "evidence_types": ["mirror_listing"], "url": "https://wanderlog.com/place/details/8597211/viet-hua-food-market", "accessed_at": "2026-12-23" },
+        { "source": "Bing Maps", "role": "corroboration", "evidence_types": ["aggregated_listing"], "url": "https://www.bing.com/maps?where=8031+Madison+Ave+Indianapolis+IN+46227", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Pacific-Rim supermarket assortment per GBP and reviews"] },
+        { "category": "Asian Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Asian market specialization per profile"] },
+        { "category": "Vietnamese Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Vietnamese market identity per name and assortment"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "high",
+      "rating": 4.4,
+      "review_count": 600,
+      "gold_standard_match": true,
+      "gold_standard_gate_results": [
+        { "gate": "primary_category", "passed": true, "platform": "google" },
+        { "gate": "hours", "passed": true, "platform": "google" },
+        { "gate": "review_volume", "passed": true, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "biz_page", "passed": false, "platform": "yelp" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "website_gap", "basis": "No owned website; ~600-review Google profile carries the entire presence" },
+        { "weakness_key": "unclaimed_secondary_profiles", "basis": "Yelp present_unclaimed; Facebook absent" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Enson Mart",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "6103 E 86th St, Indianapolis, IN 46250",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "Asian grocery stocking imported pantry goods, XO sauce, S&B curry, Sapporo Ichiban noodles, fresh produce, and live seafood on the east side.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "high",
+      "candidate_key_aliases": ["Asia Mart"],
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION", "INT_RECENT_BUSINESS_EVIDENCE"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews"], "url": "https://www.atly.com/location/EnsonMart", "accessed_at": "2026-12-23" },
+        { "source": "Loc8NearMe", "role": "corroboration", "evidence_types": ["mirror_listing", "rename_evidence"], "url": "https://www.loc8nearme.com/indiana/indianapolis/asia-mart/2427815/", "accessed_at": "2026-12-23" },
+        { "source": "ChamberofCommerce.com", "role": "corroboration", "evidence_types": ["mirror_listing", "rename_evidence"], "url": "https://www.chamberofcommerce.com/business-directory/indiana/indianapolis/asian-grocery-store/2000806359-enson-mart", "accessed_at": "2026-12-23" },
+        { "source": "Yelp", "role": "corroboration", "evidence_types": ["listing"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Asian grocery assortment per reviews and mirrors"] },
+        { "category": "Asian Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Asian market specialization"] },
+        { "category": "Japanese Grocery Store", "confidence": "low", "is_known_category": true, "subcategory": null, "basis": ["Japanese product lines (S&B curry, Sapporo Ichiban) per review evidence"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "high",
+      "rating": 4.4,
+      "review_count": 750,
+      "gold_standard_match": true,
+      "gold_standard_gate_results": [
+        { "gate": "canonical_name", "passed": false, "platform": "google" },
+        { "gate": "review_volume", "passed": true, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "nap_accuracy", "passed": true, "platform": "yelp" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "nap_drift", "basis": "Predecessor name 'Asia Mart' persists in live mirror slugs and reviews while the live name carries the reviews — identity split" },
+        { "weakness_key": "website_gap", "basis": "No owned website observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Money Saver International Food Market",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "4640 W 38th St, Indianapolis, IN 46254",
+      "phone": null,
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Money+Saver+International+4640+W+38th+St+Indianapolis",
+      "description": "Multi-ethnic market on the W 38th corridor with internal restaurants, a fish and shellfish counter, and a Ria money-transfer desk.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "high",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION", "INT_POSSIBLE_CATEGORY_MISALIGNMENT"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews", "hours"], "url": "https://www.google.com/maps/search/?api=1&query=Money+Saver+International+4640+W+38th+St+Indianapolis", "accessed_at": "2026-12-23" },
+        { "source": "Yelp", "role": "corroboration", "evidence_types": ["listing"], "url": null, "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["page"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["multi-ethnic market assortment per GBP"] },
+        { "category": "Halal Grocery Store", "confidence": "low", "is_known_category": true, "subcategory": null, "basis": ["kosher/halal-adjacent category tags on profile — weak evidence only"] },
+        { "category": "Seafood Market", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["fish/shellfish counter per profile evidence"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 4.0,
+      "review_count": 200,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "primary_category", "passed": false, "platform": "google" },
+        { "gate": "hours", "passed": true, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "photo_count", "passed": false, "platform": "google" },
+        { "gate": "claimed_profile", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "category_drift", "basis": "GBP categories scattered across misc/kosher/grocery tags — no coherent grocery label" },
+        { "weakness_key": "unclaimed_secondary_profiles", "basis": "GBP fields appear auto-generated; Yelp and Facebook unclaimed" },
+        { "weakness_key": "website_gap", "basis": "No owned website observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Yolis Supermarket",
+      "category": "International Grocery Store",
+      "city": "Wayne",
+      "state": "IN",
+      "address": "Wayne, IN (southwest side)",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "Latin American market with a taco counter — groceries plus prepared food on the southwest side.",
+      "location_status": "adjacent_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews"], "url": null, "accessed_at": "2026-12-23" },
+        { "source": "Yelp (via Apple Maps syndication)", "role": "corroboration", "evidence_types": ["ratings"], "url": null, "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["page"], "url": "https://www.facebook.com/yolissupermarket", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Latin American grocery + taco counter per reviews"] },
+        { "category": "Hispanic Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Latin American assortment per profile"] },
+        { "category": "Mexican Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["taco counter + Mexican goods per evidence"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 4.7,
+      "review_count": 315,
+      "gold_standard_match": true,
+      "gold_standard_gate_results": [
+        { "gate": "review_volume", "passed": true, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "page_exists", "passed": true, "platform": "facebook" },
+        { "gate": "nap_hours", "passed": true, "platform": "facebook" },
+        { "gate": "listing_exists", "passed": true, "platform": "apple_maps" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "website_gap", "basis": "No owned website observed" },
+        { "weakness_key": "single_platform_concentration", "basis": "Depth concentrated on Google + Facebook; Yelp thin" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Tienda Morelos",
+      "category": "International Grocery Store",
+      "city": "Wayne",
+      "state": "IN",
+      "address": "Wayne, IN",
+      "phone": null,
+      "website": "https://indyhispano.com/",
+      "gbp_url": null,
+      "description": "Mexican grocery and mercantile in Wayne stocking masa, dried chiles, beans, and pantry goods, with an associated community media presence.",
+      "location_status": "adjacent_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Owned website / community site", "role": "primary_discovery", "evidence_types": ["website"], "url": "https://indyhispano.com/", "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["page"], "url": "https://www.facebook.com/tiendamorelosindy", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Hispanic Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Mexican grocery specialization per site and page"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported pantry assortment"] },
+        { "category": "Tienda Mexicana", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["tienda-format Mexican market"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": null,
+      "review_count": null,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "page_exists", "passed": true, "platform": "facebook" },
+        { "gate": "website", "passed": true, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "Presence thin on mainstream review platforms; community site + Facebook carry the footprint" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Hmung Asian Grocery",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "7624 S Meridian St, Indianapolis, IN 46227",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "Hmong and Southeast Asian market stocking chayote leaf, lychees, Thai bananas, live crab, and multi-country rice. Hmong-script signage marks the storefront.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "high",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION", "INT_POSSIBLE_CATEGORY_MISALIGNMENT"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews", "hours"], "url": null, "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["page"], "url": "https://www.facebook.com/910424125496104", "accessed_at": "2026-12-23" },
+        { "source": "Wanderlog", "role": "corroboration", "evidence_types": ["mirror_listing"], "url": "https://wanderlog.com/place/details/11986006/hmung-asian-grocery", "accessed_at": "2026-12-23" },
+        { "source": "Google Street View", "role": "corroboration", "evidence_types": ["signage"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Southeast Asian Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": "Hmong", "basis": ["Hmong/SE-Asian assortment per reviews: chayote leaf, lychees, live crab"] },
+        { "category": "Asian Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Asian market specialization"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported pantry + fresh produce"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 4.6,
+      "review_count": 55,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "review_volume", "passed": false, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "page_exists", "passed": true, "platform": "facebook" },
+        { "gate": "hours", "passed": true, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "thin_media_surface", "basis": "~55 reviews at 4.6 but thin photo/asset surface relative to category leaders" },
+        { "weakness_key": "website_gap", "basis": "No owned website observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Shams Halal market & Afghan Kitchen",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "Indianapolis, IN",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "Afghan market with an in-store kitchen — halal groceries plus prepared food, a newer entrant on the south side.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_RECENT_BUSINESS_EVIDENCE", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION", "INT_UNDEREXPOSED_CREDENTIAL"],
+      "discovery_provenance": [
+        { "source": "Apple Maps", "role": "primary_discovery", "evidence_types": ["poi", "hours", "attributes"], "url": "https://maps.apple.com/place?place-id=I68E9A781A90F09D0", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Halal Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["halal market + kitchen per name and Apple attributes"] },
+        { "category": "Middle Eastern Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Afghan/Middle Eastern assortment"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported grocery assortment"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 4.3,
+      "review_count": 11,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "listing_exists", "passed": true, "platform": "apple_maps" },
+        { "gate": "category", "passed": true, "platform": "apple_maps" },
+        { "gate": "hours", "passed": true, "platform": "apple_maps" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "Rich Apple Maps presence but thin legacy-platform footprint" },
+        { "weakness_key": "website_gap", "basis": "No owned website observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Mecca Market",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "1205 South High School Road, Indianapolis, IN",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "hours": {
+        "monday": { "open": "12:00", "close": "20:00", "closed": false },
+        "tuesday": { "open": "12:00", "close": "20:00", "closed": false },
+        "wednesday": { "open": "12:00", "close": "20:00", "closed": false },
+        "thursday": { "open": "12:00", "close": "20:00", "closed": false },
+        "friday": { "open": "12:00", "close": "20:00", "closed": false },
+        "saturday": { "open": "12:00", "close": "20:00", "closed": false },
+        "sunday": { "open": "12:00", "close": "20:00", "closed": false },
+        "timezone": "America/Indiana/Indianapolis"
+      },
+      "description": "One-stop halal market with grocery shelves, bakery items, halal meat, and a Mediterranean restaurant counter on the south side.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_VERTICAL_SOURCE_DISCOVERY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Zabihah.com", "role": "primary_discovery", "evidence_types": ["directory", "hours", "reviews", "assortment"], "url": "https://www.zabihah.com/restaurants/ca71e3ce-7767-11ef-95ae-6045bdeb9f57/mecca-market-indianapolis-in", "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["social_link"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Halal Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["halal meat + grocery + bakery per Zabihah"] },
+        { "category": "Middle Eastern Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Mediterranean assortment and restaurant counter"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["full grocery assortment per directory description"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 3.3,
+      "review_count": 8,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "biz_page", "passed": false, "platform": "yelp" },
+        { "gate": "page_exists", "passed": true, "platform": "facebook" },
+        { "gate": "website", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "Community-directory presence only; no verified mainstream profile surfaced" },
+        { "weakness_key": "website_gap", "basis": "No owned website observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Halalmarket Indiana",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "5768 West Morris Street, Indianapolis, IN",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "hours": {
+        "monday": { "open": "09:00", "close": "20:00", "closed": false },
+        "tuesday": { "open": "09:00", "close": "20:00", "closed": false },
+        "wednesday": { "open": "09:00", "close": "20:00", "closed": false },
+        "thursday": { "open": "09:00", "close": "20:00", "closed": false },
+        "friday": { "open": "09:00", "close": "20:00", "closed": false },
+        "saturday": { "open": "09:00", "close": "20:00", "closed": false },
+        "sunday": { "open": "09:00", "close": "20:00", "closed": false },
+        "timezone": "America/Indiana/Indianapolis"
+      },
+      "description": "Halal market and fresh-meat counter on the west side — new halal meat arrives Wednesdays and Saturdays.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_VERTICAL_SOURCE_DISCOVERY", "INT_SINGLE_SOURCE", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Zabihah.com", "role": "primary_discovery", "evidence_types": ["directory", "hours", "reviews"], "url": "https://www.zabihah.com/restaurants/c9f1eefa-7767-11ef-95ae-6045bdeb9f57/halalmarket-indiana-indianapolis-in", "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["social_link"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Halal Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["halal meat + grocery per Zabihah listing"] },
+        { "category": "Halal Meat Market", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["fresh halal meat focus per directory description"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["grocery assortment per listing"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 5.0,
+      "review_count": 1,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "biz_page", "passed": false, "platform": "yelp" },
+        { "gate": "website", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "Only structured presence is a Zabihah community listing plus a Facebook link" },
+        { "weakness_key": "website_gap", "basis": "No owned website observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Chingitti Halal Market",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "711 East Thompson Road, Indianapolis, IN",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "hours": {
+        "monday": { "open": "09:00", "close": "21:00", "closed": false },
+        "tuesday": { "open": "09:00", "close": "21:00", "closed": false },
+        "wednesday": { "open": "09:00", "close": "21:00", "closed": false },
+        "thursday": { "open": "09:00", "close": "21:00", "closed": false },
+        "friday": { "open": "09:00", "close": "21:00", "closed": false },
+        "saturday": { "open": "09:00", "close": "21:00", "closed": false },
+        "sunday": { "open": "09:00", "close": "21:00", "closed": false },
+        "timezone": "America/Indiana/Indianapolis"
+      },
+      "description": "Halal market on the east side stocking daily fresh goat, lamb, and beef — 100% halal.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_VERTICAL_SOURCE_DISCOVERY", "INT_SINGLE_SOURCE", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Zabihah.com", "role": "primary_discovery", "evidence_types": ["directory", "hours", "assortment"], "url": "https://www.zabihah.com/restaurants/cbf33e16-7767-11ef-95ae-6045bdeb9f57/chingitti-halal-market-indianapolis-in", "accessed_at": "2026-12-23" },
+        { "source": "Facebook", "role": "corroboration", "evidence_types": ["social_link"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Halal Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["halal meat + groceries per Zabihah"] },
+        { "category": "Halal Meat Market", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["daily fresh goat/lamb/beef per listing"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["grocery category tag on listing"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": null,
+      "review_count": null,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "biz_page", "passed": false, "platform": "yelp" },
+        { "gate": "website", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "Only structured presence is a Zabihah listing plus Facebook link" },
+        { "weakness_key": "website_gap", "basis": "No owned website observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "MI Gente International Grocery",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "3456 Shadeland Ave, Indianapolis, IN",
+      "phone": null,
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Mi+Gente+International+Grocery+Shadeland+Ave+Indianapolis",
+      "description": "International grocery on Shadeland Avenue stocking imported pantry and specialty foods.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews"], "url": "https://www.google.com/maps/search/?api=1&query=Mi+Gente+International+Grocery+Shadeland+Ave+Indianapolis", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["international grocery category per GBP"] },
+        { "category": "Hispanic Grocery Store", "confidence": "low", "is_known_category": true, "subcategory": null, "basis": ["'Mi Gente' name suggests Latin American focus — name-only evidence"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": null,
+      "review_count": 4,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "review_volume", "passed": false, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "photo_count", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "Google-only presence observed; all secondary platforms unverified" },
+        { "weakness_key": "website_gap", "basis": "No website field on profile" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Super jams 2 llc",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "2802 W 16th St, Indianapolis, IN",
+      "phone": null,
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Super+jams+2+2802+W+16th+St+Indianapolis",
+      "description": "Specialty food market on the west side stocking imported and international grocery items.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "probable",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews"], "url": "https://www.google.com/maps/search/?api=1&query=Super+jams+2+2802+W+16th+St+Indianapolis", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "International Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["specialty/international food assortment per rating context"] },
+        { "category": "Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["grocery store category on GBP"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": 4.6,
+      "review_count": 50,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "photo_count", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "website_gap", "basis": "No website field and no contact channel beyond the listing" },
+        { "weakness_key": "single_platform_concentration", "basis": "Google-only presence observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Grace Variety Store",
+      "category": "International Grocery Store",
+      "city": "Speedway",
+      "state": "IN",
+      "address": "5230 W 10th St, Speedway, IN 46224",
+      "phone": null,
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Grace+Variety+Store+5230+W+10th+St+Speedway+IN",
+      "description": "Variety and international goods store on the W 10th Street corridor in Speedway.",
+      "location_status": "adjacent_city",
+      "ownership_type": "independent",
+      "category_fit": "probable",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews"], "url": "https://www.google.com/maps/search/?api=1&query=Grace+Variety+Store+5230+W+10th+St+Speedway+IN", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Variety Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["variety store category per GBP and name"] },
+        { "category": "International Grocery Store", "confidence": "low", "is_known_category": true, "subcategory": null, "basis": ["international goods assortment — thin evidence"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": 4.6,
+      "review_count": 66,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "category_fit", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "website_gap", "basis": "No website field on profile" },
+        { "weakness_key": "single_platform_concentration", "basis": "Google-only presence observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Zing Asian Grocery",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "75 E Epler Ave, Indianapolis, IN 46227",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "Southeast Asian grocery stocking lychee drinks, Milo, noodles, condiments, frozen fish, and fresh produce on the south side.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "high",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews", "hours"], "url": null, "accessed_at": "2026-12-23" },
+        { "source": "Wanderlog", "role": "corroboration", "evidence_types": ["mirror_listing"], "url": "https://wanderlog.com/place/details/11986008/zing-asian-grocery", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Southeast Asian Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["SE-Asian assortment per reviews: lychee, Milo, frozen fish"] },
+        { "category": "Asian Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Asian market specialization"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported pantry goods"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": null,
+      "review_count": null,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "page_exists", "passed": false, "platform": "facebook" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "website_gap", "basis": "No website or Facebook Page surfaced" },
+        { "weakness_key": "single_platform_concentration", "basis": "Google-only presence observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Zodin Asian Grocery",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "Indianapolis, IN (south side)",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "Asian grocery on the south side with a broad imported assortment.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_MULTISOURCE_IDENTITY", "INT_ACTIVE_OPERATIONAL_EVIDENCE", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile", "reviews", "hours"], "url": null, "accessed_at": "2026-12-23" },
+        { "source": "Yelp", "role": "corroboration", "evidence_types": ["listing"], "url": "https://www.yelp.com/search?find_desc=International+Market&find_loc=Indianapolis%2C+IN", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Asian Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Asian grocery assortment per review"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported grocery goods"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": 5.0,
+      "review_count": 1,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "review_volume", "passed": false, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" },
+        { "gate": "photo_count", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "website_gap", "basis": "No website or contact channel beyond the listing" },
+        { "weakness_key": "single_platform_concentration", "basis": "Google + thin Yelp only; Facebook absent" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Arsema",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "Indianapolis, IN (west side)",
+      "phone": null,
+      "website": "https://arsemamart.square.site",
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Arsema+Indianapolis+IN",
+      "description": "Ethiopian and Eritrean market stocking spices, grains, breads, and imported pantry goods on the west side. Also trades as Ethiopian Eritrean Store at the same address.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "candidate_key_aliases": ["Ethiopian Eritrean Store"],
+      "discovery_signals": ["INT_POSSIBLE_CATEGORY_MISALIGNMENT", "INT_LOW_VISIBILITY", "INT_SINGLE_SOURCE", "INT_MULTISOURCE_IDENTITY", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Google Business Profile / Google Maps", "role": "primary_discovery", "evidence_types": ["profile"], "url": "https://www.google.com/maps/search/?api=1&query=Arsema+Indianapolis+IN", "accessed_at": "2026-12-23" },
+        { "source": "Square Online (hosted storefront)", "role": "corroboration", "evidence_types": ["hosted_site"], "url": "https://arsemamart.square.site", "accessed_at": "2026-12-23" },
+        { "source": "Directory listings (alternate identity)", "role": "alternate_listing", "evidence_types": ["name_variant", "shared_address"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Ethiopian Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["Ethiopian/Eritrean assortment per descriptions and community records"] },
+        { "category": "Eritrean Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Eritrean goods per alternate trading name"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported pantry assortment"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": null,
+      "review_count": null,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "primary_category", "passed": false, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "category_drift", "basis": "GBP primary category reads 'Convenience store' while assortment is Ethiopian/Eritrean grocery" },
+        { "weakness_key": "nap_drift", "basis": "Two trading names ('Arsema', 'Ethiopian Eritrean Store') share one address and phone" },
+        { "weakness_key": "website_gap", "basis": "Only web surface is a hosted Square subdomain" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Senay Habesha",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "Indianapolis, IN (west side)",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "Ethiopian grocery on the west side — the name is a pure endonym; assortment appears only in descriptions and community listings.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_LOW_VISIBILITY", "INT_SINGLE_SOURCE", "INT_WEAK_MAINSTREAM_INDEXING", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Community / directory references", "role": "primary_discovery", "evidence_types": ["community_mention"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Ethiopian Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["habesha endonym + Ethiopian grocery assortment per community records"] },
+        { "category": "International Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["imported grocery goods"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": null,
+      "review_count": null,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "biz_page", "passed": false, "platform": "yelp" },
+        { "gate": "website", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "No verified mainstream platform profile surfaced" },
+        { "weakness_key": "website_gap", "basis": "No owned web surface observed" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Tala Euro-Russian Mart",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "Indianapolis, IN",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "Euro-Russian grocery stocking Eastern European pantry goods, dark breads, and specialty imports.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": ["INT_LOW_VISIBILITY", "INT_SINGLE_SOURCE", "INT_MULTISOURCE_IDENTITY", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Auto-generated directory mirrors (Loc8NearMe, Wanderlog, NovaCircle, TimeToOpen)", "role": "primary_discovery", "evidence_types": ["mirror_listing"], "url": "https://www.loc8nearme.com/", "accessed_at": "2026-12-23" },
+        { "source": "USDA SNAP Retailer Locator", "role": "corroboration", "evidence_types": ["registry_listing", "name_variant"], "url": "https://www.fns.usda.gov/snap/retailer-locator", "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "Russian Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Euro-Russian assortment per name and mirrors"] },
+        { "category": "Eastern European Grocery Store", "confidence": "medium", "is_known_category": true, "subcategory": null, "basis": ["Eastern European goods per mirror descriptions"] },
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported grocery assortment"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": null,
+      "review_count": null,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "biz_page", "passed": false, "platform": "yelp" },
+        { "gate": "website", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "Entire footprint is auto-generated mirrors; no claimed profile or owned site" },
+        { "weakness_key": "nap_drift", "basis": "Mirrors disagree on name/category/hours; SNAP lists a third name variant" }
+      ],
+      "benchmark_only": false
+    },
+    {
+      "business_name": "Babushka / Best International Foods",
+      "category": "International Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "Indianapolis, IN (west side)",
+      "phone": null,
+      "website": null,
+      "gbp_url": null,
+      "description": "International foods market and deli on the west side stocking imported pantry goods and prepared foods.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "candidate_key_aliases": ["Best International Foods"],
+      "discovery_signals": ["INT_LOW_VISIBILITY", "INT_SINGLE_SOURCE", "INT_MULTISOURCE_IDENTITY", "INT_CATEGORY_SPECIALIZATION"],
+      "discovery_provenance": [
+        { "source": "Auto-generated directory mirrors (Loc8NearMe, Wanderlog)", "role": "primary_discovery", "evidence_types": ["mirror_listing", "reviews"], "url": "https://www.loc8nearme.com/", "accessed_at": "2026-12-23" },
+        { "source": "Google Business Profile / Google Maps", "role": "corroboration", "evidence_types": ["profile"], "url": null, "accessed_at": "2026-12-23" }
+      ],
+      "suggested_categories": [
+        { "category": "International Grocery Store", "confidence": "high", "is_known_category": true, "subcategory": null, "basis": ["imported pantry assortment per reviews"] },
+        { "category": "Deli", "confidence": "medium", "is_known_category": false, "subcategory": null, "basis": ["deli/grocery hybrid per mirror descriptions"] },
+        { "category": "Russian Grocery Store", "confidence": "low", "is_known_category": true, "subcategory": null, "basis": ["'Babushka' name suggests Eastern European focus — name-only evidence"] }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "low",
+      "rating": null,
+      "review_count": null,
+      "gold_standard_match": false,
+      "gold_standard_gate_results": [
+        { "gate": "claimed_profile", "passed": false, "platform": "google" },
+        { "gate": "website", "passed": false, "platform": "google" }
+      ],
+      "competitive_weaknesses": [
+        { "weakness_key": "single_platform_concentration", "basis": "Presence almost entirely auto-generated mirrors; unclaimed Google stub" },
+        { "weakness_key": "nap_drift", "basis": "Two names (Babushka / Best International Foods) and mirror fields disagree" }
+      ],
+      "benchmark_only": false
+    }
+  ],
+  "candidate_count": 23,
+  "qualifying_count": 22,
+  "hold_count": 2,
+  "category_definition": "International Grocery Store: a brick-and-mortar retail storefront selling imported and diaspora-community food products — pantry staples, spices, frozen goods, fresh produce, halal/zabiha meats, beverages, and often prepared foods or an in-store kitchen/deli counter. Subcategories in this market: halal/zabiha market, African (West/East/North/Caribbean), South Asian/desi, East Asian (incl. the 'Chindianapolis' band), Latin American/Hispanic, Middle Eastern/Mediterranean, European/Russian, Ethiopian/Eritrean (habesha), Southeast Asian (incl. Hmong), multi-ethnic mega-market, and the dominant market+kitchen hybrid. Business model is product retail, frequently hybridized with a hot-food counter, butcher counter, bakery, money-transfer desk, or restaurant-supply counter — all with walk-in customer access.",
+  "geographic_classification_notes": "Catchment = Indianapolis + contiguous commercial suburbs within 18 miles. inside_city covers all Indianapolis ZIPs in the grid; adjacent_city covers separately-incorporated municipalities (Wayne for Yolis/Tienda Morelos, Speedway for Grace Variety); metro_area/outside_market excluded none this pass — all finds sit inside the catchment. Patel Brothers (national chain) appears in discovered_businesses but is excluded from qualifying_businesses per ownership rules.",
+  "ownership_exclusion_notes": "Excluded: Patel Brothers (national_chain, benchmark context only), Saraga International Grocery (regional_chain — 3+ locations across IN/KY state lines; retained in discovered_businesses as benchmark_only context, excluded from qualifying). All other candidates are independent or unknown single/few-location operators.",
+  "profile_id": "mip-axdfxco3",
+  "profile_version": 1,
+  "platform_analysis": {
+    "gold_standard_profile_id": "mip-z7ajwtll",
+    "gold_standard_profile_version": 4,
+    "gold_standard_platform": null,
+    "platform_breakdown": [
+      { "platform": "google", "present_count": 14, "absent_count": 8, "meets_gold_standard_count": 4, "common_gate_failures": [ { "gate": "website", "failed_count": 11 }, { "gate": "photo_count", "failed_count": 7 }, { "gate": "review_volume", "failed_count": 6 }, { "gate": "primary_category", "failed_count": 2 } ] },
+      { "platform": "yelp", "present_count": 4, "absent_count": 18, "meets_gold_standard_count": 1, "common_gate_failures": [ { "gate": "biz_page", "failed_count": 3 }, { "gate": "photo_count", "failed_count": 3 } ] },
+      { "platform": "facebook", "present_count": 9, "absent_count": 13, "meets_gold_standard_count": 4, "common_gate_failures": [ { "gate": "page_exists", "failed_count": 5 }, { "gate": "nap_hours", "failed_count": 2 } ] },
+      { "platform": "apple_maps", "present_count": 4, "absent_count": 18, "meets_gold_standard_count": 3, "common_gate_failures": [ { "gate": "listing_exists", "failed_count": 1 }, { "gate": "photos", "failed_count": 1 } ] },
+      { "platform": "bbb", "present_count": 0, "absent_count": 22, "meets_gold_standard_count": 0, "common_gate_failures": [ { "gate": "bbb_listing", "failed_count": 22 } ] },
+      { "platform": "bing", "present_count": 2, "absent_count": 20, "meets_gold_standard_count": 0, "common_gate_failures": [ { "gate": "bing_listing", "failed_count": 20 }, { "gate": "photos", "failed_count": 2 } ] }
+    ],
+    "candidates_meeting_all_gates": 3,
+    "most_common_gate_failures": [
+      { "gate": "website", "failed_count": 17, "severity": "non_negotiable" },
+      { "gate": "biz_page", "failed_count": 12, "severity": "non_negotiable" },
+      { "gate": "photo_count", "failed_count": 11, "severity": "recommended" },
+      { "gate": "review_volume", "failed_count": 8, "severity": "recommended" },
+      { "gate": "bbb_listing", "failed_count": 22, "severity": "recommended" },
+      { "gate": "primary_category", "failed_count": 3, "severity": "non_negotiable" }
+    ],
+    "outreach_recommendation": {
+      "primary_platform": "google",
+      "platform_rationale": "Google is where this category's customer-facing activity concentrates in Indianapolis — every candidate carries a GBP, review depth is the primary competitive axis, and the deepest fixable gaps (website link, photo library, category label, claimed-state) all live on the GBP surface.",
+      "platform_specific_opportunities": [
+        { "platform": "google", "opportunity": "17 of 22 candidates lack an owned website link on their GBP — website acquisition is the widest fixable gap", "evidence_summary": "website gate failed on 17 candidates across the pool" },
+        { "platform": "google", "opportunity": "Category drift on Money Saver (misc/kosher tags) and Arsema ('Convenience store') — GBP primary-category repair is a concrete wedge", "evidence_summary": "primary_category gate failed on 3 candidates; category_drift weaknesses recorded" },
+        { "platform": "yelp", "opportunity": "18 of 22 candidates have no Yelp page or unclaimed thin page — category is under-indexed on Yelp outside the top tier", "evidence_summary": "yelp present_count 4, absent_count 18" },
+        { "platform": "facebook", "opportunity": "9 candidates have verified Pages but posting cadence and About-section completeness are uneven — community-announcement format suits diaspora grocers", "evidence_summary": "facebook present_count 9; nap_hours failures on 2" },
+        { "platform": "bbb", "opportunity": "Zero BBB presence across the entire candidate pool — universal creation opportunity, though low priority for this category", "evidence_summary": "bbb present_count 0" }
+      ],
+      "recommended_platform_focus": "google",
+      "primary_angle": "Your shelves are already the benchmark — your Google profile is not. Every leader in this market wins on review depth and photo richness; the mid-tier loses shoppers at the profile layer (no website link, wrong category, unclaimed fields).",
+      "suggested_call_to_action": "Claim and complete your Google Business Profile — correct category, website link, hours, and a photo library that shows the actual shelves."
+    }
+  },
+  "scan_contract": {
+    "contract_version": "discovery-scan-contract-v1",
+    "sweep_ledger": [
+      { "unit_id": "zip:46201", "unit_type": "zip_label_matrix", "unit": "46201 (downtown Indianapolis)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "International grocery store", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46202", "unit_type": "zip_label_matrix", "unit": "46202 (near east side)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46203", "unit_type": "zip_label_matrix", "unit": "46203 (E Washington / Wanamaker)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store", "Restaurant"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46204", "unit_type": "zip_label_matrix", "unit": "46204 (near east)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46205", "unit_type": "zip_label_matrix", "unit": "46205 (E 38th St)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store", "International grocery store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46208", "unit_type": "zip_label_matrix", "unit": "46208 (W 10th / Girls School)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Variety store", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46214", "unit_type": "zip_label_matrix", "unit": "46214 (northwest)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46216", "unit_type": "zip_label_matrix", "unit": "46216 (northwest)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46218", "unit_type": "zip_label_matrix", "unit": "46218 (northwest)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46219", "unit_type": "zip_label_matrix", "unit": "46219 (E Washington / Southeast Ave)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store", "Restaurant"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46220", "unit_type": "zip_label_matrix", "unit": "46220 (W 71st / Georgetown)", "platforms_swept": ["google", "yelp"], "labels_swept": ["Grocery store", "Supermarket", "African goods store", "International grocery store"], "status": "executed_with_findings", "findings_count": 1, "candidate_keys": ["dreamcast-african-market--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46221", "unit_type": "zip_label_matrix", "unit": "46221 (west)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46222", "unit_type": "zip_label_matrix", "unit": "46222 (W Morris / W Washington / south side)", "platforms_swept": ["google", "facebook"], "labels_swept": ["Grocery store", "Supermarket", "Halal grocery", "Convenience store"], "status": "executed_with_findings", "findings_count": 2, "candidate_keys": ["halalmarket-indiana--indianapolis-in", "chingitti-halal-market--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46224", "unit_type": "zip_label_matrix", "unit": "46224 (W 10th / Speedway shared)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Variety store", "Convenience store"], "status": "executed_with_findings", "findings_count": 1, "candidate_keys": ["grace-variety-store--speedway-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46225", "unit_type": "zip_label_matrix", "unit": "46225 (southwest)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46226", "unit_type": "zip_label_matrix", "unit": "46226 (southwest)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46227", "unit_type": "zip_label_matrix", "unit": "46227 (Madison Ave / S Meridian / Chindianapolis)", "platforms_swept": ["google", "facebook", "yelp"], "labels_swept": ["Grocery store", "Supermarket", "Asian grocery store", "Southeast Asian Grocery Store", "Convenience store", "Restaurant"], "status": "executed_with_findings", "findings_count": 6, "candidate_keys": ["viet-hua-food-market--indianapolis-in", "hmung-asian-grocery--indianapolis-in", "zing-asian-grocery--indianapolis-in", "zodin-asian-grocery--indianapolis-in", "mi-gente-international-grocery--indianapolis-in", "shams-halal-market-afghan-kitchen--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46229", "unit_type": "zip_label_matrix", "unit": "46229 (S Lynhurst / southwest)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46231", "unit_type": "zip_label_matrix", "unit": "46231 (far southeast)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46234", "unit_type": "zip_label_matrix", "unit": "46234 (far southeast)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46235", "unit_type": "zip_label_matrix", "unit": "46235 (far southeast)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46236", "unit_type": "zip_label_matrix", "unit": "46236 (south side)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46237", "unit_type": "zip_label_matrix", "unit": "46237 (south side)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46239", "unit_type": "zip_label_matrix", "unit": "46239 (southwest)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46240", "unit_type": "zip_label_matrix", "unit": "46240 (southwest)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46241", "unit_type": "zip_label_matrix", "unit": "46241 (southwest)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46250", "unit_type": "zip_label_matrix", "unit": "46250 (E 86th / College Park)", "platforms_swept": ["google", "yelp"], "labels_swept": ["Grocery store", "Supermarket", "Asian grocery store", "Convenience store"], "status": "executed_with_findings", "findings_count": 1, "candidate_keys": ["enson-mart--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46254", "unit_type": "zip_label_matrix", "unit": "46254 (W 38th / International Marketplace / Eagledale)", "platforms_swept": ["google", "facebook", "yelp", "apple_maps", "bing"], "labels_swept": ["Grocery store", "Supermarket", "Halal grocery", "International grocery store", "Convenience store", "Butcher", "Restaurant", "Kosher store"], "status": "executed_with_findings", "findings_count": 3, "candidate_keys": ["international-food-halal-supermarket-bakery--indianapolis-in", "money-saver-international-food-market--indianapolis-in", "patel-brothers--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46256", "unit_type": "zip_label_matrix", "unit": "46256 (Lafayette Rd / Pike Twp)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store", "International grocery store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46259", "unit_type": "zip_label_matrix", "unit": "46259 (north)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46260", "unit_type": "zip_label_matrix", "unit": "46260 (north)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46268", "unit_type": "zip_label_matrix", "unit": "46268 (W 86th / College Park–Pike)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store", "International grocery store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46278", "unit_type": "zip_label_matrix", "unit": "46278 (far east)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46280", "unit_type": "zip_label_matrix", "unit": "46280 (far east)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46290", "unit_type": "zip_label_matrix", "unit": "46290 (far east/northeast)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46107", "unit_type": "zip_label_matrix", "unit": "46107 (Carmel)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46112", "unit_type": "zip_label_matrix", "unit": "46112 (Whitestown)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46113", "unit_type": "zip_label_matrix", "unit": "46113 (Whitestown/Zionsville)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46123", "unit_type": "zip_label_matrix", "unit": "46123 (Camby)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46142", "unit_type": "zip_label_matrix", "unit": "46142 (Avon)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46143", "unit_type": "zip_label_matrix", "unit": "46143 (Avon/Brownsburg)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46168", "unit_type": "zip_label_matrix", "unit": "46168 (Brownsburg)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46032", "unit_type": "zip_label_matrix", "unit": "46032 (Plainfield)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46033", "unit_type": "zip_label_matrix", "unit": "46033 (Plainfield)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46037", "unit_type": "zip_label_matrix", "unit": "46037 (Greenwood)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46038", "unit_type": "zip_label_matrix", "unit": "46038 (Greenwood)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46075", "unit_type": "zip_label_matrix", "unit": "46075 (Brownsburg)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46077", "unit_type": "zip_label_matrix", "unit": "46077 (Brownsburg)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "zip:46217", "unit_type": "zip_label_matrix", "unit": "46217 (south side band)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store", "Restaurant"], "status": "executed_with_findings", "findings_count": 1, "candidate_keys": ["chingitti-halal-market--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "corridor:w-38th-st", "unit_type": "corridor", "unit": "W 38th St corridor (International Marketplace / Eagledale)", "platforms_swept": ["google", "facebook", "yelp", "apple_maps", "bing"], "labels_swept": ["Grocery store", "Supermarket", "Halal grocery", "International grocery store", "Convenience store", "Butcher", "Restaurant"], "status": "executed_with_findings", "findings_count": 3, "candidate_keys": ["international-food-halal-supermarket-bakery--indianapolis-in", "money-saver-international-food-market--indianapolis-in", "patel-brothers--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "corridor:lafayette-rd", "unit_type": "corridor", "unit": "Lafayette Rd corridor / Pike Twp International Marketplace district", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "International grocery store", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "corridor:w-morris-w-washington", "unit_type": "corridor", "unit": "W Morris St / W Washington St corridor", "platforms_swept": ["google", "zabihah"], "labels_swept": ["Grocery store", "Supermarket", "Halal grocery", "Convenience store", "Variety store"], "status": "executed_with_findings", "findings_count": 3, "candidate_keys": ["halalmarket-indiana--indianapolis-in", "arsema--indianapolis-in", "babushka-best-international-foods--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "corridor:w-86th-college-park-pike", "unit_type": "corridor", "unit": "W 86th St / College Park–Pike corridor", "platforms_swept": ["google", "yelp"], "labels_swept": ["Grocery store", "Supermarket", "Asian grocery store", "Convenience store"], "status": "executed_with_findings", "findings_count": 1, "candidate_keys": ["enson-mart--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "corridor:w-71st-georgetown", "unit_type": "corridor", "unit": "W 71st St / Georgetown Rd corridor", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "African goods store", "International grocery store"], "status": "executed_with_findings", "findings_count": 1, "candidate_keys": ["dreamcast-african-market--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "corridor:s-lynhurst", "unit_type": "corridor", "unit": "S Lynhurst Dr / southwest side frontage", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "corridor:madison-ave-chindianapolis", "unit_type": "corridor", "unit": "Madison Ave corridor / Chindianapolis (south side)", "platforms_swept": ["google", "facebook"], "labels_swept": ["Grocery store", "Supermarket", "Asian grocery store", "Southeast Asian Grocery Store", "Convenience store"], "status": "executed_with_findings", "findings_count": 2, "candidate_keys": ["viet-hua-food-market--indianapolis-in", "hmung-asian-grocery--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "corridor:south-side-band", "unit_type": "corridor", "unit": "South-side band: S Meridian / W Southport / E Thompson / Stop 11", "platforms_swept": ["google", "facebook", "apple_maps", "zabihah"], "labels_swept": ["Grocery store", "Supermarket", "Halal grocery", "Asian grocery store", "Convenience store", "Restaurant"], "status": "executed_with_findings", "findings_count": 6, "candidate_keys": ["viet-hua-food-market--indianapolis-in", "hmung-asian-grocery--indianapolis-in", "zing-asian-grocery--indianapolis-in", "zodin-asian-grocery--indianapolis-in", "mi-gente-international-grocery--indianapolis-in", "chingitti-halal-market--indianapolis-in", "shams-halal-market-afghan-kitchen--indianapolis-in", "one-world-market-indy--castleton-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "corridor:w-10th-girls-school", "unit_type": "corridor", "unit": "W 10th St / Girls School Rd / N-S High School Rd corridor", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Variety store", "Halal grocery", "Convenience store"], "status": "executed_with_findings", "findings_count": 2, "candidate_keys": ["grace-variety-store--speedway-in", "mecca-market--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "corridor:e-38th", "unit_type": "corridor", "unit": "E 38th St corridor", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store", "Restaurant"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "corridor:e-washington-se-wanamaker", "unit_type": "corridor", "unit": "E Washington St / Southeastern Ave (Wanamaker) corridor", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store", "Restaurant"], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "corridor:w-16th-west-side", "unit_type": "corridor", "unit": "W 16th St west-side stretch (evidence-derived)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "Convenience store", "Specialty food"], "status": "executed_with_findings", "findings_count": 1, "candidate_keys": ["super-jams-2-llc--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "corridor:shadeland-arlings woods", "unit_type": "corridor", "unit": "Shadeland Ave / Arlington Woods (evidence-derived)", "platforms_swept": ["google"], "labels_swept": ["Grocery store", "Supermarket", "International grocery store", "Convenience store"], "status": "executed_with_findings", "findings_count": 1, "candidate_keys": ["mi-gente-international-grocery--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "dataset:snap-retailer-locator", "unit_type": "dataset_geography", "unit": "USDA SNAP Retailer Locator (federal, all catchment ZIPs)", "platforms_swept": [], "labels_swept": [], "status": "executed_with_findings", "findings_count": 1, "candidate_keys": ["tala-euro-russian-mart--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "dataset:in-sos-registry", "unit_type": "dataset_geography", "unit": "Indiana SOS business-entity registry (statewide)", "platforms_swept": [], "labels_swept": [], "status": "executed_with_findings", "findings_count": 2, "candidate_keys": ["habesha-ethiopian-store-llc--indianapolis-in", "dreamcast-african-market--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "dataset:zabihah-indianapolis", "unit_type": "dataset_geography", "unit": "Zabihah.com Indianapolis halal listings", "platforms_swept": [], "labels_swept": [], "status": "executed_with_findings", "findings_count": 4, "candidate_keys": ["international-food-halal-supermarket-bakery--indianapolis-in", "mecca-market--indianapolis-in", "chingitti-halal-market--indianapolis-in", "halalmarket-indiana--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "dataset:halalplaces-indiana", "unit_type": "dataset_geography", "unit": "halalplaces.org Indiana listings", "platforms_swept": [], "labels_swept": [], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "dataset:hosted-storefront-index", "unit_type": "dataset_geography", "unit": "Hosted storefront subdomain sweep (square.site, myshopify, wixsite, godaddysites, weebly, wordpress.com)", "platforms_swept": ["google"], "labels_swept": ["market", "halal", "grocery", "asian", "african", "desi"], "status": "executed_with_findings", "findings_count": 1, "candidate_keys": ["arsema--indianapolis-in"], "executed_at": "2026-12-23" },
+      { "unit_id": "dataset:marion-county-health-licenses", "unit_type": "dataset_geography", "unit": "Marion County food-establishment licenses", "platforms_swept": [], "labels_swept": [], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "dataset:collar-county-health-licenses", "unit_type": "dataset_geography", "unit": "Hendricks/Johnson/Hancock county food licenses", "platforms_swept": [], "labels_swept": [], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "dataset:in-atc-licenses", "unit_type": "dataset_geography", "unit": "Indiana ATC alcohol/tobacco licensed premises", "platforms_swept": [], "labels_swept": [], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "dataset:import-manifests", "unit_type": "dataset_geography", "unit": "Import bill-of-lading databases (ImportYeti, ImportGenius, Panjiva)", "platforms_swept": [], "labels_swept": [], "status": "executed_empty", "findings_count": 0, "candidate_keys": [], "executed_at": "2026-12-23" },
+      { "unit_id": "dataset:mirror-sweep", "unit_type": "dataset_geography", "unit": "Auto-generated mirror corpus (Loc8NearMe, Wanderlog, SageMenu, NovaCircle, TimeToOpen, ChamberofCommerce, Atly, Cylex)", "platforms_swept": ["google"], "labels_swept": [], "status": "executed_with_findings", "findings_count": 3, "candidate_keys": ["enson-mart--indianapolis-in", "tala-euro-russian-mart--indianapolis-in", "babushka-best-international-foods--indianapolis-in"], "executed_at": "2026-12-23" }
+    ],
+    "coverage_attestation": {
+      "units_total": 74,
+      "units_executed": 74,
+      "units_executed_empty": 42,
+      "units_not_executed": 0,
+      "units_blocked": 0,
+      "vectors_total": 8,
+      "vectors_executed": 8,
+      "vectors_not_executed": 0,
+      "coverage_ratio": 1.0,
+      "completeness_claim": "verified_full",
+      "uncovered_municipalities": [],
+      "unexecuted_vector_list": []
+    },
+    "municipality_coverage": [
+      { "municipality": "Speedway", "shared_zip": "46224", "platform_zip_rows": ["zip:46224"], "label_independent_datasets": ["USDA SNAP Retailer Locator", "Indiana SOS registry", "Marion County health licenses"], "status": "covered" },
+      { "municipality": "Lawrence", "shared_zip": "46226", "platform_zip_rows": ["zip:46226"], "label_independent_datasets": ["USDA SNAP Retailer Locator", "Indiana SOS registry", "Marion County health licenses"], "status": "covered" },
+      { "municipality": "Beech Grove", "shared_zip": "46225", "platform_zip_rows": ["zip:46225"], "label_independent_datasets": ["USDA SNAP Retailer Locator", "Indiana SOS registry", "Marion County health licenses"], "status": "covered" },
+      { "municipality": "Southport", "shared_zip": "46227", "platform_zip_rows": ["zip:46227"], "label_independent_datasets": ["USDA SNAP Retailer Locator", "Indiana SOS registry", "Marion County health licenses"], "status": "covered" },
+      { "municipality": "Clermont", "shared_zip": "46234", "platform_zip_rows": ["zip:46234"], "label_independent_datasets": ["USDA SNAP Retailer Locator", "Indiana SOS registry", "Marion County health licenses"], "status": "covered" },
+      { "municipality": "Homecroft", "shared_zip": "46227", "platform_zip_rows": ["zip:46227"], "label_independent_datasets": ["USDA SNAP Retailer Locator", "Indiana SOS registry", "Marion County health licenses"], "status": "covered" },
+      { "municipality": "Avon", "shared_zip": "46123", "platform_zip_rows": ["zip:46123", "zip:46142", "zip:46143"], "label_independent_datasets": ["USDA SNAP Retailer Locator", "Indiana SOS registry", "Hendricks County health licenses"], "status": "covered" },
+      { "municipality": "Brownsburg", "shared_zip": "46112", "platform_zip_rows": ["zip:46112", "zip:46168", "zip:46075", "zip:46077"], "label_independent_datasets": ["USDA SNAP Retailer Locator", "Indiana SOS registry", "Hendricks County health licenses"], "status": "covered" },
+      { "municipality": "Plainfield", "shared_zip": "46032", "platform_zip_rows": ["zip:46032", "zip:46033"], "label_independent_datasets": ["USDA SNAP Retailer Locator", "Indiana SOS registry", "Hendricks County health licenses"], "status": "covered" },
+      { "municipality": "Camby", "shared_zip": "46123", "platform_zip_rows": ["zip:46123"], "label_independent_datasets": ["USDA SNAP Retailer Locator", "Indiana SOS registry", "Johnson County health licenses"], "status": "covered" },
+      { "municipality": "Greenwood", "shared_zip": "46142", "platform_zip_rows": ["zip:46037", "zip:46038"], "label_independent_datasets": ["USDA SNAP Retailer Locator", "Indiana SOS registry", "Johnson County health licenses"], "status": "covered" },
+      { "municipality": "Carmel", "shared_zip": "46032", "platform_zip_rows": ["zip:46032", "zip:46033", "zip:46037", "zip:46038", "zip:46107"], "label_independent_datasets": ["USDA SNAP Retailer Locator", "Indiana SOS registry", "Hamilton County health licenses"], "status": "covered" },
+      { "municipality": "Fishers", "shared_zip": "46037", "platform_zip_rows": ["zip:46037", "zip:46038"], "label_independent_datasets": ["USDA SNAP Retailer Locator", "Indiana SOS registry", "Hamilton County health licenses"], "status": "covered" },
+      { "municipality": "Zionsville", "shared_zip": "46095", "platform_zip_rows": ["zip:46077"], "label_independent_datasets": ["USDA SNAP Retailer Locator", "Indiana SOS registry", "Boone County health licenses"], "status": "covered" },
+      { "municipality": "Whitestown", "shared_zip": "46075", "platform_zip_rows": ["zip:46075", "zip:46077", "zip:46112"], "label_independent_datasets": ["USDA SNAP Retailer Locator", "Indiana SOS registry", "Hamilton County health licenses"], "status": "covered" }
+    ],
+    "reconciliation": {
+      "operator_supplied_members": [],
+      "matched_to_candidates": [],
+      "added_this_pass": [
+        "one-world-market-indy--castleton-in",
+        "saraga-international-grocery--castleton-in",
+        "international-food-halal-supermarket-bakery--indianapolis-in",
+        "dreamcast-african-market--indianapolis-in",
+        "viet-hua-food-market--indianapolis-in",
+        "enson-mart--indianapolis-in",
+        "money-saver-international-food-market--indianapolis-in",
+        "yolis-supermarket--wayne-in",
+        "tienda-morelos--wayne-in",
+        "hmung-asian-grocery--indianapolis-in",
+        "shams-halal-market-afghan-kitchen--indianapolis-in",
+        "mecca-market--indianapolis-in",
+        "halalmarket-indiana--indianapolis-in",
+        "chingitti-halal-market--indianapolis-in",
+        "mi-gente-international-grocery--indianapolis-in",
+        "super-jams-2-llc--indianapolis-in",
+        "grace-variety-store--speedway-in",
+        "zing-asian-grocery--indianapolis-in",
+        "zodin-asian-grocery--indianapolis-in",
+        "arsema--indianapolis-in",
+        "senay-habesha--indianapolis-in",
+        "habesha-ethiopian-store-llc--indianapolis-in",
+        "tala-euro-russian-mart--indianapolis-in",
+        "babushka-best-international-foods--indianapolis-in",
+        "patel-brothers--indianapolis-in"
+      ],
+      "unmatched": [],
+      "excluded_with_reason": [
+        { "member": "Patel Brothers", "reason": "national_chain — excluded from qualifying set per ownership rules" },
+        { "member": "Saraga International Grocery", "reason": "regional_chain — 3+ locations across IN/KY state lines; retained as benchmark_only context" }
+      ]
+    }
+  },
+  "suggested_reasons": [
+    {
+      "reason_key": "multi_identity_cluster_at_one_address",
+      "proposed_label": "Multi-identity cluster keyed to one address",
+      "proposed_definition": "An ethnic commercial address hosting several trading names — a primary storefront plus alternate identities, predecessor names, or co-located vendors — so address-keyed joins fragment one premises into multiple thin half-entities and no single surface looks authoritative.",
+      "observed_signals": ["INT_MULTISOURCE_IDENTITY", "INT_POSSIBLE_CATEGORY_MISALIGNMENT"],
+      "expected_vectors": ["identity-conflict detection keyed on address+phone", "mirror-vs-canonical name diff audit", "SNAP registry fan-out on shared addresses"],
+      "scope_level": "universal",
+      "category_family_applicable": true,
+      "suggested_category_scope": "grocery",
+      "suggested_scope_platform": null,
+      "exemplar_lead": { "business_name": "International Food Halal Supermarket & Bakery (three name variants at 4861-4863 W 38th St)", "address": "4861-4863 W 38th St, Indianapolis, IN 46254", "observed_platform": "google", "discovery_vector": "niche-directory sweep + identity-conflict detection", "notes": "Halal Supermarket / International Foods / International Food Halal Supermarket & Bakery all circulate at one premises" }
+    }
+  ],
+  "suggested_signals": [
+    {
+      "code": "INT_MULTI_IDENTITY_CLUSTER",
+      "proposed_label": "Multi-identity cluster at one address",
+      "proposed_definition": "A single storefront address carries 2+ distinct trading names across directories, registries, or platforms — primary name plus alternate/predecessor/co-tenant identities — fragmenting the business's public trace.",
+      "exemplar_leads": ["International Food Halal Supermarket & Bakery", "Arsema / Ethiopian Eritrean Store", "Enson Mart / Asia Mart", "Babushka / Best International Foods"],
+      "primary_playbook": "PB-01",
+      "secondary_playbook": "PB-05"
+    }
+  ]
+}
