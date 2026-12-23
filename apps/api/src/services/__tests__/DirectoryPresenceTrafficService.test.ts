@@ -196,7 +196,12 @@ describe('DirectoryPresenceTrafficService.getTrafficDashboard', () => {
       .mockResolvedValueOnce([
         { shelf: 'place/category/indian-grocery', views: 8n, unique_sessions: 4n },
       ])
-      .mockResolvedValueOnce([{ source: 'qr', views: 5n, unique_sessions: 3n }]);
+      .mockResolvedValueOnce([{ source: 'qr', views: 5n, unique_sessions: 3n }])
+      .mockResolvedValueOnce([
+        { kind: 'category', value: 'Indian Grocery' },
+        { kind: 'city', value: 'Madison' },
+        { kind: 'state', value: 'WI' },
+      ]);
 
     const result = await directoryTrafficService.getTrafficDashboard(30);
 
@@ -234,7 +239,12 @@ describe('DirectoryPresenceTrafficService.getTrafficDashboard', () => {
       { shelf: 'place/category/indian-grocery', views: 8, uniqueSessions: 4 },
     ]);
     expect(result.entrySources).toEqual([{ source: 'qr', views: 5, uniqueSessions: 3 }]);
-    expect(mockQueryRawUnsafe).toHaveBeenCalledTimes(8);
+    expect(result.facets).toEqual({
+      categories: ['Indian Grocery'],
+      cities: ['Madison'],
+      states: ['WI'],
+    });
+    expect(mockQueryRawUnsafe).toHaveBeenCalledTimes(9);
   });
 
   it('binds seed filters as positional params on the entry queries only', async () => {
@@ -248,7 +258,7 @@ describe('DirectoryPresenceTrafficService.getTrafficDashboard', () => {
       state: 'IL',
     });
 
-    expect(mockQueryRawUnsafe).toHaveBeenCalledTimes(8);
+    expect(mockQueryRawUnsafe).toHaveBeenCalledTimes(9);
     const calls = mockQueryRawUnsafe.mock.calls;
     // Entry queries carry the seed filters: totals → top seeds → categories →
     // daily → surfaces → shelf referrals → entry sources (shelf query is index 5).
@@ -260,6 +270,10 @@ describe('DirectoryPresenceTrafficService.getTrafficDashboard', () => {
     // The shelf query is not seed-scoped — no seed filters bound.
     expect(calls[5].slice(1)).toEqual([]);
     expect(String(calls[5][0])).toContain("page_type IN ('directory_category'");
+    // The facets query is deliberately unfiltered — dropdown options stay
+    // stable regardless of the seed filters applied.
+    expect(calls[8].slice(1)).toEqual([]);
+    expect(String(calls[8][0])).toContain("SELECT 'category' AS kind");
   });
 
   it('binds the surface filter on the event queries but not the split query', async () => {
@@ -270,7 +284,7 @@ describe('DirectoryPresenceTrafficService.getTrafficDashboard', () => {
       surface: 'place',
     });
 
-    expect(mockQueryRawUnsafe).toHaveBeenCalledTimes(8);
+    expect(mockQueryRawUnsafe).toHaveBeenCalledTimes(9);
     const calls = mockQueryRawUnsafe.mock.calls;
     // First four queries bind [category, surface] and reference $2.
     for (const call of calls.slice(0, 4)) {

@@ -738,6 +738,13 @@ export interface DirectoryTrafficDashboard {
   /** Entry views grouped by source/channel — `qr`, `shelf`, `utm_source`
    *  (respects entry filters; organic/direct views are unattributed). */
   entrySources: EntrySourceRow[];
+  /** Distinct seed category/city/state across all seeds — filter dropdown
+   *  options. Unfiltered by design so the list stays stable. */
+  facets: {
+    categories: string[];
+    cities: string[];
+    states: string[];
+  };
 }
 
 export interface SeedTrafficDetail {

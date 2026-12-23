@@ -9,7 +9,7 @@
  * (claimed tenants) — answering "which directory entry is getting traffic".
  */
 
-import { Fragment, useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
 import directoryPresenceAdminService, {
@@ -39,11 +39,43 @@ import {
   Clock,
   ExternalLink,
   Activity,
+  ArrowUp,
+  ArrowDown,
+  ArrowUpDown,
 } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
 const WINDOW_OPTIONS = [7, 30, 90] as const;
+
+type SortDir = 'asc' | 'desc';
+type SortState = { key: string; dir: SortDir } | null;
+
+type SeedSortKey =
+  | 'businessName' | 'category' | 'location' | 'status'
+  | 'views' | 'views7d' | 'uniqueSessions' | 'ctr';
+
+type ShelfSortKey = 'label' | 'type' | 'surface' | 'views' | 'uniqueSessions';
+
+function compareSortable(
+  a: string | number | null | undefined,
+  b: string | number | null | undefined,
+  dir: SortDir,
+): number {
+  if (a == null && b == null) return 0;
+  if (a == null) return 1;
+  if (b == null) return -1;
+  const cmp =
+    typeof a === 'number' && typeof b === 'number'
+      ? a - b
+      : String(a).localeCompare(String(b));
+  return dir === 'asc' ? cmp : -cmp;
+}
+
+function toggleSort(sort: SortState, key: string, defaultDir: SortDir): SortState {
+  if (sort?.key !== key) return { key, dir: defaultDir };
+  return sort.dir === 'asc' ? { key, dir: 'desc' } : null;
+}
 
 const STATUS_STYLES: Record<string, string> = {
   draft: 'bg-gray-100 text-gray-700 dark:bg-neutral-800 dark:text-gray-300',
@@ -147,6 +179,55 @@ export default function DirectoryTrafficPage() {
   const claimStatsBySeed = new Map<string, { claimClicks: number; views: number }>();
   engagement?.topSeeds.forEach((s) => claimStatsBySeed.set(s.seedId, { claimClicks: s.claimClicks, views: s.views }));
 
+  const [seedSort, setSeedSort] = useState<SortState>(null);
+  const [shelfSort, setShelfSort] = useState<SortState>(null);
+
+  const sortedSeeds = useMemo(() => {
+    const rows = dashboard?.topSeeds ?? [];
+    if (!seedSort) return rows;
+    const val = (s: SeedTrafficSummary): string | number | null => {
+      switch (seedSort.key as SeedSortKey) {
+        case 'businessName': return s.businessName;
+        case 'category': return s.category;
+        case 'location': return [s.city, s.state].filter(Boolean).join(', ');
+        case 'status': return s.status;
+        case 'views': return s.views;
+        case 'views7d': return s.views7d;
+        case 'uniqueSessions': return s.uniqueSessions;
+        case 'ctr': {
+          const cs = claimStatsBySeed.get(s.seedId);
+          return cs && cs.views > 0 ? cs.claimClicks / cs.views : null;
+        }
+        default: return null;
+      }
+    };
+    return [...rows].sort((a, b) => compareSortable(val(a), val(b), seedSort.dir));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dashboard?.topSeeds, seedSort, engagement]);
+
+  const sortedShelves = useMemo(() => {
+    const rows = dashboard?.shelves ?? [];
+    if (!shelfSort) return rows;
+    const val = (s: (typeof rows)[number]): string | number | null => {
+      switch (shelfSort.key as ShelfSortKey) {
+        case 'label': return s.label;
+        case 'type': return shelfTypeLabel(s.pageType);
+        case 'surface': return s.surface ? surfaceLabel(s.surface) : null;
+        case 'views': return s.views;
+        case 'uniqueSessions': return s.uniqueSessions;
+        default: return null;
+      }
+    };
+    return [...rows].sort((a, b) => compareSortable(val(a), val(b), shelfSort.dir));
+  }, [dashboard?.shelves, shelfSort]);
+
+  const seedSortDir = (key: SeedSortKey): SortDir =>
+    key === 'views' || key === 'views7d' || key === 'uniqueSessions' || key === 'ctr'
+      ? 'desc'
+      : 'asc';
+  const shelfSortDir = (key: ShelfSortKey): SortDir =>
+    key === 'views' || key === 'uniqueSessions' ? 'desc' : 'asc';
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <PageHeader
@@ -189,33 +270,42 @@ export default function DirectoryTrafficPage() {
           </div>
           <div>
             <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Category</label>
-            <input
-              type="text"
+            <select
               value={filters.category}
               onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-              placeholder="e.g. Indian Grocery"
               className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            />
+            >
+              <option value="">All categories</option>
+              {(dashboard?.facets.categories ?? []).map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">City</label>
-            <input
-              type="text"
+            <select
               value={filters.city}
               onChange={(e) => setFilters({ ...filters, city: e.target.value })}
-              placeholder="e.g. Madison"
               className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            />
+            >
+              <option value="">All cities</option>
+              {(dashboard?.facets.cities ?? []).map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">State</label>
-            <input
-              type="text"
+            <select
               value={filters.state}
               onChange={(e) => setFilters({ ...filters, state: e.target.value })}
-              placeholder="e.g. WI"
               className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            />
+            >
+              <option value="">All states</option>
+              {(dashboard?.facets.states ?? []).map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Surface</label>
@@ -378,19 +468,19 @@ export default function DirectoryTrafficPage() {
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
                   <th className="py-2 px-4 font-medium">#</th>
-                  <th className="py-2 px-4 font-medium">Business</th>
-                  <th className="py-2 px-4 font-medium">Category</th>
-                  <th className="py-2 px-4 font-medium">Location</th>
-                  <th className="py-2 px-4 font-medium">Status</th>
-                  <th className="py-2 px-4 font-medium text-right">Views</th>
-                  <th className="py-2 px-4 font-medium text-right">7d</th>
-                  <th className="py-2 px-4 font-medium text-right">Unique</th>
-                  <th className="py-2 px-4 font-medium text-right">Claim CTR</th>
+                  <SortableTh label="Business" sortKey="businessName" sort={seedSort} onSort={(k) => setSeedSort((s) => toggleSort(s, k, seedSortDir(k as SeedSortKey)))} />
+                  <SortableTh label="Category" sortKey="category" sort={seedSort} onSort={(k) => setSeedSort((s) => toggleSort(s, k, seedSortDir(k as SeedSortKey)))} />
+                  <SortableTh label="Location" sortKey="location" sort={seedSort} onSort={(k) => setSeedSort((s) => toggleSort(s, k, seedSortDir(k as SeedSortKey)))} />
+                  <SortableTh label="Status" sortKey="status" sort={seedSort} onSort={(k) => setSeedSort((s) => toggleSort(s, k, seedSortDir(k as SeedSortKey)))} />
+                  <SortableTh label="Views" sortKey="views" align="right" sort={seedSort} onSort={(k) => setSeedSort((s) => toggleSort(s, k, seedSortDir(k as SeedSortKey)))} />
+                  <SortableTh label="7d" sortKey="views7d" align="right" sort={seedSort} onSort={(k) => setSeedSort((s) => toggleSort(s, k, seedSortDir(k as SeedSortKey)))} />
+                  <SortableTh label="Unique" sortKey="uniqueSessions" align="right" sort={seedSort} onSort={(k) => setSeedSort((s) => toggleSort(s, k, seedSortDir(k as SeedSortKey)))} />
+                  <SortableTh label="Claim CTR" sortKey="ctr" align="right" sort={seedSort} onSort={(k) => setSeedSort((s) => toggleSort(s, k, seedSortDir(k as SeedSortKey)))} />
                   <th className="py-2 px-4" />
                 </tr>
               </thead>
               <tbody>
-                {dashboard.topSeeds.map((seed, index) => {
+                {sortedSeeds.map((seed, index) => {
                   const isSelected = selectedSeed?.seedId === seed.seedId;
                   const cs = claimStatsBySeed.get(seed.seedId);
                   const ctr = cs && cs.views > 0 ? Math.round((cs.claimClicks / cs.views) * 100) : null;
@@ -668,15 +758,15 @@ export default function DirectoryTrafficPage() {
             <table className="min-w-full text-sm">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
-                  <th className="py-2 px-4 font-medium">Shelf</th>
-                  <th className="py-2 px-4 font-medium">Type</th>
-                  <th className="py-2 px-4 font-medium">Surface</th>
-                  <th className="py-2 px-4 font-medium text-right">Views</th>
-                  <th className="py-2 px-4 font-medium text-right">Unique</th>
+                  <SortableTh label="Shelf" sortKey="label" sort={shelfSort} onSort={(k) => setShelfSort((s) => toggleSort(s, k, shelfSortDir(k as ShelfSortKey)))} />
+                  <SortableTh label="Type" sortKey="type" sort={shelfSort} onSort={(k) => setShelfSort((s) => toggleSort(s, k, shelfSortDir(k as ShelfSortKey)))} />
+                  <SortableTh label="Surface" sortKey="surface" sort={shelfSort} onSort={(k) => setShelfSort((s) => toggleSort(s, k, shelfSortDir(k as ShelfSortKey)))} />
+                  <SortableTh label="Views" sortKey="views" align="right" sort={shelfSort} onSort={(k) => setShelfSort((s) => toggleSort(s, k, shelfSortDir(k as ShelfSortKey)))} />
+                  <SortableTh label="Unique" sortKey="uniqueSessions" align="right" sort={shelfSort} onSort={(k) => setShelfSort((s) => toggleSort(s, k, shelfSortDir(k as ShelfSortKey)))} />
                 </tr>
               </thead>
               <tbody>
-                {dashboard.shelves.map((s, i) => (
+                {sortedShelves.map((s, i) => (
                   <tr
                     key={`${s.pageType}-${s.entityId}-${i}`}
                     className="border-b border-gray-100 dark:border-gray-700/60 last:border-0"
@@ -775,6 +865,44 @@ export default function DirectoryTrafficPage() {
         )}
       </section>
     </div>
+  );
+}
+
+function SortableTh({
+  label,
+  sortKey,
+  sort,
+  onSort,
+  align,
+}: {
+  label: string;
+  sortKey: string;
+  sort: SortState;
+  onSort: (key: string) => void;
+  align?: 'right';
+}) {
+  const active = sort?.key === sortKey;
+  return (
+    <th className={`py-2 px-4 font-medium ${align === 'right' ? 'text-right' : ''}`}>
+      <button
+        type="button"
+        onClick={() => onSort(sortKey)}
+        className={`inline-flex items-center gap-1 uppercase tracking-wide ${
+          align === 'right' ? 'flex-row-reverse' : ''
+        } hover:text-gray-700 dark:hover:text-gray-200 ${active ? 'text-gray-800 dark:text-gray-100' : ''}`}
+      >
+        {label}
+        {active ? (
+          sort.dir === 'asc' ? (
+            <ArrowUp className="w-3 h-3" />
+          ) : (
+            <ArrowDown className="w-3 h-3" />
+          )
+        ) : (
+          <ArrowUpDown className="w-3 h-3 opacity-40" />
+        )}
+      </button>
+    </th>
   );
 }
 

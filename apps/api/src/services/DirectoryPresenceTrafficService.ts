@@ -158,6 +158,14 @@ export interface TrafficDashboard {
    *  `?utm_source=` / `?source=` (e.g. `qr`) or `shelf`. Respects seed +
    *  surface filters. Unattributed (organic/direct) views are not listed. */
   entrySources: EntrySourceRow[];
+  /** Distinct seed category/city/state values across ALL seeds — feeds the
+   *  dashboard filter dropdowns. Deliberately ignores the seed filters so
+   *  the option list stays stable while filters are applied. */
+  facets: {
+    categories: string[];
+    cities: string[];
+    states: string[];
+  };
 }
 
 interface TrafficCountRow {
@@ -628,9 +636,35 @@ class DirectoryPresenceTrafficService extends BaseService {
       params,
     );
 
+    // Filter facets — distinct seed category/city/state across ALL seeds.
+    // Deliberately unfiltered so the dropdown options stay stable while the
+    // operator narrows the readout.
+    const facetRows = await this.executeQuery<{
+      kind: string;
+      value: string;
+    }>(
+      `SELECT 'category' AS kind, category AS value FROM directory_presence_seeds
+       WHERE category IS NOT NULL AND category <> ''
+       UNION
+       SELECT 'city', city FROM directory_presence_seeds
+       WHERE city IS NOT NULL AND city <> ''
+       UNION
+       SELECT 'state', state FROM directory_presence_seeds
+       WHERE state IS NOT NULL AND state <> ''`,
+      [],
+    );
+    const facets = { categories: [] as string[], cities: [] as string[], states: [] as string[] };
+    for (const row of facetRows) {
+      if (row.kind === 'category') facets.categories.push(row.value);
+      else if (row.kind === 'city') facets.cities.push(row.value);
+      else if (row.kind === 'state') facets.states.push(row.value);
+    }
+    for (const list of Object.values(facets)) list.sort((a, b) => a.localeCompare(b));
+
     const totalsRow = totalsRows[0];    return {
       daysBack: window,
       surface: filters.surface ?? null,
+      facets,
       totals: {
         views: toNumber(totalsRow?.views),
         uniqueSessions: toNumber(totalsRow?.unique_sessions),
