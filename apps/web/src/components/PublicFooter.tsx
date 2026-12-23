@@ -87,15 +87,17 @@ export default function PublicFooter() {
               <li><Link href="/faq">FAQ</Link></li>
               <li><Link href="/support">Contact</Link></li>
               <li><a href="/partner">Partner program</a></li>
-              <li><Link href="/legal">Legal</Link></li>
-              <li><Link href="/privacy">Privacy Policy</Link></li>
-              <li><Link href="/terms">Terms of Service</Link></li>
             </ul>
           </div>
         </div>
 
         <div className="vs-public-footer-bottom">
           <span>© {currentYear} {platformName}. All rights reserved.</span>
+          <nav className="vs-public-footer-legal" aria-label="Legal links">
+            <Link href="/legal">Legal</Link>
+            <Link href="/privacy">Privacy Policy</Link>
+            <Link href="/terms">Terms of Service</Link>
+          </nav>
         </div>
       </div>
     </footer>
