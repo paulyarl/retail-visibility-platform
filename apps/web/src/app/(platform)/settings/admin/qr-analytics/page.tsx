@@ -271,7 +271,14 @@ export default function AdminQrAnalyticsPage() {
                   <tbody className="divide-y divide-gray-100">
                     {data.recentScans.map((scan) => (
                       <tr key={scan.id} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 text-gray-700 font-mono text-xs">{scan.tenantId}</td>
+                        <td className="px-4 py-3 text-gray-700">
+                          <div className="font-medium text-gray-900">
+                            {scan.businessName || scan.tenantName || scan.tenantId}
+                          </div>
+                          {(scan.businessName || scan.tenantName) && (
+                            <div className="font-mono text-xs text-gray-400">{scan.tenantId}</div>
+                          )}
+                        </td>
                         <td className="px-4 py-3 text-gray-700">{QrAnalyticsService.getSurfaceLabel(scan.surface as QrSurfaceType)}</td>
                         <td className="px-4 py-3 text-gray-700 capitalize">{scan.consumer}</td>
                         <td className="px-4 py-3 text-gray-700">{scan.source || '—'}</td>

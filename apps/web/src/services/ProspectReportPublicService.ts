@@ -152,12 +152,15 @@ export class ProspectReportPublicService extends PublicApiSingleton {
    * Resolve a /r/pr/{code} short link — records the qr_scan_events row under
    * prospect_report_{channel} and returns the report path to redirect to.
    */
-  async resolveCode(code: string): Promise<string | null> {
+  async resolveCode(
+    code: string,
+    forwardHeaders?: Record<string, string>,
+  ): Promise<string | null> {
     try {
       const normalized = code.toUpperCase();
       const result = await this.makeDefaultRequest<any>(
         `/api/public/r/pr-scan/${encodeURIComponent(normalized)}`,
-        {},
+        { headers: forwardHeaders },
         `prospect-report-scan-${normalized}`,
         0,
         { context: AppContext.SHOP, isolation: CacheIsolation.SHOP },

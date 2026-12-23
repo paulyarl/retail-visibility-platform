@@ -24,13 +24,18 @@
 
 import { redirect, notFound } from 'next/navigation';
 import { platformOrigin } from '@/lib/storefront-routing';
+import { scanTrackingHeaders } from '@/lib/scan-tracking-headers';
 import { reportQrScanService, type ReportQrSurface } from '@/services/ReportQrScanService';
 
 export async function resolveReportQrAndRedirect(
   shortCode: string,
   surface: ReportQrSurface,
 ): Promise<never> {
-  const seedId = await reportQrScanService.resolveAndTrack(shortCode, surface);
+  const seedId = await reportQrScanService.resolveAndTrack(
+    shortCode,
+    surface,
+    await scanTrackingHeaders(),
+  );
 
   if (!seedId) {
     notFound();
@@ -50,7 +55,11 @@ export async function trackSeedReportAndRedirect(
   seedId: string,
   surface: ReportQrSurface,
 ): Promise<never> {
-  const resolved = await reportQrScanService.resolveSeedAndTrack(seedId, surface);
+  const resolved = await reportQrScanService.resolveSeedAndTrack(
+    seedId,
+    surface,
+    await scanTrackingHeaders(),
+  );
 
   if (!resolved) {
     notFound();

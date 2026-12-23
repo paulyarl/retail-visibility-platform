@@ -26,13 +26,18 @@
 
 import { redirect } from 'next/navigation';
 import { platformOrigin } from '@/lib/storefront-routing';
+import { scanTrackingHeaders } from '@/lib/scan-tracking-headers';
 import { intakeShortCodeService, type IntakeScanSurface } from '@/services/IntakeShortCodeService';
 
 export async function resolveIntakeAndRedirect(
   shortCode: string,
   surface: IntakeScanSurface,
 ): Promise<never> {
-  const resolved = await intakeShortCodeService.resolveAndTrack(shortCode, surface);
+  const resolved = await intakeShortCodeService.resolveAndTrack(
+    shortCode,
+    surface,
+    await scanTrackingHeaders(),
+  );
 
   if (!resolved?.token) {
     redirect(`${platformOrigin()}/recovery/intake`);

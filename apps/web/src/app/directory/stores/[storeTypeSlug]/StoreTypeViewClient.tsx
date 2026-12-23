@@ -14,6 +14,7 @@ import { useDirectoryShelfTracking } from '@/hooks/useDirectoryShelfTracking';
 import { PoweredByFooter } from '@/components/PoweredByFooter';
 import { MarketIntelBanner } from '@/components/place/MarketIntelBanner';
 import { recommendationsService } from '@/services/RecommendationsSingletonService';
+import placesBrowsePublicService from '@/services/PlacesBrowsePublicService';
 import { clientLogger } from '@/lib/client-logger';
 
 // Dynamically import Google Maps to avoid SSR issues
@@ -369,6 +370,12 @@ export default function StoreTypeViewClient({
           />
         )}
 
+        {/* Thin-shelf router — this page lists claimed tenants only, so in a
+            seed-dominated market it renders near-empty and bounces. When the
+            shelf holds < 3 listings, route shoppers to live /place shelves
+            instead (SHELF_TRAFFIC_GROWTH_SPEC P5). */}
+        {!loading && !error && <ThinShelfRouter displayName={displayName} active={totalItems < 3} />}
+
         {/* Store Type Recommendations */}
         <StoreTypeRecommendations storeTypeSlug={storeTypeSlug} />
           </div>
@@ -390,6 +397,77 @@ export default function StoreTypeViewClient({
 
                   {/* Platform Branding Footer */}
                   <PoweredByFooter />
+    </div>
+  );
+}
+
+// ThinShelfRouter — place-shelf links for store-type pages whose claimed
+// inventory is thin. Shelf match = all of the type name's tokens appear in the
+// shelf label ("grocery store" → burmese-grocery-store, halal-grocery-store…);
+// no match falls back to the top live shelves so the block always routes.
+function normalizeTokens(label: string): string[] {
+  return label
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function ThinShelfRouter({ displayName, active }: { displayName: string; active: boolean }) {
+  const [shelves, setShelves] = useState<
+    Array<{ category: string; slug: string; iconEmoji: string | null; placeCount: number }>
+  >([]);
+
+  useEffect(() => {
+    if (!active) return;
+    let cancelled = false;
+    placesBrowsePublicService
+      .getCategories()
+      .then((res) => {
+        if (cancelled) return;
+        const all = res?.categories ?? [];
+        const typeTokens = normalizeTokens(displayName);
+        const matched = all.filter((s) => {
+          const shelfTokens = new Set(normalizeTokens(s.category));
+          return typeTokens.length > 0 && typeTokens.every((t) => shelfTokens.has(t));
+        });
+        setShelves((matched.length ? matched : all).slice(0, 8));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [active, displayName]);
+
+  if (!shelves.length) return null;
+
+  return (
+    <div className="mt-8 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-6">
+      <h2 className="text-lg font-semibold text-neutral-900 dark:text-white mb-1">
+        Browse more places like this
+      </h2>
+      <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-4">
+        Local shelves with {displayName.toLowerCase()} businesses listed from public information.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {shelves.map((s) => (
+          <Link
+            key={s.slug}
+            href={`/place/category/${s.slug}`}
+            className="inline-flex items-center gap-1 px-3 py-1.5 bg-neutral-50 dark:bg-neutral-700 border border-neutral-200 dark:border-neutral-600 rounded-full text-sm hover:bg-neutral-100 dark:hover:bg-neutral-600"
+          >
+            {s.iconEmoji && <span>{s.iconEmoji}</span>}
+            <span>{s.category}</span>
+            <span className="text-neutral-400">({s.placeCount})</span>
+          </Link>
+        ))}
+        <Link
+          href="/place"
+          className="inline-flex items-center px-3 py-1.5 text-sm text-blue-600 hover:underline"
+        >
+          All places →
+        </Link>
+      </div>
     </div>
   );
 }

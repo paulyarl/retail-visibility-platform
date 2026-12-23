@@ -44,6 +44,7 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
       },
       select: {
         id: true,
+        tenant_id: true,
         status: true,
         device_type: true,
         scanned_count: true,
@@ -51,6 +52,11 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
         duplicate_count: true,
         started_at: true,
         completed_at: true,
+        tenants: {
+          select: {
+            name: true,
+          },
+        },
       },
     });
 
@@ -88,6 +94,7 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
         provider: true,
         status: true,
         latency_ms: true,
+        error: true,
       },
     });
 
@@ -124,9 +131,50 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
       ? (completedSessions / totalSessions * 100).toFixed(1)
       : '0';
 
+    // Cache providers are logged as memory_cache / database_cache (and a legacy 'cache')
+    const cacheProviders = ['memory_cache', 'database_cache', 'cache'];
+    const cacheHits = cacheProviders.reduce((sum, p) => sum + (enrichmentByProvider[p]?.success || 0), 0);
     const cacheHitRate = enrichmentTotal > 0
-      ? ((enrichmentByProvider.cache?.success || 0) / enrichmentTotal * 100).toFixed(1)
+      ? (cacheHits / enrichmentTotal * 100).toFixed(1)
       : '0';
+
+    // Enrichment error breakdown (non-success lookups grouped by error message / status)
+    const errorAgg = new Map<string, number>();
+    for (const log of enrichmentLogs) {
+      if (log.status === 'success') continue;
+      const label = (log.error || log.status || 'unknown').trim();
+      const key = label.length > 80 ? `${label.slice(0, 80)}…` : label;
+      errorAgg.set(key, (errorAgg.get(key) || 0) + 1);
+    }
+    const errorBreakdown = [...errorAgg.entries()]
+      .map(([type, count]) => ({
+        type,
+        count,
+        percentage: enrichmentTotal > 0 ? Math.round((count / enrichmentTotal) * 1000) / 10 : 0,
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 6);
+
+    // Top tenants by scanning activity in the window
+    const tenantAgg = new Map<string, { tenantId: string; name: string; sessions: number; scans: number; committed: number }>();
+    for (const s of sessions) {
+      const key = s.tenant_id;
+      let t = tenantAgg.get(key);
+      if (!t) {
+        t = { tenantId: key, name: (s as any).tenants?.name || 'Unknown tenant', sessions: 0, scans: 0, committed: 0 };
+        tenantAgg.set(key, t);
+      }
+      t.sessions++;
+      t.scans += s.scanned_count;
+      t.committed += s.committed_count;
+    }
+    const topTenants = [...tenantAgg.values()]
+      .map(t => ({
+        ...t,
+        successRate: t.scans > 0 ? Math.round((t.committed / t.scans) * 1000) / 10 : 0,
+      }))
+      .sort((a, b) => b.scans - a.scans)
+      .slice(0, 5);
 
     // Recent activity (last 10 sessions)
     const recentSessions = await prisma.scan_sessions_list.findMany({
@@ -176,7 +224,9 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
           total: enrichmentTotal,
           cacheHitRate: parseFloat(cacheHitRate),
           byProvider: enrichmentByProvider,
+          errorBreakdown,
         },
+        topTenants,
       },
       recentActivity: recentSessions,
     });

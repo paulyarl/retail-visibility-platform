@@ -173,6 +173,7 @@ const siblingPlaces = {
   cityScoped: true,
   places: [
     {
+      id: 'listing-9',
       slug: 'garaya-african-market',
       tenantId: 'tid-9',
       businessName: 'Garaya African Market',
@@ -181,8 +182,19 @@ const siblingPlaces = {
       state: 'IN',
       zipCode: null,
       phone: '317-555-0100',
+      latitude: null,
+      longitude: null,
+      logoUrl: null,
+      description: null,
       snapEbtReported: false,
+      snapEbtSource: null,
+      deliveryOffered: false,
+      pickupOffered: false,
+      publicDisclaimer: null,
       category: 'African Grocery Store',
+      categorySlug: 'african-grocery-store',
+      iconEmoji: null,
+      claimToken: null,
     },
   ],
 };

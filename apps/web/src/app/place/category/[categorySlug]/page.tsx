@@ -76,12 +76,26 @@ export async function generateMetadata({
       : ''
   }`;
 
+  // Thin-market index gate (SHELF_TRAFFIC_GROWTH_SPEC P2): a city-scoped shelf
+  // below 3 listings noindexes, mirroring the city page's `total >= 3` floor.
+  // The national shelf stays indexable — it's the vocabulary anchor. The
+  // scoped fetch shares the service's 5-min cache key with the page component,
+  // so this costs no extra request in practice.
+  const robots = city
+    ? ((await placesBrowsePublicService
+        .getPlacesByCategory(categorySlug, city)
+        .catch(() => null))?.count ?? 0) >= 3
+      ? undefined
+      : { index: false, follow: true }
+    : undefined;
+
   if (enrichment?.market) {
     return {
       title: enrichment.effective.metaTitle,
       description: enrichment.effective.description,
       keywords: enrichment.effective.keywords,
       alternates: { canonical },
+      robots,
       openGraph: {
         title: enrichment.effective.metaTitle,
         description: enrichment.effective.description,
@@ -97,6 +111,7 @@ export async function generateMetadata({
     title: `${categoryName} — Places Directory — VisibleShelf`,
     description: fallbackDescription,
     alternates: { canonical },
+    robots,
     openGraph: {
       title: `${categoryName} — Places Directory — VisibleShelf`,
       description: `Browse ${categoryName} businesses listed on VisibleShelf.`,

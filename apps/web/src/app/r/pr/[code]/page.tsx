@@ -1,5 +1,6 @@
 import { redirect, notFound } from 'next/navigation';
 import { platformOrigin } from '@/lib/storefront-routing';
+import { scanTrackingHeaders } from '@/lib/scan-tracking-headers';
 import prospectReportPublicService from '@/services/ProspectReportPublicService';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +22,10 @@ export default async function ProspectReportShortPage({
   params: Promise<{ code: string }>;
 }) {
   const { code } = await params;
-  const url = await prospectReportPublicService.resolveCode(code);
+  const url = await prospectReportPublicService.resolveCode(
+    code,
+    await scanTrackingHeaders(),
+  );
   if (!url) {
     notFound();
   }

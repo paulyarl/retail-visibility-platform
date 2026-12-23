@@ -41,12 +41,16 @@ export class ClaimQrScanService extends PublicApiSingleton {
    * @param surface - Delivery channel: 'mail' | 'walkin' | 'social'
    * @returns the claim token string or null if not found / expired
    */
-  async resolveAndTrack(shortCode: string, surface: ClaimQrSurface): Promise<string | null> {
+  async resolveAndTrack(
+    shortCode: string,
+    surface: ClaimQrSurface,
+    forwardHeaders?: Record<string, string>,
+  ): Promise<string | null> {
     try {
       const normalized = shortCode.toUpperCase();
       const result = await this.makeDefaultRequest<any>(
         `/api/public/qr/claim-scan/${encodeURIComponent(normalized)}?surface=${surface}`,
-        {},
+        { headers: forwardHeaders },
         `claim-qr-scan-${normalized}-${surface}`,
         0,
         {

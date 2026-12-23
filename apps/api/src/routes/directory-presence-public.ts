@@ -1756,6 +1756,26 @@ async function loadPlacesEntries(pool: any, baseUrl: string) {
      ORDER BY city_slug, state_slug`,
   );
 
+  // City-scoped category shelves — /place/category/{slug}?city={city}&state={state}.
+  // The scoped page noindexes below 3 listings (same floor as the city page),
+  // so only pairs that clear it are advertised. `city` is the stored market
+  // name — the page's ?city= filter is an exact match on dps.city.
+  const cityCategoriesResult = await pool.query(
+    `SELECT shelf.category, pc.slug AS category_slug, shelf.city, shelf.state
+     FROM (
+       SELECT dps.category, dps.city, dps.state
+       FROM directory_presence_seeds dps
+       JOIN directory_listings_list dll ON dll.id = dps.listing_id
+       WHERE dps.status IN ('published', 'invited', 'claimed') AND dll.is_published = true
+         AND dll.listing_origin = 'directory_seed'
+         AND dps.city IS NOT NULL AND dps.city != ''
+     ) shelf
+     LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(shelf.category)
+     GROUP BY shelf.category, pc.slug, shelf.city, shelf.state
+     HAVING COUNT(*) >= 3
+     ORDER BY shelf.category, shelf.city`,
+  );
+
   const categories = categoriesResult.rows.map((row: any) => ({
     slug: row.category_slug || slugify(row.category),
   }));
@@ -1773,6 +1793,11 @@ async function loadPlacesEntries(pool: any, baseUrl: string) {
     baseUrl,
     categories,
     cities,
+    cityCategories: cityCategoriesResult.rows.map((row: any) => ({
+      slug: row.category_slug || slugify(row.category),
+      city: row.city,
+      state: row.state,
+    })),
     seeds: listingsResult.rows.map((row: any) => ({ slug: row.slug, updatedAt: row.updated_at })),
     // The claimed listings live in directory.xml; the places file is seeds only.
     claimed: [],

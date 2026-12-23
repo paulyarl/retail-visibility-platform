@@ -26,13 +26,18 @@
 
 import { redirect, notFound } from 'next/navigation';
 import { platformOrigin } from '@/lib/storefront-routing';
+import { scanTrackingHeaders } from '@/lib/scan-tracking-headers';
 import { claimQrScanService, type ClaimQrSurface } from '@/services/ClaimQrScanService';
 
 export async function resolveClaimQrAndRedirect(
   shortCode: string,
   surface: ClaimQrSurface,
 ): Promise<never> {
-  const token = await claimQrScanService.resolveAndTrack(shortCode, surface);
+  const token = await claimQrScanService.resolveAndTrack(
+    shortCode,
+    surface,
+    await scanTrackingHeaders(),
+  );
 
   if (!token) {
     notFound();

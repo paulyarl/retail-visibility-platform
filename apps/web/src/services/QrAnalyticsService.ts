@@ -78,6 +78,8 @@ export interface AdminQrAnalyticsResult {
   recentScans: Array<{
     id: string;
     tenantId: string;
+    tenantName: string | null;
+    businessName: string | null;
     surface: string;
     consumer: string;
     source: string | null;

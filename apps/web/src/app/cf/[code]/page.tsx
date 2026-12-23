@@ -1,5 +1,6 @@
 import { redirect, notFound } from 'next/navigation';
 import { platformOrigin } from '@/lib/storefront-routing';
+import { scanTrackingHeaders } from '@/lib/scan-tracking-headers';
 import { cascadeShortCodeService, type CascadeQrSurface } from '@/services/CascadeShortCodeService';
 
 export const dynamic = 'force-dynamic';
@@ -29,7 +30,11 @@ export default async function CascadeShortCodePage({
   const requested = sp?.surface as CascadeQrSurface | undefined;
   const surface = requested && SURFACES.has(requested) ? requested : 'cascade_postcard';
 
-  const url = await cascadeShortCodeService.resolveAndTrack(code, surface);
+  const url = await cascadeShortCodeService.resolveAndTrack(
+    code,
+    surface,
+    await scanTrackingHeaders(),
+  );
   if (!url) notFound();
 
   redirect(url.startsWith('http') ? url : `${platformOrigin()}${url}`);

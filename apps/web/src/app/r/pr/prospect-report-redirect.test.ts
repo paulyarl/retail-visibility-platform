@@ -46,7 +46,7 @@ describe('/r/pr/[code] redirect page', () => {
     await expect(
       ProspectReportShortPage({ params: Promise.resolve({ code: 'K7M2XN' }) }),
     ).rejects.toThrow(`NEXT_REDIRECT:${platformOrigin()}/prospect-report/abc.def`);
-    expect(resolveCode).toHaveBeenCalledWith('K7M2XN');
+    expect(resolveCode).toHaveBeenCalledWith('K7M2XN', expect.anything());
   });
 
   it('leaves an already-absolute report URL untouched', async () => {

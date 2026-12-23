@@ -131,7 +131,11 @@ describe('short-code targets resolve on the platform origin', () => {
         params: Promise.resolve({ seedId: 'dps-329R-nf8nmoao', channel: 'banner' }),
       }),
     ).rejects.toThrow(`NEXT_REDIRECT:${PLATFORM}/seed-report/dps-329R-nf8nmoao`);
-    expect(mocks.reportSeedScan).toHaveBeenCalledWith('dps-329R-nf8nmoao', 'banner');
+    expect(mocks.reportSeedScan).toHaveBeenCalledWith(
+      'dps-329R-nf8nmoao',
+      'banner',
+      expect.anything(),
+    );
   });
 
   it('seed-id report redirect 404s an unknown channel without tracking', async () => {

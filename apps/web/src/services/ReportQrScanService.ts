@@ -51,12 +51,16 @@ export class ReportQrScanService extends PublicApiSingleton {
    * @param surface - Report QR surface: 'in_person' | 'text' | 'email' | 'social' | 'phone' | 'banner'
    * @returns the seed_id string or null if not found / expired
    */
-  async resolveAndTrack(shortCode: string, surface: ReportQrSurface): Promise<string | null> {
+  async resolveAndTrack(
+    shortCode: string,
+    surface: ReportQrSurface,
+    forwardHeaders?: Record<string, string>,
+  ): Promise<string | null> {
     try {
       const normalized = shortCode.toUpperCase();
       const result = await this.makeDefaultRequest<any>(
         `/api/public/r/report-scan/${encodeURIComponent(normalized)}?surface=${surface}`,
-        {},
+        { headers: forwardHeaders },
         `report-qr-scan-${normalized}-${surface}`,
         0,
         {
@@ -88,11 +92,15 @@ export class ReportQrScanService extends PublicApiSingleton {
    * @param surface - Report QR surface
    * @returns the seed_id string or null if the seed doesn't exist
    */
-  async resolveSeedAndTrack(seedId: string, surface: ReportQrSurface): Promise<string | null> {
+  async resolveSeedAndTrack(
+    seedId: string,
+    surface: ReportQrSurface,
+    forwardHeaders?: Record<string, string>,
+  ): Promise<string | null> {
     try {
       const result = await this.makeDefaultRequest<any>(
         `/api/public/r/report-seed-scan/${encodeURIComponent(seedId)}?surface=${surface}`,
-        {},
+        { headers: forwardHeaders },
         `report-qr-seed-scan-${seedId}-${surface}`,
         0,
         {

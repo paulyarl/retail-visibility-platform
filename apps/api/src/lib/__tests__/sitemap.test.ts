@@ -329,6 +329,68 @@ describe('renderSitemapIndex', () => {
   });
 });
 
+describe('buildPlacesSitemap — city-scoped shelves (P2)', () => {
+  const baseUrl = 'https://visibleshelf.com';
+
+  it('emits ?city=&state= scoped category URLs with the stored market name verbatim', () => {
+    const { entries } = buildPlacesSitemap({
+      baseUrl,
+      categories: [],
+      cities: [],
+      cityCategories: [
+        { slug: 'burmese-grocery-store', city: 'Indianapolis', state: 'IN' },
+        { slug: 'west-african-grocery', city: 'Fort Wayne', state: 'IN' },
+      ],
+      seeds: [],
+      claimed: [],
+      includeIndexPages: false,
+    });
+    const locs = entries.map((e) => e.loc);
+    expect(locs).toContain(
+      `${baseUrl}/place/category/burmese-grocery-store?city=Indianapolis&state=IN`,
+    );
+    // Exact-match filter param — percent-encoded, stored casing preserved.
+    expect(locs).toContain(
+      `${baseUrl}/place/category/west-african-grocery?city=Fort%20Wayne&state=IN`,
+    );
+  });
+
+  it('omits &state= when the row has none and dedupes repeat pairs', () => {
+    const { entries } = buildPlacesSitemap({
+      baseUrl,
+      categories: [],
+      cities: [],
+      cityCategories: [
+        { slug: 'grocery-store', city: 'Indianapolis', state: null },
+        { slug: 'grocery-store', city: 'Indianapolis', state: null },
+      ],
+      seeds: [],
+      claimed: [],
+      includeIndexPages: false,
+    });
+    const locs = entries.map((e) => e.loc);
+    expect(locs).toEqual([`${baseUrl}/place/category/grocery-store?city=Indianapolis`]);
+  });
+
+  it('applies the §4.6 composite-slug filter and reports what it dropped', () => {
+    const { entries, excludedCategorySlugs } = buildPlacesSitemap({
+      baseUrl,
+      categories: [],
+      cities: [],
+      cityCategories: [
+        { slug: 'x'.repeat(MAX_CATEGORY_SLUG_LENGTH + 5), city: 'Indianapolis', state: 'IN' },
+        { slug: 'grocery-store', city: 'Indianapolis', state: 'IN' },
+      ],
+      seeds: [],
+      claimed: [],
+      includeIndexPages: false,
+    });
+    const locs = entries.map((e) => e.loc);
+    expect(locs).toEqual([`${baseUrl}/place/category/grocery-store?city=Indianapolis&state=IN`]);
+    expect(excludedCategorySlugs).toHaveLength(1);
+  });
+});
+
 describe('buildPlacesSitemap — file split', () => {
   it('omits the index pages when includeIndexPages is false', () => {
     const { entries } = buildPlacesSitemap({

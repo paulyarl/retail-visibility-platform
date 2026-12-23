@@ -24,6 +24,7 @@ import {
   getQrTimeSeries,
   aggregateQrAnalyticsForTenant,
   getAdminQrAnalytics,
+  scanGeoFromRequest,
   type PeriodType,
   type QrSurfaceType,
   type QrConsumerType,
@@ -113,6 +114,7 @@ router.post('/public/qr-events', async (req, res) => {
       return res.status(400).json({ error: 'tenantId is required' });
     }
 
+    const geo = scanGeoFromRequest(req);
     const input: QrScanEventInput = {
       tenantId,
       surface,
@@ -122,8 +124,9 @@ router.post('/public/qr-events', async (req, res) => {
       source,
       referrer,
       userAgent: userAgent || req.headers['user-agent'],
-      geoCountry,
-      geoCity,
+      geoCountry: geoCountry || geo.geoCountry,
+      geoCity: geoCity || geo.geoCity,
+      ip: req.ip ?? undefined,
     };
 
     await trackQrScanEvent(input);
@@ -146,6 +149,7 @@ router.post('/public/qr-events/batch', async (req, res) => {
       return res.status(400).json({ error: 'events array is required' });
     }
 
+    const geo = scanGeoFromRequest(req);
     const inputs: QrScanEventInput[] = events.map((e: any) => ({
       tenantId: e.tenantId,
       surface: e.surface,
@@ -155,8 +159,9 @@ router.post('/public/qr-events/batch', async (req, res) => {
       source: e.source,
       referrer: e.referrer,
       userAgent: e.userAgent || req.headers['user-agent'],
-      geoCountry: e.geoCountry,
-      geoCity: e.geoCity,
+      geoCountry: e.geoCountry || geo.geoCountry,
+      geoCity: e.geoCity || geo.geoCity,
+      ip: req.ip ?? undefined,
     }));
 
     await trackQrScanEvents(inputs);

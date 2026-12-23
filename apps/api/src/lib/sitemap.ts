@@ -102,10 +102,23 @@ export interface CategorySitemapRow {
   slug: string;
 }
 
+/**
+ * A city-scoped category shelf — /place/category/{slug}?city={city}&state={state}.
+ * `city` is the STORED market name, not a slug: the page's `?city=` filter is an
+ * exact match on `directory_presence_seeds.city`, so the loc carries it verbatim.
+ */
+export interface CityCategorySitemapRow {
+  slug: string;
+  city: string;
+  state?: string | null;
+}
+
 export interface PlacesSitemapInput {
   baseUrl: string;
   categories: CategorySitemapRow[];
   cities: CitySitemapRow[];
+  /** City-scoped shelves — only pairs that clear the page's indexability floor. */
+  cityCategories?: CityCategorySitemapRow[];
   seeds: SeedSitemapRow[];
   claimed: ClaimedSitemapRow[];
   /** Index pages live in `core.xml`; the `places` file omits them (§4.8). */
@@ -121,7 +134,7 @@ export interface PlacesSitemapResult {
 const segment = (value: string) => encodeURIComponent(value);
 
 export function buildPlacesSitemap(input: PlacesSitemapInput): PlacesSitemapResult {
-  const { baseUrl, categories, cities, seeds, claimed, includeIndexPages = true } = input;
+  const { baseUrl, categories, cities, cityCategories = [], seeds, claimed, includeIndexPages = true } = input;
   const entries: SitemapEntry[] = [];
 
   if (includeIndexPages) {
@@ -156,6 +169,28 @@ export function buildPlacesSitemap(input: PlacesSitemapInput): PlacesSitemapResu
       loc: `${baseUrl}/place/city/${segment(slug)}`,
       changefreq: 'weekly',
       priority: 0.8,
+    });
+  }
+
+  // City-scoped shelves — "Burmese grocery stores in Indianapolis" is the search
+  // phrasing; the page self-canonicalizes to the parameterized URL (§P2).
+  const seenCityCategories = new Set<string>();
+  for (const row of cityCategories) {
+    const slug = (row.slug ?? '').trim();
+    const city = (row.city ?? '').trim();
+    if (isExcludedCategorySlug(slug)) {
+      if (slug) excludedCategorySlugs.push(slug);
+      continue;
+    }
+    if (!city) continue;
+    const key = `${slug}|${city}|${row.state ?? ''}`;
+    if (seenCityCategories.has(key)) continue;
+    seenCityCategories.add(key);
+    const stateQs = row.state ? `&state=${segment(row.state)}` : '';
+    entries.push({
+      loc: `${baseUrl}/place/category/${segment(slug)}?city=${segment(city)}${stateQs}`,
+      changefreq: 'weekly',
+      priority: 0.7,
     });
   }
 

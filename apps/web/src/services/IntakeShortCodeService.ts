@@ -45,12 +45,13 @@ export class IntakeShortCodeService extends PublicApiSingleton {
   async resolveAndTrack(
     shortCode: string,
     surface: IntakeScanSurface,
+    forwardHeaders?: Record<string, string>,
   ): Promise<{ token: string; intakeKind: string | null } | null> {
     try {
       const normalized = shortCode.toUpperCase();
       const result = await this.makeDefaultRequest<any>(
         `/api/public/intake-scan/${encodeURIComponent(normalized)}?surface=${surface}`,
-        {},
+        { headers: forwardHeaders },
         `intake-scan-${normalized}-${surface}`,
         0,
         {

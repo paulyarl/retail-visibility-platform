@@ -31,12 +31,16 @@ export class CascadeShortCodeService extends PublicApiSingleton {
   }
 
   /** Resolve + track the code, returning the destination URL or null. */
-  async resolveAndTrack(code: string, surface: CascadeQrSurface): Promise<string | null> {
+  async resolveAndTrack(
+    code: string,
+    surface: CascadeQrSurface,
+    forwardHeaders?: Record<string, string>,
+  ): Promise<string | null> {
     try {
       const normalized = code.toUpperCase();
       const result = await this.makeDefaultRequest<any>(
         `/api/public/cascade/scan/${encodeURIComponent(normalized)}?surface=${encodeURIComponent(surface)}`,
-        {},
+        { headers: forwardHeaders },
         undefined,
         0,
         {

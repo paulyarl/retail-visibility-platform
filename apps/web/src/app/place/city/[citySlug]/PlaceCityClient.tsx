@@ -174,6 +174,9 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
   // shelf size when the whole city fits on one page. Paginated → the per-shelf
   // number would undercount, so it isn't shown (the live city total is above).
   const shelfCountsAreComplete = data.totalPages <= 1;
+  // Canonical parity — the scoped shelf's <link rel=canonical> carries state;
+  // the shelf links here must match it (SHELF_TRAFFIC_GROWTH_SPEC P2).
+  const marketQs = `?city=${encodeURIComponent(data.city)}${data.state ? `&state=${encodeURIComponent(data.state)}` : ''}`;
 
   return (
     <div className="min-h-screen bg-neutral-50">
@@ -286,7 +289,7 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
                   {data.categories.map((c) => (
                     <Link
                       key={c.slug}
-                      href={`/place/category/${c.slug}?city=${encodeURIComponent(data.city)}`}
+                      href={`/place/category/${c.slug}${marketQs}`}
                       className="inline-flex items-center gap-1 px-3 py-1.5 bg-white border border-neutral-200 rounded-full text-sm hover:bg-neutral-50"
                     >
                       {c.iconEmoji && <span>{c.iconEmoji}</span>}
@@ -311,7 +314,7 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
                       {cat.category}
                     </h2>
                     <Link
-                      href={`/place/category/${cat.slug}?city=${encodeURIComponent(data.city)}`}
+                      href={`/place/category/${cat.slug}${marketQs}`}
                       className="inline-flex items-center text-sm text-blue-600 hover:underline flex-shrink-0"
                     >
                       View shelf
