@@ -513,6 +513,21 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
     setForm((prev) => (prev.title === derived ? prev : { ...prev, title: derived }));
   }, [form.campaign_category, form.scope, form.category, form.city, form.state, enrichmentTitleSuffix, titleManuallyEdited]);
 
+  // Title autofill for proving_ground campaigns — same dropdown-driven
+  // pattern. Format mirrors the backend PG naming in promoteToProvingGround /
+  // groupQueueEntriesIntoProvingGround ("[City] [Category] Proving Ground" —
+  // space-joined, no dash separators): "Indianapolis Hispanic Grocery Store
+  // Proving Ground". The '__all__' national sentinel never becomes title text.
+  useEffect(() => {
+    if (form.campaign_category !== 'proving_ground') return;
+    if (titleManuallyEdited) return;
+    const parts = [form.city, form.category]
+      .map((s) => (s ?? '').trim())
+      .filter((s) => s && s.toLowerCase() !== '__all__');
+    const derived = [...parts, 'Proving Ground'].join(' ');
+    setForm((prev) => (prev.title === derived ? prev : { ...prev, title: derived }));
+  }, [form.campaign_category, form.city, form.category, titleManuallyEdited]);
+
   const handleChange = (field: keyof FormState, value: string | number | boolean | '' | string[] | { platform: string; url: string }[] | { label: string; number: string }[] | DirectoryProfileEntry[] | Record<string, any> | null) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
@@ -917,6 +932,8 @@ export default function CampaignFormClient({ mode, campaignId }: { mode: 'create
                 className={inputClass} />
               {form.campaign_category === 'directory_enrichment' ? (
                 <p className="text-xs text-gray-500 mt-1">Auto-generated from the Scope, Category, City, and State selections — e.g. &quot;Enrichment - African Grocery Store - Indianapolis - IN&quot;. Use the suffix field below for a freeform tail; editing the title directly stops the auto-fill.</p>
+              ) : form.campaign_category === 'proving_ground' ? (
+                <p className="text-xs text-gray-500 mt-1">Auto-generated from City and Category — e.g. &quot;Indianapolis Hispanic Grocery Store Proving Ground&quot; (the same naming the promote/group flows stamp). Edit to customize — once you type, the auto-fill stops.</p>
               ) : form.scope === 'intelligence' ? (
                 <p className="text-xs text-gray-500 mt-1">Auto-generated from Category, Kind, Focus, City, and State (e.g. &quot;African Grocery Store - Discovery - Emerging - Indianapolis, IN&quot;). Edit to customize — once you type, the auto-fill stops.</p>
               ) : (
