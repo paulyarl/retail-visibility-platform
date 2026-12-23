@@ -170,6 +170,12 @@ export interface AssembledCallScript {
   hookOptions: RankedPhoneHook[];
   objections: ObjectionRow[];
   callContext: CallContext;
+  /**
+   * Measured 30-day shopper views on the linked seed's live listing — the
+   * collateral fact the operator cites ("your listing already had N views
+   * last month"). Null when the seed has no measured traffic.
+   */
+  listing_views_30d: number | null;
   /** Present when an anchorId was supplied — operator-selected verification thesis. */
   anchor: {
     id: string;
@@ -231,6 +237,9 @@ export interface AssembledSeedCallScript {
     qr_url_walkin: string | null;
     qr_url_report_in_person: string | null;
     qr_url_report_text: string | null;
+    /** Measured 30-day shopper views on this seed's live listing — the
+     *  collateral fact cited in the report hook. Null when no traffic. */
+    listing_views_30d: number | null;
   };
   /**
    * Verbatim outreach ammunition resolved through the seed's primary-linked
@@ -440,6 +449,8 @@ export class CallScriptService extends BaseService {
       qr_url_report_social: linkVars.qr_url_report_social ?? null,
       qr_url_report_in_person: linkVars.qr_url_report_in_person ?? null,
       qr_url_report_text: linkVars.qr_url_report_text ?? null,
+      seed_views_30d: linkVars.seed_views_30d ?? null,
+      seed_traffic_line: linkVars.seed_traffic_line ?? null,
       lead_platform: null,
     };
 
@@ -620,6 +631,9 @@ export class CallScriptService extends BaseService {
         ? spinePack.benefits
         : this.extractBenefits(auditDataForSeverity),
       guardrails: spinePack?.guardrails ?? [],
+      listing_views_30d: linkVars.seed_views_30d
+        ? parseInt(linkVars.seed_views_30d, 10)
+        : null,
       anchor: anchorBlock,
     };
   }
@@ -792,12 +806,18 @@ export class CallScriptService extends BaseService {
       'My name is {{operator_name}} — I\'m calling on behalf of the local business directory.',
     );
 
+    const listingViews30d = linkVars.seed_views_30d
+      ? parseInt(linkVars.seed_views_30d, 10)
+      : null;
+    const trafficClause = listingViews30d
+      ? ` It's already live — shoppers have viewed it ${listingViews30d.toLocaleString()} time${listingViews30d === 1 ? '' : 's'} in the last 30 days.`
+      : '';
     const reportHook = mergeText(
       'We came across {{business}} while reviewing {{category}} businesses in {{city}}, ' +
       'and we put together a free snapshot of how the business appears across public ' +
       'sources. Before I send it over, I\'d like to verify a couple of details with you — ' +
       'it takes about a minute.',
-    );
+    ) + trafficClause;
 
     const verification = anchorBlock
       ? mergeText(anchorBlock.verification_question)
@@ -847,6 +867,7 @@ export class CallScriptService extends BaseService {
         claim_short_url: claimShortUrl,
         qr_url_walkin: linkVars.qr_url_walkin ?? null,
         qr_url_report_in_person: linkVars.qr_url_report_in_person ?? null,
+        listing_views_30d: listingViews30d,
         qr_url_report_text: linkVars.qr_url_report_text ?? null,
       },
       ammunition,
@@ -1874,6 +1895,14 @@ interface PhoneMergeContext {
   qr_url_report_social: string | null;
   qr_url_report_in_person: string | null;
   qr_url_report_text: string | null;
+  /**
+   * Measured 30-day shopper views on the linked seed's live listing +
+   * the ready-made collateral clause ("your free listing has already had
+   * N shopper views in the last 30 days"). Absent when the seed has no
+   * traffic — the placeholder stays visible, never fabricated.
+   */
+  seed_views_30d: string | null;
+  seed_traffic_line: string | null;
   /**
    * Display name of the lead platform (signal_weight × gap_severity argmax,
    * spec §2) — "Google", "Yelp", … for spoken lines like "your customers

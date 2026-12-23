@@ -466,6 +466,29 @@ export class OutreachOpenerService extends BaseService {
       // best-effort — prompt stays as built
     }
 
+    // Measured listing traffic (Layer-1 rollup via the linked seed): real
+    // shopper views on the business's already-live /place page. New seed
+    // markets often have this proof before GSC has matched a single query —
+    // it is the strongest line direct outreach can carry. Best-effort like
+    // the blocks above.
+    try {
+      const { resolveCampaignSeedId } = await import(
+        './outreach-openers/outreach-link-vars'
+      );
+      const seedId = await resolveCampaignSeedId(campaignId);
+      if (seedId) {
+        const { default: TrafficService } = await import(
+          './DirectoryPresenceTrafficService'
+        );
+        const views30d = (await TrafficService.getSeedTraffic(seedId))?.views30d ?? 0;
+        if (views30d > 0) {
+          resolvedPrompt = `${resolvedPrompt}\n\nLISTING TRAFFIC — measured on the business's already-live free listing (last 30 days). Cite at most once; never invent figures:\n- Their listing has already had ${views30d} shopper views in the last 30 days — before any outreach.`;
+        }
+      }
+    } catch {
+      // best-effort — prompt stays as built
+    }
+
     if (operatorName && operatorName.trim()) {
       resolvedPrompt = this.substituteSignoff(resolvedPrompt, operatorName);
     }

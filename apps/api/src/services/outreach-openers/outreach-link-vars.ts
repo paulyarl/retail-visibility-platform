@@ -136,7 +136,8 @@ export async function resolveIntakeLinkVarsForCampaign(campaignId: string): Prom
  *   report_url, claim_url, claim_short_url,
  *   qr_url_mail, qr_url_walkin, qr_url_claim_social, qr_url_claim_email,
  *   qr_url_report_phone, qr_url_report_email, qr_url_report_social,
- *   qr_url_report_in_person, qr_url_report_text
+ *   qr_url_report_in_person, qr_url_report_text,
+ *   seed_views_30d, seed_traffic_line
  *
  * report_url is always available for a seed (the preview page handles the
  * no-report case); the claim/report keys appear only when the corresponding
@@ -181,6 +182,27 @@ export async function buildOutreachLinkVars(seedId: string | null): Promise<Outr
     }
   } catch {
     // No published report / lookup failure — leave the report QR keys absent
+  }
+
+  // Traffic-as-collateral (SHELF_TRAFFIC_GROWTH_SPEC P3) — the measured
+  // 30-day view rollup is direct outreach's strongest proof asset. Free
+  // when the claim kit resolved (it fetches the same rollup); one extra
+  // lookup otherwise. Absent when there's no traffic to cite — the
+  // {{placeholder}} stays visible rather than fabricating a number.
+  let views30d = claimKit?.views30d ?? 0;
+  if (!views30d) {
+    try {
+      const { default: TrafficService } = await import(
+        '../DirectoryPresenceTrafficService'
+      );
+      views30d = (await TrafficService.getSeedTraffic(seedId))?.views30d ?? 0;
+    } catch {
+      // Lookup failure — leave the traffic keys absent
+    }
+  }
+  if (views30d > 0) {
+    vars.seed_views_30d = String(views30d);
+    vars.seed_traffic_line = `your free listing has already had ${views30d} shopper views in the last 30 days`;
   }
 
   return vars;

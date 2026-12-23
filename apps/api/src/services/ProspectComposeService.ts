@@ -60,7 +60,7 @@ export const CANONICAL_CHANNELS: CanonicalChannel[] = [
 export type FragmentKind =
   | 'opener' | 'pitch' | 'pitch_part' | 'call_script_stage' | 'manual_script'
   | 'anchor' | 'problem_pair' | 'benefit' | 'hook' | 'announce_draft'
-  | 'brief_pain' | 'cascade_step' | 'link' | 'qr_artifact';
+  | 'brief_pain' | 'demand_fact' | 'cascade_step' | 'link' | 'qr_artifact';
 
 export interface CommsFragment {
   kind: FragmentKind;
@@ -163,7 +163,8 @@ export interface IssueSummaryResult {
 /** Fragment kinds fed to the issue-summary analyst (artifacts excluded). */
 const ISSUE_SUMMARY_FRAGMENT_KINDS: FragmentKind[] = [
   'opener', 'pitch', 'pitch_part', 'call_script_stage', 'manual_script',
-  'anchor', 'problem_pair', 'benefit', 'hook', 'announce_draft', 'cascade_step',
+  'anchor', 'problem_pair', 'benefit', 'hook', 'announce_draft', 'demand_fact',
+  'cascade_step',
 ];
 
 const ISSUE_SUMMARY_KIND_LABELS: Record<string, string> = {
@@ -177,6 +178,7 @@ const ISSUE_SUMMARY_KIND_LABELS: Record<string, string> = {
   benefit: 'Benefits',
   hook: 'Hooks',
   announce_draft: 'Announce draft',
+  demand_fact: 'Demand proof',
   cascade_step: 'Cascade steps',
 };
 
@@ -858,6 +860,54 @@ class ProspectComposeServiceClass extends BaseService {
                 ...(shortUrl ? [{ channel: 'short', url: shortUrl }] : []),
               ],
             });
+          }
+        }
+      }
+
+      // ── Demand proof (measured shopper traffic + GSC impressions) ──
+      // Traffic-as-collateral (SHELF_TRAFFIC_GROWTH_SPEC P3): the same
+      // measured numbers the invite email / QR postcard / postal packet
+      // print — insertable into any composed message. Only emitted when
+      // there's a real number to cite.
+      if (want('demand_fact')) {
+        if (seedId) {
+          try {
+            const vars = await buildOutreachLinkVars(seedId);
+            if (vars.seed_views_30d) {
+              push({
+                kind: 'demand_fact',
+                ref: `seed_traffic:${seedId}`,
+                campaign_id: null,
+                title: `Listing traffic · ${vars.seed_views_30d} views / 30d`,
+                text: `Your free listing has already had ${vars.seed_views_30d} shopper views in the last 30 days.`,
+              });
+            }
+          } catch {
+            // Traffic lookup is best-effort
+          }
+        }
+        if (ids.length) {
+          try {
+            const { getCampaignDemandSnapshot } = await import(
+              './marketing/campaign-demand'
+            );
+            for (const cid of ids) {
+              try {
+                const demand = await getCampaignDemandSnapshot(cid);
+                if (!demand) continue;
+                push({
+                  kind: 'demand_fact',
+                  ref: `gsc_demand:${cid}`,
+                  campaign_id: cid,
+                  title: `Google demand · ${demand.impressions28d} impressions / 28d · ${campaignTitle(cid)}`,
+                  text: `In the last 28 days, your free listing appeared at least ${demand.impressions28d} times in Google search results — ${demand.clicks28d} visits came from them.`,
+                });
+              } catch {
+                // Per-campaign demand is best-effort
+              }
+            }
+          } catch {
+            // Demand module unavailable — skip the group
           }
         }
       }

@@ -135,6 +135,8 @@ All three collateral surfaces cite `DirectoryPresenceTrafficService.getSeedTraff
 - **Claim QR postcard** — `resolveClaimInviteKit` resolves `views30d` (best-effort); `generateClaimInvitePostcard` appends the shopper-views sentence to the postcard body (all variants).
 - **Postal packet** — `PacketSections.seedTraffic` (`{ views30d, sessions30d }`) resolved via `resolveCampaignSeedId` → `getSeedTraffic` in `PostalPacketService.loadSections`. `PostalPacketPdfService` prints a page-1 letter mention when GSC demand is absent, and page 2 opens with a "Shoppers are already visiting your listing" block ahead of the GSC query table — page 2 now renders when either proof exists.
 
+**Direct-engagement lane (P3-ext):** the same fact propagates to every `{{var}}` surface through `buildOutreachLinkVars` — `seed_views_30d` + `seed_traffic_line` ("your free listing has already had N shopper views in the last 30 days") merge vars now resolve for call scripts, manual outreach scripts, pitch, prospect-compose, and deliverable-source templates (absent key = visible placeholder, never fabricated). `CallScriptService` cites the fact in the seed script's `report_hook` stage and exposes `listing_views_30d` on both `callContext` payloads + the pitch script's `PhoneMergeContext`. `OutreachOpenerService` appends a `LISTING TRAFFIC` prompt block (cite once, never invent) after the spine + GSC-demand blocks — pairs the measured fact with the spine's ranked pains in every generated opener.
+
 ### Problem
 
 1% on-page claim CTR vs 14 invite-path accepts: the audience is shoppers, and

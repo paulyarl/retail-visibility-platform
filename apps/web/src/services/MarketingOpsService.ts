@@ -1941,7 +1941,7 @@ export interface ProspectTimeline {
 export type CommsFragmentKind =
   | 'opener' | 'pitch' | 'pitch_part' | 'call_script_stage' | 'manual_script'
   | 'anchor' | 'problem_pair' | 'benefit' | 'hook' | 'announce_draft'
-  | 'brief_pain' | 'cascade_step' | 'link' | 'qr_artifact';
+  | 'brief_pain' | 'demand_fact' | 'cascade_step' | 'link' | 'qr_artifact';
 
 export interface CommsFragment {
   kind: CommsFragmentKind;

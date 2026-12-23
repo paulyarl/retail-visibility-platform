@@ -38,6 +38,7 @@ const KIND_LABELS: Record<CommsFragmentKind, string> = {
   hook: 'Hooks',
   announce_draft: 'Announce draft',
   brief_pain: 'Engagement brief pains',
+  demand_fact: 'Demand proof',
   cascade_step: 'Cascade steps',
   link: 'Links',
   qr_artifact: 'QR kits',
@@ -49,7 +50,7 @@ const KIND_LABELS: Record<CommsFragmentKind, string> = {
 const KIND_ORDER: CommsFragmentKind[] = [
   'opener', 'pitch', 'pitch_part', 'announce_draft', 'call_script_stage',
   'manual_script', 'cascade_step', 'hook',
-  'brief_pain', 'problem_pair', 'benefit', 'anchor',
+  'demand_fact', 'brief_pain', 'problem_pair', 'benefit', 'anchor',
   'link', 'qr_artifact',
 ];
 
@@ -57,7 +58,7 @@ const KIND_ORDER: CommsFragmentKind[] = [
 // and announce draft are the expensive reads; they load on demand.
 const CHEAP_KINDS: CommsFragmentKind[] = [
   'opener', 'pitch', 'pitch_part', 'manual_script', 'anchor',
-  'brief_pain', 'problem_pair', 'benefit', 'link', 'qr_artifact', 'cascade_step',
+  'brief_pain', 'demand_fact', 'problem_pair', 'benefit', 'link', 'qr_artifact', 'cascade_step',
 ];
 const EXPENSIVE_KINDS: CommsFragmentKind[] = ['call_script_stage', 'hook', 'announce_draft'];
 
@@ -129,6 +130,7 @@ interface Props {
 const BLOCK_KIND_LABELS: Record<string, string> = {
   ...KIND_LABELS,
   brief_pain: 'Brief pain',
+  demand_fact: 'Demand fact',
   multi_issue_summary: 'Issue summary',
 };
 
