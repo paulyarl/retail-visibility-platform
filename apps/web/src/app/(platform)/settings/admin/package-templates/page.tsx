@@ -1101,6 +1101,11 @@ export default function PackageTemplatesPage() {
                           {row.tenant_name ?? row.tenant_id}
                         </Link>
                         <div className="text-xs text-neutral-400 font-mono">{row.subscription_tier}</div>
+                        {row.seed_status && row.seed_status !== 'claimed' && (
+                          <Badge variant="outline" className="mt-0.5 border-amber-300 text-amber-700">
+                            seed {row.seed_status}
+                          </Badge>
+                        )}
                       </td>
                       <td className="py-2 pr-4 font-mono">
                         {row.package_key}{row.diff?.variant ? `.${row.diff.variant}` : ''} v{row.version}

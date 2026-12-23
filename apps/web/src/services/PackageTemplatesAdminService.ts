@@ -42,6 +42,8 @@ export interface LedgerRow {
   } | null;
   applied_at: string;
   demo_items_remaining: number;
+  /** Seed status when the tenant is (or was) a directory seed — null for organic tenants. */
+  seed_status: string | null;
 }
 
 export interface LedgerResponse {

@@ -1265,7 +1265,9 @@ export class TenantPackageTemplateService {
               t.subscription_tier,
               (SELECT count(*)::int FROM inventory_items i
                 WHERE i.tenant_id = a.tenant_id AND i.source = 'TEMPLATE_DEMO')
-                AS demo_items_remaining
+                AS demo_items_remaining,
+              (SELECT dps.status FROM directory_presence_seeds dps
+                WHERE dps.tenant_id = a.tenant_id LIMIT 1) AS seed_status
          FROM tenant_template_applications a
          LEFT JOIN tenants t ON t.id = a.tenant_id
         WHERE ${whereSql}
