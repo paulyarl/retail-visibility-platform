@@ -12,7 +12,32 @@ import SubscriptionUsageBadge from "@/components/subscription/SubscriptionUsageB
 import { SubscriptionStatusGuide } from "@/components/subscription/SubscriptionStatusGuide";
 import PublicFooter from "@/components/PublicFooter";
 
-const QUICK_ACTIONS = [
+interface QuickAction {
+  href: string;
+  label: string;
+  tag?: string;
+  icon: React.ReactNode;
+}
+
+const PLATFORM_STAFF_ROLES = new Set(['PLATFORM_ADMIN', 'PLATFORM_SUPPORT']);
+
+const ADMIN_ACTIONS: QuickAction[] = [
+  {
+    href: "/settings/admin",
+    label: "Admin Dashboard",
+    tag: "Admin",
+    icon: (
+      <>
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1h-4a1 1 0 01-1-1V5z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+      </>
+    ),
+  },
+];
+
+const QUICK_ACTIONS: QuickAction[] = [
   {
     href: "/tenants",
     label: "My Stores",
@@ -21,13 +46,17 @@ const QUICK_ACTIONS = [
     ),
   },
   {
-    href: "/settings",
-    label: "Settings",
+    href: "/directory",
+    label: "Directory",
     icon: (
-      <>
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37a1.724 1.724 0 002.572-1.065c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31-.826 2.37-2.37a1.724 1.724 0 001.065-2.572c1.756-.426 1.756-2.924 0-3.35a1.724 1.724 0 00-2.572-1.065c-.426-1.756-2.924-1.756 0-3.35 0" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-      </>
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+    ),
+  },
+  {
+    href: "/settings/crm",
+    label: "Support & Tickets",
+    icon: (
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
     ),
   },
   {
@@ -38,6 +67,20 @@ const QUICK_ACTIONS = [
     ),
   },
   {
+    href: "/settings/billing/invoices",
+    label: "Billing & Invoices",
+    icon: (
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+    ),
+  },
+  {
+    href: "/settings/security",
+    label: "Security",
+    icon: (
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+    ),
+  },
+  {
     href: "/settings/profile",
     label: "Profile",
     icon: (
@@ -45,6 +88,25 @@ const QUICK_ACTIONS = [
     ),
   },
 ];
+
+const ORG_ACTION: QuickAction = {
+  href: "/settings/organization",
+  label: "Organization",
+  icon: (
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+  ),
+};
+
+const SETTINGS_INDEX_ACTION: QuickAction = {
+  href: "/settings",
+  label: "Settings",
+  icon: (
+    <>
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37a1.724 1.724 0 002.572-1.065c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 002.572-1.065c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 002.572-1.065c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 002.572-1.065c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 002.572-1.065c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 002.572-1.065c.426-1.756 2.924-1.756 3.35 0" />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+    </>
+  ),
+};
 
 function ChevronRight() {
   return (
@@ -81,6 +143,13 @@ export default function PlatformDashboard() {
 
   const tenants = user?.tenants ?? [];
   const primaryTenantId = currentTenantId ?? tenants[0]?.id;
+  const isPlatformStaff = !!user && PLATFORM_STAFF_ROLES.has(user.role);
+  const actions: QuickAction[] = [
+    ...(isPlatformStaff ? ADMIN_ACTIONS : []),
+    ...QUICK_ACTIONS,
+    ...(tenants.some((t) => t.organizationId) ? [ORG_ACTION] : []),
+    SETTINGS_INDEX_ACTION,
+  ];
 
   return (
     <div className="min-h-screen bg-neutral-50 flex flex-col">
@@ -110,6 +179,22 @@ export default function PlatformDashboard() {
 
             {/* Desktop Navigation */}
             <div className="hidden sm:flex items-center gap-2 md:gap-3">
+              {isPlatformStaff && (
+                <Tooltip label="Platform administration">
+                  <Link href="/settings/admin">
+                    <Button
+                      variant="subtle"
+                      size="sm"
+                      className="flex items-center gap-2 text-amber-700 hover:text-amber-800 hover:bg-amber-50 active:bg-amber-100 transition-colors duration-200"
+                    >
+                      <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+                      </svg>
+                      Admin
+                    </Button>
+                  </Link>
+                </Tooltip>
+              )}
               {primaryTenantId && (
                 <SubscriptionUsageBadge variant="compact" tenantId={primaryTenantId} />
               )}
@@ -176,6 +261,20 @@ export default function PlatformDashboard() {
           {/* Mobile Menu */}
           {mobileMenuOpen && (
             <div className="sm:hidden mt-4 pb-2 space-y-2 border-t border-neutral-200 pt-4">
+              {isPlatformStaff && (
+                <Link href="/settings/admin" className="block" onClick={() => setMobileMenuOpen(false)}>
+                  <Button
+                    variant="subtle"
+                    className="w-full justify-start flex items-center gap-2 text-amber-700 hover:text-amber-800 hover:bg-amber-50"
+                    size="md"
+                  >
+                    <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+                    </svg>
+                    Admin
+                  </Button>
+                </Link>
+              )}
               <Link href="/tenants" className="block" onClick={() => setMobileMenuOpen(false)}>
                 <Button
                   variant="subtle"
@@ -297,7 +396,7 @@ export default function PlatformDashboard() {
             <div>
               <h3 className="text-lg font-semibold text-neutral-900 border-b-2 border-neutral-900 pb-2">Quick Actions</h3>
               <ul className="divide-y divide-neutral-200 border-b border-neutral-200">
-                {QUICK_ACTIONS.map((action) => (
+                {actions.map((action) => (
                   <li key={action.href}>
                     <Link
                       href={action.href}
@@ -308,6 +407,9 @@ export default function PlatformDashboard() {
                           {action.icon}
                         </svg>
                         <span className="text-sm font-medium text-neutral-900">{action.label}</span>
+                        {action.tag && (
+                          <Badge variant="warning">{action.tag}</Badge>
+                        )}
                       </span>
                       <ChevronRight />
                     </Link>
