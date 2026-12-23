@@ -89,7 +89,7 @@ export function TenantsHero({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link
-              href="/"
+              href="/dashboard"
               className={`${FOCUS_VISIBLE} inline-flex h-9 items-center gap-2 rounded-lg border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 active:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800`}
             >
               <ArrowLeft className="w-4 h-4" /> Dashboard

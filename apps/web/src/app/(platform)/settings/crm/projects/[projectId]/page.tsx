@@ -243,7 +243,7 @@ export default function PersonalCrmProjectDetailPage() {
         {/* Header */}
         <div className="mb-6">
           <nav className="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400 mb-4">
-            <Link href="/" className="hover:text-neutral-700 dark:hover:text-neutral-200">Dashboard</Link>
+            <Link href="/dashboard" className="hover:text-neutral-700 dark:hover:text-neutral-200">Dashboard</Link>
             <span>/</span>
             <Link href="/settings/crm" className="hover:text-neutral-700 dark:hover:text-neutral-200">CRM Hub</Link>
             <span>/</span>

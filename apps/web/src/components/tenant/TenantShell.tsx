@@ -109,7 +109,7 @@ export default function TenantShell({ tenantId, tenantName, tenantLogoUrl, nav, 
             <span className="text-sm font-medium hidden xs:inline">Menu</span>
           </button>
           <Link
-            href="/"
+            href="/dashboard"
             aria-label="Platform Dashboard"
             className="text-xs sm:text-sm text-gray-700 hover:text-blue-600 font-medium truncate max-w-[120px] sm:max-w-none px-2 py-1 rounded-md hover:bg-gray-50 transition-colors"
             suppressHydrationWarning

@@ -281,7 +281,7 @@ export default function PersonalCrmPage() {
         {/* Header */}
         <div className="mb-8">
           <nav className="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400 mb-4">
-            <Link href="/" className="hover:text-neutral-700 dark:hover:text-neutral-200">Dashboard</Link>
+            <Link href="/dashboard" className="hover:text-neutral-700 dark:hover:text-neutral-200">Dashboard</Link>
             <span>/</span>
             <Link href="/settings/profile" className="hover:text-neutral-700 dark:hover:text-neutral-200">Profile</Link>
             <span>/</span>
