@@ -4,7 +4,7 @@ import { useStoreStatus } from '@/hooks/useStoreStatus';
 import { showsListingPhotoGallery } from '@/lib/place-photo-gallery';
 import type { DirectoryEntryOptionsState } from '@/services/CapabilityResolutionService';
 import type { MarketIntelTeaserSummary } from '@/services/MarketIntelPublicService';
-import type { ReferrerShelf, SecondaryShelf } from '@/lib/place-shelves';
+import type { ReferrerShelf, SecondaryShelf, ShelfSiblings } from '@/lib/place-shelves';
 
 import PlaceEntryEditorialLayout from './layouts/PlaceEntryEditorialLayout';
 import { PoweredByFooter } from '@/components/PoweredByFooter';
@@ -22,6 +22,8 @@ interface PlacePageClientProps {
   referrerShelf?: ReferrerShelf | null;
   /** The seed's secondary categories resolved to live shelves. */
   secondaryShelves?: SecondaryShelf[];
+  /** Same-shelf seeds — the "More {shelf} in {city}" onward-navigation rail. */
+  shelfSiblings?: ShelfSiblings | null;
 }
 
 export default function PlacePageClient({
@@ -34,6 +36,7 @@ export default function PlacePageClient({
   marketIntelTeaser,
   referrerShelf,
   secondaryShelves,
+  shelfSiblings,
 }: PlacePageClientProps) {
   const tenantId = listing?.tenantId || '';
   const { status: hoursStatus } = useStoreStatus(tenantId, true);
@@ -87,6 +90,7 @@ export default function PlacePageClient({
         marketIntelTeaser={marketIntelTeaser}
         referrerShelf={referrerShelf}
         secondaryShelves={secondaryShelves}
+        shelfSiblings={shelfSiblings}
       />
       {/* Platform footer — rendered by the page (not the layout) so it is
           always the last element, after the GBP sections above. */}

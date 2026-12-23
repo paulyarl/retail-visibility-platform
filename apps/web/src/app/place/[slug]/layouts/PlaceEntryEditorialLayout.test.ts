@@ -161,6 +161,51 @@ describe('PlaceEntryEditorialLayout — shelf referrer context', () => {
   });
 });
 
+/**
+ * Shelf-siblings rail (SHELF_TRAFFIC_GROWTH_SPEC P1). Same-shelf seeds render
+ * as onward links before the owner-facing funnel; links keep the shopper's
+ * `?shelf=` context and mark `source=related` so the rail is measurable as its
+ * own entry source.
+ */
+const siblingPlaces = {
+  shelfSlug: 'african-grocery-store',
+  shelfLabel: 'African Grocery Store',
+  cityScoped: true,
+  places: [
+    {
+      slug: 'garaya-african-market',
+      tenantId: 'tid-9',
+      businessName: 'Garaya African Market',
+      address: '123 Main St',
+      city: 'Indianapolis',
+      state: 'IN',
+      zipCode: null,
+      phone: '317-555-0100',
+      snapEbtReported: false,
+      category: 'African Grocery Store',
+    },
+  ],
+};
+
+describe('PlaceEntryEditorialLayout — shelf siblings rail', () => {
+  it('renders same-shelf seeds ahead of the owner funnel with attributed links', () => {
+    const html = renderWith({ listing: seedListing, shelfSiblings: siblingPlaces });
+    expect(html).toContain('More African Grocery Store in Indianapolis');
+    expect(html).toContain('Garaya African Market');
+    expect(html).toContain('/place/garaya-african-market?shelf=place%2Fcategory%2Fafrican-grocery-store&amp;source=related');
+    expect(html).toContain('/place/category/african-grocery-store?city=Indianapolis&amp;state=IN');
+    // The rail precedes the owner-facing claim pitch.
+    expect(html.indexOf('More African Grocery Store')).toBeLessThan(
+      html.indexOf('Add your five most-requested items'),
+    );
+  });
+
+  it('renders nothing without sibling data', () => {
+    const html = renderWith({ listing: seedListing });
+    expect(html).not.toContain('full shelf');
+  });
+});
+
 describe('PlaceEntryEditorialLayout — carried-product attribution', () => {
   it('renders owner-confirmed attributes as confirmed and sourced evidence as reported', () => {
     const html = renderWith({

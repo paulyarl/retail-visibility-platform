@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, Info, MapPin, ShieldCheck, Tag } from 'lucide-react';
 import { getCategoryUrl, getCityUrl, getPlaceCityShelfUrl } from '@/utils/slug';
 
-import RelatedStores from '@/components/directory/RelatedStores';
+import ShelfSiblingsRail from '@/components/place/ShelfSiblingsRail';
 import ChainLocationsStrip from '@/components/directory/ChainLocationsStrip';
 import DirectoryPhotoGalleryDisplay from '@/components/directory/DirectoryPhotoGalleryDisplay';
 import { showsSeedAuthoredSurface } from '@/lib/place-photo-gallery';
@@ -56,8 +56,8 @@ export const PLACE_ZONE_SPEC: EntryZoneSpec = {
   top: ['coupons', 'flyer', 'unclaimed-banner'],
   main: ['gallery', 'map', 'contact', 'market-intel-square'],
   sidebar: ['hours', 'attributes'],
-  full: ['provenance', 'shelf-slots', 'market-intel', 'claim-inquiry', 'gbp-reviews', 'curated-reviews', 'gbp-posts', 'gbp-photos'],
-  trailing: ['browse-places', 'chain-locations', 'related-stores', 'last-viewed', 'suggest-add'],
+  full: ['provenance', 'shelf-siblings', 'shelf-slots', 'market-intel', 'claim-inquiry', 'gbp-reviews', 'curated-reviews', 'gbp-posts', 'gbp-photos'],
+  trailing: ['browse-places', 'chain-locations', 'last-viewed', 'suggest-add'],
   rest: 'full',
 };
 
@@ -464,7 +464,10 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
 
   'chain-locations': (c) => <ChainLocationsStrip locations={c.listing.chainLocations ?? []} />,
 
-  'related-stores': (c) => <RelatedStores currentSlug={c.slugForRelated} limit={3} title="Similar Places" />,
+  'shelf-siblings': (c) =>
+    (c.shelfSiblings?.places.length ?? 0) > 0 && (
+      <ShelfSiblingsRail siblings={c.shelfSiblings!} city={c.listing.city} state={c.listing.state} />
+    ),
 
   'last-viewed': () => <LastViewed />,
 

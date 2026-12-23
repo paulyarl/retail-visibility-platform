@@ -32,7 +32,7 @@
 
 import { Router, Request, Response } from 'express';
 import { prisma } from '../prisma';
-import { trackQrScanEvent } from '../services/QrAnalyticsService';
+import { trackQrScanEvent, scanGeoFromRequest } from '../services/QrAnalyticsService';
 import { logger } from '../logger';
 import { unifiedConfig } from '../config/unifiedConfig';
 
@@ -84,6 +84,8 @@ async function recordClaimScanAndRedirect(
       source: 'qr_code',
       referrer: req.headers.referer || undefined,
       userAgent: req.headers['user-agent'] || undefined,
+      ...scanGeoFromRequest(req),
+      ip: req.ip ?? undefined,
     });
 
     // Redirect to the claim page — always 302, even if the token is invalid
@@ -153,6 +155,8 @@ async function recordShortCodeScanAndRedirect(
       source: 'qr_code',
       referrer: req.headers.referer || undefined,
       userAgent: req.headers['user-agent'] || undefined,
+      ...scanGeoFromRequest(req),
+      ip: req.ip ?? undefined,
     });
   } catch (error) {
     logger.error('[GET /api/public/qr/c/:shortCode] scan tracking error:', undefined, {
@@ -238,6 +242,8 @@ router.get('/qr/claim-scan/:shortCode', async (req, res) => {
       source: 'qr_code',
       referrer: req.headers.referer || undefined,
       userAgent: req.headers['user-agent'] || undefined,
+      ...scanGeoFromRequest(req),
+      ip: req.ip ?? undefined,
     });
   } catch (error) {
     logger.error('[GET /api/public/qr/claim-scan/:shortCode] scan tracking error:', undefined, {

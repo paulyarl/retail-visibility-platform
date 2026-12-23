@@ -10,8 +10,11 @@ import placesBrowsePublicService from '@/services/PlacesBrowsePublicService';
 import {
   resolveReferrerShelf,
   resolveSecondaryShelves,
+  resolveShelfForLabel,
   secondaryCategoryNames,
+  type ShelfSiblings,
 } from '@/lib/place-shelves';
+import { shelfRefToSurface } from '@/services/DirectoryPresencePublicService';
 import { clientLogger } from '@/lib/client-logger';
 
 /**
@@ -87,6 +90,10 @@ export async function getPlacePageData(slug: string, shelfParam?: string, suffix
     ...market,
     exclude: referrerShelf?.categoryLabel ?? listing.primaryCategory,
   });
+  // Entry-only rail — sub-pages don't render it, skip the extra shelf fetch.
+  const shelfSiblings = suffix === ''
+    ? await fetchShelfSiblings(listing, shelfParam, shelves, referrerShelf)
+    : null;
 
   return {
     slug,
@@ -98,7 +105,58 @@ export async function getPlacePageData(slug: string, shelfParam?: string, suffix
     marketIntelTeaser,
     referrerShelf,
     secondaryShelves,
+    shelfSiblings,
   };
+}
+
+/**
+ * Shelf-siblings rail data (SHELF_TRAFFIC_GROWTH_SPEC P1) — same-shelf seeds
+ * the entry page renders as onward links. Shelf = the ?shelf= category
+ * referrer when present, else the listing's primary shelf; city-scoped first,
+ * national fallback when the market holds no other sibling.
+ */
+async function fetchShelfSiblings(
+  listing: any,
+  shelfParam: string | undefined,
+  shelves: import('@/services/PlacesBrowsePublicService').PlaceCategory[],
+  referrerShelf: import('@/lib/place-shelves').ReferrerShelf | null | undefined,
+): Promise<ShelfSiblings | null> {
+  const mapped = shelfParam ? shelfRefToSurface(shelfParam) : null;
+  const shelfSlug =
+    (mapped?.surface === 'place_category' ? mapped.ref : null) ??
+    (listing.primaryCategory
+      ? resolveShelfForLabel(listing.primaryCategory, listing.city ?? undefined, listing.state ?? undefined, shelves)?.slug ??
+        resolveShelfForLabel(listing.primaryCategory, undefined, undefined, shelves)?.slug
+      : null) ??
+    null;
+  if (!shelfSlug) return null;
+
+  const notSelf = (p: any) => p?.slug && p.slug !== listing.slug && p.tenantId !== listing.tenantId;
+
+  let places: any[] = [];
+  let cityScoped = false;
+  if (listing.city) {
+    const scoped = await placesBrowsePublicService
+      .getPlacesByCategory(shelfSlug, listing.city)
+      .catch(() => null);
+    places = (scoped?.places ?? []).filter(notSelf);
+    cityScoped = places.length > 0;
+  }
+  if (!cityScoped) {
+    const national = await placesBrowsePublicService
+      .getPlacesByCategory(shelfSlug)
+      .catch(() => null);
+    places = (national?.places ?? []).filter(notSelf);
+  }
+  places = places.slice(0, 6);
+  if (!places.length) return null;
+
+  const shelfLabel =
+    shelves.find((s) => s.slug === shelfSlug)?.category ??
+    referrerShelf?.categoryLabel ??
+    listing.primaryCategory ??
+    shelfSlug;
+  return { shelfSlug, shelfLabel, cityScoped, places };
 }
 
 export function normalizeListingBusinessHours(raw: any): any {

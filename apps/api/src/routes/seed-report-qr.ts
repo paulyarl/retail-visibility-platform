@@ -30,7 +30,7 @@
 
 import { Router, Request, Response } from 'express';
 import { prisma } from '../prisma';
-import { trackQrScanEvent, type QrSurfaceType } from '../services/QrAnalyticsService';
+import { trackQrScanEvent, scanGeoFromRequest, type QrSurfaceType } from '../services/QrAnalyticsService';
 import { logger } from '../logger';
 import { unifiedConfig } from '../config/unifiedConfig';
 
@@ -117,8 +117,8 @@ async function recordReportScanAndRedirect(
       source: `qr_code_${channel || 'unknown'}`,
       referrer: req.get('referer') ?? undefined,
       userAgent: req.get('user-agent') ?? undefined,
-      geoCountry: (req as any).geoCountry ?? undefined,
-      geoCity: (req as any).geoCity ?? undefined,
+      ...scanGeoFromRequest(req),
+      ip: req.ip ?? undefined,
     });
   } catch {
     // Scan tracking failure — don't block the redirect
@@ -214,8 +214,8 @@ router.get('/r/report-scan/:shortCode', async (req: Request, res: Response) => {
       source: `qr_code_${surface || 'unknown'}`,
       referrer: req.get('referer') ?? undefined,
       userAgent: req.get('user-agent') ?? undefined,
-      geoCountry: (req as any).geoCountry ?? undefined,
-      geoCity: (req as any).geoCity ?? undefined,
+      ...scanGeoFromRequest(req),
+      ip: req.ip ?? undefined,
     });
   } catch {
     // Scan tracking failure — don't block the response
@@ -285,8 +285,8 @@ router.get('/r/report-seed-scan/:seedId', async (req: Request, res: Response) =>
       source: `qr_code_${surface || 'unknown'}`,
       referrer: req.get('referer') ?? undefined,
       userAgent: req.get('user-agent') ?? undefined,
-      geoCountry: (req as any).geoCountry ?? undefined,
-      geoCity: (req as any).geoCity ?? undefined,
+      ...scanGeoFromRequest(req),
+      ip: req.ip ?? undefined,
     });
   } catch {
     // Scan tracking failure — don't block the response

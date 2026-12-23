@@ -402,7 +402,7 @@ router.get(
 
     // Scan tracking is best-effort — never block the redirect on it.
     try {
-      const { trackQrScanEvent } = await import('../services/QrAnalyticsService.js');
+      const { trackQrScanEvent, scanGeoFromRequest } = await import('../services/QrAnalyticsService.js');
       await trackQrScanEvent({
         tenantId,
         surface,
@@ -410,6 +410,8 @@ router.get(
         source: 'intake_link',
         referrer: req.headers.referer || undefined,
         userAgent: req.headers['user-agent'] || undefined,
+        ...scanGeoFromRequest(req),
+        ip: req.ip ?? undefined,
       });
     } catch (error) {
       logger.error('[recovery-intake-public] GET /intake-scan/:shortCode tracking error', req.ctx, {

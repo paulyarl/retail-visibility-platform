@@ -1,4 +1,4 @@
-import type { PlaceCategory } from '@/services/PlacesBrowsePublicService';
+import type { PlaceCategory, PlaceListing } from '@/services/PlacesBrowsePublicService';
 import {
   shelfRefToSurface,
   type DirectoryShelfSurface,
@@ -251,6 +251,23 @@ export interface SecondaryShelf {
   /** Live shelf href — null when the label doesn't resolve to a shelf with
    *  listings (chip renders as plain text, same degrade as shelf chips). */
   href: string | null;
+}
+
+/**
+ * Same-shelf sibling rail — the "More {shelf} in {city}" strip on the entry
+ * page that turns shelf→entry sessions into shelf→entry→entry loops
+ * (SHELF_TRAFFIC_GROWTH_SPEC P1). Server-fetched from the public shelf
+ * endpoint; `cityScoped` flags whether the rail was filtered to the listing's
+ * market so the label/link can drop the "in {city}" clause on the national
+ * fallback.
+ */
+export interface ShelfSiblings {
+  /** Shelf the rail draws from — the `place/category` slug. */
+  shelfSlug: string;
+  /** Display label — canonical category name when the shelf index has it. */
+  shelfLabel: string;
+  cityScoped: boolean;
+  places: PlaceListing[];
 }
 
 /**

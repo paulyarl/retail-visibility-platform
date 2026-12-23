@@ -7,7 +7,7 @@ import { LocalBusinessStructuredData, BreadcrumbStructuredData } from '@/compone
 import StoreViewTracker from '@/components/tracking/StoreViewTracker';
 import type { DirectoryEntryOptionsState } from '@/services/CapabilityResolutionService';
 import type { MarketIntelTeaserSummary } from '@/services/MarketIntelPublicService';
-import type { ReferrerShelf, SecondaryShelf } from '@/lib/place-shelves';
+import type { ReferrerShelf, SecondaryShelf, ShelfSiblings } from '@/lib/place-shelves';
 
 import { PlaceSections, usePlacePageSetup, PLACE_ZONE_SPEC } from './placeSections';
 
@@ -50,6 +50,8 @@ export interface PlaceEntryEditorialLayoutProps {
   referrerShelf?: ReferrerShelf | null;
   /** Secondary categories resolved to live shelves — rendered as "Also on" chips. */
   secondaryShelves?: SecondaryShelf[];
+  /** Same-shelf seeds — the "More {shelf} in {city}" onward-navigation rail. */
+  shelfSiblings?: ShelfSiblings | null;
 }
 
 export default function PlaceEntryEditorialLayout(props: PlaceEntryEditorialLayoutProps) {

@@ -20,7 +20,7 @@
 
 import { Router, Request, Response } from 'express';
 import { prisma } from '../prisma';
-import { trackQrScanEvent, type QrSurfaceType } from '../services/QrAnalyticsService';
+import { trackQrScanEvent, scanGeoFromRequest, type QrSurfaceType } from '../services/QrAnalyticsService';
 import { MarketingDeliverableService } from '../services/MarketingDeliverableService';
 import { logger } from '../logger';
 import prospectReportService from '../services/ProspectReportService';
@@ -153,8 +153,8 @@ router.get('/r/pr-scan/:code', async (req: Request, res: Response) => {
       source: `prospect_report_${link?.channel ?? 'unknown'}`,
       referrer: req.get('referer') ?? undefined,
       userAgent: req.get('user-agent') ?? undefined,
-      geoCountry: (req as any).geoCountry ?? undefined,
-      geoCity: (req as any).geoCity ?? undefined,
+      ...scanGeoFromRequest(req),
+      ip: req.ip ?? undefined,
     });
   } catch {
     // Scan tracking failure — don't block the redirect
@@ -249,8 +249,8 @@ router.get('/cascade/scan/:code', async (req: Request, res: Response) => {
       source: 'cascade_qr',
       referrer: req.get('referer') ?? undefined,
       userAgent: req.get('user-agent') ?? undefined,
-      geoCountry: (req as any).geoCountry ?? undefined,
-      geoCity: (req as any).geoCity ?? undefined,
+      ...scanGeoFromRequest(req),
+      ip: req.ip ?? undefined,
     });
   } catch {
     // Scan tracking failure — don't block the redirect.

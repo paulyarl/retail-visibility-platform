@@ -11,9 +11,11 @@
  * qr_scan_events and store them in qr_analytics.
  */
 
+import crypto from 'crypto';
 import { prisma } from '../prisma';
 import { logger } from '../logger';
 import { generateQrAnalyticsId, generateQrScanEventId } from '../lib/id-generator';
+import { unifiedConfig } from '../config/unifiedConfig';
 
 // ====================
 // TYPES
@@ -35,6 +37,9 @@ export interface QrScanEventInput {
   userAgent?: string;
   geoCountry?: string;
   geoCity?: string;
+  /** Visitor IP (req.ip) — used to derive an anonymous session id when the
+   *  caller has none (server-side redirect tracking). Never stored raw. */
+  ip?: string;
 }
 
 export interface QrAnalyticsRow {
@@ -116,6 +121,10 @@ export interface AdminQrAnalyticsResult {
   recentScans: Array<{
     id: string;
     tenantId: string;
+    tenantName: string | null;
+    /** Business name resolved via product_id → seed → listing (report/claim
+     *  surfaces); richer than the tenant account name for seed-surface scans. */
+    businessName: string | null;
     surface: string;
     consumer: string;
     source: string | null;
@@ -188,10 +197,58 @@ function getSurfaceLabel(surface: string): string {
 function parseDeviceType(userAgent: string | null): DeviceType {
   if (!userAgent) return 'unknown';
   const ua = userAgent.toLowerCase();
-  if (/tablet|ipad/.test(ua)) return 'tablet';
-  if (/mobile|iphone|android/.test(ua)) return 'mobile';
-  if (/windows|macintosh|linux/.test(ua)) return 'desktop';
+  if (/ipad|tablet|playbook|silk|kindle/.test(ua)) return 'tablet';
+  // Android tablets omit 'Mobile' from the UA — check before the mobile arm.
+  if (/android/.test(ua) && !/mobile/.test(ua)) return 'tablet';
+  if (/mobi|iphone|ipod|android|blackberry|opera mini|iemobile|windows phone/.test(ua)) return 'mobile';
+  if (/windows|macintosh|mac os|linux|cros|x11/.test(ua)) return 'desktop';
   return 'unknown';
+}
+
+/**
+ * Anonymous per-day visitor id for server-side tracked scans that carry no
+ * client session id — sha256 of ip + user-agent + UTC day, salted the same
+ * way as the gallery/directory IP hashing. No salt → null (graceful
+ * degradation, same convention as hashDirectoryIp).
+ */
+function deriveVisitorSessionId(
+  ip: string | null | undefined,
+  userAgent: string | null | undefined,
+): string | null {
+  const salt = unifiedConfig.galleryIpHashSalt;
+  if (!salt || !ip) return null;
+  const day = new Date().toISOString().slice(0, 10);
+  const hash = crypto
+    .createHash('sha256')
+    .update(`${ip}|${userAgent || ''}|${day}|${salt}`)
+    .digest('hex')
+    .slice(0, 24);
+  return `v_${hash}`;
+}
+
+/**
+ * Geo lookup for scan tracking — prefers middleware-populated request fields,
+ * then edge-injected headers (Vercel x-vercel-ip-*, Cloudflare cf-ip*). The
+ * web redirect pages forward these headers through so the visitor's geo —
+ * not the Next.js server's — lands on the scan row.
+ */
+export function scanGeoFromRequest(req: {
+  geoCountry?: string;
+  geoCity?: string;
+  get?: (name: string) => string | undefined;
+}): { geoCountry?: string; geoCity?: string } {
+  return {
+    geoCountry:
+      req.geoCountry ??
+      req.get?.('x-vercel-ip-country') ??
+      req.get?.('cf-ipcountry') ??
+      undefined,
+    geoCity:
+      req.geoCity ??
+      req.get?.('x-vercel-ip-city') ??
+      req.get?.('cf-ipcity') ??
+      undefined,
+  };
 }
 
 function getPeriodRange(periodType: PeriodType, daysBack: number = 30): { start: Date; end: Date } {
@@ -223,6 +280,7 @@ export async function trackQrScanEvent(input: QrScanEventInput): Promise<void> {
     const { getDirectPool } = await import('../utils/db-pool');
     const pool = getDirectPool();
     const deviceType = parseDeviceType(input.userAgent || null);
+    const sessionId = input.sessionId || deriveVisitorSessionId(input.ip, input.userAgent);
 
     await pool.query(
       `INSERT INTO qr_scan_events
@@ -234,7 +292,7 @@ export async function trackQrScanEvent(input: QrScanEventInput): Promise<void> {
         input.surface || 'qr_landing',
         input.consumer || 'merchant',
         input.productId || null,
-        input.sessionId || null,
+        sessionId,
         input.source || 'qr_code',
         input.referrer || null,
         input.userAgent || null,
@@ -269,6 +327,7 @@ export async function trackQrScanEvents(inputs: QrScanEventInput[]): Promise<voi
 
     for (const input of inputs) {
       const deviceType = parseDeviceType(input.userAgent || null);
+      const sessionId = input.sessionId || deriveVisitorSessionId(input.ip, input.userAgent);
       values.push(
         `($${paramIdx}, $${paramIdx + 1}, $${paramIdx + 2}, $${paramIdx + 3}, $${paramIdx + 4}, $${paramIdx + 5}, $${paramIdx + 6}, $${paramIdx + 7}, $${paramIdx + 8}, $${paramIdx + 9}, $${paramIdx + 10}, $${paramIdx + 11}, NOW())`
       );
@@ -278,7 +337,7 @@ export async function trackQrScanEvents(inputs: QrScanEventInput[]): Promise<voi
         input.surface || 'qr_landing',
         input.consumer || 'merchant',
         input.productId || null,
-        input.sessionId || null,
+        sessionId,
         input.source || 'qr_code',
         input.referrer || null,
         input.userAgent || null,
@@ -671,13 +730,21 @@ export async function getAdminQrAnalytics(filters: {
     params
   );
 
-  // Recent scans
+  // Recent scans — joined to tenants for the account name and to
+  // seeds→listings (via product_id) for the business name on report/claim
+  // surfaces, where tenant_id is often 'platform'.
   const recentResult = await pool.query(
     `SELECT
-       id, tenant_id, surface, consumer, source, geo_country, device_type, created_at
-     FROM qr_scan_events
-     WHERE ${whereClause}
-     ORDER BY created_at DESC
+       qse.id, qse.tenant_id, qse.surface, qse.consumer, qse.source,
+       qse.geo_country, qse.device_type, qse.created_at,
+       t.name AS tenant_name,
+       dll.business_name AS business_name
+     FROM qr_scan_events qse
+     LEFT JOIN tenants t ON t.id = qse.tenant_id
+     LEFT JOIN directory_presence_seeds dps ON dps.id = qse.product_id
+     LEFT JOIN directory_listings_list dll ON dll.id = dps.listing_id
+     WHERE ${whereClause.replace(/\b(created_at|consumer|surface|tenant_id)\b/g, 'qse.$1')}
+     ORDER BY qse.created_at DESC
      LIMIT 50`,
     params
   );
@@ -708,6 +775,8 @@ export async function getAdminQrAnalytics(filters: {
     recentScans: recentResult.rows.map((row: any) => ({
       id: row.id,
       tenantId: row.tenant_id,
+      tenantName: row.tenant_name ?? null,
+      businessName: row.business_name ?? null,
       surface: row.surface,
       consumer: row.consumer,
       source: row.source,
