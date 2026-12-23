@@ -316,6 +316,15 @@ function buildDefaultCampaignTitle(input: any): string | null {
     const geo = input.city ? `${input.city}${input.state ? `, ${input.state}` : ''}` : 'Nationwide';
     return [input.category, kind, focus, geo].filter(Boolean).join(' - ');
   }
+  // Proving ground: "[City], [ST] [Category] Proving Ground" — the state
+  // disambiguates cities that exist in multiple states (Columbia,
+  // Springfield). The '__all__' national sentinel never becomes title text.
+  if (input.campaignCategory === 'proving_ground') {
+    const loc = input.city && !isNationalSentinel(input.city)
+      ? `${input.city}${input.state && !isNationalSentinel(input.state) ? `, ${input.state}` : ''}`
+      : '';
+    return [loc, input.category, 'Proving Ground'].filter(Boolean).join(' ');
+  }
   return null;
 }
 
@@ -1238,7 +1247,7 @@ export class MarketingCampaignService extends BaseService {
           category,
           city: city || undefined,
           state: state || undefined,
-          title: input.title || `${[city, category].filter(Boolean).join(' ')} Proving Ground`,
+          title: input.title,
         }, ctx);
       }
 
@@ -1482,7 +1491,7 @@ export class MarketingCampaignService extends BaseService {
             category,
             city: city || undefined,
             state: state || undefined,
-            title: input.title || `${[city, category].filter(Boolean).join(' ')} Proving Ground`,
+            title: input.title,
           }, ctx);
         }
       }

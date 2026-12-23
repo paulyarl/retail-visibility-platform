@@ -779,8 +779,9 @@ export default function CampaignDetailClient({
   // ethnic sub-categories per spec §4.1).
   const openPromoteModal = async () => {
     if (!campaign) return;
+    const pgLoc = campaign.city ? `${campaign.city}${campaign.state ? `, ${campaign.state}` : ''}` : '';
     setPgForm({
-      title: `${campaign.city || ''} ${campaign.category || ''} Proving Ground`.replace(/\s+/g, ' ').trim(),
+      title: [pgLoc, campaign.category, 'Proving Ground'].filter(Boolean).join(' '),
       category: campaign.category || '',
       city: campaign.city || '',
       state: campaign.state || '',
