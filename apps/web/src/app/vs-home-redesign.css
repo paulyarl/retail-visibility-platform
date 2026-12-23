@@ -1751,7 +1751,7 @@ body:has(.vs-support-page) {
   background: var(--vs-blue) !important;
   border: 1px solid var(--vs-ink);
 }
-.vs-support-page {
+.vs-support-page > div.max-w-4xl {
   max-width: 62rem !important;
   padding-top: 3rem !important;
 }
