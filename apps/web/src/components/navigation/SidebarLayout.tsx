@@ -332,7 +332,7 @@ export const PlatformLayout = ({ children, tenantCount = 0 }: { children: ReactN
       ]
     },
     {
-      label: 'Tenants',
+      label: 'Locations',
       href: '/tenants',
       icon: NavigationHelpers.getStandardIcon('STORE'),
       badge: {
@@ -341,11 +341,11 @@ export const PlatformLayout = ({ children, tenantCount = 0 }: { children: ReactN
       },
       children: [
         {
-          label: 'All Tenants',
+          label: 'All Locations',
           href: '/tenants'
         },
         {
-          label: 'Create Tenant',
+          label: 'Add Location',
           href: '/tenants/create'
         }
       ]

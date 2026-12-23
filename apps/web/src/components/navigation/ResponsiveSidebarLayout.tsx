@@ -318,7 +318,7 @@ export const ResponsivePlatformLayout = ({ children, tenantCount = 0 }: { childr
       ]
     },
     {
-      label: 'Tenants',
+      label: 'Locations',
       href: '/tenants',
       icon: NavigationHelpers.getStandardIcon('STORE'),
       badge: {

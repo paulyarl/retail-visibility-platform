@@ -138,7 +138,7 @@ export default function TenantsClient({ initialTenants = [] }: { initialTenants?
           <SubscriptionStatusGuide tenantId={data.specificTenantId} />
         )}
 
-        <ContextBadges showPlatformRole contextLabel="Tenants" />
+        <ContextBadges showPlatformRole contextLabel="Locations" />
 
         {data.error && (
           <Alert color="red" title="Error" className="mb-4">

@@ -446,7 +446,7 @@ export const PlatformSidebarTemplate = () => {
       ]
     },
     {
-      label: 'Tenants',
+      label: 'Locations',
       href: '/tenants',
       icon: NavigationHelpers.getStandardIcon('STORE'),
       hierarchy: NavigationStandards.GROUP_HIERARCHY.BUSINESS_OPERATIONS,
@@ -456,17 +456,17 @@ export const PlatformSidebarTemplate = () => {
       },
       children: [
         {
-          label: 'All Tenants',
+          label: 'All Locations',
           href: '/tenants'
         },
         {
-          label: 'Create Tenant',
+          label: 'Add Location',
           href: '/tenants/create'
         },
         ...(tenants.length > 0 ? [
           { label: '─', href: '#' }, // Separator
           ...tenants.map((tenant: any) => ({
-            label: tenant.name || 'Unknown Tenant',
+            label: tenant.name || 'Unnamed Location',
             href: `/tenants/${tenant.id}`,
             badge: tenant.locationStatus ? {
               text: tenant.locationStatus,
