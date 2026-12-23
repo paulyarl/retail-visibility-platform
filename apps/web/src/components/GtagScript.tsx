@@ -10,18 +10,19 @@ import Script from 'next/script';
  * `gtag('config')` is skipped on authenticated/internal surfaces (tenant
  * ops under /t/*, settings, account, auth, debug/test) — those hits would
  * pollute the funnel and GA property access is broadly shared. Public
- * tenant surfaces (/tenant/* storefronts, /directory, /place, /dashboard)
+ * tenant surfaces (/tenant/* storefronts, /directory, /place)
  * stay tracked. Token-bearing public funnel paths keep tracking but get
  * page_path rewritten to strip the secret so claim/preview tokens never
  * land in GA (claim_completed still fires on /directory/claim).
  */
 
 // Private surfaces: no gtag config → no page_view, no enhanced measurement.
-// Prefix-matched on segment boundaries. /tenant/* (public storefront) and
-// /dashboard (public PlatformDashboard) are deliberately NOT listed.
+// Prefix-matched on segment boundaries. /tenant/* (public storefront) is
+// deliberately NOT listed; /dashboard is the authenticated hub.
 const SKIP_PREFIXES = [
   '/t/',
   '/tenants',
+  '/dashboard',
   '/settings',
   '/account',
   '/orders',

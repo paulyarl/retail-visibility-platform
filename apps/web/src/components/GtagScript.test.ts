@@ -29,7 +29,6 @@ describe('shouldTrackPath', () => {
       '/shops/featured',
       '/features',
       '/contact',
-      '/dashboard', // public PlatformDashboard, not tenant ops
       '/tenant/tid-25we5qgj', // public storefront — NOT the /t/* admin shell
       '/tenant/tid-25we5qgj/policies',
       '/g/abc123', // shared diagnostic-gallery shortcode
@@ -40,6 +39,7 @@ describe('shouldTrackPath', () => {
 
   it('skips other authenticated/internal surfaces', () => {
     for (const path of [
+      '/dashboard', // authenticated PlatformDashboard hub
       '/tenants/tid-abc/users',
       '/settings/profile',
       '/settings/admin/crm/requests',
