@@ -32,6 +32,8 @@ import {
   getCampaignDemandSnapshot,
   type CampaignDemandSnapshot,
 } from './campaign-demand';
+import { resolveCampaignSeedId } from '../outreach-openers/outreach-link-vars';
+import DirectoryPresenceTrafficService from '../DirectoryPresenceTrafficService';
 import { merchantVoiceCleanup } from '../../lib/ai/merchant-vocabulary';
 import {
   effectiveOffers,
@@ -61,8 +63,16 @@ export interface PacketBriefSummary {
   benefits: string[];
 }
 
+/** Measured shopper traffic on the campaign's linked seed — Layer-1 view
+ *  counts, printed as demand collateral alongside the GSC rollup. */
+export interface PacketSeedTraffic {
+  views30d: number;
+  sessions30d: number;
+}
+
 export interface PacketSections {
   demand: CampaignDemandSnapshot | null;
+  seedTraffic: PacketSeedTraffic | null;
   brief: PacketBriefSummary | null;
   offers: PacketOffer[];
   offerLadder: OfferLadder;
@@ -92,6 +102,27 @@ const CAPABILITY_LABELS: Record<string, string> = {
   claim_service: 'Claim your listing',
   review_response: 'Reviews answered',
 };
+
+/** Traffic-as-collateral — resolve the campaign's linked seed and read its
+ *  Layer-1 view rollup. Only returned when there's traffic to cite; demand
+ *  is never invented. */
+async function loadSeedTraffic(campaignId: string): Promise<PacketSeedTraffic | null> {
+  try {
+    const seedId = await resolveCampaignSeedId(campaignId);
+    if (!seedId) return null;
+    const t = await DirectoryPresenceTrafficService.getSeedTraffic(seedId);
+    if (!t || t.views30d <= 0) return null;
+    // Default window is 30d (clampTrafficWindow), so uniqueSessions is the
+    // 30-day session count.
+    return { views30d: t.views30d, sessions30d: t.uniqueSessions };
+  } catch (err) {
+    logger.warn('PostalPacketService seed traffic lookup failed', undefined, {
+      campaignId,
+      error: (err as Error).message,
+    });
+    return null;
+  }
+}
 
 function capabilityLabel(raw: string): string {
   const key = raw.trim().toLowerCase().replace(/\s+/g, '_');
@@ -140,7 +171,7 @@ class PostalPacketService {
     campaignId: string,
     archetype?: string,
   ): Promise<PacketSections> {
-    const [demand, pack, campaign, catalogRows] = await Promise.all([
+    const [demand, pack, campaign, catalogRows, seedTraffic] = await Promise.all([
       getCampaignDemandSnapshot(campaignId).catch((err) => {
         logger.warn('PostalPacketService demand snapshot failed', undefined, {
           campaignId,
@@ -151,6 +182,7 @@ class PostalPacketService {
       loadBriefSpine(prisma, campaignId).catch(() => null),
       loadOfferCampaign(campaignId),
       loadCatalogRows(),
+      loadSeedTraffic(campaignId),
     ]);
 
     const spine = pack?.spine
@@ -164,6 +196,7 @@ class PostalPacketService {
 
     return {
       demand,
+      seedTraffic,
       brief: spine ? summarizeSpine(spine) : null,
       offers,
       offerLadder,

@@ -115,6 +115,21 @@ export class SeedOwnerInviteService extends BaseService {
       const category = seed.category || 'local';
       const cityLine = seed.city ? ` in ${seed.city}` : '';
 
+      // Traffic-as-collateral — real measured shopper views strengthen the
+      // hook. Only cited when there's traffic to cite; demand is never
+      // invented.
+      let views30d = 0;
+      try {
+        const { default: TrafficService } = await import('./DirectoryPresenceTrafficService');
+        views30d = (await TrafficService.getSeedTraffic(seedId))?.views30d ?? 0;
+      } catch {
+        views30d = 0;
+      }
+      const trafficLine =
+        views30d > 0
+          ? `Since it went live, shoppers have already viewed it ${views30d.toLocaleString()} time${views30d === 1 ? '' : 's'} in the last 30 days — before we ever reached out.`
+          : null;
+
       // QR — inline CID attachment; providers without attachment support
       // omit it and the email still stands on the button + plaintext link.
       let attachments: any[] | undefined;
@@ -149,6 +164,7 @@ export class SeedOwnerInviteService extends BaseService {
   <div class="body">
     <p>${salutation} — I'll keep this short.</p>
     <p>We were mapping out ${category} shops${cityLine} and <strong>${seed.business_name}</strong> kept coming up. So we pulled together what's publicly out there — directories, registries, map platforms, review sites — and then we did something a little unusual: we published it as a live listing. It's already up, and customers searching the area can already find it.</p>
+    ${trafficLine ? `<p>${trafficLine}</p>` : ''}
     <p>Here's why that's mostly good news: a lot of what we found is genuinely flattering. But it all came from third-party sources, so some of it is probably wrong or out of date — old hours, a payment method you dropped, things a customer might act on before ever meeting you.</p>
     <p><strong>You're the only one who can say what's actually right.</strong></p>
     <p>Claiming the page is free and takes a few minutes:</p>
@@ -168,7 +184,7 @@ export class SeedOwnerInviteService extends BaseService {
   <div class="footer">${platformName} · <a href="${supportUrl}">Support</a></div>
 </div></body></html>`;
 
-      const text = `${salutation} — we were mapping out ${category} shops${cityLine} and ${seed.business_name} kept coming up. We pulled together what's publicly out there and published it as a live listing. Some of it may be wrong or out of date — you're the only one who can say what's actually right. Claiming is free and takes a few minutes: ${claimUrl}\n\nQuestions? Just reply — a real person reads these. If this isn't your business, no follow-ups — this is the only email we'll send.\n\n— The ${platformName} team`;
+      const text = `${salutation} — we were mapping out ${category} shops${cityLine} and ${seed.business_name} kept coming up. We pulled together what's publicly out there and published it as a live listing.${trafficLine ? ` ${trafficLine}` : ''} Some of it may be wrong or out of date — you're the only one who can say what's actually right. Claiming is free and takes a few minutes: ${claimUrl}\n\nQuestions? Just reply — a real person reads these. If this isn't your business, no follow-ups — this is the only email we'll send.\n\n— The ${platformName} team`;
 
       const result = await emailService.sendEmail({
         to: email,

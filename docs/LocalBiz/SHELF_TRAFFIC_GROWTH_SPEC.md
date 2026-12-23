@@ -126,7 +126,14 @@ discovery is incomplete.
    full shelf" footer link already lands on the city-scoped shelf via
    `shelfHrefFor` — entry pages become feeders into the scoped pages.
 
-## P3 — Traffic-as-collateral in the claim pipeline
+## P3 — Traffic-as-collateral in the claim pipeline — ✅ IMPLEMENTED
+
+All three collateral surfaces cite `DirectoryPresenceTrafficService.getSeedTraffic(seedId).views30d` — one measured rollup, four print targets, `> 0` gate everywhere (demand is never invented):
+
+- **Seed admin card** — `TrafficEngagementPanel` now fetches `getSeedTraffic` alongside engagement/funnel and renders a blue callout strip with the 30-day view count plus a copy-ready outreach sentence (and 7d/90d chips).
+- **Owner invite email** — `SeedOwnerInviteService.maybeFireOwnerInvite` injects "Since it went live, shoppers have already viewed it N times in the last 30 days — before we ever reached out." into both HTML and plaintext bodies.
+- **Claim QR postcard** — `resolveClaimInviteKit` resolves `views30d` (best-effort); `generateClaimInvitePostcard` appends the shopper-views sentence to the postcard body (all variants).
+- **Postal packet** — `PacketSections.seedTraffic` (`{ views30d, sessions30d }`) resolved via `resolveCampaignSeedId` → `getSeedTraffic` in `PostalPacketService.loadSections`. `PostalPacketPdfService` prints a page-1 letter mention when GSC demand is absent, and page 2 opens with a "Shoppers are already visiting your listing" block ahead of the GSC query table — page 2 now renders when either proof exists.
 
 ### Problem
 

@@ -76,6 +76,9 @@ export interface ClaimInviteQrKit {
   businessName: string;
   addressLines: string[];
   expiresAt: Date | null;
+  /** Measured shopper views on the seed's listing, last 30 days — printed
+   *  as demand collateral when > 0. */
+  views30d: number;
 }
 
 export interface GeneratedQrPng {
@@ -177,6 +180,17 @@ async function resolveClaimInviteKit(seedId: string): Promise<ClaimInviteQrKit |
   if (cityState) addressLines.push(cityState);
   if (row.zip_code) addressLines.push(row.zip_code);
 
+  // Traffic-as-collateral — the measured view count is the strongest hook
+  // the invite copy has. Best-effort; a traffic lookup failure never blocks
+  // the kit.
+  let views30d = 0;
+  try {
+    const { default: TrafficService } = await import('./DirectoryPresenceTrafficService');
+    views30d = (await TrafficService.getSeedTraffic(seedId))?.views30d ?? 0;
+  } catch {
+    views30d = 0;
+  }
+
   return {
     seedId,
     token,
@@ -190,6 +204,7 @@ async function resolveClaimInviteKit(seedId: string): Promise<ClaimInviteQrKit |
     businessName: row.business_name || 'Business Owner',
     addressLines,
     expiresAt: row.expires_at,
+    views30d,
   };
 }
 
@@ -331,7 +346,11 @@ export async function generateClaimInvitePostcard(
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
   doc.setTextColor(40, 40, 40);
-  const body = `${kit.businessName} is on ${branding.platformName}. Scan the code below to claim your listing and start managing your presence.`;
+  const trafficSentence =
+    kit.views30d > 0
+      ? ` Shoppers have already viewed it ${kit.views30d.toLocaleString()} times in the last 30 days.`
+      : '';
+  const body = `${kit.businessName} is on ${branding.platformName}.${trafficSentence} Scan the code below to claim your listing and start managing your presence.`;
   const bodyLines = doc.splitTextToSize(body, pageWidth - 2 * margin);
   doc.text(bodyLines, pageWidth / 2, yPos, { align: 'center' });
   yPos += bodyLines.length * 0.16 + 0.3;

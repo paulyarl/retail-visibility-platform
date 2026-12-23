@@ -18,6 +18,7 @@ import directoryPresenceAdminService, {
   type DirectoryClaimFunnel,
   type DirectoryEngagementSummary,
   type DirectoryPresenceRecentEvent,
+  type SeedTrafficDetail,
 } from '@/services/DirectoryPresenceAdminService';
 import { Activity, Eye, MousePointerClick, Phone, Navigation, Loader2, RefreshCw, ExternalLink } from 'lucide-react';
 
@@ -43,6 +44,7 @@ export default function TrafficEngagementPanel({ seedId }: Props) {
     (DirectoryEngagementSummary & { recentEvents: DirectoryPresenceRecentEvent[] }) | null
   >(null);
   const [funnel, setFunnel] = useState<DirectoryClaimFunnel | null>(null);
+  const [traffic, setTraffic] = useState<SeedTrafficDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,18 +52,21 @@ export default function TrafficEngagementPanel({ seedId }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const [eng, fun] = await Promise.all([
+      const [eng, fun, traf] = await Promise.all([
         directoryPresenceAdminService.getSeedEngagement(seedId, daysBack),
         directoryPresenceAdminService.getSeedFunnel(seedId, daysBack),
+        directoryPresenceAdminService.getSeedTraffic(seedId, daysBack),
       ]);
       if (!eng) {
         setError('Failed to load engagement.');
         setEngagement(null);
         setFunnel(null);
+        setTraffic(traf);
         return;
       }
       setEngagement(eng);
       setFunnel(fun);
+      setTraffic(traf);
     } catch {
       setError('Failed to load engagement.');
     } finally {
@@ -112,6 +117,25 @@ export default function TrafficEngagementPanel({ seedId }: Props) {
       {error && (
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3">
           <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+        </div>
+      )}
+
+      {/* Shelf traffic — the outreach-collateral number. Cite views30d in
+          invite/mailer copy; it is the same rollup the packet + invite
+          email print. */}
+      {traffic && traffic.views30d > 0 && (
+        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+          <p className="text-sm font-medium text-blue-900 dark:text-blue-200">
+            {traffic.views30d.toLocaleString()} shopper views on this listing in the
+            last 30 days · {traffic.views.toLocaleString()} views /{' '}
+            {traffic.uniqueSessions.toLocaleString()} sessions in {daysBack}d
+          </p>
+          <p className="text-xs text-blue-700/80 dark:text-blue-300/70 mt-1">
+            Outreach line: &ldquo;Your free VisibleShelf listing has already had{' '}
+            {traffic.views30d.toLocaleString()} shopper views in the last 30
+            days.&rdquo; 7d {traffic.views7d.toLocaleString()} · 90d{' '}
+            {traffic.views90d.toLocaleString()}
+          </p>
         </div>
       )}
 

@@ -171,6 +171,16 @@ export async function generatePacketPdf(payload: PostalPacketPayload): Promise<G
       branding,
     );
     cursor.y += 0.2;
+  } else if (payload.seedTraffic) {
+    wrappedText(
+      doc,
+      cursor,
+      `In the last 30 days, shoppers have already visited ${payload.businessName}'s free ${branding.platformName} listing ${payload.seedTraffic.views30d} times — before this letter was mailed. The details are on page 2.`,
+      { size: 11, lineH: 0.185 },
+      payload,
+      branding,
+    );
+    cursor.y += 0.2;
   }
 
   // ── QR + CTA ──────────────────────────────────────────────────────────
@@ -268,11 +278,43 @@ export async function generatePacketPdf(payload: PostalPacketPayload): Promise<G
   }
 
   // ── Page 2: demand report ─────────────────────────────────────────────
-  if (payload.demand) {
+  // Renders when either proof exists: measured shopper views on the listing
+  // (seedTraffic) or the GSC query rollup (demand).
+  if (payload.demand || payload.seedTraffic) {
     doc.addPage();
     cursor.page += 1;
     cursor.y = 0.9;
+  }
 
+  if (payload.seedTraffic) {
+    sectionTitle(doc, cursor, 'Shoppers are already visiting your listing', branding);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(120, 120, 120);
+    doc.text(`Measured on your ${branding.platformName} listing · last 30 days`, MARGIN, cursor.y);
+    cursor.y += 0.32;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(0, 0, 0);
+    doc.text(
+      `${payload.seedTraffic.views30d} views · ${payload.seedTraffic.sessions30d} shopper sessions`,
+      MARGIN,
+      cursor.y,
+    );
+    cursor.y += 0.3;
+    wrappedText(
+      doc,
+      cursor,
+      'These are real visits we counted on the listing itself — people who found your page before we ever contacted you. Claiming it is free, and it lets you control what those shoppers see.',
+      { size: 9.5, color: [90, 90, 90], lineH: 0.17 },
+      payload,
+      branding,
+    );
+    cursor.y += 0.3;
+  }
+
+  if (payload.demand) {
     sectionTitle(doc, cursor, 'People are already searching for you on Google', branding);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9.5);

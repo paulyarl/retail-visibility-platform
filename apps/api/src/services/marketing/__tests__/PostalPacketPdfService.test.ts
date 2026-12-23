@@ -39,6 +39,7 @@ const payload: PostalPacketPayload = {
     ],
     topPage: 'https://visibleshelf.com/place/enson-mart',
   },
+  seedTraffic: { views30d: 25, sessions30d: 18 },
   brief: {
     pains: [
       { consequence: 'Shoppers cannot see what is on the shelf.', severity: 'high', fix: 'Publish the catalog.' },
@@ -90,9 +91,15 @@ describe('generatePacketPdf', () => {
   });
 
   it('still renders the one-page letter when no sections resolve', async () => {
-    const { pdfBuffer } = await generatePacketPdf({ ...payload, demand: null, brief: null, offers: [] });
+    const { pdfBuffer } = await generatePacketPdf({ ...payload, demand: null, seedTraffic: null, brief: null, offers: [] });
     expect(pdfBuffer.subarray(0, 5).toString()).toBe('%PDF-');
     expect(pdfBuffer.toString('latin1')).toContain('/Count 1');
+  });
+
+  it('renders the demand page from seed traffic alone (no GSC demand)', async () => {
+    const { pdfBuffer } = await generatePacketPdf({ ...payload, demand: null });
+    expect(pdfBuffer.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(pdfBuffer.toString('latin1')).not.toContain('/Count 1');
   });
 
   it('renders the offer block(s) when offers are present', async () => {
