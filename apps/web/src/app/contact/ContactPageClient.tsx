@@ -9,6 +9,7 @@ import { Input, Alert } from '@/components/ui';
 import { Card, Button } from '@mantine/core';
 import PageHeader, { Icons } from '@/components/PageHeader';
 import PublicChromeHeader from '@/components/PublicChromeHeader';
+import PublicFooter from '@/components/PublicFooter';
 import AltchaWidget from '@/components/AltchaWidget';
 import { motion } from 'framer-motion';
 import { getDeviceInfo } from '@/lib/device-info';
@@ -419,6 +420,7 @@ export default function ContactPage() {
           </motion.div>
         </div>
       </div>
+      <PublicFooter />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import HelpDeskForm from '@/components/crm/HelpDeskForm';
 import PublicChromeHeader from '@/components/PublicChromeHeader';
+import PublicFooter from '@/components/PublicFooter';
 import { LifeBuoy, Search, Wrench } from 'lucide-react';
 
 export default function SupportPage() {
@@ -79,6 +80,7 @@ export default function SupportPage() {
         </div>
       )}
     </div>
+      <PublicFooter />
       </div>
   );
 }
