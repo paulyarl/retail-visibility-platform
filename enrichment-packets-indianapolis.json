@@ -1,0 +1,1164 @@
+{
+  "markets": [
+    {
+      "category_name": "International Grocery Store",
+      "category_key": "international_grocery_store",
+      "city": "Wayne",
+      "state": "IN",
+      "meta_title": "International Grocery Store in Wayne, IN — VisibleShelf Places",
+      "description": "Browse international grocery stores in Wayne, IN — shops stocking imported pantry goods, ethnic foods, and specialty items from around the world. Listings are built from public information.",
+      "keywords": [
+        "international grocery store Wayne IN",
+        "international food market Wayne",
+        "imported foods Wayne Indiana",
+        "ethnic grocery Wayne",
+        "world foods market Wayne",
+        "grocery store near me Wayne"
+      ],
+      "secondary_categories": [
+        "Produce Market",
+        "Gourmet Grocery Store",
+        "Halal Grocery Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page gathers the international grocery stores serving Wayne and the surrounding southwest side. These are the shops where neighbors go for ingredients that mainstream supermarkets do not carry — imported pantry staples, spices, frozen goods, and specialty items from communities around the world.\n\nListings on VisibleShelf are built from publicly available business information. Each entry links to the business's own pages and profiles where they exist, so you can check hours and details before you head out.",
+      "category_overview": "An international grocery store is a brick-and-mortar shop that sells imported and diaspora-community food products: pantry staples, spices, frozen goods, fresh produce, specialty meats, and often prepared foods or an in-store kitchen. In Wayne and the southwest side, these stores serve the area's immigrant and refugee communities alongside home cooks looking for authentic ingredients.\n\nMany shops in this category operate as market-and-kitchen hybrids, pairing grocery shelves with a hot-food counter, butcher counter, or bakery. The common thread is assortment depth — a wide range of imported goods organized for shoppers who cook traditional cuisines at home.",
+      "super_categories": [
+        "Grocery Store",
+        "Supermarket"
+      ],
+      "sub_categories": [
+        "Hispanic market",
+        "Asian market",
+        "Halal market",
+        "African market"
+      ],
+      "adjacent_categories": [
+        "Hispanic Grocery Store",
+        "Mexican Grocery Store",
+        "Convenience Store"
+      ],
+      "shopper_guide": "When browsing international grocery stores, look first at what the shop specializes in — a store focused on one cuisine often has deeper selection than a general import shop. Check that hours are current and look for photos of the actual shelves, since assortment is the whole point of these stores.\n\nIf a listing shows a website or social page, it is worth a quick look for product photos and any in-store services like butcher counters or prepared food. Reviews mentioning specific ingredients — a brand of rice, a type of chiles, a fresh bread — are a good sign the store stocks what you need.",
+      "faq": [
+        {
+          "question": "What is an international grocery store?",
+          "answer": "An international grocery store sells imported foods and specialty items from around the world — spices, frozen goods, ethnic breads, and pantry staples that mainstream supermarkets often do not carry."
+        },
+        {
+          "question": "What kinds of foods do international grocery stores in Wayne carry?",
+          "answer": "Typical offerings include Hispanic, Asian, Middle Eastern, and African pantry goods, fresh produce, specialty meats, and prepared foods. Selection varies by the community each store serves."
+        },
+        {
+          "question": "How do I know if a store carries what I need?",
+          "answer": "Check the listing for photos of shelves and products, read reviews that mention specific ingredients, and visit the store's website or social page if one is linked."
+        },
+        {
+          "question": "Are international grocery stores different from regular supermarkets?",
+          "answer": "Yes. They focus on imported and diaspora-community foods with deeper selection in specific cuisines, rather than the broad but shallower assortment of a mainstream supermarket."
+        }
+      ],
+      "context": {
+        "category_summary": "Wayne anchors the southwest side of the Indianapolis metro and has a growing Hispanic and immigrant retail presence along its commercial corridors. International grocery stores here tend to be independent, family-run shops serving nearby immigrant communities, with several market-and-food-counter hybrids. The category is still developing — demand for full-service international markets exceeds the current number of dedicated stores.",
+        "keywords": [
+          "international grocery",
+          "imported foods",
+          "ethnic grocery",
+          "world foods market",
+          "specialty food market",
+          "gourmet grocery"
+        ],
+        "secondary_categories": [
+          "Produce Market",
+          "Gourmet Grocery Store",
+          "Halal Grocery Store"
+        ],
+        "category_notes": "Wayne shares ZIP 46241 with Indianapolis; several south-side corridor grocers serve this trade area. Market-kitchen hybrids are the dominant local format.",
+        "category_signals": [
+          "published hours with daily coverage",
+          "assortment depth across multiple cuisine departments",
+          "in-store butcher or prepared-food counter",
+          "community-language signage or social media",
+          "website or catalog showing product range"
+        ],
+        "market_density": "emerging — a handful of independent stores serving a growing immigrant population",
+        "prospect_signals": [
+          "thin or missing online presence",
+          "no website or claimed profile",
+          "single-platform visibility",
+          "category mislabel on directories",
+          "new storefront with few reviews"
+        ]
+      }
+    },
+    {
+      "category_name": "Hispanic Grocery Store",
+      "category_key": "hispanic_grocery_store",
+      "city": "Wayne",
+      "state": "IN",
+      "meta_title": "Hispanic Grocery Store in Wayne, IN — VisibleShelf Places",
+      "description": "Browse Hispanic grocery stores in Wayne, IN — markets stocking masa, dried chiles, beans, tortillas, and Latin American pantry staples. Listings come from public information.",
+      "keywords": [
+        "hispanic grocery store Wayne IN",
+        "latino market Wayne",
+        "mexican grocery Wayne Indiana",
+        "tienda de abarrotes Wayne",
+        "latin food market Wayne",
+        "grocery store near me Wayne"
+      ],
+      "secondary_categories": [
+        "Produce Market",
+        "Caribbean Grocery Store",
+        "Fresh Food Market"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page lists the Hispanic grocery stores serving Wayne and the southwest side. These markets carry the staples of Mexican, Central American, and Caribbean cooking — masa, dried chiles, beans by the sack, tortillas, and fresh produce — many of which are hard to find in mainstream supermarkets.\n\nListings on VisibleShelf are built from publicly available business information and link to each business's own pages where they exist.",
+      "category_overview": "A Hispanic grocery store is a retail shop specializing in Latin American food products: masa and tortilla supplies, dried chiles, beans, rice, canned goods, aguas frescas, and fresh produce. Many also run a tortilleria, butcher counter, or small kitchen serving prepared food.\n\nIn Wayne, these stores serve the area's Latino community and home cooks looking for authentic ingredients. The format ranges from small corner markets to larger supermarkets with full service counters.",
+      "super_categories": [
+        "Grocery Store",
+        "Supermarket"
+      ],
+      "sub_categories": [
+        "Mexican market",
+        "tienda",
+        "Latin American market",
+        "Caribbean market"
+      ],
+      "adjacent_categories": [
+        "Mexican Grocery Store",
+        "Tienda Mexicana",
+        "International Grocery Store"
+      ],
+      "shopper_guide": "For Hispanic grocery stores, the details that matter are freshness and authenticity — look for listings that mention masa, dried chiles, or a tortilleria, since those signal a real Latin American assortment rather than a token Hispanic aisle.\n\nCheck whether the store has a butcher counter or prepared-food section if that matters to you, and confirm current hours before visiting. Reviews written in Spanish or mentioning specific products like chiles or masa are a good sign of an authentic selection.",
+      "faq": [
+        {
+          "question": "What does a Hispanic grocery store sell?",
+          "answer": "Hispanic grocery stores carry Latin American pantry staples — masa, dried chiles, beans, rice, tortillas, canned goods — plus fresh produce, meats, and often prepared foods."
+        },
+        {
+          "question": "How is a Hispanic grocery store different from a regular supermarket?",
+          "answer": "It specializes in Latin American products with much deeper selection of ingredients used in Mexican, Central American, and Caribbean cooking."
+        },
+        {
+          "question": "Do Hispanic grocery stores in Wayne offer prepared food?",
+          "answer": "Many do — butcher counters, tortillerias, and small kitchens serving tacos, tamales, or other prepared items are common in this category."
+        },
+        {
+          "question": "What should I look for when choosing one?",
+          "answer": "Look for signs of authentic assortment — masa, dried chiles, fresh tortillas — plus current hours and photos of the actual shelves."
+        }
+      ],
+      "context": {
+        "category_summary": "Wayne's Hispanic grocery segment serves the southwest side's growing Latino population. Stores here range from small tiendas to larger markets with food counters, and several operate as market-and-restaurant hybrids. The category overlaps heavily with Mexican grocery and tienda formats, and with the broader international grocery trade on the same corridors.",
+        "keywords": [
+          "hispanic grocery",
+          "latino market",
+          "mexican grocery",
+          "latin food market",
+          "tienda",
+          "mercado"
+        ],
+        "secondary_categories": [
+          "Produce Market",
+          "Caribbean Grocery Store",
+          "Fresh Food Market"
+        ],
+        "category_notes": "",
+        "category_profile": {
+          "business_model": "Retail storefront selling Latin American and Hispanic grocery goods, often paired with a tortilleria, butcher counter, or prepared-food counter.",
+          "typical_products": "Masa, dried chiles, beans sold by the sack, tortillas, rice, canned goods, aguas frescas, and fresh produce.",
+          "customer_base": "Hispanic and Latino households, plus home cooks seeking authentic ingredients for Mexican, Central American, and Caribbean cooking.",
+          "online_presence_pattern": "Often Facebook-first with Spanish-language content; many have no website or claimed Google profile.",
+          "competitive_landscape": "Independent neighborhood markets; competition from mainstream supermarket Hispanic aisles pushes independents toward freshness and personal service.",
+          "typical_scale": "Small storefronts, frequently family-run, some with attached restaurants or markets."
+        },
+        "category_signals": [
+          "fresh tortilla or masa offering",
+          "dried chile and bean assortment by weight",
+          "Spanish-language signage or social content",
+          "butcher counter or prepared-food counter",
+          "published hours with daily coverage"
+        ],
+        "market_density": "emerging — small independent tiendas serving a growing community",
+        "prospect_signals": [
+          "Facebook-only presence",
+          "no website or claimed profile",
+          "thin review footprint",
+          "category labeled as restaurant or convenience store",
+          "new storefront with few reviews"
+        ]
+      }
+    },
+    {
+      "category_name": "Tienda Mexicana",
+      "category_key": "tienda_mexicana",
+      "city": "Wayne",
+      "state": "IN",
+      "meta_title": "Tienda Mexicana in Wayne, IN — VisibleShelf Places",
+      "description": "Browse tiendas mexicanas in Wayne, IN — Mexican markets stocking masa, chiles, beans, and everyday Latin American pantry goods. Listings come from public information.",
+      "keywords": [
+        "tienda mexicana Wayne IN",
+        "mexican store Wayne",
+        "tienda de abarrotes Wayne",
+        "mercado mexicano Wayne Indiana",
+        "mexican market near me Wayne"
+      ],
+      "secondary_categories": [
+        "Convenience Store",
+        "Caribbean Grocery Store",
+        "Fresh Food Market"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "Tiendas mexicanas are the neighborhood Mexican markets serving Wayne and the surrounding southwest side — shops where families pick up masa, dried chiles, beans, tortillas, and the everyday ingredients of home cooking.\n\nListings on VisibleShelf are built from publicly available business information and link to each business's own pages where they exist.",
+      "category_overview": "A tienda mexicana is a Mexican market or mercantile — a retail storefront selling Mexican grocery staples: masa, dried chiles, beans sold by the sack, rice, tortillas, canned goods, aguas frescas, and fresh produce. Many add a butcher counter, tortilleria, or small food counter.\n\nThe name itself comes from the Spanish trading tradition, and in Wayne these stores serve Mexican and broader Latino households, as well as cooks looking for specific regional ingredients.",
+      "super_categories": [
+        "Grocery Store",
+        "Supermarket"
+      ],
+      "sub_categories": [
+        "tienda",
+        "mercado",
+        "Mexican market",
+        "bodega"
+      ],
+      "adjacent_categories": [
+        "Mexican Grocery Store",
+        "Hispanic Grocery Store",
+        "International Grocery Store"
+      ],
+      "shopper_guide": "When browsing tiendas mexicanas, pay attention to the core Mexican staples — masa, dried chiles in bulk, and fresh tortillas are the clearest signs of an authentic selection. Stores with a butcher counter or prepared food often offer more than pantry goods.\n\nCheck current hours and look for photos of the shelves or the storefront sign. Reviews mentioning specific products — a brand of masa, a type of chile — help confirm the store carries what you need.",
+      "faq": [
+        {
+          "question": "What is a tienda mexicana?",
+          "answer": "A tienda is a Mexican market — a neighborhood shop selling Mexican pantry staples like masa, dried chiles, beans, tortillas, and fresh produce."
+        },
+        {
+          "question": "What is the difference between a tienda and a Mexican grocery store?",
+          "answer": "They are essentially the same format — tienda is the Spanish-language trading name for the same kind of Mexican market."
+        },
+        {
+          "question": "Do tiendas in Wayne sell fresh tortillas?",
+          "answer": "Many do, either through an in-store tortilleria or a butcher-and-prepared-food counter. Check the listing for details."
+        },
+        {
+          "question": "What should I check before visiting a tienda?",
+          "answer": "Look at current hours, photos of the actual shelves, and reviews mentioning specific products like masa or chiles."
+        }
+      ],
+      "context": {
+        "category_summary": "Wayne's tienda mexicana segment overlaps with its Hispanic grocery trade — small Mexican markets serving the southwest side's Latino community. Many operate under Spanish-language names, which can make them harder to find through English-only searches. The format is typically family-run with strong community loyalty.",
+        "keywords": [
+          "tienda mexicana",
+          "tienda",
+          "mercado",
+          "mexican store",
+          "bodega",
+          "latin market"
+        ],
+        "secondary_categories": [
+          "Convenience Store",
+          "Caribbean Grocery Store",
+          "Fresh Food Market"
+        ],
+        "category_notes": "",
+        "category_profile": {
+          "business_model": "Retail storefront selling Mexican groceries — masa, dried chiles, beans, tortillas — often with a tortilleria or taco counter.",
+          "typical_products": "Masa, dried chiles, beans by the sack, tortillas, rice, canned goods, aguas frescas, and fresh produce.",
+          "customer_base": "Mexican and Latino households plus cooks seeking authentic Mexican ingredients.",
+          "online_presence_pattern": "Facebook-first for many independents; some carry owned sites or community media ties.",
+          "competitive_landscape": "Independent neighborhood markets competing with mainstream Hispanic aisles and taquerias.",
+          "typical_scale": "Small family-run storefronts, some with attached food counters."
+        },
+        "category_signals": [
+          "Spanish-language signage or name",
+          "masa and dried chile assortment",
+          "fresh tortilla or tortilleria",
+          "butcher counter or prepared food",
+          "community word-of-mouth reputation"
+        ],
+        "market_density": "emerging — small independent mercados serving a growing community",
+        "prospect_signals": [
+          "name in Spanish with no English listing",
+          "Facebook-only or directory-only presence",
+          "no website or claimed profile",
+          "thin review footprint",
+          "mislabel as restaurant or convenience store"
+        ]
+      }
+    },
+    {
+      "category_name": "Russian Grocery Store",
+      "category_key": "russian_grocery_store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "meta_title": "Russian Grocery Store in Indianapolis, IN — VisibleShelf Places",
+      "description": "Browse Russian grocery stores in Indianapolis, IN — markets stocking Eastern European pantry goods, dark breads, kvass, and imported specialty items. Listings come from public information.",
+      "keywords": [
+        "russian grocery store Indianapolis",
+        "russian market Indianapolis",
+        "eastern european grocery Indianapolis",
+        "russian food store near me",
+        "imported foods Indianapolis"
+      ],
+      "secondary_categories": [
+        "Bakery",
+        "Gourmet Grocery Store",
+        "Health Food Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page lists the Russian and Eastern European grocery stores serving Indianapolis. These shops carry the pantry staples of Russian, Ukrainian, and Eastern European cooking — dark breads, kvass, dairy and cured meats, pickled goods, and sweets — alongside broader imported foods.\n\nListings on VisibleShelf are built from publicly available business information and link to each business's own pages where they exist.",
+      "category_overview": "A Russian grocery store is a specialty shop retailing Eastern European food products: dark breads and baked goods, kvass and other beverages, Eastern European dairy and cured meats, pickled items, sweets, and imported pantry staples. Many operate as market-and-deli hybrids with prepared foods.\n\nIn Indianapolis, these stores serve the city's Eastern European diaspora and specialty-food shoppers. The category is small and niche — dedicated stores are few, and most trade on the depth of their assortment rather than scale.",
+      "super_categories": [
+        "Grocery Store",
+        "Supermarket"
+      ],
+      "sub_categories": [
+        "Russian market",
+        "Ukrainian market",
+        "Eastern European deli",
+        "Euro-Russian market"
+      ],
+      "adjacent_categories": [
+        "Eastern European Grocery Store",
+        "European Grocery Store",
+        "International Grocery Store"
+      ],
+      "shopper_guide": "For Russian and Eastern European grocery stores, the telltale signs of a real assortment are dark breads, kvass, and Eastern European dairy and cured meats — items a mainstream deli does not carry. Look for listings with photos of the actual shelves.\n\nSince dedicated stores are few, check whether a listing includes prepared-food or deli options if that matters to you. Reviews mentioning specific products like kvass or dark bread confirm authentic selection.",
+      "faq": [
+        {
+          "question": "What does a Russian grocery store sell?",
+          "answer": "Russian grocery stores carry Eastern European pantry staples — dark breads, kvass, dairy and cured meats, pickled goods, sweets, and imported foods."
+        },
+        {
+          "question": "Are there Russian grocery stores in Indianapolis?",
+          "answer": "Yes — a small number of specialty shops serve the city's Eastern European community. Check the listings on this page for current options."
+        },
+        {
+          "question": "What is kvass?",
+          "answer": "Kvass is a traditional Eastern European fermented beverage made from bread — a staple at Russian and Eastern European grocery stores."
+        },
+        {
+          "question": "How do I find Eastern European foods in Indianapolis?",
+          "answer": "Browse the listings here, or look for stores with Eastern European or Russian specialties — many also carry broader international goods."
+        }
+      ],
+      "context": {
+        "category_summary": "Indianapolis has a small but loyal Eastern European grocery segment serving the city's Ukrainian, Russian, and Polish communities. Dedicated stores are few and tend to operate as niche specialty shops or market-and-deli hybrids. Many have thin digital footprints — a single listing or auto-generated directory entries — which makes them easy to miss through mainstream search.",
+        "keywords": [
+          "russian grocery",
+          "eastern european grocery",
+          "russian market",
+          "euro-russian",
+          "ukrainian food",
+          "imported foods"
+        ],
+        "secondary_categories": [
+          "Bakery",
+          "Gourmet Grocery Store",
+          "Health Food Store"
+        ],
+        "category_notes": "",
+        "category_profile": {
+          "business_model": "Specialty grocery retailing Eastern European and Russian pantry goods, often deli-hybrid with prepared foods.",
+          "typical_products": "Dark breads, kvass, Eastern European dairy and meats, pickled goods, sweets, and imported pantry staples.",
+          "customer_base": "Eastern European immigrant communities and cooks seeking traditional ingredients.",
+          "online_presence_pattern": "Very thin — often only auto-generated directory mirrors with no claimed profile.",
+          "competitive_landscape": "Few dedicated stores; most trade on niche specialization and community loyalty.",
+          "typical_scale": "Small independent storefronts."
+        },
+        "category_signals": [
+          "dark bread and baked goods selection",
+          "kvass and Eastern European beverages",
+          "dairy and cured meat counter",
+          "prepared-food or deli section",
+          "community reputation in diaspora networks"
+        ],
+        "market_density": "sparse — few dedicated stores serving a niche community",
+        "prospect_signals": [
+          "mirror-only or unclaimed presence",
+          "no website or social page",
+          "registry filing without platform listing",
+          "name variants across directories",
+          "thin photo and review surface"
+        ]
+      }
+    },
+    {
+      "category_name": "Eastern European Grocery Store",
+      "category_key": "eastern_european_grocery_store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "meta_title": "Eastern European Grocery Store in Indianapolis, IN — VisibleShelf Plac",
+      "description": "Browse Eastern European grocery stores in Indianapolis, IN — shops stocking Polish, Ukrainian, Balkan, and Russian pantry goods, breads, and deli items. Listings come from public information.",
+      "keywords": [
+        "eastern european grocery store Indianapolis",
+        "polish grocery Indianapolis",
+        "ukrainian market Indianapolis",
+        "balkan food store Indianapolis",
+        "european grocery Indianapolis"
+      ],
+      "secondary_categories": [
+        "Bakery",
+        "Gourmet Grocery Store",
+        "Health Food Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page gathers the Eastern European grocery stores serving Indianapolis — shops carrying the breads, dairy, cured meats, pickles, and pantry goods of Polish, Ukrainian, Balkan, and Russian cooking traditions.\n\nListings on VisibleShelf are built from publicly available business information and link to each business's own pages where they exist.",
+      "category_overview": "An Eastern European grocery store specializes in foods from across the region — Poland, Ukraine, the Balkans, Russia, and neighboring countries. Typical offerings include dark breads, kvass, Eastern European dairy and cured meats, pickled vegetables, sweets, and imported pantry staples. Many operate with a deli or prepared-food counter.\n\nIn Indianapolis, these stores serve the city's Eastern European diaspora communities and specialty-food shoppers. The category overlaps with Russian grocery stores but covers a broader regional assortment.",
+      "super_categories": [
+        "Grocery Store",
+        "Supermarket"
+      ],
+      "sub_categories": [
+        "Polish market",
+        "Ukrainian market",
+        "Balkan market",
+        "Russian market"
+      ],
+      "adjacent_categories": [
+        "Russian Grocery Store",
+        "European Grocery Store",
+        "International Grocery Store"
+      ],
+      "shopper_guide": "When browsing Eastern European grocery stores, look for the regional staples — dark breads, kvass, Eastern European dairy and cured meats — that distinguish a real specialty shop from a general grocer. Photos of the actual shelves help confirm assortment depth.\n\nCheck current hours and any deli or prepared-food options. Reviews mentioning specific products confirm the store carries authentic regional goods.",
+      "faq": [
+        {
+          "question": "What is an Eastern European grocery store?",
+          "answer": "It is a specialty shop selling foods from Eastern Europe — breads, dairy, cured meats, pickles, sweets, and pantry staples from Polish, Ukrainian, Balkan, and Russian traditions."
+        },
+        {
+          "question": "What countries' foods do these stores carry?",
+          "answer": "Selection varies — Polish, Ukrainian, Balkan, and Russian goods are most common, with some stores carrying broader European imports."
+        },
+        {
+          "question": "Are Eastern European grocery stores in Indianapolis easy to find?",
+          "answer": "They are a niche category — a small number of dedicated stores exist, and some have limited online presence, so checking multiple listings helps."
+        },
+        {
+          "question": "Do these stores sell prepared food?",
+          "answer": "Many operate as market-and-deli hybrids with prepared foods, though this varies by store — check each listing for details."
+        }
+      ],
+      "context": {
+        "category_summary": "Indianapolis's Eastern European grocery segment serves Ukrainian, Polish, Balkan, and Russian communities across the metro. Dedicated stores are few and often overlap with the Russian grocery category. Digital presence is typically thin — many stores are findable only through directory listings or community references rather than claimed profiles.",
+        "keywords": [
+          "eastern european grocery",
+          "polish grocery",
+          "ukrainian food",
+          "balkan grocery",
+          "european market",
+          "imported foods"
+        ],
+        "secondary_categories": [
+          "Bakery",
+          "Gourmet Grocery Store",
+          "Health Food Store"
+        ],
+        "category_notes": "",
+        "category_profile": {
+          "business_model": "Specialty grocery retailing Eastern European foods — Polish, Ukrainian, Balkan, and Russian assortment.",
+          "typical_products": "Dark breads, kvass, Eastern European dairy and cured meats, pickles, sweets, and pantry imports.",
+          "customer_base": "Eastern European diaspora households and specialty-food shoppers.",
+          "online_presence_pattern": "Thin; frequently mirror-only presence with no claimed profiles.",
+          "competitive_landscape": "Niche independents competing with mainstream delis and specialty importers.",
+          "typical_scale": "Small independent storefronts, often with a deli counter."
+        },
+        "category_signals": [
+          "regional bread and baked goods",
+          "kvass and regional beverages",
+          "dairy and cured meat selection",
+          "deli or prepared-food counter",
+          "diaspora community reputation"
+        ],
+        "market_density": "sparse — few dedicated stores in a niche category",
+        "prospect_signals": [
+          "mirror-only digital presence",
+          "unclaimed or auto-generated profiles",
+          "registry-only trace",
+          "name or category drift across platforms",
+          "no website or social presence"
+        ]
+      }
+    },
+    {
+      "category_name": "International Grocery Store",
+      "category_key": "international_grocery_store",
+      "city": "Castleton",
+      "state": "IN",
+      "meta_title": "International Grocery Store in Castleton, IN — VisibleShelf Places",
+      "description": "Browse international grocery stores in Castleton, IN — shops stocking imported pantry goods, Asian and Latin foods, and specialty items from around the world. Listings come from public information.",
+      "keywords": [
+        "international grocery store Castleton IN",
+        "asian grocery Castleton",
+        "imported foods Castleton Indiana",
+        "ethnic grocery Castleton",
+        "world foods market Castleton",
+        "grocery store near me Castleton"
+      ],
+      "secondary_categories": [
+        "African Grocery Store",
+        "Middle Eastern Grocery Store",
+        "Halal Grocery Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page lists the international grocery stores serving Castleton and the northeast side of Indianapolis. These shops carry imported pantry goods and specialty foods — Asian staples, Latin ingredients, Middle Eastern items, and more — for the area's diverse communities.\n\nListings on VisibleShelf are built from publicly available business information and link to each business's own pages where they exist.",
+      "category_overview": "An international grocery store is a brick-and-mortar shop selling imported and diaspora-community food products: pantry staples, spices, frozen goods, fresh produce, specialty meats, and often prepared foods or an in-store kitchen. In Castleton, these stores serve the northeast side's growing immigrant communities alongside home cooks seeking authentic ingredients.\n\nThe format ranges from small specialty markets to larger multi-ethnic supermarkets. Many operate as market-and-kitchen hybrids with hot-food counters, butcher counters, or sushi and ramen bars.",
+      "super_categories": [
+        "Grocery Store",
+        "Supermarket"
+      ],
+      "sub_categories": [
+        "Asian market",
+        "Japanese market",
+        "Hispanic market",
+        "Halal market"
+      ],
+      "adjacent_categories": [
+        "Asian Grocery Store",
+        "Japanese Grocery Store",
+        "Hispanic Grocery Store"
+      ],
+      "shopper_guide": "For international grocery stores in Castleton, look at the cuisine specialization — a store focused on one region often has deeper selection than a general import shop. Check photos of the actual shelves and look for prepared-food or butcher counters if those matter to you.\n\nConfirm current hours before visiting and read reviews mentioning specific products. Larger stores may carry multiple cuisine departments, while smaller shops specialize in one community's foods.",
+      "faq": [
+        {
+          "question": "What is an international grocery store?",
+          "answer": "It is a brick-and-mortar shop selling imported and specialty foods — pantry staples, spices, frozen goods, and often prepared foods — for diaspora communities and specialty cooks."
+        },
+        {
+          "question": "What cuisines do international grocery stores in Castleton carry?",
+          "answer": "Selection varies by store — Asian, Japanese, Hispanic, Middle Eastern, and African foods are all represented across the category."
+        },
+        {
+          "question": "Are there large international markets in Castleton?",
+          "answer": "Yes — Castleton has some of the larger international markets in the metro, including multi-ethnic supermarkets with extensive selection."
+        },
+        {
+          "question": "How do I choose between international grocery stores?",
+          "answer": "Look at the cuisine focus, check photos of the shelves, and read reviews mentioning specific products to confirm the store carries what you need."
+        }
+      ],
+      "context": {
+        "category_summary": "Castleton anchors the northeast side of Indianapolis and hosts some of the metro's largest international grocery stores, including multi-ethnic supermarkets serving Asian, African, Hispanic, and Middle Eastern communities. The category here ranges from big-box markets to smaller specialty shops. Digital presence is relatively strong at the top end, with thinner footprints at smaller stores.",
+        "keywords": [
+          "international grocery",
+          "asian grocery",
+          "imported foods",
+          "ethnic grocery",
+          "world foods",
+          "specialty food market"
+        ],
+        "secondary_categories": [
+          "African Grocery Store",
+          "Middle Eastern Grocery Store",
+          "Halal Grocery Store"
+        ],
+        "category_notes": "",
+        "category_profile": {
+          "business_model": "Brick-and-mortar retail selling imported and diaspora-community food products, frequently hybridized with an in-store butcher counter, bakery, hot-food kitchen, or money-transfer service.",
+          "typical_products": "Imported pantry staples, spices, frozen goods, fresh produce, ethnic breads, beverages, halal or specialty meats, and prepared foods.",
+          "customer_base": "Immigrant and diaspora households cooking traditional cuisine, plus adventurous home cooks seeking ingredients unavailable in mainstream supermarkets.",
+          "online_presence_pattern": "Thin-to-moderate digital footprint; many operators rely on community directories, Facebook pages, and word-of-mouth rather than owned websites or claimed profiles.",
+          "competitive_landscape": "Independent single-location operators dominate; differentiation comes from cuisine specialization, butcher counters, and prepared-food counters rather than scale.",
+          "typical_scale": "Small to mid-size storefronts, often 2,000–15,000 sq ft, frequently inside strip malls or on arterial corridors."
+        },
+        "category_signals": [
+          "multi-cuisine department depth",
+          "prepared-food or sushi counter",
+          "live seafood or butcher counter",
+          "owned website or active social presence",
+          "strong review volume for the category"
+        ],
+        "market_density": "moderate — several stores including large multi-ethnic markets",
+        "prospect_signals": [
+          "smaller stores with thin digital presence",
+          "category mislabel on platforms",
+          "single-platform visibility",
+          "incomplete profile fields",
+          "new storefronts with few reviews"
+        ]
+      }
+    },
+    {
+      "category_name": "Japanese Grocery Store",
+      "category_key": "japanese_grocery_store",
+      "city": "Castleton",
+      "state": "IN",
+      "meta_title": "Japanese Grocery Store in Castleton, IN — VisibleShelf Places",
+      "description": "Browse Japanese grocery stores in Castleton, IN — markets stocking Japanese pantry staples, fresh produce, seafood, and often sushi or ramen counters. Listings come from public information.",
+      "keywords": [
+        "japanese grocery store Castleton IN",
+        "japanese market Castleton",
+        "sushi grade fish Castleton",
+        "japanese food store Indianapolis",
+        "ramen noodles Castleton",
+        "asian grocery Castleton"
+      ],
+      "secondary_categories": [
+        "Korean Grocery Store",
+        "Vietnamese Grocery Store",
+        "Southeast Asian Grocery Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page lists the Japanese and Japanese-focused grocery stores serving Castleton and the northeast side. These markets carry the ingredients of Japanese cooking — rice, soy and fish sauces, noodles, frozen entrees, fresh produce, and often sushi-grade seafood — many with an in-store food counter.\n\nListings on VisibleShelf are built from publicly available business information and link to each business's own pages where they exist.",
+      "category_overview": "A Japanese grocery store specializes in Japanese food products: rice by origin, soy sauce and fish sauce, noodles, frozen dumplings and entrees, fresh produce, seafood, snacks, and beverages. Many operate as market-and-kitchen hybrids with sushi bars, ramen counters, or prepared-food sections.\n\nIn Castleton, these stores serve the area's Japanese and broader East Asian communities, as well as home cooks seeking ingredients for Japanese cuisine. The category often overlaps with larger Asian and international markets that carry Japanese departments.",
+      "super_categories": [
+        "Asian Grocery Store",
+        "Grocery Store"
+      ],
+      "sub_categories": [
+        "Japanese market",
+        "sushi counter",
+        "ramen bar",
+        "Japanese deli"
+      ],
+      "adjacent_categories": [
+        "International Grocery Store",
+        "Sushi Restaurant",
+        "Seafood Market"
+      ],
+      "shopper_guide": "For Japanese grocery stores, the clearest signs of a real assortment are rice by origin, soy and fish sauces, frozen dumplings, and fresh or frozen seafood — plus any sushi or ramen counter. Look for listings with photos of the actual departments.\n\nCheck whether the store has a prepared-food section if that matters to you, and confirm hours. Reviews mentioning specific products — a brand of rice, a type of sauce — help confirm authentic Japanese selection.",
+      "faq": [
+        {
+          "question": "What does a Japanese grocery store sell?",
+          "answer": "Japanese grocery stores carry rice, soy and fish sauces, noodles, frozen dumplings and entrees, fresh produce, seafood, snacks, and beverages for Japanese cooking."
+        },
+        {
+          "question": "Do Japanese grocery stores in Castleton have sushi counters?",
+          "answer": "Many do — market-and-kitchen hybrids with sushi bars, ramen counters, or prepared-food sections are common in this category."
+        },
+        {
+          "question": "What is the difference between a Japanese grocery store and an Asian grocery store?",
+          "answer": "A Japanese grocery store focuses specifically on Japanese products, while an Asian grocery store carries a broader range across Chinese, Korean, Vietnamese, and other East and Southeast Asian traditions."
+        },
+        {
+          "question": "How do I find Japanese ingredients in Castleton?",
+          "answer": "Check the listings on this page — several international and Asian markets in the area carry Japanese departments alongside other cuisines."
+        }
+      ],
+      "context": {
+        "category_summary": "Castleton's Japanese grocery segment is anchored by large international markets with dedicated Japanese departments, including sushi and ramen counters. The category overlaps significantly with the broader Asian grocery trade on the same corridors. Dedicated Japanese-only stores are fewer, and many Japanese shoppers use the Japanese departments of larger multi-ethnic markets.",
+        "keywords": [
+          "japanese grocery",
+          "japanese market",
+          "sushi grade",
+          "japanese food",
+          "ramen",
+          "asian grocery"
+        ],
+        "secondary_categories": [
+          "Korean Grocery Store",
+          "Vietnamese Grocery Store",
+          "Southeast Asian Grocery Store"
+        ],
+        "category_notes": "",
+        "category_profile": {
+          "business_model": "Specialty grocery retailing Japanese and East Asian foods, often with a sushi counter, ramen bar, or prepared-food section.",
+          "typical_products": "Rice by origin, soy and fish sauces, frozen dumplings and entrees, fresh produce, seafood, noodles, and Japanese snacks.",
+          "customer_base": "Japanese and East Asian households plus home cooks seeking authentic ingredients.",
+          "online_presence_pattern": "Moderate; stronger operators carry owned sites and active review profiles.",
+          "competitive_landscape": "Few dedicated stores; differentiation on freshness, live seafood, and prepared-food counters.",
+          "typical_scale": "Mid-size supermarkets, sometimes with food-hall elements."
+        },
+        "category_signals": [
+          "rice by origin and Japanese pantry staples",
+          "soy and fish sauce selection",
+          "sushi or ramen counter",
+          "fresh or frozen seafood",
+          "prepared-food section"
+        ],
+        "market_density": "moderate — Japanese departments within larger markets rather than dedicated stores",
+        "prospect_signals": [
+          "Japanese department inside a broader market",
+          "thin digital presence on smaller stores",
+          "category label drift to restaurant",
+          "missing hours or photos",
+          "single-platform visibility"
+        ]
+      }
+    },
+    {
+      "category_name": "Asian Grocery Store",
+      "category_key": "asian_grocery_store",
+      "city": "Castleton",
+      "state": "IN",
+      "meta_title": "Asian Grocery Store in Castleton, IN — VisibleShelf Places",
+      "description": "Browse Asian grocery stores in Castleton, IN — markets stocking Chinese, Japanese, Korean, Vietnamese, and Thai pantry goods, produce, and seafood. Listings come from public information.",
+      "keywords": [
+        "asian grocery store Castleton IN",
+        "chinese market Castleton",
+        "asian food market Indianapolis",
+        "korean grocery Castleton",
+        "vietnamese market Castleton",
+        "asian supermarket near me"
+      ],
+      "secondary_categories": [
+        "Vietnamese Grocery Store",
+        "Southeast Asian Grocery Store",
+        "Filipino Grocery Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page lists the Asian grocery stores serving Castleton and the northeast side — markets carrying the pantry staples, fresh produce, and seafood of Chinese, Japanese, Korean, Vietnamese, Thai, and Filipino cooking.\n\nListings on VisibleShelf are built from publicly available business information and link to each business's own pages where they exist.",
+      "category_overview": "An Asian grocery store specializes in foods from across Asia — Chinese, Japanese, Korean, Vietnamese, Thai, Filipino, and other traditions. Typical offerings include rice, noodles, soy and fish sauces, frozen dumplings and entrees, fresh produce, live or frozen seafood, and Asian snacks and beverages. Many operate with a hot-food kitchen.\n\nIn Castleton, these stores serve the area's diverse Asian communities and home cooks. The category ranges from small neighborhood markets to large supermarkets with multiple cuisine departments.",
+      "super_categories": [
+        "Grocery Store",
+        "Supermarket",
+        "International Grocery Store"
+      ],
+      "sub_categories": [
+        "Chinese market",
+        "Korean market",
+        "Vietnamese market",
+        "Thai market",
+        "Filipino market"
+      ],
+      "adjacent_categories": [
+        "Japanese Grocery Store",
+        "Chinese Supermarket",
+        "Korean Grocery Store"
+      ],
+      "shopper_guide": "For Asian grocery stores, look at which cuisines the store specializes in — a Korean market and a Chinese supermarket have very different assortments. Photos of the actual departments help confirm selection depth.\n\nCheck for a hot-food kitchen or prepared-food counter if that matters to you, and confirm current hours. Reviews mentioning specific products — a brand of rice, a type of sauce, a frozen item — are a good sign of authentic Asian selection.",
+      "faq": [
+        {
+          "question": "What does an Asian grocery store sell?",
+          "answer": "Asian grocery stores carry foods from across Asia — rice, noodles, soy and fish sauces, frozen dumplings, fresh produce, seafood, snacks, and beverages from Chinese, Japanese, Korean, Vietnamese, Thai, and Filipino traditions."
+        },
+        {
+          "question": "What cuisines are represented in Castleton's Asian grocery stores?",
+          "answer": "Selection varies — Chinese, Japanese, Korean, Vietnamese, Thai, and Filipino foods are all represented across the category, often within larger multi-ethnic markets."
+        },
+        {
+          "question": "Do Asian grocery stores have prepared food?",
+          "answer": "Many do — hot-food kitchens, noodle bars, and sushi counters are common in this category, alongside the grocery shelves."
+        },
+        {
+          "question": "How do I choose between Asian grocery stores?",
+          "answer": "Look at the cuisine specialization, check photos of the departments, and read reviews mentioning specific products to confirm the store carries what you need."
+        }
+      ],
+      "context": {
+        "category_summary": "Castleton's Asian grocery segment is anchored by large international and Asian markets serving the northeast side's diverse Asian communities. The category includes both dedicated cuisine-specific stores and multi-ethnic markets with Asian departments. Digital presence is relatively strong at the top end, with thinner footprints at smaller neighborhood markets.",
+        "keywords": [
+          "asian grocery",
+          "chinese market",
+          "korean grocery",
+          "vietnamese market",
+          "thai food",
+          "filipino market"
+        ],
+        "secondary_categories": [
+          "Vietnamese Grocery Store",
+          "Southeast Asian Grocery Store",
+          "Filipino Grocery Store"
+        ],
+        "category_notes": "",
+        "category_profile": {
+          "business_model": "Specialty grocery retailing Asian foods across Chinese, Japanese, Korean, Vietnamese, Thai, and Filipino traditions, often with a hot-food kitchen.",
+          "typical_products": "Rice, noodles, soy and fish sauces, frozen dumplings, fresh produce, live or frozen seafood, and Asian snacks and drinks.",
+          "customer_base": "Asian immigrant households and pan-Asian home cooks.",
+          "online_presence_pattern": "Google-review-driven; many have thin secondary-platform presence.",
+          "competitive_landscape": "Independent markets along immigrant corridors; competition from national chains at the top end.",
+          "typical_scale": "Small to mid-size storefronts, frequently market+kitchen hybrids."
+        },
+        "category_signals": [
+          "multi-cuisine Asian department depth",
+          "rice and noodle selection by origin",
+          "soy and fish sauce assortment",
+          "live or frozen seafood",
+          "hot-food kitchen or prepared-food counter"
+        ],
+        "market_density": "moderate — several stores including large multi-cuisine markets",
+        "prospect_signals": [
+          "smaller markets with thin digital presence",
+          "category label drift to restaurant",
+          "missing hours or photos",
+          "single-platform visibility",
+          "incomplete profile fields"
+        ]
+      }
+    },
+    {
+      "category_name": "Mexican Grocery Store",
+      "category_key": "mexican_grocery_store",
+      "city": "Wayne",
+      "state": "IN",
+      "meta_title": "Mexican Grocery Store in Wayne, IN — VisibleShelf Places",
+      "description": "Browse Mexican grocery stores in Wayne, IN — markets stocking masa, dried chiles, beans, tortillas, and Mexican pantry staples. Listings come from public information.",
+      "keywords": [
+        "mexican grocery store Wayne IN",
+        "mexican market Wayne",
+        "tienda mexicana Wayne",
+        "masa and chiles Wayne",
+        "mexican food store near me Wayne"
+      ],
+      "secondary_categories": [
+        "Produce Market",
+        "Caribbean Grocery Store",
+        "Fresh Food Market"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page lists the Mexican grocery stores serving Wayne and the southwest side. These markets carry the staples of Mexican cooking — masa, dried chiles, beans by the sack, tortillas, rice, and fresh produce — many with a butcher counter or prepared-food section.\n\nListings on VisibleShelf are built from publicly available business information and link to each business's own pages where they exist.",
+      "category_overview": "A Mexican grocery store specializes in Mexican food products: masa and tortilla supplies, dried chiles, beans sold by the sack, rice, canned goods, aguas frescas, and fresh produce. Many operate as market-and-kitchen hybrids with a tortilleria, butcher counter, or taco counter.\n\nIn Wayne, these stores serve the area's Mexican and broader Latino community, as well as home cooks seeking authentic ingredients for Mexican cuisine. The format ranges from small tiendas to larger markets with full service counters.",
+      "super_categories": [
+        "Grocery Store",
+        "Supermarket"
+      ],
+      "sub_categories": [
+        "tienda",
+        "mercado",
+        "Mexican market",
+        "tortilleria"
+      ],
+      "adjacent_categories": [
+        "Tienda Mexicana",
+        "Hispanic Grocery Store",
+        "International Grocery Store"
+      ],
+      "shopper_guide": "For Mexican grocery stores, the clearest signs of an authentic selection are masa, dried chiles in bulk, and fresh tortillas — items a mainstream supermarket does not carry in depth. Look for listings with photos of the actual shelves.\n\nCheck whether the store has a butcher counter or prepared-food section if that matters to you, and confirm current hours. Reviews mentioning specific products — a brand of masa, a type of chile — confirm the store carries what you need.",
+      "faq": [
+        {
+          "question": "What does a Mexican grocery store sell?",
+          "answer": "Mexican grocery stores carry masa, dried chiles, beans, tortillas, rice, canned goods, aguas frescas, and fresh produce for Mexican cooking."
+        },
+        {
+          "question": "What is the difference between a Mexican grocery store and a tienda?",
+          "answer": "They are essentially the same format — tienda is the Spanish-language name for the same kind of Mexican market."
+        },
+        {
+          "question": "Do Mexican grocery stores in Wayne sell fresh tortillas?",
+          "answer": "Many do, either through an in-store tortilleria or a prepared-food counter. Check the listing for details."
+        },
+        {
+          "question": "How do I find Mexican ingredients in Wayne?",
+          "answer": "Browse the listings on this page — several independent markets carry Mexican staples along with broader Latin American goods."
+        }
+      ],
+      "context": {
+        "category_summary": "Wayne's Mexican grocery segment serves the southwest side's Mexican and Latino community. Stores here range from small tiendas to larger markets with butcher and prepared-food counters. Many operate under Spanish-language names, and several function as market-and-restaurant hybrids. The category overlaps heavily with Hispanic grocery and tienda formats on the same corridors.",
+        "keywords": [
+          "mexican grocery",
+          "mexican market",
+          "tienda",
+          "masa",
+          "dried chiles",
+          "latin food"
+        ],
+        "secondary_categories": [
+          "Produce Market",
+          "Caribbean Grocery Store",
+          "Fresh Food Market"
+        ],
+        "category_notes": "",
+        "category_profile": {
+          "business_model": "Retail storefront selling Mexican groceries — masa, dried chiles, beans, tortillas — often with a tortilleria or taco counter.",
+          "typical_products": "Masa, dried chiles, beans by the sack, tortillas, rice, canned goods, aguas frescas, and fresh produce.",
+          "customer_base": "Mexican and Latino households plus cooks seeking authentic Mexican ingredients.",
+          "online_presence_pattern": "Facebook-first for many independents; some carry owned sites or community media ties.",
+          "competitive_landscape": "Independent neighborhood markets competing with mainstream Hispanic aisles and taquerias.",
+          "typical_scale": "Small family-run storefronts, some with attached food counters."
+        },
+        "category_signals": [
+          "masa and dried chile assortment",
+          "fresh tortilla or tortilleria",
+          "butcher counter or taco counter",
+          "Spanish-language signage",
+          "community word-of-mouth reputation"
+        ],
+        "market_density": "emerging — small independent markets serving a growing community",
+        "prospect_signals": [
+          "Spanish-language name with thin English listing",
+          "Facebook-only or directory-only presence",
+          "no website or claimed profile",
+          "category mislabel as restaurant",
+          "new storefront with few reviews"
+        ]
+      }
+    },
+    {
+      "category_name": "International Grocery Store",
+      "category_key": "international_grocery_store",
+      "city": "Speedway",
+      "state": "IN",
+      "meta_title": "International Grocery Store in Speedway, IN — VisibleShelf Places",
+      "description": "Browse international grocery stores in Speedway, IN — shops stocking imported pantry goods, ethnic foods, and specialty items serving the west side. Listings come from public information.",
+      "keywords": [
+        "international grocery store Speedway IN",
+        "ethnic grocery Speedway",
+        "imported foods Speedway Indiana",
+        "african market Speedway",
+        "grocery store near me Speedway"
+      ],
+      "secondary_categories": [
+        "Hispanic Grocery Store",
+        "Gourmet Grocery Store",
+        "Halal Grocery Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page lists the international grocery stores serving Speedway and the west side of Indianapolis. These shops carry imported pantry goods and specialty foods for the area's immigrant communities — African, Hispanic, Asian, and Middle Eastern ingredients that mainstream supermarkets do not stock in depth.\n\nListings on VisibleShelf are built from publicly available business information and link to each business's own pages where they exist.",
+      "category_overview": "An international grocery store is a brick-and-mortar shop selling imported and diaspora-community food products: pantry staples, spices, frozen goods, fresh produce, specialty meats, and often prepared foods. In Speedway, these stores serve the west side's growing immigrant communities alongside home cooks seeking authentic ingredients.\n\nThe category here is still developing — the area has a growing African and Hispanic population but fewer dedicated stores than the city's larger corridors. Many shops operate as small independent markets with strong community loyalty.",
+      "super_categories": [
+        "Grocery Store",
+        "Supermarket"
+      ],
+      "sub_categories": [
+        "African market",
+        "Hispanic market",
+        "Asian market",
+        "Halal market"
+      ],
+      "adjacent_categories": [
+        "African Grocery Store",
+        "Convenience Store",
+        "Variety Store"
+      ],
+      "shopper_guide": "For international grocery stores in Speedway, look at the cuisine specialization — a store focused on one community often has deeper selection than a general import shop. Check photos of the actual shelves and confirm current hours.\n\nSince the category is still developing here, check whether a listing includes a website or social page for product details. Reviews mentioning specific ingredients confirm the store carries what you need.",
+      "faq": [
+        {
+          "question": "What is an international grocery store?",
+          "answer": "It is a brick-and-mortar shop selling imported and specialty foods — pantry staples, spices, frozen goods, and often prepared foods — for diaspora communities and specialty cooks."
+        },
+        {
+          "question": "What cuisines do international grocery stores in Speedway carry?",
+          "answer": "Selection varies — African, Hispanic, Asian, and Middle Eastern foods are represented across the category, though dedicated stores are fewer than in other parts of the metro."
+        },
+        {
+          "question": "Are there African grocery stores in Speedway?",
+          "answer": "Yes — a small number of African and international markets serve the area's growing African community. Check the listings on this page."
+        },
+        {
+          "question": "How do I choose between international grocery stores in Speedway?",
+          "answer": "Look at the cuisine focus, check photos of the shelves, and read reviews mentioning specific products to confirm the store carries what you need."
+        }
+      ],
+      "context": {
+        "category_summary": "Speedway and the west side have a growing international grocery segment serving the area's African, Hispanic, and Asian communities. Dedicated stores are fewer than on the city's larger corridors, and many operate as small independent markets. Digital presence is typically thin — many stores are findable only through directory listings or community references.",
+        "keywords": [
+          "international grocery",
+          "ethnic grocery",
+          "imported foods",
+          "african market",
+          "specialty food"
+        ],
+        "secondary_categories": [
+          "Hispanic Grocery Store",
+          "Gourmet Grocery Store",
+          "Halal Grocery Store"
+        ],
+        "category_notes": "",
+        "category_profile": {
+          "business_model": "Brick-and-mortar retail selling imported and diaspora-community food products, frequently hybridized with an in-store butcher counter, bakery, hot-food kitchen, or money-transfer service.",
+          "typical_products": "Imported pantry staples, spices, frozen goods, fresh produce, ethnic breads, beverages, halal or specialty meats, and prepared foods.",
+          "customer_base": "Immigrant and diaspora households cooking traditional cuisine, plus adventurous home cooks seeking ingredients unavailable in mainstream supermarkets.",
+          "online_presence_pattern": "Thin-to-moderate digital footprint; many operators rely on community directories, Facebook pages, and word-of-mouth rather than owned websites or claimed profiles.",
+          "competitive_landscape": "Independent single-location operators dominate; differentiation comes from cuisine specialization, butcher counters, and prepared-food counters rather than scale.",
+          "typical_scale": "Small to mid-size storefronts, often 2,000–15,000 sq ft, frequently inside strip malls or on arterial corridors."
+        },
+        "category_signals": [
+          "cuisine-specific assortment depth",
+          "community-language signage",
+          "butcher or prepared-food counter",
+          "published hours with daily coverage",
+          "community word-of-mouth reputation"
+        ],
+        "market_density": "emerging — few dedicated stores serving a growing community",
+        "prospect_signals": [
+          "thin or missing online presence",
+          "no website or claimed profile",
+          "single-platform visibility",
+          "category mislabel on directories",
+          "new storefront with few reviews"
+        ]
+      }
+    },
+    {
+      "category_name": "Variety Store",
+      "category_key": "variety_store",
+      "city": "Speedway",
+      "state": "IN",
+      "meta_title": "Variety Store in Speedway, IN — VisibleShelf Places",
+      "description": "Browse variety stores in Speedway, IN — small shops stocking snacks, household goods, beverages, and everyday essentials. Listings come from public information.",
+      "keywords": [
+        "variety store Speedway IN",
+        "corner store Speedway",
+        "convenience store Speedway",
+        "small grocery Speedway",
+        "variety shop near me Speedway"
+      ],
+      "secondary_categories": [
+        "General Store",
+        "Dollar Store",
+        "Thrift Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page lists the variety stores serving Speedway — small shops stocking a broad mix of snacks, beverages, household essentials, and everyday items for the neighborhood.\n\nListings on VisibleShelf are built from publicly available business information and link to each business's own pages where they exist.",
+      "category_overview": "A variety store is a small general-merchandise shop stocking a broad mix of goods — snacks, beverages, household essentials, beauty and phone accessories, seasonal items, and often some ethnic groceries. They serve as neighborhood convenience stops for everyday needs.\n\nIn Speedway, these stores are typically small, independently owned storefronts competing on location and hours rather than assortment depth. Some overlap with convenience stores and carry international grocery items for the area's immigrant communities.",
+      "super_categories": [
+        "Grocery Store",
+        "Convenience Store"
+      ],
+      "sub_categories": [
+        "corner store",
+        "mini mart",
+        "general store",
+        "ethnic variety store"
+      ],
+      "adjacent_categories": [
+        "International Grocery Store",
+        "Discount Store"
+      ],
+      "shopper_guide": "For variety stores, the practical details are hours and location — these are neighborhood stops for quick essentials. Check that hours are current, especially for evening and weekend shopping.\n\nLook for photos showing what the store actually stocks, since assortment varies widely. Reviews mentioning specific products or services help confirm what the store carries.",
+      "faq": [
+        {
+          "question": "What is a variety store?",
+          "answer": "A variety store is a small shop stocking a broad mix of goods — snacks, beverages, household essentials, and everyday items for neighborhood shoppers."
+        },
+        {
+          "question": "How is a variety store different from a convenience store?",
+          "answer": "They overlap heavily — both are small neighborhood shops for quick purchases. Variety stores often carry a broader mix of goods beyond just convenience items."
+        },
+        {
+          "question": "Do variety stores in Speedway carry international foods?",
+          "answer": "Some do — several variety stores on the west side stock ethnic groceries and international items alongside everyday goods."
+        },
+        {
+          "question": "What should I check before visiting a variety store?",
+          "answer": "Confirm current hours and check photos or reviews showing what the store actually stocks, since assortment varies."
+        }
+      ],
+      "context": {
+        "category_summary": "Speedway's variety store segment consists of small independent shops serving the neighborhood's everyday needs. Several overlap with convenience stores and carry international grocery items for the area's immigrant communities. Digital presence is minimal — most stores have a single listing with few photos or reviews.",
+        "keywords": [
+          "variety store",
+          "corner store",
+          "convenience store",
+          "small grocery",
+          "general store"
+        ],
+        "secondary_categories": [
+          "General Store",
+          "Dollar Store",
+          "Thrift Store"
+        ],
+        "category_notes": "",
+        "category_profile": {
+          "business_model": "Small general-merchandise and grocery store stocking a broad mix of household goods, snacks, drinks, and often international items.",
+          "typical_products": "Snacks, beverages, household essentials, beauty and phone accessories, seasonal goods, and some ethnic groceries.",
+          "customer_base": "Neighborhood shoppers seeking convenience and variety at small scale.",
+          "online_presence_pattern": "Minimal — typically a single Google listing with few photos or reviews.",
+          "competitive_landscape": "High count but low differentiation; independents compete on location and hours.",
+          "typical_scale": "Very small storefronts, often under 2,000 sq ft."
+        },
+        "category_signals": [
+          "published hours with daily coverage",
+          "broad assortment of everyday goods",
+          "neighborhood location on a residential corridor",
+          "some ethnic grocery items",
+          "community word-of-mouth reputation"
+        ],
+        "market_density": "moderate — several small independent shops",
+        "prospect_signals": [
+          "single-listing presence with no website",
+          "unclaimed or auto-generated profile",
+          "few or no photos",
+          "thin review footprint",
+          "no social media presence"
+        ]
+      }
+    },
+    {
+      "category_name": "African Grocery Store",
+      "category_key": "african_grocery_store",
+      "city": "Castleton",
+      "state": "IN",
+      "meta_title": "African Grocery Store in Castleton, IN — VisibleShelf Places",
+      "description": "Browse African grocery stores in Castleton, IN — markets stocking West African, East African, and Caribbean foods, spices, and specialty ingredients. Listings come from public information.",
+      "keywords": [
+        "african grocery store Castleton IN",
+        "african market Castleton",
+        "west african food Castleton",
+        "african foods Indianapolis",
+        "caribbean grocery Castleton"
+      ],
+      "secondary_categories": [
+        "Gourmet Grocery Store",
+        "Fresh Food Market",
+        "Health Food Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page lists the African grocery stores serving Castleton and the surrounding northeast side — markets carrying the foods of West, East, and North Africa and the Caribbean: fufu and garri flour, egusi, palm oil, dried fish, spices, and specialty produce.\n\nListings on VisibleShelf are built from publicly available business information and link to each business's own pages where they exist.",
+      "category_overview": "An African grocery store specializes in foods from across the African continent and Caribbean — West African staples like fufu and garri flour, egusi, palm oil and palm cream, dried fish and shrimp, North African spices and grains, East African injera and teff, and Caribbean provisions. Many operate as the only dedicated African market in their area.\n\nIn Castleton, these stores serve the area's growing African immigrant communities and diaspora cooks. The category is niche — dedicated stores are few, and single-cuisine focus often means deeper selection than a general import shop.",
+      "super_categories": [
+        "Grocery Store",
+        "International Grocery Store"
+      ],
+      "sub_categories": [
+        "West African market",
+        "East African market",
+        "Caribbean market",
+        "North African market"
+      ],
+      "adjacent_categories": [
+        "West African Grocery",
+        "Caribbean Grocery Store",
+        "Spice Store"
+      ],
+      "shopper_guide": "For African grocery stores, look for the regional staples — fufu and garri flour, egusi, palm oil, dried fish — that signal a real African assortment rather than a token selection. Photos of the actual shelves help confirm depth.\n\nCheck current hours and any butcher or prepared-food options. Reviews mentioning specific products — a type of flour, a brand of palm oil — confirm the store carries authentic African ingredients.",
+      "faq": [
+        {
+          "question": "What does an African grocery store sell?",
+          "answer": "African grocery stores carry foods from across Africa and the Caribbean — fufu and garri flour, egusi, palm oil, dried fish, spices, grains, and specialty produce."
+        },
+        {
+          "question": "What regions are represented?",
+          "answer": "Selection varies — West African, East African, North African, and Caribbean foods are all represented across the category."
+        },
+        {
+          "question": "Are there African grocery stores in Castleton?",
+          "answer": "Yes — a small number of dedicated African markets serve the area, often within larger international grocery stores."
+        },
+        {
+          "question": "How do I find African ingredients in Castleton?",
+          "answer": "Check the listings on this page — several international markets carry African departments alongside other cuisines."
+        }
+      ],
+      "context": {
+        "category_summary": "Castleton's African grocery segment serves the northeast side's growing African immigrant community. Dedicated African markets are few, and many shoppers use African departments within larger international markets. The category is niche — single-cuisine specialists often have deeper selection than multi-ethnic competitors.",
+        "keywords": [
+          "african grocery",
+          "african market",
+          "west african food",
+          "caribbean grocery",
+          "african foods",
+          "imported foods"
+        ],
+        "secondary_categories": [
+          "Gourmet Grocery Store",
+          "Fresh Food Market",
+          "Health Food Store"
+        ],
+        "category_notes": "",
+        "category_profile": {
+          "business_model": "Specialty grocery retailing African foods — West, East, North, and Caribbean assortment — often the only dedicated store of its kind in a market.",
+          "typical_products": "Fufu and garri flour, egusi, palm oil and palm cream, dried fish and shrimp, spices, plantains, and specialty produce.",
+          "customer_base": "African immigrant households and diaspora communities cooking traditional cuisine.",
+          "online_presence_pattern": "Very thin; many exist only on community directories or word-of-mouth.",
+          "competitive_landscape": "Few dedicated stores per market; single-cuisine focus can outperform multi-ethnic competitors on reputation.",
+          "typical_scale": "Small independent storefronts."
+        },
+        "category_signals": [
+          "fufu, garri, egusi, or palm oil selection",
+          "dried fish and specialty spices",
+          "single-cuisine specialization",
+          "community reputation in African diaspora networks",
+          "published hours with daily coverage"
+        ],
+        "market_density": "sparse — few dedicated stores, often departments within larger markets",
+        "prospect_signals": [
+          "thin or missing online presence",
+          "community-directory-only visibility",
+          "no website or claimed profile",
+          "category mislabel on platforms",
+          "new storefront with few reviews"
+        ]
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import PageHeader from '@/components/PageHeader';
 import { adminAnalyticsService, CategoryEmergenceRow } from '@/services/AdminAnalyticsService';
 import { clientLogger } from '@/lib/client-logger';
@@ -19,6 +19,31 @@ export default function CategoryEmergencePage() {
     minCount: '',
     kind: '' as '' | 'primary' | 'secondary',
   });
+  const [optionRows, setOptionRows] = useState<CategoryEmergenceRow[]>([]);
+
+  const fetchOptions = useCallback(async () => {
+    try {
+      const data = await adminAnalyticsService.getCategoryEmergence();
+      setOptionRows(data || []);
+    } catch (err) {
+      clientLogger.error('Failed to load category emergence filter options:', { detail: err });
+    }
+  }, []);
+
+  const stateOptions = useMemo(
+    () => [...new Set(optionRows.map((r) => r.state))].sort(),
+    [optionRows]
+  );
+  const cityOptions = useMemo(() => {
+    const rows = filters.state
+      ? optionRows.filter((r) => r.state.toLowerCase() === filters.state.toLowerCase())
+      : optionRows;
+    return [...new Set(rows.map((r) => r.city))].sort();
+  }, [optionRows, filters.state]);
+  const categoryOptions = useMemo(
+    () => [...new Set(optionRows.map((r) => r.category))].sort(),
+    [optionRows]
+  );
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -44,8 +69,24 @@ export default function CategoryEmergencePage() {
     fetchData();
   }, [fetchData]);
 
+  useEffect(() => {
+    fetchOptions();
+  }, [fetchOptions]);
+
   const updateFilter = (key: keyof typeof filters, value: string) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const updateState = (value: string) => {
+    setFilters((prev) => {
+      const validCities = new Set(
+        (value
+          ? optionRows.filter((r) => r.state.toLowerCase() === value.toLowerCase())
+          : optionRows
+        ).map((r) => r.city)
+      );
+      return { ...prev, state: value, city: validCities.has(prev.city) ? prev.city : '' };
+    });
   };
 
   return (
@@ -57,7 +98,10 @@ export default function CategoryEmergencePage() {
         backLink={{ href: '/settings/admin/directory', label: 'Back to Directory' }}
         actions={
           <button
-            onClick={fetchData}
+            onClick={() => {
+              fetchData();
+              fetchOptions();
+            }}
             disabled={loading}
             className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50"
           >
@@ -68,27 +112,42 @@ export default function CategoryEmergencePage() {
       />
 
       <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <input
-          type="text"
-          placeholder="State"
+        <select
           value={filters.state}
-          onChange={(e) => updateFilter('state', e.target.value)}
+          onChange={(e) => updateState(e.target.value)}
           className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm dark:bg-gray-800 dark:text-white"
-        />
-        <input
-          type="text"
-          placeholder="City"
+        >
+          <option value="">All states</option>
+          {stateOptions.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+        <select
           value={filters.city}
           onChange={(e) => updateFilter('city', e.target.value)}
           className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm dark:bg-gray-800 dark:text-white"
-        />
-        <input
-          type="text"
-          placeholder="Category"
+        >
+          <option value="">All cities</option>
+          {cityOptions.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+        <select
           value={filters.category}
           onChange={(e) => updateFilter('category', e.target.value)}
           className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm dark:bg-gray-800 dark:text-white"
-        />
+        >
+          <option value="">All categories</option>
+          {categoryOptions.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
         <input
           type="number"
           min={1}
