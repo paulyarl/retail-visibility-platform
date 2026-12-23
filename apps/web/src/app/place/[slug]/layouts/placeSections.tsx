@@ -56,7 +56,7 @@ export const PLACE_ZONE_SPEC: EntryZoneSpec = {
   top: ['coupons', 'flyer', 'unclaimed-banner'],
   main: ['gallery', 'map', 'contact', 'market-intel-square'],
   sidebar: ['hours', 'attributes'],
-  full: ['provenance', 'shelf-siblings', 'shelf-slots', 'market-intel', 'claim-inquiry', 'gbp-reviews', 'curated-reviews', 'gbp-posts', 'gbp-photos'],
+  full: ['provenance', 'shelf-siblings', 'claim-card', 'shelf-slots', 'market-intel', 'claim-inquiry', 'gbp-reviews', 'curated-reviews', 'gbp-posts', 'gbp-photos'],
   trailing: ['browse-places', 'chain-locations', 'last-viewed', 'suggest-add'],
   rest: 'full',
 };
@@ -257,51 +257,60 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
   provenance: (c) => (
     <div className="max-w-6xl mx-auto px-6 -mt-8 relative z-20">
       <section className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-          <div className="lg:col-span-2">
-            <h2 className="text-2xl font-bold text-neutral-900 mb-3">About this listing</h2>
-            {/* Narrative source resolution (migration 383): owner-chosen copy
-                outranks the audit-composed narrative; 'auto' keeps the richer
-                audit narrative first, falling back to the listing text. */}
-            {(() => {
-              const ownerWins = c.listing.descriptionSource === 'owner' && !!c.listing.description;
-              const narrative = ownerWins
-                ? c.listing.description
-                : c.publicNarrative || c.listing.description || null;
-              if (narrative) {
-                return (
-                  <p className="text-neutral-700 leading-relaxed whitespace-pre-line">{narrative}</p>
-                );
-              }
-              if (!c.listing.isClaimed) {
-                return (
-                  <p className="text-neutral-600 leading-relaxed">{c.disclaimer}</p>
-                );
-              }
-              return null;
-            })()}
-            {!c.listing.isClaimed && (
-              <p className="text-neutral-500 leading-relaxed mt-3">
-                Claiming is free. Verify the details, update hours, add a photo,
-                and help nearby shoppers understand what your store offers.
-              </p>
-            )}
-          </div>
-          <div className="flex flex-col items-center lg:items-end gap-3">
-            {c.listing.isClaimed ? null : c.hasClaimToken ? (
-              <a href={c.claimHref} onClick={c.trackClaimClick}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-semibold w-full lg:w-auto justify-center">
-                <ShieldCheck className="w-5 h-5" /> Claim this listing
-              </a>
-            ) : (
-              <a href={c.claimHref} onClick={c.trackClaimClick}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-semibold w-full lg:w-auto justify-center">
-                <Info className="w-5 h-5" /> Are you the owner?
-              </a>
-            )}
-            <Link href="/place/about" className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 underline mt-1">
-              Learn what VisibleShelf offers
-            </Link>
+        <h2 className="text-2xl font-bold text-neutral-900 mb-3">About this listing</h2>
+        {/* Narrative source resolution (migration 383): owner-chosen copy
+            outranks the audit-composed narrative; 'auto' keeps the richer
+            audit narrative first, falling back to the listing text. */}
+        {(() => {
+          const ownerWins = c.listing.descriptionSource === 'owner' && !!c.listing.description;
+          const narrative = ownerWins
+            ? c.listing.description
+            : c.publicNarrative || c.listing.description || null;
+          if (narrative) {
+            return (
+              <p className="text-neutral-700 leading-relaxed whitespace-pre-line">{narrative}</p>
+            );
+          }
+          if (!c.listing.isClaimed) {
+            return (
+              <p className="text-neutral-600 leading-relaxed">{c.disclaimer}</p>
+            );
+          }
+          return null;
+        })()}
+      </section>
+    </div>
+  ),
+
+  // Owner claim CTA + share QR — its own section so it can sit after the
+  // shopper-facing shelf-siblings rail (SHELF_TRAFFIC_GROWTH_SPEC P1).
+  'claim-card': (c) =>
+    (!c.listing.isClaimed || c.showsQr) && (
+      <div className="max-w-6xl mx-auto px-6 mb-6">
+        <section className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="flex flex-col items-center sm:items-start gap-3">
+              {!c.listing.isClaimed && (
+                <p className="text-neutral-500 leading-relaxed max-w-md">
+                  Claiming is free. Verify the details, update hours, add a photo,
+                  and help nearby shoppers understand what your store offers.
+                </p>
+              )}
+              {c.listing.isClaimed ? null : c.hasClaimToken ? (
+                <a href={c.claimHref} onClick={c.trackClaimClick}
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-semibold w-full lg:w-auto justify-center">
+                  <ShieldCheck className="w-5 h-5" /> Claim this listing
+                </a>
+              ) : (
+                <a href={c.claimHref} onClick={c.trackClaimClick}
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-semibold w-full lg:w-auto justify-center">
+                  <Info className="w-5 h-5" /> Are you the owner?
+                </a>
+              )}
+              <Link href="/place/about" className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 underline mt-1">
+                Learn what VisibleShelf offers
+              </Link>
+            </div>
             {c.showsQr && (
               <div className="flex flex-col items-center">
                 <TenantQRCode
@@ -318,10 +327,9 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
               </div>
             )}
           </div>
-        </div>
-      </section>
-    </div>
-  ),
+        </section>
+      </div>
+    ),
 
   'shelf-slots': (c) => (
     <div className="max-w-6xl mx-auto px-6 mb-6">

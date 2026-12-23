@@ -153,6 +153,7 @@ export const DEFAULT_PAGE_CONFIGS: Record<SurfaceKey, Record<string, PageConfig>
         { key: 'attributes' },
         { key: 'provenance' },
         { key: 'shelf-siblings' },
+        { key: 'claim-card' },
         { key: 'shelf-slots' },
         { key: 'market-intel' },
         { key: 'claim-inquiry' },
@@ -172,6 +173,7 @@ export const DEFAULT_PAGE_CONFIGS: Record<SurfaceKey, Record<string, PageConfig>
       sections: [
         { key: 'place-header' },
         { key: 'provenance' },
+        { key: 'claim-card' },
         { key: 'shelf-slots' },
         { key: 'market-intel' },
         { key: 'claim-inquiry' },

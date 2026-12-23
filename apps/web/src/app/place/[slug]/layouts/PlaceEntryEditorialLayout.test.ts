@@ -206,7 +206,10 @@ describe('PlaceEntryEditorialLayout — shelf siblings rail', () => {
     expect(html).toContain('Garaya African Market');
     expect(html).toContain('/place/garaya-african-market?shelf=place%2Fcategory%2Fafrican-grocery-store&amp;source=related');
     expect(html).toContain('/place/category/african-grocery-store?city=Indianapolis&amp;state=IN');
-    // The rail precedes the owner-facing claim pitch.
+    // The rail precedes the owner-facing claim card and pitch sections.
+    expect(html.indexOf('More African Grocery Store')).toBeLessThan(
+      html.indexOf('Are you the owner?'),
+    );
     expect(html.indexOf('More African Grocery Store')).toBeLessThan(
       html.indexOf('Add your five most-requested items'),
     );
