@@ -247,7 +247,7 @@ a.vs-public-chrome-action {
   align-items: center;
   background: var(--vs-plate);
   border: 1px solid var(--vs-ink);
-  color: var(--vs-ink-2);
+  color: var(--vs-ink-2) !important;
   display: inline-flex;
   height: 44px;
   justify-content: center;
@@ -256,20 +256,23 @@ a.vs-public-chrome-action {
 
 .vs-public-footer .vs-public-footer-inner .vs-public-footer-social a:hover {
   background: var(--vs-chrome-soft);
-  color: var(--vs-chrome-accent-strong);
+  color: var(--vs-chrome-accent-strong) !important;
 }
 
 .vs-public-footer-group {
   min-width: 0;
 }
 
-.vs-public-footer-heading {
-  color: var(--vs-ink);
-  font-family: var(--vs-font-display);
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  margin: 0 0 0.7rem;
+.vs-public-footer .vs-public-footer-heading {
+  border: 0 !important;
+  color: var(--vs-ink) !important;
+  font-family: var(--vs-font-display) !important;
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.4 !important;
+  margin: 0 0 0.7rem !important;
+  padding: 0 !important;
 }
 
 .vs-public-footer-group ul {
@@ -284,7 +287,7 @@ a.vs-public-chrome-action {
   align-items: center;
   background: var(--vs-plate);
   border: 1px solid var(--vs-ink);
-  color: var(--vs-ink-2);
+  color: var(--vs-ink-2) !important;
   display: inline-flex;
   font-size: 0.86rem;
   min-height: 38px;
@@ -294,7 +297,7 @@ a.vs-public-chrome-action {
 
 .vs-public-footer .vs-public-footer-inner .vs-public-footer-group a:hover {
   background: var(--vs-chrome-soft);
-  color: var(--vs-chrome-accent-strong);
+  color: var(--vs-chrome-accent-strong) !important;
   text-decoration: none;
 }
 
@@ -319,14 +322,14 @@ a.vs-public-chrome-action {
 
 .vs-public-footer .vs-public-footer-inner .vs-public-footer-legal a {
   align-items: center;
-  color: var(--vs-muted);
+  color: var(--vs-muted) !important;
   display: inline-flex;
   min-height: 28px;
   text-decoration: none;
 }
 
 .vs-public-footer .vs-public-footer-inner .vs-public-footer-legal a:hover {
-  color: var(--vs-chrome-accent-strong);
+  color: var(--vs-chrome-accent-strong) !important;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;

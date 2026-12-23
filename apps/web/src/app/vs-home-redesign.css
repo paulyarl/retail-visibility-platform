@@ -697,7 +697,7 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   margin-right: auto !important;
 }
 .vs-features-page h1,
-.vs-features-page h2 {
+.vs-features-page h2:not(.vs-public-footer h2) {
   font-family: var(--vs-font-display);
   color: var(--vs-ink) !important;
   letter-spacing: -.035em !important;
@@ -705,7 +705,7 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   text-wrap: balance;
 }
 .vs-features-page h1 { font-size: clamp(3rem, 5.5vw, 5rem) !important; }
-.vs-features-page h2 { font-size: clamp(2rem, 3.4vw, 3.35rem) !important; }
+.vs-features-page h2:not(.vs-public-footer h2) { font-size: clamp(2rem, 3.4vw, 3.35rem) !important; }
 /* The layer-strip heading is a subsection label inside the page — keep it
    well under the section h2s the clamp above was written for. */
 .vs-features-page #capability-layers-title { font-size: clamp(1.5rem, 2.2vw, 2rem) !important; }
@@ -2495,7 +2495,7 @@ body:has(.vs-faq-page) {
 .vs-faq-page section.bg-white {
   background: var(--vs-paper) !important;
 }
-.vs-faq-page h2 {
+.vs-faq-page h2:not(.vs-public-footer h2) {
   font-family: var(--vs-font-display);
   color: var(--vs-ink) !important;
   letter-spacing: -.02em;
