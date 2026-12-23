@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Variant key frame — the dark question mark</title>
+<style>
+@font-face { font-family: "Onest"; src: url("../assets/fonts/Onest-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Onest"; src: url("../assets/fonts/Onest-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Onest"; src: url("../assets/fonts/Onest-700.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "Syne"; src: url("../assets/fonts/Syne-700.woff2") format("woff2"); font-weight: 700; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #171717; }
+#frame { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #171717; color: #FAFAFA; font-family: "Onest", system-ui, sans-serif; }
+.shelf-ghost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(.32) contrast(.8); opacity: .28; }
+.veil { position: absolute; inset: 0; background: radial-gradient(1100px 700px at 50% 42%, #171717cc 0%, #171717f2 58%, #171717 100%); }
+.brandline { position: absolute; left: 96px; top: 62px; display: flex; align-items: center; gap: 14px; font-family: "Syne", sans-serif; font-weight: 700; font-size: 30px; letter-spacing: -0.035em; color: #FAFAFA; }
+.brandline i { width: 10px; height: 10px; border-radius: 50%; background: #2563EB; display: inline-block; }
+.content { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 80px 80px 60px; }
+.q { font-family: "Syne", sans-serif; font-weight: 700; font-size: 300px; line-height: .78; letter-spacing: -0.06em; color: #FAFAFA; }
+h1 { margin: 18px 0 0; font-size: 86px; line-height: 1; letter-spacing: -0.055em; font-weight: 700; }
+p { margin: 22px 0 0; max-width: 980px; font-size: 34px; line-height: 1.35; font-weight: 500; color: #d4d4d4; }
+.search { margin-top: 46px; width: 680px; display: flex; align-items: center; gap: 14px; border: 2px solid #ffffff55; background: #171717cc; box-shadow: 5px 5px 0 #000; padding: 16px 22px; font-size: 28px; font-weight: 500; color: #FAFAFA; text-align: left; }
+.search .icon { width: 26px; height: 26px; border: 3px solid #ffffffaa; border-radius: 50%; position: relative; flex: 0 0 auto; }
+.search .icon::after { content: ""; position: absolute; right: -9px; bottom: -7px; width: 12px; height: 3px; background: #ffffffaa; transform: rotate(45deg); }
+.search .typed { flex: 1; }
+.search .cursor { width: 4px; height: 32px; background: #2563EB; display: inline-block; margin-left: -8px; }
+.hint { margin-top: 18px; font-size: 16px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #2563EB; }
+</style>
+</head>
+<body>
+<div id="frame" data-width="1920" data-height="1080">
+  <img class="shelf-ghost" src="frame-bright-shelf-variant.png" alt="">
+  <div class="veil"></div>
+  <div class="brandline"><i></i>VisibleShelf</div>
+  <div class="content">
+    <div class="q">?</div>
+    <h1>Your neighbors don't.</h1>
+    <p>Most nearby shoppers can't see what's inside your store.</p>
+    <div class="search">
+      <span class="icon"></span>
+      <span class="typed">yellow onions near me</span>
+      <span class="cursor"></span>
+    </div>
+    <div class="hint">No results — they can't see your shelf</div>
+  </div>
+</div>
+</body>
+</html>

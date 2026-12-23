@@ -1,0 +1,2 @@
+{"type":"comment","id":"c4b381e","text":"这是从横屏（1920×1080）复制来的竖屏版本（1080×1920）。请按 9:16 重排版面——不是裁切，是重排：焦点居中，横向并排的元素改成上下堆叠；字号按手机放大（正文约 40px 起，标题更大）；顶部约 8% 留给状态栏和标签页，底部约 25% 是标题、字幕和按钮区，右侧约 14% 有点赞评论栏，关键内容不要放进去；字幕放在底部安全区之上。逐个分镜看一遍关键帧（om look --at 秒），所有文字都在画面内、不压人物主体、不互相遮挡后再交付。","t":null,"x":null,"y":null,"target":null,"scene":null,"element":null,"variables":null,"at":"2026-12-23T02:04:00.959Z"}
+{"type":"done","id":"c4b381e","note":"9x16 re-layout done: vertical 3-card chain, horizontal wall, dot travels down, proof stacked, rendered v2","at":"2026-12-23T02:27:17.817Z"}

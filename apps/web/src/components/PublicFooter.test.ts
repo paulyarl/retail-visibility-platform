@@ -20,13 +20,16 @@ describe('PublicFooter', () => {
     expect(html).toContain('href="/terms"');
   });
 
-  it('uses text social marks rather than unlabeled decorative SVG icons', () => {
+  it('renders accessible platform icons for social links', () => {
     const html = renderToStaticMarkup(createElement(PublicFooter, {}));
 
-    expect(html).toContain('aria-label="Facebook"');
-    expect(html).toContain('aria-label="Instagram"');
+    for (const label of ['Facebook', 'Instagram', 'TikTok', 'X', 'Pinterest', 'LinkedIn', 'Threads']) {
+      expect(html).toContain(`aria-label="${label}"`);
+    }
     const socialStart = html.indexOf('vs-public-footer-social');
     const socialEnd = html.indexOf('</div>', socialStart);
-    expect(html.slice(socialStart, socialEnd)).not.toContain('<svg');
+    const socialHtml = html.slice(socialStart, socialEnd);
+    const svgMatches = socialHtml.match(/<svg[^>]*aria-hidden="true"/g) ?? [];
+    expect(svgMatches).toHaveLength(7);
   });
 });

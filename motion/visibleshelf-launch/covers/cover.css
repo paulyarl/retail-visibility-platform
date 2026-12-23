@@ -25,6 +25,7 @@ body.s4x5 { width: 1080px; height: 1350px; }
 body.s9x16 { width: 1080px; height: 1920px; }
 body.s2x3 { width: 1000px; height: 1500px; }
 body.s1x191 { width: 1200px; height: 630px; }
+body.sBanner { width: 2560px; height: 1440px; }
 
 #cover {
   position: relative; width: 100%; height: 100%; overflow: hidden;
@@ -203,3 +204,29 @@ body.s2x3 .btn { height: 58px; padding: 0 26px; font-size: 20px; background: #ff
 body.s2x3 .url { font-size: 24px; color: #fff; }
 body.s2x3 .strip { height: 320px; padding: 0 48px 30px; align-items: flex-end; }
 body.s2x3 .strip .s1, body.s2x3 .strip .s2 { font-size: 14px; }
+
+/* ---------- YouTube Banner 2560x1440 ---------- */
+body.sBanner .top { left: 96px; top: 64px; right: 96px; }
+body.sBanner .brand img { width: 104px; height: 104px; }
+body.sBanner .brand .word { font-size: 52px; }
+body.sBanner .tag { font-size: 22px; padding: 10px 18px; }
+body.sBanner .kicker { left: 96px; top: 224px; font-size: 26px; }
+body.sBanner h1 { left: 96px; top: 280px; width: 1300px; font-size: 124px; }
+body.sBanner .sub { left: 96px; top: 724px; width: 1140px; font-size: 36px; }
+body.sBanner .cta-row { left: 96px; top: 892px; }
+body.sBanner .btn { height: 104px; padding: 0 44px; font-size: 36px; }
+body.sBanner .url { font-size: 40px; }
+body.sBanner .cards { left: 1440px; top: 240px; width: 1024px; gap: 20px; }
+body.sBanner .card { padding: 16px; }
+body.sBanner .card .img { height: 224px; }
+body.sBanner .card .name { font-size: 22px; margin-top: 16px; }
+body.sBanner .card .price { font-size: 36px; margin-top: 10px; }
+body.sBanner .card .stock { font-size: 20px; margin-top: 6px; }
+body.sBanner .dir { left: 1252px; top: 104px; width: 412px; padding: 20px 24px; }
+body.sBanner .dir .label { font-size: 18px; }
+body.sBanner .dir h3 { font-size: 34px; }
+body.sBanner .dir .badge { font-size: 18px; padding: 4px 10px; }
+body.sBanner .dir .meta { font-size: 20px; margin-top: 8px; }
+body.sBanner .dir .visit { font-size: 24px; margin-top: 12px; }
+body.sBanner .strip { height: 96px; padding: 0 96px; }
+body.sBanner .strip .s1, body.sBanner .strip .s2 { font-size: 26px; }

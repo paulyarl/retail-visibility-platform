@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[
+  {"id":"brand","type":"string","label":"Brand","default":"VisibleShelf"},
+  {"id":"cta","type":"string","label":"Primary CTA","default":"Claim your free listing"},
+  {"id":"url","type":"string","label":"URL","default":"visibleshelf.com"},
+  {"id":"shops","type":"number","label":"Shops on VisibleShelf","default":163,"min":0,"max":9999,"step":1},
+  {"id":"products","type":"number","label":"Products listed","default":521,"min":0,"max":9999,"step":1},
+  {"id":"paper","type":"color","label":"Paper","default":"#FAFAFA"},
+  {"id":"ink","type":"color","label":"Ink","default":"#171717"},
+  {"id":"blue","type":"color","label":"Blue","default":"#2563EB"},
+  {"id":"endHold","type":"number","label":"End hold (s)","default":4.0,"min":0,"max":8,"step":0.1,"group":"Timing"}
+]'>
+<head>
+<meta charset="utf-8">
+<title>VisibleShelf — Your shelves, visible where neighbors search</title>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/music/forward-motion.mp3","name":"Forward Motion","start":0.37,"bpm":120,"confidence":0.574,"usable":true,"looped":false,"duration":29.999,"beats":[0,0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,9.999,10.499,10.999,11.499,11.999,12.499,12.999,13.499,13.999,14.499,14.999,15.499,15.999,16.499,16.999,17.499,17.999,18.499,18.999,19.499,19.999,20.499,20.999,21.499,21.999,22.499,22.999,23.499,23.999,24.499,24.999,25.499,25.999,26.499,26.999,27.499,27.999,28.499,28.999,29.499,29.999,30.499,30.999,31.499,31.999,32.499,32.999,33.499,33.999,34.499,34.999,35.499,35.999,36.499,36.999,37.499,37.999,38.499,38.999,39.499],"downbeats":[0,2,4,6,8,9.999,11.999,13.999,15.999,17.999,19.999,21.999,23.999,25.999,27.999,29.999,31.999,33.999,35.999,37.999],"sections":[{"start":0,"end":2,"energy":0.213},{"start":2,"end":6,"energy":0.549},{"start":6,"end":11.999,"energy":0.873},{"start":11.999,"end":17.999,"energy":0.573},{"start":17.999,"end":37.999,"energy":0.892},{"start":37.999,"end":45.999,"energy":0.72}],"drops":[{"t":4,"score":0.286}]}</script>
+<script src="vendor/gsap.min.js"></script>
+<style>
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-400.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-500.woff2") format("woff2"); font-weight: 500; font-style: normal; }
+@font-face { font-family: "Onest"; src: url("assets/fonts/Onest-700.woff2") format("woff2"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "Syne"; src: url("assets/fonts/Syne-700.woff2") format("woff2"); font-weight: 700; font-style: normal; }
+
+:root {
+  --paper: #FAFAFA;
+  --plate: #FFFFFF;
+  --ink: #171717;
+  --ink-2: #404040;
+  --muted: #525252;
+  --rule: #D4D4D4;
+  --blue: #2563EB;
+  --blue-dark: #1D4ED8;
+  --blue-50: #EFF6FF;
+  --success: #166534;
+  --success-50: #DCFCE7;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--paper); }
+#film { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Onest", system-ui, sans-serif; }
+#world {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+  background:
+    linear-gradient(color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px),
+    var(--paper);
+  background-size: 56px 56px;
+}
+.top-rule { position: absolute; left: 0; top: 0; width: 100%; height: 8px; background: var(--ink); }
+.topbar { position: absolute; left: 96px; top: 62px; right: 96px; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 18px; }
+.brand img { width: 68px; height: 68px; object-fit: contain; }
+.brand .word { font-family: "Syne", "Onest", sans-serif; font-weight: 700; font-size: 34px; letter-spacing: -0.035em; }
+.topbar .right { display: flex; align-items: center; gap: 16px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.chip { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--ink); background: var(--plate); padding: 6px 12px; font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.dot-green { background: #16a34a; }
+.dot-red { background: #dc2626; }
+.slab { border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); background: var(--plate); }
+.slab-sm { border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--plate); }
+
+/* ---------- columns ---------- */
+.col { position: absolute; left: 96px; top: 188px; width: 780px; }
+.kicker { color: var(--blue); font-size: 19px; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
+.sub { margin: 34px 0 0; width: 660px; font-size: 24px; line-height: 1.45; color: var(--muted); font-weight: 500; }
+.ctas { margin-top: 36px; display: flex; align-items: center; gap: 18px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 66px; padding: 0 30px; border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); font-size: 22px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-white { background: var(--plate); color: var(--ink); }
+.checks { margin-top: 30px; display: flex; gap: 30px; font-size: 17px; font-weight: 500; color: var(--ink-2); }
+.checks b { color: var(--success); font-weight: 700; margin-right: 6px; }
+
+.hook-head { margin: 22px 0 0; font-size: 100px; line-height: 1.08; letter-spacing: -0.055em; font-weight: 700; }
+.hook-head .line { display: block; white-space: nowrap; }
+.secret-word { position: relative; display: inline-block; background: var(--ink); color: var(--paper); padding: 0 16px 6px 16px; line-height: .92; }
+.secret-strike { position: absolute; z-index: 10; left: -12px; right: -12px; top: 48%; height: 12px; background: var(--blue); transform-origin: 0 50%; transform: scaleX(1) rotate(-1.6deg); }
+
+.places-head { margin: 20px 0 0; font-size: 98px; line-height: 1.02; letter-spacing: -0.055em; font-weight: 700; }
+.places-head .blue { color: var(--blue); position: relative; display: inline-block; }
+.places-underline { position: absolute; left: 2px; right: 2px; bottom: 4px; height: 10px; background: var(--blue); transform-origin: 0 50%; transform: scaleX(0); }
+
+.promise-head { margin: 22px 0 0; font-size: 110px; line-height: 1.01; letter-spacing: -0.055em; font-weight: 700; }
+.promise-head .blue { color: var(--blue); position: relative; display: inline-block; }
+.promise-underline { position: absolute; left: 4px; right: 4px; bottom: 6px; height: 11px; background: var(--blue); transform-origin: 0 50%; transform: scaleX(0); }
+
+/* ---------- storefront ---------- */
+.storefront { position: absolute; left: 980px; top: 120px; width: 840px; height: 800px; z-index: 5; box-shadow: 12px 12px 0 var(--ink); display: flex; flex-direction: column; overflow: hidden; }
+.browser { height: 44px; border-bottom: 2px solid var(--ink); background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-size: 14px; font-weight: 500; letter-spacing: .01em; }
+.browser .url { color: #c7d2fe; font-family: "Onest", monospace; }
+.store-head { padding: 20px 26px 0; display: flex; align-items: flex-start; justify-content: space-between; }
+.store-id { display: flex; gap: 14px; align-items: center; }
+.store-icon { width: 54px; height: 54px; border: 2px solid var(--ink); background: var(--blue-50); display: flex; align-items: center; justify-content: center; box-shadow: 3px 3px 0 var(--ink); }
+.store-name { font-size: 26px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; }
+.store-sub { font-size: 14px; color: var(--muted); margin-top: 5px; }
+.closed { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid #ef4444; background: #fef2f2; color: #b91c1c; font-size: 13px; font-weight: 700; padding: 5px 10px; }
+.store-nav { padding: 16px 26px 0; display: flex; gap: 26px; font-size: 15px; font-weight: 600; color: var(--blue); border-bottom: 1px solid var(--rule); padding-bottom: 14px; }
+.store-nav .active { color: var(--ink); border-bottom: 3px solid var(--blue); padding-bottom: 13px; margin-bottom: -15px; }
+.store-body { padding: 18px 26px 0; flex: 1; }
+.store-body h2 { margin: 0; font-size: 34px; letter-spacing: -0.045em; }
+.store-body .desc { margin-top: 4px; font-size: 15px; color: var(--muted); }
+#connectArea { position: relative; margin-top: 14px; }
+#syncPanel { display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 12px; font-weight: 700; }
+#syncPanel .label { font-size: 10px; letter-spacing: .14em; color: var(--blue); white-space: nowrap; }
+#syncPanel .src { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--rule); padding: 4px 8px; background: #fff; font-size: 11px; white-space: nowrap; }
+#syncPanel .src b { color: var(--success); }
+#syncPanel .live { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--success); white-space: nowrap; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.prod { border: 2px solid var(--ink); background: var(--plate); box-shadow: 4px 4px 0 var(--ink); padding: 12px; }
+.prod .img { height: 176px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid var(--rule); }
+.prod .img img { width: 100%; height: 100%; object-fit: cover; }
+.prod .name { margin-top: 12px; font-size: 16px; line-height: 1.15; font-weight: 700; color: var(--blue); letter-spacing: -0.01em; }
+.prod .brandline { margin-top: 4px; font-size: 12px; color: var(--muted); }
+.prod .price { margin-top: 10px; font-size: 25px; font-weight: 700; letter-spacing: -0.03em; }
+.prod .tag { display: inline-block; margin-top: 10px; border: 1px solid var(--blue); color: var(--blue); background: var(--blue-50); font-size: 10px; font-weight: 700; letter-spacing: .05em; padding: 3px 6px; }
+.prod .stock { margin-top: 9px; font-size: 12px; color: var(--success); font-weight: 700; }
+.store-foot { margin-top: 16px; border-top: 1px solid var(--rule); padding-top: 12px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.store-foot .pickup { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--blue); color: var(--blue); background: var(--blue-50); padding: 4px 8px; font-size: 11px; font-weight: 700; }
+#storeVeil { position: absolute; inset: 44px 0 0 0; background: var(--ink); color: var(--paper); z-index: 12; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; padding: 40px; }
+#storeVeil .q { font-family: "Syne", sans-serif; font-size: 180px; line-height: .8; }
+#storeVeil .t { font-size: 26px; font-weight: 500; max-width: 560px; line-height: 1.35; }
+
+.dir-card { position: absolute; left: 700px; top: 64px; width: 260px; padding: 16px 18px 14px; transform: rotate(-2deg); z-index: 12; }
+.dir-card .label { font-size: 11px; font-weight: 700; letter-spacing: .16em; color: var(--blue); }
+.dir-card h3 { margin: 8px 0 6px; font-size: 22px; line-height: 1.05; letter-spacing: -0.03em; }
+.dir-card .meta { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.dir-card .visit { margin-top: 10px; color: var(--blue); font-weight: 700; font-size: 15px; }
+.dir-card .row { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.badge-green { display: inline-flex; align-items: center; gap: 5px; background: var(--success-50); color: var(--success); border: 1.5px solid #86efac; padding: 3px 7px; font-size: 11px; font-weight: 700; }
+.mini-chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--rule); background: var(--paper); padding: 3px 6px; font-size: 10px; font-weight: 600; color: var(--ink-2); }
+
+.google-card { position: absolute; left: 1600px; top: 760px; width: 270px; padding: 14px; transform: rotate(2deg); z-index: 14; }
+.google-card .label { display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 700; letter-spacing: .14em; color: var(--blue); }
+.g-search { margin-top: 10px; border: 1.5px solid var(--ink); display: flex; align-items: center; gap: 7px; padding: 8px 9px; font-size: 12px; font-weight: 500; color: var(--ink-2); background: #fff; }
+.g-result { margin-top: 10px; display: flex; gap: 10px; align-items: center; }
+.g-result img { width: 70px; height: 70px; object-fit: cover; border: 1.5px solid var(--ink); }
+.g-result .t { font-size: 13px; font-weight: 700; line-height: 1.15; color: var(--blue); }
+.g-result .s { font-size: 11px; color: var(--success); font-weight: 700; margin-top: 5px; }
+
+#liveStamp { position: absolute; left: 1680px; top: 590px; width: 150px; height: 150px; border-radius: 50%; border: 2px solid var(--ink); background: var(--blue); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 6px 6px 0 var(--ink); font-weight: 700; text-align: center; z-index: 16; transform: rotate(7deg); }
+#liveStamp .n { font-size: 50px; line-height: 1; letter-spacing: -0.05em; }
+#liveStamp .l { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; margin-top: 4px; }
+
+#cursor { position: absolute; left: 0; top: 0; width: 46px; height: 46px; z-index: 70; filter: drop-shadow(4px 5px 0 var(--ink)); }
+#ripple { position: absolute; left: 0; top: 0; width: 86px; height: 86px; border: 4px solid var(--blue); border-radius: 50%; opacity: 0; z-index: 69; }
+
+#statSlab { position: absolute; left: 96px; top: 830px; width: 680px; height: 170px; z-index: 60; display: flex; align-items: center; gap: 42px; padding: 22px 30px; }
+#statSlab .stat .num { font-size: 78px; line-height: 1; letter-spacing: -0.05em; font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; }
+#statSlab .stat .lbl { margin-top: 6px; font-size: 14px; font-weight: 700; letter-spacing: .04em; color: var(--ink-2); text-transform: uppercase; }
+#statSlab .divider { width: 2px; height: 92px; background: var(--ink); }
+
+/* ---------- overlays ---------- */
+.overlay { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 100; visibility: hidden; }
+#blueWipe { position: absolute; left: -1920px; top: 0; width: 1920px; height: 1080px; background: var(--blue); z-index: 90; }
+#heroFlash { position: absolute; inset: 0; background: var(--blue); opacity: 0; z-index: 110; pointer-events: none; }
+
+#kinetic { background:
+    linear-gradient(color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px),
+    var(--paper);
+  background-size: 56px 56px; opacity: 0; z-index: 100; }
+#kinetic .top-rule { position: absolute; }
+#kinetic .brand { position: absolute; left: 96px; top: 56px; }
+#kinetic .brand img { width: 56px; height: 56px; }
+#kinetic .brand .word { font-size: 28px; }
+.kline { position: absolute; left: 96px; font-size: 128px; line-height: 1; letter-spacing: -0.06em; font-weight: 700; white-space: nowrap; }
+#kLine1 { top: 196px; }
+#kLine2 { top: 360px; }
+#kLine3 { top: 524px; }
+#kBar { position: absolute; left: 96px; top: 700px; width: 920px; height: 14px; background: var(--blue); transform-origin: 0 50%; transform: scaleX(0); }
+#kThen { position: absolute; left: 96px; top: 770px; font-size: 44px; font-weight: 700; letter-spacing: -0.03em; color: var(--blue); opacity: 0; }
+#kThen span { color: var(--ink); }
+
+#proof { background:
+    linear-gradient(color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px),
+    var(--paper);
+  background-size: 56px 56px; opacity: 0; z-index: 100; }
+#proof .top-rule { position: absolute; }
+#proof .proof-brand { position: absolute; left: 96px; top: 56px; display: flex; align-items: center; gap: 14px; }
+#proof .proof-brand img { width: 52px; height: 52px; object-fit: contain; }
+#proof .proof-brand .word { font-family: "Syne", sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
+#proof .proof-kicker { position: absolute; right: 96px; top: 64px; font-size: 14px; font-weight: 700; letter-spacing: .15em; color: var(--blue); text-transform: uppercase; }
+#proofGrid { position: absolute; left: 96px; top: 150px; width: 1120px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.proof-card { border: 2px solid var(--ink); background: var(--plate); box-shadow: 6px 6px 0 var(--ink); padding: 24px 26px; height: 330px; display: flex; flex-direction: column; }
+.proof-card .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.proof-card h3 { margin: 0; font-size: 28px; line-height: 1.06; letter-spacing: -0.04em; max-width: 390px; }
+.proof-card .cat { margin-top: 12px; display: inline-flex; align-self: flex-start; border: 1px solid var(--blue); color: var(--blue); background: var(--blue-50); font-size: 11px; font-weight: 700; letter-spacing: .03em; padding: 4px 8px; }
+.proof-card .loc { margin-top: 12px; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); font-weight: 500; }
+.proof-card .spacer { flex: 1; }
+.proof-card .bottom { display: flex; align-items: center; justify-content: space-between; }
+.proof-card .visit { color: var(--blue); font-weight: 700; font-size: 17px; }
+.proof-card .badge-open { display: inline-flex; align-items: center; gap: 6px; background: var(--success-50); color: var(--success); border: 1.5px solid #86efac; padding: 4px 8px; font-size: 12px; font-weight: 700; }
+.proof-card .badge-closed { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid #ef4444; background: #fef2f2; color: #b91c1c; font-size: 12px; font-weight: 700; padding: 4px 8px; }
+.proof-card .badge-opening { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--blue); background: var(--blue-50); color: var(--blue); font-size: 12px; font-weight: 700; padding: 4px 8px; }
+#proofSlab { position: absolute; left: 1270px; top: 250px; width: 550px; background: var(--blue); color: #fff; border: 2px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); padding: 42px 40px; }
+#proofSlab .k { font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; opacity: .9; }
+#proofSlab h2 { margin: 16px 0 0; font-size: 62px; line-height: 1.02; letter-spacing: -0.055em; }
+#proofSlab p { margin: 22px 0 0; font-size: 27px; line-height: 1.3; font-weight: 500; }
+#proofSlab .small { margin-top: 22px; font-size: 18px; font-weight: 700; border-top: 2px solid #ffffff66; padding-top: 16px; }
+#proofStamp { position: absolute; left: 1550px; top: 760px; width: 230px; height: 230px; border-radius: 50%; background: var(--plate); color: var(--ink); border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transform: rotate(6deg); }
+#proofStamp .n { font-size: 76px; line-height: 1; letter-spacing: -0.06em; font-weight: 700; color: var(--blue); }
+#proofStamp .l { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; margin-top: 6px; }
+
+#end { background: var(--paper); opacity: 0; z-index: 100; }
+#end .top-rule { position: absolute; }
+#endLogo { position: absolute; left: 160px; top: 190px; width: 200px; height: 200px; object-fit: contain; transform-origin: 50% 50%; }
+#endWord { position: absolute; left: 160px; top: 420px; font-family: "Syne", sans-serif; font-weight: 700; font-size: 88px; letter-spacing: -0.05em; line-height: 1; }
+#endPromise { position: absolute; left: 160px; top: 540px; width: 980px; font-size: 62px; line-height: 1.04; letter-spacing: -0.05em; font-weight: 700; }
+#endPromise .blue { color: var(--blue); }
+#endCta { position: absolute; left: 160px; top: 720px; }
+#endUrl { position: absolute; left: 160px; top: 830px; font-family: "Syne", sans-serif; font-size: 38px; font-weight: 700; letter-spacing: -0.02em; }
+#endSmall { position: absolute; left: 160px; top: 910px; font-size: 16px; font-weight: 500; color: var(--muted); }
+#endCard { position: absolute; left: 1320px; top: 210px; width: 420px; padding: 14px; transform: rotate(0deg); }
+#endCard .img { height: 230px; border: 2px solid var(--ink); overflow: hidden; background: #f5f5f5; }
+#endCard .img img { width: 100%; height: 100%; object-fit: cover; }
+#endCard .name { margin-top: 12px; margin-bottom: 6px; font-size: 19px; line-height: 1.3; font-weight: 700; letter-spacing: -0.03em; color: var(--blue); }
+#endCard .price { margin-top: 12px; font-size: 32px; font-weight: 700; letter-spacing: -0.04em; }
+#endCard .stock { margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--success); }
+#endCursor { position: absolute; left: 0; top: 0; width: 46px; height: 46px; filter: drop-shadow(4px 5px 0 var(--ink)); z-index: 120; }
+</style>
+</head>
+<body>
+<div id="film" data-composition-id="film" data-width="1920" data-height="1080">
+  <audio id="om-sound" src="assets/sound.wav" data-start="0" data-duration="29.999" data-track-index="8" data-volume="1"></audio>
+  <div id="world">
+    <div class="top-rule"></div>
+    <div class="topbar">
+      <div class="brand">
+        <img src="assets/logo.png" alt="VisibleShelf logo">
+        <span class="word" data-var-text="brand">VisibleShelf</span>
+      </div>
+      <div class="right">
+        <span class="chip"><span class="dot dot-green"></span><span data-var-text="shops">163</span> shops on VisibleShelf</span>
+        <span>Built for shops like yours</span>
+      </div>
+    </div>
+
+    <!-- HOOK -->
+    <div id="hookCol" class="col">
+      <div class="kicker" data-om-id="hookKicker">Your shelf, made visible.</div>
+      <h1 class="hook-head" data-om-id="hookHead">
+        <span class="line">Stocked shelves</span>
+        <span class="line">shouldn't be</span>
+        <span class="line">a <span class="secret-word" id="secretWord">secret.<span class="secret-strike" id="secretStrike"></span></span></span>
+      </h1>
+      <p class="sub" data-om-id="hookSub">Most nearby shoppers cannot see what is inside your store. VisibleShelf starts with a free listing built from public business information.</p>
+      <div class="ctas">
+        <div id="claimBtn" class="btn btn-blue" data-om-id="claimBtn" data-var-text="cta">Claim your free listing</div>
+        <div class="btn btn-white" data-om-id="seeBtn">See a live storefront</div>
+      </div>
+      <div class="checks"><span><b>✓</b><span data-var-text="shops">163</span> shops on VisibleShelf</span><span><b>✓</b>Built for shops like yours</span></div>
+    </div>
+
+    <!-- THREE PLACES -->
+    <div id="placesCol" class="col" style="top:220px; visibility:hidden; opacity:0;">
+      <div class="kicker" data-om-id="placesKicker">Same products, three places</div>
+      <h1 class="places-head" data-om-id="placesHead">Same products,<br><span class="blue">three places.<span class="places-underline" id="placesUnderline"></span></span></h1>
+      <p class="sub" data-om-id="placesSub">In the directory. On Google Search, Shopping &amp; Maps. On your storefront — all pointing to pickup at your counter.</p>
+    </div>
+
+    <!-- HERO PROMISE -->
+    <div id="promiseCol" class="col" style="visibility:hidden; opacity:0;">
+      <div class="kicker" data-om-id="promiseKicker">Your shelf, made visible.</div>
+      <h1 class="promise-head" data-om-id="promiseHead">Your shelves,<br><span class="blue">visible<span class="promise-underline" id="promiseUnderline"></span></span> where<br>neighbors search.</h1>
+      <p class="sub" data-om-id="promiseSub">Claim free, connect your register or spreadsheet, and put your products on Google Maps, in the directory, and on your storefront — all pointing to pickup at your counter.</p>
+      <div class="ctas">
+        <div id="promiseCta" class="btn btn-blue" data-om-id="promiseCta" data-var-text="cta">Claim your free listing</div>
+        <div class="btn btn-white" data-om-id="promiseSee">See a live storefront</div>
+      </div>
+      <div class="checks"><span><b>✓</b><span data-var-text="shops">163</span> shops on VisibleShelf</span><span><b>✓</b>Built for shops like yours</span></div>
+    </div>
+
+    <!-- STOREFRONT -->
+    <div id="storefront" class="slab storefront" data-om-id="storefront">
+      <div class="browser">
+        <span>Place Shelf — African Grocery Store</span>
+        <span class="url">visibleshelf.com/tenant/tid-25we5qgj</span>
+      </div>
+      <div class="store-head">
+        <div class="store-id">
+          <div class="store-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>
+          </div>
+          <div>
+            <div class="store-name">Place Shelf</div>
+            <div class="store-sub">African Grocery Store</div>
+          </div>
+        </div>
+        <div class="closed"><span class="dot dot-red"></span>CLOSED</div>
+      </div>
+      <div class="store-nav">
+        <span class="active">Home</span><span>Shop</span><span>About Us</span><span>Pickup &amp; Delivery</span><span>Contact Us</span>
+      </div>
+      <div class="store-body">
+        <h2>Store Inventory</h2>
+        <div class="desc">Browse our complete catalog of 42 products</div>
+        <div id="connectArea">
+          <div id="syncPanel" class="slab-sm">
+            <span class="label">CONNECT YOUR INVENTORY</span>
+            <span class="src">Clover <b>✓</b></span>
+            <span class="src">Square <b>✓</b></span>
+            <span class="src">Spreadsheet <b>✓</b></span>
+            <span class="live"><span class="dot dot-green"></span><span id="productCount">42</span> products live</span>
+          </div>
+          <div id="storeGrid" class="grid">
+            <div id="pSpace" class="prod" data-om-id="product-space">
+              <div class="img"><img src="assets/product-space-station.png" alt="Galactic Explorer Space Station Playset"></div>
+              <div class="name">Galactic Explorer Space Station Playset</div>
+              <div class="brandline">Star Voyagers</div>
+              <div class="price">$49.99</div>
+              <div class="tag">TOYS &amp; GAMES</div>
+              <div class="stock">In stock (98)</div>
+            </div>
+            <div id="pSofa" class="prod" data-om-id="product-sofa">
+              <div class="img"><img src="assets/product-sofa.png" alt="Magnolia Home Cozy Corner Sectional Sofa"></div>
+              <div class="name">Magnolia Home Cozy Corner Sectional Sofa</div>
+              <div class="brandline">Magnolia Home</div>
+              <div class="price">$2999.99</div>
+              <div class="tag">LIVING ROOM FURNITURE SETS</div>
+              <div class="stock">In stock (52)</div>
+            </div>
+            <div id="pOnions" class="prod" data-om-id="product-onions">
+              <div class="img"><img src="assets/product-onions.png" alt="Yellow Onions, 2 lb Bag"></div>
+              <div class="name">Yellow Onions, 2 lb Bag</div>
+              <div class="brandline">Place Shelf</div>
+              <div class="tag" style="margin-top:12px;">PRODUCE</div>
+              <div class="stock">In stock (40)</div>
+            </div>
+          </div>
+        </div>
+        <div class="store-foot">
+          <span>Showing 1 to 12 of 42 results · Page 1 of 4</span>
+        </div>
+      </div>
+      <div id="storeVeil" data-layout-allow-occlusion>
+        <div class="q">?</div>
+        <div class="t">Most nearby shoppers cannot see what is inside your store.</div>
+      </div>
+    </div>
+
+    <!-- DIRECTORY CARD -->
+    <div id="dirCard" class="slab-sm dir-card" data-om-id="directoryCard" style="visibility:hidden;opacity:0;">
+      <div class="label">THE DIRECTORY</div>
+      <h3>Place Shelf</h3>
+      <div class="row">
+        <span class="badge-green">✓ Claimed</span>
+        <span class="mini-chip">Indianapolis, IN</span>
+      </div>
+      <div class="meta">African Grocery Store · 42 products</div>
+      <div class="visit">Visit Store →</div>
+    </div>
+
+    <!-- GOOGLE CARD -->
+    <div id="googleCard" class="slab-sm google-card" data-om-id="googleCard" style="visibility:hidden;opacity:0;">
+      <div class="label"><span>ON GOOGLE</span><span style="color:#525252;letter-spacing:0;">Search &amp; Shopping</span></div>
+      <div class="g-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#525252" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <span>yellow onions near me</span>
+      </div>
+      <div class="g-result">
+        <img src="assets/product-onions.png" alt="Yellow Onions">
+        <div>
+          <div class="t">Yellow Onions, 2 lb Bag</div>
+          <div class="s">Place Shelf · In stock</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="liveStamp"><div class="n">42</div><div class="l">products live</div></div>
+
+    <div id="statSlab" class="slab" data-om-id="statSlab" style="visibility:hidden;opacity:0;">
+      <div class="stat"><div class="num" id="stat163">0</div><div class="lbl">shops on VisibleShelf</div></div>
+      <div class="divider"></div>
+      <div class="stat"><div class="num" id="stat521">0</div><div class="lbl">products listed</div></div>
+    </div>
+
+    <svg id="cursor" viewBox="0 0 24 24"><path fill="#171717" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" d="M5 3l14 8-6 1.5L10 19z"/></svg>
+    <div id="ripple"></div>
+  </div>
+
+  <!-- KINETIC STOP -->
+  <div id="kinetic" class="overlay" data-layout-allow-occlusion data-om-id="kinetic">
+    <div class="top-rule"></div>
+    <div class="brand">
+      <img src="assets/logo.png" alt="VisibleShelf logo">
+      <span class="word" data-var-text="brand">VisibleShelf</span>
+    </div>
+    <div class="kline" id="kLine1" data-om-id="kLine1">NO DEVELOPER.</div>
+    <div class="kline" id="kLine2" data-om-id="kLine2">NO ENTERPRISE BUDGET.</div>
+    <div class="kline" id="kLine3" data-om-id="kLine3">NO MONTHS OF SETUP.</div>
+    <div id="kBar"></div>
+    <div id="kThen" data-om-id="kThen">Then: <span>visible.</span></div>
+  </div>
+
+  <!-- PROOF -->
+  <div id="proof" class="overlay" data-layout-allow-occlusion data-om-id="proof">
+    <div class="top-rule"></div>
+    <div class="proof-brand">
+      <img src="assets/logo.png" alt="VisibleShelf logo">
+      <span class="word" data-var-text="brand">VisibleShelf</span>
+    </div>
+    <div class="proof-kicker">Built for shops like yours</div>
+    <div id="proofGrid">
+      <div class="proof-card" id="proofCard1" data-om-id="proofCard1">
+        <div class="top"><h3>Place Shelf</h3><span class="badge-green">✓ Claimed</span></div>
+        <div class="cat">African Grocery Store</div>
+        <div class="loc">⌖ Indianapolis, IN</div>
+        <div class="spacer"></div>
+        <div class="bottom"><span class="badge-closed"><span class="dot dot-red"></span>CLOSED</span><span class="visit">42 products · Visit Store →</span></div>
+      </div>
+      <div class="proof-card" id="proofCard2" data-om-id="proofCard2">
+        <div class="top"><h3>Money Saver International Food Market</h3><span class="badge-open"><span class="dot dot-green"></span>OPEN</span></div>
+        <div class="cat">International Grocery Store</div>
+        <div class="loc">⌖ Indianapolis, IN</div>
+        <div class="spacer"></div>
+        <div class="bottom"><span class="visit">Visit Store →</span></div>
+      </div>
+      <div class="proof-card" id="proofCard3" data-om-id="proofCard3">
+        <div class="top"><h3>Viet Hua Food Market — Madison Ave</h3><span class="badge-opening">OPENING</span></div>
+        <div class="cat">Asian Grocery Store</div>
+        <div class="loc">⌖ Indianapolis, IN</div>
+        <div class="spacer"></div>
+        <div class="bottom"><span class="visit">Visit Store →</span></div>
+      </div>
+      <div class="proof-card" id="proofCard4" data-om-id="proofCard4">
+        <div class="top"><h3>Siddique's Farmers Market</h3><span class="badge-open"><span class="dot dot-green"></span>OPEN</span></div>
+        <div class="cat">Halal Grocery Store</div>
+        <div class="loc">⌖ Lawrence, IN</div>
+        <div class="spacer"></div>
+        <div class="bottom"><span class="visit">Visit Store →</span></div>
+      </div>
+    </div>
+    <div id="proofSlab" data-om-id="proofSlab">
+      <div class="k">The fulfillment</div>
+      <h2>PICKUP AT YOUR COUNTER.</h2>
+      <p>No delivery fleet. No 30% commission.</p>
+      <div class="small">Local shopping as easy as Amazon.</div>
+    </div>
+    <div id="proofStamp"><div class="n">163</div><div class="l">shops visible</div></div>
+  </div>
+
+  <!-- END -->
+  <div id="end" class="overlay" data-layout-allow-occlusion data-om-id="end">
+    <div class="top-rule"></div>
+    <img id="endLogo" src="assets/logo.png" alt="VisibleShelf logo">
+    <div id="endWord" data-var-text="brand">VisibleShelf</div>
+    <div id="endPromise">Your shelves, <span class="blue">visible</span> where neighbors search.</div>
+    <div id="endCta" class="btn btn-blue" data-var-text="cta">Claim your free listing</div>
+    <div id="endUrl" data-var-text="url">visibleshelf.com</div>
+    <div id="endSmall"><span data-var-text="shops">163</span> shops on VisibleShelf · Built for shops like yours</div>
+    <div id="endCard" class="slab-sm">
+      <div class="img"><img src="assets/product-space-station.png" alt="Galactic Explorer Space Station Playset"></div>
+      <div class="name">Galactic Explorer Space Station Playset</div>
+      <div class="price">$49.99</div>
+      <div class="stock">In stock (98)</div>
+    </div>
+    <svg id="endCursor" viewBox="0 0 24 24"><path fill="#171717" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" d="M5 3l14 8-6 1.5L10 19z"/></svg>
+  </div>
+
+  <div id="blueWipe"></div>
+  <div id="heroFlash"></div>
+</div>
+
+<script src="vendor/om.js"></script>
+<script>
+  OM.music({ src: 'assets/music/forward-motion.mp3', name: 'Forward Motion', start: 0.37, burst: 'hero', landing: 'end' });
+
+  const V = OM.vars();
+  const D = (n) => OM.downbeat(n);
+  const B = (n) => OM.beat(n);
+
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+
+  // ---- helpers ----
+  const set = (sel, vars) => gsap.set(sel, vars);
+  const at = (sel, from, to, pos, dur, ease) => tl.fromTo(sel, from, { ...to, duration: dur, ease: ease || 'power3.out', immediateRender: false }, pos);
+
+  // ---- initial states (explicit, so every frame is the same from any seek) ----
+  set('#cursor', { x: 320, y: 712, scale: 1, autoAlpha: 1 });
+  set('#ripple', { x: 297, y: 689, scale: 0.2, opacity: 0 });
+  set('#secretStrike', { scaleX: 0, rotation: -1.6 });
+  set('#storeVeil', { autoAlpha: 1, y: 0 });
+  set('#pSpace', { autoAlpha: 0, scale: 0.86 });
+  set('#pSofa', { autoAlpha: 0, scale: 0.86 });
+  set('#pOnions', { autoAlpha: 0, scale: 0.86 });
+  set('#syncPanel', { autoAlpha: 0, y: -18 });
+  set('#liveStamp', { autoAlpha: 0, scale: 1.6, rotation: 7 });
+  set('#placesCol', { autoAlpha: 0 });
+  set('#promiseCol', { autoAlpha: 0 });
+  set('#placesUnderline', { scaleX: 0 });
+  set('#promiseUnderline', { scaleX: 0 });
+  set('#statSlab', { autoAlpha: 0, y: 34 });
+  set('#stat163', { textContent: '0' });
+  set('#stat521', { textContent: '0' });
+  set('#kinetic', { autoAlpha: 0 });
+  set('#kLine1', { opacity: 0, x: -70 });
+  set('#kLine2', { opacity: 0, x: -70 });
+  set('#kLine3', { opacity: 0, x: -70 });
+  set('#kBar', { scaleX: 0 });
+  set('#kThen', { opacity: 0, y: 18 });
+  set('#proof', { autoAlpha: 0 });
+  set('#proofCard1', { opacity: 0, y: 42, scale: 1.05 });
+  set('#proofCard2', { opacity: 0, y: 42, scale: 1.05 });
+  set('#proofCard3', { opacity: 0, y: 42, scale: 1.05 });
+  set('#proofCard4', { opacity: 0, y: 42, scale: 1.05 });
+  set('#proofSlab', { opacity: 0, y: 42 });
+  set('#proofStamp', { opacity: 0, scale: 1.4, rotation: 6 });
+  set('#end', { autoAlpha: 0 });
+  set('#endLogo', { scale: 0.78, rotation: -8, opacity: 0 });
+  set('#endWord', { opacity: 0, y: 26 });
+  set('#endPromise', { opacity: 0, y: 24 });
+  set('#endCta', { opacity: 0, scale: 0.9 });
+  set('#endUrl', { opacity: 0, y: 18 });
+  set('#endSmall', { opacity: 0 });
+  set('#endCard', { opacity: 0, x: 70, rotation: 8 });
+  set('#endCursor', { x: 320, y: 744, opacity: 0 });
+
+  // ---- camera ----
+  const cam = OM.camera('#world', { width: 1920, height: 1080 });
+  cam.set({ focus: [960, 540], zoom: 1 });
+  // slow push in the hook
+  cam.to(tl, 0, { focus: [955, 540], zoom: 1.035, duration: D(2), ease: 'sine.inOut' });
+  // push into the inventory
+  cam.to(tl, D(2), { fit: '#connectArea', pad: 105, duration: 0.95, ease: 'expo.inOut' });
+  // pan across the grid
+  cam.to(tl, D(3), { focus: [1390, 560], zoom: 1.48, duration: 1.1, ease: 'power2.inOut' });
+  // pull back for the stamp
+  cam.to(tl, D(4), { focus: [1360, 510], zoom: 1.12, duration: 1.0, ease: 'power2.inOut' });
+  // keep drifting while the stamp holds
+  cam.to(tl, D(4) + 1.0, { focus: [1360, 495], zoom: 1.17, duration: 1.0, ease: 'sine.inOut' });
+  // pull back to the three surfaces
+  cam.to(tl, D(5), { focus: [960, 540], zoom: 1, duration: 0.9, ease: 'expo.inOut' });
+  // slow drift in the three places
+  cam.to(tl, D(5) + 0.9, { focus: [960, 540], zoom: 1.035, duration: 3.0, ease: 'sine.inOut' });
+  // settle at 1x on the hero
+  cam.to(tl, D(9), { focus: [960, 540], zoom: 1, duration: 0.8, ease: 'expo.out' });
+  // slow hero drift
+  cam.to(tl, D(9) + 0.8, { focus: [972, 536], zoom: 1.04, duration: 4.0, ease: 'sine.inOut' });
+
+  // ---- labels ----
+  tl.addLabel('scene:hook', 0)
+    .addLabel('scene:claim', D(1))
+    .addLabel('scene:connect', D(2))
+    .addLabel('scene:places', D(5))
+    .addLabel('scene:stop', D(7))
+    .addLabel('scene:hero', D(9))
+    .addLabel('scene:proof', D(11))
+    .addLabel('scene:end', D(13));
+
+  // ================= HOOK =================
+  // click on the blue claim button
+  tl.to('#cursor', { scale: 0.84, duration: 0.08, ease: 'power2.in' }, 0.4)
+    .to('#cursor', { scale: 1, duration: 0.22, ease: 'power2.out' }, 0.48)
+    .fromTo('#ripple', { x: 297, y: 689, scale: 0.2, opacity: 0.9 }, { scale: 1.9, opacity: 0, duration: 0.65, ease: 'expo.out', immediateRender: false }, 0.42);
+  OM.sfx('click', 0.4);
+
+  // blue sweep across the frame
+  tl.set('#blueWipe', { x: 0 }, 0.86)
+    .to('#blueWipe', { x: 1920, duration: 0.42, ease: 'power2.inOut' }, 0.86)
+    .set('#blueWipe', { x: -1920 }, 1.3);
+  OM.sfx('whoosh', 0.86);
+
+  // veil lifts, product cards pop in
+  tl.to('#storeVeil', { y: -520, opacity: 0, duration: 0.5, ease: 'expo.inOut' }, 1.06)
+    .set('#storeVeil', { opacity: 0 }, 1.6);
+  at('#pSpace', { autoAlpha: 0, scale: 0.86 }, { autoAlpha: 1, scale: 1 }, 1.18, 0.45, 'expo.out');
+  at('#pSofa', { autoAlpha: 0, scale: 0.86 }, { autoAlpha: 1, scale: 1 }, 1.3, 0.45, 'expo.out');
+  at('#pOnions', { autoAlpha: 0, scale: 0.86 }, { autoAlpha: 1, scale: 1 }, 1.42, 0.45, 'expo.out');
+  at('#secretStrike', { scaleX: 0 }, { scaleX: 1 }, 1.1, 0.4, 'expo.inOut');
+  OM.sfx('pop', 1.18);
+  OM.sfx('pop', 1.42);
+
+  // directory card lands with Claimed
+  at('#dirCard', { autoAlpha: 0, x: -60, y: -24 }, { autoAlpha: 1, x: 0, y: 0 }, D(1), 0.5, 'expo.out');
+  OM.sfx('thud', D(1));
+
+  // cursor moves to the claimed badge, then the store header
+  tl.to('#cursor', { x: 812, y: 168, duration: 0.55, ease: 'power3.out' }, 1.55)
+    .to('#cursor', { x: 1018, y: 190, duration: 0.7, ease: 'power3.inOut' }, 2.85);
+
+  // ================= CONNECT =================
+  // camera pushes in; sync panel slides in; chips land
+  at('#syncPanel', { autoAlpha: 0, y: -18 }, { autoAlpha: 1, y: 0 }, D(2) + 0.35, 0.4, 'expo.out');
+  // product cards cascade on the push
+  at('#pSpace', { scale: 0.86, autoAlpha: 0 }, { scale: 1, autoAlpha: 1 }, D(2) + 0.12, 0.45, 'expo.out');
+  at('#pSofa', { scale: 0.86, autoAlpha: 0 }, { scale: 1, autoAlpha: 1 }, D(2) + 0.34, 0.45, 'expo.out');
+  at('#pOnions', { scale: 0.86, autoAlpha: 0 }, { scale: 1, autoAlpha: 1 }, D(2) + 0.56, 0.45, 'expo.out');
+  tl.set('#hookCol', { autoAlpha: 0 }, D(2));
+  OM.sfx('hit', D(2));
+  OM.sfx('pop', D(2) + 0.34);
+  OM.sfx('pop', D(2) + 0.56);
+
+  // cursor glides to the sync panel and clicks
+  tl.to('#cursor', { x: 1030, y: 398, duration: 0.65, ease: 'power3.inOut' }, D(2) + 0.15)
+    .to('#cursor', { scale: 0.84, duration: 0.07 }, D(2) + 0.86)
+    .to('#cursor', { scale: 1, duration: 0.2 }, D(2) + 0.93);
+  OM.sfx('click', D(2) + 0.86);
+  tl.to('#cursor', { autoAlpha: 0, duration: 0.2 }, D(2) + 1.15);
+
+  // 42 counts up
+  const count = { v: 0 };
+  tl.fromTo(count, { v: 0 }, { v: 42, duration: 0.9, ease: 'expo.out', immediateRender: false,
+      onUpdate: () => { document.getElementById('productCount').textContent = Math.round(count.v); } }, D(2) + 0.9);
+  OM.sfx('count', D(2) + 0.9, { dur: 0.9 });
+  tl.set('#productCount', { textContent: '42' }, D(2) + 1.9);
+
+  // live stamp lands
+  at('#liveStamp', { autoAlpha: 0, scale: 1.6, rotation: 7 }, { autoAlpha: 1, scale: 1, rotation: 7 }, D(4), 0.45, 'expo.out');
+  OM.sfx('stamp', D(4));
+
+  // cursor leaves the UI after the stamp
+  tl.to('#cursor', { autoAlpha: 0, duration: 0.2 }, D(4) + 0.15);
+
+  // ================= THREE PLACES =================
+  // hide hook, show places column
+  tl.to('#hookCol', { autoAlpha: 0, y: -24, duration: 0.35, ease: 'power2.in' }, D(5) - 0.25)
+    .set('#hookCol', { autoAlpha: 0 }, D(5) - 0.01)
+    .set('#placesCol', { autoAlpha: 1 }, D(5))
+    .set('#syncPanel', { autoAlpha: 0 }, D(5))
+    .set('#liveStamp', { autoAlpha: 0 }, D(5));
+  at('#placesCol', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0 }, D(5), 0.4, 'expo.out');
+
+  // directory card pulses on beat 0
+  at('#dirCard', { scale: 1.1 }, { scale: 1 }, D(5), 0.32, 'expo.out');
+  OM.sfx('hit', D(5));
+  // google card slams in on beat 1
+  at('#googleCard', { autoAlpha: 0, x: 90, y: 30, rotation: 6 }, { autoAlpha: 1, x: 0, y: 0, rotation: 2 }, D(5) + 0.5, 0.38, 'expo.out');
+  OM.sfx('hit', D(5) + 0.5);
+  // storefront pulses on beat 2
+  at('#storefront', { scale: 1.035 }, { scale: 1 }, D(5) + 1.0, 0.32, 'expo.out');
+  OM.sfx('hit', D(5) + 1.0);
+  // headline lands on beat 3
+  at('#placesHead', { autoAlpha: 0, y: 54 }, { autoAlpha: 1, y: 0 }, D(5) + 1.5, 0.38, 'expo.out');
+  at('#placesUnderline', { scaleX: 0 }, { scaleX: 1 }, D(5) + 1.72, 0.35, 'expo.inOut');
+  OM.sfx('hit', D(5) + 1.5);
+  // cursor to the Google card
+  tl.set('#cursor', { x: 1560, y: 830 }, D(5) + 0.45)
+    .to('#cursor', { autoAlpha: 1, duration: 0.15 }, D(5) + 0.45)
+    .to('#cursor', { scale: 0.84, duration: 0.07 }, D(5) + 1.32)
+    .to('#cursor', { scale: 1, duration: 0.2 }, D(5) + 1.39);
+  OM.sfx('click', D(5) + 1.32);
+
+  // ================= STOP =================
+  // kinetic overlay covers the world
+  tl.set('#kinetic', { autoAlpha: 1 }, D(7))
+    .set('#world', { autoAlpha: 0 }, D(7))
+    .set('#cursor', { autoAlpha: 0 }, D(7));
+  at('#kLine1', { opacity: 0, x: -70 }, { opacity: 1, x: 0 }, D(7), 0.28, 'expo.out');
+  at('#kLine2', { opacity: 0, x: -70 }, { opacity: 1, x: 0 }, D(7) + 0.5, 0.28, 'expo.out');
+  at('#kLine3', { opacity: 0, x: -70 }, { opacity: 1, x: 0 }, D(7) + 1.0, 0.28, 'expo.out');
+  OM.sfx('whoosh', D(7));
+  OM.sfx('thud', D(7) + 0.5);
+  OM.sfx('thud', D(7) + 1.0);
+  tl.to(['#kLine1', '#kLine2', '#kLine3'], { x: -16, duration: 3.2, ease: 'sine.inOut' }, D(7) + 1.0);
+  at('#kBar', { scaleX: 0 }, { scaleX: 1 }, D(8), 0.7, 'expo.inOut');
+  at('#kThen', { opacity: 0, y: 18 }, { opacity: 1, y: 0 }, D(8) + 0.5, 0.45, 'expo.out');
+  tl.to('#kThen', { y: -6, duration: 1.6, ease: 'sine.inOut' }, D(8) + 1.0);
+
+  // ================= HERO =================
+  // flash and reveal the hero composition at the lift
+  tl.set('#heroFlash', { opacity: 1 }, D(9))
+    .to('#heroFlash', { opacity: 0, duration: 0.28, ease: 'power2.out' }, D(9) + 0.06)
+    .set('#kinetic', { autoAlpha: 0 }, D(9))
+    .set('#world', { autoAlpha: 1 }, D(9))
+    .set('#placesCol', { autoAlpha: 0 }, D(9))
+    .set('#promiseCol', { autoAlpha: 1 }, D(9))
+    .set('#cursor', { autoAlpha: 1 }, D(9));
+  OM.sfx('impact', D(9));
+
+  at('#promiseCol', { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0 }, D(9), 0.5, 'expo.out');
+  at('#promiseHead', { autoAlpha: 0, y: 44 }, { autoAlpha: 1, y: 0 }, D(9), 0.55, 'expo.out');
+  at('#promiseUnderline', { scaleX: 0 }, { scaleX: 1 }, D(9) + 0.35, 0.4, 'expo.inOut');
+  at('#storefront', { scale: 1.035 }, { scale: 1 }, D(9), 0.5, 'expo.out');
+  at('#dirCard', { autoAlpha: 0, x: -80, y: -10 }, { autoAlpha: 1, x: 0, y: 0 }, D(9), 0.45, 'expo.out');
+  at('#googleCard', { autoAlpha: 0, x: 80, y: 20 }, { autoAlpha: 1, x: 0, y: 0 }, D(9) + 0.08, 0.45, 'expo.out');
+  at('#pSpace', { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1 }, D(9) + 0.16, 0.4, 'expo.out');
+  at('#pSofa', { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1 }, D(9) + 0.24, 0.4, 'expo.out');
+  at('#pOnions', { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1 }, D(9) + 0.32, 0.4, 'expo.out');
+  tl.to('#cursor', { x: 320, y: 892, duration: 0.7, ease: 'power3.out' }, D(9) + 0.1)
+    .to('#dirCard', { y: -5, duration: 2.2, ease: 'sine.inOut' }, D(9) + 0.6)
+    .to('#googleCard', { y: 5, duration: 2.2, ease: 'sine.inOut' }, D(9) + 0.6)
+    .to('#storefront', { y: -2, duration: 2.2, ease: 'sine.inOut' }, D(9) + 0.6);
+
+  // stat slab punches in at bar 10
+  at('#statSlab', { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0 }, D(10), 0.38, 'expo.out');
+  OM.sfx('thud', D(10));
+  const stat163 = { v: 0 }, stat521 = { v: 0 };
+  tl.fromTo(stat163, { v: 0 }, { v: Number(V.shops), duration: 1.05, ease: 'expo.out', immediateRender: false,
+      onUpdate: () => { document.getElementById('stat163').textContent = Math.round(stat163.v); } }, D(10))
+    .fromTo(stat521, { v: 0 }, { v: Number(V.products), duration: 1.05, ease: 'expo.out', immediateRender: false,
+      onUpdate: () => { document.getElementById('stat521').textContent = Math.round(stat521.v); } }, D(10));
+  OM.sfx('count', D(10), { dur: 1.05 });
+  tl.set('#stat163', { textContent: String(V.shops) }, D(10) + 1.2)
+    .set('#stat521', { textContent: String(V.products) }, D(10) + 1.2);
+  // stat slab slides away before the proof cut
+  tl.to('#statSlab', { autoAlpha: 0, y: 26, duration: 0.3, ease: 'power2.in' }, D(11) - 0.35);
+
+  // ================= PROOF =================
+  tl.set('#proof', { autoAlpha: 1 }, D(11))
+    .set('#world', { autoAlpha: 0 }, D(11))
+    .set('#cursor', { autoAlpha: 0 }, D(11));
+  at('#proofCard1', { opacity: 0, y: 42, scale: 1.05 }, { opacity: 1, y: 0, scale: 1 }, D(11), 0.32, 'expo.out');
+  OM.sfx('hit', D(11));
+  at('#proofCard2', { opacity: 0, y: 42, scale: 1.05 }, { opacity: 1, y: 0, scale: 1 }, D(11) + 0.5, 0.32, 'expo.out');
+  OM.sfx('hit', D(11) + 0.5);
+  at('#proofCard3', { opacity: 0, y: 42, scale: 1.05 }, { opacity: 1, y: 0, scale: 1 }, D(11) + 1.0, 0.32, 'expo.out');
+  OM.sfx('hit', D(11) + 1.0);
+  at('#proofCard4', { opacity: 0, y: 42, scale: 1.05 }, { opacity: 1, y: 0, scale: 1 }, D(11) + 1.5, 0.32, 'expo.out');
+  OM.sfx('hit', D(11) + 1.5);
+  at('#proofSlab', { opacity: 0, y: 42 }, { opacity: 1, y: 0 }, D(12), 0.4, 'expo.out');
+  OM.sfx('thud', D(12));
+  at('#proofStamp', { opacity: 0, scale: 1.4, rotation: 6 }, { opacity: 1, scale: 1, rotation: 6 }, D(12) + 0.25, 0.4, 'expo.out');
+  OM.sfx('stamp', D(12) + 0.25);
+  tl.to('#proofGrid', { y: -10, duration: 1.6, ease: 'sine.inOut' }, D(12) + 0.5)
+    .to('#proofSlab', { y: -12, duration: 1.6, ease: 'sine.inOut' }, D(12) + 0.5)
+    .to('#proofStamp', { rotation: 10, duration: 1.6, ease: 'sine.inOut' }, D(12) + 0.5);
+
+  // ================= END =================
+  tl.set('#proof', { autoAlpha: 0 }, D(13))
+    .set('#end', { autoAlpha: 1 }, D(13));
+  at('#endLogo', { opacity: 0, scale: 0.78, rotation: -8 }, { opacity: 1, scale: 1, rotation: 0 }, D(13), 0.6, 'expo.out');
+  at('#endWord', { opacity: 0, y: 26 }, { opacity: 1, y: 0 }, D(13) + 0.12, 0.5, 'expo.out');
+  at('#endPromise', { opacity: 0, y: 24 }, { opacity: 1, y: 0 }, D(13) + 0.28, 0.5, 'expo.out');
+  at('#endCta', { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1 }, D(13) + 0.44, 0.45, 'expo.out');
+  at('#endUrl', { opacity: 0, y: 18 }, { opacity: 1, y: 0 }, D(13) + 0.58, 0.45, 'expo.out');
+  at('#endSmall', { opacity: 0 }, { opacity: 1 }, D(13) + 0.72, 0.45, 'power2.out');
+  at('#endCard', { opacity: 0, x: 70, rotation: 8 }, { opacity: 1, x: 0, rotation: 3 }, D(13) + 0.2, 0.55, 'expo.out');
+  at('#endCursor', { opacity: 0, x: 320, y: 744 }, { opacity: 1, x: 320, y: 744 }, D(13) + 0.8, 0.3, 'power2.out');
+  OM.sfx('chime', D(13));
+
+  // closing hold
+  tl.to({}, { duration: V.endHold }, D(13));
+
+  window.__timelines['film'] = tl;
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Direction B — Stocked shelves, not a secret</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  #frame { background: var(--paper); }
+  .top-rule { position: absolute; left: 0; top: 0; width: 100%; height: 8px; background: var(--ink); }
+  .topbar { position: absolute; left: 96px; top: 56px; right: 96px; display: flex; align-items: center; justify-content: space-between; z-index: 20; }
+  .topbar .tag { font-size: 15px; font-weight: 700; letter-spacing: .14em; color: var(--blue); text-transform: uppercase; }
+
+  .headline { position: absolute; left: 96px; top: 154px; width: 1200px; z-index: 10; }
+  .headline .line { font-size: 206px; line-height: .84; letter-spacing: -0.07em; font-weight: 700; white-space: nowrap; }
+  .headline .mid { font-size: 152px; line-height: .92; letter-spacing: -0.065em; }
+  .secret-row { display: flex; align-items: baseline; gap: 26px; margin-top: 4px; }
+  .secret-row .be { font-size: 152px; letter-spacing: -0.065em; font-weight: 700; }
+  .secret { position: relative; display: inline-block; background: var(--ink); color: var(--paper); padding: 0 26px 12px 26px; font-family: "Syne", "Onest", sans-serif; font-size: 164px; line-height: .88; letter-spacing: -0.055em; }
+  .secret::after { content: ""; position: absolute; left: -14px; right: -14px; top: 48%; height: 16px; background: var(--blue); transform: rotate(-2.2deg); }
+
+  .shelf { position: absolute; right: 72px; top: 96px; width: 570px; height: 870px; z-index: 6; }
+  .shelf-board { position: absolute; left: 0; width: 570px; height: 10px; background: var(--ink); }
+  .prod { position: absolute; left: 24px; width: 520px; height: 208px; display: flex; gap: 18px; padding: 14px; align-items: center; }
+  .prod img { width: 178px; height: 178px; object-fit: cover; border: 2px solid var(--ink); flex: 0 0 auto; }
+  .prod .name { font-size: 23px; line-height: 1.08; font-weight: 700; letter-spacing: -0.03em; color: var(--blue); }
+  .prod .brand { margin-top: 5px; font-size: 13px; color: var(--muted); }
+  .prod .price { margin-top: 10px; font-size: 32px; font-weight: 700; letter-spacing: -0.04em; }
+  .prod .stock { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--success); }
+  .p1 { top: 40px; transform: rotate(-2.6deg); }
+  .p2 { top: 302px; transform: rotate(2.2deg); }
+  .p3 { top: 564px; transform: rotate(-1.6deg); }
+
+  .stamp { position: absolute; right: 540px; top: 760px; width: 164px; height: 164px; border-radius: 50%; background: var(--blue); color: #fff; border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transform: rotate(-8deg); z-index: 15; }
+  .stamp .n { font-size: 56px; line-height: 1; letter-spacing: -0.06em; font-weight: 700; }
+  .stamp .l { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; margin-top: 4px; }
+
+  .bottom { position: absolute; left: 0; bottom: 0; width: 100%; height: 128px; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 96px; z-index: 30; border-top: 2px solid var(--ink); }
+  .bottom .claim { font-size: 40px; font-weight: 700; letter-spacing: -0.035em; }
+  .bottom .url { font-family: "Syne", sans-serif; font-size: 28px; letter-spacing: -0.02em; }
+
+  .wipe { position: absolute; left: 0; top: 0; width: 34px; height: 100%; background: var(--blue); z-index: 25; }
+  .wipe2 { position: absolute; left: 46px; top: 0; width: 8px; height: 100%; background: var(--ink); z-index: 25; }
+</style>
+</head>
+<body>
+<div id="frame">
+  <div class="top-rule"></div>
+  <div class="wipe"></div>
+  <div class="wipe2"></div>
+
+  <div class="topbar">
+    <div class="brand">
+      <img src="../assets/logo.png" alt="VisibleShelf logo">
+      <span class="word">VisibleShelf</span>
+    </div>
+    <div class="tag">The invisible shelf problem</div>
+  </div>
+
+  <div class="headline">
+    <div class="line">STOCKED</div>
+    <div class="line">SHELVES</div>
+    <div class="mid">SHOULDN'T</div>
+    <div class="secret-row">
+      <span class="be">BE A</span>
+      <span class="secret">SECRET.</span>
+    </div>
+  </div>
+
+  <div class="shelf">
+    <div class="shelf-board" style="top: 262px;"></div>
+    <div class="shelf-board" style="top: 524px;"></div>
+    <div class="shelf-board" style="top: 786px;"></div>
+
+    <div class="prod slab-sm p1">
+      <img src="../assets/product-space-station.png" alt="Galactic Explorer Space Station Playset">
+      <div>
+        <div class="name">Galactic Explorer Space Station Playset</div>
+        <div class="brand">Star Voyagers</div>
+        <div class="price">$49.99</div>
+        <div class="stock">In stock (98)</div>
+      </div>
+    </div>
+    <div class="prod slab-sm p2">
+      <img src="../assets/product-sofa.png" alt="Magnolia Home Cozy Corner Sectional Sofa">
+      <div>
+        <div class="name">Magnolia Home Cozy Corner Sectional Sofa</div>
+        <div class="brand">Magnolia Home</div>
+        <div class="price">$2999.99</div>
+        <div class="stock">In stock (52)</div>
+      </div>
+    </div>
+    <div class="prod slab-sm p3">
+      <img src="../assets/product-onions.png" alt="Yellow Onions, 2 lb Bag">
+      <div>
+        <div class="name">Yellow Onions, 2 lb Bag</div>
+        <div class="brand">Place Shelf</div>
+        <div class="stock" style="margin-top:12px;">In stock (40)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stamp">
+    <div class="n">163</div>
+    <div class="l">shops visible</div>
+  </div>
+
+  <div class="bottom">
+    <div class="claim">YOUR SHELVES, VISIBLE WHERE NEIGHBORS SEARCH.</div>
+    <div class="url">visibleshelf.com</div>
+  </div>
+</div>
+</body>
+</html>

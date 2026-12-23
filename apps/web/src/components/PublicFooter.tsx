@@ -3,7 +3,23 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Store } from 'lucide-react';
+import {
+  SiFacebook,
+  SiInstagram,
+  SiPinterest,
+  SiThreads,
+  SiTiktok,
+  SiX,
+} from '@icons-pack/react-simple-icons';
 import { usePlatformSettings } from '@/contexts/PlatformSettingsContext';
+
+function LinkedInIcon() {
+  return (
+    <svg width={18} height={18} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+    </svg>
+  );
+}
 
 export default function PublicFooter() {
   const { settings } = usePlatformSettings();
@@ -38,13 +54,13 @@ export default function PublicFooter() {
               {settings?.platformDescription || 'Free directory listing, your products on Google, and a storefront — one place to be found and get paid.'}
             </p>
             <div className="vs-public-footer-social" aria-label="Social links">
-              <a href="https://www.facebook.com/shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><span aria-hidden="true">Fa</span></a>
-              <a href="https://www.instagram.com/shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><span aria-hidden="true">In</span></a>
-              <a href="https://www.tiktok.com/@shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><span aria-hidden="true">Ti</span></a>
-              <a href="https://x.com/shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="X"><span aria-hidden="true">X</span></a>
-              <a href="https://www.pinterest.com/shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="Pinterest"><span aria-hidden="true">Pi</span></a>
-              <a href="https://www.linkedin.com/company/visibleshelf" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><span aria-hidden="true">Li</span></a>
-              <a href="https://www.threads.net/@shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="Threads"><span aria-hidden="true">Th</span></a>
+              <a href="https://www.facebook.com/shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><SiFacebook size={18} color="currentColor" aria-hidden="true" /></a>
+              <a href="https://www.instagram.com/shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><SiInstagram size={18} color="currentColor" aria-hidden="true" /></a>
+              <a href="https://www.tiktok.com/@shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><SiTiktok size={18} color="currentColor" aria-hidden="true" /></a>
+              <a href="https://x.com/shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="X"><SiX size={18} color="currentColor" aria-hidden="true" /></a>
+              <a href="https://www.pinterest.com/shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="Pinterest"><SiPinterest size={18} color="currentColor" aria-hidden="true" /></a>
+              <a href="https://www.linkedin.com/company/visibleshelf" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><LinkedInIcon /></a>
+              <a href="https://www.threads.net/@shelfvisible" target="_blank" rel="noopener noreferrer" aria-label="Threads"><SiThreads size={18} color="currentColor" aria-hidden="true" /></a>
             </div>
           </div>
 

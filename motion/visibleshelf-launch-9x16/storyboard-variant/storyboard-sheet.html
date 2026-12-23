@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VisibleShelf — The Invisible Shelf · storyboard variant</title>
+<style>
+@font-face { font-family: "Onest"; src: url("../assets/fonts/Onest-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Onest"; src: url("../assets/fonts/Onest-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Onest"; src: url("../assets/fonts/Onest-700.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "Syne"; src: url("../assets/fonts/Syne-700.woff2") format("woff2"); font-weight: 700; }
+:root { --paper:#FAFAFA; --plate:#FFFFFF; --ink:#171717; --ink2:#404040; --muted:#525252; --rule:#D4D4D4; --blue:#2563EB; --blue50:#EFF6FF; --success:#166534; --success50:#DCFCE7; }
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; width:2400px; height:1600px; overflow:hidden; background:var(--paper); font-family:"Onest",system-ui,sans-serif; color:var(--ink); }
+#sheet { position:relative; width:2400px; height:1600px; overflow:hidden;
+  background: linear-gradient(#17171708 1px, transparent 1px), linear-gradient(90deg,#17171708 1px, transparent 1px), var(--paper);
+  background-size: 56px 56px; }
+.top-rule { position:absolute; left:0; top:0; width:100%; height:10px; background:var(--ink); }
+header { position:absolute; left:60px; top:42px; right:60px; display:flex; align-items:center; justify-content:space-between; }
+.brand { display:flex; align-items:center; gap:16px; }
+.brand img { width:64px; height:64px; object-fit:contain; }
+.brand .word { font-family:"Syne",sans-serif; font-weight:700; font-size:34px; letter-spacing:-0.035em; }
+.title { display:flex; align-items:baseline; gap:18px; margin-left:44px; }
+.title h1 { margin:0; font-size:36px; font-weight:700; letter-spacing:-0.04em; }
+.title span { font-size:18px; font-weight:700; letter-spacing:.14em; color:var(--blue); text-transform:uppercase; }
+.meta { text-align:right; font-size:15px; font-weight:700; letter-spacing:.08em; color:var(--muted); line-height:1.5; }
+.meta b { color:var(--blue); }
+.grid { position:absolute; left:60px; top:150px; width:2280px; display:grid; grid-template-columns:repeat(3, 1fr); gap:32px 36px; }
+figure { margin:0; background:var(--plate); border:2px solid var(--ink); box-shadow:8px 8px 0 var(--ink); }
+.shot { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; border-bottom:2px solid var(--ink); background:#111; }
+.shot img { width:100%; height:100%; object-fit:cover; display:block; }
+.badge { position:absolute; left:14px; top:14px; display:inline-flex; align-items:center; gap:8px; background:var(--blue); color:#fff; border:2px solid var(--ink); box-shadow:3px 3px 0 var(--ink); font-size:15px; font-weight:700; padding:5px 10px; }
+.badge.dark { background:var(--ink); color:var(--paper); }
+.badge.light { background:var(--plate); color:var(--ink); }
+figcaption { padding:16px 18px 18px; }
+figcaption .line { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+figcaption .time { font-size:13px; font-weight:700; letter-spacing:.1em; color:var(--blue); text-transform:uppercase; }
+figcaption .num { width:26px; height:26px; border-radius:50%; background:var(--ink); color:var(--paper); display:inline-flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; flex:0 0 auto; }
+figcaption h2 { margin:0 0 6px; font-size:24px; line-height:1.12; letter-spacing:-0.035em; font-weight:700; }
+figcaption p { margin:0; font-size:15px; line-height:1.35; color:var(--muted); font-weight:500; }
+footer { position:absolute; left:60px; right:60px; bottom:34px; display:flex; align-items:center; justify-content:space-between; border-top:2px solid var(--ink); padding-top:14px; font-size:15px; font-weight:500; color:var(--muted); }
+footer b { color:var(--ink); }
+</style>
+</head>
+<body>
+<div id="sheet" data-width="2400" data-height="1600">
+  <div class="top-rule"></div>
+  <header>
+    <div style="display:flex;align-items:center;">
+      <div class="brand"><img src="../assets/logo.png" alt="VisibleShelf"><span class="word">VisibleShelf</span></div>
+      <div class="title"><h1>The Invisible Shelf</h1><span>storyboard variant</span></div>
+    </div>
+    <div class="meta"><b>30 s · 16:9 · 120 BPM</b><br>bright shelf → lights out → dark “?” → re-light</div>
+  </header>
+
+  <div class="grid">
+    <figure>
+      <div class="shot"><img src="frame-bright-shelf-variant.png" alt="Bright Place Shelf storefront with three real product cards"></div>
+      <figcaption>
+        <div class="line"><span class="num">1</span><span class="time">The shelf is full</span></div>
+        <h2>“You know exactly what's on your shelves.”</h2>
+        <p>Real Place Shelf storefront, three real products, full colour. The merchant sees their own shop. Slow push-in.</p>
+      </figcaption>
+    </figure>
+
+    <figure>
+      <div class="shot"><img src="frame-dark-question-variant.png" alt="Dark ink veil with a big white question mark"></div>
+      <figcaption>
+        <div class="line"><span class="num">2</span><span class="time">Lights out</span></div>
+        <h2>“Your neighbors don't.”</h2>
+        <p>The paper dims to ink; products lose colour; the white “?” scales in. “Most nearby shoppers can't see what's inside your store.” A search bar types in the dark: yellow onions near me.</p>
+      </figcaption>
+    </figure>
+
+    <figure>
+      <div class="shot"><img src="frame-three-places.png" alt="VisibleShelf storefront, directory card and Google card with the headline Same products, three places"></div>
+      <figcaption>
+        <div class="line"><span class="num">3</span><span class="time">Claim + connect</span></div>
+        <h2>“Claim it free. Connect your inventory once.”</h2>
+        <p>The blue claim action is the first light back. The directory card lands “✓ Claimed”; the sync panel connects Clover, Square and Spreadsheet; the shelf returns in colour.</p>
+      </figcaption>
+    </figure>
+
+    <figure>
+      <div class="shot"><img src="frame-hero.png" alt="Hero frame with the promise Your shelves, visible where neighbors search"></div>
+      <figcaption>
+        <div class="line"><span class="num">4</span><span class="time">Visible everywhere</span></div>
+        <h2>“Your shelves, visible where neighbors search.”</h2>
+        <p>Same products, three places: the directory, Google Search &amp; Shopping &amp; Maps, and the storefront — all pointing to pickup at your counter.</p>
+      </figcaption>
+    </figure>
+
+    <figure>
+      <div class="shot"><img src="frame-proof.png" alt="Real directory cards and the blue pickup slab"></div>
+      <figcaption>
+        <div class="line"><span class="num">5</span><span class="time">Proof + pickup</span></div>
+        <h2>“163 shops on VisibleShelf · 521 products listed.”</h2>
+        <p>Real directory cards land on the beat. “Pickup at your counter. No delivery fleet. No 30% commission.” The 163 stamp lands.</p>
+      </figcaption>
+    </figure>
+
+    <figure>
+      <div class="shot"><img src="frame-end.png" alt="VisibleShelf end card with logo, promise and CTA"></div>
+      <figcaption>
+        <div class="line"><span class="num">6</span><span class="time">The ask</span></div>
+        <h2>“Claim your free listing at visibleshelf.com.”</h2>
+        <p>Logo, wordmark, promise, CTA, one real product card. Hold ≥ 3 s. Bottom-right corner kept clear for the signature.</p>
+      </figcaption>
+    </figure>
+  </div>
+
+  <footer>
+    <span><b>Variant of the 30 s launch film.</b> Reuses the real Place Shelf storefront, product cards, directory card and the dark “?” veil; moves the dark veil from the opening to the middle so the story starts with what the merchant knows — their shelf.</span>
+    <span>Full script: <b>storyboard-variant-invisible-shelf.md</b></span>
+  </footer>
+</div>
+</body>
+</html>
