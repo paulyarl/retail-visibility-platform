@@ -337,7 +337,11 @@ export class MarketingExecutionService extends BaseService {
             aiModel: result.model,
             tokensUsed,
             costCents,
-            errorMessage: `Output failed "${outputSchemaName}" schema validation`,
+            errorMessage:
+              `Output failed "${outputSchemaName}" schema validation` +
+              (gate.issues?.length
+                ? ` — ${gate.issues.slice(0, 3).map((i) => `${i.path || 'root'}: ${i.message}`).join('; ')}`
+                : ''),
           }, ctx);
           logger.warn('Execution output failed schema validation — filter flag created', ctx, {
             executionId: execution.id,

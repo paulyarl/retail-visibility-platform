@@ -10,8 +10,11 @@
  *
  * `angle` is constrained to the hook-library vocabulary plus 'custom' — the
  * composer renders the suggestion by angle/label, so invented angles would
- * be invisible. `signal_refs` cites the audit signals + attribution keys the
- * hook leans on (provenance for QC).
+ * be invisible. An unrecognized angle COERCES to 'custom' rather than
+ * rejecting the artifact: a vocabulary near-miss on one suggestion must not
+ * nuke the whole batch (the label/body still carry the hook; 'custom' is the
+ * designed escape hatch). `signal_refs` cites the audit signals + attribution
+ * keys the hook leans on (provenance for QC).
  */
 
 import { z } from 'zod';
@@ -23,10 +26,7 @@ const hookSuggestionSchema = z
   .object({
     angle: z
       .string()
-      .refine((s) => s === 'custom' || isValidHookAngle(s), {
-        message:
-          'angle must be a hook-library angle (see HOOK_LIBRARY) or "custom"',
-      }),
+      .transform((s) => (s === 'custom' || isValidHookAngle(s) ? s : 'custom')),
     label: z.string().min(1),
     body: z.string().min(1),
     subject: z.string().optional(),

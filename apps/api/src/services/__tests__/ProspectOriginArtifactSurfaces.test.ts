@@ -431,10 +431,13 @@ describe('output schema registry + validation', () => {
     });
     expect(custom.success).toBe(true);
 
+    // An invented angle coerces to 'custom' — a vocabulary near-miss on one
+    // suggestion must not fail the whole artifact batch.
     const bad = outreachHooksSchema.safeParse({
       suggestions: [{ angle: 'not_a_real_angle', label: 'X', body: 'Y' }],
     });
-    expect(bad.success).toBe(false);
+    expect(bad.success).toBe(true);
+    expect(bad.success && bad.data.suggestions[0].angle).toBe('custom');
   });
 
   it('announce_draft rejects non-catalog provenance refs — weakness keys cannot pass', () => {
