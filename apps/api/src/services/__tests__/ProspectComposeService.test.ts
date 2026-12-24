@@ -720,4 +720,126 @@ describe('ProspectComposeService.listFragments', () => {
     expect(fragments.every((f) => f.kind === 'benefit')).toBe(true);
     expect(fragments).toHaveLength(1);
   });
+
+  // ─── Prospect-origin artifacts (§5/§9) — latest audit row wins over the
+  //     deterministic floor, per fragment kind. ──────────────────────────
+
+  it('hook fragment prefers the outreach_hooks audit row over HookSuggestionService', async () => {
+    mockAudits.findMany.mockImplementation(async ({ where }: any) =>
+      where?.platform === 'outreach_hooks'
+        ? [{
+            id: 'aud-hooks-1',
+            campaign_id: CAMPAIGN_ID,
+            platform: 'outreach_hooks',
+            audit_data: {
+              suggestions: [
+                { angle: 'website_foundation', label: 'Site gap', body: 'We built you a page already.', subject: 'Your listing' },
+                { angle: 'custom', label: 'No body' },
+              ],
+            },
+          }]
+        : [],
+    );
+    mockSuggestHooks.mockResolvedValue({ suggestions: [{ angle: 'nap', label: 'DETERMINISTIC', resolved: { body: 'deterministic floor' } }] });
+
+    const { fragments } = await ProspectComposeService.listFragments(PROSPECT_ID, ['hook']);
+
+    expect(fragments).toHaveLength(1); // the no-body suggestion is dropped
+    expect(fragments[0].ref).toBe('audit_data:aud-hooks-1#suggestion:0');
+    expect(fragments[0].text).toBe('We built you a page already.');
+    expect(fragments[0].options).toEqual([{ label: 'Subject', text: 'Your listing' }]);
+    expect(mockSuggestHooks).not.toHaveBeenCalled();
+  });
+
+  it('hook fragment falls back to HookSuggestionService when no artifact exists', async () => {
+    mockSuggestHooks.mockResolvedValue({
+      suggestions: [{ angle: 'nap', label: 'FLOOR', resolved: { body: 'deterministic hook' } }],
+    });
+
+    const { fragments } = await ProspectComposeService.listFragments(PROSPECT_ID, ['hook']);
+
+    expect(fragments).toHaveLength(1);
+    expect(fragments[0].ref).toBe('hook_library:nap');
+    expect(fragments[0].text).toBe('deterministic hook');
+  });
+
+  it('call_script_stage prefers call_script audit rows per script_kind, falls back per kind', async () => {
+    mockAudits.findMany.mockImplementation(async ({ where }: any) =>
+      where?.platform === 'call_script'
+        ? [{
+            id: 'aud-script-1',
+            campaign_id: CAMPAIGN_ID,
+            platform: 'call_script',
+            audit_data: {
+              script_kind: 'campaign',
+              stages: {
+                verify: { line: 'Am I speaking with the owner?' },
+                hook: { line: 'We found you in customs records.' },
+                bridge: { line: 'I work with shops like yours.' },
+                ask: { line: 'Can I send the rundown?' },
+                close: { line: 'Thanks for your time.' },
+              },
+            },
+          }]
+        : [],
+    );
+    mockAssembleSeed.mockResolvedValue({
+      stages: {
+        verify: 'SEED verify',
+        report_hook: 'SEED report hook',
+        verification: 'SEED verification',
+        pain_probe: null,
+        transition: null,
+        claim_ask: 'SEED claim ask',
+        close: 'SEED close',
+      },
+    });
+
+    const { fragments } = await ProspectComposeService.listFragments(PROSPECT_ID, ['call_script_stage']);
+
+    const artifactStages = fragments.filter((f) => f.ref.startsWith('audit_data:aud-script-1'));
+    expect(artifactStages).toHaveLength(5);
+    expect(artifactStages.map((f) => f.ref)).toContain('audit_data:aud-script-1#stage:hook');
+    expect(mockAssembleCampaign).not.toHaveBeenCalled();
+
+    // Seed side has no artifact → deterministic floor still emits.
+    const seedStages = fragments.filter((f) => f.ref.startsWith(`call_script:seed:${SEED_ID}`));
+    expect(seedStages).toHaveLength(5); // pain_probe/transition are null → skipped
+    expect(seedStages.map((f) => f.ref)).toContain(`call_script:seed:${SEED_ID}#claim_ask`);
+  });
+
+  it('announce_draft prefers the announce_draft audit row and never calls the deterministic service', async () => {
+    mockAudits.findMany.mockImplementation(async ({ where }: any) =>
+      where?.platform === 'announce_draft'
+        ? [{
+            id: 'aud-ann-1',
+            campaign_id: CAMPAIGN_ID,
+            platform: 'announce_draft',
+            audit_data: {
+              subject: 'Analyst subject',
+              body: 'Analyst-authored announce body.',
+              provenance_refs: ['trade_manifest_only'],
+            },
+          }]
+        : [],
+    );
+
+    const { fragments } = await ProspectComposeService.listFragments(PROSPECT_ID, ['announce_draft']);
+
+    expect(fragments).toHaveLength(1);
+    expect(fragments[0].ref).toBe('audit_data:aud-ann-1');
+    expect(fragments[0].text).toBe('Analyst-authored announce body.');
+    expect(fragments[0].title).toBe('Announce email · Analyst subject');
+    expect(mockGetAnnounceDraft).not.toHaveBeenCalled();
+  });
+
+  it('announce_draft falls back to the deterministic draft when no artifact exists', async () => {
+    mockGetAnnounceDraft.mockResolvedValue({ subject: 'Floor subject', body: 'Floor body' });
+
+    const { fragments } = await ProspectComposeService.listFragments(PROSPECT_ID, ['announce_draft']);
+
+    expect(fragments).toHaveLength(1);
+    expect(fragments[0].ref).toBe(`seed_announce:${SEED_ID}`);
+    expect(fragments[0].text).toBe('Floor body');
+  });
 });

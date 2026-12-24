@@ -45,7 +45,7 @@ const ENGAGEMENT_BRIEF_OUTPUT_SCHEMA = {
 
 // Versioned marker — bump when the canonical body changes so already-seeded
 // templates get re-applied.
-const DEFAULT_BRIEF_MARKER = '<!-- seed-version: engagement-brief-default-2026-12-20-v3 -->';
+const DEFAULT_BRIEF_MARKER = '<!-- seed-version: engagement-brief-default-2026-12-24-v4 -->';
 
 // The body references business identity vars plus the render-time sourced
 // evidence block (resolvePrompt auto-sources these when
@@ -53,6 +53,7 @@ const DEFAULT_BRIEF_MARKER = '<!-- seed-version: engagement-brief-default-2026-1
 const BRIEF_VARIABLES = [
   'business_name', 'city', 'state', 'category',
   'source_audit', 'source_audit_id', 'footprint_side', 'social_presence',
+  'prospect_origin',
 ];
 
 function loadBriefBody(): string {

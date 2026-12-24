@@ -142,8 +142,17 @@ export function buildEngagementBriefVariables(audit: SourceAuditRow | null | und
 /**
  * Async sibling of buildEngagementBriefVariables — additionally resolves
  * the category's social_presence block (dominant social surface from the
- * measured platform signal weights + whether the audit caught it). The
- * template renders it as code-stamped context, like footprint_side.
+ * measured platform signal weights + whether the audit caught it) and the
+ * prospect_origin block (F2 pitch framing — the brief's frame alignment,
+ * PROSPECT_ORIGIN_ARTIFACT_SURFACES_SPEC §4). The template renders both as
+ * code-stamped context, like footprint_side.
+ *
+ * prospect_origin resolves through ProspectAttributionService.resolveFor-
+ * Campaign (own snapshot + sibling contexts + mkt_discovery_attributions
+ * child rows) so late attribution counts, and renders through the shared
+ * renderProspectOriginBlock — one renderer, one epistemic contract (spec §8
+ * "reuse, never fork"). '' on unattributed campaigns — the variable
+ * collapses cleanly out of the body.
  */
 export async function buildEngagementBriefVariablesAsync(
   prisma: any,
@@ -155,6 +164,7 @@ export async function buildEngagementBriefVariablesAsync(
   source_audit_id: string;
   footprint_side: string;
   social_presence: string;
+  prospect_origin: string;
 }> {
   const base = buildEngagementBriefVariables(audit);
   const socialPresence = await resolveSocialPresenceForCampaign(
@@ -163,11 +173,34 @@ export async function buildEngagementBriefVariablesAsync(
     audit?.audit_data ?? null,
     ctx,
   );
+
+  let prospectOrigin = '';
+  try {
+    const campaign = await prisma.mkt_campaigns_list?.findUnique?.({
+      where: { id: campaignId },
+    });
+    if (campaign) {
+      const { ProspectAttributionService } = await import('../ProspectAttributionService');
+      const resolvedContext = await ProspectAttributionService.getInstance()
+        .resolveForCampaign(campaign, ctx);
+      const { MarketingExecutionService } = await import('../MarketingExecutionService');
+      prospectOrigin = MarketingExecutionService.getInstance()
+        .renderProspectOriginBlock(
+          resolvedContext
+            ? { ...campaign, discovery_context: resolvedContext }
+            : campaign,
+        );
+    }
+  } catch {
+    // Attribution is best-effort — an unresolved origin renders ''.
+  }
+
   return {
     ...base,
     social_presence: socialPresence
       ? JSON.stringify(socialPresence, null, 2)
       : base.social_presence,
+    prospect_origin: prospectOrigin,
   };
 }
 

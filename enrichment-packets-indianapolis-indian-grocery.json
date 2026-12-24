@@ -1,0 +1,618 @@
+{
+  "markets": [
+    {
+      "category_name": "Indian Grocery Store",
+      "category_key": "indian_grocery_store",
+      "city": "McCordsville",
+      "state": "IN",
+      "meta_title": "Indian Grocery Store in McCordsville, IN — VisibleShelf Places",
+      "description": "Browse Indian grocery stores in McCordsville, IN. Listings come from public information and include Indian markets, South Asian grocers, and grocery-kitchen hybrids. Search terms like Indian market, desi bazaar, and sabzi mandi.",
+      "keywords": ["Indian grocery store McCordsville", "Indian market McCordsville", "desi grocery McCordsville", "Indian grocery near me", "sabzi mandi McCordsville", "South Asian grocery McCordsville", "Indian food store McCordsville", "basmati rice McCordsville", "Indian spices McCordsville"],
+      "secondary_categories": ["International Grocery Store", "Indian Sweets Shop", "Indian Restaurant", "Halal Grocery Store", "Produce Market"],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page gathers the Indian grocery stores serving McCordsville and the surrounding fast-growing southeast suburbs. Listings are built from public business information — names, addresses, hours, and categories as they appear across the web.\n\nMcCordsville sits along the I-70 corridor in a part of the metro where new retail keeps arriving. If you are stocking a kitchen for Indian cooking — dal, atta, basmati, paneer, frozen breads — this is the shelf to browse.",
+      "category_overview": "An Indian grocery store is a specialty food retailer whose core assortment serves Indian culinary traditions: lentils and dals, flours and atta, spices and masalas, oils and ghee, basmati and regional rices, fresh produce like curry leaves and okra, paneer and dairy, frozen foods, sweets, snacks, and household goods. Many stores also blend in prepared foods, a kitchen counter, or a sweets counter, so the format ranges from a small neighborhood market to a full supermarket.\n\nThese stores serve households cooking South Asian food at home, families looking for festival ingredients, and anyone who wants staples that a general supermarket does not carry. In smaller suburban markets like McCordsville, a single well-stocked store can anchor the whole category.",
+      "super_categories": ["Indian Grocery Store", "International Grocery Store", "Grocery Store"],
+      "sub_categories": ["Sabzi mandi", "Indian grocery and kitchen", "Punjabi grocery", "South Indian grocery", "Indian sweets and grocery"],
+      "adjacent_categories": ["Indian Sweets Shop", "Indian Restaurant", "International Grocery Store", "Halal Grocery Store", "Produce Market"],
+      "shopper_guide": "Start with whether the store carries the staples your household actually uses — different markets skew North Indian, South Indian, or general desi. Check the listing for hours and a phone number before driving, since suburban stores often keep shorter or irregular schedules.\n\nA listing with a website, recent photos, or a clear product description usually signals an owner who maintains their public information — worth favoring when two stores look similar. Reviews that mention specific items like paneer, atta, or frozen parathas are more useful than star counts alone.",
+      "faq": [
+        { "question": "Are there dedicated Indian grocery stores in McCordsville?", "answer": "McCordsville is a smaller, fast-growing suburb, so the category is thin — typically one or two Indian markets serving the wider southeast corridor rather than a dense cluster." },
+        { "question": "What should I look for in an Indian grocery store listing?", "answer": "Check that the listing has a street address, current hours, and ideally a website or ordering link. A clear category label and photos of shelves or produce help confirm it is a real grocery, not a restaurant." },
+        { "question": "Do Indian grocery stores in this area sell fresh produce?", "answer": "Many do — look for mentions of fresh vegetables, curry leaves, okra, or Indian greens in the listing or reviews. Produce depth varies a lot between stores, so it is worth calling ahead for specific items." },
+        { "question": "Can I find Indian frozen foods and snacks here?", "answer": "Yes — frozen parathas, samosas, and branded snacks are common fixtures. The listing's product mentions or photos are the best quick check." }
+      ],
+      "context": {
+        "category_summary": "Indian grocery retail in McCordsville is a sparse, single-store market riding the southeast suburban growth corridor. The category here is defined less by competition and more by one anchor store whose assortment and online presence set the local standard. Shoppers in this pocket often cross into neighboring townships for a second option, which makes assortment depth — not just location — the differentiator.",
+        "keywords": ["indian grocery store", "indian market", "desi grocery", "sabzi mandi", "indian food store", "south asian grocery", "indian supermarket", "basmati rice", "indian spices", "paneer", "atta", "indian frozen food"],
+        "secondary_categories": ["International Grocery Store", "Indian Sweets Shop", "Indian Restaurant", "Halal Grocery Store", "Produce Market"],
+        "category_notes": "Thin-market category: one dominant independent anchor. Assessment should weight assortment breadth and service model (grocery-only vs grocery-kitchen hybrid) heavily since there is little intra-category competition to benchmark against.",
+        "category_profile": {
+          "business_model": "Brick-and-mortar specialty grocery, frequently hybridized with a prepared-food kitchen, sweets counter, or halal meat department",
+          "typical_products": "Dals, atta, basmati and regional rices, spice blends, ghee, paneer, frozen breads and snacks, Indian produce, mithai, namkeen, pickles, beverages, household and puja items",
+          "customer_base": "South Asian households cooking at home, families shopping for festival and daily staples, and customers seeking ingredients unavailable at general supermarkets",
+          "online_presence_pattern": "Generally thin — owned websites are uncommon; presence concentrated on Google Business Profiles, community directories, and review aggregators",
+          "competitive_landscape": "Low density; independents dominate, with occasional regional or national chains entering larger metros",
+          "typical_scale": "Single-location independent storefronts, typically a few thousand square feet"
+        },
+        "category_signals": [
+          "published weekly hours on at least one public listing",
+          "assortment breadth across pantry, produce, and frozen families",
+          "a working phone number shoppers can call to check stock",
+          "product-specific mentions in reviews (paneer, atta, paratha, curry leaves)",
+          "a first-party website or online ordering page"
+        ],
+        "market_density": "sparse — single-anchor market, minimal intra-category competition",
+        "prospect_signals": [
+          "single-platform presence with no owned website",
+          "generic platform category labels obscuring Indian specialization",
+          "unclaimed or auto-generated directory profiles",
+          "no online ordering or catalog surface"
+        ]
+      }
+    },
+    {
+      "category_name": "Indian Grocery Store",
+      "category_key": "indian_grocery_store",
+      "city": "Avon",
+      "state": "IN",
+      "meta_title": "Indian Grocery Store in Avon, IN — VisibleShelf Places",
+      "description": "Browse Indian grocery stores in Avon, IN. Listings come from public information and cover Indian bazaars, South Asian markets, and grocery-kitchen hybrids serving the west-side suburbs. Search terms like desi bazaar and Indian market.",
+      "keywords": ["Indian grocery store Avon", "Indian market Avon", "desi bazaar Avon", "Indian grocery near me", "Indian food store Avon", "South Asian grocery Avon", "Indian sweets Avon", "sabzi Avon", "Indian spices Avon"],
+      "secondary_categories": ["Indian Sweets Shop", "International Grocery Store", "Indian Restaurant", "Halal Grocery Store", "Produce Market"],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page collects the Indian grocery stores serving Avon and the surrounding west-side communities. Listings are built from public business information — the names, addresses, and categories businesses already publish across the web.\n\nAvon sits on the southwest edge of the metro, where retail tends to cluster along the larger arterials rather than spread through neighborhoods. For shoppers, that means the listings here are worth checking for exact addresses and hours before making the trip.",
+      "category_overview": "An Indian grocery store is a specialty retailer built around the ingredients of Indian cooking: lentils and dals, atta and flours, spices and masalas, oils and ghee, basmati rice, fresh produce, paneer and dairy, frozen foods, sweets, snacks, and household goods. The format often expands into a hybrid — a market with a chaat counter, a sweets case, or a kitchen serving takeout alongside the shelves.\n\nIn Avon and the southwest suburbs, these stores typically serve a dispersed residential base rather than a walkable ethnic enclave, so convenience and assortment depth matter as much as neighborhood foot traffic. A store that stocks regional specialties — Punjabi staples, South Indian batters, Bengali sweets — earns repeat trips from families who cannot find those items at a chain supermarket.",
+      "super_categories": ["Indian Grocery Store", "International Grocery Store", "Grocery Store"],
+      "sub_categories": ["Indian bazaar", "Indian grocery and kitchen", "Punjabi grocery", "Indian sweets and grocery", "South Asian grocery"],
+      "adjacent_categories": ["Indian Sweets Shop", "Indian Restaurant", "International Grocery Store", "Halal Grocery Store", "Produce Market"],
+      "shopper_guide": "Because Avon has few dedicated Indian markets, the first check is whether a listing describes actual grocery retail — pantry staples, frozen foods, produce — rather than only prepared food or a restaurant menu. Product mentions in reviews are the most reliable signal.\n\nLook for posted hours and a phone number; suburban stores here often run shorter schedules than city grocers. If a listing links a website or ordering page, that is a good sign the store maintains its public presence and can confirm stock by phone.",
+      "faq": [
+        { "question": "How many Indian grocery stores are in Avon?", "answer": "Avon is a smaller suburb with limited dedicated Indian retail — the category is typically covered by one or two markets on the larger corridors rather than a dense cluster." },
+        { "question": "What is an Indian bazaar?", "answer": "An Indian bazaar is a common name for an Indian or South Asian grocery, often combined with prepared foods, sweets, snacks, or a kitchen counter. Grocery breadth is what separates it from a sweets-only shop." },
+        { "question": "Do Avon Indian grocery stores sell fresh produce?", "answer": "Many do — curry leaves, okra, bitter melon, and other Indian vegetables are common where a store invests in fresh inventory. Check reviews or call ahead for specific items." },
+        { "question": "Are there halal options at Indian grocery stores in Avon?", "answer": "Some Indian markets in the area carry halal meat or position as halal groceries, though halal status alone does not indicate Indian specialization — look for assortment evidence in the listing." }
+      ],
+      "context": {
+        "category_summary": "Indian grocery retail in Avon is a thin, corridor-dependent market. The west-side suburbs lack the dense ethnic commercial strips found closer to the city core, so category coverage relies on a small number of stores along major roads. Sweets and prepared-food hybrids are common formats here, which makes grocery-substance verification — pantry, frozen, produce — the key classification question for this market.",
+        "keywords": ["indian grocery store", "indian market", "desi bazaar", "indian food store", "south asian grocery", "indian supermarket", "sabzi", "indian spices", "paneer", "indian frozen food", "halal grocery"],
+        "secondary_categories": ["Indian Sweets Shop", "International Grocery Store", "Indian Restaurant", "Halal Grocery Store", "Produce Market"],
+        "category_notes": "Hybrid-heavy market: several candidates blend grocery with sweets counters or kitchen service. Category fit should be assessed on grocery breadth, not name or prepared-food presence alone.",
+        "category_profile": {
+          "business_model": "Brick-and-mortar specialty grocery, frequently hybridized with a prepared-food kitchen, sweets counter, or halal meat department",
+          "typical_products": "Dals, atta, basmati and regional rices, spice blends, ghee, paneer, frozen breads and snacks, Indian produce, mithai, namkeen, pickles, beverages, household and puja items",
+          "customer_base": "South Asian households cooking at home, families shopping for festival and daily staples, and customers seeking ingredients unavailable at general supermarkets",
+          "online_presence_pattern": "Generally thin — owned websites are uncommon; presence concentrated on Google Business Profiles, community directories, and review aggregators",
+          "competitive_landscape": "Low density; independents dominate, with occasional regional or national chains entering larger metros",
+          "typical_scale": "Single-location independent storefronts, typically a few thousand square feet"
+        },
+        "category_signals": [
+          "published weekly hours on at least one public listing",
+          "assortment breadth across pantry, produce, and frozen families",
+          "a working phone number shoppers can call to check stock",
+          "product-specific mentions in reviews (paneer, atta, paratha, curry leaves)",
+          "a first-party website or online ordering page"
+        ],
+        "market_density": "sparse — thin corridor-based coverage, hybrid formats common",
+        "prospect_signals": [
+          "single-platform presence with no owned website",
+          "generic platform category labels obscuring Indian specialization",
+          "unclaimed or auto-generated directory profiles",
+          "no online ordering or catalog surface"
+        ]
+      }
+    },
+    {
+      "category_name": "Indian Sweets Shop",
+      "category_key": "indian_sweets_shop",
+      "city": "Avon",
+      "state": "IN",
+      "meta_title": "Indian Sweets Shop in Avon, IN — VisibleShelf Places",
+      "description": "Browse Indian sweets shops in Avon, IN. Listings come from public information and cover mithai counters, sweet shops, and Indian markets with dedicated dessert cases. Search terms like jalebi, ladoo, and barfi.",
+      "keywords": ["Indian sweets shop Avon", "mithai Avon", "Indian sweets near me", "jalebi Avon", "ladoo Avon", "barfi Avon", "Indian desserts Avon", "gulab jamun Avon", "Indian sweets and snacks Avon"],
+      "secondary_categories": ["Indian Grocery Store", "Bakery", "Candy Store", "Indian Restaurant", "Dairy Store"],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page gathers the Indian sweets shops serving Avon and the west-side suburbs. Listings are built from public business information — names, addresses, and categories as businesses publish them across the web.\n\nIn this part of the metro, Indian sweets are often sold inside a larger Indian market or bazaar rather than as a standalone shop. That means a sweets listing may share an address with a grocery — the listing details will tell you which format you are looking at.",
+      "category_overview": "An Indian sweets shop sells mithai — the traditional confectionery of the subcontinent: ladoo, barfi, jalebi, gulab jamun, rasgulla, peda, and seasonal specialties. Many shops also carry namkeen (savory snacks), frozen sweets for home use, and sometimes fresh dairy sweets made to order.\n\nThese shops serve everyday dessert cravings as well as festival and celebration demand — Diwali, weddings, and religious occasions drive predictable spikes. In smaller suburban markets, the sweets counter is frequently attached to a grocery store, so shoppers should check whether a listing describes retail sweets, a counter inside a market, or both.",
+      "super_categories": ["Indian Sweets Shop", "Indian Grocery Store", "Bakery"],
+      "sub_categories": ["Mithai counter", "Indian sweets and snacks", "Fresh dairy sweets", "Festival sweets", "Indian dessert shop"],
+      "adjacent_categories": ["Indian Grocery Store", "Bakery", "Candy Store", "Indian Restaurant", "Dairy Store"],
+      "shopper_guide": "The main thing to check is format: a dedicated sweets shop, a counter inside an Indian grocery, or a market that mentions sweets among its offerings. Listings that describe specific sweets — jalebi, barfi, gulab jamun — are more informative than a generic 'sweets' label.\n\nFor fresh or made-to-order sweets, call ahead — many counters make items in the morning and sell out by evening, and festival days change hours. Check the listing for posted hours and a phone number before visiting.",
+      "faq": [
+        { "question": "Where can I buy Indian sweets in Avon?", "answer": "Indian sweets in Avon are typically sold through Indian markets and bazaars with dedicated dessert cases rather than standalone sweets shops. Listings on this page show which businesses carry mithai." },
+        { "question": "What is mithai?", "answer": "Mithai is the broad category of Indian sweets and confectionery — ladoo, barfi, jalebi, gulab jamun, rasgulla, and similar desserts, many made from milk solids, sugar, and flavorings." },
+        { "question": "Do Indian sweets shops take advance orders?", "answer": "Many do, especially for festivals and celebrations. Call the shop using the phone number in the listing to ask about advance orders and pickup timing." },
+        { "question": "Are Indian sweets shops also grocery stores?", "answer": "Often yes in smaller markets — a sweets counter frequently sits inside an Indian grocery or bazaar. The listing will show whether the business also stocks grocery items." }
+      ],
+      "context": {
+        "category_summary": "Indian sweets retail in Avon is almost entirely counter-format: mithai sold inside Indian markets and bazaars rather than as dedicated standalone shops. That makes this a derivative category — its health tracks the grocery stores that host the counters. Festival demand (Diwali, wedding season) creates predictable spikes, and freshness — same-day preparation — is the quality signal shoppers care about most.",
+        "keywords": ["indian sweets", "mithai", "jalebi", "ladoo", "barfi", "gulab jamun", "rasgulla", "indian desserts", "namkeen", "indian sweets shop", "fresh indian sweets"],
+        "secondary_categories": ["Indian Grocery Store", "Bakery", "Candy Store", "Indian Restaurant", "Dairy Store"],
+        "category_notes": "Counter-format category: most offerings live inside grocery stores. Standalone sweets shops are rare in this market; assess candidates by whether mithai is a real, visible part of the assortment.",
+        "category_profile": {
+          "business_model": "Retail counter or small shop selling mithai and namkeen, frequently embedded inside an Indian grocery or bazaar",
+          "typical_products": "Ladoo, barfi, jalebi, gulab jamun, rasgulla, peda, milk-based fresh sweets, frozen sweets, savory snacks",
+          "customer_base": "Families buying everyday desserts, festival and wedding shoppers, and customers seeking sweets unavailable at mainstream bakeries",
+          "online_presence_pattern": "Very thin — typically visible only through the host grocery's listings or social posts; standalone web presence is rare",
+          "competitive_landscape": "Low density; often zero dedicated shops in smaller suburbs, with counters inside grocery stores filling the niche",
+          "typical_scale": "Counter within a grocery store or small dedicated shop, a few hundred to low-thousands of square feet"
+        },
+        "category_signals": [
+          "specific sweet names mentioned in listings or reviews",
+          "festival or holiday promotions posted publicly",
+          "fresh or made-to-order positioning",
+          "a working phone number for advance orders",
+          "photos of the sweets case or counter"
+        ],
+        "market_density": "very sparse — counter-format only, no dedicated standalone shops verified",
+        "prospect_signals": [
+          "sweets mentioned only in passing with no assortment detail",
+          "no phone or ordering path for advance festival orders",
+          "no photos of the sweets case",
+          "stale or absent social presence during festival seasons"
+        ]
+      }
+    },
+    {
+      "category_name": "Indian Grocery Store",
+      "category_key": "indian_grocery_store",
+      "city": "Plainfield",
+      "state": "IN",
+      "meta_title": "Indian Grocery Store in Plainfield, IN — VisibleShelf Places",
+      "description": "Browse Indian grocery stores in Plainfield, IN. Listings come from public information and cover South Asian markets, Indian groceries, and international food stores. Search terms like desi market, Indian bazaar, and Indian food store.",
+      "keywords": ["Indian grocery store Plainfield", "Indian market Plainfield", "desi grocery Plainfield", "Indian grocery near me", "Indian food store Plainfield", "South Asian grocery Plainfield", "Indian spices Plainfield", "basmati rice Plainfield", "paneer Plainfield"],
+      "secondary_categories": ["International Grocery Store", "Asian Grocery Store", "Indian Restaurant", "Halal Grocery Store", "Produce Market"],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page collects the Indian grocery stores serving Plainfield and the surrounding west-side suburbs. Listings are drawn from public business information — names, addresses, and categories businesses publish across the web.\n\nPlainfield sits west of the airport corridor in one of the metro's fastest-growing residential pockets. Indian retail here tends to be a single independent store anchoring a wide service area rather than a cluster, so checking hours and calling ahead matters more than usual.",
+      "category_overview": "An Indian grocery store is a specialty retailer built around Indian cooking ingredients: lentils and dals, atta and flours, spices and masalas, oils and ghee, basmati rice, fresh produce, paneer and dairy, frozen foods, sweets, snacks, and household goods. Many stores blend in a kitchen counter or prepared-food service, making them part market, part eatery.\n\nIn Plainfield, the category serves a dispersed commuter population rather than a dense ethnic neighborhood. That changes what 'good' looks like: a store wins by stocking the full range of staples — regional flours, frozen breads, fresh curry leaves — so families can do their whole Indian grocery run in one stop.",
+      "super_categories": ["Indian Grocery Store", "International Grocery Store", "Grocery Store"],
+      "sub_categories": ["South Asian grocery", "Indian grocery and kitchen", "Punjabi grocery", "Indian produce market", "Indian halal grocery"],
+      "adjacent_categories": ["International Grocery Store", "Asian Grocery Store", "Indian Restaurant", "Halal Grocery Store", "Produce Market"],
+      "shopper_guide": "With only a handful of Indian markets in the area, the first question is whether a listing describes a real grocery — pantry staples, frozen foods, produce — or mostly prepared food. Reviews that mention specific products carry more weight than star ratings.\n\nBecause stores here serve a wide area, verify the address and hours on the listing before driving; some keep shorter schedules than city grocers. A phone number in the listing is worth using to confirm stock on items like paneer or fresh produce.",
+      "faq": [
+        { "question": "Are there Indian grocery stores in Plainfield?", "answer": "Yes — Plainfield has a small number of Indian and South Asian markets serving the west-side suburbs, typically single independent stores rather than a cluster." },
+        { "question": "What is a desi grocery?", "answer": "A desi grocery is a South Asian market carrying Indian, Pakistani, Bangladeshi, and Nepali products. For Indian shoppers, the key check is whether Indian staples — dal, atta, basmati, paneer — are a substantial part of the assortment." },
+        { "question": "Do Plainfield Indian grocery stores deliver?", "answer": "Some offer delivery or online ordering, but coverage varies by store and changes often. Check the listing for an ordering link or call the store to ask." },
+        { "question": "What Indian products are hardest to find in Plainfield?", "answer": "Regional items like specific atta brands, South Indian batters, and fresh curry leaves are the usual gaps. A store's website or a phone call is the most reliable way to check." }
+      ],
+      "context": {
+        "category_summary": "Indian grocery retail in Plainfield is a single-anchor market serving a fast-growing but dispersed west-side population. Category coverage is thin — one or two independents carry the whole area — which makes each store's assortment depth the de facto market standard. The commuter, family-oriented demographic means trip planning matters: shoppers drive farther and want confirmation of stock before they go.",
+        "keywords": ["indian grocery store", "indian market", "desi grocery", "south asian grocery", "indian food store", "indian supermarket", "basmati rice", "indian spices", "dal", "atta", "paneer", "indian frozen food"],
+        "secondary_categories": ["International Grocery Store", "Asian Grocery Store", "Indian Restaurant", "Halal Grocery Store", "Produce Market"],
+        "category_notes": "Single-anchor market: one independent store defines the category for a wide radius. Depth of regional assortment (South Indian, Punjabi, Bengali) is the differentiator since there is no intra-category competition.",
+        "category_profile": {
+          "business_model": "Brick-and-mortar specialty grocery, frequently hybridized with a prepared-food kitchen, sweets counter, or halal meat department",
+          "typical_products": "Dals, atta, basmati and regional rices, spice blends, ghee, paneer, frozen breads and snacks, Indian produce, mithai, namkeen, pickles, beverages, household and puja items",
+          "customer_base": "South Asian households cooking at home, families shopping for festival and daily staples, and customers seeking ingredients unavailable at general supermarkets",
+          "online_presence_pattern": "Generally thin — owned websites are uncommon; presence concentrated on Google Business Profiles, community directories, and review aggregators",
+          "competitive_landscape": "Low density; independents dominate, with occasional regional or national chains entering larger metros",
+          "typical_scale": "Single-location independent storefronts, typically a few thousand square feet"
+        },
+        "category_signals": [
+          "published weekly hours on at least one public listing",
+          "assortment breadth across pantry, produce, and frozen families",
+          "a working phone number shoppers can call to check stock",
+          "product-specific mentions in reviews (paneer, atta, paratha, curry leaves)",
+          "a first-party website or online ordering page"
+        ],
+        "market_density": "sparse — single-anchor market, wide service radius",
+        "prospect_signals": [
+          "single-platform presence with no owned website",
+          "generic platform category labels obscuring Indian specialization",
+          "unclaimed or auto-generated directory profiles",
+          "no online ordering or catalog surface"
+        ]
+      }
+    },
+    {
+      "category_name": "Indian Grocery Store",
+      "category_key": "indian_grocery_store",
+      "city": "Noblesville",
+      "state": "IN",
+      "meta_title": "Indian Grocery Store in Noblesville, IN — VisibleShelf Places",
+      "description": "Browse Indian grocery stores in Noblesville, IN. Listings come from public information and cover Indian markets, grocery-kitchen hybrids, and South Asian food stores. Search terms like Indian bazaar, desi market, and Indian food store.",
+      "keywords": ["Indian grocery store Noblesville", "Indian market Noblesville", "Indian grocery and kitchen Noblesville", "desi grocery Noblesville", "Indian grocery near me", "South Asian grocery Noblesville", "Indian food store Noblesville", "Indian restaurant Noblesville"],
+      "secondary_categories": ["Indian Restaurant", "International Grocery Store", "Indian Sweets Shop", "Halal Grocery Store", "Produce Market"],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page collects the Indian grocery stores serving Noblesville and the surrounding northern suburbs. Listings are drawn from public business information — names, addresses, and categories businesses publish across the web.\n\nNoblesville is one of the metro's fastest-growing northern suburbs, with new retail arriving along the larger corridors. Indian grocery retail here is still developing, so the listings on this page are worth checking for whether they are dedicated markets or grocery-restaurant hybrids.",
+      "category_overview": "An Indian grocery store is a specialty retailer built around Indian cooking ingredients: lentils, flours, spices, oils, basmati rice, fresh produce, paneer and dairy, frozen foods, sweets, and snacks. The grocery-kitchen hybrid — a market with a prepared-food counter — is a common format in growing suburbs where a single storefront serves both shopping and eating.\n\nIn Noblesville, the category is young and corridor-based. Shoppers here are often families new to the area looking for staples they cannot find at a chain supermarket, so a store's breadth — from daily dal and atta to frozen parathas and festival sweets — is what turns a first visit into a regular habit.",
+      "super_categories": ["Indian Grocery Store", "Indian Restaurant", "International Grocery Store"],
+      "sub_categories": ["Indian grocery and kitchen", "South Asian grocery", "Indian produce market", "Indian halal grocery", "Indian food mart"],
+      "adjacent_categories": ["Indian Restaurant", "International Grocery Store", "Indian Sweets Shop", "Halal Grocery Store", "Produce Market"],
+      "shopper_guide": "In a developing market like Noblesville, the main check is format: is this a real grocery with packaged staples and frozen foods, or a restaurant that mentions groceries? Listings that describe both a market and a kitchen are common and legitimate — look for evidence of actual shelf stock.\n\nCheck hours and phone before visiting, since newer stores adjust schedules as they find their rhythm. Reviews mentioning specific products — basmati, paneer, samosas — tell you more about assortment than the category label alone.",
+      "faq": [
+        { "question": "Are there Indian grocery stores in Noblesville?", "answer": "Noblesville's Indian grocery scene is still developing — the category is typically covered by a small number of grocery-kitchen hybrids and markets along the larger corridors rather than a dense cluster." },
+        { "question": "What is an Indian grocery and kitchen?", "answer": "It is a hybrid format combining packaged Indian groceries with a prepared-food kitchen or takeout counter. The grocery side needs its own evidence — pantry staples, frozen foods, produce — to count as a real market." },
+        { "question": "Do Noblesville Indian grocery stores sell fresh produce?", "answer": "Some do — fresh vegetables and herbs are common where a store invests in daily produce. Check the listing or call ahead for specific items like curry leaves or okra." },
+        { "question": "Are there Indian restaurants near Indian grocery stores in Noblesville?", "answer": "Yes — grocery-kitchen hybrids often serve prepared food alongside retail, and standalone Indian restaurants cluster near the same corridors. The Indian Restaurant page in this city covers dining options separately." }
+      ],
+      "context": {
+        "category_summary": "Indian grocery retail in Noblesville is an emerging, corridor-based category in one of the metro's fastest-growing northern suburbs. Coverage is thin and hybrid-heavy — grocery-kitchen formats dominate over dedicated markets. The growing family population means demand is expanding, but assortment depth and consistent hours are still being established market-wide.",
+        "keywords": ["indian grocery store", "indian market", "indian grocery and kitchen", "desi grocery", "south asian grocery", "indian food store", "indian supermarket", "basmati rice", "indian spices", "paneer", "indian restaurant"],
+        "secondary_categories": ["Indian Restaurant", "International Grocery Store", "Indian Sweets Shop", "Halal Grocery Store", "Produce Market"],
+        "category_notes": "Emerging hybrid market: grocery-kitchen formats dominate. Category fit assessment should require evidence of substantive packaged grocery retail, not just a restaurant with a few grocery items.",
+        "category_profile": {
+          "business_model": "Brick-and-mortar specialty grocery, frequently hybridized with a prepared-food kitchen, sweets counter, or halal meat department",
+          "typical_products": "Dals, atta, basmati and regional rices, spice blends, ghee, paneer, frozen breads and snacks, Indian produce, mithai, namkeen, pickles, beverages, household and puja items",
+          "customer_base": "South Asian households cooking at home, families shopping for festival and daily staples, and customers seeking ingredients unavailable at general supermarkets",
+          "online_presence_pattern": "Generally thin — owned websites are uncommon; presence concentrated on Google Business Profiles, community directories, and review aggregators",
+          "competitive_landscape": "Low density; independents dominate, with occasional regional or national chains entering larger metros",
+          "typical_scale": "Single-location independent storefronts, typically a few thousand square feet"
+        },
+        "category_signals": [
+          "published weekly hours on at least one public listing",
+          "assortment breadth across pantry, produce, and frozen families",
+          "a working phone number shoppers can call to check stock",
+          "product-specific mentions in reviews (paneer, atta, paratha, curry leaves)",
+          "a first-party website or online ordering page"
+        ],
+        "market_density": "sparse — emerging hybrid market, thin dedicated-grocery coverage",
+        "prospect_signals": [
+          "single-platform presence with no owned website",
+          "generic platform category labels obscuring Indian specialization",
+          "unclaimed or auto-generated directory profiles",
+          "no online ordering or catalog surface"
+        ]
+      }
+    },
+    {
+      "category_name": "Indian Restaurant",
+      "category_key": "indian_restaurant",
+      "city": "Noblesville",
+      "state": "IN",
+      "meta_title": "Indian Restaurant in Noblesville, IN — VisibleShelf Places",
+      "description": "Browse Indian restaurants in Noblesville, IN. Listings come from public information and cover North Indian, South Indian, and fusion restaurants, plus grocery-kitchen hybrids. Search terms like Indian food, biryani, and curry.",
+      "keywords": ["Indian restaurant Noblesville", "Indian food Noblesville", "biryani Noblesville", "curry Noblesville", "Indian restaurant near me", "tandoori Noblesville", "butter chicken Noblesville", "Indian takeout Noblesville", "masala Noblesville"],
+      "secondary_categories": ["Indian Grocery Store", "Restaurant", "Pizza Restaurant", "Sushi Restaurant", "Thai Restaurant"],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page collects the Indian restaurants serving Noblesville and the surrounding northern suburbs. Listings are drawn from public business information — names, addresses, and categories businesses publish across the web.\n\nNoblesville's Indian dining scene is still developing alongside its growing population. Many options here are grocery-kitchen hybrids — a market with a kitchen counter — so a listing may cover both shopping and eating at the same address.",
+      "category_overview": "An Indian restaurant serves Indian cuisine — from North Indian tandoori and curry dishes to South Indian dosas and biryanis, plus Indo-Chinese and regional specialties. In suburban markets, the format often blends dining with other functions: a kitchen attached to a grocery store, a catering operation, or a takeaway counter inside a market.\n\nNoblesville's Indian restaurant scene reflects the suburb's growth: a small number of independent kitchens serving a family-oriented population, with grocery hybrids adding a retail dimension that pure restaurants lack. Diners here often choose between a dedicated restaurant and a market-kitchen that offers both a meal and ingredients to take home.",
+      "super_categories": ["Indian Restaurant", "Restaurant"],
+      "sub_categories": ["North Indian restaurant", "South Indian restaurant", "Indian grocery and kitchen", "Indian takeaway", "Indo-Chinese restaurant"],
+      "adjacent_categories": ["Indian Grocery Store", "Restaurant", "Pizza Restaurant", "Thai Restaurant", "Sushi Restaurant"],
+      "shopper_guide": "In Noblesville, check whether a listing is a dedicated restaurant or a grocery-kitchen hybrid — the hybrid often means a shorter menu but the ability to pick up ingredients or frozen food after eating. Reviews mentioning specific dishes — biryani, butter chicken, dosa — tell you more than star counts.\n\nCheck hours before visiting, especially for hybrids that may keep grocery hours rather than restaurant hours. A phone number in the listing is useful for confirming whether the kitchen is open and whether takeout is available.",
+      "faq": [
+        { "question": "Are there Indian restaurants in Noblesville?", "answer": "Yes — Noblesville has a small number of Indian restaurants and grocery-kitchen hybrids serving the northern suburbs, though the scene is still developing compared to larger metro areas." },
+        { "question": "What is a grocery-kitchen hybrid?", "answer": "It is a business combining a restaurant or kitchen with packaged grocery retail. In Noblesville, several Indian options work this way — you can eat at the counter and also buy ingredients or frozen food to take home." },
+        { "question": "Do Noblesville Indian restaurants offer takeout?", "answer": "Most do, and many grocery-kitchen hybrids offer pickup alongside delivery through third-party apps. Check the listing for ordering links or call ahead." },
+        { "question": "What Indian cuisine is available in Noblesville?", "answer": "The local scene is primarily North Indian — tandoori, curry, and biryani formats — with some South Indian and Indo-Chinese influence. Specific menus vary by restaurant." }
+      ],
+      "context": {
+        "category_summary": "Indian restaurant retail in Noblesville is a developing, hybrid-heavy scene. The suburb's growth has attracted a small number of independent kitchens, several of which operate as grocery-kitchen hybrids combining dining with packaged retail. Competition is thin — a handful of options serve a large, growing family population — making each listing's format clarity (pure restaurant vs hybrid) the key shopper question.",
+        "keywords": ["indian restaurant", "indian food", "biryani", "curry", "tandoori", "butter chicken", "indian takeout", "masala", "indian dining", "south indian food"],
+        "secondary_categories": ["Indian Grocery Store", "Restaurant", "Pizza Restaurant", "Sushi Restaurant", "Thai Restaurant"],
+        "category_notes": "Hybrid-heavy market: several candidates combine restaurant service with grocery retail. Assess format clarity — whether the listing communicates dining hours, menu, and grocery retail as distinct offers.",
+        "category_profile": {
+          "business_model": "Independent restaurant or grocery-kitchen hybrid serving Indian cuisine, sometimes with catering or takeaway",
+          "typical_products": "Tandoori dishes, curries, biryani, dosa and idli, Indo-Chinese items, breads, rice, sweets, beverages",
+          "customer_base": "Families and individuals seeking Indian dining, takeaway meals, and catering for gatherings",
+          "online_presence_pattern": "Mixed — restaurants rely on Google/Yelp reviews and delivery apps; hybrids may have websites covering both dining and grocery",
+          "competitive_landscape": "Low density; independents dominate, with chains rare in suburban markets",
+          "typical_scale": "Small independent kitchens, typically under 50 seats, often attached to or adjacent to a grocery storefront"
+        },
+        "category_signals": [
+          "a current menu or ordering link on a public listing",
+          "recent reviews mentioning specific dishes",
+          "posted hours that distinguish dining from grocery service",
+          "delivery or pickup options visible on the listing",
+          "photos of the food or dining room"
+        ],
+        "market_density": "sparse — few independent kitchens, hybrid formats common",
+        "prospect_signals": [
+          "no menu or ordering link on any platform",
+          "stale hours or no posted hours",
+          "no recent reviews or owner responses",
+          "single-platform presence with no corroborating surface"
+        ]
+      }
+    },
+    {
+      "category_name": "Indian Grocery Store",
+      "category_key": "indian_grocery_store",
+      "city": "Carmel",
+      "state": "IN",
+      "meta_title": "Indian Grocery Store in Carmel, IN — VisibleShelf Places",
+      "description": "Browse Indian grocery stores in Carmel, IN. Listings come from public information and cover Indian bazaars, grocery-eatery hybrids, and South Asian markets. Search terms like desi market, Indian bazaar, and Indian food store.",
+      "keywords": ["Indian grocery store Carmel", "Indian market Carmel", "desi bazaar Carmel", "Indian grocery near me", "Indian food store Carmel", "South Asian grocery Carmel", "Indian bazaar Carmel", "Indian sweets Carmel", "Kerala grocery Carmel"],
+      "secondary_categories": ["Indian Restaurant", "Indian Sweets Shop", "International Grocery Store", "Halal Grocery Store", "Ice Cream Store"],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page collects the Indian grocery stores serving Carmel and the surrounding northern suburbs. Listings are drawn from public business information — names, addresses, and categories businesses publish across the web.\n\nCarmel is one of the metro's most affluent and fastest-growing suburbs, and its Indian retail scene is young but active. Several listings here are grocery-eatery hybrids — a market with a food counter — so the details on each listing matter for knowing what you will find inside.",
+      "category_overview": "An Indian grocery store is a specialty retailer built around Indian cooking ingredients: lentils, flours, spices, oils, basmati rice, fresh produce, paneer and dairy, frozen foods, sweets, snacks, and household goods. In Carmel's developing market, the grocery-eatery hybrid — a market with a kitchen or food court counter — is a common format alongside dedicated grocers.\n\nCarmel's Indian grocery scene serves an affluent, family-oriented population that expects both assortment depth and a polished experience. Stores here compete on freshness, regional variety, and the ability to offer prepared food alongside packaged staples — a combination that turns a grocery run into a fuller shopping trip.",
+      "super_categories": ["Indian Grocery Store", "Indian Restaurant", "International Grocery Store"],
+      "sub_categories": ["Indian bazaar", "Indian grocery and eatery", "South Indian grocery", "Indian sweets and grocery", "Kerala grocery"],
+      "adjacent_categories": ["Indian Restaurant", "Indian Sweets Shop", "International Grocery Store", "Ice Cream Store", "Halal Grocery Store"],
+      "shopper_guide": "In Carmel, check whether a listing describes a dedicated grocery, a grocery-eatery hybrid, or primarily a restaurant. Hybrids are common and legitimate — look for evidence of packaged staples, frozen foods, and produce, not just a menu.\n\nBecause the market is young, hours and formats are still settling. Check the listing for current hours and a phone number, and look for reviews mentioning specific products — paneer, atta, frozen parathas — to gauge assortment depth before making the trip.",
+      "faq": [
+        { "question": "Are there Indian grocery stores in Carmel?", "answer": "Yes — Carmel has a small but growing number of Indian markets and grocery-eatery hybrids serving the northern suburbs, concentrated along the larger corridors." },
+        { "question": "What is an Indian grocery and eatery?", "answer": "It is a hybrid format combining packaged Indian groceries with a food counter or eatery. The grocery side needs its own evidence — pantry staples, frozen foods, produce — to confirm it is a real market." },
+        { "question": "Do Carmel Indian grocery stores sell fresh produce?", "answer": "Many do — fresh vegetables and herbs are common where a store invests in daily produce. Check the listing or call ahead for specific items." },
+        { "question": "Are there Indian sweets and ice cream in Carmel?", "answer": "Several Carmel Indian markets include sweets counters or scoops, and the Indian Sweets Shop and Ice Cream Store pages in this city cover those formats separately." }
+      ],
+      "context": {
+        "category_summary": "Indian grocery retail in Carmel is a young, affluent-suburb market concentrated along the larger corridors. The category is hybrid-heavy — grocery-eatery formats are common — and still developing its dedicated-grocery depth. Demand is strong from a family-oriented population, but assortment breadth and consistent hours are still being established as the market matures.",
+        "keywords": ["indian grocery store", "indian market", "desi bazaar", "indian grocery and eatery", "south asian grocery", "indian food store", "indian supermarket", "basmati rice", "indian spices", "paneer", "indian sweets", "ice cream"],
+        "secondary_categories": ["Indian Restaurant", "Indian Sweets Shop", "International Grocery Store", "Halal Grocery Store", "Ice Cream Store"],
+        "category_notes": "Young hybrid market: grocery-eatery formats dominate. Category fit should require evidence of substantive packaged grocery retail alongside the food counter. Several candidates share retail addresses — tenant-level identity resolution matters here.",
+        "category_profile": {
+          "business_model": "Brick-and-mortar specialty grocery, frequently hybridized with a prepared-food kitchen, sweets counter, or halal meat department",
+          "typical_products": "Dals, atta, basmati and regional rices, spice blends, ghee, paneer, frozen breads and snacks, Indian produce, mithai, namkeen, pickles, beverages, household and puja items",
+          "customer_base": "South Asian households cooking at home, families shopping for festival and daily staples, and customers seeking ingredients unavailable at general supermarkets",
+          "online_presence_pattern": "Generally thin — owned websites are uncommon; presence concentrated on Google Business Profiles, community directories, and review aggregators",
+          "competitive_landscape": "Low density; independents dominate, with occasional regional or national chains entering larger metros",
+          "typical_scale": "Single-location independent storefronts, typically a few thousand square feet"
+        },
+        "category_signals": [
+          "published weekly hours on at least one public listing",
+          "assortment breadth across pantry, produce, and frozen families",
+          "a working phone number shoppers can call to check stock",
+          "product-specific mentions in reviews (paneer, atta, paratha, curry leaves)",
+          "a first-party website or online ordering page"
+        ],
+        "market_density": "emerging — young hybrid market, growing demand, thin dedicated coverage",
+        "prospect_signals": [
+          "single-platform presence with no owned website",
+          "generic platform category labels obscuring Indian specialization",
+          "unclaimed or auto-generated directory profiles",
+          "no online ordering or catalog surface",
+          "shared-address tenant listings needing identity resolution"
+        ]
+      }
+    },
+    {
+      "category_name": "Indian Restaurant",
+      "category_key": "indian_restaurant",
+      "city": "Carmel",
+      "state": "IN",
+      "meta_title": "Indian Restaurant in Carmel, IN — VisibleShelf Places",
+      "description": "Browse Indian restaurants in Carmel, IN. Listings come from public information and cover North Indian, South Indian, and fusion restaurants, plus grocery-eatery hybrids. Search terms like Indian food, biryani, and curry.",
+      "keywords": ["Indian restaurant Carmel", "Indian food Carmel", "biryani Carmel", "curry Carmel", "Indian restaurant near me", "tandoori Carmel", "butter chicken Carmel", "Indian takeout Carmel", "masala Carmel", "Indian eatery Carmel"],
+      "secondary_categories": ["Indian Grocery Store", "Restaurant", "Pizza Restaurant", "Thai Restaurant", "Sushi Restaurant"],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page collects the Indian restaurants serving Carmel and the surrounding northern suburbs. Listings are drawn from public business information — names, addresses, and categories businesses publish across the web.\n\nCarmel's Indian dining scene is young and growing alongside the suburb's population. Several options here are grocery-eatery hybrids — a market with a food counter — so a listing may cover both dining and shopping at the same address.",
+      "category_overview": "An Indian restaurant serves Indian cuisine — from North Indian tandoori and curry dishes to South Indian dosas and biryanis, plus Indo-Chinese and regional specialties. In Carmel's developing market, the restaurant-grocery hybrid is common: a kitchen counter inside or adjacent to an Indian market, offering both a meal and ingredients to take home.\n\nCarmel's Indian dining scene serves an affluent, family-oriented population that expects quality and variety. Restaurants here compete on menu depth, freshness, and the ability to offer a full experience — dine-in, takeout, and often grocery retail — in a single visit.",
+      "super_categories": ["Indian Restaurant", "Restaurant"],
+      "sub_categories": ["North Indian restaurant", "South Indian restaurant", "Indian grocery and eatery", "Indian takeaway", "Indo-Chinese restaurant"],
+      "adjacent_categories": ["Indian Grocery Store", "Restaurant", "Pizza Restaurant", "Thai Restaurant", "Sushi Restaurant"],
+      "shopper_guide": "In Carmel, check whether a listing is a dedicated restaurant or a grocery-eatery hybrid — the hybrid often means a shorter menu but the ability to pick up groceries or frozen food after eating. Reviews mentioning specific dishes — biryani, butter chicken, dosa — tell you more than star counts.\n\nCheck hours before visiting, especially for hybrids that may keep grocery hours rather than restaurant hours. A phone number in the listing is useful for confirming whether the kitchen is open and whether takeout is available.",
+      "faq": [
+        { "question": "Are there Indian restaurants in Carmel?", "answer": "Yes — Carmel has a small but growing number of Indian restaurants and grocery-eatery hybrids serving the northern suburbs, concentrated along the larger corridors." },
+        { "question": "What is a grocery-eatery hybrid?", "answer": "It is a business combining a restaurant or food counter with packaged grocery retail. In Carmel, several Indian options work this way — you can eat at the counter and also buy ingredients or frozen food to take home." },
+        { "question": "Do Carmel Indian restaurants offer takeout?", "answer": "Most do, and many grocery-eatery hybrids offer pickup alongside delivery through third-party apps. Check the listing for ordering links or call ahead." },
+        { "question": "What Indian cuisine is available in Carmel?", "answer": "The local scene is primarily North Indian — tandoori, curry, and biryani formats — with some South Indian and Indo-Chinese influence. Specific menus vary by restaurant." }
+      ],
+      "context": {
+        "category_summary": "Indian restaurant retail in Carmel is a young, affluent-suburb scene with hybrid formats common. The suburb's growth has attracted a small number of independent kitchens, several operating as grocery-eatery hybrids combining dining with packaged retail. Competition is thin — a handful of options serve a large, growing family population — making each listing's format clarity the key shopper question.",
+        "keywords": ["indian restaurant", "indian food", "biryani", "curry", "tandoori", "butter chicken", "indian takeout", "masala", "indian dining", "south indian food", "indian eatery"],
+        "secondary_categories": ["Indian Grocery Store", "Restaurant", "Pizza Restaurant", "Thai Restaurant", "Sushi Restaurant"],
+        "category_notes": "Hybrid-heavy market: several candidates combine restaurant service with grocery retail. Assess format clarity — whether the listing communicates dining hours, menu, and grocery retail as distinct offers.",
+        "category_profile": {
+          "business_model": "Independent restaurant or grocery-eatery hybrid serving Indian cuisine, sometimes with catering or takeaway",
+          "typical_products": "Tandoori dishes, curries, biryani, dosa and idli, Indo-Chinese items, breads, rice, sweets, beverages",
+          "customer_base": "Families and individuals seeking Indian dining, takeaway meals, and catering for gatherings",
+          "online_presence_pattern": "Mixed — restaurants rely on Google/Yelp reviews and delivery apps; hybrids may have websites covering both dining and grocery",
+          "competitive_landscape": "Low density; independents dominate, with chains rare in suburban markets",
+          "typical_scale": "Small independent kitchens, typically under 50 seats, often attached to or adjacent to a grocery storefront"
+        },
+        "category_signals": [
+          "a current menu or ordering link on a public listing",
+          "recent reviews mentioning specific dishes",
+          "posted hours that distinguish dining from grocery service",
+          "delivery or pickup options visible on the listing",
+          "photos of the food or dining room"
+        ],
+        "market_density": "sparse — few independent kitchens, hybrid formats common",
+        "prospect_signals": [
+          "no menu or ordering link on any platform",
+          "stale hours or no posted hours",
+          "no recent reviews or owner responses",
+          "single-platform presence with no corroborating surface"
+        ]
+      }
+    },
+    {
+      "category_name": "Indian Grocery Store",
+      "category_key": "indian_grocery_store",
+      "city": "Whiteland",
+      "state": "IN",
+      "meta_title": "Indian Grocery Store in Whiteland, IN — VisibleShelf Places",
+      "description": "Browse Indian grocery stores in Whiteland, IN. Listings come from public information and cover Indian markets and South Asian groceries serving the south-side suburbs. Search terms like Indian market, desi grocery, and Indian food store.",
+      "keywords": ["Indian grocery store Whiteland", "Indian market Whiteland", "desi grocery Whiteland", "Indian grocery near me", "Indian food store Whiteland", "South Asian grocery Whiteland", "Indian spices Whiteland", "basmati rice Whiteland", "paneer Whiteland"],
+      "secondary_categories": ["International Grocery Store", "Grocery Store", "Indian Restaurant", "Halal Grocery Store", "Produce Market"],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page collects the Indian grocery stores serving Whiteland and the surrounding south-side communities. Listings are drawn from public business information — names, addresses, and categories businesses publish across the web.\n\nWhiteland sits on the south side of the metro along US 31, a corridor that has seen steady residential growth. Indian grocery retail here is thin — a single independent store can anchor the whole area — so the listings on this page are worth checking for exact addresses and hours before making the trip.",
+      "category_overview": "An Indian grocery store is a specialty retailer built around Indian cooking ingredients: lentils, flours, spices, oils, basmati rice, fresh produce, paneer and dairy, frozen foods, sweets, and snacks. In Whiteland's small market, the format is typically a single independent storefront serving a wide radius rather than a cluster of competing stores.\n\nWhiteland's Indian grocery scene serves a dispersed south-side population. Shoppers here often drive past several general supermarkets to reach the one Indian market, which makes assortment depth — the ability to stock regional flours, frozen breads, fresh curry leaves, and festival sweets — the key factor in whether a store earns repeat business.",
+      "super_categories": ["Indian Grocery Store", "International Grocery Store", "Grocery Store"],
+      "sub_categories": ["Indian market", "South Asian grocery", "Indian produce market", "Indian halal grocery", "Indian food mart"],
+      "adjacent_categories": ["International Grocery Store", "Grocery Store", "Indian Restaurant", "Halal Grocery Store", "Produce Market"],
+      "shopper_guide": "With a single-anchor market, the first check is whether a listing describes a real grocery — pantry staples, frozen foods, produce — or mostly prepared food. Reviews mentioning specific products carry more weight than star ratings.\n\nBecause Whiteland's Indian retail is thin, verify the address and hours on the listing before driving; some stores keep shorter schedules than city grocers. A phone number in the listing is worth using to confirm stock on items like paneer or fresh produce.",
+      "faq": [
+        { "question": "Are there Indian grocery stores in Whiteland?", "answer": "Whiteland has a very small number of Indian and South Asian markets — typically a single independent store anchoring the whole south-side area rather than a cluster." },
+        { "question": "What is the closest Indian grocery to Whiteland?", "answer": "The listings on this page show Indian markets serving Whiteland and the surrounding south-side suburbs. Check each listing's address and hours to find the most convenient option." },
+        { "question": "Do Whiteland Indian grocery stores sell fresh produce?", "answer": "Some do — fresh vegetables and herbs are common where a store invests in daily produce. Check the listing or call ahead for specific items like curry leaves or okra." },
+        { "question": "Are there halal options at Indian grocery stores in Whiteland?", "answer": "Some Indian markets in the area carry halal meat or position as halal groceries, though halal status alone does not indicate Indian specialization — look for assortment evidence in the listing." }
+      ],
+      "context": {
+        "category_summary": "Indian grocery retail in Whiteland is a single-anchor market serving a dispersed south-side population along the US 31 corridor. Category coverage is extremely thin — one or two independents carry the whole area — which makes each store's assortment depth the de facto market standard. The commuter, family-oriented demographic means trip planning matters: shoppers drive farther and want confirmation of stock before they go.",
+        "keywords": ["indian grocery store", "indian market", "desi grocery", "south asian grocery", "indian food store", "indian supermarket", "basmati rice", "indian spices", "dal", "atta", "paneer", "indian frozen food"],
+        "secondary_categories": ["International Grocery Store", "Grocery Store", "Indian Restaurant", "Halal Grocery Store", "Produce Market"],
+        "category_notes": "Single-anchor market: one independent store defines the category for a wide radius. Depth of regional assortment is the differentiator since there is no intra-category competition. The name-only category token risk is real here — verify grocery substance, not just the name.",
+        "category_profile": {
+          "business_model": "Brick-and-mortar specialty grocery, frequently hybridized with a prepared-food kitchen, sweets counter, or halal meat department",
+          "typical_products": "Dals, atta, basmati and regional rices, spice blends, ghee, paneer, frozen breads and snacks, Indian produce, mithai, namkeen, pickles, beverages, household and puja items",
+          "customer_base": "South Asian households cooking at home, families shopping for festival and daily staples, and customers seeking ingredients unavailable at general supermarkets",
+          "online_presence_pattern": "Generally thin — owned websites are uncommon; presence concentrated on Google Business Profiles, community directories, and review aggregators",
+          "competitive_landscape": "Low density; independents dominate, with occasional regional or national chains entering larger metros",
+          "typical_scale": "Single-location independent storefronts, typically a few thousand square feet"
+        },
+        "category_signals": [
+          "published weekly hours on at least one public listing",
+          "assortment breadth across pantry, produce, and frozen families",
+          "a working phone number shoppers can call to check stock",
+          "product-specific mentions in reviews (paneer, atta, paratha, curry leaves)",
+          "a first-party website or online ordering page"
+        ],
+        "market_density": "very sparse — single-anchor market, wide service radius",
+        "prospect_signals": [
+          "single-platform presence with no owned website",
+          "generic platform category labels obscuring Indian specialization",
+          "unclaimed or auto-generated directory profiles",
+          "no online ordering or catalog surface",
+          "name carries no English category token"
+        ]
+      }
+    },
+    {
+      "category_name": "Grocery Store",
+      "category_key": "grocery_store",
+      "city": "Whiteland",
+      "state": "IN",
+      "meta_title": "Grocery Store in Whiteland, IN — VisibleShelf Places",
+      "description": "Browse grocery stores in Whiteland, IN. Listings come from public information and cover independent markets, international groceries, and specialty food stores. Search terms like grocery store, market, and food store.",
+      "keywords": ["grocery store Whiteland", "grocery store near me", "food store Whiteland", "market Whiteland", "supermarket Whiteland", "independent grocery Whiteland", "international grocery Whiteland", "fresh food Whiteland"],
+      "secondary_categories": ["Indian Grocery Store", "International Grocery Store", "Convenience Store", "Produce Market", "Discount Supermarket"],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page collects the grocery stores serving Whiteland and the surrounding south-side communities. Listings are drawn from public business information — names, addresses, and categories businesses publish across the web.\n\nWhiteland is a smaller south-side suburb where grocery retail mixes national chains with a handful of independent and international markets. The listings here span everyday supermarkets, specialty food stores, and ethnic groceries — check each listing's category and details to find the right fit.",
+      "category_overview": "A grocery store is a retail business selling food and household essentials — produce, dairy, meat, pantry staples, frozen foods, and beverages. The format ranges from large supermarkets to small independent markets, international groceries carrying specialty imports, and convenience stores focused on quick trips.\n\nIn Whiteland, the grocery landscape is typical of a smaller suburb: a few national chains handle the bulk of everyday shopping, while independents and international markets fill the gaps — specialty items, ethnic ingredients, and neighborhood-level service that chains do not offer. The independent stores on this page often carry the widest variety of international and specialty products.",
+      "super_categories": ["Grocery Store", "Supermarket", "Discount Supermarket"],
+      "sub_categories": ["Independent grocery", "International grocery", "Ethnic grocery", "Fresh food market", "Specialty grocery"],
+      "adjacent_categories": ["Indian Grocery Store", "International Grocery Store", "Convenience Store", "Produce Market", "Discount Supermarket"],
+      "shopper_guide": "Whiteland's grocery options split between national chains and independents — the independents on this page often carry international and specialty items the chains do not. Check the listing's category and product mentions to see what kind of store it is.\n\nFor everyday staples, the chains will have the deepest selection and longest hours. For specialty or ethnic ingredients, the independent markets are worth the trip — call ahead to confirm stock on specific items.",
+      "faq": [
+        { "question": "What grocery stores are in Whiteland?", "answer": "Whiteland has a mix of national chain supermarkets and a smaller number of independent and international markets. The listings on this page show the independent and specialty options." },
+        { "question": "Are there international grocery stores in Whiteland?", "answer": "Yes — Whiteland has a small number of international and ethnic markets alongside the national chains, though the selection is thinner than in larger metro areas." },
+        { "question": "Do Whiteland grocery stores deliver?", "answer": "Delivery availability varies by store and changes often. Check the listing for an ordering link or call the store to ask about delivery and pickup." },
+        { "question": "What is the difference between a grocery store and a supermarket?", "answer": "A supermarket is typically a larger chain format with a wide selection; a grocery store can be any size, including small independent markets. Both sell food and household essentials." }
+      ],
+      "context": {
+        "category_summary": "Grocery retail in Whiteland is a typical smaller-suburb mix: national chains handle everyday volume while a handful of independents and international markets fill specialty gaps. The independent segment is where differentiation lives — ethnic groceries, international imports, and neighborhood-level service. Category coverage is adequate for daily needs but thin for specialty items, which is where the independents on this page matter most.",
+        "keywords": ["grocery store", "grocery store near me", "food store", "market", "supermarket", "independent grocery", "international grocery", "fresh food", "ethnic grocery", "specialty grocery"],
+        "secondary_categories": ["Indian Grocery Store", "International Grocery Store", "Convenience Store", "Produce Market", "Discount Supermarket"],
+        "category_notes": "Mixed market: national chains dominate volume; independents fill specialty gaps. Assess candidates by format — dedicated grocery vs international market vs convenience — and by whether specialty assortment is a real differentiator.",
+        "category_profile": {
+          "business_model": "Brick-and-mortar food retailer ranging from independent markets to chain supermarkets, including international and ethnic formats",
+          "typical_products": "Produce, dairy, meat, pantry staples, frozen foods, beverages, household essentials, and specialty or imported items at international markets",
+          "customer_base": "Local households shopping for daily groceries, families seeking specialty or ethnic ingredients, and customers wanting neighborhood-level service",
+          "online_presence_pattern": "Chains have strong digital presence; independents vary from thin directory listings to owned websites with ordering",
+          "competitive_landscape": "National chains dominate volume; independents compete on specialty assortment and community service",
+          "typical_scale": "From small independent markets under 5,000 sq ft to chain supermarkets over 50,000 sq ft"
+        },
+        "category_signals": [
+          "published weekly hours covering the full week",
+          "clear category label distinguishing grocery from convenience or restaurant",
+          "a working phone number and street address",
+          "product or assortment mentions in reviews",
+          "online ordering or delivery link where offered"
+        ],
+        "market_density": "moderate — national chains plus a thin independent/specialty segment",
+        "prospect_signals": [
+          "independent markets with thin digital presence",
+          "international grocers with unverified Indian or specialty assortment",
+          "stores with no website or ordering surface",
+          "generic category labels obscuring specialty format"
+        ]
+      }
+    },
+    {
+      "category_name": "Ice Cream Store",
+      "category_key": "ice_cream_store",
+      "city": "Carmel",
+      "state": "IN",
+      "meta_title": "Ice Cream Store in Carmel, IN — VisibleShelf Places",
+      "description": "Browse ice cream stores in Carmel, IN. Listings come from public information and cover ice cream shops, dessert counters, and Indian markets with scoops. Search terms like ice cream, gelato, and frozen desserts.",
+      "keywords": ["ice cream store Carmel", "ice cream Carmel", "gelato Carmel", "frozen desserts Carmel", "ice cream near me", "dessert shop Carmel", "Indian ice cream Carmel", "kulfi Carmel", "soft serve Carmel"],
+      "secondary_categories": ["Bakery", "Candy Store", "Indian Sweets Shop", "Restaurant", "Coffee Store"],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page collects the ice cream stores and dessert counters serving Carmel and the surrounding northern suburbs. Listings are drawn from public business information — names, addresses, and categories businesses publish across the web.\n\nIn Carmel, ice cream retail often lives inside larger formats — an Indian market with a scoops counter, a bakery with a dessert case, or a dedicated shop along the corridors. The listings on this page show which businesses carry frozen desserts and what format they use.",
+      "category_overview": "An ice cream store sells frozen desserts — hard ice cream, soft serve, gelato, sorbet, and novelty frozen treats. In Carmel's market, the format often blends with other retail: a scoops counter inside an Indian grocery or bakery, a dessert case inside a restaurant, or a dedicated shop focusing on frozen desserts.\n\nCarmel's ice cream scene serves an affluent, family-oriented population that expects quality and variety. Indian markets with scoops counters are a distinctive local format — offering both Indian sweets and ice cream under one roof — while dedicated ice cream shops compete on flavor variety and premium ingredients.",
+      "super_categories": ["Ice Cream Store", "Bakery", "Candy Store"],
+      "sub_categories": ["Indian ice cream", "Soft serve", "Gelato", "Frozen dessert counter", "Kulfi"],
+      "adjacent_categories": ["Bakery", "Candy Store", "Indian Sweets Shop", "Restaurant", "Coffee Store"],
+      "shopper_guide": "In Carmel, check whether a listing is a dedicated ice cream shop or a counter inside a larger store — Indian markets with scoops, bakeries with dessert cases, and restaurants with frozen desserts all appear under this category. The listing's description and photos tell you which format you are looking at.\n\nFor Indian ice cream specifically — kulfi, Indian-style frozen desserts — look for listings that mention Indian sweets or desi formats alongside ice cream. Check hours before visiting, as counters inside grocery stores often keep the store's hours rather than a dedicated dessert schedule.",
+      "faq": [
+        { "question": "Where can I buy ice cream in Carmel?", "answer": "Carmel has ice cream available through dedicated shops, bakery dessert cases, and Indian markets with scoops counters. The listings on this page show which businesses carry frozen desserts." },
+        { "question": "What is kulfi?", "answer": "Kulfi is a traditional Indian frozen dessert similar to dense ice cream, often flavored with cardamom, mango, or rose. Some Indian markets in Carmel carry kulfi alongside their sweets and grocery items." },
+        { "question": "Do Indian grocery stores in Carmel sell ice cream?", "answer": "Several do — Indian markets with scoops counters offer both Indian sweets and ice cream under one roof. Check the listing's description for whether ice cream is a featured offering." },
+        { "question": "Are there gelato shops in Carmel?", "answer": "Carmel has a small number of gelato and premium frozen dessert options alongside traditional ice cream shops. The listings on this page show the available formats." }
+      ],
+      "context": {
+        "category_summary": "Ice cream retail in Carmel is a fragmented, format-diverse category. Dedicated ice cream shops compete with dessert counters inside Indian markets, bakeries, and restaurants. The Indian market scoops counter is a distinctive local format — offering both Indian sweets and ice cream — that blurs the line between this category and Indian Sweets Shop. Demand is strong from the affluent family population, but the category lacks a clear market leader.",
+        "keywords": ["ice cream", "ice cream store", "gelato", "frozen desserts", "soft serve", "kulfi", "indian ice cream", "dessert shop", "frozen treats", "sorbet"],
+        "secondary_categories": ["Bakery", "Candy Store", "Indian Sweets Shop", "Restaurant", "Coffee Store"],
+        "category_notes": "Fragmented format category: dedicated shops compete with counters inside Indian markets, bakeries, and restaurants. The Indian market scoops format is distinctive — assess whether ice cream is a real offering or incidental.",
+        "category_profile": {
+          "business_model": "Retail frozen dessert seller ranging from dedicated ice cream shops to counters inside grocery stores, bakeries, and restaurants",
+          "typical_products": "Hard ice cream, soft serve, gelato, sorbet, novelty frozen treats, Indian kulfi and frozen desserts",
+          "customer_base": "Families and individuals seeking frozen desserts, customers wanting Indian-style frozen treats, and dessert shoppers",
+          "online_presence_pattern": "Varies — dedicated shops may have websites and social media; counters inside larger stores rely on the host business's listings",
+          "competitive_landscape": "Fragmented; dedicated shops compete with counters inside grocery stores, bakeries, and restaurants for the same customers",
+          "typical_scale": "From small counters inside larger stores to dedicated shops under 2,000 sq ft"
+        },
+        "category_signals": [
+          "ice cream or frozen desserts specifically mentioned in the listing",
+          "photos of the dessert case or scoops counter",
+          "Indian sweets or desi formats alongside ice cream where relevant",
+          "posted hours matching the host store's schedule",
+          "menu or product list showing flavor variety"
+        ],
+        "market_density": "moderate — fragmented across dedicated shops and counters inside larger formats",
+        "prospect_signals": [
+          "counters inside larger stores with no standalone identity",
+          "no photos of the dessert case or products",
+          "stale hours or no posted hours",
+          "no menu or product list on any platform"
+        ]
+      }
+    },
+    {
+      "category_name": "Indian Grocery Store",
+      "category_key": "indian_grocery_store",
+      "city": "Fishers",
+      "state": "IN",
+      "meta_title": "Indian Grocery Store in Fishers, IN — VisibleShelf Places",
+      "description": "Browse Indian grocery stores in Fishers, IN. Listings come from public information and cover Indian markets, South Asian groceries, and grocery-kitchen hybrids. Search terms like desi market, Indian bazaar, and Indian food store.",
+      "keywords": ["Indian grocery store Fishers", "Indian market Fishers", "desi grocery Fishers", "Indian grocery near me", "Indian food store Fishers", "South Asian grocery Fishers", "Indian bazaar Fishers", "Indian spices Fishers", "basmati rice Fishers"],
+      "secondary_categories": ["Indian Restaurant", "International Grocery Store", "Indian Sweets Shop", "Halal Grocery Store", "Produce Market"],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page collects the Indian grocery stores serving Fishers and the surrounding northeastern suburbs. Listings are drawn from public business information — names, addresses, and categories businesses publish across the web.\n\nFishers is one of the metro's fastest-growing suburbs, with new retail arriving along the larger corridors. Indian grocery retail here is still developing — a small number of markets and hybrids serve a large, family-oriented population — so the listings on this page are worth checking for exact addresses and hours.",
+      "category_overview": "An Indian grocery store is a specialty retailer built around Indian cooking ingredients: lentils, flours, spices, oils, basmati rice, fresh produce, paneer and dairy, frozen foods, sweets, and snacks. In Fishers' developing market, the format is typically a single independent storefront or grocery-kitchen hybrid serving a wide radius.\n\nFishers' Indian grocery scene serves an affluent, family-oriented population that expects both assortment depth and convenience. Stores here compete on freshness, regional variety, and the ability to offer prepared food alongside packaged staples — a combination that turns a grocery run into a fuller shopping trip for busy families.",
+      "super_categories": ["Indian Grocery Store", "Indian Restaurant", "International Grocery Store"],
+      "sub_categories": ["Indian market", "South Asian grocery", "Indian grocery and kitchen", "Indian halal grocery", "Indian food mart"],
+      "adjacent_categories": ["Indian Restaurant", "International Grocery Store", "Indian Sweets Shop", "Halal Grocery Store", "Produce Market"],
+      "shopper_guide": "In Fishers' developing market, check whether a listing describes a dedicated grocery, a grocery-kitchen hybrid, or primarily a restaurant. Hybrids are common and legitimate — look for evidence of packaged staples, frozen foods, and produce, not just a menu.\n\nBecause the market is young, hours and formats are still settling. Check the listing for current hours and a phone number, and look for reviews mentioning specific products — paneer, atta, frozen parathas — to gauge assortment depth before making the trip.",
+      "faq": [
+        { "question": "Are there Indian grocery stores in Fishers?", "answer": "Yes — Fishers has a small number of Indian markets and grocery-kitchen hybrids serving the northeastern suburbs, though the scene is still developing compared to larger metro areas." },
+        { "question": "What is a grocery-kitchen hybrid?", "answer": "It is a business combining a restaurant or kitchen with packaged grocery retail. In Fishers, several Indian options work this way — you can eat at the counter and also buy ingredients or frozen food to take home." },
+        { "question": "Do Fishers Indian grocery stores sell fresh produce?", "answer": "Some do — fresh vegetables and herbs are common where a store invests in daily produce. Check the listing or call ahead for specific items like curry leaves or okra." },
+        { "question": "Are there Indian restaurants near Indian grocery stores in Fishers?", "answer": "Yes — grocery-kitchen hybrids often serve prepared food alongside retail, and standalone Indian restaurants cluster near the same corridors. The Indian Restaurant page in this city covers dining options separately." }
+      ],
+      "context": {
+        "category_summary": "Indian grocery retail in Fishers is an emerging, corridor-based category in one of the metro's fastest-growing northeastern suburbs. Coverage is thin and hybrid-heavy — grocery-kitchen formats dominate over dedicated markets. The growing family population means demand is expanding, but assortment depth and consistent hours are still being established market-wide.",
+        "keywords": ["indian grocery store", "indian market", "desi grocery", "south asian grocery", "indian grocery and kitchen", "indian food store", "indian supermarket", "basmati rice", "indian spices", "paneer", "indian restaurant"],
+        "secondary_categories": ["Indian Restaurant", "International Grocery Store", "Indian Sweets Shop", "Halal Grocery Store", "Produce Market"],
+        "category_notes": "Emerging hybrid market: grocery-kitchen formats dominate. Category fit assessment should require evidence of substantive packaged grocery retail, not just a restaurant with a few grocery items.",
+        "category_profile": {
+          "business_model": "Brick-and-mortar specialty grocery, frequently hybridized with a prepared-food kitchen, sweets counter, or halal meat department",
+          "typical_products": "Dals, atta, basmati and regional rices, spice blends, ghee, paneer, frozen breads and snacks, Indian produce, mithai, namkeen, pickles, beverages, household and puja items",
+          "customer_base": "South Asian households cooking at home, families shopping for festival and daily staples, and customers seeking ingredients unavailable at general supermarkets",
+          "online_presence_pattern": "Generally thin — owned websites are uncommon; presence concentrated on Google Business Profiles, community directories, and review aggregators",
+          "competitive_landscape": "Low density; independents dominate, with occasional regional or national chains entering larger metros",
+          "typical_scale": "Single-location independent storefronts, typically a few thousand square feet"
+        },
+        "category_signals": [
+          "published weekly hours on at least one public listing",
+          "assortment breadth across pantry, produce, and frozen families",
+          "a working phone number shoppers can call to check stock",
+          "product-specific mentions in reviews (paneer, atta, paratha, curry leaves)",
+          "a first-party website or online ordering page"
+        ],
+        "market_density": "sparse — emerging hybrid market, thin dedicated-grocery coverage",
+        "prospect_signals": [
+          "single-platform presence with no owned website",
+          "generic platform category labels obscuring Indian specialization",
+          "unclaimed or auto-generated directory profiles",
+          "no online ordering or catalog surface"
+        ]
+      }
+    }
+  ]
+}

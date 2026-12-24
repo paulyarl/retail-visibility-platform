@@ -39,6 +39,9 @@ import { BUSINESS_ANALYSIS_SCHEMA_NAME, normalizeBusinessAnalysisPayload } from 
 import { WEBSITE_POSITIONING_SCHEMA_NAME } from '../validators/website-positioning.schema';
 import { ENGAGEMENT_BRIEF_SCHEMA_NAME } from '../validators/engagement-brief.schema';
 import { CURATED_REVIEW_SELECTION_SCHEMA_NAME } from '../validators/curated-review-selection.schema';
+import { CALL_SCRIPT_SCHEMA_NAME } from '../validators/call-script.schema';
+import { OUTREACH_HOOKS_SCHEMA_NAME } from '../validators/outreach-hooks.schema';
+import { ANNOUNCE_DRAFT_SCHEMA_NAME } from '../validators/announce-draft.schema';
 import { discoveryContextSchema, type DiscoveryContext } from '../validators/intelligence-discovery.schema';
 import { isStubBusinessAnalysisAudit } from '../lib/marketing-audits';
 
@@ -375,7 +378,13 @@ export class MarketingExecutionService extends BaseService {
           outputSchemaName === LOCATION_ENRICHMENT_SCHEMA_NAME ||
           outputSchemaName === CATEGORY_SET_ENRICHMENT_SCHEMA_NAME ||
           outputSchemaName === WEBSITE_POSITIONING_SCHEMA_NAME ||
-          outputSchemaName === ENGAGEMENT_BRIEF_SCHEMA_NAME
+          outputSchemaName === ENGAGEMENT_BRIEF_SCHEMA_NAME ||
+          // Prospect-origin artifacts (§5) — internal runs land the
+          // audit row directly via applyEnrichmentFromOutput, same lane
+          // as the external import path.
+          outputSchemaName === CALL_SCRIPT_SCHEMA_NAME ||
+          outputSchemaName === OUTREACH_HOOKS_SCHEMA_NAME ||
+          outputSchemaName === ANNOUNCE_DRAFT_SCHEMA_NAME
         ) {
           try {
             await this.applyEnrichmentFromOutput({
@@ -897,6 +906,30 @@ export class MarketingExecutionService extends BaseService {
     let resolvedSignalWeights: Map<string, ResolvedSignalWeight> | undefined;
     let seekAuditData: any = null;
 
+    // Migration 317 — resolve the campaign's attribution view up front: its
+    // own promotion-time discovery_context merged with sibling contexts and
+    // the canonical mkt_discovery_attributions child rows (late-arriving
+    // scans append there). The auto-source hooks below (engagement brief +
+    // the three prospect-origin artifact schemas) render
+    // {{prospect_origin}} from this resolved view; the amplification path
+    // reuses it for renderDiscoveryLeadsBlock / renderProspectOriginBlock so
+    // a sibling or a late-attributed prospect still renders its origin
+    // block. Falls back to the raw snapshot on resolver failure —
+    // byte-identical legacy render.
+    let campaignForAttribution = input.campaign;
+    if (input.campaign && campaignScope === 'business') {
+      try {
+        const { ProspectAttributionService } = await import('./ProspectAttributionService.js');
+        const resolvedContext = await ProspectAttributionService.getInstance()
+          .resolveForCampaign(input.campaign, ctx);
+        if (resolvedContext) {
+          campaignForAttribution = { ...input.campaign, discovery_context: resolvedContext };
+        }
+      } catch {
+        // Resolver failure → snapshot render preserved.
+      }
+    }
+
     // Category-set enrichment (PG shelf sweep): auto-source {{markets}} from
     // the sweep payload on discovery_context.shelf_sweep.markets so the
     // category-scope set template can enumerate the residual markets. Runs
@@ -1054,10 +1087,168 @@ export class MarketingExecutionService extends BaseService {
             sourceAudit,
             ctx,
           );
-          for (const key of ['source_audit', 'source_audit_id', 'footprint_side', 'social_presence'] as const) {
+          for (const key of ['source_audit', 'source_audit_id', 'footprint_side', 'social_presence', 'prospect_origin'] as const) {
             if (!effectiveVariables[key] || !String(effectiveVariables[key]).trim()) {
               effectiveVariables[key] = briefVars[key];
             }
+          }
+        }
+
+        // 0c. Prospect-origin outreach artifacts — the analyst-touch lane for
+        //     the three compute-on-read services (PROSPECT_ORIGIN_ARTIFACT_
+        //     SURFACES_SPEC §5). Each schema gets an auto-source block filling
+        //     its evidence inputs + {{prospect_origin}} from the resolved
+        //     attribution view; every fill is best-effort and
+        //     fill-only-when-empty so operator overrides win. The
+        //     deterministic services remain the compose floor — a campaign
+        //     with no artifact audit row renders exactly what it does today.
+        //
+        //     F-frames (§3): call_script + outreach_hooks are F2 (both
+        //     lanes); announce_draft is F3 — business-facing — so its
+        //     prospect_origin renders lanes:'bronze' and the leads block's
+        //     weakness section is suppressed downstream (weakness keys must
+        //     never reach this prompt).
+        const fillArtifactVar = (key: string, value: string | null | undefined) => {
+          if (!effectiveVariables[key] || !String(effectiveVariables[key]).trim()) {
+            effectiveVariables[key] = value ?? '';
+          }
+        };
+
+        if (outputSchemaName === CALL_SCRIPT_SCHEMA_NAME) {
+          fillArtifactVar(
+            'audit_json',
+            seekAuditData
+              ? JSON.stringify(seekAuditData, null, 2)
+              : '(no business_analysis audit found — anchor stages on the identity packet and prospect origin only)',
+          );
+          if (!effectiveVariables.identity_packet || !String(effectiveVariables.identity_packet).trim()) {
+            try {
+              const { default: identityPacketService } = await import('./IdentityPacketService');
+              const packet = await identityPacketService.buildForCampaign(input.campaign.id);
+              fillArtifactVar(
+                'identity_packet',
+                packet
+                  ? JSON.stringify(packet, null, 2)
+                  : '(no identity packet resolved — write verification-only copy)',
+              );
+            } catch {
+              fillArtifactVar('identity_packet', '(identity packet unavailable — write verification-only copy)');
+            }
+          }
+          if (!effectiveVariables.link_vars || !String(effectiveVariables.link_vars).trim()) {
+            try {
+              const { resolveCampaignSeedId, buildOutreachLinkVars } = await import('./outreach-openers/outreach-link-vars');
+              const linkVars = await buildOutreachLinkVars(await resolveCampaignSeedId(input.campaign.id));
+              fillArtifactVar(
+                'link_vars',
+                Object.keys(linkVars).length
+                  ? JSON.stringify(linkVars, null, 2)
+                  : '(no linked directory seed — leave claim/report links out of the copy)',
+              );
+            } catch {
+              fillArtifactVar('link_vars', '(link resolution unavailable — leave links out of the copy)');
+            }
+          }
+          fillArtifactVar('prospect_origin', this.renderProspectOriginBlock(campaignForAttribution));
+          // Render-safety net — a failed read above must never leave a bare
+          // {{var}} in the prompt (out-of-scope throw or literal leak).
+          for (const k of ['audit_json', 'identity_packet', 'link_vars', 'prospect_origin']) {
+            effectiveVariables[k] ??= '';
+          }
+        }
+
+        if (outputSchemaName === OUTREACH_HOOKS_SCHEMA_NAME) {
+          fillArtifactVar(
+            'audit_json',
+            seekAuditData
+              ? JSON.stringify(seekAuditData, null, 2)
+              : '(no business_analysis audit found — lean on triggered signals and prospect origin only)',
+          );
+          if (!effectiveVariables.triggered_signals || !String(effectiveVariables.triggered_signals).trim()) {
+            try {
+              const { default: CampaignTriageService } = await import('./CampaignTriageService');
+              const triage = await CampaignTriageService.getTriageResult(input.campaign.id, ctx);
+              fillArtifactVar(
+                'triggered_signals',
+                JSON.stringify(triage?.detectedSignals ?? [], null, 2),
+              );
+            } catch {
+              fillArtifactVar('triggered_signals', '[]');
+            }
+          }
+          if (!effectiveVariables.platform_weights || !String(effectiveVariables.platform_weights).trim()) {
+            try {
+              const { rankPlatformPriorities } = await import('./intelligence/IntelligenceProfileService');
+              const weights = await IntelligenceProfileService.getInstance()
+                .resolveSignalWeightsForCampaign(input.campaign, seekAuditData, ctx);
+              const priorities = rankPlatformPriorities(seekAuditData, weights);
+              fillArtifactVar(
+                'platform_weights',
+                priorities.length
+                  ? JSON.stringify(priorities, null, 2)
+                  : '(no platform weights resolved — rank hooks by signal severity alone)',
+              );
+            } catch {
+              fillArtifactVar('platform_weights', '(platform weight resolution unavailable — rank by signal severity)');
+            }
+          }
+          if (!effectiveVariables.emerging_archetype || !String(effectiveVariables.emerging_archetype).trim()) {
+            try {
+              const { extractEmergingArchetype } = await import('./outreach-openers/emerging-angle-map');
+              fillArtifactVar(
+                'emerging_archetype',
+                extractEmergingArchetype(seekAuditData, input.campaign.business_name ?? null)
+                  ?? '(no emerging archetype resolved — treat this as a competitive-lane prospect)',
+              );
+            } catch {
+              fillArtifactVar('emerging_archetype', '(emerging archetype resolution unavailable)');
+            }
+          }
+          fillArtifactVar('prospect_origin', this.renderProspectOriginBlock(campaignForAttribution));
+          for (const k of ['audit_json', 'triggered_signals', 'platform_weights', 'emerging_archetype', 'prospect_origin']) {
+            effectiveVariables[k] ??= '';
+          }
+        }
+
+        if (outputSchemaName === ANNOUNCE_DRAFT_SCHEMA_NAME) {
+          // F3 — bronze lanes only. weakness keys never enter this prompt:
+          // prospect_origin renders the bronze block and the leads block's
+          // weakness section is suppressed at the category_audit call sites.
+          fillArtifactVar(
+            'prospect_origin',
+            this.renderProspectOriginBlock(campaignForAttribution, { lanes: 'bronze' }),
+          );
+          // The deterministic draft is the copy floor — hand it to the
+          // analyst as the baseline to beat (mint:false — token minting
+          // stays in SeedAnnounceService; the analyst writes copy only).
+          if (!effectiveVariables.deterministic_draft || !String(effectiveVariables.deterministic_draft).trim()) {
+            try {
+              const { resolveCampaignSeedId, buildOutreachLinkVars } = await import('./outreach-openers/outreach-link-vars');
+              const seedId = await resolveCampaignSeedId(input.campaign.id);
+              const { default: SeedAnnounceService } = await import('./SeedAnnounceService');
+              const draft = seedId
+                ? await SeedAnnounceService.getAnnounceEmailDraft(
+                    seedId,
+                    { actorType: 'user', actorId: ctx?.userId },
+                    { mint: false },
+                  )
+                : null;
+              fillArtifactVar(
+                'deterministic_draft',
+                draft
+                  ? JSON.stringify({ subject: draft.subject, body: draft.body }, null, 2)
+                  : '(no deterministic draft resolved — write the announce copy from scratch)',
+              );
+              const linkVars = await buildOutreachLinkVars(seedId);
+              fillArtifactVar('link_vars', JSON.stringify(linkVars, null, 2));
+              fillArtifactVar('place_url', draft?.placeUrl ?? '');
+              fillArtifactVar('claim_url', draft?.claimUrl ?? linkVars.claim_url ?? '');
+            } catch {
+              fillArtifactVar('deterministic_draft', '(deterministic draft unavailable — write the announce copy from scratch)');
+            }
+          }
+          for (const k of ['prospect_origin', 'deterministic_draft', 'link_vars', 'place_url', 'claim_url']) {
+            effectiveVariables[k] ??= '';
           }
         }
 
@@ -1308,27 +1499,6 @@ export class MarketingExecutionService extends BaseService {
       }
     }
     const baseRendered = runPreamble + this.renderTemplate(templateBody, effectiveVariables, input.campaign);
-
-    // Migration 317 — resolve the campaign's attribution view: its own
-    // promotion-time discovery_context merged with sibling contexts and the
-    // canonical mkt_discovery_attributions child rows (late-arriving scans
-    // append there). Feeds renderDiscoveryLeadsBlock /
-    // renderProspectOriginBlock below so a sibling or a late-attributed
-    // prospect still renders its origin block. Falls back to the raw
-    // snapshot on resolver failure — byte-identical legacy render.
-    let campaignForAttribution = input.campaign;
-    if (input.campaign && campaignScope === 'business') {
-      try {
-        const { ProspectAttributionService } = await import('./ProspectAttributionService.js');
-        const resolvedContext = await ProspectAttributionService.getInstance()
-          .resolveForCampaign(input.campaign, ctx);
-        if (resolvedContext) {
-          campaignForAttribution = { ...input.campaign, discovery_context: resolvedContext };
-        }
-      } catch {
-        // Resolver failure → snapshot render preserved.
-      }
-    }
 
     // 2. Check amplification gates
     const isSeek = promptType === 'seek';
@@ -2873,7 +3043,12 @@ export class MarketingExecutionService extends BaseService {
         if (gsBlock) {
           let gsAmplified = baseRendered + '\n' + gsBlock;
           // Migration 253 — GAP-E3: inject discovery leads block (spec §8.4).
-          const leadsBlock = this.renderDiscoveryLeadsBlock(campaignForAttribution);
+          // announce_draft is F3 bronze-only — the weakness section must not
+          // reach a business-facing prompt (PROSPECT_ORIGIN_ARTIFACT_§5.4).
+          const leadsBlock = this.renderDiscoveryLeadsBlock(
+            campaignForAttribution,
+            outputSchemaName === ANNOUNCE_DRAFT_SCHEMA_NAME ? { lanes: 'bronze' } : undefined,
+          );
           if (leadsBlock) {
             gsAmplified = gsAmplified + '\n' + leadsBlock;
           }
@@ -2915,7 +3090,11 @@ export class MarketingExecutionService extends BaseService {
       }
       // No active profile and no gold standard — inject discovery leads block
       // if present (independent of profile amplification), then return.
-      const leadsBlockNoProfile = this.renderDiscoveryLeadsBlock(campaignForAttribution);
+      // announce_draft is F3 bronze-only (PROSPECT_ORIGIN_ARTIFACT_§5.4).
+      const leadsBlockNoProfile = this.renderDiscoveryLeadsBlock(
+        campaignForAttribution,
+        outputSchemaName === ANNOUNCE_DRAFT_SCHEMA_NAME ? { lanes: 'bronze' } : undefined,
+      );
       let noProfileAmplified = leadsBlockNoProfile
         ? baseRendered + '\n' + leadsBlockNoProfile
         : baseRendered;
@@ -2973,7 +3152,11 @@ export class MarketingExecutionService extends BaseService {
 
     // Migration 253 — GAP-E3: inject discovery leads block (spec §8.4).
     // After the gold-standard benchmark injection and before appendPromptSuffix.
-    const leadsBlock = this.renderDiscoveryLeadsBlock(campaignForAttribution);
+    // announce_draft is F3 bronze-only (PROSPECT_ORIGIN_ARTIFACT_§5.4).
+    const leadsBlock = this.renderDiscoveryLeadsBlock(
+      campaignForAttribution,
+      outputSchemaName === ANNOUNCE_DRAFT_SCHEMA_NAME ? { lanes: 'bronze' } : undefined,
+    );
     if (leadsBlock) {
       amplified = amplified + '\n' + leadsBlock;
     }
@@ -3209,7 +3392,10 @@ export class MarketingExecutionService extends BaseService {
    *
    * Provenance is capped at 6 sources (`… +N more`).
    */
-  private renderDiscoveryLeadsBlock(campaign: any): string {
+  private renderDiscoveryLeadsBlock(
+    campaign: any,
+    opts?: { lanes?: 'both' | 'bronze' },
+  ): string {
     const rawContext = campaign?.discovery_context;
     if (!rawContext || (typeof rawContext !== 'object')) return '';
 
@@ -3226,7 +3412,13 @@ export class MarketingExecutionService extends BaseService {
     const signals = Array.isArray(ctx.discovery_signals) ? ctx.discovery_signals : [];
     const provenance = Array.isArray(ctx.discovery_provenance) ? ctx.discovery_provenance : [];
     const attribution = Array.isArray(ctx.bronze_attribution) ? ctx.bronze_attribution : [];
-    const weaknesses = Array.isArray(ctx.competitive_weaknesses) ? ctx.competitive_weaknesses : [];
+    // Lane filter (PROSPECT_ORIGIN_ARTIFACT_SURFACES_SPEC §5.4) — the
+    // announce-draft prompt is business-facing F3: weakness keys must not
+    // appear anywhere in it, so the section and the emptiness check treat
+    // competitive_weaknesses as absent under lanes:'bronze'.
+    const weaknesses = opts?.lanes === 'bronze'
+      ? []
+      : (Array.isArray(ctx.competitive_weaknesses) ? ctx.competitive_weaknesses : []);
     const hasMeta = ctx.business_seek_priority || ctx.category_fit || ctx.identity_confidence;
     if (signals.length === 0 && provenance.length === 0 && !hasMeta && attribution.length === 0 && weaknesses.length === 0) return '';
 
@@ -3413,8 +3605,17 @@ export class MarketingExecutionService extends BaseService {
    * block as a `{{discovery_attribution}}` variable into the source-material
    * and fulfill prompts, so both surfaces render identical attribution
    * framing instead of drifting copies.
+   *
+   * Lane filter (PROSPECT_ORIGIN_ARTIFACT_SURFACES_SPEC §5.4):
+   * `lanes: 'bronze'` renders the bronze-only block (byte-identical to
+   * renderBronzeAttributionBlock — the announce draft's F3 surface);
+   * `lanes: 'weakness'` renders the weaknesses-only block; default `'both'`
+   * is the unchanged triage/deliverable behavior.
    */
-  renderProspectOriginBlock(campaign: any): string {
+  renderProspectOriginBlock(
+    campaign: any,
+    opts?: { lanes?: 'both' | 'bronze' | 'weakness' },
+  ): string {
     const rawContext = campaign?.discovery_context;
     if (!rawContext || typeof rawContext !== 'object') return '';
 
@@ -3431,6 +3632,10 @@ export class MarketingExecutionService extends BaseService {
     const weaknesses = Array.isArray(ctx.competitive_weaknesses)
       ? ctx.competitive_weaknesses.filter((w) => w && typeof w.weakness_key === 'string' && w.weakness_key.trim())
       : [];
+
+    const lanes = opts?.lanes ?? 'both';
+    if (lanes === 'bronze') return this.renderBronzeAttributionBlock(campaign);
+    if (lanes === 'weakness') return this.renderCompetitiveWeaknessesBlock(weaknesses);
 
     if (attribution.length === 0) return this.renderCompetitiveWeaknessesBlock(weaknesses);
     if (weaknesses.length === 0) return this.renderBronzeAttributionBlock(campaign);

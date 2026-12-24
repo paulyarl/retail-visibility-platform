@@ -127,6 +127,24 @@ import {
   PROSPECT_ISSUE_SUMMARY_PROMPT_SUFFIX,
   type ProspectIssueSummary,
 } from './prospect-issue-summary.schema';
+import {
+  callScriptSchema,
+  CALL_SCRIPT_SCHEMA_NAME,
+  CALL_SCRIPT_PROMPT_SUFFIX,
+  type CallScriptOutput,
+} from './call-script.schema';
+import {
+  outreachHooksSchema,
+  OUTREACH_HOOKS_SCHEMA_NAME,
+  OUTREACH_HOOKS_PROMPT_SUFFIX,
+  type OutreachHooksOutput,
+} from './outreach-hooks.schema';
+import {
+  announceDraftSchema,
+  ANNOUNCE_DRAFT_SCHEMA_NAME,
+  ANNOUNCE_DRAFT_PROMPT_SUFFIX,
+  type AnnounceDraftOutput,
+} from './announce-draft.schema';
 
 export {
   profileRepairTriageSchema,
@@ -181,6 +199,18 @@ export {
   PROSPECT_ISSUE_SUMMARY_SCHEMA_NAME,
   PROSPECT_ISSUE_SUMMARY_PROMPT_SUFFIX,
   type ProspectIssueSummary,
+  callScriptSchema,
+  CALL_SCRIPT_SCHEMA_NAME,
+  CALL_SCRIPT_PROMPT_SUFFIX,
+  type CallScriptOutput,
+  outreachHooksSchema,
+  OUTREACH_HOOKS_SCHEMA_NAME,
+  OUTREACH_HOOKS_PROMPT_SUFFIX,
+  type OutreachHooksOutput,
+  announceDraftSchema,
+  ANNOUNCE_DRAFT_SCHEMA_NAME,
+  ANNOUNCE_DRAFT_PROMPT_SUFFIX,
+  type AnnounceDraftOutput,
 };
 
 // ============================================================================
@@ -480,6 +510,30 @@ export const OUTPUT_SCHEMA_REGISTRY: Record<
     // Composer helper output — inserted into a message block, never an audit.
     auditPlatform: null,
     promptSuffix: PROSPECT_ISSUE_SUMMARY_PROMPT_SUFFIX,
+  },
+  [CALL_SCRIPT_SCHEMA_NAME]: {
+    validator: callScriptSchema,
+    // Analyst-touch call script (PROSPECT_ORIGIN_ARTIFACT_SURFACES_SPEC
+    // §5.2) — lands in mkt_audits_list; the compose call_script_stage
+    // fragment prefers the latest row over CallScriptService's
+    // deterministic assembly (the floor).
+    auditPlatform: 'call_script',
+    promptSuffix: CALL_SCRIPT_PROMPT_SUFFIX,
+  },
+  [OUTREACH_HOOKS_SCHEMA_NAME]: {
+    validator: outreachHooksSchema,
+    // Analyst-touch hook suggestions (§5.3) — audit row preferred over
+    // HookSuggestionService's ranked fallback in the composer.
+    auditPlatform: 'outreach_hooks',
+    promptSuffix: OUTREACH_HOOKS_PROMPT_SUFFIX,
+  },
+  [ANNOUNCE_DRAFT_SCHEMA_NAME]: {
+    validator: announceDraftSchema,
+    // Analyst-touch announce draft (§5.4) — bronze-lane-only (F3);
+    // provenance_refs are enum-validated catalog reason_keys. Compose
+    // prefers the row over SeedAnnounceService.getAnnounceEmailDraft.
+    auditPlatform: 'announce_draft',
+    promptSuffix: ANNOUNCE_DRAFT_PROMPT_SUFFIX,
   },
 };
 

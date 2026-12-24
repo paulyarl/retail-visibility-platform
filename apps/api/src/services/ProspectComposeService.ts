@@ -658,22 +658,51 @@ class ProspectComposeServiceClass extends BaseService {
       }
 
       // ── Hook library ───────────────────────────────────────────────
+      // Analyst artifact first (PROSPECT_ORIGIN_ARTIFACT_SURFACES_SPEC §5.3):
+      // the latest outreach_hooks audit row wins; the deterministic
+      // HookSuggestionService stays the floor when no artifact exists.
       if (want('hook') && primaryCampaignId) {
         try {
-          const res = await HookSuggestionService.suggestForCampaign(primaryCampaignId, ctx);
-          for (const s of res.suggestions ?? []) {
-            const text = (s.resolved?.body ?? '').trim();
-            if (!text) continue;
-            push({
-              kind: 'hook',
-              ref: `hook_library:${s.angle}`,
-              campaign_id: primaryCampaignId,
-              title: `Hook · ${s.label}`,
-              text,
-              ...(s.resolved?.subject
-                ? { options: [{ label: 'Subject', text: s.resolved.subject }] }
-                : {}),
+          const hookArtifacts = await this.prisma.mkt_audits_list.findMany({
+            where: { campaign_id: { in: ids }, platform: 'outreach_hooks' },
+            orderBy: { created_at: 'desc' },
+            take: 1,
+          });
+          const artifact = hookArtifacts[0] as any;
+          const suggestions: any[] = Array.isArray(artifact?.audit_data?.suggestions)
+            ? artifact.audit_data.suggestions
+            : [];
+          if (suggestions.length > 0) {
+            suggestions.forEach((s: any, i: number) => {
+              const text = typeof s?.body === 'string' ? s.body.trim() : '';
+              if (!text) return;
+              push({
+                kind: 'hook',
+                ref: `audit_data:${artifact.id}#suggestion:${i}`,
+                campaign_id: artifact.campaign_id,
+                title: `Hook · ${s.label ?? s.angle ?? 'analyst'}`,
+                text,
+                ...(typeof s.subject === 'string' && s.subject.trim()
+                  ? { options: [{ label: 'Subject', text: s.subject }] }
+                  : {}),
+              });
             });
+          } else {
+            const res = await HookSuggestionService.suggestForCampaign(primaryCampaignId, ctx);
+            for (const s of res.suggestions ?? []) {
+              const text = (s.resolved?.body ?? '').trim();
+              if (!text) continue;
+              push({
+                kind: 'hook',
+                ref: `hook_library:${s.angle}`,
+                campaign_id: primaryCampaignId,
+                title: `Hook · ${s.label}`,
+                text,
+                ...(s.resolved?.subject
+                  ? { options: [{ label: 'Subject', text: s.resolved.subject }] }
+                  : {}),
+              });
+            }
           }
         } catch {
           // Hook suggestions are best-effort
@@ -681,74 +710,158 @@ class ProspectComposeServiceClass extends BaseService {
       }
 
       // ── Call-script stages (both generators) ───────────────────────
+      // Analyst artifact first (§5.2): latest call_script audit per
+      // script_kind wins; deterministic assembly is the floor per kind.
       if (want('call_script_stage')) {
-        if (primaryCampaignId) {
-          try {
-            const script = await CallScriptService.assembleForCampaign(primaryCampaignId, undefined, ctx);
-            const stages: Array<[string, string, string]> = [
-              ['verify', 'Verify', script.stages.verify],
-              ['hook', 'Hook', script.stages.hook?.line ?? ''],
-              ['bridge', 'Bridge', script.stages.bridge],
-              ['ask', 'Ask', script.stages.ask],
-              ['close', 'Close', script.stages.close],
-            ];
-            for (const [key, label, text] of stages) {
-              push({
-                kind: 'call_script_stage',
-                ref: `call_script:campaign:${primaryCampaignId}#${key}`,
-                campaign_id: primaryCampaignId,
-                title: `Call script · ${label} · ${campaignTitle(primaryCampaignId)}`,
-                text: (text ?? '').trim(),
-              });
-            }
-          } catch {
-            // Campaign without a phone / worksheet — no campaign script
-          }
+        let scriptArtifacts: any[] = [];
+        try {
+          scriptArtifacts = await this.prisma.mkt_audits_list.findMany({
+            where: { campaign_id: { in: ids }, platform: 'call_script' },
+            orderBy: { created_at: 'desc' },
+            take: 10,
+          });
+        } catch {
+          // Artifact read is best-effort — the deterministic floor remains.
         }
-        if (seedId) {
-          try {
-            const script = await CallScriptService.assembleForSeed(seedId, undefined, ctx);
-            const stages: Array<[string, string, string | null]> = [
-              ['verify', 'Verify', script.stages.verify],
-              ['report_hook', 'Report hook', script.stages.report_hook],
-              ['verification', 'Verification', script.stages.verification],
-              ['pain_probe', 'Pain probe', script.stages.pain_probe],
-              ['transition', 'Transition', script.stages.transition],
-              ['claim_ask', 'Claim ask', script.stages.claim_ask],
-              ['close', 'Close', script.stages.close],
+        const latestOfKind = (kind: string) =>
+          scriptArtifacts.find((a: any) => a?.audit_data?.script_kind === kind);
+
+        if (primaryCampaignId) {
+          const artifact = latestOfKind('campaign');
+          if (artifact) {
+            const stages: Array<[string, string]> = [
+              ['verify', 'Verify'],
+              ['hook', 'Hook'],
+              ['bridge', 'Bridge'],
+              ['ask', 'Ask'],
+              ['close', 'Close'],
             ];
-            for (const [key, label, text] of stages) {
+            for (const [key, label] of stages) {
+              const text = String(artifact.audit_data?.stages?.[key]?.line ?? '').trim();
               if (!text) continue;
               push({
                 kind: 'call_script_stage',
-                ref: `call_script:seed:${seedId}#${key}`,
-                campaign_id: null,
-                title: `Verification call script · ${label}`,
-                text: text.trim(),
+                ref: `audit_data:${artifact.id}#stage:${key}`,
+                campaign_id: artifact.campaign_id,
+                title: `Call script · ${label} · ${campaignTitle(artifact.campaign_id)}`,
+                text,
               });
             }
-          } catch {
-            // Seed without identity — no seed script
+          } else {
+            try {
+              const script = await CallScriptService.assembleForCampaign(primaryCampaignId, undefined, ctx);
+              const stages: Array<[string, string, string]> = [
+                ['verify', 'Verify', script.stages.verify],
+                ['hook', 'Hook', script.stages.hook?.line ?? ''],
+                ['bridge', 'Bridge', script.stages.bridge],
+                ['ask', 'Ask', script.stages.ask],
+                ['close', 'Close', script.stages.close],
+              ];
+              for (const [key, label, text] of stages) {
+                push({
+                  kind: 'call_script_stage',
+                  ref: `call_script:campaign:${primaryCampaignId}#${key}`,
+                  campaign_id: primaryCampaignId,
+                  title: `Call script · ${label} · ${campaignTitle(primaryCampaignId)}`,
+                  text: (text ?? '').trim(),
+                });
+              }
+            } catch {
+              // Campaign without a phone / worksheet — no campaign script
+            }
+          }
+        }
+        if (seedId) {
+          const artifact = latestOfKind('seed');
+          if (artifact) {
+            const stages: Array<[string, string]> = [
+              ['verify', 'Verify'],
+              ['report_hook', 'Report hook'],
+              ['verification', 'Verification'],
+              ['pain_probe', 'Pain probe'],
+              ['transition', 'Transition'],
+              ['claim_ask', 'Claim ask'],
+              ['close', 'Close'],
+            ];
+            for (const [key, label] of stages) {
+              const text = String(artifact.audit_data?.stages?.[key]?.line ?? '').trim();
+              if (!text) continue;
+              push({
+                kind: 'call_script_stage',
+                ref: `audit_data:${artifact.id}#stage:${key}`,
+                campaign_id: null,
+                title: `Verification call script · ${label}`,
+                text,
+              });
+            }
+          } else {
+            try {
+              const script = await CallScriptService.assembleForSeed(seedId, undefined, ctx);
+              const stages: Array<[string, string, string | null]> = [
+                ['verify', 'Verify', script.stages.verify],
+                ['report_hook', 'Report hook', script.stages.report_hook],
+                ['verification', 'Verification', script.stages.verification],
+                ['pain_probe', 'Pain probe', script.stages.pain_probe],
+                ['transition', 'Transition', script.stages.transition],
+                ['claim_ask', 'Claim ask', script.stages.claim_ask],
+                ['close', 'Close', script.stages.close],
+              ];
+              for (const [key, label, text] of stages) {
+                if (!text) continue;
+                push({
+                  kind: 'call_script_stage',
+                  ref: `call_script:seed:${seedId}#${key}`,
+                  campaign_id: null,
+                  title: `Verification call script · ${label}`,
+                  text: text.trim(),
+                });
+              }
+            } catch {
+              // Seed without identity — no seed script
+            }
           }
         }
       }
 
       // ── Announce draft (dry run — never mints) ─────────────────────
+      // Analyst artifact first (§5.4 — bronze-lane F3): the latest
+      // announce_draft audit row wins; the deterministic
+      // getAnnounceEmailDraft stays the floor. Minting lives in the
+      // service — the analyst artifact is copy only.
       if (want('announce_draft') && seedId) {
         try {
-          const draft = await SeedAnnounceService.getAnnounceEmailDraft(
-            seedId,
-            { actorType: 'user', actorId: ctx?.userId },
-            { mint: false },
-          );
-          if (draft?.body) {
+          const artifacts = await this.prisma.mkt_audits_list.findMany({
+            where: { campaign_id: { in: ids }, platform: 'announce_draft' },
+            orderBy: { created_at: 'desc' },
+            take: 1,
+          });
+          const artifact = artifacts[0] as any;
+          const artifactBody = typeof artifact?.audit_data?.body === 'string'
+            ? artifact.audit_data.body.trim()
+            : '';
+          if (artifactBody) {
             push({
               kind: 'announce_draft',
-              ref: `seed_announce:${seedId}`,
-              campaign_id: null,
-              title: `Announce email · ${draft.subject}`,
-              text: draft.body,
+              ref: `audit_data:${artifact.id}`,
+              campaign_id: artifact.campaign_id,
+              title: `Announce email · ${artifact.audit_data.subject ?? 'draft'}`,
+              text: artifactBody,
             });
+          } else {
+            const draft = await SeedAnnounceService.getAnnounceEmailDraft(
+              seedId,
+              { actorType: 'user', actorId: ctx?.userId },
+              { mint: false },
+            );
+            if (draft?.body) {
+              push({
+                kind: 'announce_draft',
+                ref: `seed_announce:${seedId}`,
+                campaign_id: null,
+                title: `Announce email · ${draft.subject}`,
+                text: draft.body,
+              });
+            }
           }
         } catch {
           // No announce draft available
