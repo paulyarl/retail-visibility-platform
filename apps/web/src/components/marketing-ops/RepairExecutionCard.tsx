@@ -46,9 +46,8 @@ function statusChip(status: string): string {
 export default function RepairExecutionCard({ campaign, onRefresh }: RepairExecutionCardProps) {
   const [execution, setExecution] = useState<RepairExecutionReadModel | null>(null);
   const [loading, setLoading] = useState(true);
-  // Collapsed by default per the overview-panel convention — but a campaign
-  // with no package configured renders the config form, which is the whole
-  // point of the panel, so it stays force-open until configured.
+  // Collapsed by default per the overview-panel convention; the Configure
+  // header action opens the inline form, which force-expands while editing.
   const [expanded, setExpanded] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -197,7 +196,8 @@ export default function RepairExecutionCard({ campaign, onRefresh }: RepairExecu
           </span>
         ) : undefined
       }
-      expanded={expanded || !configured || editingConfig}
+      subtitle={!configured && !loading ? 'No repair package configured yet — choose a tier, delivery mode, and platform scope.' : undefined}
+      expanded={expanded || editingConfig}
       onExpandedChange={setExpanded}
       headerRight={
         configured && !editingConfig ? (
