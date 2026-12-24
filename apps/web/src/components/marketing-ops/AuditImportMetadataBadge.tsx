@@ -5,7 +5,8 @@ import type { Audit } from '@/services/MarketingOpsService';
 
 /**
  * AuditImportMetadataBadge — renders the import_metadata recorded on an
- * externally-imported audit (which AI model produced it).
+ * audit: which model produced it (external import) or that the in-house
+ * AI runner produced it (source: 'internal_run').
  *
  * Renders nothing when the audit has no import_metadata, so it is safe to
  * drop into any audit card header. When metadata is present, shows a compact
@@ -20,6 +21,23 @@ export default function AuditImportMetadataBadge({ audit }: { audit: Audit }) {
   const provider = meta.provider;
   const runId = meta.run_id;
   const notes = meta.notes;
+  const source = meta.source;
+
+  // In-house AI run — applyEnrichmentFromOutput stamps
+  // {source: 'internal_run', execution_id}. Render an explicit chip so the
+  // produced-by distinction is visible, not inferred from badge absence.
+  if (source === 'internal_run' && !model && !provider && !runId && !notes) {
+    const executionId = meta.execution_id;
+    return (
+      <span
+        title={executionId ? `In-house AI run · Execution: ${executionId}` : 'In-house AI run'}
+        className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300"
+      >
+        <Cpu className="h-2.5 w-2.5" />
+        In-house run
+      </span>
+    );
+  }
 
   // Build the visible label: prefer "model" alone, fall back to provider,
   // or combine both. If neither is present, show "Imported" as a fallback
@@ -34,6 +52,7 @@ export default function AuditImportMetadataBadge({ audit }: { audit: Audit }) {
   const tooltipParts: string[] = [];
   if (model) tooltipParts.push(`Model: ${model}`);
   if (provider) tooltipParts.push(`Provider: ${provider}`);
+  if (source) tooltipParts.push(`Source: ${source}`);
   if (runId) tooltipParts.push(`Run ID: ${runId}`);
   if (notes) tooltipParts.push(`Notes: ${notes}`);
   const tooltip = tooltipParts.join(' · ');
