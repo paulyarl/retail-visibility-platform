@@ -222,7 +222,7 @@ export class BronzeReasonCatalogService extends BaseService {
     try {
       const where: any = {};
       if (opts.categoryKey) where.scope_category_key = normalizeCategoryKey(opts.categoryKey);
-      if (opts.city) where.scope_city = normalizeReferenceCity(opts.city);
+      if (opts.city) where.scope_city = normalizeReferenceCity(opts.city, opts.state);
       if (opts.state) where.scope_state = normalizeReferenceState(opts.state);
       if (opts.platform) where.scope_platform = normalizePlatformScope(opts.platform);
       if (!opts.includeDeprecated) where.deprecated_in_revision = null;
@@ -268,7 +268,7 @@ export class BronzeReasonCatalogService extends BaseService {
    */
   async applicableReasons(scope: BronzeScopeFilter, ctx?: RequestCtx): Promise<BronzeReason[]> {
     const categoryKey = scope.categoryKey ? normalizeCategoryKey(scope.categoryKey) : null;
-    const city = normalizeReferenceCity(scope.city);
+    const city = normalizeReferenceCity(scope.city, scope.state);
     const state = normalizeReferenceState(scope.state);
     const platform = normalizePlatformScope(scope.platform);
     try {
@@ -328,7 +328,7 @@ export class BronzeReasonCatalogService extends BaseService {
     profileCatalogRevision: number;
   }, ctx?: RequestCtx): Promise<UncoveredReason[]> {
     const categoryKey = normalizeCategoryKey(input.categoryKey);
-    const city = normalizeReferenceCity(input.city);
+    const city = normalizeReferenceCity(input.city, input.state);
     const state = normalizeReferenceState(input.state);
     const platform = normalizePlatformScope(input.platform);
     try {
@@ -669,7 +669,7 @@ export class BronzeReasonCatalogService extends BaseService {
       throw new ValidationError(`scope_category_key "${input.scope_category_key}" does not normalize to a valid category key`);
     }
 
-    const city = input.scope_city ? normalizeReferenceCity(input.scope_city) : null;
+    const city = input.scope_city ? normalizeReferenceCity(input.scope_city, input.scope_state) : null;
     const state = input.scope_state ? normalizeReferenceState(input.scope_state) : null;
     if (input.scope_city && !city) {
       throw new ValidationError(`scope_city "${input.scope_city}" does not normalize to a valid city`);

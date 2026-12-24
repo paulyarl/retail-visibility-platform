@@ -276,16 +276,40 @@ export function normalizeCategoryKey(s: string): string {
  * transform. Whitespace-collapsed. Empty/whitespace input returns null so
  * the resolver treats it as "no city requested" (legacy/business-scope path).
  *
+ * When `state` is supplied, an embedded trailing state token is stripped
+ * first — packets and slug-derived strings can carry the market's "City, ST"
+ * label inside the city field ('Indianapolis, IN' → 'Indianapolis',
+ * 'Indianapolis In' → 'Indianapolis'). The suffix is only removed when it
+ * matches the caller's state (2-letter code or full name, case-insensitive)
+ * so a real city name never loses a trailing word.
+ *
  * Note: title-casing is word-boundary based and will not preserve unusual
  * internal capitalization (e.g. 'McAllen' → 'Mcallen'). This is acceptable
  * for the set of reference cities in use; if a city with internal capitals
  * is added, store it directly via a raw query rather than through this helper.
  */
-export function normalizeReferenceCity(s: string | null | undefined): string | null {
+export function normalizeReferenceCity(s: string | null | undefined, state?: string | null): string | null {
   if (!s) return null;
-  const collapsed = s.trim().toLowerCase().replace(/\s+/g, ' ');
+  let collapsed = s.trim().toLowerCase().replace(/\s+/g, ' ');
   if (collapsed.length === 0) return null;
+  if (state) {
+    const code = normalizeReferenceState(state);
+    const fullName = code ? STATE_CODE_TO_NAME[code] : undefined;
+    for (const token of [code?.toLowerCase(), fullName]) {
+      if (!token) continue;
+      const stripped = collapsed.replace(new RegExp(`[\\s,]+${escapeRegExp(token)}$`), '');
+      if (stripped !== collapsed) {
+        collapsed = stripped;
+        break;
+      }
+    }
+    if (collapsed.length === 0) return null;
+  }
   return collapsed.replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /**
@@ -307,6 +331,22 @@ const STATE_NAME_TO_CODE: Record<string, string> = {
   virginia: 'VA', washington: 'WA', 'west virginia': 'WV', wisconsin: 'WI',
   wyoming: 'WY',
 };
+
+/** Reverse of STATE_NAME_TO_CODE — 2-letter code → lowercase full name. */
+const STATE_CODE_TO_NAME: Record<string, string> = Object.fromEntries(
+  Object.entries(STATE_NAME_TO_CODE).map(([name, code]) => [code, name]),
+);
+
+/**
+ * True when the value normalizes to a recognized US state/territory code
+ * ('IN', 'indiana' → true; 'XX', 'Middle Earth' → false). Use before
+ * minting market rows from untrusted input (slug-derived on-demand
+ * enrichment) so a bogus state segment can't persist junk markets.
+ */
+export function isKnownUsState(s: string | null | undefined): boolean {
+  const code = normalizeReferenceState(s);
+  return !!code && code in STATE_CODE_TO_NAME;
+}
 
 /**
  * Normalize a US state for storage as reference_state. Returns the canonical
@@ -492,7 +532,7 @@ export function resolveSignalWeightsFromProfiles(
   input: { platforms: string[]; city?: string | null; state?: string | null },
 ): Map<string, ResolvedSignalWeight> {
   const out = new Map<string, ResolvedSignalWeight>();
-  const city = normalizeReferenceCity(input.city);
+  const city = normalizeReferenceCity(input.city, input.state);
   const state = normalizeReferenceState(input.state);
 
   const candidates = profiles.map((p) => ({
@@ -1173,7 +1213,7 @@ export class IntelligenceProfileService extends BaseService {
     const categoryKey = normalizeCategoryKey(input.categoryKey);
     const status = input.status ?? 'draft';
     const intelligenceFocus = input.intelligenceFocus ?? 'emerging';
-    const referenceCity = normalizeReferenceCity(input.referenceCity ?? null);
+    const referenceCity = normalizeReferenceCity(input.referenceCity ?? null, input.referenceState ?? null);
     const referenceState = normalizeReferenceState(input.referenceState ?? null);
     const referencePlatform = normalizePlatformScope(input.referencePlatform);
     try {
@@ -1235,7 +1275,7 @@ export class IntelligenceProfileService extends BaseService {
   }, ctx?: RequestCtx): Promise<IntelligenceProfile> {
     const categoryKey = normalizeCategoryKey(input.categoryKey);
     const intelligenceFocus = input.intelligenceFocus ?? 'emerging';
-    const referenceCity = normalizeReferenceCity(input.referenceCity ?? null);
+    const referenceCity = normalizeReferenceCity(input.referenceCity ?? null, input.referenceState ?? null);
     const referenceState = normalizeReferenceState(input.referenceState ?? null);
     const referencePlatform = normalizePlatformScope(input.referencePlatform);
     try {
@@ -1700,7 +1740,7 @@ export class IntelligenceProfileService extends BaseService {
     city?: string | null;
     state?: string | null;
   }, ctx?: RequestCtx): Promise<IntelligenceProfile> {
-    const normalizedCity = normalizeReferenceCity(input.city);
+    const normalizedCity = normalizeReferenceCity(input.city, input.state);
     const normalizedState = normalizeReferenceState(input.state);
 
     if (!normalizedCity && !normalizedState) {
@@ -2179,8 +2219,8 @@ export class IntelligenceProfileService extends BaseService {
   renderProfileBlock(profile: IntelligenceProfile, targetCity?: string | null): string {
     const config = profile.configuration_json as IntelligenceProfileConfiguration;
     const lines: string[] = [];
-    const normalizedTarget = normalizeReferenceCity(targetCity);
-    const profileCity = normalizeReferenceCity(profile.reference_city);
+    const normalizedTarget = normalizeReferenceCity(targetCity, profile.reference_state);
+    const profileCity = normalizeReferenceCity(profile.reference_city, profile.reference_state);
 
     lines.push('');
     lines.push('=== CATEGORY INTELLIGENCE PROFILE ===');
@@ -2367,8 +2407,8 @@ export class IntelligenceProfileService extends BaseService {
   ): string {
     const config = profile.configuration_json as IntelligenceProfileConfiguration;
     const lines: string[] = [];
-    const normalizedTarget = normalizeReferenceCity(targetCity);
-    const profileCity = normalizeReferenceCity(profile.reference_city);
+    const normalizedTarget = normalizeReferenceCity(targetCity, profile.reference_state);
+    const profileCity = normalizeReferenceCity(profile.reference_city, profile.reference_state);
 
     lines.push('');
     lines.push(`=== ${headerTitle ?? 'CATEGORY INTELLIGENCE (BUSINESS AUDIT AMPLIFICATION)'} ===`);
@@ -2477,7 +2517,7 @@ export class IntelligenceProfileService extends BaseService {
     ctx?: RequestCtx,
   ): Promise<IntelligenceProfile | null> {
     const key = normalizeCategoryKey(category);
-    const normalizedCity = normalizeReferenceCity(city);
+    const normalizedCity = normalizeReferenceCity(city, state);
     const normalizedState = normalizeReferenceState(state);
     const normalizedPlatform = platform ? platform.trim().toLowerCase() || null : null;
 
@@ -3026,7 +3066,7 @@ export class IntelligenceProfileService extends BaseService {
     ctx?: RequestCtx,
   ): Promise<IntelligenceProfile | null> {
     const key = normalizeCategoryKey(category);
-    const normalizedCity = normalizeReferenceCity(city);
+    const normalizedCity = normalizeReferenceCity(city, state);
     const normalizedState = normalizeReferenceState(state);
     const normalizedPlatform = platform ? platform.trim().toLowerCase() || null : null;
 
@@ -4173,8 +4213,8 @@ export class IntelligenceProfileService extends BaseService {
         // same slot the national profile (reference_city NULL) lands in. Left
         // literal, a national campaign would never match its own profile and
         // would render a ghost '__all__' column in the city dimension.
-        const cityNorm = isNationalSentinel(c.city) ? '' : (c.city ?? '').trim();
-        const stateNorm = isNationalSentinel(c.state) ? '' : (c.state ?? '').trim();
+        const cityNorm = isNationalSentinel(c.city) ? '' : (normalizeReferenceCity(c.city, c.state) ?? '');
+        const stateNorm = isNationalSentinel(c.state) ? '' : (normalizeReferenceState(c.state) ?? '');
         // Gold standards are platform-dimensioned (nationwide); emerging and
         // competitive are city-dimensioned, so their slots ignore platform.
         // Bronze matches on BOTH axes: the stage-1 establishment is
@@ -4346,8 +4386,8 @@ export class IntelligenceProfileService extends BaseService {
       // category entries — it must complete before the location-lane fan-out.
       for (const row of enrichmentRows) {
         if (row.category_key === ENRICH_LOCATION_SENTINEL) continue;
-        const cityNorm = isNationalSentinel(row.city) ? '' : (row.city ?? '').trim();
-        const stateNorm = isNationalSentinel(row.state) ? '' : (row.state ?? '').trim();
+        const cityNorm = isNationalSentinel(row.city) ? '' : (normalizeReferenceCity(row.city, row.state) ?? '');
+        const stateNorm = isNationalSentinel(row.state) ? '' : (normalizeReferenceState(row.state) ?? '');
         const entry = enrichEntryFor(row.category_key, row.category_name ?? row.category_key);
         const slot = ensureEnrichSlot(entry, cityNorm, stateNorm);
         slot.status = 'active';
@@ -4359,8 +4399,8 @@ export class IntelligenceProfileService extends BaseService {
         if (c.scope !== 'category' || inactiveStages.has(c.stage)) continue;
         const catName = (c.category ?? '').trim();
         if (!catName || catName === ENRICH_LOCATION_SENTINEL) continue;
-        const cityNorm = isNationalSentinel(c.city) ? '' : (c.city ?? '').trim();
-        const stateNorm = isNationalSentinel(c.state) ? '' : (c.state ?? '').trim();
+        const cityNorm = isNationalSentinel(c.city) ? '' : (normalizeReferenceCity(c.city, c.state) ?? '');
+        const stateNorm = isNationalSentinel(c.state) ? '' : (normalizeReferenceState(c.state) ?? '');
         const entry = enrichEntryFor(
           catName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, ''),
           catName,
@@ -4377,8 +4417,8 @@ export class IntelligenceProfileService extends BaseService {
       // every category's slot at this market.
       for (const row of enrichmentRows) {
         if (row.category_key !== ENRICH_LOCATION_SENTINEL) continue;
-        const cityNorm = isNationalSentinel(row.city) ? '' : (row.city ?? '').trim();
-        const stateNorm = isNationalSentinel(row.state) ? '' : (row.state ?? '').trim();
+        const cityNorm = isNationalSentinel(row.city) ? '' : (normalizeReferenceCity(row.city, row.state) ?? '');
+        const stateNorm = isNationalSentinel(row.state) ? '' : (normalizeReferenceState(row.state) ?? '');
         for (const entry of byCategory.values()) {
           const slot = ensureEnrichSlot(entry, cityNorm, stateNorm);
           slot.discovery_status = 'executed';
@@ -4389,8 +4429,8 @@ export class IntelligenceProfileService extends BaseService {
       }
       for (const c of enrichmentCampaigns) {
         if (c.scope !== 'city' || inactiveStages.has(c.stage)) continue;
-        const cityNorm = isNationalSentinel(c.city) ? '' : (c.city ?? '').trim();
-        const stateNorm = isNationalSentinel(c.state) ? '' : (c.state ?? '').trim();
+        const cityNorm = isNationalSentinel(c.city) ? '' : (normalizeReferenceCity(c.city, c.state) ?? '');
+        const stateNorm = isNationalSentinel(c.state) ? '' : (normalizeReferenceState(c.state) ?? '');
         for (const entry of byCategory.values()) {
           const slot = ensureEnrichSlot(entry, cityNorm, stateNorm);
           if (slot.discovery_status === 'pending') {
@@ -4405,12 +4445,18 @@ export class IntelligenceProfileService extends BaseService {
       // enrichment work still earns a column. The national sentinel is not a
       // market — '__all__' must not appear as a city column; national
       // coverage renders as the leading Nationwide position instead.
+      // Normalize against the row's own state so embedded-suffix variants
+      // ('Indianapolis, IN', 'Indianapolis In') collapse onto the canonical
+      // market — same city string the slots above group under.
       const cities = [...new Set(
         [
-          ...intelligenceCampaigns.map((c) => c.city),
-          ...enrichmentCampaigns.map((c) => c.city),
-          ...enrichmentRows.map((r) => r.city),
-        ].filter((c) => c && !isNationalSentinel(c)),
+          ...intelligenceCampaigns.map((c) => [c.city, c.state] as const),
+          ...enrichmentCampaigns.map((c) => [c.city, c.state] as const),
+          ...enrichmentRows.map((r) => [r.city, r.state] as const),
+        ]
+          .filter(([c]) => c && !isNationalSentinel(c))
+          .map(([city, state]) => normalizeReferenceCity(city, state))
+          .filter((c): c is string => !!c),
       )].sort();
 
       const categories = Array.from(byCategory.entries())

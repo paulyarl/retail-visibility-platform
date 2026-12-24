@@ -139,7 +139,7 @@ function marketKey(categoryKey: string, city: string, state: string): string {
 
 function toSweepMarket(category: string, city: string, state: string): SweepMarket | null {
   const categoryKey = normalizeCategoryKey(category);
-  const normalizedCity = normalizeReferenceCity(city);
+  const normalizedCity = normalizeReferenceCity(city, state);
   const normalizedState = normalizeReferenceState(state);
   if (!categoryKey || !normalizedCity || !normalizedState) return null;
   return { category: category.trim(), categoryKey, city: normalizedCity, state: normalizedState };
@@ -196,7 +196,7 @@ class ProvingGroundShelfSweepService extends BaseService {
 
     const domainGeos = new Map<string, { city: string; state: string | null }>();
     const addGeo = (city?: string | null, state?: string | null) => {
-      const nc = normalizeReferenceCity(city);
+      const nc = normalizeReferenceCity(city, state);
       if (!nc) return;
       const ns = normalizeReferenceState(state);
       const key = `${nc.toLowerCase()}|${(ns ?? '').toLowerCase()}`;
@@ -312,7 +312,7 @@ class ProvingGroundShelfSweepService extends BaseService {
       const geoCity = q.city ?? campaignById.get(q.processed_campaign_id ?? '')?.city ?? null;
       const geoState = q.state ?? campaignById.get(q.processed_campaign_id ?? '')?.state ?? null;
       addGeo(geoCity, geoState);
-      const normGeoCity = normalizeReferenceCity(geoCity);
+      const normGeoCity = normalizeReferenceCity(geoCity, geoState);
       if (normGeoCity) {
         const gk = `${normGeoCity.toLowerCase()}|${(normalizeReferenceState(geoState) ?? '').toLowerCase()}`;
         const entry = geoCounts.get(gk) ?? { city: normGeoCity, state: normalizeReferenceState(geoState), count: 0 };
@@ -468,7 +468,7 @@ class ProvingGroundShelfSweepService extends BaseService {
     // and the superseded campaigns close — one SET campaign per PG.
     const keyOf = (m: SweepMarket) => marketKey(m.categoryKey, m.city, m.state);
     const pgCategoryKey = normalizeCategoryKey(pg.category ?? '');
-    let anchorGeoCity = normalizeReferenceCity(pg.city);
+    let anchorGeoCity = normalizeReferenceCity(pg.city, pg.state);
     let anchorGeoState = normalizeReferenceState(pg.state);
     if (!anchorGeoCity || !anchorGeoState) {
       const top = [...geoCounts.values()].sort((a, b) => b.count - a.count)[0];

@@ -785,7 +785,7 @@ class MarketingProspectQueueServiceClass extends BaseService {
           for (const c of snap?.secondary_categories ?? []) addCat(c);
           addCat(camp?.category);
           for (const c of camp?.secondary_categories ?? []) addCat(c);
-          const city = normalizeReferenceCity(e.city ?? camp?.city);
+          const city = normalizeReferenceCity(e.city ?? camp?.city, e.state ?? camp?.state);
           const state = normalizeReferenceState(e.state ?? camp?.state);
           if (!city || !state || cats.size === 0) {
             perEntry.push({ id: e.id, pairs: [] });

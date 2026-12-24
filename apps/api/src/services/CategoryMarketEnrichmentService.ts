@@ -69,7 +69,7 @@ export function categoryMarketCoverageKey(
   state: string | null | undefined,
 ): string | null {
   const categoryKey = normalizeCategoryKey(category ?? '');
-  const normalizedCity = normalizeReferenceCity(city);
+  const normalizedCity = normalizeReferenceCity(city, state);
   const normalizedState = normalizeReferenceState(state);
   if (!categoryKey || !normalizedCity || !normalizedState) return null;
   return `${categoryKey}|${normalizedCity.toLowerCase()}|${normalizedState.toLowerCase()}`;
@@ -156,7 +156,7 @@ class CategoryMarketEnrichmentService extends BaseService {
         skipReasons: { invalid_market: 1 },
       };
     }
-    const normalizedCity = normalizeReferenceCity(city);
+    const normalizedCity = normalizeReferenceCity(city, state);
     const normalizedState = normalizeReferenceState(state);
 
     if (!normalizedCity || !normalizedState) {
@@ -319,7 +319,7 @@ class CategoryMarketEnrichmentService extends BaseService {
     const pairs = new Map<string, { categoryKey: string; city: string; state: string }>();
     for (const m of markets) {
       const categoryKey = normalizeCategoryKey(m?.category ?? '');
-      const city = normalizeReferenceCity(m?.city);
+      const city = normalizeReferenceCity(m?.city, m?.state);
       const state = normalizeReferenceState(m?.state);
       if (!categoryKey || !city || !state) continue;
       pairs.set(`${categoryKey}|${city.toLowerCase()}|${state.toLowerCase()}`, { categoryKey, city, state });
@@ -377,7 +377,7 @@ class CategoryMarketEnrichmentService extends BaseService {
 
     // Sentinels are written literally — do NOT run them through
     // normalizeReferenceCity/normalizeReferenceState.
-    const normalizedCity = isNational ? '__all__' : normalizeReferenceCity(campaign.city);
+    const normalizedCity = isNational ? '__all__' : normalizeReferenceCity(campaign.city, campaign.state);
     const normalizedState = isNational ? '__all__' : normalizeReferenceState(campaign.state);
 
     if (!categoryKey || !normalizedCity || !normalizedState) {
@@ -571,7 +571,7 @@ class CategoryMarketEnrichmentService extends BaseService {
     // corrupt '__all__' to '__ALL__' via its passthrough) and pin state to
     // '__all__' regardless of what the caller passed.
     const isNational = city.trim().toLowerCase() === '__all__';
-    const normalizedCity = isNational ? '__all__' : normalizeReferenceCity(city);
+    const normalizedCity = isNational ? '__all__' : normalizeReferenceCity(city, state);
     if (!normalizedCity) return null;
 
     let normalizedState: string | null = null;
@@ -656,7 +656,7 @@ class CategoryMarketEnrichmentService extends BaseService {
   ): Promise<MarketState | null> {
     const normalizedKey = normalizeCategoryKey(categoryKey);
     const isNational = city.trim().toLowerCase() === '__all__';
-    const normalizedCity = isNational ? '__all__' : normalizeReferenceCity(city);
+    const normalizedCity = isNational ? '__all__' : normalizeReferenceCity(city, state);
     const normalizedState = isNational ? '__all__' : normalizeReferenceState(state);
     if (!normalizedCity || !normalizedState) {
       throw new Error('invalid_market_key');
@@ -772,7 +772,7 @@ class CategoryMarketEnrichmentService extends BaseService {
   } = {}): Promise<MarketState[]> {
     const where: any = { category_key: { not: LOCATION_SENTINEL_KEY } };
     if (opts.category) where.category_key = normalizeCategoryKey(opts.category);
-    if (opts.city) where.city = { equals: normalizeReferenceCity(opts.city), mode: 'insensitive' };
+    if (opts.city) where.city = { equals: normalizeReferenceCity(opts.city, opts.state), mode: 'insensitive' };
     if (opts.state) where.state = { equals: normalizeReferenceState(opts.state), mode: 'insensitive' };
 
     const rows = await this.prisma.directory_category_enrichment.findMany({
@@ -1302,14 +1302,14 @@ class CategoryMarketEnrichmentService extends BaseService {
     const state = listing.state || '';
     const profile = await this.resolveProfileForMarket(
       normalizeCategoryKey(category),
-      normalizeReferenceCity(city),
+      normalizeReferenceCity(city, state),
       ctx,
     );
     const goldStandard = state
       ? await IntelligenceProfileService.getInstance().resolveGoldStandard(
           normalizeCategoryKey(category),
           null,
-          normalizeReferenceCity(city),
+          normalizeReferenceCity(city, state),
           normalizeReferenceState(state),
           ctx,
         )

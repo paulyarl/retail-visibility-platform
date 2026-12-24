@@ -917,7 +917,7 @@ export class MarketingExecutionService extends BaseService {
       if (Array.isArray(stored) && stored.length > 0) {
         sweepSetMarkets = await this.uncoveredSweepMarkets(stored, ctx);
         if (sweepSetMarkets.length > 0) {
-          const lines = sweepSetMarkets.map((m) => `- ${m.category} — ${m.city}, ${m.state}`);
+          const lines = sweepSetMarkets.map((m) => `- category: ${m.category} | city: ${m.city} | state: ${m.state}`);
           const coveredCount = stored.length - sweepSetMarkets.length;
           if (coveredCount > 0) {
             lines.push(`(${coveredCount} sweep market${coveredCount === 1 ? '' : 's'} already AI-enriched — skipped this run)`);

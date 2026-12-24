@@ -75,7 +75,7 @@ const makeProfile = (over: Record<string, any> = {}) => ({
   category_key: 'indian_grocery',
   category_name: 'Indian Grocery',
   intelligence_focus: 'emerging',
-  reference_city: 'austin',
+  reference_city: 'Austin',
   reference_state: 'TX',
   reference_platform: null,
   status: 'active',
@@ -85,7 +85,7 @@ const makeProfile = (over: Record<string, any> = {}) => ({
 const makeCampaign = (over: Record<string, any> = {}) => ({
   id: 'camp-1',
   category: 'Indian Grocery',
-  city: 'austin',
+  city: 'Austin',
   state: 'TX',
   stage: 'seek',
   intelligence_focus: 'emerging',
@@ -97,7 +97,7 @@ const makeCampaign = (over: Record<string, any> = {}) => ({
 const findSlots = (
   result: any,
   focus: string,
-  city: string | null = 'austin',
+  city: string | null = 'Austin',
   platform: string | null = null,
 ) =>
   result.categories
@@ -110,7 +110,7 @@ const findSlots = (
 const findSlot = (
   result: any,
   focus: string,
-  city: string | null = 'austin',
+  city: string | null = 'Austin',
   platform: string | null = null,
 ) => findSlots(result, focus, city, platform)[0];
 
@@ -164,11 +164,11 @@ describe('IntelligenceProfileService.getCoverage — 7-state slot model', () => 
     activeProfiles.push(makeProfile({ id: 'prof-austin' }));
     // A dead campaign still seeds the city dimension, but produces no slot.
     intelligenceCampaigns.push(makeCampaign({
-      id: 'camp-h', city: 'houston', intelligence_campaign_kind: 'establishment', stage: 'lost',
+      id: 'camp-h', city: 'Houston', intelligence_campaign_kind: 'establishment', stage: 'lost',
     }));
     const result = await service.getCoverage();
-    expect(findSlot(result, 'emerging', 'houston')).toBeUndefined();
-    expect(result.cities).toContain('houston');
+    expect(findSlot(result, 'emerging', 'Houston')).toBeUndefined();
+    expect(result.cities).toContain('Houston');
   });
 
   it('state 2 — establishment in-flight: campaign underway, no profile yet', async () => {
@@ -361,13 +361,13 @@ describe('IntelligenceProfileService.getCoverage — 7-state slot model', () => 
     activeProfiles.push(makeProfile({
       id: 'prof-bronze-city',
       intelligence_focus: 'bronze_standards',
-      reference_city: 'austin',
+      reference_city: 'Austin',
       reference_state: 'TX',
       reference_platform: null,
     }));
     const result = await service.getCoverage();
     const nat = findSlot(result, 'bronze_standards', null, null);
-    const city = findSlot(result, 'bronze_standards', 'austin', null);
+    const city = findSlot(result, 'bronze_standards', 'Austin', null);
     expect(nat.status).toBe('active');
     expect(nat.profile_id).toBe('prof-bronze-nat');
     expect(city.status).toBe('active');
@@ -378,7 +378,7 @@ describe('IntelligenceProfileService.getCoverage — 7-state slot model', () => 
     activeProfiles.push(makeProfile({
       id: 'prof-bronze-city',
       intelligence_focus: 'bronze_standards',
-      reference_city: 'austin',
+      reference_city: 'Austin',
       reference_state: 'TX',
     }));
     intelligenceCampaigns.push(makeCampaign({
@@ -386,7 +386,7 @@ describe('IntelligenceProfileService.getCoverage — 7-state slot model', () => 
       intelligence_focus: 'bronze_standards',
       intelligence_campaign_kind: 'discovery',
     }));
-    const slots = findSlots(await service.getCoverage(), 'bronze_standards', 'austin', null);
+    const slots = findSlots(await service.getCoverage(), 'bronze_standards', 'Austin', null);
     expect(slots).toHaveLength(1);
     expect(slots[0].status).toBe('active');
     expect(slots[0].discovery_status).toBe('inflight');
@@ -413,7 +413,7 @@ describe('IntelligenceProfileService.getCoverage — 7-state slot model', () => 
     const nat = findSlot(result, 'bronze_standards', null, null);
     expect(nat.status).toBe('active');
     expect(nat.discovery_status).toBe('pending');
-    const city = findSlot(result, 'bronze_standards', 'austin', null);
+    const city = findSlot(result, 'bronze_standards', 'Austin', null);
     expect(city.status).toBe('pending');
     expect(city.discovery_status).toBe('executed');
     expect(city.discovery_campaign_id).toBe('camp-bronze-disc');
@@ -423,7 +423,7 @@ describe('IntelligenceProfileService.getCoverage — 7-state slot model', () => 
     activeProfiles.push(makeProfile({
       id: 'prof-bronze-city',
       intelligence_focus: 'bronze_standards',
-      reference_city: 'austin',
+      reference_city: 'Austin',
       reference_state: 'TX',
       reference_platform: null,
     }));
@@ -434,10 +434,10 @@ describe('IntelligenceProfileService.getCoverage — 7-state slot model', () => 
       intelligence_platform: 'google',
     }));
     const result = await service.getCoverage();
-    const crossSlot = findSlot(result, 'bronze_standards', 'austin', null);
+    const crossSlot = findSlot(result, 'bronze_standards', 'Austin', null);
     expect(crossSlot.status).toBe('active');
     expect(crossSlot.discovery_status).toBe('pending');
-    const googSlot = findSlot(result, 'bronze_standards', 'austin', 'google');
+    const googSlot = findSlot(result, 'bronze_standards', 'Austin', 'google');
     expect(googSlot.status).toBe('pending');
     expect(googSlot.discovery_status).toBe('inflight');
     expect(googSlot.discovery_campaign_id).toBe('camp-bronze-goog');
@@ -521,14 +521,14 @@ describe('IntelligenceProfileService.getCoverage — 7-state slot model', () => 
 
   it('a national campaign does not create a fake city for the dimension list', async () => {
     intelligenceCampaigns.push(makeCampaign({
-      id: 'camp-city', city: 'austin', state: 'TX',
+      id: 'camp-city', city: 'Austin', state: 'TX',
     }));
     intelligenceCampaigns.push(makeCampaign({
       id: 'camp-nat', city: '__all__', state: '__all__',
       intelligence_campaign_kind: 'establishment',
     }));
     const result = await service.getCoverage();
-    expect(result.cities).toEqual(['austin']);
+    expect(result.cities).toEqual(['Austin']);
   });
 
   it('case variants of the sentinel (e.g. __All__) normalize to the national slot too', async () => {
@@ -548,7 +548,7 @@ describe('IntelligenceProfileService.getCoverage — 7-state slot model', () => 
   it('proving-ground slots render as active workspaces with a dormant discovery dimension', async () => {
     activeProfiles.push(makeProfile({ id: 'prof-a' }));
     provingGrounds.push({
-      id: 'pg-1', category: 'Indian Grocery', city: 'austin', state: 'TX',
+      id: 'pg-1', category: 'Indian Grocery', city: 'Austin', state: 'TX',
       stage: 'active', title: 'Austin PG',
     });
     const slot = findSlot(await service.getCoverage(), 'proving_ground');

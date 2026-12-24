@@ -299,7 +299,7 @@ Return your response as JSON matching this exact schema — one entry in "market
     {
       "category_name": "<the market's category label — required>",
       "category_key": "<normalized key, lowercase, spaces replaced with underscores>",
-      "city": "<the market's city — required>",
+      "city": "<the market's city name only — never include the state ('Indianapolis', not 'Indianapolis, IN')>",
       "state": "<the market's 2-letter state code — required>",
       "meta_title": "<SEO title, <= 70 chars — category + city + state>",
       "description": "<meta description, <= 300 chars, browse-oriented local-SEO copy>",

@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { BaseService } from './BaseService';
 import {
+  isKnownUsState,
   normalizeReferenceCity,
   normalizeReferenceState,
 } from './intelligence/IntelligenceProfileService';
@@ -127,7 +128,7 @@ class LocationMarketEnrichmentService extends BaseService {
       const row = await this.findRow('__all__', '__all__');
       return row ? this.rowToLocationState(row) : null;
     }
-    const normalizedCity = normalizeReferenceCity(city);
+    const normalizedCity = normalizeReferenceCity(city, state);
     const normalizedState = state ? normalizeReferenceState(state) : null;
     if (!normalizedCity || !normalizedState) return null;
 
@@ -135,6 +136,11 @@ class LocationMarketEnrichmentService extends BaseService {
     if (row) {
       return this.rowToLocationState(row);
     }
+
+    // On-demand writes are slug-derived (city shelf / location pages) — gate
+    // creation on a recognized US state so a bogus slug segment can't mint
+    // junk ('__location__', city, 'XX') market rows.
+    if (!isKnownUsState(normalizedState)) return null;
 
     return this.enrichLocation(normalizedCity, normalizedState, { triggerSource: 'on_demand' }, ctx);
   }
@@ -151,7 +157,7 @@ class LocationMarketEnrichmentService extends BaseService {
     if (isNationalSentinel(city)) {
       return this.enrichNational(opts, ctx);
     }
-    const normalizedCity = normalizeReferenceCity(city);
+    const normalizedCity = normalizeReferenceCity(city, state);
     const normalizedState = state ? normalizeReferenceState(state) : null;
     if (!normalizedCity || !normalizedState) {
       return null;
@@ -318,7 +324,7 @@ class LocationMarketEnrichmentService extends BaseService {
     // National ('__all__') packets write the literal sentinel row —
     // normalizers would produce '__All__'/'__ALL__'.
     const isNational = isNationalSentinel(campaign.city);
-    const normalizedCity = isNational ? '__all__' : normalizeReferenceCity(campaign.city);
+    const normalizedCity = isNational ? '__all__' : normalizeReferenceCity(campaign.city, campaign.state);
     const normalizedState = isNational
       ? '__all__'
       : (campaign.state ? normalizeReferenceState(campaign.state) : null);

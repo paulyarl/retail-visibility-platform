@@ -5835,14 +5835,14 @@ class DirectoryPresenceSeedService {
       const state = row.state || '';
       const profile = await this.resolveProfileForMarket(
         normalizeCategoryKey(category),
-        normalizeReferenceCity(city),
+        normalizeReferenceCity(city, state),
         ctx,
       );
       const goldStandard = state
         ? await IntelligenceProfileService.resolveGoldStandard(
             normalizeCategoryKey(category),
             null,
-            normalizeReferenceCity(city),
+            normalizeReferenceCity(city, state),
             normalizeReferenceState(state),
             ctx,
           )

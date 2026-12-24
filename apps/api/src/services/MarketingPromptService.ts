@@ -1270,7 +1270,7 @@ export class MarketingPromptService extends BaseService {
             where: {
               category_key: normalizeCategoryKey(parsedJson.category_key),
               intelligence_focus: 'bronze_standards',
-              reference_city: normalizeReferenceCity(referenceCity),
+              reference_city: normalizeReferenceCity(referenceCity, referenceState),
               reference_state: normalizeReferenceState(referenceState),
               reference_platform: scanPlatform,
               status: 'active',
