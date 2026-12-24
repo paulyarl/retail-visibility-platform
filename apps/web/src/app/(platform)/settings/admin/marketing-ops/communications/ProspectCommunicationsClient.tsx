@@ -31,7 +31,7 @@ import marketingOpsService, {
 import ResolveVerificationModal from '@/components/marketing-ops/ResolveVerificationModal';
 import VerificationBadge from '@/components/marketing-ops/VerificationBadge';
 import LogContactModal from '@/components/marketing-ops/LogContactModal';
-import ProspectComposerDrawer from './ProspectComposerDrawer';
+import ProspectComposerDrawer from '@/components/marketing-ops/ProspectComposerDrawer';
 
 // Framework workspaces are heavy and campaign-scoped — mount them lazily
 // (spec §3.5) so the timeline stays the fast default view.

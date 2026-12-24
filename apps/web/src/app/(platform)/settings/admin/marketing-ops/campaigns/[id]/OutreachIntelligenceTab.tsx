@@ -30,7 +30,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import { Save, Trash2, AlertCircle, Info, User, Mail, Users, MessageSquare, ExternalLink, Wand2 } from 'lucide-react';
+import { Save, Trash2, AlertCircle, Info, User, Mail, Users, MessageSquare, ExternalLink, Wand2, Loader2 } from 'lucide-react';
 import marketingOpsService, {
   type Campaign,
   type OutreachIntelligenceResult,
@@ -43,6 +43,7 @@ import marketingOpsService, {
 import ProspectChannelTargets from '@/components/marketing-ops/ProspectChannelTargets';
 import SeedAnnounceEmailAction from '@/components/marketing-ops/SeedAnnounceEmailAction';
 import OutreachArtifactsPanel from '@/components/marketing-ops/OutreachArtifactsPanel';
+import ProspectComposerDrawer from '@/components/marketing-ops/ProspectComposerDrawer';
 
 interface Props {
   campaignId: string;
@@ -102,6 +103,12 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
   const [prefilling, setPrefilling] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  // Compose drawer — the same composer the communications page opens,
+  // keyed on this campaign's business prospect. `composerCampaigns` feeds
+  // the sibling-aware fragment filter (fetched lazily on open).
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [composerCampaigns, setComposerCampaigns] = useState<{ id: string; title: string | null; stage: string | null; archetype?: string | null; archetype_label?: string | null }[]>([]);
+  const [composerOpening, setComposerOpening] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -184,6 +191,24 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
 
   const updateTeamSignal = (patch: Partial<TeamSignalField>) => {
     setForm((prev) => ({ ...prev, team_signal: { ...prev.team_signal, ...patch } }));
+  };
+
+  /** Open the compose drawer for this campaign's prospect — fetches the
+   *  sibling campaign set first so the fragment filter renders complete. */
+  const openComposer = async () => {
+    const prospectId = campaign?.businessProspectId;
+    if (!prospectId) return;
+    setComposerOpening(true);
+    try {
+      const timeline = await marketingOpsService.getProspectTimeline(prospectId);
+      setComposerCampaigns(timeline.campaigns ?? []);
+    } catch {
+      // Sibling labels are a nicety — the drawer works single-campaign.
+      setComposerCampaigns([]);
+    } finally {
+      setComposerOpening(false);
+      setComposerOpen(true);
+    }
   };
 
   /**
@@ -290,14 +315,31 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
                 The values behind each channel, from the campaign record — the same set the Log Contact modal shows.
               </p>
             </div>
-            {/* Announce email — the queue's send action against the linked
-                seed, so outreach prep doesn't depend on queue membership. */}
-            {announceSeed && (
-              <SeedAnnounceEmailAction
-                seedId={announceSeed.seedId}
-                businessName={announceSeed.businessName ?? campaign.business_name ?? null}
-              />
-            )}
+            <div className="flex items-center gap-2 shrink-0">
+              {/* Compose message — the prospect fragment composer (hooks,
+                  call-script stages, announce draft, readiness strip), the
+                  same drawer the communications page opens. Requires the
+                  campaign's business prospect. */}
+              {campaign.businessProspectId && (
+                <button
+                  type="button"
+                  onClick={openComposer}
+                  disabled={composerOpening}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm disabled:opacity-60"
+                >
+                  {composerOpening ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <MessageSquare className="h-3.5 w-3.5" />}
+                  Compose message
+                </button>
+              )}
+              {/* Announce email — the queue's send action against the linked
+                  seed, so outreach prep doesn't depend on queue membership. */}
+              {announceSeed && (
+                <SeedAnnounceEmailAction
+                  seedId={announceSeed.seedId}
+                  businessName={announceSeed.businessName ?? campaign.business_name ?? null}
+                />
+              )}
+            </div>
           </div>
           <ProspectChannelTargets campaign={campaign} />
         </div>
@@ -610,6 +652,24 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
           </div>
         )}
       </div>
+
+      {/* Compose drawer — full fragment composer (readiness strip, analyst
+          vs floor badges, per-campaign filter) for this campaign's prospect.
+          Saves/sends write the prospect's communication events, so the
+          communications timeline stays the single record. */}
+      {composerOpen && campaign?.businessProspectId && (
+        <ProspectComposerDrawer
+          prospectId={campaign.businessProspectId}
+          campaignId={campaignId}
+          campaigns={composerCampaigns}
+          onClose={() => setComposerOpen(false)}
+          onSaved={(msg) => {
+            setComposerOpen(false);
+            setSuccess(msg);
+            onRefresh?.();
+          }}
+        />
+      )}
     </div>
   );
 }
