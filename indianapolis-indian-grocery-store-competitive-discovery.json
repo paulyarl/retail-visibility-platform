@@ -1621,6 +1621,376 @@
           "basis": "platform identity leans restaurant; grocery component under-surfaced"
         }
       ]
+    },
+    {
+      "business_name": "Virsa Indian Grocery Store",
+      "category": "Indian Grocery Store",
+      "city": "Plainfield",
+      "state": "IN",
+      "address": "2465 E Main St, Plainfield, IN 46162",
+      "phone": "+1 317-742-0024",
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Virsa+Indian+Grocery+Store+2465+E+Main+St+Plainfield+IN",
+      "hours": null,
+      "description": "Indian grocery on E Main St in Plainfield carrying the standard desi assortment — lentils, rice, spices, frozen foods and snacks. The a2indy roster lists a 4.3-star rating and an online presence; open-until time is posted but full weekly hours were not verified during discovery.",
+      "location_status": "metro_area",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": [
+        "INT_SINGLE_SOURCE",
+        "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+        "INT_CATEGORY_SPECIALIZATION"
+      ],
+      "discovery_provenance": [
+        {
+          "source": "a2indy.com category roster",
+          "role": "category enumeration + rating/hours snippet",
+          "evidence_types": [
+            "directory_listing",
+            "reviews",
+            "hours"
+          ],
+          "url": "https://a2indy.com/category/indian-grocery-store",
+          "accessed_at": "2026-10-24"
+        }
+      ],
+      "suggested_categories": [
+        {
+          "category": "Indian Grocery Store",
+          "confidence": "high",
+          "is_known_category": true,
+          "subcategory": null,
+          "basis": [
+            "a2indy Indian grocery store category listing",
+            "name + rating signal Indian specialization"
+          ]
+        },
+        {
+          "category": "International Grocery Store",
+          "confidence": "low",
+          "is_known_category": true,
+          "subcategory": null,
+          "basis": [
+            "roster context places it among international-format grocers"
+          ]
+        }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 4.3,
+      "review_count": null,
+      "observed_attributes": [],
+      "gold_standard_match": null,
+      "gold_standard_gate_results": [],
+      "competitive_weaknesses": [
+        {
+          "weakness_key": "website_gap",
+          "basis": "roster indicates a web presence but no first-party URL was verified during discovery"
+        },
+        {
+          "weakness_key": "category_drift",
+          "basis": "platform category resolves to generic Grocery Store — Indian specialization not surfaced in label"
+        },
+        {
+          "weakness_key": "unclaimed_secondary_profiles",
+          "basis": "no verified Yelp or Facebook presence beyond the a2indy roster entry"
+        }
+      ]
+    },
+    {
+      "business_name": "India Bazar",
+      "category": "Indian Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "6120 E Thompson Rd Ste A, Poplar Grove, IN 46237",
+      "phone": "+1 317-459-4829",
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=India+Bazar+6120+E+Thompson+Rd+Indianapolis+IN",
+      "hours": {
+        "monday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "timezone": "America/Indiana/Indianapolis"
+      },
+      "description": "Indian grocery on E Thompson Rd in the Poplar Grove corridor — a compact independent market stocking subcontinental staples. Open 9am–9pm daily per its Google-derived listing; 4.9 stars across 24 reviews. Name is easily confused with the separate Indian Bazar Greenwood on S Emerson Ave — different address, phone, and ownership.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": [
+        "INT_SINGLE_SOURCE",
+        "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+        "INT_CATEGORY_SPECIALIZATION"
+      ],
+      "discovery_provenance": [
+        {
+          "source": "exa.ai places index",
+          "role": "identity + reviews + hours",
+          "evidence_types": [
+            "place_record",
+            "reviews",
+            "hours"
+          ],
+          "url": "https://exa.ai/library/place/l543q5xfmmp",
+          "accessed_at": "2026-10-24"
+        }
+      ],
+      "suggested_categories": [
+        {
+          "category": "Indian Grocery Store",
+          "confidence": "high",
+          "is_known_category": true,
+          "subcategory": null,
+          "basis": [
+            "name + reviews: Indian grocery at E Thompson Rd address"
+          ]
+        }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 4.9,
+      "review_count": 24,
+      "observed_attributes": [],
+      "gold_standard_match": null,
+      "gold_standard_gate_results": [],
+      "competitive_weaknesses": [
+        {
+          "weakness_key": "single_source",
+          "basis": "single Google-derived listing; no corroborating directory or platform surface found"
+        },
+        {
+          "weakness_key": "website_gap",
+          "basis": "no website or ordering surface verified"
+        },
+        {
+          "weakness_key": "unclaimed_secondary_profiles",
+          "basis": "no verified Yelp or Facebook presence"
+        },
+        {
+          "weakness_key": "nap_drift",
+          "basis": "near-identical name to Indian Bazar Greenwood IN — listings risk conflation across platforms"
+        }
+      ]
+    },
+    {
+      "business_name": "Punjab Market",
+      "category": "Indian Grocery Store",
+      "city": "Greenwood",
+      "state": "IN",
+      "address": "2245 Sheek Rd Ste B, Greenwood, IN 46143",
+      "phone": "+1 317-530-5562",
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Punjab+Market+2245+Sheek+Rd+Greenwood+IN",
+      "hours": {
+        "monday": {
+          "open": "09:00",
+          "close": "21:30",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "21:30",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "21:30",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "21:30",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "21:30",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "21:30",
+          "closed": false
+        },
+        "sunday": {
+          "open": "09:00",
+          "close": "21:30",
+          "closed": false
+        },
+        "timezone": "America/Indiana/Indianapolis"
+      },
+      "description": "Punjabi-focused Indian market on Sheek Rd in Greenwood carrying regional staples alongside the standard desi assortment. 4.5 stars across 57 reviews; open 9am–9:30pm daily per its Google-derived listing.",
+      "location_status": "adjacent_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": [
+        "INT_SINGLE_SOURCE",
+        "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+        "INT_CATEGORY_SPECIALIZATION"
+      ],
+      "discovery_provenance": [
+        {
+          "source": "exa.ai places index",
+          "role": "identity + reviews + hours",
+          "evidence_types": [
+            "place_record",
+            "reviews",
+            "hours"
+          ],
+          "url": "https://exa.ai/library/place/9kxh3z3yjyk",
+          "accessed_at": "2026-10-24"
+        }
+      ],
+      "suggested_categories": [
+        {
+          "category": "Indian Grocery Store",
+          "confidence": "high",
+          "is_known_category": true,
+          "subcategory": null,
+          "basis": [
+            "name (Punjabi regional specialization) + reviews: Indian grocery assortment"
+          ]
+        },
+        {
+          "category": "Halal Grocery Store",
+          "confidence": "low",
+          "is_known_category": true,
+          "subcategory": null,
+          "basis": [
+            "regional naming convention often pairs with halal positioning; unverified"
+          ]
+        }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 4.5,
+      "review_count": 57,
+      "observed_attributes": [],
+      "gold_standard_match": null,
+      "gold_standard_gate_results": [],
+      "competitive_weaknesses": [
+        {
+          "weakness_key": "single_source",
+          "basis": "single Google-derived listing; no corroborating directory or platform surface found"
+        },
+        {
+          "weakness_key": "website_gap",
+          "basis": "no website or ordering surface verified"
+        },
+        {
+          "weakness_key": "unclaimed_secondary_profiles",
+          "basis": "no verified Yelp or Facebook presence"
+        }
+      ]
+    },
+    {
+      "business_name": "Sabzi Mandi & Tadka",
+      "category": "Indian Grocery Store",
+      "city": "Greenwood",
+      "state": "IN",
+      "address": "894 US Hwy 31 N, Greenwood, IN 46143",
+      "phone": "+1 317-300-1233",
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Sabzi+Mandi+%26+Tadka+894+US+Hwy+31+N+Greenwood+IN",
+      "hours": null,
+      "description": "Indian market on US Hwy 31 N in Greenwood pairing a sabzi mandi (fresh-produce market) format with a tadka kitchen counter. 4.1 stars on the a2indy roster, which also indicates a web presence; full weekly hours were not verified during discovery.",
+      "location_status": "adjacent_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": [
+        "INT_MULTISOURCE_IDENTITY",
+        "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+        "INT_CATEGORY_SPECIALIZATION"
+      ],
+      "discovery_provenance": [
+        {
+          "source": "a2indy.com category roster",
+          "role": "category enumeration + rating/hours snippet",
+          "evidence_types": [
+            "directory_listing",
+            "reviews",
+            "hours"
+          ],
+          "url": "https://a2indy.com/category/indian-grocery-store",
+          "accessed_at": "2026-10-24"
+        }
+      ],
+      "suggested_categories": [
+        {
+          "category": "Indian Grocery Store",
+          "confidence": "high",
+          "is_known_category": true,
+          "subcategory": null,
+          "basis": [
+            "name + a2indy Indian grocery store category listing"
+          ]
+        },
+        {
+          "category": "Produce Market",
+          "confidence": "medium",
+          "is_known_category": true,
+          "subcategory": null,
+          "basis": [
+            "sabzi mandi format implies fresh-produce emphasis"
+          ]
+        }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 4.1,
+      "review_count": null,
+      "observed_attributes": [],
+      "gold_standard_match": null,
+      "gold_standard_gate_results": [],
+      "competitive_weaknesses": [
+        {
+          "weakness_key": "website_gap",
+          "basis": "roster indicates a web presence but no first-party URL was verified during discovery"
+        },
+        {
+          "weakness_key": "category_drift",
+          "basis": "platform category may resolve generic; sabzi mandi + tadka hybrid format blurs grocery vs prepared food"
+        },
+        {
+          "weakness_key": "unclaimed_secondary_profiles",
+          "basis": "no verified Yelp or Facebook presence beyond the roster entry"
+        }
+      ]
     }
   ],
   "qualifying_businesses": [
@@ -2184,7 +2554,7 @@
       "state": "IN",
       "address": "6269 W 38th St, Indianapolis, IN 46254",
       "phone": "+1 317-299-4628",
-      "website": null,
+      "website": "http://apnakitchenindy.com/",
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=Apna+Bazaar+6269+W+38th+St+Indianapolis+IN",
       "hours": {
         "monday": {
@@ -2232,7 +2602,8 @@
       "discovery_signals": [
         "INT_MULTISOURCE_IDENTITY",
         "INT_ACTIVE_OPERATIONAL_EVIDENCE",
-        "INT_POSSIBLE_CATEGORY_MISALIGNMENT"
+        "INT_POSSIBLE_CATEGORY_MISALIGNMENT",
+        "INT_POSSIBLE_DUPLICATE_LISTING"
       ],
       "discovery_provenance": [
         {
@@ -2262,6 +2633,43 @@
             "directory_listing"
           ],
           "url": "https://theindianbusinessnews.com/",
+          "accessed_at": "2026-10-24"
+        },
+        {
+          "source": "ChamberofCommerce.com listing (owner-verified)",
+          "role": "website URL corroboration",
+          "evidence_types": [
+            "directory_listing"
+          ],
+          "url": "https://www.chamberofcommerce.com/united-states/indiana/indianapolis/indian-grocery-store/2356580-apna-bazaar",
+          "accessed_at": "2026-10-24"
+        },
+        {
+          "source": "Facebook page",
+          "role": "social presence",
+          "evidence_types": [
+            "social_profile"
+          ],
+          "url": "https://facebook.com/1028400897034278",
+          "accessed_at": "2026-10-24"
+        },
+        {
+          "source": "loc8nearme.com alternate listing",
+          "role": "alternate_listing — prior Lafayette Rd address, same phone",
+          "evidence_types": [
+            "directory_listing",
+            "alternate_identity"
+          ],
+          "url": "https://www.loc8nearme.com/indiana/indianapolis/international-food-bazaar/7247121/",
+          "accessed_at": "2026-10-24"
+        },
+        {
+          "source": "desimap.org",
+          "role": "alternate spelling corroboration (Apna Bazar)",
+          "evidence_types": [
+            "directory_listing"
+          ],
+          "url": "https://desimap.org/grocery/in/indianapolis/apna-bazar-indianapolis-in-46254",
           "accessed_at": "2026-10-24"
         }
       ],
@@ -2312,21 +2720,21 @@
       ],
       "competitive_weaknesses": [
         {
-          "weakness_key": "website_gap",
-          "basis": "no website, no Facebook page verified across all indexed surfaces"
-        },
-        {
-          "weakness_key": "no_conversion_path",
-          "basis": "phone + address only; no ordering, catalog, or contact surface"
-        },
-        {
           "weakness_key": "category_drift",
           "basis": "platform primary category generic; Indian specialization not surfaced"
         },
         {
+          "weakness_key": "nap_drift",
+          "basis": "legacy listing \"International Food Bazaar\" at prior Lafayette Rd address carries the same phone — stale citations can split NAP equity"
+        },
+        {
           "weakness_key": "unclaimed_secondary_profiles",
-          "basis": "no verified Yelp or Facebook presence"
+          "basis": "Facebook page exists but claimed status and Yelp presence unverified"
         }
+      ],
+      "candidate_key_aliases": [
+        "Apna Bazar",
+        "International Food Bazaar"
       ]
     },
     {
@@ -2337,17 +2745,17 @@
       "address": "7233 Fishers Landing Dr, Fishers, IN 46038",
       "phone": null,
       "website": null,
-      "gbp_url": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Apna+Bazaar+7233+Fishers+Landing+Dr+Fishers+IN",
       "hours": null,
-      "description": "Second Apna Bazaar location serving the Fishers side of the northeast suburbs with the same Indian grocery assortment as the W 38th St flagship. Carries a desimap.org community-directory entry; hours and phone were not verified during discovery.",
+      "description": "Second Apna Bazaar location serving the Fishers side of the northeast suburbs with the same Indian grocery assortment as the W 38th St flagship. Google-derived listing shows 4.2 stars across 398 reviews; desimap.org carries a corroborating community-directory entry.",
       "location_status": "adjacent_city",
       "ownership_type": "local_chain",
       "category_fit": "verified",
-      "identity_confidence": "medium",
+      "identity_confidence": "high",
       "discovery_signals": [
-        "INT_SINGLE_SOURCE",
-        "INT_LOW_VISIBILITY",
-        "INT_ACTIVE_OPERATIONAL_EVIDENCE"
+        "INT_MULTISOURCE_IDENTITY",
+        "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+        "INT_POSSIBLE_CATEGORY_MISALIGNMENT"
       ],
       "discovery_provenance": [
         {
@@ -2357,6 +2765,16 @@
             "directory_listing"
           ],
           "url": "https://desimap.org/",
+          "accessed_at": "2026-10-24"
+        },
+        {
+          "source": "exa.ai places index",
+          "role": "identity + reviews corroboration",
+          "evidence_types": [
+            "place_record",
+            "reviews"
+          ],
+          "url": "https://exa.ai/library/place/zwh9dmmrswl",
           "accessed_at": "2026-10-24"
         }
       ],
@@ -2374,19 +2792,23 @@
       ],
       "business_seek_recommended": true,
       "business_seek_priority": "low",
-      "rating": null,
-      "review_count": null,
+      "rating": 4.2,
+      "review_count": 398,
       "observed_attributes": [],
       "gold_standard_match": null,
       "gold_standard_gate_results": [],
       "competitive_weaknesses": [
         {
           "weakness_key": "website_gap",
-          "basis": "no website or platform presence verified — desimap listing only"
+          "basis": "no website or ordering surface verified — Google-derived profile plus desimap listing only"
         },
         {
           "weakness_key": "unclaimed_secondary_profiles",
-          "basis": "no GBP/Yelp/Facebook presence verified"
+          "basis": "no verified Yelp or Facebook presence"
+        },
+        {
+          "weakness_key": "category_drift",
+          "basis": "platform category generic; Indian specialization not surfaced in label"
         }
       ]
     },
@@ -3240,10 +3662,380 @@
           "basis": "platform identity leans restaurant; grocery component under-surfaced"
         }
       ]
+    },
+    {
+      "business_name": "Virsa Indian Grocery Store",
+      "category": "Indian Grocery Store",
+      "city": "Plainfield",
+      "state": "IN",
+      "address": "2465 E Main St, Plainfield, IN 46162",
+      "phone": "+1 317-742-0024",
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Virsa+Indian+Grocery+Store+2465+E+Main+St+Plainfield+IN",
+      "hours": null,
+      "description": "Indian grocery on E Main St in Plainfield carrying the standard desi assortment — lentils, rice, spices, frozen foods and snacks. The a2indy roster lists a 4.3-star rating and an online presence; open-until time is posted but full weekly hours were not verified during discovery.",
+      "location_status": "metro_area",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": [
+        "INT_SINGLE_SOURCE",
+        "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+        "INT_CATEGORY_SPECIALIZATION"
+      ],
+      "discovery_provenance": [
+        {
+          "source": "a2indy.com category roster",
+          "role": "category enumeration + rating/hours snippet",
+          "evidence_types": [
+            "directory_listing",
+            "reviews",
+            "hours"
+          ],
+          "url": "https://a2indy.com/category/indian-grocery-store",
+          "accessed_at": "2026-10-24"
+        }
+      ],
+      "suggested_categories": [
+        {
+          "category": "Indian Grocery Store",
+          "confidence": "high",
+          "is_known_category": true,
+          "subcategory": null,
+          "basis": [
+            "a2indy Indian grocery store category listing",
+            "name + rating signal Indian specialization"
+          ]
+        },
+        {
+          "category": "International Grocery Store",
+          "confidence": "low",
+          "is_known_category": true,
+          "subcategory": null,
+          "basis": [
+            "roster context places it among international-format grocers"
+          ]
+        }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 4.3,
+      "review_count": null,
+      "observed_attributes": [],
+      "gold_standard_match": null,
+      "gold_standard_gate_results": [],
+      "competitive_weaknesses": [
+        {
+          "weakness_key": "website_gap",
+          "basis": "roster indicates a web presence but no first-party URL was verified during discovery"
+        },
+        {
+          "weakness_key": "category_drift",
+          "basis": "platform category resolves to generic Grocery Store — Indian specialization not surfaced in label"
+        },
+        {
+          "weakness_key": "unclaimed_secondary_profiles",
+          "basis": "no verified Yelp or Facebook presence beyond the a2indy roster entry"
+        }
+      ]
+    },
+    {
+      "business_name": "India Bazar",
+      "category": "Indian Grocery Store",
+      "city": "Indianapolis",
+      "state": "IN",
+      "address": "6120 E Thompson Rd Ste A, Poplar Grove, IN 46237",
+      "phone": "+1 317-459-4829",
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=India+Bazar+6120+E+Thompson+Rd+Indianapolis+IN",
+      "hours": {
+        "monday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "timezone": "America/Indiana/Indianapolis"
+      },
+      "description": "Indian grocery on E Thompson Rd in the Poplar Grove corridor — a compact independent market stocking subcontinental staples. Open 9am–9pm daily per its Google-derived listing; 4.9 stars across 24 reviews. Name is easily confused with the separate Indian Bazar Greenwood on S Emerson Ave — different address, phone, and ownership.",
+      "location_status": "inside_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": [
+        "INT_SINGLE_SOURCE",
+        "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+        "INT_CATEGORY_SPECIALIZATION"
+      ],
+      "discovery_provenance": [
+        {
+          "source": "exa.ai places index",
+          "role": "identity + reviews + hours",
+          "evidence_types": [
+            "place_record",
+            "reviews",
+            "hours"
+          ],
+          "url": "https://exa.ai/library/place/l543q5xfmmp",
+          "accessed_at": "2026-10-24"
+        }
+      ],
+      "suggested_categories": [
+        {
+          "category": "Indian Grocery Store",
+          "confidence": "high",
+          "is_known_category": true,
+          "subcategory": null,
+          "basis": [
+            "name + reviews: Indian grocery at E Thompson Rd address"
+          ]
+        }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 4.9,
+      "review_count": 24,
+      "observed_attributes": [],
+      "gold_standard_match": null,
+      "gold_standard_gate_results": [],
+      "competitive_weaknesses": [
+        {
+          "weakness_key": "single_source",
+          "basis": "single Google-derived listing; no corroborating directory or platform surface found"
+        },
+        {
+          "weakness_key": "website_gap",
+          "basis": "no website or ordering surface verified"
+        },
+        {
+          "weakness_key": "unclaimed_secondary_profiles",
+          "basis": "no verified Yelp or Facebook presence"
+        },
+        {
+          "weakness_key": "nap_drift",
+          "basis": "near-identical name to Indian Bazar Greenwood IN — listings risk conflation across platforms"
+        }
+      ]
+    },
+    {
+      "business_name": "Punjab Market",
+      "category": "Indian Grocery Store",
+      "city": "Greenwood",
+      "state": "IN",
+      "address": "2245 Sheek Rd Ste B, Greenwood, IN 46143",
+      "phone": "+1 317-530-5562",
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Punjab+Market+2245+Sheek+Rd+Greenwood+IN",
+      "hours": {
+        "monday": {
+          "open": "09:00",
+          "close": "21:30",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "21:30",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "21:30",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "21:30",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "21:30",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "21:30",
+          "closed": false
+        },
+        "sunday": {
+          "open": "09:00",
+          "close": "21:30",
+          "closed": false
+        },
+        "timezone": "America/Indiana/Indianapolis"
+      },
+      "description": "Punjabi-focused Indian market on Sheek Rd in Greenwood carrying regional staples alongside the standard desi assortment. 4.5 stars across 57 reviews; open 9am–9:30pm daily per its Google-derived listing.",
+      "location_status": "adjacent_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": [
+        "INT_SINGLE_SOURCE",
+        "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+        "INT_CATEGORY_SPECIALIZATION"
+      ],
+      "discovery_provenance": [
+        {
+          "source": "exa.ai places index",
+          "role": "identity + reviews + hours",
+          "evidence_types": [
+            "place_record",
+            "reviews",
+            "hours"
+          ],
+          "url": "https://exa.ai/library/place/9kxh3z3yjyk",
+          "accessed_at": "2026-10-24"
+        }
+      ],
+      "suggested_categories": [
+        {
+          "category": "Indian Grocery Store",
+          "confidence": "high",
+          "is_known_category": true,
+          "subcategory": null,
+          "basis": [
+            "name (Punjabi regional specialization) + reviews: Indian grocery assortment"
+          ]
+        },
+        {
+          "category": "Halal Grocery Store",
+          "confidence": "low",
+          "is_known_category": true,
+          "subcategory": null,
+          "basis": [
+            "regional naming convention often pairs with halal positioning; unverified"
+          ]
+        }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 4.5,
+      "review_count": 57,
+      "observed_attributes": [],
+      "gold_standard_match": null,
+      "gold_standard_gate_results": [],
+      "competitive_weaknesses": [
+        {
+          "weakness_key": "single_source",
+          "basis": "single Google-derived listing; no corroborating directory or platform surface found"
+        },
+        {
+          "weakness_key": "website_gap",
+          "basis": "no website or ordering surface verified"
+        },
+        {
+          "weakness_key": "unclaimed_secondary_profiles",
+          "basis": "no verified Yelp or Facebook presence"
+        }
+      ]
+    },
+    {
+      "business_name": "Sabzi Mandi & Tadka",
+      "category": "Indian Grocery Store",
+      "city": "Greenwood",
+      "state": "IN",
+      "address": "894 US Hwy 31 N, Greenwood, IN 46143",
+      "phone": "+1 317-300-1233",
+      "website": null,
+      "gbp_url": "https://www.google.com/maps/search/?api=1&query=Sabzi+Mandi+%26+Tadka+894+US+Hwy+31+N+Greenwood+IN",
+      "hours": null,
+      "description": "Indian market on US Hwy 31 N in Greenwood pairing a sabzi mandi (fresh-produce market) format with a tadka kitchen counter. 4.1 stars on the a2indy roster, which also indicates a web presence; full weekly hours were not verified during discovery.",
+      "location_status": "adjacent_city",
+      "ownership_type": "independent",
+      "category_fit": "verified",
+      "identity_confidence": "medium",
+      "discovery_signals": [
+        "INT_MULTISOURCE_IDENTITY",
+        "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+        "INT_CATEGORY_SPECIALIZATION"
+      ],
+      "discovery_provenance": [
+        {
+          "source": "a2indy.com category roster",
+          "role": "category enumeration + rating/hours snippet",
+          "evidence_types": [
+            "directory_listing",
+            "reviews",
+            "hours"
+          ],
+          "url": "https://a2indy.com/category/indian-grocery-store",
+          "accessed_at": "2026-10-24"
+        }
+      ],
+      "suggested_categories": [
+        {
+          "category": "Indian Grocery Store",
+          "confidence": "high",
+          "is_known_category": true,
+          "subcategory": null,
+          "basis": [
+            "name + a2indy Indian grocery store category listing"
+          ]
+        },
+        {
+          "category": "Produce Market",
+          "confidence": "medium",
+          "is_known_category": true,
+          "subcategory": null,
+          "basis": [
+            "sabzi mandi format implies fresh-produce emphasis"
+          ]
+        }
+      ],
+      "business_seek_recommended": true,
+      "business_seek_priority": "medium",
+      "rating": 4.1,
+      "review_count": null,
+      "observed_attributes": [],
+      "gold_standard_match": null,
+      "gold_standard_gate_results": [],
+      "competitive_weaknesses": [
+        {
+          "weakness_key": "website_gap",
+          "basis": "roster indicates a web presence but no first-party URL was verified during discovery"
+        },
+        {
+          "weakness_key": "category_drift",
+          "basis": "platform category may resolve generic; sabzi mandi + tadka hybrid format blurs grocery vs prepared food"
+        },
+        {
+          "weakness_key": "unclaimed_secondary_profiles",
+          "basis": "no verified Yelp or Facebook presence beyond the roster entry"
+        }
+      ]
     }
   ],
-  "candidate_count": 13,
-  "qualifying_count": 13,
+  "candidate_count": 17,
+  "qualifying_count": 17,
   "hold_count": 0,
   "category_definition": "Indian Grocery Store: a specialty food retailer whose core assortment serves Indian culinary traditions — Indian/South Asian grains, lentils and dal, atta and flours, spices and masalas, oils and ghee, basmati and regional rices, fresh Indian produce (curry leaves, bitter melon, okra, gourds), paneer and dairy, frozen foods, mithai and namkeen, pickles, papad, beverages, puja and household items, cookware — often hybridized with a kitchen, chaat counter, halal meat department, sweets shop, or cafe. Formats range from dedicated Indian supermarkets to international markets with a substantive Indian department to grocery-restaurant hybrids where packaged grocery retail is independently established.",
   "geographic_classification_notes": "inside_city = Indianapolis proper (W 38th St, Southeast side, South Emerson, Center Run/Castleton). adjacent_city = immediately bordering suburbs (Greenwood, Carmel, Fishers). metro_area = wider catchment within the 18-mile radius but not adjacent (Noblesville, McCordsville, Avon, Plainfield, Whiteland). All candidates fall inside the retail catchment; none are outside_market. Patel Brothers (2 Indianapolis locations at 6302 E 82nd St and 4959 W 38th St) was discovered but excluded as a national_chain.",
@@ -3257,8 +4049,8 @@
     "platform_breakdown": [
       {
         "platform": "google",
-        "present_count": 12,
-        "absent_count": 1,
+        "present_count": 17,
+        "absent_count": 0,
         "meets_gold_standard_count": 2,
         "common_gate_failures": [
           {
@@ -3842,10 +4634,11 @@
           "grocery store"
         ],
         "status": "executed_with_findings",
-        "findings_count": 2,
+        "findings_count": 3,
         "candidate_keys": [
           "big-bazaar-indian-grocery--indianapolis-in",
-          "noor-indian-grocery-kitchen--indianapolis-in"
+          "noor-indian-grocery-kitchen--indianapolis-in",
+          "india-bazar--indianapolis-in"
         ],
         "executed_at": "2026-10-24"
       },
@@ -4202,10 +4995,12 @@
           "desi"
         ],
         "status": "executed_with_findings",
-        "findings_count": 2,
+        "findings_count": 4,
         "candidate_keys": [
           "desi-bazar--greenwood-in",
-          "indian-bazar-greenwood-in--greenwood-in"
+          "indian-bazar-greenwood-in--greenwood-in",
+          "punjab-market--greenwood-in",
+          "sabzi-mandi-tadka--greenwood-in"
         ],
         "executed_at": "2026-10-24"
       },
@@ -4559,10 +5354,11 @@
           "grocery store"
         ],
         "status": "executed_with_findings",
-        "findings_count": 2,
+        "findings_count": 3,
         "candidate_keys": [
           "big-bazaar-indian-grocery--indianapolis-in",
-          "noor-indian-grocery-kitchen--indianapolis-in"
+          "noor-indian-grocery-kitchen--indianapolis-in",
+          "india-bazar--indianapolis-in"
         ],
         "executed_at": "2026-10-24"
       },
@@ -4631,13 +5427,14 @@
           "indian grocery store"
         ],
         "status": "executed_with_findings",
-        "findings_count": 5,
+        "findings_count": 6,
         "candidate_keys": [
           "apna-bazaar--indianapolis-in",
           "saanjh-indian-bazaar--avon-in",
           "money-saver-international-food-market--indianapolis-in",
           "guru-oat-market--whiteland-in",
-          "virsa-indian-grocery-store--plainfield-in"
+          "virsa-indian-grocery-store--plainfield-in",
+          "sabzi-mandi-tadka--greenwood-in"
         ],
         "executed_at": "2026-10-24"
       },
@@ -6293,14 +7090,14 @@
             "observation_id": "obs-apna-bazaar--indianapolis-in-004",
             "subject": "Apna Bazaar",
             "field": "website",
-            "value": null,
-            "state": "not_found_during_discovery",
-            "confidence": "unknown",
+            "value": "http://apnakitchenindy.com/",
+            "state": "confirmed",
+            "confidence": "high",
             "source_name": "a2indy.com category roster",
             "source_type": "directory",
             "source_url": "https://a2indy.com/category/indian-grocery-store",
             "observed_at": "2026-10-24",
-            "notes": "No first-party website found during discovery"
+            "notes": null
           },
           {
             "observation_id": "obs-apna-bazaar--indianapolis-in-005",
@@ -6410,14 +7207,18 @@
             "business_name": "Apna Bazaar",
             "address": "6269 W 38th St, Indianapolis, IN 46254",
             "phone": "+1 317-299-4628",
-            "website": null,
+            "website": "http://apnakitchenindy.com/",
             "city": "Indianapolis",
             "state": "IN",
             "identity_confidence": "high",
             "basis": [
               "a2indy.com category roster: category enumeration",
               "exa.ai places index: identity + review corroboration",
-              "theindianbusinessnews.com roster: community roster corroboration"
+              "theindianbusinessnews.com roster: community roster corroboration",
+              "ChamberofCommerce.com listing (owner-verified): website URL corroboration",
+              "Facebook page: social presence",
+              "loc8nearme.com alternate listing: alternate_listing — prior Lafayette Rd address, same phone",
+              "desimap.org: alternate spelling corroboration (Apna Bazar)"
             ],
             "source_observation_ids": [
               "obs-apna-bazaar--indianapolis-in-001",
@@ -6483,15 +7284,19 @@
               "obs-apna-bazaar--indianapolis-in-002",
               "obs-apna-bazaar--indianapolis-in-003"
             ]
+          },
+          {
+            "code": "INT_POSSIBLE_DUPLICATE_LISTING",
+            "family": "INT",
+            "basis": "Indian grocery on the W 38th St international corridor stocking spices, lentils, rice, frozen foods and snacks, with a second location in Fishers. Open 10am–9pm daily with posted hours and a working phone.",
+            "source_observation_ids": [
+              "obs-apna-bazaar--indianapolis-in-001",
+              "obs-apna-bazaar--indianapolis-in-002",
+              "obs-apna-bazaar--indianapolis-in-003"
+            ]
           }
         ],
         "unresolved_questions": [
-          {
-            "field": "website",
-            "question": "Does the business operate a first-party website or ordering page?",
-            "reason": "No website found during discovery across indexed sources",
-            "suggested_verification_method": "website_review"
-          },
           {
             "field": "claimed_status",
             "question": "Is the business profile claimed by the owner on major platforms?",
@@ -6508,7 +7313,7 @@
             "phone": "+1 317-299-4628",
             "primary_category": "Indian Grocery Store",
             "hours_present": true,
-            "website_present": false,
+            "website_present": true,
             "claimed_status": "not_verified",
             "attributes": [
               {
@@ -6528,7 +7333,7 @@
             "phone": "+1 317-299-4628",
             "primary_category": "Indian Grocery Store",
             "hours_present": true,
-            "website_present": false,
+            "website_present": true,
             "claimed_status": "not_verified",
             "attributes": [
               {
@@ -6548,7 +7353,7 @@
             "phone": "+1 317-299-4628",
             "primary_category": "Indian Grocery Store",
             "hours_present": true,
-            "website_present": false,
+            "website_present": true,
             "claimed_status": "not_verified",
             "attributes": [
               {
@@ -6558,6 +7363,86 @@
               }
             ],
             "source_url": "https://theindianbusinessnews.com/",
+            "observed_at": "2026-10-24"
+          },
+          {
+            "platform": "directory",
+            "presence": "observed",
+            "business_name": "Apna Bazaar",
+            "address": "6269 W 38th St, Indianapolis, IN 46254",
+            "phone": "+1 317-299-4628",
+            "primary_category": "Indian Grocery Store",
+            "hours_present": true,
+            "website_present": true,
+            "claimed_status": "not_verified",
+            "attributes": [
+              {
+                "key": "discovery_role",
+                "label": "Discovery role",
+                "value": "website URL corroboration"
+              }
+            ],
+            "source_url": "https://www.chamberofcommerce.com/united-states/indiana/indianapolis/indian-grocery-store/2356580-apna-bazaar",
+            "observed_at": "2026-10-24"
+          },
+          {
+            "platform": "facebook",
+            "presence": "observed",
+            "business_name": "Apna Bazaar",
+            "address": "6269 W 38th St, Indianapolis, IN 46254",
+            "phone": "+1 317-299-4628",
+            "primary_category": "Indian Grocery Store",
+            "hours_present": true,
+            "website_present": true,
+            "claimed_status": "not_verified",
+            "attributes": [
+              {
+                "key": "discovery_role",
+                "label": "Discovery role",
+                "value": "social presence"
+              }
+            ],
+            "source_url": "https://facebook.com/1028400897034278",
+            "observed_at": "2026-10-24"
+          },
+          {
+            "platform": "directory",
+            "presence": "observed",
+            "business_name": "Apna Bazaar",
+            "address": "6269 W 38th St, Indianapolis, IN 46254",
+            "phone": "+1 317-299-4628",
+            "primary_category": "Indian Grocery Store",
+            "hours_present": true,
+            "website_present": true,
+            "claimed_status": "not_verified",
+            "attributes": [
+              {
+                "key": "discovery_role",
+                "label": "Discovery role",
+                "value": "alternate_listing — prior Lafayette Rd address, same phone"
+              }
+            ],
+            "source_url": "https://www.loc8nearme.com/indiana/indianapolis/international-food-bazaar/7247121/",
+            "observed_at": "2026-10-24"
+          },
+          {
+            "platform": "directory",
+            "presence": "observed",
+            "business_name": "Apna Bazaar",
+            "address": "6269 W 38th St, Indianapolis, IN 46254",
+            "phone": "+1 317-299-4628",
+            "primary_category": "Indian Grocery Store",
+            "hours_present": true,
+            "website_present": true,
+            "claimed_status": "not_verified",
+            "attributes": [
+              {
+                "key": "discovery_role",
+                "label": "Discovery role",
+                "value": "alternate spelling corroboration (Apna Bazar)"
+              }
+            ],
+            "source_url": "https://desimap.org/grocery/in/indianapolis/apna-bazar-indianapolis-in-46254",
             "observed_at": "2026-10-24"
           }
         ]
@@ -6639,27 +7524,27 @@
             "observation_id": "obs-apna-bazaar-fishers--fishers-in-006",
             "subject": "Apna Bazaar Fishers",
             "field": "rating",
-            "value": null,
-            "state": "not_found_during_discovery",
-            "confidence": "unknown",
+            "value": 4.2,
+            "state": "observed",
+            "confidence": "medium",
             "source_name": "desimap.org grocery directory",
             "source_type": "directory",
             "source_url": "https://desimap.org/",
             "observed_at": "2026-10-24",
-            "notes": "No rating figure recorded"
+            "notes": "Aggregate rating as displayed"
           },
           {
             "observation_id": "obs-apna-bazaar-fishers--fishers-in-007",
             "subject": "Apna Bazaar Fishers",
             "field": "review_count",
-            "value": null,
-            "state": "not_found_during_discovery",
-            "confidence": "unknown",
+            "value": 398,
+            "state": "observed",
+            "confidence": "medium",
             "source_name": "desimap.org grocery directory",
             "source_type": "directory",
             "source_url": "https://desimap.org/",
             "observed_at": "2026-10-24",
-            "notes": "Review count not verified"
+            "notes": "Review count as displayed"
           },
           {
             "observation_id": "obs-apna-bazaar-fishers--fishers-in-008",
@@ -6696,9 +7581,10 @@
             "website": null,
             "city": "Fishers",
             "state": "IN",
-            "identity_confidence": "medium",
+            "identity_confidence": "high",
             "basis": [
-              "desimap.org grocery directory: niche-directory discovery"
+              "desimap.org grocery directory: niche-directory discovery",
+              "exa.ai places index: identity + reviews corroboration"
             ],
             "source_observation_ids": [
               "obs-apna-bazaar-fishers--fishers-in-001",
@@ -6734,19 +7620,9 @@
         },
         "signals": [
           {
-            "code": "INT_SINGLE_SOURCE",
+            "code": "INT_MULTISOURCE_IDENTITY",
             "family": "INT",
-            "basis": "Second Apna Bazaar location serving the Fishers side of the northeast suburbs with the same Indian grocery assortment as the W 38th St flagship. Carries a desimap.org community-directory entry; hours and phone were not verified during disco",
-            "source_observation_ids": [
-              "obs-apna-bazaar-fishers--fishers-in-001",
-              "obs-apna-bazaar-fishers--fishers-in-002",
-              "obs-apna-bazaar-fishers--fishers-in-003"
-            ]
-          },
-          {
-            "code": "INT_LOW_VISIBILITY",
-            "family": "INT",
-            "basis": "Second Apna Bazaar location serving the Fishers side of the northeast suburbs with the same Indian grocery assortment as the W 38th St flagship. Carries a desimap.org community-directory entry; hours and phone were not verified during disco",
+            "basis": "Second Apna Bazaar location serving the Fishers side of the northeast suburbs with the same Indian grocery assortment as the W 38th St flagship. Google-derived listing shows 4.2 stars across 398 reviews; desimap.org carries a corroborating ",
             "source_observation_ids": [
               "obs-apna-bazaar-fishers--fishers-in-001",
               "obs-apna-bazaar-fishers--fishers-in-002",
@@ -6756,7 +7632,17 @@
           {
             "code": "INT_ACTIVE_OPERATIONAL_EVIDENCE",
             "family": "INT",
-            "basis": "Second Apna Bazaar location serving the Fishers side of the northeast suburbs with the same Indian grocery assortment as the W 38th St flagship. Carries a desimap.org community-directory entry; hours and phone were not verified during disco",
+            "basis": "Second Apna Bazaar location serving the Fishers side of the northeast suburbs with the same Indian grocery assortment as the W 38th St flagship. Google-derived listing shows 4.2 stars across 398 reviews; desimap.org carries a corroborating ",
+            "source_observation_ids": [
+              "obs-apna-bazaar-fishers--fishers-in-001",
+              "obs-apna-bazaar-fishers--fishers-in-002",
+              "obs-apna-bazaar-fishers--fishers-in-003"
+            ]
+          },
+          {
+            "code": "INT_POSSIBLE_CATEGORY_MISALIGNMENT",
+            "family": "INT",
+            "basis": "Second Apna Bazaar location serving the Fishers side of the northeast suburbs with the same Indian grocery assortment as the W 38th St flagship. Google-derived listing shows 4.2 stars across 398 reviews; desimap.org carries a corroborating ",
             "source_observation_ids": [
               "obs-apna-bazaar-fishers--fishers-in-001",
               "obs-apna-bazaar-fishers--fishers-in-002",
@@ -6809,6 +7695,26 @@
               }
             ],
             "source_url": "https://desimap.org/",
+            "observed_at": "2026-10-24"
+          },
+          {
+            "platform": "directory",
+            "presence": "observed",
+            "business_name": "Apna Bazaar Fishers",
+            "address": "7233 Fishers Landing Dr, Fishers, IN 46038",
+            "phone": null,
+            "primary_category": "Indian Grocery Store",
+            "hours_present": false,
+            "website_present": false,
+            "claimed_status": "not_verified",
+            "attributes": [
+              {
+                "key": "discovery_role",
+                "label": "Discovery role",
+                "value": "identity + reviews corroboration"
+              }
+            ],
+            "source_url": "https://exa.ai/library/place/zwh9dmmrswl",
             "observed_at": "2026-10-24"
           }
         ]
@@ -8818,6 +9724,1048 @@
               }
             ],
             "source_url": "https://desidistrict.com/",
+            "observed_at": "2026-10-24"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_key": "virsa-indian-grocery-store--plainfield-in",
+      "business_name": "Virsa Indian Grocery Store",
+      "city": "Plainfield",
+      "state": "IN",
+      "report_evidence": {
+        "observations": [
+          {
+            "observation_id": "obs-virsa-indian-grocery-store--plainfield-in-001",
+            "subject": "Virsa Indian Grocery Store",
+            "field": "business_name",
+            "value": "Virsa Indian Grocery Store",
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "a2indy.com category roster",
+            "source_type": "directory",
+            "source_url": "https://a2indy.com/category/indian-grocery-store",
+            "observed_at": "2026-10-24",
+            "notes": "Name as published across cited sources"
+          },
+          {
+            "observation_id": "obs-virsa-indian-grocery-store--plainfield-in-002",
+            "subject": "Virsa Indian Grocery Store",
+            "field": "address",
+            "value": "2465 E Main St, Plainfield, IN 46162",
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "a2indy.com category roster",
+            "source_type": "directory",
+            "source_url": "https://a2indy.com/category/indian-grocery-store",
+            "observed_at": "2026-10-24",
+            "notes": null
+          },
+          {
+            "observation_id": "obs-virsa-indian-grocery-store--plainfield-in-003",
+            "subject": "Virsa Indian Grocery Store",
+            "field": "phone",
+            "value": "+1 317-742-0024",
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "a2indy.com category roster",
+            "source_type": "directory",
+            "source_url": "https://a2indy.com/category/indian-grocery-store",
+            "observed_at": "2026-10-24",
+            "notes": null
+          },
+          {
+            "observation_id": "obs-virsa-indian-grocery-store--plainfield-in-004",
+            "subject": "Virsa Indian Grocery Store",
+            "field": "website",
+            "value": null,
+            "state": "not_found_during_discovery",
+            "confidence": "unknown",
+            "source_name": "a2indy.com category roster",
+            "source_type": "directory",
+            "source_url": "https://a2indy.com/category/indian-grocery-store",
+            "observed_at": "2026-10-24",
+            "notes": "No first-party website found during discovery"
+          },
+          {
+            "observation_id": "obs-virsa-indian-grocery-store--plainfield-in-005",
+            "subject": "Virsa Indian Grocery Store",
+            "field": "hours",
+            "value": null,
+            "state": "not_found_during_discovery",
+            "confidence": "unknown",
+            "source_name": "a2indy.com category roster",
+            "source_type": "directory",
+            "source_url": "https://a2indy.com/category/indian-grocery-store",
+            "observed_at": "2026-10-24",
+            "notes": "No hours displayed in cited sources"
+          },
+          {
+            "observation_id": "obs-virsa-indian-grocery-store--plainfield-in-006",
+            "subject": "Virsa Indian Grocery Store",
+            "field": "rating",
+            "value": 4.3,
+            "state": "observed",
+            "confidence": "medium",
+            "source_name": "a2indy.com category roster",
+            "source_type": "directory",
+            "source_url": "https://a2indy.com/category/indian-grocery-store",
+            "observed_at": "2026-10-24",
+            "notes": "Aggregate rating as displayed"
+          },
+          {
+            "observation_id": "obs-virsa-indian-grocery-store--plainfield-in-007",
+            "subject": "Virsa Indian Grocery Store",
+            "field": "review_count",
+            "value": null,
+            "state": "not_found_during_discovery",
+            "confidence": "unknown",
+            "source_name": "a2indy.com category roster",
+            "source_type": "directory",
+            "source_url": "https://a2indy.com/category/indian-grocery-store",
+            "observed_at": "2026-10-24",
+            "notes": "Review count not verified"
+          },
+          {
+            "observation_id": "obs-virsa-indian-grocery-store--plainfield-in-008",
+            "subject": "Virsa Indian Grocery Store",
+            "field": "ownership_type",
+            "value": "independent",
+            "state": "probable",
+            "confidence": "medium",
+            "source_name": "discovery classification",
+            "source_type": "analysis",
+            "source_url": null,
+            "observed_at": "2026-10-24",
+            "notes": "Ownership class inferred from store count and naming, not owner confirmation"
+          },
+          {
+            "observation_id": "obs-virsa-indian-grocery-store--plainfield-in-009",
+            "subject": "Virsa Indian Grocery Store",
+            "field": "location_status",
+            "value": "metro_area",
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "geographic classification",
+            "source_type": "analysis",
+            "source_url": null,
+            "observed_at": "2026-10-24",
+            "notes": "Catchment classification relative to Indianapolis market"
+          }
+        ],
+        "identity_candidates": [
+          {
+            "business_name": "Virsa Indian Grocery Store",
+            "address": "2465 E Main St, Plainfield, IN 46162",
+            "phone": "+1 317-742-0024",
+            "website": null,
+            "city": "Plainfield",
+            "state": "IN",
+            "identity_confidence": "medium",
+            "basis": [
+              "a2indy.com category roster: category enumeration + rating/hours snippet"
+            ],
+            "source_observation_ids": [
+              "obs-virsa-indian-grocery-store--plainfield-in-001",
+              "obs-virsa-indian-grocery-store--plainfield-in-002",
+              "obs-virsa-indian-grocery-store--plainfield-in-003",
+              "obs-virsa-indian-grocery-store--plainfield-in-004",
+              "obs-virsa-indian-grocery-store--plainfield-in-005"
+            ]
+          }
+        ],
+        "category_assessment": {
+          "category": "Indian Grocery Store",
+          "subcategory": null,
+          "category_fit": "verified",
+          "basis": [
+            "a2indy Indian grocery store category listing",
+            "name + rating signal Indian specialization",
+            "roster context places it among international-format grocers"
+          ],
+          "source_observation_ids": [
+            "obs-virsa-indian-grocery-store--plainfield-in-001",
+            "obs-virsa-indian-grocery-store--plainfield-in-002"
+          ]
+        },
+        "geographic_assessment": {
+          "location_status": "metro_area",
+          "basis": [
+            "Plainfield, IN classified metro_area within the Indianapolis retail catchment"
+          ],
+          "source_observation_ids": [
+            "obs-virsa-indian-grocery-store--plainfield-in-002",
+            "obs-virsa-indian-grocery-store--plainfield-in-009"
+          ]
+        },
+        "signals": [
+          {
+            "code": "INT_SINGLE_SOURCE",
+            "family": "INT",
+            "basis": "Indian grocery on E Main St in Plainfield carrying the standard desi assortment — lentils, rice, spices, frozen foods and snacks. The a2indy roster lists a 4.3-star rating and an online presence; open-until time is posted but full weekly ho",
+            "source_observation_ids": [
+              "obs-virsa-indian-grocery-store--plainfield-in-001",
+              "obs-virsa-indian-grocery-store--plainfield-in-002",
+              "obs-virsa-indian-grocery-store--plainfield-in-003"
+            ]
+          },
+          {
+            "code": "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+            "family": "INT",
+            "basis": "Indian grocery on E Main St in Plainfield carrying the standard desi assortment — lentils, rice, spices, frozen foods and snacks. The a2indy roster lists a 4.3-star rating and an online presence; open-until time is posted but full weekly ho",
+            "source_observation_ids": [
+              "obs-virsa-indian-grocery-store--plainfield-in-001",
+              "obs-virsa-indian-grocery-store--plainfield-in-002",
+              "obs-virsa-indian-grocery-store--plainfield-in-003"
+            ]
+          },
+          {
+            "code": "INT_CATEGORY_SPECIALIZATION",
+            "family": "INT",
+            "basis": "Indian grocery on E Main St in Plainfield carrying the standard desi assortment — lentils, rice, spices, frozen foods and snacks. The a2indy roster lists a 4.3-star rating and an online presence; open-until time is posted but full weekly ho",
+            "source_observation_ids": [
+              "obs-virsa-indian-grocery-store--plainfield-in-001",
+              "obs-virsa-indian-grocery-store--plainfield-in-002",
+              "obs-virsa-indian-grocery-store--plainfield-in-003"
+            ]
+          }
+        ],
+        "unresolved_questions": [
+          {
+            "field": "website",
+            "question": "Does the business operate a first-party website or ordering page?",
+            "reason": "No website found during discovery across indexed sources",
+            "suggested_verification_method": "website_review"
+          },
+          {
+            "field": "hours",
+            "question": "What are the current opening hours?",
+            "reason": "No source in discovery displayed an hours block",
+            "suggested_verification_method": "phone_call"
+          },
+          {
+            "field": "claimed_status",
+            "question": "Is the business profile claimed by the owner on major platforms?",
+            "reason": "Claimed/unclaimed status not explicitly established by cited sources",
+            "suggested_verification_method": "owner_claim"
+          }
+        ],
+        "platform_observations": [
+          {
+            "platform": "directory",
+            "presence": "observed",
+            "business_name": "Virsa Indian Grocery Store",
+            "address": "2465 E Main St, Plainfield, IN 46162",
+            "phone": "+1 317-742-0024",
+            "primary_category": "Indian Grocery Store",
+            "hours_present": false,
+            "website_present": false,
+            "claimed_status": "not_verified",
+            "attributes": [
+              {
+                "key": "discovery_role",
+                "label": "Discovery role",
+                "value": "category enumeration + rating/hours snippet"
+              }
+            ],
+            "source_url": "https://a2indy.com/category/indian-grocery-store",
+            "observed_at": "2026-10-24"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_key": "india-bazar--indianapolis-in",
+      "business_name": "India Bazar",
+      "city": "Indianapolis",
+      "state": "IN",
+      "report_evidence": {
+        "observations": [
+          {
+            "observation_id": "obs-india-bazar--indianapolis-in-001",
+            "subject": "India Bazar",
+            "field": "business_name",
+            "value": "India Bazar",
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "exa.ai places index",
+            "source_type": "website",
+            "source_url": "https://exa.ai/library/place/l543q5xfmmp",
+            "observed_at": "2026-10-24",
+            "notes": "Name as published across cited sources"
+          },
+          {
+            "observation_id": "obs-india-bazar--indianapolis-in-002",
+            "subject": "India Bazar",
+            "field": "address",
+            "value": "6120 E Thompson Rd Ste A, Poplar Grove, IN 46237",
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "exa.ai places index",
+            "source_type": "website",
+            "source_url": "https://exa.ai/library/place/l543q5xfmmp",
+            "observed_at": "2026-10-24",
+            "notes": null
+          },
+          {
+            "observation_id": "obs-india-bazar--indianapolis-in-003",
+            "subject": "India Bazar",
+            "field": "phone",
+            "value": "+1 317-459-4829",
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "exa.ai places index",
+            "source_type": "website",
+            "source_url": "https://exa.ai/library/place/l543q5xfmmp",
+            "observed_at": "2026-10-24",
+            "notes": null
+          },
+          {
+            "observation_id": "obs-india-bazar--indianapolis-in-004",
+            "subject": "India Bazar",
+            "field": "website",
+            "value": null,
+            "state": "not_found_during_discovery",
+            "confidence": "unknown",
+            "source_name": "exa.ai places index",
+            "source_type": "website",
+            "source_url": "https://exa.ai/library/place/l543q5xfmmp",
+            "observed_at": "2026-10-24",
+            "notes": "No first-party website found during discovery"
+          },
+          {
+            "observation_id": "obs-india-bazar--indianapolis-in-005",
+            "subject": "India Bazar",
+            "field": "hours",
+            "value": {
+              "monday": {
+                "open": "09:00",
+                "close": "21:00",
+                "closed": false
+              },
+              "tuesday": {
+                "open": "09:00",
+                "close": "21:00",
+                "closed": false
+              },
+              "wednesday": {
+                "open": "09:00",
+                "close": "21:00",
+                "closed": false
+              },
+              "thursday": {
+                "open": "09:00",
+                "close": "21:00",
+                "closed": false
+              },
+              "friday": {
+                "open": "09:00",
+                "close": "21:00",
+                "closed": false
+              },
+              "saturday": {
+                "open": "09:00",
+                "close": "21:00",
+                "closed": false
+              },
+              "sunday": {
+                "open": "09:00",
+                "close": "21:00",
+                "closed": false
+              },
+              "timezone": "America/Indiana/Indianapolis"
+            },
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "exa.ai places index",
+            "source_type": "website",
+            "source_url": "https://exa.ai/library/place/l543q5xfmmp",
+            "observed_at": "2026-10-24",
+            "notes": "Weekly hours grid as published"
+          },
+          {
+            "observation_id": "obs-india-bazar--indianapolis-in-006",
+            "subject": "India Bazar",
+            "field": "rating",
+            "value": 4.9,
+            "state": "observed",
+            "confidence": "medium",
+            "source_name": "exa.ai places index",
+            "source_type": "website",
+            "source_url": "https://exa.ai/library/place/l543q5xfmmp",
+            "observed_at": "2026-10-24",
+            "notes": "Aggregate rating as displayed"
+          },
+          {
+            "observation_id": "obs-india-bazar--indianapolis-in-007",
+            "subject": "India Bazar",
+            "field": "review_count",
+            "value": 24,
+            "state": "observed",
+            "confidence": "medium",
+            "source_name": "exa.ai places index",
+            "source_type": "website",
+            "source_url": "https://exa.ai/library/place/l543q5xfmmp",
+            "observed_at": "2026-10-24",
+            "notes": "Review count as displayed"
+          },
+          {
+            "observation_id": "obs-india-bazar--indianapolis-in-008",
+            "subject": "India Bazar",
+            "field": "ownership_type",
+            "value": "independent",
+            "state": "probable",
+            "confidence": "medium",
+            "source_name": "discovery classification",
+            "source_type": "analysis",
+            "source_url": null,
+            "observed_at": "2026-10-24",
+            "notes": "Ownership class inferred from store count and naming, not owner confirmation"
+          },
+          {
+            "observation_id": "obs-india-bazar--indianapolis-in-009",
+            "subject": "India Bazar",
+            "field": "location_status",
+            "value": "inside_city",
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "geographic classification",
+            "source_type": "analysis",
+            "source_url": null,
+            "observed_at": "2026-10-24",
+            "notes": "Catchment classification relative to Indianapolis market"
+          }
+        ],
+        "identity_candidates": [
+          {
+            "business_name": "India Bazar",
+            "address": "6120 E Thompson Rd Ste A, Poplar Grove, IN 46237",
+            "phone": "+1 317-459-4829",
+            "website": null,
+            "city": "Indianapolis",
+            "state": "IN",
+            "identity_confidence": "medium",
+            "basis": [
+              "exa.ai places index: identity + reviews + hours"
+            ],
+            "source_observation_ids": [
+              "obs-india-bazar--indianapolis-in-001",
+              "obs-india-bazar--indianapolis-in-002",
+              "obs-india-bazar--indianapolis-in-003",
+              "obs-india-bazar--indianapolis-in-004",
+              "obs-india-bazar--indianapolis-in-005"
+            ]
+          }
+        ],
+        "category_assessment": {
+          "category": "Indian Grocery Store",
+          "subcategory": null,
+          "category_fit": "verified",
+          "basis": [
+            "name + reviews: Indian grocery at E Thompson Rd address"
+          ],
+          "source_observation_ids": [
+            "obs-india-bazar--indianapolis-in-001",
+            "obs-india-bazar--indianapolis-in-002"
+          ]
+        },
+        "geographic_assessment": {
+          "location_status": "inside_city",
+          "basis": [
+            "Indianapolis, IN classified inside_city within the Indianapolis retail catchment"
+          ],
+          "source_observation_ids": [
+            "obs-india-bazar--indianapolis-in-002",
+            "obs-india-bazar--indianapolis-in-009"
+          ]
+        },
+        "signals": [
+          {
+            "code": "INT_SINGLE_SOURCE",
+            "family": "INT",
+            "basis": "Indian grocery on E Thompson Rd in the Poplar Grove corridor — a compact independent market stocking subcontinental staples. Open 9am–9pm daily per its Google-derived listing; 4.9 stars across 24 reviews. Name is easily confused with the se",
+            "source_observation_ids": [
+              "obs-india-bazar--indianapolis-in-001",
+              "obs-india-bazar--indianapolis-in-002",
+              "obs-india-bazar--indianapolis-in-003"
+            ]
+          },
+          {
+            "code": "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+            "family": "INT",
+            "basis": "Indian grocery on E Thompson Rd in the Poplar Grove corridor — a compact independent market stocking subcontinental staples. Open 9am–9pm daily per its Google-derived listing; 4.9 stars across 24 reviews. Name is easily confused with the se",
+            "source_observation_ids": [
+              "obs-india-bazar--indianapolis-in-001",
+              "obs-india-bazar--indianapolis-in-002",
+              "obs-india-bazar--indianapolis-in-003"
+            ]
+          },
+          {
+            "code": "INT_CATEGORY_SPECIALIZATION",
+            "family": "INT",
+            "basis": "Indian grocery on E Thompson Rd in the Poplar Grove corridor — a compact independent market stocking subcontinental staples. Open 9am–9pm daily per its Google-derived listing; 4.9 stars across 24 reviews. Name is easily confused with the se",
+            "source_observation_ids": [
+              "obs-india-bazar--indianapolis-in-001",
+              "obs-india-bazar--indianapolis-in-002",
+              "obs-india-bazar--indianapolis-in-003"
+            ]
+          }
+        ],
+        "unresolved_questions": [
+          {
+            "field": "website",
+            "question": "Does the business operate a first-party website or ordering page?",
+            "reason": "No website found during discovery across indexed sources",
+            "suggested_verification_method": "website_review"
+          },
+          {
+            "field": "claimed_status",
+            "question": "Is the business profile claimed by the owner on major platforms?",
+            "reason": "Claimed/unclaimed status not explicitly established by cited sources",
+            "suggested_verification_method": "owner_claim"
+          }
+        ],
+        "platform_observations": [
+          {
+            "platform": "directory",
+            "presence": "observed",
+            "business_name": "India Bazar",
+            "address": "6120 E Thompson Rd Ste A, Poplar Grove, IN 46237",
+            "phone": "+1 317-459-4829",
+            "primary_category": "Indian Grocery Store",
+            "hours_present": true,
+            "website_present": false,
+            "claimed_status": "not_verified",
+            "attributes": [
+              {
+                "key": "discovery_role",
+                "label": "Discovery role",
+                "value": "identity + reviews + hours"
+              }
+            ],
+            "source_url": "https://exa.ai/library/place/l543q5xfmmp",
+            "observed_at": "2026-10-24"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_key": "punjab-market--greenwood-in",
+      "business_name": "Punjab Market",
+      "city": "Greenwood",
+      "state": "IN",
+      "report_evidence": {
+        "observations": [
+          {
+            "observation_id": "obs-punjab-market--greenwood-in-001",
+            "subject": "Punjab Market",
+            "field": "business_name",
+            "value": "Punjab Market",
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "exa.ai places index",
+            "source_type": "website",
+            "source_url": "https://exa.ai/library/place/9kxh3z3yjyk",
+            "observed_at": "2026-10-24",
+            "notes": "Name as published across cited sources"
+          },
+          {
+            "observation_id": "obs-punjab-market--greenwood-in-002",
+            "subject": "Punjab Market",
+            "field": "address",
+            "value": "2245 Sheek Rd Ste B, Greenwood, IN 46143",
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "exa.ai places index",
+            "source_type": "website",
+            "source_url": "https://exa.ai/library/place/9kxh3z3yjyk",
+            "observed_at": "2026-10-24",
+            "notes": null
+          },
+          {
+            "observation_id": "obs-punjab-market--greenwood-in-003",
+            "subject": "Punjab Market",
+            "field": "phone",
+            "value": "+1 317-530-5562",
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "exa.ai places index",
+            "source_type": "website",
+            "source_url": "https://exa.ai/library/place/9kxh3z3yjyk",
+            "observed_at": "2026-10-24",
+            "notes": null
+          },
+          {
+            "observation_id": "obs-punjab-market--greenwood-in-004",
+            "subject": "Punjab Market",
+            "field": "website",
+            "value": null,
+            "state": "not_found_during_discovery",
+            "confidence": "unknown",
+            "source_name": "exa.ai places index",
+            "source_type": "website",
+            "source_url": "https://exa.ai/library/place/9kxh3z3yjyk",
+            "observed_at": "2026-10-24",
+            "notes": "No first-party website found during discovery"
+          },
+          {
+            "observation_id": "obs-punjab-market--greenwood-in-005",
+            "subject": "Punjab Market",
+            "field": "hours",
+            "value": {
+              "monday": {
+                "open": "09:00",
+                "close": "21:30",
+                "closed": false
+              },
+              "tuesday": {
+                "open": "09:00",
+                "close": "21:30",
+                "closed": false
+              },
+              "wednesday": {
+                "open": "09:00",
+                "close": "21:30",
+                "closed": false
+              },
+              "thursday": {
+                "open": "09:00",
+                "close": "21:30",
+                "closed": false
+              },
+              "friday": {
+                "open": "09:00",
+                "close": "21:30",
+                "closed": false
+              },
+              "saturday": {
+                "open": "09:00",
+                "close": "21:30",
+                "closed": false
+              },
+              "sunday": {
+                "open": "09:00",
+                "close": "21:30",
+                "closed": false
+              },
+              "timezone": "America/Indiana/Indianapolis"
+            },
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "exa.ai places index",
+            "source_type": "website",
+            "source_url": "https://exa.ai/library/place/9kxh3z3yjyk",
+            "observed_at": "2026-10-24",
+            "notes": "Weekly hours grid as published"
+          },
+          {
+            "observation_id": "obs-punjab-market--greenwood-in-006",
+            "subject": "Punjab Market",
+            "field": "rating",
+            "value": 4.5,
+            "state": "observed",
+            "confidence": "medium",
+            "source_name": "exa.ai places index",
+            "source_type": "website",
+            "source_url": "https://exa.ai/library/place/9kxh3z3yjyk",
+            "observed_at": "2026-10-24",
+            "notes": "Aggregate rating as displayed"
+          },
+          {
+            "observation_id": "obs-punjab-market--greenwood-in-007",
+            "subject": "Punjab Market",
+            "field": "review_count",
+            "value": 57,
+            "state": "observed",
+            "confidence": "medium",
+            "source_name": "exa.ai places index",
+            "source_type": "website",
+            "source_url": "https://exa.ai/library/place/9kxh3z3yjyk",
+            "observed_at": "2026-10-24",
+            "notes": "Review count as displayed"
+          },
+          {
+            "observation_id": "obs-punjab-market--greenwood-in-008",
+            "subject": "Punjab Market",
+            "field": "ownership_type",
+            "value": "independent",
+            "state": "probable",
+            "confidence": "medium",
+            "source_name": "discovery classification",
+            "source_type": "analysis",
+            "source_url": null,
+            "observed_at": "2026-10-24",
+            "notes": "Ownership class inferred from store count and naming, not owner confirmation"
+          },
+          {
+            "observation_id": "obs-punjab-market--greenwood-in-009",
+            "subject": "Punjab Market",
+            "field": "location_status",
+            "value": "adjacent_city",
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "geographic classification",
+            "source_type": "analysis",
+            "source_url": null,
+            "observed_at": "2026-10-24",
+            "notes": "Catchment classification relative to Indianapolis market"
+          }
+        ],
+        "identity_candidates": [
+          {
+            "business_name": "Punjab Market",
+            "address": "2245 Sheek Rd Ste B, Greenwood, IN 46143",
+            "phone": "+1 317-530-5562",
+            "website": null,
+            "city": "Greenwood",
+            "state": "IN",
+            "identity_confidence": "medium",
+            "basis": [
+              "exa.ai places index: identity + reviews + hours"
+            ],
+            "source_observation_ids": [
+              "obs-punjab-market--greenwood-in-001",
+              "obs-punjab-market--greenwood-in-002",
+              "obs-punjab-market--greenwood-in-003",
+              "obs-punjab-market--greenwood-in-004",
+              "obs-punjab-market--greenwood-in-005"
+            ]
+          }
+        ],
+        "category_assessment": {
+          "category": "Indian Grocery Store",
+          "subcategory": null,
+          "category_fit": "verified",
+          "basis": [
+            "name (Punjabi regional specialization) + reviews: Indian grocery assortment",
+            "regional naming convention often pairs with halal positioning; unverified"
+          ],
+          "source_observation_ids": [
+            "obs-punjab-market--greenwood-in-001",
+            "obs-punjab-market--greenwood-in-002"
+          ]
+        },
+        "geographic_assessment": {
+          "location_status": "adjacent_city",
+          "basis": [
+            "Greenwood, IN classified adjacent_city within the Indianapolis retail catchment"
+          ],
+          "source_observation_ids": [
+            "obs-punjab-market--greenwood-in-002",
+            "obs-punjab-market--greenwood-in-009"
+          ]
+        },
+        "signals": [
+          {
+            "code": "INT_SINGLE_SOURCE",
+            "family": "INT",
+            "basis": "Punjabi-focused Indian market on Sheek Rd in Greenwood carrying regional staples alongside the standard desi assortment. 4.5 stars across 57 reviews; open 9am–9:30pm daily per its Google-derived listing.",
+            "source_observation_ids": [
+              "obs-punjab-market--greenwood-in-001",
+              "obs-punjab-market--greenwood-in-002",
+              "obs-punjab-market--greenwood-in-003"
+            ]
+          },
+          {
+            "code": "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+            "family": "INT",
+            "basis": "Punjabi-focused Indian market on Sheek Rd in Greenwood carrying regional staples alongside the standard desi assortment. 4.5 stars across 57 reviews; open 9am–9:30pm daily per its Google-derived listing.",
+            "source_observation_ids": [
+              "obs-punjab-market--greenwood-in-001",
+              "obs-punjab-market--greenwood-in-002",
+              "obs-punjab-market--greenwood-in-003"
+            ]
+          },
+          {
+            "code": "INT_CATEGORY_SPECIALIZATION",
+            "family": "INT",
+            "basis": "Punjabi-focused Indian market on Sheek Rd in Greenwood carrying regional staples alongside the standard desi assortment. 4.5 stars across 57 reviews; open 9am–9:30pm daily per its Google-derived listing.",
+            "source_observation_ids": [
+              "obs-punjab-market--greenwood-in-001",
+              "obs-punjab-market--greenwood-in-002",
+              "obs-punjab-market--greenwood-in-003"
+            ]
+          }
+        ],
+        "unresolved_questions": [
+          {
+            "field": "website",
+            "question": "Does the business operate a first-party website or ordering page?",
+            "reason": "No website found during discovery across indexed sources",
+            "suggested_verification_method": "website_review"
+          },
+          {
+            "field": "claimed_status",
+            "question": "Is the business profile claimed by the owner on major platforms?",
+            "reason": "Claimed/unclaimed status not explicitly established by cited sources",
+            "suggested_verification_method": "owner_claim"
+          }
+        ],
+        "platform_observations": [
+          {
+            "platform": "directory",
+            "presence": "observed",
+            "business_name": "Punjab Market",
+            "address": "2245 Sheek Rd Ste B, Greenwood, IN 46143",
+            "phone": "+1 317-530-5562",
+            "primary_category": "Indian Grocery Store",
+            "hours_present": true,
+            "website_present": false,
+            "claimed_status": "not_verified",
+            "attributes": [
+              {
+                "key": "discovery_role",
+                "label": "Discovery role",
+                "value": "identity + reviews + hours"
+              }
+            ],
+            "source_url": "https://exa.ai/library/place/9kxh3z3yjyk",
+            "observed_at": "2026-10-24"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_key": "sabzi-mandi-tadka--greenwood-in",
+      "business_name": "Sabzi Mandi & Tadka",
+      "city": "Greenwood",
+      "state": "IN",
+      "report_evidence": {
+        "observations": [
+          {
+            "observation_id": "obs-sabzi-mandi-tadka--greenwood-in-001",
+            "subject": "Sabzi Mandi & Tadka",
+            "field": "business_name",
+            "value": "Sabzi Mandi & Tadka",
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "a2indy.com category roster",
+            "source_type": "directory",
+            "source_url": "https://a2indy.com/category/indian-grocery-store",
+            "observed_at": "2026-10-24",
+            "notes": "Name as published across cited sources"
+          },
+          {
+            "observation_id": "obs-sabzi-mandi-tadka--greenwood-in-002",
+            "subject": "Sabzi Mandi & Tadka",
+            "field": "address",
+            "value": "894 US Hwy 31 N, Greenwood, IN 46143",
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "a2indy.com category roster",
+            "source_type": "directory",
+            "source_url": "https://a2indy.com/category/indian-grocery-store",
+            "observed_at": "2026-10-24",
+            "notes": null
+          },
+          {
+            "observation_id": "obs-sabzi-mandi-tadka--greenwood-in-003",
+            "subject": "Sabzi Mandi & Tadka",
+            "field": "phone",
+            "value": "+1 317-300-1233",
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "a2indy.com category roster",
+            "source_type": "directory",
+            "source_url": "https://a2indy.com/category/indian-grocery-store",
+            "observed_at": "2026-10-24",
+            "notes": null
+          },
+          {
+            "observation_id": "obs-sabzi-mandi-tadka--greenwood-in-004",
+            "subject": "Sabzi Mandi & Tadka",
+            "field": "website",
+            "value": null,
+            "state": "not_found_during_discovery",
+            "confidence": "unknown",
+            "source_name": "a2indy.com category roster",
+            "source_type": "directory",
+            "source_url": "https://a2indy.com/category/indian-grocery-store",
+            "observed_at": "2026-10-24",
+            "notes": "No first-party website found during discovery"
+          },
+          {
+            "observation_id": "obs-sabzi-mandi-tadka--greenwood-in-005",
+            "subject": "Sabzi Mandi & Tadka",
+            "field": "hours",
+            "value": null,
+            "state": "not_found_during_discovery",
+            "confidence": "unknown",
+            "source_name": "a2indy.com category roster",
+            "source_type": "directory",
+            "source_url": "https://a2indy.com/category/indian-grocery-store",
+            "observed_at": "2026-10-24",
+            "notes": "No hours displayed in cited sources"
+          },
+          {
+            "observation_id": "obs-sabzi-mandi-tadka--greenwood-in-006",
+            "subject": "Sabzi Mandi & Tadka",
+            "field": "rating",
+            "value": 4.1,
+            "state": "observed",
+            "confidence": "medium",
+            "source_name": "a2indy.com category roster",
+            "source_type": "directory",
+            "source_url": "https://a2indy.com/category/indian-grocery-store",
+            "observed_at": "2026-10-24",
+            "notes": "Aggregate rating as displayed"
+          },
+          {
+            "observation_id": "obs-sabzi-mandi-tadka--greenwood-in-007",
+            "subject": "Sabzi Mandi & Tadka",
+            "field": "review_count",
+            "value": null,
+            "state": "not_found_during_discovery",
+            "confidence": "unknown",
+            "source_name": "a2indy.com category roster",
+            "source_type": "directory",
+            "source_url": "https://a2indy.com/category/indian-grocery-store",
+            "observed_at": "2026-10-24",
+            "notes": "Review count not verified"
+          },
+          {
+            "observation_id": "obs-sabzi-mandi-tadka--greenwood-in-008",
+            "subject": "Sabzi Mandi & Tadka",
+            "field": "ownership_type",
+            "value": "independent",
+            "state": "probable",
+            "confidence": "medium",
+            "source_name": "discovery classification",
+            "source_type": "analysis",
+            "source_url": null,
+            "observed_at": "2026-10-24",
+            "notes": "Ownership class inferred from store count and naming, not owner confirmation"
+          },
+          {
+            "observation_id": "obs-sabzi-mandi-tadka--greenwood-in-009",
+            "subject": "Sabzi Mandi & Tadka",
+            "field": "location_status",
+            "value": "adjacent_city",
+            "state": "confirmed",
+            "confidence": "high",
+            "source_name": "geographic classification",
+            "source_type": "analysis",
+            "source_url": null,
+            "observed_at": "2026-10-24",
+            "notes": "Catchment classification relative to Indianapolis market"
+          }
+        ],
+        "identity_candidates": [
+          {
+            "business_name": "Sabzi Mandi & Tadka",
+            "address": "894 US Hwy 31 N, Greenwood, IN 46143",
+            "phone": "+1 317-300-1233",
+            "website": null,
+            "city": "Greenwood",
+            "state": "IN",
+            "identity_confidence": "medium",
+            "basis": [
+              "a2indy.com category roster: category enumeration + rating/hours snippet"
+            ],
+            "source_observation_ids": [
+              "obs-sabzi-mandi-tadka--greenwood-in-001",
+              "obs-sabzi-mandi-tadka--greenwood-in-002",
+              "obs-sabzi-mandi-tadka--greenwood-in-003",
+              "obs-sabzi-mandi-tadka--greenwood-in-004",
+              "obs-sabzi-mandi-tadka--greenwood-in-005"
+            ]
+          }
+        ],
+        "category_assessment": {
+          "category": "Indian Grocery Store",
+          "subcategory": null,
+          "category_fit": "verified",
+          "basis": [
+            "name + a2indy Indian grocery store category listing",
+            "sabzi mandi format implies fresh-produce emphasis"
+          ],
+          "source_observation_ids": [
+            "obs-sabzi-mandi-tadka--greenwood-in-001",
+            "obs-sabzi-mandi-tadka--greenwood-in-002"
+          ]
+        },
+        "geographic_assessment": {
+          "location_status": "adjacent_city",
+          "basis": [
+            "Greenwood, IN classified adjacent_city within the Indianapolis retail catchment"
+          ],
+          "source_observation_ids": [
+            "obs-sabzi-mandi-tadka--greenwood-in-002",
+            "obs-sabzi-mandi-tadka--greenwood-in-009"
+          ]
+        },
+        "signals": [
+          {
+            "code": "INT_MULTISOURCE_IDENTITY",
+            "family": "INT",
+            "basis": "Indian market on US Hwy 31 N in Greenwood pairing a sabzi mandi (fresh-produce market) format with a tadka kitchen counter. 4.1 stars on the a2indy roster, which also indicates a web presence; full weekly hours were not verified during disc",
+            "source_observation_ids": [
+              "obs-sabzi-mandi-tadka--greenwood-in-001",
+              "obs-sabzi-mandi-tadka--greenwood-in-002",
+              "obs-sabzi-mandi-tadka--greenwood-in-003"
+            ]
+          },
+          {
+            "code": "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+            "family": "INT",
+            "basis": "Indian market on US Hwy 31 N in Greenwood pairing a sabzi mandi (fresh-produce market) format with a tadka kitchen counter. 4.1 stars on the a2indy roster, which also indicates a web presence; full weekly hours were not verified during disc",
+            "source_observation_ids": [
+              "obs-sabzi-mandi-tadka--greenwood-in-001",
+              "obs-sabzi-mandi-tadka--greenwood-in-002",
+              "obs-sabzi-mandi-tadka--greenwood-in-003"
+            ]
+          },
+          {
+            "code": "INT_CATEGORY_SPECIALIZATION",
+            "family": "INT",
+            "basis": "Indian market on US Hwy 31 N in Greenwood pairing a sabzi mandi (fresh-produce market) format with a tadka kitchen counter. 4.1 stars on the a2indy roster, which also indicates a web presence; full weekly hours were not verified during disc",
+            "source_observation_ids": [
+              "obs-sabzi-mandi-tadka--greenwood-in-001",
+              "obs-sabzi-mandi-tadka--greenwood-in-002",
+              "obs-sabzi-mandi-tadka--greenwood-in-003"
+            ]
+          }
+        ],
+        "unresolved_questions": [
+          {
+            "field": "website",
+            "question": "Does the business operate a first-party website or ordering page?",
+            "reason": "No website found during discovery across indexed sources",
+            "suggested_verification_method": "website_review"
+          },
+          {
+            "field": "hours",
+            "question": "What are the current opening hours?",
+            "reason": "No source in discovery displayed an hours block",
+            "suggested_verification_method": "phone_call"
+          },
+          {
+            "field": "claimed_status",
+            "question": "Is the business profile claimed by the owner on major platforms?",
+            "reason": "Claimed/unclaimed status not explicitly established by cited sources",
+            "suggested_verification_method": "owner_claim"
+          }
+        ],
+        "platform_observations": [
+          {
+            "platform": "directory",
+            "presence": "observed",
+            "business_name": "Sabzi Mandi & Tadka",
+            "address": "894 US Hwy 31 N, Greenwood, IN 46143",
+            "phone": "+1 317-300-1233",
+            "primary_category": "Indian Grocery Store",
+            "hours_present": false,
+            "website_present": false,
+            "claimed_status": "not_verified",
+            "attributes": [
+              {
+                "key": "discovery_role",
+                "label": "Discovery role",
+                "value": "category enumeration + rating/hours snippet"
+              }
+            ],
+            "source_url": "https://a2indy.com/category/indian-grocery-store",
             "observed_at": "2026-10-24"
           }
         ]

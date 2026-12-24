@@ -91,6 +91,10 @@ export interface AnnounceEmailDraft {
   /** True when the announce marker exists — the draft body/subject switch to
    *  follow-up copy (the announce template verbatim reads wrong as a nudge). */
   isFollowUp: boolean;
+  /** True when subject/body come from a linked campaign's analyst
+   *  announce_draft artifact rather than the deterministic template —
+   *  surfaces can badge the copy source. Never true on the follow-up pass. */
+  analystCopy?: boolean;
   to: string;
   subject: string;
   body: string;
@@ -718,6 +722,30 @@ export class SeedAnnounceService extends BaseService {
       SELECT campaign_id FROM directory_seed_campaign_links WHERE seed_id = ${seedId}
     `;
     const campaignIds = linkRows.map((r) => String(r.campaign_id)).filter(Boolean);
+    // Analyst announce_draft artifact (PROSPECT_ORIGIN_ARTIFACT_SURFACES_SPEC):
+    // a validated announce_draft audit on a linked campaign supersedes the
+    // deterministic copy — but only on the announce pass. The artifact is
+    // written for announce semantics, so a follow-up keeps its own nudge
+    // framing. Links/token stay service-owned; the artifact supplies copy.
+    const announceArtifactRows = !isFollowUp && campaignIds.length
+      ? await prisma.$queryRaw<any[]>`
+          SELECT audit_data
+          FROM mkt_audits_list
+          WHERE campaign_id = ANY(${campaignIds}::text[])
+            AND platform = 'announce_draft'
+          ORDER BY created_at DESC
+          LIMIT 1
+        `
+      : [];
+    const announceArtifact = announceArtifactRows[0]?.audit_data ?? null;
+    const analystSubject =
+      typeof announceArtifact?.subject === 'string' && announceArtifact.subject.trim()
+        ? announceArtifact.subject
+        : null;
+    const analystBody =
+      typeof announceArtifact?.body === 'string' && announceArtifact.body.trim()
+        ? announceArtifact.body
+        : null;
     const auditRows = campaignIds.length
       ? await prisma.$queryRaw<any[]>`
           SELECT audit_data
@@ -852,8 +880,9 @@ export class SeedAnnounceService extends BaseService {
         : null,
       isFollowUp,
       to,
-      subject,
-      body: lines.join('\n'),
+      subject: analystSubject ?? subject,
+      body: analystBody ?? lines.join('\n'),
+      analystCopy: !!(analystSubject || analystBody),
       claimUrl,
       placeUrl,
       fragments,

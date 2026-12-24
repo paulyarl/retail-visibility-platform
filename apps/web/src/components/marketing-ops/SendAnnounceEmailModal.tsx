@@ -77,6 +77,9 @@ export default function SendAnnounceEmailModal({
   // the draft (which reads the touch ledger) so non-queue surfaces get real
   // announce/follow-up semantics without a queue row.
   const [deliveredAt, setDeliveredAt] = useState<string | null>(row.announceDeliveredAt ?? null);
+  // True when the draft's copy came from the campaign's analyst announce_draft
+  // artifact rather than the deterministic template (badge under the title).
+  const [analystCopy, setAnalystCopy] = useState(false);
   const [display, setDisplay] = useState({
     businessName: row.businessName ?? null,
     category: row.category ?? null,
@@ -110,6 +113,7 @@ export default function SendAnnounceEmailModal({
         setFragments(Array.isArray(draft.fragments) ? draft.fragments : []);
         setClaimUrl(draft.claimUrl ?? null);
         setPlaceUrl(draft.placeUrl ?? null);
+        setAnalystCopy(!!draft.analystCopy);
         setDeliveredAt(draft.announceDeliveredAt ?? row.announceDeliveredAt ?? null);
         setDisplay({
           businessName: draft.businessName || row.businessName || null,
@@ -201,6 +205,11 @@ export default function SendAnnounceEmailModal({
                   .filter(Boolean)
                   .join(' · ')}
               </p>
+              {analystCopy && (
+                <p className="text-[10px] font-medium text-indigo-600 dark:text-indigo-400">
+                  Analyst draft — subject &amp; body from the campaign's announce_draft artifact
+                </p>
+              )}
             </div>
           </div>
           <button

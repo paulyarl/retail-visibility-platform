@@ -369,6 +369,57 @@ describe('SeedAnnounceService', () => {
 
       expect(draft?.to).toBe('nap@hana.com');
     });
+
+    // PROSPECT_ORIGIN_ARTIFACT_SURFACES_SPEC — a validated announce_draft
+    // audit on a linked campaign supersedes the deterministic announce copy;
+    // links/token stay service-owned and the follow-up pass keeps its own
+    // nudge framing.
+    it('prefers the linked campaign\'s announce_draft artifact on the announce pass', async () => {
+      mockQueryRaw.mockImplementation((sql: any) => {
+        const s = sqlText(sql);
+        if (s.includes("platform = 'announce_draft'")) {
+          return Promise.resolve([{
+            audit_data: {
+              subject: 'A note from VisibleShelf',
+              body: 'Analyst-written announce copy.',
+              provenance_refs: [],
+            },
+          }]);
+        }
+        if (s.includes('SELECT campaign_id FROM directory_seed_campaign_links')) {
+          return Promise.resolve([{ campaign_id: 'camp-001' }]);
+        }
+        if (s.includes('business_snapshot')) return Promise.resolve([draftRow]);
+        return Promise.resolve([]);
+      });
+
+      const draft = await announceService.getAnnounceEmailDraft('seed-001');
+
+      expect(draft?.subject).toBe('A note from VisibleShelf');
+      expect(draft?.body).toBe('Analyst-written announce copy.');
+      expect(draft?.analystCopy).toBe(true);
+      // Links stay service-owned — the artifact supplies copy only.
+      expect(draft?.claimUrl).toBe('https://example.com/place/claim/TOKEN');
+    });
+
+    it('keeps deterministic follow-up copy even when an announce_draft artifact exists', async () => {
+      mockQueryRaw.mockImplementation((sql: any) => {
+        const s = sqlText(sql);
+        if (s.includes('SELECT campaign_id FROM directory_seed_campaign_links')) {
+          return Promise.resolve([{ campaign_id: 'camp-001' }]);
+        }
+        if (s.includes('business_snapshot')) {
+          return Promise.resolve([{ ...draftRow, announce_delivered_at: new Date() }]);
+        }
+        return Promise.resolve([]);
+      });
+
+      const draft = await announceService.getAnnounceEmailDraft('seed-001');
+
+      expect(draft?.isFollowUp).toBe(true);
+      expect(draft?.analystCopy).toBeFalsy();
+      expect(draft?.subject).toContain('Following up');
+    });
   });
 
   describe('markDeliveredForCampaign', () => {

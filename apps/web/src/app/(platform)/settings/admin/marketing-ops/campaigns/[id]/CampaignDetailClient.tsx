@@ -27,6 +27,7 @@ import OwnerReportSection from '@/components/marketing-ops/OwnerReportSection';
 import { isWebsiteGapCampaign } from '@/components/marketing-ops/repairCampaignGate';
 import IntelligenceDiscoveryAuditCard from '@/components/marketing-ops/IntelligenceDiscoveryAuditCard';
 import EnrichmentAuditCard from '@/components/marketing-ops/EnrichmentAuditCard';
+import OutreachArtifactAuditCard from '@/components/marketing-ops/OutreachArtifactAuditCard';
 import CategoryIdentificationAuditCard from '@/components/marketing-ops/CategoryIdentificationAuditCard';
 import SuggestedCategoryChips from '@/components/marketing-ops/SuggestedCategoryChips';
 import IntelligenceEstablishmentPanel from '@/components/marketing-ops/IntelligenceEstablishmentPanel';
@@ -2357,6 +2358,8 @@ export default function CampaignDetailClient({
                             </details>
                           )}
                         </div>
+                      ) : (audit.platform === 'call_script' || audit.platform === 'outreach_hooks' || audit.platform === 'announce_draft') && audit.audit_data ? (
+                        <OutreachArtifactAuditCard key={audit.id} audit={audit} />
                       ) : audit.platform === 'category_set_enrichment' && Array.isArray(audit.audit_data?.markets) ? (
                         // PG shelf sweep — one packet card per market entry;
                         // each renders with its OWN market coordinates (the
@@ -2807,6 +2810,7 @@ export default function CampaignDetailClient({
                 campaignName={campaign.business_name}
                 campaign={campaign}
                 announceSeed={announceSeed}
+                onRefresh={fetchCampaign}
               />
             )}
 

@@ -1612,6 +1612,8 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     status: string;
     announceDeliveredAt?: string | null;
     isFollowUp?: boolean;
+    /** Subject/body came from the campaign's analyst announce_draft artifact. */
+    analystCopy?: boolean;
     to: string;
     subject: string;
     body: string;

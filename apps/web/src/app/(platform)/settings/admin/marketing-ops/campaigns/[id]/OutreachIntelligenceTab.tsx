@@ -42,6 +42,7 @@ import marketingOpsService, {
 } from '@/services/MarketingOpsService';
 import ProspectChannelTargets from '@/components/marketing-ops/ProspectChannelTargets';
 import SeedAnnounceEmailAction from '@/components/marketing-ops/SeedAnnounceEmailAction';
+import OutreachArtifactsPanel from '@/components/marketing-ops/OutreachArtifactsPanel';
 
 interface Props {
   campaignId: string;
@@ -54,6 +55,9 @@ interface Props {
   // The campaign's linked presence seed — enables the announce-queue send
   // email action on the reachable-channels card.
   announceSeed?: { seedId: string; businessName?: string | null } | null;
+  // Reloads the campaign record — called after an artifact run/import lands
+  // so the Outreach Artifacts lanes pick up the new audit row.
+  onRefresh?: () => void;
 }
 
 const CONFIDENCE_OPTIONS: { value: SourceConfidence; label: string }[] = [
@@ -89,7 +93,7 @@ function emptyInput(): OutreachIntelligenceInput {
   };
 }
 
-export default function OutreachIntelligenceTab({ campaignId, campaignName, campaign, announceSeed }: Props) {
+export default function OutreachIntelligenceTab({ campaignId, campaignName, campaign, announceSeed, onRefresh }: Props) {
   const [data, setData] = useState<OutreachIntelligenceResult | null>(null);
   const [form, setForm] = useState<OutreachIntelligenceInput>(emptyInput());
   const [loading, setLoading] = useState(true);
@@ -297,6 +301,13 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
           </div>
           <ProspectChannelTargets campaign={campaign} />
         </div>
+      )}
+
+      {/* Analyst-touch outreach artifacts (call script / hooks / announce
+          draft) — inline run + import, no Prompts-tab detour. The lanes read
+          the artifact audit rows the composer and announce send prefer. */}
+      {campaign && (
+        <OutreachArtifactsPanel campaign={campaign} onRefresh={onRefresh} />
       )}
 
       {/* Who can act — the authority map (TOUCH LADDER §13.3). Read-only:
