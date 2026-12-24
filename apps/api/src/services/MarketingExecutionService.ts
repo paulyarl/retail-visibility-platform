@@ -35,7 +35,8 @@ import { GeographyGridService } from './intelligence/GeographyGridService';
 import { formatEstablishmentMarketContext, formatDiscoveryMarketContext, formatCategoryIdentificationMarketContext, formatKnownCategoryVocabulary, formatEnrichmentCategoryVocabulary, formatDiscoveryCategoryVocabulary } from './intelligence/MarketContextBindingFormatters';
 import { CategoryVocabularyService } from './CategoryVocabularyService';
 import { resolveOutputSchema } from '../validators/market-analysis.schema';
-import { BUSINESS_ANALYSIS_SCHEMA_NAME, normalizeBusinessAnalysisPayload } from '../validators/business-analysis.schema';
+import { BUSINESS_ANALYSIS_SCHEMA_NAME, normalizeBusinessAnalysisPayload, applyRenderControlCoverageGate } from '../validators/business-analysis.schema';
+import { CATEGORY_IDENTIFICATION_SCHEMA_NAME } from '../validators/category-identification.schema';
 import { WEBSITE_POSITIONING_SCHEMA_NAME } from '../validators/website-positioning.schema';
 import { ENGAGEMENT_BRIEF_SCHEMA_NAME } from '../validators/engagement-brief.schema';
 import { CURATED_REVIEW_SELECTION_SCHEMA_NAME } from '../validators/curated-review-selection.schema';
@@ -379,6 +380,11 @@ export class MarketingExecutionService extends BaseService {
           outputSchemaName === CATEGORY_SET_ENRICHMENT_SCHEMA_NAME ||
           outputSchemaName === WEBSITE_POSITIONING_SCHEMA_NAME ||
           outputSchemaName === ENGAGEMENT_BRIEF_SCHEMA_NAME ||
+          // Diagnostic foundation (Audits-tab inline panels) — internal
+          // runs of the business audit and category identification land
+          // their audit rows the same way an external import does.
+          outputSchemaName === BUSINESS_ANALYSIS_SCHEMA_NAME ||
+          outputSchemaName === CATEGORY_IDENTIFICATION_SCHEMA_NAME ||
           // Prospect-origin artifacts (§5) — internal runs land the
           // audit row directly via applyEnrichmentFromOutput, same lane
           // as the external import path.
@@ -524,6 +530,16 @@ export class MarketingExecutionService extends BaseService {
     }
     if (!parsedJson) {
       throw new Error(`Execution output does not match the "${input.schemaName}" output schema`);
+    }
+
+    // §6.4 coverage gate parity with importExternalResult — a low-coverage
+    // business_analysis must not keep recommended_tier / fee on an internal
+    // run any more than it would on an import.
+    if (input.schemaName === BUSINESS_ANALYSIS_SCHEMA_NAME) {
+      const { IntelligenceProfileService } = await import('./intelligence/IntelligenceProfileService.js');
+      const platformSignalWeights = await IntelligenceProfileService.getInstance()
+        .resolveSignalWeightMapForCampaign(input.campaign, parsedJson, ctx);
+      parsedJson = applyRenderControlCoverageGate(parsedJson, platformSignalWeights);
     }
 
     // Pass 2 stamp — identical contract to the external-import hook: the

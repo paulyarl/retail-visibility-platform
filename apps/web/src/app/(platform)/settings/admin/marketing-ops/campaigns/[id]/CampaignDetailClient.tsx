@@ -35,6 +35,7 @@ import GoldStandardDiscoveryPanel from '@/components/marketing-ops/GoldStandardD
 import BronzeStandardDiscoveryPanel from '@/components/marketing-ops/BronzeStandardDiscoveryPanel';
 import AuditImportMetadataBadge from '@/components/marketing-ops/AuditImportMetadataBadge';
 import EngagementBriefPanel from '@/components/marketing-ops/EngagementBriefPanel';
+import AuditRunPanel from '@/components/marketing-ops/AuditRunPanel';
 import SyncReportCard from '@/components/marketing-ops/SyncReportCard';
 import CategoryOverviewSection from '@/components/marketing-ops/CategoryOverviewSection';
 import CityOverviewSection from '@/components/marketing-ops/CityOverviewSection';
@@ -2225,8 +2226,51 @@ export default function CampaignDetailClient({
               </div>
             )}
 
-            {activeTab === 'audits' && (
+            {activeTab === 'audits' && (() => {
+              const audits = campaign.audits ?? [];
+              // Foundation lanes — the two most critical prompts are runnable
+              // in place on this tab; the run controls live on the LATEST real
+              // audit of each platform (queue-promotion stub rows don't count),
+              // or on an empty-state lane when the platform has no audit yet.
+              const latestRealBusinessAuditId = audits.find(
+                (a: Audit) => a.platform === 'business_analysis' && a.audit_data && !isStubBusinessAnalysisAudit(a),
+              )?.id ?? null;
+              const latestCategoryIdAuditId = audits.find(
+                (a: Audit) => a.platform === 'category_identification' && a.audit_data,
+              )?.id ?? null;
+              const isBusinessScope = campaign.scope === 'business';
+              return (
               <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-6">
+                {isBusinessScope && (
+                  <div className="mb-4 space-y-3">
+                    {!latestRealBusinessAuditId && (
+                      <AuditRunPanel
+                        campaign={campaign}
+                        templateId="mpt-seed-seek-001"
+                        schemaName="business_analysis"
+                        icon={<FileText className="w-5 h-5 text-indigo-500" />}
+                        title="Business Audit"
+                        subtitle="No audit yet — the foundation every downstream prompt reads from."
+                        emptyCopy="Run the audit or import an external result to land the first business_analysis audit row."
+                        showRunControls
+                        onRefresh={fetchCampaign}
+                      />
+                    )}
+                    {!latestCategoryIdAuditId && (
+                      <AuditRunPanel
+                        campaign={campaign}
+                        templateId="mpt-seed-category-identification-001"
+                        schemaName="category_identification"
+                        icon={<Sparkles className="w-5 h-5 text-cyan-500" />}
+                        title="Category Identification"
+                        subtitle="No audit yet — identifies the categories this business should rank under."
+                        emptyCopy="Run the audit or import an external result to land the first category_identification audit row."
+                        showRunControls
+                        onRefresh={fetchCampaign}
+                      />
+                    )}
+                  </div>
+                )}
                 {(campaign.audits ?? []).some((a: Audit) => a.inherited) && (
                   <div className="mb-4 rounded-lg border border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-900/20 p-3">
                     <p className="text-xs text-purple-700 dark:text-purple-300">
@@ -2237,7 +2281,9 @@ export default function CampaignDetailClient({
                   </div>
                 )}
                 {(campaign.audits ?? []).length === 0 ? (
-                  <p className="text-center text-gray-500 py-8">No audits recorded yet.</p>
+                  // On business scope the foundation lanes above already say
+                  // "no audit yet" with a run path — the bare line would repeat it.
+                  !isBusinessScope && <p className="text-center text-gray-500 py-8">No audits recorded yet.</p>
                 ) : (
                   <div className="space-y-3">
                     {(campaign.audits ?? []).map((audit: Audit) => (
@@ -2308,7 +2354,27 @@ export default function CampaignDetailClient({
                           )}
                         </div>
                       ) : audit.platform === 'business_analysis' && audit.audit_data ? (
-                        <BusinessAnalysisAuditCard key={audit.id} audit={audit} campaignId={campaignId} onSynced={fetchCampaign} isNonPrimarySibling={campaign.isPrimarySibling === false && !!campaign.businessProspectId} />
+                        <AuditRunPanel
+                          key={audit.id}
+                          campaign={campaign}
+                          templateId="mpt-seed-seek-001"
+                          schemaName="business_analysis"
+                          icon={<FileText className="w-5 h-5 text-indigo-500" />}
+                          title="Business Audit"
+                          titleExtra={
+                            <span className="inline-flex items-center gap-2">
+                              <AuditImportMetadataBadge audit={audit} />
+                              <span className="text-[10px] font-normal text-gray-400">
+                                {new Date(audit.created_at).toLocaleDateString()}
+                              </span>
+                            </span>
+                          }
+                          showRunControls={audit.id === latestRealBusinessAuditId}
+                          latestArtifactAt={audit.id === latestRealBusinessAuditId ? audit.created_at : undefined}
+                          onRefresh={fetchCampaign}
+                        >
+                          <BusinessAnalysisAuditCard audit={audit} campaignId={campaignId} onSynced={fetchCampaign} isNonPrimarySibling={campaign.isPrimarySibling === false && !!campaign.businessProspectId} />
+                        </AuditRunPanel>
                       ) : audit.platform === 'website_positioning' && audit.audit_data ? (
                         <WebsitePositioningAuditCard key={audit.id} audit={audit} campaignId={campaignId} />
                       ) : audit.platform === 'city_analysis' && audit.audit_data ? (
@@ -2316,15 +2382,34 @@ export default function CampaignDetailClient({
                       ) : audit.platform === 'intelligence_discovery' && audit.audit_data ? (
                         <IntelligenceDiscoveryAuditCard key={audit.id} audit={audit} campaignId={campaignId} siblingAudits={campaign.audits ?? []} />
                       ) : audit.platform === 'category_identification' && audit.audit_data ? (
-                        <CategoryIdentificationAuditCard
+                        <AuditRunPanel
                           key={audit.id}
-                          audit={audit}
-                          campaignId={campaignId}
-                          currentCategory={campaign.category}
-                          currentSecondaryCategories={campaign.secondary_categories ?? []}
-                          campaignScope={campaign.scope}
-                          onSynced={fetchCampaign}
-                        />
+                          campaign={campaign}
+                          templateId="mpt-seed-category-identification-001"
+                          schemaName="category_identification"
+                          icon={<Sparkles className="w-5 h-5 text-cyan-500" />}
+                          title="Category Identification"
+                          titleExtra={
+                            <span className="inline-flex items-center gap-2">
+                              <AuditImportMetadataBadge audit={audit} />
+                              <span className="text-[10px] font-normal text-gray-400">
+                                {new Date(audit.created_at).toLocaleDateString()}
+                              </span>
+                            </span>
+                          }
+                          showRunControls={audit.id === latestCategoryIdAuditId}
+                          latestArtifactAt={audit.id === latestCategoryIdAuditId ? audit.created_at : undefined}
+                          onRefresh={fetchCampaign}
+                        >
+                          <CategoryIdentificationAuditCard
+                            audit={audit}
+                            campaignId={campaignId}
+                            currentCategory={campaign.category}
+                            currentSecondaryCategories={campaign.secondary_categories ?? []}
+                            campaignScope={campaign.scope}
+                            onSynced={fetchCampaign}
+                          />
+                        </AuditRunPanel>
                       ) : audit.platform === 'engagement_brief' && audit.audit_data ? (
                         <EngagementBriefAuditCard key={audit.id} audit={audit} campaignId={campaignId} />
                       ) : audit.platform === 'gold_standard_scan' && audit.audit_data ? (
@@ -2412,7 +2497,8 @@ export default function CampaignDetailClient({
                   </div>
                 )}
               </div>
-            )}
+              );
+            })()}
 
             {activeTab === 'files' && (
               <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-6">
