@@ -101,6 +101,8 @@ export async function merchantRequest<T = any>(
   path: string,
   body?: unknown,
   attempt = 0,
+  /** Non-2xx statuses the caller treats as benign — still thrown, not logged. */
+  expectedStatuses?: number[],
 ): Promise<T | null> {
   const response = await fetch(`${MERCHANT_API_BASE}/${path}`, {
     method,
@@ -111,17 +113,19 @@ export async function merchantRequest<T = any>(
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
-  if (response.status === 429 || (response.status >= 500 && attempt < 1)) {
+  if ((response.status === 429 || response.status >= 500) && attempt < 1) {
     await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
-    return merchantRequest<T>(token, method, path, body, attempt + 1);
+    return merchantRequest<T>(token, method, path, body, attempt + 1, expectedStatuses);
   }
 
   if (!response.ok) {
     const text = await response.text();
-    logger.error(`[MerchantAPI] ${method} ${path} failed`, undefined, {
-      status: response.status,
-      body: text.slice(0, 500),
-    });
+    if (!expectedStatuses?.includes(response.status)) {
+      logger.error(`[MerchantAPI] ${method} ${path} failed`, undefined, {
+        status: response.status,
+        body: text.slice(0, 500),
+      });
+    }
     throw new MerchantApiError(response.status, text);
   }
 
@@ -218,7 +222,7 @@ export async function deleteProductInput(
 ): Promise<void> {
   const name = productInputName(merchantId, contentLanguage, feedLabel, offerId);
   try {
-    await merchantRequest(token, 'DELETE', `${PRODUCTS_V}/${name}`);
+    await merchantRequest(token, 'DELETE', `${PRODUCTS_V}/${name}`, undefined, 0, [404]);
   } catch (err) {
     if (err instanceof MerchantApiError && err.status === 404) return;
     throw err;
@@ -236,7 +240,7 @@ export async function getProcessedProduct(
 ): Promise<any | null> {
   const name = productName(merchantId, contentLanguage, feedLabel, offerId);
   try {
-    return await merchantRequest(token, 'GET', `${PRODUCTS_V}/${name}`);
+    return await merchantRequest(token, 'GET', `${PRODUCTS_V}/${name}`, undefined, 0, [404]);
   } catch (err) {
     if (err instanceof MerchantApiError && err.status === 404) return null;
     throw err;
@@ -309,6 +313,7 @@ export async function deleteLocalInventory(
     await merchantRequest(
       token, 'DELETE',
       `${INVENTORIES_V}/${parent}/localInventories/${encodeURIComponent(storeCode)}`,
+      undefined, 0, [404],
     );
   } catch (err) {
     if (err instanceof MerchantApiError && err.status === 404) return;
@@ -342,6 +347,8 @@ export async function registerDeveloper(
       token, 'POST',
       `${ACCOUNTS_V}/accounts/${merchantId}/developerRegistration:registerGcp`,
       { developerEmail },
+      0,
+      [409],
     );
     return true;
   } catch (err) {

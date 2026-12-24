@@ -53,7 +53,7 @@ router.get('/:tenantId/products', async (req: Request, res: Response) => {
     
     // Search filter (name or SKU)
     if (search && typeof search === 'string') {
-      conditions.push(`(name ILIKE $${paramIndex} OR sku ILIKE $${paramIndex})`);
+      conditions.push(`(sp.name ILIKE $${paramIndex} OR sp.sku ILIKE $${paramIndex})`);
       params.push(`%${search}%`);
       paramIndex++;
     }

@@ -94,6 +94,31 @@ interface MerchantSettings {
   storeCode?: string;
 }
 
+// The DB stores the Content-API feed vocab ('same day', 'buy', …) — the
+// Merchant API products/inventories sub-APIs want proto enum names and 400
+// with INVALID_ARGUMENT otherwise.
+const PICKUP_SLA_TO_ENUM: Record<string, string> = {
+  'same day': 'SAME_DAY',
+  'next day': 'NEXT_DAY',
+  '2-day': 'TWO_DAY',
+  '3-day': 'THREE_DAY',
+  '4-day': 'FOUR_DAY',
+  '5-day': 'FIVE_DAY',
+  '6-day': 'SIX_DAY',
+  '7-day': 'SEVEN_DAY',
+  'multi-week': 'MULTI_WEEK',
+};
+
+const PICKUP_METHOD_TO_ENUM: Record<string, string> = {
+  'buy': 'BUY',
+  'reserve': 'RESERVE',
+  'ship to store': 'SHIP_TO_STORE',
+  'not supported': 'NOT_SUPPORTED',
+};
+
+const toPickupSlaEnum = (v?: string) => PICKUP_SLA_TO_ENUM[(v || 'same day').toLowerCase()] ?? 'SAME_DAY';
+const toPickupMethodEnum = (v?: string) => PICKUP_METHOD_TO_ENUM[(v || 'buy').toLowerCase()] ?? 'BUY';
+
 /**
  * Convert an inventory item (+ optional variant) to a Merchant API
  * ProductInput. Ported from GMCProductSync.convertToGoogleProduct.
@@ -137,8 +162,8 @@ export function convertToProductInput(
   // online offers; the local-inventory instance carries its own (spec §5.4).
   const mode = options?.fulfillmentMode || 'standard';
   if (mode === 'pickup_only' || mode === 'shipping_and_pickup') {
-    attrs.pickupMethod = options?.pickupMethod || 'buy';
-    attrs.pickupSla = options?.pickupSla || 'same day';
+    attrs.pickupMethod = toPickupMethodEnum(options?.pickupMethod);
+    attrs.pickupSla = toPickupSlaEnum(options?.pickupSla);
   }
 
   const gtin = item.gtin || item.upc || item.barcode;
@@ -564,8 +589,8 @@ export async function upsertLocalInventoryForItem(
     }
     const mode = settings.fulfillmentMode || 'standard';
     if (mode === 'pickup_only' || mode === 'shipping_and_pickup') {
-      inventory.pickupMethod = settings.pickupMethod || 'buy';
-      inventory.pickupSla = settings.pickupSla || 'same day';
+      inventory.pickupMethod = toPickupMethodEnum(settings.pickupMethod);
+      inventory.pickupSla = toPickupSlaEnum(settings.pickupSla);
     }
 
     const offerId = item.sku || itemId;
