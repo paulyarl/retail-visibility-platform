@@ -8,6 +8,7 @@ import marketingOpsService, {
 } from '@/services/MarketingOpsService';
 import directoryPresenceAdminService from '@/services/DirectoryPresenceAdminService';
 import ExternalPromptLane from '@/components/deliverable/ExternalPromptLane';
+import CollapsiblePanel from './CollapsiblePanel';
 
 const PLATFORM_LABELS: Record<string, string> = {
   google: 'Google',
@@ -192,14 +193,11 @@ export default function CuratedPublicReviewsPanel({ campaignId, onNotice }: Cura
   };
 
   return (
-    <div className="rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-4">
-      <div className="flex items-center justify-between mb-3">
-        <div>
-          <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Curate Public Reviews</h3>
-          <p className="text-[11px] text-gray-500 dark:text-gray-400">
-            Select verbatim third-party reviews to project onto the public place, directory, and storefront pages.
-          </p>
-        </div>
+    <CollapsiblePanel
+      icon={<Star className="w-5 h-5 text-indigo-500" />}
+      title="Curate Public Reviews"
+      subtitle="Select verbatim third-party reviews to project onto the public place, directory, and storefront pages."
+      headerRight={
         <button
           onClick={load}
           disabled={loading}
@@ -208,8 +206,8 @@ export default function CuratedPublicReviewsPanel({ campaignId, onNotice }: Cura
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
         </button>
-      </div>
-
+      }
+    >
       {linkedSeed ? (
         <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
           <span className={`px-2 py-0.5 rounded-full ${linkedSeed.isPublished ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' : 'bg-gray-100 text-gray-600 dark:bg-neutral-700 dark:text-gray-300'}`}>
@@ -401,6 +399,6 @@ export default function CuratedPublicReviewsPanel({ campaignId, onNotice }: Cura
           outputPlaceholder='{"selected_reviews": [{"platform": "google", "text": "...", ...}], "surfaces": ["place","directory","storefront"]}'
         />
       </div>
-    </div>
+    </CollapsiblePanel>
   );
 }

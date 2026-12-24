@@ -9,6 +9,7 @@ import marketingOpsService, {
   Campaign, RepairExecutionReadModel, RepairPlatformStatusEntry,
 } from '@/services/MarketingOpsService';
 import { isWebsiteGapCampaign } from './repairCampaignGate';
+import CollapsiblePanel from './CollapsiblePanel';
 import {
   ESCALATABLE_STATUSES, REPAIR_PLATFORM_LABELS, REPAIR_PLATFORM_STATUSES,
   REPAIR_STATUS_LABELS, REPAIR_TIER_CATALOG, RepairMode, RepairPlatform,
@@ -45,6 +46,10 @@ function statusChip(status: string): string {
 export default function RepairExecutionCard({ campaign, onRefresh }: RepairExecutionCardProps) {
   const [execution, setExecution] = useState<RepairExecutionReadModel | null>(null);
   const [loading, setLoading] = useState(true);
+  // Collapsed by default per the overview-panel convention — but a campaign
+  // with no package configured renders the config form, which is the whole
+  // point of the panel, so it stays force-open until configured.
+  const [expanded, setExpanded] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Package config (W2) state
@@ -181,19 +186,21 @@ export default function RepairExecutionCard({ campaign, onRefresh }: RepairExecu
   const platforms = (execution?.platforms?.length ? execution.platforms : fulfillment?.platforms) || [];
 
   return (
-    <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <Package className="w-5 h-5 text-indigo-500" />
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Repair Package Execution</h3>
-          {fulfillment?.tier && (
-            <span className="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300 uppercase">
-              {REPAIR_TIER_CATALOG[fulfillment.tier as RepairTier]?.label ?? fulfillment.tier}
-              {fulfillment.mode ? ` · ${fulfillment.mode.toUpperCase()}` : ''}
-            </span>
-          )}
-        </div>
-        {configured && !editingConfig && (
+    <CollapsiblePanel
+      icon={<Package className="w-5 h-5 text-indigo-500" />}
+      title="Repair Package Execution"
+      titleExtra={
+        fulfillment?.tier ? (
+          <span className="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300 uppercase">
+            {REPAIR_TIER_CATALOG[fulfillment.tier as RepairTier]?.label ?? fulfillment.tier}
+            {fulfillment.mode ? ` · ${fulfillment.mode.toUpperCase()}` : ''}
+          </span>
+        ) : undefined
+      }
+      expanded={expanded || !configured || editingConfig}
+      onExpandedChange={setExpanded}
+      headerRight={
+        configured && !editingConfig ? (
           <button
             onClick={openConfigEditor}
             className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-indigo-700 bg-indigo-50 dark:bg-indigo-900/20 dark:text-indigo-400 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-900/30"
@@ -201,9 +208,9 @@ export default function RepairExecutionCard({ campaign, onRefresh }: RepairExecu
             <Pencil className="w-3 h-3" />
             Configure
           </button>
-        )}
-      </div>
-
+        ) : undefined
+      }
+    >
       {error && (
         <p className="mb-3 text-xs text-red-600 dark:text-red-400">{error}</p>
       )}
@@ -533,6 +540,6 @@ export default function RepairExecutionCard({ campaign, onRefresh }: RepairExecu
           </div>
         </div>
       )}
-    </div>
+    </CollapsiblePanel>
   );
 }

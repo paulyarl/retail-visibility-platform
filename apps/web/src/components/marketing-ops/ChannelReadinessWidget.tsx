@@ -6,6 +6,7 @@ import { Mail, Phone, Globe, Share2, CheckCircle, XCircle, AlertTriangle, Sparkl
 import marketingOpsService, { type Campaign, type ContactReadiness } from '@/services/MarketingOpsService';
 import LogContactModal from './LogContactModal';
 import SeedAnnounceEmailAction from './SeedAnnounceEmailAction';
+import CollapsiblePanel from './CollapsiblePanel';
 
 export type CascadeLevel = 'ready' | 'partial' | 'blocked';
 
@@ -99,10 +100,12 @@ export default function ChannelReadinessWidget({ campaignId, intakeEmail, campai
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Channel Readiness</h3>
+      <CollapsiblePanel
+        icon={<PhoneCall className="w-5 h-5 text-indigo-500" />}
+        title="Channel Readiness"
+      >
         <p className="text-xs text-gray-400">Loading...</p>
-      </div>
+      </CollapsiblePanel>
     );
   }
 
@@ -127,30 +130,34 @@ export default function ChannelReadinessWidget({ campaignId, intakeEmail, campai
   const CascadeIcon = cascadeConfig.icon;
 
   return (
-    <div className="bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 p-5">
-      <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-4">Channel Readiness</h3>
-
-      {/* Channel badges */}
-      <div className="flex flex-wrap gap-2 mb-4">
-        {channels.map((ch) => {
-          const Icon = ch.icon;
-          return (
-            <span
-              key={ch.label}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full ${
-                ch.present
-                  ? 'text-green-700 bg-green-100 dark:bg-green-900/30 dark:text-green-400'
-                  : 'text-gray-400 bg-gray-100 dark:bg-neutral-700 dark:text-gray-500'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              {ch.label}
-              {ch.present ? <CheckCircle className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
-            </span>
-          );
-        })}
-      </div>
-
+    <CollapsiblePanel
+      icon={<PhoneCall className="w-5 h-5 text-indigo-500" />}
+      title="Channel Readiness"
+      // The channel badges ARE the compact summary — they live in the header
+      // so the collapsed panel still says which channels the prospect is
+      // reachable on.
+      titleExtra={
+        <div className="flex flex-wrap gap-1.5">
+          {channels.map((ch) => {
+            const Icon = ch.icon;
+            return (
+              <span
+                key={ch.label}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full ${
+                  ch.present
+                    ? 'text-green-700 bg-green-100 dark:bg-green-900/30 dark:text-green-400'
+                    : 'text-gray-400 bg-gray-100 dark:bg-neutral-700 dark:text-gray-500'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {ch.label}
+                {ch.present ? <CheckCircle className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
+              </span>
+            );
+          })}
+        </div>
+      }
+    >
       {/* Intake email (recovery only) */}
       {intakeEmail !== undefined && (
         <div className="mb-3 text-xs">
@@ -263,6 +270,6 @@ export default function ChannelReadinessWidget({ campaignId, intakeEmail, campai
           }}
         />
       )}
-    </div>
+    </CollapsiblePanel>
   );
 }
