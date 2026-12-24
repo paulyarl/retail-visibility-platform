@@ -1943,6 +1943,16 @@ export type CommsFragmentKind =
   | 'anchor' | 'problem_pair' | 'benefit' | 'hook' | 'announce_draft'
   | 'brief_pain' | 'demand_fact' | 'cascade_step' | 'link' | 'qr_artifact';
 
+/** Analyst-artifact readiness per lane (PROSPECT_ORIGIN_ARTIFACT_SURFACES_SPEC)
+ *  — true when a validated artifact audit row exists on the prospect's
+ *  campaigns. Informational: the deterministic floors are the fallback. */
+export interface ArtifactReadiness {
+  engagement_brief: boolean;
+  outreach_hooks: boolean;
+  call_script: boolean;
+  announce_draft: boolean;
+}
+
 export interface CommsFragment {
   kind: CommsFragmentKind;
   ref: string;
@@ -6900,7 +6910,7 @@ class MarketingOpsService extends AdminApiSingleton {
   async getProspectFragments(
     prospectId: string,
     kinds?: string[],
-  ): Promise<{ fragments: CommsFragment[]; channels: ProspectChannels }> {
+  ): Promise<{ fragments: CommsFragment[]; channels: ProspectChannels; readiness?: ArtifactReadiness }> {
     const query = kinds?.length ? `?kinds=${encodeURIComponent(kinds.join(','))}` : '';
     const result = await this.makeDefaultRequest<any>(
       `${BASE_URL}/prospects/${encodeURIComponent(prospectId)}/fragments${query}`,
@@ -6915,6 +6925,7 @@ class MarketingOpsService extends AdminApiSingleton {
     return {
       fragments: Array.isArray(data?.fragments) ? data.fragments : [],
       channels: data?.channels ?? { phone: null, email: null, whatsapp: null, website: null, socials: [], source: 'none' },
+      readiness: data?.readiness ?? undefined,
     };
   }
 

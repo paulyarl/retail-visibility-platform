@@ -34,6 +34,7 @@ import IntelligenceEstablishmentPanel from '@/components/marketing-ops/Intellige
 import GoldStandardDiscoveryPanel from '@/components/marketing-ops/GoldStandardDiscoveryPanel';
 import BronzeStandardDiscoveryPanel from '@/components/marketing-ops/BronzeStandardDiscoveryPanel';
 import AuditImportMetadataBadge from '@/components/marketing-ops/AuditImportMetadataBadge';
+import EngagementBriefPanel from '@/components/marketing-ops/EngagementBriefPanel';
 import SyncReportCard from '@/components/marketing-ops/SyncReportCard';
 import CategoryOverviewSection from '@/components/marketing-ops/CategoryOverviewSection';
 import CityOverviewSection from '@/components/marketing-ops/CityOverviewSection';
@@ -1806,6 +1807,12 @@ export default function CampaignDetailClient({
                     archetype maps to a briefing template — A5/A7 keep
                     RepairTrackPanel / WebsiteGapBriefingPanel. */}
                 <ArchetypeBriefingPanel campaign={campaign} onRefresh={fetchCampaign} />
+                {/* Engagement Brief — the Pass-2 spine's inline home (the
+                    play: hook, pains, assets, capability fits, gates). Dual
+                    execution like ArchetypeBriefingPanel; the landed
+                    engagement_brief audit renders through the same card the
+                    Audits tab uses. Self-silences off business scope. */}
+                <EngagementBriefPanel campaign={campaign} onRefresh={fetchCampaign} />
                 {/* Owner Report — the shareable Business Visibility Report
                     home (§5.5a). Standalone on the overview so EVERY business
                     sibling gets it regardless of stage — a Seed-stage A5 with

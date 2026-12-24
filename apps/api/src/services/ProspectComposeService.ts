@@ -83,6 +83,24 @@ export interface ComposeBlock {
   text: string;
 }
 
+/** Which analyst-touch lanes already carry a validated artifact audit row
+ *  (PROSPECT_ORIGIN_ARTIFACT_SURFACES_SPEC). The composer renders it as a
+ *  readiness checklist — informational only; the deterministic floors are
+ *  the designed fallback, never a block. */
+export interface ArtifactReadiness {
+  engagement_brief: boolean;
+  outreach_hooks: boolean;
+  call_script: boolean;
+  announce_draft: boolean;
+}
+
+const ARTIFACT_PLATFORMS = [
+  'engagement_brief',
+  'outreach_hooks',
+  'call_script',
+  'announce_draft',
+] as const;
+
 export interface ComposeInput {
   blocks: ComposeBlock[];
   channel: CanonicalChannel;
@@ -377,7 +395,7 @@ class ProspectComposeServiceClass extends BaseService {
     prospectId: string,
     kinds?: string[],
     ctx?: RequestCtx,
-  ): Promise<{ fragments: CommsFragment[]; channels: ProspectChannels }> {
+  ): Promise<{ fragments: CommsFragment[]; channels: ProspectChannels; readiness: ArtifactReadiness }> {
     try {
       const scope = await this.resolveScope(prospectId);
       const { entry, seedId, primaryCampaignId, campaignIds, campaignById } = scope;
@@ -1087,7 +1105,32 @@ class ProspectComposeServiceClass extends BaseService {
         source: 'none' as const,
       }));
 
-      return { fragments, channels };
+      // Analyst-artifact readiness — which lanes already carry a validated
+      // artifact row vs. ride the deterministic floor. Informational only
+      // (the drawer checklist); fragment sourcing above stays floor-or-
+      // artifact per kind regardless of what this reports.
+      const readiness: ArtifactReadiness = {
+        engagement_brief: false,
+        outreach_hooks: false,
+        call_script: false,
+        announce_draft: false,
+      };
+      if (ids.length) {
+        try {
+          const artifactRows = await this.prisma.mkt_audits_list.findMany({
+            where: { campaign_id: { in: ids }, platform: { in: [...ARTIFACT_PLATFORMS] } },
+            select: { platform: true },
+            distinct: ['platform'],
+          });
+          for (const r of artifactRows as any[]) {
+            if (r.platform in readiness) (readiness as any)[r.platform] = true;
+          }
+        } catch {
+          // Best-effort — a failed read degrades to all-floor reporting.
+        }
+      }
+
+      return { fragments, channels, readiness };
     } catch (error) {
       logger.error('Failed to list composer fragments', ctx, {
         error: (error as Error).message,

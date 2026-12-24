@@ -16,7 +16,9 @@ import {
   AlertTriangle, Check, Copy, Download, GripVertical, Loader2, Plus, X, ArrowUp, ArrowDown, Trash2, Send, Save,
   Sparkles, ClipboardPaste, ScrollText,
 } from 'lucide-react';
+import Link from 'next/link';
 import marketingOpsService, {
+  type ArtifactReadiness,
   type CommsFragment,
   type CommsFragmentKind,
   type ComposeBlock,
@@ -61,6 +63,20 @@ const CHEAP_KINDS: CommsFragmentKind[] = [
   'brief_pain', 'demand_fact', 'problem_pair', 'benefit', 'link', 'qr_artifact', 'cascade_step',
 ];
 const EXPENSIVE_KINDS: CommsFragmentKind[] = ['call_script_stage', 'hook', 'announce_draft'];
+
+// Readiness checklist lanes (PROSPECT_ORIGIN_ARTIFACT_SURFACES_SPEC) — each
+// missing lane links to the tab where its inline panel lives (Overview for
+// the brief, Outreach Prep for the three artifact prompts).
+const READINESS_LANES: { key: keyof ArtifactReadiness; label: string; tab: string }[] = [
+  { key: 'engagement_brief', label: 'Brief', tab: 'overview' },
+  { key: 'outreach_hooks', label: 'Hooks', tab: 'outreach-prep' },
+  { key: 'call_script', label: 'Script', tab: 'outreach-prep' },
+  { key: 'announce_draft', label: 'Announce', tab: 'outreach-prep' },
+];
+
+// Kinds whose fragments can be analyst-artifact sourced — they get the
+// analyst/floor provenance badge; everything else has a single source.
+const ARTIFACT_KINDS = new Set<CommsFragmentKind>(['hook', 'call_script_stage', 'announce_draft']);
 
 interface ChannelOption {
   value: ComposerChannel;
@@ -166,6 +182,10 @@ export default function ProspectComposerDrawer({
   const [summaryPasted, setSummaryPasted] = useState('');
   const [summaryCopied, setSummaryCopied] = useState(false);
   const [summaryError, setSummaryError] = useState<string | null>(null);
+  // Analyst-artifact readiness (PROSPECT_ORIGIN_ARTIFACT_SURFACES_SPEC) —
+  // which lanes carry a validated artifact row vs. ride the deterministic
+  // floor. Renders as a checklist strip, never a gate.
+  const [readiness, setReadiness] = useState<ArtifactReadiness | null>(null);
 
   const campaignTitleById = useMemo(() => {
     const map = new Map<string, string>();
@@ -185,6 +205,7 @@ export default function ProspectComposerDrawer({
       const res = await marketingOpsService.getProspectFragments(prospectId, CHEAP_KINDS);
       setFragments(res.fragments);
       setChannels(res.channels);
+      if (res.readiness) setReadiness(res.readiness);
     } catch (err: any) {
       setError(err.message || 'Failed to load fragments');
     } finally {
@@ -197,6 +218,7 @@ export default function ProspectComposerDrawer({
     setError(null);
     try {
       const res = await marketingOpsService.getProspectFragments(prospectId, EXPENSIVE_KINDS);
+      if (res.readiness) setReadiness(res.readiness);
       setFragments((prev) => {
         const seen = new Set(prev.map((f) => `${f.kind}:${f.ref}`));
         const merged = [...prev];
@@ -536,6 +558,40 @@ export default function ProspectComposerDrawer({
             <p className="text-xs text-gray-500 dark:text-gray-400">
               Collect fragments → combine → pick a channel → save or send.
             </p>
+            {/* Analyst-artifact readiness — a checklist, never a gate: lanes
+                still on the deterministic floor link to the tab where their
+                inline panel runs the prompt. */}
+            {readiness && (
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                {READINESS_LANES.map(({ key, label, tab }) => {
+                  const ready = readiness[key];
+                  const chip = (
+                    <span
+                      className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                        ready
+                          ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300'
+                          : 'bg-gray-100 text-gray-500 dark:bg-neutral-700 dark:text-gray-400'
+                      }`}
+                    >
+                      {ready && <Check className="h-2.5 w-2.5" />}
+                      {label}
+                      {!ready && <span className="font-normal opacity-75">· floor</span>}
+                    </span>
+                  );
+                  return !ready && campaignId ? (
+                    <Link
+                      key={key}
+                      href={`/settings/admin/marketing-ops/campaigns/${campaignId}?tab=${tab}`}
+                      title={`Run the analyst ${label.toLowerCase()} prompt`}
+                    >
+                      {chip}
+                    </Link>
+                  ) : (
+                    <span key={key}>{chip}</span>
+                  );
+                })}
+              </div>
+            )}
           </div>
           <button
             type="button"
@@ -793,6 +849,22 @@ export default function ProspectComposerDrawer({
                           <div className="min-w-0">
                             <div className="truncate text-xs font-medium text-gray-800 dark:text-gray-200">
                               {f.title}
+                              {ARTIFACT_KINDS.has(f.kind) && (
+                                <span
+                                  className={`ml-1.5 rounded px-1 py-0.5 text-[9px] font-normal ${
+                                    f.ref.startsWith('audit_data:')
+                                      ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300'
+                                      : 'bg-gray-100 text-gray-400 dark:bg-neutral-700 dark:text-gray-500'
+                                  }`}
+                                  title={
+                                    f.ref.startsWith('audit_data:')
+                                      ? 'Analyst artifact — imported or AI-run prompt output'
+                                      : 'Deterministic floor — no analyst artifact yet'
+                                  }
+                                >
+                                  {f.ref.startsWith('audit_data:') ? 'analyst' : 'floor'}
+                                </span>
+                              )}
                               {f.meta?.gated && (
                                 <span
                                   className="ml-1.5 rounded bg-amber-100 px-1 py-0.5 text-[9px] font-normal text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
