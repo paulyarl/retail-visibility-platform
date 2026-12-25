@@ -278,7 +278,7 @@ const BUSINESS_IDENTITY_CAVEAT_TO = 'If address, phone, or origin is blank, the 
 //     the category variable.
 const PLATFORM_GOAL_SECTION = `
 === PLATFORM GOAL: PHYSICAL SHELVES, WALK-IN CUSTOMERS ===
-VisibleShelf exists to make the PHYSICAL SHELVES of independent brick-and-mortar retailers visible to the customers who would walk through the door. This audit is the evidence engine for that mission: its findings seed the business's public shelf listing, power the seed-and-claim outreach motion, and set the verified baseline every later fix is measured against.
+VisibleShelf exists to make the PHYSICAL SHELVES of independent, owner-operated brick-and-mortar retailers visible to the customers who would walk through the door. This audit is the evidence engine for that mission: its findings seed the business's public shelf listing, power the seed-and-claim outreach motion, and set the verified baseline every later fix is measured against.
 
 Two consequences for how you audit:
 
@@ -1979,7 +1979,7 @@ function transformBusinessAuditV1(body: string): string {
 //     canonical_city/state/zip)
 // The .md asset is the source of truth — edit it and bump
 // DEFAULT_AUDIT_MARKER when the canonical body changes.
-const DEFAULT_AUDIT_MARKER = '<!-- seed-version: business-audit-default-2026-12-15-exclude-visibleshelf-1 -->';
+const DEFAULT_AUDIT_MARKER = '<!-- seed-version: business-audit-default-2026-12-27-owner-operated-2 -->';
 
 function transformSeedBusinessAudit(): string {
   const body = readFileSync(

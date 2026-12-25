@@ -32,27 +32,27 @@ import { GOLD_STANDARD_SCAN_SCHEMA_NAME } from '../validators/gold-standard-scan
 
 // ─── Shared prompt sections (used by both templates) ─────────────────────
 
-const ELIGIBILITY_SECTION = `=== ELIGIBILITY — INDEPENDENT BUSINESSES ONLY ===
-This scan targets INDEPENDENT, owner-operated businesses. The gold standard must reflect what an excellent independent operator can realistically achieve — NOT what a national chain with dedicated marketing staff can do. Chain and franchise profiles are structurally unreachable benchmarks for independent operators and must be excluded.
+const ELIGIBILITY_SECTION = `=== ELIGIBILITY — INDEPENDENT & OWNER-OPERATED BUSINESSES ===
+This scan targets INDEPENDENT or owner-operated businesses — the qualifying axis is whether a local owner/operator controls the business's own marketing and purchasing decisions. The gold standard must reflect what an excellent independent operator or owner-run local group can realistically achieve — NOT what a national chain with dedicated marketing staff can do.
 
 EXCLUDE these business types from candidacy:
-- National or regional chains (more than ~10 corporate-owned locations)
-- Franchised systems (businesses operating under a franchisor brand, even if a single unit is locally owned)
+- National chains (more than ~10 corporate-owned locations, or centralized corporate marketing)
+- Franchised systems (businesses operating under a franchisor brand where the franchisee does NOT control local marketing or purchasing)
 - Corporate-owned subsidiaries of holding companies or public companies
 - Big-box or mass retailers where this category is a department, not the whole business
 - Professional-only / trade-only distributors that do not sell to the general public (unless the category explicitly targets trade-only)
 
 A business is ELIGIBLE if it is:
-- Single-location, OR a small locally-owned group (<= ~10 locations) under common local ownership, AND
+- Single-location, OR a locally owner-operated group under common ownership — INCLUDING multi-location groups spanning several metros in the same state/region (e.g. a 3-store group across two metro areas qualifies), AND
 - Independently branded (not a licensed franchise name or national chain banner), AND
 - Open to the general public (retail, not trade-only — unless the category is inherently trade-only)
 
 For each candidate, you MUST record:
 - ownership_type: "independent" | "small_group" | "franchise" | "chain"
 - location_count_estimate: approximate number of locations (number or null)
-- independence_rationale: a brief note on why this business qualifies as independent
+- independence_rationale: a brief note on why this business qualifies as independent/owner-operated
 
-If a well-known business in this category is a franchise or chain, do NOT include it as a candidate. Instead, note the exclusion in scan_metadata.excluded_candidates with the business name and exclusion reason. This prevents future scans from re-surfacing the same chain.`;
+If a well-known business in this category is a national chain, corporate franchise, or centrally-managed group, do NOT include it as a candidate. Instead, note the exclusion in scan_metadata.excluded_candidates with the business name and exclusion reason. This prevents future scans from re-surfacing the same chain.`;
 
 // PHYSICAL RETAIL OUTLET — the platform's customer is a brick-and-mortar
 // retail business, so the benchmark must be drawn only from businesses that
@@ -76,7 +76,7 @@ const CANDIDATE_EVALUATION_SECTION = `Evaluate each candidate per platform:
 - profile_url: the LIVE destination URL on the platform (e.g. "https://www.google.com/maps/place/...")
 - quality_score: 0-10 based on profile completeness, branding, accuracy, engagement
 - quality_rationale: why this score
-- is_gold_standard: true for the TOP candidates per platform (up to 4), relative to the candidate pool. The best available candidate on a platform qualifies even if they don't pass every quality gate — the quality_score and quality_gates_passed/failed capture the absolute quality signal so operators can see how strong the benchmark actually is. Only independent/small_group businesses operating physical retail storefronts can qualify.
+- is_gold_standard: true for the TOP candidates per platform (up to 4), relative to the candidate pool. The best available candidate on a platform qualifies even if they don't pass every quality gate — the quality_score and quality_gates_passed/failed capture the absolute quality signal so operators can see how strong the benchmark actually is. Only ELIGIBILITY-qualifying businesses (independent or owner-operated small_group) operating physical retail storefronts can qualify.
 - branding_artifacts: what the candidate has (logo, cover photo, photo count, photo types)
 - platform_config: categories, attributes, description quality. Attributes are evidence, not inference — record each one only when the candidate's profile itself displays it, as { key, label, source_url, as_of }; never infer from category or likelihood. These prospects feed the proving-ground pipeline, so the evidence captured here is what their seed listings will carry.
 - quality_gates_passed/failed: which gates this candidate passed/failed (informational — does NOT filter is_gold_standard)
@@ -162,10 +162,10 @@ ${ELIGIBILITY_SECTION}
 ${PHYSICAL_RETAIL_SECTION}
 
 === CANDIDATE SELECTION ===
-Find the BEST AVAILABLE independent businesses for this category. Not every candidate will be perfect — in many niches, no independent operator has a flawless cross-platform presence. Your job is to identify the strongest candidates in the pool and slot them as the benchmark, even if they have gaps.
+Find the BEST AVAILABLE independent or owner-operated businesses for this category. Not every candidate will be perfect — in many niches, no eligible operator has a flawless cross-platform presence. Your job is to identify the strongest candidates in the pool and slot them as the benchmark, even if they have gaps.
 
 Prioritize (in rough order):
-- Independent, owner-operated businesses (see ELIGIBILITY section — no franchises, chains, or corporate subsidiaries)
+- Independent or owner-operated businesses (see ELIGIBILITY section — locally-owned multi-location groups DO qualify; only national/corporate franchises, chains, and subsidiaries are excluded)
 - Operating a physical retail outlet with walk-in customer access (see PHYSICAL RETAIL OUTLET — non-storefront businesses are disqualified)
 - Correct primary category and clear category-specific positioning
 - Functional website and published hours
@@ -241,10 +241,10 @@ ${ELIGIBILITY_SECTION}
 ${PHYSICAL_RETAIL_SECTION}
 
 === CANDIDATE SELECTION ===
-Find ADDITIONAL independent businesses that were NOT already evaluated in the establishment scan. As with establishment, do NOT require candidates to have a flawless profile before flagging them is_gold_standard. Flag the TOP candidates per platform (up to 4) relative to the pool — a candidate that is stronger than the existing benchmark on a platform qualifies even if they don't pass every quality gate.
+Find ADDITIONAL independent or owner-operated businesses that were NOT already evaluated in the establishment scan. As with establishment, do NOT require candidates to have a flawless profile before flagging them is_gold_standard. Flag the TOP candidates per platform (up to 4) relative to the pool — a candidate that is stronger than the existing benchmark on a platform qualifies even if they don't pass every quality gate.
 
 Prioritize (in rough order):
-- Independent, owner-operated businesses (see ELIGIBILITY section)
+- Independent or owner-operated businesses (see ELIGIBILITY section)
 - Operating a physical retail outlet with walk-in customer access (see PHYSICAL RETAIL OUTLET — non-storefront businesses are disqualified)
 - Were NOT already evaluated in the establishment scan (find new candidates, not duplicates)
 - Correct primary category and clear category-specific positioning

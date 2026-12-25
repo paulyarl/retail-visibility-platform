@@ -75,7 +75,7 @@ describe('formatKnownCategoryVocabulary', () => {
 
     expect(block).toContain('PLATFORM GOAL');
     expect(block).toContain('PHYSICAL SHELVES');
-    expect(block).toContain('independent brick-and-mortar retailers');
+    expect(block).toContain('independent, owner-operated brick-and-mortar retailers');
   });
 
   it('frames the candidate list as propagating one prospect across shelves', () => {
@@ -228,7 +228,7 @@ describe('formatEnrichmentCategoryVocabulary', () => {
 
     expect(block).toContain('PLATFORM GOAL');
     expect(block).toContain('PHYSICAL SHELVES');
-    expect(block).toContain('independent brick-and-mortar retailers');
+    expect(block).toContain('independent, owner-operated brick-and-mortar retailers');
     // Non-shelf businesses are a legitimate unlisted pick, not an error.
     expect(block).toContain('is legitimate when no shelf fits');
   });

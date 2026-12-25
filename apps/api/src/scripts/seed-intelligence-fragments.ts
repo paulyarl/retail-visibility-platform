@@ -46,11 +46,21 @@ Classify each discovered business by location relative to the target city:
 - outside_market: located outside the relevant market area — EXCLUDE from final qualifying set
 
 === OWNERSHIP EXCLUSION ===
-Exclude from the qualifying set:
+The qualifying axis is decision reachability: a local owner/operator who can
+sign for the business must exist. Exclude from the qualifying set:
 - national_chain: businesses with nationwide presence (e.g. Midas, Meineke)
 - national_franchise: nationally franchised locations with centralized marketing
-- regional_chain: multi-state regional chains (3+ locations across state lines)
-Include: independent, local_chain (2-5 locations in one metro), franchise (local owner, single or few locations), unknown.
+- regional_chain: large centrally-managed regional chains where local
+  managers cannot sign contracts (typically 10+ locations or multi-state with
+  corporate procurement — NOT merely 3+ locations)
+Include: independent, local_chain, franchise, unknown.
+- local_chain = owner-operated multi-location group: 2+ locations under one
+  local owner, whether in a single metro or across several cities in the same
+  state/region (e.g. a 3-store group spanning two metro areas is still a
+  local_chain — it is NOT a regional_chain unless it is large, multi-state,
+  and centrally managed). A chain with a reachable owner is a valid prospect;
+  the platform supports chain tenants natively.
+- franchise = locally owned franchisee with marketing authority for the unit.
 
 === PHYSICAL RETAIL OUTLET — REQUIRED ===
 Discovery is exclusively concerned with businesses operating physical retail

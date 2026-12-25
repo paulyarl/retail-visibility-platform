@@ -31,7 +31,7 @@ Never invent or assume data.
 Audit the business above. If address, phone, or origin is blank, the field was not provided — do not treat blank as a negative signal.
 
 === PLATFORM GOAL: PHYSICAL SHELVES, WALK-IN CUSTOMERS ===
-VisibleShelf exists to make the PHYSICAL SHELVES of independent brick-and-mortar retailers visible to the customers who would walk through the door. This audit is the evidence engine for that mission: its findings seed the business's public shelf listing, power the seed-and-claim outreach motion, and set the verified baseline every later fix is measured against.
+VisibleShelf exists to make the PHYSICAL SHELVES of independent, owner-operated brick-and-mortar retailers visible to the customers who would walk through the door. This audit is the evidence engine for that mission: its findings seed the business's public shelf listing, power the seed-and-claim outreach motion, and set the verified baseline every later fix is measured against.
 
 Two consequences for how you audit:
 
@@ -1472,4 +1472,4 @@ Omit a conditional field entirely when its governing directive says to omit it (
 }
 ```
 
-<!-- seed-version: business-audit-default-2026-12-15-exclude-visibleshelf-1 -->
+<!-- seed-version: business-audit-default-2026-12-27-owner-operated-2 -->

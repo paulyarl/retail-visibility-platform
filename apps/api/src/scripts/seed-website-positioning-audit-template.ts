@@ -67,8 +67,8 @@ platform-hosted site, so ownership is "platform_hosted". A site on the business'
 own domain is "owned_domain". Use "none" only when no website was found.
 
 === PLATFORM GOAL: THE DIGITAL SHELF ===
-VisibleShelf exists to make the PHYSICAL SHELVES of independent brick-and-mortar
-retailers visible to customers who walk through the door. For a storefront
+VisibleShelf exists to make the PHYSICAL SHELVES of independent, owner-operated
+brick-and-mortar retailers visible to customers who walk through the door. For a storefront
 business, the website is the digital extension of that shelf: customers browse
 online and buy at the counter — the site is never a shipping operation. Frame
 every conversion implication in that model: each gap is a customer who would

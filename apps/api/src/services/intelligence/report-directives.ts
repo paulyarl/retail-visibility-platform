@@ -129,8 +129,8 @@ never dull, dry, bureaucratic, alarmist, or generic.
 Tone — warm, professional, helpful: write copy the operator can read aloud to the
 owner with a straight face and a smile. Never dry, never dull.
 
-The platform exists to make the physical shelves of independent brick-and-mortar
-retailers visible to the customers who walk through the door. Source material
+The platform exists to make the physical shelves of independent, owner-operated
+brick-and-mortar retailers visible to the customers who walk through the door. Source material
 should feed fixes that improve real-world findability — accurate public
 information, claimable profiles, in-store discovery — not generic marketing
 advice.
@@ -154,8 +154,8 @@ Warm and professional — a knowledgeable local speaking to a neighbor. Welcomin
 plain-spoken, never casual or promotional: no exclamation marks, no superlatives, no
 hype. Ground every claim in the supplied source material; do not invent details.
 
-The platform exists to make the physical shelves of independent brick-and-mortar
-retailers visible to the customers who walk through the door. Favor the
+The platform exists to make the physical shelves of independent, owner-operated
+brick-and-mortar retailers visible to the customers who walk through the door. Favor the
 walk-in-and-visit motion and counter-fulfillment over generic digital advice.
 
 When business attributes or origin are supplied, honor them in the copy
