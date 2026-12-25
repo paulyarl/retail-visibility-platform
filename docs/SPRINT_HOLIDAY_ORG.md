@@ -1,5 +1,11 @@
 # Sprint — Holiday Hours + Org Package Realignment
 
+**Status: complete (2026-12-25).** All phases landed; migrations 442/443/444 applied to local, stg, and prd; witness re-dumped from prd + fixture modules re-synced. Typechecks green (`checkapi`, `checkweb`); all sprint-touched suites green (contract 97, smoke+guards+witness+matrix+tips+postal 314, web suite clean). ~30 pre-existing env/mock-drift failures remain in the api suite (verified identical on HEAD — e.g. `DirectoryPresenceSeedService.businessHours`, `TenantService.trial` — mocks missing `$queryRaw`).
+
+Verify notes found during E: `loadOfferCampaign`'s prospect-signal read got its own fault boundary (a failed `mkt_prospect_queue` read was masking `offer_ladder` exclusions — caught by PostalPacketService tests); S9 smoke now parses `PACKAGE_EXPECTED_TIER` so org-scope packages resolve their bound tier instead of the `directory_presence` fallback; migration 443 made re-runnable (drop-then-add constraint — stg already had it applied).
+
+Open follow-ups: dormant `ChainPricingSection`/`chain-tiers.ts` still carries the pre-realignment 5-rung pricing copy (leave-vs-realign is a product decision); the `multi_location` add-on card still has no purchase path; `?package=` wire vocab keeps `franchised`/`chain_*` keys.
+
 Two specs, one sprint. Ordering principle: correctness fixes first (live bugs, no feature surface), then holiday's merchant-visible value, then the org restructure which consumes the holiday data model.
 
 Specs: `docs/HOLIDAY_SPECIAL_HOURS_SPEC.md` (H) · `docs/ORG_PACKAGE_REALIGNMENT_SPEC.md` (O) · gap-sweep findings: H§8 / O§3b.

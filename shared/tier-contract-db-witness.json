@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T17:41:26.390Z",
+  "generated_at": "2026-12-25T18:01:08.500Z",
   "env": "prd",
   "tiers": [
     {
@@ -67,7 +67,7 @@
       "display_name": "Chain Enterprise",
       "name": "Chain Enterprise",
       "price_monthly": 999.99,
-      "is_active": false,
+      "is_active": true,
       "sort_order": 9,
       "tier_type": "organization",
       "max_skus": 7000,
@@ -11990,6 +11990,10 @@
         "is_enabled": true
       },
       {
+        "feature_key": "franchise_management",
+        "is_enabled": true
+      },
+      {
         "feature_key": "fulfillment_delivery",
         "is_enabled": false
       },
@@ -12119,7 +12123,7 @@
       },
       {
         "feature_key": "integration_propagation_gbp",
-        "is_enabled": false
+        "is_enabled": true
       },
       {
         "feature_key": "integration_square",
@@ -12243,7 +12247,7 @@
       },
       {
         "feature_key": "org_tab_propagation",
-        "is_enabled": false
+        "is_enabled": true
       },
       {
         "feature_key": "org_tab_team",
