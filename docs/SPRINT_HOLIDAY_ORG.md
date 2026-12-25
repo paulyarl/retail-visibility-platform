@@ -4,7 +4,9 @@
 
 Verify notes found during E: `loadOfferCampaign`'s prospect-signal read got its own fault boundary (a failed `mkt_prospect_queue` read was masking `offer_ladder` exclusions — caught by PostalPacketService tests); S9 smoke now parses `PACKAGE_EXPECTED_TIER` so org-scope packages resolve their bound tier instead of the `directory_presence` fallback; migration 443 made re-runnable (drop-then-add constraint — stg already had it applied).
 
-Open follow-ups: dormant `ChainPricingSection`/`chain-tiers.ts` still carries the pre-realignment 5-rung pricing copy (leave-vs-realign is a product decision); the `multi_location` add-on card still has no purchase path; `?package=` wire vocab keeps `franchised`/`chain_*` keys.
+Follow-ups landed 2026-12-25 (post-sprint): dormant chain copy realigned to the metals — `chain-tiers.ts` shows Get Chain Bronze/Silver/Gold with witness prices ($499/$599.99/$999.99 org-flat) + 444 caps (5/10/25); `chain-pricing.ts`/`ChainPricingSection` collapsed from the fabricated 5-rung per-location ladder to the 3 metal rungs with Talk-to-us CTAs and a rung-by-location-count recommender; the `multi_location` add-on card is now owner-gated (`useAuth` → tenants[].role==='OWNER') and links to `/contact?topic=sales` as the upgrade path. Franchise-patterns-on-metals: `get_franchised` copy + `franchisedOffer` blurb note franchise systems scope on the same Bronze/Silver/Gold levers (data-wise already true — `organizations_list.subscription_tier` accepts any `tier_type='organization'` key and `chain_*` tiers carry `franchise_management`).
+
+Open follow-ups: `?package=` wire vocab keeps `franchised`/`chain_*` keys.
 
 Two specs, one sprint. Ordering principle: correctness fixes first (live bugs, no feature surface), then holiday's merchant-visible value, then the org restructure which consumes the holiday data model.
 

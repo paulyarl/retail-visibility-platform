@@ -1,43 +1,33 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Card } from '@mantine/core';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { CHAIN_TIERS, getChainTiersByLocationCount, getChainPricingSummary, CHAIN_BENEFITS } from '@/lib/tiers/chain-pricing';
+import { CHAIN_TIERS, getChainTierForLocationCount, CHAIN_BENEFITS } from '@/lib/tiers/chain-pricing';
 
 interface ChainPricingSectionProps {
   compact?: boolean;
 }
 
 export function ChainPricingSection({ compact = false }: ChainPricingSectionProps) {
-  const [locationCount, setLocationCount] = useState(5);
-  const [selectedTier, setSelectedTier] = useState(CHAIN_TIERS[2]); // Default to Chain Commitment
+  const [locationCount, setLocationCount] = useState(3);
 
-  const eligibleTiers = getChainTiersByLocationCount(locationCount);
-  const pricingSummary = getChainPricingSummary(locationCount);
-
-  const handleLocationChange = (count: number) => {
-    setLocationCount(count);
-    // Auto-select the highest eligible tier
-    const newEligibleTiers = getChainTiersByLocationCount(count);
-    if (newEligibleTiers.length > 0) {
-      setSelectedTier(newEligibleTiers[newEligibleTiers.length - 1]);
-    }
-  };
+  const recommendedTier = getChainTierForLocationCount(locationCount);
 
   return (
     <div className={`space-y-8 ${compact ? 'max-w-6xl' : 'max-w-full'} mx-auto`}>
       {/* Header */}
       <div className="text-center">
         <Badge className="border-2 border-neutral-900 bg-white text-neutral-900 font-bold tracking-wide mb-4">
-          🚀 ENTERPRISE CHAIN MANAGEMENT
+          🚀 MULTI-LOCATION
         </Badge>
         <h2 className={`font-bold ${compact ? 'text-3xl' : 'text-4xl'} text-neutral-900 mb-3`}>
-          Multi-Location Chain Pricing
+          Get Chain — three rungs
         </h2>
         <p className={`${compact ? 'text-lg' : 'text-xl'} text-neutral-600 mb-4`}>
-          Massive savings for chains and multi-location businesses
+          Set it once — every store inherits it. Scoped per location.
         </p>
       </div>
 
@@ -49,7 +39,7 @@ export function ChainPricingSection({ compact = false }: ChainPricingSectionProp
             <Button
               variant="outline"
               size="sm"
-              onClick={() => handleLocationChange(Math.max(2, locationCount - 1))}
+              onClick={() => setLocationCount(Math.max(2, locationCount - 1))}
               disabled={locationCount <= 2}
             >
               -
@@ -60,70 +50,36 @@ export function ChainPricingSection({ compact = false }: ChainPricingSectionProp
             <Button
               variant="outline"
               size="sm"
-              onClick={() => handleLocationChange(locationCount + 1)}
+              onClick={() => setLocationCount(locationCount + 1)}
             >
               +
             </Button>
           </div>
           <p className="text-sm text-neutral-600">
-            {eligibleTiers.length > 0 
-              ? `Eligible for ${eligibleTiers.map(t => t.name.replace('Chain ', '')).join(', ')}`
-              : 'Contact us for custom enterprise pricing'
-            }
+            {recommendedTier
+              ? `${recommendedTier.name} fits — covers up to ${recommendedTier.maxLocations} locations`
+              : 'Past Get Chain Gold — the Get Franchised umbrella fits bigger systems'}
           </p>
         </div>
       </Card>
 
-      {/* Pricing Summary */}
-      {pricingSummary && (
-        <Card className="p-6 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200">
-          <div className="text-center space-y-4">
-            <h3 className="text-lg font-semibold text-green-800">Your Chain Pricing</h3>
-            <div className="grid grid-cols-3 gap-4">
-              <div>
-                <div className="text-2xl font-bold text-green-600">
-                  ${pricingSummary.monthlyTotal.toLocaleString()}
-                </div>
-                <div className="text-sm text-green-700">per month</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-green-600">
-                  ${pricingSummary.annualTotal.toLocaleString()}
-                </div>
-                <div className="text-sm text-green-700">per year</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-green-600">
-                  ${pricingSummary.savings.annualSavings.toLocaleString()}
-                </div>
-                <div className="text-sm text-green-700">annual savings</div>
-              </div>
-            </div>
-            <div className="text-sm text-green-700">
-              {pricingSummary.savings.discountPercentage}% discount vs individual pricing
-            </div>
-          </div>
-        </Card>
-      )}
-
       {/* Chain Tiers Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {CHAIN_TIERS.map((tier) => {
-          const isEligible = locationCount >= tier.minLocations && locationCount <= tier.maxLocations;
-          const isSelected = selectedTier.name === tier.name;
-          const monthlyTotal = parseInt(tier.price.replace('$', '')) * locationCount;
-          
+          const fits = locationCount <= tier.maxLocations;
+          const isRecommended = recommendedTier?.tierKey === tier.tierKey;
+
           return (
-            <Card 
-              key={tier.name}
+            <Card
+              key={tier.tierKey}
               className={`border-2 transition-all ${
-                isEligible 
-                  ? isSelected 
-                    ? 'border-green-500 shadow-lg bg-green-50' 
-                    : 'border-green-300 bg-white hover:border-green-400'
-                  : 'border-neutral-200 bg-neutral-50 opacity-50'
+                isRecommended
+                  ? 'border-green-500 shadow-lg bg-green-50'
+                  : fits
+                    ? 'border-green-300 bg-white hover:border-green-400'
+                    : 'border-neutral-200 bg-neutral-50 opacity-50'
               }`}
-              withBorder={isEligible}
+              withBorder={fits}
               padding="lg"
               radius="md"
             >
@@ -133,18 +89,17 @@ export function ChainPricingSection({ compact = false }: ChainPricingSectionProp
                     {tier.name}
                   </h3>
                   <div className="space-y-1">
-                    <Badge 
+                    <Badge
                       variant={tier.popular ? "success" : "default"}
                       className={tier.popular ? "bg-white border-2 border-neutral-900 text-neutral-900" : "bg-neutral-100 text-neutral-700"}
                     >
                       {tier.badge}
                     </Badge>
-                    <div className={`font-bold ${compact ? 'text-xl' : 'text-2xl'} text-neutral-900`}>
-                      {tier.price}
-                      <span className="text-sm font-normal text-neutral-600">{tier.period}</span>
+                    <div className={`font-bold ${compact ? 'text-lg' : 'text-xl'} text-neutral-900`}>
+                      {tier.priceLabel}
                     </div>
                     <div className="text-sm text-neutral-600">
-                      ${monthlyTotal.toLocaleString()}/month for {locationCount} locations
+                      Up to {tier.maxLocations} locations
                     </div>
                   </div>
                 </div>
@@ -154,33 +109,49 @@ export function ChainPricingSection({ compact = false }: ChainPricingSectionProp
                   <p className="text-xs text-neutral-600">{tier.description}</p>
                 </div>
 
-                <div className="space-y-2">
-                  <div className="text-xs font-medium text-green-600">
-                    {tier.discount} off individual pricing
-                  </div>
-                  <div className="text-xs text-neutral-500">
-                    {tier.minLocations}-{tier.maxLocations === 999 ? '∞' : tier.maxLocations} locations
-                  </div>
-                </div>
+                <ul className="space-y-1">
+                  {tier.features.map((feature, index) => (
+                    <li key={index} className="flex items-start gap-2 text-xs text-neutral-700">
+                      <span className="text-green-500 mt-0.5">✓</span>
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
 
-                <Button
-                  variant={isEligible ? "default" : "outline"}
-                  size="sm"
-                  className={`w-full ${isEligible ? 'bg-green-600 hover:bg-green-700' : ''}`}
-                  disabled={!isEligible}
-                  onClick={() => setSelectedTier(tier)}
-                >
-                  {isEligible ? tier.cta : 'Not Available'}
-                </Button>
+                <Link href={tier.cta.href} className="block">
+                  <Button
+                    variant={isRecommended ? "default" : "outline"}
+                    size="sm"
+                    className={`w-full ${isRecommended ? 'bg-green-600 hover:bg-green-700' : ''}`}
+                  >
+                    {tier.cta.label}
+                  </Button>
+                </Link>
               </div>
             </Card>
           );
         })}
       </div>
 
+      {/* Franchise callout — same metal levers, plus the franchisor layer */}
+      <Card className="p-6 bg-gradient-to-r from-purple-50 to-indigo-50 border-2 border-purple-200">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+          <div>
+            <h3 className="text-lg font-semibold text-purple-900">Franchise system?</h3>
+            <p className="text-sm text-purple-700">
+              Get Franchised scopes on the same metal levers — plus the white-label portal,
+              brand-book policy modes (lock / default / suggest) and co-marketing.
+            </p>
+          </div>
+          <Link href="/contact?topic=sales">
+            <Button className="bg-purple-600 hover:bg-purple-700 whitespace-nowrap">Talk to us</Button>
+          </Link>
+        </div>
+      </Card>
+
       {/* Chain Benefits */}
       <div className="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg p-6">
-        <h3 className="text-xl font-bold text-neutral-900 mb-6 text-center">Chain Benefits Over Individual Subscriptions</h3>
+        <h3 className="text-xl font-bold text-neutral-900 mb-6 text-center">Why one org account beats per-store subscriptions</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {CHAIN_BENEFITS.map((benefit, index) => (
             <div key={index} className="flex items-start gap-3">
@@ -193,47 +164,6 @@ export function ChainPricingSection({ compact = false }: ChainPricingSectionProp
           ))}
         </div>
       </div>
-
-      {/* Selected Tier Details */}
-      {selectedTier && (
-        <Card className="p-6">
-          <h3 className="text-xl font-bold text-neutral-900 mb-4">
-            {selectedTier.name} Features
-          </h3>
-          <div className="space-y-4">
-            <div>
-              <h4 className="font-semibold text-neutral-900 mb-2">What's Included:</h4>
-              <ul className="space-y-1">
-                {selectedTier.features.slice(0, compact ? 5 : undefined).map((feature: any, index) => (
-                  <li key={index} className="flex items-start gap-2 text-sm">
-                    <span className="text-green-500 mt-0.5">✓</span>
-                    <span>{typeof feature === 'object' ? feature.featureName || feature.featureKey : feature}</span>
-                  </li>
-                ))}
-                {!compact && selectedTier.features.length > 5 && (
-                  <li className="text-sm text-neutral-500">
-                    +{selectedTier.features.length - 5} more features
-                  </li>
-                )}
-              </ul>
-            </div>
-            
-            {selectedTier.excluded.length > 0 && (
-              <div>
-                <h4 className="font-semibold text-neutral-900 mb-2">Not Included:</h4>
-                <ul className="space-y-1">
-                  {selectedTier.excluded.map((feature: any, index) => (
-                    <li key={index} className="flex items-start gap-2 text-sm text-neutral-500">
-                      <span className="text-neutral-400 mt-0.5">—</span>
-                      <span>{typeof feature === 'object' ? feature.featureName || feature.featureKey : feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        </Card>
-      )}
     </div>
   );
 }

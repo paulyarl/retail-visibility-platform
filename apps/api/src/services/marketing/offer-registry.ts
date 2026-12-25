@@ -606,7 +606,7 @@ export function resolveOfferLadderFromContext(ctx: ResolveOfferContext): OfferLa
       name: 'Get Franchised',
       price: { cents: 0, label: 'Per-location pricing' },
       terms: 'scoped',
-      blurb: 'Your brand, licensed locations — push your brand book to every operator, white-label the portal, co-market together.',
+      blurb: 'Your brand, licensed locations — push your brand book to every operator, white-label the portal, co-market together. Scopes on the same Bronze/Silver/Gold levers as Get Chain.',
       postcardLine: () => 'Franchise operators? Per-location pricing — talk to us.',
       linkPath: '/features/multi-location',
     },

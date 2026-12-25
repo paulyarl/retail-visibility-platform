@@ -18,57 +18,63 @@ export interface ChainTierLimits {
 }
 
 export const CHAIN_TIERS: Record<ChainTier, ChainTierLimits> = {
+  // Org package realignment (docs/ORG_PACKAGE_REALIGNMENT_SPEC.md): display
+  // names are the metal rungs; numbers mirror subscription_tiers_list
+  // (migration 444 — caps are data, copy stays number-free elsewhere).
   chain_starter: {
-    name: 'Chain Starter',
-    description: 'Perfect for small chains and multi-location businesses',
-    price: '$199/month',
-    pricePerMonth: 199,
+    name: 'Get Chain Bronze',
+    description: 'Every location, same facts — hours, info, catalog',
+    price: '$499/month',
+    pricePerMonth: 499,
     maxLocations: 5,
-    maxTotalSKUs: 2500,
-    maxSkus: 2500,
+    maxTotalSKUs: 2000,
+    maxSkus: 2000,
     features: [
-      '5 locations included',
-      '2,500 SKUs shared across all locations',
+      'Up to 5 locations',
+      '2,000 SKUs shared across all locations',
       'Professional features for all locations',
+      'Hours & business info sync across stores',
       'Centralized billing',
       'Shared SKU pool',
       'Multi-location management',
     ],
-    color: 'bg-blue-100 text-blue-800',
+    color: 'bg-amber-100 text-amber-800',
   },
   chain_professional: {
-    name: 'Chain Professional',
-    description: 'For growing chains and multi-location businesses',
-    price: '$499/month',
-    pricePerMonth: 499,
-    maxLocations: 15,
-    maxTotalSKUs: 25000,
-    maxSkus: 25000,
+    name: 'Get Chain Silver',
+    description: 'Your catalog, brand & team — set once, everywhere',
+    price: '$599.99/month',
+    pricePerMonth: 599.99,
+    maxLocations: 10,
+    maxTotalSKUs: 5000,
+    maxSkus: 5000,
     features: [
-      '15 locations included',
-      '25,000 SKUs shared across all locations',
+      'Up to 10 locations',
+      '5,000 SKUs shared across all locations',
       'Professional features for all locations',
+      'Catalog, brand & team sync across stores',
+      'Google Business Profile sync per location',
       'Centralized billing',
       'Shared SKU pool',
       'Multi-location management',
       'Priority support',
-      'Custom branding across all locations',
     ],
-    color: 'bg-purple-100 text-purple-800',
+    color: 'bg-slate-100 text-slate-800',
   },
   chain_enterprise: {
-    name: 'Chain Enterprise',
-    description: 'For large chains and enterprise organizations',
-    price: '$899/month',
-    pricePerMonth: 899,
-    maxLocations: Infinity,
-    maxTotalSKUs: Infinity,
-    maxSkus: Infinity,
+    name: 'Get Chain Gold',
+    description: 'Governance-grade control for bigger chains',
+    price: '$999.99/month',
+    pricePerMonth: 999.99,
+    maxLocations: 25,
+    maxTotalSKUs: 7000,
+    maxSkus: 7000,
     features: [
-      'Unlimited locations',
-      'Unlimited SKUs',
+      'Up to 25 locations',
+      '7,000 SKUs shared across all locations',
       'Enterprise features for all locations',
-      'White-label across all locations',
+      'Governance controls & advanced propagation',
+      'White-label options',
       'Centralized billing',
       'Shared SKU pool',
       'Multi-location management',
@@ -76,7 +82,7 @@ export const CHAIN_TIERS: Record<ChainTier, ChainTierLimits> = {
       'Custom integrations',
       'SLA guarantee',
     ],
-    color: 'bg-amber-100 text-amber-800',
+    color: 'bg-yellow-100 text-yellow-800',
   },
 };
 
@@ -138,11 +144,11 @@ export function calculateSavings(numLocations: number, individualTier: 'starter'
 
   const individualCost = numLocations * individualPrices[individualTier];
 
-  // Recommend chain tier based on number of locations
+  // Recommend chain tier based on number of locations (migration 444 caps)
   let recommendedChainTier: ChainTier;
   if (numLocations <= 5) {
     recommendedChainTier = 'chain_starter';
-  } else if (numLocations <= 15) {
+  } else if (numLocations <= 10) {
     recommendedChainTier = 'chain_professional';
   } else {
     recommendedChainTier = 'chain_enterprise';

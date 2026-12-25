@@ -305,6 +305,7 @@ export const PUBLIC_FEATURES: Record<PublicPackageKey, string[]> = {
     'White-label portal under your brand',
     'Co-marketing with your operators',
     'Each location runs its own storefront & checkout',
+    'Scopes on the same Bronze/Silver/Gold levers as Get Chain',
   ],
   // partner_certified is a program card (audience:'partner') — these bullets
   // never render on merchant surfaces; kept for type completeness.
