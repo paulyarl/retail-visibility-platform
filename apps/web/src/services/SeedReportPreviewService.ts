@@ -72,6 +72,14 @@ export interface ReportPreviewData {
       basis: string | null;
     }>;
   };
+  /** Live listing facts surfaced as a claim preview — the seed's stored
+   *  secondary shelf filings are claim-gated on /directory (primary-only
+   *  projection while unclaimed); the free report lists them so the owner
+   *  sees the shelves claiming unlocks. Empty/absent when the report's CTA
+   *  gate is closed. */
+  listing_preview?: {
+    secondary_categories: string[];
+  };
   platform_presence?: {
     platforms: Array<{
       platform: string;

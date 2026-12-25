@@ -58,10 +58,19 @@ export async function generateSeedReportPdf(
   }
 
   // Resolve claim token for the embedded claim QR only when the report's
-  // eligibility gate allows a public claim CTA.
-  const claimToken = report.next_actions?.cta_eligible
-    ? await resolveClaimToken(seedId)
-    : null;
+  // eligibility gate allows a public claim CTA. The stored secondary shelf
+  // filings ride the same gate — they are a claim teaser (claim-gated on
+  // /directory until listing_origin flips).
+  const ctaEligible = report.next_actions?.cta_eligible === true;
+  const [claimToken, pendingCategories]: [
+    { token: string; shortCode: string | null } | null,
+    string[],
+  ] = ctaEligible
+    ? await Promise.all([
+        resolveClaimToken(seedId),
+        resolvePendingCategories(seedId, report.market_classification?.category),
+      ])
+    : [null, []];
   const isClaimed = report.claim_summary?.claim_status === 'claimed';
 
   const branding = await loadPlatformBranding();
@@ -416,6 +425,22 @@ export async function generateSeedReportPdf(
     bodyText('Market classification not available.');
   }
 
+  // Stored secondary shelf filings — claim-gated on the directory while
+  // the seed is unclaimed; listed here as a preview of what claiming
+  // unlocks (live listing read, not part of the immutable DTO).
+  if (pendingCategories.length > 0) {
+    ensureSpace(14);
+    yPos += 2;
+    bodyText(
+      isClaimed
+        ? 'This listing is also filed under:'
+        : 'This listing is also filed under these shelves — they go live on the directory when you claim:',
+    );
+    for (const c of pendingCategories) {
+      bullet(c);
+    }
+  }
+
   // ════════════════════════════════════════════════════════════════════════
   // 5. CATEGORY FIT
   // ════════════════════════════════════════════════════════════════════════
@@ -657,6 +682,36 @@ async function loadReportVersion(
   `;
   if (!row[0]) return null;
   return row[0].report_data as SeedIntelligenceReport;
+}
+
+/**
+ * Resolve the seed's stored secondary shelf filings — claim-gated on
+ * /directory while the seed is unclaimed; rendered on the free report as a
+ * preview of the shelves claiming unlocks. Read live from the listing row
+ * so operator edits between report versions stay accurate (mirrors the
+ * resolver in routes/seed-report-public.ts).
+ */
+async function resolvePendingCategories(seedId: string, primaryCategory?: string | null): Promise<string[]> {
+  const rows = await prisma.$queryRaw<any[]>`
+    SELECT dl.secondary_categories
+    FROM directory_presence_seeds dps
+    JOIN directory_listings_list dl ON dl.id = dps.listing_id
+    WHERE dps.id = ${seedId}
+    LIMIT 1
+  `;
+  const raw = rows[0]?.secondary_categories;
+  if (!Array.isArray(raw)) return [];
+  const primary = primaryCategory?.trim().toLowerCase() ?? null;
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const c of raw) {
+    const label = String(c ?? '').trim();
+    const key = label.toLowerCase();
+    if (!label || key === primary || seen.has(key)) continue;
+    seen.add(key);
+    out.push(label);
+  }
+  return out;
 }
 
 async function resolveClaimToken(seedId: string): Promise<{ token: string; shortCode: string | null } | null> {

@@ -131,7 +131,7 @@ On claim, `org_standing_mode` flips from `directory_seed` to `independent`. The 
 - `description` — composed SEO description (SeedSeoComposer, spec §4.4.6)
 - `keywords` — composed SEO keywords (SeedSeoComposer, spec §4.4.6)
 - `same_as` — sameAs URLs from directory/social profiles + audit platforms
-- `secondary_categories` — operator-managed only (Edit Fields after the category-identification audit); never auto-populated by the composer, campaign, or queue paths
+- `secondary_categories` — operator-managed only (Edit Fields after the category-identification audit); never auto-populated by the composer, campaign, or queue paths. Stored filings are claim-gated on every /directory and /place surface (`listing_origin IS DISTINCT FROM 'directory_seed'`), **except** the free seed report (`/report` + `/report/preview` + the PDF), which deliberately lists them as a `listing_preview.secondary_categories` claim teaser — computed live from the listing row alongside `claim_token`, gated on `next_actions.cta_eligible`
 - `attributes` — sourced attribute chips (payments accepted, accessibility, ownership, service options)
 
 A field must not render publicly without a provenance row with `show_on_public = true`. Hours are omitted unless sourced.

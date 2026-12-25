@@ -37,6 +37,39 @@ function canExposeClaimCta(report: { next_actions?: { cta_eligible?: boolean } }
 }
 
 /**
+ * Resolve the seed's stored secondary shelf filings for the claim preview.
+ *
+ * Unclaimed seeds project only their primary category on /directory — the
+ * stored secondary filings are gated on `listing_origin` and go live when
+ * the owner claims (see directory-secondary-gate.test.ts). The free report
+ * lists them so the owner can see the shelves claiming unlocks. Read live
+ * from the listing row rather than the immutable report DTO, so operator
+ * edits between report versions stay accurate.
+ */
+async function resolvePendingCategories(seedId: string, primaryCategory?: string | null): Promise<string[]> {
+  const rows = await prisma.$queryRaw<any[]>`
+    SELECT dl.secondary_categories
+    FROM directory_presence_seeds dps
+    JOIN directory_listings_list dl ON dl.id = dps.listing_id
+    WHERE dps.id = ${seedId}
+    LIMIT 1
+  `;
+  const raw = rows[0]?.secondary_categories;
+  if (!Array.isArray(raw)) return [];
+  const primary = primaryCategory?.trim().toLowerCase() ?? null;
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const c of raw) {
+    const label = String(c ?? '').trim();
+    const key = label.toLowerCase();
+    if (!label || key === primary || seen.has(key)) continue;
+    seen.add(key);
+    out.push(label);
+  }
+  return out;
+}
+
+/**
  * Resolve the active claim token + short code for a seed (pre-claim CTA/QR).
  */
 async function resolveClaimToken(seedId: string): Promise<{ token: string | null; shortCode: string | null }> {
@@ -76,9 +109,13 @@ router.get('/marketing/seed/:seedId/report', async (req: Request, res: Response)
       return res.status(404).json({ error: 'no_published_report' });
     }
 
-    const claim = canExposeClaimCta(report)
-      ? await resolveClaimToken(seedId)
-      : { token: null, shortCode: null };
+    const ctaEligible = canExposeClaimCta(report);
+    const [claim, pendingCategories] = ctaEligible
+      ? await Promise.all([
+          resolveClaimToken(seedId),
+          resolvePendingCategories(seedId, report.market_classification?.category),
+        ])
+      : [{ token: null, shortCode: null }, []];
 
     res.json({
       success: true,
@@ -86,6 +123,7 @@ router.get('/marketing/seed/:seedId/report', async (req: Request, res: Response)
         ...report,
         claim_token: claim.token,
         claim_short_code: claim.shortCode,
+        listing_preview: { secondary_categories: pendingCategories },
       },
     });
   } catch (error: any) {
@@ -139,11 +177,16 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
       return res.status(404).json({ error: 'no_published_report' });
     }
 
-    // Resolve the active claim token only when the report's eligibility gate
-    // allows a public claim CTA.
-    const { token: claimToken, shortCode: claimShortCode } = canExposeClaimCta(report)
-      ? await resolveClaimToken(seedId)
-      : { token: null, shortCode: null };
+    // Resolve the active claim token + stored secondary shelf filings only
+    // when the report's eligibility gate allows a public claim CTA — both
+    // are claim-path work, and the pending shelves are a claim teaser.
+    const ctaEligible = canExposeClaimCta(report);
+    const [{ token: claimToken, shortCode: claimShortCode }, pendingCategories] = ctaEligible
+      ? await Promise.all([
+          resolveClaimToken(seedId),
+          resolvePendingCategories(seedId, report.market_classification?.category),
+        ])
+      : [{ token: null, shortCode: null }, []];
 
     // Audit lane — computed live (not persisted) so the banner boundary
     // flips the moment a full business_analysis audit lands; 'partial'
@@ -195,6 +238,12 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
         category_profile_context: report.market_classification.category_profile_context ?? null,
         operational_signals: report.market_classification.operational_signals ?? [],
         recommended_categories: report.market_classification.recommended_categories ?? [],
+      },
+      // Live listing facts surfaced as a claim preview — the seed's stored
+      // secondary shelf filings are claim-gated on /directory, so the free
+      // report lists them here to show the owner what claiming unlocks.
+      listing_preview: {
+        secondary_categories: pendingCategories,
       },
       platform_presence: {
         platforms: (report.platform_presence?.platforms ?? []).map((p) => ({

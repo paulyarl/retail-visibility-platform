@@ -131,4 +131,36 @@ describe('Public seed intelligence report routes', () => {
     expect(response.body.data.claim_token).toBe('claim-token');
     expect(response.body.data.claim_short_code).toBe('abc123');
   });
+
+  it('lists the seed’s stored secondary categories as a claim preview', async () => {
+    mockReportService.getLatestPublishedReport.mockResolvedValueOnce(report());
+    mockQueryRaw.mockImplementation(async (sql: unknown) => {
+      const text = Array.isArray(sql) ? sql.join(' ') : String(sql);
+      if (text.includes('secondary_categories')) {
+        return [{ secondary_categories: ['Halal Grocery', 'African Goods', 'Grocery Store', 'Halal Grocery'] }];
+      }
+      return [{ token: 'claim-token', short_code: 'abc123' }];
+    });
+
+    const response = await request(app).get('/api/public/marketing/seed/seed-1/report/preview');
+
+    expect(response.status).toBe(200);
+    // Deduped, and the resolved primary shelf ('Grocery Store') excluded —
+    // it is already the listing's canonical shelf.
+    expect(response.body.data.listing_preview.secondary_categories).toEqual([
+      'Halal Grocery',
+      'African Goods',
+    ]);
+  });
+
+  it('suppresses pending categories when the report CTA is ineligible', async () => {
+    mockReportService.getLatestPublishedReport.mockResolvedValueOnce(
+      report({ next_actions: { primary_cta: null, cta_eligible: false, cta_disabled_reason: 'owner review required', suggested_actions: [] } }),
+    );
+
+    const response = await request(app).get('/api/public/marketing/seed/seed-1/report/preview');
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.listing_preview.secondary_categories).toEqual([]);
+  });
 });

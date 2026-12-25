@@ -93,6 +93,12 @@ interface ReportPreviewData {
       basis: string | null;
     }>;
   };
+  /** Stored secondary shelf filings — claim-gated on /directory while the
+   *  seed is unclaimed; listed here as a preview of what claiming unlocks.
+   *  Empty/absent when the report's CTA gate is closed. */
+  listing_preview?: {
+    secondary_categories: string[];
+  };
   platform_presence?: {
     platforms: Array<{
       platform: string;
@@ -483,6 +489,25 @@ export default function SeedReportClient() {
                   {(report.market_classification.recommended_categories ?? []).map((c, i) => (
                     <Badge key={i} variant="light" size="sm" color="blue">
                       {c.category}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+            {/* Filed secondary shelves — claim-gated on the directory until
+                the owner claims; shown here as a preview of what claiming
+                unlocks */}
+            {(report.listing_preview?.secondary_categories ?? []).length > 0 && (
+              <div className="mt-3">
+                <Text size="xs" fw={600} c="dimmed" mb={4}>
+                  {isClaimed
+                    ? 'This listing is also filed under'
+                    : 'Your listing is also filed under these shelves — they go live on the directory when you claim'}
+                </Text>
+                <div className="flex flex-wrap gap-2">
+                  {(report.listing_preview?.secondary_categories ?? []).map((c, i) => (
+                    <Badge key={i} variant="light" size="sm" color="violet">
+                      {c}
                     </Badge>
                   ))}
                 </div>
