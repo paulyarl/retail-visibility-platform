@@ -19,6 +19,7 @@ import CrmTicketMessageService from './CrmTicketMessageService';
 import DirectoryPresenceSeedService, { CreateSeedInput } from './DirectoryPresenceSeedService';
 import MarketingProspectQueueService from './MarketingProspectQueueService';
 import { legalAcceptanceSchema, validateLegalAcceptance, buildLegalAcceptanceRecord } from '../lib/legal-documents';
+import { audit } from '../audit';
 import { z } from 'zod';
 
 export const suggestionInputSchema = z.object({
@@ -87,6 +88,9 @@ export interface SuggestionRecord {
   /** Terms/Privacy consent snapshot (migration 404) — carried into the
    *  seed's claim_activity on approve. */
   legalAcceptance?: Record<string, any> | null;
+  /** Operator chain tag (migration 441) — on approve, the new seed gets a
+   *  'distinct_chain' verdict against this target + joins its group. */
+  linkToSeedId?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -185,7 +189,7 @@ class DirectorySuggestionService {
         source_page as "sourcePage", contact_consent as "contactConsent",
         legal_acceptance as "legalAcceptance", status,
         reviewed_by as "reviewedBy", reviewed_at as "reviewedAt",
-        seed_id as "seedId", created_at as "createdAt", updated_at as "updatedAt"
+        seed_id as "seedId", link_to_seed_id as "linkToSeedId", created_at as "createdAt", updated_at as "updatedAt"
     `;
 
     const suggestion = result[0];
@@ -384,7 +388,7 @@ Review at Settings → Directory → Suggestions.`,
         s.source_page as "sourcePage", s.contact_consent as "contactConsent",
         s.legal_acceptance as "legalAcceptance", s.status,
         s.reviewed_by as "reviewedBy",
-        s.reviewed_at as "reviewedAt", s.seed_id as "seedId", s.created_at as "createdAt", s.updated_at as "updatedAt",
+        s.reviewed_at as "reviewedAt", s.seed_id as "seedId", s.link_to_seed_id as "linkToSeedId", s.created_at as "createdAt", s.updated_at as "updatedAt",
         q.id as "queueEntryId", q.status as "queueEntryStatus", q.processed_campaign_id as "queueCampaignId"
       FROM directory_presence_suggestions s
       LEFT JOIN LATERAL (
@@ -415,7 +419,7 @@ Review at Settings → Directory → Suggestions.`,
         submitter_ip as "submitterIp", submitter_comment as "submitterComment",
         source_page as "sourcePage", contact_consent as "contactConsent",
         legal_acceptance as "legalAcceptance", status, reviewed_by as "reviewedBy",
-        reviewed_at as "reviewedAt", seed_id as "seedId", created_at as "createdAt", updated_at as "updatedAt"
+        reviewed_at as "reviewedAt", seed_id as "seedId", link_to_seed_id as "linkToSeedId", created_at as "createdAt", updated_at as "updatedAt"
       FROM directory_presence_suggestions
       WHERE id = ${id}
       LIMIT 1
@@ -499,9 +503,87 @@ Review at Settings → Directory → Suggestions.`,
         AND seed_id IS NULL
     `;
 
+    // Operator chain tag (migration 441): the suggestion was pointed at an
+    // existing seed — link the new seed into that group the same gesture
+    // spawnSeed uses, BEFORE any invite fires downstream of this call.
+    if (suggestion.linkToSeedId && suggestion.linkToSeedId !== seed.id) {
+      try {
+        const { default: ProvingGroundDedupService } = await import('./ProvingGroundDedupService');
+        const { default: DirectoryChainService } = await import('./DirectoryChainService');
+        try {
+          await ProvingGroundDedupService.recordVerdict(
+            {
+              seedIds: [suggestion.linkToSeedId, seed.id],
+              matchKey: 'name_city',
+              verdict: 'distinct_chain',
+              rationale: `Chain tag: suggestion ${suggestion.id} → seed ${suggestion.linkToSeedId}`,
+            },
+            { userId: actorId, actorType: 'user' } as any,
+          );
+        } catch (verdictErr: any) {
+          logger.warn('createSeedForSuggestion: chain-tag verdict failed (link still attempted)', undefined, {
+            suggestionId: suggestion.id,
+            seedId: seed.id,
+            error: { name: verdictErr?.name || 'Error', message: verdictErr?.message || String(verdictErr) },
+          });
+        }
+        const chainGroup = await DirectoryChainService.linkFromVerdict({
+          seedIds: [suggestion.linkToSeedId, seed.id],
+          resolvedBy: actorId,
+        });
+        (seed as any).chainGroup = chainGroup;
+      } catch (linkErr: any) {
+        logger.warn('createSeedForSuggestion: chain-tag link failed', undefined, {
+          suggestionId: suggestion.id,
+          seedId: seed.id,
+          targetSeedId: suggestion.linkToSeedId,
+          error: { name: linkErr?.name || 'Error', message: linkErr?.message || String(linkErr) },
+        });
+      }
+    }
+
     await this.resolveIntakeTicket(suggestion.id);
 
     return seed;
+  }
+
+  /**
+   * Operator chain tag (migration 441) — point a pending suggestion at an
+   * existing seed. Consumed by createSeedForSuggestion: the minted seed is
+   * verdicted + linked into the target's chain group before the invite
+   * fires. Pass null to clear.
+   */
+  async setChainTag(
+    id: string,
+    seedId: string | null,
+    actorId: string,
+  ): Promise<{ success: boolean; error?: string }> {
+    const rows = await prisma.$queryRaw<{ status: string; seed_id: string | null }[]>`
+      SELECT status, seed_id FROM directory_presence_suggestions WHERE id = ${id} LIMIT 1
+    `;
+    const suggestion = rows[0];
+    if (!suggestion) return { success: false, error: 'suggestion_not_found' };
+    if (suggestion.status !== 'submitted' && suggestion.status !== 'under_review') {
+      return { success: false, error: 'suggestion_not_pending' };
+    }
+    if (seedId) {
+      const target = await prisma.$queryRaw<{ id: string }[]>`
+        SELECT id FROM directory_presence_seeds WHERE id = ${seedId} AND status IS DISTINCT FROM 'suppressed' LIMIT 1
+      `;
+      if (!target[0]) return { success: false, error: 'target_seed_not_found' };
+    }
+    await prisma.$executeRaw`
+      UPDATE directory_presence_suggestions
+      SET link_to_seed_id = ${seedId}, updated_at = now()
+      WHERE id = ${id}
+    `;
+    audit({
+      actor: actorId,
+      actorType: 'user',
+      action: 'directory_presence_suggestion.chain_tag',
+      payload: { suggestionId: id, linkToSeedId: seedId },
+    });
+    return { success: true };
   }
 
   /**
@@ -740,7 +822,7 @@ Review at Settings → Directory → Suggestions.`,
         phone, primary_category as "primaryCategory", submitter_email as "submitterEmail",
         submitter_ip as "submitterIp", submitter_comment as "submitterComment",
         source_page as "sourcePage", contact_consent as "contactConsent", status, reviewed_by as "reviewedBy",
-        reviewed_at as "reviewedAt", seed_id as "seedId", created_at as "createdAt", updated_at as "updatedAt"
+        reviewed_at as "reviewedAt", seed_id as "seedId", link_to_seed_id as "linkToSeedId", created_at as "createdAt", updated_at as "updatedAt"
     `;
     // Any status other than 'submitted' is an operator decision.
     if (status !== 'submitted') await this.resolveIntakeTicket(id);

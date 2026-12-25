@@ -3627,6 +3627,38 @@ router.post('/suggestions/:id/status', requirePlatformStaff, async (req: Request
   }
 });
 
+/** PATCH /api/admin/directory-presence/suggestions/:id/chain-tag — migration 441.
+ *  Point a pending suggestion at an existing seed; on approve the minted
+ *  seed is verdicted 'distinct_chain' + linked into the target's group. */
+const chainTagSchema = z.object({
+  seedId: z.string().min(1).nullable(),
+});
+
+router.patch('/suggestions/:id/chain-tag', requirePlatformStaff, async (req: Request, res: Response) => {
+  try {
+    const parse = chainTagSchema.safeParse(req.body || {});
+    if (!parse.success) {
+      return res.status(400).json({ error: 'invalid_input', issues: parse.error.flatten().fieldErrors });
+    }
+    const actorId = (req as any).user?.id || 'system';
+    const result = await DirectorySuggestionService.setChainTag(req.params.id, parse.data.seedId, actorId);
+    if (!result.success) {
+      const statusMap: Record<string, number> = {
+        suggestion_not_found: 404,
+        target_seed_not_found: 404,
+        suggestion_not_pending: 409,
+      };
+      return res.status(statusMap[result.error || ''] || 400).json({ error: result.error });
+    }
+    res.json({ success: true });
+  } catch (error) {
+    logger.error('[PATCH /api/admin/directory-presence/suggestions/:id/chain-tag] Error:', undefined, {
+      error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
 /** POST /api/admin/directory-presence/suggestions/approve-as-chain — §7.3
  *  same-submitter cluster gesture: create+publish all seeds, record the
  *  distinct_chain verdict + linkFromVerdict, then the grouped invite send.

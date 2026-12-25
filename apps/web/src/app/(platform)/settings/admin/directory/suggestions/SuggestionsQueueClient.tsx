@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Lightbulb, RefreshCw, Check, X, FileSearch, Copy, Loader2, Inbox, Users, Megaphone, ExternalLink, ListPlus, PhoneCall } from 'lucide-react';
+import { Lightbulb, RefreshCw, Check, X, FileSearch, Copy, Loader2, Inbox, Users, Megaphone, ExternalLink, ListPlus, PhoneCall, Network } from 'lucide-react';
 import { Badge, Button, Select, Table, Modal } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import directorySuggestionAdminService, { SuggestionRecord, SuggestionAnalytics } from '@/services/DirectorySuggestionAdminService';
@@ -43,6 +43,12 @@ export default function SuggestionsQueueClient() {
   const [dupSeeds, setDupSeeds] = useState<DirectoryPresenceSeedSummary[]>([]);
   const [dupSeedId, setDupSeedId] = useState('');
   const [dupLoading, setDupLoading] = useState(false);
+  // Chain tag (migration 441) — point a pending suggestion at an existing
+  // seed; on approve the minted seed verdicts + links into its group.
+  const [chainTarget, setChainTarget] = useState<SuggestionRecord | null>(null);
+  const [chainSeeds, setChainSeeds] = useState<DirectoryPresenceSeedSummary[]>([]);
+  const [chainSeedId, setChainSeedId] = useState('');
+  const [chainLoading, setChainLoading] = useState(false);
   const [copiedClaim, setCopiedClaim] = useState(false);
   const [actionBusy, setActionBusy] = useState<string | null>(null);
   // §3.2 — regulated-category membership list, for the "regulated surface"
@@ -154,6 +160,47 @@ export default function SuggestionsQueueClient() {
     if (!dupTarget) return;
     await handleStatusChange(dupTarget.id, 'duplicate', dupSeedId || undefined);
     setDupTarget(null);
+  };
+
+  // Chain-tag flow: the suggestion's locations may already be seeded as a
+  // chain — pick the sibling seed (same category/state searched broadly,
+  // not just this city) and on approve the new seed joins its group.
+  const openChainPicker = async (s: SuggestionRecord) => {
+    setChainTarget(s);
+    setChainSeedId(s.linkToSeedId || '');
+    setChainLoading(true);
+    try {
+      const seeds = await directoryPresenceAdminService.listSeeds({
+        state: s.state || undefined,
+        category: s.primaryCategory || undefined,
+      });
+      setChainSeeds(seeds.filter((seed) => seed.id !== s.seedId));
+    } catch {
+      setChainSeeds([]);
+    } finally {
+      setChainLoading(false);
+    }
+  };
+
+  const confirmChainTag = async (seedId: string | null) => {
+    if (!chainTarget) return;
+    setActionBusy(`${chainTarget.id}:chain`);
+    setError(null);
+    try {
+      const result = await directorySuggestionAdminService.setChainTag(chainTarget.id, seedId);
+      if (!result.success) {
+        setError(result.error || 'Failed to set chain tag');
+        return;
+      }
+      setSuggestions((prev) =>
+        prev.map((s) => (s.id === chainTarget.id ? { ...s, linkToSeedId: seedId } : s)),
+      );
+      setChainTarget(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to set chain tag');
+    } finally {
+      setActionBusy(null);
+    }
   };
 
   // Queue paths: park the suggestion in the prospect queue for later campaign
@@ -476,6 +523,15 @@ export default function SuggestionsQueueClient() {
                         {s.queueCampaignId ? ' · campaign' : ''}
                       </Link>
                     )}
+                    {s.linkToSeedId && (
+                      <Link
+                        href={`/settings/admin/directory/presence-seeds/${s.linkToSeedId}`}
+                        className="text-xs text-indigo-600 hover:underline inline-flex items-center gap-0.5 mt-0.5"
+                        title="Chain tag — on approve this seed links into the target's chain group"
+                      >
+                        <Network className="w-3 h-3" /> chain → {s.linkToSeedId.slice(0, 10)}…
+                      </Link>
+                    )}
                   </Table.Td>
                   <Table.Td className="text-sm text-gray-600 dark:text-gray-400">
                     {s.city ? `${s.city}, ${s.state || ''}` : '—'}
@@ -532,6 +588,11 @@ export default function SuggestionsQueueClient() {
                         title="Mark duplicate — optionally link the canonical seed"
                       >
                         Dup
+                      </Button>
+                      <Button size="xs" color={s.linkToSeedId ? 'indigo' : 'violet'} variant={s.linkToSeedId ? 'filled' : 'light'} loading={actionBusy === `${s.id}:chain`} onClick={() => openChainPicker(s)} leftSection={<Network className="w-3.5 h-3.5" />}
+                        title="Chain tag — on approve, link this seed into an existing chain group"
+                      >
+                        Chain
                       </Button>
                     </div>
                   </Table.Td>
@@ -736,6 +797,68 @@ export default function SuggestionsQueueClient() {
               >
                 {dupSeedId ? 'Mark duplicate of selected seed' : 'Mark duplicate (no link)'}
               </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <Modal opened={!!chainTarget} onClose={() => setChainTarget(null)} title="Tag as chain member" size="lg">
+        {chainTarget && (
+          <div className="space-y-3 text-sm">
+            <p className="text-gray-700 dark:text-gray-300">
+              If <span className="font-medium">{chainTarget.businessName}</span> is another location of a
+              business already seeded, pick the sibling seed. On approve the new seed records a{' '}
+              <span className="font-medium">distinct chain</span> verdict and joins the group — before any
+              invite goes out.
+            </p>
+            {chainLoading ? (
+              <p className="text-xs text-gray-500 flex items-center gap-1.5">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading seeds in this category/state…
+              </p>
+            ) : chainSeeds.length === 0 ? (
+              <p className="text-xs text-gray-500">No seeds found for this category/state.</p>
+            ) : (
+              <div className="max-h-56 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700">
+                {chainSeeds.map((seed) => (
+                  <label key={seed.id} className="flex items-center gap-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800">
+                    <input
+                      type="radio"
+                      name="chain-seed"
+                      checked={chainSeedId === seed.id}
+                      onChange={() => setChainSeedId(seed.id)}
+                      className="border-gray-300"
+                    />
+                    <span className="flex-1 truncate font-medium">{seed.businessName}</span>
+                    <span className="text-gray-400">{seed.city}, {seed.state} · {seed.status}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+            <div className="pt-3 flex justify-between gap-2 border-t border-gray-200 dark:border-gray-700">
+              <div>
+                {chainTarget.linkToSeedId && (
+                  <Button
+                    variant="subtle"
+                    color="red"
+                    loading={actionBusy === `${chainTarget.id}:chain`}
+                    onClick={() => confirmChainTag(null)}
+                  >
+                    Clear tag
+                  </Button>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <Button variant="subtle" onClick={() => setChainTarget(null)}>Cancel</Button>
+                <Button
+                  color="violet"
+                  disabled={!chainSeedId}
+                  loading={actionBusy === `${chainTarget.id}:chain`}
+                  onClick={() => confirmChainTag(chainSeedId || null)}
+                  leftSection={<Network className="w-3.5 h-3.5" />}
+                >
+                  Tag for chain link
+                </Button>
+              </div>
             </div>
           </div>
         )}

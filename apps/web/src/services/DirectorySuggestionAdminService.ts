@@ -30,6 +30,9 @@ export interface SuggestionRecord {
   reviewedBy: string | null;
   reviewedAt: string | null;
   seedId: string | null;
+  /** Operator chain tag (migration 441) — on approve, the minted seed gets a
+   *  'distinct_chain' verdict + joins this seed's chain group. */
+  linkToSeedId?: string | null;
   /** Prospect-queue back-link when the suggestion was parked via Queue/Verify. */
   queueEntryId?: string | null;
   queueEntryStatus?: string | null;
@@ -174,6 +177,20 @@ export class DirectorySuggestionAdminService extends AdminApiSingleton {
       chainGroup: data?.chainGroup,
       groupedInvite: data?.groupedInvite,
     };
+  }
+
+  /** PATCH /api/admin/directory-presence/suggestions/:id/chain-tag
+   *  (migration 441) — tag a pending suggestion with a target seed; on
+   *  approve the minted seed joins that seed's chain group. */
+  async setChainTag(id: string, seedId: string | null): Promise<{ success: boolean; error?: string }> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/suggestions/${encodeURIComponent(id)}/chain-tag`,
+      { method: 'PATCH', body: JSON.stringify({ seedId }) },
+      undefined,
+      0,
+    );
+    const error = typeof result.error === 'string' ? result.error : result.error?.message;
+    return { success: result.success, error };
   }
 
   /** GET /api/admin/directory-presence/suggestions/analytics */
