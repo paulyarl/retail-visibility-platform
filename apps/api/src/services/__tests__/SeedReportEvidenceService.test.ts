@@ -614,6 +614,23 @@ describe('SeedReportEvidenceService.getSeedReportContext', () => {
     expect(rctx.audit_ids).toEqual(['audit-cat-1']);
   });
 
+  it('resolves audits across every linked campaign — the promoted sibling carries the real BA', async () => {
+    // Regression: the promoted business campaign links 'sibling' while the
+    // scan campaign keeps 'primary'. A primary-only read misses the audit.
+    wireFragmentRows({
+      links: [{ campaign_id: 'cmp-scan' }, { campaign_id: 'cmp-sibling' }],
+      campaigns: [
+        { id: 'cmp-scan', discovery_context: null, parent_campaign_id: null },
+        { id: 'cmp-sibling', discovery_context: null, parent_campaign_id: 'cmp-scan' },
+      ],
+      audits: [baAuditRow],
+    });
+    const rctx = await service.getSeedReportContext('seed-1', dims, ctx);
+    expect(rctx.campaign_id).toBe('cmp-scan');
+    expect(rctx.business_analysis_audit_id).toBe('audit-ba-1');
+    expect(rctx.public_narrative).toBe('A neighborhood auto shop on the east side.');
+  });
+
   it('falls back to the category_identification narrative', async () => {
     wireFragmentRows({
       links: [{ campaign_id: 'cmp-1' }],
@@ -743,7 +760,7 @@ describe('SeedReportEvidenceService.getSeedReportContext', () => {
 // ─── resolveSeedAuditLane — the free-report banner boundary ────────────
 //
 // 'full' requires a real (non-stub) business_analysis audit reachable on
-// the primary-linked campaign or its parent. Stub audits, cat-id only, and
+// any linked campaign or its parent. Stub audits, cat-id only, and
 // unlinked seeds resolve 'partial' — the free-report banner stays hidden.
 
 describe('SeedReportEvidenceService.resolveSeedAuditLane', () => {
@@ -800,6 +817,18 @@ describe('SeedReportEvidenceService.resolveSeedAuditLane', () => {
     wireLaneRows({
       links: [{ campaign_id: 'cmp-1' }],
       campaigns: [{ parent_campaign_id: 'cmp-scan' }],
+      audits: [realBaRow],
+    });
+    expect(await service.resolveSeedAuditLane('seed-1', ctx)).toBe('full');
+  });
+
+  it('resolves full when the real audit lives on a sibling-linked campaign', async () => {
+    // Regression: pg promote links the business campaign 'sibling'; the
+    // primary-linked scan campaign never carries a BA audit, so a
+    // first-link-only read pinned the lane to 'partial'.
+    wireLaneRows({
+      links: [{ campaign_id: 'cmp-scan' }, { campaign_id: 'cmp-sibling' }],
+      campaigns: [{ parent_campaign_id: null }, { parent_campaign_id: 'cmp-scan' }],
       audits: [realBaRow],
     });
     expect(await service.resolveSeedAuditLane('seed-1', ctx)).toBe('full');

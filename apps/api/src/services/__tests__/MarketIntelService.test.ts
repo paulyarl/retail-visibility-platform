@@ -12,19 +12,23 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { mockListing, mockSeed, mockCampaignLink, mockAudit } = vi.hoisted(() => ({
-  mockListing: vi.fn(),
-  mockSeed: vi.fn(),
-  mockCampaignLink: vi.fn(),
-  mockAudit: vi.fn(),
-}));
+const { mockListing, mockSeed, mockCampaignLinks, mockCampaigns, mockAudits, mockAuditFindFirst } =
+  vi.hoisted(() => ({
+    mockListing: vi.fn(),
+    mockSeed: vi.fn(),
+    mockCampaignLinks: vi.fn(),
+    mockCampaigns: vi.fn(),
+    mockAudits: vi.fn(),
+    mockAuditFindFirst: vi.fn(),
+  }));
 
 vi.mock('../../prisma', () => ({
   prisma: {
     directory_listings_list: { findFirst: mockListing },
     directory_presence_seeds: { findUnique: mockSeed },
-    directory_seed_campaign_links: { findFirst: mockCampaignLink },
-    mkt_audits_list: { findFirst: mockAudit },
+    directory_seed_campaign_links: { findMany: mockCampaignLinks },
+    mkt_campaigns_list: { findMany: mockCampaigns },
+    mkt_audits_list: { findMany: mockAudits, findFirst: mockAuditFindFirst },
   },
 }));
 
@@ -55,8 +59,11 @@ const service = MarketIntelService.getInstance();
 beforeEach(() => {
   mockListing.mockReset();
   mockSeed.mockReset();
-  mockCampaignLink.mockReset();
-  mockAudit.mockReset();
+  mockCampaignLinks.mockReset();
+  mockCampaigns.mockReset();
+  mockCampaigns.mockResolvedValue([]);
+  mockAudits.mockReset();
+  mockAuditFindFirst.mockReset();
   mockLoadMarketContext.mockReset();
   mockLoadMarketContext.mockResolvedValue({ category: {}, location: {} });
   mockHasCategoryIntelligence.mockReset();
@@ -71,15 +78,15 @@ describe('resolveSeedAuditBySlug (§8.4)', () => {
   it('resolves the full chain to the latest business_analysis audit', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'African Grocery Store' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'African Grocery Store', city: 'Indianapolis', state: 'IN' });
-    mockCampaignLink.mockResolvedValue({ campaign_id: 'camp-1' });
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
     const later = new Date('2026-09-10');
     const earlier = new Date('2026-09-01');
-    mockAudit.mockResolvedValue({
+    mockAudits.mockResolvedValue([{
       id: 'audit-2',
       campaign_id: 'camp-1',
       audit_data: { summary: 'latest' },
       created_at: later,
-    });
+    }]);
 
     const result = await service.resolveSeedAuditBySlug('african-grocery-indianapolis');
 
@@ -96,9 +103,10 @@ describe('resolveSeedAuditBySlug (§8.4)', () => {
     expect(result!.createdAt).toEqual(later);
 
     // Audit query must filter by business_analysis platform + order by recency.
-    expect(mockAudit).toHaveBeenCalledWith({
-      where: { campaign_id: 'camp-1', platform: 'business_analysis' },
+    expect(mockAudits).toHaveBeenCalledWith({
+      where: { campaign_id: { in: ['camp-1'] }, platform: 'business_analysis' },
       orderBy: { created_at: 'desc' },
+      take: 25,
       select: {
         id: true,
         campaign_id: true,
@@ -106,6 +114,103 @@ describe('resolveSeedAuditBySlug (§8.4)', () => {
         created_at: true,
       },
     });
+  });
+
+  it('resolves the audit on a sibling-linked campaign — the promoted business campaign carries it', async () => {
+    // Regression: the promoted business campaign links 'sibling' (primary
+    // is the scan/PG campaign); a primary-only read resolves no audit and
+    // the sidebar renders "no intel" while the audit sits on the sibling.
+    mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Kloudz Smoke Shop' });
+    mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Smoke Shop', city: 'Livonia', state: 'MI' });
+    mockCampaignLinks.mockResolvedValue([
+      { campaign_id: 'camp-scan' }, // link_role 'primary'
+      { campaign_id: 'camp-biz' }, // link_role 'sibling'
+    ]);
+    mockCampaigns.mockResolvedValue([{ parent_campaign_id: null }]);
+    mockAudits.mockResolvedValue([{
+      id: 'audit-biz',
+      campaign_id: 'camp-biz',
+      audit_data: { market_opportunities: [{ title: 'A', impact: 'HIGH' }] },
+      created_at: new Date('2026-12-25'),
+    }]);
+
+    const result = await service.resolveSeedAuditBySlug('kloudz-smoke-shop');
+
+    expect(result).not.toBeNull();
+    expect(result!.auditId).toBe('audit-biz');
+    expect(result!.campaignId).toBe('camp-biz');
+    // The audit search covers every linked campaign.
+    expect(mockAudits).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { campaign_id: { in: ['camp-scan', 'camp-biz'] }, platform: 'business_analysis' },
+      }),
+    );
+    expect(result!.campaignChainIds).toEqual(['camp-scan', 'camp-biz']);
+  });
+
+  it('expands the audit search to each linked campaign\'s parent', async () => {
+    mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
+    mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-biz' }]);
+    mockCampaigns.mockResolvedValue([{ parent_campaign_id: 'camp-scan' }]);
+    mockAudits.mockResolvedValue([{
+      id: 'audit-scan',
+      campaign_id: 'camp-scan',
+      audit_data: { market_opportunities: [{ title: 'A', impact: 'HIGH' }] },
+      created_at: new Date('2026-09-01'),
+    }]);
+
+    const result = await service.resolveSeedAuditBySlug('some-slug');
+
+    expect(result).not.toBeNull();
+    expect(result!.auditId).toBe('audit-scan');
+    expect(mockAudits).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { campaign_id: { in: ['camp-biz', 'camp-scan'] }, platform: 'business_analysis' },
+      }),
+    );
+  });
+
+  it('skips stub business_analysis audits — a newer stub cannot shadow an older real audit', async () => {
+    mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
+    mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    // created_at DESC — the stub arrives first but must not win.
+    mockAudits.mockResolvedValue([
+      {
+        id: 'audit-stub',
+        campaign_id: 'camp-1',
+        audit_data: { audit_metadata: { source: 'discovery_scan' }, detected_signals: [] },
+        created_at: new Date('2026-09-15'),
+      },
+      {
+        id: 'audit-real',
+        campaign_id: 'camp-1',
+        audit_data: { market_opportunities: [{ title: 'A', impact: 'HIGH' }] },
+        created_at: new Date('2026-09-01'),
+      },
+    ]);
+
+    const result = await service.resolveSeedAuditBySlug('some-slug');
+
+    expect(result).not.toBeNull();
+    expect(result!.auditId).toBe('audit-real');
+  });
+
+  it('returns null when only stub business_analysis audits exist', async () => {
+    mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
+    mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockAudits.mockResolvedValue([{
+      id: 'audit-stub',
+      campaign_id: 'camp-1',
+      audit_data: { audit_metadata: { source: 'queue_promotion' }, detected_signals: [] },
+      created_at: new Date('2026-09-01'),
+    }]);
+
+    const result = await service.resolveSeedAuditBySlug('some-slug');
+
+    expect(result).toBeNull();
   });
 
   it('returns null when the listing is missing (slug not found)', async () => {
@@ -116,8 +221,8 @@ describe('resolveSeedAuditBySlug (§8.4)', () => {
     expect(result).toBeNull();
     // Chain short-circuits — no further queries.
     expect(mockSeed).not.toHaveBeenCalled();
-    expect(mockCampaignLink).not.toHaveBeenCalled();
-    expect(mockAudit).not.toHaveBeenCalled();
+    expect(mockCampaignLinks).not.toHaveBeenCalled();
+    expect(mockAudits).not.toHaveBeenCalled();
   });
 
   it('returns null when the seed is missing (listing has no presence seed)', async () => {
@@ -127,26 +232,26 @@ describe('resolveSeedAuditBySlug (§8.4)', () => {
     const result = await service.resolveSeedAuditBySlug('some-slug');
 
     expect(result).toBeNull();
-    expect(mockCampaignLink).not.toHaveBeenCalled();
-    expect(mockAudit).not.toHaveBeenCalled();
+    expect(mockCampaignLinks).not.toHaveBeenCalled();
+    expect(mockAudits).not.toHaveBeenCalled();
   });
 
   it('returns null when no campaign link exists for the seed', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLink.mockResolvedValue(null);
+    mockCampaignLinks.mockResolvedValue([]);
 
     const result = await service.resolveSeedAuditBySlug('some-slug');
 
     expect(result).toBeNull();
-    expect(mockAudit).not.toHaveBeenCalled();
+    expect(mockAudits).not.toHaveBeenCalled();
   });
 
   it('returns null when no business_analysis audit exists for the campaign', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLink.mockResolvedValue({ campaign_id: 'camp-1' });
-    mockAudit.mockResolvedValue(null);
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockAudits.mockResolvedValue([]);
 
     const result = await service.resolveSeedAuditBySlug('some-slug');
 
@@ -163,20 +268,21 @@ describe('resolveSeedAuditBySlug (§8.4)', () => {
   it('prefers a primary campaign link over a secondary one', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLink.mockResolvedValue({ campaign_id: 'camp-primary' });
-    mockAudit.mockResolvedValue({
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-primary' }]);
+    mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-primary',
       audit_data: null,
       created_at: new Date('2026-09-01'),
-    });
+    }]);
 
     await service.resolveSeedAuditBySlug('some-slug');
 
-    // Link query orders by link_role asc so 'primary' sorts before 'secondary'.
-    expect(mockCampaignLink).toHaveBeenCalledWith({
+    // Link query orders by link_role asc so 'primary' sorts before
+    // 'recovery'/'sibling', then by created_at for a stable family order.
+    expect(mockCampaignLinks).toHaveBeenCalledWith({
       where: { seed_id: 'seed-1' },
-      orderBy: [{ link_role: 'asc' }],
+      orderBy: [{ link_role: 'asc' }, { created_at: 'asc' }],
       select: { campaign_id: true },
     });
   });
@@ -313,8 +419,8 @@ describe('getTeaserSummary (§4.1)', () => {
   it('returns the full teaser payload when audit + structured fields exist', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'African Grocery Store' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'African Grocery Store', city: 'Indianapolis', state: 'IN' });
-    mockCampaignLink.mockResolvedValue({ campaign_id: 'camp-1' });
-    mockAudit.mockResolvedValue({
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
       audit_data: {
@@ -333,7 +439,7 @@ describe('getTeaserSummary (§4.1)', () => {
         ],
       },
       created_at: new Date('2026-09-10'),
-    });
+    }]);
 
     const result = await service.getTeaserSummary('african-grocery-indianapolis');
 
@@ -356,15 +462,15 @@ describe('getTeaserSummary (§4.1)', () => {
   it('uses gap_analysis fallback when market_opportunities is absent', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test Biz' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLink.mockResolvedValue({ campaign_id: 'camp-1' });
-    mockAudit.mockResolvedValue({
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
       audit_data: {
         gap_analysis: { gaps: [{ field: 'website_present', severity: 'non_negotiable' }] },
       },
       created_at: new Date('2026-09-01'),
-    });
+    }]);
 
     const result = await service.getTeaserSummary('some-slug');
 
@@ -378,13 +484,13 @@ describe('getTeaserSummary (§4.1)', () => {
   it('renders howItStacksUp available:false when signal_checklist is absent', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test Biz' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLink.mockResolvedValue({ campaign_id: 'camp-1' });
-    mockAudit.mockResolvedValue({
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
       audit_data: { summary: 'no checklist, no opportunities' },
       created_at: new Date('2026-09-01'),
-    });
+    }]);
 
     const result = await service.getTeaserSummary('some-slug');
 
@@ -395,16 +501,46 @@ describe('getTeaserSummary (§4.1)', () => {
     expect(result.cards.growthOpportunities.teaser).toBe('0 actionable gaps spotted');
   });
 
+  it('fills publicNarrative from a category_identification audit on the no-BA branch', async () => {
+    mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test Biz' });
+    mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
+    // Two linked campaigns (scan primary + sibling business campaign), no
+    // business_analysis audit anywhere — the cat-id narrative on the
+    // campaign chain still surfaces.
+    mockCampaignLinks.mockResolvedValue([
+      { campaign_id: 'camp-scan' },
+      { campaign_id: 'camp-biz' },
+    ]);
+    mockCampaigns.mockResolvedValue([{ parent_campaign_id: null }]);
+    mockAudits.mockResolvedValue([]);
+    mockAuditFindFirst.mockResolvedValue({
+      id: 'audit-cat-1',
+      audit_data: { public_narrative: 'A smoke shop on the east side.' },
+    });
+
+    const result = await service.getTeaserSummary('some-slug');
+
+    expect(result.hasAudit).toBe(false);
+    expect(result.publicNarrative).toBe('A smoke shop on the east side.');
+    // The cat-id lookup spans every linked campaign (findFirst over the
+    // expanded set inside resolveAuditPublicNarrative).
+    expect(mockAuditFindFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { campaign_id: { in: ['camp-scan', 'camp-biz'] }, platform: 'category_identification' },
+      }),
+    );
+  });
+
   it('loads market context via MarketContextLoader with seed category/city/state', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test Biz' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'African Grocery Store', city: 'Indianapolis', state: 'IN' });
-    mockCampaignLink.mockResolvedValue({ campaign_id: 'camp-1' });
-    mockAudit.mockResolvedValue({
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
       audit_data: { market_opportunities: [{ title: 'A', impact: 'HIGH' }] },
       created_at: new Date('2026-09-01'),
-    });
+    }]);
 
     await service.getTeaserSummary('some-slug');
 
@@ -430,8 +566,8 @@ describe('getPartialContent (§4.2)', () => {
   it('returns top 2 opportunities unlocked, rest locked', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLink.mockResolvedValue({ campaign_id: 'camp-1' });
-    mockAudit.mockResolvedValue({
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
       audit_data: {
@@ -442,7 +578,7 @@ describe('getPartialContent (§4.2)', () => {
         ],
       },
       created_at: new Date('2026-09-01'),
-    });
+    }]);
 
     const result = await service.getPartialContent('some-slug', 'cust-1');
 
@@ -458,8 +594,8 @@ describe('getPartialContent (§4.2)', () => {
   it('falls back to gap_analysis.gaps when market_opportunities is absent', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLink.mockResolvedValue({ campaign_id: 'camp-1' });
-    mockAudit.mockResolvedValue({
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
       audit_data: {
@@ -471,7 +607,7 @@ describe('getPartialContent (§4.2)', () => {
         },
       },
       created_at: new Date('2026-09-01'),
-    });
+    }]);
 
     const result = await service.getPartialContent('some-slug', 'cust-1');
 
@@ -485,8 +621,8 @@ describe('getPartialContent (§4.2)', () => {
   it('returns full signal checklist for howItStacksUp', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLink.mockResolvedValue({ campaign_id: 'camp-1' });
-    mockAudit.mockResolvedValue({
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
       audit_data: {
@@ -496,7 +632,7 @@ describe('getPartialContent (§4.2)', () => {
         ],
       },
       created_at: new Date('2026-09-01'),
-    });
+    }]);
 
     const result = await service.getPartialContent('some-slug', 'cust-1');
 
@@ -510,13 +646,13 @@ describe('getPartialContent (§4.2)', () => {
   it('renders howItStacksUp available:false when signal_checklist is absent', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLink.mockResolvedValue({ campaign_id: 'camp-1' });
-    mockAudit.mockResolvedValue({
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
       audit_data: { summary: 'no checklist' },
       created_at: new Date('2026-09-01'),
-    });
+    }]);
 
     const result = await service.getPartialContent('some-slug', 'cust-1');
 
@@ -527,13 +663,13 @@ describe('getPartialContent (§4.2)', () => {
   it('renders growthOpportunities available:false when no opportunities and no gaps', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLink.mockResolvedValue({ campaign_id: 'camp-1' });
-    mockAudit.mockResolvedValue({
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
       audit_data: { summary: 'nothing' },
       created_at: new Date('2026-09-01'),
-    });
+    }]);
 
     const result = await service.getPartialContent('some-slug', 'cust-1');
 
@@ -562,8 +698,8 @@ describe('getFullContent (§4.3)', () => {
   it('returns all opportunities unlocked with descriptions', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test Biz' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLink.mockResolvedValue({ campaign_id: 'camp-1' });
-    mockAudit.mockResolvedValue({
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
       audit_data: {
@@ -578,7 +714,7 @@ describe('getFullContent (§4.3)', () => {
         gap_analysis: { gaps: [{ field: 'website', severity: 'non_negotiable' }] },
       },
       created_at: new Date('2026-09-01'),
-    });
+    }]);
 
     const result = await service.getFullContent('some-slug');
 
@@ -604,15 +740,15 @@ describe('getFullContent (§4.3)', () => {
   it('falls back to gap_analysis when market_opportunities is absent', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLink.mockResolvedValue({ campaign_id: 'camp-1' });
-    mockAudit.mockResolvedValue({
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
       audit_data: {
         gap_analysis: { gaps: [{ field: 'website', severity: 'non_negotiable' }] },
       },
       created_at: new Date('2026-09-01'),
-    });
+    }]);
 
     const result = await service.getFullContent('some-slug');
 
@@ -628,13 +764,13 @@ describe('getFullContent (§4.3)', () => {
   it('includes market context with category/location intelligence flags', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'African Grocery Store', city: 'Indianapolis', state: 'IN' });
-    mockCampaignLink.mockResolvedValue({ campaign_id: 'camp-1' });
-    mockAudit.mockResolvedValue({
+    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
       audit_data: { market_opportunities: [{ title: 'A', impact: 'HIGH' }] },
       created_at: new Date('2026-09-01'),
-    });
+    }]);
     mockLoadMarketContext.mockResolvedValue({
       category: { category_signals: ['Published hours'] },
       location: { market_gaps: [{ category: 'African Grocery', signal: 'south side demand' }] },

@@ -9,10 +9,12 @@
  * Resolution chain (§8.4):
  *   slug → directory_listings_list (slug)
  *        → directory_presence_seeds (listing_id)
- *        → directory_seed_campaign_links (seed_id — prefer link_role='primary')
- *        → mkt_campaigns_list
+ *        → directory_seed_campaign_links (seed_id — every link, primary
+ *          first; the promoted business campaign links 'sibling' and is
+ *          where the operator-run audits land)
+ *        → mkt_campaigns_list (+ each linked campaign's parent)
  *        → mkt_audits_list WHERE platform = 'business_analysis'
- *          ORDER BY created_at DESC LIMIT 1
+ *          ORDER BY created_at DESC — first non-stub row wins
  *
  * Returns null cleanly at every missing link — the sidebar degrades to
  * `hasAudit: false` rather than throwing.
@@ -24,7 +26,8 @@
 import { BaseService } from './BaseService';
 import { logger } from '../logger';
 import { MarketContextLoader } from './intelligence/MarketContextLoader';
-import { resolveCatIdPublicNarrative } from './intelligence/auditPublicNarrative';
+import { resolveAuditPublicNarrative } from './intelligence/auditPublicNarrative';
+import { isStubBusinessAnalysisAudit } from '../lib/marketing-audits';
 
 // ─── Constants ───────────────────────────────────────────────────────────
 
@@ -58,6 +61,10 @@ export interface ResolvedSeedAudit {
   auditData: unknown;
   /** When the audit row was created (used to pick the latest on ties). */
   createdAt: Date;
+  /** The campaign set the audit search covered — every campaign linked to
+   *  the seed (primary-first) plus each linked campaign's parent. Also the
+   *  reach set for the category_identification narrative fallback. */
+  campaignChainIds: string[];
 }
 
 /**
@@ -87,16 +94,19 @@ export class MarketIntelService extends BaseService {
   // ─── Slug → audit resolution (§8.4) ────────────────────────────────────
 
   /**
-   * Resolve a place slug to its latest business_analysis audit.
-   *
-   * Walks the §8.4 chain: listing → seed → campaign link (primary) →
-   * campaign → audit. Returns `null` at the first missing link — never
-   * throws on a missing row. Throws only on unexpected DB errors (those
-   * propagate so the route handler can 500).
-   *
-   * @param businessSlug The `directory_listings_list.slug` to resolve.
+   * Shared chain head: slug → listing → seed → ALL campaign links, ordered
+   * primary-first (`link_role` asc puts 'primary' before 'recovery' /
+   * 'sibling'). Returns null at the first missing link.
    */
-  async resolveSeedAuditBySlug(businessSlug: string): Promise<ResolvedSeedAudit | null> {
+  private async resolveSeedChain(businessSlug: string): Promise<{
+    listingId: string;
+    businessName: string | null;
+    seedId: string;
+    category: string | null;
+    city: string | null;
+    state: string | null;
+    linkedCampaignIds: string[];
+  } | null> {
     if (!businessSlug) return null;
 
     // 1. listing → listing_id + business_name
@@ -113,21 +123,75 @@ export class MarketIntelService extends BaseService {
     });
     if (!seed) return null;
 
-    // 3. seed_id → campaign link (prefer primary)
-    const campaignLink = await this.prisma.directory_seed_campaign_links.findFirst({
+    // 3. seed_id → every campaign link (primary first). The promoted
+    //    business campaign links 'sibling' — 'primary' belongs to the
+    //    scan/PG campaign that birthed the seed — but the operator-run
+    //    audits live on the sibling, so the whole family is in scope.
+    const links = await this.prisma.directory_seed_campaign_links.findMany({
       where: { seed_id: seed.id },
-      orderBy: [{ link_role: 'asc' }], // 'primary' < 'secondary' lexicographically
+      orderBy: [{ link_role: 'asc' }, { created_at: 'asc' }],
       select: { campaign_id: true },
     });
-    if (!campaignLink) return null;
+    const linkedCampaignIds = links.map((l) => l.campaign_id);
+    if (linkedCampaignIds.length === 0) return null;
 
-    // 4. campaign_id → latest business_analysis audit
-    const audit = await this.prisma.mkt_audits_list.findFirst({
+    return {
+      listingId: listing.id,
+      businessName: listing.business_name,
+      seedId: seed.id,
+      category: seed.category,
+      city: seed.city,
+      state: seed.state,
+      linkedCampaignIds,
+    };
+  }
+
+  /**
+   * Expand a campaign set with each campaign's `parent_campaign_id` —
+   * audits reachable via the one-hop parent walk the derive lanes stamp
+   * (scan campaigns produce audits the derived business campaign
+   * inherits).
+   */
+  private async expandWithParents(campaignIds: string[]): Promise<string[]> {
+    if (campaignIds.length === 0) return [];
+    const rows = await this.prisma.mkt_campaigns_list.findMany({
+      where: { id: { in: campaignIds } },
+      select: { parent_campaign_id: true },
+    });
+    const parentIds = rows
+      .map((r) => r.parent_campaign_id)
+      .filter((id): id is string => Boolean(id));
+    return Array.from(new Set([...campaignIds, ...parentIds]));
+  }
+
+  /**
+   * Resolve a place slug to its latest business_analysis audit.
+   *
+   * Walks the §8.4 chain: listing → seed → every campaign link
+   * (primary-first) → each linked campaign's parent → audit. Returns
+   * `null` at the first missing link — never throws on a missing row.
+   * Throws only on unexpected DB errors (those propagate so the route
+   * handler can 500).
+   *
+   * @param businessSlug The `directory_listings_list.slug` to resolve.
+   */
+  async resolveSeedAuditBySlug(businessSlug: string): Promise<ResolvedSeedAudit | null> {
+    const chain = await this.resolveSeedChain(businessSlug);
+    if (!chain) return null;
+
+    // 4. latest REAL business_analysis audit across the whole link family
+    //    (+ parents). Stub BA audits are promotion-time placeholders
+    //    (detected_signals only) — never real intel, and a newer stub must
+    //    not shadow an older real audit on a sibling link (same doctrine
+    //    as SeedReportEvidenceService.getSeedReportContext).
+    const campaignIds = await this.expandWithParents(chain.linkedCampaignIds);
+    const audits = await this.prisma.mkt_audits_list.findMany({
       where: {
-        campaign_id: campaignLink.campaign_id,
+        campaign_id: { in: campaignIds },
         platform: BUSINESS_ANALYSIS_PLATFORM,
       },
       orderBy: { created_at: 'desc' },
+      take: 25,
       select: {
         id: true,
         campaign_id: true,
@@ -135,51 +199,41 @@ export class MarketIntelService extends BaseService {
         created_at: true,
       },
     });
+    const audit = (audits ?? []).find(
+      (row) =>
+        !isStubBusinessAnalysisAudit({
+          platform: BUSINESS_ANALYSIS_PLATFORM,
+          audit_data: row.audit_data,
+        }),
+    );
     if (!audit) return null;
 
     return {
       auditId: audit.id,
       campaignId: audit.campaign_id,
-      seedId: seed.id,
-      listingId: listing.id,
-      businessName: listing.business_name,
-      category: seed.category,
-      city: seed.city,
-      state: seed.state,
+      seedId: chain.seedId,
+      listingId: chain.listingId,
+      businessName: chain.businessName,
+      category: chain.category,
+      city: chain.city,
+      state: chain.state,
       auditData: audit.audit_data,
       createdAt: audit.created_at,
+      campaignChainIds: campaignIds,
     };
   }
 
   /**
-   * Walk the §8.4 chain up to the campaign link (listing → seed → primary
-   * campaign link) WITHOUT requiring a business_analysis audit row. Used to
-   * reach the category_identification audit — it lives on the linked
-   * campaign (or its parent via `parent_campaign_id`) even when no BA audit
+   * The campaign chain behind a slug WITHOUT requiring a business_analysis
+   * audit row — every linked campaign (primary-first) plus their parents.
+   * Used to reach the category_identification audit even when no BA audit
    * exists yet, and its public_narrative is the mutual fallback on surfaces
    * that emit a narrative.
    */
-  private async resolveLinkedCampaignId(businessSlug: string): Promise<string | null> {
-    if (!businessSlug) return null;
-
-    const listing = await this.prisma.directory_listings_list.findFirst({
-      where: { slug: businessSlug },
-      select: { id: true },
-    });
-    if (!listing) return null;
-
-    const seed = await this.prisma.directory_presence_seeds.findUnique({
-      where: { listing_id: listing.id },
-      select: { id: true },
-    });
-    if (!seed) return null;
-
-    const campaignLink = await this.prisma.directory_seed_campaign_links.findFirst({
-      where: { seed_id: seed.id },
-      orderBy: [{ link_role: 'asc' }],
-      select: { campaign_id: true },
-    });
-    return campaignLink?.campaign_id ?? null;
+  private async resolveCampaignChainIds(businessSlug: string): Promise<string[]> {
+    const chain = await this.resolveSeedChain(businessSlug);
+    if (!chain) return [];
+    return this.expandWithParents(chain.linkedCampaignIds);
   }
 
   // ─── Fallback derivation (§8.5.4) ──────────────────────────────────────
@@ -306,12 +360,14 @@ export class MarketIntelService extends BaseService {
     const resolved = await this.resolveSeedAuditBySlug(businessSlug);
 
     // Mutual fallback: the category_identification narrative fills in when
-    // the BA audit has none (or doesn't exist yet). It lives on the linked
+    // the BA audit has none (or doesn't exist yet). It lives on any linked
     // campaign or its parent — resolvable even on the no-BA branch.
-    const campaignId =
-      resolved?.campaignId ?? (await this.resolveLinkedCampaignId(businessSlug));
-    const catNarrative = campaignId
-      ? await resolveCatIdPublicNarrative(this.prisma, campaignId).catch(() => null)
+    const campaignIds =
+      resolved?.campaignChainIds ?? (await this.resolveCampaignChainIds(businessSlug));
+    const catNarrative = campaignIds.length
+      ? await resolveAuditPublicNarrative(this.prisma, campaignIds, 'category_identification').catch(
+          () => null,
+        )
       : null;
 
     // No audit → sidebar still renders, cards show available: false.

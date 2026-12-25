@@ -184,7 +184,7 @@ vi.mock('../../prisma', () => ({
       findMany: mockPreviewTokensFindMany,
     },
     directory_seed_campaign_links: {
-      findFirst: mockSeedLinksFindFirst,
+      findMany: mockSeedLinksFindFirst,
     },
     users: {
       findUnique: mockUsersFindUnique,
@@ -260,7 +260,7 @@ beforeEach(() => {
   mockGetClaimKitMeta.mockResolvedValue(null);
   mockGetReportKitMeta.mockResolvedValue(null);
   mockResolveSignalWeights.mockResolvedValue(undefined); // no weights → legacy order
-  mockSeedLinksFindFirst.mockResolvedValue(null); // unlinked seed by default
+  mockSeedLinksFindFirst.mockResolvedValue([]); // unlinked seed by default
 });
 
 // ─── Assembly tests ──────────────────────────────────────────────────────
@@ -1157,7 +1157,7 @@ describe('CallScriptService.assembleForSeed', () => {
   });
 
   it('resolves ammunition through the primary-linked campaign audit', async () => {
-    mockSeedLinksFindFirst.mockResolvedValue({ campaign_id: 'camp-9' });
+    mockSeedLinksFindFirst.mockResolvedValue([{ campaign_id: 'camp-9' }]);
     mockGetLatestAuditData.mockResolvedValue({
       auditData: {
         outreach_problems: [
@@ -1191,8 +1191,41 @@ describe('CallScriptService.assembleForSeed', () => {
     expect(mockGetLatestAuditData).not.toHaveBeenCalled();
   });
 
+  it('walks sibling links — ammunition resolves off the promoted business campaign', async () => {
+    // Regression: pg promote links the business campaign 'sibling' while the
+    // scan campaign keeps 'primary'; a first-link-only read missed the audit.
+    mockSeedLinksFindFirst.mockResolvedValue([
+      { campaign_id: 'camp-scan' },
+      { campaign_id: 'camp-biz' },
+    ]);
+    mockGetLatestAuditData
+      .mockResolvedValueOnce({ auditData: { gap_analysis: [] }, auditId: 'audit-scan' })
+      .mockResolvedValueOnce({
+        auditData: {
+          outreach_problems: [
+            {
+              problem: 'Duplicate listing splits customers',
+              regular: '"There is a second listing…"',
+              hook: '"Search your own store name right now…"',
+              solution: 'Claim and clean up the listings.',
+              evidence: 'Second live listing at a different address.',
+              outreach_use: 'Second touch or objection response',
+            },
+          ],
+        },
+        auditId: 'audit-biz',
+      });
+
+    const result = await CallScriptService.assembleForSeed('seed-1');
+
+    expect(mockGetLatestAuditData).toHaveBeenNthCalledWith(1, 'camp-scan', undefined);
+    expect(mockGetLatestAuditData).toHaveBeenNthCalledWith(2, 'camp-biz', undefined);
+    expect(result.ammunition).toHaveLength(1);
+    expect(result.ammunition[0].problem).toBe('Duplicate listing splits customers');
+  });
+
   it('resolves benefits through the primary-linked campaign audit', async () => {
-    mockSeedLinksFindFirst.mockResolvedValue({ campaign_id: 'camp-9' });
+    mockSeedLinksFindFirst.mockResolvedValue([{ campaign_id: 'camp-9' }]);
     mockGetLatestAuditData.mockResolvedValue({
       auditData: {
         benefits: [

@@ -758,24 +758,25 @@ export class CallScriptService extends BaseService {
       }
     }
 
-    // 4b. Outreach ammunition (best-effort) — resolve the seed's
-    //     primary-linked campaign's ENGAGEMENT BRIEF SPINE first (ranked
-    //     pains + do_not_claim guardrails; the claim-motion copy inherits
-    //     the prohibitions the audit-only read never carried). Falls back
-    //     to the audit's outreach_problems when no spine resolves. Same
-    //     link traversal as MarketIntelService (primary link_role first).
-    //     Unlinked or unaudited seeds get an empty list — the script is
-    //     unchanged.
+    // 4b. Outreach ammunition (best-effort) — resolve the seed's linked
+    //     campaigns' ENGAGEMENT BRIEF SPINE first (ranked pains +
+    //     do_not_claim guardrails; the claim-motion copy inherits the
+    //     prohibitions the audit-only read never carried). Falls back
+    //     to the audit's outreach_problems when no spine resolves.
+    //     Every linked campaign is in scope — the promoted business
+    //     campaign links 'sibling' (primary is the scan campaign) and is
+    //     where the brief/audit actually land. Unlinked or unaudited
+    //     seeds get an empty list — the script is unchanged.
     let ammunition: OutreachAmmunitionEntry[] = [];
     let benefits: string[] = [];
     let guardrails: string[] = [];
     try {
-      const link = await this.prisma.directory_seed_campaign_links.findFirst({
+      const links = await this.prisma.directory_seed_campaign_links.findMany({
         where: { seed_id: seedId },
-        orderBy: [{ link_role: 'asc' }],
+        orderBy: [{ link_role: 'asc' }, { created_at: 'asc' }],
         select: { campaign_id: true },
       });
-      if (link?.campaign_id) {
+      for (const link of links) {
         const pack = await this.resolveSpinePack(link.campaign_id, null);
         if (pack) {
           ammunition = pack.ammunition;
@@ -788,7 +789,12 @@ export class CallScriptService extends BaseService {
             if (!ammunition.length) ammunition = this.extractAmmunition(auditResult?.auditData);
             if (!benefits.length) benefits = this.extractBenefits(auditResult?.auditData);
           }
-        } else {
+          break;
+        }
+        // No spine on this campaign — capture the first audit payload
+        // that carries content as the fallback, but keep walking: a
+        // later sibling may still hold a spine pack, which wins.
+        if (!ammunition.length && !benefits.length) {
           const auditResult = await BusinessContextService.getLatestAuditData(link.campaign_id, ctx);
           ammunition = this.extractAmmunition(auditResult?.auditData);
           benefits = this.extractBenefits(auditResult?.auditData);

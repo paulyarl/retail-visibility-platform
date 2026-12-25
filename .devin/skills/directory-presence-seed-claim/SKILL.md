@@ -172,6 +172,19 @@ verification back-fill". An existing link row must never be re-written
 with a different role — `linkCampaign`'s upsert would demote 'primary'
 to 'sibling'; check before inserting.
 
+**Seed→campaign intel reads must span the whole link family** — the
+promoted business campaign links `sibling` (`createCampaignFromQueue` →
+`ensureCampaignSeedLink`) while `primary` stays on the producing scan/PG
+campaign, and the operator-run `business_analysis` audit lands on the
+sibling. Surfaces that consume audits take every linked campaign
+(primary-first) plus each campaign's `parent_campaign_id`, and skip stub
+BA audits via `isStubBusinessAnalysisAudit` so a newer stub can't shadow
+an older real audit: `MarketIntelService.resolveSeedAuditBySlug` /
+`resolveCampaignChainIds`, `SeedReportEvidenceService.getSeedReportContext`
++ `resolveSeedAuditLane`, `CallScriptService` outreach-ammunition (§4b).
+A first-link-only read (`ORDER BY link_role ASC LIMIT 1`) was the root of
+"Market Intel empty / free-report banner suppressed on promoted seeds".
+
 ## Manual Seed Creation (Load from Prospect)
 
 The Create Seed form (`presence-seeds/new`) can prefill itself from an existing prospect instead of retyping — bridging audits → seeds without retyping NAP.

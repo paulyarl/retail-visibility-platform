@@ -568,38 +568,53 @@ export class SeedReportEvidenceService extends BaseService {
     };
 
     try {
-      // 1. seed → campaign link (prefer the primary link role)
+      // 1. seed → campaign links (every role, primary first). The promoted
+      //    business campaign links 'sibling' — 'primary' belongs to the
+      //    scan/PG campaign that birthed the seed — but the operator-run
+      //    business_analysis audit lives on the sibling.
       const linkRows = await this.prisma.$queryRaw<any[]>`
         SELECT campaign_id
         FROM directory_seed_campaign_links
         WHERE seed_id = ${seedId}
-        ORDER BY link_role ASC
-        LIMIT 1
+        ORDER BY link_role ASC, created_at ASC
       `;
-      const campaignId = linkRows?.[0]?.campaign_id ?? null;
+      const linkedCampaignIds = (linkRows ?? [])
+        .map((r) => r.campaign_id)
+        .filter((id): id is string => typeof id === 'string' && id.length > 0);
+      const campaignId = linkedCampaignIds[0] ?? null;
       context.campaign_id = campaignId;
 
       // 2. campaign → discovery_context + audits (parallel). Audits resolve
-      //    on the linked campaign AND its parent — cat-id audits stay on the
-      //    scan campaign that produced them (derive lanes stamp
+      //    across EVERY linked campaign AND their parents — the real BA
+      //    lives on the promoted sibling, cat-id audits stay on the scan
+      //    campaign that produced them (derive lanes stamp
       //    parent_campaign_id from source_campaign_id).
       let discoveryContext: Record<string, unknown> | null = null;
       let baData: Record<string, unknown> | null = null;
       let catData: Record<string, unknown> | null = null;
 
-      if (campaignId) {
+      if (linkedCampaignIds.length > 0) {
+        // Primary's row first — its discovery_context is the attribution
+        // source of record.
         const campaignRows = await this.prisma.$queryRaw<any[]>`
-          SELECT discovery_context, parent_campaign_id
+          SELECT id, discovery_context, parent_campaign_id
           FROM mkt_campaigns_list
-          WHERE id = ${campaignId}
-          LIMIT 1
+          WHERE id = ANY(${linkedCampaignIds})
+          ORDER BY CASE WHEN id = ${campaignId} THEN 0 ELSE 1 END
         `;
 
-        const parentCampaignId = campaignRows?.[0]?.parent_campaign_id ?? null;
+        const auditCampaignIds = Array.from(
+          new Set([
+            ...linkedCampaignIds,
+            ...(campaignRows ?? [])
+              .map((r) => r.parent_campaign_id)
+              .filter((id): id is string => typeof id === 'string' && id.length > 0),
+          ]),
+        );
         const auditRows = await this.prisma.$queryRaw<any[]>`
           SELECT id, platform, audit_data
           FROM mkt_audits_list
-          WHERE campaign_id = ANY(${[campaignId, parentCampaignId].filter(Boolean)})
+          WHERE campaign_id = ANY(${auditCampaignIds})
             AND platform IN ('business_analysis', 'category_identification')
           ORDER BY created_at DESC
         `;
@@ -753,7 +768,8 @@ export class SeedReportEvidenceService extends BaseService {
    * the free-report banner honors:
    *
    *   'full'    — a real (non-stub) business_analysis audit is reachable via
-   *               the primary-linked campaign or its parent. Report
+   *               any linked campaign (the promoted business campaign links
+   *               'sibling') or a linked campaign's parent. Report
    *               generation/promotion is reserved for this lane.
    *   'partial' — stub audits / cat-id only / unlinked seed. The published
    *               report itself may exist (provenance is lane-agnostic) but
@@ -772,20 +788,28 @@ export class SeedReportEvidenceService extends BaseService {
         FROM directory_seed_campaign_links
         WHERE seed_id = ${seedId}
         ORDER BY link_role ASC
-        LIMIT 1
       `;
-      const campaignId = linkRows?.[0]?.campaign_id ?? null;
-      if (!campaignId) return 'partial';
+      const linkedCampaignIds = (linkRows ?? [])
+        .map((r) => r.campaign_id)
+        .filter((id): id is string => typeof id === 'string' && id.length > 0);
+      if (linkedCampaignIds.length === 0) return 'partial';
 
-      // Audits resolve on the linked campaign AND its parent — the BA can
-      // live on the scan campaign that produced the seed.
+      // Audits resolve on EVERY linked campaign AND their parents — the
+      // real BA lives on the promoted sibling business campaign, not the
+      // primary-linked scan campaign that birthed the seed.
       const campaignRows = await this.prisma.$queryRaw<any[]>`
         SELECT parent_campaign_id
         FROM mkt_campaigns_list
-        WHERE id = ${campaignId}
-        LIMIT 1
+        WHERE id = ANY(${linkedCampaignIds})
       `;
-      const parentCampaignId = campaignRows?.[0]?.parent_campaign_id ?? null;
+      const auditCampaignIds = Array.from(
+        new Set([
+          ...linkedCampaignIds,
+          ...(campaignRows ?? [])
+            .map((r) => r.parent_campaign_id)
+            .filter((id): id is string => typeof id === 'string' && id.length > 0),
+        ]),
+      );
 
       // Fetch BA payloads for stub detection — the marker lives at
       // audit_metadata.source, so the check stays anchored to
@@ -793,7 +817,7 @@ export class SeedReportEvidenceService extends BaseService {
       const auditRows = await this.prisma.$queryRaw<any[]>`
         SELECT id, platform, audit_data
         FROM mkt_audits_list
-        WHERE campaign_id = ANY(${[campaignId, parentCampaignId].filter(Boolean)})
+        WHERE campaign_id = ANY(${auditCampaignIds})
           AND platform = 'business_analysis'
           AND audit_data IS NOT NULL
       `;
