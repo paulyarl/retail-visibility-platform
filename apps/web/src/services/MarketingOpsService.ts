@@ -8682,6 +8682,11 @@ export interface CoverageSlot {
   status: 'active' | 'draft' | 'inflight' | 'pending';
   profile_id: string;
   version: number;
+  // The establishment campaign covering this position (newest wins) — the
+  // completed/draft establishment chip deep-links to it. For bronze city
+  // positions it holds the discovery-kind scan that produced the city
+  // profile. Null when no campaign is recorded for the position.
+  establishment_campaign_id: string | null;
   // Discovery dimension (the bottom chip of the stacked pair):
   // 'pending'  — no discovery campaign yet.
   // 'inflight' — discovery campaign exists but has not executed.

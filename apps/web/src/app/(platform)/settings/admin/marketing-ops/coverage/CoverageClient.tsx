@@ -88,10 +88,10 @@ const NATIONAL_DIMENSION_LABELS: Record<string, string> = { [NATIONAL_DIM]: 'Nat
 //   1. establishment pending    gray dashed  → create campaign
 //   2. establishment in-flight  blue         → open campaign
 //   3. establishment draft      yellow       → activate profile
-//   4. establishment active     green        → discovery unlocked below
+//   4. establishment active     green        → open the producing campaign
 //   5. discovery pending        gray dashed  → create campaign
 //   6. discovery in-flight      indigo       → open campaign
-//   7. discovery executed       teal         → open audit
+//   7. discovery executed       teal         → open audit (bronze: open campaign)
 //
 // The discovery chip stays locked (pale gray, lock icon) until the
 // establishment chip is active — except the standards focuses, where a
@@ -948,7 +948,7 @@ function SlotPair({
 
 // ─── Establishment Chip (states 1-4) ──────────────────────────────────────
 // pending → create campaign · in flight → open campaign ·
-// draft → activate profile · active → discovery unlocked below.
+// draft → activate profile · active → open the producing campaign.
 
 interface EstablishmentChipProps {
   label: string;
@@ -1087,10 +1087,19 @@ function EstablishmentChip({
   }
 
   // State 4 — active: establishment complete; the next step is the
-  // discovery chip below (it unlocks with this state).
+  // discovery chip below (it unlocks with this state). Deep-link to the
+  // producing campaign's overview — it renders the
+  // IntelligenceEstablishmentPanel for establishment-kind campaigns (the
+  // Audits tab would be empty for e/c + bronze: their import schemas write
+  // no audit row). Bronze city slots hold the producing city scan (a
+  // discovery-kind campaign). Profiles with no recorded campaign fall back
+  // to the profiles workspace.
+  const producedBy = slot.establishment_campaign_id || null;
   return (
-    <Link href={PROFILES_URL}>
-      <Tooltip label={`4 · Establishment active (v${slot.version}) — discovery unlocked below. Click to view the profile.`}>
+    <Link href={producedBy ? CAMPAIGN_URL(producedBy) : PROFILES_URL}>
+      <Tooltip label={producedBy
+        ? `4 · Establishment active (v${slot.version}) — discovery unlocked below. Click to open the campaign.`
+        : `4 · Establishment active (v${slot.version}) — discovery unlocked below. Click to view the profile.`}>
         <Group gap={4} style={{
           padding: '4px 10px',
           borderRadius: 6,
@@ -1210,12 +1219,15 @@ function DiscoveryChip({
 
   // State 7 — executed: discovery has a completed execution and/or an
   // imported audit. Click opens the campaign's Audits tab — except bronze,
-  // whose scans produce a draft city profile (no audit row), so it opens
-  // the profiles workspace where that draft awaits activation.
+  // whose scans write no audit row (the scan produces a draft city profile,
+  // not an audit), so it lands on the campaign overview instead.
+  const executedHref = isBronze
+    ? (slot.discovery_campaign_id ? CAMPAIGN_URL(slot.discovery_campaign_id) : PROFILES_URL)
+    : CAMPAIGN_AUDITS_URL(slot.discovery_campaign_id!);
   return (
-    <Link href={isBronze ? PROFILES_URL : CAMPAIGN_AUDITS_URL(slot.discovery_campaign_id!)}>
+    <Link href={executedHref}>
       <Tooltip label={isBronze
-        ? '7 · City scan executed — draft profile imported; click to review & activate it'
+        ? '7 · City scan executed — click to open the scan campaign (the imported draft profile awaits activation on the profiles page)'
         : '7 · Discovery executed — click to open the audit'}>
         <Group gap={4} style={{
           padding: '4px 10px',

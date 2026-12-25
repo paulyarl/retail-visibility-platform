@@ -4048,6 +4048,13 @@ export class IntelligenceProfileService extends BaseService {
         status: 'active' | 'draft' | 'inflight' | 'pending';
         profile_id: string;
         version: number;
+        // The establishment campaign covering this position (newest wins
+        // when several) — lets a completed/draft establishment chip
+        // deep-link to the campaign instead of the profiles list. Null
+        // when no establishment campaign exists for the position (e.g. a
+        // bronze city profile, produced by the discovery-kind city scan —
+        // that campaign lands in discovery_campaign_id instead).
+        establishment_campaign_id: string | null;
         // Discovery dimension (see block comment above). A discovery
         // campaign never changes the establishment status — the two
         // dimensions are tracked independently so the UI can render the
@@ -4147,6 +4154,7 @@ export class IntelligenceProfileService extends BaseService {
           status: p.status as 'active' | 'draft',
           profile_id: p.id,
           version: p.version,
+          establishment_campaign_id: null,
           discovery_status: 'pending',
           discovery_campaign_id: null,
         });
@@ -4249,12 +4257,22 @@ export class IntelligenceProfileService extends BaseService {
           // earlier in-flight establishment campaign). A 'pending' slot
           // created below to host discovery state does NOT count: the
           // establishment dimension is still empty, so upgrade it instead of
-          // pushing a second slot.
-          if (entry.slots.some((s) => samePosition(s) && s.status !== 'pending')) continue;
-          const pendingSlot = entry.slots.find((s) => samePosition(s) && s.status === 'pending');
+          // pushing a second slot. When the position is already covered the
+          // campaign is still recorded on the slot — the completed/draft
+          // establishment chip deep-links to it (newest wins: campaigns
+          // arrive created_at desc, so only the first stamps).
+          const positionSlots = entry.slots.filter((s) => samePosition(s));
+          if (positionSlots.some((s) => s.status !== 'pending')) {
+            for (const s of positionSlots) {
+              if (!s.establishment_campaign_id) s.establishment_campaign_id = c.id;
+            }
+            continue;
+          }
+          const pendingSlot = positionSlots.find((s) => s.status === 'pending');
           if (pendingSlot) {
             pendingSlot.status = 'inflight';
             pendingSlot.profile_id = c.id;
+            pendingSlot.establishment_campaign_id = c.id;
           } else {
             entry.slots.push({
               focus,
@@ -4264,6 +4282,7 @@ export class IntelligenceProfileService extends BaseService {
               status: 'inflight',
               profile_id: c.id,
               version: 0,
+              establishment_campaign_id: c.id,
               discovery_status: 'pending',
               discovery_campaign_id: null,
             });
@@ -4285,6 +4304,17 @@ export class IntelligenceProfileService extends BaseService {
             positionSlots[0].discovery_status = discoveryStatus;
             positionSlots[0].discovery_campaign_id = c.id;
           }
+          // Bronze city scans are discovery-kind but PRODUCE the city
+          // profile — when the slot already carries one (draft/active), the
+          // scan is also its producing campaign, so the establishment chip
+          // can deep-link to it (spec §6).
+          if (focus === 'bronze_standards') {
+            for (const s of positionSlots) {
+              if ((s.status === 'draft' || s.status === 'active') && !s.establishment_campaign_id) {
+                s.establishment_campaign_id = c.id;
+              }
+            }
+          }
         } else {
           entry.slots.push({
             focus,
@@ -4294,6 +4324,7 @@ export class IntelligenceProfileService extends BaseService {
             status: 'pending',
             profile_id: '',
             version: 0,
+            establishment_campaign_id: null,
             discovery_status: discoveryStatus,
             discovery_campaign_id: c.id,
           });
@@ -4336,6 +4367,7 @@ export class IntelligenceProfileService extends BaseService {
             status: 'active',
             profile_id: pg.id,
             version: 0,
+            establishment_campaign_id: null,
             discovery_status: 'pending',
             discovery_campaign_id: null,
           });
@@ -4362,6 +4394,7 @@ export class IntelligenceProfileService extends BaseService {
             status: 'pending',
             profile_id: '',
             version: 0,
+            establishment_campaign_id: null,
             discovery_status: 'pending',
             discovery_campaign_id: null,
           };

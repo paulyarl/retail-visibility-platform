@@ -177,6 +177,7 @@ describe('IntelligenceProfileService.getCoverage — 7-state slot model', () => 
     expect(slot).toBeDefined();
     expect(slot.status).toBe('inflight');
     expect(slot.profile_id).toBe('camp-est');
+    expect(slot.establishment_campaign_id).toBe('camp-est');
     expect(slot.discovery_status).toBe('pending');
     expect(slot.discovery_campaign_id).toBeNull();
   });
@@ -198,13 +199,44 @@ describe('IntelligenceProfileService.getCoverage — 7-state slot model', () => 
     expect(slot.discovery_campaign_id).toBeNull();
   });
 
-  it('establishment campaign is skipped when a profile already covers the position', async () => {
+  it('establishment campaign is skipped when a profile already covers the position — but stamps the producing campaign id', async () => {
     activeProfiles.push(makeProfile({ id: 'prof-a' }));
     intelligenceCampaigns.push(makeCampaign({ id: 'camp-est', intelligence_campaign_kind: 'establishment' }));
     const slots = findSlots(await service.getCoverage(), 'emerging');
     expect(slots).toHaveLength(1);
     expect(slots[0].status).toBe('active');
     expect(slots[0].profile_id).toBe('prof-a');
+    expect(slots[0].establishment_campaign_id).toBe('camp-est');
+  });
+
+  it('newest establishment campaign claims establishment_campaign_id (campaigns arrive created_at desc)', async () => {
+    activeProfiles.push(makeProfile({ id: 'prof-a' }));
+    intelligenceCampaigns.push(makeCampaign({ id: 'camp-new', intelligence_campaign_kind: 'establishment' }));
+    intelligenceCampaigns.push(makeCampaign({ id: 'camp-old', intelligence_campaign_kind: 'establishment' }));
+    const slot = findSlot(await service.getCoverage(), 'emerging');
+    expect(slot.status).toBe('active');
+    expect(slot.establishment_campaign_id).toBe('camp-new');
+  });
+
+  it('bronze — city scan stamps establishment_campaign_id on the produced city profile', async () => {
+    activeProfiles.push(makeProfile({
+      id: 'prof-bronze-city',
+      intelligence_focus: 'bronze_standards',
+      reference_city: 'Austin',
+      reference_state: 'TX',
+    }));
+    intelligenceCampaigns.push(makeCampaign({
+      id: 'camp-bronze-disc',
+      intelligence_focus: 'bronze_standards',
+      intelligence_campaign_kind: 'discovery',
+    }));
+    executedCampaignIds.add('camp-bronze-disc');
+    const slot = findSlot(await service.getCoverage(), 'bronze_standards', 'Austin', null);
+    expect(slot.status).toBe('active');
+    expect(slot.discovery_status).toBe('executed');
+    // The discovery-kind scan produced the profile — both ids land on it.
+    expect(slot.discovery_campaign_id).toBe('camp-bronze-disc');
+    expect(slot.establishment_campaign_id).toBe('camp-bronze-disc');
   });
 
   // ─── Discovery dimension (states 5-7) ─────────────────────────────────
