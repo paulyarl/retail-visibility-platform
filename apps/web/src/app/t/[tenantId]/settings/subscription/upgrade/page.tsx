@@ -310,7 +310,7 @@ export default function TierUpgradePage() {
   const currentTier = options?.currentTier;
   const upgradeTiers = options?.upgradeOptions ?? [];
   const isGateway = options?.isGatewayUpgrade === true;
-  // Org/chain tenants are already past the merchant ladder — Get Franchised
+  // Org/chain tenants are already past the merchant ladder — Get Chain
   // (org-scope, sales-assisted) is not offered to them again.
   const isOrgTier = !!currentTier && /^(chain_|organization$|enterprise$)/.test(currentTier.tierKey);
   const franchisedPkg = publicPackage('franchised');
@@ -613,7 +613,7 @@ export default function TierUpgradePage() {
           </div>
         )}
 
-        {/* Get Franchised — the parallel chain ladder (org-scope, spec §2.4).
+        {/* Get Chain — the parallel chain ladder (org-scope, spec §2.4).
             Sales-assisted; never a Stripe checkout. */}
         {!isOrgTier && (
           <div className="mt-6 bg-white rounded-xl border border-dashed border-gray-300 p-6 flex flex-col sm:flex-row sm:items-center gap-4">

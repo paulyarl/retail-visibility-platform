@@ -273,7 +273,7 @@ const BASE_TIERS: Record<Exclude<SubscriptionTier, `trial_${string}` | 'expired_
     pricePerMonth: 0,
     maxSkus: 5000,
     maxLocations: 2,
-    description: 'For chains & franchises with 25+ locations',
+    description: 'For chains & multi-location organizations with 25+ locations',
     features: [
       'Everything in Enterprise',
       'Unlimited locations & SKUs (within technical limits)',

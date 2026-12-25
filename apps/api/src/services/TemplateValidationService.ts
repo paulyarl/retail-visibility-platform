@@ -181,6 +181,9 @@ const PKG_TO_PUBLIC: Record<string, string> = {
   get_sales: 'sales',
   get_scale: 'scale',
   get_franchised: 'franchised',
+  get_chain_bronze: 'chain_bronze',
+  get_chain_silver: 'chain_silver',
+  get_chain_gold: 'chain_gold',
   get_agency: 'partner_certified',
 };
 
@@ -304,11 +307,21 @@ export function packageTierAlignmentError(
   pkg: string,
   tierKey: string | null,
   expectedOverride?: string | null,
+  scope?: string,
 ): string | null {
   const expectedTier = expectedOverride !== undefined
     ? expectedOverride
     : expectedTierForTemplatePackage(pkg);
   if (expectedTier === undefined) return null;
+  if (scope === 'organization') {
+    // Org-scope packages (migration 442 semantics): expected_tier_key asserts
+    // the ORGANIZATION's tier (organizations_list.subscription_tier — the
+    // apply diff baseline), never the artifact's tier.tier_key, which the
+    // scope rule above requires null.
+    return tierKey != null
+      ? `S1: ${pkg} is organization-scoped — tier.tier_key must be null (got "${tierKey}")`
+      : null;
+  }
   if (expectedTier === null) {
     return tierKey != null
       ? `S1: ${pkg} is a non-tier package — tier.tier_key must be null (got "${tierKey}")`
@@ -396,8 +409,13 @@ export class TemplateValidationService {
     if (expectedTier === undefined) {
       warnings.push(`S1: package_key "${pkg}" is not in the published package map — tier alignment unchecked`);
     } else {
-      const alignmentError = packageTierAlignmentError(pkg, tierKey, expectedTier);
+      const alignmentError = packageTierAlignmentError(pkg, tierKey, expectedTier, scope as string | undefined);
       if (alignmentError) errors.push(alignmentError);
+      // Org-scope binding asserts an org-typed tier — flag a bound tier the
+      // contract doesn't know.
+      if (scope === 'organization' && expectedTier != null && !FIXTURE.tier_order?.includes(expectedTier)) {
+        errors.push(`S1: catalog binds ${pkg} to unknown org tier "${expectedTier}"`);
+      }
     }
 
     const grants: string[] = t.capabilities?.grants ?? [];

@@ -143,7 +143,7 @@ const LAYERS = [
     icon: Building2,
     layer: 'Multi-Location',
     does: 'Multiple locations, one operation',
-    at: 'Get Franchised — talk to us',
+    at: 'Get Chain — talk to us',
     pricing: 'assisted',
     href: '/features/multi-location',
     detail: 'Multiple locations, one operation — your inventory and listings for every store in one place.',

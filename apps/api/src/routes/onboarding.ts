@@ -76,7 +76,7 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
 
     // Path-A org-scope guard (§9.5.3): partner-program packages provision an
     // organization + hero tenant, not a bare merchant tenant — refuse loudly
-    // rather than swallowing into a merchant signup. Get Franchised is
+    // rather than swallowing into a merchant signup. Get Chain is
     // org-scope too, but its signup degrades to the free gateway (§2.4) —
     // it stays on Path A and the apply fails non-blocking.
     if (packageKey && PartnerProvisioningService.templateKeyForPackage(packageKey)) {
@@ -192,7 +192,7 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
           if (template.tier?.tier_key) {
             initialTier = template.tier.trial ? `trial_${template.tier.tier_key}` : template.tier.tier_key;
           } else {
-            // Non-tier packages (Get Established, Get Franchised degrade)
+            // Non-tier packages (Get Established, Get Chain degrade)
             // start on the free gateway baseline (§2.4).
             initialTier = 'directory_presence';
           }

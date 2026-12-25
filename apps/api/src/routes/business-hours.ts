@@ -104,22 +104,50 @@ router.put('/tenant/:tenantId/business-hours',
   res.json({ success: true })
 })
 
+// GET /api/tenant/:tenantId/holiday-presets?pack=us_federal&year=2026
+// Resolved holiday dates for the preset picker (spec §3.2 — server-side
+// resolver since web can't import repo-root shared/). Omit `pack` for all packs.
+router.get('/tenant/:tenantId/holiday-presets',
+  async (req, res) => {
+  const { pack, year } = req.query as { pack?: string; year?: string }
+  const { listHolidayPacks, resolveHolidayDates } = await import('../lib/holiday-presets')
+  const y = Number(year) || new Date().getUTCFullYear()
+  try {
+    const data = pack
+      ? { pack, label: listHolidayPacks().find(p => p.key === pack)?.label ?? pack, holidays: resolveHolidayDates(pack, y) }
+      : { packs: listHolidayPacks().map(p => ({ ...p, holidays: resolveHolidayDates(p.key, y) })) }
+    res.json({ success: true, data })
+  } catch (err: any) {
+    res.status(400).json({ success: false, error: 'invalid_pack', message: err?.message })
+  }
+})
+
+const mapSpecialRow = (r: any) => ({
+  date: r.date.toISOString().slice(0, 10),
+  isClosed: r.isClosed,
+  open: r.open,
+  close: r.close,
+  note: r.note,
+  period_index: r.period_index,
+  holiday_key: r.holiday_key,
+  occasion_label: r.occasion_label,
+  recurs_annually: r.recurs_annually,
+})
+
 // GET /api/public/tenants/:tenantId/business-hours/special
 publicBusinessHoursRouter.get('/business-hours/special',
   async (req: Request<{ tenantId: string }>, res: Response) => {
   const { tenantId } = req.params
-  const rows = await prisma.business_hours_special_list.findMany({ where: { tenant_id: tenantId }, orderBy: { date: 'asc' } })
-  const overrides = rows.map((r: any) => ({ date: r.date.toISOString().slice(0,10), isClosed: r.isClosed, open: r.open, close: r.close, note: r.note }))
-  res.json({ success: true, data: { overrides } })
+  const rows = await prisma.business_hours_special_list.findMany({ where: { tenant_id: tenantId }, orderBy: [{ date: 'asc' }, { period_index: 'asc' }] })
+  res.json({ success: true, data: { overrides: rows.map(mapSpecialRow) } })
 })
 
 // GET /api/tenant/:tenantId/business-hours/special (kept for authenticated callers)
 router.get('/tenant/:tenantId/business-hours/special',
   async (req, res) => {
   const { tenantId } = req.params
-  const rows = await prisma.business_hours_special_list.findMany({ where: { tenant_id: tenantId }, orderBy: { date: 'asc' } })
-  const overrides = rows.map((r: any) => ({ date: r.date.toISOString().slice(0,10), isClosed: r.isClosed, open: r.open, close: r.close, note: r.note }))
-  res.json({ success: true, data: { overrides } })
+  const rows = await prisma.business_hours_special_list.findMany({ where: { tenant_id: tenantId }, orderBy: [{ date: 'asc' }, { period_index: 'asc' }] })
+  res.json({ success: true, data: { overrides: rows.map(mapSpecialRow) } })
 })
 
 // PUT /api/tenant/:tenantId/business-hours/special
@@ -129,29 +157,44 @@ router.put('/tenant/:tenantId/business-hours/special',
   const { overrides } = req.body || {}
   if (!Array.isArray(overrides)) return res.status(400).json({ success: false, error: 'invalid_overrides' })
 
-  // Delete all existing special hours for this tenant first
-  await prisma.business_hours_special_list.deleteMany({
-    where: { tenant_id: tenantId }
-  })
-
-  // Then insert the new set
-  for (const o of overrides) {
-    const dateStr = o?.date
-    if (!dateStr) continue
-    const date = new Date(`${dateStr}T00:00:00.000Z`)
-    await prisma.business_hours_special_list.create({
-      data: {
-        id:generateSpecialHoursId(tenantId),
-        tenant_id: tenantId,
-        date,
-        isClosed: !!o.isClosed,
-        open: o.open || null,
-        close: o.close || null,
-        note: o.note || null,
-        updated_at: new Date()
-      },
+  // Transactional replace: a partial failure can't wipe the set (G1).
+  // `date` is stored as UTC midnight representing the tenant-tz calendar date —
+  // keep the en-CA slice convention end-to-end; do not convert (spec G6).
+  await prisma.$transaction(async (tx) => {
+    await tx.business_hours_special_list.deleteMany({
+      where: { tenant_id: tenantId }
     })
-  }
+
+    const usedIndexes = new Map<string, Set<number>>()
+    for (const o of overrides) {
+      const dateStr = o?.date
+      if (!dateStr) continue
+      const date = new Date(`${dateStr}T00:00:00.000Z`)
+      // Honor an explicit period_index; otherwise assign the next free index
+      // within the date so multi-period days round-trip regardless of order.
+      const used = usedIndexes.get(dateStr) ?? new Set<number>()
+      let periodIndex = Number.isInteger(o?.period_index) ? o.period_index : 0
+      while (used.has(periodIndex)) periodIndex++
+      used.add(periodIndex)
+      usedIndexes.set(dateStr, used)
+      await tx.business_hours_special_list.create({
+        data: {
+          id: generateSpecialHoursId(tenantId),
+          tenant_id: tenantId,
+          date,
+          period_index: periodIndex,
+          holiday_key: o.holiday_key || null,
+          occasion_label: o.occasion_label || null,
+          recurs_annually: !!o.recurs_annually,
+          isClosed: !!o.isClosed,
+          open: o.open || null,
+          close: o.close || null,
+          note: o.note || null,
+          updated_at: new Date()
+        },
+      })
+    }
+  })
 
   // Update business profile hours
   const { updateBusinessProfileHours } = await import('../utils/business-hours-utils');

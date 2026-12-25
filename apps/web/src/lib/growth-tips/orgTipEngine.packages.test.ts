@@ -1,6 +1,6 @@
 /**
  * Org GrowthTip package projection — the org tier upgrade signal translates
- * to the package above the current package (Get Franchised), never the
+ * to the package above the current package (Get Chain), never the
  * internal Chain Professional / Chain Enterprise tier names.
  */
 import { describe, it, expect } from 'vitest';
@@ -29,8 +29,8 @@ function ctx(orgTier: string, overrides: Partial<OrgTipContext> = {}): OrgTipCon
 
 describe('org GrowthTip package projection', () => {
   it('translates the next org tier to the package above the current package', () => {
-    expect(nextOrgTierName('chain_starter')).toBe('Get Franchised');
-    expect(nextOrgTierName('chain_professional')).toBe('Get Franchised');
+    expect(nextOrgTierName('chain_starter')).toBe('Get Chain');
+    expect(nextOrgTierName('chain_professional')).toBe('Get Chain');
     expect(nextOrgTierName('chain_enterprise')).toBeNull();
   });
 
@@ -38,7 +38,7 @@ describe('org GrowthTip package projection', () => {
     const tips = resolveOrgGrowthTips(ctx('chain_starter'), 100);
     const upgrade = tips.find((t) => t.id === 'org-upgrade-to-professional');
     expect(upgrade).toBeTruthy();
-    expect(upgrade!.title).toContain('Get Franchised');
+    expect(upgrade!.title).toContain('Get Chain');
     expect(upgrade!.title).not.toMatch(/Chain Professional|Chain Enterprise/);
   });
 });

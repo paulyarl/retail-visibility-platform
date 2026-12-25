@@ -71,11 +71,11 @@ describe('buildContractFallback', () => {
     expect(established?.mode_key).toBe('one_time');
     expect(established?.surface_key).toBe('website');
     expect(established?.offer).toMatchObject({ name: 'Get Established', price_cents: 24900, billing: 'one_time' });
-    // Get Franchised — org-scope, no tier/feature ref, assisted mode.
+    // Get Chain — org-scope, no tier/feature ref, assisted mode.
     const franchised = m.cells.find((c) => c.offer?.ref === 'get_franchised');
     expect(franchised?.mode_key).toBe('assisted');
     expect(franchised?.surface_key).toBe('scale');
-    expect(franchised?.offer?.name).toBe('Get Franchised');
+    expect(franchised?.offer?.name).toBe('Get Chain');
   });
 
   it('resolves display names and cents prices from the contract fixture', () => {

@@ -243,7 +243,7 @@ export default function FeatureOverridesPage() {
       'unlimited_skus': 'Unlimited SKUs',
       'white_label': 'White Label',
       'chain_branding': 'Chain Branding',
-      'franchise_management': 'Franchise Management',
+      'franchise_management': 'Chain / Organization Management',
       'chain_analytics': 'Chain Analytics',
       'regional_management': 'Regional Management',
       'chain_promotions': 'Chain Promotions',

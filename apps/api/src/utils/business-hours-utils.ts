@@ -58,6 +58,10 @@ export async function buildCombinedHoursObject(tenantId: string): Promise<any | 
         close: sh.close,
         isClosed: sh.isClosed,
         note: sh.note,
+        period_index: sh.period_index,
+        holiday_key: sh.holiday_key,
+        occasion_label: sh.occasion_label,
+        recurs_annually: sh.recurs_annually,
       }));
     }
 

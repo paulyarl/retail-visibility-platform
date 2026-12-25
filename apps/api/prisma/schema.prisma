@@ -562,20 +562,24 @@ model business_hours_list {
 }
 
 model business_hours_special_list {
-  id             String    @id
-  tenant_id      String
-  date           DateTime  @db.Date
-  isClosed       Boolean   @default(false)
-  open           String?
-  close          String?
-  note           String?
-  source_hash    String?
-  last_synced_at DateTime?
-  created_at     DateTime  @default(now())
-  updated_at     DateTime
-  tenants        tenants   @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  id              String    @id
+  tenant_id       String
+  date            DateTime  @db.Date
+  period_index    Int       @default(0)
+  holiday_key     String?
+  occasion_label  String?
+  recurs_annually Boolean   @default(false)
+  isClosed        Boolean   @default(false)
+  open            String?
+  close           String?
+  note            String?
+  source_hash     String?
+  last_synced_at  DateTime?
+  created_at      DateTime  @default(now())
+  updated_at      DateTime
+  tenants         tenants   @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
 
-  @@unique([tenant_id, date])
+  @@unique([tenant_id, date, period_index])
   @@index([tenant_id, date])
 }
 

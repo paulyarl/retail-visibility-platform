@@ -252,3 +252,94 @@ export function getTodaySpecialHours(hours: any): Array<{
     })
     .sort((a, b) => a.date.localeCompare(b.date)); // Sort chronologically
 }
+
+/**
+ * Special-hours entry as carried through profile.hours.special (new fields
+ * flow from migration 443 via the GET routes + profile merge).
+ */
+export interface SpecialHoursEntry {
+  date: string; // YYYY-MM-DD
+  open?: string | null;
+  close?: string | null;
+  isClosed: boolean;
+  note?: string | null;
+  period_index?: number;
+  holiday_key?: string | null;
+  occasion_label?: string | null;
+  recurs_annually?: boolean;
+}
+
+export interface OccasionDateGroup {
+  date: string;
+  entries: SpecialHoursEntry[]; // one per period, ordered by period_index
+}
+
+export interface UpcomingOccasion {
+  /** Merchant-facing group header — null for ungrouped (one-off) rows. */
+  label: string | null;
+  dates: OccasionDateGroup[];
+  firstDate: string;
+}
+
+/**
+ * Upcoming special hours grouped for storefront display.
+ * - `today`: every period for today (multi-period safe).
+ * - `groups`: future dates only. Occasion-labelled rows are always included
+ *   (holidays shouldn't expire out of view); ungrouped rows fall out after
+ *   `windowDays` (default 45 — widened from the old 7-day window).
+ */
+export function getUpcomingOccasions(
+  hours: any,
+  opts: { windowDays?: number } = {},
+): { today: SpecialHoursEntry[]; groups: UpcomingOccasion[] } {
+  const empty = { today: [] as SpecialHoursEntry[], groups: [] as UpcomingOccasion[] };
+  if (!hours || typeof hours !== 'object') return empty;
+
+  const now = new Date();
+  const timeZone: string | undefined = typeof hours.timezone === 'string' ? hours.timezone : undefined;
+  const todayDate = now.toLocaleDateString('en-CA', { timeZone });
+
+  const windowEnd = new Date(now);
+  windowEnd.setDate(windowEnd.getDate() + (opts.windowDays ?? 45));
+  const windowEndDate = windowEnd.toLocaleDateString('en-CA', { timeZone });
+
+  const special = hours.special as SpecialHoursEntry[] | undefined;
+  if (!Array.isArray(special)) return empty;
+
+  const today = special
+    .filter(sh => sh.date === todayDate)
+    .sort((a, b) => (a.period_index ?? 0) - (b.period_index ?? 0));
+
+  // label → Map<date, entries>; ungrouped rows keyed per-date so each stays
+  // an independent card like today.
+  const byLabel = new Map<string | null, Map<string, SpecialHoursEntry[]>>();
+  for (const sh of special) {
+    if (sh.date <= todayDate) continue;
+    const label = sh.occasion_label || null;
+    if (!label && sh.date > windowEndDate) continue;
+    const dateMap = byLabel.get(label) ?? new Map<string, SpecialHoursEntry[]>();
+    const list = dateMap.get(sh.date) ?? [];
+    list.push(sh);
+    dateMap.set(sh.date, list);
+    byLabel.set(label, dateMap);
+  }
+
+  const groups: UpcomingOccasion[] = [];
+  for (const [label, dateMap] of byLabel) {
+    const dates = [...dateMap.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, entries]) => ({
+        date,
+        entries: entries.sort((a, b) => (a.period_index ?? 0) - (b.period_index ?? 0)),
+      }));
+    // Ungrouped rows render per-date (preserves the old flat look); labelled
+    // rows collapse into one occasion block.
+    if (label === null) {
+      for (const d of dates) groups.push({ label: null, dates: [d], firstDate: d.date });
+    } else {
+      groups.push({ label, dates, firstDate: dates[0]?.date ?? '' });
+    }
+  }
+  groups.sort((a, b) => a.firstDate.localeCompare(b.firstDate));
+  return { today, groups };
+}

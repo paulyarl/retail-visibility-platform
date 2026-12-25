@@ -4,7 +4,7 @@
  *   Tier 1  Claim    Get Found (free)          — always the foundation
  *   Tier 2  Website  Get Established ($249 once) — website signals
  *   Tier 3  Pain     most painful confirmed gap  — Managed+ / Get Nearby / Launch Pack / Get Deposits / Get Sales
- *   Tier 4  Growth   Get Seen / Get Scale / Get Franchised — after the foundation
+ *   Tier 4  Growth   Get Seen / Get Scale / Get Chain — after the foundation
  *
  * Eligibility is audit-confirmed (client-safe brief evidence, confidence gate,
  * no open verification gate). Prices come from shared/tier-contract.json
@@ -564,7 +564,7 @@ export function resolveOfferLadderFromContext(ctx: ResolveOfferContext): OfferLa
     'get_franchised',
     4,
     {
-      name: 'Get Franchised',
+      name: 'Get Chain',
       price: { cents: 0, label: 'Per-location pricing' },
       terms: 'scoped',
       blurb: 'Your whole chain under one roof — every location, one dashboard, one setup.',

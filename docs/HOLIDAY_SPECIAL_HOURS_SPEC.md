@@ -32,12 +32,12 @@ Context: prospect review of smokysupplies.com (Kloudz Smoke Shop, 3-store MI cha
 
 ## 3. Design
 
-### 3.1 Data model — migration 442
+### 3.1 Data model — migration 443
 
 Per repo discipline: diff the live constraint before writing the migration (`SHOW CREATE TABLE` equivalent / `\d` on `business_hours_special_list`) — the prisma schema is the witness, not the generator.
 
 ```sql
--- 442_special_hours_occasions.sql
+-- 443_special_hours_occasions.sql
 ALTER TABLE business_hours_special_list
   ADD COLUMN period_index int NOT NULL DEFAULT 0,
   ADD COLUMN holiday_key text NULL,          -- e.g. 'christmas_day', 'new_years_eve'
@@ -60,7 +60,7 @@ PUT payload stays a flat array (backward compatible) — each item gains optiona
 
 ### 3.2 Holiday catalog — presets
 
-Static catalog, JSON, in `shared/holiday-presets.json` — JSON imports from `shared/` are allowed into `apps/api/src` (unlike `.ts`), and web can read it directly:
+Static catalog, JSON, in `shared/holiday-presets.json` — JSON imports from `shared/` are allowed into `apps/api/src` (unlike `.ts`). **Sweep correction (§8-G7): web does NOT import repo-root `shared/`** (no existing imports found) — resolve server-side instead: `GET /api/tenant/:id/holiday-presets?pack=&year=` returns resolved `[{holiday_key, label, date}]`. One resolver copy (api), no web import, no mirror discipline needed.
 
 ```json
 {
@@ -112,7 +112,9 @@ Replace `SpecialHoursCalendar`'s flat list with an occasion-grouped editor (same
 
 ### 3.5 Schema emission
 
-In `formatOpeningHours` callers (`schemaMarkup.tsx:58`): when `profile.hours.special` has rows, emit
+**Sweep correction (see §8-G3)**: `generateLocalBusinessSchema`/`formatOpeningHours` in `schemaMarkup.tsx` are **dead code — zero callers**; the tenant storefront (`app/tenant/[id]/*`, `app/t/*`) emits **no JSON-LD at all**. The live LocalBusiness path is `components/directory/StructuredData.tsx` (directory/place entry layouts only, regular-hours shape). So this milestone is not "add a field" — it's **emit LocalBusiness schema on the tenant storefront** (regular `openingHoursSpecification` + `specialOpeningHoursSpecification`). Reuse `generateLocalBusinessSchema` if it's correct after the fixes below, or wire the storefront through `LocalBusinessStructuredData` with an extended `business_hours` shape.
+
+Dead-code latent bugs in `formatOpeningHours` to fix if revived: `profile.hours.timezone` (a string) emits a bogus `{dayOfWeek:'timezone', opens:'America/Detroit'}` row; `hours.special` (an array) hits `time.split` → TypeError. Filter to day keys before mapping.
 
 ```json
 "specialOpeningHoursSpecification": [
@@ -131,7 +133,7 @@ Low-key v1: no background job. When the settings page loads and an occasion has 
 
 ### 3.7 GBP sync
 
-`syncSpecialHours` already maps rows to GBP `specialHours` — verify it handles multiple periods per date (Google allows it; the UI text claims 2–3). If it dedupes by date today, fix in the same PR — that's the API counterpart of G1.
+`syncSpecialHours` already maps every row to a GBP `specialHourPeriod` — no date dedup, multi-period is fine (§8-G5). **Real bug instead**: `new Date(s.date).getFullYear()/getMonth()/getDate()` reads the UTC-midnight `date` in **server-local tz** — on a non-UTC server GBP receives the previous day. Fix to tenant-tz date parts (or parse the `en-CA` slice) in the same PR.
 
 ## 4. Out of scope (tracked from the same review)
 
@@ -141,7 +143,7 @@ Low-key v1: no background job. When the settings page loads and an occasion has 
 
 ## 5. Implementation order
 
-1. **M1 — correctness**: migration 442 (verify live constraint first), transactional PUT, GBP multi-period check. No UI change needed to land this.
+1. **M1 — correctness**: migration 443 (verify live constraint first), transactional PUT, GBP multi-period check. No UI change needed to land this.
 2. **M2 — schema + display**: `specialOpeningHoursSpecification`, 45-day window, occasion-grouped storefront block, `getUpcomingOccasions`.
 3. **M3 — presets + grouped editor**: `shared/holiday-presets.json`, resolvers (api + web mirror), occasion-grouped `SpecialHoursCalendar`, preset picker, awareness banner.
 4. **M4 — recurrence UX**: regenerate-next-year affordance.
@@ -158,3 +160,15 @@ Low-key v1: no background job. When the settings page loads and an occasion has 
 - Should `occasion_label` be localized? (Kloudz has es/fr pages — our storefront i18n story is thinner; v1 English.)
 - Does any directory-presence / GBP writeback path already write special hours *to* third-party listings besides GBP? If so it needs the multi-period fix too.
 - `source_hash` semantics — confirm it's for GBP-change detection before reusing it on preset-generated rows.
+
+## 8. Gap sweep findings (verified 2026-01-02)
+
+- **G1 confirmed** — `@@unique([tenant_id, date])` + non-transactional `deleteMany`→`create` loop; P2002 after destructive wipe is real.
+- **G2 confirmed** — `getTodaySpecialHours` filters `today..+7d` (`hours-utils.ts:204`).
+- **G3 bigger than specced** — `generateLocalBusinessSchema`/`formatOpeningHours` are dead code (zero callers); **the tenant storefront emits no JSON-LD at all**. Milestone becomes "emit LocalBusiness schema on storefront" not "add a field". (Also dead-code latent bugs: `timezone` → bogus `dayOfWeek` row; `special` array → `time.split` TypeError.)
+- **G4 confirmed** — no presets/recurrence/nudges anywhere.
+- **G5 — GBP sync has a tz date bug** (not the dedupe the spec suspected): `new Date(s.date).getFullYear()` is server-local on a UTC-midnight date → wrong day pushed to GBP on non-UTC servers.
+- **G6 — field passthrough gaps**: both GET routes return only `{date,isClosed,open,close,note}`; `buildCombinedHoursObject` (`business-hours-utils.ts:55`) maps the same five → `occasion_label`/`holiday_key`/`recurs_annually`/`period_index` must be added to GETs **and** the profile merge or they never reach the storefront/schema.
+- **G7 — `shared/` isn't importable from web** — no repo-root `shared/` imports exist in `apps/web`; resolve presets server-side via a presets endpoint instead (one resolver copy, kills the mirror discipline).
+- **G8 — propagation interplay is aspirational**: `/organizations/:id/items/propagate*` copies **items/variants/slug-registry only — no hours propagation exists**; `propagation_hours`/`org_propagation_business_info` are flags with no runtime. "Occasions propagate" requires the org spec's M2 to build the hours channel — and that channel should copy `occasion_label`-grouped rows, so the holiday data model lands first.
+- **G9 — runtime is already multi-period-safe**: `computeStoreStatus` handles multiple same-date specials (`specialRanges`), so M1 unblocks split-shifts with no runtime change.

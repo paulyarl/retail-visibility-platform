@@ -438,7 +438,7 @@ export async function getPublicMatrix(): Promise<MatrixSnapshot> {
  * Offers come from shared/tier-contract.json pricing/display_names plus the
  * §6.0 operational-mode audit; it exposes the full published package ladder
  * (pivot D1/D5, spec §1.2): Get Found free, Get Established one-time, the
- * Get Nearby/Seen/Sales/Scale subscriptions, and Get Franchised assisted —
+ * Get Nearby/Seen/Sales/Scale subscriptions, and Get Chain assisted —
  * never inventing cells beyond those.
  */
 export function buildContractFallback(): MatrixSnapshot {
@@ -483,9 +483,9 @@ export function buildContractFallback(): MatrixSnapshot {
     { surface_key: 'deposits', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'deposits', feature_key: null, cta_label: 'Start free trial', cta_href: '/auth/signup?package=deposits', evidence: [], notes: null, sort_order: 35, offer: tierOffer('deposits') },
     { surface_key: 'commerce', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'omnichannel', feature_key: null, cta_label: 'Start free trial', cta_href: '/auth/signup?package=sales', evidence: [], notes: null, sort_order: 40, offer: tierOffer('omnichannel') },
     { surface_key: 'scale', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'professional', feature_key: null, cta_label: 'Talk to us', cta_href: '/contact?topic=sales', evidence: [], notes: null, sort_order: 50, offer: tierOffer('professional') },
-    // Get Franchised — org-scope package (spec §2.4), no tier_key/feature_key:
+    // Get Chain — org-scope package (spec §2.4), no tier_key/feature_key:
     // the org tier lives on organizations_list and pricing is sales-assisted.
-    { surface_key: 'scale', mode_key: 'assisted', compatibility: 'compatible', tier_key: null, feature_key: null, cta_label: 'Talk to us', cta_href: '/contact?topic=sales', evidence: [], notes: null, sort_order: 60, offer: { kind: 'feature', ref: 'get_franchised', name: 'Get Franchised', price_cents: null, billing: null } },
+    { surface_key: 'scale', mode_key: 'assisted', compatibility: 'compatible', tier_key: null, feature_key: null, cta_label: 'Talk to us', cta_href: '/contact?topic=sales', evidence: [], notes: null, sort_order: 60, offer: { kind: 'feature', ref: 'get_franchised', name: 'Get Chain', price_cents: null, billing: null } },
   ];
   return { version: 0, published_at: null, source: 'contract_fallback', surfaces, modes, cells };
 }

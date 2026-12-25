@@ -97,7 +97,7 @@ export const TIER_FEATURES = {
     'customDomains', // Custom domain hosting for GMC compliance
   ],
   organization: [
-    // Organization-specific features (franchise model)
+    // Organization-specific features (chain model)
     'propagation_products',
     'propagation_categories',
     'propagation_gbp_sync',

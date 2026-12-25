@@ -68,7 +68,7 @@ export default function PartnerPricingClient() {
                     </tr>
                   );
                 })}
-                {/* Get Franchised is org-scope and sales-assisted — no
+                {/* Get Chain is org-scope and sales-assisted — no
                     self-serve wholesale rate; every deal is quoted. */}
                 <tr>
                   <td>{publicPackage('franchised').displayName}</td>

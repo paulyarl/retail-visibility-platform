@@ -89,7 +89,7 @@ export default function MultiLocationSections() {
                   </svg>
                 </div>
                 <h3 className="text-lg font-bold text-purple-600">Organization Account</h3>
-                <p className="text-sm text-neutral-600 mt-1">Designed for chains and franchises</p>
+                <p className="text-sm text-neutral-600 mt-1">Designed for chains & multi-location businesses</p>
               </div>
 
               <div className="space-y-3 text-sm">

@@ -168,7 +168,7 @@ export default function PartnerPageClient() {
                     <td align="right" className="mono">{fmt(p.wholesale, p.unit)}</td>
                   </tr>
                 ))}
-                {/* Get Franchised is org-scope and sales-assisted — no
+                {/* Get Chain is org-scope and sales-assisted — no
                     self-serve wholesale rate; every deal is quoted. */}
                 <tr>
                   <td>{publicPackage('franchised').displayName}</td>

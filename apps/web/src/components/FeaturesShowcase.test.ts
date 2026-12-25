@@ -50,7 +50,7 @@ describe('FeaturesShowcase', () => {
     // Non-subscription published packages render as a second row.
     expect(html).toContain('Get Established');
     expect(html).toContain('$249 once');
-    expect(html).toContain('Get Franchised');
+    expect(html).toContain('Get Chain');
     expect(html).toContain('Per-location pricing');
     expect(html).toContain('Talk to us');
   });

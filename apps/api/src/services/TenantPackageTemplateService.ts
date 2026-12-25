@@ -218,6 +218,9 @@ const PUBLIC_TO_TEMPLATE: Record<string, string> = {
   sales: 'get_sales',
   scale: 'get_scale',
   franchised: 'get_franchised',
+  chain_bronze: 'get_chain_bronze',
+  chain_silver: 'get_chain_silver',
+  chain_gold: 'get_chain_gold',
   partner_certified: 'get_agency',
   talk_to_us: 'talk_to_us',
 };
@@ -235,7 +238,12 @@ const PACKAGE_EXPECTED_TIER: Record<string, string | null> = {
   get_deposits: 'deposits',
   get_sales: 'omnichannel',
   get_scale: 'professional',
-  get_franchised: null,
+  // Org-scope: expected_tier_key asserts the ORGANIZATION's tier
+  // (organizations_list.subscription_tier) — S1 amended (migration 442).
+  get_franchised: 'organization',
+  get_chain_bronze: 'chain_starter',
+  get_chain_silver: 'chain_professional',
+  get_chain_gold: 'chain_enterprise',
   get_agency: null,
   talk_to_us: null,
 };

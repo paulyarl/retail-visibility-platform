@@ -359,7 +359,7 @@ export class UserManagementService extends AuthenticatedApiSingleton {
     // them (org_scope_package).
     const packageKey = onboardingStateService.getPhase1()?.packageKey;
     // Only partner-audience packages provision an agency org via /partner.
-    // Get Franchised is org-scope too but its signup degrades to the free
+    // Get Chain is org-scope too but its signup degrades to the free
     // gateway (spec §2.4) — it stays on the merchant Path A endpoint.
     const isOrgScope = !!packageKey && PUBLIC_PACKAGES.find((p) => p.key === packageKey)?.audience === 'partner';
     const payload = {

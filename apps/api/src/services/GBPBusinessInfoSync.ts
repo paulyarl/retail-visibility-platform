@@ -560,13 +560,12 @@ export async function syncSpecialHours(tenantId: string): Promise<SyncResult> {
 
     // Convert to GBP format
     const gbpSpecialPeriods = specialHours.map(s => {
-      const date = new Date(s.date);
+      // date is stored UTC-midnight for the tenant-tz calendar date — read the
+      // ISO slice, not server-local getters (off-by-one on non-UTC hosts).
+      const iso = s.date.toISOString().slice(0, 10); // YYYY-MM-DD
+      const [year, month, day] = iso.split('-').map(Number);
       const period: any = {
-        startDate: {
-          year: date.getFullYear(),
-          month: date.getMonth() + 1, // GBP uses 1-based months
-          day: date.getDate(),
-        },
+        startDate: { year, month, day },
       };
 
       if (s.isClosed) {

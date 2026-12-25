@@ -677,6 +677,7 @@ export default async function TenantStorefrontPage({ params, searchParams }: Pag
     email: tenant.profileData?.email,
     website: tenant.website || tenant.metadata?.website,
     keywords: tenant.profileData?.seo_tags || tenant.directoryData?.seo_keywords,
+    hours: businessHours || null,
   });
 
   if (category && currentCategory) {

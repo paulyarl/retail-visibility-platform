@@ -45,7 +45,7 @@ const trialTiers = [
   {
     key: 'trial_chain_starter',
     name: 'Trial: Chain Starter',
-    description: 'Perfect for small chains and franchises',
+    description: 'Perfect for small chains and multi-location businesses',
     features: ['2000 SKUs', '5 Locations', 'Multi-store management', 'Chain analytics'],
     recommended: false
   }

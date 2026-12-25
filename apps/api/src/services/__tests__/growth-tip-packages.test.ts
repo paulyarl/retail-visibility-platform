@@ -20,13 +20,13 @@ describe('GrowthTip package projection (API contract)', () => {
     expect(packageNameForTier('storefront')).toBe('Get Seen');
     expect(packageNameForTier('omnichannel')).toBe('Get Sales');
     expect(packageNameForTier('professional')).toBe('Get Scale');
-    expect(packageNameForTier('chain_enterprise')).toBe('Get Franchised');
+    expect(packageNameForTier('chain_enterprise')).toBe('Get Chain');
     expect(packageNameForTier('trial_storefront')).toBe('Get Seen');
   });
 
   it.each(SOURCES)('%s speaks packages, not tier names', (file) => {
     const src = fs.readFileSync(path.join(REPO_ROOT, file), 'utf-8');
-    for (const pkg of ['Get Found', 'Get Nearby', 'Get Seen', 'Get Sales', 'Get Scale', 'Get Franchised', 'Get Established']) {
+    for (const pkg of ['Get Found', 'Get Nearby', 'Get Seen', 'Get Sales', 'Get Scale', 'Get Chain', 'Get Established']) {
       expect(src, `${file} missing ${pkg}`).toContain(pkg);
     }
     for (const stale of [

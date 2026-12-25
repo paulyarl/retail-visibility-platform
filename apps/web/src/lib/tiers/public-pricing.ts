@@ -16,7 +16,10 @@
  *   scale     → professional        ($199)
  *   established → NOT a tier: directory_presence + BSaaS storefront-design
  *                 grant (D5). One-time/annual pricing lives in BSaaS catalog.
- *   franchised → NOT a tier: organization-scope package (chain segment,
+ *   franchised → NOT a tier: organization-scope package (chain segment;
+ *                 displayed as "Get Chain" — 'franchised' is only the key,
+ *                 kept for contract/wire stability (PKG_TO_PUBLIC, template
+ *                 artifact, ?package= vocab), not the segment vocabulary),
  *                 spec §2.4) — org capability envelope on the hero tenant;
  *                 per-location pricing is sales-assisted (Talk to us).
  *   partner_certified → NOT a tier, NOT a merchant card: organization-scope
@@ -135,7 +138,7 @@ export const PUBLIC_PACKAGES: PublicPackage[] = [
     key: 'franchised',
     tierKey: null, // org-scope (spec §2.4) — org tier lives on organizations_list
     scope: 'organization',
-    displayName: 'Get Franchised',
+    displayName: 'Get Chain',
     promise: 'Your whole chain under one roof.',
     priceLabel: 'Per-location pricing',
     billing: 'none',
@@ -245,9 +248,9 @@ export const PUBLIC_FEATURES: Record<PublicPackageKey, string[]> = {
     'Social posting & full design flexibility',
   ],
   franchised: [
-    'One dashboard for every location',
-    'Chain-wide branding & propagation',
-    'Cross-location team, analytics & commerce',
+    'Set once — every location inherits it (hours, branding, catalog, categories)',
+    'Shoppers search all your stores; checkout routes to the nearest stocked one',
+    'New locations start configured — propagation, not copy-paste',
     'Each location can move up on its own',
   ],
   // partner_certified is a program card (audience:'partner') — these bullets

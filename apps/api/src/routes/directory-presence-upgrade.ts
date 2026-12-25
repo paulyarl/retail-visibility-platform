@@ -141,7 +141,7 @@ router.post('/:tenantId/upgrade', authenticateToken, checkTenantAccess, async (r
     // selections while still permitting demoted presence). The rung set also
     // blocks paid→directory_presence free flips, trial_* targets (trials go
     // through trial-setup), and self-serve organization/enterprise purchases
-    // — the org-scope step is Get Franchised, sales-assisted. Managed tiers
+    // — the org-scope step is Get Chain, sales-assisted. Managed tiers
     // (chain_*/organization/enterprise) are exempt: those accounts are
     // operator-driven, not self-serve.
     if (!/^(chain_|organization$|enterprise$)/.test(currentTierKey ?? '')) {

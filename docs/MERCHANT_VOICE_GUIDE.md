@@ -64,7 +64,7 @@ To the merchant, **the package is the tier.** There is no distinction to explain
 | $149/mo | **Get Sales** | What it enables: take money online |
 | $199/mo | **Get Scale** | What you get: the full toolset |
 | One-time designed page | **Get Established** — "a designed website" | Merchants say website; "your storefront" stays for the hosted catalog surface (Get Seen+) |
-| Multi-location / chain | **Get Franchised** | Org-wide, per-location — Talk to us |
+| Multi-location / chain | **Get Chain** | Org-wide, per-location — Talk to us |
 | Google Business Profile | **Google listing** or **Google Maps listing** | What merchants call it |
 | Product catalog | **Your products** / **Your inventory** | Their mental model |
 | POS integration | **Works with your register** / **Connects to [Clover/Square/NRS]** | Concrete |
@@ -180,7 +180,7 @@ Each rung has a **one-liner** (headline), **three bullets** (what you get), and 
 | **Get Sales** | Take deposits & payments — online & in-store. | • Everything in Get Deposits<br>• Full payments & QR ordering<br>• Works with your register (Clover, Square, NRS, more)<br>• Your own domain (+$10/mo) | "Multiple locations or the full toolset? Get Scale — $199/mo." |
 | **Get Scale** | Every tool, all included. | • Everything in Get Sales<br>• Your own domain included<br>• Google review management + AI-drafted responses<br>• Social posting & full design flexibility | "Multi-location or franchise? Talk to us — we'll build a custom package." |
 | **Get Established** | One-time payment. A designed website, done. | • Editorial & immersive layouts, gallery, hours<br>• Your Visible Shelf address (`you.visibleshelf.com`)<br>• No catalog, no checkout, no subscription<br>• $99/yr Site Care keeps it current | "Need catalog & checkout later? Upgrade to Get Seen — $49/mo." |
-| **Get Franchised** | Your whole chain under one roof. | • Every location, one dashboard, one setup<br>• Per-location pricing — sales-assisted<br>• Org-wide catalog & reporting | Sales-assisted — "Talk to us." |
+| **Get Chain** | Your whole chain under one roof. | • Set once — every location inherits it<br>• Per-location pricing — sales-assisted<br>• Each location can move up on its own | Sales-assisted — "Talk to us." |
 
 ---
 

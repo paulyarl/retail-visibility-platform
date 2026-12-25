@@ -918,7 +918,7 @@ export function SelfServiceBilling({
             );
           })()}
 
-          {/* Multi-location — the Get Franchised package is org-scope and
+          {/* Multi-location — the Get Chain package is org-scope and
               sales-assisted (spec §2.4); chain_* tiers are never self-serve
               checkouts, so this section is a Talk-to-us card, not a grid. */}
           <div className="mb-8">

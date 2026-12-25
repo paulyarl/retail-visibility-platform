@@ -67,10 +67,10 @@ function suggestedPackage(tier: string | null | undefined, catalog: PackageCatal
     omnichannel: 'get_sales',
     professional: 'get_scale',
     enterprise: 'talk_to_us',
-    organization: 'talk_to_us',
-    chain_starter: 'get_franchised',
-    chain_professional: 'get_franchised',
-    chain_enterprise: 'get_franchised',
+    organization: 'get_franchised',
+    chain_starter: 'get_chain_bronze',
+    chain_professional: 'get_chain_silver',
+    chain_enterprise: 'get_chain_gold',
     expired: 'get_found',
     expired_trial: 'get_found',
   };
@@ -82,7 +82,7 @@ function suggestedPackage(tier: string | null | undefined, catalog: PackageCatal
  *  location ("no hero, no success for chain"). */
 function dryRunBlocker(pkg: string | null, row: Pick<CoverageRow, 'organization_id' | 'org_has_hero'>): string | null {
   if (!pkg) return 'no package';
-  if (pkg === 'get_franchised') {
+  if (pkg === 'get_franchised' || pkg.startsWith('get_chain_')) {
     if (!row.organization_id) return 'not an org member';
     if (!row.org_has_hero) return 'org has no hero location';
   }
@@ -2433,10 +2433,12 @@ export default function PackageTemplatesPage() {
             <div className="grid grid-cols-2 gap-3">
               <SearchableSelect
                 label="Bound tier"
-                description="The tier the template declares (S1). Non-tier packages (established/franchised) leave this empty."
+                description={pkgModal.scope === 'organization'
+                  ? "The ORGANIZATION's tier this package aligns to (organization | chain_*) — asserted against organizations_list.subscription_tier, not tier.tier_key."
+                  : "The tier the template declares (S1). Non-tier packages (established/franchised) leave this empty."}
                 value={pkgModal.expectedTier}
                 onChange={(v) => setPkgModal({ ...pkgModal, expectedTier: v ?? '' })}
-                disabled={pkgModal.scope === 'organization' || pkgModal.busy}
+                disabled={pkgModal.busy}
                 data={[
                   { value: '', label: '— non-tier package —' },
                   ...pkgTiers.map((t) => ({
@@ -2449,7 +2451,7 @@ export default function PackageTemplatesPage() {
                 label="Scope"
                 description="organization packages write on the org hero tenant"
                 value={pkgModal.scope}
-                onChange={(v) => setPkgModal({ ...pkgModal, scope: (v as 'tenant' | 'organization') ?? 'tenant', ...(v === 'organization' ? { expectedTier: '' } : {}) })}
+                onChange={(v) => setPkgModal({ ...pkgModal, scope: (v as 'tenant' | 'organization') ?? 'tenant' })}
                 disabled={pkgModal.busy}
                 data={[
                   { value: 'tenant', label: 'tenant' },

@@ -1,7 +1,7 @@
 /**
  * GrowthTip package projection — merchant-facing tips speak the published
  * package ladder (Get Found → Get Nearby → Get Seen → Get Sales → Get Scale,
- * plus Get Established / Get Franchised), never internal tier names.
+ * plus Get Established / Get Chain), never internal tier names.
  */
 import { describe, it, expect } from 'vitest';
 import {
@@ -55,8 +55,8 @@ describe('GrowthTip package projection', () => {
     expect(packageNameForTier('storefront')).toBe('Get Seen');
     expect(packageNameForTier('omnichannel')).toBe('Get Sales');
     expect(packageNameForTier('professional')).toBe('Get Scale');
-    expect(packageNameForTier('organization')).toBe('Get Franchised');
-    expect(packageNameForTier('chain_professional')).toBe('Get Franchised');
+    expect(packageNameForTier('organization')).toBe('Get Chain');
+    expect(packageNameForTier('chain_professional')).toBe('Get Chain');
     expect(packageNameForTier('trial_discovery')).toBe('Get Nearby');
     expect(packageNameForTier('presence')).toBe('your current package');
   });
@@ -83,10 +83,10 @@ describe('GrowthTip package projection', () => {
     expect(getScale.some((t) => t.id === 'omnichannel-to-scale')).toBe(false);
   });
 
-  it('projects Get Franchised instead of Enterprise/Chain tier names', () => {
+  it('projects Get Chain instead of Enterprise/Chain tier names', () => {
     for (const level of ['organization', 'enterprise', 'chain_starter', 'chain_professional', 'chain_enterprise'] as const) {
       const tips = allTips(ctx(level));
-      expect(tips.some((t) => t.body.includes('Get Franchised'))).toBe(true);
+      expect(tips.some((t) => t.body.includes('Get Chain'))).toBe(true);
     }
   });
 

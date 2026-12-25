@@ -5,7 +5,7 @@
  *
  * Multi-dimensional tip selection based on:
  * - Package level (published ladder: Get Found → Get Nearby → Get Seen → Get Sales → Get Scale;
- *   Get Established and Get Franchised are the non-ladder packages)
+ *   Get Established and Get Chain are the non-ladder packages)
  * - Capability availability (commerce, payment gateway, storefront, chatbot, CRM, etc.)
  * - Usage state (products, orders, active items)
  * - Business model alignment (physical vs online vs omnichannel)
@@ -181,7 +181,7 @@ const PACKAGE_NAMES: Record<string, string> = {
   get_seen: 'Get Seen',
   get_sales: 'Get Sales',
   get_scale: 'Get Scale',
-  get_franchised: 'Get Franchised',
+  get_franchised: 'Get Chain',
 };
 
 function baseTierKey(key: string): string {
@@ -957,7 +957,7 @@ const TIPS: TipDefinition[] = [
   },
 
   // ═══════════════════════════════════════════════════════
-  // PACKAGE-SPECIFIC: Get Franchised (organization scope)
+  // PACKAGE-SPECIFIC: Get Chain (organization scope)
   // ═══════════════════════════════════════════════════════
 
   {
@@ -965,7 +965,7 @@ const TIPS: TipDefinition[] = [
     category: 'optimization',
     priority: 'low',
     title: 'Leverage your API access',
-    body: 'Your Get Franchised package includes API access for custom integrations. Build custom workflows, sync with external systems, and automate your operations.',
+    body: 'Your Get Chain package includes API access for custom integrations. Build custom workflows, sync with external systems, and automate your operations.',
     cta: 'API docs',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/integrations`,
     icon: 'Code',
@@ -979,7 +979,7 @@ const TIPS: TipDefinition[] = [
     category: 'optimization',
     priority: 'medium',
     title: 'Manage multiple locations',
-    body: 'Your Get Franchised package supports multi-location management. Add and manage all your store locations from a single dashboard with unified billing.',
+    body: 'Your Get Chain package supports multi-location management. Add and manage all your store locations from a single dashboard with unified billing.',
     cta: 'Manage locations',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/organization`,
     icon: 'Building2',

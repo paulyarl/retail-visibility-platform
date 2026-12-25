@@ -1052,39 +1052,22 @@ router.post('/:id/items/propagate', authenticateToken, requireOrgAdmin, async (r
       });
     }
 
-    // Check if organization has required tier for propagation (dynamic validation)
+    // Check if the organization's own tier carries a propagation feature.
+    // (Hot-patch A3 / ORG_PACKAGE_REALIGNMENT_SPEC G2: the old check resolved a
+    // min tier then compared sort_order — chain_starter sorts 7 so every other
+    // org tier 403'd.) Channel envelopes replace this in M2.
     const orgTier = organization.subscription_tier || 'chain_starter';
-    const minTierForPropagation = await TierService.getMinimumTierForFeature('propagation');
-    if (!minTierForPropagation) {
-      return res.status(403).json({
-        error: 'feature_not_available',
-        message: 'Propagation feature is not available in current configuration',
-        currentTier: orgTier
-      });
-    }
-
-    // Get all valid tiers and check if current tier meets or exceeds minimum requirement
     const allTiers = await TierService.getAllTiers();
-    const validTiers = allTiers
-      .filter(tier => tier.is_active)
-      .map(tier => tier.tier_key)
-      .filter(tierKey => {
-        // Check if this tier is equal to or higher than the minimum tier
-        const tier = allTiers.find(t => t.tier_key === tierKey);
-        const minTier = allTiers.find(t => t.tier_key === minTierForPropagation);
-        if (!minTier) return false;
-        
-        // Compare by sort_order (lower number = higher tier)
-        return (tier?.sort_order || 999) <= (minTier?.sort_order || 999);
-      });
+    const orgTierRow = allTiers.find(t => t.tier_key === orgTier);
+    const hasPropagation = !!orgTierRow?.is_active && orgTierRow.features?.some(
+      (f: any) => f.is_enabled && (f.feature_key === 'propagation' || f.feature_key.startsWith('propagation_'))
+    );
 
-    if (!validTiers.includes(orgTier)) {
+    if (!hasPropagation) {
       return res.status(403).json({
         error: 'insufficient_tier',
-        message: `Propagation requires ${minTierForPropagation} tier or higher`,
+        message: 'Propagation is not available on this organization tier',
         currentTier: orgTier,
-        minimumTier: minTierForPropagation,
-        availableTiers: validTiers
       });
     }
 
@@ -1624,39 +1607,21 @@ router.post('/:id/items/propagate-bulk', authenticateToken, requireOrgAdmin, asy
       });
     }
 
-    // Check if organization has required tier for propagation (dynamic validation)
+    // Check if the organization's own tier carries a propagation feature.
+    // (Hot-patch A3 / ORG_PACKAGE_REALIGNMENT_SPEC G2 — see the single-propagate
+    // route for context; channel envelopes replace this in M2.)
     const orgTier = organization.subscription_tier || 'chain_starter';
-    const minTierForPropagation = await TierService.getMinimumTierForFeature('propagation');
-    if (!minTierForPropagation) {
-      return res.status(403).json({
-        error: 'feature_not_available',
-        message: 'Propagation feature is not available in current configuration',
-        currentTier: orgTier
-      });
-    }
-
-    // Get all valid tiers and check if current tier meets or exceeds minimum requirement
     const allTiers = await TierService.getAllTiers();
-    const validTiers = allTiers
-      .filter(tier => tier.is_active)
-      .map(tier => tier.tier_key)
-      .filter(tierKey => {
-        // Check if this tier is equal to or higher than the minimum tier
-        const tier = allTiers.find(t => t.tier_key === tierKey);
-        const minTier = allTiers.find(t => t.tier_key === minTierForPropagation);
-        if (!minTier) return false;
-        
-        // Compare by sort_order (lower number = higher tier)
-        return (tier?.sort_order || 999) <= (minTier?.sort_order || 999);
-      });
+    const orgTierRow = allTiers.find(t => t.tier_key === orgTier);
+    const hasPropagation = !!orgTierRow?.is_active && orgTierRow.features?.some(
+      (f: any) => f.is_enabled && (f.feature_key === 'propagation' || f.feature_key.startsWith('propagation_'))
+    );
 
-    if (!validTiers.includes(orgTier)) {
+    if (!hasPropagation) {
       return res.status(403).json({
         error: 'insufficient_tier',
-        message: `Propagation requires ${minTierForPropagation} tier or higher`,
+        message: 'Propagation is not available on this organization tier',
         currentTier: orgTier,
-        minimumTier: minTierForPropagation,
-        availableTiers: validTiers
       });
     }
 

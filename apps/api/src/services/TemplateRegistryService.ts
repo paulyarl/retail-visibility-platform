@@ -214,6 +214,21 @@ export class TemplateRegistryService {
     }
   }
 
+  /**
+   * Org-scope packages bind the ORGANIZATION's tier (organizations_list
+   * .subscription_tier), so the bound tier must be an organization-typed tier.
+   */
+  private static async assertOrgBindableTier(tierKey: string): Promise<void> {
+    await this.assertBindableTier(tierKey);
+    const rows = await prisma.$queryRawUnsafe<{ tier_type: string }[]>(
+      `SELECT tier_type FROM subscription_tiers_list WHERE tier_key = $1`,
+      tierKey,
+    ).catch(() => []);
+    if (rows[0]?.tier_type !== 'organization') {
+      throw new Error(`tier "${tierKey}" is tier_type "${rows[0]?.tier_type ?? 'unknown'}" — organization-scoped packages bind organization-typed tiers (organization | chain_*)`);
+    }
+  }
+
   /** 'Get Commerce' → 'get_commerce'; already-shaped keys pass through. */
   private static packageKeyFromName(name: string): string {
     const slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
@@ -241,7 +256,7 @@ export class TemplateRegistryService {
       throw new Error(`scope "${scope}" not in the scope enum (tenant|organization)`);
     }
     if (scope === 'organization' && expectedTierKey != null) {
-      throw new Error('organization-scoped packages must not bind a tier — org tier lives on organizations_list');
+      await this.assertOrgBindableTier(expectedTierKey);
     }
     const publicKey = input.publicKey?.trim() || null;
     if (publicKey != null && !/^[a-z][a-z0-9_]*$/.test(publicKey)) {
@@ -286,7 +301,7 @@ export class TemplateRegistryService {
     const nextScope = input.scope ?? existing[0].scope;
     const nextTier = input.expectedTierKey !== undefined ? input.expectedTierKey : existing[0].expected_tier_key;
     if (nextScope === 'organization' && nextTier != null) {
-      throw new Error('organization-scoped packages must not bind a tier — org tier lives on organizations_list');
+      await this.assertOrgBindableTier(nextTier);
     }
     if (input.publicKey) {
       const clash = await prisma.$queryRawUnsafe<{ package_key: string }[]>(

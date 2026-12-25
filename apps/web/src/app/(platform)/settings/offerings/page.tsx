@@ -974,7 +974,7 @@ export default function OfferingsPage() {
               <div className="text-3xl mb-3">🏢</div>
               <h3 className="font-semibold text-neutral-900 mb-2">Multi-Location Support</h3>
               <p className="text-sm text-neutral-600">
-                Manage multiple locations with centralized billing, shared SKU pools, and consistent branding. Perfect for chains and franchises with massive savings!
+                Manage multiple locations with centralized billing, shared SKU pools, and consistent branding. Perfect for chains and multi-location businesses — massive savings per location!
               </p>
             </Card>
           </div>

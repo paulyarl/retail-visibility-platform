@@ -172,7 +172,7 @@ export const CHAIN_TIERS: ChainTier[] = [
     price: '$399',
     period: '/location/month',
     tagline: 'Complete Business Solution',
-    description: 'Enterprise-grade tools and support for large chains and franchises',
+    description: 'Enterprise-grade tools and support for large chains and multi-location organizations',
     identity: 'I am running a complete business operation',
     realization: 'I have enterprise-grade tools and support',
     upgradeTrigger: 'Growth, scale, and advanced business needs',

@@ -25,6 +25,9 @@ describe('package template key normalization (Path A)', () => {
     ['sales', 'get_sales'],
     ['scale', 'get_scale'],
     ['franchised', 'get_franchised'],
+    ['chain_bronze', 'get_chain_bronze'],
+    ['chain_silver', 'get_chain_silver'],
+    ['chain_gold', 'get_chain_gold'],
     ['partner_certified', 'get_agency'],
   ])('maps public key %s → %s', (publicKey, templateKey) => {
     expect(normalizeTemplatePackageKey(publicKey)).toBe(templateKey);
@@ -46,7 +49,12 @@ describe('package template tier alignment', () => {
     expect(expectedTierForTemplatePackage('get_seen')).toBe('storefront');
     expect(expectedTierForTemplatePackage('get_sales')).toBe('omnichannel');
     expect(expectedTierForTemplatePackage('get_scale')).toBe('professional');
-    expect(expectedTierForTemplatePackage('get_franchised')).toBeNull();
+    // Org-scope bindings (migration 442): the expected tier is the ORGANIZATION's
+    // tier (organizations_list.subscription_tier), not tier.tier_key.
+    expect(expectedTierForTemplatePackage('get_franchised')).toBe('organization');
+    expect(expectedTierForTemplatePackage('get_chain_bronze')).toBe('chain_starter');
+    expect(expectedTierForTemplatePackage('get_chain_silver')).toBe('chain_professional');
+    expect(expectedTierForTemplatePackage('get_chain_gold')).toBe('chain_enterprise');
     expect(expectedTierForTemplatePackage('get_agency')).toBeNull();
     expect(expectedTierForTemplatePackage('talk_to_us')).toBeNull();
     expect(expectedTierForTemplatePackage('not_a_package')).toBeUndefined();
@@ -63,7 +71,7 @@ describe('package template tier alignment', () => {
   )('artifact %s declares its package tier', (relPath, pkg) => {
     const template = JSON.parse(fs.readFileSync(path.join(TEMPLATES_DIR, relPath), 'utf-8'));
     const tierKey = template.tier?.tier_key ?? null;
-    expect(packageTierAlignmentError(pkg, tierKey)).toBeNull();
+    expect(packageTierAlignmentError(pkg, tierKey, undefined, template.meta?.scope)).toBeNull();
   });
 
   it('rejects the prod bad-capture shape (get_nearby on directory_presence)', () => {
@@ -72,8 +80,11 @@ describe('package template tier alignment', () => {
     );
     expect(packageTierAlignmentError('get_nearby', null)).toContain('must declare tier.tier_key "discovery"');
     expect(packageTierAlignmentError('get_established', 'discovery')).toContain('non-tier package');
-    expect(packageTierAlignmentError('get_franchised', 'professional')).toContain('non-tier package');
-    expect(packageTierAlignmentError('talk_to_us', 'organization')).toContain('non-tier package');
+    // Org-scope: tier.tier_key must stay null whatever the bound org tier is.
+    expect(packageTierAlignmentError('get_franchised', 'professional', undefined, 'organization')).toContain('organization-scoped');
+    expect(packageTierAlignmentError('get_franchised', null, undefined, 'organization')).toBeNull();
+    expect(packageTierAlignmentError('get_chain_bronze', null, undefined, 'organization')).toBeNull();
+    expect(packageTierAlignmentError('talk_to_us', 'organization', undefined, 'organization')).toContain('organization-scoped');
     expect(packageTierAlignmentError('talk_to_us', null)).toBeNull();
   });
 });

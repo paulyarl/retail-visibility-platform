@@ -425,7 +425,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
                 <div className="w-16 h-16 border-2 border-dashed border-slate-400 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-600">
                   <Network className="h-6 w-6" aria-label="Talk to us" />
                 </div>
-                <h4 className="font-semibold text-slate-700 mb-1">Get Franchised</h4>
+                <h4 className="font-semibold text-slate-700 mb-1">Get Chain</h4>
                 <p className="text-sm text-neutral-600">Every location, one business — talk to us</p>
               </div>
             </div>

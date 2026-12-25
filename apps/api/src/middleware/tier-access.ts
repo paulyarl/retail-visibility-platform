@@ -77,7 +77,7 @@ export const TIER_FEATURES = {
     'category_quick_start',      // Generate starter categories (Starter+)
   ],
   organization: [
-    // Organization-specific features (franchise model)
+    // Organization-specific features (chain model)
     'propagation_products',
     'propagation_categories',
     'propagation_gbp_sync',

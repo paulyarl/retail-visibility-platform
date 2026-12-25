@@ -37,7 +37,7 @@ export function ChainPricingSection({ compact = false }: ChainPricingSectionProp
           Multi-Location Chain Pricing
         </h2>
         <p className={`${compact ? 'text-lg' : 'text-xl'} text-neutral-600 mb-4`}>
-          Massive savings for chains and franchises
+          Massive savings for chains and multi-location businesses
         </p>
       </div>
 

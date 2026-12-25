@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { getTodaySpecialHours } from '@/lib/hours-utils';
+import { getUpcomingOccasions } from '@/lib/hours-utils';
 
 interface BusinessHoursCollapsibleProps {
   businessHours?: any;
@@ -139,13 +139,10 @@ export default function BusinessHoursCollapsible({
               })}
             </div>
 
-            {/* Special Hours - Today & Upcoming */}
+            {/* Special Hours - Today & Upcoming (occasion-grouped) */}
             {(() => {
-              const specialHours = getTodaySpecialHours(businessHours);
-              if (specialHours.length === 0) return null;
-
-              const todayHours = specialHours.filter(sh => sh.label === 'today');
-              const upcomingHours = specialHours.filter(sh => sh.label === 'upcoming');
+              const { today: todayHours, groups } = getUpcomingOccasions(businessHours);
+              if (todayHours.length === 0 && groups.length === 0) return null;
 
               const formatTime = (time24: string): string => {
                 if (!time24) return "";
@@ -200,22 +197,45 @@ export default function BusinessHoursCollapsible({
                       </div>
                     ))}
 
-                    {/* Upcoming Special Hours */}
-                    {upcomingHours.map((sh, idx) => (
-                      <div key={`upcoming-${sh.date}-${idx}`} className="flex flex-col gap-2 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                        <div className="flex justify-between items-start">
-                          <span className="font-medium text-blue-900 dark:text-blue-100 flex-shrink-0">
-                            {formatDate(sh.date)} {sh.daysAway && `(in ${sh.daysAway} day${sh.daysAway > 1 ? 's' : ''})`}
-                          </span>
-                          <span className="text-blue-800 dark:text-blue-200 whitespace-nowrap">
-                            {sh.isClosed ? 'Closed' : `${formatTime(sh.open!)} - ${formatTime(sh.close!)}`}
-                          </span>
+                    {/* Upcoming — grouped by occasion */}
+                    {groups.map((g, gi) => {
+                      const periodsFor = (d: typeof g.dates[number]) =>
+                        d.entries.map(e => e.isClosed ? 'Closed' : `${formatTime(e.open!)} - ${formatTime(e.close!)}`).join(', ');
+                      const noteFor = (d: typeof g.dates[number]) =>
+                        d.entries.find(e => e.note)?.note;
+
+                      if (g.label === null) {
+                        // Ungrouped one-off rows keep the per-date card look
+                        const d = g.dates[0];
+                        return (
+                          <div key={`one-${gi}`} className="flex flex-col gap-2 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                            <div className="flex justify-between items-start">
+                              <span className="font-medium text-blue-900 dark:text-blue-100 flex-shrink-0">{formatDate(d.date)}</span>
+                              <span className="text-blue-800 dark:text-blue-200 whitespace-nowrap">{periodsFor(d)}</span>
+                            </div>
+                            {noteFor(d) && <span className="text-sm text-blue-700 dark:text-blue-300 italic">{noteFor(d)}</span>}
+                          </div>
+                        );
+                      }
+
+                      // Occasion block — Kloudz-style "Holiday hours: Dec 24–25, Dec 31, Jan 1"
+                      return (
+                        <div key={`occ-${gi}`} className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                          <div className="font-medium text-blue-900 dark:text-blue-100 mb-2">{g.label}</div>
+                          <div className="space-y-1.5">
+                            {g.dates.map(d => (
+                              <div key={d.date} className="flex justify-between items-start gap-3">
+                                <span className="text-blue-800 dark:text-blue-200 flex-shrink-0">{formatDate(d.date)}</span>
+                                <span className="text-blue-800 dark:text-blue-200 text-right">{periodsFor(d)}</span>
+                              </div>
+                            ))}
+                          </div>
+                          {g.dates.map(noteFor).find(Boolean) && (
+                            <span className="text-sm text-blue-700 dark:text-blue-300 italic">{g.dates.map(noteFor).find(Boolean)}</span>
+                          )}
                         </div>
-                        {sh.note && (
-                          <span className="text-sm text-blue-700 dark:text-blue-300 italic">{sh.note}</span>
-                        )}
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               );

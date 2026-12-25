@@ -1,6 +1,6 @@
 /**
  * Chain/Organization pricing tiers
- * For multi-location businesses, franchises, and chains
+ * For multi-location businesses, chains, and organizations
  */
 
 export type ChainTier = 'chain_starter' | 'chain_professional' | 'chain_enterprise';
@@ -20,7 +20,7 @@ export interface ChainTierLimits {
 export const CHAIN_TIERS: Record<ChainTier, ChainTierLimits> = {
   chain_starter: {
     name: 'Chain Starter',
-    description: 'Perfect for small chains and franchises',
+    description: 'Perfect for small chains and multi-location businesses',
     price: '$199/month',
     pricePerMonth: 199,
     maxLocations: 5,

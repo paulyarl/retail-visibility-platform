@@ -35,7 +35,7 @@ const GATEWAY_PACKAGE_RUNGS: Record<string, { surfaceKey: string; surface: strin
 
 /**
  * The published merchant ladder (pivot D1) — the only tiers a merchant can
- * self-serve purchase. Anything above Get Scale is the Get Franchised
+ * self-serve purchase. Anything above Get Scale is the Get Chain
  * org-scope package: sales-assisted ("Talk to us"), never a Stripe checkout.
  * Org/chain tiers and seed_preview are never upgrade *targets* and never
  * receive merchant-rung options.
@@ -195,11 +195,11 @@ export async function buildTenantUpgradeOptions(tenantId: string): Promise<Upgra
     });
   } else if (NON_LADDER_TIER.test(currentTierKey)) {
     // Org/chain tiers (and the demo seed_preview) have no merchant-ladder
-    // options — the next step is Get Franchised, which is sales-assisted.
+    // options — the next step is Get Chain, which is sales-assisted.
     upgradeTiers = [];
   } else {
     // Non-gateway: the published rungs only (never organization/enterprise —
-    // those are the Get Franchised assisted path). Trials resolve to their
+    // those are the Get Chain assisted path). Trials resolve to their
     // base tier and see the rung they're trialing plus everything above it
     // (trial_* sort_order sits above the whole ladder, so the base's
     // sort_order drives the comparison). Paid tiers see strictly-above.

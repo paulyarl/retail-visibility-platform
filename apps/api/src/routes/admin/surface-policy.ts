@@ -192,7 +192,7 @@ router.get('/category-readout', async (req: Request, res: Response) => {
 router.get('/regulated-categories', async (_req: Request, res: Response) => {
   try {
     const rows = await prisma.$queryRaw<any[]>`
-      SELECT id, slug, display_name, google_category_id, gcid, policy_tags
+      SELECT id, slug, name AS display_name, google_category_id, gcid, policy_tags
       FROM platform_categories
       WHERE COALESCE(array_length(policy_tags, 1), 0) > 0
         AND is_active IS DISTINCT FROM false

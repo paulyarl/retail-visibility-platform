@@ -374,6 +374,9 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
     get_sales: 'sales',
     get_scale: 'scale',
     get_franchised: 'franchised',
+    get_chain_bronze: 'chain_bronze',
+    get_chain_silver: 'chain_silver',
+    get_chain_gold: 'chain_gold',
     get_agency: 'partner_certified',
   };
 

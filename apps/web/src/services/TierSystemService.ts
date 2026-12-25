@@ -924,7 +924,7 @@ export class TierSystemService extends AdminApiSingleton {
       
       // Chain features
       'chain_branding': 'Consistent branding across all locations',
-      'franchise_management': 'Tools for franchise operations',
+      'franchise_management': 'Tools for chain & organization operations',
       'chain_analytics': 'See performance across your chain',
       'regional_management': 'Manage locations by region',
       'chain_promotions': 'Run promotions across multiple locations',
