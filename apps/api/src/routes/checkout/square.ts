@@ -89,8 +89,17 @@ router.post('/process-payment', async (req, res) => {
     // Seed-preview storefronts: sandbox — no Square payment is processed (spec §5b).
     const orderRecord = await prisma.orders.findUnique({
       where: { id: orderId },
-      select: { tenant_id: true },
+      select: { id: true, tenant_id: true, checkout_mode: true, order_status: true },
     });
+
+    // §2.7a — a reserve_pickup order never reaches Square. The "charge" is the
+    // shopper's reservation confirm.
+    if (orderRecord) {
+      const { confirmReservationOrder } = await import('../../lib/reservation-confirm');
+      const reservationResult = await confirmReservationOrder(orderRecord);
+      if (reservationResult) return res.json(reservationResult);
+    }
+
     if (await isSeedPreviewTenant(orderRecord?.tenant_id)) {
       return res.status(200).json(SEED_PREVIEW_SANDBOX_RESPONSE);
     }

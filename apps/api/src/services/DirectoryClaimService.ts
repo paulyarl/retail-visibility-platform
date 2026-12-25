@@ -265,7 +265,23 @@ export interface ClaimTokenSummary {
   /** §3.1 category-level surface-policy readout — the claim page's
    *  informational notice for regulated categories (spec §3.2). */
   surfacePolicy: import('./SurfacePolicyService').SurfacePolicyCategoryReadout;
+  /** §7.2 — the seed's chain association, when one exists. The claimer sees
+   *  the umbrella before signing: "Kloudz Smoke Shop — one of 2 locations". */
+  chain: ClaimChainContext | null;
   legalDocuments: typeof CLAIM_LEGAL_DOCUMENTS;
+}
+
+/** §7.2 chain context carried through the claim flow (summary + accept). */
+export interface ClaimChainContext {
+  chainGroupId: string;
+  groupName: string;
+  memberCount: number;
+  claimedCount: number;
+  siblingNames: string[];
+  /** Set once an org is materialized — post-accept payload only. */
+  organizationId?: string;
+  /** True on the accept that created the org (first claimer = hero). */
+  isHero?: boolean;
 }
 
 /** An owner-typed category label held for operator acceptance (migration 274). */
@@ -324,6 +340,8 @@ export interface ClaimResult {
   solutions?: UpgradeOptionsPayload['solutions'];
   /** Feature keys unlocked by the claim promo grant (source 'seed_claim'). */
   claimGrants?: string[];
+  /** §7.2 — group state after accept ("1 of 2 claimed — claim Livonia next"). */
+  chain?: ClaimChainContext;
 }
 
 export interface InitiateClaimResult {
@@ -527,6 +545,14 @@ class DirectoryClaimService {
         : 'unknown',
       surfacePolicy: await (await import('./SurfacePolicyService.js'))
         .surfacePolicyService.resolveReadoutForCategory(r.primary_category),
+      // §7.2 — the umbrella before the signature: "one of N locations".
+      chain: await this.chainContextForSeed(r.seed_id).then((c) => c ? ({
+        chainGroupId: c.chainGroupId,
+        groupName: c.groupName,
+        memberCount: c.memberCount,
+        claimedCount: c.claimedCount,
+        siblingNames: c.siblingNames,
+      }) : null).catch(() => null),
       legalDocuments: CLAIM_LEGAL_DOCUMENTS,
     };
   }
@@ -1769,6 +1795,20 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
       await this.provisionGbpBridge(gbpBridgeCustomerId, r.tenant_id);
     }
 
+    // §7.2 — post-accept group resolution. A chain-associated seed turns the
+    // claim into an org attach: first claimer materializes the org (hero),
+    // later members join it. Best-effort — never fails the claim.
+    let chainContext: ClaimChainContext | undefined;
+    try {
+      chainContext = (await this.resolveChainGroupOrg(r.seed_id, r.tenant_id, platformUserId)) ?? undefined;
+    } catch (err: any) {
+      logger.error('DirectoryClaimService.acceptClaim — chain group resolution failed', undefined, {
+        seedId: r.seed_id,
+        tenantId: r.tenant_id,
+        error: { name: err?.name || 'Error', message: err?.message || String(err), stack: err?.stack },
+      });
+    }
+
     // W1c — propagate the claim to every campaign linked to this seed:
     // tenant_id/customer_id backfill + repair_fulfillment.seed_claimed stamp.
     await this.propagateClaimToLinkedCampaigns(r.seed_id, r.tenant_id, platformUserId);
@@ -1874,6 +1914,142 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
         surfacePolicy: upgradePreview.surfacePolicy,
       } : {}),
       ...(claimGrants.length ? { claimGrants } : {}),
+      // §7.2 — post-accept group progress ("1 of 2 claimed — claim Livonia next").
+      ...(chainContext ? { chain: chainContext } : {}),
+    };
+  }
+
+  /**
+   * §7.2 — the seed's chain association, for the claim-page banner and the
+   * post-accept group progress. Returns null for ungrouped seeds.
+   */
+  private async chainContextForSeed(seedId: string, excludeSeedId?: string): Promise<ClaimChainContext & { organizationId: string | null; memberTenantIds: string[] } | null> {
+    const rows = await prisma.$queryRaw<any[]>`
+      SELECT dcg.id AS chain_group_id, dcg.display_name, dcg.source_signals,
+             dcgm.seed_id AS member_seed_id, dcgm.tenant_id AS member_tenant_id,
+             dps.status AS member_seed_status,
+             dl.business_name AS member_name,
+             t.organization_id AS member_org_id
+      FROM directory_chain_group_members dcgm
+      JOIN directory_chain_groups dcg ON dcg.id = dcgm.chain_group_id
+      JOIN directory_presence_seeds dps ON dps.id = dcgm.seed_id
+      JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      LEFT JOIN tenants t ON t.id = dcgm.tenant_id
+      WHERE dcgm.chain_group_id IN (
+        SELECT chain_group_id FROM directory_chain_group_members WHERE seed_id = ${seedId}
+      )
+        AND dcg.status <> 'dismissed'
+    `;
+    if (rows.length === 0) return null;
+
+    const sourceSignals = (rows[0].source_signals ?? {}) as Record<string, unknown>;
+    const organizationId =
+      (sourceSignals.organization_id as string | undefined)
+      ?? rows.find((r) => r.member_org_id)?.member_org_id
+      ?? null;
+
+    const siblings = rows.filter((r) => r.member_seed_id !== (excludeSeedId ?? seedId));
+    return {
+      chainGroupId: rows[0].chain_group_id,
+      groupName: rows[0].display_name ?? rows[0].member_name ?? 'Chain group',
+      memberCount: rows.length,
+      claimedCount: rows.filter((r) => r.member_seed_status === 'claimed').length,
+      siblingNames: siblings.map((r) => r.member_name).filter(Boolean),
+      organizationId,
+      memberTenantIds: rows.map((r) => r.member_tenant_id).filter(Boolean),
+    };
+  }
+
+  /**
+   * §7.2 — post-accept group resolution. The seed's chain membership turns
+   * the claim into an org attach:
+   *   - group has no org → materialize it (named from the group + market),
+   *     this claiming tenant becomes hero (metadata.isHeroLocation)
+   *   - group has an org → attach the tenant (org_standing_mode 'inherited')
+   * Idempotent and order-free — first claimer creates, the rest attach.
+   */
+  private async resolveChainGroupOrg(seedId: string, tenantId: string, ownerUserId: string | undefined): Promise<ClaimChainContext | null> {
+    const ctx = await this.chainContextForSeed(seedId);
+    if (!ctx) return null;
+
+    let organizationId = ctx.organizationId;
+    let isHero = false;
+
+    if (!organizationId) {
+      // Materialize the org — name from the group canonical name + market.
+      const market = await prisma.$queryRaw<{ city: string | null; state: string | null }[]>`
+        SELECT DISTINCT COALESCE(dl.city, dps.city) AS city, COALESCE(dl.state, dps.state) AS state
+        FROM directory_chain_group_members dcgm
+        JOIN directory_presence_seeds dps ON dps.id = dcgm.seed_id
+        JOIN directory_listings_list dl ON dl.id = dps.listing_id
+        WHERE dcgm.chain_group_id = ${ctx.chainGroupId}
+        LIMIT 1
+      `;
+      const marketLabel = [market[0]?.city, market[0]?.state].filter(Boolean).join(', ');
+      const orgName = marketLabel ? `${ctx.groupName} — ${marketLabel}` : ctx.groupName;
+
+      const { generateOrganizationId } = await import('../lib/id-generator');
+      const org = await prisma.organizations_list.create({
+        data: {
+          id: generateOrganizationId(ownerUserId ?? tenantId),
+          name: orgName,
+          owner_id: ownerUserId ?? tenantId,
+          updated_at: new Date(),
+        },
+      });
+      organizationId = org.id;
+      isHero = true;
+
+      // Stamp the org link on the group so later member claims attach
+      // instead of re-creating (the association is consumed, not rebuilt).
+      const group = await prisma.directory_chain_groups.findUnique({
+        where: { id: ctx.chainGroupId },
+        select: { source_signals: true },
+      });
+      await prisma.directory_chain_groups.update({
+        where: { id: ctx.chainGroupId },
+        data: {
+          source_signals: {
+            ...((group?.source_signals as Record<string, unknown>) ?? {}),
+            organization_id: organizationId,
+          },
+        },
+      });
+
+      // Hero designation on the claiming tenant (first claimer becomes hero).
+      const tenant = await prisma.tenants.findUnique({ where: { id: tenantId }, select: { metadata: true } });
+      await prisma.tenants.update({
+        where: { id: tenantId },
+        data: {
+          organization_id: organizationId,
+          metadata: { ...((tenant?.metadata as Record<string, unknown>) ?? {}), isHeroLocation: true },
+          updated_at: new Date(),
+        },
+      });
+    } else {
+      // Group org exists — attach. Standing flips to 'inherited' (the
+      // org-standing-inheritance job is the safety net either way).
+      await prisma.tenants.update({
+        where: { id: tenantId },
+        data: {
+          organization_id: organizationId,
+          org_standing_mode: 'inherited',
+          updated_at: new Date(),
+        },
+      });
+    }
+
+    // Feed status → org_linked: the group now resolves to a live org.
+    await prisma.directory_chain_groups.update({
+      where: { id: ctx.chainGroupId },
+      data: { status: 'org_linked', updated_at: new Date() },
+    });
+
+    return {
+      ...ctx,
+      claimedCount: ctx.claimedCount + 1, // this accept just stamped 'claimed'
+      organizationId,
+      isHero,
     };
   }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Lightbulb, RefreshCw, Check, X, FileSearch, Copy, Loader2, Inbox, Users, Megaphone, ExternalLink, ListPlus, PhoneCall } from 'lucide-react';
@@ -48,6 +48,14 @@ export default function SuggestionsQueueClient() {
   // §3.2 — regulated-category membership list, for the "regulated surface"
   // badge. Approval still proceeds (directory is unaffected).
   const [regulatedCats, setRegulatedCats] = useState<RegulatedCategory[]>([]);
+  // §7.3 — same-submitter cluster result for "Approve as chain".
+  const [chainResult, setChainResult] = useState<{
+    memberCount: number;
+    chainGroupId?: string;
+    groupedInviteSent: boolean;
+    emailedTo?: string;
+    failed: number;
+  } | null>(null);
 
   const limit = 25;
 
@@ -232,6 +240,60 @@ export default function SuggestionsQueueClient() {
     open();
   };
 
+  // §7.3 — same-submitter clusters: ≥2 pending suggestions from one
+  // submitter email are a volunteered group (not inferred behavior).
+  // Approving them as a chain creates the association BEFORE any claim
+  // link goes out — the only ordering that makes the grouped invite work.
+  const isPending = (s: SuggestionRecord) => s.status === 'submitted' || s.status === 'under_review';
+  const submitterKey = (s: SuggestionRecord) => (s.submitterEmail || '').trim().toLowerCase();
+  const clusters = new Map<string, SuggestionRecord[]>();
+  for (const s of suggestions) {
+    const key = submitterKey(s);
+    if (!key || !isPending(s)) continue;
+    const arr = clusters.get(key) || [];
+    arr.push(s);
+    clusters.set(key, arr);
+  }
+  const chainClusters = [...clusters.values()].filter((c) => c.length >= 2);
+  const clusterKeyFor = (s: SuggestionRecord) => {
+    const key = submitterKey(s);
+    const c = key ? clusters.get(key) : undefined;
+    return c && c.length >= 2 ? key : null;
+  };
+
+  const handleApproveAsChain = async (cluster: SuggestionRecord[]) => {
+    const key = `chain:${submitterKey(cluster[0])}`;
+    setActionBusy(key);
+    setError(null);
+    try {
+      const result = await directorySuggestionAdminService.approveAsChain(cluster.map((s) => s.id));
+      if (!result.success) {
+        setError(result.error || 'Approve-as-chain failed');
+        return;
+      }
+      // Reflect the new approved state + seed ids locally.
+      const seedBySuggestion = new Map((result.approved || []).map((a) => [a.suggestionId, a.seedId]));
+      setSuggestions((prev) =>
+        prev.map((s) =>
+          seedBySuggestion.has(s.id)
+            ? { ...s, status: 'approved', seedId: seedBySuggestion.get(s.id)! }
+            : s,
+        ),
+      );
+      setChainResult({
+        memberCount: result.chainGroup?.memberCount ?? (result.approved?.length ?? 0),
+        chainGroupId: result.chainGroup?.chainGroupId,
+        groupedInviteSent: result.groupedInvite?.sent ?? false,
+        emailedTo: result.groupedInvite?.emailedTo,
+        failed: result.failed?.length ?? 0,
+      });
+    } catch (err: any) {
+      setError(err?.message || 'Approve-as-chain failed');
+    } finally {
+      setActionBusy(null);
+    }
+  };
+
   const statusColor: Record<string, string> = {
     submitted: 'blue',
     under_review: 'yellow',
@@ -353,8 +415,41 @@ export default function SuggestionsQueueClient() {
                 </Table.Td>
               </Table.Tr>
             ) : (
-              suggestions.map((s) => (
-                <Table.Tr key={s.id}>
+              suggestions.map((s) => {
+                const clusterKey = clusterKeyFor(s);
+                const cluster = clusterKey ? clusters.get(clusterKey)! : null;
+                const isClusterHead =
+                  !!cluster && cluster[0].id === s.id;
+                return (
+                <Fragment key={s.id}>
+                {isClusterHead && cluster && (
+                  <Table.Tr key={`${s.id}:cluster`}>
+                    <Table.Td colSpan={6} className="bg-indigo-50/60 dark:bg-indigo-900/20">
+                      <div className="flex items-center justify-between gap-3 flex-wrap py-0.5">
+                        <div className="flex items-center gap-2 text-xs">
+                          <Users className="w-3.5 h-3.5 text-indigo-600" />
+                          <span className="font-semibold text-indigo-900 dark:text-indigo-200">
+                            {cluster.length} locations from {submitterKey(cluster[0])}
+                          </span>
+                          <span className="text-indigo-600 dark:text-indigo-300">
+                            — one owner, several storefronts. Approving as a chain links them before any invite goes out.
+                          </span>
+                        </div>
+                        <Button
+                          size="xs"
+                          color="indigo"
+                          loading={actionBusy === `chain:${clusterKey}`}
+                          onClick={() => handleApproveAsChain(cluster)}
+                          leftSection={<Check className="w-3.5 h-3.5" />}
+                          title="Approve every suggestion in this cluster, link them as one chain group, and send a single grouped claim invite"
+                        >
+                          Approve as chain ({cluster.length})
+                        </Button>
+                      </div>
+                    </Table.Td>
+                  </Table.Tr>
+                )}
+                <Table.Tr key={s.id} className={clusterKey ? 'bg-indigo-50/30 dark:bg-indigo-900/10' : undefined}>
                   <Table.Td>
                     <div className="font-medium text-gray-900 dark:text-white">{s.businessName}</div>
                     {s.submitterEmail && (
@@ -441,7 +536,9 @@ export default function SuggestionsQueueClient() {
                     </div>
                   </Table.Td>
                 </Table.Tr>
-              ))
+                </Fragment>
+                );
+              })
             )}
           </Table.Tbody>
         </Table>
@@ -569,6 +666,31 @@ export default function SuggestionsQueueClient() {
               >
                 Open seed
               </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Approve-as-chain result — group created + grouped invite status */}
+      <Modal opened={!!chainResult} onClose={() => setChainResult(null)} title="Approved as chain" size="md">
+        {chainResult && (
+          <div className="space-y-3 text-sm">
+            <p className="text-gray-700 dark:text-gray-300">
+              <span className="font-medium">{chainResult.memberCount} locations</span> approved and
+              linked into one chain group.
+            </p>
+            <p className="text-gray-700 dark:text-gray-300">
+              {chainResult.groupedInviteSent
+                ? <>One grouped claim invite was sent to <span className="font-medium">{chainResult.emailedTo}</span> — each location claims under its own link in that email.</>
+                : 'Claim tokens minted per location — no shared owner email on the group, so each link is operator-managed.'}
+            </p>
+            {chainResult.failed > 0 && (
+              <p className="text-amber-700 dark:text-amber-400">
+                {chainResult.failed} suggestion(s) failed to approve — check the queue.
+              </p>
+            )}
+            <div className="pt-2 flex justify-end">
+              <Button variant="light" size="sm" onClick={() => setChainResult(null)}>Done</Button>
             </div>
           </div>
         )}

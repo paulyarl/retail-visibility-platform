@@ -424,16 +424,15 @@ Review at Settings → Directory → Suggestions.`,
   }
 
   /**
-   * Approve a public suggestion: convert it into a published directory seed,
-   * mint a claim token, and email the submitter the claim link.
+   * Shared seed-create + suggestion-mark block for approve() and
+   * approveAsChain(). Creates the seed from the suggestion and stamps the
+   * suggestion row approved — does NOT mint or email (callers pick the
+   * invite path).
    */
-  async approve(
-    id: string,
+  private async createSeedForSuggestion(
+    suggestion: SuggestionRecord,
     actorId: string,
-  ): Promise<{ suggestion: SuggestionRecord; seed: any; token: string; expiresAt: Date; claimUrl: string } | null> {
-    const suggestion = await this.getSuggestion(id);
-    if (!suggestion) return null;
-
+  ): Promise<any> {
     const seedInput: CreateSeedInput = {
       businessName: suggestion.businessName.trim(),
       address: suggestion.address?.trim() || '',
@@ -479,11 +478,6 @@ Review at Settings → Directory → Suggestions.`,
       actorId,
     });
 
-    const { token, expiresAt, claimUrl } = await DirectoryPresenceSeedService.approveAndInvite(seed.id, {
-      actorType: 'user',
-      actorId,
-    });
-
     await prisma.$executeRaw`
       UPDATE directory_presence_suggestions
       SET
@@ -492,7 +486,7 @@ Review at Settings → Directory → Suggestions.`,
         reviewed_at = NOW(),
         seed_id = ${seed.id},
         updated_at = NOW()
-      WHERE id = ${id}
+      WHERE id = ${suggestion.id}
     `;
 
     // Lineage: if this suggestion was parked in the prospect queue, stamp the
@@ -501,11 +495,32 @@ Review at Settings → Directory → Suggestions.`,
     await prisma.$executeRaw`
       UPDATE mkt_prospect_queue
       SET seed_id = ${seed.id}, updated_at = now()
-      WHERE business_snapshot->>'suggestion_id' = ${id}
+      WHERE business_snapshot->>'suggestion_id' = ${suggestion.id}
         AND seed_id IS NULL
     `;
 
-    await this.resolveIntakeTicket(id);
+    await this.resolveIntakeTicket(suggestion.id);
+
+    return seed;
+  }
+
+  /**
+   * Approve a public suggestion: convert it into a published directory seed,
+   * mint a claim token, and email the submitter the claim link.
+   */
+  async approve(
+    id: string,
+    actorId: string,
+  ): Promise<{ suggestion: SuggestionRecord; seed: any; token: string; expiresAt: Date; claimUrl: string } | null> {
+    const suggestion = await this.getSuggestion(id);
+    if (!suggestion) return null;
+
+    const seed = await this.createSeedForSuggestion(suggestion, actorId);
+
+    const { token, expiresAt, claimUrl } = await DirectoryPresenceSeedService.approveAndInvite(seed.id, {
+      actorType: 'user',
+      actorId,
+    });
 
     logger.info('[DirectorySuggestionService] Approved and invited', undefined, {
       suggestionId: id,
@@ -515,6 +530,107 @@ Review at Settings → Directory → Suggestions.`,
 
     const updated = await this.getSuggestion(id);
     return updated ? { suggestion: updated, seed, token, expiresAt, claimUrl } : null;
+  }
+
+  /**
+   * §7.3 — "Approve as chain" on a same-submitter cluster. One operator
+   * gesture: create + publish every suggestion's seed, record the
+   * distinct_chain verdict, linkFromVerdict — THEN the grouped invite fires
+   * (tokens minted with §7.2 relaxed-verification flags, one email to the
+   * shared bound_email). The association must exist BEFORE any invite goes
+   * out — approving one-at-a-time sends N per-seed emails.
+   */
+  async approveAsChain(
+    ids: string[],
+    actorId: string,
+  ): Promise<{
+    approved: Array<{ suggestionId: string; seedId: string }>;
+    failed: Array<{ suggestionId: string; error: string }>;
+    chainGroup: any;
+    groupedInvite: { sent: boolean; emailedTo?: string; memberCount?: number };
+  }> {
+    const ctx = { actorType: 'user', actorId } as any;
+    const seeds: Array<{ id: string }> = [];
+    const approved: Array<{ suggestionId: string; seedId: string }> = [];
+    const failed: Array<{ suggestionId: string; error: string }> = [];
+
+    for (const id of ids) {
+      try {
+        const suggestion = await this.getSuggestion(id);
+        if (!suggestion) {
+          failed.push({ suggestionId: id, error: 'not_found' });
+          continue;
+        }
+        if (suggestion.status === 'approved' && suggestion.seedId) {
+          // Already approved earlier — fold its seed into the association.
+          seeds.push({ id: suggestion.seedId });
+          approved.push({ suggestionId: id, seedId: suggestion.seedId });
+          continue;
+        }
+        const seed = await this.createSeedForSuggestion(suggestion, actorId);
+        await DirectoryPresenceSeedService.publishSeed(seed.id, ctx, { force: true });
+        seeds.push({ id: seed.id });
+        approved.push({ suggestionId: id, seedId: seed.id });
+      } catch (err: any) {
+        failed.push({ suggestionId: id, error: err?.message || 'approve_failed' });
+      }
+    }
+
+    // Association before invites — the only ordering that makes §7.2 work.
+    let chainGroup: any = null;
+    if (seeds.length >= 2) {
+      const seedIds = seeds.map((s) => s.id);
+      try {
+        const { default: ProvingGroundDedupService } = await import('./ProvingGroundDedupService');
+        await ProvingGroundDedupService.recordVerdict(
+          {
+            seedIds,
+            matchKey: 'name_city',
+            verdict: 'distinct_chain',
+            rationale: 'Approve-as-chain: same-submitter suggestion cluster.',
+          },
+          { userId: actorId, actorType: 'user' } as any,
+        );
+      } catch (err: any) {
+        logger.warn('approveAsChain: verdict record failed (link still attempted)', undefined, {
+          seedIds,
+          error: { name: err?.name || 'Error', message: err?.message || String(err) },
+        });
+      }
+      const { default: DirectoryChainService } = await import('./DirectoryChainService');
+      chainGroup = await DirectoryChainService.linkFromVerdict({ seedIds, resolvedBy: actorId });
+    }
+
+    // §7.1/§7.2 — the grouped send covers every unclaimed member when the
+    // cluster shares a bound_email; otherwise per-seed mint (operator-
+    // approval tokens for unbound seeds — no email to a non-consenting
+    // submitter).
+    let groupedInvite: { sent: boolean; emailedTo?: string; memberCount?: number } = { sent: false };
+    if (seeds.length) {
+      const grouped = await DirectoryPresenceSeedService.inviteSeedGroupAware(seeds[0].id, 90, ctx);
+      if (grouped.grouped) {
+        groupedInvite = { sent: true, emailedTo: grouped.emailedTo, memberCount: grouped.minted.length };
+      } else {
+        for (const seed of seeds) {
+          try {
+            await DirectoryPresenceSeedService.inviteSeed(seed.id, 90, ctx);
+          } catch (err: any) {
+            logger.warn('approveAsChain: per-seed mint failed (continuing)', undefined, {
+              seedId: seed.id,
+              error: { name: err?.name || 'Error', message: err?.message || String(err) },
+            });
+          }
+        }
+      }
+    }
+
+    logger.info('[DirectorySuggestionService] approveAsChain', undefined, {
+      approved: approved.length,
+      failed: failed.length,
+      chainGroupId: chainGroup?.chainGroupId,
+      groupedInviteSent: groupedInvite.sent,
+    });
+    return { approved, failed, chainGroup, groupedInvite };
   }
 
   /**

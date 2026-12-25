@@ -122,6 +122,18 @@ export interface FulfillmentUpdate {
   cancellationReason?: string;
 }
 
+export interface Reservation {
+  id: string;
+  orderNumber: string;
+  reservationCode: string;
+  orderStatus: string;
+  pickupDeadline: string | null;
+  customer: { name: string; email: string; phone: string };
+  totalCents: number;
+  createdAt: string;
+  items: Array<{ sku: string; name: string; quantity: number; unit_price_cents: number }>;
+}
+
 class TenantOrderService extends TenantApiSingleton {
   private static instance: TenantOrderService;
   protected cacheTTL: number = 10 * 60 * 1000; // 10 minutes cache for order data
@@ -294,6 +306,49 @@ class TenantOrderService extends TenantApiSingleton {
       return true;
     } catch (error) {
       clientLogger.error('[TenantOrderService] Failed to archive order:', { detail: error });
+      return false;
+    }
+  }
+
+  /**
+   * List pending pickup reservations (§2.7a counter queue)
+   */
+  async getReservations(tenantId: string, opts: { code?: string } = {}): Promise<Reservation[]> {
+    try {
+      const params = new URLSearchParams();
+      if (opts.code) params.append('code', opts.code);
+      const qs = params.toString();
+      const response = await this.makeDefaultRequest<{ success: boolean; reservations: Reservation[] }>(
+        `/api/tenants/${tenantId}/reservations${qs ? `?${qs}` : ''}`,
+        {},
+        `reservations-${tenantId}-${qs}`,
+        this.cacheTTL / 2
+      );
+      return response.data?.reservations || [];
+    } catch (error) {
+      clientLogger.error('[TenantOrderService] Failed to fetch reservations:', { detail: error });
+      return [];
+    }
+  }
+
+  /**
+   * Confirm or cancel a pickup reservation at the counter (§2.7a)
+   */
+  async resolveReservation(tenantId: string, orderId: string, action: 'redeem' | 'cancel'): Promise<boolean> {
+    try {
+      await this.makeDefaultRequest<void>(
+        `/api/tenants/${tenantId}/orders/${orderId}/reservation`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ action }),
+        },
+        `reservation-${action}-${orderId}`,
+        0
+      );
+      this.invalidateServiceCaches(tenantId);
+      return true;
+    } catch (error) {
+      clientLogger.error(`[TenantOrderService] Failed to ${action} reservation:`, { detail: error });
       return false;
     }
   }

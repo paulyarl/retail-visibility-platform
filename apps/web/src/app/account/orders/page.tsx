@@ -347,6 +347,7 @@ export default function OrdersPage() {
               remainingBalanceCents: (selectedOrder as any).remainingBalanceCents || undefined,
               pickupDeadline: (selectedOrder as any).pickupDeadline || undefined,
               depositPercentage: (selectedOrder as any).depositPercentage || undefined,
+              reservationCode: (selectedOrder as any).reservationCode || undefined,
               gatewayType: (selectedOrder as any).gatewayType || undefined,
             }}
             actions={

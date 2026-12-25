@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Package, Search, Filter, Download, Eye, CheckCircle2, Clock, ShoppingBag, XCircle, Settings, CreditCard } from 'lucide-react';
 import Link from 'next/link';
-import { tenantOrderService } from '@/services/TenantOrderService';
+import { tenantOrderService, Reservation } from '@/services/TenantOrderService';
 import { clientLogger } from '@/lib/client-logger';
 
 interface OrderItem {
@@ -69,10 +69,32 @@ export default function OrdersClient({ tenantId, searchParams }: OrdersClientPro
   const [totalCount, setTotalCount] = useState(0);
   const [pageSize, setPageSize] = useState(20);
   const [archiving, setArchiving] = useState<string | null>(null);
+  // §2.7a counter queue — pending pickup reservations
+  const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [reservationCodeQuery, setReservationCodeQuery] = useState('');
+  const [resolvingReservation, setResolvingReservation] = useState<string | null>(null);
 
   useEffect(() => {
     fetchOrders();
+    fetchReservations();
   }, [tenantId, currentPage, pageSize, statusFilter]);
+
+  const fetchReservations = async (code?: string) => {
+    const rows = await tenantOrderService.getReservations(tenantId, code ? { code } : {});
+    setReservations(rows);
+  };
+
+  const handleReservationAction = async (orderId: string, action: 'redeem' | 'cancel') => {
+    setResolvingReservation(orderId);
+    const ok = await tenantOrderService.resolveReservation(tenantId, orderId, action);
+    if (ok) {
+      await fetchReservations();
+      await fetchOrders();
+    } else {
+      alert(`Could not ${action === 'redeem' ? 'redeem' : 'cancel'} the reservation. Please try again.`);
+    }
+    setResolvingReservation(null);
+  };
 
   useEffect(() => {
     filterOrders();
@@ -356,6 +378,80 @@ export default function OrdersClient({ tenantId, searchParams }: OrdersClientPro
             </CardContent>
           </Card>
         </div>
+
+        {/* §2.7a Pickup Reservations — the counter queue */}
+        {reservations.length > 0 && (
+          <Card className="mb-6 border-primary-200">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between gap-4 flex-wrap">
+                <CardTitle className="flex items-center gap-2">
+                  Pickup Reservations
+                  <span className="inline-flex items-center justify-center rounded-full bg-primary-100 text-primary-700 text-sm font-semibold px-2.5 py-0.5">
+                    {reservations.length}
+                  </span>
+                </CardTitle>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-neutral-400" />
+                  <input
+                    type="text"
+                    placeholder="Find by code…"
+                    value={reservationCodeQuery}
+                    onChange={(e) => {
+                      setReservationCodeQuery(e.target.value);
+                      fetchReservations(e.target.value.trim() || undefined);
+                    }}
+                    className="pl-9 pr-3 py-1.5 text-sm border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent w-44"
+                  />
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <div className="divide-y divide-neutral-100">
+                {reservations.map((r) => {
+                  const expired = r.pickupDeadline ? new Date(r.pickupDeadline) < new Date() : false;
+                  return (
+                    <div key={r.id} className="py-3 flex flex-col md:flex-row md:items-center gap-3">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-mono font-bold text-neutral-900 tracking-wider">{r.reservationCode}</span>
+                          {expired && (
+                            <span className="text-xs font-medium text-amber-700 bg-amber-100 rounded px-1.5 py-0.5">past hold</span>
+                          )}
+                        </div>
+                        <p className="text-sm text-neutral-600 truncate">
+                          {r.customer.name || r.customer.email} · {r.items.reduce((s, i) => s + i.quantity, 0)} item(s) · {formatCurrency(r.totalCents)}
+                        </p>
+                        {r.pickupDeadline && (
+                          <p className="text-xs text-neutral-500">
+                            holds until {new Date(r.pickupDeadline).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <Button
+                          size="sm"
+                          disabled={resolvingReservation === r.id}
+                          onClick={() => handleReservationAction(r.id, 'redeem')}
+                        >
+                          <CheckCircle2 className="h-4 w-4 mr-1" />
+                          Redeem — paid in store
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={resolvingReservation === r.id}
+                          onClick={() => handleReservationAction(r.id, 'cancel')}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Search and Filters */}
         <Card>

@@ -179,6 +179,7 @@ if (process.env.NODE_ENV !== "test") {
           { name: 'square-stock-sync', scheduleLabel: 'daily', description: 'Polls Square inventory counts into inventory_items + SWIS local inventory push' },
           { name: 'pos-dirty-flush', scheduleLabel: 'every 15 minutes', description: 'Flushes POS webhook dirty-item queue via Clover stock re-pull + SWIS push' },
           { name: 'flyer-expiry-enforcer', scheduleLabel: 'every 5 minutes', description: 'Transitions flyer windows and releases orphan variants' },
+          { name: 'reservation-expiry', scheduleLabel: 'every 15 minutes', description: 'Expires pickup reservations past TTL; releases reserved stock' },
           // Tier B autopilot — declared but NOT scheduled. Flip on via
           // startGbpReviewAutopilot() + GBP_AUTOPILOT_ENABLED (see jobs/gbpReviewAutopilot.ts).
           { name: 'gbp-review-autopilot', scheduleLabel: 'not scheduled — awaiting green light', description: 'Tier B: auto-publishes AI review replies for opted-in tenants' },
@@ -203,6 +204,15 @@ if (process.env.NODE_ENV !== "test") {
         logger.info('Clover stock sync started (every 15 minutes)');
       } catch (err) {
         logger.error('Failed to start Clover stock sync', undefined, { error: { name: err instanceof Error ? err.name : 'Error', message: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined } });
+      }
+
+      // Start reservation expiry (every 15 minutes — §2.7b TTL discipline)
+      try {
+        const { startReservationExpiryJob } = await import('./jobs/reservation-expiry');
+        startReservationExpiryJob();
+        logger.info('Reservation expiry job started (every 15 minutes)');
+      } catch (err) {
+        logger.error('Failed to start reservation expiry job', undefined, { error: { name: err instanceof Error ? err.name : 'Error', message: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined } });
       }
 
       // Start Square stock sync (daily)

@@ -829,6 +829,23 @@ export default function DirectoryClaimClient() {
           </p>
         </div>
 
+        {/* §7.2 — post-accept group progress: "1 of 2 — claim Livonia next" */}
+        {claimResult?.chain && (
+          <div className="vs-claim-note vs-claim-note--ok">
+            <IconCheck size={16} />
+            <span>
+              {claimResult.chain.isHero
+                ? `${claimResult.chain.groupName} is now a location group — this store is the main location.`
+                : `Added to ${claimResult.chain.groupName} — managed together with the other location${claimResult.chain.memberCount > 2 ? 's' : ''}.`}{' '}
+              Location {claimResult.chain.claimedCount} of {claimResult.chain.memberCount} claimed.
+              {claimResult.chain.claimedCount < claimResult.chain.memberCount &&
+                claimResult.chain.siblingNames.length > 0 && (
+                  <> Claim {claimResult.chain.siblingNames.join(', ')} next with its own link.</>
+                )}
+            </span>
+          </div>
+        )}
+
         {/* Password setup for OAuth-only customers who were promoted */}
         {needsPasswordSetup && (
           <>
@@ -1019,6 +1036,23 @@ export default function DirectoryClaimClient() {
         {summary?.surfacePolicy && summary.surfacePolicy.policies.length > 0 && (
           <div style={{ marginTop: '0.75rem' }}>
             <SurfacePolicyNotice categoryReadout={summary.surfacePolicy} />
+          </div>
+        )}
+        {/* §7.2 — the umbrella before the signature: a grouped seed tells the
+            claimer they're claiming one of N locations under one group. */}
+        {summary?.chain && (
+          <div className="vs-claim-note" style={{ marginTop: '0.75rem' }}>
+            <span>
+              <strong>{summary.chain.groupName}</strong> — this is one of{' '}
+              {summary.chain.memberCount} locations
+              {summary.chain.siblingNames.length > 0 && (
+                <> ({summary.chain.siblingNames.join(', ')})</>
+              )}
+              . Claim each location with its own link and they&apos;ll be managed together.
+              {summary.chain.claimedCount > 0 && (
+                <> {summary.chain.claimedCount} already claimed.</>
+              )}
+            </span>
           </div>
         )}
       </header>

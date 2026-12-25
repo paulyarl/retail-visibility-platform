@@ -71,6 +71,8 @@ export interface DirectoryClaimSummary {
   /** §3.1/§3.2 surface-policy category readout — informational notice on
    *  the claim page when the listing's category is regulated. */
   surfacePolicy?: import('../lib/policy-copy').SurfacePolicyCategoryReadout;
+  /** §7.2 — chain association ("one of N locations"), when the seed is grouped. */
+  chain?: ClaimChainContext | null;
   legalDocuments?: {
     terms: ClaimLegalDocument;
     privacy: ClaimLegalDocument;
@@ -121,6 +123,19 @@ export interface DirectoryClaimAcceptResult {
   /** §3.1/§3.2 — surface-policy readout so the success screen can annotate
    *  Google-surface rung copy for regulated catalogs. */
   surfacePolicy?: UpgradeOptions['surfacePolicy'];
+  /** §7.2 — post-accept group progress ("1 of 2 claimed — claim Livonia next"). */
+  chain?: ClaimChainContext;
+}
+
+/** §7.2 chain context carried through the claim flow. */
+export interface ClaimChainContext {
+  chainGroupId: string;
+  groupName: string;
+  memberCount: number;
+  claimedCount: number;
+  siblingNames: string[];
+  organizationId?: string;
+  isHero?: boolean;
 }
 
 export interface DirectoryClaimInitiateResult {

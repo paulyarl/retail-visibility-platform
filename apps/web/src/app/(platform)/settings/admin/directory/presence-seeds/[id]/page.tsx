@@ -67,6 +67,7 @@ import DirectoryCategorySelectorAdapter from '@/components/directory/DirectoryCa
 import SlugPatternSelector from '@/components/tenants/SlugPatternSelector';
 import { Modal } from '@/components/ui/Modal';
 import LinkedCampaignsPanel from './LinkedCampaignsPanel';
+import ChainAssociationsPanel from './ChainAssociationsPanel';
 import CuratedSeedReviewsPanel from './CuratedSeedReviewsPanel';
 import ClaimQrDesignerModal from './ClaimQrDesignerModal';
 import ReportQrDesignerModal from './ReportQrDesignerModal';
@@ -4019,6 +4020,14 @@ function PresenceSeedDetailClient() {
         seedCategory={seed?.category}
         seedBusinessName={listing?.business_name}
         autoSyncCampaignId={syncCampaignId}
+      />
+
+      {/* Chain Associations (§7.3) — sibling panel: find-siblings →
+          verdict+link, spawn-sibling, group invite send. */}
+      <ChainAssociationsPanel
+        seedId={seedId}
+        canEdit={canEdit}
+        seedBusinessName={listing?.business_name}
       />
 
       {/* Curated Public Reviews — projected verbatim reviews from linked

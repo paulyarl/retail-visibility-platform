@@ -51,6 +51,69 @@ async function getPlatformFeePercentage(): Promise<number> {
   }
 }
 
+const RESERVATION_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+/**
+ * §2.7a — counter-readable reservation code (KLZ-7F3 style). Prefix from the
+ * tenant's store name so staff can sort slips by store; suffix from the
+ * unambiguous alphabet. Raw column (migration 437) — accessed via raw SQL.
+ */
+async function generateReservationCode(tenantId: string): Promise<string> {
+  const rows = await prisma.$queryRaw<{ name: string | null }[]>`
+    SELECT COALESCE(store_name, name) AS name FROM tenants WHERE id = ${tenantId} LIMIT 1
+  `;
+  const prefix = ((rows[0]?.name || 'VS').toUpperCase().replace(/[^A-Z]/g, '') || 'VS').slice(0, 3);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const bytes = require('crypto').randomBytes(3) as Buffer;
+    const suffix = [...bytes].map((b) => RESERVATION_CODE_ALPHABET[b % 32]).join('');
+    const code = `${prefix}-${suffix}`;
+    const dup = await prisma.$queryRaw<{ id: string }[]>`
+      SELECT id FROM orders WHERE reservation_code = ${code} LIMIT 1
+    `;
+    if (dup.length === 0) return code;
+  }
+  return `${prefix}-${Date.now().toString(36).toUpperCase().slice(-3)}`;
+}
+
+/** Tenant-set reservation TTL (migration 437 column on tenant_commerce_settings). */
+async function reservationDeadline(tenantId: string): Promise<Date> {
+  const rows = await prisma.$queryRaw<{ h: number | null }[]>`
+    SELECT reservation_ttl_hours AS h FROM tenant_commerce_settings WHERE tenant_id = ${tenantId} LIMIT 1
+  `;
+  return new Date(Date.now() + (rows[0]?.h ?? 72) * 3600_000);
+}
+
+/**
+ * POST /api/checkout/reserve-preview
+ * Public cart check (§2.7a): would any line force the reserve_pickup
+ * downgrade? Lets the checkout page swap card entry for a reservation CTA
+ * before the shopper types a single digit.
+ */
+router.post('/reserve-preview', async (req: Request, res: Response) => {
+  try {
+    const { tenant_id, item_ids } = req.body as { tenant_id?: string; item_ids?: string[] };
+    if (!tenant_id || !Array.isArray(item_ids) || item_ids.length === 0) {
+      return res.status(400).json({ success: false, error: 'invalid_request' });
+    }
+    const { surfacePolicyService } = await import('../services/SurfacePolicyService');
+    const flagged = await surfacePolicyService.flaggedItemIdsForChannel(tenant_id, 'payments');
+    let reservePickup = flagged.size > 0 && item_ids.some((id) => flagged.has(id));
+    // Cart lines can be variant ids — resolve to their inventory_item_id
+    // before the flagged-set membership test.
+    if (!reservePickup && flagged.size > 0) {
+      const variants = await prisma.product_variants.findMany({
+        where: { id: { in: item_ids } },
+        select: { parent_item_id: true },
+      });
+      reservePickup = variants.some((v) => flagged.has(v.parent_item_id));
+    }
+    res.json({ success: true, reserve_pickup: reservePickup });
+  } catch (error) {
+    logger.error('[Checkout] reserve-preview error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'preview_failed' });
+  }
+});
+
 /**
  * POST /api/checkout/orders
  * Create a new order without authentication (guest checkout)
@@ -573,6 +636,28 @@ router.post('/orders', async (req: Request, res: Response) => {
       console.warn('[Checkout] Proceeding with order despite stock check failure');
     }
 
+    // ── §2.7a surface-policy downgrade ──────────────────────────────────
+    // A payments-channel policy does not remove the cart — it downgrades the
+    // checkout MODE: any line flagged by an enforced payments policy turns
+    // the whole order into a no-funds reservation (v1: whole-order downgrade,
+    // no partial payment intents; per-line split is a deferred v2 refinement).
+    // The processor never sees the goods.
+    let reservePickup = false;
+    try {
+      const { surfacePolicyService } = await import('../services/SurfacePolicyService');
+      const flagged = await surfacePolicyService.flaggedItemIdsForChannel(tenant_id!, 'payments');
+      if (flagged.size > 0) {
+        reservePickup = validatedItems.some((v) => flagged.has(v.inventory_item_id || v.id));
+      }
+    } catch (policyErr) {
+      console.warn('[Checkout] surface-policy check failed (non-fatal):', policyErr);
+    }
+    const effectiveCheckoutMode = reservePickup
+      ? 'reserve_pickup'
+      : (checkout_mode || checkoutCapabilities.mode);
+    const reservationCode = reservePickup ? await generateReservationCode(tenant_id!) : null;
+    const reservationExpiry = reservePickup ? await reservationDeadline(tenant_id!) : null;
+
     // Generate order number
     const order_number = await generateOrderNumber(tenant_id);
 
@@ -817,7 +902,7 @@ router.post('/orders', async (req: Request, res: Response) => {
           billing_country: billing_address?.country || shipping_address?.country,
           metadata: {
             ...(matchingDraft.metadata as object || {}),
-            ...(fulfillment_method ? { fulfillment_method } : {}),
+            ...(fulfillment_method ? { fulfillment_method: reservePickup ? 'pickup' : fulfillment_method } : {}),
             ...(pickup_tenant_id ? { pickup_tenant_id, is_multi_location_order: true } : {}),
             ...(paymentTenantId !== tenant_id ? { payment_tenant_id: paymentTenantId, is_hero_payment: true } : {}),
             ...(platformFeeCents > 0 ? { platform_fee_cents: platformFeeCents, platform_fee_percentage: platformFeePercentage } : {}),
@@ -826,15 +911,26 @@ router.post('/orders', async (req: Request, res: Response) => {
           tax_cents: totals.tax_cents,
           shipping_cents: totals.shipping_cents,
           total_cents: orderTotalCents,
-          checkout_mode: checkout_mode || checkoutCapabilities.mode,
+          checkout_mode: effectiveCheckoutMode,
           deposit_percentage: depositCalculation?.depositPercentage || null,
           deposit_cents: depositCalculation?.depositCents || 0,
           remaining_balance_cents: depositCalculation?.remainingBalanceCents || 0,
-          pickup_deadline: depositCalculation?.pickupDeadline || null,
+          pickup_deadline: reservePickup ? reservationExpiry : (depositCalculation?.pickupDeadline || null),
           updated_at: new Date(),
         },
         include: { order_items: true },
       });
+      // §2.7a — keep the prior code when the draft was already a reservation
+      if (reservePickup) {
+        const existing = await prisma.$queryRaw<{ c: string | null }[]>`
+          SELECT reservation_code AS c FROM orders WHERE id = ${matchingDraft.id} LIMIT 1
+        `;
+        if (!existing[0]?.c) {
+          await prisma.$executeRaw`
+            UPDATE orders SET reservation_code = ${reservationCode} WHERE id = ${matchingDraft.id}
+          `;
+        }
+      }
 
       // Re-calculate fees for the existing order
       const { PlatformFeeCalculator } = await import('../services/payments/PlatformFeeCalculator');
@@ -912,6 +1008,7 @@ router.post('/orders', async (req: Request, res: Response) => {
           amount_cents: existingPayment.amount_cents,
           is_deposit_payment: existingPayment.is_deposit_payment,
         },
+        reservation: reservePickup ? { code: reservationCode, expiresAt: reservationExpiry } : undefined,
         resumed: true,
       });
     }
@@ -948,7 +1045,7 @@ router.post('/orders', async (req: Request, res: Response) => {
         source,
         notes,
         metadata: {
-          ...(fulfillment_method ? { fulfillment_method } : {}),
+          ...(fulfillment_method ? { fulfillment_method: reservePickup ? 'pickup' : fulfillment_method } : {}),
           ...(pickup_tenant_id ? { pickup_tenant_id, is_multi_location_order: true } : {}),
           ...(paymentTenantId !== tenant_id ? { payment_tenant_id: paymentTenantId, is_hero_payment: true } : {}),
           ...(platformFeeCents > 0 ? { platform_fee_cents: platformFeeCents, platform_fee_percentage: platformFeePercentage } : {}),
@@ -966,12 +1063,12 @@ router.post('/orders', async (req: Request, res: Response) => {
         tax_cents: totals.tax_cents,
         shipping_cents: totals.shipping_cents,
         total_cents: orderTotalCents,
-        // Tier 3 deposit fields
-        checkout_mode: checkout_mode || checkoutCapabilities.mode,
+        // Tier 3 deposit fields (§2.7a: 'reserve_pickup' for payments-flagged carts)
+        checkout_mode: effectiveCheckoutMode,
         deposit_percentage: depositCalculation?.depositPercentage || null,
         deposit_cents: depositCalculation?.depositCents || 0,
         remaining_balance_cents: depositCalculation?.remainingBalanceCents || 0,
-        pickup_deadline: depositCalculation?.pickupDeadline || null,
+        pickup_deadline: reservePickup ? reservationExpiry : (depositCalculation?.pickupDeadline || null),
         // Line items
         order_items: {
           create: line_items.map((item, index) => ({
@@ -1000,6 +1097,23 @@ router.post('/orders', async (req: Request, res: Response) => {
       },
     });
 
+    // §2.7a — reservation bookkeeping (raw columns): stamp the code and
+    // claim stock at ORDER WRITE — a cart is intent, an order is a claim.
+    if (reservePickup) {
+      await prisma.$executeRaw`
+        UPDATE orders SET reservation_code = ${reservationCode} WHERE id = ${order.id}
+      `;
+      for (const v of validatedItems) {
+        const iid = v.inventory_item_id || v.id;
+        if (!iid) continue;
+        await prisma.$executeRaw`
+          UPDATE inventory_items
+          SET reserved_quantity = reserved_quantity + ${v.quantity}, updated_at = now()
+          WHERE id = ${iid}
+        `;
+      }
+    }
+
     // Calculate platform fees using tier-based pricing
     const { PlatformFeeCalculator } = await import('../services/payments/PlatformFeeCalculator');
     const fees = await PlatformFeeCalculator.calculateFees(
@@ -1014,8 +1128,8 @@ router.post('/orders', async (req: Request, res: Response) => {
         id: generatePaymentId(order.tenant_id),
         tenant_id: order.tenant_id,
         order_id: order.id,
-        gateway_type: payment_method || null,
-        payment_method: payment_method || null,
+        gateway_type: reservePickup ? null : (payment_method || null),
+        payment_method: reservePickup ? 'cash' : (payment_method || null),
         // For deposit orders, collect deposit amount; for full payment, collect total
         amount_cents: paymentAmount,
         platform_fee_cents: fees.platformFeeCents,
@@ -1065,6 +1179,7 @@ router.post('/orders', async (req: Request, res: Response) => {
         remaining_balance_cents: order.remaining_balance_cents,
         pickup_deadline: order.pickup_deadline,
       },
+      reservation: reservePickup ? { code: reservationCode, expiresAt: reservationExpiry } : undefined,
       payment: {
         id: payment.id,
         status: payment.payment_status,

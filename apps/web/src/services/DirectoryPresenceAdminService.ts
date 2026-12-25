@@ -560,6 +560,11 @@ export interface InviteResult {
   token: string;
   shortCode: string | null;
   expiresAt: string;
+  /** §7.2 — present when the seed sits in a volunteered group: the action
+   *  minted tokens for all unclaimed members and sent one grouped email. */
+  grouped?: boolean;
+  emailedTo?: string;
+  minted?: Array<{ seedId: string; businessName: string; city: string | null; state: string | null; claimUrl: string }>;
 }
 
 /** A sourced attribute chip stored on the listing (migration 267). */
@@ -1885,7 +1890,14 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
       0,
     );
     const data = result.data?.data ?? result.data;
-    return { token: (data as any)?.token, shortCode: (data as any)?.shortCode ?? null, expiresAt: (data as any)?.expiresAt };
+    return {
+      token: (data as any)?.token,
+      shortCode: (data as any)?.shortCode ?? null,
+      expiresAt: (data as any)?.expiresAt,
+      grouped: (data as any)?.grouped,
+      emailedTo: (data as any)?.emailedTo,
+      minted: (data as any)?.minted,
+    };
   }
 
   // ============================
@@ -2924,6 +2936,73 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     return data?.verdict
       ? { verdict: data.verdict, chainGroup: data.chainGroup ?? null, chainError: data.chainError ?? null }
       : data;
+  }
+
+  /** GET /api/admin/directory-presence/presence-seeds/:id/chain-candidates
+   *  (§7.3) — "Find siblings": fragment-matched candidates labelled
+   *  chain_candidate vs same_entity, plus this seed's group membership. */
+  async getChainCandidates(seedId: string): Promise<{
+    seed: {
+      seedId: string;
+      businessName: string;
+      city: string | null;
+      state: string | null;
+      group: {
+        chainGroupId: string;
+        displayName: string | null;
+        status: string;
+        memberSeedIds: string[];
+        members?: Array<{ seedId: string; businessName: string; city: string | null; state: string | null; claimed: boolean; status: string }>;
+      } | null;
+    };
+    candidates: Array<{
+      seedId: string;
+      businessName: string;
+      address: string | null;
+      city: string | null;
+      state: string | null;
+      phone: string | null;
+      ownerEmail: string | null;
+      status: string;
+      claimed: boolean;
+      label: 'chain_candidate' | 'same_entity';
+      alreadyGrouped: boolean;
+      match: { nameTokens: string[]; email: boolean; phone: boolean; address: boolean; domain: boolean };
+      confidence: 'chain_confirmed' | 'chain_probable' | null;
+    }>;
+  }> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(seedId)}/chain-candidates`,
+      { method: 'GET' },
+      undefined,
+      0,
+    );
+    const data = result.data?.data ?? result.data;
+    return { seed: data?.seed, candidates: data?.candidates ?? [] };
+  }
+
+  /** POST /api/admin/directory-presence/presence-seeds/:id/spawn-seed
+   *  (§7.3) — "Add chain location": create sibling seed + distinct_chain
+   *  verdict + linkFromVerdict in one gesture. */
+  async spawnChainSeed(seedId: string, input: {
+    address: string;
+    city: string;
+    state: string;
+    zipCode?: string;
+    phone?: string;
+    whatsapp?: string;
+    latitude?: number;
+    longitude?: number;
+    businessName?: string;
+    notes?: string;
+  }): Promise<any> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(seedId)}/spawn-seed`,
+      { method: 'POST', body: JSON.stringify(input) },
+      undefined,
+      0,
+    );
+    return result.data?.data ?? result.data;
   }
 
   /** GET /api/admin/directory-presence/presence-seeds/chain-groups —

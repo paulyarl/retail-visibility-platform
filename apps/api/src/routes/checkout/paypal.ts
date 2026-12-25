@@ -56,6 +56,21 @@ router.post('/create-order', async (req, res) => {
     // Calculate totals from cart items
     const itemTotal = cartItems.reduce((sum: number, item: any) => sum + (item.unitPrice * item.quantity), 0);
     
+    // §2.7a — a reserve_pickup order never reaches PayPal. The "charge" is
+    // the shopper's reservation confirm. Kept outside the shipping-fee try:
+    // a swallowed failure must not fall through to a real charge.
+    {
+      const reservationOrder = await prisma.orders.findUnique({
+        where: { id: orderId },
+        select: { id: true, checkout_mode: true, order_status: true },
+      });
+      if (reservationOrder) {
+        const { confirmReservationOrder } = await import('../../lib/reservation-confirm');
+        const reservationResult = await confirmReservationOrder(reservationOrder);
+        if (reservationResult) return res.json(reservationResult);
+      }
+    }
+
     // Retrieve the order's actual shipping_cents from database to enforce correct payment breakdowns
     let shippingCents = 0;
     let orderTenantId: string | null = null;

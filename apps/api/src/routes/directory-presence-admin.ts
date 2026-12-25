@@ -1896,17 +1896,33 @@ router.post('/presence-seeds/:id/publish', requirePlatformAdmin, async (req: Req
   }
 });
 
-/** POST /api/admin/directory/presence-seeds/:id/invite — mint claim token */
+/** POST /api/admin/directory/presence-seeds/:id/invite — mint claim token (group-aware: volunteered group mints all unclaimed members + one grouped send) */
 router.post('/presence-seeds/:id/invite', requirePlatformAdmin, async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const expiresInDays = parseInt(req.body?.expiresInDays as string) || 90;
-    const result = await DirectoryPresenceSeedService.inviteSeed(id, expiresInDays, {
+    const ctx = {
       actorType: 'user',
       actorId: (req as any).user?.id,
       ip: req.ip,
       userAgent: req.get('User-Agent'),
-    } as any);
+    } as any;
+    // §7.2 — grouped seed + shared bound_email: mint/refresh tokens for all
+    // unclaimed members and emit the single grouped send. Ungrouped seeds
+    // fall through to the per-seed mint unchanged.
+    const grouped = await DirectoryPresenceSeedService.inviteSeedGroupAware(id, expiresInDays, ctx);
+    if (grouped.grouped) {
+      return res.status(201).json({
+        success: true,
+        grouped: true,
+        emailedTo: grouped.emailedTo,
+        minted: grouped.minted,
+        token: grouped.seedToken?.token,
+        shortCode: grouped.seedToken?.shortCode,
+        expiresAt: grouped.seedToken?.expiresAt,
+      });
+    }
+    const result = await DirectoryPresenceSeedService.inviteSeed(id, expiresInDays, ctx);
     res.status(201).json({ success: true, token: result.token, shortCode: result.shortCode, expiresAt: result.expiresAt });
   } catch (error: any) {
     if (error?.message === 'seed_not_found') return res.status(404).json({ error: 'seed_not_found' });
@@ -2893,6 +2909,66 @@ router.get('/presence-seeds/:id/campaign-links', requirePlatformStaff, async (re
   }
 });
 
+/** GET /api/admin/directory/presence-seeds/:id/chain-candidates — §7.3 "Find
+ *  siblings": fragment-matched seed candidates (name/owner-contact/domain/
+ *  phone) labelled chain_candidate vs same_entity for the Chain
+ *  Associations panel. */
+router.get('/presence-seeds/:id/chain-candidates', requirePlatformStaff, async (req: Request, res: Response) => {
+  try {
+    const result = await DirectoryChainService.chainCandidatesForSeed(req.params.id);
+    if (!result.seed) return res.status(404).json({ error: 'seed_not_found' });
+    res.json({ success: true, ...result });
+  } catch (error: any) {
+    logger.error('[GET /api/admin/directory/presence-seeds/:id/chain-candidates] Error:', undefined, {
+      error: { name: error?.name || 'Error', message: error?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
+/** POST /api/admin/directory/presence-seeds/:id/spawn-seed — §7.3 "Add chain
+ *  location": create a sibling seed (identity from source, location from
+ *  body) + distinct_chain verdict + linkFromVerdict in one gesture. */
+const spawnSeedSchema = z.object({
+  address: z.string().min(1).max(500),
+  city: z.string().min(1).max(200),
+  state: z.string().min(1).max(100),
+  zipCode: z.string().max(20).optional(),
+  phone: z.string().max(50).optional(),
+  whatsapp: z.string().max(50).optional(),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  businessHours: z.any().optional(),
+  businessName: z.string().max(300).optional(),
+  notes: z.string().max(2000).optional(),
+});
+
+router.post('/presence-seeds/:id/spawn-seed', requirePlatformAdmin, async (req: Request, res: Response) => {
+  try {
+    const validation = spawnSeedSchema.safeParse(req.body);
+    if (!validation.success) {
+      return res.status(400).json({ error: 'invalid_input', details: validation.error.issues });
+    }
+    const result = await DirectoryChainService.spawnSeed(
+      { sourceSeedId: req.params.id, ...validation.data },
+      {
+        actorId: (req as any).user?.userId || (req as any).user?.id,
+        actorType: 'user',
+      },
+    );
+    if ('error' in result) {
+      const statusMap: Record<string, number> = { source_not_found: 404, same_entity_collision: 409 };
+      return res.status(statusMap[result.error] || 400).json({ error: result.error, existingSeedId: result.existingSeedId });
+    }
+    res.status(201).json({ success: true, ...result });
+  } catch (error: any) {
+    logger.error('[POST /api/admin/directory/presence-seeds/:id/spawn-seed] Error:', undefined, {
+      error: { name: error?.name || 'Error', message: error?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
 /** GET /api/admin/directory/presence-seeds/:id/campaign-candidates — search unlinked campaigns */
 router.get('/presence-seeds/:id/campaign-candidates', requirePlatformStaff, async (req: Request, res: Response) => {
   try {
@@ -3545,6 +3621,31 @@ router.post('/suggestions/:id/status', requirePlatformStaff, async (req: Request
     res.json({ success: true, suggestion });
   } catch (error) {
     logger.error('[POST /api/admin/directory-presence/suggestions/:id/status] Error:', undefined, {
+      error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
+/** POST /api/admin/directory-presence/suggestions/approve-as-chain — §7.3
+ *  same-submitter cluster gesture: create+publish all seeds, record the
+ *  distinct_chain verdict + linkFromVerdict, then the grouped invite send.
+ *  The association exists BEFORE any claim link is sent. */
+const approveAsChainSchema = z.object({
+  suggestionIds: z.array(z.string().min(1)).min(2).max(20),
+});
+
+router.post('/suggestions/approve-as-chain', requirePlatformStaff, async (req: Request, res: Response) => {
+  try {
+    const parse = approveAsChainSchema.safeParse(req.body || {});
+    if (!parse.success) {
+      return res.status(400).json({ error: 'invalid_input', issues: parse.error.flatten().fieldErrors });
+    }
+    const actorId = (req as any).user?.id || 'system';
+    const result = await DirectorySuggestionService.approveAsChain(parse.data.suggestionIds, actorId);
+    res.json({ success: true, ...result });
+  } catch (error) {
+    logger.error('[POST /api/admin/directory-presence/suggestions/approve-as-chain] Error:', undefined, {
       error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) },
     });
     res.status(500).json({ error: 'internal_error' });

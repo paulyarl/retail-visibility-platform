@@ -75,12 +75,14 @@ interface BuyerOrder {
   shippingProvider?: string;
   statusHistory?: any[];
   // Deposit order fields
-  checkoutMode?: 'deposit' | 'full_payment';
+  checkoutMode?: 'deposit' | 'full_payment' | 'reserve_pickup';
   depositCents?: number;
   remainingBalanceCents?: number;
   pickupDeadline?: string | null;
   depositForfeitedAt?: string | null;
   depositPercentage?: number | null;
+  // §2.7b reservation fields
+  reservationCode?: string;
 }
 
 const statusColors: Record<string, string> = {
@@ -620,6 +622,46 @@ export default function BuyerOrderHistory() {
             </Card>
           )}
 
+          {/* §2.7b Pickup Reservation Info */}
+          {selectedOrder.checkoutMode === 'reserve_pickup' && (
+            <Card className="mb-6 border-primary-200 bg-primary-50">
+              <CardHeader>
+                <CardTitle className="text-primary-800 flex items-center gap-2">
+                  Pickup Reservation
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {selectedOrder.status === 'cancelled' ? (
+                  <p className="text-sm text-gray-700">
+                    This reservation is no longer active — the held items were released back to stock.
+                  </p>
+                ) : selectedOrder.fulfillmentStatus === 'fulfilled' ? (
+                  <p className="text-sm text-gray-700">
+                    Picked up — thanks for shopping in store.
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-sm text-gray-700">
+                      Your items are on hold. Pay at the counter when you pick up — show this code:
+                    </p>
+                    {selectedOrder.reservationCode && (
+                      <p className="text-2xl font-bold tracking-widest text-gray-900 bg-white border border-primary-200 rounded-lg px-4 py-3 text-center">
+                        {selectedOrder.reservationCode}
+                      </p>
+                    )}
+                    {selectedOrder.pickupDeadline && (
+                      <p className={`text-xs ${new Date(selectedOrder.pickupDeadline) < new Date() ? 'text-red-700' : 'text-primary-700'}`}>
+                        {new Date(selectedOrder.pickupDeadline) < new Date()
+                          ? 'This hold has passed — the store may have released the items.'
+                          : `Holds until ${new Date(selectedOrder.pickupDeadline).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`}
+                      </p>
+                    )}
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
           {/* Deposit Order Info */}
           {selectedOrder.checkoutMode === 'deposit' && (
             <Card className="mb-6 border-amber-200 bg-amber-50">
@@ -865,6 +907,7 @@ export default function BuyerOrderHistory() {
               pickupDeadline: (selectedOrder as any).pickupDeadline || undefined,
               depositForfeitedAt: (selectedOrder as any).depositForfeitedAt || undefined,
               depositPercentage: (selectedOrder as any).depositPercentage || undefined,
+              reservationCode: (selectedOrder as any).reservationCode || undefined,
               // Cancellation fields
               cancellationReason: (selectedOrder as any).cancellationReason || undefined,
               cancelledAt: (selectedOrder as any).cancelledAt || undefined,

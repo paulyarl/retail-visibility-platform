@@ -49,12 +49,14 @@ interface OrderReceiptProps {
       country: string;
     };
     // Deposit order fields
-    checkoutMode?: 'deposit' | 'full_payment';
+    checkoutMode?: 'deposit' | 'full_payment' | 'reserve_pickup';
     depositCents?: number;
     remainingBalanceCents?: number;
     pickupDeadline?: string | null;
     depositForfeitedAt?: string | null;
     depositPercentage?: number | null;
+    // §2.7b reservation fields
+    reservationCode?: string;
     // Cancellation fields
     cancellationReason?: string;
     cancelledAt?: string | null;
@@ -155,6 +157,7 @@ export default function OrderReceipt({ cart, platformFeePercentage: propPlatform
 
   // Deposit order handling
   const isDepositOrder = cart.checkoutMode === 'deposit';
+  const isReservationOrder = cart.checkoutMode === 'reserve_pickup';
   const isDepositForfeited = isDepositOrder && cart.depositForfeitedAt;
   const depositAmount = cart.depositCents || 0;
   const remainingBalance = cart.remainingBalanceCents || (total - depositAmount);
@@ -909,6 +912,27 @@ export default function OrderReceipt({ cart, platformFeePercentage: propPlatform
                   )}
                 </>
               )}
+
+              {/* §2.7b Pickup reservation — no funds moved; code unlocks the counter */}
+              {isReservationOrder && (
+                <>
+                  {cart.reservationCode && (
+                    <div className="pt-3 mt-3 border-t border-gray-200 text-center">
+                      <p className="text-xs text-gray-600 mb-1">Show this code at the counter</p>
+                      <p className="text-xl font-bold tracking-widest text-gray-900">{cart.reservationCode}</p>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-sm bg-primary-50 -mx-4 px-4 py-2 rounded-b">
+                    <span className="text-primary-800 font-medium">Due at Pickup</span>
+                    <span className="text-primary-800 font-semibold">{formatCurrency(total)}</span>
+                  </div>
+                  {cart.pickupDeadline && (
+                    <div className="text-xs text-primary-700 -mx-4 px-4 py-2">
+                      Holds until {new Date(cart.pickupDeadline).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
+                    </div>
+                  )}
+                </>
+              )}
             </div>
           </div>
 
@@ -917,7 +941,7 @@ export default function OrderReceipt({ cart, platformFeePercentage: propPlatform
             <h4 className="font-semibold text-blue-900 mb-2">Payment Information</h4>
             <div className="space-y-1 text-sm">
               <p className="text-blue-700">
-                <span className="font-medium">Method:</span> {cart.gatewayType ? cart.gatewayType.charAt(0).toUpperCase() + cart.gatewayType.slice(1) : 'PayPal'}
+                <span className="font-medium">Method:</span> {isReservationOrder ? 'Pay in store at pickup' : (cart.gatewayType ? cart.gatewayType.charAt(0).toUpperCase() + cart.gatewayType.slice(1) : 'PayPal')}
               </p>
               <p className="text-blue-700">
                 <span className="font-medium">Status:</span> {cart.status.charAt(0).toUpperCase() + cart.status.slice(1)}

@@ -288,6 +288,239 @@ class DirectoryChainService {
   }
 
   /**
+   * §7.3 — "Find siblings" candidate search for the Chain Associations
+   * panel. The match logic is the INVERSE of the dedup matcher: a chain
+   * sibling shares identity (name tokens / owner contact / profile domain)
+   * but MUST differ on NAP. Same-NAP hits are labelled `same_entity` so the
+   * operator routes them to the duplicate path instead of filing a chain
+   * verdict on a true duplicate.
+   */
+  async chainCandidatesForSeed(seedId: string): Promise<{
+    seed: {
+      seedId: string;
+      businessName: string;
+      city: string | null;
+      state: string | null;
+      group: {
+        chainGroupId: string;
+        displayName: string | null;
+        status: string;
+        memberSeedIds: string[];
+        members?: Array<{ seedId: string; businessName: string; city: string | null; state: string | null; claimed: boolean; status: string }>;
+      } | null;
+    } | null;
+    candidates: Array<{
+      seedId: string;
+      businessName: string;
+      address: string | null;
+      city: string | null;
+      state: string | null;
+      phone: string | null;
+      ownerEmail: string | null;
+      status: string;
+      claimed: boolean;
+      label: 'chain_candidate' | 'same_entity';
+      alreadyGrouped: boolean;
+      match: {
+        nameTokens: string[];
+        email: boolean;
+        phone: boolean;
+        address: boolean;
+        domain: boolean;
+      };
+      confidence: ChainConfidence | null;
+    }>;
+  }> {
+    const srcRows = await prisma.$queryRaw<any[]>`
+      SELECT dps.id, dl.business_name, dl.address, dl.zip_code,
+             COALESCE(dl.city, dps.city) AS city,
+             COALESCE(dl.state, dps.state) AS state,
+             dl.phone, dl.same_as, dps.category, dps.owner_email, dps.owner_phone
+      FROM directory_presence_seeds dps
+      JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      WHERE dps.id = ${seedId} LIMIT 1
+    `;
+    const src = srcRows[0];
+    if (!src) return { seed: null, candidates: [] };
+
+    const normAddr = (v: string | null | undefined) =>
+      (v ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const normZip = (v: string | null | undefined) => digits(v).slice(0, 5);
+    const cityTokens = new Set(
+      (src.city ?? '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean),
+    );
+    const tokenize = (name: string | null) =>
+      new Set(
+        (name ?? '')
+          .toLowerCase()
+          .split(/[^a-z0-9]+/)
+          .filter((t) => t.length > 2 && !CHAIN_NAME_STOPWORDS.has(t) && !cityTokens.has(t)),
+      );
+    const srcTokens = tokenize(src.business_name);
+    const srcEmail = (src.owner_email || '').toLowerCase().trim() || null;
+    const srcPhone = digits(src.phone);
+    const srcOwnerPhone = digits(src.owner_phone);
+    const srcDomains = new Set(
+      (Array.isArray(src.same_as) ? src.same_as : []).map(domainOf).filter(Boolean) as string[],
+    );
+
+    // Fragment-matched pool — owner email, shared phone, or a distinctive
+    // name token. A candidate needs at least one identity fragment.
+    const pool = new Map<string, any>();
+    const absorb = (rows: any[]) => rows.forEach((r) => pool.set(r.id, r));
+
+    if (srcEmail) {
+      absorb(await prisma.$queryRaw<any[]>`
+        SELECT dps.id, dl.business_name, dl.address, dl.zip_code,
+               COALESCE(dl.city, dps.city) AS city, COALESCE(dl.state, dps.state) AS state,
+               dl.phone, dl.same_as, dps.category, dps.status, dps.claimed_at,
+               dps.owner_email, dps.owner_phone
+        FROM directory_presence_seeds dps
+        JOIN directory_listings_list dl ON dl.id = dps.listing_id
+        WHERE dps.id <> ${seedId} AND lower(dps.owner_email) = ${srcEmail}
+          AND dps.status <> 'dismissed'
+        LIMIT 100
+      `);
+    }
+    for (const p of [srcPhone, srcOwnerPhone]) {
+      if (p.length < 7) continue;
+      const tail = p.slice(-10);
+      absorb(await prisma.$queryRaw<any[]>`
+        SELECT dps.id, dl.business_name, dl.address, dl.zip_code,
+               COALESCE(dl.city, dps.city) AS city, COALESCE(dl.state, dps.state) AS state,
+               dl.phone, dl.same_as, dps.category, dps.status, dps.claimed_at,
+               dps.owner_email, dps.owner_phone
+        FROM directory_presence_seeds dps
+        JOIN directory_listings_list dl ON dl.id = dps.listing_id
+        WHERE dps.id <> ${seedId} AND dps.status <> 'dismissed'
+          AND (regexp_replace(COALESCE(dl.phone,''), '[^0-9]', '', 'g') LIKE ${'%' + tail}
+               OR regexp_replace(COALESCE(dps.owner_phone,''), '[^0-9]', '', 'g') LIKE ${'%' + tail})
+        LIMIT 100
+      `);
+    }
+    for (const token of [...srcTokens].slice(0, 4)) {
+      absorb(await prisma.$queryRaw<any[]>`
+        SELECT dps.id, dl.business_name, dl.address, dl.zip_code,
+               COALESCE(dl.city, dps.city) AS city, COALESCE(dl.state, dps.state) AS state,
+               dl.phone, dl.same_as, dps.category, dps.status, dps.claimed_at,
+               dps.owner_email, dps.owner_phone
+        FROM directory_presence_seeds dps
+        JOIN directory_listings_list dl ON dl.id = dps.listing_id
+        WHERE dps.id <> ${seedId} AND dps.status <> 'dismissed'
+          AND dl.business_name ILIKE ${'%' + token + '%'}
+        LIMIT 100
+      `);
+    }
+    // Group membership — all members of the source's group with display
+    // details (the panel chip + the campaign Locations card render these;
+    // members not in the candidate pool still appear).
+    const srcGroupRows = await prisma.$queryRaw<any[]>`
+      SELECT dcg.id AS chain_group_id, dcg.display_name, dcg.status AS group_status,
+             dps.id AS member_seed_id, dps.claimed_at, dps.status AS member_status,
+             COALESCE(dl.business_name, 'your business') AS business_name,
+             COALESCE(dl.city, dps.city) AS city, COALESCE(dl.state, dps.state) AS state
+      FROM directory_chain_group_members dcgm
+      JOIN directory_chain_groups dcg ON dcg.id = dcgm.chain_group_id
+      JOIN directory_presence_seeds dps ON dps.id = dcgm.seed_id
+      LEFT JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      WHERE dcgm.chain_group_id IN (
+        SELECT chain_group_id FROM directory_chain_group_members WHERE seed_id = ${seedId}
+      )
+      ORDER BY dps.created_at ASC
+    `;
+    const sourceGroup = srcGroupRows[0]
+      ? {
+          chainGroupId: srcGroupRows[0].chain_group_id,
+          displayName: srcGroupRows[0].display_name,
+          status: srcGroupRows[0].group_status,
+          memberSeedIds: srcGroupRows.map((g) => g.member_seed_id),
+          members: srcGroupRows.map((g) => ({
+            seedId: g.member_seed_id,
+            businessName: g.business_name,
+            city: g.city,
+            state: g.state,
+            claimed: !!g.claimed_at,
+            status: g.member_status,
+          })),
+        }
+      : null;
+    const sourceMemberSet = new Set(sourceGroup?.memberSeedIds ?? []);
+
+    if (pool.size === 0) {
+      return {
+        seed: { seedId: src.id, businessName: src.business_name, city: src.city, state: src.state, group: sourceGroup },
+        candidates: [],
+      };
+    }
+
+    const candidates = [...pool.values()].map((m) => {
+      const candTokens = tokenize(m.business_name);
+      const shared = [...srcTokens].filter((t) => candTokens.has(t));
+      const nameRatio = srcTokens.size ? shared.length / Math.max(srcTokens.size, candTokens.size) : 0;
+      const emailMatch = !!srcEmail && (m.owner_email || '').toLowerCase().trim() === srcEmail;
+      const candPhones = [digits(m.phone), digits(m.owner_phone)].filter((p) => p.length >= 7);
+      const phoneMatch =
+        (srcPhone.length >= 7 || srcOwnerPhone.length >= 7) &&
+        candPhones.some((p) => [srcPhone, srcOwnerPhone].filter((s) => s.length >= 7).some((s) => p === s || p.endsWith(s) || s.endsWith(p)));
+      const candDomains = new Set(
+        (Array.isArray(m.same_as) ? m.same_as : []).map(domainOf).filter(Boolean) as string[],
+      );
+      const domainMatch = srcDomains.size > 0 && [...srcDomains].some((d) => candDomains.has(d));
+      const addressMatch =
+        normAddr(m.address) !== '' && normAddr(m.address) === normAddr(src.address) &&
+        (normZip(m.zip_code) === normZip(src.zip_code) || (m.city || '').toLowerCase() === (src.city || '').toLowerCase());
+      // same-NAP = identical normalized street address in the same zip/city —
+      // a duplicate, never a chain sibling. A shared phone is a chain
+      // signal, NOT a dup signal (chains share phone blocks legitimately).
+      const napEqual = addressMatch;
+
+      const alreadyGrouped = sourceMemberSet.has(m.id);
+
+      // Reuse the verdict scorer for a confidence hint — null when the pair
+      // doesn't clear candidacy (e.g. email-only match on divergent names).
+      const pairSignals = computeChainSignals([
+        { id: src.id, business_name: src.business_name, address: src.address, zip_code: src.zip_code, city: src.city, state: src.state, phone: src.phone, category: src.category, same_as: src.same_as, owner_email: src.owner_email, owner_phone: src.owner_phone },
+        { id: m.id, business_name: m.business_name, address: m.address, zip_code: m.zip_code, city: m.city, state: m.state, phone: m.phone, category: m.category, same_as: m.same_as, owner_email: m.owner_email, owner_phone: m.owner_phone },
+      ]);
+
+      return {
+        seedId: m.id,
+        businessName: m.business_name,
+        address: m.address,
+        city: m.city,
+        state: m.state,
+        phone: m.phone,
+        ownerEmail: m.owner_email,
+        status: m.status,
+        claimed: !!m.claimed_at,
+        label: (napEqual ? 'same_entity' : 'chain_candidate') as 'same_entity' | 'chain_candidate',
+        alreadyGrouped,
+        match: { nameTokens: shared, email: emailMatch, phone: phoneMatch, address: addressMatch, domain: domainMatch },
+        confidence: pairSignals?.confidence ?? null,
+        _rank: (emailMatch ? 4 : 0) + (phoneMatch ? 2 : 0) + (domainMatch ? 2 : 0) + (nameRatio >= 0.5 ? 2 : shared.length ? 1 : 0),
+      };
+    });
+
+    // Keep only rows carrying an identity fragment, ranked strongest first.
+    const filtered = candidates
+      .filter((c) => c.match.email || c.match.phone || c.match.domain || c.match.nameTokens.length > 0 || c.match.address)
+      .sort((a, b) => b._rank - a._rank)
+      .slice(0, 50)
+      .map(({ _rank, ...rest }) => rest);
+
+    return {
+      seed: {
+        seedId: src.id,
+        businessName: src.business_name,
+        city: src.city,
+        state: src.state,
+        group: sourceGroup,
+      },
+      candidates: filtered,
+    };
+  }
+
+  /**
    * A later non-chain verdict covering a group's full membership dismisses
    * the group (spec §4.3) — the chain read was wrong. Returns group ids.
    */
@@ -306,6 +539,139 @@ class DirectoryChainService {
       WHERE id = ANY(${ids}::varchar[]) AND status <> 'dismissed'
     `;
     return ids;
+  }
+
+  /**
+   * §7.3 — "Add chain location" (spawn-sibling). One gesture: create the
+   * sibling seed (identity fields inherited from the source — business
+   * name, owner contact, categories, brand attributes; location fields
+   * supplied by the operator), record the distinct_chain verdict, and
+   * linkFromVerdict — which joins the source seed's existing group or
+   * creates one. Runs the same-entity NAP check first: a spawn must never
+   * mint a duplicate of an already-seeded location.
+   */
+  async spawnSeed(input: {
+    sourceSeedId: string;
+    address: string;
+    city: string;
+    state: string;
+    zipCode?: string;
+    phone?: string;
+    whatsapp?: string;
+    latitude?: number;
+    longitude?: number;
+    businessHours?: any;
+    businessName?: string;
+    notes?: string;
+  }, ctx?: { actorId?: string | null; actorType?: string }): Promise<{
+    seed: { id: string; tenantId: string; listingId: string; businessName: string };
+    chainGroup: { chainGroupId: string; confidence: ChainConfidence; memberCount: number; created: boolean };
+  } | { error: 'source_not_found' | 'same_entity_collision'; existingSeedId?: string }> {
+    const srcRows = await prisma.$queryRaw<any[]>`
+      SELECT dps.id, dps.tenant_id, dps.category, dps.owner_name, dps.owner_email, dps.owner_phone,
+             dps.owner_contact_consent, dps.seed_batch,
+             dl.business_name, dl.website, dl.same_as
+      FROM directory_presence_seeds dps
+      JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      WHERE dps.id = ${input.sourceSeedId} LIMIT 1
+    `;
+    const src = srcRows[0];
+    if (!src) return { error: 'source_not_found' };
+
+    // Same-entity NAP check on the new address — a same-address (+zip)
+    // seed means this location is already seeded → dedup path, not spawn.
+    const normAddr = input.address.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const zip5 = (input.zipCode || '').replace(/[^0-9]/g, '').slice(0, 5);
+    const collisions = await prisma.$queryRaw<any[]>`
+      SELECT dps.id, dl.address, dl.zip_code
+      FROM directory_presence_seeds dps
+      JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      WHERE dps.status <> 'dismissed'
+        AND dl.address IS NOT NULL
+        AND regexp_replace(lower(dl.address), '[^a-z0-9]', '', 'g') = ${normAddr}
+        AND (regexp_replace(COALESCE(dl.zip_code,''), '[^0-9]', '', 'g') LIKE ${zip5 + '%'} OR ${zip5} = '')
+      LIMIT 5
+    `;
+    if (collisions.length) {
+      return { error: 'same_entity_collision', existingSeedId: collisions[0].id };
+    }
+
+    const { default: DirectoryPresenceSeedService } = await import('./DirectoryPresenceSeedService');
+    const seed = await DirectoryPresenceSeedService.createSeed(
+      {
+        businessName: input.businessName || src.business_name,
+        address: input.address,
+        city: input.city,
+        state: input.state,
+        zipCode: input.zipCode,
+        phone: input.phone,
+        whatsapp: input.whatsapp,
+        website: src.website || undefined,
+        primaryCategory: src.category || 'retail',
+        latitude: input.latitude,
+        longitude: input.longitude,
+        businessHours: input.businessHours,
+        seedBatch: `${src.seed_batch || 'operator'}-chain`,
+        identityConfidence: 'high',
+        categoryFit: 'verified',
+        notes: input.notes || `Spawned as chain sibling of seed ${input.sourceSeedId}.`,
+        ownerName: src.owner_name || undefined,
+        ownerEmail: src.owner_email || undefined,
+        ownerPhone: src.owner_phone || undefined,
+        ownerContactConsent: src.owner_contact_consent ?? undefined,
+        listingOrigin: 'chain_spawn',
+        sameAs: Array.isArray(src.same_as) ? src.same_as : undefined,
+        provenance: [
+          { fieldKey: 'business_name', value: input.businessName || src.business_name, sourceName: 'chain_spawn', confidence: 'high' },
+          { fieldKey: 'owner_email', value: src.owner_email, sourceName: 'chain_spawn', confidence: 'high' },
+          { fieldKey: 'address', value: input.address, sourceName: 'operator', confidence: 'high' },
+        ],
+      },
+      ctx as any,
+    );
+
+    // Verdict + link in the same gesture — the dedup-verdict row protects
+    // the funnel gate; linkFromVerdict joins/creates the group.
+    const { default: ProvingGroundDedupService } = await import('./ProvingGroundDedupService');
+    try {
+      await ProvingGroundDedupService.recordVerdict(
+        {
+          seedIds: [input.sourceSeedId, seed.id],
+          matchKey: 'name_city',
+          verdict: 'distinct_chain',
+          rationale: `Chain spawn: ${src.business_name} → ${seed.businessName} (${input.city}, ${input.state})`,
+        },
+        { userId: ctx?.actorId || undefined, actorType: ctx?.actorType || 'user' } as any,
+      );
+    } catch (err: any) {
+      logger.warn('spawnSeed: verdict record failed (link still attempted)', undefined, {
+        sourceSeedId: input.sourceSeedId,
+        newSeedId: seed.id,
+        error: { name: err?.name || 'Error', message: err?.message || String(err) },
+      });
+    }
+    const chainGroup = await this.linkFromVerdict({
+      seedIds: [input.sourceSeedId, seed.id],
+      resolvedBy: ctx?.actorId || null,
+    });
+
+    audit({
+      actor: ctx?.actorId ?? undefined,
+      actorType: (ctx?.actorType as any) || 'user',
+      action: 'directory_chain.spawn_seed',
+      payload: { sourceSeedId: input.sourceSeedId, newSeedId: seed.id, chainGroupId: chainGroup.chainGroupId },
+    });
+    logger.info('DirectoryChainService.spawnSeed', undefined, {
+      sourceSeedId: input.sourceSeedId,
+      newSeedId: seed.id,
+      chainGroupId: chainGroup.chainGroupId,
+      memberCount: chainGroup.memberCount,
+    });
+
+    return {
+      seed: { id: seed.id, tenantId: seed.tenantId, listingId: seed.listingId, businessName: seed.businessName },
+      chainGroup,
+    };
   }
 
   /**

@@ -40,6 +40,14 @@ router.post('/create-payment-intent', async (req, res) => {
 
     const tenantId = payment.orders.tenant_id;
 
+    // §2.7a — a reserve_pickup order never reaches Stripe. The "charge" is
+    // the shopper's reservation confirm.
+    {
+      const { confirmReservationOrder } = await import('../../lib/reservation-confirm');
+      const reservationResult = await confirmReservationOrder(payment.orders);
+      if (reservationResult) return res.json(reservationResult);
+    }
+
     // Seed-preview storefronts: sandbox — no payment intent is created (spec §5b).
     if (await isSeedPreviewTenant(tenantId)) {
       return res.status(200).json(SEED_PREVIEW_SANDBOX_RESPONSE);
@@ -126,6 +134,14 @@ router.post('/confirm-payment', async (req, res) => {
         error: 'Payment not found',
         message: 'Payment record not found'
       });
+    }
+
+    // §2.7a — a reserve_pickup order has no PaymentIntent; confirm is the
+    // reservation path.
+    {
+      const { confirmReservationOrder } = await import('../../lib/reservation-confirm');
+      const reservationResult = await confirmReservationOrder(payment.orders);
+      if (reservationResult) return res.json(reservationResult);
     }
 
     // Update payment status

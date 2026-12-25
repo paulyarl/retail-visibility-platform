@@ -147,6 +147,12 @@ function CheckoutPageContent() {
   const [platformFeePercentage, setPlatformFeePercentage] = useState<number>(3.0);
   const [taxAmount, setTaxAmount] = useState<number>(0);
   const [couponDiscount, setCouponDiscount] = useState<number>(0);
+  // §2.7a — reservation checkout (regulated catalog: no card entry, no funds move).
+  // Kept separate from checkoutMode: the capability-override effect owns that
+  // state and would reset a 'reserve_pickup' value back to full_payment.
+  const [reservePickup, setReservePickup] = useState(false);
+  const [placingReservation, setPlacingReservation] = useState(false);
+  const [reservationResult, setReservationResult] = useState<{ code: string; expiresAt: string | null; orderNumber: string } | null>(null);
 
   // Get the cart for this tenant (gateway selected at checkout)
   const cart = tenantId ? getCart(tenantId) : null;
@@ -301,6 +307,19 @@ function CheckoutPageContent() {
         // Failed to fetch payment gateways — checkout will show disabled state
       }
     };
+
+    // §2.7a — surface-policy downgrade check: does any cart line force
+    // reserve_pickup? Server re-derives at order write; this just swaps the
+    // card-entry UI for the reservation CTA ahead of time.
+    const checkReservationMode = async () => {
+      if (!tenantId) return;
+      const cart = getCart(tenantId);
+      const ids = (cart?.items || []).map((i: any) => i.variant_id || i.product_id).filter(Boolean);
+      if (ids.length === 0) return;
+      const reserve = await checkoutService.checkReservePickup(tenantId, ids);
+      if (reserve) setReservePickup(true);
+    };
+    checkReservationMode();
 
     fetchPaymentGatewaysAndTier();
   }, [tenantId]);
@@ -595,6 +614,43 @@ function CheckoutPageContent() {
     setCurrentStep(isDirectDigital ? 'review' : 'shipping');
   };
 
+  // §2.7a — zero-payment reservation: the server downgrades the order to
+  // reserve_pickup, no gateway call ever happens. The shopper gets a code
+  // for the counter; payment settles in person.
+  const handleReserveSubmit = async () => {
+    if (!tenantId || !customerInfo || placingReservation) return;
+    setPlacingReservation(true);
+    try {
+      const result = await checkoutService.createOrder({
+        tenantId,
+        customerInfo,
+        shippingAddress: shippingAddress ?? undefined,
+        fulfillmentMethod: 'pickup', // reserved items never ship — counter pickup only
+        cartItems: mappedCartItems,
+        paymentMethod: 'cash',
+        checkoutMode: 'reserve_pickup',
+      });
+      if (!result) throw new Error('order_failed');
+      // Confirm the reservation — the charge endpoint short-circuits
+      // reserve_pickup (no gateway call) and moves the order into the
+      // merchant's counter queue (draft→confirmed).
+      const confirmed = await checkoutService.confirmReservation(result.orderId);
+      clearCart(tenantId);
+      window.dispatchEvent(new Event('cart-updated'));
+      if (customerInfo.email) localStorage.setItem('buyer_email', customerInfo.email);
+      if (customerInfo.phone) localStorage.setItem('buyer_phone', customerInfo.phone);
+      setReservationResult({
+        code: confirmed?.code || result.reservationCode || '',
+        expiresAt: confirmed?.expiresAt || result.reservationExpiresAt || null,
+        orderNumber: result.orderNumber || '',
+      });
+    } catch {
+      alert('Could not place the reservation. Please try again.');
+    } finally {
+      setPlacingReservation(false);
+    }
+  };
+
   const handlePaymentSuccess = async (orderNumber: string, gatewayTransactionId?: string, paymentMethodDetails?: { token?: string; cardLast4?: string; cardBrand?: string; expiryMonth?: number; expiryYear?: string }) => {
     // Clear the cart after successful payment
     if (tenantId) {
@@ -861,9 +917,45 @@ function CheckoutPageContent() {
               ) && (
                   <Card>
                     <CardHeader>
-                      <CardTitle>Payment Information</CardTitle>
+                      <CardTitle>
+                        {reservationResult ? 'Reservation Confirmed' : reservePickup ? 'Reserve for Pickup' : 'Payment Information'}
+                      </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
+                      {/* §2.7a — reservation path replaces card entry entirely */}
+                      {reservationResult ? (
+                        <div className="text-center space-y-4 py-4">
+                          <p className="text-neutral-600 dark:text-neutral-400">
+                            Your items are on hold — pay when you pick up in store. Show this code at the counter:
+                          </p>
+                          <p className="text-3xl font-bold tracking-widest text-neutral-900 dark:text-white">
+                            {reservationResult.code || reservationResult.orderNumber}
+                          </p>
+                          {reservationResult.expiresAt && (
+                            <p className="text-sm text-neutral-500">
+                              Holds until {new Date(reservationResult.expiresAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
+                            </p>
+                          )}
+                          <div className="pt-2">
+                            <Button onClick={() => router.push(customerAuthService.isAuthenticated() ? '/account/orders' : '/my-orders')}>
+                              View order status
+                            </Button>
+                          </div>
+                        </div>
+                      ) : reservePickup ? (
+                        <div className="space-y-4">
+                          <div className="rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/50 p-4 text-sm text-neutral-700 dark:text-neutral-300">
+                            Some items in this order can't be paid for online. We'll hold them for in-store pickup — pay at the counter when you collect. No card needed now.
+                          </div>
+                          <Button className="w-full" size="lg" disabled={placingReservation} onClick={handleReserveSubmit}>
+                            {placingReservation ? 'Placing reservation…' : 'Reserve for Pickup'}
+                          </Button>
+                          <Button variant="ghost" className="w-full" onClick={handlePaymentBack}>
+                            Back
+                          </Button>
+                        </div>
+                      ) : (
+                      <>
                       {/* Payment Method Selector */}
                       <div className="space-y-3">
                         <h3 className="font-medium text-neutral-900 dark:text-white">
@@ -1031,6 +1123,8 @@ function CheckoutPageContent() {
                             checkoutMode={checkoutMode}
                           />
                         )
+                      )}
+                      </>
                       )}
                     </CardContent>
                   </Card>

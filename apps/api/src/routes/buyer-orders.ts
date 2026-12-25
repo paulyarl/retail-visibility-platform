@@ -102,6 +102,16 @@ router.get('/buyer', async (req, res) => {
     const variantMapById = new Map(variants.map(v => [v.id, v]));
     const variantMapBySku = new Map(variants.map(v => [v.sku, v]));
 
+    // §2.7b — reservation codes are a raw column (migration 437); one batch
+    // lookup, merged by order id for the in-flight reservation section.
+    const orderIds = orders.map((o) => o.id);
+    const codeRows = orderIds.length > 0
+      ? await prisma.$queryRaw<{ id: string; c: string | null }[]>`
+          SELECT id, reservation_code AS c FROM orders WHERE id = ANY(${orderIds}::varchar[])
+        `
+      : [];
+    const codeById = new Map(codeRows.map((r) => [r.id, r.c]));
+
     // Transform to buyer-friendly format
     const ordersList = orders.map((order) => {
       const tenant = order.tenants;
@@ -185,6 +195,8 @@ router.get('/buyer', async (req, res) => {
         depositCents: order.deposit_cents || undefined,
         remainingBalanceCents: order.remaining_balance_cents || undefined,
         pickupDeadline: order.pickup_deadline || undefined,
+        // §2.7b reservation fields (present on reserve_pickup orders)
+        reservationCode: codeById.get(order.id) || undefined,
       };
     });
 
@@ -284,6 +296,15 @@ router.get('/customer/:email', async (req, res) => {
 
     const variantMapById = new Map(variants.map(v => [v.id, v]));
 
+    // §2.7b — reservation codes are a raw column; one batch lookup.
+    const orderIds2 = orders.map((o) => o.id);
+    const codeRows2 = orderIds2.length > 0
+      ? await prisma.$queryRaw<{ id: string; c: string | null }[]>`
+          SELECT id, reservation_code AS c FROM orders WHERE id = ANY(${orderIds2}::varchar[])
+        `
+      : [];
+    const codeById2 = new Map(codeRows2.map((r) => [r.id, r.c]));
+
     const ordersList = orders.map((order) => {
       const tenant = order.tenants;
       const payment = order.payments[0];
@@ -358,6 +379,7 @@ router.get('/customer/:email', async (req, res) => {
         remainingBalanceCents: order.remaining_balance_cents || undefined,
         pickupDeadline: order.pickup_deadline || undefined,
         depositPercentage: order.deposit_percentage || undefined,
+        reservationCode: codeById2.get(order.id) || undefined,
       };
     });
 
@@ -474,6 +496,11 @@ router.get('/:orderId', async (req, res) => {
     const tenant = order.tenants;
     const shipment = order.shipments?.[0];
 
+    // §2.7b — raw reservation code column
+    const codeRows3 = await prisma.$queryRaw<{ c: string | null }[]>`
+      SELECT reservation_code AS c FROM orders WHERE id = ${order.id} LIMIT 1
+    `;
+
     const orderDetail = {
       orderId: order.id,
       orderNumber: order.order_number,
@@ -503,6 +530,7 @@ router.get('/:orderId', async (req, res) => {
       pickupDeadline: order.pickup_deadline || null,
       depositForfeitedAt: order.deposit_forfeited_at || null,
       depositPercentage: order.deposit_percentage || null,
+      reservationCode: codeRows3[0]?.c || undefined,
       customerInfo: {
         email: order.customer_email,
         phone: order.customer_phone || '',

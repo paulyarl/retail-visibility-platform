@@ -934,4 +934,175 @@ router.post('/tenants/:tenantId/orders/:orderId/service-bookings/:bookingId/assi
   }
 });
 
+// ── §2.7b Reservations — the counter queue ────────────────────────────────
+// reserve_pickup orders: no payment intent ever existed; staff redeem at the
+// counter by reservation_code. Release of reserved_quantity happens on every
+// terminal transition (redeem/cancel/expire).
+
+async function releaseReservationStock(orderItems: { inventory_item_id: string | null; quantity: number }[]) {
+  for (const it of orderItems) {
+    if (!it.inventory_item_id) continue;
+    await prisma.$executeRaw`
+      UPDATE inventory_items
+      SET reserved_quantity = GREATEST(0, reserved_quantity - ${it.quantity}), updated_at = now()
+      WHERE id = ${it.inventory_item_id}
+    `;
+  }
+}
+
+// GET /api/tenants/:tenantId/reservations — pending reservation queue + code lookup
+router.get('/tenants/:tenantId/reservations', authenticateToken, checkTenantAccess, async (req, res) => {
+  try {
+    const { tenantId } = req.params;
+    const code = typeof req.query.code === 'string' ? req.query.code.trim().toUpperCase() : null;
+
+    const rows = code
+      ? await prisma.$queryRaw<any[]>`
+          SELECT o.id, o.order_number, o.reservation_code, o.order_status, o.pickup_deadline,
+                 o.customer_name, o.customer_email, o.customer_phone, o.total_cents, o.created_at
+          FROM orders o
+          WHERE o.tenant_id = ${tenantId}
+            AND o.checkout_mode = 'reserve_pickup'
+            AND o.order_status = 'confirmed'
+            AND o.reservation_code = ${code}
+          ORDER BY o.pickup_deadline ASC NULLS LAST, o.created_at DESC
+        `
+      : await prisma.$queryRaw<any[]>`
+          SELECT o.id, o.order_number, o.reservation_code, o.order_status, o.pickup_deadline,
+                 o.customer_name, o.customer_email, o.customer_phone, o.total_cents, o.created_at
+          FROM orders o
+          WHERE o.tenant_id = ${tenantId}
+            AND o.checkout_mode = 'reserve_pickup'
+            AND o.order_status = 'confirmed'
+          ORDER BY o.pickup_deadline ASC NULLS LAST, o.created_at DESC
+        `;
+
+    const orders = await prisma.orders.findMany({
+      where: { id: { in: rows.map((r) => r.id) } },
+      include: { order_items: true },
+    });
+    const byId = new Map(orders.map((o) => [o.id, o]));
+
+    res.json({
+      success: true,
+      pendingCount: rows.length,
+      reservations: rows.map((r) => ({
+        id: r.id,
+        orderNumber: r.order_number,
+        reservationCode: r.reservation_code,
+        orderStatus: r.order_status,
+        pickupDeadline: r.pickup_deadline,
+        customer: { name: r.customer_name, email: r.customer_email, phone: r.customer_phone },
+        totalCents: r.total_cents,
+        createdAt: r.created_at,
+        items: (byId.get(r.id)?.order_items ?? []).map((it) => ({
+          sku: it.sku, name: it.name, quantity: it.quantity, unit_price_cents: it.unit_price_cents,
+        })),
+      })),
+    });
+  } catch (error) {
+    logger.error('Error listing reservations:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+    res.status(500).json({ success: false, error: 'internal_error', message: 'Failed to list reservations' });
+  }
+});
+
+// POST /api/tenants/:tenantId/orders/:orderId/reservation — redeem | cancel
+router.post('/tenants/:tenantId/orders/:orderId/reservation', authenticateToken, checkTenantAccess, async (req, res) => {
+  try {
+    const { tenantId, orderId } = req.params;
+    const { action } = req.body as { action?: string };
+
+    if (action !== 'redeem' && action !== 'cancel') {
+      return res.status(400).json({ success: false, error: 'invalid_action', message: "action must be 'redeem' or 'cancel'" });
+    }
+
+    const order = await prisma.orders.findUnique({
+      where: { id: orderId },
+      include: { order_items: true, payments: true },
+    });
+    if (!order || order.tenant_id !== tenantId) {
+      return res.status(404).json({ success: false, error: 'order_not_found', message: 'Order not found' });
+    }
+    if (order.checkout_mode !== 'reserve_pickup') {
+      return res.status(400).json({ success: false, error: 'not_a_reservation', message: 'Order is not a pickup reservation' });
+    }
+    if (order.order_status !== 'confirmed') {
+      return res.status(409).json({ success: false, error: 'already_settled', message: `Reservation already in state ${order.order_status}` });
+    }
+
+    const now = new Date();
+    const codeRows = await prisma.$queryRaw<{ c: string | null }[]>`
+      SELECT reservation_code AS c FROM orders WHERE id = ${orderId} LIMIT 1
+    `;
+    const reservationCode = codeRows[0]?.c ?? '';
+    if (action === 'redeem') {
+      // Settlement happened physically at the counter — cash, paid in person.
+      await prisma.orders.update({
+        where: { id: orderId },
+        data: {
+          order_status: 'delivered',
+          payment_status: 'paid',
+          fulfillment_status: 'fulfilled',
+          paid_at: now,
+          fulfilled_at: now,
+          updated_at: now,
+        },
+      });
+      await prisma.payments.updateMany({
+        where: { order_id: orderId },
+        data: { payment_method: 'cash', payment_status: 'paid', updated_at: now },
+      });
+      await prisma.order_status_history.create({
+        data: {
+          id: `osh-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          order_id: orderId,
+          from_status: 'confirmed',
+          to_status: 'delivered',
+          reason: `Reservation ${reservationCode} redeemed at counter — paid in person`,
+        },
+      }).catch(() => {});
+    } else {
+      await prisma.orders.update({
+        where: { id: orderId },
+        data: {
+          order_status: 'cancelled',
+          fulfillment_status: 'cancelled',
+          cancelled_at: now,
+          updated_at: now,
+        },
+      });
+      await prisma.order_status_history.create({
+        data: {
+          id: `osh-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          order_id: orderId,
+          from_status: 'confirmed',
+          to_status: 'cancelled',
+          reason: 'Reservation cancelled by merchant',
+        },
+      }).catch(() => {});
+    }
+
+    // Release the reservation claim on every terminal transition. A redeem
+    // means the goods physically left — decrement real stock through the
+    // shared service (handles variant-level stock), same as a paid order.
+    await releaseReservationStock(order.order_items);
+    if (action === 'redeem') {
+      try {
+        const { getStockService } = await import('../services/StockService');
+        await getStockService(prisma).decrementStockForOrder(orderId);
+      } catch (stockErr) {
+        logger.warn('[Reservations] Stock decrement failed on redeem (non-fatal)', undefined, {
+          error: { name: (stockErr as any)?.name || 'Error', message: (stockErr as any)?.message || String(stockErr) },
+          orderId,
+        });
+      }
+    }
+
+    res.json({ success: true, orderStatus: action === 'redeem' ? 'delivered' : 'cancelled' });
+  } catch (error) {
+    logger.error('Error processing reservation action:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+    res.status(500).json({ success: false, error: 'internal_error', message: 'Failed to process reservation' });
+  }
+});
+
 export default router;

@@ -29,14 +29,6 @@ router.post('/payments/charge', async (req: Request, res: Response) => {
       });
     }
 
-    if (!paymentMethod?.type) {
-      return res.status(400).json({
-        success: false,
-        error: 'payment_method_required',
-        message: 'Payment method is required',
-      });
-    }
-
     // Verify order exists
     const order = await prisma.orders.findUnique({
       where: { id: orderId },
@@ -47,6 +39,22 @@ router.post('/payments/charge', async (req: Request, res: Response) => {
         success: false,
         error: 'order_not_found',
         message: 'Order not found',
+      });
+    }
+
+    // §2.7a — reservation orders never reach a payment processor. The
+    // shopper's "Reserve for pickup" confirm lands here instead of a charge:
+    // move the order into the merchant's counter queue (confirmed) and return
+    // the reservation details. Zero gateway calls.
+    const { confirmReservationOrder } = await import('../lib/reservation-confirm');
+    const reservationResult = await confirmReservationOrder(order);
+    if (reservationResult) return res.json(reservationResult);
+
+    if (!paymentMethod?.type) {
+      return res.status(400).json({
+        success: false,
+        error: 'payment_method_required',
+        message: 'Payment method is required',
       });
     }
 

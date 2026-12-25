@@ -2903,6 +2903,7 @@ model inventory_items {
   name                                                                            String
   price_cents                                                                     Int
   stock                                                                           Int                      @default(0)
+  reserved_quantity                                                               Int                      @default(0)
   image_url                                                                       String?
   metadata                                                                        Json?
   created_at                                                                      DateTime                 @default(now())
@@ -5075,6 +5076,7 @@ model orders {
   deposit_forfeited_at      DateTime?                   @db.Timestamp(6)
   pickup_deadline           DateTime?                   @db.Timestamp(6)
   order_key                 String?                     @unique @db.VarChar(6)
+  reservation_code          String?                     @db.VarChar(20)
   digital_access_grants     digital_access_grants[]
   fulfillment_notifications fulfillment_notifications[]
   fulfillment_schedules     fulfillment_schedules?

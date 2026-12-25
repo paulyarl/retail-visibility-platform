@@ -147,6 +147,35 @@ export class DirectorySuggestionAdminService extends AdminApiSingleton {
     };
   }
 
+  /** POST /api/admin/directory-presence/suggestions/approve-as-chain (§7.3)
+   *  — one gesture for a same-submitter cluster: seeds + distinct_chain
+   *  verdict + group link, then the grouped invite send. */
+  async approveAsChain(suggestionIds: string[]): Promise<{
+    success: boolean;
+    error?: string;
+    approved?: Array<{ suggestionId: string; seedId: string }>;
+    failed?: Array<{ suggestionId: string; error: string }>;
+    chainGroup?: { chainGroupId: string; memberCount: number; confidence: string } | null;
+    groupedInvite?: { sent: boolean; emailedTo?: string; memberCount?: number };
+  }> {
+    const result = await this.makeDefaultRequest<any>(
+      '/api/admin/directory-presence/suggestions/approve-as-chain',
+      { method: 'POST', body: JSON.stringify({ suggestionIds }) },
+      undefined,
+      0,
+    );
+    const error = typeof result.error === 'string' ? result.error : result.error?.message;
+    const data = result.data?.data ?? result.data;
+    return {
+      success: result.success,
+      error,
+      approved: data?.approved,
+      failed: data?.failed,
+      chainGroup: data?.chainGroup,
+      groupedInvite: data?.groupedInvite,
+    };
+  }
+
   /** GET /api/admin/directory-presence/suggestions/analytics */
   async getAnalytics(): Promise<SuggestionAnalytics | null> {
     const result = await this.makeDefaultRequest<any>(

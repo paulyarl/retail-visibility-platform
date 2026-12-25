@@ -31,7 +31,7 @@ export interface CreateOrderRequest {
   fulfillmentMethod?: string;
   cartItems: any[];
   paymentMethod: string;
-  checkoutMode?: 'deposit' | 'full_payment';
+  checkoutMode?: 'deposit' | 'full_payment' | 'reserve_pickup';
 }
 
 export interface CreateOrderResponse {
@@ -39,6 +39,9 @@ export interface CreateOrderResponse {
   paymentId: string;
   orderNumber?: string;
   paymentAmount?: number;
+  checkoutMode?: 'deposit' | 'full_payment' | 'reserve_pickup';
+  reservationCode?: string;
+  reservationExpiresAt?: string;
 }
 
 export interface CreatePaymentIntentRequest {
@@ -124,11 +127,13 @@ class CheckoutService extends PublicApiSingleton {
         order: {
           id: string;
           order_number: string;
+          checkout_mode?: string;
         };
-        payment: {
+        payment?: {
           id: string;
           amount_cents?: number;
         };
+        reservation?: { code: string; expiresAt: string };
       }>(
         '/api/checkout/orders',
         {
@@ -143,21 +148,75 @@ class CheckoutService extends PublicApiSingleton {
         return null;
       }
 
-      // Transform API response to match service interface
+      // Transform API response to match service interface.
+      // reserve_pickup orders carry no gateway payment record — a pending
+      // "cash" row may exist but is not required by the client contract.
       const data = result.data;
-      if (!data?.order || !data?.payment) {
+      const isReservation = data?.order?.checkout_mode === 'reserve_pickup';
+      if (!data?.order || (!isReservation && !data?.payment)) {
         clientLogger.error('[CheckoutService] Invalid response structure:', { detail: data });
         return null;
       }
 
       return {
         orderId: data.order.id,
-        paymentId: data.payment.id,
+        paymentId: data.payment?.id ?? '',
         orderNumber: data.order.order_number,
-        paymentAmount: data.payment.amount_cents,
+        paymentAmount: data.payment?.amount_cents,
+        checkoutMode: (data.order.checkout_mode as CreateOrderResponse['checkoutMode']) || undefined,
+        reservationCode: data.reservation?.code,
+        reservationExpiresAt: data.reservation?.expiresAt,
       };
     } catch (error) {
       clientLogger.error('[CheckoutService] Create order error:', { detail: error });
+      return null;
+    }
+  }
+
+  /**
+   * §2.7a — would this cart downgrade to reserve_pickup?
+   * Public check; the server still re-derives it at order write.
+   */
+  async checkReservePickup(tenantId: string, itemIds: string[]): Promise<boolean> {
+    try {
+      const result = await this.makeDefaultRequest<{ success: boolean; reserve_pickup: boolean }>(
+        '/api/checkout/reserve-preview',
+        {
+          method: 'POST',
+          body: JSON.stringify({ tenant_id: tenantId, item_ids: itemIds }),
+        },
+        `checkout-reserve-${tenantId}-${itemIds.join(',')}`,
+        this.cacheTTL / 2
+      );
+      return result.data?.reserve_pickup === true;
+    } catch {
+      return false; // Fail-open: the order-write path re-derives the downgrade anyway
+    }
+  }
+
+  /**
+   * §2.7a — confirm a reservation order. Hits the charge endpoint's
+   * reserve_pickup short-circuit: no payment method required, no gateway
+   * call — the order moves draft→confirmed into the counter queue.
+   */
+  async confirmReservation(orderId: string): Promise<{ code: string | null; expiresAt: string | null } | null> {
+    try {
+      const result = await this.makeDefaultRequest<{
+        success: boolean;
+        reservation: boolean;
+        order: { reservation_code: string | null; pickup_deadline: string | null };
+      }>(
+        '/api/checkout/payments/charge',
+        {
+          method: 'POST',
+          body: JSON.stringify({ orderId }),
+        },
+        `checkout-confirm-${orderId}`
+      );
+      if (!result.success || !result.data?.reservation) return null;
+      return { code: result.data.order.reservation_code, expiresAt: result.data.order.pickup_deadline };
+    } catch (error) {
+      clientLogger.error('[CheckoutService] Confirm reservation error:', { detail: error });
       return null;
     }
   }

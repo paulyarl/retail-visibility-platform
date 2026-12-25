@@ -1442,8 +1442,39 @@ class DirectoryPresenceSeedService {
     // outreach + claim-verification channel (operator call/SMS, touch-logged).
     const boundPhone = seed[0].owner_phone
       || await this.hydrateOwnerPhoneFromGroundTruth(seedId, ctx);
-    const verificationRequired = !!(boundEmail || boundPhone);
-    const operatorApprovalRequired = !verificationRequired;
+    let verificationRequired = !!(boundEmail || boundPhone);
+    let operatorApprovalRequired = !verificationRequired;
+
+    // §7.2 — a seed in a *volunteered* group (chain members share this bound
+    // email) is a volunteer asserting their own group, not a stranger
+    // asserting ownership: mint relaxed-verification tokens; bound_email
+    // stays the delivery credential.
+    if (boundEmail) {
+      try {
+        const members = await prisma.$queryRaw<{ owner_email: string | null }[]>`
+          SELECT dps.owner_email
+          FROM directory_chain_group_members dcgm
+          JOIN directory_presence_seeds dps ON dps.id = dcgm.seed_id
+          JOIN directory_chain_groups dcg ON dcg.id = dcgm.chain_group_id
+          WHERE dcgm.chain_group_id IN (
+            SELECT chain_group_id FROM directory_chain_group_members WHERE seed_id = ${seedId}
+          )
+            AND dcg.status <> 'dismissed'
+        `;
+        const volunteered = members.length > 1 && members.every(
+          (m) => m.owner_email && m.owner_email.toLowerCase() === boundEmail.toLowerCase(),
+        );
+        if (volunteered) {
+          verificationRequired = false;
+          operatorApprovalRequired = false;
+        }
+      } catch (groupErr) {
+        logger.warn('inviteSeed: chain-group volunteered check failed (non-fatal)', undefined, {
+          seedId,
+          error: { name: (groupErr as any)?.name || 'Error', message: (groupErr as any)?.message || String(groupErr) },
+        });
+      }
+    }
 
     // Mint a unique 6-char short code for compact claim links + QR URLs.
     let shortCode: string | null = null;
@@ -1895,11 +1926,278 @@ class DirectoryPresenceSeedService {
    * Approve a seed: publish it, mint a claim token, and email the owner/submitter
    * the claim link. Used for public suggestions and owner-submitted seeds.
    */
+  /**
+   * §7.2 — volunteered-group context for a seed. A group qualifies when it
+   * has ≥2 members sharing one bound_email — the shared email is what
+   * distinguishes a volunteered group from an inferred cluster (spec §7.2:
+   * relaxed verification + grouped send fire only on shared bound_email).
+   * Returns null for ungrouped seeds, dismissed groups, single-member groups,
+   * and member sets whose owner_email differs or is missing anywhere.
+   */
+  private async loadVolunteeredGroup(seedId: string): Promise<{
+    groupId: string;
+    groupName: string;
+    sharedEmail: string;
+    members: Array<{
+      seedId: string;
+      status: string;
+      claimed: boolean;
+      ownerEmail: string | null;
+      businessName: string;
+      city: string | null;
+      state: string | null;
+      category: string | null;
+      listingOrigin: string | null;
+    }>;
+  } | null> {
+    const rows = await prisma.$queryRaw<any[]>`
+      SELECT dcg.id AS group_id, dcg.display_name AS group_name,
+             dps.id AS seed_id, dps.status, dps.claimed_at,
+             dps.owner_email, dps.category, dps.listing_origin,
+             COALESCE(dl.business_name, 'your business') AS business_name,
+             dps.city, dps.state
+      FROM directory_chain_group_members dcgm
+      JOIN directory_chain_groups dcg ON dcg.id = dcgm.chain_group_id
+      JOIN directory_presence_seeds dps ON dps.id = dcgm.seed_id
+      LEFT JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      WHERE dcgm.chain_group_id IN (
+        SELECT chain_group_id FROM directory_chain_group_members WHERE seed_id = ${seedId}
+      )
+        AND dcg.status <> 'dismissed'
+      ORDER BY dps.created_at ASC
+    `;
+    if (rows.length < 2) return null;
+    const emails = rows.map((r) => (r.owner_email || '').toLowerCase().trim());
+    if (emails.some((e) => !e) || new Set(emails).size !== 1) return null;
+    return {
+      groupId: rows[0].group_id,
+      groupName: rows[0].group_name || 'your locations',
+      sharedEmail: emails[0],
+      members: rows.map((r) => ({
+        seedId: r.seed_id,
+        status: r.status,
+        claimed: !!r.claimed_at,
+        ownerEmail: r.owner_email,
+        businessName: r.business_name,
+        city: r.city,
+        state: r.state,
+        category: r.category,
+        listingOrigin: r.listing_origin,
+      })),
+    };
+  }
+
+  /**
+   * §7.1 — the regulated_category covering copy for claim-invite sends.
+   * Returns the honest-note paragraph when any category resolves a
+   * surface-policy readout; `volunteered` (public suggestion / owner
+   * submission) adds the "you asked, we built" credit — the submitter
+   * surfaced the gap, never "we were watching".
+   */
+  private async regulatedCoveringCopy(
+    categories: Array<string | null>,
+    volunteered: boolean,
+  ): Promise<{ noteHtml: string; noteText: string; creditHtml: string; creditText: string } | null> {
+    try {
+      const { surfacePolicyService } = await import('./SurfacePolicyService');
+      let regulated = false;
+      for (const cat of categories) {
+        const readout = await surfacePolicyService.resolveReadoutForCategory(cat);
+        if (readout.policies.length) {
+          regulated = true;
+          break;
+        }
+      }
+      if (!regulated) return null;
+      const noteText =
+        `One honest note on what to expect: Google doesn't allow product listings or local ` +
+        `inventory for this business category — that's Google's policy for every retailer in ` +
+        `the category, not a limit of your account or ours. So your products won't appear on ` +
+        `Google Shopping or its local shelf — but your directory pages, your storefront ` +
+        `catalog, product discovery on VisibleShelf itself, and reserve-for-pickup (shoppers ` +
+        `claim an item online, pay at your counter) all work normally.`;
+      const creditText = volunteered
+        ? `Your suggestion also helped us in a real way — this category needed handling we ` +
+          `hadn't built yet, and what we built for you makes the platform safer and more ` +
+          `honest for every merchant.`
+        : '';
+      return {
+        noteHtml: `<p>${noteText}</p>`,
+        noteText,
+        creditHtml: creditText ? `<p>${creditText}</p>` : '',
+        creditText,
+      };
+    } catch (err) {
+      logger.warn('regulatedCoveringCopy: readout failed (copy omitted)', undefined, {
+        error: { name: (err as any)?.name || 'Error', message: (err as any)?.message || String(err) },
+      });
+      return null;
+    }
+  }
+
+  /**
+   * §7.2 — membership-aware invite. When the seed sits in a volunteered
+   * group, mints/refreshes tokens for every unclaimed member and emits ONE
+   * grouped send to the shared bound_email naming every location + its claim
+   * link — one email per group, not per seed. Ungrouped / non-shared-email
+   * sets return { grouped: false } so the caller falls back to the per-seed
+   * path unchanged.
+   */
+  async inviteSeedGroupAware(
+    seedId: string,
+    expiresInDays: number = 90,
+    ctx?: SeedAuditCtx,
+  ): Promise<
+    | { grouped: false }
+    | {
+        grouped: true;
+        emailedTo: string;
+        minted: Array<{ seedId: string; businessName: string; city: string | null; state: string | null; claimUrl: string }>;
+        seedToken: { token: string; expiresAt: Date; shortCode: string | null } | null;
+      }
+  > {
+    let group;
+    try {
+      group = await this.loadVolunteeredGroup(seedId);
+    } catch (err) {
+      logger.warn('inviteSeedGroupAware: group load failed (per-seed fallback)', undefined, {
+        seedId,
+        error: { name: (err as any)?.name || 'Error', message: (err as any)?.message || String(err) },
+      });
+      return { grouped: false };
+    }
+    if (!group) return { grouped: false };
+
+    const baseUrl = process.env.WEB_URL || process.env.NEXT_PUBLIC_WEB_URL || 'http://localhost:3000';
+    const minted: Array<{ seedId: string; businessName: string; city: string | null; state: string | null; claimUrl: string }> = [];
+    let seedToken: { token: string; expiresAt: Date; shortCode: string | null } | null = null;
+
+    // Mint/refresh for every unclaimed member; claimed members are skipped,
+    // not re-invited (§7.2). Reuse a live token when one exists so a QR kit
+    // already in the mail keeps resolving.
+    for (const member of group.members) {
+      if (member.claimed) continue;
+      try {
+        const live = await prisma.$queryRaw<any[]>`
+          SELECT short_code, token, expires_at FROM directory_claim_tokens
+          WHERE seed_id = ${member.seedId} AND consumed_at IS NULL AND expires_at > now()
+          ORDER BY created_at DESC LIMIT 1
+        `;
+        let claimUrl: string;
+        let mint: { token: string; expiresAt: Date; shortCode: string | null };
+        if (live[0]) {
+          claimUrl = live[0].short_code ? `${baseUrl}/qe/${live[0].short_code}` : `${baseUrl}/place/claim/${live[0].token}`;
+          mint = { token: live[0].token, expiresAt: live[0].expires_at, shortCode: live[0].short_code ?? null };
+        } else {
+          mint = await this.inviteSeed(member.seedId, expiresInDays, ctx);
+          claimUrl = mint.shortCode ? `${baseUrl}/qe/${mint.shortCode}` : `${baseUrl}/place/claim/${mint.token}`;
+        }
+        minted.push({ seedId: member.seedId, businessName: member.businessName, city: member.city, state: member.state, claimUrl });
+        if (member.seedId === seedId) seedToken = mint;
+      } catch (err) {
+        logger.warn('inviteSeedGroupAware: member mint failed (continuing)', undefined, {
+          seedId,
+          memberSeedId: member.seedId,
+          error: { name: (err as any)?.name || 'Error', message: (err as any)?.message || String(err) },
+        });
+      }
+    }
+    if (!minted.length) return { grouped: false };
+
+    // One grouped email naming every location + its claim link.
+    const memberList = minted
+      .map((m) => `<li><strong>${m.businessName}</strong>${m.city ? ` — ${m.city}${m.state ? `, ${m.state}` : ''}` : ''}<br><a href="${m.claimUrl}">${m.claimUrl}</a></li>`)
+      .join('');
+    const memberText = minted
+      .map((m) => `- ${m.businessName}${m.city ? ` — ${m.city}${m.state ? `, ${m.state}` : ''}` : ''}: ${m.claimUrl}`)
+      .join('\n');
+
+    // §7.1 — regulated covering copy: the honest Google note lands once, in
+    // plain language, when any member category carries a policy tag. The
+    // "you asked, we built" credit only fires for volunteered groups.
+    const covering = await this.regulatedCoveringCopy(
+      group.members.map((m) => m.category),
+      group.members.some((m) => ['public_suggestion', 'owner_request'].includes(m.listingOrigin || '')),
+    );
+
+    const html = `
+      <h1>Claim your ${minted.length === 1 ? 'listing' : `${minted.length} locations`}</h1>
+      <p><strong>${group.groupName}</strong> has ${minted.length} listing${minted.length === 1 ? '' : 's'} ready to claim — each link below claims one location:</p>
+      <ul>${memberList}</ul>
+      ${covering?.noteHtml ?? ''}
+      ${covering?.creditHtml ?? ''}
+      <p>Claiming is free and takes a few minutes per location. Each link expires in ${expiresInDays} days.</p>
+      <p>If you did not request this, please ignore this email.</p>
+    `;
+    const text = `Claim your ${group.groupName} locations:\n\n${memberText}\n\n${covering ? `${covering.noteText}\n\n` : ''}${covering?.creditText ? `${covering.creditText}\n\n` : ''}Each link expires in ${expiresInDays} days. If you did not request this, ignore this email.`;
+
+    let emailedTo: string;
+    try {
+      const { unifiedConfig } = await import('../config/unifiedConfig');
+      const { emailService } = await import('./email-service');
+      await emailService.sendEmail({
+        to: group.sharedEmail,
+        from: unifiedConfig.emailReplyTo,
+        fromName: 'Claims',
+        replyTo: unifiedConfig.emailReplyTo,
+        subject: `Claim your ${minted.length === 1 ? 'listing' : `${minted.length} ${group.groupName} locations`}`,
+        html,
+        text,
+      });
+      emailedTo = group.sharedEmail;
+    } catch (err) {
+      logger.error('inviteSeedGroupAware: grouped send failed', undefined, {
+        seedId,
+        groupId: group.groupId,
+        error: { name: (err as any)?.name || 'Error', message: (err as any)?.message || String(err) },
+      });
+      throw err;
+    }
+
+    // Stamp the one-shot idempotency pair on every emailed member so the
+    // automated evaluator doesn't re-fire per-seed invites to the same box.
+    const emailedIds = minted.map((m) => m.seedId);
+    await prisma.$executeRaw`
+      UPDATE directory_presence_seeds
+      SET invite_email_sent_at = now(), invite_email_sent_to = ${emailedTo}, updated_at = now()
+      WHERE id = ANY(${emailedIds}::text[])
+    `;
+
+    audit({
+      actor: ctx?.actorId,
+      actorType: ctx?.actorType,
+      action: 'directory_presence_seed.group_invite_sent',
+      payload: { seedId, groupId: group.groupId, emailedTo, memberCount: minted.length, memberSeedIds: emailedIds },
+    });
+    logger.info('inviteSeedGroupAware: grouped invite sent', undefined, {
+      seedId,
+      groupId: group.groupId,
+      memberCount: minted.length,
+    });
+
+    return { grouped: true, emailedTo, minted, seedToken };
+  }
+
   async approveAndInvite(seedId: string, ctx?: SeedAuditCtx): Promise<{ token: string; expiresAt: Date; claimUrl: string }> {
     // Owner-submitted / operator-approved seeds bypass the §4.8 enrichment
     // gate: the submitter is the source of truth, and refusing here would
     // break the public-suggestion flow. The gate targets discovery-born seeds.
     await this.publishSeed(seedId, ctx, { force: true });
+
+    // §7.2 — grouped seed + shared bound_email: mint all unclaimed members
+    // and emit the single grouped send instead of the per-seed email below.
+    const grouped = await this.inviteSeedGroupAware(seedId, 90, ctx);
+    if (grouped.grouped && grouped.seedToken) {
+      const baseUrl = process.env.WEB_URL || process.env.NEXT_PUBLIC_WEB_URL || 'http://localhost:3000';
+      return {
+        token: grouped.seedToken.token,
+        expiresAt: grouped.seedToken.expiresAt,
+        claimUrl: grouped.seedToken.shortCode
+          ? `${baseUrl}/qe/${grouped.seedToken.shortCode}`
+          : `${baseUrl}/place/claim/${grouped.seedToken.token}`,
+      };
+    }
+
     const { token, expiresAt } = await this.inviteSeed(seedId, 90, ctx);
 
     const baseUrl = process.env.WEB_URL || process.env.NEXT_PUBLIC_WEB_URL || 'http://localhost:3000';
@@ -1913,6 +2211,7 @@ class DirectoryPresenceSeedService {
         dps.city,
         dps.state,
         dps.seed_fidelity,
+        dps.listing_origin,
         dl.business_name,
         dl.slug
       FROM directory_presence_seeds dps
@@ -1926,6 +2225,12 @@ class DirectoryPresenceSeedService {
     // before the owner sees a claim link).
     let emailSent = false;
     if (seed[0]?.owner_email && seed[0].seed_fidelity !== 'misaligned') {
+      // §7.1 — regulated covering copy for category-gated seeds; the credit
+      // line only fires for volunteered origins.
+      const covering = await this.regulatedCoveringCopy(
+        [seed[0].category],
+        ['public_suggestion', 'owner_request'].includes(seed[0].listing_origin || ''),
+      );
       const html = `
         <h1>Your business listing is ready to claim</h1>
         <p><strong>${seed[0].business_name}</strong> in ${seed[0].city}, ${seed[0].state} has been added to the directory.</p>
@@ -1933,10 +2238,12 @@ class DirectoryPresenceSeedService {
         <p><a href="${claimUrl}" style="padding: 12px 24px; background: #2563eb; color: white; text-decoration: none; border-radius: 6px; display: inline-block;">Claim my listing</a></p>
         <p>Or copy and paste this URL into your browser:</p>
         <p><code>${claimUrl}</code></p>
+        ${covering?.noteHtml ?? ''}
+        ${covering?.creditHtml ?? ''}
         <p>This link expires in 90 days.</p>
         <p>If you did not request this, please ignore this email.</p>
       `;
-      const text = `Claim your listing for ${seed[0].business_name}: ${claimUrl} (expires in 90 days)`;
+      const text = `Claim your listing for ${seed[0].business_name}: ${claimUrl} (expires in 90 days)${covering ? `\n\n${covering.noteText}` : ''}${covering?.creditText ? `\n\n${covering.creditText}` : ''}`;
 
       try {
         const { unifiedConfig } = await import('../config/unifiedConfig');

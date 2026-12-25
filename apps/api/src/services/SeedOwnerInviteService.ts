@@ -87,6 +87,26 @@ export class SeedOwnerInviteService extends BaseService {
       const seed = gate.seed;
       const email = String(seed.owner_email).toLowerCase().trim();
 
+      // §7.2 — a seed in a volunteered group (members share bound_email)
+      // routes to the single grouped send: mints all unclaimed members, one
+      // email naming every location, idempotency pair stamped on each — the
+      // per-seed email below would otherwise fire N times into one box.
+      try {
+        const svc = (await import('./DirectoryPresenceSeedService')).default;
+        const grouped = await svc.inviteSeedGroupAware(seedId, 90, {
+          actorType: ctx?.actorType,
+          actorId: ctx?.actorId,
+        } as any);
+        if (grouped.grouped) {
+          return { fired: true, reason: `grouped:${grouped.minted.length}`, seedId };
+        }
+      } catch (err: any) {
+        logger.warn('SeedOwnerInviteService: grouped path failed (per-seed fallback)', undefined, {
+          seedId,
+          error: err?.message,
+        });
+      }
+
       // Reuse a live token when one exists (a QR kit may already be in the
       // mail); otherwise mint — inviteSeed is the single minting path.
       const live = await prisma.$queryRaw<any[]>`

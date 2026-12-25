@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { RefreshCw, Pencil, Trash2, ChevronRight, FileText, Download, Send, Sparkles, Store, Link2, Copy, ExternalLink, Flame, ArrowRight, Circle, Phone, AlertTriangle, FlaskConical, MapPin, MessageSquare } from 'lucide-react';
+import { RefreshCw, Pencil, Trash2, ChevronRight, FileText, Download, Send, Sparkles, Store, Link2, Copy, ExternalLink, Flame, ArrowRight, Circle, Phone, AlertTriangle, FlaskConical, MapPin, MessageSquare, Network, Megaphone } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import marketingOpsService, { Campaign, CampaignDetail, CampaignStage, PipelineStage, Audit, MarketingFile, StageHistory, Deliverable, DeliverableType, DeliverableTemplate, DemoStorefrontResult, MarketingRevenue, PromptTemplate, PromptType, TriageResult, PromptExecution, OperatingStatusOutcome } from '@/services/MarketingOpsService';
@@ -557,6 +557,61 @@ export default function CampaignDetailClient({
     );
     return eligible.find((s) => s.linkRole === 'primary') ?? eligible[0] ?? null;
   })();
+
+  // §7.3 entry point 4 — the marketing surface READS the chain association:
+  // a linked seed's chain group renders as a Locations card (siblings +
+  // claim state + "Build sibling campaigns" when the group has members
+  // without campaigns yet). The marketing surface never creates the
+  // association — that's the seed-detail panel / suggestions cluster.
+  type ChainGroupView = {
+    chainGroupId: string;
+    displayName: string | null;
+    status: string;
+    members: Array<{ seedId: string; businessName: string; city: string | null; state: string | null; claimed: boolean; status: string }>;
+  };
+  const [chainGroups, setChainGroups] = useState<ChainGroupView[]>([]);
+  const [buildingChainCampaigns, setBuildingChainCampaigns] = useState<string | null>(null);
+  useEffect(() => {
+    if (!spawnedSeeds.length) {
+      setChainGroups([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const groups = new Map<string, ChainGroupView>();
+      for (const seed of spawnedSeeds) {
+        try {
+          const data = await directoryPresenceAdminService.getChainCandidates(seed.seedId);
+          const g = data.seed?.group;
+          if (g && !groups.has(g.chainGroupId)) {
+            groups.set(g.chainGroupId, {
+              chainGroupId: g.chainGroupId,
+              displayName: g.displayName,
+              status: g.status,
+              members: g.members ?? [],
+            });
+          }
+        } catch {
+          // non-fatal — the card is supplemental
+        }
+      }
+      if (!cancelled) setChainGroups([...groups.values()]);
+    })();
+    return () => { cancelled = true; };
+  }, [spawnedSeeds]);
+
+  const handleBuildChainCampaigns = async (chainGroupId: string) => {
+    setBuildingChainCampaigns(chainGroupId);
+    try {
+      await directoryPresenceAdminService.buildChainCampaigns(chainGroupId);
+      // Re-fetch the campaign so the grouped siblings render.
+      fetchCampaign();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to build sibling campaigns');
+    } finally {
+      setBuildingChainCampaigns(null);
+    }
+  };
 
   // Focus-stage deep-link (e.g. ?focus=preview_built from the openers
   // workspace Next Steps). Once the campaign is loaded, scroll the pipeline
@@ -2239,6 +2294,88 @@ export default function CampaignDetailClient({
                     </div>
                   </div>
                 )}
+
+                {/* §7.3 — chain Locations card: a linked seed's chain group,
+                    read-only on the marketing surface. "Build sibling
+                    campaigns" groups every location's campaign under one
+                    business_prospect_id for outreach. */}
+                {chainGroups.map((g) => {
+                  const linkedSeedIds = new Set(spawnedSeeds.map((s) => s.seedId));
+                  const siblingsWithoutCampaign = g.members.filter((m) => !linkedSeedIds.has(m.seedId));
+                  return (
+                    <div key={g.chainGroupId} className="mt-6 pt-4 border-t border-gray-200 dark:border-neutral-700">
+                      <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-1.5">
+                        <Network className="w-3.5 h-3.5 text-indigo-500" />
+                        Locations — {g.displayName || 'chain group'} ({g.members.length})
+                        <span className={`ml-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                          g.status === 'org_linked'
+                            ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+                            : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300'
+                        }`}>
+                          {g.status.replace(/_/g, ' ')}
+                        </span>
+                      </h3>
+                      <div className="space-y-2">
+                        {g.members.map((m) => (
+                          <div
+                            key={m.seedId}
+                            className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 dark:border-neutral-700 p-3"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center">
+                                <MapPin className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="font-medium text-sm text-gray-900 dark:text-white truncate">
+                                    {m.businessName}
+                                  </span>
+                                  {linkedSeedIds.has(m.seedId) && (
+                                    <span className="inline-block rounded px-1.5 py-0.5 text-[10px] font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                                      this campaign
+                                    </span>
+                                  )}
+                                  <span className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                                    m.claimed
+                                      ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+                                      : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'
+                                  }`}>
+                                    {m.claimed ? 'claimed' : m.status.replace(/_/g, ' ')}
+                                  </span>
+                                </div>
+                                <div className="text-xs text-gray-500 mt-0.5">
+                                  {m.city}{m.state ? `, ${m.state}` : ''}
+                                  {' · '}
+                                  <Link
+                                    href={`/settings/admin/directory/presence-seeds/${m.seedId}`}
+                                    className="hover:underline text-gray-500 hover:text-gray-700 dark:hover:text-gray-200"
+                                  >
+                                    seed
+                                  </Link>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      {siblingsWithoutCampaign.length > 0 && (
+                        <div className="mt-3">
+                          <button
+                            onClick={() => handleBuildChainCampaigns(g.chainGroupId)}
+                            disabled={buildingChainCampaigns === g.chainGroupId}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/30 disabled:opacity-50"
+                            title="Create a sibling campaign for every location without one, grouped under this prospect"
+                          >
+                            <Megaphone className="w-3.5 h-3.5" />
+                            {buildingChainCampaigns === g.chainGroupId
+                              ? 'Building…'
+                              : `Build sibling campaigns (${siblingsWithoutCampaign.length} location${siblingsWithoutCampaign.length === 1 ? '' : 's'} without)`}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
                 {campaign.notes && (
                   <div className="mt-6 pt-4 border-t border-gray-200 dark:border-neutral-700">
                     <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Notes</h3>
