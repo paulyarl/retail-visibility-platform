@@ -473,6 +473,7 @@ describe('SeedReportEvidenceService.getSeedReportContext', () => {
   const baAuditRow = {
     id: 'audit-ba-1',
     platform: 'business_analysis',
+    campaign_id: 'cmp-1',
     audit_data: {
       public_narrative: 'A neighborhood auto shop on the east side.',
       platforms: {
@@ -493,6 +494,7 @@ describe('SeedReportEvidenceService.getSeedReportContext', () => {
   const stubBaAuditRow = {
     id: 'audit-stub-1',
     platform: 'business_analysis',
+    campaign_id: 'cmp-1',
     audit_data: {
       audit_metadata: { source: 'derived_from_parent' },
       detected_signals: [{ code: 'DS_MISSING_WEBSITE', basis: 'no website observed' }],
@@ -503,6 +505,7 @@ describe('SeedReportEvidenceService.getSeedReportContext', () => {
   const catAuditRow = {
     id: 'audit-cat-1',
     platform: 'category_identification',
+    campaign_id: 'cmp-1',
     audit_data: {
       public_narrative: 'Fallback narrative from the category audit.',
       candidate_categories: [
@@ -618,15 +621,44 @@ describe('SeedReportEvidenceService.getSeedReportContext', () => {
     // Regression: the promoted business campaign links 'sibling' while the
     // scan campaign keeps 'primary'. A primary-only read misses the audit.
     wireFragmentRows({
-      links: [{ campaign_id: 'cmp-scan' }, { campaign_id: 'cmp-sibling' }],
-      campaigns: [
-        { id: 'cmp-scan', discovery_context: null, parent_campaign_id: null },
-        { id: 'cmp-sibling', discovery_context: null, parent_campaign_id: 'cmp-scan' },
+      links: [
+        { campaign_id: 'cmp-scan', scope: 'intelligence', parent_campaign_id: null },
+        { campaign_id: 'cmp-sibling', scope: 'business', parent_campaign_id: 'cmp-scan' },
       ],
-      audits: [baAuditRow],
+      campaigns: [
+        { id: 'cmp-scan', discovery_context: null },
+        { id: 'cmp-sibling', discovery_context: null },
+      ],
+      audits: [{ ...baAuditRow, campaign_id: 'cmp-sibling' }],
     });
     const rctx = await service.getSeedReportContext('seed-1', dims, ctx);
     expect(rctx.campaign_id).toBe('cmp-scan');
+    expect(rctx.business_analysis_audit_id).toBe('audit-ba-1');
+    expect(rctx.public_narrative).toBe('A neighborhood auto shop on the east side.');
+  });
+
+  it('ranks a business-scope audit ahead of a newer fallback-tier (scan) audit', async () => {
+    // Audit-priority policy: the promoted business campaign's BA wins even
+    // when the producing scan's audit is newer (created_at DESC order puts
+    // the scan row first).
+    const newerScanBa = {
+      id: 'audit-scan-1',
+      platform: 'business_analysis',
+      campaign_id: 'cmp-scan',
+      audit_data: { public_narrative: 'Scan-side narrative.' },
+    };
+    wireFragmentRows({
+      links: [
+        { campaign_id: 'cmp-scan', scope: 'intelligence', parent_campaign_id: null },
+        { campaign_id: 'cmp-sibling', scope: 'business', parent_campaign_id: 'cmp-scan' },
+      ],
+      campaigns: [
+        { id: 'cmp-scan', discovery_context: null },
+        { id: 'cmp-sibling', discovery_context: null },
+      ],
+      audits: [newerScanBa, { ...baAuditRow, campaign_id: 'cmp-sibling' }],
+    });
+    const rctx = await service.getSeedReportContext('seed-1', dims, ctx);
     expect(rctx.business_analysis_audit_id).toBe('audit-ba-1');
     expect(rctx.public_narrative).toBe('A neighborhood auto shop on the east side.');
   });
@@ -768,13 +800,11 @@ describe('SeedReportEvidenceService.resolveSeedAuditLane', () => {
 
   const wireLaneRows = (overrides: {
     links?: any[];
-    campaigns?: any[];
     audits?: any[];
   }) => {
     mockQueryRaw.mockImplementation((...args: any[]) => {
       const sql = sqlText(args);
       if (sql.includes('FROM directory_seed_campaign_links')) return Promise.resolve(overrides.links ?? []);
-      if (sql.includes('FROM mkt_campaigns_list')) return Promise.resolve(overrides.campaigns ?? []);
       if (sql.includes('FROM mkt_audits_list')) return Promise.resolve(overrides.audits ?? []);
       return Promise.resolve([]);
     });
@@ -807,7 +837,6 @@ describe('SeedReportEvidenceService.resolveSeedAuditLane', () => {
   it('resolves full when a real business_analysis audit exists on the linked campaign', async () => {
     wireLaneRows({
       links: [{ campaign_id: 'cmp-1' }],
-      campaigns: [{ parent_campaign_id: null }],
       audits: [realBaRow],
     });
     expect(await service.resolveSeedAuditLane('seed-1', ctx)).toBe('full');
@@ -815,8 +844,7 @@ describe('SeedReportEvidenceService.resolveSeedAuditLane', () => {
 
   it('resolves full when the real audit lives on the parent (scan) campaign', async () => {
     wireLaneRows({
-      links: [{ campaign_id: 'cmp-1' }],
-      campaigns: [{ parent_campaign_id: 'cmp-scan' }],
+      links: [{ campaign_id: 'cmp-1', scope: 'business', parent_campaign_id: 'cmp-scan' }],
       audits: [realBaRow],
     });
     expect(await service.resolveSeedAuditLane('seed-1', ctx)).toBe('full');
@@ -827,9 +855,11 @@ describe('SeedReportEvidenceService.resolveSeedAuditLane', () => {
     // primary-linked scan campaign never carries a BA audit, so a
     // first-link-only read pinned the lane to 'partial'.
     wireLaneRows({
-      links: [{ campaign_id: 'cmp-scan' }, { campaign_id: 'cmp-sibling' }],
-      campaigns: [{ parent_campaign_id: null }, { parent_campaign_id: 'cmp-scan' }],
-      audits: [realBaRow],
+      links: [
+        { campaign_id: 'cmp-scan', scope: 'intelligence', parent_campaign_id: null },
+        { campaign_id: 'cmp-sibling', scope: 'business', parent_campaign_id: 'cmp-scan' },
+      ],
+      audits: [{ ...realBaRow, campaign_id: 'cmp-sibling' }],
     });
     expect(await service.resolveSeedAuditLane('seed-1', ctx)).toBe('full');
   });
@@ -837,7 +867,6 @@ describe('SeedReportEvidenceService.resolveSeedAuditLane', () => {
   it('resolves partial when only stub business_analysis rows exist', async () => {
     wireLaneRows({
       links: [{ campaign_id: 'cmp-1' }],
-      campaigns: [{ parent_campaign_id: null }],
       audits: [stubRow],
     });
     expect(await service.resolveSeedAuditLane('seed-1', ctx)).toBe('partial');
@@ -846,7 +875,6 @@ describe('SeedReportEvidenceService.resolveSeedAuditLane', () => {
   it('resolves full when a newer stub sits beside an older real audit', async () => {
     wireLaneRows({
       links: [{ campaign_id: 'cmp-1' }],
-      campaigns: [{ parent_campaign_id: null }],
       audits: [stubRow, realBaRow],
     });
     expect(await service.resolveSeedAuditLane('seed-1', ctx)).toBe('full');
@@ -855,7 +883,6 @@ describe('SeedReportEvidenceService.resolveSeedAuditLane', () => {
   it('resolves partial for cat-id only — the partial fast path is not a BA', async () => {
     wireLaneRows({
       links: [{ campaign_id: 'cmp-1' }],
-      campaigns: [{ parent_campaign_id: null }],
       audits: [{
         id: 'audit-cat-1',
         platform: 'category_identification',

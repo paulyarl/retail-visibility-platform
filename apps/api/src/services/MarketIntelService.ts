@@ -28,6 +28,7 @@ import { logger } from '../logger';
 import { MarketContextLoader } from './intelligence/MarketContextLoader';
 import { resolveAuditPublicNarrative } from './intelligence/auditPublicNarrative';
 import { isStubBusinessAnalysisAudit } from '../lib/marketing-audits';
+import { pickPriorityAudit, resolveSeedAuditChain } from '../lib/seed-audit-chain';
 
 // ─── Constants ───────────────────────────────────────────────────────────
 
@@ -61,9 +62,10 @@ export interface ResolvedSeedAudit {
   auditData: unknown;
   /** When the audit row was created (used to pick the latest on ties). */
   createdAt: Date;
-  /** The campaign set the audit search covered — every campaign linked to
-   *  the seed (primary-first) plus each linked campaign's parent. Also the
-   *  reach set for the category_identification narrative fallback. */
+  /** The campaign set the audit search covered — the seed's whole link
+   *  family (business-scope tier first, scan/parents as fallback) per the
+   *  seed↔campaign audit-priority policy. Also the reach set for the
+   *  category_identification narrative fallback. */
   campaignChainIds: string[];
 }
 
@@ -94,9 +96,9 @@ export class MarketIntelService extends BaseService {
   // ─── Slug → audit resolution (§8.4) ────────────────────────────────────
 
   /**
-   * Shared chain head: slug → listing → seed → ALL campaign links, ordered
-   * primary-first (`link_role` asc puts 'primary' before 'recovery' /
-   * 'sibling'). Returns null at the first missing link.
+   * Shared chain head: slug → listing → seed. The campaign-link half is
+   * resolved by `resolveSeedAuditChain` (audit-priority policy). Returns
+   * null at the first missing link.
    */
   private async resolveSeedChain(businessSlug: string): Promise<{
     listingId: string;
@@ -105,7 +107,6 @@ export class MarketIntelService extends BaseService {
     category: string | null;
     city: string | null;
     state: string | null;
-    linkedCampaignIds: string[];
   } | null> {
     if (!businessSlug) return null;
 
@@ -123,18 +124,6 @@ export class MarketIntelService extends BaseService {
     });
     if (!seed) return null;
 
-    // 3. seed_id → every campaign link (primary first). The promoted
-    //    business campaign links 'sibling' — 'primary' belongs to the
-    //    scan/PG campaign that birthed the seed — but the operator-run
-    //    audits live on the sibling, so the whole family is in scope.
-    const links = await this.prisma.directory_seed_campaign_links.findMany({
-      where: { seed_id: seed.id },
-      orderBy: [{ link_role: 'asc' }, { created_at: 'asc' }],
-      select: { campaign_id: true },
-    });
-    const linkedCampaignIds = links.map((l) => l.campaign_id);
-    if (linkedCampaignIds.length === 0) return null;
-
     return {
       listingId: listing.id,
       businessName: listing.business_name,
@@ -142,33 +131,17 @@ export class MarketIntelService extends BaseService {
       category: seed.category,
       city: seed.city,
       state: seed.state,
-      linkedCampaignIds,
     };
-  }
-
-  /**
-   * Expand a campaign set with each campaign's `parent_campaign_id` —
-   * audits reachable via the one-hop parent walk the derive lanes stamp
-   * (scan campaigns produce audits the derived business campaign
-   * inherits).
-   */
-  private async expandWithParents(campaignIds: string[]): Promise<string[]> {
-    if (campaignIds.length === 0) return [];
-    const rows = await this.prisma.mkt_campaigns_list.findMany({
-      where: { id: { in: campaignIds } },
-      select: { parent_campaign_id: true },
-    });
-    const parentIds = rows
-      .map((r) => r.parent_campaign_id)
-      .filter((id): id is string => Boolean(id));
-    return Array.from(new Set([...campaignIds, ...parentIds]));
   }
 
   /**
    * Resolve a place slug to its latest business_analysis audit.
    *
-   * Walks the §8.4 chain: listing → seed → every campaign link
-   * (primary-first) → each linked campaign's parent → audit. Returns
+   * Walks the §8.4 chain: listing → seed → link family → audit. Link
+   * roles are association signals, not audit filters — the audit pick
+   * ranks the family by the audit-priority policy: business-scope linked
+   * campaigns first (they carry the operator-run BA), then every other
+   * link + parents (the producing scan is the active fallback). Returns
    * `null` at the first missing link — never throws on a missing row.
    * Throws only on unexpected DB errors (those propagate so the route
    * handler can 500).
@@ -179,15 +152,18 @@ export class MarketIntelService extends BaseService {
     const chain = await this.resolveSeedChain(businessSlug);
     if (!chain) return null;
 
-    // 4. latest REAL business_analysis audit across the whole link family
-    //    (+ parents). Stub BA audits are promotion-time placeholders
+    // 3. latest REAL business_analysis audit across the link family.
+    //    Stub BA audits are promotion-time placeholders
     //    (detected_signals only) — never real intel, and a newer stub must
-    //    not shadow an older real audit on a sibling link (same doctrine
-    //    as SeedReportEvidenceService.getSeedReportContext).
-    const campaignIds = await this.expandWithParents(chain.linkedCampaignIds);
+    //    not shadow an older real audit (same doctrine as
+    //    SeedReportEvidenceService.getSeedReportContext). The priority
+    //    tier is the business-scope linked campaigns — their audit wins
+    //    even when a fallback-tier audit is newer.
+    const auditChain = await resolveSeedAuditChain(chain.seedId, this.prisma);
+    if (auditChain.campaignChainIds.length === 0) return null;
     const audits = await this.prisma.mkt_audits_list.findMany({
       where: {
-        campaign_id: { in: campaignIds },
+        campaign_id: { in: auditChain.campaignChainIds },
         platform: BUSINESS_ANALYSIS_PLATFORM,
       },
       orderBy: { created_at: 'desc' },
@@ -199,13 +175,14 @@ export class MarketIntelService extends BaseService {
         created_at: true,
       },
     });
-    const audit = (audits ?? []).find(
+    const realAudits = (audits ?? []).filter(
       (row) =>
         !isStubBusinessAnalysisAudit({
           platform: BUSINESS_ANALYSIS_PLATFORM,
           audit_data: row.audit_data,
         }),
     );
+    const audit = pickPriorityAudit(realAudits, auditChain.priorityCampaignIds);
     if (!audit) return null;
 
     return {
@@ -219,21 +196,21 @@ export class MarketIntelService extends BaseService {
       state: chain.state,
       auditData: audit.audit_data,
       createdAt: audit.created_at,
-      campaignChainIds: campaignIds,
+      campaignChainIds: auditChain.campaignChainIds,
     };
   }
 
   /**
    * The campaign chain behind a slug WITHOUT requiring a business_analysis
-   * audit row — every linked campaign (primary-first) plus their parents.
-   * Used to reach the category_identification audit even when no BA audit
-   * exists yet, and its public_narrative is the mutual fallback on surfaces
-   * that emit a narrative.
+   * audit row — the whole link family (both audit tiers). Used to reach
+   * the category_identification audit even when no BA audit exists yet,
+   * and its public_narrative is the mutual fallback on surfaces that emit
+   * a narrative.
    */
   private async resolveCampaignChainIds(businessSlug: string): Promise<string[]> {
     const chain = await this.resolveSeedChain(businessSlug);
     if (!chain) return [];
-    return this.expandWithParents(chain.linkedCampaignIds);
+    return (await resolveSeedAuditChain(chain.seedId, this.prisma)).campaignChainIds;
   }
 
   // ─── Fallback derivation (§8.5.4) ──────────────────────────────────────

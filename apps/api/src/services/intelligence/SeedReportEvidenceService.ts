@@ -41,6 +41,7 @@ import {
 } from '../../validators/seed-report-evidence.schema';
 import { MarketContextLoader } from './MarketContextLoader';
 import { isStubBusinessAnalysisAudit } from '../../lib/marketing-audits';
+import { resolveSeedAuditChain } from '../../lib/seed-audit-chain';
 import {
   getSignalRegistryCache,
   setSignalRegistryCache,
@@ -568,27 +569,22 @@ export class SeedReportEvidenceService extends BaseService {
     };
 
     try {
-      // 1. seed → campaign links (every role, primary first). The promoted
-      //    business campaign links 'sibling' — 'primary' belongs to the
-      //    scan/PG campaign that birthed the seed — but the operator-run
-      //    business_analysis audit lives on the sibling.
-      const linkRows = await this.prisma.$queryRaw<any[]>`
-        SELECT campaign_id
-        FROM directory_seed_campaign_links
-        WHERE seed_id = ${seedId}
-        ORDER BY link_role ASC, created_at ASC
-      `;
-      const linkedCampaignIds = (linkRows ?? [])
-        .map((r) => r.campaign_id)
-        .filter((id): id is string => typeof id === 'string' && id.length > 0);
+      // 1. seed → campaign links, tiered by the audit-priority policy:
+      //    business-scope linked campaigns are the priority tier (they
+      //    carry the operator-run BA); every other link + linked parents
+      //    are the fallback tier (the producing scan). Link roles only
+      //    order the association list, never the audit pick.
+      const auditChain = await resolveSeedAuditChain(seedId, this.prisma);
+      const linkedCampaignIds = auditChain.linkedCampaignIds;
       const campaignId = linkedCampaignIds[0] ?? null;
       context.campaign_id = campaignId;
+      const priorityCampaignIds = new Set(auditChain.priorityCampaignIds);
 
-      // 2. campaign → discovery_context + audits (parallel). Audits resolve
-      //    across EVERY linked campaign AND their parents — the real BA
-      //    lives on the promoted sibling, cat-id audits stay on the scan
-      //    campaign that produced them (derive lanes stamp
-      //    parent_campaign_id from source_campaign_id).
+      // 2. campaign → discovery_context + audits (parallel). Audits
+      //    resolve across the whole link family — the real BA lives on
+      //    the promoted business campaign, cat-id audits stay on the scan
+      //    that produced them (derive lanes stamp parent_campaign_id
+      //    from source_campaign_id).
       let discoveryContext: Record<string, unknown> | null = null;
       let baData: Record<string, unknown> | null = null;
       let catData: Record<string, unknown> | null = null;
@@ -597,24 +593,16 @@ export class SeedReportEvidenceService extends BaseService {
         // Primary's row first — its discovery_context is the attribution
         // source of record.
         const campaignRows = await this.prisma.$queryRaw<any[]>`
-          SELECT id, discovery_context, parent_campaign_id
+          SELECT id, discovery_context
           FROM mkt_campaigns_list
           WHERE id = ANY(${linkedCampaignIds})
           ORDER BY CASE WHEN id = ${campaignId} THEN 0 ELSE 1 END
         `;
 
-        const auditCampaignIds = Array.from(
-          new Set([
-            ...linkedCampaignIds,
-            ...(campaignRows ?? [])
-              .map((r) => r.parent_campaign_id)
-              .filter((id): id is string => typeof id === 'string' && id.length > 0),
-          ]),
-        );
         const auditRows = await this.prisma.$queryRaw<any[]>`
-          SELECT id, platform, audit_data
+          SELECT id, platform, campaign_id, audit_data
           FROM mkt_audits_list
-          WHERE campaign_id = ANY(${auditCampaignIds})
+          WHERE campaign_id = ANY(${auditChain.campaignChainIds})
             AND platform IN ('business_analysis', 'category_identification')
           ORDER BY created_at DESC
         `;
@@ -625,21 +613,32 @@ export class SeedReportEvidenceService extends BaseService {
             ? campaignRows[0].discovery_context
             : null;
 
+        // BA pick — two passes over the desc-ordered rows: the newest
+        // real audit on a business-scope linked campaign wins; absent
+        // one, the newest real audit on the fallback tier (scan/parents)
+        // serves. Partial-lane stubs carry detected_signals, not analyst
+        // facts — never eligible, so a newer stub can't shadow an older
+        // real BA's narrative + platform evidence.
+        const realBaRows = (auditRows ?? []).filter(
+          (row) =>
+            row.platform === 'business_analysis' &&
+            row.audit_data &&
+            typeof row.audit_data === 'object' &&
+            !isStubBusinessAnalysisAudit(row),
+        );
+        const baRow =
+          realBaRows.find((row) => priorityCampaignIds.has(row.campaign_id)) ??
+          realBaRows[0] ??
+          null;
+        if (baRow) {
+          context.business_analysis_audit_id = baRow.id;
+          baData = baRow.audit_data;
+        }
         for (const row of auditRows ?? []) {
+          if (row.platform !== 'category_identification') continue;
           const data =
             row.audit_data && typeof row.audit_data === 'object' ? row.audit_data : null;
-          if (!data) continue;
-          if (row.platform === 'business_analysis') {
-            // Partial-lane stubs carry detected_signals, not analyst facts —
-            // skip them so a newer stub can't shadow an older real BA's
-            // narrative + platform evidence. The report reflects a full
-            // audit only.
-            if (isStubBusinessAnalysisAudit(row)) continue;
-            if (!context.business_analysis_audit_id) {
-              context.business_analysis_audit_id = row.id;
-              baData = data;
-            }
-          } else if (row.platform === 'category_identification' && !context.category_identification_audit_id) {
+          if (data && !context.category_identification_audit_id) {
             context.category_identification_audit_id = row.id;
             catData = data;
           }
@@ -783,33 +782,12 @@ export class SeedReportEvidenceService extends BaseService {
     ctx?: RequestCtx,
   ): Promise<'full' | 'partial'> {
     try {
-      const linkRows = await this.prisma.$queryRaw<any[]>`
-        SELECT campaign_id
-        FROM directory_seed_campaign_links
-        WHERE seed_id = ${seedId}
-        ORDER BY link_role ASC
-      `;
-      const linkedCampaignIds = (linkRows ?? [])
-        .map((r) => r.campaign_id)
-        .filter((id): id is string => typeof id === 'string' && id.length > 0);
-      if (linkedCampaignIds.length === 0) return 'partial';
-
-      // Audits resolve on EVERY linked campaign AND their parents — the
-      // real BA lives on the promoted sibling business campaign, not the
-      // primary-linked scan campaign that birthed the seed.
-      const campaignRows = await this.prisma.$queryRaw<any[]>`
-        SELECT parent_campaign_id
-        FROM mkt_campaigns_list
-        WHERE id = ANY(${linkedCampaignIds})
-      `;
-      const auditCampaignIds = Array.from(
-        new Set([
-          ...linkedCampaignIds,
-          ...(campaignRows ?? [])
-            .map((r) => r.parent_campaign_id)
-            .filter((id): id is string => typeof id === 'string' && id.length > 0),
-        ]),
-      );
+      // Any real BA anywhere in the link family puts the seed on the full
+      // lane — either audit tier qualifies, so the bare chain set is
+      // enough (audit-priority ordering only matters when picking WHICH
+      // audit, not WHETHER one exists).
+      const auditChain = await resolveSeedAuditChain(seedId, this.prisma);
+      if (auditChain.campaignChainIds.length === 0) return 'partial';
 
       // Fetch BA payloads for stub detection — the marker lives at
       // audit_metadata.source, so the check stays anchored to
@@ -817,7 +795,7 @@ export class SeedReportEvidenceService extends BaseService {
       const auditRows = await this.prisma.$queryRaw<any[]>`
         SELECT id, platform, audit_data
         FROM mkt_audits_list
-        WHERE campaign_id = ANY(${auditCampaignIds})
+        WHERE campaign_id = ANY(${auditChain.campaignChainIds})
           AND platform = 'business_analysis'
           AND audit_data IS NOT NULL
       `;

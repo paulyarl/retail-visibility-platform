@@ -20,6 +20,7 @@ import { audit } from '../audit';
 import type { RequestCtx } from '../context';
 import { unifiedConfig } from '../config/unifiedConfig';
 import { formatCampaignAddress } from '../lib/canonical-nap';
+import { resolveSeedAuditChain } from '../lib/seed-audit-chain';
 import { NotFoundError, ValidationError } from '../middleware/errorHandler';
 import MarketingCampaignService from './MarketingCampaignService';
 import { resolveCampaignArchetype } from './OutreachOpenerService';
@@ -763,21 +764,22 @@ export class CallScriptService extends BaseService {
     //     do_not_claim guardrails; the claim-motion copy inherits the
     //     prohibitions the audit-only read never carried). Falls back
     //     to the audit's outreach_problems when no spine resolves.
-    //     Every linked campaign is in scope — the promoted business
-    //     campaign links 'sibling' (primary is the scan campaign) and is
-    //     where the brief/audit actually land. Unlinked or unaudited
-    //     seeds get an empty list — the script is unchanged.
+    //     Every linked campaign is in scope, walked business-scope first
+    //     — the audit-priority policy: the promoted business campaign
+    //     (any link role) is where the brief/audit land, the scan is the
+    //     active fallback. Unlinked or unaudited seeds get an empty list.
     let ammunition: OutreachAmmunitionEntry[] = [];
     let benefits: string[] = [];
     let guardrails: string[] = [];
     try {
-      const links = await this.prisma.directory_seed_campaign_links.findMany({
-        where: { seed_id: seedId },
-        orderBy: [{ link_role: 'asc' }, { created_at: 'asc' }],
-        select: { campaign_id: true },
-      });
-      for (const link of links) {
-        const pack = await this.resolveSpinePack(link.campaign_id, null);
+      const auditChain = await resolveSeedAuditChain(seedId, this.prisma);
+      const prioritySet = new Set(auditChain.priorityCampaignIds);
+      const orderedCampaignIds = [
+        ...auditChain.priorityCampaignIds,
+        ...auditChain.linkedCampaignIds.filter((id) => !prioritySet.has(id)),
+      ];
+      for (const campaignId of orderedCampaignIds) {
+        const pack = await this.resolveSpinePack(campaignId, null);
         if (pack) {
           ammunition = pack.ammunition;
           benefits = pack.benefits;
@@ -785,7 +787,7 @@ export class CallScriptService extends BaseService {
           // Legacy v1 briefs lack projection fields the fold can't
           // backfill (e.g. benefits) — fill empty lanes from the audit.
           if (!ammunition.length || !benefits.length) {
-            const auditResult = await BusinessContextService.getLatestAuditData(link.campaign_id, ctx);
+            const auditResult = await BusinessContextService.getLatestAuditData(campaignId, ctx);
             if (!ammunition.length) ammunition = this.extractAmmunition(auditResult?.auditData);
             if (!benefits.length) benefits = this.extractBenefits(auditResult?.auditData);
           }
@@ -795,7 +797,7 @@ export class CallScriptService extends BaseService {
         // that carries content as the fallback, but keep walking: a
         // later sibling may still hold a spine pack, which wins.
         if (!ammunition.length && !benefits.length) {
-          const auditResult = await BusinessContextService.getLatestAuditData(link.campaign_id, ctx);
+          const auditResult = await BusinessContextService.getLatestAuditData(campaignId, ctx);
           ammunition = this.extractAmmunition(auditResult?.auditData);
           benefits = this.extractBenefits(auditResult?.auditData);
         }

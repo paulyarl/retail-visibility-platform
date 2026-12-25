@@ -150,13 +150,15 @@ A field must not render publicly without a provenance row with `show_on_public =
 
 ## Seed ↔ Campaign Link Roles
 
-`directory_seed_campaign_links.link_role` semantics:
+`directory_seed_campaign_links.link_role` is an **association signal** —
+it records who produced the seed vs. who engages it. It is never an
+audit filter.
 
 - **`primary`** — the *producing* campaign (scan/intelligence campaign that
   discovered the prospect, or the campaign that birthed the seed via
-  `createFromCampaign`). One per seed; seed→campaign reads that want the
-  owner/producer key on it (funnel cohorts, publish-time courtesy trigger,
-  promote retire-and-replace, seed-fidelity canonical NAP).
+  `createFromCampaign`). One per seed; association reads that want the
+  owner/producer key on it (funnel cohorts, promote retire-and-replace,
+  publish-time courtesy trigger).
 - **`sibling`** — associated campaigns: the proving-ground umbrella, the
   promoted business campaign (`createCampaignFromQueue` heals the link at
   promote time via `ensureCampaignSeedLink`), and chain-built sibling
@@ -172,18 +174,41 @@ verification back-fill". An existing link row must never be re-written
 with a different role — `linkCampaign`'s upsert would demote 'primary'
 to 'sibling'; check before inserting.
 
-**Seed→campaign intel reads must span the whole link family** — the
-promoted business campaign links `sibling` (`createCampaignFromQueue` →
-`ensureCampaignSeedLink`) while `primary` stays on the producing scan/PG
-campaign, and the operator-run `business_analysis` audit lands on the
-sibling. Surfaces that consume audits take every linked campaign
-(primary-first) plus each campaign's `parent_campaign_id`, and skip stub
-BA audits via `isStubBusinessAnalysisAudit` so a newer stub can't shadow
-an older real audit: `MarketIntelService.resolveSeedAuditBySlug` /
+### Audit-priority policy (the two tiers)
+
+Within a seed's link family, **audits are prioritized regardless of
+link role**. `apps/api/src/lib/seed-audit-chain.ts` is the shared
+resolver — `resolveSeedAuditChain(seedId, db)` returns
+`linkedCampaignIds` / `priorityCampaignIds` / `fallbackCampaignIds` /
+`campaignChainIds`; `pickPriorityAudit(audits, priorityCampaignIds)`
+picks from a desc-ordered audit list.
+
+- **Tier 1 — priority**: *business-scope* linked campaigns. They carry
+  the operator-run `business_analysis` audits; the latest **real**
+  (non-stub, via `isStubBusinessAnalysisAudit`) BA in this tier always
+  wins — even over a newer audit in tier 2.
+- **Tier 2 — fallback**: every other linked campaign + each linked
+  campaign's `parent_campaign_id`. The producing scan lands here and is
+  the **active fallback** while the relationship has no real audit; its
+  `category_identification` and discovery audits still serve the
+  narrative lanes.
+
+**Write lane (copy ownership)** follows the same ranking —
+`resharpenSeedsForCampaign` + `syncFulfillmentForCampaign` in
+`DirectoryPresenceSeedService`: a business-scope campaign with a real
+audit authors the seed's copy at ANY link role; while no tier-1
+campaign exists, the producer keeps authoring (primary first, siblings
+only when no primary owns the seed). A re-run scan can never clobber a
+business audit's copy once one is linked.
+
+Consumers on the policy: `MarketIntelService.resolveSeedAuditBySlug` /
 `resolveCampaignChainIds`, `SeedReportEvidenceService.getSeedReportContext`
-+ `resolveSeedAuditLane`, `CallScriptService` outreach-ammunition (§4b).
-A first-link-only read (`ORDER BY link_role ASC LIMIT 1`) was the root of
-"Market Intel empty / free-report banner suppressed on promoted seeds".
++ `resolveSeedAuditLane` (lane = any real BA anywhere in the family),
+`seed-fidelity` canonical NAP + staleness, `CallScriptService` outreach
+ammunition (§4b — business-scope links walked first). A first-link-only
+read (`ORDER BY link_role ASC LIMIT 1`) was the root of "Market Intel
+empty / free-report banner suppressed on promoted seeds"; a
+primary-only read was the same class of bug in seed-fidelity.
 
 ## Manual Seed Creation (Load from Prospect)
 

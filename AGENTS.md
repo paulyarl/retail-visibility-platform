@@ -1065,6 +1065,9 @@ Bridges `directory_presence_seeds` (unclaimed public listings) with `mkt_campaig
   - `POST /campaign-links/:campaignId/sync` — project fields (body: `{ fields[] }`)
 - `apps/api/src/lib/id-generator.ts` — `generateDirectorySeedCampaignLinkId(tenantId)` (`dscl-` prefix)
 
+### Audit-priority policy (added 2026-12-26)
+`link_role` is an **association signal** (producer vs. engager), never an audit filter. Within a seed's link family, audits rank: **tier 1 = business-scope linked campaigns** (they carry the operator-run `business_analysis` audits — the latest real one always wins), **tier 2 = every other link + each linked campaign's parent** (the producing scan is the active fallback). `apps/api/src/lib/seed-audit-chain.ts` is the shared resolver (`resolveSeedAuditChain` + `pickPriorityAudit`). The write lane (`resharpenSeedsForCampaign`, `syncFulfillmentForCampaign`) ranks the same way: a business-scope campaign with a real audit authors the seed's copy at any link role; the producer writes only while no tier-1 campaign exists. Consumers: `MarketIntelService`, `SeedReportEvidenceService`, `seed-fidelity`, `CallScriptService` ammunition.
+
 ### Projection policy
 - **Auto-projection on link**: only when `nap_match_confidence = 'high'`. Default projected fields: name, address, hours, phone, website, primaryCategory, secondaryCategories, originCountry, originRegion, neighborhood.
 - **Manual sync**: operator opens diff modal, picks fields explicitly. Overwrites operator-entered seed values; provenance row preserves the audit trail.

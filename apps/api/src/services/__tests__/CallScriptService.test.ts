@@ -1052,11 +1052,22 @@ describe('CallScriptService.assembleForSeed', () => {
   const sqlText = (call: any[]): string =>
     Array.isArray(call[0]) ? call[0].join('?') : String(call[0]);
 
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mockUsersFindUnique.mockResolvedValue(null);
+  /** Wire the audit-priority chain (resolveSeedAuditChain) rows —
+   *  `{campaign_id, scope, parent_campaign_id}` per link. */
+  const wireSeedLinks = (
+    rows: Array<{ campaign_id: string; scope?: string; parent_campaign_id?: string | null }>,
+  ) => {
     mockQueryRaw.mockImplementation((...args: any[]) => {
       const sql = sqlText(args);
+      if (sql.includes('FROM directory_seed_campaign_links')) {
+        return Promise.resolve(
+          rows.map((r) => ({
+            campaign_id: r.campaign_id,
+            scope: r.scope ?? 'business',
+            parent_campaign_id: r.parent_campaign_id ?? null,
+          })),
+        );
+      }
       if (sql.includes('FROM directory_presence_seeds')) return Promise.resolve([seedRow]);
       if (sql.includes('FROM directory_claim_tokens')) {
         return Promise.resolve([{ token: 'tok-1', short_code: 'abc123' }]);
@@ -1064,6 +1075,12 @@ describe('CallScriptService.assembleForSeed', () => {
       if (sql.includes('FROM mkt_outreach_anchors')) return Promise.resolve([anchorRow]);
       return Promise.resolve([]);
     });
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockUsersFindUnique.mockResolvedValue(null);
+    wireSeedLinks([]);
   });
 
   it('throws NotFoundError for a missing seed', async () => {
@@ -1156,8 +1173,8 @@ describe('CallScriptService.assembleForSeed', () => {
     expect(result.callContext.claim_url).not.toContain('/directory/claim/');
   });
 
-  it('resolves ammunition through the primary-linked campaign audit', async () => {
-    mockSeedLinksFindFirst.mockResolvedValue([{ campaign_id: 'camp-9' }]);
+  it('resolves ammunition through the linked campaign audit', async () => {
+    wireSeedLinks([{ campaign_id: 'camp-9' }]);
     mockGetLatestAuditData.mockResolvedValue({
       auditData: {
         outreach_problems: [
@@ -1176,9 +1193,13 @@ describe('CallScriptService.assembleForSeed', () => {
 
     const result = await CallScriptService.assembleForSeed('seed-1');
 
-    expect(mockSeedLinksFindFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { seed_id: 'seed-1' } }),
-    );
+    expect(
+      mockQueryRaw.mock.calls.some(
+        (c: any[]) =>
+          sqlText(c).includes('FROM directory_seed_campaign_links') &&
+          c.slice(1).includes('seed-1'),
+      ),
+    ).toBe(true);
     expect(mockGetLatestAuditData).toHaveBeenCalledWith('camp-9', undefined);
     expect(result.ammunition).toHaveLength(1);
     expect(result.ammunition[0].problem).toBe('Duplicate listing splits customers');
@@ -1191,41 +1212,43 @@ describe('CallScriptService.assembleForSeed', () => {
     expect(mockGetLatestAuditData).not.toHaveBeenCalled();
   });
 
-  it('walks sibling links — ammunition resolves off the promoted business campaign', async () => {
-    // Regression: pg promote links the business campaign 'sibling' while the
-    // scan campaign keeps 'primary'; a first-link-only read missed the audit.
-    mockSeedLinksFindFirst.mockResolvedValue([
-      { campaign_id: 'camp-scan' },
-      { campaign_id: 'camp-biz' },
+  it('walks business-scope links first — ammunition resolves off the promoted campaign', async () => {
+    // Regression + policy: pg promote links the business campaign 'sibling'
+    // while the scan keeps 'primary'; a first-link-only read missed the
+    // audit, and the audit-priority policy walks business-scope campaigns
+    // before the fallback-tier scan.
+    wireSeedLinks([
+      { campaign_id: 'camp-scan', scope: 'intelligence' },
+      { campaign_id: 'camp-biz', scope: 'business' },
     ]);
-    mockGetLatestAuditData
-      .mockResolvedValueOnce({ auditData: { gap_analysis: [] }, auditId: 'audit-scan' })
-      .mockResolvedValueOnce({
-        auditData: {
-          outreach_problems: [
-            {
-              problem: 'Duplicate listing splits customers',
-              regular: '"There is a second listing…"',
-              hook: '"Search your own store name right now…"',
-              solution: 'Claim and clean up the listings.',
-              evidence: 'Second live listing at a different address.',
-              outreach_use: 'Second touch or objection response',
-            },
-          ],
-        },
-        auditId: 'audit-biz',
-      });
+    mockGetLatestAuditData.mockResolvedValueOnce({
+      auditData: {
+        outreach_problems: [
+          {
+            problem: 'Duplicate listing splits customers',
+            regular: '"There is a second listing…"',
+            hook: '"Search your own store name right now…"',
+            solution: 'Claim and clean up the listings.',
+            evidence: 'Second live listing at a different address.',
+            outreach_use: 'Second touch or objection response',
+          },
+        ],
+      },
+      auditId: 'audit-biz',
+    });
 
     const result = await CallScriptService.assembleForSeed('seed-1');
 
-    expect(mockGetLatestAuditData).toHaveBeenNthCalledWith(1, 'camp-scan', undefined);
-    expect(mockGetLatestAuditData).toHaveBeenNthCalledWith(2, 'camp-biz', undefined);
+    // Business-scope sibling is walked first — its audit resolves the
+    // ammunition without touching the scan's audit at all.
+    expect(mockGetLatestAuditData).toHaveBeenCalledTimes(1);
+    expect(mockGetLatestAuditData).toHaveBeenCalledWith('camp-biz', undefined);
     expect(result.ammunition).toHaveLength(1);
     expect(result.ammunition[0].problem).toBe('Duplicate listing splits customers');
   });
 
-  it('resolves benefits through the primary-linked campaign audit', async () => {
-    mockSeedLinksFindFirst.mockResolvedValue([{ campaign_id: 'camp-9' }]);
+  it('resolves benefits through the linked campaign audit', async () => {
+    wireSeedLinks([{ campaign_id: 'camp-9' }]);
     mockGetLatestAuditData.mockResolvedValue({
       auditData: {
         benefits: [

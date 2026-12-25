@@ -29,6 +29,7 @@ import { prisma } from '../prisma';
 import { logger } from '../logger';
 import { resolveCampaignNap, type ResolvedNap } from '../lib/canonical-nap';
 import { isStubBusinessAnalysisAudit } from '../lib/marketing-audits';
+import { pickPriorityAudit, resolveSeedAuditChain } from '../lib/seed-audit-chain';
 import {
   hasMaterialAddressVariations,
   normalizeName,
@@ -123,8 +124,10 @@ interface FidelityContext {
 /**
  * Load both sides of the comparison for a seed:
  *   - the live listing fields + photo/hours sparsity inputs
- *   - the canonical footprint: primary-linked campaign → latest non-stub
- *     business_analysis audit → resolveCampaignNap (campaign columns win,
+ *   - the canonical footprint: the link family's latest non-stub
+ *     business_analysis audit (business-scope linked campaigns outrank
+ *     the scan/fallback tier per the audit-priority policy) →
+ *     resolveCampaignNap on THAT audit's campaign (campaign columns win,
  *     then audit canonical — same contract the seed gate used at creation)
  */
 async function loadFidelityContext(seedId: string): Promise<FidelityContext | null> {
@@ -155,32 +158,29 @@ async function loadFidelityContext(seedId: string): Promise<FidelityContext | nu
   `;
   const photoCount = Number(photoRows[0]?.n ?? 0);
 
-  const linkRows = await prisma.$queryRaw<any[]>`
-    SELECT campaign_id
-    FROM directory_seed_campaign_links
-    WHERE seed_id = ${seedId} AND link_role = 'primary'
-    ORDER BY created_at DESC
-    LIMIT 1
-  `;
-  const campaignId = linkRows[0]?.campaign_id ?? null;
+  const auditChain = await resolveSeedAuditChain(seedId, prisma);
 
   let canonical: FidelityContext['canonical'] = null;
   let sourceAuditId: string | null = null;
 
-  if (campaignId) {
-    const campaign = await (prisma as any).mkt_campaigns_list.findUnique({
-      where: { id: campaignId },
+  if (auditChain.campaignChainIds.length > 0) {
+    const auditCandidates = await (prisma as any).mkt_audits_list.findMany({
+      where: {
+        campaign_id: { in: auditChain.campaignChainIds },
+        platform: 'business_analysis',
+      },
+      orderBy: { created_at: 'desc' },
+      take: 10,
     });
-    if (campaign) {
-      const auditCandidates = await (prisma as any).mkt_audits_list.findMany({
-        where: { campaign_id: campaignId, platform: 'business_analysis' },
-        orderBy: { created_at: 'desc' },
-        take: 10,
+    const realAudits = (Array.isArray(auditCandidates) ? auditCandidates : []).filter(
+      (a: any) => !isStubBusinessAnalysisAudit(a),
+    );
+    const audit = pickPriorityAudit(realAudits, auditChain.priorityCampaignIds);
+    if (audit) {
+      const campaign = await (prisma as any).mkt_campaigns_list.findUnique({
+        where: { id: audit.campaign_id },
       });
-      const audit = (Array.isArray(auditCandidates) ? auditCandidates : []).find(
-        (a: any) => !isStubBusinessAnalysisAudit(a),
-      );
-      if (audit) {
+      if (campaign) {
         sourceAuditId = audit.id;
         const resolved = resolveCampaignNap(campaign, audit.audit_data as any);
         canonical = {
@@ -294,26 +294,24 @@ export async function refreshSeedFidelityIfStale(seedId: string): Promise<void> 
       return;
     }
 
-    const linkRows = await prisma.$queryRaw<any[]>`
-      SELECT campaign_id FROM directory_seed_campaign_links
-      WHERE seed_id = ${seedId} AND link_role = 'primary'
-      ORDER BY created_at DESC LIMIT 1
-    `;
-    const campaignId = linkRows[0]?.campaign_id ?? null;
-    if (!campaignId) {
+    // Staleness follows the same audit-priority chain as the canonical
+    // resolution — the audit that wins may live on a sibling-linked
+    // business campaign, not the primary-linked producer.
+    const auditChain = await resolveSeedAuditChain(seedId, prisma);
+    if (auditChain.campaignChainIds.length === 0) {
       if (storedAuditId !== null) await computeAndStoreSeedFidelity(seedId);
       return;
     }
     // Campaign NAP columns and the source audit's audit_data are verdict
     // inputs that can be edited in place — neither mints a new audit id nor
     // writes a verification row, so a touched row newer than the verdict is
-    // again the only staleness signal.
+    // again the only staleness signal. Any chain member's edit counts —
+    // the winning audit may sit on any of them.
     const touchedRows = await prisma.$queryRaw<Array<{ latest: Date | null }>>`
-      SELECT GREATEST(mc.updated_at, ma.updated_at) AS latest
+      SELECT MAX(GREATEST(mc.updated_at, ma.updated_at)) AS latest
       FROM mkt_campaigns_list mc
       LEFT JOIN mkt_audits_list ma ON ma.id = ${storedAuditId}
-      WHERE mc.id = ${campaignId}
-      LIMIT 1
+      WHERE mc.id = ANY(${auditChain.campaignChainIds})
     `;
     const latestInputTouch = touchedRows[0]?.latest
       ? new Date(touchedRows[0].latest)
@@ -324,12 +322,18 @@ export async function refreshSeedFidelityIfStale(seedId: string): Promise<void> 
     }
 
     const audits = await (prisma as any).mkt_audits_list.findMany({
-      where: { campaign_id: campaignId, platform: 'business_analysis' },
+      where: {
+        campaign_id: { in: auditChain.campaignChainIds },
+        platform: 'business_analysis',
+      },
       orderBy: { created_at: 'desc' },
       take: 10,
     });
-    const latest = (Array.isArray(audits) ? audits : []).find(
-      (a: any) => !isStubBusinessAnalysisAudit(a),
+    const latest = pickPriorityAudit(
+      (Array.isArray(audits) ? audits : []).filter(
+        (a: any) => !isStubBusinessAnalysisAudit(a),
+      ),
+      auditChain.priorityCampaignIds,
     );
     const latestAuditId: string | null = latest?.id ?? null;
     if (latestAuditId !== storedAuditId) {

@@ -6477,6 +6477,7 @@ class DirectoryPresenceSeedService {
       FROM directory_seed_campaign_links dscl
       JOIN directory_presence_seeds dps ON dps.id = dscl.seed_id
       JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      JOIN mkt_campaigns_list dlc ON dlc.id = dscl.campaign_id
       WHERE dps.status IS DISTINCT FROM 'claimed'
         AND dps.status IS DISTINCT FROM 'suppressed'
         AND dscl.campaign_id IN (
@@ -6484,14 +6485,49 @@ class DirectoryPresenceSeedService {
           WHERE c.id = ${campaignId} OR c.parent_campaign_id = ${campaignId}
         )
         AND (
-          dscl.link_role = 'primary'
-          -- Sibling-linked seeds ride too, but only when no primary link owns
-          -- the seed — a primary's audit copy must never be overwritten by a
-          -- sibling's audit, yet a seed whose ONLY links are siblings (the
-          -- one-seed-per-sibling chain family) would otherwise never sharpen.
-          OR NOT EXISTS (
-            SELECT 1 FROM directory_seed_campaign_links p
-            WHERE p.seed_id = dscl.seed_id AND p.link_role = 'primary'
+          -- Audit-priority policy, write lane: a business-scope linked
+          -- campaign carrying a REAL (non-stub) business_analysis audit
+          -- owns the seed's copy at ANY link role — the promoted
+          -- sibling's audit outranks the producer's copy, so promote
+          -- paths sharpen without needing a role swap.
+          (
+            COALESCE(dlc.scope, 'business') = 'business'
+            AND EXISTS (
+              SELECT 1 FROM mkt_audits_list ba
+              WHERE ba.campaign_id = dscl.campaign_id
+                AND ba.platform = 'business_analysis'
+                AND COALESCE(ba.audit_data->'audit_metadata'->>'source', '')
+                    NOT IN ('manual_queue', 'queue_promotion', 'derived_from_parent',
+                            'derived_from_city_scan', 'discovery_scan')
+            )
+          )
+          -- Fallback tier: while NO business-scope audited campaign is
+          -- linked to the seed, the producer stays the author — primary
+          -- first, siblings only when no primary owns the seed (the
+          -- one-seed-per-sibling chain family). A re-run scan cannot
+          -- clobber a business audit's copy once one is linked.
+          OR (
+            NOT EXISTS (
+              SELECT 1 FROM directory_seed_campaign_links bsl
+              JOIN mkt_campaigns_list bsc ON bsc.id = bsl.campaign_id
+              WHERE bsl.seed_id = dscl.seed_id
+                AND COALESCE(bsc.scope, 'business') = 'business'
+                AND EXISTS (
+                  SELECT 1 FROM mkt_audits_list ba
+                  WHERE ba.campaign_id = bsl.campaign_id
+                    AND ba.platform = 'business_analysis'
+                    AND COALESCE(ba.audit_data->'audit_metadata'->>'source', '')
+                        NOT IN ('manual_queue', 'queue_promotion', 'derived_from_parent',
+                                'derived_from_city_scan', 'discovery_scan')
+                )
+            )
+            AND (
+              dscl.link_role = 'primary'
+              OR NOT EXISTS (
+                SELECT 1 FROM directory_seed_campaign_links p
+                WHERE p.seed_id = dscl.seed_id AND p.link_role = 'primary'
+              )
+            )
           )
         )
     `;
@@ -6751,6 +6787,7 @@ class DirectoryPresenceSeedService {
       FROM directory_seed_campaign_links dscl
       JOIN directory_presence_seeds dps ON dps.id = dscl.seed_id
       JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      JOIN mkt_campaigns_list dlc ON dlc.id = dscl.campaign_id
       WHERE dps.status IS DISTINCT FROM 'claimed'
         AND dps.status IS DISTINCT FROM 'suppressed'
         AND dscl.campaign_id IN (
@@ -6758,12 +6795,42 @@ class DirectoryPresenceSeedService {
           WHERE c.id = ${campaignId} OR c.parent_campaign_id = ${campaignId}
         )
         AND (
-          dscl.link_role = 'primary'
-          -- Same sibling posture as resharpenSeedsForCampaign: siblings count
-          -- only when the seed has no primary owner.
-          OR NOT EXISTS (
-            SELECT 1 FROM directory_seed_campaign_links p
-            WHERE p.seed_id = dscl.seed_id AND p.link_role = 'primary'
+          -- Same audit-priority posture as resharpenSeedsForCampaign:
+          -- business-scope + real audit owns the facts lane at any role;
+          -- producer/siblings write only while no such campaign is linked.
+          (
+            COALESCE(dlc.scope, 'business') = 'business'
+            AND EXISTS (
+              SELECT 1 FROM mkt_audits_list ba
+              WHERE ba.campaign_id = dscl.campaign_id
+                AND ba.platform = 'business_analysis'
+                AND COALESCE(ba.audit_data->'audit_metadata'->>'source', '')
+                    NOT IN ('manual_queue', 'queue_promotion', 'derived_from_parent',
+                            'derived_from_city_scan', 'discovery_scan')
+            )
+          )
+          OR (
+            NOT EXISTS (
+              SELECT 1 FROM directory_seed_campaign_links bsl
+              JOIN mkt_campaigns_list bsc ON bsc.id = bsl.campaign_id
+              WHERE bsl.seed_id = dscl.seed_id
+                AND COALESCE(bsc.scope, 'business') = 'business'
+                AND EXISTS (
+                  SELECT 1 FROM mkt_audits_list ba
+                  WHERE ba.campaign_id = bsl.campaign_id
+                    AND ba.platform = 'business_analysis'
+                    AND COALESCE(ba.audit_data->'audit_metadata'->>'source', '')
+                        NOT IN ('manual_queue', 'queue_promotion', 'derived_from_parent',
+                                'derived_from_city_scan', 'discovery_scan')
+                )
+            )
+            AND (
+              dscl.link_role = 'primary'
+              OR NOT EXISTS (
+                SELECT 1 FROM directory_seed_campaign_links p
+                WHERE p.seed_id = dscl.seed_id AND p.link_role = 'primary'
+              )
+            )
           )
         )
     `;

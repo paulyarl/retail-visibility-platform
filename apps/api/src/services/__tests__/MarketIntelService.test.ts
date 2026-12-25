@@ -12,11 +12,11 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { mockListing, mockSeed, mockCampaignLinks, mockCampaigns, mockAudits, mockAuditFindFirst } =
+const { mockListing, mockSeed, mockQueryRaw, mockCampaigns, mockAudits, mockAuditFindFirst } =
   vi.hoisted(() => ({
     mockListing: vi.fn(),
     mockSeed: vi.fn(),
-    mockCampaignLinks: vi.fn(),
+    mockQueryRaw: vi.fn(),
     mockCampaigns: vi.fn(),
     mockAudits: vi.fn(),
     mockAuditFindFirst: vi.fn(),
@@ -24,9 +24,9 @@ const { mockListing, mockSeed, mockCampaignLinks, mockCampaigns, mockAudits, moc
 
 vi.mock('../../prisma', () => ({
   prisma: {
+    $queryRaw: mockQueryRaw,
     directory_listings_list: { findFirst: mockListing },
     directory_presence_seeds: { findUnique: mockSeed },
-    directory_seed_campaign_links: { findMany: mockCampaignLinks },
     mkt_campaigns_list: { findMany: mockCampaigns },
     mkt_audits_list: { findMany: mockAudits, findFirst: mockAuditFindFirst },
   },
@@ -59,7 +59,7 @@ const service = MarketIntelService.getInstance();
 beforeEach(() => {
   mockListing.mockReset();
   mockSeed.mockReset();
-  mockCampaignLinks.mockReset();
+  mockQueryRaw.mockReset();
   mockCampaigns.mockReset();
   mockCampaigns.mockResolvedValue([]);
   mockAudits.mockReset();
@@ -78,7 +78,7 @@ describe('resolveSeedAuditBySlug (§8.4)', () => {
   it('resolves the full chain to the latest business_analysis audit', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'African Grocery Store' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'African Grocery Store', city: 'Indianapolis', state: 'IN' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockQueryRaw.mockResolvedValue([{ campaign_id: 'camp-1' }]);
     const later = new Date('2026-09-10');
     const earlier = new Date('2026-09-01');
     mockAudits.mockResolvedValue([{
@@ -122,11 +122,12 @@ describe('resolveSeedAuditBySlug (§8.4)', () => {
     // the sidebar renders "no intel" while the audit sits on the sibling.
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Kloudz Smoke Shop' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Smoke Shop', city: 'Livonia', state: 'MI' });
-    mockCampaignLinks.mockResolvedValue([
-      { campaign_id: 'camp-scan' }, // link_role 'primary'
-      { campaign_id: 'camp-biz' }, // link_role 'sibling'
+    mockQueryRaw.mockResolvedValue([
+      // link_role 'primary' — the producing scan (fallback tier)
+      { campaign_id: 'camp-scan', scope: 'intelligence', parent_campaign_id: null },
+      // link_role 'sibling' — the promoted business campaign (priority tier)
+      { campaign_id: 'camp-biz', scope: 'business', parent_campaign_id: 'camp-scan' },
     ]);
-    mockCampaigns.mockResolvedValue([{ parent_campaign_id: null }]);
     mockAudits.mockResolvedValue([{
       id: 'audit-biz',
       campaign_id: 'camp-biz',
@@ -139,20 +140,21 @@ describe('resolveSeedAuditBySlug (§8.4)', () => {
     expect(result).not.toBeNull();
     expect(result!.auditId).toBe('audit-biz');
     expect(result!.campaignId).toBe('camp-biz');
-    // The audit search covers every linked campaign.
+    // The audit search covers every linked campaign, priority tier first.
     expect(mockAudits).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { campaign_id: { in: ['camp-scan', 'camp-biz'] }, platform: 'business_analysis' },
+        where: { campaign_id: { in: ['camp-biz', 'camp-scan'] }, platform: 'business_analysis' },
       }),
     );
-    expect(result!.campaignChainIds).toEqual(['camp-scan', 'camp-biz']);
+    expect(result!.campaignChainIds).toEqual(['camp-biz', 'camp-scan']);
   });
 
   it('expands the audit search to each linked campaign\'s parent', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-biz' }]);
-    mockCampaigns.mockResolvedValue([{ parent_campaign_id: 'camp-scan' }]);
+    mockQueryRaw.mockResolvedValue([
+      { campaign_id: 'camp-biz', scope: 'business', parent_campaign_id: 'camp-scan' },
+    ]);
     mockAudits.mockResolvedValue([{
       id: 'audit-scan',
       campaign_id: 'camp-scan',
@@ -174,7 +176,7 @@ describe('resolveSeedAuditBySlug (§8.4)', () => {
   it('skips stub business_analysis audits — a newer stub cannot shadow an older real audit', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockQueryRaw.mockResolvedValue([{ campaign_id: 'camp-1' }]);
     // created_at DESC — the stub arrives first but must not win.
     mockAudits.mockResolvedValue([
       {
@@ -200,7 +202,7 @@ describe('resolveSeedAuditBySlug (§8.4)', () => {
   it('returns null when only stub business_analysis audits exist', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockQueryRaw.mockResolvedValue([{ campaign_id: 'camp-1' }]);
     mockAudits.mockResolvedValue([{
       id: 'audit-stub',
       campaign_id: 'camp-1',
@@ -221,7 +223,7 @@ describe('resolveSeedAuditBySlug (§8.4)', () => {
     expect(result).toBeNull();
     // Chain short-circuits — no further queries.
     expect(mockSeed).not.toHaveBeenCalled();
-    expect(mockCampaignLinks).not.toHaveBeenCalled();
+    expect(mockQueryRaw).not.toHaveBeenCalled();
     expect(mockAudits).not.toHaveBeenCalled();
   });
 
@@ -232,14 +234,14 @@ describe('resolveSeedAuditBySlug (§8.4)', () => {
     const result = await service.resolveSeedAuditBySlug('some-slug');
 
     expect(result).toBeNull();
-    expect(mockCampaignLinks).not.toHaveBeenCalled();
+    expect(mockQueryRaw).not.toHaveBeenCalled();
     expect(mockAudits).not.toHaveBeenCalled();
   });
 
   it('returns null when no campaign link exists for the seed', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLinks.mockResolvedValue([]);
+    mockQueryRaw.mockResolvedValue([]);
 
     const result = await service.resolveSeedAuditBySlug('some-slug');
 
@@ -250,7 +252,7 @@ describe('resolveSeedAuditBySlug (§8.4)', () => {
   it('returns null when no business_analysis audit exists for the campaign', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockQueryRaw.mockResolvedValue([{ campaign_id: 'camp-1' }]);
     mockAudits.mockResolvedValue([]);
 
     const result = await service.resolveSeedAuditBySlug('some-slug');
@@ -265,26 +267,58 @@ describe('resolveSeedAuditBySlug (§8.4)', () => {
     expect(mockListing).not.toHaveBeenCalled();
   });
 
-  it('prefers a primary campaign link over a secondary one', async () => {
+  it('ranks a business-scope audit ahead of a newer fallback-tier audit', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-primary' }]);
+    mockQueryRaw.mockResolvedValue([
+      { campaign_id: 'camp-scan', scope: 'intelligence', parent_campaign_id: null },
+      { campaign_id: 'camp-biz', scope: 'business', parent_campaign_id: 'camp-scan' },
+    ]);
+    // created_at DESC — the scan's audit is newer, but the business-scope
+    // campaign sits on the priority tier and wins anyway.
+    mockAudits.mockResolvedValue([
+      {
+        id: 'audit-scan',
+        campaign_id: 'camp-scan',
+        audit_data: { market_opportunities: [{ title: 'B', impact: 'LOW' }] },
+        created_at: new Date('2026-09-15'),
+      },
+      {
+        id: 'audit-biz',
+        campaign_id: 'camp-biz',
+        audit_data: { market_opportunities: [{ title: 'A', impact: 'HIGH' }] },
+        created_at: new Date('2026-09-01'),
+      },
+    ]);
+
+    const result = await service.resolveSeedAuditBySlug('some-slug');
+
+    expect(result).not.toBeNull();
+    expect(result!.auditId).toBe('audit-biz');
+    // The chain query keeps primary-first association order for the link
+    // list itself (link_role asc puts 'primary' ahead of the rest).
+    const sqlCall = mockQueryRaw.mock.calls[0];
+    expect(sqlCall[0].join('?')).toContain('ORDER BY l.link_role ASC');
+  });
+
+  it('serves the scan audit as the active fallback when business campaigns carry none', async () => {
+    mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
+    mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
+    mockQueryRaw.mockResolvedValue([
+      { campaign_id: 'camp-biz', scope: 'business', parent_campaign_id: 'camp-scan' },
+      { campaign_id: 'camp-scan', scope: 'intelligence', parent_campaign_id: null },
+    ]);
     mockAudits.mockResolvedValue([{
-      id: 'audit-1',
-      campaign_id: 'camp-primary',
-      audit_data: null,
+      id: 'audit-scan',
+      campaign_id: 'camp-scan',
+      audit_data: { market_opportunities: [{ title: 'A', impact: 'HIGH' }] },
       created_at: new Date('2026-09-01'),
     }]);
 
-    await service.resolveSeedAuditBySlug('some-slug');
+    const result = await service.resolveSeedAuditBySlug('some-slug');
 
-    // Link query orders by link_role asc so 'primary' sorts before
-    // 'recovery'/'sibling', then by created_at for a stable family order.
-    expect(mockCampaignLinks).toHaveBeenCalledWith({
-      where: { seed_id: 'seed-1' },
-      orderBy: [{ link_role: 'asc' }, { created_at: 'asc' }],
-      select: { campaign_id: true },
-    });
+    expect(result).not.toBeNull();
+    expect(result!.auditId).toBe('audit-scan');
   });
 });
 
@@ -419,7 +453,7 @@ describe('getTeaserSummary (§4.1)', () => {
   it('returns the full teaser payload when audit + structured fields exist', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'African Grocery Store' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'African Grocery Store', city: 'Indianapolis', state: 'IN' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockQueryRaw.mockResolvedValue([{ campaign_id: 'camp-1' }]);
     mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
@@ -462,7 +496,7 @@ describe('getTeaserSummary (§4.1)', () => {
   it('uses gap_analysis fallback when market_opportunities is absent', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test Biz' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockQueryRaw.mockResolvedValue([{ campaign_id: 'camp-1' }]);
     mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
@@ -484,7 +518,7 @@ describe('getTeaserSummary (§4.1)', () => {
   it('renders howItStacksUp available:false when signal_checklist is absent', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test Biz' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockQueryRaw.mockResolvedValue([{ campaign_id: 'camp-1' }]);
     mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
@@ -507,11 +541,10 @@ describe('getTeaserSummary (§4.1)', () => {
     // Two linked campaigns (scan primary + sibling business campaign), no
     // business_analysis audit anywhere — the cat-id narrative on the
     // campaign chain still surfaces.
-    mockCampaignLinks.mockResolvedValue([
-      { campaign_id: 'camp-scan' },
-      { campaign_id: 'camp-biz' },
+    mockQueryRaw.mockResolvedValue([
+      { campaign_id: 'camp-scan', scope: 'intelligence', parent_campaign_id: null },
+      { campaign_id: 'camp-biz', scope: 'business', parent_campaign_id: 'camp-scan' },
     ]);
-    mockCampaigns.mockResolvedValue([{ parent_campaign_id: null }]);
     mockAudits.mockResolvedValue([]);
     mockAuditFindFirst.mockResolvedValue({
       id: 'audit-cat-1',
@@ -526,7 +559,7 @@ describe('getTeaserSummary (§4.1)', () => {
     // expanded set inside resolveAuditPublicNarrative).
     expect(mockAuditFindFirst).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { campaign_id: { in: ['camp-scan', 'camp-biz'] }, platform: 'category_identification' },
+        where: { campaign_id: { in: ['camp-biz', 'camp-scan'] }, platform: 'category_identification' },
       }),
     );
   });
@@ -534,7 +567,7 @@ describe('getTeaserSummary (§4.1)', () => {
   it('loads market context via MarketContextLoader with seed category/city/state', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test Biz' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'African Grocery Store', city: 'Indianapolis', state: 'IN' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockQueryRaw.mockResolvedValue([{ campaign_id: 'camp-1' }]);
     mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
@@ -566,7 +599,7 @@ describe('getPartialContent (§4.2)', () => {
   it('returns top 2 opportunities unlocked, rest locked', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockQueryRaw.mockResolvedValue([{ campaign_id: 'camp-1' }]);
     mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
@@ -594,7 +627,7 @@ describe('getPartialContent (§4.2)', () => {
   it('falls back to gap_analysis.gaps when market_opportunities is absent', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockQueryRaw.mockResolvedValue([{ campaign_id: 'camp-1' }]);
     mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
@@ -621,7 +654,7 @@ describe('getPartialContent (§4.2)', () => {
   it('returns full signal checklist for howItStacksUp', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockQueryRaw.mockResolvedValue([{ campaign_id: 'camp-1' }]);
     mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
@@ -646,7 +679,7 @@ describe('getPartialContent (§4.2)', () => {
   it('renders howItStacksUp available:false when signal_checklist is absent', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockQueryRaw.mockResolvedValue([{ campaign_id: 'camp-1' }]);
     mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
@@ -663,7 +696,7 @@ describe('getPartialContent (§4.2)', () => {
   it('renders growthOpportunities available:false when no opportunities and no gaps', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockQueryRaw.mockResolvedValue([{ campaign_id: 'camp-1' }]);
     mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
@@ -698,7 +731,7 @@ describe('getFullContent (§4.3)', () => {
   it('returns all opportunities unlocked with descriptions', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test Biz' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockQueryRaw.mockResolvedValue([{ campaign_id: 'camp-1' }]);
     mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
@@ -740,7 +773,7 @@ describe('getFullContent (§4.3)', () => {
   it('falls back to gap_analysis when market_opportunities is absent', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'Cat', city: 'City', state: 'ST' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockQueryRaw.mockResolvedValue([{ campaign_id: 'camp-1' }]);
     mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',
@@ -764,7 +797,7 @@ describe('getFullContent (§4.3)', () => {
   it('includes market context with category/location intelligence flags', async () => {
     mockListing.mockResolvedValue({ id: 'listing-1', business_name: 'Test' });
     mockSeed.mockResolvedValue({ id: 'seed-1', category: 'African Grocery Store', city: 'Indianapolis', state: 'IN' });
-    mockCampaignLinks.mockResolvedValue([{ campaign_id: 'camp-1' }]);
+    mockQueryRaw.mockResolvedValue([{ campaign_id: 'camp-1' }]);
     mockAudits.mockResolvedValue([{
       id: 'audit-1',
       campaign_id: 'camp-1',

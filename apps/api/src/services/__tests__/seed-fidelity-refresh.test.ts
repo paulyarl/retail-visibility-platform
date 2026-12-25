@@ -68,6 +68,7 @@ const CAMPAIGN = {
 
 const audit = (id: string) => ({
   id,
+  campaign_id: 'mcamp-uvcasj3e',
   platform: 'business_analysis',
   audit_data: {
     audit_metadata: {},
@@ -117,7 +118,9 @@ function mockReads(over: Overrides = {}) {
       return [{ latest: latestInputTouch }];
     }
     if (sql.includes('directory_seed_campaign_links')) {
-      return primaryCampaignId ? [{ campaign_id: primaryCampaignId }] : [];
+      return primaryCampaignId
+        ? [{ campaign_id: primaryCampaignId, scope: 'business', parent_campaign_id: null }]
+        : [];
     }
     if (sql.includes('directory_photos')) return [{ n: 1 }];
     if (sql.includes('nap_verified_at')) return listing === null ? [] : [listing];
