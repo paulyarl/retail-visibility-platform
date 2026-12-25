@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, Package, Store, Star, CreditCard, Building2, ChevronRight, X, MousePointerClick, Globe, Zap, Repeat, Gift, MessagesSquare } from 'lucide-react';
 import Link from 'next/link';
 import { ADDON_PRICING } from '@/lib/tiers/public-pricing';
+import { SurfacePolicyFootnote } from '@/components/policy/SurfacePolicyFootnote';
 
 /**
  * ServiceLayerStrip — "what each layer does for you" cards
@@ -77,7 +78,7 @@ const LAYERS = [
   {
     icon: Package,
     layer: 'Catalog',
-    does: 'Your products synced to Google Search & Shopping',
+    does: 'Your products synced to Google Search & Shopping*',
     at: 'Get Nearby',
     pricing: 'subscription',
     href: '/features/catalog',
@@ -279,6 +280,9 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
           );
         })}
       </div>
+      {/* §3.3 — the Catalog card's Google-sync claim carries the shared
+          footnote for every visitor. */}
+      <SurfacePolicyFootnote className="mt-6 text-slate-400" />
     </section>
   );
 }

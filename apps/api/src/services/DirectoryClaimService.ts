@@ -262,6 +262,9 @@ export interface ClaimTokenSummary {
    *  claim landing page to render the inquiry path instead of the claim form —
    *  a stale link degrades safely rather than inviting a claim on bad data. */
   seedFidelity: 'aligned' | 'thin' | 'misaligned' | 'unknown';
+  /** §3.1 category-level surface-policy readout — the claim page's
+   *  informational notice for regulated categories (spec §3.2). */
+  surfacePolicy: import('./SurfacePolicyService').SurfacePolicyCategoryReadout;
   legalDocuments: typeof CLAIM_LEGAL_DOCUMENTS;
 }
 
@@ -317,6 +320,7 @@ export interface ClaimResult {
   currentTier?: UpgradeOptionsPayload['currentTier'];
   isGatewayUpgrade?: boolean;
   upgradeOptions?: UpgradeOptionsPayload['upgradeOptions'];
+  surfacePolicy?: UpgradeOptionsPayload['surfacePolicy'];
   solutions?: UpgradeOptionsPayload['solutions'];
   /** Feature keys unlocked by the claim promo grant (source 'seed_claim'). */
   claimGrants?: string[];
@@ -521,6 +525,8 @@ class DirectoryClaimService {
       seedFidelity: ['aligned', 'thin', 'misaligned', 'unknown'].includes(r.seed_fidelity)
         ? r.seed_fidelity
         : 'unknown',
+      surfacePolicy: await (await import('./SurfacePolicyService.js'))
+        .surfacePolicyService.resolveReadoutForCategory(r.primary_category),
       legalDocuments: CLAIM_LEGAL_DOCUMENTS,
     };
   }
@@ -1864,6 +1870,8 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
         isGatewayUpgrade: upgradePreview.isGatewayUpgrade,
         upgradeOptions: upgradePreview.upgradeOptions,
         solutions: upgradePreview.solutions,
+        // §3.2 — lets the success screen annotate Google-surface rung copy.
+        surfacePolicy: upgradePreview.surfacePolicy,
       } : {}),
       ...(claimGrants.length ? { claimGrants } : {}),
     };

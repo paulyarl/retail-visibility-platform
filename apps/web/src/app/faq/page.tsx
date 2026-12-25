@@ -172,6 +172,10 @@ const faqs = [
         answer: "VisibleShelf can generate and sync a product feed to Google Merchant Center with product photos, prices, and availability where supported. Google still controls review, eligibility, and final display."
       },
       {
+        question: "Why can't some products appear on Google Shopping?",
+        answer: "Google product surfaces (Search, Shopping, Maps, See What's In Store) only carry products and categories permitted under Google's listing policies. Age-restricted and regulated categories are not eligible for Google product listings — those products can still appear in the directory, on your storefront, and for in-store pickup reservations."
+      },
+      {
         question: "What's the difference between individual and chain pricing?",
         answer: "Individual-store packages are intended for single retailers and smaller groups of locations. Organization and chain arrangements are designed for larger multi-location operations and may use per-location pricing, shared SKU pools, centralized controls, and organization-wide reporting."
       },

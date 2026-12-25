@@ -68,6 +68,9 @@ export interface DirectoryClaimSummary {
   /** Wedge-fidelity verdict (project-phase spec §4/§6). 'misaligned' routes
    *  the landing page to the inquiry path instead of the claim form. */
   seedFidelity?: 'aligned' | 'thin' | 'misaligned' | 'unknown';
+  /** §3.1/§3.2 surface-policy category readout — informational notice on
+   *  the claim page when the listing's category is regulated. */
+  surfacePolicy?: import('../lib/policy-copy').SurfacePolicyCategoryReadout;
   legalDocuments?: {
     terms: ClaimLegalDocument;
     privacy: ClaimLegalDocument;
@@ -115,6 +118,9 @@ export interface DirectoryClaimAcceptResult {
   isGatewayUpgrade?: boolean;
   upgradeOptions?: UpgradeTierOption[];
   solutions?: UpgradeOptions['solutions'];
+  /** §3.1/§3.2 — surface-policy readout so the success screen can annotate
+   *  Google-surface rung copy for regulated catalogs. */
+  surfacePolicy?: UpgradeOptions['surfacePolicy'];
 }
 
 export interface DirectoryClaimInitiateResult {

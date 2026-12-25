@@ -19,6 +19,9 @@ import { addressParser } from '@/lib/address-parser';
 import { geocodeAddress } from '@/lib/validation/businessProfile';
 import DirectoryCategorySelectorAdapter from '@/components/directory/DirectoryCategorySelectorAdapter';
 import BusinessHoursEditor from '@/components/business-hours/BusinessHoursEditor';
+import SurfacePolicyNotice from '@/components/policy/SurfacePolicyNotice';
+import surfacePolicyAdminService from '@/services/SurfacePolicyAdminService';
+import type { SurfacePolicyCategoryReadout } from '@/lib/policy-copy';
 import {
   DAYS,
   EMPTY_HOURS,
@@ -110,6 +113,10 @@ function NewPresenceSeedClient() {
   );
   const [notes, setNotes] = useState('');
   const [geocoding, setGeocoding] = useState(false);
+  // §3.2 — category-level policy readout: selecting a regulated category
+  // shows the notice (seed proceeds; Google surfaces will be gated).
+  const [categoryPolicy, setCategoryPolicy] =
+    useState<SurfacePolicyCategoryReadout | null>(null);
 
   // SNAP/EBT
   const [snapEbtReported, setSnapEbtReported] = useState(false);
@@ -183,6 +190,28 @@ function NewPresenceSeedClient() {
   useEffect(() => {
     loadQueueEntries();
   }, []);
+
+  // §3.2 — resolve the selected primary category's policy readout so a
+  // regulated pick surfaces the notice before the operator creates the seed.
+  useEffect(() => {
+    const cat = primaryCategory.trim();
+    if (!cat) {
+      setCategoryPolicy(null);
+      return;
+    }
+    let cancelled = false;
+    surfacePolicyAdminService
+      .getCategoryReadout(cat)
+      .then((r) => {
+        if (!cancelled) setCategoryPolicy(r && r.policies.length ? r : null);
+      })
+      .catch(() => {
+        if (!cancelled) setCategoryPolicy(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [primaryCategory]);
 
   const filteredQueueEntries = useMemo(() => {
     const q = prospectQuery.trim().toLowerCase();
@@ -1150,6 +1179,9 @@ function NewPresenceSeedClient() {
                 onPrimaryChange={setPrimaryCategory}
                 onSecondaryChange={setSecondaryCategories}
               />
+              <div className="mt-2">
+                <SurfacePolicyNotice categoryReadout={categoryPolicy} />
+              </div>
             </div>
             <div>
               <label className={labelClass}>Seed Batch *</label>

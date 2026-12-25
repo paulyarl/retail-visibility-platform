@@ -563,7 +563,28 @@ class DirectoryChainService {
       SELECT dcgm.chain_group_id, dps.id AS seed_id, dps.status AS seed_status,
              dps.owner_email, dps.owner_phone,
              dl.business_name, dl.slug, dl.city, dl.state, dl.phone, dl.is_published,
-             dl.listing_origin,
+             dl.listing_origin, dl.primary_category,
+             -- §2.3 roll-up: a member is regulated when its claimed tenant
+             -- carries surface_policy.regulated, or (pre-claim) when its
+             -- listing primary_category resolves to a policy-tagged
+             -- platform category.
+             (
+               COALESCE((t.surface_policy->>'regulated')::boolean, false)
+               OR EXISTS (
+                 SELECT 1 FROM platform_categories pc
+                 WHERE pc.is_active IS DISTINCT FROM false
+                   AND COALESCE(array_length(pc.policy_tags, 1), 0) > 0
+                   AND (
+                     pc.slug = dl.primary_category
+                     OR pc.google_category_id = dl.primary_category
+                     OR pc.gcid = dl.primary_category
+                     OR pc.slug = lower(regexp_replace(dl.primary_category, '[\\s_]+', '-', 'g'))
+                     OR pc.google_category_id = lower(regexp_replace(dl.primary_category, '[\\s_]+', '-', 'g'))
+                     OR pc.gcid = lower(regexp_replace(dl.primary_category, '[\\s_]+', '-', 'g'))
+                     OR pc.gcid = 'gcid:' || lower(regexp_replace(dl.primary_category, '[\\s_]+', '-', 'g'))
+                   )
+               )
+             ) AS member_regulated,
              mcamp.id AS campaign_id, mcamp.display_id AS campaign_display_id,
              mcamp.business_prospect_id AS campaign_prospect_id,
              EXISTS(
@@ -573,6 +594,7 @@ class DirectoryChainService {
       FROM directory_chain_group_members dcgm
       JOIN directory_presence_seeds dps ON dps.id = dcgm.seed_id
       JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      LEFT JOIN tenants t ON t.id = dps.tenant_id
       LEFT JOIN LATERAL (
         SELECT processed_campaign_id
         FROM mkt_prospect_queue
@@ -626,6 +648,11 @@ class DirectoryChainService {
           ownerEmail: contact?.owner_email ?? null,
           ownerPhone: contact?.owner_phone ?? null,
         },
+        // §2.3 roll-up — "1 of 2 locations restricted from Google surfaces."
+        regulated: {
+          flagged: live.filter((m) => m.member_regulated).length,
+          total: live.length,
+        },
         members: live.map((m) => ({
           seedId: m.seed_id,
           businessName: m.business_name,
@@ -638,6 +665,7 @@ class DirectoryChainService {
           hasActiveClaimToken: !!m.has_active_claim_token,
           campaignId: m.campaign_id ?? null,
           campaignDisplayId: m.campaign_display_id ?? null,
+          regulated: !!m.member_regulated,
         })),
         claimProgress: {
           total: ms.length,

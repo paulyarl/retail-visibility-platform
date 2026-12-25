@@ -1085,6 +1085,26 @@ router.get('/google/merchant/swis-readiness', authenticateToken, checkTenantAcce
 });
 
 /**
+ * Surface-policy readout (spec §3.1) — tenant-facing per-surface eligibility
+ * state for the GMC connect screen and product-surfaces UI.
+ * GET /google/merchant/surface-policy-readout?tenantId=
+ */
+router.get('/google/merchant/surface-policy-readout', authenticateToken, checkTenantAccess, async (req, res) => {
+  try {
+    const tenantId = (req.query.tenantId || req.query.tenant_id) as string;
+    if (!tenantId) {
+      return res.status(400).json({ success: false, error: 'missing_tenantId', message: 'tenantId is required' });
+    }
+    const { surfacePolicyService } = await import('../services/SurfacePolicyService');
+    const readout = await surfacePolicyService.resolveReadout(tenantId);
+    res.json({ success: true, data: readout });
+  } catch (error) {
+    logger.error('[SurfacePolicyReadout] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    res.status(500).json({ success: false, error: 'readout_failed' });
+  }
+});
+
+/**
  * Checklist confirmations — the console-only steps a merchant reports back
  * (spec §7.1). All fields optional; only provided keys are written.
  * PATCH /google/merchant/swis-setup { tenantId, gbpAccountUrl?, freeListingsEnabled?, storeCode?, swisEnabled? }

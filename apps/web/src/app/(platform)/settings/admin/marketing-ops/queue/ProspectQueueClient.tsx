@@ -19,6 +19,10 @@ import { useMktFavorites } from '@/hooks/useMktFavorites';
 import ProspectTouchLogModal from '@/components/marketing-ops/ProspectTouchLogModal';
 import ResolveVerificationModal from '@/components/marketing-ops/ResolveVerificationModal';
 import VerificationBadge from '@/components/marketing-ops/VerificationBadge';
+import surfacePolicyAdminService, {
+  isCategoryRegulated,
+  type RegulatedCategory,
+} from '@/services/SurfacePolicyAdminService';
 import {
   CHANNEL_CHIP, SIGNAL_FAMILY_COLORS, SCOPE_BADGE_COLORS, SCOPE_LABELS,
   SOURCE_KIND_LABELS, STATUS_CHIP, STATUS_CHIP_LABEL,
@@ -129,6 +133,16 @@ export default function ProspectQueueClient({
   // soft-warn (the domain auto-expands server-side).
   const [pgOptions, setPgOptions] = useState<Campaign[]>([]);
   const [groupTargetId, setGroupTargetId] = useState('');
+
+  // §3.2 — regulated-category membership list so the operator doesn't pitch
+  // a Google-flavored play to a flagged prospect.
+  const [regulatedCats, setRegulatedCats] = useState<RegulatedCategory[]>([]);
+  useEffect(() => {
+    surfacePolicyAdminService
+      .listRegulatedCategories()
+      .then(setRegulatedCats)
+      .catch(() => setRegulatedCats([]));
+  }, []);
 
   // "Add to Queue" modal — lets operators capture a hot prospect discovered
   // during a deep dive, outside the audit "Add to queue" context.
@@ -839,6 +853,14 @@ export default function ProspectQueueClient({
                               {entry.title || entry.business_name || `${entry.category ?? ''} · ${entry.city ?? ''}`.trim().replace(/^·|·$/g, '').trim() || 'Untitled prospect'}
                             </span>
                             {entry.is_hot_prospect && <Flame className="w-3 h-3 text-orange-500 flex-shrink-0" />}
+                            {isCategoryRegulated(entry.category, regulatedCats) && (
+                              <span
+                                className="rounded px-1 py-0.5 text-[9px] font-medium flex-shrink-0 bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
+                                title="Regulated category — Google commerce surfaces will be gated; don't pitch a Google play"
+                              >
+                                regulated
+                              </span>
+                            )}
                             {statusTab === 'all' && (
                               <span className={`rounded px-1 py-0.5 text-[9px] font-medium flex-shrink-0 ${STATUS_CHIP[entry.status] ?? STATUS_CHIP.dismissed}`}>
                                 {STATUS_CHIP_LABEL[entry.status] ?? entry.status}

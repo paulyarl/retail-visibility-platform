@@ -13,6 +13,8 @@ interface UseSwisPreviewReturn {
   loading: boolean;
   error: string | null;
   lastUpdated: string | null;
+  /** §3.2 — whole-catalog regulated flag from the preview response. */
+  tenantRegulated: boolean;
   refetch: () => void;
 }
 
@@ -25,6 +27,7 @@ export function useSwisPreview({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
+  const [tenantRegulated, setTenantRegulated] = useState(false);
 
   const fetchPreview = async () => {
     setLoading(true);
@@ -39,6 +42,7 @@ export function useSwisPreview({
       const data = await swisPreviewService.getSwisPreview(tenantId, limit, sortOrder);
       
       setItems(data?.items || []);
+      setTenantRegulated(!!data?.tenant_regulated);
       setLastUpdated(data?.items?.[0]?.updated_at || new Date().toISOString());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load products');
@@ -59,6 +63,7 @@ export function useSwisPreview({
     loading,
     error,
     lastUpdated,
+    tenantRegulated,
     refetch: fetchPreview,
   };
 }

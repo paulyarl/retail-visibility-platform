@@ -312,6 +312,19 @@ router.get("/tenant/:tenant_id/swis/preview", async (req, res) => {
       badgesByItem.set(b.inventory_item_id, arr);
     }
 
+    // §3.2 — gated items render disabled in the preview with a policy
+    // tooltip. flaggedItemIdsForChannel reads enforcement live; a failure
+    // (unmigrated env) degrades to no gating, never a 500 on the preview.
+    let gatedIds = new Set<string>();
+    let tenantRegulated = false;
+    try {
+      const { surfacePolicyService } = await import('../services/SurfacePolicyService');
+      [gatedIds, tenantRegulated] = await Promise.all([
+        surfacePolicyService.flaggedItemIdsForChannel(tenant_id, 'google'),
+        surfacePolicyService.isTenantRegulated(tenant_id),
+      ]);
+    } catch { /* readout optional — preview must not fail on it */ }
+
     const items = rows.map(r => ({
       id: r.id,
       sku: r.sku,
@@ -324,9 +337,10 @@ router.get("/tenant/:tenant_id/swis/preview", async (req, res) => {
       brand: r.brand || undefined,
       categoryPath: r.category_path || undefined,
       badges: badgesByItem.get(r.id),
+      policy_gated: tenantRegulated || gatedIds.has(r.id),
     }));
 
-    res.json({ items, total, page, limit, hasMore: (page - 1) * limit + items.length < total });
+    res.json({ items, total, page, limit, hasMore: (page - 1) * limit + items.length < total, tenant_regulated: tenantRegulated });
   } catch (error) {
     logger.error('[GET /tenant/:tenant_id/swis/preview] Error:', req.ctx, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
     res.status(500).json({ error: "failed_to_get_swis_preview" });

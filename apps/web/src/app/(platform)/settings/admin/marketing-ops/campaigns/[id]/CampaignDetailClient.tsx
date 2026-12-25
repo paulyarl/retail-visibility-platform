@@ -58,6 +58,7 @@ import SiblingsTab from './SiblingsTab';
 import ProjectPlanTab from '@/components/marketing-ops/ProjectPlanTab';
 import OutreachIntelligenceTab from './OutreachIntelligenceTab';
 import IdentityPacketCard from '@/components/marketing-ops/IdentityPacketCard';
+import surfacePolicyAdminService, { isCategoryRegulated, RegulatedCategory } from '@/services/SurfacePolicyAdminService';
 import SeedAnnounceEmailAction from '@/components/marketing-ops/SeedAnnounceEmailAction';
 import ExternalPromptLane from '@/components/deliverable/ExternalPromptLane';
 import FavoriteStar from '@/components/marketing-ops/FavoriteStar';
@@ -291,6 +292,9 @@ export default function CampaignDetailClient({
 }) {
   const router = useRouter();
   const [campaign, setCampaign] = useState<CampaignDetail | null>(null);
+  // §3.2 — regulated-category badge on the campaign header; fetched once
+  // and reused for the membership test.
+  const [regulatedCategories, setRegulatedCategories] = useState<RegulatedCategory[]>([]);
   const staffUsers = useStaffUsers();
   const { isFavorite, isBusy: favBusy, toggle: toggleFavorite } = useMktFavorites();
   const [loading, setLoading] = useState(true);
@@ -530,6 +534,17 @@ export default function CampaignDetailClient({
       .catch(() => { if (!cancelled) setSpawnedSeeds([]); });
     return () => { cancelled = true; };
   }, [campaign?.id]);
+
+  // §3.2 — the regulated-category membership list is stable for the page
+  // lifetime; one fetch on mount feeds the header badge.
+  useEffect(() => {
+    let cancelled = false;
+    surfacePolicyAdminService
+      .listRegulatedCategories()
+      .then((cats) => { if (!cancelled) setRegulatedCategories(cats ?? []); })
+      .catch(() => { if (!cancelled) setRegulatedCategories([]); });
+    return () => { cancelled = true; };
+  }, []);
 
   // The campaign's working seed for the announce-email action — primary
   // first, then any still-live seed (claimed/suppressed seeds have no
@@ -1243,6 +1258,14 @@ export default function CampaignDetailClient({
                   <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700 dark:bg-neutral-700 dark:text-gray-300 uppercase">
                     {campaign.scope}
                   </span>
+                  {isCategoryRegulated(campaign.category, regulatedCategories) && (
+                    <span
+                      title="Regulated category — Google commerce surfaces are gated for this catalog; directory and storefront are unaffected"
+                      className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
+                    >
+                      Regulated surface
+                    </span>
+                  )}
                   {campaign.scope === 'intelligence' && (campaign.intelligence_focus || campaign.intelligence_campaign_kind) && (
                     <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
                       {[campaign.intelligence_focus, campaign.intelligence_campaign_kind].filter(Boolean).join(' · ')}

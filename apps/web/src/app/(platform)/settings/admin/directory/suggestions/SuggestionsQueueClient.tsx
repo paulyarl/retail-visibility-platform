@@ -9,6 +9,10 @@ import { useDisclosure } from '@mantine/hooks';
 import directorySuggestionAdminService, { SuggestionRecord, SuggestionAnalytics } from '@/services/DirectorySuggestionAdminService';
 import directoryPresenceAdminService, { type DirectoryPresenceSeedSummary } from '@/services/DirectoryPresenceAdminService';
 import marketingOpsService from '@/services/MarketingOpsService';
+import surfacePolicyAdminService, {
+  isCategoryRegulated,
+  type RegulatedCategory,
+} from '@/services/SurfacePolicyAdminService';
 import { formatDistanceToNow } from 'date-fns';
 
 const STATUS_OPTIONS = [
@@ -41,6 +45,9 @@ export default function SuggestionsQueueClient() {
   const [dupLoading, setDupLoading] = useState(false);
   const [copiedClaim, setCopiedClaim] = useState(false);
   const [actionBusy, setActionBusy] = useState<string | null>(null);
+  // §3.2 — regulated-category membership list, for the "regulated surface"
+  // badge. Approval still proceeds (directory is unaffected).
+  const [regulatedCats, setRegulatedCats] = useState<RegulatedCategory[]>([]);
 
   const limit = 25;
 
@@ -75,6 +82,13 @@ export default function SuggestionsQueueClient() {
     fetchSuggestions(true);
     fetchAnalytics();
   }, [status]);
+
+  useEffect(() => {
+    surfacePolicyAdminService
+      .listRegulatedCategories()
+      .then(setRegulatedCats)
+      .catch(() => setRegulatedCats([]));
+  }, []);
 
   useEffect(() => {
     fetchSuggestions(false);
@@ -373,6 +387,11 @@ export default function SuggestionsQueueClient() {
                   </Table.Td>
                   <Table.Td className="text-sm text-gray-600 dark:text-gray-400">
                     {s.primaryCategory || '—'}
+                    {isCategoryRegulated(s.primaryCategory, regulatedCats) && (
+                      <Badge color="orange" size="xs" variant="light" className="ml-1.5" title="Regulated category — Google commerce surfaces will be gated">
+                        regulated
+                      </Badge>
+                    )}
                   </Table.Td>
                   <Table.Td>
                     <Badge color={statusColor[s.status] || 'gray'} size="sm">
@@ -468,7 +487,19 @@ export default function SuggestionsQueueClient() {
               </div>
               <div>
                 <span className="text-gray-500">Category</span>
-                <p className="text-gray-900 dark:text-white">{detail.primaryCategory || '—'}</p>
+                <p className="text-gray-900 dark:text-white">
+                  {detail.primaryCategory || '—'}
+                  {isCategoryRegulated(detail.primaryCategory, regulatedCats) && (
+                    <Badge color="orange" size="xs" variant="light" className="ml-1.5">
+                      regulated surface
+                    </Badge>
+                  )}
+                </p>
+                {isCategoryRegulated(detail.primaryCategory, regulatedCats) && (
+                  <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
+                    Google commerce surfaces will be gated on claim — the directory listing is unaffected.
+                  </p>
+                )}
               </div>
               <div>
                 <span className="text-gray-500">Source Page</span>

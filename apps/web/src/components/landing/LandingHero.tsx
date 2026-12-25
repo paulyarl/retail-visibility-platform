@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { ShelfShader } from "./ShelfShader";
 import { trackPublicEvent } from "@/lib/analytics";
+import { SurfacePolicyFootnote } from "@/components/policy/SurfacePolicyFootnote";
 
 // The H1 sets the subject — products. The rotation is the three-step motion
 // of the pivot narrative (merchant-comm spec §11.1): claim → connect → map.
@@ -137,9 +138,12 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
             <span className="inline-block w-[3px] h-[0.9em] ml-1 align-middle bg-current opacity-70 motion-safe:animate-pulse" />
           </div>
           <p className="text-gray-300/90 mt-4 sm:mt-6 text-sm sm:text-base md:text-lg max-w-xl mx-auto">
-            Claim free, connect your register or spreadsheet, and put your products on Google Maps,
+            Claim free, connect your register or spreadsheet, and put your products on Google Maps,*
             in the directory, and on your storefront — all pointing to pickup at your counter.
           </p>
+          {/* §3.3 — the Google Maps promise carries the shared footnote for
+              every visitor (headline "on the map" stands — not a Google claim). */}
+          <SurfacePolicyFootnote className="mt-3 max-w-xl mx-auto text-white/40" />
 
           {/* CTA buttons — claim is the primary top-of-funnel action */}
           <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">

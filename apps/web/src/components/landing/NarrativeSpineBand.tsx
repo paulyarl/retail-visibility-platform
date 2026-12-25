@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { SurfacePolicyFootnote } from '@/components/policy/SurfacePolicyFootnote';
 
 /**
  * Narrative spine band — the six-stage visibility model as an interactive
@@ -40,7 +41,7 @@ const STAGES = [
   {
     label: 'Visible',
     headline: 'Visible where nearby shoppers search.',
-    copy: 'Nearby shoppers find your products in the directory and on your own storefront, plus Google Search, Shopping, and Maps.',
+    copy: 'Nearby shoppers find your products in the directory and on your own storefront, plus Google Search, Shopping, and Maps.*',
   },
   {
     label: 'Chosen',
@@ -241,6 +242,9 @@ export function NarrativeSpineBand() {
               {STAGES[activeIndex].copy}
             </motion.p>
           </AnimatePresence>
+          {/* §3.3 — the Google-surface claim in step 04 carries the shared
+              footnote for every visitor, not just regulated tenants. */}
+          <SurfacePolicyFootnote className="mt-4 max-w-2xl text-neutral-400" />
         </div>
 
         {/* Pin state reset button (visible only when pinned) */}

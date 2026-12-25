@@ -8,6 +8,8 @@
  *   POST   /:id/terms             add term (kind=positive|negative) — bumps lexicon_version
  *   DELETE /terms/:termId         remove term — bumps lexicon_version
  *   GET    /flagged-items         the Policy review queue (flagged items + evidence)
+ *   GET    /readout/:tenantId     §3.1 per-tenant SurfacePolicyReadout (cockpit cards)
+ *   GET    /category-readout      §3.1 category-level readout (?category= — pre-tenant surfaces)
  *   POST   /items/:itemId/override       one-click override — operator's call survives re-sweeps
  *   POST   /items/:itemId/clear-override clears the override + re-derives
  *   PATCH  /categories/:id/policy-tags   retag a platform category → triggers re-sweep
@@ -155,6 +157,51 @@ router.get('/flagged-items', async (req: Request, res: Response) => {
   } catch (e: any) {
     logger.error('[Admin SurfacePolicy] flagged items error', undefined, { error: { name: e?.name, message: e?.message } });
     res.status(500).json({ success: false, error: 'flagged_list_failed' });
+  }
+});
+
+/** GET /readout/:tenantId — §3.1 SurfacePolicyReadout for one tenant. */
+router.get('/readout/:tenantId', async (req: Request, res: Response) => {
+  try {
+    const readout = await surfacePolicyService.resolveReadout(req.params.tenantId);
+    res.json({ success: true, data: readout });
+  } catch (e: any) {
+    logger.error('[Admin SurfacePolicy] readout error', undefined, { error: { name: e?.name, message: e?.message } });
+    res.status(500).json({ success: false, error: 'readout_failed' });
+  }
+});
+
+/** GET /category-readout?category= — §3.1 category-level readout (pre-tenant surfaces). */
+router.get('/category-readout', async (req: Request, res: Response) => {
+  try {
+    const readout = await surfacePolicyService.resolveReadoutForCategory(
+      (req.query.category as string) ?? null,
+    );
+    res.json({ success: true, data: readout });
+  } catch (e: any) {
+    logger.error('[Admin SurfacePolicy] category readout error', undefined, { error: { name: e?.name, message: e?.message } });
+    res.status(500).json({ success: false, error: 'category_readout_failed' });
+  }
+});
+
+/**
+ * GET /regulated-categories — the category keys carrying policy tags.
+ * Lightweight membership list for admin surfaces that badge regulated
+ * categories without a per-row readout call (suggestions queue, seed form).
+ */
+router.get('/regulated-categories', async (_req: Request, res: Response) => {
+  try {
+    const rows = await prisma.$queryRaw<any[]>`
+      SELECT id, slug, display_name, google_category_id, gcid, policy_tags
+      FROM platform_categories
+      WHERE COALESCE(array_length(policy_tags, 1), 0) > 0
+        AND is_active IS DISTINCT FROM false
+      ORDER BY slug
+    `;
+    res.json({ success: true, data: rows });
+  } catch (e: any) {
+    logger.error('[Admin SurfacePolicy] regulated categories error', undefined, { error: { name: e?.name, message: e?.message } });
+    res.status(500).json({ success: false, error: 'regulated_categories_failed' });
   }
 });
 

@@ -41,6 +41,30 @@ export interface ItemLike {
   title?: string | null;
 }
 
+/** §3.1 — per-surface state vocabulary for the UI. */
+export type SurfaceState = 'ineligible_tenant' | 'items_gated' | 'eligible';
+export type CheckoutSurfaceState = 'reserve_only' | 'partial_reserve' | 'eligible';
+
+export interface SurfacePolicyReadout {
+  tenantRegulated: boolean;
+  matchedCategory: string | null;
+  flaggedItemCount: number;
+  eligibleItemCount: number;
+  surfaces: {
+    gmc_products: SurfaceState;
+    swis_local: SurfaceState;
+    meta_feed: SurfaceState;
+    tiktok_feed: SurfaceState;
+    checkout: CheckoutSurfaceState;
+  };
+}
+
+/** §3.1 category-level overload for pre-tenant surfaces (seed form, claim page). */
+export interface SurfacePolicyCategoryReadout {
+  policies: { id: string; name: string | null; channels: string[]; enforcement: string }[];
+  ageTags: string[];
+}
+
 interface LexiconTerm {
   policy: string;
   term: string;
@@ -330,6 +354,82 @@ class SurfacePolicyService extends UniversalSingleton {
         )
     `;
     return new Set(rows.map((r) => r.id));
+  }
+
+  /**
+   * §3.1 — the policy readout. One shape consumed by admin cockpit, tenant
+   * surfaces (GMC connect, product-surfaces UI), and the upgrade-options
+   * payload. Channel gates read enforcement live (report-mode policies
+   * never gate), matching the Phase-2 filters.
+   */
+  async resolveReadout(tenantId: string): Promise<SurfacePolicyReadout> {
+    const tenantRows = await prisma.$queryRaw<{ surface_policy: any }[]>`
+      SELECT surface_policy FROM tenants WHERE id = ${tenantId} LIMIT 1
+    `;
+    const sp = tenantRows[0]?.surface_policy ?? null;
+    const tenantRegulated = !!sp?.regulated;
+    const matchedCategory = sp?.matched_category ?? null;
+
+    const [totalRows, googleFlagged, metaFlagged, tiktokFlagged] = await Promise.all([
+      prisma.$queryRaw<{ n: number }[]>`
+        SELECT COUNT(*)::int AS n FROM inventory_items
+        WHERE tenant_id = ${tenantId} AND item_status = 'active'
+      `,
+      this.flaggedItemIdsForChannel(tenantId, 'google'),
+      this.flaggedItemIdsForChannel(tenantId, 'meta'),
+      this.flaggedItemIdsForChannel(tenantId, 'tiktok'),
+    ]);
+    const totalActive = Number(totalRows[0]?.n ?? 0);
+    const flaggedItemCount = googleFlagged.size;
+
+    const channel = (flagged: number): SurfaceState =>
+      tenantRegulated ? 'ineligible_tenant' : flagged > 0 ? 'items_gated' : 'eligible';
+
+    return {
+      tenantRegulated,
+      matchedCategory,
+      flaggedItemCount,
+      eligibleItemCount: totalActive - flaggedItemCount,
+      surfaces: {
+        // Tenant-level veto covers Google commerce surfaces only (§2.4);
+        // meta/tiktok gating is item-level.
+        gmc_products: channel(googleFlagged.size),
+        swis_local: channel(googleFlagged.size),
+        meta_feed: tenantRegulated ? 'eligible' : metaFlagged.size > 0 ? 'items_gated' : 'eligible',
+        tiktok_feed: tenantRegulated ? 'eligible' : tiktokFlagged.size > 0 ? 'items_gated' : 'eligible',
+        checkout: tenantRegulated ? 'reserve_only' : flaggedItemCount > 0 ? 'partial_reserve' : 'eligible',
+      },
+    };
+  }
+
+  /**
+   * §3.1 category-level readout — pre-tenant surfaces (suggestion detail,
+   * seed form, claim page). Accepts gcid, slug, or display-name forms (same
+   * normalization as tenant derivation).
+   */
+  async resolveReadoutForCategory(category: string | null): Promise<SurfacePolicyCategoryReadout> {
+    const empty: SurfacePolicyCategoryReadout = { policies: [], ageTags: [] };
+    if (!category) return empty;
+    await this.loadTagMaps();
+    const slug = category.startsWith('gcid:') ? category : category.toLowerCase().replace(/[\s_]+/g, '-');
+    const tags = this.tagMap!.get(category) ?? this.tagMap!.get(slug) ?? this.tagMap!.get(`gcid:${slug}`) ?? [];
+    if (!tags.length) return empty;
+
+    const rows = await prisma.$queryRaw<
+      { id: string; display_name: string | null; channels: string[]; enforcement: string }[]
+    >`
+      SELECT id, display_name, channels, enforcement FROM surface_policies
+      WHERE id = ANY(${tags}::text[]) AND active
+    `;
+    return {
+      policies: rows.map((r) => ({
+        id: r.id,
+        name: r.display_name,
+        channels: r.channels ?? [],
+        enforcement: r.enforcement,
+      })),
+      ageTags: tags.filter((t) => t.startsWith('age.')),
+    };
   }
 }
 

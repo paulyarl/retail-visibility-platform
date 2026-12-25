@@ -6,6 +6,7 @@ import { Sparkles, ArrowRight } from 'lucide-react';
 import directoryPresenceUpgradeService, {
   type UpgradeTierOption,
 } from '@/services/DirectoryPresenceUpgradeService';
+import type { SurfacePolicyReadout } from '@/lib/policy-copy';
 import { CONNECT_GATE_COPY, FALLBACK_PACKAGE_RUNGS, PACKAGE_UNLOCK_COPY, GATEWAY_UPGRADE_SOLUTIONS, sortPackageRungs } from '@/lib/package-ladder';
 
 interface TierUpgradeCardProps {
@@ -27,6 +28,7 @@ interface TierUpgradeCardProps {
  */
 export default function TierUpgradeCard({ tenantId, isDirectoryPresence, hasInventory }: TierUpgradeCardProps) {
   const [options, setOptions] = useState<UpgradeTierOption[] | null>(null);
+  const [surfacePolicy, setSurfacePolicy] = useState<SurfacePolicyReadout | null>(null);
 
   useEffect(() => {
     if (!isDirectoryPresence) return;
@@ -34,6 +36,7 @@ export default function TierUpgradeCard({ tenantId, isDirectoryPresence, hasInve
     directoryPresenceUpgradeService.getUpgradeOptions(tenantId).then((opts) => {
       if (!cancelled && Array.isArray(opts?.upgradeOptions) && opts.upgradeOptions.length > 0) {
         setOptions(opts.upgradeOptions);
+        setSurfacePolicy(opts.surfacePolicy ?? null);
       }
     });
     return () => {
@@ -85,6 +88,13 @@ export default function TierUpgradeCard({ tenantId, isDirectoryPresence, hasInve
                   <p className="text-xs text-neutral-600 mt-1">
                     {PACKAGE_UNLOCK_COPY[mode.tierKey] ?? ''}
                   </p>
+                  {/* §3.2 — annotate Google-flavored upsell for regulated
+                      tenants; the surface can't carry their catalog. */}
+                  {surfacePolicy?.tenantRegulated && mode.surfaceKey === 'google' && (
+                    <p className="text-xs text-amber-700 mt-1">
+                      Not available for your catalog category — Google restricts these product listings.
+                    </p>
+                  )}
                 </div>
               ))}
             </div>

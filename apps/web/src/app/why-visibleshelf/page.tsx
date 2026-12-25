@@ -7,6 +7,7 @@ import WhySections from '@/components/features/why/WhySections';
 import FlowFigure from '@/components/features/FlowFigure';
 import ServiceLayerStrip from '@/components/merchant/ServiceLayerStrip';
 import MerchantProofSection from '@/components/merchant/MerchantProofSection';
+import { SurfacePolicyFootnote } from '@/components/policy/SurfacePolicyFootnote';
 
 export const metadata: Metadata = {
   title: 'Why VisibleShelf',
@@ -87,8 +88,11 @@ export default function WhyVisibleShelfPage() {
               VisibleShelf puts your real inventory where they look — starting with a free listing, no card required.
             </p>
             <p className="mt-4 text-lg leading-relaxed text-neutral-600">
-              From there it grows with you — the same catalog feeds a designed website, Google Search, Shopping, and Maps, your own storefront, review replies, deposits, and pickup orders at your counter, for one store or every location you run.
+              From there it grows with you — the same catalog feeds a designed website, Google Search, Shopping, and Maps,* your own storefront, review replies, deposits, and pickup orders at your counter, for one store or every location you run.
             </p>
+            {/* §3.3 — the Google-surfaces claim carries the shared footnote
+                for every visitor. */}
+            <SurfacePolicyFootnote className="mt-3 text-neutral-400" />
           </div>
         </section>
 

@@ -90,7 +90,7 @@ const pendingInvite = (over: any = {}) => ({
   ...over,
 });
 
-const legal = { accepted: true, termsVersion: 'terms-2026-12', privacyVersion: 'privacy-2026-11' };
+const legal = { accepted: true, termsVersion: 'terms-2027-01', privacyVersion: 'privacy-2026-11' };
 
 beforeEach(() => {
   vi.clearAllMocks();

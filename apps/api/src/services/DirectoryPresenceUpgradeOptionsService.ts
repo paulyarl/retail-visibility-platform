@@ -14,6 +14,7 @@
  */
 import { Prisma } from '@prisma/client';
 import { prisma } from '../prisma';
+import { surfacePolicyService } from './SurfacePolicyService';
 
 /**
  * Merchant-pivot package metadata (formerly ENTRY_PRESENCE_MODES / the V3.1
@@ -111,6 +112,10 @@ export interface UpgradeOptionsPayload {
     priceCents: number;
     billingCycle: string;
   } | null;
+  // §3.1/§3.2 — the surface-policy readout, so the upgrade screen can show
+  // honest eligibility on regulated catalogs (Google surfaces vetoed,
+  // reserve-pickup still available). Null on resolution failure.
+  surfacePolicy?: import('./SurfacePolicyService').SurfacePolicyReadout | null;
 }
 
 /**
@@ -287,6 +292,16 @@ export async function buildTenantUpgradeOptions(tenantId: string): Promise<Upgra
     }
   }
 
+  // §3.2 — the readout rides the payload so the upgrade screen can gate
+  // Google-surface copy without a second round-trip. Non-fatal: the ladder
+  // must still render if the policy tables aren't migrated in this env.
+  let surfacePolicy: UpgradeOptionsPayload['surfacePolicy'] = null;
+  try {
+    surfacePolicy = await surfacePolicyService.resolveReadout(tenantId);
+  } catch {
+    surfacePolicy = null;
+  }
+
   return {
     currentTier: {
       tierKey: currentTier.tier_key,
@@ -299,5 +314,6 @@ export async function buildTenantUpgradeOptions(tenantId: string): Promise<Upgra
     upgradeOptions,
     solutions: isGateway ? GATEWAY_UPGRADE_SOLUTIONS : [],
     establishedOffer,
+    surfacePolicy,
   };
 }

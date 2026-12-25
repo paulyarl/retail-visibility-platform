@@ -30,7 +30,7 @@ export default function VisibilitySections() {
               <li>• Found when nearby shoppers search</li>
             </ul>
               <p className="text-xs text-neutral-600 mt-4 border-t border-neutral-200 pt-3">
-                What shows on Google is controlled by Google and your settings. Reviews, posts, and photos follow your Google listing; your VisibleShelf pages are separate from it.
+                What shows on Google is controlled by Google, your settings, and whether your product category is eligible under Google's listing policies — age-restricted and regulated categories are not eligible for Google product listings. Reviews, posts, and photos follow your Google listing; your VisibleShelf pages are separate from it.
               </p>
             <div className="mt-3 pt-3 border-t border-green-300">
               <span className="text-xs font-semibold text-green-800">Show up where shoppers search</span>

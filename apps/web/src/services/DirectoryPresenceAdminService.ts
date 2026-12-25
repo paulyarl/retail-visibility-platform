@@ -4085,7 +4085,12 @@ export interface ChainGroupFeedItem {
     hasActiveClaimToken: boolean;
     campaignId: string | null;
     campaignDisplayId: string | null;
+    /** §2.3 — member regulated on Google commerce surfaces (tenant
+     *  surface_policy.regulated, or pre-claim regulated primary category). */
+    regulated?: boolean;
   }>;
+  /** §2.3 — chain-level roll-up: "1 of 2 locations restricted". */
+  regulated?: { flagged: number; total: number };
   claimProgress: { total: number; live: number; claimed: number; invited: number };
   pitchHooks: string[];
   createdAt: string | null;

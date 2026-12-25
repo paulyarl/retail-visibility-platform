@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { TIER_DISPLAY_NAMES, TIER_PRICING } from '@/lib/tiers/tier-features';
+import { SurfacePolicyFootnote } from '@/components/policy/SurfacePolicyFootnote';
 
 const price = (key: string) => `$${TIER_PRICING[key]}/mo`;
 
@@ -14,7 +15,7 @@ const businessJourney = [
   {
     icon: '🔎',
     title: 'Get Found on Google',
-    description: 'Shoppers discover your products on Search, Shopping & Maps — instantly.',
+    description: 'Shoppers discover your products on Search, Shopping & Maps.*',
     gradient: 'from-blue-500 to-indigo-600',
     badge: TIER_DISPLAY_NAMES.discovery,
     price: price('discovery'),
@@ -86,6 +87,9 @@ export default function FeaturesSlider() {
           <p className="text-neutral-600 max-w-2xl mx-auto">
             Every tier matches your business reality — move up as your ambition grows
           </p>
+          {/* §3.3 — the "Get Found on Google" card claim carries the shared
+              footnote for every visitor. */}
+          <SurfacePolicyFootnote className="mt-2 max-w-2xl mx-auto text-neutral-500" />
         </motion.div>
       </div>
 

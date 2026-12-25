@@ -8,6 +8,7 @@ import { TIER_PRICING } from '@/lib/tiers/tier-features';
 import { ADDON_PRICING } from '@/lib/tiers/public-pricing';
 import { PACKAGE_ADDONS } from '@/lib/package-ladder';
 import AddonsStrip from '@/components/AddonsStrip';
+import { SurfacePolicyFootnote } from '@/components/policy/SurfacePolicyFootnote';
 import { MapPin, Search, Store, Globe, Building2, Play, Palette, Network, HandCoins } from 'lucide-react';
 
 // Prices are read off the tier ladder rather than hand-typed, so the
@@ -48,7 +49,7 @@ const businessJourney = [
     surfaceKey: 'google',
     surface: 'Google Search, Shopping, and Maps',
     title: 'Put your products on Google',
-    description: 'Connect your inventory once and your catalog goes to Search, Shopping and Maps, so a searcher finds the product before they find a competitor.',
+    description: 'Connect your inventory once and your catalog goes to Search, Shopping and Maps,* so a searcher finds the product before they find a competitor.',
     subtext: 'Get Nearby — products to Google, no hosted storefront.',
     gradient: 'from-blue-500 to-indigo-600',
     badge: 'Get Nearby',
@@ -190,6 +191,9 @@ export default function FeaturesShowcase({ mode = 'grid', className = '' }: Feat
   return (
     <div className="w-full">
       {showcaseContent}
+      {/* §3.3 — the discovery rung's Google-catalog claim carries the
+          shared footnote for every visitor, in every layout mode. */}
+      <SurfacePolicyFootnote className="mt-2 max-w-2xl mx-auto text-center text-neutral-400" />
     </div>
   );
 }

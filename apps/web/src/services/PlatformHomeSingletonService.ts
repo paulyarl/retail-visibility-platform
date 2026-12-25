@@ -3369,6 +3369,30 @@ export class PlatformHomeSingletonService extends TenantApiSingleton {
   }
 
   /**
+   * Get the surface-policy readout (spec §3.1) — per-surface eligibility for
+   * the GMC connect screen and product-surfaces UI.
+   */
+  async getSurfacePolicyReadout(tenantId: string): Promise<any> {
+    try {
+      if (!tenantId) {
+        throw new Error('Tenant ID is required');
+      }
+
+      const result = await this.makeDefaultRequest<any>(
+        `/api/google/merchant/surface-policy-readout?tenantId=${tenantId}`,
+        {},
+        `platform-surface-policy-readout-${tenantId}`,
+        this.cacheTTL
+      );
+
+      return unwrapApiBody(result);
+    } catch (error) {
+      clientLogger.error('[PlatformHomeSingleton] Failed to get surface policy readout:', { detail: error });
+      throw error;
+    }
+  }
+
+  /**
    * Update Google Merchant settings
    */
   async updateGoogleMerchantSettings(tenantId: string, settings: any): Promise<any> {

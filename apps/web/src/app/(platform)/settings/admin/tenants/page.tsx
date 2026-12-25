@@ -8,6 +8,7 @@ import { Pagination } from '@mantine/core';
 import { ChevronRight, X } from 'lucide-react';
 import PageHeader, { Icons } from '@/components/PageHeader';
 import TenantCommsActions from '@/components/crm/TenantCommsActions';
+import SurfacePolicyReadoutCard from '@/components/policy/SurfacePolicyReadoutCard';
 import { platformHomeService } from '@/services/PlatformHomeSingletonService';
 import { packageTemplatesAdminService } from '@/services/PackageTemplatesAdminService';
 import { clientLogger } from '@/lib/client-logger';
@@ -318,6 +319,12 @@ function TenantDetailDrawer({ tenant, onClose }: { tenant: Tenant | null; onClos
               </DetailRow>
             </dl>
           </section>
+
+          {/* §3.2 — cockpit readout: per-surface policy eligibility for this
+              tenant (Google gating, flagged counts, reserve-pickup state). */}
+          <div className="mt-6">
+            <SurfacePolicyReadoutCard tenantId={tenant.id} />
+          </div>
 
           <section className="mt-6 pb-2">
             <h3 className="text-sm font-semibold text-neutral-900">Actions</h3>

@@ -27,6 +27,7 @@ import ProductsTab from './tabs/ProductsTab';
 import BusinessProfileTab from './tabs/BusinessProfileTab';
 import SettingsTab from './tabs/SettingsTab';
 import { clientLogger } from '@/lib/client-logger';
+import type { SurfacePolicyReadout } from '@/lib/policy-copy';
 
 interface SetupStep {
   id: string;
@@ -87,6 +88,7 @@ export default function GoogleIntegrationsPage() {
   const [merchantLinkError, setMerchantLinkError] = useState<string | null>(null);
   const [merchantNeedsReconnect, setMerchantNeedsReconnect] = useState(false);
   const [merchantNeedsConnect, setMerchantNeedsConnect] = useState(false);
+  const [surfacePolicy, setSurfacePolicy] = useState<SurfacePolicyReadout | null>(null);
 
   async function fetchSetupStatus() {
     try {
@@ -119,6 +121,18 @@ export default function GoogleIntegrationsPage() {
     }
   }
 
+  // §3.2 — the connect screen shows the surface-policy readout before first
+  // sync. Non-fatal: the connect flow works without it.
+  async function fetchSurfacePolicy() {
+    try {
+      const data = await platformHomeService.getSurfacePolicyReadout(tenantId);
+      setSurfacePolicy(data ?? null);
+    } catch (err) {
+      clientLogger.error('Failed to fetch surface policy readout:', { detail: err });
+      setSurfacePolicy(null);
+    }
+  }
+
   async function fetchValidationIssuesCount() {
     try {
       const { gmcValidationService } = await import('@/services/GMCValidationService');
@@ -137,6 +151,7 @@ export default function GoogleIntegrationsPage() {
       fetchGBPStatus();
       fetchGMCStatus();
       fetchValidationIssuesCount();
+      fetchSurfacePolicy();
     }
   }, [tenantId]);
 
@@ -413,6 +428,7 @@ export default function GoogleIntegrationsPage() {
           setupStatus={setupStatus}
           gbpStatus={gbpStatus}
           gmcStatus={gmcStatus}
+          surfacePolicy={surfacePolicy}
           validationErrors={validationErrors}
           validationWarnings={validationWarnings}
           onConnectGoogle={handleConnectGoogle}

@@ -16,7 +16,7 @@ export const CLAIM_LEGAL_DOCUMENTS = {
   terms: {
     label: 'Terms of Service',
     path: '/terms',
-    version: 'terms-2026-12',
+    version: 'terms-2027-01',
   },
   privacy: {
     label: 'Privacy Policy',

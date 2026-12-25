@@ -54,9 +54,14 @@ export default function SwisProductCard({ item, index, badgesEnabled }: SwisProd
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05, duration: 0.3 }}
-      className="group cursor-pointer"
+      className={`group ${item.policy_gated ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+      title={
+        item.policy_gated
+          ? 'Restricted on Google commerce surfaces by surface policy — this item can\u2019t be listed there.'
+          : undefined
+      }
     >
-      <div className="bg-white dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700 overflow-hidden hover:shadow-md transition-shadow duration-200">
+      <div className={`bg-white dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700 overflow-hidden transition-shadow duration-200 ${item.policy_gated ? 'opacity-60' : 'hover:shadow-md'}`}>
         {/* Image */}
         <div className="relative aspect-square bg-neutral-100 dark:bg-neutral-700 overflow-hidden">
           {item.image_url ? (
@@ -115,12 +120,19 @@ export default function SwisProductCard({ item, index, badgesEnabled }: SwisProd
           </p>
 
           {/* Availability */}
-          <Badge
-            variant={getAvailabilityVariant(item.availability)}
-            className="text-xs"
-          >
-            {getAvailabilityLabel(item.availability)}
-          </Badge>
+          <div className="flex items-center gap-1 flex-wrap">
+            <Badge
+              variant={getAvailabilityVariant(item.availability)}
+              className="text-xs"
+            >
+              {getAvailabilityLabel(item.availability)}
+            </Badge>
+            {item.policy_gated && (
+              <Badge variant="default" className="text-xs">
+                Not on Google
+              </Badge>
+            )}
+          </div>
 
           {/* Category (if available) */}
           {item.categoryPath && item.categoryPath.length > 0 && (

@@ -19,6 +19,7 @@ interface SwisPreviewItem {
   updated_at: string;
   categoryPath?: string[];
   badges?: Array<'new' | 'sale' | 'low_stock'>;
+  policy_gated?: boolean;
 }
 
 interface UseSwisPreviewOptions {
@@ -41,6 +42,8 @@ interface SwisPreviewResponse {
   page: number;
   limit: number;
   hasMore: boolean;
+  /** §3.2 — the tenant's whole catalog is regulated on Google surfaces. */
+  tenant_regulated?: boolean;
 }
 
 class SwisPreviewSingletonService extends AuthenticatedApiSingleton {

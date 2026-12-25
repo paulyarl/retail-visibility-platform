@@ -280,7 +280,7 @@ describe('initiateClaim — owner verification consent gate (migration 274)', ()
     expect(recordJson).toContain('"rejected":["free_wifi"]');
     expect(recordJson).toContain('"confirmed":["accepts_cards"]');
     expect(recordJson).toContain('"added":["pet_friendly"]');
-    expect(recordJson).toContain('"termsVersion":"terms-2026-12"');
+    expect(recordJson).toContain('"termsVersion":"terms-2027-01"');
     expect(recordJson).toContain('"privacyVersion":"privacy-2026-11"');
     expect(recordJson).toContain('"ip":"203.113.7"');
     expect(recordJson).toContain('"userAgent":"claim-test/1.0"');

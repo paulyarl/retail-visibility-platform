@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Card, CardHeader, CardTitle, CardContent, Button, Badge, Skeleton, Alert } from '@/components/ui';
 import SwisProductCard from './SwisProductCard';
 import { useSwisPreview } from '@/hooks/useSwisPreview';
+import { REGULATED_CATALOG_NOTICE } from '@/lib/policy-copy';
 
 
 
@@ -19,6 +20,8 @@ export interface SwisPreviewItem {
   updated_at: string;
   categoryPath?: string[];
   badges?: Array<'new' | 'sale' | 'low_stock'>;
+  /** §3.2 — gated by surface policy; renders disabled with a tooltip. */
+  policy_gated?: boolean;
 }
 
 interface SwisPreviewWidgetProps {
@@ -39,7 +42,7 @@ export default function SwisPreviewWidget({
   onViewAll,
   editable = false,
 }: SwisPreviewWidgetProps) {
-  const { items, loading, error, lastUpdated, refetch } = useSwisPreview({
+  const { items, loading, error, lastUpdated, tenantRegulated, refetch } = useSwisPreview({
     tenantId,
     limit,
     sortOrder,
@@ -83,6 +86,13 @@ export default function SwisPreviewWidget({
         </div>
       </CardHeader>
       <CardContent>
+        {/* §3.2 — catalog-level regulated notice, shown before the grid. */}
+        {tenantRegulated && (
+          <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            {REGULATED_CATALOG_NOTICE}
+          </div>
+        )}
+
         {/* Error State */}
         {error && (
           <Alert variant="error" title="Failed to load products">

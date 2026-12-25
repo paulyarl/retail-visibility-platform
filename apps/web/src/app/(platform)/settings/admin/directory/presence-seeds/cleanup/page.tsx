@@ -423,6 +423,14 @@ function ChainFeedCard({
           {chain.claimProgress.claimed}/{chain.claimProgress.live} claimed
           {chain.claimProgress.invited > 0 ? ` · ${chain.claimProgress.invited} invited` : ''}
         </span>
+        {chain.regulated && chain.regulated.flagged > 0 && (
+          <span
+            className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
+            title="Locations whose catalog category is restricted on Google commerce surfaces"
+          >
+            {chain.regulated.flagged} of {chain.regulated.total} location{chain.regulated.total !== 1 ? 's' : ''} restricted from Google surfaces
+          </span>
+        )}
         {chain.businessProspectId && (
           <span className="rounded bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
             prospect {chain.businessProspectId}
@@ -458,6 +466,14 @@ function ChainFeedCard({
             {m.hasActiveClaimToken && (
               <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
                 live token
+              </span>
+            )}
+            {m.regulated && (
+              <span
+                className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-medium text-red-700 dark:bg-red-900/40 dark:text-red-300"
+                title="Catalog category restricted on Google commerce surfaces"
+              >
+                regulated
               </span>
             )}
             {m.campaignId && (

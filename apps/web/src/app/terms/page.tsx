@@ -22,7 +22,7 @@ export default function TermsPage() {
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <h1 className="text-4xl font-bold text-neutral-900 mb-4">Terms of Service</h1>
             <p className="text-neutral-600 mb-8 text-sm">
-              Last updated: December 2026
+              Last updated: January 2027
             </p>
 
             <p className="text-neutral-700 mb-6">
@@ -130,7 +130,23 @@ export default function TermsPage() {
               manage the listing under these Terms.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">8. Disclaimers and Limitation of Liability</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">8. Third-Party Channel Syndication and Regulated Products</h2>
+            <p className="text-neutral-700 mb-4">
+              {platformName} syndicates your catalog data to third-party channels (such as Google,
+              Meta, and TikTok). Each channel&apos;s own content and listing policies apply, and each
+              channel controls final review, eligibility, and display. We may exclude products in
+              age-restricted or otherwise regulated categories from channel surfaces without notice.
+              You are the publisher of record for your catalog: you warrant that your catalog and its
+              categories are accurate and compliant, that you hold any licenses your inventory
+              requires, and {platformName} reserves gating on all surfaces it operates.
+            </p>
+            <p className="text-neutral-700 mb-4">
+              A reservation or pickup order placed through the platform is a hold for an in-store
+              purchase, not an online sale — no funds move online. You complete the transaction at
+              your counter under your own license and age-verification obligations.
+            </p>
+
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">9. Disclaimers and Limitation of Liability</h2>
             <p className="text-neutral-700 mb-4">
               To the maximum extent permitted by law, {platformName} is not liable for indirect,
               incidental, or consequential damages arising out of your use of the platform, including
@@ -140,7 +156,7 @@ export default function TermsPage() {
               law.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">9. Termination</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">10. Termination</h2>
             <p className="text-neutral-700 mb-4">
               You may stop using the platform at any time. We may suspend or terminate your access
               if you materially breach these Terms or use the platform in a way that risks harm to
@@ -150,7 +166,7 @@ export default function TermsPage() {
               retention practices and legal obligations.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">10. Changes to These Terms</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">11. Changes to These Terms</h2>
             <p className="text-neutral-700 mb-4">
               We may update these Terms to reflect changes in the service or applicable law. When we
               make material changes, we will post an updated version and, where appropriate, notify
@@ -161,7 +177,7 @@ export default function TermsPage() {
               contract.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">11. Contact</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">12. Contact</h2>
             <p className="text-neutral-700 mb-6">
               If you have questions about these Terms, you can reach us from the in-product Contact
               page or via the Contact link in the footer.

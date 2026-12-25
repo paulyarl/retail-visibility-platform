@@ -23,6 +23,13 @@ interface NoticeCopy {
  */
 export function resolveGmcSyncNoticeCopy(reason: string | null | undefined, tenantId: string): NoticeCopy {
   switch (reason) {
+    case 'regulated_catalog':
+      // §3.2 — honest copy, no upgrade pitch: a plan change cannot unlock a
+      // Google-prohibited category.
+      return {
+        title: 'Catalog restricted on Google surfaces',
+        body: 'Your catalog category is restricted on Google commerce surfaces by listing policy. Your Business Profile stays live — products can still be reserved for in-store pickup.',
+      };
     case 'storefront_type_required':
     case 'storefront_disabled':
       return {

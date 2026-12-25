@@ -57,6 +57,9 @@ export interface UpgradeOptions {
   solutions?: UpgradeSolution[];
   // Get Established — one-time design set available on the free baseline.
   establishedOffer?: EstablishedOffer | null;
+  // §3.1/§3.2 — surface-policy readout; Google-flavored upsell copy is
+  // suppressed or annotated for regulated tenants.
+  surfacePolicy?: import('../lib/policy-copy').SurfacePolicyReadout | null;
 }
 
 export interface UpgradeResult {

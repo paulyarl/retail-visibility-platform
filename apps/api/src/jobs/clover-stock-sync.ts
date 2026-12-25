@@ -352,6 +352,7 @@ export async function syncIntegration(integration: {
     let itemsCreated = 0;
     let conflictsCreated = 0;
     let itemsSkippedLimit = 0;
+    let flaggedCount = 0;
     for (const ci of cloverItems) {
       if (knownCloverIds.has(ci.id)) continue;
       // Demo items never own a real SKU — a collision with an overlay sample
@@ -435,13 +436,14 @@ export async function syncIntegration(integration: {
       // §2.1 surface-policy flag derivation at POS ingest — best-effort;
       // a derivation failure must never fail the sync
       try {
-        await surfacePolicyService.applyFlagsToItem({
+        const derived = await surfacePolicyService.applyFlagsToItem({
           id: newItem.id,
           directory_category_id: newItem.directory_category_id,
           category_path: newItem.category_path,
           name: newItem.name,
           title: (newItem as any).title,
         });
+        if (derived.policyFlags.length > 0) flaggedCount++;
       } catch (e) {
         logger.warn('[clover-stock-sync] policy flag derivation failed (non-fatal)', undefined, {
           error: { name: (e as any)?.name || 'Error', message: (e as any)?.message || String(e) },
@@ -466,6 +468,9 @@ export async function syncIntegration(integration: {
     details.created = itemsCreated;
     details.conflicts = conflictsCreated;
     if (itemsSkippedLimit > 0) details.skuLimitSkipped = itemsSkippedLimit;
+    // §3.2 — surface-policy flag count lands on the sync-log summary so the
+    // POS import never gates silently; the count is auditable per run.
+    details.flaggedCount = flaggedCount;
 
     // ---- Deleted items: archive ------------------------------------------
     // Demo 'item_deleted' semantics — archive, never hard-delete; the item's

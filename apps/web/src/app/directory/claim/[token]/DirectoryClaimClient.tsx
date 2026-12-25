@@ -28,6 +28,7 @@ import {
 } from '@tabler/icons-react';
 import { getCategoryUrl } from '@/utils/slug';
 import GoogleMapEmbed from '@/components/shared/GoogleMapEmbed';
+import SurfacePolicyNotice from '@/components/policy/SurfacePolicyNotice';
 import directoryClaimPublicService, {
   DirectoryClaimSummary,
   DirectoryClaimAcceptResult,
@@ -885,6 +886,7 @@ export default function DirectoryClaimClient() {
             <ClaimUpgradeTeaser
               options={claimResult?.upgradeOptions}
               solutions={claimResult?.solutions}
+              surfacePolicy={claimResult?.surfacePolicy}
               solutionHref={solutionHref}
               connectHref={
                 tenantId
@@ -1011,6 +1013,13 @@ export default function DirectoryClaimClient() {
               confirm or correct them on the claimed directory surface.
             </p>
           </>
+        )}
+        {/* §3.2 — informational surface-policy notice for regulated
+            categories (never blocking). */}
+        {summary?.surfacePolicy && summary.surfacePolicy.policies.length > 0 && (
+          <div style={{ marginTop: '0.75rem' }}>
+            <SurfacePolicyNotice categoryReadout={summary.surfacePolicy} />
+          </div>
         )}
       </header>
 
@@ -1411,7 +1420,7 @@ export default function DirectoryClaimClient() {
 // The rungs stay inside the "See what else is possible" disclosure —
 // connect-first is deliberate (decided §12.10 #11, claim redesign spec).
 
-function ClaimUpgradeTeaser({ options, solutions, solutionHref, connectHref, shelves }: { options?: UpgradeTierOption[]; solutions?: UpgradeSolution[]; solutionHref?: (key: string) => string | null; connectHref?: string | null; shelves?: string[] }) {
+function ClaimUpgradeTeaser({ options, solutions, solutionHref, connectHref, shelves, surfacePolicy }: { options?: UpgradeTierOption[]; solutions?: UpgradeSolution[]; solutionHref?: (key: string) => string | null; connectHref?: string | null; shelves?: string[]; surfacePolicy?: import('@/lib/policy-copy').SurfacePolicyReadout | null }) {
   const isFallback = !options || options.length === 0;
   const sorted = sortPackageRungs(isFallback ? FALLBACK_PACKAGE_RUNGS : options);
   const [showModes, setShowModes] = useState(false);
@@ -1453,6 +1462,13 @@ function ClaimUpgradeTeaser({ options, solutions, solutionHref, connectHref, she
                 <h3 className="vs-rung-name">{mode.displayName || mode.name}</h3>
                 <p className="vs-rung-tag">{mode.tagline}</p>
                 <p className="vs-rung-copy">{PACKAGE_UNLOCK_COPY[mode.tierKey] ?? ''}</p>
+                {/* §3.2 — annotate the Google-surface rung for regulated
+                    catalogs; the surface can't carry their products. */}
+                {surfacePolicy?.tenantRegulated && mode.surfaceKey === 'google' && (
+                  <p className="vs-rung-copy" style={{ color: 'var(--vs-warning-700, #a16207)' }}>
+                    Not available for your catalog category — Google restricts these product listings.
+                  </p>
+                )}
                 {shelves && shelves.length > 0 && (
                   <p className="vs-rung-shelves">
                     Your shelves: {shelves.join(', ')}

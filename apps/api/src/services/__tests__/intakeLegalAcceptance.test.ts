@@ -144,7 +144,7 @@ describe('DirectoryOwnerSubmissionService — legal consent gate (migration 404)
     expect(origin.event).toBe('owner_submission.created');
     expect(origin.actor).toBe('cust-1');
     expect(origin.details.legalAcceptance).toMatchObject({
-      termsVersion: 'terms-2026-12',
+      termsVersion: 'terms-2027-01',
       privacyVersion: 'privacy-2026-11',
       ip: '203.0.113.7',
       userAgent: 'intake-test/1.0',
@@ -194,7 +194,7 @@ describe('DirectorySuggestionService — legal consent gate (migration 404)', ()
     const sql = Array.isArray(insert[0]) ? insert[0].join('') : insert[0];
     expect(sql).toContain('legal_acceptance');
     const legalJson = insert.find((a: any) => typeof a === 'string' && a.includes('termsVersion'));
-    expect(legalJson).toContain('"termsVersion":"terms-2026-12"');
+    expect(legalJson).toContain('"termsVersion":"terms-2027-01"');
     expect(legalJson).toContain('"ip":"203.0.113.9"');
   });
 });

@@ -27,6 +27,7 @@ import { trackBehaviorClient } from '@/utils/behaviorTracking';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import { clientLogger } from '@/lib/client-logger';
 import { tenantSetupPath } from '@/lib/tenant-navigation';
+import { SurfacePolicyFootnote } from '@/components/policy/SurfacePolicyFootnote';
 
 const LandingHero = dynamic(
   () => import("@/components/landing/LandingHero").then((m) => m.LandingHero),
@@ -835,7 +836,11 @@ function Home({ introRendered }: { introRendered: boolean }) {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-neutral-900 text-sm sm:text-base">Put your products on the map</p>
-                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Your products show up on Google Search, Shopping &amp; Maps (via Google SWIS), in our directory, and on your own storefront</p>
+                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Your products show up on Google Search, Shopping &amp; Maps* (via Google SWIS), in our directory, and on your own storefront</p>
+                        {/* §3.3 — footnoted variant for unflagged tenants;
+                            regulated tenants get the readout on the GMC
+                            connect screen before first sync (§3.2). */}
+                        <SurfacePolicyFootnote className="mt-1 text-neutral-400" />
                       </div>
                     </div>
                     <div className="flex items-start gap-3">

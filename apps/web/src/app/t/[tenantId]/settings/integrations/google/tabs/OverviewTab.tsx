@@ -13,6 +13,8 @@ import {
   Unlink,
 } from 'lucide-react';
 import GmcSyncAvailabilityNotice from '@/components/google/GmcSyncAvailabilityNotice';
+import SurfacePolicyNotice from '@/components/policy/SurfacePolicyNotice';
+import type { SurfacePolicyReadout } from '@/lib/policy-copy';
 
 interface SetupStep {
   id: string;
@@ -68,6 +70,7 @@ interface OverviewTabProps {
   setupStatus: SetupStatus | null;
   gbpStatus: GBPStatus | null;
   gmcStatus: GMCStatus | null;
+  surfacePolicy?: SurfacePolicyReadout | null;
   validationErrors: number;
   validationWarnings: number;
   onConnectGoogle: () => void;
@@ -94,6 +97,7 @@ export default function OverviewTab({
   setupStatus,
   gbpStatus,
   gmcStatus,
+  surfacePolicy,
   validationErrors,
   validationWarnings,
   onConnectGoogle,
@@ -245,6 +249,10 @@ export default function OverviewTab({
       {gmcStatus && gmcStatus.gmcSyncAllowed === false && (
         <GmcSyncAvailabilityNotice tenantId={tenantId} reason={gmcStatus.gmcSyncGateReason} />
       )}
+
+      {/* §3.2 — full surface-policy readout shown on the connect screen
+          before first sync. */}
+      {surfacePolicy && <SurfacePolicyNotice readout={surfacePolicy} />}
 
       {/* Setup Steps */}
       {setupStatus && !setupStatus.isReady && Array.isArray(setupStatus.setupSteps) && (

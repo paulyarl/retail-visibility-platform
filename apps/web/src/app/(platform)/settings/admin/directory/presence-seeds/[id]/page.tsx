@@ -75,6 +75,7 @@ import SeedPhotoCapturePanel from './SeedPhotoCapturePanel';
 import SeedLogoUploadPanel from './SeedLogoUploadPanel';
 import DemoWindowPanel from './DemoWindowPanel';
 import SeedCascadeCard from '@/components/marketing-ops/SeedCascadeCard';
+import SurfacePolicyReadoutCard from '@/components/policy/SurfacePolicyReadoutCard';
 import ResolveVerificationModal from '@/components/marketing-ops/ResolveVerificationModal';
 import ProspectTouchLogModal from '@/components/marketing-ops/ProspectTouchLogModal';
 import OwnerRequestsPanel from './OwnerRequestsPanel';
@@ -2238,6 +2239,13 @@ function PresenceSeedDetailClient() {
           </dl>
         </section>
       </div>
+
+      {/* §3.2 — surface-policy readout card (tenant readout once claimed,
+          category-level readout for an unclaimed seed). */}
+      <SurfacePolicyReadoutCard
+        tenantId={seed?.tenant_id ?? null}
+        category={seed?.tenant_id ? null : seed?.category ?? listing?.primary_category ?? null}
+      />
 
       {/* Provenance */}
       <section className="bg-white border border-gray-200 rounded-xl p-6 space-y-3">
