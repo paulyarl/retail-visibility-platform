@@ -248,7 +248,11 @@
       "icon_emoji": "🏬",
       "google_category_id": "gcid:adult-dvd-store",
       "sort_order": 250,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.adult_content",
+        "age.18"
+      ]
     },
     {
       "id": "gcid:adult-education-school",
@@ -268,7 +272,11 @@
       "icon_emoji": "🏪",
       "google_category_id": "gcid:adult-entertainment-club",
       "sort_order": 270,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.adult_content",
+        "age.18"
+      ]
     },
     {
       "id": "gcid:adult-entertainment-store",
@@ -278,7 +286,11 @@
       "icon_emoji": "🏬",
       "google_category_id": "gcid:adult-entertainment-store",
       "sort_order": 280,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.adult_content",
+        "age.18"
+      ]
     },
     {
       "id": "gcid:adult-foster-care-service",
@@ -1078,7 +1090,11 @@
       "icon_emoji": "🏪",
       "google_category_id": "gcid:ammunition-supplier",
       "sort_order": 1080,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.weapons",
+        "age.21"
+      ]
     },
     {
       "id": "gcid:amphitheatre",
@@ -3028,7 +3044,11 @@
       "icon_emoji": "🍺",
       "google_category_id": "gcid:bar",
       "sort_order": 3030,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.alcohol",
+        "age.21"
+      ]
     },
     {
       "id": "gcid:bar-and-grill",
@@ -3618,7 +3638,11 @@
       "icon_emoji": "🏪",
       "google_category_id": "gcid:beer-distributor",
       "sort_order": 3620,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.alcohol",
+        "age.21"
+      ]
     },
     {
       "id": "gcid:beer-garden",
@@ -3648,7 +3672,11 @@
       "icon_emoji": "🏬",
       "google_category_id": "gcid:beer-store",
       "sort_order": 3650,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.alcohol",
+        "age.21"
+      ]
     },
     {
       "id": "gcid:belgian-restaurant",
@@ -5518,7 +5546,11 @@
       "icon_emoji": "🏬",
       "google_category_id": "gcid:cannabis-store",
       "sort_order": 5520,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.recreational_drugs",
+        "age.21"
+      ]
     },
     {
       "id": "gcid:cannery",
@@ -7318,7 +7350,11 @@
       "icon_emoji": "🛍️",
       "google_category_id": "gcid:cigar-shop",
       "sort_order": 7320,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.tobacco",
+        "age.21"
+      ]
     },
     {
       "id": "gcid:cinema-equipment-supplier",
@@ -13758,7 +13794,11 @@
       "icon_emoji": "🏪",
       "google_category_id": "gcid:firearms-academy",
       "sort_order": 13760,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.weapons",
+        "age.18"
+      ]
     },
     {
       "id": "gcid:fireplace-manufacturer",
@@ -13798,7 +13838,11 @@
       "icon_emoji": "🏬",
       "google_category_id": "gcid:fireworks-store",
       "sort_order": 13800,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.weapons",
+        "age.18"
+      ]
     },
     {
       "id": "gcid:fireworks-supplier",
@@ -13808,7 +13852,11 @@
       "icon_emoji": "🏪",
       "google_category_id": "gcid:fireworks-supplier",
       "sort_order": 13810,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.weapons",
+        "age.18"
+      ]
     },
     {
       "id": "gcid:first-aid",
@@ -16408,7 +16456,11 @@
       "icon_emoji": "🛍️",
       "google_category_id": "gcid:gun-shop",
       "sort_order": 16410,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.weapons",
+        "age.21"
+      ]
     },
     {
       "id": "gcid:guts-barbecue-restaurant",
@@ -17728,7 +17780,11 @@
       "icon_emoji": "🍺",
       "google_category_id": "gcid:hookah-bar",
       "sort_order": 17730,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.tobacco",
+        "age.21"
+      ]
     },
     {
       "id": "gcid:hookah-store",
@@ -17738,7 +17794,11 @@
       "icon_emoji": "🏬",
       "google_category_id": "gcid:hookah-store",
       "sort_order": 17740,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.tobacco",
+        "age.21"
+      ]
     },
     {
       "id": "gcid:horse-boarding-stable",
@@ -21278,7 +21338,11 @@
       "icon_emoji": "🏬",
       "google_category_id": "gcid:liquor-store",
       "sort_order": 21280,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.alcohol",
+        "age.21"
+      ]
     },
     {
       "id": "gcid:literacy-program",
@@ -33388,7 +33452,11 @@
       "icon_emoji": "🛍️",
       "google_category_id": "gcid:smoke-shop",
       "sort_order": 33390,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.tobacco",
+        "age.21"
+      ]
     },
     {
       "id": "gcid:snack-bar",
@@ -36538,7 +36606,11 @@
       "icon_emoji": "🛍️",
       "google_category_id": "gcid:tobacco-shop",
       "sort_order": 36540,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.tobacco",
+        "age.21"
+      ]
     },
     {
       "id": "gcid:tobacco-supplier",
@@ -36548,7 +36620,11 @@
       "icon_emoji": "🏪",
       "google_category_id": "gcid:tobacco-supplier",
       "sort_order": 36550,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.tobacco",
+        "age.21"
+      ]
     },
     {
       "id": "gcid:tofu-restaurant",
@@ -38058,7 +38134,11 @@
       "icon_emoji": "🏬",
       "google_category_id": "gcid:vaporizer-store",
       "sort_order": 38060,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.tobacco",
+        "age.21"
+      ]
     },
     {
       "id": "gcid:variety-store",
@@ -39808,7 +39888,11 @@
       "icon_emoji": "🏬",
       "google_category_id": "gcid:wine-store",
       "sort_order": 39810,
-      "level": 0
+      "level": 0,
+      "policy_tags": [
+        "google.alcohol",
+        "age.21"
+      ]
     },
     {
       "id": "gcid:wine-wholesaler",

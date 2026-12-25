@@ -21,6 +21,7 @@ import {
 } from '../lib/id-generator';
 import { cloverApiBaseUrl, decryptToken } from '../services/clover-oauth';
 import posStockSyncService, { type PosItemDiff } from '../services/PosStockSyncService';
+import { surfacePolicyService } from '../services/SurfacePolicyService';
 import { getSkuCapacity } from '../utils/sku-capacity';
 
 const JOB_NAME = 'clover-stock-sync';
@@ -431,6 +432,22 @@ export async function syncIntegration(integration: {
           updated_at: new Date(),
         } as any,
       });
+      // §2.1 surface-policy flag derivation at POS ingest — best-effort;
+      // a derivation failure must never fail the sync
+      try {
+        await surfacePolicyService.applyFlagsToItem({
+          id: newItem.id,
+          directory_category_id: newItem.directory_category_id,
+          category_path: newItem.category_path,
+          name: newItem.name,
+          title: (newItem as any).title,
+        });
+      } catch (e) {
+        logger.warn('[clover-stock-sync] policy flag derivation failed (non-fatal)', undefined, {
+          error: { name: (e as any)?.name || 'Error', message: (e as any)?.message || String(e) },
+          itemId: newItem.id,
+        });
+      }
       itemsCreated++;
       itemsSucceeded++;
       remainingSkuSlots--;

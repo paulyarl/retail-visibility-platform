@@ -114,6 +114,14 @@ it; **operator-only** domains (counterfeit, financial, political) never
 pretend text matching works — they're flagged by category tag or operator
 verdict, and the queue doesn't manufacture guesses.
 
+**`restricted` vs `prohibited` semantics:** our push surfaces are *free
+listings and local inventory* — not paid ads. For those surfaces,
+`restricted` and `prohibited` converge: gate both. The distinction still
+matters for readout copy ("Google restricts this" ≠ "Google prohibits
+this") and for policies where restriction is conditional (healthcare —
+certified pharmacies CAN list; the readout should say "eligible with
+pharmacy certification" rather than flat-block).
+
 The vocabulary is a **DB registry, not a code constant** — same dual-read
 convention as the package-template registry: `surface_policies` +
 `surface_policy_terms` tables are authoritative at runtime; a code-side
@@ -181,10 +189,14 @@ regulated flags every descendant via `parent_id` walk.
 
 ### §2.1 Product level — `inventory_items.policy_flags`
 
-New column: `policy_flags jsonb NOT NULL DEFAULT '[]'` — array of policy
-IDs that apply to this item. Companion: `policy_flags_overridden boolean
-NOT NULL DEFAULT false` (operator touched it; auto-derivation leaves it
-alone).
+New column: `policy_flags jsonb NOT NULL DEFAULT '[]'` — **flat array of
+policy-ID strings** (kept flat so `?|` GIN queries work; evidence objects
+would break the operator). Evidence lives in a parallel
+`policy_flag_evidence jsonb` column carrying the §1.1 provenance entries
+`{policy, term?, source, lexicon_version?, at}`. Companions:
+`policy_flags_overridden boolean NOT NULL DEFAULT false` (operator touched
+it; auto-derivation leaves it alone) and `policy_flags_evaluated_at
+timestamptz` (the incremental-scan cursor for §2.6).
 
 **Derivation** (at write time — create, category-assign, POS import,
 enrichment): resolve the item's category references
@@ -203,6 +215,12 @@ makes the item ineligible for that channel — identical semantics to
 - `google_online_excluded` is NOT force-set — the flags are the exclusion
   mechanism; reusing the exclusion column would conflate a merchant's
   manual exclusion with a policy one.
+- **Flags remove, not just prevent.** Applying a flag to an *already-live*
+  item triggers the existing eligibility-loss path (`deleteFromMerchant`
+  + `deleteLocalInventoryForItem`) — a sweep catching yesterday's synced
+  vape must pull it from Google, or it's still serving. Same for a tenant
+  flipping to `regulated` mid-flight: the veto injection stops new pushes;
+  the remediation pass unlists what's already out there.
 
 **Operator override:** admin can add/remove flags on an item
 (`policy_flags_overridden=true`) — the convenience-store case, where a
@@ -218,8 +236,16 @@ with a Google policy, OR an operator sets the override flag.
 
 New tenant column: `surface_policy jsonb` — `{ "regulated": bool,
 "matched_category": string|null, "set_by": 'derived'|'operator',
-"set_at": ts, "note": string|null }`. Derived at seed/category-assignment
-time; operator can set or clear with a note (audit).
+"set_at": ts, "note": string|null }`.
+
+**Derivation triggers (exhaustive):** the flag is re-derived on every
+category mutation — `createSeed`/suggestion-approve, listing
+`primary_category` update, GBP category import
+(`tenants.gbp_primary_category_name` refresh), admin category edits, POS
+category sync. A derived flag **clears automatically** when the resolved
+category leaves the regulated set (`set_by='derived'` only — operator-set
+flags are sticky until explicitly cleared, with a note). Listing deleted
+→ flag clears if derived.
 
 **Gate effect — capability veto injection (see §2.4):** the policy flag
 does not add a special-case check inside `evaluateGMCSyncGate`; it injects
@@ -241,6 +267,21 @@ tenant: a smoke shop's catalog is majority-prohibited, and Google reviews
 the *destination domain* — a storefront whose catalog is mostly tobacco is
 a domain-level risk even for compliant items. The honest default is to not
 offer the channel.
+
+### §2.3 Chain / organization level — roll-up readout only
+
+Chain groups and orgs are **not sync units** — items and tenants are, and
+each keeps its own flag (a chain's members can be mixed: one regulated,
+one not). The chain level exists as an aggregate:
+
+- `DirectoryChainService.listFeed` adds `regulated: { flagged: number,
+  total: number }` per group — the feed row shows "1 of 2 locations
+  restricted from Google surfaces."
+- The prospect-queue entry and chain pitch hooks get a `regulated` signal
+  so the operator doesn't pitch a "Get Sales"-flavored Google play to a
+  flagged group.
+- Post-claim org readout: the org panel lists member policy states (pure
+  display — the org never suppresses or relaxes a member's flag).
 
 ### §2.4 Capability integration — the veto is a first-class key
 
@@ -291,10 +332,20 @@ integration_gbp              →   UNAFFECTED (different prefix — profile/hour
   layer:** clearing `surface_policy` (with note) lifts the veto on next
   resolve. This is deliberate — an admin grant should never be able to
   override Google's own policies; the veto beats grants by design.
+- **MV parity gap — must close at build:** `mv_tenant_effective_capabilities`
+  is SQL-built (≤10min pg_cron refresh) — the resolver-side injection only
+  covers the live path. The MV's feature join must OR-in the injected
+  vetoes (or the view must join `surface_policy`), otherwise cockpit
+  widgets reading the MV show a regulated tenant as GMC-entitled
+  indefinitely while the live gate blocks it. Write gates
+  (`evaluateGMCSyncGate`, sync jobs, sale checks) already hit the
+  resolver path — the gap is display-only, but it's exactly the lie this
+  spec exists to prevent.
 
 ### §2.5 Package templates — optimized regulated variants
 
-The §7.3 category-variant machinery (`<pkg>/<category>/v<N>.json`,
+The package-template spec's §7.3 category-variant machinery
+(`docs/TENANT_PACKAGE_TEMPLATE_SPEC.md` — `<pkg>/<category>/v<N>.json`,
 `meta.category` + `manifest.variants`, tenant `primary_category` → group
 map → variant-or-base) resolves regulated-category tenants to a variant at
 apply time. The variant's job is **value rebalancing, not subtraction**:
@@ -350,10 +401,14 @@ history that never lands on the tenant's Merchant Center account.
    like a regulated item and won't sync to Google surfaces"* — not a
    silent flag the merchant discovers later.
 2. **Batch sweep** — `jobs/policy-audit-sweep.ts` on the standard
-   `cronSpec` cadence (nightly): scans `item_status='active'` items whose
-   text changed since the last lexicon pass (or all items after a lexicon
-   version bump), applies flags where `policy_flags_overridden=false`,
-   and emits a run summary (`scanned`, `flagged`, `by_term` histogram).
+   `cronSpec` cadence (nightly): scans `item_status='active'` items where
+   `policy_flags_evaluated_at` is null / older than the newest
+   `lexicon_version` pass (or all items after a version bump), applies
+   flags where `policy_flags_overridden=false`, stamps
+   `policy_flags_evaluated_at`, and emits a run summary (`scanned`,
+   `flagged`, `by_term` histogram). **Newly flagged items on a live tenant
+   get a merchant digest notification** — their Google surfaces just
+   shrank and silence would look like a sync bug.
 3. **Tenant rollup escalation** — the sweep aggregates hits per tenant:
    an *unflagged* tenant whose flagged share crosses a threshold (default:
    ≥30% of active catalog, or ≥N absolute hits) raises an operator
@@ -442,6 +497,13 @@ get a first-class surface, reusing existing machinery — `order_status`,
 `inventory_items.reserved_quantity` (reserved at checkout, released on
 redeem/cancel/expire):
 
+- **Claim timing:** `reserved_quantity` is claimed at **order write**, not
+  cart-add — carts hoarding stock is a classic footgun; a cart is intent,
+  an order is a claim.
+- **Guest shoppers:** `/account/orders` needs auth — a guest who reserves
+  gets the confirmation page + email link (reservation code + store
+  address/hours + expiry) instead of a dashboard. Email is captured at
+  reservation checkout; the link lands on a token-gated order-status page.
 - **Merchant — the counter queue.** A "Reservations" view on the tenant's
   orders surface (filter `checkout_mode='reserve_pickup'` +
   `order_status='confirmed'`), plus a pending-count card on the tenant
@@ -468,20 +530,52 @@ redeem/cancel/expire):
   releases `reserved_quantity`, and fires a `fulfillment_notifications`
   ping so the customer isn't ghosted.
 
-### §2.3 Chain / organization level — roll-up readout only
+**The platform inherits the adjudication role Google declined.** The
+prohibitions in §1.1 are surface-scoped, not entity-scoped — a smoke
+shop can have a GBP, appear in Search/Maps, be reviewed; only Google's
+*commercial product surfaces* are closed. Opening `platform` surfaces
+to regulated catalogs means the platform becomes the policy-maker for
+its own inventory display — the scrutiny Google eschews is now ours to
+carry, bounded:
 
-Chain groups and orgs are **not sync units** — items and tenants are, and
-each keeps its own flag (a chain's members can be mixed: one regulated,
-one not). The chain level exists as an aggregate:
+- **Display ≠ sale.** Listing products is generally lawful; regulation
+  attaches at sale/fulfillment (PACT Act, state shipping bans, age
+  verification). `reserve_pickup` is load-bearing here — age checks
+  happen at the counter; the platform never facilitates the regulated
+  transaction.
+- **Syndicator, not publisher.** The directory displays *merchant-
+  published* catalog data — the platform is conduit and index, the same
+  role Google itself plays in SWIS (Google syndicates merchant feeds;
+  it is not their publisher). The merchant is publisher of record; the
+  platform's exposure is a syndicator's — facilitation questions
+  (bounded by `reserve_pickup` keeping transactions off-platform) and
+  its own policies — not authorship liability. The §6 clause states
+  this: merchant publishes and warrants; platform syndicates and may
+  gate.
+- **The platform's own dependencies have their own policies** —
+  hosting, transactional email (the §7.1 reply is tobacco promotional
+  content to a mail provider!), processors, app stores. A dependency
+  audit belongs in Phase 1 alongside the registry seed.
+- **The platform's own stance is a registry row.** `platform.*`
+  policies (e.g. `platform.age_gate` — interstitial on public product
+  surfaces; `platform.tobacco` report/enforce) are how the platform
+  writes its own rules — same mechanism, self-applied. First rows ship
+  in report mode pending a legal/policy review of what the platform's
+  own display policy should be.
 
-- `DirectoryChainService.listFeed` adds `regulated: { flagged: number,
-  total: number }` per group — the feed row shows "1 of 2 locations
-  restricted from Google surfaces."
-- The prospect-queue entry and chain pitch hooks get a `regulated` signal
-  so the operator doesn't pitch a "Get Sales"-flavored Google play to a
-  flagged group.
-- Post-claim org readout: the org panel lists member policy states (pure
-  display — the org never suppresses or relaxes a member's flag).
+**Positioning note (honest):** §2.7's internal surface is a SWIS-like
+offer in a thin market — Pointy was absorbed into Google SWIS; Locally
+and Instacart cover narrow shapes; no one else aggregates verified
+shelf-level inventory by location. And Google's own policy wall means
+the regulated segment has *no* product-discovery surface anywhere —
+the open `platform` channel makes VisibleShelf the only place that
+category can be discovered at all. Two structural caveats: (a) a
+discovery surface is only as good as shopper-side demand — Google
+owns the demand firehose; the platform must earn shopper traffic
+(directory SEO, QR, local artifacts) rather than inherit it; (b) POS-
+synced inventory accuracy is the moat — stale shelves destroy trust
+faster than absent shelves; freshness (sync cadence, `reserved_quantity`
+accuracy, `reservation_ttl` expiry) is load-bearing.
 
 ## §3 The policy readout
 
@@ -500,9 +594,18 @@ interface SurfacePolicyReadout {
     swis_local:   'ineligible_tenant' | 'items_gated' | 'eligible';
     meta_feed:    'ineligible_tenant' | 'items_gated' | 'eligible';
     tiktok_feed:  'ineligible_tenant' | 'items_gated' | 'eligible';
+    checkout:     'reserve_only' | 'partial_reserve' | 'eligible';
+                                    // reserve_only = tenant-regulated;
+                                    // partial_reserve = some items flagged
   };
 }
 ```
+
+Pre-tenant surfaces (suggestion detail, seed form) have no `tenantId` —
+the resolver grows a category-level overload:
+`resolveReadoutForCategory(category: string | null)` →
+`{ policies: SurfacePolicy[]; ageTags: string[] }`. Same registry read,
+no tenant state needed.
 
 ### §3.2 Render points
 
@@ -585,7 +688,9 @@ bump, not after it.
 | `services/GMCProductSync.ts` | `syncableProducts` count + per-item guard |
 | `jobs/gmc-scheduled-sync.ts`, `jobs/gmc-sync-retry.ts` | same filter; regulated tenants skipped with a log line, not an error |
 | `lib/{google,meta,tiktok}/feed-generator.ts` | item select filters flagged items; feed stats expose `excluded_policy` count |
-| `jobs/clover-stock-sync.ts` (and Square/other POS importers) | flag derivation at ingest (§2.1) |
+| `jobs/clover-stock-sync.ts` (and Square/other POS importers) | flag derivation at ingest (§2.1) **and** the dirty-SWIS push path filters flagged items — the job pushes `swis_listed` items to local inventory directly, bypassing the PATCH gate |
+| `routes/admin/*` — tenant surface policy | `PATCH /api/admin/tenants/:id/surface-policy` — operator set/clear with note (the §2.2 escape hatch); audit-logged |
+| Web `CapabilityResolutionService.ts` | parity check (R33/R36): the injected vetoes arrive in the server bag — verify the web fallback resolver honors `*_disabled` keys it didn't request; update in the same PR per the cheat-sheet rule |
 | Item write routes (`inline-items-crud`, category assignment) | flag derivation at write (§2.1) + lexicon pass + merchant notice (§2.6) |
 | Checkout intent routes (deposits, full payment, QR ordering) | flagged lines downgrade the order to `checkout_mode='reserve_pickup'` (`cash` + `pending`, no payment intent) — cart preserved, funds gated (§2.7a); v2 candidate: per-line split |
 | Orders surface (merchant) + tenant dashboard + org panel | Reservations queue: `reservation_code` lookup, redeem/cancel/expire, pending-count card, per-location org roll-up (§2.7b) |
@@ -596,6 +701,15 @@ bump, not after it.
 | Admin "Policy review" queue | flagged items + matched term + one-click override/confirm; false positives feed `kind='negative'` terms |
 | `platform_categories` admin | policy_tags editable; retag triggers re-sweep job |
 | Re-sweep job | when `policy_tags` change, re-derive `policy_flags` for items whose `policy_flags_overridden=false` |
+| `DirectoryClaimService.acceptClaim` | post-accept group resolution (§7.2): seed → `chain_group_members` → create-or-attach org + hero + `org_linked` member status; idempotent, order-free |
+| `GET /claim/:token` summary + claim page | `chain` field (`group_name`, member/claimed counts, sibling names) on grouped tokens + chain banner + post-accept group progress (§7.2) |
+| Claim-token minting (`/invite`, `/approve`) | `verification_required=false` + `operator_approval_required=false` for seeds in a *volunteered* group (§7.2); `bound_email` retained |
+| Grouped claim-invite send | the existing `/invite`/`/approve` actions upgrade in place — membership-aware before minting: grouped + shared `bound_email` → one email with all unclaimed members' links (claimed members skipped, per-seed escape retained); also "Send group claim invite" on the chain feed / Chain Associations panel (§7.2) |
+| `GET /presence-seeds/:id/chain-candidates` + associate action | fragment match (name similarity, submitter/owner email, contact domain, phone block), scored like the campaign-link matcher; same-NAP hits label as `same_entity` candidates instead; confirm records `distinct_chain` verdict + `linkFromVerdict` in one gesture (§7.3) |
+| `SuggestionsQueueClient` | same-submitter cluster rendering + "Approve as chain" combined action (§7.3) |
+| Seed detail — "Chain Associations" panel | sibling to `LinkedCampaignsPanel`: find-siblings → candidates → verdict+link; membership chip + `org_linked`-aware status (§7.3) |
+| `POST /presence-seeds/:id/spawn-seed` + prefill create form | "Add chain location": identity fields prefilled from source, location fields blank; save → seed + `distinct_chain` verdict + `linkFromVerdict` (create-or-join group); same-entity NAP check on the new address before write (§7.3) |
+| `DirectorySuggestionService` notification templates | `regulated_category` covering-copy variant of the approve email (§7.1) — gated on `resolveReadoutForCategory` |
 
 ## §5 Data model changes
 
@@ -609,10 +723,19 @@ ALTER TABLE tenants
 
 ALTER TABLE inventory_items
   ADD COLUMN policy_flags jsonb NOT NULL DEFAULT '[]'::jsonb,
-  ADD COLUMN policy_flags_overridden boolean NOT NULL DEFAULT false;
+  ADD COLUMN policy_flag_evidence jsonb NOT NULL DEFAULT '[]'::jsonb,
+  ADD COLUMN policy_flags_overridden boolean NOT NULL DEFAULT false,
+  ADD COLUMN policy_flags_evaluated_at timestamptz;
 
 CREATE INDEX idx_inventory_items_policy_flags
   ON inventory_items USING gin (policy_flags);
+
+ALTER TABLE orders
+  ADD COLUMN checkout_mode varchar(30) NOT NULL DEFAULT 'standard',
+  ADD COLUMN reservation_code varchar(20);
+
+ALTER TABLE <tenant commerce settings table>
+  ADD COLUMN reservation_ttl_hours int NOT NULL DEFAULT 72;
 ```
 
 Backfill: sweep existing items + tenants, deriving flags from categories
@@ -630,7 +753,18 @@ annotated retroactively.
   responsible for category accuracy and for holding any licenses their
   inventory requires.* Bump → stale submissions fail with
   `legal_acceptance_version_mismatch` and re-present — the registry's
-  designed path.
+  designed path. The clause must also state the syndicator posture
+  (§2.7): the merchant is publisher of record and warrants their
+  catalog's compliance; the platform syndicates and reserves gating on
+  all surfaces it operates. A second clause covers `reserve_pickup`:
+  *a reservation order is a hold for in-store purchase, not an online
+  sale — no funds move; the merchant completes the transaction at their
+  counter under their own license and age-verification obligations.*
+- **Dependency audit (Phase 1):** hosting, transactional email,
+  processors, and any app-store surfaces carry their own regulated-
+  content policies — the §7.1 reply itself is tobacco promotional
+  content to a mail provider. Audit and, where needed, route regulated
+  comms through permissible channels before launch.
 - **Privacy** — likely **no bump needed**: the flag is business/category
   metadata, not personal data, and no new data collection is introduced.
   Confirm at build that no new personal-data processing is implied;
@@ -641,7 +775,292 @@ annotated retroactively.
 
 ## §7 Operator SOP addendum
 
-For regulated-category prospects (extends the chain SOP):
+### §7.1 The submitter reply — the honest briefing
+
+The approving operator's reply to a regulated-category submitter is the
+first place this policy meets the public — it sets expectations before
+any readout, gate, or variant exists to explain itself. It deserves a
+pinned template, not an improvisation.
+
+**Why this reply is safe to be candid:** unlike the chain spec's §6.0
+detection case (`CHAIN_PROSPECTING_FEED_SPEC.md` — where revealing
+inferred relationships reads as surveillance), this
+submitter *volunteered* the relationship — they told us both stores are
+one business. Acknowledging what they told us is honesty, not
+intelligence.
+
+**What the reply must do:**
+- Confirm the listings exist (both locations, each with its own page).
+- State the Google limitation **plainly and once** — no legalese, no
+  policy jargon, no apology spiral: it's Google's rule for every retailer
+  in the category, not a defect of their account or our platform.
+- Lead with what *does* carry their presence — directory pages, the
+  storefront catalog, VisibleShelf product discovery, reserve-for-pickup
+  checkout (§2.7a) — the §2.7 positive counterpart.
+- Credit them honestly: their submission surfaced a real gap, and the
+  platform is better for every merchant because of it. Persona-flattering
+  but factual — never "we were watching," always "you asked, we built."
+
+**What it must never contain:** internal mechanics (vetoes, lexicons,
+sweeps, tier-contract terms), other prospects, speculation about their
+category's legality or licensing, or the chain/org pitch (per chain spec
+§6.0 — the claim comes first; the umbrella story is post-claim).
+
+**Pinned template (draft — operator edits before sending):**
+
+> Subject: Kloudz Smoke Shop — both locations are now listed
+>
+> Thank you for suggesting Kloudz Smoke Shop. Both locations are now in
+> the VisibleShelf directory — East Lansing (420 Albert St) and Livonia
+> (14932 Middlebelt Rd) — each with its own page, hours, and directions.
+>
+> One honest note on what to expect: Google doesn't allow product
+> listings or local inventory for this business category — that's
+> Google's policy for every retailer in the category, not a limit of
+> your account or ours. So your products won't appear on Google Shopping
+> or its local shelf — but your directory pages, your storefront catalog,
+> product discovery on VisibleShelf itself, and reserve-for-pickup
+> (shoppers claim an item online, pay at your counter) all work normally.
+>
+> Your suggestions also helped us in a real way — this category needed
+> handling we hadn't built yet, and what we built for you makes the
+> platform safer and more honest for every merchant. When you're ready,
+> you can claim both listings and manage them together.
+
+Wire location: the approve path already emails the submitter the claim
+link — the template is the covering copy for that send, and lives in
+`ProspectComposerDrawer`/`DirectorySuggestionService` notification
+templates as the `regulated_category` variant (selected when the
+suggestion's category carries a `policy_tags` hit via
+`resolveReadoutForCategory`).
+
+### §7.2 Self-submitted groups — the association claim
+
+For a *self-submitted* multi-location group (Kloudz — the submitter told
+us both stores are theirs), the standard per-seed claim ceremony is the
+wrong fit. The claim flow's verification machinery exists to vet a
+stranger asserting ownership of a discovered listing; a volunteer needs
+none of it. What they need is exactly what `POST /claim/:token/accept`
+does — authenticate, bind owner → tenant — minus the vetting, and **once
+for the whole group, not once per location.**
+
+**The association is created at seed time and consumed by the claim
+pipeline — most of the machinery already exists.** The dedup-verdict
+SOP step the operator already runs (`distinct_chain` verdict →
+`DirectoryChainService.linkFromVerdict`) writes
+`directory_chain_groups` + `directory_chain_group_members` rows, and
+each member row carries the seed's **pre-stamped `tenant_id`** — the
+same tenant the claim token will later accept into. So the association
+precedes the claim and needs no new token field: the resolution chain
+`token → seed_id → chain_group_members → group` is already closed.
+The chain feed's member-status enum even anticipates the end state —
+`org_linked` exists in the status ordering (`claimed` → `org_linked`)
+and nothing writes it yet. That is the claim-consumption write.
+
+**What `acceptClaim` does today (verified):** strictly single-tenant —
+one token → one pre-stamped tenant → `org_standing_mode='independent'`
+→ one `user_tenants` OWNER row. Two accepts under one login yield one
+account owning two independent tenants: account-level association works,
+no org is materialized. `POST /chain-groups/:id/campaigns` is *not* the
+stitch — it groups prospect campaigns under a `business_prospect_id`
+for outreach and never touches claimed tenants. And `agency_org_id` on
+the token (migration 411, §9.5.1) is the right shape but the wrong
+entity — agency-as-manager, not the merchant's own umbrella.
+
+**The spec'd build — group-aware claim, not a group token:**
+- **Post-accept group resolution** (new step inside `acceptClaim`,
+  after the seed-claimed stamp): look up the seed's
+  `chain_group_members` row. No membership → today's path, untouched.
+  Membership found → resolve the group's org:
+  - *Group has no org yet* → create the org, name it from the group
+    (canonical name + market), designate this claiming tenant as hero
+    (`metadata.isHeroLocation`) — first claimer becomes hero.
+  - *Group has an org* → set `organization_id` on the just-claimed
+    tenant; `org-standing-inheritance` flips standing to `inherited`
+    on its next pass (or stamp directly in the same tx — build-time
+    choice; the job is the safety net either way).
+  - Update the member row/feed status → `org_linked`.
+- **Idempotent and order-free** — each member claims whenever they
+  click; first one materializes, the rest attach. Works per-seed-token
+  with the existing mint/email machinery — no new token type, no
+  multi-seed accept.
+- **Chain awareness through the claim flow** — the membership data
+  drives the UX, not just the org write:
+  - *Claim page (`GET /claim/:token` summary)* — a grouped seed's
+    public summary carries `chain: {group_name, member_count,
+    claimed_count, sibling_names[]}` and renders it: "Kloudz Smoke Shop
+    — East Lansing · one of 2 locations." The claimer sees the umbrella
+    before signing anything; for a self-submitter it also confirms we
+    recorded *their* grouping correctly.
+  - *Claim progress* — after accept, the success screen shows group
+    state: "Location claimed — 1 of 2. Claim Livonia next" with the
+    sibling link still live. The second click is self-serve; no operator
+    nudge needed.
+  - *Arrival dashboard* — the claimed tenant's landing state knows it's
+    org-scoped (members claimed so far, siblings pending, hero
+    designation) — the "manage them together" promise from the §7.1
+    email resolves on first login.
+  - *Invite/copy* — the claim invite email for grouped seeds can say
+    "claim your East Lansing location (Livonia link also included)"
+    because the group record predates the send.
+- **Cross-account reality:** group members may legitimately claim under
+  *different* accounts (a franchisee per location). The org attaches
+  *tenants*, not users — `user_tenants` OWNER rows stay per-claimer;
+  org-level access for one owner across all members is the existing
+  org-membership problem, unchanged by this spec.
+
+**What changes for self-submitted seeds regardless:** mint tokens with
+`verification_required=false` / `operator_approval_required=false`
+(volunteer, not a stranger); keep `bound_email` as the delivery
+credential.
+
+**One email per group, not per seed.** The invite send for grouped
+seeds is a single grouped email to the group's `bound_email`: mint
+tokens for all members, then send one message naming every location
+with its own claim link, plus the chain frame ("these are your N
+locations — claim them under one account"). Per-seed emails would
+improvise the grouping the association already knows — and the §7.1
+covering copy is written as exactly this email. Per-member claim links
+stay per-seed (accept is per-seed per the group-aware design); the
+email is the unit that groups. As members claim, later opens of the
+same email can note progress ("East Lansing claimed — Livonia pending")
+— the links stay valid until consumed. Trigger points: the
+approve-as-chain gesture (§7.3) emits it automatically; a "Send group
+claim invite" action on the chain feed row and the Chain Associations
+panel covers re-sends and later-spawned siblings. Discovery-side groups
+(different claimants, no shared inbox) keep per-seed invites — the
+grouped send only fires when members share a `bound_email`.
+
+**The existing invite action upgrades in place — no new idiom.**
+`POST /invite` and `/approve` become membership-aware *before* minting:
+seed has no `chain_group_members` row → today's per-seed path,
+unchanged. Seed is grouped **and** members share `bound_email` → the
+action mints/refreshes tokens for all unclaimed members and emits the
+grouped send. The UI tells the operator what it's about to do — the
+button reads "Send claim invite (2 locations)" on a grouped seed —
+with a per-seed escape (send just this one) for edge cases, and
+per-seed behavior retained automatically when member emails differ.
+Already-claimed members are skipped, not re-invited. The operator never
+has to know a separate "group invite" exists — the action is
+chain-aware by default.
+
+**Chain-spec cross-link:** this is the self-submitted arm of the chain
+SOP — discovery-side groups still follow the post-claim stitching path;
+only *volunteered* groups get the compressed claim. (See
+`CHAIN_PROSPECTING_FEED_SPEC.md` §6.)
+
+### §7.3 The association surface — creating the link
+
+Today the only grouping UI lives on `presence-seeds/cleanup` — verdict
+entry, chain feed, campaign build, all inside a dedup-maintenance tool.
+An operator processing a fresh suggestion pair has no path to the
+association where the work actually happens. The §7.2 consumption step
+only fires if the `chain_group_members` rows exist, so the creation
+surface is load-bearing, not convenience.
+
+**Four entry points, one write path** — all land on the same
+verdict → `linkFromVerdict` call (association created once, consumed
+everywhere):
+
+1. **Suggestions queue — same-submitter cluster (primary).** When ≥2
+   pending suggestions share a submitter email/name, the queue renders
+   them as a visual cluster with an **"Approve as chain"** action:
+   approve each suggestion → create seeds → record `distinct_chain`
+   verdict → `linkFromVerdict` → invite tokens minted with the §7.2
+   relaxed-verification flags → §7.1 reply email. One operator gesture
+   produces the association *before* any claim link is sent — which is
+   the only ordering that makes §7.2 work. Detection is honest:
+   same-submitter is volunteered identity, not inferred behavior.
+2. **Seed detail — "Chain Associations" panel.** Sibling panel to
+   `LinkedCampaignsPanel`, following the same link-candidates idiom
+   (`GET .../campaign-candidates` → pick → link). Clicking **"Find
+   siblings"** calls a new `GET /presence-seeds/:id/chain-candidates`
+   that searches seeds by identity fragments — canonical business name
+   similarity, submitter/owner email, contact domain, phone block — and
+   returns candidates scored like the campaign-link matcher
+   (confidence + per-field match evidence). Operator selects → the panel
+   records the `distinct_chain` verdict + `linkFromVerdict` in one
+   gesture → membership chip + `org_linked`-aware feed status.
+   **The match logic is the *inverse* of the dedup matcher:** a chain
+   sibling shares name/identity but *must differ* on address+phone —
+   same-NAP hits route to the `same_entity`/duplicate verdict path
+   (cleanup), same-name-different-NAP hits are the chain signal. The
+   panel shows which side of that line each candidate falls on so the
+   operator can't accidentally file a chain verdict on a true duplicate.
+   Also the recovery path for seeds approved one-at-a-time.
+3. **Seed detail — "Add chain location" (spawn-sibling, primary for
+   operator-created chains).** Same idiom as `spawn-campaign`: one
+   action creates the sibling seed *and* the association in one
+   gesture — never a separate merge. The create-seed form opens with
+   identity fields prefilled from the source seed (business name,
+   owner/submitter contact, categories, brand attributes) and location
+   fields blank (address, phone, hours, geo) — the operator only enters
+   what differs between stores. On save: seed created →
+   `distinct_chain` verdict → `linkFromVerdict` (creates the group, or
+   joins the source seed's existing group — spawning N siblings grows
+   one group, never N groups). Still runs the same-entity NAP check on
+   the new address — a spawn must not mint a duplicate of an already-
+   seeded location; same-NAP collision → the dedup path, not a sibling.
+   **Each spawned seed is fully independent** — own listing, own claim
+   token, own campaign (the group's campaign build still groups them
+   under `business_prospect_id` for outreach) — the association is the
+   umbrella, not a merger of the seeds.
+4. **Marketing ops — campaign-driven confirmation.** A campaign built
+   from a linked seed shows its chain siblings (a Locations card on the
+   campaign detail mirroring `LinkedCampaignsPanel`) and, for a group
+   without campaigns yet, the "Build campaign" action. The marketing
+   surface *reads* the association; it doesn't create it — creating
+   groups from the campaign side would couple association to outreach
+   intent, which is wrong (the org is a directory fact, the campaign is
+   a sales artifact).
+
+**The cleanup page stays what it is** — the audit surface: feed,
+dismiss, verdict repair. The association creation moves to where
+operators actually intake work; cleanup remains the place to *fix* a
+group, not the only place to *make* one.
+
+### §7.4 Commitment paths — claim → purchase conversion
+
+From the chain-aware claimed state, conversion fans into five paths —
+each keyed to a different commitment trigger:
+
+1. **Claim-screen impulse.** The accept response already embeds
+   `upgradeOptions` so the success screen renders rung cards with no
+   session — the first conversion ask lands seconds after claim.
+   Regulated: conditioned rung copy + `regulated` variant packages.
+2. **Per-location self-serve ladder.** Each tenant climbs independently
+   (Path E `rung_selection` / Path D tier flip): Get Nearby → Seen →
+   Sales → Scale. Two locations, two subscriptions — the default when
+   no org deal is pitched.
+3. **Demand-evidence conversion (new, reservation-driven).**
+   `reserve_pickup` orders accumulate on the free tier → the merchant
+   sees real counter demand in the Reservations queue → the upsell is
+   *demonstrated demand*, not a pitch ("shoppers are reserving —
+   unlock the full catalog and checkout modes"). The reservation
+   surface is itself a conversion funnel — unique to this design.
+4. **Org-scope commitment (the umbrella deal).** `get_franchised` /
+   chain tiers (`chain_*` + `trial_*`) — one agreement, per-location
+   billing, applied via hero (Path C). The economics argument:
+   per-location org pricing beats N×individual rungs.
+5. **Sales-assisted.** `talk_to_us` — operator-applied bespoke package
+   (Path C). The chain-awareness arrival + the chain spec §6.0
+   post-claim pitch is the on-ramp; campaign-side outreach
+   (chain-groups campaign build)
+   is demand-gen into the same door, never the conversion instrument.
+
+**Chain dynamics:** land-and-expand (one location self-serves → proof →
+org consolidation pitch) and hero-first (operator pitches the claiming
+tenant, org deal sweeps siblings) are the realistic multi-location
+motions — both end in Path 4/5, Paths 1–3 are the on-ramps that make the
+pitch landable.
+
+**Regulated guardrail at every path:** the veto makes gated surfaces
+un-sellable (`capabilitySaleAllowed`), rung copy stays honest (§3.3),
+and the pitch order holds — never lead with Google surfaces; the
+regulated variant's rebalanced value (GBP mgmt, directory extras,
+WhatsApp) is the sell.
+
+### §7.5 Operator checklist
 
 1. Seed/claim/chain work proceeds unchanged — directory presence and GBP
    are unaffected and are the real value prop for this profile.
@@ -652,7 +1071,13 @@ For regulated-category prospects (extends the chain SOP):
 4. If the merchant self-serves into a GMC-entitled tier, the
    `regulated_catalog` gate surfaces the honest message — no operator
    intervention needed.
-5. Mixed-catalog merchants (convenience store, grocery with a tobacco
+5. **Self-submitted multi-location groups:** create the association
+   *before* invites go out — "Approve as chain" on the suggestions
+   cluster, "Find siblings" on the seed detail panel, or "Add chain
+   location" when growing an operator-created chain (§7.3). The claim
+   pipeline consumes the group record; stitching after the fact is the
+   fallback, not the SOP.
+6. Mixed-catalog merchants (convenience store, grocery with a tobacco
    shelf): tenant stays unflagged; the flagged items are excluded per §2.1
    and the operator can override false positives at item level.
 
@@ -661,13 +1086,19 @@ For regulated-category prospects (extends the chain SOP):
 1. **Phase 1 — registry + flags.** `surface_policies`/`surface_policy_terms`
    seeded (all `enforcement='report'`), `policy_tags` on categories,
    `policy_flags` on items, derivation at write + backfill sweep.
-   Read-only signal — nothing gates yet.
+   Read-only signal — nothing gates yet. **Includes the §6 dependency
+   audit** (hosting/email/processor regulated-content policies) before
+   any regulated comms ship.
 2. **Phase 2 — enforcement.** Gate layer, SWIS reject, sync/feed filters,
    POS flagging, re-sweep job, lexicon + write-time check, audit sweep
    (report-only first cycle → enforce).
 3. **Phase 3 — readouts + copy.** Resolver + `SurfacePolicyNotice` at all
    §3.2 render points; chain/org roll-ups; §3.3 copy conditioning
    (shared disclaimer constant + footnotes); terms bump.
+4. **Phase 4 — reservation checkout + chain arrival.** `reserve_pickup`
+   checkout-mode + reservation surfaces (§2.7a/§2.7b); association
+   surface (§7.3) + group-aware claim (§7.2) + §7.1 covering copy. Can
+   run parallel to 2–3; independent of the gate.
 
 ## §9 Acceptance criteria
 
@@ -706,13 +1137,27 @@ For regulated-category prospects (extends the chain SOP):
 10. `pnpm checkapi` + `pnpm checkweb` pass; new gate covered by unit tests
     in `lib/google/__tests__/capability-gate.test.ts` + merge-level veto
     injection tests in the capability suites.
+11. A seed group created via "Approve as chain" / "Chain Associations" /
+    "Add chain location" (spawn) produces `directory_chain_group_members`
+    rows before invites send — spawn grows one group, never N; the first
+    `acceptClaim` materializes the org + hero, the second attaches with
+    `organization_id` set and member status `org_linked`; the claim
+    summary renders the chain banner.
+12. Self-submitted group invites mint with
+    `verification_required=false`/`operator_approval_required=false`
+    and `bound_email` intact; a non-grouped seed's token is unchanged.
+    Members sharing `bound_email` receive **one** grouped invite email
+    naming all locations with per-seed links; a group whose members
+    have distinct bound emails gets per-seed invites.
 
 ## Related documents
 
 - `docs/LocalBiz/directory_public_submission_cta_spec.md` — intake surface
   where the first readout lands
 - `docs/LocalBiz/CHAIN_PROSPECTING_FEED_SPEC.md` — §2.3 roll-up + pitch
-  ordering for regulated chains
+  ordering for regulated chains; §6.0 claim-first pitch ordering
+- `docs/TENANT_PACKAGE_TEMPLATE_SPEC.md` — §7.3 category-variant
+  machinery the `regulated` package variants ride on
 - `.devin/skills/directory-presence-seed-claim` — seed/claim lifecycle the
   tenant flag rides through
 - Google policy refs: support.google.com/merchants/answer/6150004

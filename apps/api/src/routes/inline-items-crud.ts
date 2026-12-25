@@ -13,6 +13,7 @@ import { isPlatformAdmin } from '../utils/platform-admin';
 import { getDirectPool } from '../utils/db-pool';
 import { audit } from '../audit';
 import { categoryService } from '../services/CategoryService';
+import { surfacePolicyService } from '../services/SurfacePolicyService';
 import { FeaturedProductsService } from '../services/FeaturedProductsService';
 import { generatePhotoId, generateTenantItemId, generateTenantVariantId, generateVariantSkuFromParent, generateSKU, generateTenantKey } from '../lib/id-generator';
 import { migrateTempPhotos } from '../photos';
@@ -1466,6 +1467,19 @@ router.post(["/api/items", "/api/inventory", "/items", "/inventory"], authentica
 
     // await audit({ tenant_id: created.tenant_id, actor: null, action: "inventory.create", payload: { id: created.id, sku: created.sku } });
 
+    // §2.1 surface-policy flag derivation — best-effort, never fails the write
+    try {
+      await surfacePolicyService.applyFlagsToItem({
+        id: result.id,
+        directory_category_id: result.directory_category_id,
+        category_path: result.category_path,
+        name: result.name,
+        title: (result as any).title,
+      });
+    } catch (e) {
+      logger.warn('[POST /items] policy flag derivation failed (non-fatal):', req.ctx, { error: { name: (e as any)?.name || 'Error', message: (e as any)?.message || String(e) } });
+    }
+
     // Convert Decimal price to number and hide price_cents for frontend compatibility
     const { price_cents, ...itemWithoutPriceCents } = result;
     const transformed = {
@@ -1673,6 +1687,19 @@ router.put(["/api/items/:id", "/api/inventory/:id", "/items/:id", "/inventory/:i
 
     if (!updated) {
       return res.status(400).json({ error: 'item_not_found' });
+    }
+
+    // §2.1 surface-policy flag derivation — best-effort, never fails the write
+    try {
+      await surfacePolicyService.applyFlagsToItem({
+        id: updated.id,
+        directory_category_id: updated.directory_category_id,
+        category_path: updated.category_path,
+        name: updated.name,
+        title: (updated as any).title,
+      });
+    } catch (e) {
+      logger.warn('[PUT /items/:id] policy flag derivation failed (non-fatal):', req.ctx, { error: { name: (e as any)?.name || 'Error', message: (e as any)?.message || String(e) } });
     }
 
     // Eligibility transitions → GMC removal / re-feed (fire-and-forget, same
@@ -1992,6 +2019,20 @@ router.patch("/api/v1/tenants/:tenant_id/items/:itemId/category", authenticateTo
     // Convert Decimal price to number and hide price_cents for frontend compatibility
     if (!updated) {
       return res.status(400).json({ error: 'item_not_found' });
+    }
+
+    // §2.1 surface-policy flag derivation — category reassignment is a
+    // derivation trigger; best-effort, never fails the write
+    try {
+      await surfacePolicyService.applyFlagsToItem({
+        id: updated.id,
+        directory_category_id: updated.directory_category_id,
+        category_path: updated.category_path,
+        name: updated.name,
+        title: (updated as any).title,
+      });
+    } catch (e) {
+      logger.warn('[PATCH item category] policy flag derivation failed (non-fatal):', req.ctx, { error: { name: (e as any)?.name || 'Error', message: (e as any)?.message || String(e) } });
     }
 
     const { price_cents, ...itemWithoutPriceCents } = updated;

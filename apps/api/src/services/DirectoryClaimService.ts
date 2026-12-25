@@ -1718,6 +1718,19 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
     await this.retireSeedPreviewStorefronts(r.tenant_id);
     const claimGrants = await this.applySeedClaimGrants(r.tenant_id, r.seed_id);
 
+    // §2.2 surface-policy derivation — the claimed listing's category is
+    // now settled; derive tenants.surface_policy. Best-effort, never
+    // blocks the claim.
+    try {
+      const { surfacePolicyService } = await import('./SurfacePolicyService.js');
+      await surfacePolicyService.deriveTenantSurfacePolicy(r.tenant_id);
+    } catch (err: any) {
+      logger.warn('DirectoryClaimService: post-claim surface-policy derivation failed', undefined, {
+        tenantId: r.tenant_id,
+        error: { name: err?.name || 'Error', message: err?.message || String(err) },
+      });
+    }
+
     // --- Customer-to-user promotion bridge ---
     let platformUserId: string | undefined;
     let userTokens: { accessToken: string; refreshToken: string } | undefined;
@@ -2238,6 +2251,19 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
     await this.promoteListingToClaimed(r.tenant_id);
     await this.retireSeedPreviewStorefronts(r.tenant_id);
     const claimGrants = await this.applySeedClaimGrants(r.tenant_id, r.seed_id);
+
+    // §2.2 surface-policy derivation — the claimed listing's category is
+    // now settled; derive tenants.surface_policy. Best-effort, never
+    // blocks the claim.
+    try {
+      const { surfacePolicyService } = await import('./SurfacePolicyService.js');
+      await surfacePolicyService.deriveTenantSurfacePolicy(r.tenant_id);
+    } catch (err: any) {
+      logger.warn('DirectoryClaimService: post-claim surface-policy derivation failed', undefined, {
+        tenantId: r.tenant_id,
+        error: { name: err?.name || 'Error', message: err?.message || String(err) },
+      });
+    }
 
     // Update request status
     await prisma.$executeRaw`
