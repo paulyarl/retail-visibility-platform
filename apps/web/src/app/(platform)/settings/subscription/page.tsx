@@ -292,7 +292,7 @@ export default function SubscriptionPage({ embedded = false, tenantId: propTenan
             </div>
 
             {/* Chain Packages */}
-            <h3 className="text-lg font-semibold text-neutral-900 mb-4">Multi-Location Packages (Get Chain)</h3>
+            <h3 className="text-lg font-semibold text-neutral-900 mb-4">Multi-Location Packages (Get Chain · Get Franchised)</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {organizationTiers.length > 0 ? (
                 organizationTiers.map((tier) => {

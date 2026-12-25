@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "package_key": "get_franchised",
+    "version": 2,
+    "status": "approved",
+    "scope": "organization",
+    "notes": "v2 draft — Get Franchised (franchise licensing umbrella, bound to the organization tier via the package catalog). Adds org_tab_white_label + org_tab_co_marketing to the v1 dashboard envelope — the franchise-specific differentiators (franchisor-branded portal + partner co-marketing). Verified safe: the organization tier bag carries no org_disabled/org_tab_*_disabled sentinel, so the picks are not vetoed (S4 check passed against the DB witness). Organization-scoped: applies to the org HERO tenant (member tenants untouched — org capability resolution reads the org tier bag + hero org_* purchases). tier_key null: the org tier lives on organizations_list and is billing-coupled — a template never moves it. The catalog binding (expected_tier_key, migration 442) is what ties this package to its rung. Fill-in semantics keep it accretive. Prerequisites at apply: org member + hero flagged. No settings/sample catalog (org-scope).",
+    "approved_at": "2026-12-25T17:24:01.198Z",
+    "approved_by": "sprint-org-realignment",
+    "sha256": "sha256:0cd5e53772f7dacb434a130e0799a2e854627d53c630b68f9ffa56c03d5882f5"
+  },
+  "tier": {
+    "tier_key": null,
+    "trial": false
+  },
+  "capabilities": {
+    "grants": [],
+    "module_config": {
+      "organization_options": [
+        "org_bot_management",
+        "org_branding_control",
+        "org_tab_locations",
+        "org_tab_propagation",
+        "org_tab_capabilities",
+        "org_tab_team",
+        "org_tab_commerce",
+        "org_panel_task_checklist",
+        "org_panel_quick_links",
+        "org_panel_system_status",
+        "org_panel_recommendations",
+        "org_panel_crm_summary",
+        "org_propagation_products",
+        "org_propagation_categories",
+        "org_propagation_business_info",
+        "org_propagation_settings",
+        "org_tab_white_label",
+        "org_tab_co_marketing"
+      ]
+    }
+  },
+  "settings": {},
+  "sample_catalog": {
+    "source_stamp": "TEMPLATE_DEMO",
+    "items": []
+  }
+}

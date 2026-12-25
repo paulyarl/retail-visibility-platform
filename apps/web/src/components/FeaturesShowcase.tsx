@@ -130,19 +130,35 @@ const businessJourney = [
     upgradeTrigger: 'My listing is claimed — now I want a website that looks like my shop, without a monthly bill.',
   },
   {
-    // Org-scope package (spec §2.4) — the org tier lives on
-    // organizations_list; pricing is per-location and sales-assisted.
-    id: 'franchised',
+    // Org-scope chain ladder (spec §2.4, realignment spec §3a) — the metals
+    // (Bronze/Silver/Gold) bind to chain_* org tiers; caps are tier data,
+    // never copy. Per-location pricing, sales-assisted.
+    id: 'chain',
     icon: <Network className="h-8 w-8" aria-hidden="true" />,
     surface: 'Multi-location organization',
     title: 'Every location under one roof',
-    description: 'Your whole chain — every location, one dashboard, one setup. Change once, every store inherits it. Priced per location.',
+    description: 'Your whole chain — every location, one dashboard, one setup. Change once, every store inherits it. Three rungs: Bronze, Silver, Gold.',
     gradient: 'from-slate-600 to-neutral-800',
     badge: 'Get Chain',
     priority: 3,
     price: 'Per-location pricing',
     cta: { href: '/contact?topic=sales', label: 'Talk to us' },
     upgradeTrigger: 'My locations each run well — now I want them run as one business.',
+  },
+  {
+    // Org-scope franchise package — the licensing umbrella (franchisor +
+    // franchisees). White label, policy modes, co-marketing.
+    id: 'franchised',
+    icon: <Building2 className="h-8 w-8" aria-hidden="true" />,
+    surface: 'Franchise organization',
+    title: 'Your brand, licensed locations',
+    description: 'The franchise umbrella — push your brand book to every location, white-label the portal, co-market with your operators.',
+    gradient: 'from-indigo-600 to-violet-800',
+    badge: 'Get Franchised',
+    priority: 3,
+    price: 'Per-location pricing',
+    cta: { href: '/contact?topic=sales', label: 'Talk to us' },
+    upgradeTrigger: 'I license my brand to operators — now I want them under one roof.',
   },
 ];
 

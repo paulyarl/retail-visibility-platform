@@ -2,10 +2,10 @@
   "meta": {
     "package_key": "get_deposits",
     "version": 1,
-    "status": "draft",
-    "approved_at": null,
-    "approved_by": null,
-    "sha256": null,
+    "status": "approved",
+    "approved_at": "2026-12-25T17:24:01.198Z",
+    "approved_by": "sprint-org-realignment",
+    "sha256": "sha256:7d6e649428ddc9e6d8f800bd6c78ae38a90054e1820f8f29834010443f1219b9",
     "notes": "v1 draft — Get Deposits (deposits, $99). Deposit-only commerce rung between Seen ($49) and Sales ($149): the tier bag carries commerce_enabled + commerce_deposit_only + payment_gateway_enabled + payment_gateway_stripe; module_config records the deposit-only commerce selection. Full payment/QR stay Get Sales capabilities (CAPABILITY_MATRIX cells: QR/domain/reviews = addon)."
   },
   "tier": {

@@ -313,7 +313,7 @@ export default function TierUpgradePage() {
   // Org/chain tenants are already past the merchant ladder — Get Chain
   // (org-scope, sales-assisted) is not offered to them again.
   const isOrgTier = !!currentTier && /^(chain_|organization$|enterprise$)/.test(currentTier.tierKey);
-  const franchisedPkg = publicPackage('franchised');
+  const chainPkg = publicPackage('chain_bronze');
   const establishedPkg = publicPackage('established');
 
   // Sort gateway options so the primary rung (storefront / Get Seen) is first
@@ -619,19 +619,19 @@ export default function TierUpgradePage() {
           <div className="mt-6 bg-white rounded-xl border border-dashed border-gray-300 p-6 flex flex-col sm:flex-row sm:items-center gap-4">
             <div className="flex-1">
               <div className="flex items-center gap-3">
-                <h3 className="text-lg font-bold text-gray-900">{franchisedPkg.displayName}</h3>
+                <h3 className="text-lg font-bold text-gray-900">{chainPkg.displayName}</h3>
                 <span className="text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded bg-emerald-100 text-emerald-700">
                   Multi-location
                 </span>
               </div>
-              <p className="text-sm text-gray-600 mt-1">{franchisedPkg.promise}</p>
-              <p className="text-sm font-medium text-gray-500 mt-2">{franchisedPkg.priceLabel}</p>
+              <p className="text-sm text-gray-600 mt-1">{chainPkg.promise}</p>
+              <p className="text-sm font-medium text-gray-500 mt-2">{chainPkg.priceLabel}</p>
             </div>
             <Link
-              href={franchisedPkg.cta.href}
+              href={chainPkg.cta.href}
               className="inline-flex items-center justify-center gap-2 border border-gray-300 hover:border-gray-900 text-gray-900 font-medium py-2.5 px-5 rounded-lg transition-colors"
             >
-              {franchisedPkg.cta.label}
+              {chainPkg.cta.label}
             </Link>
           </div>
         )}

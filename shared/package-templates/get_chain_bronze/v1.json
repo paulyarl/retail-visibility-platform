@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "package_key": "get_chain_bronze",
+    "version": 1,
+    "status": "approved",
+    "scope": "organization",
+    "notes": "v1 draft — Get Chain Bronze (multi-location chain ladder, entry rung). Bound to the chain_starter org tier via the package catalog. Content = the org dashboard envelope (all tabs, panels, propagation picks) — the rung difference is enforced at runtime by the tier’s propagation_* channel flags, not by the pick set. Organization-scoped: applies to the org HERO tenant (member tenants untouched — org capability resolution reads the org tier bag + hero org_* purchases). tier_key null: the org tier lives on organizations_list and is billing-coupled — a template never moves it. The catalog binding (expected_tier_key, migration 442) is what ties this package to its rung. Fill-in semantics keep it accretive. Prerequisites at apply: org member + hero flagged. No settings/sample catalog (org-scope).",
+    "approved_at": "2026-12-25T17:24:01.198Z",
+    "approved_by": "sprint-org-realignment",
+    "sha256": "sha256:637175e47551c68bfa2100f1e0e675885aa023fb4de48c21939a08b0cd30c9e3"
+  },
+  "tier": {
+    "tier_key": null,
+    "trial": false
+  },
+  "capabilities": {
+    "grants": [],
+    "module_config": {
+      "organization_options": [
+        "org_bot_management",
+        "org_branding_control",
+        "org_tab_locations",
+        "org_tab_propagation",
+        "org_tab_capabilities",
+        "org_tab_team",
+        "org_tab_commerce",
+        "org_panel_task_checklist",
+        "org_panel_quick_links",
+        "org_panel_system_status",
+        "org_panel_recommendations",
+        "org_panel_crm_summary",
+        "org_propagation_products",
+        "org_propagation_categories",
+        "org_propagation_business_info",
+        "org_propagation_settings"
+      ]
+    }
+  },
+  "settings": {},
+  "sample_catalog": {
+    "source_stamp": "TEMPLATE_DEMO",
+    "items": []
+  }
+}

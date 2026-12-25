@@ -16,12 +16,17 @@
  *   scale     → professional        ($199)
  *   established → NOT a tier: directory_presence + BSaaS storefront-design
  *                 grant (D5). One-time/annual pricing lives in BSaaS catalog.
- *   franchised → NOT a tier: organization-scope package (chain segment;
- *                 displayed as "Get Chain" — 'franchised' is only the key,
- *                 kept for contract/wire stability (PKG_TO_PUBLIC, template
- *                 artifact, ?package= vocab), not the segment vocabulary),
- *                 spec §2.4) — org capability envelope on the hero tenant;
- *                 per-location pricing is sales-assisted (Talk to us).
+ *   chain_bronze/silver/gold → NOT tenant tiers: organization-scope packages
+ *                 bound to the chain_starter / chain_professional /
+ *                 chain_enterprise org tiers (migration 442 catalog binding).
+ *                 The metals are number-free — location caps are pure data
+ *                 (subscription_tiers_list.max_locations), never copy.
+ *                 Per-location pricing is sales-assisted (Talk to us).
+ *   franchised → NOT a tier: organization-scope package bound to the
+ *                 `organization` tier — the franchise/licensing umbrella
+ *                 (franchisor + franchisee locations). 'franchised' is the
+ *                 contract/wire key (PKG_TO_PUBLIC, template artifact,
+ *                 ?package= vocab) and now the true segment vocabulary again.
  *   partner_certified → NOT a tier, NOT a merchant card: organization-scope
  *                 partner program package (AGENCY_ENGAGEMENT_SPEC §9.5.3) —
  *                 creates an agency org + hero tenant on the partner signup
@@ -47,7 +52,7 @@ export const ADDON_PRICING = {
   design_layouts_pack: 10, // monthly (decision 2026-12-17 — Seen add-on; included on Sales/Scale via storefront_layouts_flexible)
 } as const;
 
-export type PublicPackageKey = 'found' | 'established' | 'nearby' | 'seen' | 'deposits' | 'sales' | 'scale' | 'franchised' | 'partner_certified';
+export type PublicPackageKey = 'found' | 'established' | 'nearby' | 'seen' | 'deposits' | 'sales' | 'scale' | 'chain_bronze' | 'chain_silver' | 'chain_gold' | 'franchised' | 'partner_certified';
 
 export interface PublicPackage {
   key: PublicPackageKey;
@@ -135,11 +140,41 @@ export const PUBLIC_PACKAGES: PublicPackage[] = [
     cta: { label: 'Start free trial', href: '/auth/signup?package=scale' },
   },
   {
-    key: 'franchised',
-    tierKey: null, // org-scope (spec §2.4) — org tier lives on organizations_list
+    key: 'chain_bronze',
+    tierKey: null, // org-scope — bound to chain_starter via the package catalog
     scope: 'organization',
-    displayName: 'Get Chain',
-    promise: 'Your whole chain under one roof.',
+    displayName: 'Get Chain Bronze',
+    promise: 'Every location, same facts — hours, info, catalog.',
+    priceLabel: 'Per-location pricing',
+    billing: 'none',
+    cta: { label: 'Talk to us', href: '/contact?topic=sales' },
+  },
+  {
+    key: 'chain_silver',
+    tierKey: null, // org-scope — bound to chain_professional via the package catalog
+    scope: 'organization',
+    displayName: 'Get Chain Silver',
+    promise: 'Your catalog, brand & team — set once, everywhere.',
+    priceLabel: 'Per-location pricing',
+    billing: 'none',
+    cta: { label: 'Talk to us', href: '/contact?topic=sales' },
+  },
+  {
+    key: 'chain_gold',
+    tierKey: null, // org-scope — bound to chain_enterprise via the package catalog
+    scope: 'organization',
+    displayName: 'Get Chain Gold',
+    promise: 'Governance-grade control for bigger chains.',
+    priceLabel: 'Per-location pricing',
+    billing: 'none',
+    cta: { label: 'Talk to us', href: '/contact?topic=sales' },
+  },
+  {
+    key: 'franchised',
+    tierKey: null, // org-scope (spec §2.4) — bound to the organization tier
+    scope: 'organization',
+    displayName: 'Get Franchised',
+    promise: 'Your brand, licensed locations — the franchise umbrella.',
     priceLabel: 'Per-location pricing',
     billing: 'none',
     cta: { label: 'Talk to us', href: '/contact?topic=sales' },
@@ -247,11 +282,29 @@ export const PUBLIC_FEATURES: Record<PublicPackageKey, string[]> = {
     'Google review management + AI-drafted responses',
     'Social posting & full design flexibility',
   ],
-  franchised: [
-    'Set once — every location inherits it (hours, branding, catalog, categories)',
+  chain_bronze: [
+    'Set hours once — every store gets them (holidays & special hours too)',
+    'Products & categories sync across stores',
+    'One dashboard for all your locations',
+    'Each location runs its own storefront',
+  ],
+  chain_silver: [
+    'Everything in Bronze',
+    'Brand, profile & team sync across stores',
     'Shoppers search all your stores; checkout routes to the nearest stocked one',
-    'New locations start configured — propagation, not copy-paste',
-    'Each location can move up on its own',
+    'Google Business Profile sync per location',
+  ],
+  chain_gold: [
+    'Everything in Silver',
+    'Governance controls & advanced propagation',
+    'API access & dedicated account management',
+    'Priority support for your whole chain',
+  ],
+  franchised: [
+    'Brand book pushed to every location — lock, default or suggest per channel',
+    'White-label portal under your brand',
+    'Co-marketing with your operators',
+    'Each location runs its own storefront & checkout',
   ],
   // partner_certified is a program card (audience:'partner') — these bullets
   // never render on merchant surfaces; kept for type completeness.
@@ -278,19 +331,19 @@ const A: MatrixCell = 'addon';
 const N: MatrixCell = 'no';
 
 export const CAPABILITY_MATRIX: MatrixRow[] = [
-  { label: 'Directory listing & claim',        cells: { found: Y, established: Y, nearby: Y, seen: Y, deposits: Y, sales: Y, scale: Y, franchised: Y, partner_certified: N } },
-  { label: 'Product slots',                    cells: { found: Y, established: Y, nearby: Y, seen: Y, deposits: Y, sales: Y, scale: Y, franchised: Y, partner_certified: N } }, // counts rendered per-tier by the modal
-  { label: 'Products synced to Google',        cells: { found: N, established: N, nearby: Y, seen: Y, deposits: Y, sales: Y, scale: Y, franchised: A, partner_certified: N } },
-  { label: 'Designed storefront',              cells: { found: N, established: Y, nearby: N, seen: Y, deposits: Y, sales: Y, scale: Y, franchised: A, partner_certified: N } },
-  { label: 'Editorial & immersive layouts',    cells: { found: N, established: Y, nearby: N, seen: A, deposits: A, sales: Y, scale: Y, franchised: A, partner_certified: N } },
-  { label: 'Checkout (deposits & payments)',   cells: { found: N, established: N, nearby: N, seen: A, deposits: Y, sales: Y, scale: Y, franchised: A, partner_certified: N } },
-  { label: 'QR ordering',                      cells: { found: N, established: N, nearby: N, seen: A, deposits: A, sales: Y, scale: Y, franchised: A, partner_certified: N } },
-  { label: 'Your own domain',                  cells: { found: N, established: N, nearby: A, seen: A, deposits: A, sales: A, scale: Y, franchised: A, partner_certified: Y } }, // get_agency grants storefront_domains_flexible
-  { label: 'Google review management + AI',    cells: { found: N, established: N, nearby: A, seen: A, deposits: A, sales: A, scale: Y, franchised: A, partner_certified: N } },
-  { label: 'Social posting',                   cells: { found: N, established: N, nearby: N, seen: N, deposits: N, sales: Y, scale: Y, franchised: A, partner_certified: N } },
-  { label: 'Organization dashboard & locations', cells: { found: N, established: N, nearby: N, seen: N, deposits: N, sales: N, scale: N, franchised: Y, partner_certified: Y } },
-  { label: 'Chain branding & propagation',       cells: { found: N, established: N, nearby: N, seen: N, deposits: N, sales: N, scale: N, franchised: Y, partner_certified: Y } },
-  { label: 'Cross-location team & commerce',     cells: { found: N, established: N, nearby: N, seen: N, deposits: N, sales: N, scale: N, franchised: Y, partner_certified: Y } },
+  { label: 'Directory listing & claim',        cells: { found: Y, established: Y, nearby: Y, seen: Y, deposits: Y, sales: Y, scale: Y, chain_bronze: Y, chain_silver: Y, chain_gold: Y, franchised: Y, partner_certified: N } },
+  { label: 'Product slots',                    cells: { found: Y, established: Y, nearby: Y, seen: Y, deposits: Y, sales: Y, scale: Y, chain_bronze: Y, chain_silver: Y, chain_gold: Y, franchised: Y, partner_certified: N } }, // counts rendered per-tier by the modal
+  { label: 'Products synced to Google',        cells: { found: N, established: N, nearby: Y, seen: Y, deposits: Y, sales: Y, scale: Y, chain_bronze: A, chain_silver: Y, chain_gold: Y, franchised: A, partner_certified: N } },
+  { label: 'Designed storefront',              cells: { found: N, established: Y, nearby: N, seen: Y, deposits: Y, sales: Y, scale: Y, chain_bronze: A, chain_silver: A, chain_gold: Y, franchised: A, partner_certified: N } },
+  { label: 'Editorial & immersive layouts',    cells: { found: N, established: Y, nearby: N, seen: A, deposits: A, sales: Y, scale: Y, chain_bronze: A, chain_silver: A, chain_gold: Y, franchised: A, partner_certified: N } },
+  { label: 'Checkout (deposits & payments)',   cells: { found: N, established: N, nearby: N, seen: A, deposits: Y, sales: Y, scale: Y, chain_bronze: A, chain_silver: Y, chain_gold: Y, franchised: A, partner_certified: N } },
+  { label: 'QR ordering',                      cells: { found: N, established: N, nearby: N, seen: A, deposits: A, sales: Y, scale: Y, chain_bronze: A, chain_silver: Y, chain_gold: Y, franchised: A, partner_certified: N } },
+  { label: 'Your own domain',                  cells: { found: N, established: N, nearby: A, seen: A, deposits: A, sales: A, scale: Y, chain_bronze: A, chain_silver: A, chain_gold: Y, franchised: A, partner_certified: Y } }, // get_agency grants storefront_domains_flexible
+  { label: 'Google review management + AI',    cells: { found: N, established: N, nearby: A, seen: A, deposits: A, sales: A, scale: Y, chain_bronze: A, chain_silver: Y, chain_gold: Y, franchised: A, partner_certified: N } },
+  { label: 'Social posting',                   cells: { found: N, established: N, nearby: N, seen: N, deposits: N, sales: Y, scale: Y, chain_bronze: A, chain_silver: Y, chain_gold: Y, franchised: A, partner_certified: N } },
+  { label: 'Organization dashboard & locations', cells: { found: N, established: N, nearby: N, seen: N, deposits: N, sales: N, scale: N, chain_bronze: Y, chain_silver: Y, chain_gold: Y, franchised: Y, partner_certified: Y } },
+  { label: 'Chain branding & propagation',       cells: { found: N, established: N, nearby: N, seen: N, deposits: N, sales: N, scale: N, chain_bronze: Y, chain_silver: Y, chain_gold: Y, franchised: Y, partner_certified: Y } },
+  { label: 'Cross-location team & commerce',     cells: { found: N, established: N, nearby: N, seen: N, deposits: N, sales: N, scale: N, chain_bronze: Y, chain_silver: Y, chain_gold: Y, franchised: Y, partner_certified: Y } },
 ];
 
 /** Slot counts per package — separate row render, not a bool cell. */
@@ -302,6 +355,9 @@ export const PACKAGE_SLOT_COUNTS: Record<PublicPackageKey, number> = {
   deposits: 200, // storefront parity — deposit commerce rides the same catalog
   sales: 2000,
   scale: 2000,
+  chain_bronze: 2000, // chain_starter org-wide budget (tier max_skus, witness)
+  chain_silver: 5000, // chain_professional
+  chain_gold: 7000, // chain_enterprise
   franchised: 2500, // org-wide budget (organizations_list.max_total_skus default) — per-location ceilings stay per-tier; S9 skips org-scope
   partner_certified: 5000, // Certified ceiling (§2.1a: max_total_skus=5000) — org-wide budget, S9 skips org-scope
 };

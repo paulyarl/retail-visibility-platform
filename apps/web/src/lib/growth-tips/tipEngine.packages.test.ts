@@ -55,8 +55,10 @@ describe('GrowthTip package projection', () => {
     expect(packageNameForTier('storefront')).toBe('Get Seen');
     expect(packageNameForTier('omnichannel')).toBe('Get Sales');
     expect(packageNameForTier('professional')).toBe('Get Scale');
-    expect(packageNameForTier('organization')).toBe('Get Chain');
-    expect(packageNameForTier('chain_professional')).toBe('Get Chain');
+    expect(packageNameForTier('organization')).toBe('Get Franchised');
+    expect(packageNameForTier('chain_starter')).toBe('Get Chain Bronze');
+    expect(packageNameForTier('chain_professional')).toBe('Get Chain Silver');
+    expect(packageNameForTier('chain_enterprise')).toBe('Get Chain Gold');
     expect(packageNameForTier('trial_discovery')).toBe('Get Nearby');
     expect(packageNameForTier('presence')).toBe('your current package');
   });
@@ -83,10 +85,11 @@ describe('GrowthTip package projection', () => {
     expect(getScale.some((t) => t.id === 'omnichannel-to-scale')).toBe(false);
   });
 
-  it('projects Get Chain instead of Enterprise/Chain tier names', () => {
+  it('projects org-package tips (not internal tier names) for org tiers', () => {
     for (const level of ['organization', 'enterprise', 'chain_starter', 'chain_professional', 'chain_enterprise'] as const) {
       const tips = allTips(ctx(level));
-      expect(tips.some((t) => t.body.includes('Get Chain'))).toBe(true);
+      expect(tips.some((t) => t.id === 'get-franchised-multi-location')).toBe(true);
+      expect(tips.some((t) => t.body.includes('organization'))).toBe(true);
     }
   });
 

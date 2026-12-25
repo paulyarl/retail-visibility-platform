@@ -226,6 +226,42 @@ export default function SpecialHoursCalendar({ tenantId }: { tenantId: string })
 
   const clearPast = () => setOverrides(overrides.filter(o => o.date >= todayStr));
 
+  // M4 — regenerate-next-year: resolve the group's holiday keys for next
+  // year via the preset resolver and append missing dates, copying each
+  // key's current hours/note/occasion. Manual (non-keyed) rows don't move.
+  const repeatNextYear = async (g: { label: string | null; indexes: number[] }) => {
+    const keys = [...new Set(g.indexes.map(i => overrides[i].holiday_key).filter((k): k is string => !!k))];
+    if (keys.length === 0) return;
+    const nextYear = new Date().getFullYear() + 1;
+    try {
+      const res = await fetch(`/api/tenant/${tenantId}/holiday-presets?year=${nextYear}`);
+      const json = await res.json();
+      const all = ((json?.data?.packs ?? []) as Array<{ holidays?: ResolvedHoliday[] }>).flatMap(p => p.holidays ?? []);
+      const byKey = new Map(all.map(h => [h.holiday_key, h]));
+      const existing = new Set(overrides.map(o => `${o.holiday_key}|${o.date}`));
+      const toAdd: Override[] = [];
+      for (const key of keys) {
+        const h = byKey.get(key);
+        if (!h || existing.has(`${key}|${h.date}`)) continue;
+        const template = overrides[g.indexes.find(i => overrides[i].holiday_key === key)!];
+        toAdd.push({
+          date: h.date, isClosed: template.isClosed, open: template.open, close: template.close,
+          note: template.note || h.label, holiday_key: key,
+          occasion_label: g.label ?? h.occasion_label ?? h.label,
+          recurs_annually: true,
+        });
+      }
+      if (toAdd.length === 0) {
+        setMsg(`✓ ${nextYear} is already covered`);
+        setTimeout(() => setMsg(null), 3000);
+        return;
+      }
+      setOverrides([...overrides, ...toAdd].sort((a, b) => a.date.localeCompare(b.date)));
+      setMsg(`✓ Added ${toAdd.length} date${toAdd.length > 1 ? 's' : ''} for ${nextYear} — review and Save`);
+      setTimeout(() => setMsg(null), 4000);
+    } catch { /* presets are additive — silent */ }
+  };
+
   const save = async () => {
     const invalidOverrides = overrides.filter(o => {
       if (o.isClosed || !o.open || !o.close) return false;
@@ -427,6 +463,16 @@ export default function SpecialHoursCalendar({ tenantId }: { tenantId: string })
                 Repeats every year
               </label>
               <span className="flex-1" />
+              {g.indexes.every(i => overrides[i].recurs_annually) &&
+                g.indexes.some(i => overrides[i].holiday_key) && (
+                <button
+                  className="text-blue-600 hover:text-blue-700 text-sm font-medium"
+                  onClick={() => repeatNextYear(g)}
+                  title="Resolve this occasion's holidays for next year and add missing dates"
+                >
+                  ↻ Repeat {new Date().getFullYear() + 1}
+                </button>
+              )}
               <button className="text-blue-600 hover:text-blue-700 text-sm font-medium" onClick={() => addToGroup(g.label, overrides[g.indexes[g.indexes.length - 1]])}>
                 + add a day
               </button>

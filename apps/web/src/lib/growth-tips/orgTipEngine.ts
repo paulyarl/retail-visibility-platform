@@ -100,14 +100,20 @@ const ORG_NEXT_TIER: Record<string, string> = {
 };
 
 const ORG_TIER_PACKAGE: Record<string, string> = {
-  chain_starter: 'Get Chain',
-  chain_professional: 'Get Chain',
-  chain_enterprise: 'Get Chain',
+  chain_starter: 'Get Chain Bronze',
+  chain_professional: 'Get Chain Silver',
+  chain_enterprise: 'Get Chain Gold',
+  organization: 'Get Franchised',
 };
 
 export function nextOrgTierName(tier: string): string | null {
   const next = ORG_NEXT_TIER[tier];
   return next ? ORG_TIER_PACKAGE[next] ?? null : null;
+}
+
+/** The org's own package name (metal or Franchised) — never a tier key. */
+function orgPackage(ctx: OrgTipContext): string {
+  return ORG_TIER_PACKAGE[ctx.orgTier] ?? 'organization';
 }
 
 // ====================
@@ -359,7 +365,7 @@ const ORG_TIPS: OrgTipDefinition[] = [
     category: 'engagement',
     priority: 'medium',
     title: 'Activate your organization chatbot',
-    body: 'Your Get Chain package includes an AI chatbot that can answer shopper questions across all your locations. Configure it to engage visitors 24/7 and capture leads even when you\'re busy.',
+    body: ((ctx: OrgTipContext) => `Your ${orgPackage(ctx)} package includes an AI chatbot that can answer shopper questions across all your locations. Configure it to engage visitors 24/7 and capture leads even when you're busy.`) as unknown as string,
     cta: 'Configure bot',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/bot` : '/settings/organization',
     icon: 'Bot',
@@ -426,7 +432,7 @@ const ORG_TIPS: OrgTipDefinition[] = [
       const pct = locPct(ctx);
       const current = locationCount(ctx);
       const max = maxLocations(ctx);
-      return `You're using ${current} of ${max} locations (${pct.toFixed(0)}% capacity). Upgrade your Get Chain package to add more locations and continue scaling your chain.`;
+      return `You're using ${current} of ${max} locations (${pct.toFixed(0)}% capacity). Upgrade your ${orgPackage(ctx)} package to add more locations and continue scaling your chain.`;
     }) as unknown as string,
     cta: 'View packages',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/subscription` : '/settings/subscription',
@@ -450,7 +456,7 @@ const ORG_TIPS: OrgTipDefinition[] = [
       const pct = skuPct(ctx);
       const current = totalSKUs(ctx);
       const max = maxTotalSKUs(ctx);
-      return `You have ${current} of ${max} total SKUs (${pct.toFixed(0)}% capacity). Upgrade your Get Chain package to add more products across your chain.`;
+      return `You have ${current} of ${max} total SKUs (${pct.toFixed(0)}% capacity). Upgrade your ${orgPackage(ctx)} package to add more products across your chain.`;
     }) as unknown as string,
     cta: 'View packages',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/subscription` : '/settings/subscription',
@@ -473,7 +479,7 @@ const ORG_TIPS: OrgTipDefinition[] = [
     category: 'upgrade',
     priority: 'high',
     title: 'Unlock product propagation across your chain',
-    body: 'Propagation is locked on your current package. Upgrade your Get Chain package to sync products, categories, and business info from your hero location to all locations with one click.',
+    body: ((ctx: OrgTipContext) => `Propagation is locked on your current package. Upgrade your ${orgPackage(ctx)} package to sync products, categories, and business info from your hero location to all locations with one click.`) as unknown as string,
     cta: 'Upgrade package',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/subscription` : '/settings/subscription',
     icon: 'Lock',
@@ -487,7 +493,7 @@ const ORG_TIPS: OrgTipDefinition[] = [
     category: 'upgrade',
     priority: 'medium',
     title: 'Unlock team management',
-    body: 'Team management is locked on your current package. Upgrade your Get Chain package to invite team members, assign roles, and delegate management across your chain locations.',
+    body: ((ctx: OrgTipContext) => `Team management is locked on your current package. Upgrade your ${orgPackage(ctx)} package to invite team members, assign roles, and delegate management across your chain locations.`) as unknown as string,
     cta: 'Upgrade package',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/subscription` : '/settings/subscription',
     icon: 'Lock',
@@ -501,7 +507,7 @@ const ORG_TIPS: OrgTipDefinition[] = [
     category: 'upgrade',
     priority: 'medium',
     title: 'Unlock unified commerce settings',
-    body: 'Commerce configuration is locked on your current package. Upgrade your Get Chain package to configure payment options, order settings, and checkout flows across all your locations.',
+    body: ((ctx: OrgTipContext) => `Commerce configuration is locked on your current package. Upgrade your ${orgPackage(ctx)} package to configure payment options, order settings, and checkout flows across all your locations.`) as unknown as string,
     cta: 'Upgrade package',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/subscription` : '/settings/subscription',
     icon: 'Lock',
@@ -515,7 +521,7 @@ const ORG_TIPS: OrgTipDefinition[] = [
     category: 'upgrade',
     priority: 'low',
     title: 'Unlock billing management',
-    body: 'Billing controls are locked on your current package. Upgrade your Get Chain package to view detailed billing, manage invoices, and control payment methods for your entire organization.',
+    body: ((ctx: OrgTipContext) => `Billing controls are locked on your current package. Upgrade your ${orgPackage(ctx)} package to view detailed billing, manage invoices, and control payment methods for your entire organization.`) as unknown as string,
     cta: 'Upgrade package',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/subscription` : '/settings/subscription',
     icon: 'Lock',
@@ -552,7 +558,7 @@ const ORG_TIPS: OrgTipDefinition[] = [
     category: 'optimization',
     priority: 'medium',
     title: 'Boost your chain with à la carte features',
-    body: 'Your Get Chain package supports flexible feature purchases. Add capabilities like advanced CRM, social commerce, or directory promotion to individual locations or across your chain.',
+    body: ((ctx: OrgTipContext) => `Your ${orgPackage(ctx)} package supports flexible feature purchases. Add capabilities like advanced CRM, social commerce, or directory promotion to individual locations or across your chain.`) as unknown as string,
     cta: 'Browse feature store',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/feature-store` : '/settings/feature-store',
     icon: 'Sparkles',
@@ -594,7 +600,7 @@ const ORG_TIPS: OrgTipDefinition[] = [
     category: 'optimization',
     priority: 'low',
     title: 'Leverage your API access for chain integrations',
-    body: 'Your Get Chain package includes API access. Build custom integrations, sync with external POS systems, and automate operations across all your locations.',
+    body: ((ctx: OrgTipContext) => `Your ${orgPackage(ctx)} package includes API access. Build custom integrations, sync with external POS systems, and automate operations across all your locations.`) as unknown as string,
     cta: 'API settings',
     ctaLink: (ctx) => ctx.tenantId ? `/t/${ctx.tenantId}/settings/integrations` : '/settings/organization',
     icon: 'Code',

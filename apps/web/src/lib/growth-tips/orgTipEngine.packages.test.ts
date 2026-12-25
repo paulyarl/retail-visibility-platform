@@ -29,8 +29,8 @@ function ctx(orgTier: string, overrides: Partial<OrgTipContext> = {}): OrgTipCon
 
 describe('org GrowthTip package projection', () => {
   it('translates the next org tier to the package above the current package', () => {
-    expect(nextOrgTierName('chain_starter')).toBe('Get Chain');
-    expect(nextOrgTierName('chain_professional')).toBe('Get Chain');
+    expect(nextOrgTierName('chain_starter')).toBe('Get Chain Silver');
+    expect(nextOrgTierName('chain_professional')).toBe('Get Chain Gold');
     expect(nextOrgTierName('chain_enterprise')).toBeNull();
   });
 
