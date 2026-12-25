@@ -131,33 +131,42 @@ function SeedFunnelClient() {
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3 items-end">
           <div>
             <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Category</label>
-            <input
-              type="text"
+            <select
               value={filters.category}
               onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-              placeholder="e.g. Indian Grocery"
               className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            />
+            >
+              <option value="">All categories</option>
+              {(report?.facets?.categories ?? []).map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">City</label>
-            <input
-              type="text"
+            <select
               value={filters.city}
               onChange={(e) => setFilters({ ...filters, city: e.target.value })}
-              placeholder="e.g. Madison"
               className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            />
+            >
+              <option value="">All cities</option>
+              {(report?.facets?.cities ?? []).map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">State</label>
-            <input
-              type="text"
+            <select
               value={filters.state}
               onChange={(e) => setFilters({ ...filters, state: e.target.value })}
-              placeholder="e.g. WI"
               className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            />
+            >
+              <option value="">All states</option>
+              {(report?.facets?.states ?? []).map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Focus</label>

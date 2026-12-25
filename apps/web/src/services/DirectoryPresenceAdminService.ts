@@ -1019,6 +1019,13 @@ export interface CohortFunnelResponse {
   scalingReadiness: ScalingReadiness;
   potentialDuplicateSeeds: PotentialDuplicateSeed[];
   duplicateSeedCount: number;
+  /** Distinct campaign category/city/state across funnel cohorts — filter
+   *  dropdown options. Unfiltered by design so the list stays stable. */
+  facets: {
+    categories: string[];
+    cities: string[];
+    states: string[];
+  };
 }
 
 export interface OutreachTouch {

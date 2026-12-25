@@ -768,6 +768,7 @@ export class SeedFunnelAnalyticsService {
     scalingReadiness: ScalingReadiness;
     potentialDuplicateSeeds: PotentialDuplicateSeed[];
     duplicateSeedCount: number;
+    facets: { categories: string[]; cities: string[]; states: string[] };
   }> {
     const params: any[] = [];
     const whereClause = buildFilterClauses(filters, params);
@@ -1016,6 +1017,33 @@ export class SeedFunnelAnalyticsService {
       names: row.names,
     }));
 
+    // Filter facets — distinct campaign category/city/state across the funnel
+    // universe (campaigns with linked seeds). Deliberately unfiltered so the
+    // dropdown options stay stable while the operator narrows the readout.
+    const facetRows = await prisma.$queryRawUnsafe<Array<{ kind: string; value: string }>>(
+      `SELECT 'category' AS kind, mc.category AS value
+       FROM directory_seed_campaign_links dscl
+       JOIN mkt_campaigns_list mc ON mc.id = dscl.campaign_id
+       WHERE mc.category IS NOT NULL AND mc.category <> ''
+       UNION
+       SELECT 'city', mc.address_city
+       FROM directory_seed_campaign_links dscl
+       JOIN mkt_campaigns_list mc ON mc.id = dscl.campaign_id
+       WHERE mc.address_city IS NOT NULL AND mc.address_city <> ''
+       UNION
+       SELECT 'state', mc.address_state
+       FROM directory_seed_campaign_links dscl
+       JOIN mkt_campaigns_list mc ON mc.id = dscl.campaign_id
+       WHERE mc.address_state IS NOT NULL AND mc.address_state <> ''`,
+    );
+    const facets = { categories: [] as string[], cities: [] as string[], states: [] as string[] };
+    for (const row of facetRows) {
+      if (row.kind === 'category') facets.categories.push(row.value);
+      else if (row.kind === 'city') facets.cities.push(row.value);
+      else if (row.kind === 'state') facets.states.push(row.value);
+    }
+    for (const list of Object.values(facets)) list.sort((a, b) => a.localeCompare(b));
+
     if (combined.metrics.seeds === 0) {
       logger.info('SeedFunnelAnalyticsService.getCohortFunnel — empty cohort set', undefined, {
         filters,
@@ -1039,6 +1067,7 @@ export class SeedFunnelAnalyticsService {
       scalingReadiness,
       potentialDuplicateSeeds,
       duplicateSeedCount: potentialDuplicateSeeds.length,
+      facets,
     };
   }
 }
