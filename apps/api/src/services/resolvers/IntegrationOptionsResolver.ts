@@ -25,6 +25,14 @@ export function resolveIntegrationOptions(
   const enabled = !disabled && (capabilityEnabled ?? !!features.integration_enabled);
   const flexible = !!features.integration_flexible;
 
+  // §2.4 surface-policy vetoes (REGULATED_SURFACE_POLICY_GATING_SPEC):
+  // prefix-shaped to spare GBP — `integration_google_disabled` gates the
+  // google group switch plus every non-GBP google type (shopping, merchant
+  // center, gmc_sync); `integration_gmc_disabled` gates gmc_sync alone.
+  // GBP profiles stay live — regulated retailers are allowed on GBP.
+  const googlePolicyVeto = !!features.integration_google_disabled;
+  const gmcPolicyVeto = googlePolicyVeto || !!features.integration_gmc_disabled;
+
   const posTypes: IntegrationType[] = ['clover', 'square'];
   const googleTypes: IntegrationType[] = ['gbp', 'google_shopping', 'google_merchant_center', 'gmc_sync'];
 
@@ -32,14 +40,15 @@ export function resolveIntegrationOptions(
   const allowedGoogleTypes: IntegrationType[] = [];
 
   const posGroupOn = !!features.integration_pos_on || !!features.integration_pos_enabled;
-  const googleGroupOn = !!features.integration_google_on || !!features.integration_google_enabled;
+  const googleGroupOn = !googlePolicyVeto && (!!features.integration_google_on || !!features.integration_google_enabled);
 
   if (flexible || enabled) {
     for (const t of posTypes) {
       if (flexible || posGroupOn || features[`integration_${t}`]) allowedPosTypes.push(t);
     }
     for (const t of googleTypes) {
-      if (flexible || googleGroupOn || features[`integration_${t}`]) allowedGoogleTypes.push(t);
+      const vetoed = t === 'gbp' ? false : t === 'gmc_sync' ? gmcPolicyVeto : googlePolicyVeto;
+      if (!vetoed && (flexible || googleGroupOn || features[`integration_${t}`])) allowedGoogleTypes.push(t);
     }
   }
 
@@ -70,5 +79,8 @@ export function resolveIntegrationOptions(
     effective_integrations_available: enabled && (effectivePosTypes.length + effectiveGoogleTypes.length) > 0,
     merchant_preferences: prefs,
     is_flexible: flexible,
+    policy_vetoed_google: googlePolicyVeto,
+    policy_vetoed_gmc: gmcPolicyVeto,
+    regulated_catalog: googlePolicyVeto || gmcPolicyVeto,
   };
 }

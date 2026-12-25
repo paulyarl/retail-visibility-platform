@@ -10,9 +10,11 @@ const mockUpdate = vi.fn();
 const mockFindManyItems = vi.fn();
 const mockFindFirstAccount = vi.fn();
 const mockUpsertLocal = vi.fn();
+const mockQueryRaw = vi.fn();
 
 vi.mock('../../prisma', () => ({
   prisma: {
+    $queryRaw: (...args: any[]) => mockQueryRaw(...args),
     inventory_items: {
       findUnique: (...args: any[]) => mockFindUnique(...args),
       update: (...args: any[]) => mockUpdate(...args),
@@ -39,6 +41,8 @@ const TENANT = 'tid-test1';
 beforeEach(() => {
   vi.clearAllMocks();
   mockUpdate.mockResolvedValue({});
+  // $queryRaw serves both policy lookups — empty = not regulated, no flags.
+  mockQueryRaw.mockResolvedValue([]);
 });
 
 describe('reconcileStock', () => {
@@ -184,5 +188,42 @@ describe('swisPushForDirty', () => {
     mockUpsertLocal.mockRejectedValueOnce(new Error('gmc quota'));
     const res = await posStockSyncService.swisPushForDirty(TENANT, ['item-1']);
     expect(res.errors).toEqual([{ itemId: 'item-1', error: 'gmc quota' }]);
+  });
+
+  // §4 surface-policy: this job bypasses the PATCH product-surfaces gate, so
+  // the policy filter lives here — a regulated tenant pushes nothing at all,
+  // and enforced google-channel flagged items never reach upsertLocal.
+  it('pushes nothing when the tenant surface policy is regulated', async () => {
+    mockFindFirstAccount.mockResolvedValueOnce({
+      google_merchant_links_list: [{ swis_enabled: true, store_code: 'store-1' }],
+    });
+    // First $queryRaw = isTenantRegulated
+    mockQueryRaw.mockResolvedValueOnce([{ regulated: true }]);
+    const res = await posStockSyncService.swisPushForDirty(TENANT, ['item-1', 'item-2']);
+    expect(res.pushed).toBe(0);
+    expect(res.skipped).toBe(2);
+    expect(mockFindManyItems).not.toHaveBeenCalled();
+    expect(mockUpsertLocal).not.toHaveBeenCalled();
+  });
+
+  it('excludes enforced-channel flagged items from the eligible set', async () => {
+    mockFindFirstAccount.mockResolvedValueOnce({
+      google_merchant_links_list: [{ swis_enabled: true, store_code: 'store-1' }],
+    });
+    // isTenantRegulated → false, then flaggedItemIdsForChannel → item-2 flagged
+    mockQueryRaw
+      .mockResolvedValueOnce([{ regulated: false }])
+      .mockResolvedValueOnce([{ id: 'item-2' }]);
+    mockFindManyItems.mockResolvedValueOnce([{ id: 'item-1' }]);
+    mockUpsertLocal.mockResolvedValueOnce({ success: true, productId: 'item-1' });
+    const res = await posStockSyncService.swisPushForDirty(TENANT, ['item-1', 'item-2']);
+    expect(mockFindManyItems).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ id: { in: ['item-1', 'item-2'], notIn: ['item-2'] } }),
+      })
+    );
+    expect(res.pushed).toBe(1);
+    expect(res.skipped).toBe(1);
+    expect(mockUpsertLocal).toHaveBeenCalledWith(TENANT, 'item-1', 'store-1');
   });
 });

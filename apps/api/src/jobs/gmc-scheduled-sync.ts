@@ -5,7 +5,7 @@
 
 import { prisma } from '../prisma';
 import { batchSyncToMerchant as batchSyncProducts } from '../services/MerchantProductSync';
-import { isGMCSyncAllowed } from '../lib/google/capability-gate';
+import { evaluateGMCSyncGate } from '../lib/google/capability-gate';
 import { logger } from '../logger';
 import { scheduleJob, stopJob } from './registry';
 
@@ -67,10 +67,11 @@ async function runScheduledSync(): Promise<void> {
     for (const tenantId of tenantIds) {
       try {
         tenantsProcessed++;
-        // Skip tenants whose tier doesn't allow GMC sync
-        const allowed = await isGMCSyncAllowed(tenantId);
-        if (!allowed) {
-          console.log(`[GMC Scheduled Sync] Skipping tenant ${tenantId}: GMC sync not allowed on current plan`);
+        // Skip tenants whose tier or surface policy doesn't allow GMC sync —
+        // regulated_catalog is a clean skip, not an error.
+        const gate = await evaluateGMCSyncGate(tenantId);
+        if (!gate.allowed) {
+          console.log(`[GMC Scheduled Sync] Skipping tenant ${tenantId}: ${gate.reason}`);
           tenantsProcessed--;
           continue;
         }
@@ -147,9 +148,9 @@ export async function triggerManualSync(): Promise<{ tenants: number; synced: nu
 
   for (const tenantId of tenantIds) {
     try {
-      const allowed = await isGMCSyncAllowed(tenantId);
-      if (!allowed) {
-        console.log(`[GMC Manual Sync] Skipping tenant ${tenantId}: GMC sync not allowed on current plan`);
+      const gate = await evaluateGMCSyncGate(tenantId);
+      if (!gate.allowed) {
+        console.log(`[GMC Manual Sync] Skipping tenant ${tenantId}: ${gate.reason}`);
         continue;
       }
       const result = await batchSyncProducts(tenantId);

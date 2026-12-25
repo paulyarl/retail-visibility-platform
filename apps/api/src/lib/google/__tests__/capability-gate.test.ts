@@ -185,6 +185,56 @@ describe('evaluateGMCSyncGate', () => {
     });
   });
 
+  // §2.4/§9.1 — the surface-policy veto: a regulated tenant keeps the GMC
+  // grant in its bag but the resolver injects the veto keys. The gate must
+  // say regulated_catalog, never integration_not_in_plan — an upgrade can
+  // never fix a pipe Google won't carry.
+  it('reports regulated_catalog when the policy veto is in the bag — even with the GMC grant', async () => {
+    mockResolve.mockResolvedValue(
+      gmcCaps({
+        integrations: {
+          enabled: true,
+          effective_google_types: [],
+          regulated_catalog: true,
+          policy_vetoed_google: true,
+          policy_vetoed_gmc: true,
+        },
+      })
+    );
+    await expect(evaluateGMCSyncGate('tid-1')).resolves.toEqual({
+      allowed: false,
+      reason: 'regulated_catalog',
+    });
+  });
+
+  it('policy veto beats not_in_plan — granted-but-vetoed is not an upgrade path', async () => {
+    mockResolve.mockResolvedValue(
+      gmcCaps({
+        integrations: { enabled: true, effective_google_types: ['gbp'], regulated_catalog: true },
+      })
+    );
+    await expect(evaluateGMCSyncGate('tid-1')).resolves.toEqual({
+      allowed: false,
+      reason: 'regulated_catalog',
+    });
+  });
+
+  it('GBP stays live under the veto — a regulated tenant still passes the GBP gate pieces', async () => {
+    // integrations enabled + only gbp surviving = the veto's prefix shape
+    // spared it; the GMC gate still blocks but GBP resolution is untouched.
+    mockResolve.mockResolvedValue(
+      gmcCaps({
+        integrations: {
+          enabled: true,
+          effective_google_types: ['gbp'],
+          regulated_catalog: true,
+        },
+      })
+    );
+    const gate = await evaluateGMCSyncGate('tid-1');
+    expect(gate.reason).toBe('regulated_catalog');
+  });
+
   it('reports missing capabilities', async () => {
     mockResolve.mockResolvedValue(null);
     await expect(evaluateGMCSyncGate('tid-1')).resolves.toEqual({
@@ -220,6 +270,14 @@ describe('gmcSyncGateError', () => {
   it('keeps the upgrade wording for genuine plan limits', () => {
     expect(gmcSyncGateError('integration_not_in_plan', 'tid-1').error).toBe('tier_restricted');
     expect(gmcSyncGateError('storefront_type_ineligible', 'tid-1').error).toBe('tier_restricted');
+  });
+
+  it('never suggests an upgrade for a policy-vetoed catalog', () => {
+    const err = gmcSyncGateError('regulated_catalog', 'tid-1');
+    expect(err.status).toBe(409);
+    expect(err.error).toBe('policy_regulated_catalog');
+    expect(err.message).not.toMatch(/upgrade/i);
+    expect(err.actionUrl).toBeUndefined();
   });
 
   it('reports an unverifiable gate as a transient failure', () => {

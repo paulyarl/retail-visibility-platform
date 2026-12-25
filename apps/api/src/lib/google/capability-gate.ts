@@ -77,6 +77,7 @@ export type GMCSyncGateReason =
   | 'product_types_ineligible'
   | 'integration_disabled'
   | 'integration_not_in_plan'
+  | 'regulated_catalog'
   | 'error';
 
 export interface GMCSyncGateResult {
@@ -119,7 +120,10 @@ export async function evaluateGMCSyncGate(tenantId: string): Promise<GMCSyncGate
 
     // Layer 3: GMC integration gate
     if (!caps.effective.integrations) return { allowed: false, reason: 'integration_disabled' };
-    const { effective_google_types, enabled } = caps.effective.integrations;
+    const { effective_google_types, enabled, regulated_catalog } = caps.effective.integrations;
+    // §2.4: a surface-policy veto means "entitled but policy-blocked" — the
+    // merchant must never see upgrade copy for a pipe Google won't carry.
+    if (regulated_catalog) return { allowed: false, reason: 'regulated_catalog' };
     if (!enabled) return { allowed: false, reason: 'integration_disabled' };
 
     const inPlan = effective_google_types.includes('google_merchant_center') ||
@@ -175,6 +179,14 @@ export function gmcSyncGateError(
         error: 'product_types_ineligible',
         message: 'Google Merchant Center sync requires physical, hybrid, or service products. Enable a physical product type to use this feature.',
         actionUrl: `/t/${tenantId}/settings/product-types`,
+      };
+    case 'regulated_catalog':
+      return {
+        status: 409,
+        error: 'policy_regulated_catalog',
+        message:
+          'Your catalog category is restricted on Google commerce surfaces. ' +
+          'Your Business Profile stays live — products can still be reserved for in-store pickup.',
       };
     case 'no_capabilities':
     case 'error':

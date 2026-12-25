@@ -12,7 +12,7 @@
 import { prisma } from '../prisma';
 import { getEffectiveTier } from '../utils/trial-tier-transparency';
 import { DEFAULT_TIER } from '../utils/tier-defaults';
-import { mergeCapabilitySources } from './effectiveCapabilityMerge';
+import { mergeCapabilitySources, injectSurfacePolicyVetoes } from './effectiveCapabilityMerge';
 import { getTierClosure } from './TierInheritanceService';
 import { deriveInternalStatus, getMaintenanceState } from '../utils/subscription-status';
 import { logger } from '../logger';
@@ -1197,6 +1197,21 @@ async function fetchRawCapabilities(tenantId: string): Promise<RawCapabilitiesIn
     overrideCapTypeByFeature,
     overrideFlexibleExpansion,
   });
+
+  // §2.4 surface-policy veto injection — post-merge, resolver-side.
+  // `tenants.surface_policy.regulated` lands `*_disabled` keys in the
+  // integration_options bag: resolvers gate on them, capabilitySaleAllowed
+  // sees the module as unsellable, and gate consumers can distinguish
+  // regulated_catalog from integration_not_in_plan. An admin grant can
+  // never beat the veto by design — the escape hatch is clearing
+  // surface_policy (PATCH /api/admin/tenants/:id/surface-policy).
+  const surfacePolicyRows = await prisma.$queryRaw<{ surface_policy: { regulated?: boolean } | null }[]>`
+    SELECT surface_policy FROM tenants WHERE id = ${tenantId} LIMIT 1
+  `;
+  injectSurfacePolicyVetoes(
+    { mergedFeatures, capabilities, uncategorizedFeatures },
+    !!surfacePolicyRows[0]?.surface_policy?.regulated,
+  );
 
   const effectiveTierKey = resolvedOrgTierKey || resolvedTenantTierKey || DEFAULT_TIER;
   const effectiveTier = tierMap.get(effectiveTierKey);

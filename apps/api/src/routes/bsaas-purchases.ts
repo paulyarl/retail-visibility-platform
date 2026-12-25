@@ -22,7 +22,9 @@ import { requirePermission } from '../middleware/role-validation';
 import { getSubscriptionBillingService } from '../services/subscription/SubscriptionBillingService';
 import { getBillingNotificationService } from '../services/subscription/BillingNotificationService';
 import { invalidateEffectiveCapabilities } from '../services/EffectiveCapabilityResolver';
-import { capabilitySaleAllowed } from '../services/effectiveCapabilityMerge';
+import { capabilitySaleAllowed, SURFACE_POLICY_VETO_KEYS } from '../services/effectiveCapabilityMerge';
+import { vetoedByBag } from '../services/TemplateValidationService';
+import { surfacePolicyService } from '../services/SurfacePolicyService';
 import BotKnowledgeEmbeddingService from '../services/BotKnowledgeEmbeddingService';
 import CrmAlertService from '../services/CrmAlertService';
 import CouponTargetService, { CouponTargets, CouponTargetContext } from '../services/CouponTargetService';
@@ -434,6 +436,23 @@ async function checkCapabilityEngagement(
   const capabilityKey = capLink.capability_type_list.key;
   const capabilityTypeId = capLink.capability_type_list.id;
 
+  // §2.4 surface-policy (REGULATED_SURFACE_POLICY_GATING_SPEC, criterion #2):
+  // a regulated tenant cannot be sold a feature the injected vetoes gate —
+  // the veto beats purchases at resolve time, so the sale is dead money.
+  // Same prefix rule as vetoedByBag / the MV's policy_veto_features arm.
+  if (
+    (await surfacePolicyService.isTenantRegulated(tenantId)) &&
+    vetoedByBag(featureKey, new Set(SURFACE_POLICY_VETO_KEYS))
+  ) {
+    return {
+      eligible: false,
+      reason:
+        'Your catalog category is restricted on this commerce surface. ' +
+        'Your Business Profile stays live — products can still be reserved for in-store pickup.',
+      capabilityKey,
+    };
+  }
+
   // 2. Get tenant's tier(s)
   const tenant = await prisma.tenants.findUnique({
     where: { id: tenantId },
@@ -607,6 +626,9 @@ interface TierEvalContext {
   /** Deny-by-veto (triad redesign): at least one resolved tier is non-gateway,
    *  so silent modules (zero enabled tier rows) are open à-la-carte. */
   isOpenMarketTier: boolean;
+  /** §2.4 surface-policy: tenants.surface_policy.regulated — gated feature
+   *  keys are refused in evalCapabilityEngagement. */
+  tenantRegulated: boolean;
   merchantGates: Map<string, boolean | null>;
 }
 
@@ -634,7 +656,7 @@ async function loadTierEvalContext(tenantId: string): Promise<TierEvalContext> {
     : [];
   const tierIds = tiers.map(t => t.id);
 
-  const [features, capLinks, tierFeatures, purchases, overrides] = await Promise.all([
+  const [features, capLinks, tierFeatures, purchases, overrides, surfacePolicyRows] = await Promise.all([
     prisma.features_list.findMany({ select: { id: true, key: true } }),
     prisma.capability_features_list.findMany({
       select: {
@@ -666,6 +688,10 @@ async function loadTierEvalContext(tenantId: string): Promise<TierEvalContext> {
       where: { tenant_id: tenantId, granted: true },
       select: { feature: true, expires_at: true },
     }),
+    // §2.4 surface-policy flag — raw column (migration 437), not in schema.
+    prisma.$queryRaw<{ surface_policy: { regulated?: boolean } | null }[]>`
+      SELECT surface_policy FROM tenants WHERE id = ${tenantId} LIMIT 1
+    `,
   ]);
 
   const featureKeyToId = new Map(features.map(f => [f.key, f.id]));
@@ -753,6 +779,7 @@ async function loadTierEvalContext(tenantId: string): Promise<TierEvalContext> {
     overrideExpiryByKey: new Map(overrides.map(o => [o.feature, o.expires_at])),
     engagedCapTypeIds,
     isOpenMarketTier: tierKeys.some(k => k !== 'directory_presence'),
+    tenantRegulated: !!surfacePolicyRows[0]?.surface_policy?.regulated,
     merchantGates,
   };
 }
@@ -828,6 +855,18 @@ function evalCapabilityEngagement(
   }
   if (!ctx.hasTierKeys) {
     return { eligible: false, reason: 'No subscription tier assigned', capabilityKey };
+  }
+
+  // §2.4 surface-policy — same contract as checkCapabilityEngagement: a
+  // regulated tenant cannot buy a feature the injected vetoes gate.
+  if (ctx.tenantRegulated && vetoedByBag(featureKey, new Set(SURFACE_POLICY_VETO_KEYS))) {
+    return {
+      eligible: false,
+      reason:
+        'Your catalog category is restricted on this commerce surface. ' +
+        'Your Business Profile stays live — products can still be reserved for in-store pickup.',
+      capabilityKey,
+    };
   }
 
   const tierFeaturesInCapType = ctx.tierFeatureKeysByCapType.get(capabilityTypeId) ?? [];

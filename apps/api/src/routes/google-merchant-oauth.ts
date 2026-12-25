@@ -1146,6 +1146,44 @@ router.patch('/google/merchant/product-surfaces/:itemId', authenticateToken, che
       return res.status(404).json({ success: false, error: 'item_not_found', message: 'Item not found for this store' });
     }
 
+    // §2.1/§2.4 surface-policy gates — SWIS is a Google commerce surface.
+    // Tenant-level veto outranks the per-item flag; both reject the select
+    // before any sync traffic can be scheduled. (policy_flags /
+    // surface_policy are raw-migration columns — not in schema.prisma.)
+    if (swisListed === true) {
+      const policyCheck = await prisma.$queryRaw<{
+        item_flagged: boolean; tenant_regulated: boolean;
+      }[]>`
+        SELECT
+          EXISTS (
+            SELECT 1 FROM jsonb_array_elements_text(COALESCE(i.policy_flags, '[]'::jsonb)) f
+            JOIN surface_policies sp ON sp.id = f.value
+            WHERE sp.enforcement = 'enforce' AND sp.active AND 'google' = ANY(sp.channels)
+          ) AS item_flagged,
+          COALESCE((t.surface_policy->>'regulated')::boolean, false) AS tenant_regulated
+        FROM inventory_items i
+        JOIN tenants t ON t.id = i.tenant_id
+        WHERE i.id = ${itemId}
+      `;
+      const check = policyCheck[0];
+      if (check?.tenant_regulated) {
+        return res.status(409).json({
+          success: false,
+          error: 'policy_regulated_catalog',
+          message:
+            'Your catalog category is restricted on Google commerce surfaces. ' +
+            'Your Business Profile stays live — products can still be reserved for in-store pickup.',
+        });
+      }
+      if (check?.item_flagged) {
+        return res.status(422).json({
+          success: false,
+          error: 'policy_regulated_item',
+          message: 'This item is restricted on Google commerce surfaces by surface policy and cannot be listed.',
+        });
+      }
+    }
+
     const updates: Record<string, unknown> = { updated_at: new Date() };
     if (swisListed !== undefined) updates.swis_listed = !!swisListed;
     if (googleOnlineExcluded !== undefined) updates.google_online_excluded = !!googleOnlineExcluded;

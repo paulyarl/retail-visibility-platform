@@ -226,6 +226,11 @@ export async function getGMCSyncStatus(tenantId: string): Promise<{
       ? `https://${canon.subdomain}.${platformApex()}`
       : null;
 
+    // §4 surface-policy: enforced google-channel item flags leave the
+    // syncable set (report-mode policies never gate).
+    const { surfacePolicyService } = await import('./SurfacePolicyService');
+    const policyExcluded = await surfacePolicyService.flaggedItemIdsForChannel(tenantId, 'google');
+
     // Get product sync stats using existing fields
     const [total, synced, pending, errors] = await Promise.all([
       prisma.inventory_items.count({
@@ -270,6 +275,9 @@ export async function getGMCSyncStatus(tenantId: string): Promise<{
           visibility: 'public',
           item_status: { not: 'trashed' },
           product_type: { in: [...GMC_SYNCABLE_PRODUCT_TYPES] },
+          // §4 surface-policy: enforced google-channel flags are not
+          // syncable — they can't reach GMC/SWIS.
+          id: { notIn: [...policyExcluded] },
         },
       }),
       gmcSyncAllowed: gate.allowed,

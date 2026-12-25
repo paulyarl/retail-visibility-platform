@@ -506,6 +506,17 @@ export interface EffectiveIntegrations {
   effective_integrations_available: boolean;
   merchant_preferences: Record<string, boolean>;
   is_flexible: boolean;
+  /**
+   * §2.4 surface-policy veto state (REGULATED_SURFACE_POLICY_GATING_SPEC).
+   * `policy_vetoed_google`: integration_google_disabled present — every
+   *   non-GBP Google surface (shopping, merchant center, the google group
+   *   switch) is gated. `policy_vetoed_gmc`: gmc_sync gated (either flag).
+   * `regulated_catalog`: any policy veto in effect — gate consumers use it
+   *   to return regulated_catalog instead of integration_not_in_plan.
+   */
+  policy_vetoed_google: boolean;
+  policy_vetoed_gmc: boolean;
+  regulated_catalog: boolean;
 }
 
 export type QuickstartProductType = 'wizard' | 'image_gen';

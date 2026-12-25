@@ -34,11 +34,16 @@ export interface TikTokFeedItem {
  */
 export async function generateTikTokProductFeed(tenant_id: string, websiteUrl?: string): Promise<TikTokFeedItem[]> {
   try {
+    // §4 surface-policy: enforced tiktok-channel flags never reach the feed
+    const { surfacePolicyService } = await import('../../services/SurfacePolicyService');
+    const policyExcluded = await surfacePolicyService.flaggedItemIdsForChannel(tenant_id, 'tiktok');
+
     const items = await prisma.inventory_items.findMany({
       where: {
         tenant_id: tenant_id,
         item_status: 'active',
         visibility: 'public',
+        id: { notIn: [...policyExcluded] },
       },
       select: {
         id: true,
@@ -102,6 +107,8 @@ export async function generateTikTokProductFeed(tenant_id: string, websiteUrl?: 
  * Get feed statistics for a tenant
  */
 export async function getTikTokFeedStats(tenant_id: string) {
+  const { surfacePolicyService } = await import('../../services/SurfacePolicyService');
+  const policyExcluded = await surfacePolicyService.flaggedItemIdsForChannel(tenant_id, 'tiktok');
   const [total, active, syncing] = await Promise.all([
     prisma.inventory_items.count({ where: { tenant_id: tenant_id } }),
     prisma.inventory_items.count({ where: { tenant_id: tenant_id, item_status: 'active' } }),
@@ -115,5 +122,6 @@ export async function getTikTokFeedStats(tenant_id: string) {
     active,
     syncing,
     notSyncing: total - syncing,
+    excluded_policy: policyExcluded.size,
   };
 }

@@ -21,7 +21,12 @@
  * See: docs/LocalBiz/TIER_CAPABILITY_CONTRACT_SPRINT_PLAN.md, Phase 3.
  */
 import { describe, it, expect } from 'vitest';
-import { mergeCapabilitySources, capabilitySaleAllowed } from '../effectiveCapabilityMerge';
+import {
+  mergeCapabilitySources,
+  capabilitySaleAllowed,
+  injectSurfacePolicyVetoes,
+  SURFACE_POLICY_VETO_KEYS,
+} from '../effectiveCapabilityMerge';
 import { resolveStorefrontOptions } from '../resolvers/StorefrontOptionsResolver';
 import { resolveStorefrontQr } from '../resolvers/StorefrontQrResolver';
 import { resolveStorefrontMaps } from '../resolvers/StorefrontMapsResolver';
@@ -290,5 +295,74 @@ describe('merge contract — ancestor provenance: closure rows contribute grants
     expect(resolveStorefrontLayouts(out.capabilities.storefront_layouts?.features ?? {}, null, optFeatures).enabled).toBe(false);
     expect(resolveStorefrontGallery(out.capabilities.storefront_gallery?.features ?? {}, null, optFeatures).enabled).toBe(false);
     expect(resolveStorefrontHours(out.capabilities.storefront_hours?.features ?? {}, null, optFeatures).enabled).toBe(false);
+  });
+});
+
+describe('merge contract — §2.4 surface-policy veto injection (REGULATED_SURFACE_POLICY_GATING_SPEC)', () => {
+  // fetchRawCapabilities injects the veto keys post-merge when
+  // tenants.surface_policy.regulated — mirrors the MV's policy_veto_features
+  // arm (migration 439). The veto must ride alongside grants, not replace
+  // them: "entitled but policy-blocked" is the state the gate distinguishes.
+  const mergedBag = () =>
+    mergeCapabilitySources({
+      ...base(),
+      tierFeatures: [
+        tf('integration_gbp', 'integration_options'),
+        tf('integration_google_shopping', 'integration_options'),
+        tf('integration_gmc_sync', 'integration_options'),
+      ],
+    });
+
+  it('regulated=true lands both veto keys enabled in mergedFeatures and the capability bucket', () => {
+    const out = mergedBag();
+    injectSurfacePolicyVetoes(out, true);
+    for (const key of SURFACE_POLICY_VETO_KEYS) {
+      expect(out.mergedFeatures.get(key)?.is_enabled).toBe(true);
+      expect(out.mergedFeatures.get(key)?.capability_type_list?.key).toBe('integration_options');
+      expect(out.capabilities.integration_options.features[key]).toBe(true);
+    }
+    // Grants ride alongside the vetoes — entitlement is preserved, not erased.
+    expect(out.capabilities.integration_options.features.integration_gbp).toBe(true);
+    expect(out.capabilities.integration_options.features.integration_google_shopping).toBe(true);
+  });
+
+  it('the veto makes the gated integration surfaces unsellable (capabilitySaleAllowed)', () => {
+    // capabilitySaleAllowed prefixes the capability key with _disabled — the
+    // veto keys gate `integration_google` and `integration_gmc` modules.
+    const out = mergedBag();
+    injectSurfacePolicyVetoes(out, true);
+    const keys = [...out.mergedFeatures.values()].filter((f) => f.is_enabled).map((f) => f.feature_key);
+    expect(capabilitySaleAllowed('integration_google', keys)).toBe(false);
+    expect(capabilitySaleAllowed('integration_gmc', keys)).toBe(false);
+    // The parent module stays sellable on its own keys — GBP survives.
+    expect(capabilitySaleAllowed('integration_options', keys)).toBe(true);
+  });
+
+  it('regulated=false is a no-op', () => {
+    const out = mergedBag();
+    injectSurfacePolicyVetoes(out, false);
+    expect(out.mergedFeatures.has('integration_google_disabled')).toBe(false);
+    expect(out.capabilities.integration_options.features).not.toHaveProperty('integration_gmc_disabled');
+  });
+
+  it('injection creates the integration_options bucket when the tier bag lacks it', () => {
+    const out = mergeCapabilitySources({ ...base(), tierFeatures: [tf('storefront_retail', 'storefront')] });
+    injectSurfacePolicyVetoes(out, true);
+    expect(out.capabilities.integration_options.features).toEqual({
+      integration_google_disabled: true,
+      integration_gmc_disabled: true,
+    });
+  });
+
+  it('a purchase or override can never un-inject the veto — the keys overwrite, they do not merge', () => {
+    // Even if a granted row for the same key arrived first as is_enabled=false,
+    // the injected veto lands enabled=true — most-permissive cannot disarm it.
+    const out = mergeCapabilitySources({
+      ...base(),
+      tierFeatures: [{ ...tf('integration_google_disabled', 'integration_options'), is_enabled: false }],
+    });
+    injectSurfacePolicyVetoes(out, true);
+    expect(out.mergedFeatures.get('integration_google_disabled')?.is_enabled).toBe(true);
+    expect(out.capabilities.integration_options.features.integration_google_disabled).toBe(true);
   });
 });

@@ -9,6 +9,7 @@ import { Router, Request, Response } from 'express';
 import { prisma } from '../../prisma';
 import { requirePlatformAdmin } from '../../middleware/auth';
 import { andVisibleLocationTenants } from '../../utils/seed-tenant-visibility';
+import { audit } from '../../audit';
 import { logger } from '../../logger';
 
 const router = Router();
@@ -108,6 +109,53 @@ router.get('/list', requirePlatformAdmin, async (req: Request, res: Response) =>
       error: 'internal_error',
       message: 'Failed to fetch tenant list',
     });
+  }
+});
+
+/**
+ * PATCH /api/admin/tenants/:id/surface-policy
+ * §2.2 escape hatch — operator set/clear of tenants.surface_policy.
+ * `regulated: false` clears the veto on next capability resolve; `set_by`
+ * is always 'operator' here so derivation never silently re-flips it.
+ * Audit-logged; requires a note so the call is explainable later.
+ * (surface_policy is a raw-migration column — not in schema.prisma.)
+ */
+router.patch('/:id/surface-policy', requirePlatformAdmin, async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { regulated, matchedCategory, note } = req.body || {};
+    if (typeof regulated !== 'boolean') {
+      return res.status(400).json({ error: 'regulated_boolean_required' });
+    }
+    if (regulated && !note) {
+      return res.status(400).json({ error: 'note_required', message: 'Setting a regulated flag requires a note' });
+    }
+
+    const surfacePolicy = {
+      regulated,
+      matched_category: matchedCategory ?? null,
+      set_by: 'operator',
+      set_at: new Date().toISOString(),
+      note: note ?? null,
+    };
+    const rows = await prisma.$queryRaw<any[]>`
+      UPDATE tenants
+      SET surface_policy = ${JSON.stringify(surfacePolicy)}::jsonb, updated_at = now()
+      WHERE id = ${id}
+      RETURNING id, surface_policy
+    `;
+    if (!rows.length) return res.status(404).json({ error: 'tenant_not_found' });
+
+    await audit({
+      actor: (req as any).user?.id || 'admin',
+      actorType: 'user',
+      action: 'surface_policy.tenant_update',
+      payload: { entity_type: 'tenant', id, ...surfacePolicy },
+    });
+    res.json({ success: true, data: rows[0] });
+  } catch (error: any) {
+    logger.error('[ADMIN TENANTS] surface-policy update error:', undefined, { error: { name: error?.name, message: error?.message } });
+    res.status(500).json({ error: 'internal_error', message: 'Failed to update surface policy' });
   }
 });
 

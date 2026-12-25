@@ -197,6 +197,46 @@ export function mergeCapabilitySources(input: CapabilityMergeInput): MergedCapab
 }
 
 /**
+ * §2.4 surface-policy veto injection (REGULATED_SURFACE_POLICY_GATING_SPEC) —
+ * the post-merge arm. When `tenants.surface_policy.regulated` is true the
+ * caller lands `*_disabled` keys in the integration_options bag: resolvers
+ * gate on them, capabilitySaleAllowed sees the module as unsellable, and
+ * gate consumers can distinguish regulated_catalog from
+ * integration_not_in_plan. An admin grant can never beat the veto by design —
+ * the escape hatch is clearing surface_policy
+ * (PATCH /api/admin/tenants/:id/surface-policy).
+ *
+ * Prefix-shaped to spare GBP — see IntegrationOptionsResolver.
+ * Mirrors the MV's `policy_veto_features` arm (migration 439).
+ */
+export const SURFACE_POLICY_VETO_KEYS = [
+  'integration_google_disabled',
+  'integration_gmc_disabled',
+] as const;
+
+export function injectSurfacePolicyVetoes(merged: MergedCapabilities, regulated: boolean): void {
+  if (!regulated) return;
+  for (const vetoKey of SURFACE_POLICY_VETO_KEYS) {
+    merged.mergedFeatures.set(vetoKey, {
+      feature_key: vetoKey,
+      is_enabled: true,
+      is_highlighted: false,
+      capability_type_list: {
+        key: 'integration_options',
+        name: 'Integration Options',
+        category: 'integration_options',
+      },
+    });
+    const cap = (merged.capabilities.integration_options ??= {
+      capability_enabled: true,
+      is_highlighted: false,
+      features: {},
+    });
+    cap.features[vetoKey] = true;
+  }
+}
+
+/**
  * D7 store-side mirror (sprint plan Phase 3.1 consequence): may the store
  * sell a feature in `capabilityKey` to a tier granting these enabled keys?
  *

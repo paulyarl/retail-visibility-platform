@@ -321,6 +321,9 @@ interface BackendEffectiveIntegrations {
   effective_integrations_available: boolean;
   merchant_preferences: Record<string, boolean>;
   is_flexible: boolean;
+  policy_vetoed_google?: boolean;
+  policy_vetoed_gmc?: boolean;
+  regulated_catalog?: boolean;
 }
 
 interface BackendEffectiveQuickstart {
@@ -768,6 +771,9 @@ function mapIntegrations(b: BackendEffectiveIntegrations): IntegrationOptionsSta
     isFlexible: b.is_flexible,
     integrationsAvailable: b.integrations_available,
     effectiveIntegrationsAvailable: b.effective_integrations_available,
+    policyVetoedGoogle: !!b.policy_vetoed_google,
+    policyVetoedGmc: !!b.policy_vetoed_gmc,
+    regulatedCatalog: !!b.regulated_catalog,
     features: {},
   };
 }

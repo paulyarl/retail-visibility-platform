@@ -159,6 +159,70 @@ describe('IntegrationOptionsResolver', () => {
     expect(result.effective_types).toContain('clover');
     expect(result.effective_types).toContain('gbp');
   });
+
+  // §2.4 surface-policy veto injection (REGULATED_SURFACE_POLICY_GATING_SPEC):
+  // integration_google_disabled gates every non-GBP google surface; GBP is
+  // spared by prefix shape — regulated retailers keep their profile.
+  it('integration_google_disabled empties commerce google types but spares gbp', () => {
+    const result = resolveIntegrationOptions(
+      {
+        integration_enabled: true,
+        integration_gbp: true,
+        integration_google_enabled: true,
+        integration_google_merchant_center: true,
+        integration_google_shopping: true,
+        integration_google_disabled: true,
+      },
+      null
+    );
+    expect(result.allowed_google_types).toEqual(['gbp']);
+    expect(result.effective_google_types).toEqual(['gbp']);
+    expect(result.policy_vetoed_google).toBe(true);
+    expect(result.regulated_catalog).toBe(true);
+  });
+
+  it('the veto beats a google group switch and flexible expansion', () => {
+    const result = resolveIntegrationOptions(
+      {
+        integration_enabled: true,
+        integration_flexible: true,
+        integration_gbp: true,
+        integration_google_disabled: true,
+      },
+      null
+    );
+    // flexible expands every module type — but the policy veto is absolute
+    expect(result.allowed_google_types).toEqual(['gbp']);
+    expect(result.policy_vetoed_google).toBe(true);
+  });
+
+  it('integration_gmc_disabled gates gmc_sync alone', () => {
+    const result = resolveIntegrationOptions(
+      {
+        integration_enabled: true,
+        integration_gbp: true,
+        integration_gmc_sync: true,
+        integration_google_shopping: true,
+        integration_gmc_disabled: true,
+      },
+      null
+    );
+    expect(result.allowed_google_types).toEqual(['gbp', 'google_shopping']);
+    expect(result.policy_vetoed_google).toBe(false);
+    expect(result.policy_vetoed_gmc).toBe(true);
+    expect(result.regulated_catalog).toBe(true);
+  });
+
+  it('no veto keys means no policy gate', () => {
+    const result = resolveIntegrationOptions(
+      { integration_enabled: true, integration_google_on: true },
+      null
+    );
+    expect(result.policy_vetoed_google).toBe(false);
+    expect(result.policy_vetoed_gmc).toBe(false);
+    expect(result.regulated_catalog).toBe(false);
+    expect(result.allowed_google_types).toEqual(['gbp', 'google_shopping', 'google_merchant_center', 'gmc_sync']);
+  });
 });
 
 describe('QuickstartOptionsResolver', () => {

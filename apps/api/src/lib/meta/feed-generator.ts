@@ -40,11 +40,16 @@ export interface MetaFeedItem {
  */
 export async function generateMetaProductFeed(tenant_id: string, websiteUrl?: string): Promise<MetaFeedItem[]> {
   try {
+    // §4 surface-policy: enforced meta-channel flags never reach the feed
+    const { surfacePolicyService } = await import('../../services/SurfacePolicyService');
+    const policyExcluded = await surfacePolicyService.flaggedItemIdsForChannel(tenant_id, 'meta');
+
     const items = await prisma.inventory_items.findMany({
       where: {
         tenant_id: tenant_id,
         item_status: 'active',
         visibility: 'public',
+        id: { notIn: [...policyExcluded] },
       },
       select: {
         id: true,
@@ -122,6 +127,8 @@ export async function generateMetaProductFeed(tenant_id: string, websiteUrl?: st
  * Get feed statistics for a tenant
  */
 export async function getMetaFeedStats(tenant_id: string) {
+  const { surfacePolicyService } = await import('../../services/SurfacePolicyService');
+  const policyExcluded = await surfacePolicyService.flaggedItemIdsForChannel(tenant_id, 'meta');
   const [total, active, syncing] = await Promise.all([
     prisma.inventory_items.count({ where: { tenant_id: tenant_id } }),
     prisma.inventory_items.count({ where: { tenant_id: tenant_id, item_status: 'active' } }),
@@ -135,5 +142,6 @@ export async function getMetaFeedStats(tenant_id: string) {
     active,
     syncing,
     notSyncing: total - syncing,
+    excluded_policy: policyExcluded.size,
   };
 }

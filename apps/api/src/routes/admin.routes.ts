@@ -104,6 +104,7 @@ import adminPlatformSettingsRoutes from './admin/platform-settings';
 import adminWholesaleMatchingRoutes from './admin/wholesale-matching';
 import adminBrandPartnersRoutes from './admin/brand-partners';
 import adminJobsRoutes from './admin/jobs';
+import surfacePolicyRoutes from './admin/surface-policy';
 import packageTemplateRoutes from './admin/package-templates';
 
 // Generic root-mounted routers (mounted at bare /api/admin)
@@ -146,6 +147,7 @@ router.use('/google-product-taxonomy', authenticateToken, googleProductTaxonomyR
 router.use('/demo-tenants', authenticateToken, requireAdmin, adminDemoTenantRoutes);
 router.use('/performance', authenticateToken, requireAdmin, performanceApi);
 router.use('/platform-categories', authenticateToken, requireAdmin, platformCategoriesRoutes);
+router.use('/surface-policy', authenticateToken, requireAdmin, surfacePolicyRoutes);
 router.use('/gbp-categories', authenticateToken, requireAdmin, gbpCategoriesSyncRoutes);
 router.use('/feature-overrides', authenticateToken, requireAdmin, featureOverridesRoutes);
 router.use('/tenants', authenticateToken, requireAdmin, adminTenantsRoutes);

@@ -57,6 +57,11 @@ async function getConnectedTenants(): Promise<string[]> {
  */
 async function getFailedItems(tenantId: string): Promise<any[]> {
   try {
+    // §4 surface-policy: enforced google-channel flags never reach a feed —
+    // retrying them burns attempts to exhaustion for a guaranteed 422.
+    const { surfacePolicyService } = await import('../services/SurfacePolicyService');
+    const policyExcluded = await surfacePolicyService.flaggedItemIdsForChannel(tenantId, 'google');
+
     const rows = await prisma.gmc_item_sync_state.findMany({
       where: {
         destination: 'online',
@@ -68,6 +73,7 @@ async function getFailedItems(tenantId: string): Promise<any[]> {
           visibility: 'public',
           product_type: { in: ['physical', 'hybrid'] },
           google_online_excluded: { not: true },
+          id: { notIn: [...policyExcluded] },
         },
       },
       take: 100,

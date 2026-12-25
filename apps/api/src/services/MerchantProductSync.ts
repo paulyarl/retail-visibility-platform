@@ -338,6 +338,17 @@ async function syncOneItem(
 /** Sync a single item to Merchant Center. */
 export async function syncProductToMerchant(tenantId: string, itemId: string): Promise<SyncResult> {
   try {
+    // §4 surface-policy: tenant veto refuses the whole catalog; an enforced
+    // google-channel flag refuses the item — before any GMC traffic.
+    const { surfacePolicyService } = await import('./SurfacePolicyService');
+    if (await surfacePolicyService.isTenantRegulated(tenantId)) {
+      return { success: false, productId: itemId, offerId: '', error: 'policy_regulated_catalog' };
+    }
+    const flagged = await surfacePolicyService.flaggedItemIdsForChannel(tenantId, 'google');
+    if (flagged.has(itemId)) {
+      return { success: false, productId: itemId, offerId: '', error: 'policy_regulated_item' };
+    }
+
     const ctx = await getMerchantContext(tenantId);
     if (!ctx) return { success: false, productId: itemId, offerId: '', error: 'No valid access token or merchant link' };
 
@@ -392,6 +403,19 @@ export async function batchSyncToMerchant(tenantId: string, itemIds?: string[]):
       source: { notIn: ['CLOVER_DEMO'] },
     };
     if (itemIds?.length) whereClause.id = { in: itemIds };
+
+    // §4 surface-policy: tenant veto empties the feed; per-item enforced
+    // google-channel flags are excluded. Report-mode policies never gate.
+    const { surfacePolicyService } = await import('./SurfacePolicyService');
+    if (await surfacePolicyService.isTenantRegulated(tenantId)) {
+      logger.info(`[MerchantProductSync] tenant ${tenantId} regulated — GMC batch skipped`, undefined, { tenantId });
+      return { success: true, total: 0, synced: 0, failed: 0, results: [] };
+    }
+    const policyExcluded = await surfacePolicyService.flaggedItemIdsForChannel(tenantId, 'google');
+    if (policyExcluded.size > 0) {
+      whereClause.id = { ...(itemIds?.length ? { in: itemIds } : {}), notIn: [...policyExcluded] };
+      logger.info(`[MerchantProductSync] ${policyExcluded.size} policy-flagged items excluded`, undefined, { tenantId });
+    }
 
     // Tier egress cap (migration 380): the feed is the metered direction.
     // 0 → no egress at all; N → the catalog's first N eligible items (stable
@@ -568,6 +592,19 @@ export async function upsertLocalInventoryForItem(
   storeCode: string,
 ): Promise<SyncResult> {
   try {
+    // §4 surface-policy: the SWIS local-inventory push is a Google commerce
+    // surface — tenant veto and enforced item flags refuse the push. This
+    // function is also called by paths that bypass the PATCH gate (POS
+    // dirty-sync), so the check lives here.
+    const { surfacePolicyService } = await import('./SurfacePolicyService');
+    if (await surfacePolicyService.isTenantRegulated(tenantId)) {
+      return { success: false, productId: itemId, offerId: '', error: 'policy_regulated_catalog' };
+    }
+    const flagged = await surfacePolicyService.flaggedItemIdsForChannel(tenantId, 'google');
+    if (flagged.has(itemId)) {
+      return { success: false, productId: itemId, offerId: '', error: 'policy_regulated_item' };
+    }
+
     const ctx = await getMerchantContext(tenantId);
     if (!ctx) return { success: false, productId: itemId, offerId: '', error: 'No valid access token' };
 

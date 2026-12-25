@@ -251,9 +251,18 @@ class PosStockSyncService {
       return { ...result, skipped: itemIds.length };
     }
 
+    // §4 surface-policy: this path bypasses the PATCH product-surfaces gate —
+    // a regulated tenant pushes nothing, and enforced google-channel flagged
+    // items are filtered before any SWIS traffic.
+    const { surfacePolicyService } = await import('./SurfacePolicyService');
+    if (await surfacePolicyService.isTenantRegulated(tenantId)) {
+      return { ...result, skipped: itemIds.length };
+    }
+    const policyExcluded = await surfacePolicyService.flaggedItemIdsForChannel(tenantId, 'google');
+
     const items = await prisma.inventory_items.findMany({
       where: {
-        id: { in: itemIds },
+        id: { in: itemIds, notIn: [...policyExcluded] },
         tenant_id: tenantId,
         swis_listed: true,
         item_status: 'active',

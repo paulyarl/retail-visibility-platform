@@ -394,6 +394,16 @@ if (process.env.NODE_ENV !== "test") {
         logger.error('Failed to start QR analytics sync', undefined, { error: { name: err instanceof Error ? err.name : 'Error', message: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined } });
       }
 
+      // Start surface-policy audit sweep (nightly) — re-derives policy_flags
+      // on un-overridden items so lexicon/retag drift can't reach feeds
+      try {
+        const { startPolicyAuditSweep } = await import('./jobs/policy-audit-sweep');
+        await startPolicyAuditSweep();
+        logger.info('Policy audit sweep started');
+      } catch (err) {
+        logger.error('Failed to start policy audit sweep', undefined, { error: { name: err instanceof Error ? err.name : 'Error', message: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined } });
+      }
+
       // Start coupon analytics aggregation (every 6 hours) — aggregates coupon_events into coupon_analytics
       try {
         const { startCouponAnalyticsSync } = await import('./jobs/coupon-analytics-sync');

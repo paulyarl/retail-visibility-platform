@@ -513,7 +513,14 @@
       "apps/api/src/services/subscription/TrialManagementService.ts": "TRIAL_ELIGIBLE_TIERS — live eligibility gate; member set is the open question in trial_eligible",
       "apps/api/src/routes/tenant/trial-setup.ts": "zod enum of accepted trial_* tiers — a second eligibility copy (admits `starter` trials the service gate rejects)",
       "apps/api/src/routes/admin/tier-management.ts": "admin tier CRUD carries trial_* literals — third eligibility-adjacent copy",
-      "packages/shared/src/lib/tiers.ts": "dead package copy — zero importers; delete-or-generate candidate"
+      "packages/shared/src/lib/tiers.ts": "dead package copy — zero importers; delete-or-generate candidate",
+      "apps/api/src/services/SurfacePolicyService.ts": "SURFACE_POLICY veto injection — policy_flags→mergedFeatures *_disabled keys; derived/effective resolver path — regulated-surface spec §2.4",
+      "apps/api/src/lib/surface-policy/seed.ts": "SURFACE_POLICY_SEED registry baseline — policy catalog + lexicon terms; seeded to surface_policies/surface_policy_terms",
+      "apps/api/src/scripts/backfill-policy-flags.ts": "item flag sweep — derives policy_flags for un-overridden inventory_items",
+      "apps/api/src/scripts/seed-surface-policies.ts": "registry seeder — surface_policies + surface_policy_terms from lib seed",
+      "apps/api/src/scripts/seed-platform-category-policy-tags.ts": "category tag applier — platform_categories.policy_tags from platform-categories-seed.json",
+      "database/migrations/437_surface_policy_registry.sql": "registry tables + policy_tags + item flag columns + tenants.surface_policy",
+      "database/migrations/438_surface_policy_veto_keys.sql": "integration_google_disabled/integration_gmc_disabled feature + capability_features_list registration"
     },
     "exempt": {
       "apps/api/src/services/DemoTenantService.ts": "'starter' demo-seed value is a CHOSEN tier, not a silent fallback",
@@ -547,7 +554,7 @@
     }
   },
   "capability_modules": {
-    "$comment": "Generated from the DB witness (scripts/sync-fixture-modules.cjs — do NOT hand-edit). Source: shared/tier-contract-db-witness.json (env=prd, generated_at=2026-12-13T18:52:50.267Z). tier-db-witness.test.ts asserts this block === witness.capability_features.",
+    "$comment": "Generated from the DB witness (scripts/sync-fixture-modules.cjs — do NOT hand-edit). Source: shared/tier-contract-db-witness.json (env=prd, generated_at=2026-12-25T13:23:03.081Z). tier-db-witness.test.ts asserts this block === witness.capability_features.",
     "barcode_scan_options": [
       "barcode_camera",
       "barcode_disabled",
@@ -799,7 +806,9 @@
       "integration_enabled",
       "integration_flexible",
       "integration_gbp",
+      "integration_gmc_disabled",
       "integration_gmc_sync",
+      "integration_google_disabled",
       "integration_google_enabled",
       "integration_google_merchant_center",
       "integration_google_on",

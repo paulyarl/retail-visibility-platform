@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T18:52:50.267Z",
+  "generated_at": "2026-12-25T13:23:03.081Z",
   "env": "prd",
   "tiers": [
     {
@@ -111,11 +111,23 @@
       "gmc_egress_max_skus": 100
     },
     {
+      "tier_key": "deposits",
+      "display_name": "Get Deposits",
+      "name": "Get Deposits",
+      "price_monthly": 99,
+      "is_active": true,
+      "sort_order": 35,
+      "tier_type": "individual",
+      "max_skus": 200,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": 100
+    },
+    {
       "tier_key": "commitment",
-      "display_name": "Commitment",
+      "display_name": "Get Deposit",
       "name": "Commitment",
       "price_monthly": 79,
-      "is_active": false,
+      "is_active": true,
       "sort_order": 40,
       "tier_type": "individual",
       "max_skus": 500,
@@ -279,6 +291,18 @@
       "gmc_egress_max_skus": null
     },
     {
+      "tier_key": "trial_deposits",
+      "display_name": "Trial: Get Deposits",
+      "name": "Trial: Get Deposits",
+      "price_monthly": 0,
+      "is_active": true,
+      "sort_order": 113,
+      "tier_type": "individual",
+      "max_skus": null,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
+    },
+    {
       "tier_key": "trial_ecommerce",
       "display_name": "Trial: E-commerce",
       "name": "Trial: E-commerce",
@@ -313,30 +337,6 @@
       "max_skus": 20,
       "pos_ingress_max_skus": null,
       "gmc_egress_max_skus": null
-    },
-    {
-      "tier_key": "deposits",
-      "display_name": "Get Deposits",
-      "name": "Get Deposits",
-      "price_monthly": 99,
-      "is_active": true,
-      "sort_order": 35,
-      "tier_type": "individual",
-      "max_skus": 200,
-      "pos_ingress_max_skus": null,
-      "gmc_egress_max_skus": 100
-    },
-    {
-      "tier_key": "trial_deposits",
-      "display_name": "Trial: Get Deposits",
-      "name": "Trial: Get Deposits",
-      "price_monthly": 0,
-      "is_active": true,
-      "sort_order": 113,
-      "tier_type": "individual",
-      "max_skus": null,
-      "pos_ingress_max_skus": null,
-      "gmc_egress_max_skus": 100
     }
   ],
   "tier_features": {
@@ -4620,16 +4620,8 @@
     ],
     "commitment": [
       {
-        "feature_key": "barcode_camera",
-        "is_enabled": false
-      },
-      {
         "feature_key": "barcode_enabled",
         "is_enabled": true
-      },
-      {
-        "feature_key": "barcode_flexible",
-        "is_enabled": false
       },
       {
         "feature_key": "barcode_manual",
@@ -4756,24 +4748,8 @@
         "is_enabled": true
       },
       {
-        "feature_key": "commerce_flexible",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "commerce_full_payment",
-        "is_enabled": false
-      },
-      {
         "feature_key": "coupon_disabled",
         "is_enabled": true
-      },
-      {
-        "feature_key": "coupon_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "crm_contact_import",
-        "is_enabled": false
       },
       {
         "feature_key": "crm_contact_management",
@@ -4788,28 +4764,12 @@
         "is_enabled": true
       },
       {
-        "feature_key": "crm_dashboard_analytics",
-        "is_enabled": false
-      },
-      {
         "feature_key": "crm_enabled",
         "is_enabled": true
       },
       {
-        "feature_key": "crm_flexible",
-        "is_enabled": false
-      },
-      {
         "feature_key": "crm_inquiry_anonymous",
         "is_enabled": true
-      },
-      {
-        "feature_key": "crm_inquiry_assignment",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "crm_inquiry_auto_response",
-        "is_enabled": false
       },
       {
         "feature_key": "crm_inquiry_customer",
@@ -4840,16 +4800,8 @@
         "is_enabled": true
       },
       {
-        "feature_key": "crm_message_attachments",
-        "is_enabled": false
-      },
-      {
         "feature_key": "crm_message_rich_text",
         "is_enabled": true
-      },
-      {
-        "feature_key": "crm_message_templates",
-        "is_enabled": false
       },
       {
         "feature_key": "crm_requests_hub",
@@ -4868,18 +4820,6 @@
         "is_enabled": true
       },
       {
-        "feature_key": "crm_ticket_templates",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_contact_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_contact_on",
-        "is_enabled": false
-      },
-      {
         "feature_key": "directory_entry_enabled",
         "is_enabled": true
       },
@@ -4888,96 +4828,8 @@
         "is_enabled": true
       },
       {
-        "feature_key": "directory_entry_gallery_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_gallery_on",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_hours_animated",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_hours_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_hours_on",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_hours_status",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_layout_classic",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_layout_editorial",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_layout_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_layout_immersive",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_layout_on",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_layout_premium",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_map_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_map_on",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_qr_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_qr_on",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_seo_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_seo_on",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_social_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_entry_social_on",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "directory_promotion_disabled",
-        "is_enabled": false
-      },
-      {
         "feature_key": "directory_promotion_enabled",
         "is_enabled": true
-      },
-      {
-        "feature_key": "directory_promotion_flexible",
-        "is_enabled": false
       },
       {
         "feature_key": "directory_promotion_level_basic",
@@ -4986,10 +4838,6 @@
       {
         "feature_key": "directory_promotion_level_featured",
         "is_enabled": true
-      },
-      {
-        "feature_key": "directory_promotion_level_premium",
-        "is_enabled": false
       },
       {
         "feature_key": "directory_visibility_attributes",
@@ -5002,14 +4850,6 @@
       {
         "feature_key": "enhanced_seo",
         "is_enabled": true
-      },
-      {
-        "feature_key": "faq_chatbot_knowledge_base",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "faq_display_bot_handoff",
-        "is_enabled": false
       },
       {
         "feature_key": "faq_display_enabled",
@@ -5036,10 +4876,6 @@
         "is_enabled": true
       },
       {
-        "feature_key": "faq_flexible",
-        "is_enabled": false
-      },
-      {
         "feature_key": "faq_kb_coverage_metrics",
         "is_enabled": true
       },
@@ -5052,20 +4888,12 @@
         "is_enabled": true
       },
       {
-        "feature_key": "faq_management_bulk_actions",
-        "is_enabled": false
-      },
-      {
         "feature_key": "faq_management_enabled",
         "is_enabled": true
       },
       {
         "feature_key": "faq_management_hub",
         "is_enabled": true
-      },
-      {
-        "feature_key": "faq_management_import",
-        "is_enabled": false
       },
       {
         "feature_key": "faq_management_on",
@@ -5080,16 +4908,8 @@
         "is_enabled": true
       },
       {
-        "feature_key": "faq_preview_bot",
-        "is_enabled": false
-      },
-      {
         "feature_key": "faq_preview_enabled",
         "is_enabled": true
-      },
-      {
-        "feature_key": "faq_preview_gap_report",
-        "is_enabled": false
       },
       {
         "feature_key": "faq_preview_on",
@@ -5120,36 +4940,12 @@
         "is_enabled": true
       },
       {
-        "feature_key": "featured_bestseller",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "featured_clearance",
-        "is_enabled": false
-      },
-      {
         "feature_key": "featured_enabled",
         "is_enabled": true
       },
       {
         "feature_key": "featured_featured",
         "is_enabled": true
-      },
-      {
-        "feature_key": "featured_flexible",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "featured_new_arrival",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "featured_platform_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "featured_platform_on",
-        "is_enabled": false
       },
       {
         "feature_key": "featured_random_featured",
@@ -5160,32 +4956,12 @@
         "is_enabled": true
       },
       {
-        "feature_key": "featured_sale",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "featured_seasonal",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "featured_staff_pick",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "featured_store_selection",
-        "is_enabled": false
-      },
-      {
         "feature_key": "featured_tenant_enabled",
         "is_enabled": true
       },
       {
         "feature_key": "featured_tenant_on",
         "is_enabled": true
-      },
-      {
-        "feature_key": "featured_trending",
-        "is_enabled": false
       },
       {
         "feature_key": "flyer_directory_on",
@@ -5216,16 +4992,8 @@
         "is_enabled": true
       },
       {
-        "feature_key": "fulfillment_delivery",
-        "is_enabled": false
-      },
-      {
         "feature_key": "fulfillment_enabled",
         "is_enabled": true
-      },
-      {
-        "feature_key": "fulfillment_flexible",
-        "is_enabled": false
       },
       {
         "feature_key": "fulfillment_pickup",
@@ -5234,10 +5002,6 @@
       {
         "feature_key": "fulfillment_service",
         "is_enabled": true
-      },
-      {
-        "feature_key": "fulfillment_shipping",
-        "is_enabled": false
       },
       {
         "feature_key": "funnel_options_builder_on",
@@ -5250,10 +5014,6 @@
       {
         "feature_key": "funnel_options_builder_upsell",
         "is_enabled": true
-      },
-      {
-        "feature_key": "funnel_options_disabled",
-        "is_enabled": false
       },
       {
         "feature_key": "funnel_options_enabled",
@@ -5304,14 +5064,6 @@
         "is_enabled": true
       },
       {
-        "feature_key": "marketing_ops_batch_execution",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "marketing_ops_disabled",
-        "is_enabled": false
-      },
-      {
         "feature_key": "marketing_ops_enabled",
         "is_enabled": true
       },
@@ -5336,16 +5088,8 @@
         "is_enabled": true
       },
       {
-        "feature_key": "payment_gateway_flexible",
-        "is_enabled": false
-      },
-      {
         "feature_key": "payment_gateway_paypal",
         "is_enabled": true
-      },
-      {
-        "feature_key": "payment_gateway_square",
-        "is_enabled": false
       },
       {
         "feature_key": "payment_gateway_stripe",
@@ -5354,10 +5098,6 @@
       {
         "feature_key": "performance_analytics",
         "is_enabled": true
-      },
-      {
-        "feature_key": "platform_services_disabled",
-        "is_enabled": false
       },
       {
         "feature_key": "platform_services_enabled",
@@ -5496,16 +5236,8 @@
         "is_enabled": true
       },
       {
-        "feature_key": "quickstart_ai_gemini",
-        "is_enabled": false
-      },
-      {
         "feature_key": "quickstart_ai_on",
         "is_enabled": true
-      },
-      {
-        "feature_key": "quickstart_ai_openai",
-        "is_enabled": false
       },
       {
         "feature_key": "quickstart_category_enabled",
@@ -5524,18 +5256,6 @@
         "is_enabled": true
       },
       {
-        "feature_key": "quickstart_flexible",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "quickstart_image_gen",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "quickstart_image_hd",
-        "is_enabled": false
-      },
-      {
         "feature_key": "quickstart_product_enabled",
         "is_enabled": true
       },
@@ -5548,44 +5268,16 @@
         "is_enabled": true
       },
       {
-        "feature_key": "quickstart_wizard_ai",
-        "is_enabled": false
-      },
-      {
         "feature_key": "social_commerce_abandoned_cart",
         "is_enabled": true
-      },
-      {
-        "feature_key": "social_commerce_disabled",
-        "is_enabled": false
       },
       {
         "feature_key": "social_commerce_enabled",
         "is_enabled": true
       },
       {
-        "feature_key": "social_commerce_flexible",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "social_commerce_meta_catalog",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "social_commerce_meta_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "social_commerce_meta_on",
-        "is_enabled": false
-      },
-      {
         "feature_key": "social_commerce_meta_pixel",
         "is_enabled": true
-      },
-      {
-        "feature_key": "social_commerce_meta_shop",
-        "is_enabled": false
       },
       {
         "feature_key": "social_commerce_share_buttons",
@@ -5596,24 +5288,8 @@
         "is_enabled": true
       },
       {
-        "feature_key": "social_commerce_tiktok_catalog",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "social_commerce_tiktok_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "social_commerce_tiktok_on",
-        "is_enabled": false
-      },
-      {
         "feature_key": "social_commerce_tiktok_pixel",
         "is_enabled": true
-      },
-      {
-        "feature_key": "social_commerce_tiktok_shop",
-        "is_enabled": false
       },
       {
         "feature_key": "social_posting_enabled",
@@ -5638,10 +5314,6 @@
       {
         "feature_key": "storefront_enabled",
         "is_enabled": true
-      },
-      {
-        "feature_key": "storefront_flexible",
-        "is_enabled": false
       },
       {
         "feature_key": "storefront_gallery",
@@ -5736,26 +5408,6 @@
         "is_enabled": true
       },
       {
-        "feature_key": "storefront_online",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "storefront_opt_advanced_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "storefront_opt_advanced_on",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "storefront_opt_category_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "storefront_opt_category_on",
-        "is_enabled": false
-      },
-      {
         "feature_key": "storefront_opt_category_product",
         "is_enabled": true
       },
@@ -5772,20 +5424,8 @@
         "is_enabled": true
       },
       {
-        "feature_key": "storefront_opt_flexible",
-        "is_enabled": false
-      },
-      {
         "feature_key": "storefront_opt_gallery",
         "is_enabled": true
-      },
-      {
-        "feature_key": "storefront_opt_gallery_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "storefront_opt_gallery_on",
-        "is_enabled": false
       },
       {
         "feature_key": "storefront_opt_hours_animated",
@@ -5796,14 +5436,6 @@
         "is_enabled": true
       },
       {
-        "feature_key": "storefront_opt_hours_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "storefront_opt_hours_on",
-        "is_enabled": false
-      },
-      {
         "feature_key": "storefront_opt_hours_status",
         "is_enabled": true
       },
@@ -5812,24 +5444,8 @@
         "is_enabled": true
       },
       {
-        "feature_key": "storefront_opt_image_gallery_15",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "storefront_opt_image_gallery_5",
-        "is_enabled": false
-      },
-      {
         "feature_key": "storefront_opt_info",
         "is_enabled": true
-      },
-      {
-        "feature_key": "storefront_opt_info_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "storefront_opt_info_on",
-        "is_enabled": false
       },
       {
         "feature_key": "storefront_opt_interactive_maps",
@@ -5848,10 +5464,6 @@
         "is_enabled": true
       },
       {
-        "feature_key": "storefront_opt_layout_immersive",
-        "is_enabled": false
-      },
-      {
         "feature_key": "storefront_opt_location_display",
         "is_enabled": true
       },
@@ -5862,10 +5474,6 @@
       {
         "feature_key": "storefront_opt_qr_codes_1024",
         "is_enabled": true
-      },
-      {
-        "feature_key": "storefront_opt_qr_codes_2048",
-        "is_enabled": false
       },
       {
         "feature_key": "storefront_opt_qr_codes_512",
@@ -5880,16 +5488,8 @@
         "is_enabled": true
       },
       {
-        "feature_key": "storefront_opt_qr_enabled",
-        "is_enabled": false
-      },
-      {
         "feature_key": "storefront_opt_qr_logo",
         "is_enabled": true
-      },
-      {
-        "feature_key": "storefront_opt_qr_on",
-        "is_enabled": false
       },
       {
         "feature_key": "storefront_opt_qr_product",
@@ -5908,14 +5508,6 @@
         "is_enabled": true
       },
       {
-        "feature_key": "storefront_opt_recommend_enabled",
-        "is_enabled": false
-      },
-      {
-        "feature_key": "storefront_opt_recommend_on",
-        "is_enabled": false
-      },
-      {
         "feature_key": "storefront_opt_recommend_products",
         "is_enabled": true
       },
@@ -5930,10 +5522,6 @@
       {
         "feature_key": "storefront_opt_storefront_contact",
         "is_enabled": true
-      },
-      {
-        "feature_key": "storefront_opt_storefront_social_media",
-        "is_enabled": false
       },
       {
         "feature_key": "storefront_policies",
@@ -5996,11 +5584,25 @@
         "is_enabled": true
       },
       {
-        "feature_key": "wholesale_matching_disabled",
-        "is_enabled": false
+        "feature_key": "wholesale_matching_enabled",
+        "is_enabled": true
+      }
+    ],
+    "deposits": [
+      {
+        "feature_key": "commerce_deposit_only",
+        "is_enabled": true
       },
       {
-        "feature_key": "wholesale_matching_enabled",
+        "feature_key": "commerce_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "payment_gateway_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "payment_gateway_stripe",
         "is_enabled": true
       }
     ],
@@ -17502,6 +17104,24 @@
         "is_enabled": true
       }
     ],
+    "trial_deposits": [
+      {
+        "feature_key": "commerce_deposit_only",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "commerce_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "payment_gateway_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "payment_gateway_stripe",
+        "is_enabled": true
+      }
+    ],
     "trial_discovery": [
       {
         "feature_key": "coupon_disabled",
@@ -19647,42 +19267,6 @@
         "feature_key": "wholesale_matching_enabled",
         "is_enabled": true
       }
-    ],
-    "deposits": [
-      {
-        "feature_key": "commerce_enabled",
-        "is_enabled": true
-      },
-      {
-        "feature_key": "commerce_deposit_only",
-        "is_enabled": true
-      },
-      {
-        "feature_key": "payment_gateway_enabled",
-        "is_enabled": true
-      },
-      {
-        "feature_key": "payment_gateway_stripe",
-        "is_enabled": true
-      }
-    ],
-    "trial_deposits": [
-      {
-        "feature_key": "commerce_enabled",
-        "is_enabled": true
-      },
-      {
-        "feature_key": "commerce_deposit_only",
-        "is_enabled": true
-      },
-      {
-        "feature_key": "payment_gateway_enabled",
-        "is_enabled": true
-      },
-      {
-        "feature_key": "payment_gateway_stripe",
-        "is_enabled": true
-      }
     ]
   },
   "capability_features": {
@@ -19937,7 +19521,9 @@
       "integration_enabled",
       "integration_flexible",
       "integration_gbp",
+      "integration_gmc_disabled",
       "integration_gmc_sync",
+      "integration_google_disabled",
       "integration_google_enabled",
       "integration_google_merchant_center",
       "integration_google_on",
@@ -20219,6 +19805,10 @@
     },
     {
       "child_tier_key": "chain_enterprise",
+      "parent_tier_key": "deposits"
+    },
+    {
+      "child_tier_key": "chain_enterprise",
       "parent_tier_key": "directory_presence"
     },
     {
@@ -20252,6 +19842,10 @@
     {
       "child_tier_key": "chain_professional",
       "parent_tier_key": "commitment"
+    },
+    {
+      "child_tier_key": "chain_professional",
+      "parent_tier_key": "deposits"
     },
     {
       "child_tier_key": "chain_professional",
@@ -20310,6 +19904,26 @@
       "parent_tier_key": "storefront"
     },
     {
+      "child_tier_key": "deposits",
+      "parent_tier_key": "commitment"
+    },
+    {
+      "child_tier_key": "deposits",
+      "parent_tier_key": "directory_presence"
+    },
+    {
+      "child_tier_key": "deposits",
+      "parent_tier_key": "discovery"
+    },
+    {
+      "child_tier_key": "deposits",
+      "parent_tier_key": "google_only"
+    },
+    {
+      "child_tier_key": "deposits",
+      "parent_tier_key": "storefront"
+    },
+    {
       "child_tier_key": "discovery",
       "parent_tier_key": "directory_presence"
     },
@@ -20336,6 +19950,10 @@
     {
       "child_tier_key": "enterprise",
       "parent_tier_key": "commitment"
+    },
+    {
+      "child_tier_key": "enterprise",
+      "parent_tier_key": "deposits"
     },
     {
       "child_tier_key": "enterprise",
@@ -20375,6 +19993,10 @@
     },
     {
       "child_tier_key": "omnichannel",
+      "parent_tier_key": "deposits"
+    },
+    {
+      "child_tier_key": "omnichannel",
       "parent_tier_key": "directory_presence"
     },
     {
@@ -20396,6 +20018,10 @@
     {
       "child_tier_key": "organization",
       "parent_tier_key": "commitment"
+    },
+    {
+      "child_tier_key": "organization",
+      "parent_tier_key": "deposits"
     },
     {
       "child_tier_key": "organization",
@@ -20435,6 +20061,10 @@
     },
     {
       "child_tier_key": "professional",
+      "parent_tier_key": "deposits"
+    },
+    {
+      "child_tier_key": "professional",
       "parent_tier_key": "directory_presence"
     },
     {
@@ -20476,50 +20106,6 @@
     {
       "child_tier_key": "storefront",
       "parent_tier_key": "google_only"
-    },
-    {
-      "child_tier_key": "deposits",
-      "parent_tier_key": "commitment"
-    },
-    {
-      "child_tier_key": "deposits",
-      "parent_tier_key": "storefront"
-    },
-    {
-      "child_tier_key": "deposits",
-      "parent_tier_key": "discovery"
-    },
-    {
-      "child_tier_key": "deposits",
-      "parent_tier_key": "google_only"
-    },
-    {
-      "child_tier_key": "deposits",
-      "parent_tier_key": "directory_presence"
-    },
-    {
-      "child_tier_key": "omnichannel",
-      "parent_tier_key": "deposits"
-    },
-    {
-      "child_tier_key": "professional",
-      "parent_tier_key": "deposits"
-    },
-    {
-      "child_tier_key": "enterprise",
-      "parent_tier_key": "deposits"
-    },
-    {
-      "child_tier_key": "organization",
-      "parent_tier_key": "deposits"
-    },
-    {
-      "child_tier_key": "chain_professional",
-      "parent_tier_key": "deposits"
-    },
-    {
-      "child_tier_key": "chain_enterprise",
-      "parent_tier_key": "deposits"
     }
   ]
 }

@@ -28,11 +28,16 @@ export interface FeedItem {
  */
 export async function generateProductFeed(tenant_id: string): Promise<FeedItem[]> {
   try {
+    // §4 surface-policy: enforced google-channel flags never reach the feed
+    const { surfacePolicyService } = await import('../../services/SurfacePolicyService');
+    const policyExcluded = await surfacePolicyService.flaggedItemIdsForChannel(tenant_id, 'google');
+
     const items = await prisma.inventory_items.findMany({
       where: {
         tenant_id: tenant_id, 
         item_status: 'active',  // Only active items
         visibility: 'public',   // Only public items
+        id: { notIn: [...policyExcluded] },
       },
       select: {
         id: true,
@@ -87,6 +92,8 @@ export async function generateProductFeed(tenant_id: string): Promise<FeedItem[]
  * Get feed statistics
  */
 export async function getFeedStats(tenant_id: string) {
+  const { surfacePolicyService } = await import('../../services/SurfacePolicyService');
+  const policyExcluded = await surfacePolicyService.flaggedItemIdsForChannel(tenant_id, 'google');
   const [total, active, inactive, syncing, notSyncing] = await Promise.all([
     prisma.inventory_items.count({ where: { tenant_id: tenant_id } }),
     prisma.inventory_items.count({ where: { tenant_id: tenant_id, item_status: 'active' } }),
@@ -111,5 +118,6 @@ export async function getFeedStats(tenant_id: string) {
     inactive,
     syncing,
     notSyncing,
+    excluded_policy: policyExcluded.size,
   };
 }

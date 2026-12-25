@@ -127,6 +127,11 @@ class SurfacePolicyService extends UniversalSingleton {
     this.tagMapLoadedAt = Date.now();
   }
 
+  /** Force the tag/lexicon maps to reload on next use (retag, term edits). */
+  invalidateCache(): void {
+    this.tagMapLoadedAt = 0;
+  }
+
   /**
    * Derive policy flags for an item from its category references.
    * Returns policy-ID array + provenance evidence entries.
@@ -292,6 +297,39 @@ class SurfacePolicyService extends UniversalSingleton {
         AND active
     `;
     return rows.length > 0;
+  }
+
+  /**
+   * tenants.surface_policy.regulated — the tenant-level veto (§2.2).
+   * Raw column (migration 437), not in schema.prisma.
+   */
+  async isTenantRegulated(tenantId: string): Promise<boolean> {
+    const rows = await prisma.$queryRaw<{ regulated: boolean }[]>`
+      SELECT COALESCE((surface_policy->>'regulated')::boolean, false) AS regulated
+      FROM tenants WHERE id = ${tenantId}
+    `;
+    return !!rows[0]?.regulated;
+  }
+
+  /**
+   * Item ids in this tenant whose policy_flags intersect an ENFORCED
+   * policy carrying `channel` (§4 sync/feed filters). Operator-overridden
+   * items are excluded — an override clears the flag set at derivation.
+   * Report-mode policies never gate (enforcement read live).
+   */
+  async flaggedItemIdsForChannel(tenantId: string, channel: string): Promise<Set<string>> {
+    const rows = await prisma.$queryRaw<{ id: string }[]>`
+      SELECT i.id FROM inventory_items i
+      WHERE i.tenant_id = ${tenantId}
+        AND i.item_status = 'active'
+        AND EXISTS (
+          SELECT 1 FROM jsonb_array_elements_text(COALESCE(i.policy_flags, '[]'::jsonb)) f
+          JOIN surface_policies sp ON sp.id = f.value
+          WHERE sp.enforcement = 'enforce' AND sp.active
+            AND ${channel} = ANY(sp.channels)
+        )
+    `;
+    return new Set(rows.map((r) => r.id));
   }
 }
 

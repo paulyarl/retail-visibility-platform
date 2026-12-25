@@ -450,6 +450,12 @@ export interface IntegrationOptionsState {
   integrationsAvailable: boolean;
   /** Whether at least one effective integration type is available */
   effectiveIntegrationsAvailable: boolean;
+  /** §2.4 surface-policy veto: the injected integration_google_disabled key gated non-GBP google types */
+  policyVetoedGoogle: boolean;
+  /** §2.4 surface-policy veto: gmc_sync gated (by google veto or integration_gmc_disabled) */
+  policyVetoedGmc: boolean;
+  /** Tenant catalog carries enforced regulated flags — capability sale not allowed */
+  regulatedCatalog: boolean;
   /** Raw feature map from backend */
   features: Record<string, boolean>;
 }
@@ -2045,13 +2051,30 @@ export function resolveIntegrationState(
   const posGroupEnabled = !!features.integration_pos_on || !!features.integration_pos_enabled;
   const posGroupDisabled = !!features.integration_pos_off || !!features.integration_pos_disabled;
   const googleGroupEnabled = !!features.integration_google_on || !!features.integration_google_enabled;
-  const googleGroupDisabled = !!features.integration_google_off || !!features.integration_google_disabled;
+  // integration_google_disabled is NOT a group-off — it is the surface-policy
+  // veto below, which spares gbp. Operator group-off stays a full kill.
+  const googleGroupDisabled = !!features.integration_google_off;
+
+  // §2.4 surface-policy vetoes (REGULATED_SURFACE_POLICY_GATING_SPEC — parity
+  // with the API IntegrationOptionsResolver): prefix-shaped to spare GBP.
+  // integration_google_disabled gates the google group switch plus every
+  // non-GBP google type; integration_gmc_disabled gates gmc_sync alone.
+  const googlePolicyVeto = !!features.integration_google_disabled;
+  const gmcPolicyVeto = googlePolicyVeto || !!features.integration_gmc_disabled;
+  const googleTypeVetoed = (t: IntegrationType): boolean =>
+    t === 'gbp' ? false : t === 'gmc_sync' ? gmcPolicyVeto : googlePolicyVeto;
+  const pushGoogle = (t: IntegrationType) => {
+    if (!googleTypeVetoed(t)) allowedGoogleTypes.push(t);
+  };
 
   // Three states per group: enabled → all types, untouched → individual features, disabled → none
   const posEnabled = posGroupEnabled && !posGroupDisabled;
   const posUntouched = !posGroupEnabled && !posGroupDisabled;
-  const googleEnabled = googleGroupEnabled && !googleGroupDisabled;
-  const googleUntouched = !googleGroupEnabled && !googleGroupDisabled;
+  const googleEnabled = !googlePolicyVeto && googleGroupEnabled && !googleGroupDisabled;
+  // Untouched covers a policy-vetoed group-on bag too — the veto suppresses
+  // the group switch but per-type flags still flow, so integration_gbp
+  // survives; an operator group-off still yields nothing.
+  const googleUntouched = (!googleGroupEnabled || googlePolicyVeto) && !googleGroupDisabled;
 
   // POS integration types
   const allowedPosTypes: IntegrationType[] = [];
@@ -2062,15 +2085,18 @@ export function resolveIntegrationState(
     if (features.integration_square) allowedPosTypes.push('square');
   }
 
-  // Google integration types
+  // Google integration types (policy veto spares gbp — regulated retailers keep their profile)
   const allowedGoogleTypes: IntegrationType[] = [];
   if (flexible || googleEnabled) {
-    allowedGoogleTypes.push('google_shopping', 'google_merchant_center', 'gbp', 'gmc_sync');
+    pushGoogle('google_shopping');
+    pushGoogle('google_merchant_center');
+    pushGoogle('gbp');
+    pushGoogle('gmc_sync');
   } else if (googleUntouched) {
-    if (features.integration_google_shopping) allowedGoogleTypes.push('google_shopping');
-    if (features.integration_google_merchant_center) allowedGoogleTypes.push('google_merchant_center');
-    if (features.integration_gbp) allowedGoogleTypes.push('gbp');
-    if (features.integration_gmc_sync) allowedGoogleTypes.push('gmc_sync');
+    if (features.integration_google_shopping) pushGoogle('google_shopping');
+    if (features.integration_google_merchant_center) pushGoogle('google_merchant_center');
+    if (features.integration_gbp) pushGoogle('gbp');
+    if (features.integration_gmc_sync) pushGoogle('gmc_sync');
   }
 
   const allTypes: IntegrationType[] = [...allowedPosTypes, ...allowedGoogleTypes];
@@ -2124,6 +2150,9 @@ export function resolveIntegrationState(
     isFlexible: flexible,
     integrationsAvailable: enabled && !disabled && allTypes.length > 0,
     effectiveIntegrationsAvailable: enabled && !disabled && effectiveTypes.length > 0,
+    policyVetoedGoogle: googlePolicyVeto,
+    policyVetoedGmc: gmcPolicyVeto,
+    regulatedCatalog: googlePolicyVeto || gmcPolicyVeto,
     features,
   };
 }
