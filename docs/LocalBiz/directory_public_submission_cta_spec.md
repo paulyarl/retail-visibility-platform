@@ -370,4 +370,5 @@ The `directory_presence` skill requires every field rendered publicly to have a 
 - `.devin/skills/directory-presence-seed-claim` — seed/claim workflow and provenance rules
 - `docs/LocalBiz/directory_presence_claim_handoff_spec.md` — post-claim upgrade handoff
 - `docs/LocalBiz/directory_presence_progressive_upgrade_spec.md` — progressive upgrade ladder
+- `docs/REGULATED_SURFACE_POLICY_GATING_SPEC.md` — regulated-category gating for Google/Meta/TikTok product surfaces
 - `apps/web/src/components/directory/UnclaimedDirectoryBanner.tsx` — existing claim CTA

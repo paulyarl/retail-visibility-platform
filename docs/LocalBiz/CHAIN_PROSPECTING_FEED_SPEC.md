@@ -33,6 +33,8 @@ Related specs:
 - `MULTI_LOCATION_IMPLEMENTATION_PLAN.md` — org/SKU-pool architecture
 - `docs/LocalBiz/directory_presence_progressive_upgrade_spec.md` — tier
   ladder the chain bridge feeds into
+- `docs/REGULATED_SURFACE_POLICY_GATING_SPEC.md` — regulated-category
+  gating; adds the chain feed's flagged/total roll-up readout
 
 Canonical example (observed 2026-10-24, Indianapolis batch):
 *Victory Super Store African Foods LLC* (Indianapolis, IN) and *Victory
