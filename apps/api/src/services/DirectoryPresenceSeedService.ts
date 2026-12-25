@@ -3774,6 +3774,72 @@ class DirectoryPresenceSeedService {
    * Each prospect is converted to a seed independently — one failure
    * doesn't block others. All seeds get the same seed_batch identifier.
    */
+  /**
+   * Prospect → suggested-owner match. A swept queue entry is born
+   * email-null even when the platform already knows the owner — from a
+   * pending suggestion the owner volunteered for the same business, or a
+   * same-named sibling seed already carrying the contact. Resolve it at
+   * creation so chain detection and the claim invite see the signal from
+   * birth. Normalized-name match within the same state; a cross-source
+   * disagreement resolves to no attach (the operator attaches manually
+   * via PATCH /outreach).
+   */
+  private async resolveOwnerContactForProspect(entry: {
+    business_name?: string | null;
+    title?: string | null;
+    state?: string | null;
+    category?: string | null;
+  }): Promise<{ ownerEmail: string | null; ownerSource: 'suggestion' | 'chain_sibling' | null }> {
+    const businessName = (entry.business_name || entry.title || '').trim();
+    const state = (entry.state || '').trim().toUpperCase();
+    const norm = businessName.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (norm.length < 3 || !state) return { ownerEmail: null, ownerSource: null };
+
+    const empty = { ownerEmail: null, ownerSource: null };
+
+    // Volunteered owner — a pending suggestion for the same business
+    // whose submitter consented to contact. The email lands as
+    // owner_email without owner_contact_consent: consent was scoped to
+    // the suggested listing, not this one.
+    try {
+      const rows = await prisma.$queryRaw<{ submitter_email: string | null }[]>`
+        SELECT submitter_email FROM directory_presence_suggestions
+        WHERE status IN ('submitted', 'under_review')
+          AND contact_consent = true
+          AND submitter_email IS NOT NULL
+          AND upper(state) = ${state}
+          AND regexp_replace(lower(business_name), '[^a-z0-9]', '', 'g') = ${norm}
+      `;
+      const emails = new Set(rows.map((r) => (r.submitter_email || '').trim().toLowerCase()).filter(Boolean));
+      if (emails.size === 1) return { ownerEmail: [...emails][0], ownerSource: 'suggestion' };
+      if (emails.size > 1) return empty;
+    } catch {
+      return empty;
+    }
+
+    // Chain sibling — an existing seed with the same normalized name +
+    // category in-state already carrying a consistent owner_email.
+    if (entry.category) {
+      try {
+        const rows = await prisma.$queryRaw<{ owner_email: string | null }[]>`
+          SELECT dps.owner_email
+          FROM directory_presence_seeds dps
+          JOIN directory_listings_list dl ON dl.id = dps.listing_id
+          WHERE dps.status IS DISTINCT FROM 'suppressed'
+            AND dps.owner_email IS NOT NULL
+            AND upper(dps.state) = ${state}
+            AND lower(dps.category) = lower(${entry.category})
+            AND regexp_replace(lower(dl.business_name), '[^a-z0-9]', '', 'g') = ${norm}
+        `;
+        const emails = new Set(rows.map((r) => (r.owner_email || '').trim().toLowerCase()).filter(Boolean));
+        if (emails.size === 1) return { ownerEmail: [...emails][0], ownerSource: 'chain_sibling' };
+      } catch {
+        return empty;
+      }
+    }
+    return empty;
+  }
+
   async createSeedsFromBatch(
     queueEntryIds: string[],
     seedBatch: string,
@@ -3834,6 +3900,7 @@ class DirectoryPresenceSeedService {
         const snapshotSameAs = this.toSnapshotSameAs(snapshot);
         const scanSameAs = discoveryProvenanceSameAsUrls(entry.discovery_provenance);
         const seedSameAs = [...new Set([...scanSameAs, ...snapshotSameAs])];
+        const resolvedOwner = await this.resolveOwnerContactForProspect(entry);
         const seedInput: CreateSeedInput = {
           businessName: entry.business_name || entry.title || 'Unknown Business',
           address: snapshot.address || 'Address not available',
@@ -3850,6 +3917,7 @@ class DirectoryPresenceSeedService {
           snapEbtAsOf: snapshot.snap_ebt_as_of || null,
           snapEbtSource: snapshot.snap_ebt_source || null,
           snapEbtSourceName: snapshot.snap_ebt_source_name || null,
+          ownerEmail: resolvedOwner.ownerEmail || undefined,
           seedBatch,
           identityConfidence: (entry.identity_confidence as 'high' | 'medium') || 'medium',
           categoryFit: (entry.category_fit as 'verified' | 'probable') || 'probable',
@@ -3887,6 +3955,14 @@ class DirectoryPresenceSeedService {
         };
 
         const result = await this.createSeed(seedInput, ctx);
+        if (resolvedOwner.ownerEmail) {
+          audit({
+            actor: ctx?.actorId,
+            actorType: ctx?.actorType as 'customer' | 'integration' | 'system' | 'user',
+            action: 'directory_presence_seed.owner_contact_inferred',
+            payload: { seedId: result.id, queueEntryId: entry.id, source: resolvedOwner.ownerSource },
+          });
+        }
 
         // Link seed to seek batch if the queue entry has one
         if (entry.seek_batch_id) {
@@ -4042,6 +4118,7 @@ class DirectoryPresenceSeedService {
         const snapshotSameAs = this.toSnapshotSameAs(snapshot);
         const scanSameAs = discoveryProvenanceSameAsUrls(entry.discovery_provenance);
         const seedSameAs = [...new Set([...scanSameAs, ...snapshotSameAs])];
+        const resolvedOwner = await this.resolveOwnerContactForProspect(entry);
         const seedInput: CreateSeedInput = {
           businessName: entry.business_name || entry.title || 'Unknown Business',
           address: snapshot.address || 'Address not available',
@@ -4058,6 +4135,7 @@ class DirectoryPresenceSeedService {
           snapEbtAsOf: snapshot.snap_ebt_as_of || null,
           snapEbtSource: snapshot.snap_ebt_source || null,
           snapEbtSourceName: snapshot.snap_ebt_source_name || null,
+          ownerEmail: resolvedOwner.ownerEmail || undefined,
           seedBatch,
           identityConfidence: (entry.identity_confidence as 'high' | 'medium') || 'medium',
           categoryFit: (entry.category_fit as 'verified' | 'probable') || 'probable',
@@ -4093,6 +4171,14 @@ class DirectoryPresenceSeedService {
         };
 
         const result = await this.createSeed(seedInput, ctx);
+        if (resolvedOwner.ownerEmail) {
+          audit({
+            actor: ctx?.actorId,
+            actorType: ctx?.actorType as 'customer' | 'integration' | 'system' | 'user',
+            action: 'directory_presence_seed.owner_contact_inferred',
+            payload: { seedId: result.id, queueEntryId: entry.id, source: resolvedOwner.ownerSource },
+          });
+        }
 
         // Persist lineage back onto the queue row. The entry was read FROM the
         // queue, but nothing stamped the seed id on it — so a draft born
