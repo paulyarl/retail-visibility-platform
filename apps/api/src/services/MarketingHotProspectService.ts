@@ -1005,17 +1005,58 @@ export class MarketingHotProspectService extends BaseService {
       // Treat address as an all-or-nothing unit (same as syncContactFields):
       // only sync if we can overwrite (high confidence) OR the campaign has
       // no address_line1 yet (fill-null).
-      const addressLine1 = nap.address_line1 ?? null;
-      if (addressLine1) {
+      //
+      // Placeholder streets ("Address not available" and kin) are sentinels
+      // written by scan/queue intake when no street was found — they are NOT
+      // an address and must not satisfy the fill-null gate, or a real audit
+      // address can never correct them at medium confidence.
+      const PLACEHOLDER_STREET =
+        /^(address\s+not\s+available|address\s+unavailable|unknown\s+address|no\s+address\s+on\s+file|n\/?a)$/i;
+      const isPlaceholderStreet = (v: unknown): boolean =>
+        typeof v === 'string' && PLACEHOLDER_STREET.test(v.trim());
+      const campaignStreet = isPlaceholderStreet(campaign.address_line1)
+        ? null
+        : campaign.address_line1;
+      const auditStreet = isPlaceholderStreet(nap.address_line1) ? null : nap.address_line1;
+
+      if (auditStreet) {
         const canOverwrite = isHighConfidence('address_line1');
-        if (canOverwrite || !campaign.address_line1) {
-          updateData.address_line1 = addressLine1;
+        if (canOverwrite || !campaignStreet) {
+          updateData.address_line1 = auditStreet;
           if (nap.address_line2) updateData.address_line2 = nap.address_line2;
           if (nap.city) updateData.address_city = nap.city;
           if (nap.state) updateData.address_state = nap.state;
           if (nap.postal_code) updateData.address_zip = nap.postal_code;
           if (nap.country_code) updateData.address_country = nap.country_code;
+        } else {
+          // Street stays (real existing address, sub-high audit confidence)
+          // but the audit may still carry city/state/zip the campaign lacks —
+          // fill only empty fields, never overwrite.
+          const fillIfEmpty = (current: unknown, value: unknown, key: string) => {
+            if (typeof value === 'string' && value.trim() && !current) {
+              updateData[key] = value;
+            }
+          };
+          fillIfEmpty(campaign.address_city, nap.city, 'address_city');
+          fillIfEmpty(campaign.address_state, nap.state, 'address_state');
+          fillIfEmpty(campaign.address_zip, nap.postal_code, 'address_zip');
+          fillIfEmpty(campaign.address_country, nap.country_code, 'address_country');
+          if (nap.address_line2 && !campaign.address_line2) {
+            updateData.address_line2 = nap.address_line2;
+          }
         }
+      } else {
+        // No audit street — still fill address components the campaign
+        // lacks (an audit can carry city/state/zip without a street line).
+        const fillIfEmpty = (current: unknown, value: unknown, key: string) => {
+          if (typeof value === 'string' && value.trim() && !current) {
+            updateData[key] = value;
+          }
+        };
+        fillIfEmpty(campaign.address_city, nap.city, 'address_city');
+        fillIfEmpty(campaign.address_state, nap.state, 'address_state');
+        fillIfEmpty(campaign.address_zip, nap.postal_code, 'address_zip');
+        fillIfEmpty(campaign.address_country, nap.country_code, 'address_country');
       }
 
       if (Object.keys(updateData).length > 0) {

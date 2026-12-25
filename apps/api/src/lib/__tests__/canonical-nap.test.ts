@@ -182,6 +182,55 @@ describe('resolveCampaignNap', () => {
       zip: null, phone: null, website: null, combinedAddress: null,
     });
   });
+
+  it('resolves the category_identification nap block when no other audit NAP exists', () => {
+    const r = resolveCampaignNap(
+      { business_name: 'Western Tobacco' },
+      {
+        nap: {
+          canonical_name: 'Western Tobacco',
+          address_line1: '7349 Middlebelt Rd',
+          city: 'Westland',
+          state: 'MI',
+          postal_code: '48185',
+          phone: '(734) 266-3677',
+          website: 'http://westerntobacco.com',
+        },
+      },
+    );
+    expect(r.address).toBe('7349 Middlebelt Rd');
+    expect(r.city).toBe('Westland');
+    expect(r.state).toBe('MI');
+    expect(r.zip).toBe('48185');
+    expect(r.phone).toBe('(734) 266-3677');
+    expect(r.website).toBe('http://westerntobacco.com');
+    // Structured cat-id street supplies the address — combinedAddress stays null.
+    expect(r.combinedAddress).toBeNull();
+  });
+
+  it('treats "Address not available" sentinel streets as absent', () => {
+    const r = resolveCampaignNap(
+      { address_line1: 'Address not available', address_city: 'Westland', address_state: 'MI' },
+      {
+        nap: {
+          address_line1: '7349 Middlebelt Rd',
+          city: 'Westland',
+          state: 'MI',
+          postal_code: '48185',
+        },
+      },
+    );
+    expect(r.address).toBe('7349 Middlebelt Rd');
+    // Campaign city/state are real values and still win.
+    expect(r.city).toBe('Westland');
+    expect(r.zip).toBe('48185');
+  });
+
+  it('a sentinel-only campaign with no audit address resolves street to null', () => {
+    const r = resolveCampaignNap({ address_line1: 'Address not available' });
+    expect(r.address).toBeNull();
+    expect(formatNapAddress(r)).toBeNull();
+  });
 });
 
 describe('formatNapAddress', () => {
