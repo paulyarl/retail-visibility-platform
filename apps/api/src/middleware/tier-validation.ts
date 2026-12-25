@@ -232,15 +232,17 @@ export function requirePropagationTier(
         });
       }
 
-      // Define propagation feature mapping
+      // Define propagation feature mapping — keys are the tier_features_list
+      // vocabulary from the DB witness (ORG_PACKAGE_REALIGNMENT_SPEC §3a):
+      // roles/flags/gbp previously mapped to non-existent keys and 403'd.
       const propagationFeatureMapping: Record<string, string> = {
         products: 'propagation_products',
-        user_roles: 'propagation_user_roles', 
+        user_roles: 'propagation_roles',
         hours: 'propagation_hours',
         profile: 'propagation_profile',
         categories: 'propagation_categories',
-        gbp: 'propagation_gbp_sync',
-        flags: 'propagation_feature_flags',
+        gbp: 'integration_propagation_gbp',
+        flags: 'propagation_flags',
         brand_assets: 'propagation_brand'
       };
 

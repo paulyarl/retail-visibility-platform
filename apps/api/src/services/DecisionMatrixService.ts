@@ -483,9 +483,11 @@ export function buildContractFallback(): MatrixSnapshot {
     { surface_key: 'deposits', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'deposits', feature_key: null, cta_label: 'Start free trial', cta_href: '/auth/signup?package=deposits', evidence: [], notes: null, sort_order: 35, offer: tierOffer('deposits') },
     { surface_key: 'commerce', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'omnichannel', feature_key: null, cta_label: 'Start free trial', cta_href: '/auth/signup?package=sales', evidence: [], notes: null, sort_order: 40, offer: tierOffer('omnichannel') },
     { surface_key: 'scale', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'professional', feature_key: null, cta_label: 'Talk to us', cta_href: '/contact?topic=sales', evidence: [], notes: null, sort_order: 50, offer: tierOffer('professional') },
-    // Get Chain — org-scope package (spec §2.4), no tier_key/feature_key:
-    // the org tier lives on organizations_list and pricing is sales-assisted.
-    { surface_key: 'scale', mode_key: 'assisted', compatibility: 'compatible', tier_key: null, feature_key: null, cta_label: 'Talk to us', cta_href: '/contact?topic=sales', evidence: [], notes: null, sort_order: 60, offer: { kind: 'feature', ref: 'get_franchised', name: 'Get Chain', price_cents: null, billing: null } },
+    // Get Chain — org-scope package family (spec §2.4 + realignment §3a), no
+    // tier_key/feature_key: the org tier lives on organizations_list, the
+    // rung is picked by headcount in the sales conversation, pricing is
+    // sales-assisted.
+    { surface_key: 'scale', mode_key: 'assisted', compatibility: 'compatible', tier_key: null, feature_key: null, cta_label: 'Talk to us', cta_href: '/contact?topic=sales', evidence: [], notes: null, sort_order: 60, offer: { kind: 'feature', ref: 'get_chain', name: 'Get Chain', price_cents: null, billing: null } },
   ];
   return { version: 0, published_at: null, source: 'contract_fallback', surfaces, modes, cells };
 }

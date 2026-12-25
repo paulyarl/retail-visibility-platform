@@ -51,6 +51,15 @@ router.get('/business-hours/:tenantId',
 router.put('/tenant/:tenantId/business-hours',
   async (req, res) => {
   const { tenantId } = req.params
+
+  // Policy mode 'lock' (spec §3a): franchisor-managed hours — member edits
+  // are rejected; the propagate apply is the only write path.
+  const { getTenantChannelMode } = await import('../services/OrgPropagationPolicyService');
+  const { mode: hoursMode } = await getTenantChannelMode(tenantId, 'hours');
+  if (hoursMode === 'lock') {
+    return res.status(403).json({ success: false, error: 'channel_locked', channel: 'hours', message: 'Business hours are managed by your organization' });
+  }
+
   const { timezone, periods } = req.body || {}
   const nextTz = timezone || 'America/New_York'
   const nextPeriods = Array.isArray(periods) ? periods : []
@@ -154,6 +163,14 @@ router.get('/tenant/:tenantId/business-hours/special',
 router.put('/tenant/:tenantId/business-hours/special',
   async (req, res) => {
   const { tenantId } = req.params
+
+  // Policy mode 'lock' (spec §3a): member edits rejected — org-owned channel.
+  const { getTenantChannelMode } = await import('../services/OrgPropagationPolicyService');
+  const { mode: hoursMode } = await getTenantChannelMode(tenantId, 'hours');
+  if (hoursMode === 'lock') {
+    return res.status(403).json({ success: false, error: 'channel_locked', channel: 'hours', message: 'Business hours are managed by your organization' });
+  }
+
   const { overrides } = req.body || {}
   if (!Array.isArray(overrides)) return res.status(400).json({ success: false, error: 'invalid_overrides' })
 

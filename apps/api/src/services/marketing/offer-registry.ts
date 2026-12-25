@@ -358,7 +358,15 @@ function defaultOrder(offers: ResolvedOffer[]): ResolvedOffer[] {
 }
 
 export interface ResolveOfferContext {
-  campaign?: { gbp_claimed?: boolean | null; customer_id?: string | null; offer_ladder?: any } | null;
+  campaign?: {
+    gbp_claimed?: boolean | null;
+    customer_id?: string | null;
+    offer_ladder?: any;
+    /** Prospect's classified ownership (mkt_prospect_queue.business_snapshot)
+     *  — 'franchise'/'national_franchise'/'national_chain'/'chain'/... — the
+     *  multi-location signal for the org offers (spec §3b-G4). */
+    ownership_type?: string | null;
+  } | null;
   spine?: any | null;
   catalogRows?: CatalogRow[];
 }
@@ -560,27 +568,63 @@ export function resolveOfferLadderFromContext(ctx: ResolveOfferContext): OfferLa
   );
   if (confirmedDomains.size < 2) scaleOffer.blockedReason = 'needs_multiple_confirmed_gaps';
 
-  const franchisedOffer = buildOffer(
-    'get_franchised',
+  // ── Org offers (G4): the multi-location signal is the prospect's
+  // classified ownership_type from the queue snapshot. 'franchise' /
+  // 'national_franchise' → Get Franchised (licensing umbrella); 'chain' /
+  // 'national_chain' → the Get Chain metals (family card — the rung is
+  // picked by headcount in the conversation, not by evidence we don't have).
+  const ownershipType = (campaign?.ownership_type ?? '').toLowerCase();
+  const isFranchiseSignal = ownershipType === 'franchise' || ownershipType === 'national_franchise';
+  const isChainSignal = ownershipType === 'chain' || ownershipType === 'national_chain' ||
+    ownershipType === 'regional_chain' || ownershipType === 'multi_location';
+
+  const chainOffer = buildOffer(
+    'get_chain',
     4,
     {
       name: 'Get Chain',
       price: { cents: 0, label: 'Per-location pricing' },
       terms: 'scoped',
-      blurb: 'Your whole chain under one roof — every location, one dashboard, one setup.',
+      blurb: 'Every location under one roof — one dashboard, one setup. Change once, every store inherits it. Three rungs: Bronze, Silver, Gold.',
       postcardLine: () => 'Multiple locations? Per-location pricing — talk to us.',
       linkPath: '/features/multi-location',
     },
-    { pains: [], fits: [], blocked: false, blockedReason: 'no_multi_location_signal' },
+    { pains: [], fits: [], blocked: !isChainSignal, blockedReason: isChainSignal ? null : 'no_multi_location_signal' },
   );
-  franchisedOffer.blockedReason = 'no_multi_location_signal';
-  franchisedOffer.eligible = false;
+  if (isChainSignal) {
+    chainOffer.evidence = [{ kind: 'campaign', ref: 'ownership_type', label: `Multi-location signal: ${ownershipType}` }];
+    chainOffer.blockedReason = null;
+  } else {
+    chainOffer.blockedReason = 'no_multi_location_signal';
+    chainOffer.eligible = false;
+  }
+
+  const franchisedOffer = buildOffer(
+    'get_franchised',
+    4,
+    {
+      name: 'Get Franchised',
+      price: { cents: 0, label: 'Per-location pricing' },
+      terms: 'scoped',
+      blurb: 'Your brand, licensed locations — push your brand book to every operator, white-label the portal, co-market together.',
+      postcardLine: () => 'Franchise operators? Per-location pricing — talk to us.',
+      linkPath: '/features/multi-location',
+    },
+    { pains: [], fits: [], blocked: !isFranchiseSignal, blockedReason: isFranchiseSignal ? null : 'no_multi_location_signal' },
+  );
+  if (isFranchiseSignal) {
+    franchisedOffer.evidence = [{ kind: 'campaign', ref: 'ownership_type', label: `Franchise signal: ${ownershipType}` }];
+    franchisedOffer.blockedReason = null;
+  } else {
+    franchisedOffer.blockedReason = 'no_multi_location_signal';
+    franchisedOffer.eligible = false;
+  }
 
   const tierOffers: Record<OfferTier, ResolvedOffer[]> = {
     1: [claimOffer],
     2: [establishedOffer],
     3: [managedPlusOffer, nearbyOffer, launchPackOffer, depositsOffer, salesOffer],
-    4: [seenOffer, scaleOffer, franchisedOffer],
+    4: [seenOffer, scaleOffer, chainOffer, franchisedOffer],
   };
   // Within a tier: eligible first, highest score first, stable name order.
   for (const tier of [1, 2, 3, 4] as OfferTier[]) {
@@ -666,10 +710,31 @@ export async function loadCatalogRows(): Promise<CatalogRow[]> {
 
 export async function loadOfferCampaign(campaignId: string): Promise<ResolveOfferContext['campaign']> {
   try {
-    return (await prisma.mkt_campaigns_list.findUnique({
+    const campaign = await prisma.mkt_campaigns_list.findUnique({
       where: { id: campaignId },
       select: { gbp_claimed: true, customer_id: true, offer_ladder: true },
-    })) as ResolveOfferContext['campaign'];
+    });
+    if (!campaign) return null;
+
+    // Multi-location signal (G4): the prospect's ownership classification,
+    // carried in the queue row's business_snapshot. Its own fault boundary —
+    // a failed signal read degrades to "no signal", it must not lose the
+    // campaign's offer_ladder (exclusions live there).
+    let ownershipType: string | null = null;
+    try {
+      const prospect = await prisma.mkt_prospect_queue.findFirst({
+        where: { processed_campaign_id: campaignId },
+        select: { business_snapshot: true },
+      });
+      ownershipType = (prospect?.business_snapshot as any)?.ownership_type ?? null;
+    } catch (err) {
+      logger.warn('Offer registry ownership signal read failed', undefined, {
+        campaignId,
+        error: (err as Error).message,
+      });
+    }
+
+    return { ...campaign, ownership_type: ownershipType } as ResolveOfferContext['campaign'];
   } catch (err) {
     logger.warn('Offer registry campaign read failed', undefined, {
       campaignId,

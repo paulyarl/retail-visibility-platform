@@ -20,6 +20,18 @@ import { logger } from '../logger';
 const router = Router();
 
 /**
+ * Channel-keyed propagation gate (ORG_PACKAGE_REALIGNMENT_SPEC §3a/G2):
+ * an org tier propagates a channel iff its tier_features carry the channel
+ * key (`propagation_<channel>`) or the `propagation` umbrella, enabled.
+ */
+function orgHasPropagationChannel(orgTierRow: any, channel: string): boolean {
+  const channelKey = `propagation_${channel}`;
+  return !!orgTierRow?.is_active && orgTierRow.features?.some(
+    (f: any) => f.is_enabled && (f.feature_key === channelKey || f.feature_key === 'propagation')
+  );
+}
+
+/**
  * Ensure a directory category exists for a target tenant.
  * If the source item has a category, check if it exists for the target tenant.
  * If not, create it based on the source category.
@@ -520,8 +532,10 @@ const createOrgSchema = z.object({
   ownerId: z.string().min(1).optional(), // Optional - defaults to authenticated user
   subscriptionTier: z.string().min(1).default('chain_starter'), // Validated by middleware against database
   subscriptionStatus: z.enum(['trial', 'active', 'past_due', 'canceled', 'expired']).default('trial'),
-  maxLocations: z.number().int().positive().default(5),
-  maxTotalSKUs: z.number().int().positive().default(2500),
+  // Optional — when omitted the row seeds from the tier's envelope
+  // (subscription_tiers_list.max_locations / max_skus) per spec §3b-G5.
+  maxLocations: z.number().int().positive().optional(),
+  maxTotalSKUs: z.number().int().positive().optional(),
 });
 
 // POST /organizations - Create organization
@@ -540,6 +554,13 @@ router.post('/', requirePlatformAdmin, validateOrganizationTier, validateOrganiz
       return res.status(400).json({ error: 'owner_id_required', message: 'ownerId must be provided or user must be authenticated' });
     }
 
+    // Seed the row's caps from the tier envelope when not explicitly provided —
+    // the metals' location caps are pure data on subscription_tiers_list
+    // (ORG_PACKAGE_REALIGNMENT_SPEC §3b-G5).
+    const tierRow = (await TierService.getAllTiers()).find(t => t.tier_key === parsed.data.subscriptionTier);
+    const maxLocations = parsed.data.maxLocations ?? tierRow?.max_locations ?? 5;
+    const maxTotalSKUs = parsed.data.maxTotalSKUs ?? tierRow?.max_skus ?? 2500;
+
     const organization = await prisma.organizations_list.create({
       data: {
         id: generateOrganizationId(ownerId),
@@ -547,8 +568,8 @@ router.post('/', requirePlatformAdmin, validateOrganizationTier, validateOrganiz
         owner_id: ownerId,
         subscription_tier: parsed.data.subscriptionTier,
         subscription_status: parsed.data.subscriptionStatus,
-        max_locations: parsed.data.maxLocations,
-        max_total_skus: parsed.data.maxTotalSKUs,
+        max_locations: maxLocations,
+        max_total_skus: maxTotalSKUs,
         trial_ends_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
         updated_at: new Date(),
       },
@@ -656,6 +677,85 @@ router.put('/:id/self-update', authenticateToken, requireOrgAdmin, async (req, r
   } catch (error: any) {
     logger.error('[Organizations] Self-update error:', req.ctx, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
     res.status(500).json({ error: 'failed_to_update_organization' });
+  }
+});
+
+// GET /organizations/:id/propagation-policy — per-channel policy modes
+// (ORG_PACKAGE_REALIGNMENT_SPEC §3a). Config lives in
+// organizations_list.metadata.propagation_policy; unset channels → 'default'.
+router.get('/:id/propagation-policy', authenticateToken, requireOrgAdmin, async (req, res) => {
+  try {
+    const organization = await prisma.organizations_list.findUnique({
+      where: { id: req.params.id },
+      select: { subscription_tier: true, metadata: true },
+    });
+    if (!organization) {
+      return res.status(404).json({ error: 'organization_not_found', message: 'Organization not found' });
+    }
+    const { readPolicyMap, modeForChannel, PROPAGATION_CHANNELS } = await import('../services/OrgPropagationPolicyService');
+    res.json({
+      success: true,
+      data: {
+        tier: organization.subscription_tier,
+        lockSuggestAvailable: organization.subscription_tier === 'organization',
+        policies: Object.fromEntries(
+          PROPAGATION_CHANNELS.map(c => [c, modeForChannel(organization.metadata, c)])
+        ),
+        raw: readPolicyMap(organization.metadata),
+      },
+    });
+  } catch (error: any) {
+    logger.error('[Organizations] Policy get error:', req.ctx, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+    res.status(500).json({ error: 'failed_to_get_propagation_policy' });
+  }
+});
+
+// PUT /organizations/:id/propagation-policy — set modes per channel.
+// lock/suggest are the `organization`-tier differentiator; chain_* orgs run
+// implicit 'default' and may only write 'default'.
+const propagationPolicySchema = z.object({
+  policies: z.record(z.string(), z.enum(['lock', 'default', 'suggest'])),
+});
+
+router.put('/:id/propagation-policy', authenticateToken, requireOrgAdmin, async (req, res) => {
+  try {
+    const parsed = propagationPolicySchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'invalid_payload', details: parsed.error.flatten() });
+    }
+
+    const organization = await prisma.organizations_list.findUnique({
+      where: { id: req.params.id },
+      select: { subscription_tier: true, metadata: true },
+    });
+    if (!organization) {
+      return res.status(404).json({ error: 'organization_not_found', message: 'Organization not found' });
+    }
+
+    const { readPolicyMap, policyWriteError } = await import('../services/OrgPropagationPolicyService');
+    for (const [channel, mode] of Object.entries(parsed.data.policies)) {
+      const err = policyWriteError(organization.subscription_tier, channel, mode);
+      if (err) {
+        return res.status(400).json({ error: 'invalid_policy', channel, mode, message: err });
+      }
+    }
+
+    const now = new Date().toISOString();
+    const policyMap = { ...readPolicyMap(organization.metadata) };
+    for (const [channel, mode] of Object.entries(parsed.data.policies)) {
+      policyMap[channel] = { mode, updated_at: now };
+    }
+
+    const metadata = { ...((organization.metadata as any) ?? {}), propagation_policy: policyMap };
+    await prisma.organizations_list.update({
+      where: { id: req.params.id },
+      data: { metadata, updated_at: new Date() },
+    });
+
+    res.json({ success: true, data: { propagation_policy: policyMap } });
+  } catch (error: any) {
+    logger.error('[Organizations] Policy put error:', req.ctx, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+    res.status(500).json({ error: 'failed_to_update_propagation_policy' });
   }
 });
 
@@ -1052,22 +1152,20 @@ router.post('/:id/items/propagate', authenticateToken, requireOrgAdmin, async (r
       });
     }
 
-    // Check if the organization's own tier carries a propagation feature.
-    // (Hot-patch A3 / ORG_PACKAGE_REALIGNMENT_SPEC G2: the old check resolved a
-    // min tier then compared sort_order — chain_starter sorts 7 so every other
-    // org tier 403'd.) Channel envelopes replace this in M2.
+    // Check if the organization's own tier carries the products channel.
+    // (A3/G2: the old check resolved a min tier then compared sort_order —
+    // chain_starter sorts 7 so every other org tier 403'd.)
     const orgTier = organization.subscription_tier || 'chain_starter';
     const allTiers = await TierService.getAllTiers();
     const orgTierRow = allTiers.find(t => t.tier_key === orgTier);
-    const hasPropagation = !!orgTierRow?.is_active && orgTierRow.features?.some(
-      (f: any) => f.is_enabled && (f.feature_key === 'propagation' || f.feature_key.startsWith('propagation_'))
-    );
+    const hasPropagation = orgHasPropagationChannel(orgTierRow, 'products');
 
     if (!hasPropagation) {
       return res.status(403).json({
         error: 'insufficient_tier',
-        message: 'Propagation is not available on this organization tier',
+        message: 'Product propagation is not available on this organization tier',
         currentTier: orgTier,
+        channel: 'products',
       });
     }
 
@@ -1607,21 +1705,18 @@ router.post('/:id/items/propagate-bulk', authenticateToken, requireOrgAdmin, asy
       });
     }
 
-    // Check if the organization's own tier carries a propagation feature.
-    // (Hot-patch A3 / ORG_PACKAGE_REALIGNMENT_SPEC G2 — see the single-propagate
-    // route for context; channel envelopes replace this in M2.)
+    // Channel-keyed gate (see the single-propagate route / spec §3a-G2).
     const orgTier = organization.subscription_tier || 'chain_starter';
     const allTiers = await TierService.getAllTiers();
     const orgTierRow = allTiers.find(t => t.tier_key === orgTier);
-    const hasPropagation = !!orgTierRow?.is_active && orgTierRow.features?.some(
-      (f: any) => f.is_enabled && (f.feature_key === 'propagation' || f.feature_key.startsWith('propagation_'))
-    );
+    const hasPropagation = orgHasPropagationChannel(orgTierRow, 'products');
 
     if (!hasPropagation) {
       return res.status(403).json({
         error: 'insufficient_tier',
-        message: 'Propagation is not available on this organization tier',
+        message: 'Product propagation is not available on this organization tier',
         currentTier: orgTier,
+        channel: 'products',
       });
     }
 

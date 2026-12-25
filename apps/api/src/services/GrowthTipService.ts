@@ -181,7 +181,10 @@ const PACKAGE_NAMES: Record<string, string> = {
   get_seen: 'Get Seen',
   get_sales: 'Get Sales',
   get_scale: 'Get Scale',
-  get_franchised: 'Get Chain',
+  get_chain_bronze: 'Get Chain Bronze',
+  get_chain_silver: 'Get Chain Silver',
+  get_chain_gold: 'Get Chain Gold',
+  get_franchised: 'Get Franchised',
 };
 
 function baseTierKey(key: string): string {
@@ -203,11 +206,16 @@ function packageKeyForTier(key: string): string | null {
       return 'get_scale';
     case 'organization':
     case 'enterprise':
-    case 'chain_starter':
-    case 'chain_professional':
-    case 'chain_enterprise':
     case 'custom':
       return 'get_franchised';
+    // Org realignment: the metals are the chain ladder; the organization
+    // tier is the franchise umbrella.
+    case 'chain_starter':
+      return 'get_chain_bronze';
+    case 'chain_professional':
+      return 'get_chain_silver';
+    case 'chain_enterprise':
+      return 'get_chain_gold';
     default:
       return null;
   }
@@ -220,6 +228,12 @@ export function packageNameForTier(key: string): string {
 
 function isPackage(key: string, pkg: string): boolean {
   return packageKeyForTier(key) === pkg;
+}
+
+/** Org-scope packages: the franchise umbrella + the three chain metals. */
+function isOrgPackage(key: string): boolean {
+  const pkg = packageKeyForTier(key);
+  return pkg === 'get_franchised' || (pkg?.startsWith('get_chain_') ?? false);
 }
 
 // Pivot-aligned: steer every tier to the next PUBLISHED package rung.
@@ -965,12 +979,12 @@ const TIPS: TipDefinition[] = [
     category: 'optimization',
     priority: 'low',
     title: 'Leverage your API access',
-    body: 'Your Get Chain package includes API access for custom integrations. Build custom workflows, sync with external systems, and automate your operations.',
+    body: 'Your organization package includes API access for custom integrations. Build custom workflows, sync with external systems, and automate your operations.',
     cta: 'API docs',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/integrations`,
     icon: 'Code',
     gradient: 'from-slate-600 to-gray-700',
-    condition: (ctx) => isPackage(ctx.tierKey, 'get_franchised'),
+    condition: (ctx) => isOrgPackage(ctx.tierKey),
     score: () => 25,
   },
 
@@ -979,12 +993,12 @@ const TIPS: TipDefinition[] = [
     category: 'optimization',
     priority: 'medium',
     title: 'Manage multiple locations',
-    body: 'Your Get Chain package supports multi-location management. Add and manage all your store locations from a single dashboard with unified billing.',
+    body: 'Your organization package supports multi-location management. Add and manage all your store locations from a single dashboard with unified billing.',
     cta: 'Manage locations',
     ctaLink: (ctx) => `/t/${ctx.tenantId}/settings/organization`,
     icon: 'Building2',
     gradient: 'from-slate-600 to-gray-700',
-    condition: (ctx) => isPackage(ctx.tierKey, 'get_franchised'),
+    condition: (ctx) => isOrgPackage(ctx.tierKey),
     score: () => 30,
   },
 
@@ -1090,7 +1104,7 @@ const TIPS: TipDefinition[] = [
     condition: (ctx) => {
       const caps = ctx.capabilities?.effective;
       if (!caps) return false;
-      return caps.directory_entry.enabled && ctx.businessState.hasPublishedDirectory && !isPackage(ctx.tierKey, 'get_franchised');
+      return caps.directory_entry.enabled && ctx.businessState.hasPublishedDirectory && !isOrgPackage(ctx.tierKey);
     },
     score: (ctx) => {
       let s = 50;

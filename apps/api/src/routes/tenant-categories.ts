@@ -1407,12 +1407,21 @@ router.post('/:tenantId/business-hours/propagate', requireTenantAdmin, requirePr
       });
     }
 
+    // Policy mode for the hours channel (spec §3a): 'suggest' fills only rows
+    // the member lacks — member-customized (date, period_index) rows are
+    // skipped, not overwritten. lock/default overwrite.
+    const { modeForChannel, applyModeFor } = await import('../services/OrgPropagationPolicyService');
+    const hoursPolicyMode = modeForChannel(tenant.organizations_list?.metadata, 'hours');
+    const hoursApplyMode = applyModeFor(hoursPolicyMode);
+
     // Propagate business hours to each location
     const results = {
       totalLocations: locationTenants.length,
       regularHoursUpdated: 0,
       specialHoursCreated: 0,
       specialHoursUpdated: 0,
+      specialHoursSuggested: 0,
+      policyMode: hoursPolicyMode,
       errors: [] as Array<{ tenantId: string; tenantName: string; error: string }>,
     };
 
@@ -1448,15 +1457,25 @@ router.post('/:tenantId/business-hours/propagate', requireTenantAdmin, requirePr
         `;
         results.regularHoursUpdated++;
 
-        // Propagate special hours if requested
+        // Propagate special hours if requested. Dedupe key is (date,
+        // period_index) — multi-period days are first-class after migration
+        // 443; occasion columns propagate so each location's storefront
+        // renders the grouped occasion view (the two specs join here).
         if (includeSpecialHours && heroSpecialHours.length > 0) {
           for (const specialHour of heroSpecialHours) {
             const existing = await prisma.business_hours_special_list.findFirst({
               where: {
                 tenant_id: location.id,
                 date: specialHour.date,
+                period_index: specialHour.period_index,
               },
             });
+
+            if (existing && hoursApplyMode === 'fill') {
+              // 'suggest' — member already owns this slot; don't overwrite.
+              results.specialHoursSuggested++;
+              continue;
+            }
 
             if (existing) {
               await prisma.business_hours_special_list.update({
@@ -1466,6 +1485,10 @@ router.post('/:tenantId/business-hours/propagate', requireTenantAdmin, requirePr
                   open: specialHour.open,
                   close: specialHour.close,
                   note: specialHour.note,
+                  holiday_key: specialHour.holiday_key,
+                  occasion_label: specialHour.occasion_label,
+                  recurs_annually: specialHour.recurs_annually,
+                  source_hash: specialHour.source_hash,
                 },
               });
               results.specialHoursUpdated++;
@@ -1473,12 +1496,17 @@ router.post('/:tenantId/business-hours/propagate', requireTenantAdmin, requirePr
               await prisma.business_hours_special_list.create({
                 data: {
                   id: generateSpecialHoursId(location.id),
-                  tenantId: location.id,
+                  tenant_id: location.id,
                   date: specialHour.date,
+                  period_index: specialHour.period_index,
                   isClosed: specialHour.isClosed,
                   open: specialHour.open,
                   close: specialHour.close,
                   note: specialHour.note,
+                  holiday_key: specialHour.holiday_key,
+                  occasion_label: specialHour.occasion_label,
+                  recurs_annually: specialHour.recurs_annually,
+                  source_hash: specialHour.source_hash,
                 } as any,
               });
               results.specialHoursCreated++;

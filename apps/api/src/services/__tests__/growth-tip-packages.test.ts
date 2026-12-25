@@ -20,7 +20,8 @@ describe('GrowthTip package projection (API contract)', () => {
     expect(packageNameForTier('storefront')).toBe('Get Seen');
     expect(packageNameForTier('omnichannel')).toBe('Get Sales');
     expect(packageNameForTier('professional')).toBe('Get Scale');
-    expect(packageNameForTier('chain_enterprise')).toBe('Get Chain');
+    expect(packageNameForTier('chain_enterprise')).toBe('Get Chain Gold');
+    expect(packageNameForTier('organization')).toBe('Get Franchised');
     expect(packageNameForTier('trial_storefront')).toBe('Get Seen');
   });
 

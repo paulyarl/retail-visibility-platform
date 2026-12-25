@@ -18,6 +18,11 @@ ALTER TABLE business_hours_special_list
 ALTER TABLE business_hours_special_list
   DROP CONSTRAINT IF EXISTS business_hours_special_list_tenant_id_date_key;
 
+-- Drop-then-add keeps the file re-runnable across envs where a prior apply
+-- already created it (plain ADD CONSTRAINT fails on the second run).
+ALTER TABLE business_hours_special_list
+  DROP CONSTRAINT IF EXISTS business_hours_special_list_tenant_id_date_period_key;
+
 ALTER TABLE business_hours_special_list
   ADD CONSTRAINT business_hours_special_list_tenant_id_date_period_key
   UNIQUE (tenant_id, date, period_index);

@@ -380,6 +380,28 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
     get_agency: 'partner_certified',
   };
 
+  // Org-scope artifacts declare tier.tier_key: null — their bound tier is
+  // the package's expected_tier_key (the ORGANIZATION's tier). Parse the
+  // PACKAGE_EXPECTED_TIER map out of TenantPackageTemplateService source so
+  // S9 resolves the bag the binding actually asserts.
+  const PKG_EXPECTED_TIER: Record<string, string | null> = (() => {
+    const svcSrc = fs.readFileSync(
+      path.join(
+        REPO_ROOT,
+        'apps/api/src/services/TenantPackageTemplateService.ts',
+      ),
+      'utf-8',
+    );
+    const block =
+      svcSrc.match(/PACKAGE_EXPECTED_TIER[^=]*=\s*\{([^}]+)\}/)?.[1] ?? '';
+    return Object.fromEntries(
+      [...block.matchAll(/(\w+):\s*('([^']+)'|null)/g)].map((m) => [
+        m[1],
+        m[3] ?? null,
+      ]),
+    );
+  })();
+
   // Matrix row label → capability keys that make the claim true (any match
   // satisfies a 'yes' cell; any match in grants violates 'addon'/'no').
   const MATRIX_KEYS: Record<string, string[]> = {
@@ -561,7 +583,13 @@ describe('package template smoke gates (TENANT_PACKAGE_TEMPLATE_SPEC §5)', () =
 
       it('matrix cells agree with the configured surface', () => {
         if (!publicKey) return;
-        const tierKey = template.tier?.tier_key;
+        // Org-scope: tier.tier_key is null by contract; the asserted bag
+        // is the bound org tier from PACKAGE_EXPECTED_TIER (migration 442).
+        const tierKey =
+          template.tier?.tier_key ??
+          (template.meta?.scope === 'organization'
+            ? PKG_EXPECTED_TIER[packageKey as string]
+            : null);
         const bag = resolvedBag(tierKey ?? 'directory_presence');
         const granted = new Set([
           ...(template.capabilities?.grants ?? []),
