@@ -514,6 +514,7 @@ For a business that sells physical inventory, evaluate whether customers can see
 * `has_availability_inquiry` — is there a way to check whether a specific product is in stock (WhatsApp, SMS, Instagram DM, click-to-call to check stock, web form)?
 * `has_pickup_ordering` — can customers order online for pickup (own site, ordering page, marketplace storefront, or a stated offer on a rendered profile)?
 * `has_delivery_option` — does the business offer delivery surfaced on any verified public surface (own site, marketplace storefront, directory chip, or a stated offer such as a delivery-promo post)?
+* `has_online_store` — can customers complete a paid purchase online on any verified public surface? Look for it deliberately: an own-site checkout, a hosted store (Shopify, Square Online, Wix, BigCommerce, WooCommerce — identifiable by storefront chrome, cart UX, or a platform footer/domain), an order-ahead platform with online payment, or a marketplace storefront that takes payment. Any of these counts — `has_online_store` subsumes `has_pickup_ordering` and shipping/delivery checkout alike.
 * `product_categories_visible` — the product categories actually visible on the website, GBP, or another rendered public surface (array of observed category names — never inferred).
 
 Record each field as **true** when the offer is observed on any verified public surface and name the surface in `{field}_observed_on`. A directory snippet alone is not proof of website *content*; it is proof of a *stated offer*.
@@ -1281,6 +1282,8 @@ Omit a conditional field entirely when its governing directive says to omit it (
     "has_pickup_ordering_observed_on": null,
     "has_delivery_option": "unable_to_verify",
     "has_delivery_option_observed_on": null,
+    "has_online_store": "unable_to_verify",
+    "has_online_store_observed_on": null,
     "product_categories_visible": [],
     "issues": [],
     "conversion_opportunities": []
@@ -1472,4 +1475,4 @@ Omit a conditional field entirely when its governing directive says to omit it (
 }
 ```
 
-<!-- seed-version: business-audit-default-2026-12-27-owner-operated-2 -->
+<!-- seed-version: business-audit-default-2026-12-31-online-store -->

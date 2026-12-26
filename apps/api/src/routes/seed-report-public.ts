@@ -200,30 +200,50 @@ interface VisibilityGrade {
   };
 }
 
-const VISIBILITY_GRADES: Record<VisibilityGrade['key'], { label: string; caption: string; offering: string; pitch: string }> = {
+const VISIBILITY_GRADES: Record<
+  VisibilityGrade['key'],
+  {
+    label: string;
+    caption: string;
+    offering: string;
+    pitch: string;
+    /** Pitch variant when the audit verified the business already sells
+     *  online — transaction tools are covered, so the pitch lands on
+     *  what the rung still adds (surfaces, the shelf, the tools). */
+    pitch_sells_online: string;
+  }
+> = {
   strong: {
     label: 'Strong',
     caption: 'Your online presence is close to the gold standard for your category.',
     offering: 'Get Scale',
     pitch: 'Hold the standard while you grow — every tool, all included.',
+    pitch_sells_online:
+      'Your store already sells online — Get Scale adds the surfaces and market tools around it.',
   },
   established: {
     label: 'Established',
     caption: 'You show up reliably — a few gaps worth closing.',
     offering: 'Get Sales',
     pitch: 'Turn reliable visibility into orders — checkout, deposits, and pickup.',
+    pitch_sells_online:
+      'Your checkout is covered — the storefront half isn\u2019t: put your catalog on a designed local shelf.',
   },
   emerging: {
     label: 'Emerging',
     caption: 'Customers can find you, but key signals are thin or missing.',
     offering: 'Get Seen',
     pitch: 'A designed storefront shows your work and thickens the signals customers check.',
+    pitch_sells_online:
+      'Your online store exists — a designed local shelf makes it findable by shoppers nearby.',
   },
   hidden: {
     label: 'Hidden',
     caption: 'Customers looking for a business like yours mostly can\u2019t find you online.',
     offering: 'Get Nearby',
     pitch: 'The way out of hidden — get your products on Google Search, Shopping, and Maps.',
+    pitch_sells_online:
+      'You already sell online — the gap is being found. Get your products on Google Search, Shopping, and Maps.',
   },
 };
 
@@ -268,6 +288,7 @@ function resolveVisibilityGrade(
     score >= 0.75 ? 'strong' : score >= 0.5 ? 'established' : score >= 0.25 ? 'emerging' : 'hidden';
   const g = VISIBILITY_GRADES[key];
   const provisional = auditLane === 'partial';
+  const sellsOnline = auditHighlights?.commerce?.sells_online === true;
   return {
     key,
     label: g.label,
@@ -275,7 +296,10 @@ function resolveVisibilityGrade(
       ? `${g.caption} Early read — the full audit sharpens this.`
       : g.caption,
     provisional,
-    improvement: { offering: g.offering, pitch: g.pitch },
+    improvement: {
+      offering: g.offering,
+      pitch: sellsOnline ? g.pitch_sells_online : g.pitch,
+    },
   };
 }
 

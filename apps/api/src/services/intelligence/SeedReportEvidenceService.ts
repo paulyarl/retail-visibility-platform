@@ -258,6 +258,18 @@ export interface SeedAuditHighlights {
     total: number;
     signals: Array<{ signal: string; met: boolean | null; evidence: string | null }>;
   } | null;
+  /** Commerce capability — what the business can already do. Keeps the
+   *  report's pitch surfaces (visibility grade "what lifts your grade")
+   *  from recommending a capability the prospect already runs. Positive
+   *  evidence only — `sells_online` is true when a paid-purchase surface
+   *  was verified, otherwise false (unknown counts as false; the pitch
+   *  never suppresses an offer on unverified data). */
+  commerce: {
+    sells_online: boolean;
+    /** The channel the online-store determination came from
+     *  (owned_site, order_ahead_platform, marketplace, ...). */
+    sells_online_on: string | null;
+  } | null;
 }
 
 /** Unlocked opportunity items on the free report — mirrors
@@ -915,7 +927,43 @@ export class SeedReportEvidenceService extends BaseService {
             }
           : null;
 
-      if (total === 0 && !signalChecklist) return null;
+      // Commerce capability — does the business already sell online?
+      // website.* carries the direct determinations; channels_scanned
+      // corroborates (an order-ahead/marketplace surface, or any rendered
+      // channel pairing a fulfillment mode with online payment).
+      // Positive evidence only — 'unable_to_verify' is never 'no'.
+      const websiteData = (data.website ?? {}) as any;
+      const channels: any[] = Array.isArray(data.channels_scanned) ? data.channels_scanned : [];
+      const storeField =
+        websiteData.has_online_store === true
+          ? (websiteData.has_online_store_observed_on ?? 'owned_site')
+          : null;
+      const channelStore = channels.find((c) => {
+        const modes: any[] = Array.isArray(c?.fulfillment_modes) ? c.fulfillment_modes : [];
+        const payments: any[] = Array.isArray(c?.payment_modes) ? c.payment_modes : [];
+        const paid = payments.includes('online_payment');
+        const transactingChannel =
+          c?.channel === 'order_ahead_platform' || c?.channel === 'marketplace';
+        return (
+          c?.rendered === true &&
+          (paid || transactingChannel) &&
+          modes.some((m: any) => ['shipping', 'pickup', 'delivery', 'curbside'].includes(m))
+        );
+      });
+      const pickupField =
+        websiteData.has_pickup_ordering === true
+          ? (websiteData.has_pickup_ordering_observed_on ?? 'owned_site')
+          : null;
+      const commerce =
+        storeField || channelStore || pickupField
+          ? {
+              sells_online: true,
+              sells_online_on:
+                storeField ?? channelStore?.url ?? channelStore?.channel ?? pickupField ?? null,
+            }
+          : null;
+
+      if (total === 0 && !signalChecklist && !commerce) return null;
 
       return {
         growth_opportunities: {
@@ -924,6 +972,7 @@ export class SeedReportEvidenceService extends BaseService {
           locked_count: Math.max(0, total - shown.length),
         },
         signal_checklist: signalChecklist,
+        commerce,
       };
     } catch (err: any) {
       logger.warn('SeedReportEvidenceService: audit highlights resolution failed (non-fatal)', ctx, {

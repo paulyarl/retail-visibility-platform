@@ -472,6 +472,10 @@ const websiteSchema = z.object({
   has_availability_inquiry: coercedBooleanNullableTolerant.optional(),
   has_pickup_ordering: coercedBooleanNullableTolerant.optional(),
   has_delivery_option: coercedBooleanNullableTolerant.optional(),
+  // Paid online purchase on ANY verified surface — own-site checkout,
+  // hosted store (Shopify/Square Online/...), order-ahead with online
+  // payment, marketplace storefront. Subsumes pickup ordering.
+  has_online_store: coercedBooleanNullableTolerant.optional(),
   // Provenance companions (Audit Channel Scan & Opportunity Collection spec
   // §A) — the fields stay namespaced under website.* for schema stability,
   // but evidence scope is any verified public surface; the companion names
@@ -483,6 +487,7 @@ const websiteSchema = z.object({
   has_availability_inquiry_observed_on: z.string().nullable().optional(),
   has_pickup_ordering_observed_on: z.string().nullable().optional(),
   has_delivery_option_observed_on: z.string().nullable().optional(),
+  has_online_store_observed_on: z.string().nullable().optional(),
   product_categories_visible: z.array(z.string()).optional(),
   // Category-integrated fields (template v2 Category-Integrated Variant)
   category_specific_content_present: coercedBooleanNullableTolerant.optional(),
@@ -1312,7 +1317,8 @@ PRODUCT-VISIBILITY FIELDS (assess for all businesses, especially product/invento
 - website.has_availability_inquiry: <boolean|null> — is there a way to check if a specific product is in stock (WhatsApp, SMS, DM, click-to-call, web form)?
 - website.has_pickup_ordering: <boolean|null> — can customers order online for pickup on any verified public surface?
 - website.has_delivery_option: <boolean|null> — does the business offer delivery surfaced on any verified public surface?
-- website.{has_product_browsing|has_availability_inquiry|has_pickup_ordering|has_delivery_option}_observed_on: "<channel|null>" — companion per field naming the surface the determination came from (e.g. owned_site, instagram, marketplace)
+- website.has_online_store: <boolean|null> — can customers complete a paid purchase online on any verified public surface (own checkout, hosted store, order-ahead, marketplace)? Subsumes pickup ordering.
+- website.{has_product_browsing|has_availability_inquiry|has_pickup_ordering|has_delivery_option|has_online_store}_observed_on: "<channel|null>" — companion per field naming the surface the determination came from (e.g. owned_site, instagram, marketplace)
 - website.product_categories_visible: ["<string>", ...] — product categories visible on the website, GBP, or another rendered public surface
 - channels_scanned: [{ "channel": "<surface>", "url": "<string|null>", "rendered": <boolean|null>, "access_barrier": "none|js_required|bot_defense|captcha|login_wall|rate_limit|timeout|not_attempted", "offers_observed": ["<string>"], "notable_activity": ["<string>"], "fulfillment_modes": ["<string>"], "payment_modes": ["<string>"], "availability_channel": "<string|null>", "last_activity": "<ISO date|null>", "confidence": "verified_on_surface|inferred|verify_with_owner" }, ...] — one entry per non-owned channel attempted, plus an access_barrier:"not_attempted" entry per directed-but-skipped channel. Always emit; [] is a valid answer.
 - observed_assets: [{ "asset": "<string>", "evidence": "<string>", "source_url": "<string|null>", "observed_on": "<channel>", "also_seen_on": ["<channel>"], "confidence": "verified_on_surface|inferred|verify_with_owner", "underexposed": <boolean|null>, "underexposure_note": "<string|null>" }, ...] — deduplicated roll-up of verified strengths/offers. Always emit; [] is a valid answer. underexposed/underexposure_note/confidence are internal-only — never public_narrative material.

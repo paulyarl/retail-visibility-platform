@@ -493,4 +493,24 @@ describe('Public seed intelligence report routes', () => {
     expect(grade.provisional).toBe(true);
     expect(grade.caption).toContain('Early read — the full audit sharpens this.');
   });
+
+  it('repitches the improvement when the audit verified online sales', async () => {
+    mockGetSeedAuditHighlights.mockResolvedValueOnce({
+      ...auditHighlightsFixture,
+      commerce: { sells_online: true, sells_online_on: 'owned_site' },
+    });
+    mockReportService.getLatestPublishedReport.mockResolvedValueOnce(report());
+
+    const response = await request(app).get('/api/public/marketing/seed/seed-1/report/preview');
+
+    expect(response.status).toBe(200);
+    const grade = response.body.data.visibility_grade;
+    // checklist 3/6 → established; the pitch acknowledges the existing
+    // store instead of selling them checkout.
+    expect(grade.key).toBe('established');
+    expect(grade.improvement.offering).toBe('Get Sales');
+    expect(grade.improvement.pitch).toBe(
+      'Your checkout is covered — the storefront half isn’t: put your catalog on a designed local shelf.',
+    );
+  });
 });
