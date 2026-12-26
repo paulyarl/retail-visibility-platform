@@ -124,6 +124,13 @@ interface FullReportPreview {
       total: number;
       signals: Array<{ signal: string; met: boolean | null; evidence: string | null }>;
     } | null;
+    /** Platform-capability pitches detected from the audit's own evidence —
+     *  always unlocked, not counted in growth_opportunities total/locked. */
+    capability_opportunities?: Array<{
+      key: 'whatsapp_cta' | 'google_media';
+      title: string;
+      description: string;
+    }>;
   } | null;
   platform_presence?: {
     platforms: Array<{
@@ -818,7 +825,7 @@ export default function SeedReportClient() {
       {/* Header */}
       <div className="vs-report-header">
         <div className="vs-report-header-inner">
-          <Text className="vs-report-kicker" mb="xs">Free Business Report</Text>
+          <Text className="vs-report-kicker" mb="xs">Free Business Visibility Report</Text>
           <Text className="vs-report-title">{businessName}</Text>
           <Text className="vs-report-meta">
             Report v{report.version} — {new Date(report.generated_at).toLocaleDateString()}
@@ -1133,8 +1140,11 @@ export default function SeedReportClient() {
         )}
 
         {/* Growth opportunities — audit highlights teaser: the first items
-            ship unlocked, the rest promise the full analysis on claim */}
-        {(report.audit_highlights?.growth_opportunities.items.length ?? 0) > 0 && (
+            ship unlocked, the rest promise the full analysis on claim.
+            Capability opportunities ride along — "you already do X" evidence
+            → the platform feature that amplifies it */}
+        {((report.audit_highlights?.growth_opportunities.items.length ?? 0) > 0 ||
+          (report.audit_highlights?.capability_opportunities?.length ?? 0) > 0) && (
           <Card withBorder radius="md" p="lg">
             <Group gap="sm" mb="md">
               <ThemeIcon color="teal" size="lg" variant="light">
@@ -1164,6 +1174,17 @@ export default function SeedReportClient() {
                     {opp.description && (
                       <Text size="xs" c="dimmed">{opp.description}</Text>
                     )}
+                  </div>
+                </div>
+              ))}
+              {(report.audit_highlights?.capability_opportunities ?? []).map((opp) => (
+                <div key={opp.key} className="flex items-start gap-3">
+                  <ThemeIcon color="blue" size="sm" variant="light" mt={2}>
+                    <IconTrendingUp size={14} />
+                  </ThemeIcon>
+                  <div>
+                    <Text size="sm" fw={500}>{opp.title}</Text>
+                    <Text size="xs" c="dimmed">{opp.description}</Text>
                   </div>
                 </div>
               ))}

@@ -2819,7 +2819,7 @@ function PresenceSeedDetailClient() {
                       const url = URL.createObjectURL(blob);
                       const a = document.createElement('a');
                       a.href = url;
-                      a.download = `business-report-${seedId}.pdf`;
+                      a.download = `business-visibility-report-${seedId}.pdf`;
                       a.click();
                       URL.revokeObjectURL(url);
                     } else {

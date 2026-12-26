@@ -270,6 +270,17 @@ export interface SeedAuditHighlights {
      *  (owned_site, order_ahead_platform, marketplace, ...). */
     sells_online_on: string | null;
   } | null;
+  /** Platform-capability pitches detected from the audit's own evidence —
+   *  "you already do X" → the platform feature that amplifies it (WhatsApp
+   *  observed → click-to-chat; flyers/GBP media observed or walled → Google
+   *  connection surfacing). Always rendered unlocked; deliberately NOT
+   *  counted in growth_opportunities.total/locked — those describe the
+   *  audit's findings, these describe our fit. */
+  capability_opportunities: Array<{
+    key: 'whatsapp_cta' | 'google_media';
+    title: string;
+    description: string;
+  }>;
 }
 
 /** Unlocked opportunity items on the free report — mirrors
@@ -963,7 +974,83 @@ export class SeedReportEvidenceService extends BaseService {
             }
           : null;
 
-      if (total === 0 && !signalChecklist && !commerce) return null;
+      // ── Capability opportunities — "you already do X" evidence → the
+      // platform feature that amplifies it. Positive evidence only, and
+      // claim-aware: an unclaimed report pitches claiming, a claimed one
+      // pitches the connection directly.
+      const capabilityOpps: NonNullable<SeedAuditHighlights['capability_opportunities']> = [];
+      const seedStatus = await this.prisma.directory_presence_seeds
+        .findUnique({ where: { id: seedId }, select: { status: true } })
+        .then((r) => r?.status ?? null)
+        .catch(() => null);
+      const isClaimed = seedStatus === 'claimed';
+      const connectPhrase = isClaimed
+        ? 'connect Google'
+        : 'claim your listing and connect Google';
+
+      const whatsappChannel = channels.find(
+        (c) => c?.channel === 'whatsapp' && c?.rendered === true,
+      );
+      if (whatsappChannel) {
+        capabilityOpps.push({
+          key: 'whatsapp_cta',
+          title: 'A WhatsApp chat button on your listing',
+          description: isClaimed
+            ? 'Customers already reach you on WhatsApp — connect it to put a tap-to-chat button on your listing page so new customers message you the way you already answer.'
+            : 'Customers already reach you on WhatsApp — claiming puts a tap-to-chat button on your listing page so new customers message you the way you already answer.',
+        });
+      }
+
+      const googleData = (data.platforms?.google ?? {}) as any;
+      const googlePhotoCount =
+        typeof googleData.photo_count === 'number' ? googleData.photo_count : 0;
+      const assets: any[] = Array.isArray(data.observed_assets) ? data.observed_assets : [];
+      const flyerAsset = assets.find((a) =>
+        /\bflyers?\b|\bweekly\s*ads?\b|\bcirculars?\b|\bspecials?\b|\bpromo\w*\b|\bmenus?\b/i.test(
+          `${a?.asset ?? ''} ${a?.evidence ?? ''}`,
+        ),
+      );
+      const flyerNoun = flyerAsset
+        ? /weekly/i.test(flyerAsset.asset ?? '')
+          ? 'weekly specials'
+          : /menu/i.test(flyerAsset.asset ?? '')
+            ? 'menu'
+            : 'flyers'
+        : null;
+      const walledChannel = channels.find(
+        (c) => c?.rendered === false && c?.access_barrier === 'login_wall',
+      );
+      if (flyerAsset || googlePhotoCount > 0 || walledChannel) {
+        let title: string;
+        let description: string;
+        if (flyerAsset && walledChannel) {
+          title = 'Bring your flyers out from behind the login wall';
+          description =
+            `Your ${flyerNoun} sit where only logged-in visitors can see them — ` +
+            `${connectPhrase} to show them openly on your listing page.`;
+        } else if (flyerAsset) {
+          title = 'Show your flyers on your listing page';
+          description =
+            `Your ${flyerNoun} already promote the business — ${connectPhrase} ` +
+            'to display them on your listing page automatically.';
+        } else if (googlePhotoCount > 0) {
+          title = 'Your Google photos belong on your listing';
+          description =
+            `Your Google profile already carries ${googlePhotoCount} ` +
+            `photo${googlePhotoCount === 1 ? '' : 's'} — ${connectPhrase} ` +
+            'to display them on your listing page automatically.';
+        } else {
+          title = 'Your posts should not sit behind a login wall';
+          description =
+            `Visitors without a ${walledChannel!.channel} login cannot see what ` +
+            `you share — ${connectPhrase} to show it openly on your listing page.`;
+        }
+        capabilityOpps.push({ key: 'google_media', title, description });
+      }
+
+      if (total === 0 && !signalChecklist && !commerce && capabilityOpps.length === 0) {
+        return null;
+      }
 
       return {
         growth_opportunities: {
@@ -973,6 +1060,7 @@ export class SeedReportEvidenceService extends BaseService {
         },
         signal_checklist: signalChecklist,
         commerce,
+        capability_opportunities: capabilityOpps,
       };
     } catch (err: any) {
       logger.warn('SeedReportEvidenceService: audit highlights resolution failed (non-fatal)', ctx, {

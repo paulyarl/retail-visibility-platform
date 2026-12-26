@@ -530,7 +530,7 @@ export class SeedReportDeliveryService extends BaseService {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(18);
     doc.setTextColor(0, 0, 0);
-    const headline = 'Your Free Business Report';
+    const headline = 'Your Free Business Visibility Report';
     const headlineLines = doc.splitTextToSize(headline, pageWidth - 2 * margin);
     let yPos = margin + logoHeight + 0.35;
     doc.text(headlineLines, pageWidth / 2, yPos, { align: 'center' });

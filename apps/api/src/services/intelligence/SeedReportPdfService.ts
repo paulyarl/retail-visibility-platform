@@ -21,8 +21,9 @@
  *               8. Your Business Across Sources (reconciliation)
  *               9. Your Category & Market   — classification + fit
  *              10. What We've Confirmed (verification events)
- *              11. Claiming Your Listing
- *              12. Recommended Next Steps
+ *              11. Growth Opportunities    — audit findings
+ *              12. Claiming Your Listing
+ *              13. Recommended Next Steps
  *             plus the "Questions? Talk to us" contact + policy block.
  *
  * Input: seed_id + published report version (or latest published).
@@ -311,7 +312,7 @@ export async function generateSeedReportPdf(
   doc.setFontSize(14);
   doc.setTextColor(...palette.ink);
   doc.text(
-    mode === 'preview' ? 'Free Report Preview' : 'Free Business Report',
+    mode === 'preview' ? 'Free Report Preview' : 'Free Business Visibility Report',
     pageWidth - margin,
     20,
     { align: 'right' },
@@ -874,20 +875,6 @@ export async function generateSeedReportPdf(
   // the first opportunities ship unlocked, the rest promise the full
   // analysis on claim).
   if (auditHighlights) {
-    const go = auditHighlights.growth_opportunities;
-    if (go.total > 0) {
-      ensureSpace(14);
-      yPos += 2;
-      bodyText(
-        `Growth opportunities spotted: ${go.total}` +
-          (go.locked_count > 0
-            ? ` — the rest unlock when you claim your listing`
-            : ''),
-      );
-      for (const o of go.items) {
-        bullet(`${o.title}${o.description ? ` — ${o.description}` : ''}`);
-      }
-    }
     const sc = auditHighlights.signal_checklist;
     if (sc && sc.total > 0) {
       ensureSpace(14);
@@ -969,10 +956,48 @@ export async function generateSeedReportPdf(
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // 11. CLAIM SUMMARY
+  // 11. GROWTH OPPORTUNITIES — the audit's payoff block, staged right before
+  // the claim pitch: findings → proof → opportunity → claim.
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(11, 'Claiming Your Listing');
+  sectionHeading(11, 'Growth Opportunities');
+  // Merchant-facing growth opportunities from the priority business_analysis
+  // audit (live read; the first opportunities ship unlocked, the rest
+  // promise the full analysis on claim).
+  if (auditHighlights) {
+    const go = auditHighlights.growth_opportunities;
+    if (go.total > 0) {
+      bodyText(
+        `We spotted ${go.total} growth ${go.total === 1 ? 'opportunity' : 'opportunities'}` +
+          (go.locked_count > 0
+            ? ` — the rest unlock when you claim your listing`
+            : '') +
+          ':',
+      );
+      for (const o of go.items) {
+        bullet(`${o.title}${o.description ? ` — ${o.description}` : ''}`);
+      }
+    } else {
+      bodyText('No growth opportunities flagged from this audit.');
+    }
+    const capabilityOpps = auditHighlights.capability_opportunities ?? [];
+    if (capabilityOpps.length > 0) {
+      ensureSpace(14);
+      yPos += 2;
+      bodyText('Your listing can do more:');
+      for (const o of capabilityOpps) {
+        bullet(`${o.title} — ${o.description}`);
+      }
+    }
+  } else {
+    bodyText('Growth opportunities appear here once the full audit runs.');
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 12. CLAIM SUMMARY
+  // ════════════════════════════════════════════════════════════════════════
+
+  sectionHeading(12, 'Claiming Your Listing');
   const cs = report.claim_summary;
   if (cs) {
     strFactLine('Status', cs.claim_status === 'claimed' ? 'Claimed' : 'Not claimed yet');
@@ -1022,7 +1047,7 @@ export async function generateSeedReportPdf(
   // 12. NEXT ACTIONS
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(12, 'Recommended Next Steps');
+  sectionHeading(13, 'Recommended Next Steps');
   const na = report.next_actions;
   if (na) {
     if (na.cta_eligible && na.primary_cta) {
@@ -1112,7 +1137,7 @@ export async function generateSeedReportPdf(
   // FOOTER (on every page)
   // ════════════════════════════════════════════════════════════════════════
 
-  const docTitle = mode === 'preview' ? 'Free Report Preview' : 'Free Business Report';
+  const docTitle = mode === 'preview' ? 'Free Report Preview' : 'Free Business Visibility Report';
   const pageCount = doc.getNumberOfPages();
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i);
@@ -1129,7 +1154,7 @@ export async function generateSeedReportPdf(
   const slug = businessName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'business';
   const filename = mode === 'preview'
     ? `report-preview-v${report.version}-${slug}.pdf`
-    : `business-report-v${report.version}-${slug}.pdf`;
+    : `business-visibility-report-v${report.version}-${slug}.pdf`;
   const pdfBuffer = Buffer.from(doc.output('arraybuffer'));
   return { pdfBuffer, filename, reportVersion: report.version, reportStatus: report.status };
 }
