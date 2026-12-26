@@ -13,7 +13,6 @@ import prospectReportCustomerService, {
 } from '@/services/ProspectReportCustomerService';
 import { useCustomerAuth } from '@/contexts/CustomerAuthContext';
 import { MarketIntelCard } from './MarketIntelCard';
-import { MarketIntelPaywall } from './MarketIntelPaywall';
 import { MarketIntelBanner, bannerReportTrackedPath } from './MarketIntelBanner';
 import { OwnerReportOfferCard } from './OwnerReportOfferCard';
 import type { PersistedQrStyle } from '@/lib/qr-engine';
@@ -41,8 +40,10 @@ interface MarketIntelSidebarProps {
  *
  * Phase 1: teaser cards + "Coming soon" CTAs.
  * Phase 2: logged-in free shoppers see partial content (top 2-3 items).
- * Phase 3: paid/owner see full content + download button; unlock flow
- *   via the paywall modal.
+ * Phase 3: paid/owner see full content + download button.
+ *
+ * Card CTAs point at the artifacts that exist — the free seed report and
+ * the Business Visibility Report offer — never the retired stub paywall.
  *
  * The teaser text is server-rendered via `initialTeaser` so crawlers see
  * it without JS; the client re-fetches only to refresh stale data (ttl: 0).
@@ -57,8 +58,6 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
   const [teaser, setTeaser] = useState<MarketIntelTeaserSummary | null>(initialTeaser ?? null);
   const [partial, setPartial] = useState<MarketIntelPartialContent | null>(null);
   const [full, setFull] = useState<MarketIntelFullContent | null>(null);
-  const [unlockRequired, setUnlockRequired] = useState(false);
-  const [paywallOpen, setPaywallOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const [reportPromotable, setReportPromotable] = useState(false);
   const [ownerReportOffer, setOwnerReportOffer] = useState<ProspectReportOffer | null>(null);
@@ -113,33 +112,16 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
 
       if (fullResult.content) {
         setFull(fullResult.content);
-        setUnlockRequired(false);
         return;
       }
 
-      if (fullResult.unlockRequired) {
-        setUnlockRequired(true);
-        // Fall back to partial content for free shoppers.
-        const partialData = await marketIntelCustomerService.getPartialContent(slug);
-        if (!cancelled && partialData) setPartial(partialData);
-        return;
-      }
-
-      // Other error — try partial as fallback.
+      // 402 or other error — try partial as fallback for free shoppers.
       const partialData = await marketIntelCustomerService.getPartialContent(slug);
       if (!cancelled && partialData) setPartial(partialData);
     })();
 
     return () => { cancelled = true; };
   }, [slug, open, isAuthenticated]);
-
-  // Re-fetch full content after a successful unlock.
-  const handleUnlocked = async () => {
-    setUnlockRequired(false);
-    setPaywallOpen(false);
-    const fullResult = await marketIntelCustomerService.getFullContent(slug);
-    if (fullResult.content) setFull(fullResult.content);
-  };
 
   // Claim card CTA: prefer the /c/{code} short path (resolves to the live
   // token — survives reissue), then the raw token URL, then #claim-inquiry.
@@ -150,10 +132,21 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
       : '#claim-inquiry';
   const claimCtaLabel = 'Claim this listing →';
 
+  // Real report targets the card CTAs point at — every promise lands on an
+  // artifact that exists. The free seed report carries the audit's public
+  // "Opportunities we spotted" + "How you stack up" sections; the Business
+  // Visibility Report is the diagnosis+fix artifact (free chapter → $29
+  // owner diagnostic). Null when the surface doesn't exist — a card with
+  // no target renders quiet rather than promising a dead end.
+  const seedReportUrl =
+    reportPromotable && seedId ? bannerReportTrackedPath(seedId, reportShortCode) : null;
+  const visibilityReportUrl = ownerReportOffer?.fullUrl ?? ownerReportOffer?.url ?? null;
+  const visibilityReportUnlocked = !!ownerReportOffer?.fullUrl;
+
   // Determine the content tier to render.
   // - full: paid/owner → full content + download button
-  // - partial: free shopper → partial content + "Unlock Full Report"
-  // - teaser: anonymous → teaser only
+  // - partial: free shopper → partial content
+  // - teaser: anonymous → teaser + report CTAs
   const hasFull = !!full;
   const hasPartial = !hasFull && !!partial;
 
@@ -233,14 +226,27 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
             </div>
           ) : (
             <>
-              {/* Growth Opportunities — teaser only: the report promise is
-                  carried by the banner + How-We-Found card; a per-card dead
-                  "Coming soon" repeats a promise already fulfilled. */}
+              {/* Growth Opportunities — the gaps the audit flagged are the
+                  visibility report's free-chapter narrative (what each costs
+                  + the fix); the seed report's "Opportunities we spotted"
+                  is the fallback. Hidden when the audit flagged none — a
+                  card that can't deliver its promise is clutter. */}
+              {teaser.cards.growthOpportunities.available && (
               <MarketIntelCard
                 icon="📈"
                 title="Growth Opportunities"
                 teaser={teaser.cards.growthOpportunities.teaser}
                 available={teaser.cards.growthOpportunities.available}
+                ctaLabel={
+                  visibilityReportUrl
+                    ? visibilityReportUnlocked
+                      ? 'Read your full report →'
+                      : 'See the gaps — free chapter →'
+                    : seedReportUrl
+                      ? 'See what we spotted — free report →'
+                      : undefined
+                }
+                ctaHref={visibilityReportUrl ?? seedReportUrl ?? undefined}
               >
                 {/* Full content (paid/owner) */}
                 {hasFull && full!.growthOpportunities.available && (
@@ -288,13 +294,20 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
                   </div>
                 )}
               </MarketIntelCard>
+              )}
 
-              {/* How It Stacks Up */}
+              {/* How It Stacks Up — the signal checklist renders publicly in
+                  the seed report's "How you stack up" section, so the card
+                  deep-links there. Hidden when the audit emitted no
+                  checklist (the "still in progress" teaser can't deliver). */}
+              {teaser.cards.howItStacksUp.available && (
               <MarketIntelCard
                 icon="⚖️"
                 title="How It Stacks Up"
                 teaser={teaser.cards.howItStacksUp.teaser}
                 available={teaser.cards.howItStacksUp.available}
+                ctaLabel={seedReportUrl ? 'See the signal check — free report →' : undefined}
+                ctaHref={seedReportUrl ?? undefined}
               >
                 {/* Full content (paid/owner) */}
                 {hasFull && full!.howItStacksUp.available && (
@@ -336,13 +349,31 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
                   </div>
                 )}
               </MarketIntelCard>
+              )}
 
-              {/* Full Audit Report — download button when unlocked */}
+              {/* Full Audit Report — "the complete analysis with
+                  recommendations" is the visibility report (free chapter →
+                  the full diagnostic); the free seed report is the fallback.
+                  Paid/owner viewers still get the PDF download below.
+                  Hidden when neither artifact exists. */}
+              {(hasFull || visibilityReportUrl || seedReportUrl) && (
               <MarketIntelCard
                 icon="📋"
                 title="Full Audit Report"
                 teaser={teaser.cards.fullReport.teaser}
                 available={teaser.cards.fullReport.available}
+                ctaLabel={
+                  !hasFull
+                    ? visibilityReportUrl
+                      ? visibilityReportUnlocked
+                        ? 'Read your full report →'
+                        : 'Read the free chapter →'
+                      : seedReportUrl
+                        ? 'Read the free report →'
+                        : undefined
+                    : undefined
+                }
+                ctaHref={!hasFull ? visibilityReportUrl ?? seedReportUrl ?? undefined : undefined}
               >
                 {hasFull && (
                   <button
@@ -377,6 +408,7 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
                   </button>
                 )}
               </MarketIntelCard>
+              )}
 
               {/* Claim This Business */}
               <MarketIntelCard
@@ -389,26 +421,8 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
               />
             </>
           )}
-
-          {/* Unlock CTA — shown when authenticated but not unlocked (§6.2) */}
-          {isAuthenticated && unlockRequired && !hasFull && (
-            <button
-              onClick={() => setPaywallOpen(true)}
-              className="w-full rounded-lg bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 text-sm font-semibold transition-colors"
-            >
-              Unlock Full Report — $29
-            </button>
-          )}
         </div>
       )}
-
-      {/* Paywall modal */}
-      <MarketIntelPaywall
-        slug={slug}
-        open={paywallOpen}
-        onClose={() => setPaywallOpen(false)}
-        onUnlocked={handleUnlocked}
-      />
     </aside>
   );
 }
